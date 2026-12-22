@@ -1,0 +1,37 @@
+// The elements the phrases' signs are made of on the iPad's score page (page-phrases.ts, page-phrase-tool.ts): a sign's
+// part, a touch target. Where they stand is the callers'.
+import type { Rect } from "../page-reader.js";
+
+/** A sign's part on the page, not read out: `kind` is its class beside `phrase-sign`. */
+export function sign(kind: string, content: string, left = 0, top = 0): HTMLElement {
+    const element = document.createElement("span");
+    element.className = `phrase-sign ${kind}`;
+    element.setAttribute("aria-hidden", "true");
+    if (kind === "comma") {
+        element.innerHTML = content;
+    } else {
+        element.textContent = content;
+    }
+    document.body.append(element);
+    moveTo(element, left, top);
+    return element;
+}
+
+/** Puts an element at a point of the document. */
+export function moveTo(element: HTMLElement, left: number, top: number): void {
+    element.style.left = `${left}px`;
+    element.style.top = `${top}px`;
+}
+
+/** A button over the page: `kind` is its class, `label` what a screen reader says of it. */
+export function button(kind: string, box: Rect, label: string): HTMLButtonElement {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = kind;
+    element.setAttribute("aria-label", label);
+    moveTo(element, box.left, box.top);
+    element.style.width = `${box.right - box.left}px`;
+    element.style.height = `${box.bottom - box.top}px`;
+    document.body.append(element);
+    return element;
+}

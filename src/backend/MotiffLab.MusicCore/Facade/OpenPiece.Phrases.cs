@@ -12,8 +12,8 @@ namespace MotiffLab.MusicCore.Facade;
 /// </summary>
 internal sealed partial class OpenPiece
 {
-    /// <summary>The phrases answer (<see cref="Answer.Phrases"/>).</summary>
-    private void PhrasesAnswer(Utf8JsonWriter json) => Answer.Phrases(json, Structure, Words, Piece.Meter, Piece.End);
+    /// <summary>The phrases answer (<see cref="OwnPhrasesAnswer.Write"/>).</summary>
+    private void PhrasesAnswer(Utf8JsonWriter json) => OwnPhrasesAnswer.Write(json, Structure, Words, Piece.Meter, Piece.End);
 
     /// <summary>
     /// phrases.edit: one change of the phrases, one step for Undo. "start" (a tick: a boundary set at the first note from
@@ -41,7 +41,7 @@ internal sealed partial class OpenPiece
         return Answer.Write(json =>
         {
             PhrasesAnswer(json);
-            Answer.PhraseState(json, "previous", before);
+            OwnPhrasesAnswer.State(json, "previous", before);
         });
     }
 

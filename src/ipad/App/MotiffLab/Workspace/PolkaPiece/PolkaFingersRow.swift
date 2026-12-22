@@ -128,17 +128,20 @@ struct PolkaFingerDigits: View {
 struct PolkaPieceFoot: View {
     let session: PolkaPieceSession
     @ObservedObject var fingering: FingeringModel
+    /// «Фразы» in the open strip.
+    let phrases: () -> Void
 
-    init(session: PolkaPieceSession) {
+    init(session: PolkaPieceSession, phrases: @escaping () -> Void) {
         self.session = session
         fingering = session.score.fingering.model
+        self.phrases = phrases
     }
 
     var body: some View {
         if fingering.taking == .tool {
             PolkaFingersRow(score: session.score, text: session.text)
         } else {
-            PolkaPieceStrip(session: session)
+            PolkaPieceStrip(session: session, phrases: phrases)
         }
     }
 }

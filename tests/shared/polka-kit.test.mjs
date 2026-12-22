@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TEXT_TOKENS, SWIFT_TOKENS, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName } from "../../tools/polka/build.mjs";
+import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKEN_FILES, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName, writtenStyles } from "../../tools/polka/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root)).toString();
@@ -83,7 +83,7 @@ test("the pressed and on states and the dark page's pens and markers are the tok
     const tokens = readJson(TOKENS);
     assert.equal(resolve(tokens, "{color.dark.text-2}"), tokens.color.dark["text-2"].$value);
     assert.throws(() => resolve(tokens, "{color.none}"), /no token/);
-    const swift = read(SWIFT_TOKENS);
+    const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const css = read(CSS);
     const [light, dark] = css.split(':root[data-polka-theme="dark"]');
     assert.match(swift, /static let statePrimaryPressed = PolkaColorPair\(light: PolkaRGBA\(0x3F3B34\), dark: PolkaRGBA\(0xD8D1C3\)\)/);
@@ -100,7 +100,7 @@ test("the pressed and on states and the dark page's pens and markers are the tok
 
 test("the sizes the kit gives as tokens come from tokens.json, and no measure repeats one", () => {
     const tokens = readJson(TOKENS);
-    const swift = read(SWIFT_TOKENS);
+    const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const css = read(CSS);
     assert.match(swift, /static let segmentGroup: CGFloat = 52\n/);
     assert.match(swift, /static let segment: CGFloat = 44\n/);
@@ -124,7 +124,7 @@ test("the sizes the kit gives as tokens come from tokens.json, and no measure re
 // and 9): the red cursor has its colours, and the slider's parts, its opacity and its
 // threshold are tokens, written for the iPad and the notes page.
 test("the strip, the cursor and the sight-reading slider of 17 December are the kit's tokens", () => {
-    const swift = read(SWIFT_TOKENS);
+    const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const css = read(CSS);
     const [light, dark] = css.split(':root[data-polka-theme="dark"]');
     assert.match(swift, /static let playhead = PolkaColorPair\(light: PolkaRGBA\(0xD2381C\), dark: PolkaRGBA\(0xFF8A70\)\)/);
@@ -133,7 +133,7 @@ test("the strip, the cursor and the sight-reading slider of 17 December are the 
     assert.match(swift, /static let exitSlider = CGSize\(width: 216, height: 44\)\n {4}static let exitSliderHandle: CGFloat = 36\n {4}static let exitSliderTop: CGFloat = 24\n/);
     assert.match(swift, /enum PolkaOpacity \{\n.*\n {4}static let exitSliderRest: Double = 0\.85\n\}/);
     assert.match(swift, /enum PolkaBehavior \{\n.*\n {4}static let exitSliderThreshold: Double = 0\.85\n/);
-    assert.match(read(SWIFT_TEXT_TOKENS), /static let shelfSub = PolkaTextStyle\(family: \.ui, weight: 400, size: 12,/);
+    assert.match(swift, /static let shelfSub = PolkaTextStyle\(family: \.ui, weight: 400, size: 12,/);
     assert.match(light, /--polka-color-playhead: #D2381C;/);
     assert.match(dark, /--polka-color-playhead: #FF8A70;/);
     assert.match(light, /--polka-size-exit-slider-handle: 36px;\n {2}--polka-size-exit-slider-top: 24px;/);
@@ -145,7 +145,7 @@ test("the strip, the cursor and the sight-reading slider of 17 December are the 
 // popover's width and the slider's parts sizes, the big value and the presets text styles; the measures that stood in
 // for them are gone.
 test("the speed's hold, step, popover, slider and styles are the kit's tokens, no longer measures", () => {
-    const swift = read(SWIFT_TOKENS);
+    const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const css = read(CSS);
     assert.match(swift, /static let repeatDelay: TimeInterval = 0\.4\n/);
     assert.match(swift, /static let repeatInterval: TimeInterval = 0\.15\n/);
@@ -155,8 +155,8 @@ test("the speed's hold, step, popover, slider and styles are the kit's tokens, n
     assert.match(swift, /static let speedPopover: CGFloat = 430\n/);
     assert.match(swift, /static let sliderTrack: CGFloat = 6\n {4}static let sliderThumb: CGFloat = 28\n {4}static let sliderTick: CGFloat = 5\n/);
     assert.match(swift, /static let sliderTickMajor: CGFloat = 10\n {4}static let sliderTickWidth: CGFloat = 1\.5\n {4}static let sliderHeight: CGFloat = 60\n/);
-    assert.match(read(SWIFT_TEXT_TOKENS), /static let speedValue = PolkaTextStyle\(family: \.ui, weight: 700, size: 26,/);
-    assert.match(read(SWIFT_TEXT_TOKENS), /static let preset = PolkaTextStyle\(family: \.ui, weight: 600, size: 14\.5,/);
+    assert.match(swift, /static let speedValue = PolkaTextStyle\(family: \.ui, weight: 700, size: 26,/);
+    assert.match(swift, /static let preset = PolkaTextStyle\(family: \.ui, weight: 600, size: 14\.5,/);
     assert.match(css, /--polka-size-slider-tick-major: 10px;/);
     assert.match(css, /--polka-type-preset: 600 14\.5px\/1 var\(--polka-font-ui\);/);
     const measures = readJson(MEASURES);
@@ -178,7 +178,12 @@ test("a behaviour number is an Int only where it is declared a count, whatever i
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {
     const tokens = readJson(TOKENS);
     const faces = readJson(FACES).faces;
-    for (const [name, style] of Object.entries(tokens.typography).filter(([name]) => !name.startsWith("$"))) {
+    const written = writtenStyles(tokens);
+    const all = Object.keys(tokens.typography).filter((name) => !name.startsWith("$"));
+    // 22.12: `answer-head` names `font.family.serif`, which the kit does not hold; nothing else may be left out.
+    assert.deepEqual(all.filter((name) => !written.some(([own]) => own === name)), ["answer-head"]);
+    assert.doesNotMatch(SWIFT_TOKEN_FILES.map(read).join("") + read(CSS), /answerHead|answer-head/);
+    for (const [name, style] of written) {
         const family = style.$value.fontFamily.replace(/^\{font\.family\.|\}$/g, "");
         assert.ok(faces.some((face) => face.family === family && face.weight === style.$value.fontWeight), `${name}: ${family} ${style.$value.fontWeight}`);
     }
@@ -205,7 +210,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaTextTokens.swift", "PolkaMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];
@@ -226,7 +231,7 @@ test("the kit's components and the screens built of them take every value from t
 // after as measures; and a part of a size that names a colour (the cue's border) is that colour's variable on the page,
 // which follows the theme.
 test("the light shelf, the place's fill and the cue of revision 52 are the kit's tokens, an alias dark as its target", () => {
-    const swift = read(SWIFT_TOKENS);
+    const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const css = read(CSS);
     const [light, dark] = css.split(':root[data-polka-theme="dark"]');
     assert.match(swift, /static let shelf = PolkaColorPair\(light: PolkaRGBA\(0xFFFFFF\), dark: PolkaRGBA\(0x1B1916\)\)/);
@@ -251,4 +256,25 @@ test("the light shelf, the place's fill and the cue of revision 52 are the kit's
     assert.match(light, /--polka-color-band: rgba\(227,\s*182,\s*91,\s*0\.12\);/);
     assert.match(light, /--polka-size-strip: 96px;/);
     assert.match(light, /--polka-size-cue-border-color: var\(--polka-color-playhead\);/);
+});
+
+// The kit of 22 December (tokens of 13:03Z with rules revision 101, and revision 103's two dark values): the assistant's
+// question bubble and «Прочтение» with their dark pairs, its answer's and source tags' styles, the fact's basis tag, the
+// «не хватает» line, the page number, own finger digits and an own long name in hand.
+test("the tokens of 22 December, revision 103, are the kit's tokens, the assistant's two colours with their dark values", () => {
+    const swift = SWIFT_TOKEN_FILES.map(read).join("");
+    const [light, dark] = read(CSS).split(':root[data-polka-theme="dark"]');
+    assert.match(swift, /static let questionBubble = PolkaColorPair\(light: PolkaRGBA\(0xE7E2D6\), dark: PolkaRGBA\(0x403A30\)\)/);
+    assert.match(swift, /static let sourceReading = PolkaColorPair\(light: PolkaRGBA\(0x8A6420\), dark: PolkaRGBA\(0xE3B65B\)\)/);
+    assert.match(swift, /static let handDigit = PolkaTextStyle\(family: \.hand, weight: 600, size: 21,/);
+    assert.match(swift, /static let handPlaceLong = PolkaTextStyle\(family: \.hand, weight: 600, size: 20, lineHeight: 0\.85,/);
+    assert.match(swift, /static let pageNumber = PolkaTextStyle\(family: \.ui, weight: 400, size: 14,/);
+    assert.match(swift, /static let answerLead = PolkaTextStyle\(family: \.ui, weight: 600, size: 16, lineHeight: 1\.38,/);
+    assert.match(swift, /static let sourceTag = PolkaTextStyle\(family: \.ui, weight: 600, size: 13,/);
+    assert.match(swift, /static let basisTagHeight: CGFloat = 30\n {4}static let basisTagRadius: CGFloat = 15\n/);
+    assert.match(swift, /static let basisTagHit: CGFloat = 44\n/);
+    assert.match(light, /--polka-color-question-bubble: #E7E2D6;/);
+    assert.match(dark, /--polka-color-question-bubble: #403A30;/);
+    assert.match(light, /--polka-color-source-reading: #8A6420;/);
+    assert.match(dark, /--polka-color-source-reading: #E3B65B;/);
 });

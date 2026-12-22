@@ -1,0 +1,55 @@
+import Foundation
+
+/// The resume point of a visit to a piece (#327): where the musician stopped, as music-core keeps it in the project
+/// (`resume`, `resume.save`). Read as the piece opens and kept as the screen goes or the app leaves it; the one owner
+/// of which point this visit keeps. What the screen does with the place read is the session's (PolkaPieceLife.swift).
+/// Music-core runs off the main thread (`MusicCore.run`).
+@MainActor
+final class PolkaPieceResume {
+    /// The resume point this visit keeps (music-core's id), once read or saved.
+    private var point: String?
+    private let piece: Int32
+    private let score: ScoreController
+    private let player: Player
+
+    init(piece: Int32, score: ScoreController, player: Player) {
+        self.piece = piece
+        self.score = score
+        self.player = player
+    }
+
+    /// The project's latest resume point; nil where it has none.
+    func read() async -> ResumePlace? {
+        let id = piece
+        let answer = await MusicCore.run { PieceCore(piece: id).send(.resume) }
+        guard let place = ResumePlace(answer: answer) else { return nil }
+        point = place.id
+        return place
+    }
+
+    /// Where the musician is now, read before the player stops.
+    func now() -> ResumePlace.Now {
+        ResumePlace.Now(
+            passage: score.selectionModel.selection.map { $0.onset..<$0.end },
+            tick: player.tick,
+            focused: false,
+            tempoPercent: player.tempoPercent,
+            hands: player.hands,
+            loop: player.loop != nil
+        )
+    }
+
+    /// Keeps where the musician is as the project's resume point (`resume.save`), before the project file is written.
+    func keep(_ now: ResumePlace.Now) async {
+        let id = piece
+        var at = now.tick
+        if now.passage == nil, let shown = await score.tickInView() { at = shown }
+        let request = ResumePlace.saveRequest(
+            id: point, passage: now.passage, at: at, focused: false, tempoPercent: now.tempoPercent, hands: now.hands, loop: now.loop, now: Date()
+        )
+        let answer = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
+        if let saved = facadeObject(answer)?["saved"] as? [String: Any], let kept = ResumePlace(point: saved) {
+            point = kept.id
+        }
+    }
+}

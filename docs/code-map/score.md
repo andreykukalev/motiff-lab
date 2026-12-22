@@ -12,6 +12,11 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 ## Geometry
 
+- `excerpt.ts` (2.0, «Фразы»): bars engraved on their own in a small view of the iPad (`Web/excerpt.css`, `excerpt.js`;
+  `PolkaNotesExcerptView`): `framedBars` (the bars the page names, `data-framed`), `frames` (one frame per run of
+  neighbouring bars on a system, as high as the system), `frameBars` (draws them into the SVG). A row's start as a picture is the score page's
+  (`ipad-page/page-pictures.ts`).
+  Tests: `excerpt.test.mjs`.
 - `page-reader.ts` (W3.13): one engraved page read from Verovio's SVG text in page units (`readPage`: a `PageReader`
   walk, a reader per `g.system`, `g.measure`, `g.staff`, `g.note`; `placedMatrix`), `staffFrames`, the page types and
   `Rect`, `FING` (a fingering digit's id, `page-fingering.ts`). Parser:
@@ -65,11 +70,12 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 ## Phrases
 
-- `phrase-marks.ts` (v1.2 i-2): where the phrases' marks stand (`placeMarks`, `liftOver`, `MarkSpot.tap`,
-  `commaTarget`), the starts drawn (`markStarts`, `commaOf`) and which phrase plays (`phraseAt`). Drawn by
-  `ipad-page/page-phrases.ts`.
-- `phrase-drag.ts` (v1.2 i-3a): a mark's press (`MarkPress`: tap, hold → menu, hold + move → drag), `nearestOnset`,
-  `neighbourSpans`, `barBeatCaption`. Drawn by `ipad-page/page-phrase-drag.ts`.
+- `phrase-signs.ts` (2.0, the phrases on the sheet): where a sign by hand stands and what the boundary tool does, with no
+  DOM: `placeSign` and `clearOf` (right of a printed mark, never over it), `targetOver` and `splitTargets` (the 44 pt
+  targets, two that meet share the gap), `boundaryStops`, `nearestStop`, `stopIn` (the stop nearest an x across a bar; in the piece's last bar past the last
+  note, the piece's end, where a boundary closes the last phrase), `boundaryTap` (set, or remove on a boundary),
+  `boundaryDrop` (a boundary dragged, kept between its neighbours), `boundaryCaption` («1–4 · 5–8»). Drawn by
+  `ipad-page/page-phrases.ts` (the signs) and `ipad-page/page-phrase-tool.ts` (the boundaries).
 
 ## Not reached by the iPad's pages (W0.6, measured 2026-11-16; written down, not cut)
 

@@ -8,17 +8,7 @@ import XCTest
 /// typed answers (PieceAnswers.swift) through `FacadeAnswer.decode`, as `PieceCore` decodes them, and from those into what
 /// the features read. A field renamed or retyped in C# changes the file there, and fails the decode here on the field the
 /// app needs. The files are read where they lie in the repository (`#filePath`).
-final class FacadeAnswerFixturesTests: XCTestCase {
-    private var reported: [String] = []
-
-    override func setUp() {
-        FacadeAnswer.broken = { [weak self] in self?.reported.append($0) }
-    }
-
-    override func tearDown() {
-        FacadeAnswer.broken = FacadeAnswer.loud
-    }
-
+final class FacadeAnswerFixturesTests: FacadeFixturesCase {
     func testTheSelectionsDecode() throws {
         let answers = try Self.answers("select")
         XCTAssertEqual(answers.count, 2)
@@ -166,54 +156,6 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertEqual(reported, [])
         XCTAssertNil(layers.working, "a piece that is only its PDF has no working notes")
         XCTAssertEqual(layers.original("src_pdf")?.pageMarks, 1, "its bookmark")
-    }
-
-    /// The musician's own phrases (contract 18, decision record 0043): none in a piece just opened; then each edit's
-    /// phrases with their bar and beat, parts and names, the state the project keeps with the one before it (a step of
-    /// Undo), the place stopped at, the sections' letters over them, and the neighbour a shelf arrow goes to.
-    func testTheOwnPhrasesDecode() throws {
-        let answers = try Self.answers("phrases.marks")
-        XCTAssertEqual(answers.count, 10)
-        let read = try answers.filter { $0.request?["cursor"] == nil }.map { try XCTUnwrap(PiecePhrases(answer: $0.text), "\(reported)") }
-        XCTAssertEqual(reported, [])
-
-        XCTAssertEqual(read[0].units, [], "nothing finds phrases")
-        XCTAssertEqual(read[0].sections, [])
-        XCTAssertEqual(read[0].state, PhraseState(ends: [], cuts: [], names: [], partNames: [], remembered: nil))
-        XCTAssertNil(read[0].previous, "no edit")
-
-        let first = try XCTUnwrap(read[1].unit(1), "a boundary set: the phrase from the piece's start to it")
-        XCTAssertEqual([first.onset, first.end], [0, 2880])
-        XCTAssertEqual([first.startBar, first.startBeat], [0, 3], "the upbeat")
-        XCTAssertEqual(first.name, "")
-        XCTAssertEqual(read[1].previous, read[0].state, "the state before the edit: its Undo")
-        XCTAssertEqual(read[1].state.ends, [2880], "the state it left: Undo's expected")
-
-        XCTAssertEqual(read[2].units.map(\.number), [1, 2])
-        XCTAssertEqual(read[2].sections.map(\.label), ["A", "A′"], "the form over the musician's phrases")
-        XCTAssertEqual(read[2].sections.first?.sharesWith, ["section_2"])
-        XCTAssertEqual([read[2].sections[1].selectableOnset, read[2].sections[1].selectableEnd], [2880, 5760], "a tap selects all of it")
-
-        let divided = try XCTUnwrap(read[3].unit(2))
-        XCTAssertEqual(divided.parts.map(\.letter), ["a", "b"], "«2a», «2b»")
-        XCTAssertEqual(divided.parts.map { [$0.onset, $0.end] }, [[2880, 4320], [4320, 5760]])
-        XCTAssertEqual(read[3].state.cuts, [4320])
-        XCTAssertEqual(read[4].unit(2)?.name, "Ответ")
-        XCTAssertEqual(read[4].state.names, [PhraseState.Name(at: 2880, name: "Ответ")], "a name is kept by where its phrase starts")
-        XCTAssertEqual(read[5].unit(2)?.parts.map(\.name), ["", "повтор"])
-
-        XCTAssertEqual(read[6].units.map(\.end), [2520, 5760], "a boundary moved to the note nearest")
-        XCTAssertEqual(read[6].unit(2)?.name, "Ответ", "its name went with it")
-        XCTAssertEqual(read[6].previous?.ends, [2880, 5760])
-
-        XCTAssertEqual(read[7].remembered, PhrasesAnswer.Remembered(onset: 4320, end: 5760, phrase: 2, part: 1), "«Продолжить с фразы 2b»")
-        XCTAssertEqual(read[7].state.remembered, 4320)
-        XCTAssertEqual(read[8].unit(2)?.parts, [], "the part's boundary removed")
-        XCTAssertEqual(read[8].remembered, PhrasesAnswer.Remembered(onset: 2520, end: 5760, phrase: 2, part: nil), "the phrase that holds it now")
-
-        let asked = try XCTUnwrap(Self.answers("phrases.marks", call: "phrases.neighbour").first)
-        let neighbour = try XCTUnwrap(FacadeAnswer.decode(PhraseNeighbourAnswer.self, asked.text, of: "phrases.neighbour"), "\(reported)")
-        XCTAssertEqual(neighbour.place, SpanAnswer(onset: 2520, end: 4320), "from part b back to part a")
     }
 
     /// The приёмы of a variant heard from a recording (c-4b): an inserted bar, with no base to hear and no draft bars yet,

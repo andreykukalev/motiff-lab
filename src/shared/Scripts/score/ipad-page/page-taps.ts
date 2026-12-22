@@ -1,7 +1,7 @@
 // Taps on the iPad's score page, and who may make them. Who selects, taps or writes with a finger or the Pencil is
 // Swift's (`input`, InputRules.swift, #479 item 18), under the bar's mode (`mode`) and its Pen (`pen`). A tap on a mark over
-// the bars names it to Swift (a Check flag, a version's label, a margin note, a bookmark, a phrase's number or a section's
-// letter, a guitar version's chord name, a motif's comma on the card in focus); a tap on the music
+// the bars names it to Swift (a Check flag, a version's label, a margin note, a bookmark, a phrase's number or a part's
+// letter, a guitar version's chord name); a tap on the music
 // names its bar, or under the modes puts the playhead on the beat under it, but outside Select a guitar version's tablature
 // note names the note (v1.9 и-3), and a notehead names its note while Swift asks for them, for the fingers' 1–5 row;
 // a tap never plays (#338).
@@ -15,7 +15,7 @@ import { places, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
 import { grabs, press } from "./page-playheads.js";
 import { cardGrabs, cardTapped } from "./page-card.js";
-import { phraseMarkSwallowsClick } from "./page-phrase-drag.js";
+import { phraseToolTap } from "./page-phrase-tool.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
 import { edgeTapped } from "./page-turning.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
@@ -122,16 +122,13 @@ function tapOnChordName(target: Element | null): boolean {
 
 /**
  * A tap on a mark over the bars names it to Swift: a Check flag, a version's label, a margin note, a bookmark, or a phrase's
- * number or a section's letter (v1.2), which Swift selects.
+ * number or a part's letter, which Swift selects.
  */
 function tapOnMark(target: Element | null): boolean {
     const phrase = target?.closest<HTMLElement>(".phrase-mark");
     if (phrase) {
-        // The release of a hold or a drag of a phrase's number is no tap (page-phrase-drag.ts).
-        if (phraseMarkSwallowsClick()) {
-            return true;
-        }
-        post(phrase.dataset.section === undefined ? { phraseMark: Number(phrase.dataset.phrase) } : { sectionMark: phrase.dataset.section });
+        const number = Number(phrase.dataset.phrase);
+        post(phrase.dataset.part === undefined ? { phraseMark: number } : { partMark: { phrase: number, part: Number(phrase.dataset.part) } });
         return true;
     }
     const flag = target?.closest<HTMLElement>(".check-flag");
@@ -227,13 +224,13 @@ export function listenTaps(): void {
             return;
         }
         if (target?.closest("#focus")) {
-            // A motif's comma on the card names the motif to Swift, which selects it (the phrases spec, decision 2).
-            const motif = target.closest<HTMLElement>("button.phrase-mark[data-motif]");
-            if (motif !== null) {
-                post({ motifMark: { phrase: Number(motif.dataset.motifOf), motif: Number(motif.dataset.motif) } });
-            } else if (target.closest(".card-score") !== null) {
+            if (target.closest(".card-score") !== null) {
                 cardTapped(event);
             }
+            return;
+        }
+        // The pencil's boundary tool takes every tap on the sheet while it is on (canvas B-17).
+        if (phraseToolTap(event, target, barUnder(event))) {
             return;
         }
         if (tapOnChordName(target) || tapOnMark(target) || tapOnDiffer(target)) {

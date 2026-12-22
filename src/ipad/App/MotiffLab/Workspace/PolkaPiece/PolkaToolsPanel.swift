@@ -91,21 +91,17 @@ struct PolkaToolsPanel: View {
 }
 
 extension PolkaPieceSession {
-    /// The chosen place as a panel's row names it (canvas O-03, B-06): the musician's own phrase or part in their hand,
-    /// «Фраза 2», «Часть 2б»; any other place by its bars' count, as the shelf's block does.
+    /// The chosen place as a panel's row names it (canvas O-03, B-06, T-01): the musician's own phrase or part in their
+    /// hand, «Фраза 2», «Часть 2б», with its bars; any other place by its bars alone, said to VoiceOver in words.
     func panelPlace(_ chosen: ScoreSelection) -> PolkaPanelPlace {
-        let bars = barsText(chosen.firstBar, chosen.lastBar, text, short: true)
-        guard let own = placeName(chosen) else {
-            return PolkaPanelPlace(name: text.count("polkaPiece.barCount", chosen.lastBar - chosen.firstBar + 1), handwritten: false, bars: bars)
-        }
-        return PolkaPanelPlace(name: own, handwritten: true, bars: bars)
+        let words = phrases.words(of: chosen, titled: false)
+        return PolkaPanelPlace(name: words.name, handwritten: words.own, bars: words.bars,
+                               spoken: words.own ? nil : bars(chosen.firstBar, chosen.lastBar))
     }
 
     /// «Фраза 2» or «Часть 2б» for a place that is the musician's own phrase or part; nil for any other.
     func placeName(_ chosen: ScoreSelection) -> String? {
-        PolkaHiddenNotes.ownName(of: chosen, in: score.selectionModel.phrases).map {
-            text.format($0.contains(where: \.isLetter) ? "polkaPiece.place.part" : "polkaPiece.place.phrase", $0)
-        }
+        score.selectionModel.phrases?.place(selected: chosen.onset..<chosen.end)?.kind(text)
     }
 }
 

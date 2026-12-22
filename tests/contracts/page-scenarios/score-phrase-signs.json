@@ -1,0 +1,292 @@
+{
+  "id": "score-phrase-signs",
+  "protects": [
+    "PHR-01"
+  ],
+  "says": "The musician's phrases on the sheet (version 2.0, kit «Полка», «Знак своей фразы» and «Части фразы»): a tap on a phrase's number names the phrase to the app, a tap on a letter of the chosen phrase its part, and neither chooses a place or moves the cursor. With the pencil's boundary tool on (canvas B-17) a tap on the notes asks for a boundary at the nearest barline, a tap where a boundary stands asks to take it away, and no tap chooses a place or moves the cursor. PHR-01, provisional (2.0 «Фразы на листе»).",
+  "page": "score",
+  "fixture": "fur-elise-score.json",
+  "steps": [
+    {
+      "call": "show",
+      "with": {
+        "pages": "$fixture.pages",
+        "timemap": "$fixture.timemap",
+        "dark": false
+      },
+      "note": "the app shows the engraved pages (ScoreController.render)"
+    },
+    {
+      "call": "pen",
+      "with": false
+    },
+    {
+      "call": "input",
+      "with": {
+        "touch": {
+          "select": "longPress",
+          "tap": true,
+          "handles": true,
+          "hold": false
+        },
+        "pen": {
+          "select": "now",
+          "tap": true,
+          "handles": true,
+          "hold": false
+        },
+        "places": true
+      },
+      "note": "InputRules.page in Select"
+    },
+    {
+      "call": "mode",
+      "with": {
+        "name": "select"
+      }
+    },
+    {
+      "call": "playheads",
+      "with": {
+        "selection": null,
+        "loop": false
+      }
+    },
+    {
+      "call": "beats",
+      "with": {
+        "lines": "$fixture.beats"
+      }
+    },
+    {
+      "call": "phraseMarks",
+      "with": {
+        "phrases": [
+          {
+            "number": 1,
+            "tick": 0,
+            "end": 3120,
+            "name": "тема",
+            "label": "Фраза 1, тема, такты 1–4"
+          },
+          {
+            "number": 2,
+            "tick": 3120,
+            "end": 6000,
+            "label": "Фраза 2, такты 5–8",
+            "parts": [
+              {
+                "index": 0,
+                "letter": "а",
+                "tick": 3120,
+                "label": "Часть 2а, такты 5–6"
+              },
+              {
+                "index": 1,
+                "letter": "б",
+                "tick": 4560,
+                "label": "Часть 2б, такты 7–8"
+              }
+            ]
+          }
+        ]
+      },
+      "note": "two phrases, the second divided (ScoreController.phraseMarks)"
+    },
+    {
+      "call": "select",
+      "with": {
+        "start": 3120,
+        "end": 6000,
+        "phrase": 2
+      },
+      "note": "phrase 2 is the place: its parts' letters show"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "phraseMark",
+            "partMark"
+          ],
+          "messages": []
+        }
+      }
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "phrase": 1
+        }
+      ],
+      "click": true,
+      "note": "a tap on the number 1"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "phrase": 2,
+          "part": 1
+        }
+      ],
+      "click": true,
+      "note": "a tap on the letter б"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "phraseMark",
+            "partMark",
+            "chosen",
+            "place",
+            "picked",
+            "cleared",
+            "bar"
+          ],
+          "messages": [
+            {
+              "phraseMark": 1
+            },
+            {
+              "partMark": {
+                "phrase": 2,
+                "part": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "phraseMarks",
+      "with": {
+        "phrases": [
+          {
+            "number": 1,
+            "tick": 0,
+            "end": 3120,
+            "name": "тема",
+            "label": "Фраза 1, тема, такты 1–4"
+          },
+          {
+            "number": 2,
+            "tick": 3120,
+            "end": 6000,
+            "label": "Фраза 2, такты 5–8",
+            "parts": [
+              {
+                "index": 0,
+                "letter": "а",
+                "tick": 3120,
+                "label": "Часть 2а, такты 5–6"
+              },
+              {
+                "index": 1,
+                "letter": "б",
+                "tick": 4560,
+                "label": "Часть 2б, такты 7–8"
+              }
+            ]
+          }
+        ],
+        "tool": true,
+        "bars": [
+          {
+            "at": 0,
+            "bar": 0
+          },
+          {
+            "at": 240,
+            "bar": 1
+          }
+        ],
+        "boundary": "Граница фразы"
+      },
+      "note": "the pencil's boundary tool on"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "bar": 3,
+          "x": 0.05,
+          "y": 0.5
+        }
+      ],
+      "click": true,
+      "note": "a tap at the start of bar 3: a boundary at its barline"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "bar": 5,
+          "x": 0.5,
+          "y": 0.5,
+          "dx": 0
+        }
+      ],
+      "click": true,
+      "note": "a tap inside bar 5"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "phraseBoundary",
+            "phraseMoved",
+            "chosen",
+            "place",
+            "picked",
+            "cleared",
+            "bar"
+          ],
+          "includes": [
+            {
+              "phraseBoundary": {
+                "set": 960
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "bar": 6,
+          "x": 0.03,
+          "y": 0.5
+        }
+      ],
+      "click": true,
+      "note": "a tap at the barline where phrase 1 ends: that boundary taken away"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "phraseBoundary",
+            "phraseMoved",
+            "chosen",
+            "place",
+            "picked",
+            "cleared",
+            "bar"
+          ],
+          "messages": [
+            {
+              "phraseBoundary": {
+                "remove": 3120
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

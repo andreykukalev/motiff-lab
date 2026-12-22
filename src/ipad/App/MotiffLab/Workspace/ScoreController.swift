@@ -14,7 +14,7 @@ import WebKit
 /// (ScoreSelecting, ScoreMarks, ScoreFocus, ScoreInput, ScorePageLayout, ScorePlayheads, ScoreVersions and the others the
 /// code map `workspace-controller.md` lists).
 @MainActor
-final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, SourcesScore, FocusScore, MarksScore {
+final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, SourcesScore, FocusScore, MarksScore, PhraseSignsScore {
     enum Tool: Equatable {
         case pen(Ink)
         case highlighter
@@ -72,12 +72,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let anchorsModel = DraftAnchorsModel()
     /// The piece's beat lines (SelectionTools.swift): the one selection's grid; the bars/beats choice went in v0.6.4.
     var pieceBeatLines: [Double] = []
-    /// The player's beats with their bar and beat (`setBarBeats`): what a dragged phrase mark's caption writes
-    /// (ScorePhraseEdits.swift).
-    var barBeats = BarBeats()
-    /// The places the player worked at, the path memory's (v1.16, `DoorPath.memory`): a phrase with one in its bars has a
-    /// quiet dot at its number (ScorePhraseMarks.swift).
-    var workedPlaces: (@MainActor () -> [Range<Double>])?
+    /// The signs of the musician's own phrases on the sheet, the pencil's boundary tool and the phrases' edits there
+    /// (PhraseSignsModel.swift, through `PhraseSignsScore`).
+    let phraseSigns = PhraseSignsModel()
     /// The tuplet groups the page read, as blocks the selection's grid never splits (v0.6.4, PlaceSelection.swift): the roll takes them.
     var tupletsRead: (@MainActor ([[String: Double]]) -> Void)?
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
@@ -110,6 +107,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let reading = ScoreReading()
     /// Closed notes (v1.18 «Сначала сам», ClosedNotes.swift): which of the selection's notes are closed and what a hint put back.
     let closedNotes = ClosedNotes()
+    /// How many times the notes began to be engraved again (`engraveScore`): the version of the notes a picture of
+    /// their bars was drawn from (PolkaExcerptImages.Key).
+    private(set) var notesEngravings = 0
     /// «Тональность»: the key the piece's notes show and sound in (ScoreKey.swift, v1.10).
     let keyModel = KeyViewModel()
 
@@ -216,6 +216,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         sourcesModel.score = self
         focusModel.score = self
         marksModel.score = self
+        phraseSigns.score = self
         fingering.score = self
         reading.follow(self)
         closedNotes.read = { [weak self] in await self?.readClosedNotes() ?? [] }
@@ -376,10 +377,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .sectionMark, .motifMark, .finger:
+        case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .phraseBoundary, .phraseMoved, .finger:
             markTapped(event)
-        case let .phraseMoved(from, to):
-            movePhrase(from: from, to: to)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
         case let .place(start, end):
@@ -417,8 +416,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
-    /// draft's marker opens its card, a phrase's number, a section's letter or a motif's comma selects it
-    /// (ScorePhraseMarks.swift), a digit of the fingering opens the pad.
+    /// draft's marker opens its card, a sign of the musician's phrases selects or edits (`PhraseSignsModel.tapped`), a digit
+    /// of the fingering opens the pad.
     private func markTapped(_ event: PageEvent) {
         switch event {
         case .bookmark(let id):
@@ -430,15 +429,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             checkPicked?(bar)
         case .differBar(let bar):
             toggleDiffers(bar)
-        case .phraseMark(let number):
-            pickPhrase(number)
-        case .sectionMark(let id):
-            pickSection(id)
         case let .finger(id, _, _, _):
             // A notehead while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
             fingering.pick(note: id)
         default:
-            pickMarker(event)
+            if !phraseSigns.tapped(event) { pickMarker(event) }
         }
     }
 
@@ -490,6 +485,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// Engraves the score again and draws it with its marks.
     func engraveScore() async {
         guard let piece else { return }
+        notesEngravings += 1
         let id = piece.id
         let title = piece.title
         let even = DeviceSettings.shared.isOn("score.evenBars")
@@ -543,11 +539,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         }
     }
 
-    /// The piece's phrases read, their marks drawn (ScorePhraseMarks.swift; none on a view only shown), and the selection
+    /// The piece's phrases read, their marks drawn (PhraseSignsModel.swift; none on a view only shown), and the selection
     /// with the phrase it is.
     func loadPhrases(_ piece: OpenPiece) async {
         await selectionModel.loadPhrases(of: piece.id)
-        await drawPhraseMarks()
+        await phraseSigns.draw()
     }
 
     fileprivate func pageDidLoad() {

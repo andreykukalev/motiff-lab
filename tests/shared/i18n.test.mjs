@@ -64,7 +64,7 @@ const NOT_TEXT = [
     [/^pen\.$/, "the start of a kept pen code (PenMemory)"],
     [/^bar\.$/, "the start of a chord's sound id (ReferenceExplorer)"],
     [/^layers\.$/, "the start of a layer's setting id (MarksModel)"],
-    [/\.(?:json|musicxml)$/, "a file name"],
+    [/\.(?:json|musicxml|css|js)$/, "a file name"],
     [/^com\./, "a bundle or file provider id"],
     [/^(?:harmony\.(?:chords|motion)|guitar\.(?:capo|positions)|structure\.recurrences|character\.(?:texture|figures|work)|tryFirst\.(?:contour|firstNotes|key|chords))$/, "a music-core fact id"],
     [/^v\d+\.\d+$/, "a version marker: the assistant's consent list agreed to (AssistantController.consented)"],

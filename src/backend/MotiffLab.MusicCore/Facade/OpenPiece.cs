@@ -300,25 +300,27 @@ internal sealed partial class OpenPiece
     /// its own, with ossias above the original bar for bar (0018, section 4; preparation item 10). An ossia may be
     /// another version by its id, as the comparison layer over the whole piece or above an excerpt (0022, sections 4 and 5).
     /// "semitones" (version 1.10) writes all of it in another key (<see cref="InKey"/>), and "key" says which.
+    /// "staff": "top" writes the piece's top staff alone (<see cref="NotationRequest.TopStaff"/>).
     /// </summary>
     private string Notation(Request request)
     {
         string of = request.Text("of") ?? "piece";
         string title = request.Text("title") ?? Path.GetFileNameWithoutExtension(Piece.FileName);
         bool readable = request.Bool("readable") ?? true;
-        bool reading = ForReading(request);
+        bool reading = NotationRequest.ForReading(request);
         bool heard = Transcribed.IsHeard(Piece);
         KeyView view = InKey(request);
         BarRange? bars = ExcerptOf(request);
+        bool topStaff = NotationRequest.TopStaff(request);
         (NotationOssia[] ossias, PerformanceLayerNotes?[] layers) = Ossias(request, heard, readable, view);
-        bool generated = heard || Project.ChangesNotes || bars is not null || ossias.Length > 0 || view.Spelling is not null;
+        bool generated = heard || Project.ChangesNotes || bars is not null || ossias.Length > 0 || view.Spelling is not null || topStaff;
         GeneratedNotation notation;
         IReadOnlyList<string>? grey = null;
         if (of == "piece")
         {
             grey = GreyNotes;
             notation = generated
-                ? Generate(view, view.Notes, Piece.End, title, heard, readable, bars, ossias, reading, recording: true)
+                ? Generate(view, view.Notes, Piece.End, title, heard, readable, bars, ossias, reading, recording: true, topStaff: topStaff)
                 : Piece.MusicXml is { } xml ? NotationGenerator.FromMusicXml(xml, title, PlaybackScore.FromPiece(Piece).Tempos) : NotationGenerator.FromMidi(Piece.Midi!, title, tempos: PlaybackScore.FromPiece(Piece).Tempos);
         }
         else if (of == "variation")
@@ -346,82 +348,19 @@ internal sealed partial class OpenPiece
     private (NotationOssia[] Ossias, PerformanceLayerNotes?[] Layers) Ossias(Request request, bool heard, bool readable, KeyView view)
     {
         bool artefacts = request.Bool("artefacts") ?? false;
-        SavedPerformance?[] versions = [.. OssiaSources(request).Select(Project.FindPerformance)];
+        SavedPerformance?[] versions = [.. NotationRequest.OssiaSources(request).Select(Project.FindPerformance)];
         PerformanceLayerNotes?[] layers = [.. versions.Select(version => version is null ? null : PerformancesSession.Layer(State, Printed, version, artefacts))];
-        NotationOssia[] ossias = [.. OssiaSources(request).Select((source, index) => layers[index] is { } layer
+        NotationOssia[] ossias = [.. NotationRequest.OssiaSources(request).Select((source, index) => layers[index] is { } layer
             ? new NotationOssia(versions[index]!.Name, layer.Notes, AsHeard: true, Pedal: PerformancesSession.Pedal(versions[index]!), Recording: true)
             : Ossia(source, heard, readable))];
         return ([.. ossias.Select(ossia => ossia with { Notes = [.. view.Moved(ossia.Notes)] })], layers);
     }
 
-    /// <summary>«Для чтения» (version 0.5): the score for reading with the marks of the playing that matter, "reading": "marks".</summary>
-    private static bool ForReading(Request request) => request.Text("reading") switch
-    {
-        null => false,
-        "marks" => true,
-        _ => throw FacadeException.BadRequest("\"reading\" is \"marks\": the score for reading with the marks of the playing that matter."),
-    };
-
     /// <summary>The piece's own notes heard written grey on a frame from the Notes, in the comparison's colour of a likely artefact (0037, section 7); none without one.</summary>
     private IReadOnlyList<string> GreyNotes => Piece.Bars?.Reference?.Overtones ?? [];
 
     /// <summary>The bars a request names in "bars" {first, last}, or "bars": "selection" for the selection's; null for the whole piece.</summary>
-    private BarRange? ExcerptOf(Request request) => ExcerptOf(request, Piece.Meter, Piece.End, () => Selection.Required().Span);
-
-    /// <summary>
-    /// The bars a request names in "bars" {first, last} of music with <paramref name="meter"/> ending at
-    /// <paramref name="end"/>, or "bars": "selection" for <paramref name="selection"/>'s (a bad request without one); null
-    /// for the whole (also <c>drafts.guitar</c>).
-    /// </summary>
-    internal static BarRange? ExcerptOf(Request request, MeterMap meter, Tick end, Func<TickSpan>? selection)
-    {
-        if (!request.Has("bars"))
-        {
-            return null;
-        }
-
-        if (request.Element("bars") is { ValueKind: JsonValueKind.String } named)
-        {
-            if (named.GetString() != "selection" || selection is null)
-            {
-                throw FacadeException.BadRequest(selection is null ? "Send \"bars\" {first, last}." : "Send \"bars\" {first, last} or \"selection\".");
-            }
-
-            return BarRange.Of(meter, selection());
-        }
-
-        Request range = request.Object("bars");
-        int first = range.Int("first") ?? throw FacadeException.BadRequest("Send \"bars\" {first, last} or \"selection\".");
-        int last = range.Int("last") ?? first;
-        int lowest = meter.FirstBarNumber;
-        int highest = meter.BarAt(new Tick(Math.Max(0, end.Value - 1))).Number;
-        if (first < lowest || last < first || last > highest)
-        {
-            throw FacadeException.BadRequest($"\"bars\" runs from {lowest} to {highest}, first before last.");
-        }
-
-        return new BarRange(first, last);
-    }
-
-    /// <summary>What a request asks to engrave above the original: "ossia" as one source or a list of up to two.</summary>
-    private static IReadOnlyList<string> OssiaSources(Request request)
-    {
-        if (!request.Has("ossia"))
-        {
-            return [];
-        }
-
-        IReadOnlyList<string> sources = request.Element("ossia") is { ValueKind: JsonValueKind.String } one ? [one.GetString()!] : request.Texts("ossia");
-        if (sources.Count is 0 or > MaxOssias)
-        {
-            throw FacadeException.BadRequest($"\"ossia\" names one or {MaxOssias} sources: \"variation\", \"asPlayed\", an idea's id or another version's id.");
-        }
-
-        return sources;
-    }
-
-    /// <summary>The most ossias above one excerpt: two variations side by side for comparison (0018, section 4).</summary>
-    public const int MaxOssias = 2;
+    private BarRange? ExcerptOf(Request request) => NotationRequest.ExcerptOf(request, Piece.Meter, Piece.End, () => Selection.Required().Span);
 
     /// <summary>
     /// An ossia's notes and label: the variation heard now (only the passage it changed), the piece written as played
@@ -464,7 +403,7 @@ internal sealed partial class OpenPiece
     /// <param name="reading">For notes heard, written for reading: with the marks of the playing that matter («Для чтения», <see cref="PlayedMarks.Significant"/>).</param>
     /// <param name="recording">For notes heard, written for reading: the piece's own, which take the reading rules (0037, section 6); a variation of them does not.</param>
     /// <param name="view">The key the notes are written in: its key signatures and spelling (<see cref="InKey"/>).</param>
-    private GeneratedNotation Generate(KeyView view, IEnumerable<Note> notes, Tick end, string title, bool heard, bool readable, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, bool reading = false, bool recording = false)
+    private GeneratedNotation Generate(KeyView view, IEnumerable<Note> notes, Tick end, string title, bool heard, bool readable, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, bool reading = false, bool recording = false, bool topStaff = false)
     {
         IReadOnlyList<KeyChange> keys = view.Written;
         TransposedSpelling? spelling = view.Spelling;
@@ -474,7 +413,7 @@ internal sealed partial class OpenPiece
         {
             // Notes with a source record are written as the score prints them («Как напечатано», step 1).
             PrintedNotation? printed = Piece.MusicXml is { } source ? PrintedNotation.Of(source) : null;
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, bars: bars, ossias: ossias, spelling: spelling, tempos: played.Tempos, printed: printed);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, bars: bars, ossias: ossias, spelling: spelling, tempos: played.Tempos, printed: printed, topStaff: topStaff);
         }
 
         // For reading the pedal holds the notes of the recording it sustains (v1.8 з-3а); as played it is written as "Ped." and "*".
@@ -483,15 +422,15 @@ internal sealed partial class OpenPiece
         IReadOnlyList<BeatPlaces?>? places = recording ? Piece.Bars?.Reference?.Places : null;
         if (readable && !reading)
         {
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, pedal: pedal, bars: bars, ossias: ossias, spelling: spelling, tempos: played.Tempos, recording: recording, places: places);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, pedal: pedal, bars: bars, ossias: ossias, spelling: spelling, tempos: played.Tempos, recording: recording, places: places, topStaff: topStaff);
         }
 
         if (readable)
         {
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, marks: PlayedMarks.Significant, spelling: spelling, tempos: played.Tempos, recording: recording, places: places);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, marks: PlayedMarks.Significant, spelling: spelling, tempos: played.Tempos, recording: recording, places: places, topStaff: topStaff);
         }
 
-        return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, spelling: spelling, tempos: played.Tempos);
+        return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, spelling: spelling, tempos: played.Tempos, topStaff: topStaff);
     }
 
     /// <summary>The key signatures the score is written in: the piece's, or for notes heard without one the key worked out from them.</summary>

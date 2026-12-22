@@ -130,8 +130,8 @@ through the facade; the API references it.
   check.mark and check.unmark in `ReadingMarkRequest` (with check's "marks");
   `Request` reads a call's JSON; `Answer*` write the answers by hand (NativeAOT), a file per feature (`Answer.cs` the shared
   shapes; `.Piece`, `.Understanding`, `.KeyCircle`, `.Dna` (the form's sections; the map itself is `DnaAnswer`, its own class since v1.15 to keep the map's types out of `Answer`'s coupling), `.Variation`, `.Notation`, `.Playback` (play; the roll in `RollAnswer`), …), a
-  stroke, filter or key signature through `ProjectFile`; the musician's phrases: `OpenPiece.Phrases` (`phrases`, `phrases.edit` with its Undo by `restore`, `phrases.neighbour`),
-  `Answer.Phrases`; the guitar version: `guitar.view` in `OpenPiece.Guitar`, `GuitarAnswer`; the guitar draft: `DraftGuitarRequest`
+  stroke, filter or key signature through `ProjectFile`; what a `notation` request asks (`NotationRequest`, its own class, which reads the request alone: the score for reading, the top staff alone, the bars, the ossias); the musician's phrases: `OpenPiece.Phrases` (`phrases`, `phrases.edit` with its Undo by `restore`, `phrases.neighbour`, each phrase's `splitLetters`, the alphabet of its parts with one more; `places.compare`, two places bar by bar, read and answered by `PlacesRequest`, its own class, over `Analysis/PlaceComparison`: bars paired in order, a pair the same when its notes start, last and sound alike, a pickup against a whole bar paired from the bar's end),
+  `OwnPhrasesAnswer`; the guitar version: `guitar.view` in `OpenPiece.Guitar`, `GuitarAnswer`; the guitar draft: `DraftGuitarRequest`
   (`drafts.newGuitar`, `drafts.guitar`, `drafts.guitarString`); the drafts list of the sources: `DraftsAnswer`; drafts:
   `Draft*Request` (`DraftRecordingRequest`: «Найти на записи», and since v1.5 a new draft's passage, `FindNew`, `WithStretch`; `DraftLengthRequest`; `DraftCarryRequest`), `MusicCoreFacade.Drafts` (v1.2 collage: another piece's `file`, `DraftRequest.AddTo`; assistant:
   `DraftAssistantRequest`), `ShownView`.
