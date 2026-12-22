@@ -62,7 +62,7 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaPicturesPage.swift`: the page that draws those pictures where no score is on the screen (the library's list of
   a label's places): a small web view of `Web/pictures.html` (`pictures.js`: the score page's `excerptPicture` alone,
   `?dark` for the dark theme), its `images`, and `PolkaPicturesPageView`, which stands in the screen showing nothing.
-  A call waits for the page to load. Rule: the web view is in a window (one in none answered no picture on the iPad).
+  A call waits for the page to say «ready» (message handler `pictures`), never for WebKit's end of the navigation. Rule: the web view is in a window (one in none answered no picture on the iPad).
 - `PolkaPlacesCompare.swift`: two places side by side (F-07, B-21; later T-05): `PolkaComparedPlace` (plain values, so
   any screen can fill it), `PlacesCompareAnswer.read` (`places.compare`), `other`, `alone` and `framed` (which bars of
   each place differ, pure), `PolkaPlacesCompare` (each place's hand number, name, bars, Play of `compare-play`, notes

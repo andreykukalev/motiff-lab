@@ -108,10 +108,17 @@ final class PolkaExcerptImagesTests: XCTestCase {
         holder.addSubview(pictures.view)
         holder.isHidden = false
         window = holder
-        async let asked = pictures.images.image(key(dark: true))
+        let key = key(dark: true)
+        // Asked before the page is loaded: the call waits for the page to say it is ready.
+        Task { _ = await pictures.images.image(key) }
         pictures.load(dark: true)
-        let drawn = await asked
-        let image = try XCTUnwrap(drawn, "the pictures' page drew the excerpt")
+        // The first web view of a run can take a while on a CI runner, as WebKit starts its processes.
+        var offered = "no page"
+        for _ in 0..<300 where pictures.images.kept(key) == nil {
+            offered = (try? await pictures.view.evaluateJavaScript("typeof window.motiff?.excerptPicture")) as? String ?? "no page"
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        let image = try XCTUnwrap(pictures.images.kept(key), "the pictures' page drew the excerpt (its excerptPicture: \(offered), ready: \(pictures.loaded))")
         XCTAssertEqual(image.size.width, 40, accuracy: 1)
         XCTAssertGreaterThan(try alpha(of: image, at: CGPoint(x: 8, y: 10)), 200, "the notes' ink")
         XCTAssertGreaterThan(try alpha(of: image, at: CGPoint(x: 8, y: 10), byte: 0), 200, "the dark theme's ink is light")

@@ -6,7 +6,9 @@ import WebKit
 /// (Scripts/score/ipad-page/page-pictures.ts) in the theme it was loaded in, and the pictures it draws (`images`). It
 /// stands in the screen that lists the places (`PolkaPicturesPageView`), showing nothing: a web view in no window
 /// answered no picture on the iPad (#1076, iPad runs of 22 December). On a piece's own screen the score's page draws
-/// instead (`PolkaPieceSession.excerpts`). Not for anything else of the score page.
+/// instead (`PolkaPieceSession.excerpts`). The page says «ready» once its script offers the function, as the score's
+/// page does (`pictures.js`; message handler `pictures`): WebKit's end of a navigation is not what is waited for: a call
+/// made at it got no picture (#1076 and #1077, iPad runs of 22 December). Not for anything else of the score page.
 @MainActor
 final class PolkaPicturesPage: NSObject, ObservableObject, WKNavigationDelegate {
     let view = PolkaNotesExcerptView.webView()
@@ -14,8 +16,8 @@ final class PolkaPicturesPage: NSObject, ObservableObject, WKNavigationDelegate 
     let images: PolkaExcerptImages
     /// The theme the page was last loaded in; nil before the first.
     private var dark: Bool?
-    private var loaded = false
-    /// The calls that wait for the page to load.
+    private(set) var loaded = false
+    /// The calls that wait for the page to say «ready».
     private var waiting: [CheckedContinuation<Void, Never>] = []
 
     /// `images` makes the pictures over the page given; the tests give their own engraving.
@@ -24,6 +26,7 @@ final class PolkaPicturesPage: NSObject, ObservableObject, WKNavigationDelegate 
         self.images = images(port)
         super.init()
         port.owner = self
+        view.configuration.userContentController.add(port, name: "pictures")
         view.navigationDelegate = self
     }
 
@@ -35,21 +38,18 @@ final class PolkaPicturesPage: NSObject, ObservableObject, WKNavigationDelegate 
         view.load(URLRequest(url: BundleSchemeHandler.url("Web/pictures.html" + (dark ? "?dark" : ""))))
     }
 
-    /// Returns once the page asked for has loaded or could not (a call then fails, and its start is asked again).
+    /// Returns once the page asked for has said «ready» or could not load (a call then fails, and its start is asked
+    /// again).
     private func settled() async {
         guard !loaded else { return }
         await withCheckedContinuation { waiting.append($0) }
     }
 
-    /// The load ended: the calls that waited go on.
-    private func settle(loaded: Bool) {
+    /// The page is ready, or its load failed: the calls that waited go on.
+    fileprivate func settle(loaded: Bool) {
         self.loaded = loaded
         waiting.forEach { $0.resume() }
         waiting = []
-    }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        settle(loaded: true)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -66,11 +66,15 @@ final class PolkaPicturesPage: NSObject, ObservableObject, WKNavigationDelegate 
         webView.reload()
     }
 
-    /// The page as the pictures call it (`ScorePage`): a call waits for the page to load. It holds the page weakly, so
-    /// the pictures do not keep it.
+    /// The page as the pictures call it (`ScorePage`), and who hears it say «ready»: a call waits for that. It holds
+    /// the page weakly, so neither the pictures nor the web view keep it.
     @MainActor
-    private final class Port: ScorePage {
+    private final class Port: NSObject, ScorePage, WKScriptMessageHandler {
         weak var owner: PolkaPicturesPage?
+
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.body as? String == "ready" { owner?.settle(loaded: true) }
+        }
 
         func run(_ command: PageCommand, _ argument: Any?) async throws -> Any? {
             guard let owner else { return nil }
