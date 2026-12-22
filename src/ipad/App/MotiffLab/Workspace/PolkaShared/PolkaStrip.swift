@@ -164,7 +164,7 @@ struct PolkaStrip<Track: View>: View {
         Button(action: action.perform) {
             PolkaIcon(icon, size: PolkaMeasure.iconSmall).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .disabled(!enabled)
         .accessibilityLabel(action.title)
         .help(action.title)
@@ -182,7 +182,7 @@ struct PolkaStrip<Track: View>: View {
             .padding(.horizontal, PolkaSize.cuePaddingX)
             .frame(minHeight: PolkaSize.cueHeight)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaSize.cueRadius))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.cueRadius))
         .background(PolkaColor.paper, in: Capsule())
         .overlay { Capsule().strokeBorder(PolkaColor.playhead, lineWidth: PolkaSize.cueBorder) }
         .fixedSize()

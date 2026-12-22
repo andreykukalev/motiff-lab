@@ -74,7 +74,8 @@ struct PolkaRecordingScreen: View {
     /// what it offers (the way back of a segment taken off or an entry removed, a name for a mark just put).
     @ViewBuilder private var told: some View {
         if let shown = session.notice {
-            PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack, offer: session.offer)
+            PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack, offer: session.offer,
+                           read: session.noticeWait.setRead)
         }
     }
 }

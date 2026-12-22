@@ -56,7 +56,7 @@ struct PolkaRecordingZoomLine: View {
         Button(action: action) {
             PolkaIcon(icon, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaUnavailable(unavailable)
         .accessibilityLabel(name)
     }

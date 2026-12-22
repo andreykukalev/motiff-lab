@@ -95,7 +95,7 @@ struct PolkaLibraryGroupHeader: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.xs))
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.xs))
                 .accessibilityLabel(text.format("polkaLibrary.group.spoken", name, count))
                 .accessibilityValue(text[folded ? "polkaLibrary.group.folded" : "polkaLibrary.group.open"])
                 .accessibilityAddTraits(.isHeader)

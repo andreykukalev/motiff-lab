@@ -105,7 +105,7 @@ struct PolkaIntakePieceField: View {
             .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
             .contentShape(shape)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(text.format("polkaIntake.piece.spoken", title))
         .accessibilityHint(text["polkaIntake.piece.choose"])
         .accessibilityInputLabels([title])

@@ -1,17 +1,18 @@
 import SwiftUI
 
-/// The place a panel is about, in its row under the header (kit: «строка места 44»; canvas B-03, B-65): «о месте», the
-/// place's name (in the musician's hand for their own phrase) and its bars.
+/// The place a panel is about, in its row under the header (kit: «строка места 44»; «Весь холст в виде «Лист на
+/// пюпитре»», 21.12: no words «о месте»; canvas B-15): the place's name (in the musician's hand for their own phrase)
+/// and its bars. `note` is the footnote of what the panel lists, folded into an (i) at the row's end.
 struct PolkaPanelPlace: Equatable {
-    let about: String
     let name: String
     let handwritten: Bool
     let bars: String
+    var note: String?
 }
 
 /// A panel (kit rules, «Компоненты и состояния» and «Области»): `ground` under a `paper` header 60 high with its title in
-/// `title-panel`, the icon of what it holds and a close button of 44, the place's row of 44, the content and the
-/// buttons at its foot. In landscape it stands on the right, 376 wide, its left edge a `control-border` line; in portrait
+/// `title-panel`, the icon of what it holds as an outline (21.12: no black tile behind it; canvas B-147, B-148) and a
+/// close button of 44, the place's row of 44, the content and the buttons at its foot. In landscape it stands on the right, 376 wide, its left edge a `control-border` line; in portrait
 /// it rises from the bottom and its top edge has the line, with «Выше или ниже» in the header's `accessory` (P-02).
 /// Its width and height are the screen's to set; one panel at a time is the screen's rule too.
 struct PolkaPanel<Content: View, Accessory: View, Footer: View>: View {
@@ -61,10 +62,9 @@ struct PolkaPanel<Content: View, Accessory: View, Footer: View>: View {
     private var header: some View {
         HStack(spacing: PolkaSpace.md) {
             if let icon {
-                PolkaIcon(icon)
+                PolkaIcon(icon, size: PolkaMeasure.iconLarge)
                     .frame(width: PolkaSize.panelIconTile, height: PolkaSize.panelIconTile)
-                    .foregroundStyle(PolkaColor.paper)
-                    .background(PolkaColor.ink, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+                    .foregroundStyle(PolkaColor.ink)
             }
             Text(title).polkaText(PolkaType.titlePanel).foregroundStyle(PolkaColor.ink).lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
@@ -73,7 +73,7 @@ struct PolkaPanel<Content: View, Accessory: View, Footer: View>: View {
             Button(action: close.perform) {
                 PolkaIcon(.x, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
             }
-            .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaSize.touchMin / 2))
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
             .accessibilityLabel(close.title)
         }
         .padding(.leading, PolkaSpace.lg)
@@ -93,26 +93,32 @@ extension PolkaPanel where Accessory == EmptyView, Footer == EmptyView {
     }
 }
 
-/// The panel's row of the place: a swatch of the selected place (`band` between `edge` lines), «о месте», the name, the bars.
+/// The panel's row of the place: a swatch of the selected place (`band` between `edge` lines), the name, the bars, and
+/// the (i) of its footnote, whose words a touch shows under the row and VoiceOver reads with it.
 struct PolkaPanelPlaceRow: View {
     let place: PolkaPanelPlace
+    @State private var noteShown = false
 
     var body: some View {
-        HStack(spacing: PolkaSpace.sm) {
-            PolkaPlaceSwatch()
-            Text(place.about).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-            Text(place.name)
-                .polkaText(place.handwritten ? PolkaType.handPlace : PolkaType.label)
-                .foregroundStyle(place.handwritten ? PolkaColor.pencil : PolkaColor.ink)
-                .lineLimit(1)
-            Text(place.bars).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
-            Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: PolkaSpace.sm) {
+                PolkaPlaceSwatch()
+                Text(place.name)
+                    .polkaText(place.handwritten ? PolkaType.handPlace : PolkaType.label)
+                    .foregroundStyle(place.handwritten ? PolkaColor.pencil : PolkaColor.ink)
+                    .lineLimit(1)
+                Text(place.bars).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                Spacer(minLength: 0)
+                if let note = place.note { PolkaInfoButton(detail: note, shown: $noteShown) }
+            }
+            .frame(minHeight: PolkaSize.panelContext)
+            if noteShown, let note = place.note { PolkaInfoText(detail: note).padding(.bottom, PolkaSpace.sm) }
         }
         .padding(.horizontal, PolkaSpace.lg)
-        .frame(minHeight: PolkaSize.panelContext)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule() }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([place.name, place.bars, place.note ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 }
 

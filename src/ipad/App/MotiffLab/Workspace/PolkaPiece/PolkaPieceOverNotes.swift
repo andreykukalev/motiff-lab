@@ -28,7 +28,7 @@ struct PolkaPieceNotices: View {
                             action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
             }
             if let shown = session.notice {
-                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack)
+                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, read: session.noticeWait.setRead)
             } else if !session.ready, !session.soundFailed {
                 PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
             }

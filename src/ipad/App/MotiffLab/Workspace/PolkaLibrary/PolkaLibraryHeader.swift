@@ -100,7 +100,7 @@ struct PolkaLibraryCheckbox: View {
             .padding(.horizontal, PolkaSpace.sm)
             .frame(minHeight: PolkaSize.touchMin)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaSelected(isOn)
     }
 }
