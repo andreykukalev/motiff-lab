@@ -50,10 +50,6 @@
   "place-ring-border": { "$type": "dimension", "$value": "3px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): кольцо ручки белое, рамка edge 3 pt" },
   "lead-bar-edge": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): такт до места: пунктирный край edge 2 pt" },
   "lead-bar-stripe": { "$type": "dimension", "$value": "6px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12): такт до места заштрихован латунью; полосы по 6, как прежняя штриховка записи (B-145)" },
-  "strip-track": { "$type": "dimension", "$value": "16px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: дорожка 16" },
-  "strip-place-border": { "$type": "dimension", "$value": "1.5px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: место латунью с рамкой edge 1.5" },
-  "strip-viewport-border": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: окно видимого, рамка ink 2" },
-  "strip-viewport-radius": { "$type": "dimension", "$value": "7px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: окно видимого, скругление 7" },
   "phrase-sign": { "$type": "dimension", "$value": "28px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: плашка 28, зона 44" },
   "phrase-sign-radius": { "$type": "dimension", "$value": "7px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: скругление 7" },
   "phrase-sign-border": { "$type": "dimension", "$value": "1.5px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: рамка pencil 1.5" },
@@ -75,6 +71,15 @@
   "wave-loupe-width": { "$type": "dimension", "$value": "360px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем" },
   "wave-loupe-height": { "$type": "dimension", "$value": "160px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем" },
   "wave-loupe-second": { "$type": "dimension", "$value": "150px", "$source": "canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)" },
-  "strip-before-pupitr": { "$type": "dimension", "$value": "48px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12): светлая полоса в две строки, 48. Ревизия 52 дала size.strip 96 раскрытой полосе; эта мера держит прежнюю полосу до её этапа («Лист на пюпитре», полоса 32/96) и уходит с ней" },
-  "shelf-speed-value-width": { "$type": "dimension", "$value": "88px", "$source": "canvas PS-01, PS-02: число скорости между − и + одной ширины при любом значении (по «150 %» стилем speed-value), чтобы середина полки не сдвигалась (бриф 6.8.4 п. 13)" }
+  "shelf-speed-value-width": { "$type": "dimension", "$value": "88px", "$source": "canvas PS-01, PS-02: число скорости между − и + одной ширины при любом значении (по «150 %» стилем speed-value), чтобы середина полки не сдвигалась (бриф 6.8.4 п. 13)" },
+  "strip-phrase-line": { "$type": "dimension", "$value": "3px", "$source": "canvas PS-01: отрезок своей фразы в тонкой полосе, линия pencil 3 со скруглёнными концами" },
+  "strip-place-line": { "$type": "dimension", "$value": "6px", "$source": "kit rules, «Лист на пюпитре»: в полосе в покое выбранное место линией edge 6; окно видимого той же высоты (PS-01)" },
+  "strip-mark": { "$type": "dimension", "$value": "12px", "$source": "canvas PS-01, PS-03: черта курсора в тонкой полосе и риска в конце линии пьесы, 12 высотой" },
+  "strip-number": { "$type": "dimension", "$value": "18px", "$source": "kit rules, «Лист на пюпитре»: номера своих фраз в тонкой полосе, Caveat 18" },
+  "strip-cell": { "$type": "dimension", "$value": "40px", "$source": "kit rules, «Лист на пюпитре»: раскрытая полоса, ячейки фраз высотой 40" },
+  "strip-cell-number": { "$type": "dimension", "$value": "22px", "$source": "canvas PS-03: номер фразы в ячейке раскрытой полосы, Caveat 22" },
+  "strip-cell-chosen": { "$type": "dimension", "$value": "2.5px", "$source": "canvas PS-03: ячейка выбранного места в раскрытой полосе, рамка edge 2.5" },
+  "strip-wave-step": { "$type": "dimension", "$value": "3px", "$source": "canvas R-01: тонкая линия волны в полосе записи, столбики через 3" },
+  "strip-wave-bar": { "$type": "dimension", "$value": "1.4px", "$source": "canvas R-01: тонкая линия волны в полосе записи, столбик 1.4 шириной" },
+  "strip-closes": { "$type": "duration", "$value": "3000ms", "$source": "kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний" }
 }

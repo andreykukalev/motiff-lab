@@ -101,6 +101,19 @@ final class PolkaLibraryRulesTests: XCTestCase {
         XCTAssertEqual(PolkaLibraryFactsWords.spokenKey(entry: piece, card: card, text: russian), "ля минор · 3/8")
     }
 
+    /// Andrei's answer 7 of 21.12: the key, metre and tempo left the piece screen's top line for «Сведения о пьесе».
+    func testTheDetailsSayTheKeyMetreAndTempoAsTheCardDoes() throws {
+        var card = try XCTUnwrap(PolkaPieceCard(answer: answer))
+        XCTAssertEqual(PolkaLibraryFactsWords.music(card, text: russian), "≈ ля минор · 3/8 · ♩ = 72")
+        XCTAssertEqual(PolkaLibraryFactsWords.music(card, spoken: true, text: russian), "предположительно ля минор · 3/8 · ♩ = 72")
+        card.keyInferred = false
+        card.tempo = nil
+        XCTAssertEqual(PolkaLibraryFactsWords.music(card, text: russian), "ля минор · 3/8")
+        XCTAssertNil(PolkaLibraryFactsWords.music(nil, text: russian), "its card not read yet")
+        let bare = try XCTUnwrap(PolkaPieceCard(answer: #"{"card": {"key": null, "meter": null, "tempo": null, "stopped": null}}"#))
+        XCTAssertNil(PolkaLibraryFactsWords.music(bare, text: russian))
+    }
+
     /// E-polka-library-1, Andrei's answer 4 of 18.12: a piece that is only its recording says where the musician stopped
     /// in it, as this iPad keeps it («3:12 записи», kit), or that it was never opened; no place is made up; its key line
     /// says it has no notes.

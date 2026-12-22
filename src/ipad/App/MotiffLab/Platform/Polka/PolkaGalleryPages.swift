@@ -54,7 +54,7 @@ struct PolkaGalleryAnswerAction: View {
 
 struct PolkaGalleryPanels: View {
     /// The panel's height on the canvas: the screen less the top bar, the strip and the shelf (B-03, B-65).
-    private let height = PolkaSize.screenLandscape.height - PolkaSize.topbar - PolkaMeasure.stripBeforePupitr - PolkaSize.shelf
+    private let height = PolkaSize.screenLandscape.height - PolkaSize.topbar - PolkaSize.stripRest - PolkaSize.shelf
     private let place = PolkaPanelPlace(about: "о месте", name: "Тема", handwritten: true, bars: "такты 1–8")
 
     var body: some View {

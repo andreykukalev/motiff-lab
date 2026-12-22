@@ -13,6 +13,9 @@ extension PolkaPieceSession {
         await player.load(piece: piece.id, key: piece.own?.id)
         applyModel()
         await resume()
+        // The piece opened: with own phrases the strip is open, for «Продолжить с фразы N» and «С начала», which the
+        // phrases' stage puts there (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12).
+        if !ownPhrases.isEmpty { strip.take(.pieceOpened) }
     }
 
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece

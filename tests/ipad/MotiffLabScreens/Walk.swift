@@ -273,7 +273,8 @@ final class Walk {
     }
 
     /// The walk's piece with notes and a recording (`-ml-screens-materials`: «Пьеса с записью», RecordingSeed) opened
-    /// from the library on its notes, the materials button in its top bar.
+    /// from the library on its notes; its recording is a row of «Ещё» there (the top bar names a source only while one
+    /// that is not the main one is open, Andrei's answer 7 of 21.12).
     func openNotesWithRecording() throws {
         let line = button(beginning: "Пьеса с записью")
         if !line.waitForExistence(timeout: 20) {
@@ -284,14 +285,27 @@ final class Walk {
         try press(line, "the piece's line in the library", timeout: 10)
         try need(element(id: "ml-notes"), "the notes", timeout: 30)
         try until("the notes drawn", timeout: 30) { $0.screen == "score" && $0.ready }
-        try need(element(id: "ml-materials"), "the materials button", timeout: 10)
+        try need(button("Ещё: пьеса и настройки"), "«Ещё», where the piece's sources are", timeout: 10)
     }
 
-    /// A recording of the piece chosen in the materials' menu, until its screen is there with its sound ready.
+    /// A recording of the piece chosen among its sources in the notes' «Ещё», until its screen is there with its sound
+    /// ready.
     func chooseRecording() throws {
-        try press(element(id: "ml-materials"), "the materials button")
-        try press(element(id: "ml-materials-recording"), "the recording in the materials' menu")
+        try press(button("Ещё: пьеса и настройки"), "«Ещё»")
+        try press(element(id: "ml-materials-recording"), "the recording among the sources in «Ещё»")
         try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
+    }
+
+    /// «Следующая страница» or «Предыдущая страница»: they stand in the open whole-piece strip (Andrei's answer 6 of
+    /// 21.12), so the thin strip is touched open first when it is not.
+    func pageTurn(next: Bool = true) throws -> XCUIElement {
+        let name = next ? "Следующая страница" : "Предыдущая страница"
+        let turn = button(name)
+        if !turn.exists {
+            try press(element(id: "ml-strip"), "the thin strip, which opens by a touch")
+            try need(turn, "«\(name)» in the open strip")
+        }
+        return turn
     }
 
     /// The first row of the recording's wave, «Запись с 0:00 по …» (as long as the screen's shape makes a row).

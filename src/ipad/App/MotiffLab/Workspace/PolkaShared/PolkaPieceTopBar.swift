@@ -1,14 +1,16 @@
 import SwiftUI
 
-/// The piece screen's top bar (kit rules, «Области»: 52 high; canvas B-01, B-62, P-01): «Библиотека» back, the piece's
-/// title in `title-page` and what is known of it beside it in `caption`, `text-muted`, in the middle of the room between
-/// the back button and the controls, on `paper` over a `hair` line. The controls at its end are the later stages' (the
-/// notes' source, the pencil, «Ещё»): `trailing` holds them. A recording's screen says so before the title (`badge`,
-/// «Запись» in `paper` on an `ink` plate, canvas B-10, B-145; as the kit's current letter of the index, so the dark
-/// theme turns it light on the dark page, the stage 2 screens check S12), in the middle with it.
+/// The piece screen's top bar (kit rules, «Лист на пюпитре»: «назад (значок), название, «ещё»»; canvas PS-01, P-01,
+/// R-01; `topbar` high): the way back as an icon, named for VoiceOver and a pointer; the piece's title in `title-page`
+/// in the middle of the room between the back button and the controls, on `paper` over a `hair` line; and the controls
+/// at its end (`trailing`: «Ещё», on a recording of a piece with notes the source before it; the pencil comes with the
+/// phrases' stage). Nothing else of the piece stands here: its composer, key, metre and tempo are in «Сведения о
+/// пьесе» (Andrei's answer 7 of 21.12). A title longer than its room is cut, the title alone and never a control's
+/// name, whole for VoiceOver and a pointer (E-pupitr-top-1). A recording's screen says so before the title (`badge`,
+/// «Запись» in `paper` on an `ink` plate, as the kit's current letter of the index, so the dark theme turns it light on
+/// the dark page), in the middle with it.
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
-    let subtitle: String?
     var badge: String?
     let back: PolkaAction
     @ViewBuilder let trailing: Trailing
@@ -16,31 +18,26 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     var body: some View {
         HStack(spacing: PolkaSpace.xs) {
             Button(action: back.perform) {
-                HStack(spacing: PolkaSpace.xxs) {
-                    PolkaIcon(.left, size: PolkaMeasure.iconLarge)
-                    Text(back.title).polkaText(PolkaType.label)
-                }
-                .padding(.trailing, PolkaSpace.sm)
-                .frame(minHeight: PolkaSize.touchMin)
+                PolkaIcon(.left, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
             }
-            .buttonStyle(PolkaPressStyle(surface: .paper))
+            .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+            .accessibilityLabel(back.title)
+            .help(back.title)
             HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
                 if let badge {
                     Text(badge).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.paper).lineLimit(1)
+                        .fixedSize()
                         .padding(.horizontal, PolkaSpace.sm)
                         .padding(.vertical, PolkaSpace.xs)
                         .background(PolkaColor.ink, in: RoundedRectangle(cornerRadius: PolkaRadius.xs))
                 }
                 Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
-                if let subtitle {
-                    Text(PolkaTempoMark.line(subtitle, PolkaType.caption)).polkaText(PolkaType.caption)
-                        .foregroundStyle(PolkaColor.textMuted).lineLimit(1)
-                }
             }
             .padding(.horizontal, PolkaSpace.sm)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
+            .help(title)
             trailing
         }
         .foregroundStyle(PolkaColor.ink)

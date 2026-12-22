@@ -222,8 +222,9 @@ test("the kit's components and the screens built of them take every value from t
 
 // The kit of 21 December, revision 52 (kit rules, «Лист на пюпитре» and «Весь холст в виде «Лист на пюпитре»»): the light
 // shelf's sizes and its colour, which names the paper and so takes the paper's dark value («та же полка ночью»); the
-// place's fill at 0.12; the open strip's height, the strip of before it a measure until the strip's own stage; and a
-// part of a size that names a colour (the cue's border) is that colour's variable on the page, which follows the theme.
+// place's fill at 0.12; the open strip's height, the strip's drawing by the canvas (PS-01, PS-03) and the time it closes
+// after as measures; and a part of a size that names a colour (the cue's border) is that colour's variable on the page,
+// which follows the theme.
 test("the light shelf, the place's fill and the cue of revision 52 are the kit's tokens, an alias dark as its target", () => {
     const swift = read(SWIFT_TOKENS);
     const css = read(CSS);
@@ -236,7 +237,13 @@ test("the light shelf, the place's fill and the cue of revision 52 are the kit's
     assert.match(swift, /static let stripRest: CGFloat = 32\n/);
     assert.match(swift, /static let play: CGFloat = 76\n/);
     assert.match(swift, /static let reach: CGFloat = 64\n/);
-    assert.match(read(SWIFT_MEASURES), /static let stripBeforePupitr: CGFloat = 48\n/);
+    const measures = read(SWIFT_MEASURES);
+    assert.doesNotMatch(measures, /stripBeforePupitr|stripTrack\b|stripViewport/, "the strip of before «Лист на пюпитре» is gone");
+    assert.match(measures, /static let stripPhraseLine: CGFloat = 3\n/);
+    assert.match(measures, /static let stripPlaceLine: CGFloat = 6\n/);
+    assert.match(measures, /static let stripNumber: CGFloat = 18\n/);
+    assert.match(measures, /static let stripCell: CGFloat = 40\n/);
+    assert.match(measures, /static let stripCloses: TimeInterval = 3\n/);
     assert.match(swift, /static let cueHeight: CGFloat = 44\n {4}static let cueRadius: CGFloat = 22\n {4}static let cueBorder: CGFloat = 2\n {4}static let cueMarkWidth: CGFloat = 3\n/);
     assert.doesNotMatch(swift, /cueBorderColor|cueMarkColor/, "the cue's colour is color.playhead, read by its own name");
     assert.match(light, /--polka-color-shelf: #FFFFFF;/);

@@ -4,7 +4,7 @@ import WebKit
 /// The notes at the width the screen leaves them (kit rules, «Без открытой панели ноты занимают всю ширину»): the score's
 /// one web view (ScoreController), shown with the piece as it opens and again when the theme changes, never engraved
 /// again for a mark. For VoiceOver (kit rules, «Ручки места не лежат внутри картинки нот: для VoiceOver картинка нот одна,
-/// ручки и такты отдельные элементы») the notes are one element, «Ноты», whose actions do what the gestures do; the bars
+/// ручки и такты отдельные элементы») the notes are one element, «Ноты», its value the pages in view, whose actions do what the gestures do; the bars
 /// in view are elements of their own over their bars, each chosen or made the sound's start by its actions; the place's two
 /// edges stand over their handles, adjustable a bar at a time; the sound's cursor over its line is adjustable too. Under a recording
 /// of the piece (`spoken` false) none of these elements is built: the notes are not on the screen.
@@ -55,6 +55,8 @@ struct PolkaPieceNotes: View {
                 .allowsHitTesting(false)
                 .accessibilityElement()
                 .accessibilityLabel(text["polkaPiece.notes"])
+                // The pages in view: said here and in the open strip (Andrei's answer 6 of 21.12).
+                .accessibilityValue(score.pages.count > 0 ? session.pagesInView : "")
                 .accessibilityHint(text["polkaPiece.notes.hint"])
                 .accessibilityIdentifier("ml-notes")
                 .accessibilityAction(named: text["pageView.next"]) { session.turn(1) }

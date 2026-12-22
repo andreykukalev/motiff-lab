@@ -63,7 +63,8 @@ final class PolkaRecordingUITests: XCTestCase {
         // The arrows go between the saved segments (Andrei's answer 4 of 21.12): there with none saved, and say so.
         try walk.need(walk.button("Предыдущий отрезок"), "the arrow to the saved segment before")
         try walk.need(walk.button("Следующий отрезок"), "the arrow to the next saved segment")
-        XCTAssertFalse(walk.element(id: "ml-strip").exists, "no whole-piece strip on a recording")
+        let strip = try walk.need(walk.element(id: "ml-strip"), "the whole recording's strip, thin (R-01)")
+        XCTAssertEqual(strip.label, "Вся запись")
         try walk.until("the wave drawn", timeout: 30) { $0.on("wave") && ($0.int("length") ?? 0) > 0 }
         try walk.need(walk.said("Слушать можно с любого места"), "the line under the wave")
         XCTAssertFalse(walk.button(beginning: "Повтор").isEnabled, "«Повтор» waits for a whole segment")
@@ -225,8 +226,9 @@ final class PolkaRecordingUITests: XCTestCase {
 
     // MARK: - Notes and a recording in one piece
 
-    /// B-10: from the notes to the piece's recording by the materials button, back by «К нотам» and by the menu, the
-    /// notes where they were each time.
+    /// B-10: from the notes to the piece's recording by its row in «Ещё», back by «К нотам» and by the top bar's source
+    /// picker, which stands there only while a source that is not the main one is open (Andrei's answer 7 of 21.12),
+    /// the notes where they were each time.
     private func switchViews(_ orientation: UIDeviceOrientation) throws {
         XCUIDevice.shared.orientation = orientation
         defer { XCUIDevice.shared.orientation = .portrait }
@@ -236,6 +238,7 @@ final class PolkaRecordingUITests: XCTestCase {
         do {
             try walk.openNotesWithRecording()
             let notes = try walk.until("the notes' place") { $0.screen == "score" && $0.ready }
+            XCTAssertFalse(walk.element(id: "ml-materials").exists, "no source picker in the top bar while the notes, the main source, are open")
             walk.shot("materials-notes")
 
             try walk.chooseRecording()

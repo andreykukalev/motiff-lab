@@ -3,7 +3,9 @@ import SwiftUI
 /// The piece screen's one layout (kit rules, «Области» and «Платформа и экран»; canvas B-01, B-62, B-145, P-01, P-02),
 /// whatever the piece shows, its notes (PolkaPieceScreen) or its recording (PolkaRecordingScreen): the top bar, the
 /// content at the width the panel leaves, the whole-piece strip where there is one, and the shelf; the panel beside
-/// the content in landscape, under it in portrait. A screen's notice stands over the foot of its content
+/// the content in landscape, under it in portrait. The strip has the room of the thin one (`strip-rest`) and is laid
+/// over the screen's foot above the shelf, so the open one grows up over the content, which keeps its size
+/// (PolkaStrip). A screen's notice stands over the foot of its content
 /// (PolkaPieceOverFoot), laid there by the screen. One layout for both orientations, so the
 /// content's view stays the same view through a turn of the iPad. What floats over (the dialogs) stands over the whole
 /// screen, which alone ignores the keyboard, so a dialog with a field moves into the room the keyboard leaves and the
@@ -69,7 +71,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     private var screen: some View {
         GeometryReader { proxy in
             let wide = proxy.size.width > proxy.size.height
-            let around = PolkaSize.topbar + (hasStrip ? PolkaMeasure.stripBeforePupitr : 0) + shelfHeight
+            let around = PolkaSize.topbar + (hasStrip ? PolkaSize.stripRest : 0) + shelfHeight
             let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - (bare ? 0 : around), 0))
             let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: line)
             let open = panelOpen && !bare
@@ -84,10 +86,13 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                 .frame(height: room.height)
                 .clipped()
                 if !alone {
-                    if hasStrip { strip() }
+                    if hasStrip { Color.clear.frame(height: PolkaSize.stripRest) }
                     shelf(wide)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shelfHeight = $0 }
                 }
+            }
+            .overlay(alignment: .bottom) {
+                if hasStrip, !alone { strip().padding(.bottom, shelfHeight) }
             }
             // Covered, the content stays under the top bar's place, which is not built.
             .padding(.top, covered && !bare ? PolkaSize.topbar : 0)
@@ -104,6 +109,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 /// what stands in that corner over the content and must not hide them (the place's popover).
 struct PolkaPieceOverFoot<Content: View>: View {
     var inset: CGFloat = 0
+    /// How far over the foot they stand: over the open strip, which lies on the content's foot.
+    var lift: CGFloat = 0
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -114,7 +121,7 @@ struct PolkaPieceOverFoot<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, PolkaSpace.md)
         .padding(.leading, inset)
-        .padding(.bottom, PolkaSpace.sm)
+        .padding(.bottom, PolkaSpace.sm + lift)
     }
 }
 

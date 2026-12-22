@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// «Сведения о пьесе» (brief 4.1.7; canvas B-61): the piece's title, with «Вернуть из файла» while it is not what the file
-/// says and what the file says under it; its composer, with the library's composers that hold what is typed; its tags as
+/// says and what the file says under it; its composer, with the library's composers that hold what is typed; what
+/// music-core read of its music, the key, metre and tempo of its card, only said (Andrei's answer 7 of 21.12); its tags as
 /// chips, each taken off by its cross, a new one typed with the library's tags that hold it (how many pieces each has) and
 /// the typed one as a new tag; the playlists it is on, ticked, and «Новый плейлист». «Сохранить сведения» (answer 3 of
 /// 18.12) writes them through the kept paths (`PieceDetailsFile.save`, the title kept only when it is not the file's
@@ -31,6 +32,7 @@ struct PolkaLibraryDetails: View {
     @State private var saving = false
     @State private var problem: String?
     @FocusState private var focus: Field?
+    @EnvironmentObject private var facts: PolkaLibraryFacts
     /// The piece the app carries this one is a copy of, for its edition and licence.
     private let starter: StarterPiece?
 
@@ -63,6 +65,7 @@ struct PolkaLibraryDetails: View {
             VStack(alignment: .leading, spacing: PolkaSpace.lg) {
                 titleField
                 composerField
+                musicLine
                 PolkaLibraryTagsField(tags: $tags, typed: $newTag, library: library, text: text)
                 playlistsList
                 if let source = starter?.source { PolkaLibraryEdition(source: source, text: text) }
@@ -119,6 +122,18 @@ struct PolkaLibraryDetails: View {
                 PolkaLibrarySuggestions(rows: LibraryShelf.composerSuggestions(composer, library.composers).map { name in
                     PolkaLibrarySuggestion(icon: .user, title: name, detail: nil) { composer = name }
                 })
+            }
+        }
+    }
+
+    /// The key, metre and tempo as the piece's card says them, the key the app assumed marked as on the card.
+    @ViewBuilder private var musicLine: some View {
+        let card = facts.cards[entry.url]
+        if let words = PolkaLibraryFactsWords.music(card, text: text) {
+            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+                caption("polkaLibrary.details.music")
+                Text(PolkaTempoMark.line(words, PolkaType.body)).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+                    .accessibilityLabel(PolkaLibraryFactsWords.music(card, spoken: true, text: text) ?? words)
             }
         }
     }

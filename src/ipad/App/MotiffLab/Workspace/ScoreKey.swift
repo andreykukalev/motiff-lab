@@ -62,9 +62,6 @@ final class KeyViewModel: ObservableObject {
         guard let answer, answer.semitones == shown else { return nil }
         return answer.shown?.name
     }
-
-    /// The name of the written key, once read (the same for every key shown); nil before, and where the piece states none.
-    var originalName: String? { answer?.original?.name }
 }
 
 /// ScoreController's part of «Другая тональность»: the key read, and the one rule for notes that are not the written ones.
