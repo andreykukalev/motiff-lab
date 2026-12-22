@@ -56,6 +56,7 @@ const ALLOWED = new Map([
     ["polkaPiece.metronome.clickBars.unit.one", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars.unit.few", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars.unit.many", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.takes.click", "the metronome's own sound, not a mouse's word: the brief's words (4.9.6; canvas B-48)"],
 ]);
 
 const breaks = (language, text) =>

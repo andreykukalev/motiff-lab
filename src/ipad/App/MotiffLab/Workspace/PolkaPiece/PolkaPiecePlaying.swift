@@ -121,8 +121,9 @@ extension PolkaPieceSession {
     /// The own phrase after or before the place (the cursor, with no place) becomes the place, a new place as any other,
     /// so the cursor goes to its start and the notes go to it (`ScoreController.select`); with no own phrases the notice
     /// says «Своих фраз нет», at the last or the first one that it is so. Where the arrow goes is music-core's rule
-    /// (`phrases.neighbour`, Andrei's answer 2 of 21.12): by parts only while the place is a part. Changes the place, or
-    /// shows a notice.
+    /// (`phrases.neighbour`, Andrei's answer 2 of 21.12): by parts only while the place is a part. While the notes are
+    /// hidden, or open after a try, the phrase arrives with its notes hidden (`PolkaHiddenNotes.carries`). Changes the
+    /// place, or shows a notice.
     private func chooseNeighbour(after: Bool) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         guard !ownPhrases.isEmpty, let piece = score.piece else {
@@ -136,7 +137,10 @@ extension PolkaPieceSession {
                 show(PolkaSessionNotice(text: text[after ? "polkaPiece.lastPhrase" : "polkaPiece.firstPhrase"]))
                 return
             }
+            // The neighbouring own phrase arrives with its notes hidden while the notes are (brief 4.9.5).
+            hiding.carries = hiding.closed.span != nil
             await score.select(.span(next))
+            hiding.carries = false
         }
     }
 

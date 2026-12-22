@@ -18,7 +18,11 @@ screen of today is [polka-piece](polka-piece.md), the library [polka-library](po
   `close(selection, hands:)` (`PlayerHands`), `setHands`, `show(part)` (notes by id, a hand, the roll), `open`, `end`;
   the hands as music-core's `roll` gives them (`readClosedNotes`), so one hand closed is what the right hand's play
   plays; `changed` tells the page's `closed` and the roll's `hidden`; `sendClosedNow` after each render. Never saved,
-  never in undo. Tests: `ClosedNotesTests`.
+  never in undo. Since 2.0 stage 3: `move` (the shelf's arrow takes the closing to the neighbouring own phrase, the
+  same hands, its notes' hands from the piece's notes read once, no frame of another hand), `differs` with
+  `toggleDiffers` (the bars marked «сыграл иначе» while open after a try, gone with the next try) and what the page
+  is sent of them (`differsArgument`; `ScoreController.sendClosedNow`, `postClosed`). Offered by `PolkaHiddenNotes`
+  ([polka-piece](polka-piece.md)). Tests: `ClosedNotesTests`.
 - `SelectionNext.swift`: «Дальше»'s steps, a typed `Move`, by the selection's own length or by phrases, clamped at the
   piece's end, `startPhrase` for «С фразы N», and `ScoreController.select(_:)`, which selects and reveals. The piece
   screen's arrows to the neighbouring own phrases use `select(_:)` (`PolkaPiecePlaying`); `steps` stays as the kept layer
