@@ -147,10 +147,17 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `ink.add` | piece |  |
 | `ink.clear` | piece |  |
 | `ink.remove` | piece |  |
+| `labels` | piece | OpenFirst |
+| `labels.edit` | piece |  |
 | `language` | piece | Showing |
 | `largerNotes` | piece | OpenFirst |
 | `largerNotes.set` | piece |  |
 | `library.confirm` | piece0 |  |
+| `library.labels` | piece0 |  |
+| `library.labels.edit` | piece0 |  |
+| `library.labels.next` | piece0 |  |
+| `library.labels.places` | piece0 |  |
+| `library.labels.search` | piece0 |  |
 | `library.link` | piece0 |  |
 | `library.linked` | piece0 |  |
 | `library.plan` | piece0 |  |
@@ -195,6 +202,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `project.card` | piece0 |  |
 | `project.drafts` | piece0 |  |
 | `project.join` | piece0 |  |
+| `project.labels` | piece0 |  |
 | `project.metadata` | piece0, piece, pdf, recording |  |
 | `project.online` | piece0 |  |
 | `project.pulled` | piece0 |  |
@@ -266,6 +274,15 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 - phrases.reattach is removed with the phrase anchors; it answers unknownCall. idea.keep, ideas and resume.* no longer answer "anchor".
 - understand answers "phrase" (the fact `phrase.close.N`, how it ends, when the selection is one of the musician's phrases; else empty) in place of "sentence". The facts `structure.phrases` and `melody.phrases` cite the musician's boundaries and are left out with none. dna's form, closes, ideas and motifs are read over the musician's phrases and are empty with none; The assistant is given nothing of the musician's phrases (0043, section 5; Andrei's answer 4 of 2026-12-22): assistant.digest and assistant.context answer the same with phrases set as without, with no "phrase" items and no form or close read over them.
 - project answers "projectFile" 25.
+
+Added within 18 (version 2.0, «Лист на пюпитре» PR 7 «Метки приёмов», decision record [0044](architecture/adr/0044-place-labels.md); `OpenPiece.Labels`, `LabelsRequest`, `Answer.Labels`, `Projects/PlaceLabels`, `Projects/LabelCatalogue`), as no build has shipped 18. A label is the musician's word on a place; two names are one label when they differ only by case or by ё and е.
+
+- labels (on the open piece, opening its notes first) answers {"places": [{"onset", "end", "firstBar", "lastBar", "name" (the musician's name of the phrase or part that is exactly this place, or null), "labels": [{"name", "at"}], "draft" (false until drafts belong to places)}], "state": [{"onset", "end", "name", "at"}] (what the project keeps)}. The labels of one place are the entry with its span.
+- labels.edit takes one of: "add" {"place": {"onset", "end"}, "name"} (a new name or an existing one, which keeps its first spelling; already there changes nothing), "remove" {"place", "name"}, "rename" {"from", "to"} (in this piece; onto a name that exists the two become one), "delete" (a name, from every place of this piece), or "restore" (a "state" or "previous") with "expected" (refused `unavailable` when the labels have changed since): Undo and Redo. It answers as labels with "previous", the state before. A blank name and a place outside the piece are `badRequest`.
+- project.labels (no piece) takes {"file"} (a project file's text) and answers as labels: a piece's places with their bars, without opening it on the screen.
+- project.summary answers "labels" (as "state") when the piece has any.
+- The catalogue (no piece) is worked out from "pieces": [{"project" (the app's key of the piece), "labels" (its "state")}], in the library's order; nothing is stored. library.labels answers {"labels": [{"name", "places" (the number of places, the only count)}] (most places first, then by name), "recent" (the names, last used first)}. library.labels.search takes "typed" and answers {"found" (names containing it, those starting with it first; all, last used first, when it is blank), "create" (the cleaned name when no label has it, else null)}. library.labels.places takes "label" and "order" ("pieces", the library's order and each piece's bars, or "date", the latest first) and answers {"name", "places": [{"project", "onset", "end", "at"}]}. library.labels.next takes "label", "order" and "from" {"project", "onset", "end"} and answers {"next": {"project", "onset", "end", "at", "otherPiece"} or null}: the place after that one, none after the last; from a place that no longer has the label, by pieces, the first after where it stood.
+- library.labels.edit (no piece) takes {"files": [{"key", "file" (the project file's text), "restore" and "expected" for Undo}], "rename" {"from", "to"} or "delete" (a name), "language"} and answers {"files": [{"key", "file", "state", "previous"}]}, only the files it changed. All or nothing: a file that cannot be read is `badRequest`, one of a later build `readOnly`, and an Undo whose file no longer has the labels the step left `unavailable`; then no file is answered.
 
 Also within 18 (version 2.0, stage 3 «Инструменты и метроном»; brief 4.4.8 and 7.9, canvas B-44; `Playback/ClickPattern`, `ClickRequest`): the metronome's click pattern, two calls added, nothing saved. A request names the pattern: "what" ("beat", the default: every beat; "halves", "thirds", "quarters", the beat cut in parts; "first", only the bar's first beat; "between", only the «и» between the beats; anything else `badRequest`) and, for bars of silence, "clickBars" and "silentBars" (each 1 to 16, or neither sent; else `badRequest`). A place's level is a number: 0 silent, 1 a part of a beat, 2 a beat, 3 the bar's first beat. "cycle" says which bars click, in turn and round again (`[true]` with no silence); whoever sounds the clicks counts the bars from where the clicks start. metronome.clicks (`piece0`) takes "beats" (1 to 12, required) and answers a bar for the metronome clicking on its own: {"parts" (the places to a beat), "levels" (each place of the bar, evenly spaced), "cycle"}. playback.clicks (`piece`, `Showing`) answers the pattern over the bars the piece plays, for the engine clicking with the notes: {"at" (ticks, in order), "levels", "starts" (whether a full bar starts there; never in a pickup), "cycle"}; a bar is cut in the beat its meter counts, the dotted quarter in 6/8 and the other compound meters of eighths, and a pickup's places fall where its full bar's last ones do. playback's "beats" stay as they were (a selection snaps to them).
 

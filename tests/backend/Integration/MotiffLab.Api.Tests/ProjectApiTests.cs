@@ -99,6 +99,21 @@ public sealed class ProjectApiTests : IClassFixture<ProjectApiTests.Api>
         Assert.Equal(("p_round", "minuet.musicxml"), (row.Id, row.FileName));
     }
 
+    /// <summary>The labels of приёмы go between the devices with the piece's file (project file 25, decision record 0044): the API keeps the file as it is.</summary>
+    [Fact]
+    public async Task A_piece_saved_online_comes_back_with_its_labels()
+    {
+        HttpClient client = Client(Player());
+        PlaceLabel[] labels = [new(new MusicCore.Time.TickSpan(new MusicCore.Time.Tick(1920), 3840), "перелёт левой", s_created)];
+        byte[] file = ProjectFile.Write(Project.Create("p_labels", "minuet.musicxml", Encoding.UTF8.GetBytes("<score-partwise/>"), s_created) with { Labels = labels });
+
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync("/projects/p_labels", Json(file))).StatusCode);
+        byte[] read = await client.GetByteArrayAsync("/projects/p_labels");
+
+        Assert.Equal(file, read);
+        Assert.Equal(labels, ProjectFile.Read(read).Labels);
+    }
+
     [Fact]
     public async Task One_players_projects_are_invisible_to_another()
     {

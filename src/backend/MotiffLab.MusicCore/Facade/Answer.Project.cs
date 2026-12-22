@@ -58,6 +58,13 @@ internal static partial class Answer
             json.WriteBoolean("guitar", true);
         }
 
+        // Within contract 18 (decision record 0044): the labels of приёмы on the piece's places, for the library's catalogue;
+        // left out when it has none.
+        if (project.Labels.Count > 0)
+        {
+            LabelState(json, "labels", project.Labels);
+        }
+
         // Within contract 12 (version 0.3): the originals and where their bytes are, for the iPad's badges.
         Originals(json, project);
         // Within contract 12 (version 0.4): where a piece made with «Пьесы в файле» is in its collection.
@@ -87,6 +94,13 @@ internal static partial class Answer
             JsonWrite.Numbers(json, "documentPages", pages.Starts.Select(static start => start.Value));
         }
 
+        Latest(json, project);
+        json.WriteEndObject();
+    }
+
+    /// <summary>"latest": the resume point worked from last, or null.</summary>
+    private static void Latest(Utf8JsonWriter json, Project project)
+    {
         if (project.RecentResumePoints.FirstOrDefault() is { } latest)
         {
             json.WriteStartObject("latest");
@@ -104,8 +118,6 @@ internal static partial class Answer
         {
             json.WriteNull("latest");
         }
-
-        json.WriteEndObject();
     }
 
     public static void Marks(Utf8JsonWriter json, Marks marks, MeterMap meter)

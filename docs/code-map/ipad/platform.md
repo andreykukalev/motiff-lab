@@ -47,7 +47,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `ProjectFileCache`, the projects' folder, `save`, `discard` and `keep` (an open piece being deleted: no save writes
   its file from then on, until kept), `saveNew`, `newURL(for:)` (the one naming of a new project file, by
   the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (`isCopy(of:bytes:)`, a piece the app carries as it gave it, v1.17; since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
-  `opened`). `Before20Copies.swift` (2.0, Andrei's answer 3 of 22.12): each project file a build before 2.0 wrote
+  `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `LabelFiles.swift` (2.0 PR 7, decision record 0044):
+  `PlaceLabelEntry`, a label as music-core answers it; `LabelFiles.apply(_:to:open:language:write:)`, a label renamed or
+  deleted in every piece file as one step (music-core's `library.labels.edit` changes them all, the files are written
+  by `PieceDetailsFile.write`, and a failed write puts the written ones back; the piece on the screen takes
+  `labels.edit` and the app's save), and `undo(_:open:language:write:)` with the `Step` it returned (its `restoring`
+  is the redo). No screen calls it yet (PR 8). `Before20Copies.swift` (2.0, Andrei's answer 3 of 22.12): each project file a build before 2.0 wrote
   (version 24 or earlier, read from the file's head) copied once to the projects folder's "Before 2.0" before 2.0 can
   save it (`keepAll(in:)`, called by `LibraryModel.reload` and `CloudSync.run`; `keep`, `isBefore20`); a copy there is
   never written again. `OriginalSounds.swift`: a recording's

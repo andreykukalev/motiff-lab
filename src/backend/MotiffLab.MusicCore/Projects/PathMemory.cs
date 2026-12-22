@@ -127,26 +127,7 @@ public static class PathMemory
         Dictionary<TickSpan, PathPlace> ours = mine.ToDictionary(static place => place.Span);
         Dictionary<TickSpan, PathPlace> other = theirs.ToDictionary(static place => place.Span);
         Dictionary<TickSpan, PathPlace> was = (before ?? []).ToDictionary(static place => place.Span);
-        List<PathPlace> merged = [];
-        foreach (TickSpan span in ours.Keys.Union(other.Keys))
-        {
-            PathPlace? one = ours.GetValueOrDefault(span);
-            PathPlace? two = other.GetValueOrDefault(span);
-            PathPlace? old = was.GetValueOrDefault(span);
-            PathPlace? kept = (one, two) switch
-            {
-                ({ } a, { } b) => a.Equals(b) || b.Equals(old) ? a : a.Equals(old) ? b : United(a, b),
-                ({ } a, null) => a.Equals(old) ? null : a,
-                (null, { } b) => b.Equals(old) ? null : b,
-                _ => null,
-            };
-            if (kept is not null)
-            {
-                merged.Add(kept);
-            }
-        }
-
-        return Ordered(merged);
+        return Ordered(ThreeWay.Merged(ours, other, was, static (a, b, old) => a.Equals(b) || b.Equals(old) ? a : a.Equals(old) ? b : United(a, b)));
     }
 
     /// <summary>The doors each once, in <see cref="PathDoor"/>'s order.</summary>
