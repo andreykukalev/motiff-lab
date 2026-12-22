@@ -31,12 +31,10 @@ struct PolkaLibraryAskingDialog: View {
     var body: some View {
         switch asking {
         case .delete(let pieces):
-            PolkaLibraryConfirm(title: deleteTitle(pieces), line: deleteLine(pieces),
-                                action: text[pieces.count == 1 ? "polkaLibrary.delete.one" : "polkaLibrary.delete.several"],
-                                text: text, confirm: {
-                                    browser.choose(false)
-                                    delete(pieces)
-                                }, close: close)
+            PolkaLibraryDeleteDialog(pieces: pieces, entries: library.entries, text: text, confirm: {
+                browser.choose(false)
+                delete(pieces)
+            }, close: close)
         case .tagPieces(let pieces):
             PolkaLibraryTagPiecesDialog(pieces: pieces, library: library, text: text, done: tagged, close: close)
         case .playlistPieces(let pieces):
@@ -59,18 +57,6 @@ struct PolkaLibraryAskingDialog: View {
                             action: text["polkaLibrary.selections.save"], text: text,
                             line: text["polkaLibrary.selections.save.line"], save: browser.saveSelection, close: close)
         }
-    }
-
-    private func deleteTitle(_ pieces: [URL]) -> String {
-        pieces.count == 1 ? text["polkaLibrary.delete.title"] : text.format("polkaLibrary.delete.titleSeveral", text.count("polkaLibrary.pieces", pieces.count))
-    }
-
-    /// What goes, said whole (brief 4.1.15, 6.8.7): the piece and everything made in it, and its copy online unless it was
-    /// changed on another device.
-    private func deleteLine(_ pieces: [URL]) -> String {
-        guard pieces.count == 1, let piece = pieces.first else { return text["polkaLibrary.delete.lineSeveral"] }
-        let title = library.entries.first { $0.url == piece }?.title ?? ProjectFiles.title(of: piece.lastPathComponent)
-        return text.format("polkaLibrary.delete.line", title)
     }
 
     private func tagged(_ all: Bool) {

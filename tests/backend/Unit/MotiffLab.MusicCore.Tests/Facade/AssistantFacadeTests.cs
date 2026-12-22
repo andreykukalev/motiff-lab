@@ -184,7 +184,7 @@ public class AssistantFacadeTests
             _ = facade.Call(1, "corrections.remove", $$"""{"bar": 1, "id": "{{note.GetProperty("id").GetString()}}"}""");
         }
 
-        Assert.Contains("with notes", Call(facade, "assistant.context").GetProperty("message").GetString(), StringComparison.Ordinal);
+        Assert.Contains("with notes", Json(facade.Call(1, "assistant.context")).GetProperty("message").GetString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -208,7 +208,7 @@ public class AssistantFacadeTests
         // The assistant's calls came within 12; 13 is the merge calls removed (version 1.1, ADR 0034 section 8), 14 phrases.level,
         // 15 reference.explorer's chosen tempo renamed "chosenTempo" (version 1.4), 16 bookmark.structure removed (version 1.5),
         // 17 the phrases answer's "level" and "levels" removed (version 1.6), 18 the musician's own phrases in place of the
-        // found ones (version 2.0, decision record 0043), 19 the assistant's context in layers (decision record 0045).
+        // found ones (version 2.0, decision record 0043), with the assistant's context in layers (decision record 0045).
         Assert.Equal(18, Json(MusicCoreFacade.Version()).GetProperty("contract").GetInt32());
     }
 }

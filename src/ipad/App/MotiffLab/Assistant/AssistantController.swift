@@ -3,21 +3,16 @@ import Foundation
 /// The model-backed assistant on the iPad (#582 item 17; since version 0.6.3 every Ask opens it, with no switch: the
 /// lead's decision 3): the full assistant in a side panel beside the score, with the piece's conversations kept on this
 /// iPad and a list to go back to earlier ones (17.1). A question goes out only after the
-/// player's consent to exactly what is sent (the web's list, the same key on the device), only when the API says a model
-/// is on for the account, and only to the Motiff Lab API with the signed-in player's token: the selected bars' facts digest
-/// and notes, or the whole piece's digest (music-core's `assistant.context`), with the conversation. The model's tool calls
+/// player's consent to exactly what is sent (`AssistantConsent`), only when the API says a model
+/// is on for the account, and only to the Motiff Lab API with the signed-in player's token: music-core's context of the
+/// question (`assistant.context`, ADR 0045), read anew for each, with the conversation. The model's tool calls
 /// run here in music-core (`assistant.call`); its answer cites the facts, shown in the engine's words. The same questions
 /// are asked at the selection, one at a time (17.2, 17.4), and the drafts the tools made («Помощник правит ноты») wait
 /// for the player's Accept or Cancel (17.3).
 @MainActor
 final class AssistantController: ObservableObject {
-    /// The consent, as the web app keeps it (MentorPanel.ConsentKey), on this iPad: the list agreed to. Version 1.2 sends
-    /// the piece's counted facts too (its plan, answer 6), so a consent to the list before ("yes") is asked again, once.
-    static let consentKey = "ml-assistant-consent"
-    static let consented = "v1.2"
-    /// The consent to what a question in a draft sends (v1.2, ADR 0034 section 6, the plan's answer 7): a list of its own,
-    /// asked once before the first question in a draft, kept beside the other the same way.
-    static let draftConsentKey = "ml-assistant-draft-consent"
+    /// What goes to the assistant and whether the player agreed to it: one consent, in a draft too.
+    let consent: AssistantConsent
 
     /// What the next question looks at: the selection, or the whole piece while the selection it was chosen for stands.
     @Published private(set) var scope = AssistantScope.selection
@@ -34,13 +29,8 @@ final class AssistantController: ObservableObject {
     /// text key; nil when one may (or nothing is known yet).
     @Published private(set) var standing: String?
     @Published private(set) var checking = false
-    @Published private(set) var consentGiven: Bool
-    /// Whether the player agreed to an earlier list, so the consent says it asks again; false once they decide.
-    @Published private(set) var consentAskedAgain: Bool
     /// The assistant at the selection (#582 items 17.2 and 17.4): one question and its answer, never kept; nil while closed.
     @Published private(set) var here: AssistantHere?
-    /// Whether the player agreed to what a question in a draft sends (`draftConsentKey`).
-    @Published private(set) var draftConsentGiven: Bool
     /// The assistant in a draft's place (v1.2 step 8): its conversation there (v1.4), never kept; nil while closed. Closed,
     /// or open on another place, the question typed there and not sent goes.
     @Published private(set) var inDraft: AssistantInDraft? {
@@ -52,7 +42,6 @@ final class AssistantController: ObservableObject {
     private(set) var unsentInDraft = ""
 
     private let store: AssistantStore
-    private let defaults: UserDefaults
     private var piece: String?
     /// The score whose notes a draft is accepted on (`corrections.acceptDraft`).
     private weak var score: ScoreController?
@@ -63,11 +52,7 @@ final class AssistantController: ObservableObject {
 
     init(store: AssistantStore = .standard, defaults: UserDefaults = .standard) {
         self.store = store
-        self.defaults = defaults
-        let kept = defaults.string(forKey: Self.consentKey)
-        consentGiven = kept == Self.consented
-        consentAskedAgain = kept != nil && kept != Self.consented
-        draftConsentGiven = defaults.string(forKey: Self.draftConsentKey) == Self.consented
+        consent = AssistantConsent(defaults: defaults)
     }
 
     /// The conversation open in the panel: the one chosen, or the one its first question starts (nil until then). Closing
@@ -153,18 +138,6 @@ final class AssistantController: ObservableObject {
 
     func choose(_ id: String) {
         currentId = id
-    }
-
-    /// The player's answer to the consent: the piece's list, or with `inDraft` the draft's own (v1.2).
-    func consent(_ given: Bool, inDraft: Bool = false) {
-        let key = inDraft ? Self.draftConsentKey : Self.consentKey
-        if given { defaults.set(Self.consented, forKey: key) } else { defaults.removeObject(forKey: key) }
-        if inDraft {
-            draftConsentGiven = given
-            return
-        }
-        consentGiven = given
-        consentAskedAgain = false
     }
 
     /// A question asked about the piece open in music-core: its answer, or why there is none, joins the conversation.
@@ -425,7 +398,7 @@ final class AssistantController: ObservableObject {
     func start(_ exchange: AssistantExchange, answer text: String, role: String) {
         var chat = AssistantChat(id: UUID().uuidString, started: Date(), updated: Date(), role: role)
         if !text.isEmpty {
-            chat = chat.asking(exchange.question).answered(text)
+            chat = chat.asking(exchange.question, about: exchange.scope).answered(text)
         }
         var added = exchange
         added.added = true
@@ -452,28 +425,31 @@ final class AssistantController: ObservableObject {
     /// The answer, or why there is none: nothing is sent without consent, a model on for the account and a passage a turn
     /// can carry (the web app's MentorAnswerAsync).
     func answer(_ question: String, in chat: AssistantChat, about ask: AssistantAsk) async -> Answer {
-        // A question in a draft goes only on the draft's own consent (v1.2).
-        guard ask.place == nil ? consentGiven : draftConsentGiven else { return .unanswered("mentor.noConsent") }
+        guard let agreed = await consent.covering() else { return .unanswered("mentor.noConsent") }
         let (status, problem) = await ask.relay.status()
         guard let status else { return .unanswered((problem ?? .unreachable).note) }
         if let note = status.note { return .unanswered(note) }
         let place = ask.place
-        guard let context = await Self.context(piece: ask.piece, selection: ask.wholePiece ? nil : ask.selection, wholePiece: ask.wholePiece, place: place) else {
-            return .unanswered(await Self.contextRefused(piece: ask.piece, place: place))
+        let asked = ask.fields(question)
+        guard let context = await Self.context(piece: ask.piece, asked: asked, place: place) else {
+            return .unanswered(await Self.contextRefused(piece: ask.piece, asked: asked, place: place))
         }
         let piece = ask.piece
         let role = chat.role
         let turns = AssistantTurns(
+            consent: agreed,
             send: { [weak self] body in
+                // Withdrawn while the model was answering: nothing more goes.
+                guard self?.consent.isGiven ?? false else { return (nil, .consent) }
                 self?.step(.answering)
                 return await ask.relay.turn(body)
             },
             run: { [weak self] call in
                 self?.step(.lookingUp)
-                return await Self.run(call, role: role, place: place, piece: piece)
+                return await Self.run(call, role: role, asked: asked, place: place, piece: piece)
             }
         )
-        switch await turns.ask(question, in: chat, context: context, language: ask.language) {
+        switch await turns.ask(question, about: ask.scope, in: chat, context: context, language: ask.language) {
         case let .answered(answered, text, fallback, reason, extras):
             return .answered(answered, text: text, fallback: fallback, reason: reason, extras: extras, context: context)
         case let .unanswered(note):
@@ -483,21 +459,22 @@ final class AssistantController: ObservableObject {
     }
 
     /// A tool call run on the iPad in music-core, with the turn's role, which music-core checks it against as the relay
-    /// does before it runs it: on the piece (`assistant.call`), or in a draft's `place` on that place (`drafts.call`); what
-    /// the tool answered, or a refusal the model reads.
-    static func run(_ call: AssistantToolCall, role: String, place: AssistantDraftPlace?, piece: Int32) async -> JSONValue {
+    /// does before it runs it: on the piece (`assistant.call`), reading as far as the question `asked` does, or in a draft's
+    /// `place` on that place (`drafts.call`); what the tool answered, or a refusal the model reads.
+    static func run(_ call: AssistantToolCall, role: String, asked: [String: JSONValue], place: AssistantDraftPlace?, piece: Int32) async -> JSONValue {
         let fields: [String: JSONValue] = ["tool": .string(call.name), "parameters": call.arguments, "role": .string(role)]
-        let request = JSONValue.object(fields.merging(place?.fields ?? [:]) { $1 }).text
+        let request = JSONValue.object(fields.merging(place?.fields ?? asked) { $1 }).text
         let name: PieceCore.Call = place == nil ? .assistantCall : .draftsCall
         let answer = await MusicCore.run { PieceCore(piece: piece).send(name, request) }
         return AssistantTurns.content(ofFacade: answer, tool: call.name)
     }
 
-    /// Why a turn has no context (`context` answered nil): the selection is longer than a question takes; in a draft's
-    /// place, the place or its variant is longer than 32 bars when the place is still there (`drafts.techniques` reads it,
-    /// as music-core refuses only a place it cannot find or one too long), else the place could not be read.
-    static func contextRefused(piece: Int32, place: AssistantDraftPlace?) async -> String {
-        guard let place else { return "mentor.tooManyBars" }
+    /// Why a turn has no context (`context` answered nil): the selection is longer than a question takes, or the piece has no
+    /// notes, the only reason for the whole piece; in a draft's place, the place or its variant is longer than 32 bars when
+    /// the place is still there (`drafts.techniques` reads it, as music-core refuses only a place it cannot find or one too
+    /// long), else the place could not be read.
+    static func contextRefused(piece: Int32, asked: [String: JSONValue], place: AssistantDraftPlace?) async -> String {
+        guard let place else { return asked["selection"] == nil ? "mentor.noNotes" : "mentor.tooManyBars" }
         let there = await PieceCore(piece: piece).draftTechniques(draft: place.draft, place: place.place).value != nil
         return there ? "mentor.placeTooLong" : "mentor.placeUnread"
     }
@@ -507,16 +484,11 @@ final class AssistantController: ObservableObject {
         phase = now
     }
 
-    /// What a turn sends as its context (music-core's `assistant.context`): the bars the selection touches with their notes,
-    /// or the whole piece's digest; nil when the selection spans more bars than a question may hold. In a draft's `place`
-    /// (`drafts.context`, v1.2): the place's digest and the notes of its base and of the variant built from; nil when either
-    /// is longer than 32 bars.
-    static func context(piece: Int32, selection: ScoreSelection?, wholePiece: Bool, place: AssistantDraftPlace? = nil) async -> JSONValue? {
-        var request: [String: JSONValue] = ["wholePiece": .bool(wholePiece)]
-        if let selection {
-            request["selection"] = .object(["onset": .int(Int(selection.onset.rounded())), "end": .int(Int(selection.end.rounded()))])
-        }
-        let body = JSONValue.object(place?.fields ?? request).text
+    /// What a turn sends as its context (music-core's `assistant.context`): the question `asked` about the piece as it is
+    /// now; nil when the selection spans more bars than a question may hold. In a draft's `place` (`drafts.context`, v1.2):
+    /// the place's; nil when its base or the variant built from is longer than 32 bars.
+    static func context(piece: Int32, asked: [String: JSONValue], place: AssistantDraftPlace?) async -> JSONValue? {
+        let body = JSONValue.object(place?.fields ?? asked).text
         let name: PieceCore.Call = place == nil ? .assistantContext : .draftsContext
         let answer = await MusicCore.run { PieceCore(piece: piece).send(name, body) }
         return JSONValue.parse(answer)?["context"]
@@ -547,4 +519,14 @@ struct AssistantAsk {
     var relay: AssistantRelay
     /// The draft's place it is asked about (v1.2); nil for the piece.
     var place: AssistantDraftPlace?
+
+    /// What `question` is asked about, as `assistant.context` and `assistant.call` take it: the selection or the whole piece,
+    /// and its words, which may name other places.
+    func fields(_ question: String) -> [String: JSONValue] {
+        var fields: [String: JSONValue] = ["wholePiece": .bool(wholePiece), "question": .string(question)]
+        if let selection, !wholePiece {
+            fields["selection"] = .object(["onset": .int(Int(selection.onset.rounded())), "end": .int(Int(selection.end.rounded()))])
+        }
+        return fields
+    }
 }

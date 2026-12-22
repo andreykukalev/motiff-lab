@@ -144,7 +144,7 @@ final class DraftNewOnRecordingTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
         folders.append(folder)
         let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
-        return AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
+        return AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
     }
 
     /// The kit's piece open in music-core in English, with its sources read.
