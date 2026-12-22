@@ -9,8 +9,8 @@ namespace MotiffLab.MusicCore.Assistant;
 /// <summary>
 /// The digest of the whole piece (assistant option A, item 2): the facts music-core already computed for the piece, each with
 /// an id an answer can cite and the bars it is about, so a question about the piece is answered from them without reading
-/// it in ranges. Only the engine's facts and the musician's phrases: no notes; the phrases are numbered as
-/// the score shows them, and nothing says which boundaries the player set.
+/// it in ranges. Only the engine's facts: no notes, and none of the musician's phrases, their numbers, bars or names
+/// (they go only with a consent that names them, decision record 0043, section 5).
 /// </summary>
 public sealed partial class FactsDigest
 {
@@ -23,7 +23,7 @@ public sealed partial class FactsDigest
     /// <summary>
     /// The digest of the whole piece: its bars and meters; the keys; the map's summary line; the sections of the form with
     /// the sections they share material with; the tempo; each hand's range; the densest bars; the bars of new material; the
-    /// musician's phrases, when they have set any; the chords of each section; the closes; the open Check flags.
+    /// chords of each section; the closes; the open Check flags.
     /// </summary>
     public static FactsDigest OfPiece(AssistantPiece piece)
     {
@@ -33,7 +33,6 @@ public sealed partial class FactsDigest
         var ids = new HashSet<string>(StringComparer.Ordinal);
         List<DigestItem> items = [.. MapItems(dna, ids, w), .. TempoItems(piece, ids), .. Lines(piece.Notes, ids, w), .. DenseItems(dna.Density, ids, w)];
         items.AddRange(NewMaterialItems(dna.NewMaterialBars, ids, w));
-        items.AddRange(piece.Structure.Phrases.Select(phrase => PhraseItem(phrase, piece, ids)));
         items.AddRange(ChordItems(dna, ids, w));
         items.AddRange(dna.Cadences.Select(cadence => CadenceItem(cadence.Bar, cadence.Kind == CloseKind.Full, ids, w)));
         items.AddRange(ChecksIn(piece, piece.FirstBar, piece.LastBar, ids, openOnly: true));
@@ -126,21 +125,6 @@ public sealed partial class FactsDigest
             "inferred",
             w.T($"new material in {w.Bars(run.First, run.Last)}", $"новый материал: {w.Bars(run.First, run.Last)}"))
         { Bars = run, Shows = w.Bars(run.First, run.Last) });
-
-    /// <summary>"Phrase 2, bars 4–8, from bar 4, beat 3": one of the musician's phrases, numbered as the marks on the score number it.</summary>
-    private static DigestItem PhraseItem(PhraseSpan phrase, AssistantPiece piece, HashSet<string> ids)
-    {
-        Words w = piece.Words;
-        MetricPosition start = piece.Meter.ToPosition(phrase.Span.Onset);
-        return new DigestItem(
-            Unique(string.Create(CultureInfo.InvariantCulture, $"phrase.{phrase.Number}"), ids),
-            "phrase",
-            "detected",
-            w.T(
-                $"Phrase {phrase.Number}, {w.Bars(phrase.FirstBar, phrase.LastBar)}, from bar {start.Bar}, beat {start.Beat}",
-                $"Фраза {phrase.Number}, {w.Bars(phrase.FirstBar, phrase.LastBar)}, начало: такт {start.Bar}, доля {start.Beat}"))
-        { Bars = (phrase.FirstBar, phrase.LastBar), Shows = w.T($"phrase {phrase.Number}", $"фраза {phrase.Number}") };
-    }
 
     /// <summary>"полная каденция в такте 8": the close, shown as its own line where an answer cites it.</summary>
     private static DigestItem CadenceItem(int bar, bool full, HashSet<string> ids, Words w)

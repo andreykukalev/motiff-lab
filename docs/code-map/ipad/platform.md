@@ -47,7 +47,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `ProjectFileCache`, the projects' folder, `save`, `discard` and `keep` (an open piece being deleted: no save writes
   its file from then on, until kept), `saveNew`, `newURL(for:)` (the one naming of a new project file, by
   the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (`isCopy(of:bytes:)`, a piece the app carries as it gave it, v1.17; since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
-  `opened`). `OriginalSounds.swift`: a recording's
+  `opened`). `Before20Copies.swift` (2.0, Andrei's answer 3 of 22.12): each project file a build before 2.0 wrote
+  (version 24 or earlier, read from the file's head) copied once to the projects folder's "Before 2.0" before 2.0 can
+  save it (`keepAll(in:)`, called by `LibraryModel.reload` and `CloudSync.run`; `keep`, `isBefore20`); a copy there is
+  never written again. `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once (`Picked.addition`, its fields of
   `sources.original.add`), `add` (the one way a recording becomes an original whose sound this iPad keeps, for
   Sources, the intake and the walk's seed: added, its sound kept, taken out again when the sound could not be), and `request`, the one request of the calls that see the sources as this iPad has them. `ScanReview.swift`: a scan's Check bars kept on

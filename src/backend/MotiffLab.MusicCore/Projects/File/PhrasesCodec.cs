@@ -10,8 +10,10 @@ namespace MotiffLab.MusicCore.Projects.File;
 /// <summary>
 /// "phrases" of the workspace since version 25 (decision record 0043): the musician's own phrases and their parts,
 /// {ends, cuts, names, partNames}, each boundary a tick after the piece's start in time order and each name {at, name} by
-/// the tick its phrase or part starts at; "remembered", the tick the phrase or part the musician stopped at starts at,
-/// while there is one; and "before25", the phrasing of an earlier file kept for a way back
+/// the tick its phrase or part starts at; "toEnd": true, only while the musician closed the last phrase at the piece's
+/// end, so the last of "ends" is that end and nothing after it is unmarked (without it the piece is unmarked after the
+/// last boundary; Andrei's answer 2 of 22.12); "remembered", the tick the phrase or part the musician stopped at starts
+/// at, while there is one; and "before25", the phrasing of an earlier file kept for a way back
 /// (<see cref="Legacy.PhrasesBefore25"/>), while the piece had any. A boundary or a name that no phrase holds, as a merge
 /// of two copies can leave, is kept as it is and read as nothing (<see cref="OwnPhrases"/>).
 /// </summary>
@@ -24,6 +26,11 @@ internal static class PhrasesCodec
         OwnPhrases phrases = project.Phrases;
         json.WriteStartObject("phrases");
         JsonWrite.Numbers(json, "ends", phrases.Ends.Select(static tick => tick.Value));
+        if (phrases.ToEnd)
+        {
+            json.WriteBoolean("toEnd", true);
+        }
+
         JsonWrite.Numbers(json, "cuts", phrases.Cuts.Select(static tick => tick.Value));
         WriteNames(json, "names", phrases.Names);
         WriteNames(json, "partNames", phrases.PartNames);
@@ -72,10 +79,14 @@ internal static class PhrasesCodec
         Tick? remembered = phrases.TryGetProperty("remembered", out _) ? At(Long(phrases, "remembered"), 0) : null;
         return project with
         {
-            Phrases = OwnPhrases.Of(Ticks(phrases, "ends"), Ticks(phrases, "cuts"), Names(phrases, "names"), Names(phrases, "partNames"), remembered),
+            Phrases = OwnPhrases.Of(Ticks(phrases, "ends"), Ticks(phrases, "cuts"), Names(phrases, "names"), Names(phrases, "partNames"), remembered, ToEnd(phrases)),
             PhrasesBefore25 = phrases.TryGetProperty("before25", out JsonElement before) ? Expected(before, What).GetRawText() : null,
         };
     }
+
+    /// <summary>"toEnd" where the file has it, true or false; false without it.</summary>
+    private static bool ToEnd(JsonElement phrases) =>
+        phrases.TryGetProperty("toEnd", out JsonElement toEnd) && (toEnd.ValueKind is JsonValueKind.True or JsonValueKind.False ? toEnd.GetBoolean() : throw Damaged(What));
 
     /// <summary>Boundaries after the piece's start, each once; any order, as a merge leaves them.</summary>
     private static Tick[] Ticks(JsonElement phrases, string name)

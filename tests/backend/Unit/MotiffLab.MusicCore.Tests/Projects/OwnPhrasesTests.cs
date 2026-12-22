@@ -226,6 +226,72 @@ public class OwnPhrasesTests
         Assert.Equal([1, 2], Marked().Within(At(10)).Select(static phrase => phrase.Number));
     }
 
+    /// <summary>
+    /// Andrei's answer 2 of 22.12 (brief 4.3.11, 4.3.18): after the last boundary the piece is unmarked, and that rest is no
+    /// phrase; the musician closes the last phrase with a boundary at the piece's end.
+    /// </summary>
+    [Fact]
+    public void The_last_phrase_is_closed_only_by_a_boundary_at_the_pieces_end()
+    {
+        OwnPhrases open = Marked().In(At(16));
+        OwnPhrases closed = Marked().StartAt(At(16)).In(At(16));
+
+        Assert.False(open.ToEnd);
+        Assert.Equal("1:0-4 2:4-8[a4-6][b6-8] 3:8-12", Shape(open));
+        Assert.Null(open.PhraseAt(At(13)));
+        Assert.True(closed.ToEnd);
+        Assert.Equal("1:0-4 2:4-8[a4-6][b6-8] 3:8-12 4:12-16", Shape(closed));
+        Assert.NotEqual(Marked().StartAt(At(16)), closed);
+        Assert.False(OwnPhrases.Of([], [], [], [], null, toEnd: true).ToEnd);
+    }
+
+    [Theory]
+    [InlineData(null, 13.0)]
+    [InlineData(null, 16.0)]
+    [InlineData(8, 0.0)]
+    public void No_arrow_goes_into_the_unmarked_rest_after_the_last_boundary(int? first, double cursor)
+    {
+        TickSpan? place = first is int from ? Bars(from, 12) : null;
+
+        Assert.Null(Marked().In(At(16)).Neighbour(place, At(cursor), after: true));
+        // From inside the rest, back goes to the last phrase the musician set.
+        Assert.Equal(Bars(8, 12), Marked().In(At(16)).Neighbour(null, At(14), after: false));
+    }
+
+    [Fact]
+    public void A_closed_last_phrase_ends_where_the_piece_ends_now()
+    {
+        OwnPhrases closed = Marked().StartAt(At(16)).Split(At(14)).In(At(16));
+
+        // The piece grew (a page put in) or shrank (its notes read again): the last phrase still runs to its end.
+        Assert.Equal("1:0-4 2:4-8[a4-6][b6-8] 3:8-12 4:12-20[a12-14][b14-20]", Shape(closed.In(At(20))));
+        Assert.True(closed.In(At(20)).ToEnd);
+        Assert.Equal("1:0-4 2:4-8[a4-6][b6-8] 3:8-12 4:12-13", Shape(closed.In(At(13))));
+        // An unmarked rest stays unmarked whatever the piece's end, and grows or shrinks with it.
+        OwnPhrases open = Marked();
+        Assert.Same(open, open.In(At(20)));
+        // A piece that ends before the boundary before the last cannot hold the mark; one with no notes yet keeps it.
+        Assert.False(closed.In(At(10)).ToEnd);
+        Assert.Same(closed, closed.In(Tick.Zero));
+    }
+
+    [Fact]
+    public void An_edit_that_takes_the_last_boundary_from_the_pieces_end_leaves_the_rest_unmarked()
+    {
+        OwnPhrases closed = Marked().StartAt(At(16)).In(At(16));
+
+        Assert.False(closed.Remove(At(16)).ToEnd);
+        Assert.Equal("1:0-4 2:4-8[a4-6][b6-8] 3:8-12", Shape(closed.Remove(At(16))));
+        Assert.False(closed.Move(At(16), At(15)).ToEnd);
+        Assert.Equal(At(15), closed.Move(At(16), At(15)).Phrases[^1].Span.End);
+        // Every other edit keeps the last phrase closed: a boundary inside it, one before it moved or taken away, a part, a name, the place.
+        Assert.All(
+            (OwnPhrases[])[closed.StartAt(At(14)), closed.Move(At(12), At(13)), closed.Remove(At(12)), closed.Split(At(14)), closed.Named(At(12), part: false, "кода"), closed.Remember(At(13)), closed.Placed(static tick => tick)],
+            static edited => Assert.True(edited.ToEnd));
+        Assert.Equal("1:0-4 2:4-8[a4-6][b6-8] 3:8-12 4:12-14 5:14-16", Shape(closed.StartAt(At(14))));
+        Assert.Equal("1:0-4 2:4-8[a4-6][b6-8] 3:8-16", Shape(closed.Remove(At(12))));
+    }
+
     [Fact]
     public void Equal_marks_are_equal_phrases()
     {

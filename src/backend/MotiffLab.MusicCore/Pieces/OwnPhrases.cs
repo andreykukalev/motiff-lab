@@ -39,8 +39,10 @@ public sealed record PhraseName(Tick At, string Name);
 /// What is kept is what the musician set: the boundaries (<see cref="Ends"/>), the parts' boundaries inside the phrases
 /// (<see cref="Cuts"/>), the names by the tick their phrase or part starts at, and the place they stopped at
 /// (<see cref="Remembered"/>). The phrases are read from them (<see cref="Phrases"/>): the first starts with the piece,
-/// each boundary ends one and starts the next, and after the last boundary nothing is marked yet. Numbers and letters
-/// are counted, never kept.
+/// pickup and all, each boundary ends one and starts the next, and after the last boundary the piece is unmarked: that
+/// rest is no phrase, has no number and no arrow goes into it (brief 4.3.11, 4.3.18; Andrei's answer 2 of 22.12). The
+/// musician closes the last phrase with a boundary at the piece's end, and <see cref="ToEnd"/> says they did. Numbers
+/// and letters are counted, never kept.
 /// </para>
 /// <para>
 /// Each list merges value by value between two devices, so a merge can leave a part's boundary or a name where no phrase
@@ -52,17 +54,18 @@ public sealed partial record OwnPhrases
 {
     private IReadOnlyList<OwnPhrase>? _phrases;
 
-    private OwnPhrases(IReadOnlyList<Tick> ends, IReadOnlyList<Tick> cuts, IReadOnlyList<PhraseName> names, IReadOnlyList<PhraseName> partNames, Tick? remembered)
+    private OwnPhrases(IReadOnlyList<Tick> ends, IReadOnlyList<Tick> cuts, IReadOnlyList<PhraseName> names, IReadOnlyList<PhraseName> partNames, Tick? remembered, bool toEnd)
     {
         Ends = ends;
         Cuts = cuts;
         Names = names;
         PartNames = partNames;
         Remembered = remembered;
+        ToEnd = toEnd && ends.Count > 0;
     }
 
     /// <summary>No phrases: a piece the musician has not marked.</summary>
-    public static OwnPhrases None { get; } = new([], [], [], [], null);
+    public static OwnPhrases None { get; } = new([], [], [], [], null, false);
 
     /// <summary>The phrase boundaries in time order, each after the piece's start: each ends a phrase, and starts the next when one follows.</summary>
     public IReadOnlyList<Tick> Ends { get; }
@@ -79,23 +82,56 @@ public sealed partial record OwnPhrases
     /// <summary>Where the phrase or part the musician stopped at starts («Продолжить с фразы N», brief 4.3.14), or null.</summary>
     public Tick? Remembered { get; }
 
+    /// <summary>
+    /// The musician closed the last phrase at the piece's end: the last of <see cref="Ends"/> is that end as it was then,
+    /// and the last phrase runs to the piece's end wherever it is now (<see cref="In"/>). False while the piece is
+    /// unmarked after the last boundary.
+    /// </summary>
+    public bool ToEnd { get; }
+
     public bool IsEmpty => Ends.Count == 0 && Cuts.Count == 0 && Names.Count == 0 && PartNames.Count == 0 && Remembered is null;
 
     /// <summary>
     /// The phrases from what a file or another copy holds: boundaries after the piece's start, each once, in time order; a
     /// name cleaned (<see cref="PieceMetadata.Clean"/>), the last of two at one tick, none for a blank one.
     /// </summary>
-    public static OwnPhrases Of(IEnumerable<Tick> ends, IEnumerable<Tick> cuts, IEnumerable<PhraseName> names, IEnumerable<PhraseName> partNames, Tick? remembered)
+    public static OwnPhrases Of(IEnumerable<Tick> ends, IEnumerable<Tick> cuts, IEnumerable<PhraseName> names, IEnumerable<PhraseName> partNames, Tick? remembered, bool toEnd = false)
     {
         ArgumentNullException.ThrowIfNull(ends);
         ArgumentNullException.ThrowIfNull(cuts);
         ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(partNames);
-        return new OwnPhrases(Ordered(ends), Ordered(cuts), Cleaned(names), Cleaned(partNames), remembered is { } at && at >= Tick.Zero ? at : null);
+        return new OwnPhrases(Ordered(ends), Ordered(cuts), Cleaned(names), Cleaned(partNames), remembered is { } at && at >= Tick.Zero ? at : null, toEnd);
     }
 
     /// <summary>The phrases in time order, numbered from 1, each with its parts.</summary>
     public IReadOnlyList<OwnPhrase> Phrases => _phrases ??= Read();
+
+    /// <summary>
+    /// The phrases as they stand in a piece that ends at <paramref name="end"/>: a last phrase the musician closed at the
+    /// piece's end (<see cref="ToEnd"/>) ends there, wherever the end was when they closed it (the notes read again, a
+    /// page put in), and a last boundary that lies at the piece's end closes the last phrase. After it
+    /// <see cref="ToEnd"/> is true exactly when the last boundary is <paramref name="end"/>.
+    /// </summary>
+    public OwnPhrases In(Tick end)
+    {
+        // A piece with no notes has no end to read the phrases against: they stay as they were kept.
+        if (Ends.Count == 0 || end <= Tick.Zero)
+        {
+            return this;
+        }
+
+        Tick last = Ends[^1];
+        if (ToEnd && last != end && end > (Ends.Count > 1 ? Ends[^2] : Tick.Zero))
+        {
+            return new OwnPhrases([.. Ends.Take(Ends.Count - 1), end], Cuts, Names, PartNames, Remembered, true).Tidy();
+        }
+
+        // Closed is exactly "the last boundary is the piece's end": a mark that cannot hold (the piece ends before the
+        // boundary before it) goes.
+        bool closed = last == end;
+        return closed == ToEnd ? this : new OwnPhrases(Ends, Cuts, Names, PartNames, Remembered, closed);
+    }
 
     /// <summary>The phrases that end within a piece ending at <paramref name="end"/>: what a piece shorter than its marks still shows.</summary>
     public IReadOnlyList<OwnPhrase> Within(Tick end) => [.. Phrases.Where(phrase => phrase.Span.End <= end)];
@@ -133,7 +169,8 @@ public sealed partial record OwnPhrases
     /// Where a shelf arrow goes (brief 4.3.12; Andrei's answer 2 of 21.12): the neighbouring phrase, counted from the chosen
     /// <paramref name="place"/>'s start or, with none, from the <paramref name="cursor"/>. Only while the place is a part
     /// the arrows go by parts: after a phrase's last part to the next phrase's first, or to that phrase whole when it is
-    /// not divided. Null where there is none on that side, and with no phrases.
+    /// not divided. Null where there is none on that side, and with no phrases: the unmarked rest of the piece after the
+    /// last boundary is no phrase, so no arrow goes into it.
     /// </summary>
     public TickSpan? Neighbour(TickSpan? place, Tick cursor, bool after)
     {
@@ -155,7 +192,7 @@ public sealed partial record OwnPhrases
 
     public bool Equals(OwnPhrases? other) =>
         other is not null && Ends.SequenceEqual(other.Ends) && Cuts.SequenceEqual(other.Cuts) && Names.SequenceEqual(other.Names)
-        && PartNames.SequenceEqual(other.PartNames) && Remembered == other.Remembered;
+        && PartNames.SequenceEqual(other.PartNames) && Remembered == other.Remembered && ToEnd == other.ToEnd;
 
     public override int GetHashCode() => HashCode.Combine(Ends.Count, Cuts.Count, Names.Count, PartNames.Count, Remembered);
 

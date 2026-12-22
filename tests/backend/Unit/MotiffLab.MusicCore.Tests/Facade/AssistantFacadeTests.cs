@@ -63,6 +63,31 @@ public class AssistantFacadeTests
         Assert.Equal("unknownCall", Error(facade, "assistant.apply"));
     }
 
+    /// <summary>
+    /// Andrei's answer 4 of 22.12 (decision record 0043, section 5; brief 4.14.6): the musician's phrases do not go to the
+    /// assistant until the consent names them. What it is given of a piece, and of a selection that is one of the phrases,
+    /// is the same with the phrases set as without: no phrase, and no form or close read over them.
+    /// </summary>
+    [Fact]
+    public void What_the_assistant_is_given_holds_nothing_of_the_musicians_phrases()
+    {
+        MusicCoreFacade facade = Opened();
+        string[] asked = ["""{}""", """{"selection": {"onset": 0, "end": 2880}}"""];
+        string[] before = [.. asked.Select(request => Call(facade, "assistant.context", request).GetRawText())];
+        string digest = Call(facade, "assistant.digest").GetRawText();
+
+        FacadePhrases.Mark(facade, 1, Tests.Analysis.Phrased.FurEliseOpening);
+        Call(facade, "phrases.edit", """{"name": {"at": 0, "name": "Вопрос"}}""");
+        Assert.Equal(2, Call(facade, "phrases").GetProperty("phrases").GetArrayLength());
+        Assert.NotEmpty(Call(facade, "phrases").GetProperty("sections").EnumerateArray());
+
+        Assert.Equal(before, asked.Select(request => Call(facade, "assistant.context", request).GetRawText()));
+        Assert.Equal(digest, Call(facade, "assistant.digest").GetRawText());
+        Assert.DoesNotContain(Call(facade, "assistant.digest").GetProperty("digest").GetProperty("items").EnumerateArray(),
+            static item => item.GetProperty("kind").GetString() is "phrase" or "form" or "cadence");
+        Assert.DoesNotContain("Вопрос", string.Concat(before), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_context_of_a_question_is_the_selections_bars_or_the_whole_piece()
     {

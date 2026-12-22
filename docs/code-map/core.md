@@ -12,7 +12,7 @@ through the facade; the API references it.
   interval's letters, each section by its own semitones, an extra octave kept off the letter; `KeyChange`).
 - `Pieces`: the piece as imported: `ImportedPiece` (`ImportedTrack`, `TrackHands`,
   `StartChoice`, `SourceFormat`), what each reader returns (`MidiImport`, `MusicXmlImport` and their records,
-  `ImportReport`), `KeySignature`, the written marks (`SlurMark`, `AccentMark`), the musician's own phrases, the only phrases a piece has (0043: `OwnPhrases`, its boundaries, parts, names and the place stopped at, `Phrases`, `PlaceAt`, `Matching`, `Neighbour`, the shelf arrows' rule; the edits in `OwnPhrases.Edits.cs`, `StartAt`, `Split`, `Remove`, `Move`, `Named`, `Remember`, `Placed`), the bars of a recording
+  `ImportReport`), `KeySignature`, the written marks (`SlurMark`, `AccentMark`), the musician's own phrases, the only phrases a piece has (0043: `OwnPhrases`, its boundaries, parts, names and the place stopped at, `Phrases`, `PlaceAt`, `Matching`, `Neighbour`, the shelf arrows' rule; `ToEnd` and `In(end)`, the last phrase closed at the piece's end, else the rest after the last boundary is unmarked; the edits in `OwnPhrases.Edits.cs`, `StartAt`, `Split`, `Remove`, `Move`, `Named`, `Remember`, `Placed`), the bars of a recording
   (`BarGrid`, `GridMeter`, `GridReference` and `GridBarNumber`: a grid taken from the piece's Notes, 0037; found and applied in `Import.Transcription`), `PageMap`, `Transcribed`, the player's
   `PieceMetadata` (`TitleOf`), `Bookmark` and `OriginalKind` (`OriginalKinds.FileKind`), where Notes came from
   (`NotesProvenance`, `ProvenanceSource`; `UnknownField` keeps a later build's field).
@@ -92,7 +92,7 @@ through the facade; the API references it.
   the guitar draft (v1.9 я-2, 0038 section 8): `GuitarDraft` (`Start`, `Of`: its version with the draft's places over
   the engine's, `Moved`: «другая струна», `Joined`: the other copy's in the sync) over `DraftGuitar` (`GuitarPlace`) and
   the step `DraftString`.
-- `Assistant` (its tools; the digest `FactsDigest`, `.Piece`, `.Draft`; the template's `NearestFacts`; the answer's links: `AnswerTerms` (the closed list of terms), `AnswerActions` (the actions under an answer, by the facts it cites); `.Drafts`, in a
+- `Assistant` (its tools; the digest `FactsDigest`, `.Piece`, `.Draft`, with nothing of the musician's phrases until the consent names them, 0043 section 5: `OpenPiece.Assistant` gives `AssistantPiece` no structure; the template's `NearestFacts`; the answer's links: `AnswerTerms` (the closed list of terms), `AnswerActions` (the actions under an answer, by the facts it cites); `.Drafts`, in a
   draft: `DraftScope`, `DraftTools`, `DraftProposal`), `Analytics`
   (`AnalyticsCatalogue`), `Settings` (`SettingsCatalogue`), `Accounts`, `Invitations`, `Assembly`, `Export`;
   `Words.cs`: the sentences in both languages, with `Words.Music.cs` the one module of the words they share (W1.8, v1.6 c-12: bars, their cases and runs, intervals, key signatures, the English article and count, a list cut short; internal); `JsonWrite.cs`: the JSON primitives of the answers and the file (D16).
