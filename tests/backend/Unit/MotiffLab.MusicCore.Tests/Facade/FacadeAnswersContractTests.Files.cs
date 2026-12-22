@@ -14,6 +14,13 @@ public partial class FacadeAnswersContractTests
         ],
         // The playback score the player loads: notes, pedal, tempos, the tempo shown, beats, bars and the hands.
         ["playback"] = [("playback", null)],
+        // The metronome's click pattern (brief 4.4.8): the beat in two over the example's bars with a bar of silence after
+        // two of clicks, for the engine's click with the notes, and a bar of three beats of it for the metronome's own.
+        ["clicks"] =
+        [
+            ("playback.clicks", """{"what":"halves","clickBars":2,"silentBars":1}"""),
+            ("metronome.clicks", """{"what":"halves","clickBars":2,"silentBars":1,"beats":3}"""),
+        ],
         // The sources by the layers of 0030, built as SourceLayersFacadeTests builds them: the example's own file, a PDF
         // added and read again into other Notes (a group, an engine, a time), a recording kept on the iPad (a performance
         // view with its sound here, "nowhere" without it), the read Notes hidden from the switch, a second PDF removed (a

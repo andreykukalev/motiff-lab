@@ -146,6 +146,11 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertNil(PolkaPieceShelf.handShown(.left, apart: false), "the hands cannot be heard apart")
     }
 
+    func testTheMetronomeIsOnTheShelfOnlyWhileItIsOnAndInstrumentsAlways() {
+        XCTAssertEqual(PolkaPieceShelfTools.items(metronomeOn: false), [.tools], "off: in the place's panel and in «Инструменты»")
+        XCTAssertEqual(PolkaPieceShelfTools.items(metronomeOn: true), [.metronome, .tools])
+    }
+
     func testThePlacesHandlesShowOnlyWhileThePageIsToldSo() {
         var rules = InputRules(stylus: false, tool: .select)
         XCTAssertEqual(rules.page["placeHandles"] as? Bool, true, "as before, where no panel decides")

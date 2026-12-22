@@ -6,7 +6,8 @@ import SwiftUI
 /// place starts the piece, E-leadbar-1); «Добавить такт N» with what the place becomes as its value (brief 4.3.13; it
 /// cannot act at the piece's end or at the longest place, E-addbar-1, E-addbar-2); which hand sounds, where the piece's
 /// notes hold the hands apart; «Назвать», only for a place that is the musician's own phrase or part (`name`, Andrei's
-/// answer 8 of 21.12: none before the phrases' stage); and «Снять место». The metronome's row comes with its stage.
+/// answer 8 of 21.12: none before the phrases' stage); the metronome, a switch and «›» to its panel (B-44; the stage 3
+/// plan's question 1), which needs no place; and «Снять место».
 /// What is on here shows on the shelf as a chip while it is on (PolkaPieceShelf). In landscape it is a popover from the
 /// block, in portrait the kit's panel from the bottom (PolkaPieceScreen); while it is open the place's edges in the
 /// notes show their handles (`ScoreController.placeHandles`).
@@ -21,13 +22,17 @@ struct PolkaPlacePanel: View {
     let popover: Bool
     /// «Назвать»: the place's name asked for, where the place is the musician's own phrase or part.
     var name: PolkaAction?
+    /// Opens the metronome's panel (B-44) from its row.
+    let metronomePanel: () -> Void
+    @ObservedObject private var metronome = Metronome.shared
     @Environment(\.polkaPopoverWidth) private var room
 
-    init(session: PolkaPieceSession, popover: Bool, name: PolkaAction? = nil) {
+    init(session: PolkaPieceSession, popover: Bool, name: PolkaAction? = nil, metronomePanel: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         self.popover = popover
         self.name = name
+        self.metronomePanel = metronomePanel
     }
 
     private var text: UIText { session.text }
@@ -46,6 +51,8 @@ struct PolkaPlacePanel: View {
                 PolkaRule(colour: PolkaColor.hair)
                 handsRow
             }
+            PolkaRule(colour: PolkaColor.hair)
+            metronomeRow
             if let name {
                 PolkaRule(colour: PolkaColor.hair)
                 button(.pencil, name.title, action: name.perform)
@@ -73,10 +80,7 @@ struct PolkaPlacePanel: View {
                 if on != session.leadBar { session.toggleLeadBar() }
             }), name: title, hint: [does, note].compactMap { $0 }.joined(separator: ". "))
                 .fixedSize()
-                .overlay {
-                    Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth)
-                        .allowsHitTesting(false)
-                }
+                .polkaSwitchFrame()
                 .disabled(why != nil)
         }
     }
@@ -122,6 +126,28 @@ struct PolkaPlacePanel: View {
             ], selection: Binding(get: { session.hands }, set: { session.player.hands = $0 }))
             .fixedSize()
             .polkaUnavailable(session.soundWaits)
+        }
+    }
+
+    /// The metronome (brief 4.4.8; PS-04): its switch starts and stops it at once, with or without a place and while
+    /// the sound still loads (it clicks on its own); «›» opens its panel (B-44).
+    private var metronomeRow: some View {
+        let title = text["polkaPiece.metronome"]
+        return PolkaPlacePanelRow(icon: .metro, title: title) {
+            HStack(spacing: 0) {
+                PolkaSwitch(isOn: Binding(get: { metronome.running }, set: { on in
+                    if on != metronome.running { metronome.toggle() }
+                }), name: title, hint: nil)
+                    .fixedSize()
+                    .polkaSwitchFrame()
+                Button(action: metronomePanel) {
+                    PolkaIcon(.right, size: PolkaMeasure.iconSmall)
+                        .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+                }
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
+                .help(text["polkaPiece.metronome.open"])
+                .accessibilityLabel(text["polkaPiece.metronome.open"])
+            }
         }
     }
 
