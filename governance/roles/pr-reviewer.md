@@ -23,7 +23,8 @@ narrows «Context and completeness» in `roles/common.md`, which the developer k
   found.
 
 Not the chat, the track note, the code map in full or whole files read only for background, and not the developer's own
-view of the change: the start message has the pull request's number and that section, nothing that argues for the code.
+view of the change: the start message has the pull request's number, that section and, in the second round, the link to
+the first review; nothing that argues for the code.
 
 ## Checklist
 
@@ -67,7 +68,8 @@ is wrong, what to do), then at most three non-blocking notes. A finding names a 
 
 ## The loop
 
-- The review starts on a green `build-test` and `ipad-gate`: the code it reads compiles and passes its tests.
+- The review starts on a green `build-test` and `ipad-gate`: the code it reads compiles and passes its tests. A
+  `build-test` red only for the missing label `protected-scenarios-ok` counts as green here, not for the merge.
 - One round of «CHANGES» (Andrei, 2026-12-17): the developer fixes the blocking findings, pushes once and, on green,
   starts a reviewer again with the link to the first review; it checks only those findings and what the fix touched,
   and raises nothing new. A blocking finding is a defect or a departure from the spec, the kit or the brief; the

@@ -4,9 +4,8 @@ Read `governance/README.md` (the process) first, then this file, then your role'
 
 ## Working
 
-- Do the work yourself. Start another agent only for what the process names: the lead's Developers
-  (`roles/product-lead.md`, "Running the work"), the pull request's reviewer, team mode, an `Explore` survey (below);
-  never a thread or sub-agent for a routine step.
+- Do the work yourself. Start another agent only for a role in `governance/README.md`, "Agents and models", team mode
+  or an `Explore` survey (below); never a thread or sub-agent for a routine step.
 - Act; do not ask Andrei to confirm intermediate steps. Ask only about the six decisions in `governance/README.md`, or
   when a request can be read in ways that lead to different products. Every question names the task in a few words,
   links the exact place, restates the question with your recommendation and says how to answer.

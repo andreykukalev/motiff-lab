@@ -102,7 +102,11 @@ sees only the diff and the spec section (`roles/pr-reviewer.md`) and cannot find
 ## Leave to Andrei
 
 A pull request that changes the agents' rules (decision 6) or the saved data format (decision 3): open it, do not merge
-it, take it through the checks and the review, then tell the lead, which asks Andrei to merge.
+it, take it through the checks, the review and the catch-up with `develop`, then tell the lead, which asks Andrei to
+merge; the report (step 10) follows his merge.
+
+A pull request whose `build-test` is red only because it needs Andrei's label `protected-scenarios-ok`: tell the lead at
+once, which asks him for it, and start the review without waiting for the label.
 
 ## Stop
 
