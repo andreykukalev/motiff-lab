@@ -27,6 +27,38 @@ final class PolkaNoticeTests: XCTestCase {
         XCTAssertEqual(wait.runs, timed, "the notice before no longer holds the wait")
     }
 
+    /// Kit rules 108, «Стрелки на полке» (Andrei's answer 2 of 22.12): the shelf's arrows with no own phrases say
+    /// «Своих фраз нет», the words alone; «Повтор» with no place says «Место не выбрано», and its one button is
+    /// «Выбрать фразу N», only where the cursor stands in an own phrase: the app puts in no stretch of its own.
+    func testTheNoticesOfWhatIsMissingOfferOnlyTheMusiciansOwnPhrase() throws {
+        let answer = #"{"phrases": [{"number": 2, "name": null, "onset": 1920, "end": 3840, "selectable": {"onset": 1920, "end": 3840}, "#
+            + #""firstBar": 2, "lastBar": 2, "bar": 2, "beat": 1, "parts": [], "splitLetters": ["а", "б"]}], "remembered": null, "#
+            + #""state": {"ends": [], "cuts": [], "names": [], "partNames": [], "remembered": null}, "sections": []}"#
+        let own = PhrasePlace(unit: try XCTUnwrap(PiecePhrases(answer: answer)?.unit(at: 2000)))
+        for (language, phrases, place, button) in [("ru", "Своих фраз нет", "Место не выбрано", "Выбрать фразу 2"),
+                                                   ("en", "No phrases of your own", "No place chosen", "Choose phrase 2")] {
+            let text = UIText.of(language)
+            let none = PolkaSessionNotice.noOwnPhrases(text)
+            XCTAssertEqual(none.text, phrases)
+            XCTAssertNil(none.offer, "no button: there is no phrase to choose")
+            XCTAssertNil(none.detail, "no advice and no promise behind an (i)")
+
+            let inPhrase = PolkaSessionNotice.noPlace(text, phrase: (number: own.unit.number, title: own.chooseTitle(text)))
+            XCTAssertEqual(inPhrase.text, place)
+            XCTAssertEqual(inPhrase.offer, .choosePhrase(number: 2, title: button))
+            XCTAssertEqual(inPhrase.offer?.title(text), button)
+            XCTAssertFalse(inPhrase.bringsBack)
+            XCTAssertNil(inPhrase.detail)
+            XCTAssertNil(PolkaSessionNotice.noPlace(text, phrase: nil).offer, "the cursor in no own phrase: the words alone")
+        }
+        // One action a notice, each with its own words: the three ways back keep theirs.
+        let russian = UIText.of("ru")
+        XCTAssertEqual(PolkaSessionNotice.Offer.undoPhrases.title(russian), "Отменить")
+        XCTAssertEqual(PolkaSessionNotice.Offer.putLabelBack.title(russian), "Вернуть")
+        XCTAssertEqual(PolkaSessionNotice.Offer.undoKeptFingers.title(russian), "Вернуть")
+        XCTAssertNil(PolkaSessionNotice(text: "Место снято").offer)
+    }
+
     /// A sound's file refused on the recording's screen (review of PR 1, SHOULD 5): a short notice, and what happened
     /// with what will do instead, the intake's words, in its (i).
     func testASoundsRefusalIsAShortNoticeWithTheIntakesWordsInItsInfo() {

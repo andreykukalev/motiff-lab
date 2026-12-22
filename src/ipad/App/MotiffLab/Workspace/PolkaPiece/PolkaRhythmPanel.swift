@@ -5,8 +5,8 @@ import SwiftUI
 /// sound (PolkaRhythmModel; the shelf's repeat, speed and hand work on as usual); «Ритм двух рук одной полосой» opens
 /// «Крупно» with the two hands' lanes (B-42); «Счёт над нотами» writes the count over the place (B-43); «Как устроен ритм
 /// этого места» opens what the app reads of it (B-45, PolkaRhythmFacts), and stands only where the app has something to
-/// say. All are the place's, so without one each says to choose it first. A row's footnote is folded into its (i), and is
-/// VoiceOver's hint (kit, 21.12).
+/// say. All are the place's, so without one they cannot act and the panel's first line says so with the way to choose
+/// one (PolkaNoPlaceLine). A row's footnote is folded into its (i), and is VoiceOver's hint (kit, 21.12).
 struct PolkaRhythmPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var rhythm: PolkaRhythmModel
@@ -33,15 +33,14 @@ struct PolkaRhythmPanel: View {
     private var text: UIText { session.text }
 
     /// Why a row cannot act: no place is chosen.
-    private var waits: String? {
-        selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil
-    }
+    private var waits: String? { PolkaNoPlaceLine.waits(selection.selection, text) }
 
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.rhythm"], icon: .rhythm,
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
                             close: close, resize: resize) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
+                if selection.selection == nil { PolkaNoPlaceLine(session: session) }
                 PolkaPanelHeading(title: text["polkaPiece.rhythm.hear"])
                 PolkaCard {
                     switchRow(.rhythm, text["polkaPiece.rhythm.alone"], note: text["polkaPiece.rhythm.alone.note"], on: rhythm.alone,

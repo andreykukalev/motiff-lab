@@ -68,8 +68,7 @@ struct PolkaIntakeTargetRows: View {
             }
             .polkaChoiceCard(chosen: place.piece != nil)
             if offered == nil {
-                Text(text["polkaIntake.toPiece.none"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                    .accessibilityHidden(true)
+                PolkaMissingLine(words: text["polkaIntake.toPiece.none"]).accessibilityHidden(true)
             }
             PolkaChoiceRow(title: text["polkaIntake.newPiece"], detail: newPieceLine ?? text["polkaIntake.newPiece.line"],
                            chosen: place.piece == nil) {

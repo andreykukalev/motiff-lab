@@ -2927,10 +2927,10 @@ Brief 4.4.15, 4.3.16, 4.3.17, 7.34, 7.1 rules 13 and 19; kit rules (revision 103
 B-106. Built by the plan's recommendations for questions 9 and 12 while Andrei's answers are pending; each is listed in
 the pull request. Format: id · the case · what the app does · source · tests.
 
-- `E-chords-1` · «Аккорды по кругу» with no place chosen · the row of «Инструменты» cannot act and says what to do; the
-  switch in its panel likewise · brief 4.4.15 (the chords of the place) · none (layout)
+- `E-chords-1` · «Аккорды по кругу» with no place chosen · the row of «Инструменты» cannot act and the panel's first
+  line says «Место не выбрано», with «Выбрать фразу N» while the cursor stands in an own phrase (rule 19, kit rules 108); the switch in its panel likewise · brief 4.4.15 (the chords of the place) · none (layout)
 - `E-chords-2` · A place where the app reads no chord it can name (one line alone, every chord unsure) · the switch
-  cannot be turned on and says «В этом месте приложение не нашло аккорда, который можно сыграть»; the bars still say
+  is not shown and a grey line says «Аккорд не найден» (rule 19, 22.12; before: off, the reason VoiceOver's); the bars still say
   «тишина» or «без имени»; never a guessed chord · rule 13, music-core's `ChordRound` · `ChordRoundTests`,
   `ChordsFacadeTests`
 - `E-chords-3` · A bar with no chord, and a bar whose chord is too unsure to name · the first is silent, «тишина»; the
@@ -2954,7 +2954,7 @@ the pull request. Format: id · the case · what the app does · source · tests
   the piece whole, in any key (`PolkaWorkTrace.listens`, `PlayerSound.whole`) · review of #1085, MUST 1 ·
   `PolkaWorkTraceTests.testOnlyThePieceWholeIsAListen`
 - `E-chords-12` · The tools' row «Аккорды по кругу» for a place where no chord could be named · it cannot act and
-  says «В этом месте приложение не нашло аккорда…»; until the bars are read it can, and the panel says the same ·
+  says «Аккорд не найден» to VoiceOver; until the bars are read it can, and the panel says the same ·
   brief 4.4.15 · `PolkaChordRoundTests.testTheRowCannotActWhereNoChordWasNamedAndTheChordsAreAskedInTheKeyShown`
 - `E-chords-13` · Another key shown (a piece moved in 1.x) · the chords are read again in that key, so their names and
   the notes agree; an answer for the key before is left · review of #1085 · the same test (the request)
@@ -3034,16 +3034,22 @@ listed in the pull request.
   notes never show together: the lanes opened end the hiding, said as in E-hidden-2, and «Спрятать ноты» pressed in
   the lanes turns «Крупно» to the notes large first; «Ноты крупно» keeps the notes hidden in its card · brief 4.9.1
   (hidden in the keyboard's view too; ends with a change of the view) · none (device check)
-- `E-takes-1` · «Записать себя» with no place · the row of «Инструменты» cannot act and says what to do; a place
-  cleared while the panel is open leaves the record button unable, with the same words beside it · brief 4.9.6 (a
-  take belongs to the place it was begun at) · none (layout)
+- `E-takes-1` · «Записать себя» with no place · the row of «Инструменты» cannot act and says why, «Место не
+  выбрано»; a place cleared while the panel is open: E-rule19-2, and while a take is recorded E-takes-3 · brief 4.9.6
+  (a take belongs to the place it was begun at) · none (layout)
 - `E-takes-2` · The microphone is not allowed · a line under the record card says so with «Открыть Настройки» right
   there; nothing else changes · rule 19's missing context, as `Dictation` · none (device check)
-- `E-takes-3` · The place changes, the panel closes, the app leaves the screen or the screen goes while a take is
-  recorded · the take stops and is kept at the place it was begun at · brief 4.9.6 · none (device check)
-- `E-takes-4` · The place's edge moved or a bar added after takes were made · the takes still show: a take shows at
-  every place that starts where its own did · the plan's question 7 ·
-  `TakesStoreTests.testATakeShowsAtAnyPlaceThatStartsWhereItsOwnDid`
+- `E-takes-3` · While a take is recorded the panel closes, the app leaves the screen or the screen goes · the take
+  stops and is kept at the place it was begun at. The place is cleared or another is chosen · the take goes on, still
+  the earlier place's, and its card stays with «Идёт запись», the time and Stop; Stop keeps it at that earlier place,
+  and only then does «Место не выбрано» stand there, where no place is chosen · brief 4.9.6 ·
+  `PolkaTakeGroupsTests.testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared`, device check (Stop)
+- `E-takes-4` · The place's edge moved, a bar added or a phrase's boundary moved after takes were made · no take is
+  deleted or rewritten: a take keeps the stretch it was played at and shows at that stretch and at every place that
+  holds it whole, there under «Внутри …» by its own bars («5–8»); at a place that no longer holds it whole it is not
+  listed · Andrei's answer 1 of 22.12; kit rules 108, «Записи себя» ·
+  `TakesStoreTests.testATakeShowsAtItsStretchAndAtEveryPlaceThatHoldsItWhole`,
+  `PolkaTakeGroupsTests.testATakeKeepsItsBarsWhenThePhrasesBoundaryMoves`
 - `E-takes-5` · One take only · no «Новый и прежний подряд»; it appears with the second · brief 4.9.6 · none (layout)
 - `E-takes-6` · A take and the notes' sound · one sound at a time: a take heard or recorded stops the notes, the
   notes' Play stops a take; «Сравнить со звуком нот» plays the take once, then the place's notes from its start ·
@@ -3092,3 +3098,53 @@ C-03…C-07, F-04, F-07.
   written with the beat it starts in, «0.4–4» and «0.2–4», as every position is, not with the first beat it holds, which
   may be none; the cursor at the piece's start stands in bar 0 · the kit's «позиция внутри такта: такт.доля», the beats
   counted as in the pickup's full bar · `BarCaptionsTests.testTheSharedCaseTableAnswersAsMusicCoreDoes`, `BarTextTests`
+
+## What is missing, of 2.0 «Полка» (rule 19, 22 December)
+
+Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыканта как опора»; the audit `product/v20/pupitr/rule19-audit.md`.
+
+- `E-rule19-1` · «Новый и прежний подряд» where the place's list holds takes of other stretches (a part of the phrase,
+  bars inside it) · the two are the newest takes whose start and end are the place's; with fewer than two of them the
+  row is not shown; the others are listed under «Внутри фразы 2», each captioned «Часть 2а» or «5–6», the newest
+  first · brief 4.9.6, «прежний дубль той же фразы»; Andrei's answer 1 of 22.12, kit rules 108 ·
+  `TakesStoreTests.testNewAndPreviousAreTheNewestTwoTakesOfThePlacesOwnStretch`,
+  `PolkaTakeGroupsTests.testThePlacesOwnTakesComeFirstThenThoseInsideItEachNewestFirst`
+- `E-rule19-6` · A place with takes only inside it (none of its own) · no heading of its own and no «Новый и прежний
+  подряд»; «Внутри …» alone, at a place that is no own phrase or part by its bars, «Внутри 5–8» (VoiceOver: «Внутри
+  места, такты 5–8») · kit rules 108 name only «Внутри фразы 2»: the same words with the place's name ·
+  device check
+- `E-rule19-2` · «Записать себя» with no place, opened so or cleared while no take is recorded (else E-takes-3) · the line
+  «Место не выбрано» stands where the record card does, with «Выбрать фразу N» under it only while the cursor stands in
+  an own phrase; the card comes with the place ·
+  kit «Недоступное»: an action that gives nothing is not shown; kit rules 108, «Стрелки на полке» ·
+  `PolkaMissingUITests` (the same line in «Инструменты»)
+- `E-rule19-3` · «Повтор» touched with no place; an arrow touched with no own phrases · «Повтор» is dimmed, named
+  «Повтор места. Место не выбрано», and its touch shows the notice «Место не выбрано»; the notice's one button is
+  «Выбрать фразу N», only while the cursor stands in an own phrase (the phrase whole, also where it is divided), and
+  pressed it takes the notice away and chooses the phrase; in no own phrase, and for «Своих фраз нет», the words
+  alone: the app puts in no stretch of its own. No «Выбрать такт, где курсор» and no «Поставить границу» on a
+  notice; in a panel «Своих фраз нет» keeps «Поставить границу» under it (kit, «Чего не хватает») · kit rules 108,
+  Andrei's answer 2 of 22.12, brief 4.3.14 ·
+  `PolkaNoticeTests.testTheNoticesOfWhatIsMissingOfferOnlyTheMusiciansOwnPhrase`,
+  `PolkaMissingWordsTests.testRepeatWithNoPlaceIsNamedWithWhy`
+- `E-rule19-4` · «Сохранить выделенное как отрезок» waits for more than one thing (the sound, a piece opened to read,
+  no segment) · the grey line over it says what the segment lacks only where that is why it waits; the sound and the
+  piece stay VoiceOver's hint, as before · `PolkaRecordingSession.cannotSave`'s order ·
+  `PolkaRecordingSavedTests.testASegmentIsSavedWithANameGivenAtOnceOrLaterAndIsThereOnTheNextOpening`
+- `E-rule19-5` · «Две фразы рядом» with one phrase, «Выбрать два места рядом» for a label on one place · not shown ·
+  kit «Недоступное», rule 13 · device check
+- `E-rule19-7` · «Метки приёмов» with no label · «Меток нет» and under it «Открыть «К Элизе»», the piece opened last
+  on this iPad (the one «Продолжить» names), which opens it where it was left; a library where nothing was opened yet
+  has the words alone; no explanation and no call to put labels. The words are the kit's «не хватает» line with the
+  `nodata` sign, centred as the canvas draws them · kit rules 108, «Метки приёмов»; canvas T-06; Andrei's answer 4 of
+  22.12 · `PolkaMissingWordsTests.testTheEmptyLabelsSectionOffersOnlyThePieceOpenedLast`, device check
+- `E-rule19-8` · «Ваше место» of a card whose piece stopped at an own phrase or part · the musician's name of it in
+  their hand and the pencil's colour, the size a phrase's name has in the notes; without a name «Фраза 3», «Часть
+  2а» in the card's own face; a place that only lies inside a phrase, spans two, or a phrase longer than a place may
+  be (its place is its first bars) goes by its bars; a recording without notes keeps its time; VoiceOver says «Фраза
+  1, тема, такты 1–4» · kit rules 108, «Справа»; canvas L2-01, B-12; Andrei's answer 3 of 22.12 ·
+  `PolkaLibraryPlaceTests`, `ProjectCardFacadeTests`
+- `E-rule19-9` · «Продолжить» of a piece that stopped at an own phrase or part · its name in the musician's hand beside
+  the title, its bars at the end with how they were played, «1–8 · 70 % · повтор»; without a name «Фраза 3», «Часть
+  2а» beside the title in the caption's face; any other place at the end alone · canvas B-12, one rule with the cards ·
+  `PolkaLibraryPlaceTests.testContinueHasThePhraseBesideTheTitleAndTheBarsAtTheEnd`

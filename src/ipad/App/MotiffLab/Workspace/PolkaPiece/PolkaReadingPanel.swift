@@ -6,8 +6,9 @@ import SwiftUI
 /// the one after a leap, those on ledger lines) at them in the notes; «Объяснить знаки в этих тактах» and «Подсказка
 /// пальцев», each opening its panel in this one's place; «Свои цифры пальцев», which takes the pencil with its fingers' tool
 /// (PolkaPencil; the row of digits is PolkaFingersRow); and «Как отличить»: what the app writes is printed, in its
-/// colour and frame, and the musician's marks stay their hand. Every row needs a place: with none they cannot act and
-/// say what to do. No row says how the musician reads (brief 7.1 rule 19).
+/// colour and frame, and the musician's marks stay their hand. Every row needs a place: with none they cannot act, and
+/// the panel's first line says so with the way to choose one (PolkaNoPlaceLine). No row says how the musician reads
+/// (brief 7.1 rule 19).
 struct PolkaReadingPanel: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -19,12 +20,11 @@ struct PolkaReadingPanel: View {
     private var text: UIText { session.text }
 
     /// Why a row cannot act: there is no place.
-    private var waits: String? {
-        selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil
-    }
+    private var waits: String? { PolkaNoPlaceLine.waits(selection.selection, text) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            if selection.selection == nil { PolkaNoPlaceLine(session: session) }
             PolkaMoreHeading(words: text["polkaPiece.reading.show"])
             PolkaCard {
                 VStack(alignment: .leading, spacing: 0) {
@@ -105,20 +105,6 @@ struct PolkaReadingRow: View {
     }
 }
 
-/// What a panel says where it has nothing to show (kit rules, «Нет контекста»: a grey line of two to four words with
-/// the `nodata` sign, what to do right under it): the words in `label-sm`, `text-muted`.
-struct PolkaMissingLine: View {
-    let words: String
-
-    var body: some View {
-        HStack(spacing: PolkaSpace.sm) {
-            PolkaIcon(.nodata, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.nodata).accessibilityHidden(true)
-            Text(words).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-}
-
 /// «Знаки в 1–8» (canvas B-107; brief 4.5.7): the signs drawn in the chosen place's bars, as music-core lists them
 /// in the order they first appear, each with its one line and where it stands, in numerals («9.»; VoiceOver hears
 /// music-core's words, «такт 9»; `PolkaSignWords`). A row chosen frames its sign in the
@@ -151,7 +137,7 @@ struct PolkaSignsPanel: View {
                             place: place.map { session.panelPlace($0) }, text: text, close: close, resize: resize) {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 if place == nil {
-                    PolkaMissingLine(words: text["polkaPiece.choosePlaceFirst"])
+                    PolkaNoPlaceLine(session: session)
                 } else if let signs = reading.signs {
                     if signs.isEmpty { PolkaMissingLine(words: text["polkaPiece.signs.none"]) }
                     ForEach(Array(signs.enumerated()), id: \.offset) { index, sign in

@@ -99,7 +99,7 @@ struct PolkaRecordingShelf: View {
     }
 
     private var repeatButton: some View {
-        let waits = session.soundWaits ?? (whole ? nil : text["polkaRecording.repeat.needsSegment"])
+        let waits = session.soundWaits ?? PolkaSegmentLacks.words(player.segment, text)
         return PolkaShelfIconButton(icon: .loop, title: text["polkaRecording.repeat.spoken"], selected: whole && player.cycle,
                                     unavailable: waits, action: session.toggleRepeat)
     }

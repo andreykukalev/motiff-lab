@@ -6,7 +6,9 @@ import SwiftUI
 /// chord, a chord with no name). Every chord is the app's reading of the notes, so it wears the kit's «Аккорд
 /// приложения, предположенный»: `app` words in a dashed `app` outline, the one sounding now filled. Captions name a
 /// bar by its number alone, «3.» (the owner's rule of 22.12); VoiceOver hears «такт 3, ми мажор». The round is the
-/// model's (PolkaChordRound); this only shows it and turns it. Correcting a chord is a later stage's.
+/// model's (PolkaChordRound); this only shows it and turns it. With no place the panel's first line says so with the
+/// way to choose one (PolkaNoPlaceLine); in a place with no chord to sound the switch is not offered and a grey line
+/// says «Аккорд не найден» (brief 7.1 rules 13 and 19). Correcting a chord is a later stage's.
 struct PolkaChordsPanel: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -26,10 +28,9 @@ struct PolkaChordsPanel: View {
 
     private var text: UIText { session.text }
 
-    /// Why the round cannot be turned on: no place, the sound still loading, or a place with no chord to sound.
+    /// Why the round cannot be turned on: no place, the sound still loading, or the place's chords not read yet.
     private var waits: String? {
-        if selection.selection == nil { return text["polkaPiece.choosePlaceFirst"] }
-        return session.soundWaits ?? (chords.offered ? nil : text["polkaPiece.chords.none"])
+        PolkaNoPlaceLine.waits(selection.selection, text) ?? session.soundWaits ?? (chords.offered ? nil : text["polkaPiece.chords.none"])
     }
 
     var body: some View {
@@ -37,11 +38,16 @@ struct PolkaChordsPanel: View {
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
                             close: close, resize: resize) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                PolkaCard {
-                    PolkaToggle(title: text["polkaPiece.chords"], detail: text["polkaPiece.chords.detail"],
-                                isOn: Binding(get: { chords.on }, set: { chords.set($0) }), unavailable: waits)
+                if selection.selection == nil { PolkaNoPlaceLine(session: session) }
+                if selection.selection != nil, chords.noChord {
+                    PolkaMissingLine(words: text["polkaPiece.chords.none"]).accessibilityIdentifier("ml-chords-none")
+                } else {
+                    PolkaCard {
+                        PolkaToggle(title: text["polkaPiece.chords"], detail: text["polkaPiece.chords.detail"],
+                                    isOn: Binding(get: { chords.on }, set: { chords.set($0) }), unavailable: waits)
+                    }
+                    .accessibilityIdentifier("ml-chords-switch")
                 }
-                .accessibilityIdentifier("ml-chords-switch")
                 if chords.on, let now = chords.now, chords.bars.indices.contains(now) {
                     PolkaPanelHeading(title: text["polkaPiece.chords.sounds"])
                     PolkaChordsNow(now: chords.bars[now], next: chords.next.flatMap { chords.bars.indices.contains($0) ? chords.bars[$0] : nil }, text: text)

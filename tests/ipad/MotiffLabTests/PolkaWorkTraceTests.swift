@@ -73,7 +73,25 @@ final class PolkaWorkTraceTests: XCTestCase {
         place.last = try date("2026-12-19T22:10:00Z")
         XCTAssertEqual(WorkTrace.lines(place, now: now, calendar: calendar, text), ["последний раз 19 дек."])
         XCTAssertEqual(WorkTrace.lines(place, now: now, calendar: calendar, UIText(language: "en")), ["last time 19 Dec"])
-        XCTAssertEqual(PolkaToolsBar.spoken(place, now: now, calendar: calendar, text), "Здесь вы работали, такты 17–22: последний раз 19 дек.")
+        XCTAssertEqual(PolkaToolsBar.spoken(place, phrases: nil, now: now, calendar: calendar, text),
+                       "Здесь вы работали, такты 17–22: последний раз 19 дек.")
+    }
+
+    /// Brief 4.3.16 («на каких отрезках и своих фразах»), 7.1 rule 19: a stretch that is exactly the musician's own
+    /// phrase goes by its name, its bars beside it; any other stretch, one inside a phrase too, by its bars alone.
+    func testAStretchThatIsAnOwnPhraseGoesByItsNameAndAnyOtherByItsBars() throws {
+        let phrases = try XCTUnwrap(PiecePhrases(answer: KitPiece.phrasesAnswer(ends: [7680, 15_360])))
+        let last = try date("2026-12-19T22:10:00Z")
+        let own = WorkTracePlace(span: 7680..<15_360, firstBar: 5, lastBar: 8, last: last)
+        let inside = WorkTracePlace(span: 7680..<9600, firstBar: 5, lastBar: 5, last: last)
+        XCTAssertEqual(WorkTrace.name(own, phrases: phrases, pickupBeat: nil, text), PlaceName(name: "Фраза 2", bars: "5–8", own: true))
+        XCTAssertEqual(WorkTrace.name(own, phrases: phrases, pickupBeat: nil, UIText(language: "en")).name, "Phrase 2")
+        XCTAssertEqual(WorkTrace.name(inside, phrases: phrases, pickupBeat: nil, text), PlaceName(name: "5.", bars: "", own: false))
+        XCTAssertEqual(WorkTrace.name(own, phrases: nil, pickupBeat: nil, text), PlaceName(name: "5–8", bars: "", own: false), "no own phrases")
+        XCTAssertEqual(WorkTrace.spokenName(own, phrases: phrases, text), "Фраза 2, такты 5–8")
+        XCTAssertEqual(WorkTrace.spokenName(inside, phrases: phrases, text), "такт 5")
+        XCTAssertEqual(PolkaToolsBar.spoken(own, phrases: phrases, now: try date("2026-12-22T09:00:00Z"), calendar: try calendar(), text),
+                       "Здесь вы работали, Фраза 2, такты 5–8: последний раз 19 дек.")
     }
 
     func testATouchMeansTheStretchWorkedAtLastOfThoseThatHoldIt() throws {

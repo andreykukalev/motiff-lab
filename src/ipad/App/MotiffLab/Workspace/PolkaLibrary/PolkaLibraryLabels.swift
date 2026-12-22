@@ -4,7 +4,9 @@ import SwiftUI
 /// 10): the musician's labels, each by hand with how many places carry it and nothing else counted, and beside them
 /// the places of the label chosen (PolkaLibraryLabelPlaces), by the library's pieces and their bars or by when the
 /// label was put. Under the labels «Переименовать, удалить» opens their dialog. Narrower than 640 the labels stand in
-/// a row over the places. The catalogue is music-core's (LabelCatalogue); the app proposes no label.
+/// a row over the places. With no label yet (kit rules 108, «Метки приёмов»; canvas T-06; Andrei's answer 4 of 22.12):
+/// «Меток нет» and the button of the piece opened last, «Открыть «К Элизе»», no button where there is none, and no
+/// explanation or call to put labels. The catalogue is music-core's (LabelCatalogue); the app proposes no label.
 struct PolkaLibraryLabels: View {
     @ObservedObject var browser: PolkaLibraryBrowser
     @ObservedObject var catalogue: LabelCatalogue
@@ -16,6 +18,8 @@ struct PolkaLibraryLabels: View {
     let open: (PolkaLabelArrival) -> Void
     /// «Переименовать, удалить».
     let edit: () -> Void
+    /// «Открыть «К Элизе»», the piece opened last, which the empty section offers; nil where there is none.
+    let last: PolkaAction?
 
     /// The label whose places show: the one chosen, while a place still carries it, else the first.
     static func shown(_ chosen: String?, in labels: [LabelsAnswer.Label]) -> LabelsAnswer.Label? {
@@ -42,12 +46,11 @@ struct PolkaLibraryLabels: View {
                     }
                 }
             } else {
-                VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                    Text(text["polkaLibrary.labels.none"]).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink)
-                    Text(text["polkaLibrary.labels.none.line"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, PolkaSpace.lg)
+                PolkaMissingLine(words: text["polkaLibrary.labels.none"], action: last,
+                                 hint: text["polkaLibrary.labels.none.open.hint"], alignment: .center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, PolkaSpace.xxxl)
+                    .accessibilityIdentifier("ml-library-labels-none")
                 Spacer(minLength: 0)
             }
         }

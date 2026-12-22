@@ -28,46 +28,49 @@ internal static class CardRequest
     /// plays, the player's own tempo included; null without bars), "tempoInferred" (a recording's, worked out from its
     /// beat), "stopped" ({"firstBar", "lastBar", "start"}: the bars of the resume point worked from last, its passage's or
     /// the bar it is at, "start" when it is at the very start with no passage, and "tempoPercent" (null at the piece's own
-    /// tempo), "loop" and "hands" as `resume` answers them; null for none or without notes)}}. A source
-    /// that no longer imports answers the nulls; a file that is no project is `badRequest`.
+    /// tempo), "loop" and "hands" as `resume` answers them, and "phrase" ({"number", "letter" (a part's, а, б… or a, b… by
+    /// the language; null for the phrase whole), "name" (the musician's, or null)}: the musician's own phrase or part the
+    /// resume point's passage is exactly, as <see cref="OwnPhrases.Matching"/> reads it; null for any other place); null
+    /// for none or without notes)}}. A source that no longer imports answers the nulls; a file that is no project is
+    /// `badRequest`.
     /// </summary>
     public static string Of(Request fields)
     {
         Words words = Words.For(fields.Text("language"));
-        (ImportedPiece? piece, IReadOnlyList<Note> notes, ResumePoint? latest) = Read(fields);
+        (ImportedPiece? piece, IReadOnlyList<Note> notes, ResumePoint? latest, OwnPhrases phrases) = Read(fields);
         return Answer.Write(json =>
         {
             json.WriteStartObject("card");
             Key(json, piece, notes, words);
-            Bars(json, piece, latest);
+            Bars(json, piece, latest, phrases, words);
             json.WriteEndObject();
         });
     }
 
-    private static (ImportedPiece? Piece, IReadOnlyList<Note> Notes, ResumePoint? Latest) Read(Request fields)
+    private static (ImportedPiece? Piece, IReadOnlyList<Note> Notes, ResumePoint? Latest, OwnPhrases Phrases) Read(Request fields)
     {
         if (fields.Text("file") is null)
         {
             byte[] source = Source(fields.Required("source"));
             ImportedPiece? carried = PieceImporter.Import(fields.Required("fileName"), source).Piece;
-            return (carried, carried?.Notes ?? [], null);
+            return (carried, carried?.Notes ?? [], null, OwnPhrases.None);
         }
 
         Project project = MusicCoreFacade.ProjectIn(fields);
         if (!project.HasNotes)
         {
-            return (null, [], null);
+            return (null, [], null, OwnPhrases.None);
         }
 
         try
         {
             ImportedPiece piece = OpenedProject.Read(project);
             // The notes as the piece opens on them (the corrections laid one by one), so the key is the one it shows.
-            return (piece, project.Edits.ApplyEach(piece.Notes).Notes, project.RecentResumePoints.FirstOrDefault());
+            return (piece, project.Edits.ApplyEach(piece.Notes).Notes, project.RecentResumePoints.FirstOrDefault(), project.Phrases.In(piece.End));
         }
         catch (ProjectFileException)
         {
-            return (null, [], null);
+            return (null, [], null, OwnPhrases.None);
         }
     }
 
@@ -107,7 +110,7 @@ internal static class CardRequest
         json.WriteString("meter", piece.Meter.BarAt(notes.Min(note => note.Span.Onset)).Signature.ToString());
     }
 
-    private static void Bars(Utf8JsonWriter json, ImportedPiece? piece, ResumePoint? latest)
+    private static void Bars(Utf8JsonWriter json, ImportedPiece? piece, ResumePoint? latest, OwnPhrases phrases, Words words)
     {
         TempoProfile? tempo = piece is null ? null : TempoProfile.OfPiece(piece);
         if (tempo is null)
@@ -143,6 +146,23 @@ internal static class CardRequest
 
         json.WriteBoolean("loop", latest.Loop);
         json.WriteString("hands", latest.Hands is { } hands ? JsonWrite.Name(hands) : "both");
+        Phrase(json, latest.Passage is { } passage ? phrases.Matching(passage.Span) : null, words);
+        json.WriteEndObject();
+    }
+
+    /// <summary>"phrase": the musician's own phrase or part the place stopped at is exactly, by its number, a part's letter and the musician's name of it; null for any other place.</summary>
+    private static void Phrase(Utf8JsonWriter json, OwnPlace? own, Words words)
+    {
+        if (own is null)
+        {
+            json.WriteNull("phrase");
+            return;
+        }
+
+        json.WriteStartObject("phrase");
+        json.WriteNumber("number", own.Phrase.Number);
+        json.WriteString("letter", own.Part is { } part ? OwnPhrases.Letter(part.Index, words.IsRussian) : null);
+        json.WriteString("name", own.Part is null ? own.Phrase.Name : own.Part.Name);
         json.WriteEndObject();
     }
 }

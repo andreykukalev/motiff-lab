@@ -32,8 +32,9 @@ struct TakeClick: Codable, Equatable, Sendable {
 /// The takes kept on this iPad, by piece (brief 4.9.6: «только на устройстве»): never in the project file, never
 /// online, never sent anywhere. One folder a piece in Application Support, `Takes/<environment>/<piece>/`: `index.json`
 /// lists the takes and each take's sound is `<id>.m4a` beside it (not in Documents, so the Files app does not show them;
-/// the layout of `OriginalSounds`). A take is shown at every place that starts where its own did (`takes(of:at:)`), the
-/// newest first. Reads and writes files; called off the main thread by `PolkaTakes`.
+/// the layout of `OriginalSounds`). A take keeps the start and end of the stretch it was played at and is shown at that
+/// stretch and at every place that holds it whole (`takes(of:within:)`), the newest first; a phrase boundary moved
+/// later leaves a take its own stretch. Reads and writes files; called off the main thread by `PolkaTakes`.
 struct TakesStore: Sendable {
     let root: URL
 
@@ -58,9 +59,10 @@ struct TakesStore: Sendable {
         return takes.sorted { $0.recorded > $1.recorded }
     }
 
-    /// The piece's takes of the place that starts at `onset`, the newest first.
-    func takes(of piece: String, at onset: Int) -> [Take] {
-        takes(of: piece).filter { $0.onset == onset }
+    /// The piece's takes of the stretch `place` and of every stretch that lies whole inside it, the newest first
+    /// (Andrei's answer 1 of 22.12; kit rules 108, «Записи себя»).
+    func takes(of piece: String, within place: Range<Int>) -> [Take] {
+        takes(of: piece).filter { place.lowerBound <= $0.onset && $0.end <= place.upperBound }
     }
 
     /// Keeps a new take: the sound recorded at `file` moves into the piece's folder and the take joins the list. Nil

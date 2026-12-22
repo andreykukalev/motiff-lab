@@ -96,7 +96,7 @@ struct PolkaPieceStrip: View {
             return [PolkaStripAction(title: text.format("polkaPiece.continueFrom", stopped.number), symbol: .icon(.play), look: .main) { ownPhrases.choose(stopped) },
                     PolkaStripAction(title: text["polkaPiece.fromStart"], look: .quiet, perform: ownPhrases.fromStart)]
         case .choose(let place)?:
-            let title = text.format(place.part == nil ? "polkaPiece.choosePhrase" : "polkaPiece.choosePart", place.number)
+            let title = place.chooseTitle(text)
             let bars = place.bars(in: player.barBeats)
             return [PolkaStripAction(title: title, spoken: text.format("polkaPiece.choose.spoken", title, barsText(bars.lowerBound, bars.upperBound, text)),
                                      symbol: .icon(.phrase)) { ownPhrases.choose(place) }]
