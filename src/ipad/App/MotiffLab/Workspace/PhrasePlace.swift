@@ -112,6 +112,11 @@ extension PiecePhrases {
         return PhrasePlace(unit: unit, part: unit.parts.first { $0.onset <= tick && tick < $0.end })
     }
 
+    /// The phrase that holds `tick`, whole also where it is divided; nil where nothing is marked.
+    func whole(at tick: Double) -> PhrasePlace? {
+        unit(at: tick).map { PhrasePlace(unit: $0) }
+    }
+
     /// The phrase or part the musician stopped at («Продолжить с фразы N»), as the phrases are now; nil for none.
     var rememberedPlace: PhrasePlace? {
         remembered.flatMap { place(phrase: $0.phrase, part: $0.part) }

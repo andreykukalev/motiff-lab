@@ -45,6 +45,34 @@ final class PolkaTakeGroupsTests: XCTestCase {
         XCTAssertEqual(PolkaTakes.groups(of: listed, at: nil).own, [], "no place")
     }
 
+    /// E-takes-3: a take goes on when its place is cleared, so its card with the time and Stop stays; «Место не выбрано»
+    /// takes the card's place only when nothing is recorded.
+    func testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared() {
+        let place = ScoreSelection(onset: 7_680, end: 15_360, firstBar: 5, lastBar: 8)
+        XCTAssertFalse(PolkaTakes.saysNoPlace(chosen: nil, recording: true, keepsTakes: true), "the microphone runs: Stop stays")
+        XCTAssertTrue(PolkaTakes.saysNoPlace(chosen: nil, recording: false, keepsTakes: true))
+        XCTAssertFalse(PolkaTakes.saysNoPlace(chosen: place, recording: false, keepsTakes: true))
+        XCTAssertFalse(PolkaTakes.saysNoPlace(chosen: place, recording: true, keepsTakes: true))
+        XCTAssertFalse(PolkaTakes.saysNoPlace(chosen: nil, recording: false, keepsTakes: false), "a view shown over the piece says its own reason")
+    }
+
+    /// The phrase «Выбрать фразу N» offers with no place (`PolkaPiecePhrases.atCursor`): the one that holds the cursor,
+    /// whole also where it is divided; a boundary belongs to the phrase it opens; in the unmarked rest none.
+    func testThePhraseAtTheCursorIsTheWholeOneThatHoldsIt() throws {
+        let phrases = try phrases()
+        let inside = try XCTUnwrap(phrases.whole(at: Double(6 * bar + 480)), "bar 7, in part б")
+        XCTAssertEqual(inside.number, "2", "the phrase, not its part")
+        XCTAssertNil(inside.part)
+        XCTAssertEqual(phrases.whole(at: Double(6 * bar))?.number, "2", "on the boundary of its parts")
+        XCTAssertNil(phrases.whole(at: Double(8 * bar)), "on the last boundary the unmarked rest begins")
+        XCTAssertNil(phrases.whole(at: Double(10 * bar)), "in the unmarked rest")
+
+        let two = try XCTUnwrap(PiecePhrases(answer: KitPiece.phrasesAnswer(ends: [4 * bar, 8 * bar])))
+        XCTAssertEqual(two.whole(at: 0)?.number, "1")
+        XCTAssertEqual(two.whole(at: Double(4 * bar - 1))?.number, "1", "just before the boundary")
+        XCTAssertEqual(two.whole(at: Double(4 * bar))?.number, "2", "on it: the phrase that begins there")
+    }
+
     func testATakeInsideThePlaceIsCaptionedWithItsPartOrItsBars() throws {
         let phrases = try phrases()
         let part = try XCTUnwrap(PolkaTakes.stretch(of: take("a", 5, 6, day: 20), phrases: phrases, beats: beats, russian))

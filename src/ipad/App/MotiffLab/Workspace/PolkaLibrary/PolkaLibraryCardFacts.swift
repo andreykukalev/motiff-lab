@@ -94,6 +94,13 @@ enum PolkaLibraryFactsWords {
         return words.font(plain.font).foregroundStyle(colour)
     }
 
+    /// How «Продолжить» shares out `place` (canvas B-12): an own phrase or part stands beside the title by its name, as
+    /// on every card, with its bars at the end; any other place stands at the end alone.
+    static func continuing(_ place: Place) -> (beside: Place?, end: Place) {
+        guard case let .own(_, _, first, last) = place else { return (nil, place) }
+        return (place, .bars(first, last))
+    }
+
     /// How it was played when the musician stopped («70 % · повтор», «левая рука»; canvas B-12's «Продолжить», and a
     /// recent card's second line): only what differs from the piece as it is.
     static func played(_ stopped: PolkaPieceCard.Stopped?, text: UIText) -> [String] {

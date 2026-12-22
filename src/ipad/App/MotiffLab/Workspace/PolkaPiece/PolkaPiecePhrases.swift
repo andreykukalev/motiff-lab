@@ -70,7 +70,7 @@ final class PolkaPiecePhrases: ObservableObject {
     /// The own phrase the cursor stands in, whole: what «Выбрать фразу N» chooses where no place is chosen (kit rules
     /// 108, «Стрелки на полке»; brief 4.3.14); nil where the cursor is in none.
     var atCursor: PhrasePlace? {
-        score.selectionModel.phrases?.unit(at: player.tick).map { PhrasePlace(unit: $0) }
+        score.selectionModel.phrases?.whole(at: player.tick)
     }
 
     /// What the open strip's right slot offers now. While the sound plays the cursor moves, so no boundary is

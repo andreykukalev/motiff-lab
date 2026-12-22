@@ -43,6 +43,23 @@ final class PolkaLibraryPlaceTests: FacadeFixturesCase {
         XCTAssertEqual(reported, [])
     }
 
+    /// Canvas B-12: «К Элизе» with «тема» beside it, and at the end the bars, before how they were played.
+    func testContinueHasThePhraseBesideTheTitleAndTheBarsAtTheEnd() {
+        let theme = PolkaLibraryFactsWords.Place.own(kind: "Фраза 1", name: "тема", firstBar: 1, lastBar: 8)
+        let named = PolkaLibraryFactsWords.continuing(theme)
+        XCTAssertEqual(named.beside, theme)
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(named.end, text: russian), "1–8")
+
+        let part = PolkaLibraryFactsWords.continuing(.own(kind: "Часть 2а", name: nil, firstBar: 9, lastBar: 9))
+        XCTAssertEqual(part.beside.map { PolkaLibraryFactsWords.placeWords($0, text: russian) }, "Часть 2а")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(part.end, text: russian), "9.")
+
+        for other in [PolkaLibraryFactsWords.Place.bars(10, 13), .at("начало")] {
+            XCTAssertNil(PolkaLibraryFactsWords.continuing(other).beside, "nothing beside the title")
+            XCTAssertEqual(PolkaLibraryFactsWords.continuing(other).end, other)
+        }
+    }
+
     func testAPhraseWithoutANameIsSaidByItsNumberInBothLanguages() {
         var card = PolkaPieceCard(answer: #"{"card": {"key": null, "meter": null, "tempo": null, "stopped": null}}"#)
         card?.stopped = PolkaPieceCard.Stopped(firstBar: 9, lastBar: 12, start: false,

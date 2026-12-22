@@ -8,8 +8,8 @@ import SwiftUI
 /// its foot the lock, a button that shows where the takes are kept («у фразы 2» at an own phrase) and that the app
 /// does not rate or compare them. No score, no count, no praise (rule 19). With no place
 /// the panel says so with the way to choose one (PolkaNoPlaceLine) in the record card's place. While a take is
-/// recorded the button stops it and the card shows the time; a microphone that is not allowed says so with the way
-/// to Settings right there.
+/// recorded the button stops it and the card shows the time, also when its place is cleared or another is
+/// chosen; a microphone that is not allowed says so with the way to Settings right there.
 struct PolkaTakesPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -64,8 +64,11 @@ struct PolkaTakesPanel: View {
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
                             close: close, resize: resize) {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                // With no place there is nothing to record: the line that says so stands where the card does (E-rule19-2).
-                if selection.selection == nil, waits == nil { PolkaNoPlaceLine(session: session) } else { recordCard }
+                if PolkaTakes.saysNoPlace(chosen: selection.selection, recording: takes.recording, keepsTakes: waits == nil) {
+                    PolkaNoPlaceLine(session: session)
+                } else {
+                    recordCard
+                }
                 if let problem = takes.problem { problemLine(problem) }
                 if !takes.takes.isEmpty { list }
                 footnote

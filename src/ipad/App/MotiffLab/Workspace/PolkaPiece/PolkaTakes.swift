@@ -89,6 +89,13 @@ final class PolkaTakes: ObservableObject {
         Self.groups(of: takes, at: place)
     }
 
+    /// Whether the panel says «Место не выбрано» where its record card stands: with no place `chosen` there is nothing to
+    /// record, but a take being recorded keeps its card, the time and Stop, whatever became of the place (E-takes-3); a
+    /// view that keeps no takes has its own reason on the card.
+    nonisolated static func saysNoPlace(chosen: ScoreSelection?, recording: Bool, keepsTakes: Bool) -> Bool {
+        chosen == nil && !recording && keepsTakes
+    }
+
     /// `takes` in the panel's two groups, each in the order given (the newest first): those played at exactly `place`,
     /// its start and its end, and those of any other stretch, which lie inside it (Andrei's answer 1 of 22.12).
     nonisolated static func groups(of takes: [Take], at place: Range<Int>?) -> (own: [Take], inside: [Take]) {

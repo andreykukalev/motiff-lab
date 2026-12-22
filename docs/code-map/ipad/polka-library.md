@@ -54,7 +54,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   letter on ink, empty ones `nodata`; adjustable for VoiceOver), `PolkaLibraryCard.swift` (a piece's card, kit
   block 1: `PolkaLibraryCardLayout` wide, narrow or brief; `PolkaLibraryCardFrame`, the white card with its one button
   and a side, shared by the starters; materials and tags, `LibrarySource.onCard`, `polkaIcon`; «Ваше место»; «⋯»,
-  `PolkaLibraryMoreButton`), `PolkaLibraryRecent.swift` («Продолжить», the recent cards with tempo and how it was
+  `PolkaLibraryMoreButton`), `PolkaLibraryRecent.swift` («Продолжить»: the own phrase beside the title, the bars at the end,
+  `PolkaLibraryFactsWords.continuing`; the recent cards with tempo and how it was
   played), `PolkaLibraryEmpty.swift` (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries
   as cards with «+ Добавить», the first launch's ways).
 - `PolkaLibraryAdd.swift`: `PolkaLibraryWay` (notes, PDF, photos of pages, recording, and the sound of a video, which
