@@ -54,7 +54,8 @@ struct PolkaPiecePanels: View {
         case .rhythmFacts:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.rhythm.facts.title"], icon: .rhythm, place: place, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaRhythmFacts(findings: session.tools.findings, selection: selection, soundWaits: session.soundWaits, text: text)
+                PolkaRhythmFacts(findings: session.tools.findings, selection: selection, soundWaits: session.soundWaits,
+                                 pickupBeat: session.player.barBeats.pickupBeat, text: text)
             }
         case .takes:
             PolkaTakesPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })

@@ -6,7 +6,7 @@ import SwiftUI
 /// 21.12), «Повтор» (which waits for a place) and the speed (PolkaSpeedControl: its number opens the speed's popover).
 /// On the left the place's block, only while a place is chosen, with the cross that takes it off; a touch of the block
 /// opens the place's panel (PolkaPlacePanel), a popover from the block in landscape and the screen's panel from the
-/// bottom in portrait (`placePanel`, the screen's). «Такт до места» and the hand that sounds live in that panel and show
+/// bottom in portrait (`placePanel`, the screen's). «+1 перед местом» and the hand that sounds live in that panel and show
 /// on the shelf only while they are on, as chips on the right that open it; after them, while the place's notes are
 /// hidden, their hints and «Показать ноты», the metronome's chip while it is on, and «Инструменты»
 /// (PolkaPieceShelfTools). While «Ритм без высоты» is on the block says «звучит только ритм» (B-41, PolkaRhythmModel).
@@ -82,7 +82,7 @@ struct PolkaPieceShelf: View {
     private var place: some View {
         HStack(spacing: 0) {
             if let chosen = selection.selection {
-                let bars = session.bars(chosen.firstBar, chosen.lastBar)
+                let bars = session.placeWords.spoken(chosen.firstBar, chosen.lastBar)
                 // «Ритм без высоты» on: the block says that only the rhythm sounds (B-41).
                 let alone = rhythm.alone ? text["polkaPiece.rhythm.alone.chip"] : nil
                 let words = session.phrases.words(of: chosen, titled: true)
@@ -140,17 +140,18 @@ struct PolkaPieceShelf: View {
     }
 
     /// What is on in the place's panel, each a chip that opens it (brief 6.8.4 item 13: on, they show on the shelf; off,
-    /// they live only in the panel): «Такт до места» while it sounds a bar, and the one hand that sounds.
+    /// they live only in the panel): «+1 перед местом» while it sounds a bar (VoiceOver: «Такт до места включён»), and
+    /// the one hand that sounds.
     @ViewBuilder private var chips: some View {
         if Self.leadBarShown(on: session.leadBar, placeStart: selection.selection?.firstBar, beats: session.player.barBeats) {
-            chip(.ctx, text["polkaPiece.leadBar.chip"])
+            chip(.ctx, text["polkaPiece.leadBar.chip"], pointerHint: text["polkaPiece.leadBar"])
         }
         if let hand = Self.handShown(session.hands, apart: session.handsApart) {
             chip(.hand, text[hand == .left ? "polkaPiece.hands.chip.left" : "polkaPiece.hands.chip.right"])
         }
     }
 
-    /// Whether «Такт до места» shows on the shelf: on, with a place that has a bar before it.
+    /// Whether «+1 перед местом» shows on the shelf: on, with a place that has a bar before it.
     nonisolated static func leadBarShown(on: Bool, placeStart: Int?, beats: BarBeats) -> Bool {
         on && placeStart.flatMap { PolkaPieceSession.leadBar(before: $0, in: beats) } != nil
     }
@@ -160,8 +161,8 @@ struct PolkaPieceShelf: View {
         apart && hands != .both ? hands : nil
     }
 
-    private func chip(_ icon: PolkaIconName, _ title: String) -> some View {
-        PolkaShelfIconButton(icon: icon, title: title, hint: text["polkaPiece.place.open"], selected: true,
+    private func chip(_ icon: PolkaIconName, _ title: String, pointerHint: String? = nil) -> some View {
+        PolkaShelfIconButton(icon: icon, title: title, hint: text["polkaPiece.place.open"], selected: true, pointerHint: pointerHint,
                              size: CGSize(width: PolkaSize.touchMin, height: PolkaSize.touchMin),
                              iconSize: PolkaMeasure.iconLarge) { placePanel = true }
     }

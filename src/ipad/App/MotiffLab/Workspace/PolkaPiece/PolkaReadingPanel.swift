@@ -119,8 +119,9 @@ struct PolkaMissingLine: View {
     }
 }
 
-/// «Знаки в тактах» (canvas B-107; brief 4.5.7): the signs drawn in the chosen place's bars, as music-core lists them
-/// in the order they first appear, each with its one line and where it stands. A row chosen frames its sign in the
+/// «Знаки в 1–8» (canvas B-107; brief 4.5.7): the signs drawn in the chosen place's bars, as music-core lists them
+/// in the order they first appear, each with its one line and where it stands, in numerals («9.»; VoiceOver hears
+/// music-core's words, «такт 9»; `PolkaSignWords`). A row chosen frames its sign in the
 /// notes and brings it into view; chosen again, or the panel closed, the frame goes. The list is music-core's
 /// (`understand`'s "signs"), read off the main thread: the panel's first frame does not wait for it.
 struct PolkaSignsPanel: View {
@@ -145,7 +146,8 @@ struct PolkaSignsPanel: View {
 
     var body: some View {
         let place = selection.selection
-        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.signs"], icon: .read,
+        let title = PolkaSignWords.title(place.map { ($0.firstBar, $0.lastBar) }, words: session.placeWords)
+        PolkaPiecePanelHost(layout: layout, title: title.shown, titleSpoken: title.spoken, icon: .read,
                             place: place.map { session.panelPlace($0) }, text: text, close: close, resize: resize) {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 if place == nil {
@@ -167,8 +169,9 @@ struct PolkaSignsPanel: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(sign.text).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                if !sign.place.isEmpty {
-                    Text(sign.place).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                let place = PolkaSignWords.place(sign, beats: session.player.barBeats)
+                if !place.isEmpty {
+                    Text(place).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 }
             }
             .multilineTextAlignment(.leading)
@@ -178,7 +181,26 @@ struct PolkaSignsPanel: View {
         }
         .buttonStyle(PolkaChoiceRowStyle(chosen: chosen))
         .polkaSelected(chosen)
+        .accessibilityLabel([sign.text, sign.place].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityHint(text["polkaPiece.signs.row.hint"])
         .help(text["polkaPiece.signs.row.hint"])
+    }
+}
+
+/// What the signs' panel writes of bars (kit «Такты числами»; canvas B-107): numerals on the screen, words for
+/// VoiceOver.
+enum PolkaSignWords {
+    /// The panel's title: «Знаки в 1–8», said «Знаки, такты 1–8»; with no place chosen, «Знаки».
+    static func title(_ bars: (first: Int, last: Int)?, words: PolkaPlaceWords) -> (shown: String, spoken: String) {
+        guard let bars else { return (words.text["polkaPiece.signs"], words.text["polkaPiece.signs"]) }
+        return (words.text.format("polkaPiece.signs.in", words.bars(bars.first, bars.last)),
+                words.text.format("polkaPiece.signs.in.spoken", words.spoken(bars.first, bars.last)))
+    }
+
+    /// Where a sign stands: the bar it is first drawn in, «9.»; music-core's own words for a sign every line starts
+    /// with, which is in no one bar, and before the beats are read.
+    static func place(_ sign: Understanding.Sign, beats: BarBeats) -> String {
+        guard let bar = sign.tick.flatMap(beats.at)?.bar else { return sign.place }
+        return barsSpan(bar, bar, pickupBeat: beats.pickupBeat)
     }
 }

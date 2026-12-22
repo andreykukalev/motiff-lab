@@ -63,6 +63,8 @@ struct PolkaPiecePanelLayout: Equatable {
 struct PolkaPiecePanelHost<Content: View, Footer: View>: View {
     let layout: PolkaPiecePanelLayout
     let title: String
+    /// The title for VoiceOver where it writes bars in numerals («Знаки в 1–8»); nil: the title.
+    var titleSpoken: String?
     let icon: PolkaIconName?
     /// The place the panel is about, in its row under the header.
     var place: PolkaPanelPlace?
@@ -74,7 +76,7 @@ struct PolkaPiecePanelHost<Content: View, Footer: View>: View {
     @State private var dragFrom: CGFloat?
 
     var body: some View {
-        PolkaPanel(title: title, icon: icon, place: place, edge: layout.landscape ? .leading : .top,
+        PolkaPanel(title: title, titleSpoken: titleSpoken, icon: icon, place: place, edge: layout.landscape ? .leading : .top,
                    close: PolkaAction(title: text["polkaPiece.closePanel"], perform: close)) {
             if !layout.landscape { higherOrLower }
         } content: {
@@ -116,9 +118,9 @@ struct PolkaPiecePanelHost<Content: View, Footer: View>: View {
 
 extension PolkaPiecePanelHost where Footer == EmptyView {
     /// A panel with nothing at its foot.
-    init(layout: PolkaPiecePanelLayout, title: String, icon: PolkaIconName?, place: PolkaPanelPlace? = nil, text: UIText,
-         close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void, @ViewBuilder content: () -> Content) {
-        self.init(layout: layout, title: title, icon: icon, place: place, text: text, close: close, resize: resize,
+    init(layout: PolkaPiecePanelLayout, title: String, titleSpoken: String? = nil, icon: PolkaIconName?, place: PolkaPanelPlace? = nil,
+         text: UIText, close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void, @ViewBuilder content: () -> Content) {
+        self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, place: place, text: text, close: close, resize: resize,
                   content: content, footer: { EmptyView() })
     }
 }

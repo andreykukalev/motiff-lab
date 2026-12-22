@@ -138,7 +138,8 @@ struct PolkaPieceScreen: View {
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelHeight: panelHeight, line: placeLine,
                                hasStrip: true, turned: turned) { wide in
             // In «Крупно» its own bar stands here (B-08): «К нотам», the place and «Ноты крупно | Полосы».
-            PolkaLargeHeader(rhythm: session.tools.rhythm, selection: session.score.selectionModel, text: text) {
+            PolkaLargeHeader(rhythm: session.tools.rhythm, selection: session.score.selectionModel,
+                             pickupBeat: session.player.barBeats.pickupBeat, text: text) {
                 if let compared {
                     PolkaPieceCompare.header(compared, piece: details?.title ?? session.piece.title, text: text) { self.compared = nil }
                 } else if let pair {

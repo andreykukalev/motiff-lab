@@ -10,6 +10,8 @@ export const shown: {
     tool: boolean;
     /** The bars' starts with their printed numbers, for a dragged boundary's words; given while the tool is on. */
     bars: NumberedBar[];
+    /** The beat a pickup starts on, which a stretch from it is written with («0.3–4»); null with no pickup. */
+    pickupBeat: number | null;
     /**
      * Where the piece ends, as music-core has it: the page's last bar ends there (the pages do not know it, so that
      * bar's `end` is not finite), which makes its right barline a stop of the tool; null before the app has told it.
@@ -21,7 +23,7 @@ export const shown: {
     selected: number | null;
     /** Where «Разделить здесь» would set a part's boundary; null while it is not offered. */
     split: number | null;
-} = { phrases: [], tool: false, bars: [], pieceEnd: null, boundaryLabel: "", selected: null, split: null };
+} = { phrases: [], tool: false, bars: [], pickupBeat: null, pieceEnd: null, boundaryLabel: "", selected: null, split: null };
 
 /**
  * Whether the pencil's boundary tool is on: the place layer and the cursor take no press then (page-selection.ts).

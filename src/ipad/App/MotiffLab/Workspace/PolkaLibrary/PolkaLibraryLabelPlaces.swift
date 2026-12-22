@@ -171,7 +171,9 @@ struct PolkaLibraryLabelPlaces: View {
     private func row(_ place: LabelPlaceRef, file: URL?, piece title: String) -> some View {
         let read = file.flatMap { notes.pieces[$0] }
         let known = read?.places.place(at: place.ticks)
-        let bars = known?.bars.map { barsText($0.lowerBound, $0.upperBound, text) }
+        // The list knows no pickup's beat: a place from the pickup is written from its bar (E-captions-1).
+        let bars = known?.bars.map { barsSpan($0.lowerBound, $0.upperBound, pickupBeat: nil) }
+        let spoken = known?.bars.map { barsText($0.lowerBound, $0.upperBound, text) }
         let marked = PolkaLabelWords.day(place.at, language: text.language).map { text.format("polkaLibrary.labels.marked", $0) }
         let on = ticked?.contains(place)
         return Button {
@@ -210,7 +212,7 @@ struct PolkaLibraryLabelPlaces: View {
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaUnavailable(on == false && ticked?.count == 2 ? text["polkaLibrary.labels.pair.twoTicked"] : nil,
                           hint: text[on == nil ? "polkaLibrary.labels.place.hint" : "polkaLibrary.labels.place.tick"])
-        .accessibilityLabel([title, known?.name, bars, marked].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([title, known?.name, spoken, marked].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
         .polkaSelected(on == true)
         .accessibilityIdentifier("ml-labels-place")
     }

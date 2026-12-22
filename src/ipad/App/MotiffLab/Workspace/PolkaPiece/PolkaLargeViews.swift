@@ -10,12 +10,15 @@ import SwiftUI
 struct PolkaLargeHeader<Usual: View>: View {
     @ObservedObject var rhythm: PolkaRhythmModel
     @ObservedObject var selection: SelectionModel
+    /// The beat the piece's pickup starts on, for a place from the pickup («0.3–4»).
+    let pickupBeat: Int?
     let text: UIText
     @ViewBuilder let usual: Usual
 
     var body: some View {
         if rhythm.open {
-            PolkaPieceTopBar(title: selection.selection.map { barsText($0.firstBar, $0.lastBar, text) } ?? "",
+            PolkaPieceTopBar(title: selection.selection.map { barsSpan($0.firstBar, $0.lastBar, pickupBeat: pickupBeat) } ?? "",
+                             titleSpoken: selection.selection.map { barsText($0.firstBar, $0.lastBar, text) },
                              badge: text["polkaPiece.large"],
                              back: PolkaAction(title: text["polkaPiece.large.back"]) { rhythm.leave() }) {
                 PolkaSegments(name: text["polkaPiece.large.view"],

@@ -84,7 +84,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `ProjectError` (`ProjectFiles.swift`) and `EngraveError` (`Engraver.swift`, with the language a piece was opened in)
   tell a `Reason`, music-core's words or a case; `OnlineFailure.swift`, why a project saved online did not come. Their
   words, the old interface's, are `PlatformWords.swift` (`message`, `OnlineFailure.key`, `FacadeAnswer.problem`), which
-  goes with `UIText`. `BarBeat.swift`: a place as bar and beat (its words `words`, `barWords` in `UIText.swift`).
+  goes with `UIText`. `BarBeat.swift`: a place as bar and beat, and the one way a bar address is
+  written and said (kit «Такты числами», 22.12): on the screen numerals, the same in every language (`BarBeat.text`
+  «6.2», `barsSpan` «8.», «5–8», from the pickup «0.3–4» with `BarBeats.pickupBeat`, `barsList` «1., 3., 5–8»); for
+  VoiceOver words (`BarBeat.words` «такт 7, доля 2», `barsText` «такты 9–12», «с затакта по такт 4»). The page's copy
+  of `barsSpan` is `Scripts/score/bar-numerals.ts`; `tests/shared/glossary.test.mjs` lists every text that says a
+  bar's number in words, each VoiceOver's.
   `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)`,
   `PageTurnGestures.attach(to:swipes:edgeZone:)` take the interface's measures; the old interface's are
   `PlatformMeasures.swift` (`Room.docked`, set by `MotiffLabApp`) and `TypingFocus.swift` (`PageTurnKey()`).
@@ -100,7 +105,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   room between the strips (`frame`, written by `Strips`) and `picture`, what it shows, for «Продолжить» (spec
   library-on-call §3). `UIText.swift`:
   the shared words, then each folder's `<Folder>/Words/<Folder>.<language>.json`, merged (which key goes where:
-  `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `barsText` (the one way bars are said: «такты 9–12», «затакт», from the pickup «с затакта по такт 4», `short` «с затакта по 4» for the place block; kit 22.12); `noScanServer` (v1.13, the
+  `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `noScanServer` (v1.13, the
   words with no scan server, said by Import, Sources and Check).
   `InterfaceLanguage.swift`: a new choice saves the open piece, rebuilds the app under `.id(language)` and opens it again
   (a screen hands its piece over by `handsOver`, `Workspace/PieceScreen.swift`).

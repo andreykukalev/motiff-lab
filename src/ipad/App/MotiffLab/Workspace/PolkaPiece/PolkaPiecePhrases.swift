@@ -79,7 +79,8 @@ final class PolkaPiecePhrases: ObservableObject {
     /// The chosen place as the shelf's block (`titled`) or a panel's row names it (`PlaceName`, the one rule).
     func words(of chosen: ScoreSelection, titled: Bool) -> PlaceName {
         PlaceName.of(score.selectionModel.phrases?.place(selected: chosen.onset..<chosen.end),
-                     bars: chosen.firstBar...max(chosen.lastBar, chosen.firstBar), titled: titled, text)
+                     bars: chosen.firstBar...max(chosen.lastBar, chosen.firstBar), pickupBeat: player.barBeats.pickupBeat,
+                     titled: titled, text)
     }
 
     // MARK: - Choosing

@@ -23,7 +23,7 @@ struct PolkaPieceCompare: View {
         let beats = session.player.barBeats
         if let piece = session.score.piece {
             let semitones = session.score.keyModel.shown
-            PolkaPlacesCompare(places: places.map { Self.shown($0, beats: beats, text: text, piece: piece.id, semitones: semitones) },
+            PolkaPlacesCompare(places: places.map { Self.shown($0, beats: beats, text: text, piece: piece.id, semitones: semitones) }, pickupBeat: beats.pickupBeat,
                                chosen: places.firstIndex { $0 == session.phrases.place }, playing: session.playing,
                                unavailable: session.soundWaits, dark: dark, text: text,
                                listen: { session.phrases.listen(places[$0]) })

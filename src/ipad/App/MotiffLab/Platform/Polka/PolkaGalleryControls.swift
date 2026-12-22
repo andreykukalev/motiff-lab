@@ -89,7 +89,7 @@ struct PolkaGalleryShelf: View {
                     }
                 }
             }
-            PolkaGallerySample(name: "«Отсюда» и «Досюда», 52×60; включённое на полке: «Такт до места», одна рука, 44") {
+            PolkaGallerySample(name: "«Отсюда» и «Досюда», 64×64; включённое на полке: «+1 перед местом», одна рука, 44") {
                 PolkaFlow {
                     edge(.loopin, "Отсюда", lit: false)
                     edge(.loopout, "Досюда", lit: true)
@@ -104,9 +104,7 @@ struct PolkaGalleryShelf: View {
     }
 
     private func edge(_ icon: PolkaIconName, _ title: String, lit: Bool) -> some View {
-        PolkaShelfIconButton(icon: icon, title: title, selected: lit,
-                             size: CGSize(width: PolkaMeasure.shelfIconButtonWidth, height: PolkaMeasure.shelfIconButtonHeight),
-                             iconSize: PolkaMeasure.iconShelfEdge) {}
+        PolkaShelfIconButton(icon: icon, title: title, selected: lit, pointerHint: "", iconSize: PolkaMeasure.iconShelfEdge) {}
     }
 
     private func chip(_ icon: PolkaIconName, _ title: String) -> some View {

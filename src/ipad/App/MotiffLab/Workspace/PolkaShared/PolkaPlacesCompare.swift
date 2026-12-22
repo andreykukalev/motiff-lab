@@ -55,6 +55,8 @@ extension PlacesCompareAnswer {
 /// screen gives the way out.
 struct PolkaPlacesCompare: View {
     let places: [PolkaComparedPlace]
+    /// The beat the piece's pickup starts on, for a place from the pickup («0.3–4», `barsSpan`); nil with none.
+    let pickupBeat: Int?
     /// Which of the two is the screen's place now; nil for neither.
     let chosen: Int?
     let playing: Bool
@@ -94,7 +96,7 @@ struct PolkaPlacesCompare: View {
     private func place(_ index: Int) -> some View {
         let place = places[index]
         let sounding = playing && chosen == index
-        let bars = barsText(place.bars.lowerBound, place.bars.upperBound, text)
+        let bars = barsSpan(place.bars.lowerBound, place.bars.upperBound, pickupBeat: pickupBeat)
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
                 Text(place.number).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil)
@@ -103,7 +105,7 @@ struct PolkaPlacesCompare: View {
             }
             .lineLimit(1)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([place.title, bars].joined(separator: ", "))
+            .accessibilityLabel([place.title, barsText(place.bars.lowerBound, place.bars.upperBound, text)].joined(separator: ", "))
             .accessibilityAddTraits(.isHeader)
             HStack(alignment: .center, spacing: PolkaSpace.lg) {
                 Button { listen(index) } label: {
@@ -121,7 +123,8 @@ struct PolkaPlacesCompare: View {
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                     notes(place, framed: difference?.framed(second: index == 1, from: place.bars.lowerBound) ?? [])
                     if let differs = difference.flatMap({ differs($0, second: index == 1) }) {
-                        Text(differs).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink).monospacedDigit()
+                        Text(differs.shown).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink).monospacedDigit()
+                            .accessibilityLabel(differs.spoken)
                     }
                 }
             }
@@ -142,7 +145,8 @@ struct PolkaPlacesCompare: View {
     private func labelled(_ index: Int) -> some View {
         let place = places[index]
         let on = chosen == index
-        let bars = barsText(place.bars.lowerBound, place.bars.upperBound, text)
+        let bars = barsSpan(place.bars.lowerBound, place.bars.upperBound, pickupBeat: pickupBeat)
+        let spoken = barsText(place.bars.lowerBound, place.bars.upperBound, text)
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaFlow(spacing: PolkaSpace.md, lineSpacing: PolkaSpace.xs) {
@@ -155,7 +159,7 @@ struct PolkaPlacesCompare: View {
                 }
                 .lineLimit(1)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel([place.title, place.detail, bars].compactMap { $0 }.joined(separator: ", "))
+                .accessibilityLabel([place.title, place.detail, spoken].compactMap { $0 }.joined(separator: ", "))
                 .accessibilityAddTraits(.isHeader)
                 if let open, let title = place.open {
                     Button { open(index) } label: {
@@ -190,20 +194,21 @@ struct PolkaPlacesCompare: View {
                 .contentShape(shape)
             }
             .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
-            .accessibilityLabel(text.format("polkaPiece.label.choosePlace", place.title, bars))
+            .accessibilityLabel(text.format("polkaPiece.label.choosePlace", place.title, spoken))
             .polkaSelected(on)
             .accessibilityIdentifier("ml-compare-place")
         }
     }
 
-    /// «такт 8: ноты другие», «такты 7, 8: ноты другие · такт 9: пары нет»; nil where every bar is the same.
-    private func differs(_ difference: PlacesCompareAnswer, second: Bool) -> String? {
-        func named(_ bars: [Int], one: String, many: String) -> String? {
-            bars.isEmpty ? nil : text.format(bars.count == 1 ? one : many, bars.map(String.init).joined(separator: ", "))
-        }
-        let lines = [named(difference.other(second: second), one: "polkaPiece.compare.other.bar", many: "polkaPiece.compare.other.bars"),
-                     named(difference.alone(second: second), one: "polkaPiece.compare.alone.bar", many: "polkaPiece.compare.alone.bars")].compactMap { $0 }
-        return lines.isEmpty ? nil : lines.joined(separator: " · ")
+    /// «8.: ноты другие», «7–8: ноты другие · 9.: пары нет» (F-07; `barsList`), for VoiceOver «такт 8: ноты другие»,
+    /// «такты 7, 8: ноты другие»; nil where every bar is the same.
+    private func differs(_ difference: PlacesCompareAnswer, second: Bool) -> (shown: String, spoken: String)? {
+        let kinds = [(difference.other(second: second), "polkaPiece.compare.other"), (difference.alone(second: second), "polkaPiece.compare.alone")]
+            .filter { !$0.0.isEmpty }
+        guard !kinds.isEmpty else { return nil }
+        let shown = kinds.map { text.format($0.1, barsList($0.0, pickupBeat: pickupBeat)) }
+        let spoken = kinds.map { text.format($0.0.count == 1 ? "\($0.1).bar" : "\($0.1).bars", $0.0.map(String.init).joined(separator: ", ")) }
+        return (shown.joined(separator: " · "), spoken.joined(separator: ". "))
     }
 
     /// The fact of the two places: how many of their bars, paired in order, hold the same notes.

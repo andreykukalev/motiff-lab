@@ -155,4 +155,27 @@ final class PolkaLabelWalkTests: XCTestCase {
         session.labels.signTapped(place, at: frame)
         XCTAssertNil(session.labels.menu, "touched again, the menu closes")
     }
+
+    /// Where the screen names the chosen place (reviews of #1081 and #1084): a panel's row and the title of «Метка
+    /// приёма» write its bars in numerals; VoiceOver hears the row's bars in words.
+    func testThePlacesRowAndTheLabelsTitleWriteNumeralsAndTheRowIsSaidInWords() async throws {
+        let (session, units) = try await opened()
+        let own = PhrasePlace(unit: units[1])
+        session.phrases.choose(own)
+        try await eventually("the phrase chosen is the place") { session.phrases.place == own }
+        let chosen = try XCTUnwrap(session.score.selectionModel.selection)
+        let bars = session.placeWords.bars(chosen.firstBar, chosen.lastBar)
+        let said = session.placeWords.spoken(chosen.firstBar, chosen.lastBar)
+        XCTAssertEqual(bars, barsSpan(chosen.firstBar, chosen.lastBar, pickupBeat: session.player.barBeats.pickupBeat), "numerals alone")
+        XCTAssertEqual(said, barsText(chosen.firstBar, chosen.lastBar, session.text), "the words, in the app's language")
+
+        let row = session.panelPlace(chosen)
+        XCTAssertTrue(row.handwritten, "the musician's own phrase")
+        XCTAssertEqual(row.bars, bars)
+        XCTAssertEqual(row.said, "\(row.name), \(said)")
+        XCTAssertEqual(PolkaPieceLabelButton.title(session), session.text.format("polkaPiece.label.title.place", bars))
+        let signs = PolkaSignWords.title((chosen.firstBar, chosen.lastBar), words: session.placeWords)
+        XCTAssertEqual(signs.shown, session.text.format("polkaPiece.signs.in", bars))
+        XCTAssertEqual(signs.spoken, session.text.format("polkaPiece.signs.in.spoken", said))
+    }
 }

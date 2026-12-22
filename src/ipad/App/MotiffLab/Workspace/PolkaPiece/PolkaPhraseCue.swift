@@ -39,7 +39,8 @@ enum PolkaPhraseCue: Equatable {
     /// 20–21 и 5б 22–23», a part of one bar «5б 22.». A phrase already divided has the part with the tick divided,
     /// the letters after it moving on.
     /// The letters are music-core's, answered with the phrase (`PhraseUnit.splitLetters`); nil before the beats are read.
-    static func splitWords(_ place: PhrasePlace, at tick: Double, beats: BarBeats, text: UIText) -> String? {
+    /// `spoken`: the bars in words, for VoiceOver («станет 5а такты 20–21 и 5б такт 22»).
+    static func splitWords(_ place: PhrasePlace, at tick: Double, beats: BarBeats, text: UIText, spoken: Bool = false) -> String? {
         let divided = place.unit.parts.first { $0.onset <= tick && tick < $0.end }
         let whole = divided.map { $0.onset..<$0.end } ?? (place.unit.onset..<place.unit.end)
         let index = divided?.index ?? 0
@@ -48,9 +49,10 @@ enum PolkaPhraseCue: Equatable {
         let letters = place.unit.splitLetters
         func part(_ at: Int, _ bars: (first: BarBeat, last: BarBeat)) -> String {
             let letter = at < letters.count ? letters[at] : ""
-            // The numbers alone, as the kit writes them after the part's name («5а 20–21», one bar «8.»); from a
-            // pickup never «0–3» (`barsSpan`).
-            return text.format("polkaPiece.split.part", String(place.unit.number) + letter, barsSpan(bars.first.bar, bars.last.bar, text))
+            // The numbers alone, as the kit writes them after the part's name («5а 20–21», one bar «8.», from the
+            // pickup «1а 0.3–2»; `barsSpan`).
+            return text.format("polkaPiece.split.part", String(place.unit.number) + letter,
+                               spoken ? barsText(bars.first.bar, bars.last.bar, text) : barsSpan(bars.first.bar, bars.last.bar, pickupBeat: beats.pickupBeat))
         }
         return text.format("polkaPiece.split.becomes", part(index, first), part(index + 1, second))
     }

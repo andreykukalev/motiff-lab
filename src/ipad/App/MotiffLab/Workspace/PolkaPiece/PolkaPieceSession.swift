@@ -40,10 +40,10 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     @Published private(set) var repeating = true
     @Published private(set) var hands = PlayerHands.both
     @Published private(set) var handsApart = false
-    /// «Такт до места» on: each lap sounds the bar before the place too (brief 4.4.3; PolkaPiecePlaying.swift). This
+    /// «+1 перед местом» on: each lap sounds the bar before the place too (brief 4.4.3; PolkaPiecePlaying.swift). This
     /// session's alone: off as every piece opens, never kept (Andrei's answer 4 of 17.12).
     @Published private(set) var leadBar = false
-    /// «Добавить такт» asked music-core and has not had its answer: a second press waits for it (PolkaPiecePlaying.swift).
+    /// «+1 после места» asked music-core and has not had its answer: a second press waits for it (PolkaPiecePlaying.swift).
     var addingBar = false
     /// Where the musician stopped, as the project keeps it (PolkaPieceResume): read as the piece opens, kept as it goes.
     let resumePoint: PolkaPieceResume
@@ -229,23 +229,18 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         score.showPlayheads(["selection": selection, "loop": player.cycle, "lead": leadShown, "words": heldWords.map { $0 as Any } ?? NSNull()])
     }
 
-    /// The words beside the cursor while it is held (kit «Курсор звука, место и что звучит», C-06): «такт 11 · проходимые
-    /// ноты звучат», at the bar it was last dragged to; nil while it is not held.
+    /// The words beside the cursor while it is held (kit «Курсор звука, место и что звучит», C-06): «11.1 · проходимые
+    /// ноты звучат», at the beat it was last dragged to; nil while it is not held.
     private var heldWords: String? {
-        guard let held = player.drag, let bar = player.barNumber(at: held.last) else { return nil }
-        return text.format("polkaPiece.sound.held", bars(bar, bar))
+        guard let held = player.drag, let at = player.barBeats.at(held.last) else { return nil }
+        return text.format("polkaPiece.sound.held", at.text)
     }
 
     // MARK: - The place
 
-    /// Bars `first`…`last` in words: «такты 10–13», «такт 3», «затакт» (`barsText`).
-    func bars(_ first: Int, _ last: Int) -> String {
-        barsText(first, last, text)
-    }
-
-    /// From bar `bar` in words, for what sounds: «с такта 9», «с затакта».
-    func fromBar(_ bar: Int) -> String {
-        bar == 0 ? text["polkaPiece.fromPickup"] : text.format("polkaPiece.fromBar", String(bar))
+    /// What the screen writes and VoiceOver says of a place by its bars, with the piece's beats as they stand.
+    var placeWords: PolkaPlaceWords {
+        PolkaPlaceWords(text: text, pickupBeat: player.barBeats.pickupBeat)
     }
 
     /// The place's start or end a bar earlier or later (`by`), never past its other edge: the buttons for the handles.
@@ -261,25 +256,18 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// (PolkaNotice.shownFor). A place replaced is a new place, told as the model has taken it (`tellNewPlace`).
     private func placeLeft(_ toast: SelectionModel.Toast) {
         guard !toast.replaced, let before = score.selectionModel.selection else { return }
-        show(PolkaSessionNotice(text: text.format("polkaPiece.cleared", bars(before.firstBar, before.lastBar)), bringsBack: true))
+        show(placeWords.cleared(before.firstBar, before.lastBar))
     }
 
-    /// A new place (C-03): where it is and that the cursor is at the start of what sounds, playing on from there if it
-    /// played, with the way back to the place before and the cursor where it stood (`cursor`).
+    /// A new place (C-03), told as the model has taken it (PolkaPlaceWords: where it is, what sounds where that starts
+    /// before the place, that the cursor is at its start), with the way back to the place before and the cursor where
+    /// it stood (`cursor`).
     private func tellNewPlace(_ place: ScoreSelection, cursor: Double) {
-        show(PolkaSessionNotice(text: text.format("polkaPiece.newPlace", bars(place.firstBar, place.lastBar)),
-                                detail: newPlaceDetail(place), bringsBack: true, cursor: cursor, made: place.onset..<place.end))
-    }
-
-    /// What the new place's notice explains, as the model has taken it: «Курсор в его начале…»; where what sounds starts
-    /// before the place («Такт до места» on), the cursor is there, and the words say so: «Звучит с такта 4. Курсор в
-    /// начале…» (E-leadbar-4).
-    func newPlaceDetail(_ place: ScoreSelection) -> String {
-        let playing = player.state == .playing
-        guard let sounds = player.selection, sounds.lowerBound < place.onset, let lead = player.barBeats.at(sounds.lowerBound) else {
-            return text[playing ? "polkaPiece.newPlace.more" : "polkaPiece.newPlace.more.stopped"]
-        }
-        return text.format(playing ? "polkaPiece.newPlace.more.lead" : "polkaPiece.newPlace.more.lead.stopped", fromBar(lead.bar))
+        let lead = player.selection.flatMap { $0.lowerBound < place.onset ? player.barBeats.at($0.lowerBound)?.bar : nil }
+        var told = placeWords.newPlace(place.firstBar, place.lastBar, lead: lead, playing: player.state == .playing)
+        told.cursor = cursor
+        told.made = place.onset..<place.end
+        show(told)
     }
 
     /// «Вернуть»: the place before comes back, and after a new place the cursor where it stood, playing on if it
@@ -342,7 +330,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         Task { await score.reveal(tick) }
     }
 
-    /// «Такт до места» on or off (brief 4.4.3): the place stays as it is and what sounds gains or loses the bar before it;
+    /// «+1 перед местом» on or off (brief 4.4.3): the place stays as it is and what sounds gains or loses the bar before it;
     /// the cursor follows as for an edge moved, kept where it is inside what sounds, else at its start, playing on
     /// (E-leadbar-2). Changes the player's loop and position. Here beside `leadBar`, its one writer.
     func toggleLeadBar() {

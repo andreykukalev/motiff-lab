@@ -178,17 +178,14 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertEqual(russian["polkaRecording.mark.spoken"], "Закладка: поставить в точке курсора", "R-01…R-07")
     }
 
-    /// Kit rules of 22.12; canvas PS-02…PS-04: one rule for a place from the pickup, in the block, the strip, the panel
-    /// and for VoiceOver.
+    /// Kit rules of 22.12; canvas PS-02…PS-04: VoiceOver's one rule for a place from the pickup, in the block, the
+    /// strip and the panel; what the screen writes of it is `barsSpan` (BarCaptionsTests).
     func testAPlaceFromThePickupIsSaidFromThePickupToItsLastBar() {
         let russian = UIText(language: "ru")
         let english = UIText(language: "en")
         XCTAssertEqual(barsText(0, 4, russian), "с затакта по такт 4")
-        XCTAssertEqual(barsText(0, 4, russian, short: true), "с затакта по 4", "the place block's second line")
         XCTAssertEqual(barsText(0, 4, english), "from the pickup to bar 4")
-        XCTAssertEqual(barsText(0, 4, english, short: true), "from the pickup to 4")
-        XCTAssertEqual(barsText(0, 0, russian, short: true), "затакт")
-        XCTAssertEqual(barsText(5, 8, russian, short: true), barsText(5, 8, russian), "only the pickup's words have a short form")
+        XCTAssertEqual(barsText(0, 0, russian), "затакт")
         XCTAssertEqual(russian.format("polkaPiece.addBar.hintFrom", barsText(0, 5, russian)), "Место станет с затакта по такт 5", "PS-04")
         XCTAssertEqual(russian.format("polkaPiece.place.spoken", barsText(0, 4, russian)), "Выбрано: с затакта по такт 4")
     }

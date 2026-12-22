@@ -74,10 +74,14 @@ final class PolkaLibraryRulesTests: XCTestCase {
     func testSaysWhereThePieceOpensAndHowItWasPlayed() throws {
         let piece = entry("Вальс")
         var card = try XCTUnwrap(PolkaPieceCard(answer: answer))
-        XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .at("такты 1–8"))
+        XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .bars(1, 8))
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(.bars(1, 8), text: russian), "1–8", "numerals on the card (kit, «Такты числами»)")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(.bars(1, 8), text: UIText(language: "en")), "1–8")
         XCTAssertEqual(PolkaLibraryFactsWords.played(card.stopped, text: russian), ["70 %", "повтор", "левая рука"])
         card.stopped = PolkaPieceCard.Stopped(firstBar: 33, lastBar: 33, start: false)
-        XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .at("такт 33"))
+        XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .bars(33, 33))
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(.bars(33, 33), text: russian), "33.")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(.bars(0, 4), text: russian), "0–4", "E-captions-1: the card knows no pickup's beat")
         XCTAssertEqual(PolkaLibraryFactsWords.played(card.stopped, text: russian), [])
         card.stopped = PolkaPieceCard.Stopped(firstBar: 1, lastBar: 1, start: true)
         XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .at("начало"))
@@ -86,7 +90,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
         XCTAssertEqual(PolkaLibraryFactsWords.placeWords(.notOpened, text: russian), "ещё не открывали")
         XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: piece, text: russian), .unknown, "its card not read yet")
         XCTAssertEqual(PolkaLibraryFactsWords.placeWords(.unknown, text: russian), "—")
-        XCTAssertEqual(PolkaLibraryPlaceLine.spoken(.at("такт 33"), text: russian), "Ваше место: такт 33")
+        XCTAssertEqual(PolkaLibraryPlaceLine.spoken(.bars(33, 33), text: russian), "Ваше место: такт 33", "VoiceOver keeps the word")
         XCTAssertEqual(PolkaLibraryPlaceLine.spoken(.notOpened, text: russian), "ещё не открывали")
     }
 

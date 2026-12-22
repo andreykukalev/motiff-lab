@@ -62,10 +62,11 @@ struct PlaceName: Equatable {
     /// An own phrase or part: its name is the musician's, written in their hand.
     let own: Bool
 
-    /// The name of the place of `bars` that is the phrase or part `own` (nil: any other place). `titled`: a phrase the
-    /// musician named goes by that name alone («тема», the shelf), else by its number too («Фраза 2», a panel's row).
-    static func of(_ own: PhrasePlace?, bars: ClosedRange<Int>, titled: Bool, _ text: UIText) -> PlaceName {
-        let span = barsSpan(bars.lowerBound, bars.upperBound, text)
+    /// The name of the place of `bars` that is the phrase or part `own` (nil: any other place); `pickupBeat` writes a
+    /// place from the pickup («0.3–4», `barsSpan`). `titled`: a phrase the musician named goes by that name alone
+    /// («тема», the shelf), else by its number too («Фраза 2», a panel's row).
+    static func of(_ own: PhrasePlace?, bars: ClosedRange<Int>, pickupBeat: Int?, titled: Bool, _ text: UIText) -> PlaceName {
+        let span = barsSpan(bars.lowerBound, bars.upperBound, pickupBeat: pickupBeat)
         guard let own else { return PlaceName(name: span, bars: "", own: false) }
         return PlaceName(name: titled ? own.title(text) : own.kind(text), bars: span, own: true)
     }

@@ -73,7 +73,10 @@ final class PolkaPieceCursorTests: XCTestCase {
         choose(first, in: session)
         XCTAssertEqual(session.player.selection, 1_920..<2_400)
         XCTAssertFalse(session.player.leadIn, "the cursor is at the place's start, inside it")
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", session.bars(5, 5)), "two to four words")
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", "5."), "two to four words, the bar in numerals")
+        XCTAssertEqual(session.notice?.spoken, [session.text.format("polkaPiece.newPlace", barsText(5, 5, session.text)),
+                                                session.text["polkaPiece.newPlace.more.stopped"]].joined(separator: ". "),
+                       "VoiceOver has the bar in words")
         XCTAssertEqual(session.notice?.detail, session.text["polkaPiece.newPlace.more.stopped"], "the rest behind the (i)")
         XCTAssertEqual(session.notice?.bringsBack, true)
         XCTAssertEqual(session.notice?.cursor, 0, "the cursor where it stood, for «Вернуть прежнее»")
@@ -85,7 +88,7 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.closeNotice()
         choose(second, in: session, replaces: true)
         XCTAssertEqual(session.player.selection, 4_800..<5_280)
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", session.bars(11, 11)))
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", "11."))
         XCTAssertEqual(session.notice?.bringsBack, true)
     }
 
@@ -136,12 +139,13 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.closeNotice()
         choose(nil, in: session)
         XCTAssertNil(session.player.selection)
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.cleared", session.bars(5, 5)))
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.cleared", "5."))
+        XCTAssertEqual(session.notice?.spoken, session.text.format("polkaPiece.cleared", barsText(5, 5, session.text)))
         XCTAssertEqual(session.notice?.bringsBack, true)
         XCTAssertNil(session.notice?.cursor, "a clear leaves the cursor where it is")
     }
 
-    /// E-addbar-4: «Убрать такт N» takes back the bar it added and nothing else. The place it made told late, as the
+    /// E-addbar-4: «Убрать N.» takes back the bar it added and nothing else. The place it made told late, as the
     /// play range follows, keeps it; an edge moved after it takes the notice away, which would otherwise undo the edge.
     func testTheAddedBarsWayBackGoesOnceThePlaceIsAnother() {
         let session = session(9_000_807)
@@ -152,7 +156,7 @@ final class PolkaPieceCursorTests: XCTestCase {
         selection.record(from: first, to: added, gesture: nil)
         selection.answered(added)
         session.tellAdded(6, to: first)
-        XCTAssertEqual(session.notice?.backTitle, session.text.format("polkaPiece.removeBar", "6"))
+        XCTAssertEqual(session.notice?.backTitle, session.text.format("polkaPiece.removeBar", "6."))
         session.score.focusModel.updatePlayRange()
         XCTAssertNotNil(session.notice, "the place the bar made, as Play takes it after the notice: the notice stays")
         choose(ScoreSelection(onset: 1_440, end: 2_880, firstBar: 4, lastBar: 6), in: session)
@@ -192,8 +196,8 @@ final class PolkaPieceCursorTests: XCTestCase {
         choose(ninth, in: session, replaces: true)
         let eighth = try place(8...8, in: session)
         XCTAssertEqual(session.player.selection, eighth.onset..<ninth.end, "the switch applies to the new place")
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", session.bars(9, 10)))
-        XCTAssertEqual(session.notice?.detail, session.text.format("polkaPiece.newPlace.more.lead.stopped", session.fromBar(8)),
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", "9–10"))
+        XCTAssertEqual(session.notice?.detail, session.text.format("polkaPiece.newPlace.more.lead.stopped", "8–10"),
                        "the cursor is at the bar before, and the notice says so, not «at its start»")
 
         session.toggleLeadBar()

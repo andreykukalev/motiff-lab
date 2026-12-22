@@ -109,7 +109,7 @@ struct PolkaGalleryFloating: View {
             }
             PolkaGallerySample(name: "Уведомление: с действием и пояснением, с пояснением, без них") {
                 VStack(spacing: PolkaSpace.md) {
-                    PolkaNotice(text: "Место: такты 10–13", detail: "Прежнее место «Тема», такты 1–8, снято.",
+                    PolkaNotice(text: "Место: 10–13", detail: "Прежнее место «Тема», 1–8, снято.",
                                 action: polkaGalleryAction("Вернуть"))
                     PolkaNotice(text: "Звук загружается", detail: "Читать ноты и выбирать место уже можно.")
                     PolkaNotice(text: "Своих фраз нет")

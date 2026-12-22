@@ -1,14 +1,14 @@
 import SwiftUI
 
 /// What the labels ask of the piece screen's session (PolkaPieceSession is it): a notice shown over the notes, the
-/// bars in words and the place before brought back.
+/// words of a place's bars and the place before brought back.
 @MainActor
 protocol PolkaLabelsHost: AnyObject {
     /// A notice above the shelf, told to VoiceOver.
     func show(_ shown: PolkaSessionNotice)
     func closeNotice()
-    /// The bars `first` to `last` in words («такты 10–13»).
-    func bars(_ first: Int, _ last: Int) -> String
+    /// How a place's bars are written and said (`spoken`: «такты 10–13»).
+    var placeWords: PolkaPlaceWords { get }
     /// The place before comes back, and the cursor to `cursor`, where it stood.
     func bringPlaceBack(cursor: Double?)
 }
@@ -91,7 +91,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
     /// What a screen reader says of a labelled place's sign: «Метка: сексты, такты 10–13».
     func spoken(_ place: PieceLabelsAnswer.Place) -> String {
         let named = text.format("polkaPiece.label.sign.spoken", place.names.joined(separator: ", "))
-        let at = place.bars.flatMap { host?.bars($0.lowerBound, $0.upperBound) }
+        let at = place.bars.flatMap { host?.placeWords.spoken($0.lowerBound, $0.upperBound) }
         return [named, at].compactMap { $0 }.joined(separator: ", ")
     }
 

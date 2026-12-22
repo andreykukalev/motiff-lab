@@ -7,7 +7,7 @@ import SwiftUI
 /// «0:12,4–0:25,8», with the cross that takes the segment off). The centre's set is the notes' with the segment's edges
 /// in it: the saved segment before, Play and the saved segment after (the arrows are dimmed with no saved segments and
 /// say so, Andrei's answer 4 of 21.12), «Повтор» (which waits for a segment with both ends), «Отсюда» and «Досюда» as
-/// icons, «Досюда» lit while the end is open (R-06; the order is the kit's of 22.12 and R-01's), and the speed with the
+/// icons in targets of 64 at every width (Andrei's answer 2 of 22.12), «Досюда» lit while the end is open (R-06; the order is the kit's of 22.12 and R-01's), and the speed with the
 /// pitch kept (PolkaSpeedControl: − and + by 5 %, the number opens the presets and the slider; brief 4.13.10, 7.26). On
 /// the right, in the canvas's order of 22.12 (R-01…R-07), the bookmark, which puts one where the cursor is, «Отрезки»,
 /// which opens «Отрезки записи» and is lit while it is open (B-148), and «Звук записи» (B-147) (Andrei's answers 1 of
@@ -104,7 +104,8 @@ struct PolkaRecordingShelf: View {
                                     unavailable: waits, action: session.toggleRepeat)
     }
 
-    /// «Отсюда» and «Досюда» (kit rules, «Запись: отрезок, курсор, скорость», 18.12; R-06): icons alone, each putting
+    /// «Отсюда» and «Досюда» (kit rules, «Запись: отрезок, курсор, скорость», 18.12 and 22.12; R-06, R-07): icons alone
+    /// in the shelf's target of 64 at every width, their words VoiceOver's and not the pointer's hint, each putting
     /// its edge where the cursor is at any moment; «Досюда» is lit in brass while the segment's end is open and the
     /// segment grows behind the cursor. Their hints say the cursor's time as the shelf is drawn: not made again every
     /// frame while the sound plays (no `PolkaRecordingFollowing`), but with each change the session tells, a few times a
@@ -122,8 +123,7 @@ struct PolkaRecordingShelf: View {
         return PolkaShelfIconButton(icon: start ? .loopin : .loopout,
                                     title: text[start ? "polkaRecording.fromHere" : "polkaRecording.untilHere"],
                                     hint: session.edgeHint(edge, at: heard), selected: !start && session.segmentOpen,
-                                    unavailable: session.soundWaits,
-                                    size: CGSize(width: PolkaMeasure.shelfIconButtonWidth, height: PolkaMeasure.shelfIconButtonHeight),
+                                    unavailable: session.soundWaits, pointerHint: "",
                                     iconSize: PolkaMeasure.iconShelfEdge) { session.markEdge(edge) }
     }
 
