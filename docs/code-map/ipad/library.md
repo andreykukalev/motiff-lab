@@ -26,6 +26,14 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   interface's, gives `problem`, `playlistsNote`, `text`, `init(text:)` and `openStarter(_:)` (the tag's word). Made with the folder,
   the defaults, how a file is removed and the recognition's `opened` (Import's queue, handed in), which `piece` alone
   tells the file on screen (and an open under way the file it reads).
+- `LabelCatalogue.swift` (2.0 PR 8, decision record 0044): `LabelCatalogue`, the labels of приёмы across the library,
+  owned by the library's root: `listed` (music-core's `library.labels`, read again as `LibraryModel.entries` change),
+  worked out each time from `pieces` (the library's files in order with `PieceSummary.labels`, or for the piece on the
+  screen what it has now: `keep`, until `saved`); `search`, `places(of:order:)`, `spelled`, `files(with:)`,
+  `next(of:order:after:)`, `file(of:)` (a place's piece by its key, the file's path), `places(in:)` (`project.labels`
+  of a file not on the screen). Nothing is stored. `LabelNotes.swift`: `LabelNotes`, the pieces not on the screen read
+  for their labelled places and opened in music-core beside it only to engrave bars from (`want`, each file once;
+  `close` closes them all).
 - `LibraryShelf.swift`: the shelf's values and rules: tabs («Пьесы», «Плейлисты»), sort, query, `LibraryEntry` (and
   `LibraryEntry.of`, a line from a project file and its summary; `modified` is when it was opened, the file's
   `lastOpened`, v1.13; `recording`, the original of a piece that is only its recording, for «Ваше место»), `LibraryPage`, search, filters, order, the tags by use (`tagsByUse`, and `columnTags`: the column's `columnTagCount`

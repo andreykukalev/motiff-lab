@@ -19,23 +19,17 @@ enum PolkaLabelWords {
         return names.count > 2 ? "\(shown) +\(names.count - 2)" : shown
     }
 
-    /// «отмечено 14 дек.»'s date: the day and the short month of when a label was put (music-core's ISO 8601 `at`),
-    /// in the interface's language; nil for a date that does not read.
-    static func day(_ at: String, language: String) -> String? {
-        let reader = ISO8601DateFormatter()
-        guard let date = reader.date(from: at) ?? fractional.date(from: at) else { return nil }
+    /// «отмечено 14 дек.»'s date: the day and the short month of when a label was put (music-core's ISO 8601 `at`,
+    /// read without its fractions of a second), in the interface's language and the device's time zone unless one is
+    /// given; nil for a date that does not read.
+    static func day(_ at: String, language: String, zone: TimeZone = .current) -> String? {
+        let whole = at.replacingOccurrences(of: #"\.\d+"#, with: "", options: .regularExpression)
+        guard let date = ISO8601DateFormatter().date(from: whole) else { return nil }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: language)
-        formatter.timeZone = .current
+        formatter.timeZone = zone
         formatter.setLocalizedDateFormatFromTemplate("dMMM")
         return formatter.string(from: date)
-    }
-
-    /// ISO 8601 with fractions of a second, as music-core may write a date.
-    private static var fractional: ISO8601DateFormatter {
-        let reader = ISO8601DateFormatter()
-        reader.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return reader
     }
 }
 
@@ -86,7 +80,7 @@ struct PolkaLabelLinks {
     /// How the piece was opened from a label; nil when it was opened any other way.
     var arrival: PolkaLabelArrival?
     /// «Все места «…»», «К списку»: the library's list of the label's places, the piece left.
-    let list: @MainActor (String) -> Void
+    let list: (String) -> Void
     /// A place of another piece: that piece opened at it.
-    let open: @MainActor (PolkaLabelArrival) -> Void
+    let open: (PolkaLabelArrival) -> Void
 }

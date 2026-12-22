@@ -3,6 +3,10 @@
 - `PhrasePlace.swift`: `PhrasePlace`, the musician's phrase or one of its parts as a place: its ticks, number («3б»),
   name, bars, the block's title (its name alone, «тема», else «Фраза 2», «Часть 3б») and what VoiceOver says; `PiecePhrases.place(selected:)`
   (a selection that is exactly a phrase or a part), `place(phrase:part:)`, `place(at:)`, `rememberedPlace`.
+- `ScoreLabelMarks.swift` (2.0 PR 8): `ScoreLabelMark` and `ScoreController.showLabelMarks`, `drawLabelMarks`: the
+  signs of the labelled places given to the page (`labelMarks`), drawn again after each layout (`ScoreRender`), none on
+  a view only shown; a sign's tap is told to the piece's screen (`labelTapped`, from `ScoreMarks.markTapped`, which
+  moved there from `ScoreController.swift`).
 - `ScorePhraseMarks.swift` (the musician's own phrases, 0043): `ScoreController`'s part of the phrases' signs:
   `phraseMarks` (what the page's `phraseMarks` draws: each phrase's number, ticks, name, parts and the label VoiceOver
   reads; `end`, where the piece ends, the boundary tool's last stop; with `phraseTool` the bars' starts and the boundary's words; none on a view only shown, `OpenPiece.shownOnly`),

@@ -113,6 +113,18 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceCompare.swift` (F-07: the two marked places in the shared `PolkaPlacesCompare` over the notes' place,
   the screen's `compared`; `header`, the top bar with «К нотам», the one way back, and the plate «Фразы 2 и 5 рядом»;
   Play of a place is `PolkaPieceSession.listen`: it becomes the place and plays),
+  `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, written by the session alone: the
+  piece's labelled `places`, the `walk` and its `next`, the sign's `menu`; the session's part: `readLabels` as the
+  piece opens, `toggleLabel`, `takeLabelOff` told «Метка снята» with «Вернуть» (`putLabelBack`), every change one
+  `labels.edit` that draws the signs again and tells the catalogue; `labelTapped` chooses the sign's place and opens
+  its menu, `labelMenuFollows` closes it when the place changes or the pages move; `arrive(at:)`, the place of a
+  label as a new place with the repeat on, `labelWalk`, the walk while the place is its own: then `rememberPlace` and
+  the resume point, `PolkaPieceLife.leavingNow`, keep nothing; `walkOn`; tests `PolkaLabelRulesTests.swift`),
+  `PolkaPieceLabelViews.swift` (`PolkaPieceLabelButton`, the shelf's «Метка» after the place's block with its popover
+  `PolkaLabelPicker`; `PolkaPieceLabelWriting`, the screen's `Dialog.label`; `PolkaPieceLabelMenu`, the sign's menu
+  beside it, `origin`: «Все места «…»», «Ещё метка этому месту», «Снять метку с этого места»),
+  `PolkaPieceLabelCompare.swift` (T-05: two places of a label in the shared `PolkaPlacesCompare`, the screen's `pair`;
+  the other piece's bars through `LabelNotes`; `header` with «К списку»),
   `PolkaPencilHint.swift` (B-01: «фразы ставят карандашом» with an arrow to the pencil and its ×, once for a piece with
   no phrases: `shows`, `PolkaPieceSession.offerPencilHint` and `pencilHint`, kept by `ViewStates.pencilHintSeen`;
   closed by × or `setPencil(true)`),

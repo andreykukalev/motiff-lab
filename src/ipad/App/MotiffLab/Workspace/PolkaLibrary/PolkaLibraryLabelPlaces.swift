@@ -37,7 +37,7 @@ struct PolkaLibraryLabelPlaces: View {
     }
 
     /// Places that follow one another in one piece, under that piece's title.
-    struct Group: Equatable, Identifiable {
+    struct Run: Equatable, Identifiable {
         let project: String
         var places: [LabelPlaceRef]
         /// Its first place tells groups of one piece apart (by date a piece may come again).
@@ -45,12 +45,12 @@ struct PolkaLibraryLabelPlaces: View {
     }
 
     /// The places as they are listed, each run of one piece's places a group.
-    static func groups(_ places: [LabelPlaceRef]) -> [Group] {
-        places.reduce(into: [Group]()) { groups, place in
+    static func groups(_ places: [LabelPlaceRef]) -> [Run] {
+        places.reduce(into: [Run]()) { groups, place in
             if groups.last?.project == place.project {
                 groups[groups.count - 1].places.append(place)
             } else {
-                groups.append(Group(project: place.project, places: [place]))
+                groups.append(Run(project: place.project, places: [place]))
             }
         }
     }
@@ -140,7 +140,7 @@ struct PolkaLibraryLabelPlaces: View {
     // MARK: - The places
 
     /// A piece's places under its title and whose it is.
-    private func section(_ group: Group) -> some View {
+    private func section(_ group: Run) -> some View {
         let file = catalogue.file(of: group.project)
         let entry = file.flatMap { file in catalogue.library.entries.first { $0.url == file } }
         return VStack(alignment: .leading, spacing: PolkaSpace.xs) {
