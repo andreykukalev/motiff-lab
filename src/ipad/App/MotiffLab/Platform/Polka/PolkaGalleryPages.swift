@@ -55,7 +55,7 @@ struct PolkaGalleryAnswerAction: View {
 struct PolkaGalleryPanels: View {
     /// The panel's height on the canvas: the screen less the top bar, the strip and the shelf (B-03, B-65).
     private let height = PolkaSize.screenLandscape.height - PolkaSize.topbar - PolkaSize.stripRest - PolkaSize.shelf
-    private let place = PolkaPanelPlace(about: "о месте", name: "Тема", handwritten: true, bars: "такты 1–8")
+    private let place = PolkaPanelPlace(name: "Тема", handwritten: true, bars: "такты 1–8")
 
     var body: some View {
         PolkaFlow {
@@ -95,7 +95,7 @@ struct PolkaGalleryFloating: View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
             PolkaGallerySample(name: "Всплывающее окно: коснитесь, чтобы открыть") {
                 Button { open = true } label: { PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin) }
-                    .buttonStyle(PolkaPressStyle(surface: .paper))
+                    .buttonStyle(PolkaPressStyle())
                     .accessibilityLabel("Ещё: пьеса и настройки")
                     .polkaPopover(isPresented: $open) {
                         VStack(alignment: .leading, spacing: PolkaSpace.sm) {

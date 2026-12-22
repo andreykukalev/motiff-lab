@@ -29,9 +29,6 @@ struct PolkaTempo: View {
     /// cuts «150 %» (CLAUDE.md: Dynamic Type) and the centre still keeps one width whatever the number reads.
     @ScaledMetric(relativeTo: .body) private var valueWidth = PolkaMeasure.shelfSpeedValueWidth
 
-    /// It stands on paper, the light shelf included.
-    private var surface: PolkaSurface { .paper }
-
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         Group {
@@ -40,7 +37,7 @@ struct PolkaTempo: View {
                     steps(caption: caption)
                     VStack(spacing: 0) {
                         steps(caption: nil)
-                        Text(caption).polkaText(PolkaType.small).foregroundStyle(surface.muted)
+                        Text(caption).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
                             .multilineTextAlignment(.center)
                             .padding([.horizontal, .bottom], PolkaSpace.sm)
                     }
@@ -49,9 +46,9 @@ struct PolkaTempo: View {
                 steps(caption: caption)
             }
         }
-        .foregroundStyle(surface.ink)
+        .foregroundStyle(PolkaColor.ink)
         .frame(minHeight: height, maxHeight: wide ? .infinity : nil)
-        .background(shelf ? Color.clear : surface.raised, in: shape)
+        .background(shelf ? Color.clear : PolkaColor.paper, in: shape)
         .overlay { shape.strokeBorder(shelf ? Color.clear : PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
@@ -77,7 +74,7 @@ struct PolkaTempo: View {
             step(.minus, slower, enabled: canSlow)
             if let open {
                 Button(action: open.perform) { number(caption: caption) }
-                    .buttonStyle(PolkaPressStyle(surface: surface, cornerRadius: PolkaRadius.md, raised: true))
+                    .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             } else {
                 number(caption: caption)
             }
@@ -93,7 +90,7 @@ struct PolkaTempo: View {
                 .lineLimit(1)
                 .frame(width: shelf ? valueWidth : nil)
             if let caption {
-                Text(caption).polkaText(PolkaType.small).foregroundStyle(surface.muted)
+                Text(caption).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
                     .lineLimit(wide ? 1 : nil)
                     .fixedSize(horizontal: wide, vertical: false)
             }
@@ -104,7 +101,7 @@ struct PolkaTempo: View {
 
     @ViewBuilder
     private func step(_ icon: PolkaIconName, _ action: PolkaAction, enabled: Bool) -> some View {
-        let look = PolkaPressStyle(surface: surface, cornerRadius: PolkaRadius.md, raised: true)
+        let look = PolkaPressStyle(cornerRadius: PolkaRadius.md)
         let face = PolkaIcon(icon, size: shelf ? PolkaMeasure.iconShelf : PolkaMeasure.iconMedium)
             .frame(width: shelf ? PolkaSize.reach : PolkaSize.touchMin, height: height)
         Group {

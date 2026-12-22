@@ -37,6 +37,7 @@ enum PolkaTouch: String, CaseIterable, Identifiable {
 struct PolkaTouchGuide: View {
     let text: UIText
     let close: () -> Void
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         PolkaDialog(title: text["polkaPiece.more.touches"], width: PolkaMeasure.touchGuideWidth, close: close) {
@@ -58,13 +59,22 @@ struct PolkaTouchGuide: View {
         }
     }
 
+    /// A touch's line: its sign, its name in a column and what it does beside it (B-70); in a narrow window (Split
+    /// View, Slide Over) the name over what it does, so neither is squeezed into a few letters a line (E-pupitr-rest-4).
     private func line(_ touch: PolkaTouch) -> some View {
-        HStack(spacing: PolkaSpace.lg) {
+        let name = Text(text[touch.name]).polkaText(PolkaType.label)
+        let does = Text(text[touch.does]).polkaText(PolkaType.body).frame(maxWidth: .infinity, alignment: .leading)
+        return HStack(spacing: PolkaSpace.lg) {
             PolkaSign(touch.sign, size: CGSize(width: PolkaMeasure.touchSignWidth, height: PolkaMeasure.touchSignHeight))
-            Text(text[touch.name]).polkaText(PolkaType.label)
-                .frame(width: PolkaMeasure.touchGuideNameColumn, alignment: .leading)
-            Text(text[touch.does]).polkaText(PolkaType.body)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if width == .compact {
+                VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+                    name
+                    does
+                }
+            } else {
+                name.frame(width: PolkaMeasure.touchGuideNameColumn, alignment: .leading)
+                does
+            }
         }
         .foregroundStyle(PolkaColor.ink)
         .multilineTextAlignment(.leading)

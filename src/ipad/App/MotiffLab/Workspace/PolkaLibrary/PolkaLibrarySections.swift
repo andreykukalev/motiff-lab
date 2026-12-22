@@ -111,7 +111,7 @@ struct PolkaLibrarySections: View {
             .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
     }
 
     private func overline(_ title: String) -> some View {
@@ -145,7 +145,7 @@ struct PolkaLibrarySections: View {
             .background(chosen ? PolkaColor.band : Color.clear, in: shape)
             .overlay { shape.strokeBorder(chosen ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.placeEdge) }
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaSelected(chosen)
         .accessibilityLabel(count.map { text.format("polkaLibrary.section.spoken", title, String($0)) } ?? title)
     }
@@ -170,7 +170,9 @@ struct PolkaLibraryTitleRow: View {
 }
 
 /// «Добавить пьесу»: the plus in the main button's colours (kit rules: `ink` with `paper` on it, so in the dark theme a
-/// light button, not a black one lost on the dark column), 44 square, corners `radius.md`.
+/// light button, not a black one lost on the dark column; `state.primary-pressed` under the finger), 44 square, corners
+/// `radius.md`. It stays the kit's dark main button in «Лист на пюпитре» too (canvas B-12 of 21.12; tokens rev 52,
+/// `ledge`: «основная тёмная кнопка»).
 struct PolkaLibraryAddButton: View {
     let text: UIText
     let add: () -> Void
@@ -178,12 +180,23 @@ struct PolkaLibraryAddButton: View {
     var body: some View {
         Button(action: add) {
             PolkaIcon(.plus, size: PolkaMeasure.iconLarge)
-                .foregroundStyle(PolkaColor.paper)
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                .background(PolkaColor.ink, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         }
-        .buttonStyle(PolkaPressStyle(surface: .shelf, cornerRadius: PolkaRadius.md))
+        .buttonStyle(Look())
         .accessibilityLabel(text["polkaLibrary.add"])
         .help(text["polkaLibrary.add"])
+    }
+
+    private struct Look: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            PolkaStateReader(pressed: configuration.isPressed) { state in
+                let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+                configuration.label
+                    .foregroundStyle(PolkaColor.paper)
+                    .background(state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: shape)
+                    .contentShape(shape)
+                    .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+            }
+        }
     }
 }

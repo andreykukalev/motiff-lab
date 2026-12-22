@@ -63,7 +63,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaMaterialsList`), «Что делает касание»; one grid, so the choices share a column, a
   rule over every row, in the shared `PolkaMoreButton`), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
   dialog over the screen, the shared `PolkaDialog`, listing `PolkaTouch`, the touches that act in this stage,
-  each with B-70's sign (`PolkaSign`) and its words; Space plays and stops, `ScoreController.playPressed`; a later stage adds its cases, and the stylus' modes theirs),
+  each with B-70's sign (`PolkaSign`) and its words, the name over them in a narrow window (E-pupitr-rest-4); Space plays and stops, `ScoreController.playPressed`; a later stage adds its cases, and the stylus' modes theirs),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions and the pages
   in view as their value, the bars in
   view, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
@@ -111,7 +111,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 ## The contract others may rely on
 
 - One layout: a screen of a piece is `PolkaPieceFrame` with its slots filled, never a second copy of the layout.
-  `PolkaSessionNotice` is the notice of either screen (`announce(thenExpireOver:)` posts it to VoiceOver and starts the wait of the kit's time).
+  `PolkaSessionNotice` is the notice of either screen (`PolkaNoticeWait` posts it to VoiceOver and waits the kit's time, not while its (i) is open, E-pupitr-rest-1).
 - The screen draws, the session decides: a later lane adds its shelf items to `PolkaPieceShelf`, its top bar controls
   beside «Ещё» (`PolkaPieceHeader`), its rows to `PolkaPieceMore` and its panel (the screen's `Panel`) without a second
   owner of the place, the sound or the pages.

@@ -171,7 +171,7 @@ struct PolkaLibraryWayRow: View {
             .frame(minHeight: PolkaSize.control)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
     }
 }
 

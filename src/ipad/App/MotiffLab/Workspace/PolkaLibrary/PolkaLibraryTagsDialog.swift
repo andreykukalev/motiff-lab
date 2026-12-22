@@ -62,7 +62,7 @@ struct PolkaLibraryTagsDialog: View {
                 } label: {
                     PolkaIcon(.trash, size: PolkaMeasure.iconMedium).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
                 }
-                .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
                 .foregroundStyle(PolkaColor.danger)
                 .accessibilityLabel(text.format("polkaLibrary.tags.remove.spoken", tag))
                 .help(text.format("polkaLibrary.tags.remove.spoken", tag))

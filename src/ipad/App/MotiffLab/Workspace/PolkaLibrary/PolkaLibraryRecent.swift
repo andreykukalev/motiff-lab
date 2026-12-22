@@ -71,7 +71,7 @@ struct PolkaLibraryContinue: View {
             .frame(maxWidth: .infinity)
             .contentShape(shape)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
         .overlay { shape.strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text.format("polkaLibrary.continue.spoken", entry.title))

@@ -6,11 +6,15 @@ import SwiftUI
 /// (PolkaSpeedControl; brief 7.26: no steps of 1 %, so B-147's stepper and presets left the panel; question 4 to
 /// Andrei). A change is heard at once and kept by music-core (`RecordingWorkKeeper`), whose answer gives every limit
 /// here. The numbers shown are the player's, what is heard now. A piece opened read-only says that nothing of this is
-/// saved.
+/// saved. What explains a group (the pause between laps, the pitch) is its heading's footnote, folded into an (i) (kit
+/// rules, «Весь холст в виде «Лист на пюпитре»», 21.12): a touch shows it under the heading, VoiceOver reads it as the
+/// heading's hint.
 struct PolkaRecordingSoundPanel: View {
     @ObservedObject var settings: RecordingWorkKeeper
     @ObservedObject var player: RecordingPlayer
     let text: UIText
+    /// The headings whose footnote is shown, by their words' key.
+    @State private var notesShown: Set<String> = []
 
     init(session: PolkaRecordingSession) {
         settings = session.settings
@@ -22,13 +26,11 @@ struct PolkaRecordingSoundPanel: View {
         if let limits = settings.work?.limits {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if settings.readOnly { note("polkaRecording.sound.readOnly").accessibilityIdentifier("ml-sound-read-only") }
-                heading("polkaRecording.sound.pause")
+                heading("polkaRecording.sound.pause", note: "polkaRecording.sound.pause.note")
                 PolkaSegments(name: text["polkaRecording.sound.pause"], options: limits.pauses.map { PolkaOption(value: $0, title: pause($0)) },
                               selection: Binding(get: { player.lapPause }, set: { settings.set(.pause($0)) }))
-                note("polkaRecording.sound.pause.note")
-                heading("polkaRecording.sound.pitch")
+                heading("polkaRecording.sound.pitch", note: "polkaRecording.sound.pitch.note")
                 pitch(limits)
-                note("polkaRecording.sound.pitch.note")
                 Button(text["polkaRecording.sound.resetPitch"]) { settings.reset(pitchOnly: true) }
                     .buttonStyle(.polka(.normal, place: .panel))
                     .polkaUnavailable(player.semitones == 0 && player.cents == 0 ? text["polkaRecording.sound.pitchIsOwn"] : nil)
@@ -54,14 +56,21 @@ struct PolkaRecordingSoundPanel: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// A section's name over a rule (B-147: «Пауза между повторами», «Высота»).
-    private func heading(_ key: String) -> some View {
-        HStack(spacing: PolkaSpace.sm) {
-            Text(text[key]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted).fixedSize()
-                .accessibilityAddTraits(.isHeader)
-            PolkaRule()
+    /// A section's name before a rule (B-147: «Пауза между повторами», «Высота») with the (i) of its footnote at the
+    /// rule's end, the footnote under them while it is shown.
+    private func heading(_ key: String, note: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: PolkaSpace.sm) {
+                Text(text[key]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted).fixedSize()
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityHint(text[note])
+                PolkaRule()
+                PolkaInfoButton(detail: text[note], shown: Binding(get: { notesShown.contains(key) }, set: { shown in
+                    if shown { notesShown.insert(key) } else { notesShown.remove(key) }
+                }))
+            }
+            if notesShown.contains(key) { PolkaInfoText(detail: text[note]) }
         }
-        .padding(.top, PolkaSpace.xs)
     }
 
     private func note(_ key: String) -> some View {
@@ -87,7 +96,7 @@ struct PolkaRecordingSoundPanel: View {
 }
 
 /// «Звук записи» in the panel's place: its icon, the row of the segment it is heard on while there is a whole one
-/// (B-147: «о записи», «отрезок 0:12–0:26»), and at its foot «Вернуть как в записи», off while the sound is the
+/// (B-147: «отрезок 0:12–0:26»; no «о записи», kit rules of 21.12), and at its foot «Вернуть как в записи», off while the sound is the
 /// recording's own.
 struct PolkaRecordingSoundPanelHost: View {
     @ObservedObject var session: PolkaRecordingSession
@@ -98,8 +107,7 @@ struct PolkaRecordingSoundPanelHost: View {
     var body: some View {
         let text = session.text
         let place = session.wholeSegment.map { segment in
-            PolkaPanelPlace(about: text["polkaRecording.sound.about"],
-                            name: text.format("polkaRecording.sound.segment", session.span(from: segment.lowerBound, to: segment.upperBound)),
+            PolkaPanelPlace(name: text.format("polkaRecording.sound.segment", session.span(from: segment.lowerBound, to: segment.upperBound)),
                             handwritten: false, bars: "")
         }
         PolkaPiecePanelHost(layout: layout, title: text["polkaRecording.sound"], icon: .wave, place: place, text: text,
