@@ -146,3 +146,33 @@ test("a fact's notes closed are neither coloured nor ringed, and both again once
         globalThis.document = pageDocument;
     }
 });
+
+test("the count over the notes goes while notes are hidden and is back as they show (brief 4.9.1)", async () => {
+    const { closed } = await page("page-closed");
+    const { count } = await page("page-count");
+    const { state } = await page("page-state");
+    const marks = [];
+    globalThis.document = fake({
+        querySelector: () => null,
+        querySelectorAll: (selector) => (selector === "body > .count-mark" ? [...marks] : []),
+        createElement: () => {
+            const mark = { dataset: {}, style: {}, setAttribute: () => {}, remove: () => marks.splice(marks.indexOf(mark), 1) };
+            return mark;
+        },
+        body: { append: (mark) => marks.push(mark) },
+    });
+    const before = { timeline: state.timeline, geometry: state.geometry };
+    state.timeline = { spans: [], rests: [], onsetOf: () => undefined };
+    state.geometry = { playhead: (tick) => ({ x: tick, top: 90, bottom: 210 }) };
+    try {
+        assert.equal(count({ marks: [{ at: 0, text: "1", kind: "beat" }, { at: 480, text: "2", kind: "beat" }] }), 2);
+        closed({ notes: ["n_1"], start: 0, end: 960 });
+        assert.equal(marks.length, 0, "hidden with the notes");
+        closed({});
+        assert.equal(marks.length, 2, "back as the notes show");
+        count({});
+    } finally {
+        Object.assign(state, before);
+        globalThis.document = pageDocument;
+    }
+});

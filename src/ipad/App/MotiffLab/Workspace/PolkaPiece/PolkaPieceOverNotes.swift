@@ -33,13 +33,20 @@ struct PolkaPieceNotices: View {
             }
             PolkaFingersKeptNotice(score: session.score, text: text)
             if let shown = told.notice {
-                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack,
-                               offer: shown.undoesPhrases ? PolkaAction(title: text["polkaPiece.pencil.undo"], perform: session.phrases.undoEdit) : nil,
+                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, offer: offer(shown),
                                read: told.setRead)
             } else if !session.ready, !session.soundFailed {
                 PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
             }
         }
+    }
+
+    /// The way back of a notice that is not a place's: «Отменить» of an edit of the phrases, «Вернуть» of a label
+    /// taken off a place.
+    private func offer(_ shown: PolkaSessionNotice) -> PolkaAction? {
+        if shown.undoesPhrases { return PolkaAction(title: text["polkaPiece.pencil.undo"], perform: session.phrases.undoEdit) }
+        if shown.undoesLabel { return PolkaAction(title: text["polkaPiece.bringBack"], perform: session.labels.putBack) }
+        return nil
     }
 }
 

@@ -3,7 +3,7 @@ import SwiftUI
 /// The fingers' row over the screen's foot, in the strip's place (canvas B-93; brief 4.10.23), while the pencil's tool
 /// «пальцы» is on, for the musician's own digits: a touch of a note rings it; then 1 to 5 writes its finger and «Убрать
 /// цифру» takes it away (PolkaFingerDigits); «Показывать свои», the layer of the musician's digits among their marks;
-/// and «Готово», which puts the tool away (the pencil's capsule does once it carries the tool). The digits are a layer
+/// and «Готово», which puts the tool away, as the pencil's capsule does. The digits are a layer
 /// over the notes, drawn in the musician's hand, apart from anything written with the pen, which stays a drawing (the
 /// hint's words, folded into the row's (i)). Each change is one step of the pencil's history. Nothing counts the digits.
 struct PolkaFingersRow: View {
@@ -128,12 +128,14 @@ struct PolkaFingerDigits: View {
 struct PolkaPieceFoot: View {
     let session: PolkaPieceSession
     @ObservedObject var fingering: FingeringModel
-    /// «Фразы» in the open strip.
+    /// The library's labels and «Фразы», the open strip's (PolkaPieceStrip).
+    let links: PolkaLabelLinks?
     let phrases: () -> Void
 
-    init(session: PolkaPieceSession, phrases: @escaping () -> Void) {
+    init(session: PolkaPieceSession, links: PolkaLabelLinks?, phrases: @escaping () -> Void) {
         self.session = session
         fingering = session.score.fingering.model
+        self.links = links
         self.phrases = phrases
     }
 
@@ -141,7 +143,7 @@ struct PolkaPieceFoot: View {
         if fingering.taking == .tool {
             PolkaFingersRow(score: session.score, text: session.text)
         } else {
-            PolkaPieceStrip(session: session, phrases: phrases)
+            PolkaPieceStrip(session: session, links: links, phrases: phrases)
         }
     }
 }

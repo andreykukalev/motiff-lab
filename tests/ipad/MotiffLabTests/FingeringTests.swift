@@ -223,6 +223,34 @@ final class FingeringTests: XCTestCase {
         XCTAssertNil(model.taking, "another piece: the tool is put away")
     }
 
+    /// The pencil has one tool on at a time (B-17, B-93): the fingers' tool puts the boundary tool away, which takes
+    /// every tap on the sheet, and the other way round; put away, neither is on; a finger being pinned in a suggestion
+    /// is not the pencil's.
+    func testThePencilHasOneToolOnAtATime() async throws {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let session = PolkaPieceSession(piece: piece)
+        session.score.scorePage = RecordingScorePage()
+        let (signs, fingering) = (session.score.phraseSigns, session.score.fingering)
+        let pencil = PolkaPencil(session)
+        pencil.take(.boundary)
+        XCTAssertEqual(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking), .boundary)
+        pencil.take(.fingers)
+        XCTAssertFalse(signs.tool)
+        XCTAssertEqual(fingering.model.taking, .tool)
+        XCTAssertEqual(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking), .fingers)
+        pencil.take(.boundary)
+        XCTAssertTrue(signs.tool)
+        XCTAssertNil(fingering.model.taking)
+        pencil.take(nil)
+        XCTAssertNil(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking))
+        fingering.take(.pinning)
+        pencil.take(nil)
+        XCTAssertEqual(fingering.model.taking, .pinning)
+        XCTAssertNil(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking), "pinning shows no capsule")
+    }
+
     /// «Оставить как свои» is off where it would change nothing: every digit the way shows is the musician's already.
     func testKeepIsOffWhereItWouldChangeNothing() throws {
         let (model, value) = try shown()

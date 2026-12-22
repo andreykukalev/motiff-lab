@@ -1,32 +1,20 @@
 import SwiftUI
 
-/// «Помощь в чтении» (canvas B-22; brief 4.5.7 to 4.5.9), opened from «Инструменты» for the chosen place: «Подписи
+/// «Помощь в чтении» (canvas B-22; brief 4.5.7 to 4.5.9), opened from «Инструменты» for the chosen place, the content
+/// of its panel (the screen's PolkaPiecePanels gives it the panel's frame): «Подписи
 /// опорных нот», a switch that writes the names of the few reference notes music-core picks (the first in each hand,
 /// the one after a leap, those on ledger lines) at them in the notes; «Объяснить знаки в этих тактах» and «Подсказка
-/// пальцев», each opening its panel in this one's place; «Свои цифры пальцев», which turns the pencil's fingers' tool on
-/// (PolkaFingersRow) until the pencil's capsule carries it; and «Как отличить»: what the app writes is printed, in its
+/// пальцев», each opening its panel in this one's place; «Свои цифры пальцев», which takes the pencil with its fingers' tool
+/// (PolkaPencil; the row of digits is PolkaFingersRow); and «Как отличить»: what the app writes is printed, in its
 /// colour and frame, and the musician's marks stay their hand. Every row needs a place: with none they cannot act and
 /// say what to do. No row says how the musician reads (brief 7.1 rule 19).
 struct PolkaReadingPanel: View {
-    @ObservedObject var session: PolkaPieceSession
+    let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var reading: ReadingHelpModel
-    let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
     /// Opens another panel in this one's place.
     let open: (PolkaPieceScreen.Panel) -> Void
-
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void, open: @escaping (PolkaPieceScreen.Panel) -> Void) {
-        self.session = session
-        selection = session.score.selectionModel
-        reading = session.score.reading.model
-        self.layout = layout
-        self.close = close
-        self.resize = resize
-        self.open = open
-    }
 
     private var text: UIText { session.text }
 
@@ -36,46 +24,42 @@ struct PolkaReadingPanel: View {
     }
 
     var body: some View {
-        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.reading"], icon: .read,
-                            place: selection.selection.map { session.panelPlace($0) }, text: text,
-                            close: close, resize: resize) {
-            VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                PolkaMoreHeading(words: text["polkaPiece.reading.show"])
-                PolkaCard {
-                    VStack(alignment: .leading, spacing: 0) {
-                        PolkaToggle(title: text["polkaPiece.reading.anchors"], detail: text["polkaPiece.reading.anchors.detail"],
-                                    isOn: Binding(get: { reading.anchorsOn }, set: { session.score.reading.showAnchors($0) }),
-                                    unavailable: waits)
-                            .accessibilityIdentifier("ml-reading-anchors")
-                        PolkaRule(colour: PolkaColor.hair)
-                        PolkaReadingRow(title: text["polkaPiece.reading.signs"], detail: text["polkaPiece.reading.signs.detail"], waits: waits) {
-                            open(.signs)
-                        }
-                        .accessibilityIdentifier("ml-reading-signs")
-                        PolkaRule(colour: PolkaColor.hair)
-                        PolkaReadingRow(title: text["polkaPiece.fingers"], detail: text["polkaPiece.fingers.detail"], waits: waits) {
-                            open(.fingering)
-                        }
-                        .accessibilityIdentifier("ml-reading-fingers")
-                        PolkaRule(colour: PolkaColor.hair)
-                        PolkaReadingRow(title: text["polkaPiece.fingers.tool"], detail: text["polkaPiece.fingers.tool.detail"], waits: nil) {
-                            session.score.fingering.take(.tool)
-                            close()
-                        }
-                        .accessibilityIdentifier("ml-reading-own-fingers")
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            PolkaMoreHeading(words: text["polkaPiece.reading.show"])
+            PolkaCard {
+                VStack(alignment: .leading, spacing: 0) {
+                    PolkaToggle(title: text["polkaPiece.reading.anchors"], detail: text["polkaPiece.reading.anchors.detail"],
+                                isOn: Binding(get: { reading.anchorsOn }, set: { session.score.reading.showAnchors($0) }),
+                                unavailable: waits)
+                        .accessibilityIdentifier("ml-reading-anchors")
+                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaReadingRow(title: text["polkaPiece.reading.signs"], detail: text["polkaPiece.reading.signs.detail"], waits: waits) {
+                        open(.signs)
                     }
-                }
-                PolkaMoreHeading(words: text["polkaPiece.reading.tell"])
-                PolkaCard {
-                    VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                        sample(PolkaAppMark(words: text["polkaPiece.reading.tell.sample"]), text["polkaPiece.reading.tell.app"])
-                        sample(Text(text["polkaPiece.reading.tell.yours.sample"]).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil),
-                               text["polkaPiece.reading.tell.yours"])
+                    .accessibilityIdentifier("ml-reading-signs")
+                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaReadingRow(title: text["polkaPiece.fingers"], detail: text["polkaPiece.fingers.detail"], waits: waits) {
+                        open(.fingering)
                     }
+                    .accessibilityIdentifier("ml-reading-fingers")
+                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaReadingRow(title: text["polkaPiece.fingers.tool"], detail: text["polkaPiece.fingers.tool.detail"], waits: nil) {
+                        PolkaPencil(session).take(.fingers)
+                        close()
+                    }
+                    .accessibilityIdentifier("ml-reading-own-fingers")
                 }
             }
-            .accessibilityIdentifier("ml-reading-panel")
+            PolkaMoreHeading(words: text["polkaPiece.reading.tell"])
+            PolkaCard {
+                VStack(alignment: .leading, spacing: PolkaSpace.md) {
+                    sample(PolkaAppMark(words: text["polkaPiece.reading.tell.sample"]), text["polkaPiece.reading.tell.app"])
+                    sample(Text(text["polkaPiece.reading.tell.yours.sample"]).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil),
+                           text["polkaPiece.reading.tell.yours"])
+                }
+            }
         }
+        .accessibilityIdentifier("ml-reading-panel")
     }
 
     /// A line of «Как отличить»: the mark as it looks in the notes and what it is; the mark is a picture, the words say it.

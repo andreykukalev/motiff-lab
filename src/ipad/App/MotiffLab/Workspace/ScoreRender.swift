@@ -1,8 +1,8 @@
 import Foundation
 import WebKit
 
-/// The score's renders: one at a time, those asked meanwhile drawn once it is done (`RenderQueue`), and what a render
-/// draws (`ScoreController.render`).
+/// The score's renders: one at a time, those asked meanwhile drawn once it is done (`RenderQueue`), which version of
+/// the notes they draw (`engravings`), and what a render draws (`ScoreController.render`).
 @MainActor
 final class RenderQueue {
     /// The render under way, whether another is wanted after it, and whether one to come is wanted for more than a new
@@ -10,9 +10,17 @@ final class RenderQueue {
     private var rendering: Task<Void, Never>?
     private var again = false
     private var whole = false
+    /// How many times the notes began to be engraved again (`ScoreController.engraveScore`): the version of the notes
+    /// a picture of their bars was drawn from (PolkaExcerptImages.Key).
+    private(set) var engravings = 0
 
     /// Whether no render is under way.
     var idle: Bool { rendering == nil }
+
+    /// The notes begin to be engraved again: what was drawn from them before is of an older version.
+    func notesEngraved() {
+        engravings += 1
+    }
 
     /// Starts `render` now, or once the one under way is done; it is told whether it is wanted for more than a layout
     /// (`layoutOnly` for every request since the last).
@@ -95,6 +103,7 @@ extension ScoreController {
             await marksModel.draw(marks)
             ProbeCounts.shared.mark("marks")
             await loadPhrases(piece)
+            await labelSigns.draw()
             await marksModel.drawBookmarks()
             await checkModel.load(in: piece.id)
             await marksModel.loadSettings(of: piece.id)

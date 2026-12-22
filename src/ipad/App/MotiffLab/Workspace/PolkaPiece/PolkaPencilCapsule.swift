@@ -1,13 +1,17 @@
 import SwiftUI
 
 /// The pencil's capsule in the top bar while its lens is on (kit rules, «Лист на пюпитре»; canvas B-17): on
-/// `surface-3`, «Карандаш», the one tool there is, the phrases' boundary (on: `paper` in an `edge` frame; a touch of
-/// the notes sets a boundary, of a boundary takes it away, a drag moves it), «Отменить», which takes back the last
-/// edit of the phrases, and «Готово», which puts the pencil away. Tools the app has not got are not shown. Each
+/// `surface-3`, «Карандаш», its tools, one on at a time (on: `paper` in an `edge` frame): the phrases' boundary (a
+/// touch of the notes sets a boundary, of a boundary takes it away, a drag moves it) and the musician's own finger
+/// digits (canvas B-93: a touch of a note, then a digit of the row in the strip's place, PolkaFingersRow); «Отменить»,
+/// which takes back the last edit of the phrases, and «Готово», which puts the pencil away. Tools the app has not got are not shown. Each
 /// tool is drawn 44×40 in a touch target of 44. In a narrow window the word «Карандаш» gives way first (its name
 /// stays the capsule's for VoiceOver), so the capsule keeps to the title's room.
 struct PolkaPencilCapsule: View {
     let text: UIText
+    /// The tool that is on, and another chosen.
+    let chosen: PolkaPencilTool
+    let choose: (PolkaPencilTool) -> Void
     let canUndo: Bool
     let undo: () -> Void
     let done: () -> Void
@@ -30,7 +34,13 @@ struct PolkaPencilCapsule: View {
                     .padding(.horizontal, PolkaSpace.sm)
                     .accessibilityHidden(true)
             }
-            tool(.phrase, text["polkaPiece.pencil.tool"], hint: text["polkaPiece.pencil.tool.hint"], selected: true) {}
+            tool(.phrase, text["polkaPiece.pencil.tool"], hint: text["polkaPiece.pencil.tool.hint"], selected: chosen == .boundary) {
+                choose(.boundary)
+            }
+            tool(.hand, text["polkaPiece.fingers.tool"], hint: text["polkaPiece.fingers.tool.detail"], selected: chosen == .fingers) {
+                choose(.fingers)
+            }
+            .accessibilityIdentifier("ml-pencil-fingers")
             tool(.undo, text["polkaPiece.pencil.undo"], selected: false, action: undo)
                 .polkaUnavailable(canUndo ? nil : text["polkaPiece.pencil.nothingToUndo"])
             Button(text["polkaPiece.pencil.done"], action: done)

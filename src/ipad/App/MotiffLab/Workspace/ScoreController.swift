@@ -14,7 +14,7 @@ import WebKit
 /// (ScoreSelecting, ScoreMarks, ScoreFocus, ScoreInput, ScorePageLayout, ScorePlayheads, ScoreVersions and the others the
 /// code map `workspace-controller.md` lists).
 @MainActor
-final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, SourcesScore, FocusScore, MarksScore, PhraseSignsScore {
+final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, SourcesScore, FocusScore, MarksScore, PhraseSignsScore, LabelSignsScore {
     enum Tool: Equatable {
         case pen(Ink)
         case highlighter
@@ -75,6 +75,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// The signs of the musician's own phrases on the sheet, the pencil's boundary tool and the phrases' edits there
     /// (PhraseSignsModel.swift, through `PhraseSignsScore`).
     let phraseSigns = PhraseSignsModel()
+    /// The signs of the labelled places on the sheet and a sign's tap (LabelSignsModel.swift, through `LabelSignsScore`).
+    let labelSigns = LabelSignsModel()
     /// The tuplet groups the page read, as blocks the selection's grid never splits (v0.6.4, PlaceSelection.swift): the roll takes them.
     var tupletsRead: (@MainActor ([[String: Double]]) -> Void)?
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
@@ -107,9 +109,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let reading = ScoreReading()
     /// Closed notes (v1.18 «Сначала сам», ClosedNotes.swift): which of the selection's notes are closed and what a hint put back.
     let closedNotes = ClosedNotes()
-    /// How many times the notes began to be engraved again (`engraveScore`): the version of the notes a picture of
-    /// their bars was drawn from (PolkaExcerptImages.Key).
-    private(set) var notesEngravings = 0
     /// «Тональность»: the key the piece's notes show and sound in (ScoreKey.swift, v1.10).
     let keyModel = KeyViewModel()
 
@@ -217,6 +216,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         focusModel.score = self
         marksModel.score = self
         phraseSigns.score = self
+        labelSigns.score = self
         fingering.score = self
         reading.follow(self)
         closedNotes.read = { [weak self] in await self?.readClosedNotes() ?? [] }
@@ -377,7 +377,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .phraseBoundary, .phraseMoved, .finger:
+        case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .phraseBoundary, .phraseMoved, .finger:
             markTapped(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
@@ -416,8 +416,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
-    /// draft's marker opens its card, a sign of the musician's phrases selects or edits (`PhraseSignsModel.tapped`), a digit
-    /// of the fingering opens the pad.
+    /// draft's marker opens its card, a sign of the musician's phrases selects or edits (`PhraseSignsModel.tapped`), the
+    /// sign of a place's labels is told to its screen (`LabelSignsModel.tapped`), a digit of the fingering opens the pad.
     private func markTapped(_ event: PageEvent) {
         switch event {
         case .bookmark(let id):
@@ -433,7 +433,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             // A notehead while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
             fingering.pick(note: id)
         default:
-            if !phraseSigns.tapped(event) { pickMarker(event) }
+            if !phraseSigns.tapped(event), !labelSigns.tapped(event) { pickMarker(event) }
         }
     }
 
@@ -485,7 +485,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// Engraves the score again and draws it with its marks.
     func engraveScore() async {
         guard let piece else { return }
-        notesEngravings += 1
+        renders.notesEngraved()
         let id = piece.id
         let title = piece.title
         let even = DeviceSettings.shared.isOn("score.evenBars")

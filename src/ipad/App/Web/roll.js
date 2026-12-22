@@ -7,6 +7,7 @@
 // roll reports (`zoom` both ways), and takes a drag across the bar numbers by its ticks, to select by beats.
 import { createPianoRoll, keptRollFrame, restoreRollFrame } from "../roll/piano-roll.js";
 import { rangeBars } from "../roll/roll-strip-gesture.js";
+import { RollRhythm } from "../roll/roll-rhythm.js";
 import { THEME_CHANGED } from "../layout/theme.js";
 
 const MODES = ["hand", "track", "voice"];
@@ -114,6 +115,8 @@ const host = {
 const state = { payload: null, modes: [], colourBy: "hand" };
 const view = createPianoRoll(document.getElementById("roll"), host);
 view.follow(player);
+// The two hands' rhythm (B-42), shown in the roll's place while Swift hands one in; a tap on it moves the sound there.
+const rhythmView = new RollRhythm(document.body, (tick) => post({ seek: { tick, play: false } }));
 // The iPad reads the roll by touch (#338): a finger moves through the music, two fingers zoom the time, a tap never clears
 // the selection or sounds a note. The zoom is the player's (#511 section 5): a selection, a turn of the iPad, the drawer's
 // height and Expand leave it, and only Fit lays the selection across the roll. A finger on the playhead drags it, and a tap
@@ -179,11 +182,13 @@ function nextColour() {
 }
 
 function theme(dark) {
-    document.documentElement.toggleAttribute("data-theme", false);
+    // The kit's dark theme (polka-tokens.css): the roll and the rhythm read their palette again.
+    document.documentElement.toggleAttribute("data-polka-theme", false);
     if (dark) {
-        document.documentElement.setAttribute("data-theme", "dark");
+        document.documentElement.setAttribute("data-polka-theme", "dark");
     }
     document.dispatchEvent(new Event(THEME_CHANGED));
+    rhythmView.draw();
 }
 
 /**
@@ -194,6 +199,7 @@ function position({ tick, playing, label, looping }) {
     heard.tick = tick;
     heard.state = playing ? "playing" : "stopped";
     view.setPlace(label ?? "", Boolean(looping));
+    rhythmView.position(tick);
 }
 
 /**
@@ -300,5 +306,14 @@ function tuplets(spans) {
     view.setTuplets(Array.isArray(spans) ? spans : []);
 }
 
-window.roll = { load, nextColour, colour, theme, position, selection, noteNames, highlight, edit, lanes, input, shape, zoom, frame, passage, tuplets };
+/**
+ * «Ритм двух рук» (brief 4.4.13, canvas B-42): music-core's `rhythm.hands` answer as two lines in the roll's place, with
+ * the hands' names and the strip's words for a screen reader ({ right, left, aria }); no `hands` brings the roll back.
+ */
+function rhythm({ hands, labels }) {
+    document.getElementById("roll").hidden = Boolean(hands);
+    rhythmView.show(hands ?? null, labels);
+}
+
+window.roll = { load, nextColour, colour, theme, position, selection, noteNames, highlight, edit, lanes, input, shape, zoom, frame, passage, tuplets, rhythm };
 post("ready");

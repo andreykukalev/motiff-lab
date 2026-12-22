@@ -9,20 +9,21 @@ import SwiftUI
 /// actions in; its life (resume, saving) is in PolkaPieceLife.swift. Music-core and the engraving run off the main thread
 /// in the models it calls.
 @MainActor
-final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
+final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHost {
     let piece: OpenPiece
     let score: ScoreController
     let player: Player
     let text: UIText
     /// The whole-piece strip, thin or open (PolkaStripModel): told here what closes it and what keeps it open.
     let strip: PolkaStripModel
+    /// The piece's labels of приёмы, the walk along a label and a sign's menu (PolkaPieceLabelsModel): the one owner
+    /// of its state.
+    let labels: PolkaPieceLabelsModel
     /// The musician's phrases on the screen (PolkaPiecePhrases): what the strip offers of them, their edits told, the
     /// pencil's lens and its first-open line; the one owner of its state.
     let phrases: PolkaPiecePhrases
-    /// «Спрятать ноты» for the chosen place and what ends it (PolkaHiddenNotes), and the musician's takes of the place
-    /// (PolkaTakes): stage 3's tools, each the one owner of its state.
-    let hiding: PolkaHiddenNotes
-    let takes: PolkaTakes
+    /// Stage 3's tools, each the one owner of its state: «Крупно» and the rhythm, hidden notes, takes (PolkaPieceTools).
+    let tools: PolkaPieceTools
     /// The notice above the shelf and how long it stays (PolkaTold), the one owner of both; the notices' view observes it.
     let told = PolkaTold()
     /// The notice shown now.
@@ -56,7 +57,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
     private var cursorReturn = PolkaCursorReturn()
     private var turning: OSSignpostIntervalState?
 
-    init(piece: OpenPiece) {
+    init(piece: OpenPiece, catalogue: LabelCatalogue? = nil) {
         ProbeCounts.shared.mark("screen")
         self.piece = piece
         let text = UIText.current
@@ -69,9 +70,10 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
         self.strip = strip
         phrases = PolkaPiecePhrases(piece: piece, score: score, player: player, strip: strip, text: text)
         resumePoint = PolkaPieceResume(piece: piece.id, score: score, player: player)
-        hiding = PolkaHiddenNotes(score: score, text: text)
-        takes = PolkaTakes()
+        labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, strip: strip, text: text, catalogue: catalogue)
+        tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text)
         phrases.host = self
+        labels.host = self
         #if DEBUG
         ScreensProbe.sound = { [weak player = self.player] in
             player.map { (player: Player) -> String in
@@ -96,7 +98,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
         player.$soundFailed.removeDuplicates().assign(to: &$soundFailed)
         player.$ready.removeDuplicates().assign(to: &$ready)
         player.$cycle.removeDuplicates().assign(to: &$repeating)
-        player.$hands.removeDuplicates().assign(to: &$hands)
+        player.$sound.map(\.hands).removeDuplicates().assign(to: &$hands)
         player.$handsHeld.map(\.canSeparate).removeDuplicates().assign(to: &$handsApart)
         player.$cycle.removeDuplicates().sink { [weak self] _ in self?.syncPlayheads() }.store(in: &following)
         score.focusModel.$playRange.removeDuplicates().sink { [weak self] range in self?.playRangeChanged(range) }.store(in: &following)
@@ -114,7 +116,9 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
         wirePlaying()
         wireReading()
         phrases.wire()
-        wireTools()
+        labels.wire()
+        tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
+                   playPlace: { [weak self] in self?.playPlaceFromStart() })
     }
 
     // MARK: - The sound
@@ -190,7 +194,9 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
             tellNewPlace(place, cursor: cursorReturn.before(place.onset..<place.end, standing: before, now: .now))
         }
         if change != .kept { cursorReturn.forgetTap() }
-        phrases.rememberPlace()
+        labels.menuFollows(pagesMoved: false)
+        // A place a label's walk came to is not the phrase to go on from (kit «Метки приёмов»).
+        if labels.heldWalk == nil { phrases.rememberPlace() }
     }
 
     /// How a step of the place's history moves the one cursor (17.12, kit «Курсор звука, место и что звучит», brief 6.8.4
@@ -273,7 +279,13 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
     /// «Вернуть»: the place before comes back, and after a new place the cursor where it stood, playing on if it
     /// played (the lead's decision of 17.12).
     func bringBack() {
-        cursorReturn.bringBack(to: score.selectionModel.steps.canUndo ? notice?.cursor : nil)
+        bringPlaceBack(cursor: notice?.cursor)
+    }
+
+    /// The place before comes back, and the cursor to `cursor`, where it stood (the notice's, or the one a label's
+    /// walk kept for the strip's «Вернуть прежнее»). Changes the place, the cursor and the notice.
+    func bringPlaceBack(cursor: Double?) {
+        cursorReturn.bringBack(to: score.selectionModel.steps.canUndo ? cursor : nil)
         told.close()
         score.undoSelection()
     }
@@ -301,6 +313,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
             PolkaSpeed.end(PolkaSpeed.pageTurn, turning)
             self.turning = nil
         }
+        labels.menuFollows(pagesMoved: true)
         Task { [weak self] in await self?.readView() }
     }
 

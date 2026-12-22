@@ -234,24 +234,8 @@ internal static partial class MotifAnalyzer
     }
 
     /// <summary>Bars wholly inside the selection with the same onsets from the bar line, in groups ordered by their first bar.</summary>
-    private static int[][] RepeatedBars(Hit[] hits, MeterMap meter, TickSpan span)
-    {
-        var bars = new List<(int Number, string Rhythm)>();
-        for (Bar bar = meter.BarAt(span.Onset); bar.Span.Onset < span.End; bar = meter.GetBar(bar.Number + 1))
-        {
-            Hit[] inBar = [.. hits.Where(hit => hit.At >= bar.Span.Onset && hit.At < bar.Span.End)];
-            if (bar.Span.Onset >= span.Onset && bar.Span.End <= span.End && inBar.Length > 0)
-            {
-                bars.Add((bar.Number, $"{bar.Span.Duration}:{string.Join(",", inBar.Select(hit => hit.At.Value - bar.Span.Onset.Value))}"));
-            }
-        }
-
-        return [.. bars
-            .GroupBy(bar => bar.Rhythm)
-            .Where(group => group.Count() > 1)
-            .OrderBy(group => group.First().Number)
-            .Select(group => group.Select(bar => bar.Number).ToArray())];
-    }
+    private static int[][] RepeatedBars(Hit[] hits, MeterMap meter, TickSpan span) =>
+        [.. BarRhythm.In([.. hits.Select(hit => hit.At)], meter, span).Where(rhythm => rhythm.Bars.Length > 1).Select(rhythm => rhythm.Bars)];
 
     /// <summary>
     /// The figure inside a beat that fills more beats than any other, the first on a tie, with the beats it fills;

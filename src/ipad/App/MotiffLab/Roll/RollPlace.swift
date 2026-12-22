@@ -4,7 +4,7 @@ import Foundation
 /// bar's Select a press over the whole roll is read by its place (Scripts/roll/roll-place-gesture.ts), a box or a lasso picks
 /// notes as the one selection the score shows, and picked notes dragged are an edit on the note editor's draft. What the
 /// roll page is told and the shape kept live here («Рамка | Лассо» in the roll's head is RollPickSwitch.swift); what it
-/// says back (RollNotesPick, RollSpan, the notes moved) is the roll page's (Platform/RollPage.swift).
+/// says back (RollNotesPick, RollSpan, the notes moved) is the roll page's (Platform/RollEvent.swift).
 
 /// How Select picks notes on the roll: a box (the default) or a lasso, kept on the device as the player left it.
 enum RollPickShape: String, CaseIterable, Sendable {

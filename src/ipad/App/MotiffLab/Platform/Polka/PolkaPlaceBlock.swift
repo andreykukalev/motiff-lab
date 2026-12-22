@@ -28,6 +28,9 @@ struct PolkaPlaceBlock: View {
     /// Opens or closes the place's panel; nil where the place has none.
     var panel: PolkaAction?
     var panelOpen = false
+    /// What is on for the place and changes how it sounds, as a small light plate over its name in the bars' place
+    /// (canvas B-41: «звучит только ритм»); nil for none. VoiceOver hears it in `spoken`, the caller's.
+    var state: String?
     var width: CGFloat?
 
     var body: some View {
@@ -80,14 +83,37 @@ struct PolkaPlaceBlock: View {
         case .sound(let name, let detail):
             lines(name, detail, style: PolkaType.label)
         case .bars(let name, let detail):
-            lines(name, detail, style: PolkaType.handPlace)
+            placed(name, detail)
         case .phrase(let name, let detail):
-            if Self.long(name) {
+            if state == nil, Self.long(name) {
                 lines(name, detail, style: PolkaType.handPlaceLong, colour: PolkaColor.pencil, rows: 2)
             } else {
-                lines(name, detail, style: PolkaType.handPlace)
+                placed(name, detail)
             }
         }
+    }
+
+    /// A place's name over its bars, or under its state's plate while one is on.
+    @ViewBuilder
+    private func placed(_ name: String, _ detail: String) -> some View {
+        if let state {
+            VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
+                plate(state)
+                Text(name).polkaText(PolkaType.handPlace).foregroundStyle(PolkaColor.ink).lineLimit(1)
+            }
+        } else {
+            lines(name, detail, style: PolkaType.handPlace)
+        }
+    }
+
+    /// The state's plate: light, `paper` in an `edge` outline, its words in `ink` (the kit names no token of its own
+    /// for it: the nearest by name).
+    private func plate(_ words: String) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xs)
+        return Text(words).polkaText(PolkaType.small).foregroundStyle(PolkaColor.ink).lineLimit(1)
+            .padding(.horizontal, PolkaSpace.xs)
+            .background(PolkaColor.paper, in: shape)
+            .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaSize.lineWidth) }
     }
 
     /// Whether the musician's own name goes on two lines in `hand-place-long` instead of being cut (kit rules of

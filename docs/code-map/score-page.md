@@ -18,7 +18,7 @@ made as the library shows and a second after a piece lands; `ScoreController` ta
 
 ## The contract
 
-`page-contract.ts`: `PageCommands` (the 43 functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
+`page-contract.ts`: `PageCommands` (the 44 functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
 answers), `PageEvents` (the 25 message kinds, Swift's `PageEvent.Kind`, with what each carries; `performanceBar` with
 `MarkerTap`), `PageMessage`, and the `Window` globals. The names are `tests/contracts/score-page.json`:
 `tests/shared/score-page-contract.test.mjs` checks the interfaces, `page.ts`'s `window.motiff` and every `post(…)` of
@@ -37,6 +37,14 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
 - `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing.
 - `page-bookmarks.ts`: `bookmarks`, `bookmarksTop` (the menu clears them).
+- `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
+  (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
+  `mtag` (the generated `--polka-icon-mtag` of `polka-tokens.css`, a mask in `score.css`) and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by
+  `label-signs.ts` `placeLabel` clear of what is printed on its system and of the phrases' signs
+  (`page-phrase-places.ts` `printedOn`, `startAnchor`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`). Its 44 pt target (`button.label-mark`, which the
+  place layer leaves alone: `selection-place-layer.ts` `OWN_TARGETS`) posts `labelMark` with the place and the sign's
+  box in the web view's points (`page-taps.ts`). Placed again after the phrases' signs each time they are drawn
+  (`placeLabels`); hidden in concert mode, not by the layer `phrases`. The words and the spoken name are Swift's.
 - `page-phrases.ts` (2.0 «Лист на пюпитре», the phrases on the sheet): the musician's phrases as signs by hand over the
   notes (`phraseMarks`), never engraved: a phrase's number right of its barline above the stave with its name beside
   (`span.phrase-sign.number`, `.name`), a breath comma at each phrase's end (`.comma`), a part's short stroke and, on the
@@ -54,6 +62,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`,
   `systemBottom`; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`);
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
+- `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
+  at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
+  sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
 - `page-marks.ts`: margin notes and highlights (`notes`), Check flags (`checks`), `layers`, `tint`, highlight bands.
 - `page-versions.ts`: another version's or a draft's labels, numbers and seams (`performance`), tints, taken bars.
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,

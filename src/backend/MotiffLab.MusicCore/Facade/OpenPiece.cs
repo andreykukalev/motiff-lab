@@ -467,20 +467,15 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>
-    /// What plays: the piece, the variation heard, the variation in place, another version or the guitar version (0038,
-    /// "of": "guitar", see <see cref="GuitarNotes"/>), with "hands" ("right" or "left", #328 within contract 12) only that
-    /// hand's notes, as the web app plays a hand alone; "semitones" (version 1.10) whatever plays in another key
-    /// (<see cref="InKey"/>). The answer says which hands the piece's notes carry and whether any was inferred ("hands").
+    /// What plays: the piece, the variation heard, the variation in place, another version, the guitar version (0038,
+    /// "of": "guitar", see <see cref="GuitarNotes"/>) or the rhythm without pitch ("of": "rhythm", <see cref="RhythmSound"/>),
+    /// with "hands" ("right" or "left", #328 within contract 12) only that hand's notes, as the web app plays a hand
+    /// alone; "semitones" (version 1.10) whatever plays in another key (<see cref="InKey"/>). The request's words and the
+    /// answer: <see cref="PlaybackRequest"/>.
     /// </summary>
     private string Playback(Request request)
     {
-        Hand? hand = request.Text("hands") switch
-        {
-            null or "both" => null,
-            "right" => Hand.Right,
-            "left" => Hand.Left,
-            _ => throw FacadeException.BadRequest("\"hands\" is \"both\", \"right\" or \"left\"."),
-        };
+        Hand? hand = PlaybackRequest.HandAlone(request);
         KeyView view = InKey(request);
         IEnumerable<Note>? notes = (request.Text("of") ?? "piece") switch
         {
@@ -489,25 +484,10 @@ internal sealed partial class OpenPiece
             "inPlace" => view.Moved(InPlace(Selection.Shown())),
             "version" => view.Moved(PerformancesSession.Layer(State, Printed, Performance(request), artefacts: false).Notes),
             "guitar" => GuitarNotes(request, view),
-            _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\" or \"guitar\"."),
+            "rhythm" => RhythmSound.Of(view.Notes),
+            _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\", \"guitar\" or \"rhythm\"."),
         };
-        if (hand is { } alone)
-        {
-            notes = notes!.Where(SelectionFilter.ForHand(alone).Matches);
-        }
-
-        PlaybackScore score = PlaybackScore.FromPiece(Piece);
-        if (notes is not null)
-        {
-            score = score.WithNotes(notes, pedalled: request.Text("of") != "guitar");
-        }
-
-        PlaybackHands hands = PlaybackHands.Of(Notes);
-        return Answer.Write(json =>
-        {
-            Answer.Playback(json, score);
-            Answer.Hands(json, hands);
-        });
+        return PlaybackRequest.Write(request, Piece, hand is { } alone ? notes!.Where(SelectionFilter.ForHand(alone).Matches) : notes, PlaybackHands.Of(Notes));
     }
 
     /// <summary>The piece's notes with the variation's in place of the ones it changed or removed.</summary>
