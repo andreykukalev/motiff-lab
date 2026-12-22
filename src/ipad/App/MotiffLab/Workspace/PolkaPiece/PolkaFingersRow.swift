@@ -97,7 +97,7 @@ struct PolkaFingerDigits: View {
 
     private var digits: some View {
         HStack(spacing: PolkaSpace.sm) {
-            ForEach(1...5, id: \.self) { finger in
+            ForEach(Array(FingeringModel.fingers), id: \.self) { finger in
                 let chosen = fingering.picked?.finger == finger
                 Button(String(finger)) { score.chooseFinger(finger) }
                     .buttonStyle(.polka(chosen ? .main : .normal, place: .panel))

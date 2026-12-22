@@ -46,6 +46,9 @@ final class FingeringModel: ObservableObject {
         var way: FingeringAnswer.Way? { answer.strategies.first { $0.strategy == strategy } ?? answer.strategies.first }
     }
 
+    /// The fingers a digit names: 1, the thumb, to 5 (music-core's `fingering.set` takes no other).
+    static let fingers = 1...5
+
     /// What takes a notehead's tap for a digit: the pencil's fingers' tool (B-93: the musician's own digits), or
     /// «Закрепить свой палец» of an open suggestion (B-92: a finger pinned, the rest worked out again around it).
     enum Taking: Equatable, Sendable {
