@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Time;
 
@@ -23,6 +25,77 @@ public sealed class BarTextTests
         Assert.Equal(screen, Screen(Words.Russian).Bars(bars, 6));
         Assert.Equal(english, BarText.Spoken(Words.English).Bars(bars, 6));
         Assert.Equal(russian, BarText.Spoken(Words.Russian).Bars(bars, 6));
+    }
+
+    /// <summary>The cases the app's BarBeat.swift answers alike (tests/contracts/bar-text.json, also run by BarCaptionsTests.swift).</summary>
+    [Fact]
+    public void The_shared_case_table_answers_as_the_app_does()
+    {
+        JsonElement table = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Contracts", "bar-text.json"))).RootElement;
+        static string Text(JsonElement entry, string name) => entry.GetProperty(name).GetString()!;
+        static BarText Written(JsonElement entry) => new(Words.Russian, Numerals: true, entry.GetProperty("pickupBeat") is { ValueKind: JsonValueKind.Number } beat ? beat.GetInt32() : null);
+
+        Assert.All(table.GetProperty("spans").EnumerateArray(), span =>
+        {
+            int first = span.GetProperty("first").GetInt32();
+            int[] bars = [.. Enumerable.Range(first, span.GetProperty("last").GetInt32() - first + 1)];
+            Assert.Equal(Text(span, "screen"), Written(span).Bars(bars, 6));
+            Assert.Equal(Text(span, "en"), BarText.Spoken(Words.English).Bars(bars, 6));
+            Assert.Equal(Text(span, "ru"), BarText.Spoken(Words.Russian).Bars(bars, 6));
+        });
+        Assert.All(table.GetProperty("lists").EnumerateArray(), list =>
+            Assert.Equal(Text(list, "screen"), Written(list).Bars([.. list.GetProperty("bars").EnumerateArray().Select(static bar => bar.GetInt32())], 6)));
+        Assert.All(table.GetProperty("positions").EnumerateArray(), position =>
+        {
+            var at = new MetricPosition(position.GetProperty("bar").GetInt32(), position.GetProperty("beat").GetInt32(), 0);
+            Assert.Equal(Text(position, "screen"), Screen(Words.Russian).At(at));
+            Assert.Equal(Text(position, "en"), BarText.Spoken(Words.English).At(at));
+            Assert.Equal(Text(position, "ru"), BarText.Spoken(Words.Russian).At(at));
+        });
+        // The pickups, those that start between two beats too: the bars and beats the app reads are music-core's own.
+        Assert.All(table.GetProperty("pickups").EnumerateArray(), pickup =>
+        {
+            int[] signature = [.. pickup.GetProperty("meter").EnumerateArray().Select(static part => part.GetInt32())];
+            var meter = new MeterMap([new MeterChange(Tick.Zero, new TimeSignature(signature[0], signature[1]))], pickup.GetProperty("pickupTicks").GetInt64());
+            Assert.Equal(Text(pickup, "fromPickupToBar4"), BarText.OnScreen(Words.Russian, meter).Bars([0, 1, 2, 3, 4], 6));
+            Assert.All(pickup.GetProperty("bars").EnumerateArray(), bar =>
+                Assert.Equal((bar.GetProperty("number").GetInt32(), bar.GetProperty("firstBeat").GetInt32()), Place(meter, bar.GetProperty("onset"))));
+            Assert.All(pickup.GetProperty("beats").EnumerateArray(), beat =>
+                Assert.Equal((beat.GetProperty("bar").GetInt32(), beat.GetProperty("beat").GetInt32()), Place(meter, beat.GetProperty("at"))));
+        });
+    }
+
+    private static (int Bar, int Beat) Place(MeterMap meter, JsonElement tick)
+    {
+        MetricPosition at = meter.ToPosition(new Tick(tick.GetInt64()));
+        return (at.Bar, at.Beat);
+    }
+
+    [Fact]
+    public void Several_bars_inside_a_sentence_are_joined_by_a_word_and_in_a_list_by_commas()
+    {
+        // The kit: «остановки в 4. и 8.»; canvas B-92: «в 1. и 3.»; a list after a colon: «1., 3., 5–8».
+        Assert.Equal("в 4. и 8.", Screen(Words.Russian).In([4, 8], 6));
+        Assert.Equal("in 2. and 6.", Screen(Words.English).In([2, 6], 6));
+        Assert.Equal("в 1., 3. и 5–8", Screen(Words.Russian).In([1, 3, 5, 6, 7, 8], 6));
+        Assert.Equal("в 1., 3. и ещё 2", Screen(Words.Russian).In([1, 3, 5, 7], 2));
+        Assert.Equal("в тактах 4 и 8", BarText.Spoken(Words.Russian).In([4, 8], 6));
+        Assert.Equal("4., 8.", Screen(Words.Russian).Bars([4, 8], 6));
+    }
+
+    [Fact]
+    public void A_pickup_is_said_by_its_name_never_as_bar_0()
+    {
+        BarText russian = BarText.Spoken(Words.Russian);
+        BarText english = BarText.Spoken(Words.English);
+
+        Assert.Equal("в затакте", russian.In([0], 6));
+        Assert.Equal("in the pickup", english.In([0], 6));
+        Assert.Equal("с затакта по такт 4", russian.In([0, 1, 2, 3, 4], 6));
+        Assert.Equal("в затакте, в тактах 3 и 5", russian.In([0, 3, 5], 6));
+        Assert.Equal("from the pickup to bar 2, bar 5", english.Bars([0, 1, 2, 5], 6));
+        Assert.Equal("затакт, такты 2, 4 и ещё 1", russian.Bars([0, 2, 4, 6], 3));
+        Assert.Equal("затакт, после доли 4", russian.At(new MetricPosition(0, 4, 240)));
     }
 
     [Fact]
@@ -59,8 +132,8 @@ public sealed class BarTextTests
         Assert.Equal("6.2", Screen(Words.Russian).At(new MetricPosition(6, 2, 0)));
         Assert.Equal("после 6.2", Screen(Words.Russian).At(new MetricPosition(6, 2, 120)));
         Assert.Equal("after 6.2", Screen(Words.English).At(new MetricPosition(6, 2, 120)));
-        Assert.Equal("такт 6 доля 2", BarText.Spoken(Words.Russian).At(new MetricPosition(6, 2, 0)));
-        Assert.Equal("bar 6 after beat 2", BarText.Spoken(Words.English).At(new MetricPosition(6, 2, 120)));
+        Assert.Equal("такт 6, доля 2", BarText.Spoken(Words.Russian).At(new MetricPosition(6, 2, 0)));
+        Assert.Equal("bar 6, after beat 2", BarText.Spoken(Words.English).At(new MetricPosition(6, 2, 120)));
         Assert.Equal("6.3", Screen(Words.English).Beat(6, 3));
         Assert.Equal("доли 3", BarText.Spoken(Words.Russian).Beat(6, 3));
     }

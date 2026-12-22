@@ -61,8 +61,11 @@ public readonly partial record struct Words
     internal string BarRuns(IReadOnlyList<int> bars, int max)
     {
         string[] runs = [.. Runs([.. bars.Distinct().Order()]).Select(static run => Range(run.First, run.Last))];
-        return runs.Length <= max ? Joined(runs) : Listed(runs, max, ", ", " ");
+        return JoinedUpTo(runs, max);
     }
+
+    /// <summary>"a, b and c"; past <paramref name="max"/> items "a, b and 3 more".</summary>
+    internal string JoinedUpTo(IReadOnlyList<string> items, int max) => items.Count <= max ? Joined(items) : Listed(items, max, ", ", " ");
 
     /// <summary>"bar 15", "bars 15–16"; "такта 15", "тактов 15–16": the Russian in the genitive.</summary>
     internal string BarsGenitive(int first, int last) =>

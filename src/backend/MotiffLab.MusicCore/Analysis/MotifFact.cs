@@ -112,6 +112,9 @@ public sealed record MotifFact(string Id, FactLens Lens, FactCertainty Certainty
     /// </summary>
     public string? Doubt { get; init; }
 
+    /// <summary>The doubt for a screen reader, where <see cref="Doubt"/> writes its bars as a screen of version 2.0 does (<see cref="BarText"/>); null where it is said as it is.</summary>
+    public string? DoubtSpoken { get; init; }
+
     public bool Equals(MotifFact? other) =>
         other is not null
         && Id == other.Id
@@ -121,6 +124,7 @@ public sealed record MotifFact(string Id, FactLens Lens, FactCertainty Certainty
         && Brief == other.Brief
         && Basis == other.Basis
         && Doubt == other.Doubt
+        && DoubtSpoken == other.DoubtSpoken
         && Places.SequenceEqual(other.Places);
 
     public override int GetHashCode() => HashCode.Combine(Id, Lens, Certainty, Text, Places.Count);

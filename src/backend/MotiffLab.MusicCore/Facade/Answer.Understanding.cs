@@ -63,7 +63,7 @@ internal static partial class Answer
         Fact(json, returns, null, words);
     }
 
-    /// <summary>A fact as an element of a list or a field's value: {"id", "lens", "certainty", "text", "brief", "basis", "doubt", "places", "tryChips" (with <paramref name="chips"/>)}.</summary>
+    /// <summary>A fact as an element of a list or a field's value: {"id", "lens", "certainty", "text", "brief", "basis", "doubt", "doubtSpoken" (only where set), "places", "tryChips" (with <paramref name="chips"/>)}.</summary>
     private static void Fact(Utf8JsonWriter json, MotifFact fact, Func<MotifFact, IReadOnlyList<TryChip>>? chips, Words words)
     {
         json.WriteStartObject();
@@ -78,6 +78,11 @@ internal static partial class Answer
 
         json.WriteString("basis", fact.Basis);
         Doubt(json, fact.Doubt);
+        if (fact.DoubtSpoken is { } spoken)
+        {
+            json.WriteString("doubtSpoken", spoken);
+        }
+
         json.WriteStartArray("places");
         foreach (FactPlace place in fact.Places)
         {

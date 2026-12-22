@@ -39,12 +39,12 @@ final class RhythmAnswerFixturesTests: FacadeFixturesCase {
     /// both music-core's (kit «Такты числами»).
     func testASyncopationDecodesWithItsLabelAndItsWords() throws {
         let made = """
-        {"patterns": [], "syncopations": [{"label": "after 1.1, held into 1.2", "spoken": "bar 1 after beat 1, held into beat 2",
+        {"patterns": [], "syncopations": [{"label": "after 1.1, held into 1.2", "spoken": "bar 1, after beat 1, held into beat 2",
           "onset": 240, "end": 720, "noteIds": ["b"]}], "inferred": false}
         """
         let place = try XCTUnwrap(FacadeAnswer.decode(RhythmPlaceAnswer.self, made, of: "rhythm.place"), "\(reported)")
         XCTAssertEqual(place.syncopations.map(\.label), ["after 1.1, held into 1.2"])
-        XCTAssertEqual(place.syncopations.map(\.spoken), ["bar 1 after beat 1, held into beat 2"])
+        XCTAssertEqual(place.syncopations.map(\.spoken), ["bar 1, after beat 1, held into beat 2"])
         XCTAssertEqual(reported, [])
     }
 }

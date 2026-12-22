@@ -75,7 +75,7 @@ public class PlaceRhythmTests
 
         Assert.Equal(["b"], place.NoteIds);
         Assert.Equal("after 1.1, held into 1.2", place.Label);
-        Assert.Equal("bar 1 after beat 1, held into beat 2", spoken);
+        Assert.Equal("bar 1, after beat 1, held into beat 2", spoken);
     }
 
     [Fact]
@@ -88,6 +88,6 @@ public class PlaceRhythmTests
         (FactPlace Place, string Spoken)[] russian = [.. PlaceRhythm.Of(notes, s_threeFour, selection, Words.Russian).Syncopations];
 
         Assert.Equal(["после 1.1, до 1.2", "1.3, через тактовую черту"], russian.Select(static held => held.Place.Label));
-        Assert.Equal(["такт 1 после доли 1, до доли 2", "такт 1 доля 3, через тактовую черту"], russian.Select(static held => held.Spoken));
+        Assert.Equal(["такт 1, после доли 1, до доли 2", "такт 1, доля 3, через тактовую черту"], russian.Select(static held => held.Spoken));
     }
 }

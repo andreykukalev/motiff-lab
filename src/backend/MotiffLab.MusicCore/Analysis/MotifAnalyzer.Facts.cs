@@ -54,5 +54,7 @@ internal static partial class MotifAnalyzer
     }
 
     /// <summary>"bar 2 beat 1", or "bar 2 after beat 1" off the beat; "такт 2 доля 1", "такт 2 после доли 1".</summary>
-    private static string Place(MetricPosition position, Words w) => BarText.Spoken(w).At(position);
+    private static string Place(MetricPosition position, Words w) => w.IsRussian
+        ? position.BeatOffset == 0 ? $"такт {position.Bar} доля {position.Beat}" : $"такт {position.Bar} после доли {position.Beat}"
+        : position.BeatOffset == 0 ? $"bar {position.Bar} beat {position.Beat}" : $"bar {position.Bar} after beat {position.Beat}";
 }

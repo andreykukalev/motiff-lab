@@ -162,14 +162,17 @@ test("the place's rows and notices say «+1» and numerals, never «такт д�
  * the same in words beside it for VoiceOver (its `BarText`): `fingering.suggest` "summarySpoken" and facts[].spoken,
  * `rhythm.place` syncopations[].spoken. A field the iPad writes in numerals itself and gives VoiceOver alone is not
  * here: `rhythm.place` patterns[].label (PolkaRhythmFacts writes `barsList` of its bars) and `understand`
- * signs[].where (PolkaSignWords.place writes the bar of its tick). The example has no syncopation: its label is held
- * by music-core's PlaceRhythmTests.
+ * signs[].where (PolkaSignWords.place writes the bar of its tick). The example has no syncopation and no recognised note
+ * to check: a syncopation's label is held by music-core's PlaceRhythmTests, a hint's doubt (B-09) by NoteDoubtTests and
+ * NoteDoubtFacadeTests.
  */
 const CORE_SHOWN = {
     "fingering.suggest": ["basis", "strategies[].summary", "strategies[].facts[].text", "strategies[].facts[].places[].label"],
     "rhythm.place": ["patterns[].figure", "syncopations[].label"],
-    understand: ["signs[].text"],
+    understand: ["signs[].text", "tryFirst[].doubt"],
 };
+/** The hints of `understand` tryFirst[] whose text the hidden notes' shelf writes (`PolkaHiddenNotes.offered`): not the line's. */
+const HINTS_SHOWN = ["tryFirst.firstNotes", "tryFirst.key", "tryFirst.chords"];
 /** The words beside them, for VoiceOver: each names its bars by the word, so a screen reader never says «6.2» as a fraction. */
 const CORE_SPOKEN = { "fingering.suggest": ["strategies[].summarySpoken", "strategies[].facts[].spoken"] };
 const CORE_NUMBERED_BAR = /\bbars? \d|такт\S* \d|т\. \d/i;
@@ -193,6 +196,14 @@ test("no text of music-core's that a «Полка» screen writes names a bar by
             if (answered.flatMap((answer) => fieldTexts(answer, path)).some((text) => CORE_NUMBERED_BAR.test(text))) {
                 worded.add(`${call} ${path}`);
             }
+        }
+    }
+    const hints = answers.filter((answer) => answer.call === "understand").flatMap((answer) => answer.answer.tryFirst ?? []);
+    for (const id of HINTS_SHOWN) {
+        const said = hints.filter((hint) => hint.id === id).map((hint) => hint.text);
+        assert.ok(said.length > 0, `understand ${id}: not answered`);
+        if (said.some((text) => CORE_NUMBERED_BAR.test(text))) {
+            worded.add(`understand ${id}`);
         }
     }
     assert.deepEqual([...worded], [], "the screen writes numerals, VoiceOver the words: answer both (music-core's BarText), or write the numerals on the iPad (barsSpan)");

@@ -154,7 +154,7 @@ internal sealed partial record FingeringSuggestion
     private static FingerEvent? Widest(IReadOnlyList<FingerEvent> events) =>
         events.Where(static paid => paid.Rule == FingerRule.Stretch).OrderByDescending(static paid => paid.Size).FirstOrDefault();
 
-    /// <summary>«в 3., 5.»; "in bars 3 and 5", «в тактах 3 и 5»: the bars the events are in.</summary>
+    /// <summary>«в 3. и 5.»; "in bars 3 and 5", «в тактах 3 и 5»: the bars the events are in.</summary>
     private static string In(IEnumerable<FingerEvent> events, MeterMap meter, BarText bars) =>
         bars.In([.. events.Select(paid => meter.BarAt(paid.At).Number)], NamedBars);
 }
