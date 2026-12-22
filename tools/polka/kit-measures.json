@@ -63,6 +63,7 @@
   "shelf-place-width": { "$type": "dimension", "$value": "176px", "$source": "canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте" },
   "shelf-icon-button-width": { "$type": "dimension", "$value": "52px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60" },
   "shelf-icon-button-height": { "$type": "dimension", "$value": "60px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60" },
+  "icon-shelf-quiet": { "$type": "dimension", "$value": "24px", "$source": "kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)" },
   "icon-shelf-edge": { "$type": "dimension", "$value": "28px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28" },
   "playhead-knob": { "$type": "dimension", "$value": "20px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-01: курсор записи с кружком-ручкой 20 наверху" },
   "playhead-knob-border": { "$type": "dimension", "$value": "3px", "$source": "canvas R-01: кружок-ручка курсора в белом кольце 3" },

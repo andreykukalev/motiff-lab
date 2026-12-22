@@ -20,6 +20,7 @@ internal sealed partial class OpenPiece
             new("notation", static (piece, request) => piece.Notation(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("guitar.view", static (piece, request) => piece.GuitarView(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("playback", static (piece, request) => piece.Playback(request), CallFlags.Showing | CallFlags.OpenFirst),
+            new("playback.clicks", static (piece, request) => piece.Clicks(request), CallFlags.Showing),
             new("tempo.set", static (piece, request) => piece.SetTempo(request), CallFlags.Showing),
             new("roll", static (piece, request) => piece.Roll(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("project.save", static (piece, request) => piece.Save(request)),
