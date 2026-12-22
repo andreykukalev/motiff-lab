@@ -3,7 +3,9 @@ import SwiftUI
 /// What a card says of a piece's music, in words (kit rules, «Библиотека: карточка пьесы»; canvas L2-01…L2-06, B-12):
 /// «ля минор · 3/4», a key the app read from the notes as «≈ ля минор» (VoiceOver: «предположительно ля минор»), with
 /// «♩ = 72» for a recent piece; «нот пока нет» for a piece without notes (brief 4.1.2: the summary is only a piece with
-/// notes'); «Ваше место», where the piece opens: «1–16», «33.» (kit, «Такты числами»; for VoiceOver «такты 1–16»,
+/// notes'); «Ваше место», where the piece opens: a place that is exactly one of the musician's own phrases or parts by
+/// their name of it, in their hand, or «Фраза 3», «Часть 2а» without one (kit rules 108, «Справа»; Andrei's answer 3 of
+/// 22.12; canvas L2-01, B-12), any other place «1–16», «33.» (kit, «Такты числами»; for VoiceOver «такты 1–16»,
 /// «такт 33»), «начало», a PDF's «страница 3», a recording's «3:12 записи», or that it was never opened. Only what music-core worked out (`PolkaPieceCard`) or the
 /// device keeps (the PDF's page, the place in a recording) is said; nothing is guessed.
 enum PolkaLibraryFactsWords {
@@ -15,6 +17,9 @@ enum PolkaLibraryFactsWords {
     enum Place: Equatable {
         /// The bars of its resume point, written in numerals and said in words (`placeWords`).
         case bars(Int, Int)
+        /// The musician's own phrase or part its resume point is exactly: «Фраза 3» or «Часть 2а» (`kind`), their
+        /// name of it (nil for none) and its bars, which VoiceOver says after it.
+        case own(kind: String, name: String?, firstBar: Int, lastBar: Int)
         /// Another place in words: the piece's start, a PDF's page, a recording's time.
         case at(String)
         /// Never worked from: «ещё не открывали».
@@ -59,18 +64,41 @@ enum PolkaLibraryFactsWords {
         guard entry.sources.contains(.notes), let card else { return .unknown }
         guard let stopped = card.stopped else { return .notOpened }
         if stopped.start { return .at(text["polkaLibrary.stopped.start"]) }
-        return .bars(stopped.firstBar, stopped.lastBar)
+        guard let phrase = stopped.phrase else { return .bars(stopped.firstBar, stopped.lastBar) }
+        return .own(kind: PhrasePlace.kind(number: phrase.number, part: phrase.part, text), name: phrase.name,
+                    firstBar: stopped.firstBar, lastBar: stopped.lastBar)
     }
 
     /// «Ваше место» as the card shows its value: the place, «—» or «ещё не открывали»; `spoken`, as VoiceOver says
-    /// it. The card does not know the beat a pickup starts on, so a place from one is «0–4» (E-captions-1).
+    /// it («Фраза 1, тема, такты 1–4», as the sheet's number is said). The card does not know the beat a pickup starts
+    /// on, so a place from one is «0–4» (E-captions-1).
     static func placeWords(_ place: Place, spoken: Bool = false, text: UIText) -> String {
         switch place {
         case let .bars(first, last): spoken ? barsText(first, last, text) : barsSpan(first, last, pickupBeat: nil)
+        case let .own(kind, name, first, last):
+            spoken ? [kind, name, barsText(first, last, text)].compactMap { $0 }.joined(separator: ", ") : name ?? kind
         case .at(let words): words
         case .notOpened: text["polkaLibrary.place.notOpened"]
         case .unknown: text["polkaLibrary.stopped.none"]
         }
+    }
+
+    /// «Ваше место» as a card draws its value: the musician's name of their phrase or part in their hand, the pencil's
+    /// colour and the size a phrase's name has in the notes (kit rules 108, «Справа»: «рукописным шрифтом цветом
+    /// карандаша»); anything else in `plain` and `colour`.
+    static func placeText(_ place: Place, plain: PolkaTextStyle, colour: Color, text: UIText) -> Text {
+        let words = Text(placeWords(place, text: text))
+        if case .own(_, _?, _, _) = place {
+            return words.font(PolkaType.handMark.sized(PolkaMeasure.phraseName).font).foregroundStyle(PolkaColor.pencil)
+        }
+        return words.font(plain.font).foregroundStyle(colour)
+    }
+
+    /// How «Продолжить» shares out `place` (canvas B-12): an own phrase or part stands beside the title by its name, as
+    /// on every card, with its bars at the end; any other place stands at the end alone.
+    static func continuing(_ place: Place) -> (beside: Place?, end: Place) {
+        guard case let .own(_, _, first, last) = place else { return (nil, place) }
+        return (place, .bars(first, last))
     }
 
     /// How it was played when the musician stopped («70 % · повтор», «левая рука»; canvas B-12's «Продолжить», and a

@@ -58,9 +58,10 @@ facade; the pencil and «Получить ноты из записи» are later
   (`Platform/DragAlong`) in their space, the rows' bars read by `PolkaRecordingBarsKey`, and `PolkaRecordingLoupe`
   (the 360×160 loupe of a dragged edge, with its time in tenths, over the finger or under it at the top).
 - `PolkaRecordingSegmentsPanel.swift`: «Отрезки записи» (B-148): `PolkaRecordingSegmentsPanel` (the list in the
-  recording's order, the empty and read-only lines), `PolkaRecordingEntryRow` (a row and its button with «Назвать» or
+  recording's order, «Сохранённых отрезков нет» as `PolkaMissingLine` and the read-only line), `PolkaRecordingEntryRow` (a row and its button with «Назвать» or
   «Переименовать» and «Удалить», VoiceOver's actions too), `PolkaRecordingSegmentsPanelHost` (the panel's host with
-  the counts, what a touch of a row does as that row's footnote in an (i), and the footer «Сохранить выделенное как отрезок»), `PolkaRecordingNaming` (the name's dialog over the
+  the counts, what a touch of a row does as that row's footnote in an (i), and the footer «Сохранить выделенное как отрезок» with, over it, what the segment lacks, `PolkaSegmentLacks.swift`:
+  «Отрезок не задан», «Конец не задан», the shelf's «Повтор» and `cannotSave` read the same), `PolkaRecordingNaming` (the name's dialog over the
   screen, the shared `PolkaNameDialog`).
 - `PolkaRecordingFlags.swift`: `PolkaRecordingFlags`, the flags of the entries over a row of the wave, each a button
   that opens its entry, laid out by `PolkaRecordingFlagLanes` (names that would meet in lanes, the lowest over the

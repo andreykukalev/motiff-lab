@@ -3,8 +3,9 @@ import XCTest
 @testable import MotiffLab
 
 /// The musician's takes (2.0 stage 3, `Platform/TakesStore.swift`, `Workspace/PolkaPiece/PolkaTakes.swift`; brief 4.9.6;
-/// canvas O-03): kept on this iPad by piece and by the place's start, the newest first, deleted one at a time or with
-/// their piece; and how a take's row says when it was recorded.
+/// canvas O-03): kept on this iPad by piece and by the stretch played, read at that stretch and at every place that
+/// holds it whole, the newest first, deleted one at a time or with their piece; and how a take's row says when it was
+/// recorded. How a place's takes are grouped and captioned: PolkaTakeGroupsTests.
 final class TakesStoreTests: XCTestCase {
     private var root: URL!
     private var store: TakesStore!
@@ -33,10 +34,10 @@ final class TakesStoreTests: XCTestCase {
         let earlier = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 12_000, recorded: date("2026-12-19T22:10:00Z")))
         let later = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 11_000, recorded: date("2026-12-22T00:41:00Z")))
         let elsewhere = try XCTUnwrap(store.add(recorded(), to: "elise", place: 2400..<4800, milliseconds: 9000, recorded: date("2026-12-21T10:00:00Z")))
-        XCTAssertEqual(store.takes(of: "elise", at: 960).map(\.id), [later.id, earlier.id], "the newest first (O-03)")
-        XCTAssertEqual(store.takes(of: "elise", at: 2400), [elsewhere])
-        XCTAssertEqual(store.takes(of: "elise", at: 0), [], "another place has none")
-        XCTAssertEqual(store.takes(of: "other", at: 960), [], "another piece has none")
+        XCTAssertEqual(store.takes(of: "elise", within: 960..<2400).map(\.id), [later.id, earlier.id], "the newest first (O-03)")
+        XCTAssertEqual(store.takes(of: "elise", within: 2400..<4800), [elsewhere])
+        XCTAssertEqual(store.takes(of: "elise", within: 0..<960), [], "another place has none")
+        XCTAssertEqual(store.takes(of: "other", within: 960..<2400), [], "another piece has none")
         XCTAssertTrue(FileManager.default.fileExists(atPath: store.sound(of: later, in: "elise").path), "the sound moved beside the list")
         XCTAssertEqual(later.milliseconds, 11_000)
     }
@@ -83,9 +84,31 @@ final class TakesStoreTests: XCTestCase {
         XCTAssertEqual(clock.beat, -1)
     }
 
-    func testATakeShowsAtAnyPlaceThatStartsWhereItsOwnDid() throws {
-        let take = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 5000))
-        XCTAssertEqual(store.takes(of: "elise", at: 960), [take], "the place grown by a bar still has it")
+    /// Andrei's answer 1 of 22.12 (kit rules 108, «Записи себя»): a place shows its own takes and those of every
+    /// stretch that lies whole inside it, never one that only starts with it or reaches past it.
+    func testATakeShowsAtItsStretchAndAtEveryPlaceThatHoldsItWhole() throws {
+        let phrase = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 5000, recorded: date("2026-12-22T10:00:00Z")))
+        let first = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<1440, milliseconds: 5000, recorded: date("2026-12-21T10:00:00Z")))
+        let second = try XCTUnwrap(store.add(recorded(), to: "elise", place: 1440..<2400, milliseconds: 5000, recorded: date("2026-12-20T10:00:00Z")))
+        XCTAssertEqual(store.takes(of: "elise", within: 960..<2400), [phrase, first, second], "the phrase: its own and both parts'")
+        XCTAssertEqual(store.takes(of: "elise", within: 960..<1440), [first], "a part: only its own, not the phrase's that starts with it")
+        XCTAssertEqual(store.takes(of: "elise", within: 1440..<2400), [second])
+        XCTAssertEqual(store.takes(of: "elise", within: 0..<4800).count, 3, "a wider place holds them all")
+        XCTAssertEqual(store.takes(of: "elise", within: 1200..<2400), [second], "a take that starts before the place is not inside it")
+    }
+
+    /// Brief 4.9.6 («прежний дубль той же фразы»; the rule 19 audit, row 4): «Новый и прежний подряд» plays the newest
+    /// two takes of the place's own stretch; a take of another stretch that starts at the same tick is never one of them.
+    func testNewAndPreviousAreTheNewestTwoTakesOfThePlacesOwnStretch() throws {
+        func take(_ id: String, end: Int, _ recorded: String) throws -> Take {
+            Take(id: id, onset: 960, end: end, recorded: try date(recorded), milliseconds: 5000)
+        }
+        let listed = [try take("new", end: 2400, "2026-12-22T10:00:00Z"), try take("part", end: 1440, "2026-12-21T10:00:00Z"),
+                      try take("previous", end: 2400, "2026-12-20T10:00:00Z"), try take("older", end: 2400, "2026-12-19T10:00:00Z")]
+        XCTAssertEqual(PolkaTakes.newAndPrevious(of: listed, at: 960..<2400)?.map(\.id), ["new", "previous"], "the part's take between them is left out")
+        XCTAssertNil(PolkaTakes.newAndPrevious(of: listed, at: 960..<1440), "the part has one take of its own")
+        XCTAssertNil(PolkaTakes.newAndPrevious(of: listed, at: 960..<4800), "a wider place lists them inside it, none is of its stretch")
+        XCTAssertNil(PolkaTakes.newAndPrevious(of: listed, at: nil), "no place")
     }
 
     func testDeletingATakeRemovesItsSoundAndLeavesTheOthers() throws {

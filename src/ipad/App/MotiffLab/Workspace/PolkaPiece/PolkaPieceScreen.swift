@@ -172,7 +172,8 @@ struct PolkaPieceScreen: View {
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
                 .overlay {
                     if !sight, !covered, !comparing {
-                        PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, pickupBeat: session.player.barBeats.pickupBeat, text: text)
+                        PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel,
+                                           pickupBeat: session.player.barBeats.pickupBeat, text: text)
                     }
                 }
         } panel: { layout in

@@ -114,7 +114,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
         Task {
             guard let step = await edit(request) else { return }
             taken = step
-            host?.show(PolkaSessionNotice(text: text["polkaPiece.label.removed"], undoesLabel: true))
+            host?.show(PolkaSessionNotice(text: text["polkaPiece.label.removed"], offer: .putLabelBack))
         }
     }
 

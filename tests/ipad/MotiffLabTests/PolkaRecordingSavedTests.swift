@@ -29,11 +29,11 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         let text = session.text
         XCTAssertEqual(session.entries, [])
         XCTAssertNil(session.keepsNothing)
-        XCTAssertEqual(session.cannotSave, text["polkaRecording.repeat.needsSegment"])
+        XCTAssertEqual(session.cannotSave, text["polkaRecording.segment.unset"])
         session.askToSave()
         XCTAssertNil(session.naming, "no segment: nothing to name")
         session.player.hold(segment: RecordingSegment(start: 1_000, end: nil))
-        XCTAssertEqual(session.cannotSave, text["polkaRecording.repeat.needsSegment"], "its end is still open")
+        XCTAssertEqual(session.cannotSave, text["polkaRecording.segment.endUnset"], "its end is still open")
 
         session.player.hold(segment: RecordingSegment(start: 1_000, end: 3_000))
         XCTAssertNil(session.cannotSave)

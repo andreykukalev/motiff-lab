@@ -19,10 +19,15 @@ public class ProjectCardFacadeTests
         return answer.GetProperty("card");
     }
 
-    private static string Saved(string? resume)
+    private static string Saved(string? resume, params string[] phrases)
     {
         var facade = new MusicCoreFacade();
         Json(facade.Open("FurElise.musicxml", FurElise(), """{"language": "ru", "id": "p_card"}"""));
+        foreach (string edit in phrases)
+        {
+            Assert.False(Json(facade.Call(1, "phrases.edit", edit)).TryGetProperty("error", out _));
+        }
+
         if (resume is not null)
         {
             Assert.False(Json(facade.Call(1, "resume.save", resume)).TryGetProperty("error", out _));
@@ -61,6 +66,37 @@ public class ProjectCardFacadeTests
         Assert.Equal((10, 10, false), Stopped(bar));
         Assert.True(start.GetProperty("stopped").GetProperty("start").GetBoolean());
         Assert.Equal(JsonValueKind.Null, start.GetProperty("stopped").GetProperty("tempoPercent").ValueKind);
+    }
+
+    [Fact]
+    public void A_place_that_is_exactly_an_own_phrase_or_part_says_which_and_any_other_place_says_none()
+    {
+        // Phrase 1 «тема» 0–2880, phrase 2 2880–5760 in the parts 2а and 2б (Andrei's answer 3 of 22.12; kit rules 108).
+        string[] phrases = ["""{"start": 2880}""", """{"start": 5760}""", """{"split": 4320}""", """{"name": {"at": 0, "name": "тема"}}"""];
+        JsonElement Stopped(int onset, int end, string language = "ru") => Card(new
+        {
+            file = Saved($$"""{"at": {{onset}}, "passage": {"span": {"onset": {{onset}}, "end": {{end}} } }, "tempoPercent": 100, "now": "2026-12-22T10:00:00Z"}""", phrases),
+            language,
+        }).GetProperty("stopped");
+
+        JsonElement named = Stopped(0, 2880).GetProperty("phrase");
+        Assert.Equal(1, named.GetProperty("number").GetInt32());
+        Assert.Equal(JsonValueKind.Null, named.GetProperty("letter").ValueKind);
+        Assert.Equal("тема", named.GetProperty("name").GetString());
+
+        JsonElement unnamed = Stopped(2880, 5760).GetProperty("phrase");
+        Assert.Equal(2, unnamed.GetProperty("number").GetInt32());
+        Assert.Equal(JsonValueKind.Null, unnamed.GetProperty("name").ValueKind);
+
+        JsonElement part = Stopped(2880, 4320).GetProperty("phrase");
+        Assert.Equal((2, "а"), (part.GetProperty("number").GetInt32(), part.GetProperty("letter").GetString()));
+        Assert.Equal("b", Stopped(4320, 5760, "en").GetProperty("phrase").GetProperty("letter").GetString());
+
+        // Inside a phrase, across two, and with no passage: the bars alone.
+        Assert.Equal(JsonValueKind.Null, Stopped(0, 1440).GetProperty("phrase").ValueKind);
+        Assert.Equal(JsonValueKind.Null, Stopped(0, 5760).GetProperty("phrase").ValueKind);
+        JsonElement bar = Card(new { file = Saved("""{"at": 0, "passage": null, "tempoPercent": 100, "now": "2026-12-22T10:00:00Z"}""", phrases) });
+        Assert.Equal(JsonValueKind.Null, bar.GetProperty("stopped").GetProperty("phrase").ValueKind);
     }
 
     [Fact]

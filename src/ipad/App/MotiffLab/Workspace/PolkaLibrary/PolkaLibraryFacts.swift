@@ -14,6 +14,16 @@ struct PolkaPieceCard: Equatable, Sendable {
         var tempoPercent: Int?
         var loop = false
         var hands = "both"
+        /// The musician's own phrase or part the place stopped at is exactly; nil for any other place.
+        var phrase: Phrase?
+    }
+
+    /// One of the musician's own phrases, or a part of it, as the card knows it: «3», a part's «2а», and the
+    /// musician's name of it, nil for none.
+    struct Phrase: Equatable, Sendable {
+        let number: String
+        let part: Bool
+        var name: String?
     }
 
     var key: String?
@@ -34,7 +44,8 @@ struct PolkaPieceCard: Equatable, Sendable {
            let first = (stopped["firstBar"] as? NSNumber)?.intValue, let last = (stopped["lastBar"] as? NSNumber)?.intValue {
             self.stopped = Stopped(firstBar: first, lastBar: last, start: stopped["start"] as? Bool ?? false,
                                    tempoPercent: (stopped["tempoPercent"] as? NSNumber)?.intValue,
-                                   loop: stopped["loop"] as? Bool ?? false, hands: stopped["hands"] as? String ?? "both")
+                                   loop: stopped["loop"] as? Bool ?? false, hands: stopped["hands"] as? String ?? "both",
+                                   phrase: Phrase(stopped["phrase"] as? [String: Any]))
         }
     }
 
@@ -54,6 +65,16 @@ struct PolkaPieceCard: Equatable, Sendable {
         let request = facadeRequest(fields)
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.projectCard, request) }
         return PolkaPieceCard(answer: answer)
+    }
+}
+
+extension PolkaPieceCard.Phrase {
+    /// The "phrase" of a card's "stopped"; nil where it has none.
+    init?(_ answered: [String: Any]?) {
+        guard let answered, let number = (answered["number"] as? NSNumber)?.intValue else { return nil }
+        let letter = answered["letter"] as? String
+        self.init(number: String(number) + (letter ?? ""), part: letter != nil,
+                  name: (answered["name"] as? String).flatMap { $0.isEmpty ? nil : $0 })
     }
 }
 
