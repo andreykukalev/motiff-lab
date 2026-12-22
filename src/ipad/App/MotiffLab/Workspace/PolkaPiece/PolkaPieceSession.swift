@@ -13,12 +13,16 @@ final class PolkaPieceSession: ObservableObject {
     let piece: OpenPiece
     let score: ScoreController
     let player: Player
-    let text = UIText.current
+    let text: UIText
     /// The whole-piece strip, thin or open (PolkaStripModel): told here what closes it and what keeps it open.
     let strip = PolkaStripModel()
     /// The starts of the phrases in notes as pictures, for the rows of «Фразы» (PolkaExcerptImages): made once each,
     /// drawn by the score's page.
     let excerpts: PolkaExcerptImages
+    /// «Спрятать ноты» for the chosen place and what ends it (PolkaHiddenNotes), and the musician's takes of the place
+    /// (PolkaTakes): stage 3's tools, each the one owner of its state.
+    let hiding: PolkaHiddenNotes
+    let takes: PolkaTakes
     @Published private(set) var notice: PolkaSessionNotice?
     /// The piece's stretch in view, in ticks, and the piece's end, for the strip; nil before the pages are drawn.
     @Published private(set) var inView: Range<Double>?
@@ -64,9 +68,14 @@ final class PolkaPieceSession: ObservableObject {
     init(piece: OpenPiece) {
         ProbeCounts.shared.mark("screen")
         self.piece = piece
-        score = ScoreController(mode: .select, gestures: .kit)
+        let text = UIText.current
+        self.text = text
+        let score = ScoreController(mode: .select, gestures: .kit)
+        self.score = score
         excerpts = PolkaExcerptImages(page: score.scorePage)
         player = Player()
+        hiding = PolkaHiddenNotes(score: score, text: text)
+        takes = PolkaTakes()
         #if DEBUG
         ScreensProbe.sound = { [weak player = self.player] in
             player.map { (player: Player) -> String in
@@ -109,6 +118,7 @@ final class PolkaPieceSession: ObservableObject {
         wirePlaying()
         wireReading()
         wirePhrases()
+        wireTools()
     }
 
     // MARK: - The sound

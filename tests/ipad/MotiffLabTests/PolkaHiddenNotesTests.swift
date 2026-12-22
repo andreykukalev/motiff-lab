@@ -1,0 +1,52 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// «Спрятать ноты» on the piece screen (2.0 stage 3, `Workspace/PolkaPiece/PolkaHiddenNotes.swift`; brief 4.9.1–4.9.5,
+/// 6.8.8; canvas B-09, O-04): what the top bar's plate says, which place is an own phrase or part, which hints are
+/// offered of those music-core answers, and what stands on the shelf's right in each state. The closed notes themselves
+/// are ClosedNotesTests'.
+@MainActor
+final class PolkaHiddenNotesTests: XCTestCase {
+    private let text = UIText(language: "ru")
+
+    func testThePlateNamesAnOwnPhraseOrPartAndOtherwiseOnlySaysTheNotesAreHidden() {
+        XCTAssertEqual(PolkaHiddenNotes.plate(of: nil, text), "Ноты спрятаны", "B-09")
+        XCTAssertEqual(PolkaHiddenNotes.plate(of: "3", text), "Фраза 3 спрятана", "O-04")
+        XCTAssertEqual(PolkaHiddenNotes.plate(of: "3б", text), "Часть 3б спрятана")
+        XCTAssertEqual(PolkaHiddenNotes.plate(of: "2", UIText(language: "en")), "Phrase 2 hidden")
+    }
+
+    func testAPlaceIsAnOwnPhraseOnlyWhenItIsOneExactly() throws {
+        let phrases = try XCTUnwrap(PiecePhrases(answer: KitPiece.phrasesAnswer(ends: [1920, 3840])))
+        let second = ScoreSelection(onset: 1920, end: 3840, firstBar: 2, lastBar: 2)
+        let inside = ScoreSelection(onset: 1920, end: 2880, firstBar: 2, lastBar: 2)
+        XCTAssertEqual(PolkaHiddenNotes.ownName(of: second, in: phrases), "2")
+        XCTAssertNil(PolkaHiddenNotes.ownName(of: inside, in: phrases), "a place inside a phrase is not the phrase")
+        XCTAssertNil(PolkaHiddenNotes.ownName(of: second, in: nil), "no own phrases")
+        XCTAssertNil(PolkaHiddenNotes.ownName(of: nil, in: phrases))
+    }
+
+    func testOnlyTheHintsOfThisStageAreOfferedAndAHandsNotesOnlyForAHiddenHand() throws {
+        let understanding = try XCTUnwrap(Understanding(answer: """
+            {"motif": {"facts": []}, "tryFirst": [{"id": "tryFirst.contour", "text": "Up by steps."},
+              {"id": "tryFirst.firstNotes", "text": "Right hand: E5.",
+               "places": [{"label": "right hand: E5", "onset": 0, "end": 120, "noteIds": ["n_1"]}]},
+              {"id": "tryFirst.key", "text": "A minor."}, {"id": "tryFirst.chords", "text": "Am → E → Am."}]}
+            """))
+        XCTAssertEqual(PolkaHiddenNotes.hints(understanding, hands: .both, apart: true), [.firstNote, .key, .chords, .right, .left],
+                       "no line, rhythm or roll: the line is the musician's to find, the others come with their tools")
+        XCTAssertEqual(PolkaHiddenNotes.hints(understanding, hands: .right, apart: true), [.firstNote, .key, .chords, .right],
+                       "the left hand shows: no hint for it")
+        XCTAssertEqual(PolkaHiddenNotes.hints(understanding, hands: .both, apart: false), [.firstNote, .key, .chords],
+                       "the hands cannot be told apart")
+        let bare = try XCTUnwrap(Understanding(answer: #"{"motif": {"facts": []}, "tryFirst": []}"#))
+        XCTAssertEqual(PolkaHiddenNotes.hints(bare, hands: .both, apart: false), [], "never a guess (E-self-3)")
+    }
+
+    func testTheShelfShowsTheHintsAndTheWayOutWhileHiddenAndTheWayBackAfterATry() {
+        XCTAssertEqual(PolkaHiddenShelf.items(hidden: true, opened: false), [.hints, .show])
+        XCTAssertEqual(PolkaHiddenShelf.items(hidden: false, opened: true), [.again], "«Спрятать снова», one action (brief 6.8.8)")
+        XCTAssertEqual(PolkaHiddenShelf.items(hidden: false, opened: false), [], "nothing of it on the clean shelf")
+    }
+}

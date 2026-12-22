@@ -50,7 +50,8 @@
     "guitar",
     "fingering",
     "inkHidden",
-    "closed"
+    "closed",
+    "differs"
   ],
   "events": [
     "pages",
@@ -66,6 +67,7 @@
     "handles",
     "playheadAway",
     "checkFlag",
+    "differBar",
     "performanceBar",
     "phraseMark",
     "partMark",

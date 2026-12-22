@@ -18,13 +18,15 @@ import SwiftUI
 struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel: a popover from the shelf's block in landscape, the panel from the
     /// bottom in portrait), the phrases', «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel,
-    /// B-44), or a Debug build's sample panel by its title (the speed is the shelf's popover, PolkaSpeedControl).
+    /// B-44), the takes' (PolkaTakesPanel, O-03), or a Debug build's sample panel by its title (the speed is the shelf's
+    /// popover, PolkaSpeedControl).
     enum Panel: Equatable {
         case place
         /// «Фразы», from the open strip (PolkaPhrasesPanel).
         case phrases
         case tools
         case metronome
+        case takes
         case sample(String)
     }
 
@@ -116,7 +118,7 @@ struct PolkaPieceScreen: View {
             if let compared {
                 PolkaPieceCompare.header(compared, piece: details?.title ?? session.piece.title, text: text) { self.compared = nil }
             } else {
-                PolkaPieceHeader(session: session, landscape: wide, details: details, materials: materials,
+                PolkaPieceHeader(session: session, hiding: session.hiding, landscape: wide, details: details, materials: materials,
                                  touches: openTouchGuide, pencil: turnPencil, back: back)
             }
         } content: { layout, open in
@@ -171,6 +173,8 @@ struct PolkaPieceScreen: View {
         .onChange(of: panel != nil || compared != nil || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
         // Marking two rows of «Фразы» ends with its panel.
         .onChange(of: panel) { _, open in if open != .phrases { marked = nil } }
+        // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.
+        .onChange(of: panel == .takes) { _, open in if !open { session.takes.leave() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
@@ -245,9 +249,12 @@ struct PolkaPieceScreen: View {
                 PolkaPlacePanel(session: session, popover: false, name: askName) { self.panel = .metronome }
             }
         case .tools:
-            PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) {
-                panel = .metronome
-            }
+            PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 },
+                            metronomePanel: { panel = .metronome },
+                            takesPanel: {
+                                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                                panel = .takes
+                            })
         case .metronome:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
@@ -257,6 +264,8 @@ struct PolkaPieceScreen: View {
             PolkaPhrasesPanelHost(session: session, selection: session.score.selectionModel, layout: layout, marked: $marked,
                                   dark: colorScheme == .dark, name: askName, pencil: { turnPencil(true) }, show: compare,
                                   close: { panel = nil }, resize: { panelHeight = $0 })
+        case .takes:
+            PolkaTakesPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {

@@ -189,6 +189,8 @@ internal static class ProjectSync
         ["workspace.hiddenViews"] = FieldClass.Player,
         // Version 22 (0040): the doors passed at each place, the player's work, merged place by place (MergeRules.PathPath).
         [MergeRules.PathPath] = FieldClass.Player,
+        // Version 25 (0044): the labels of приёмы on places, the musician's words, merged by place and name (MergeRules.LabelsPath).
+        [MergeRules.LabelsPath] = FieldClass.Player,
     };
 
     /// <summary>The next step for a project from what the device knows about it.</summary>

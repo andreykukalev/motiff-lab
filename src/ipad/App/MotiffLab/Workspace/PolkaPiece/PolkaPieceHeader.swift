@@ -6,9 +6,12 @@ import SwiftUI
 /// the piece's main source, so no source is named here: a piece's recordings are chosen in «Ещё» (PolkaPieceMore), and
 /// the source's button stands only on a recording's screen (PolkaRecordingHeader). The pencil is always there; a touch
 /// turns its lens on (canvas B-17): the shelf stays, and in the title's place stands the pencil's one capsule
-/// (PolkaPencilCapsule) with the phrases' boundary tool, «Отменить» and «Готово»; nothing lies over the notes.
+/// (PolkaPencilCapsule) with the phrases' boundary tool, «Отменить» and «Готово»; nothing lies over the notes. While the
+/// place's notes are hidden a light plate before the title says so (canvas B-09, O-04; PolkaHiddenNotes.plate).
 struct PolkaPieceHeader: View {
     let session: PolkaPieceSession
+    /// Observed for the plate: «Ноты спрятаны», «Фраза 3 спрятана», and for a moment «Ноты показаны».
+    @ObservedObject var hiding: PolkaHiddenNotes
     @ObservedObject var score: ScoreController
     @ObservedObject var selection: SelectionModel
     let landscape: Bool
@@ -20,9 +23,10 @@ struct PolkaPieceHeader: View {
     let pencil: (Bool) -> Void
     let back: () -> Void
 
-    init(session: PolkaPieceSession, landscape: Bool, details: PolkaPieceDetails?, materials: PolkaPieceMaterials,
+    init(session: PolkaPieceSession, hiding: PolkaHiddenNotes, landscape: Bool, details: PolkaPieceDetails?, materials: PolkaPieceMaterials,
          touches: @escaping () -> Void, pencil: @escaping (Bool) -> Void, back: @escaping () -> Void) {
         self.session = session
+        self.hiding = hiding
         score = session.score
         selection = session.score.selectionModel
         self.landscape = landscape
@@ -37,8 +41,8 @@ struct PolkaPieceHeader: View {
         let text = session.text
         let lens = score.phraseTool
         let capsule = PolkaPencilCapsule(text: text, canUndo: selection.phraseSteps.canUndo, undo: session.undoPhraseEdit) { pencil(false) }
-        PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, middle: lens ? AnyView(capsule) : nil,
-                         back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
+        PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, plate: hiding.plate,
+                         middle: lens ? AnyView(capsule) : nil, back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             Button { pencil(!lens) } label: {
                 PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
             }

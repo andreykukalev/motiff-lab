@@ -225,6 +225,9 @@ struct PieceSummary: Equatable, Sendable {
     var composer: String?
     var composerFrom: String?
     var tags: [String] = []
+    /// The labels of приёмы on the piece's places (decision record 0044; "labels", left out by music-core when there are
+    /// none), which the library gathers from every piece as it does the tags.
+    var labels: [PlaceLabelEntry] = []
     /// The playlists a file of a build before 1.7 names (`metadata.playlists`), read only to move them into the library's
     /// playlists file, once a piece (`PlaylistsRecord.move`, v1.7 p-4); what a piece is on is that file's
     /// (`LibraryModel.playlistNames`).
@@ -298,6 +301,7 @@ struct PieceSummary: Equatable, Sendable {
         composer = project["composer"] as? String
         composerFrom = project["composerFrom"] as? String
         tags = project["tags"] as? [String] ?? []
+        labels = PlaceLabelEntry.list(project["labels"])
         playlists = project["playlists"] as? [String] ?? []
         originals = OriginalEntry.list(project["originals"])
         partOf = PartOfEntry(project["partOf"])
@@ -412,8 +416,8 @@ enum PieceDetailsFile {
         try write(changed.file, to: url)
     }
 
-    /// The project file written in place, keeping its date.
-    private static func write(_ file: String, to url: URL) throws {
+    /// The project file written in place, keeping its date (also how `LabelFiles` writes the files of a label's edit).
+    static func write(_ file: String, to url: URL) throws {
         let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
         try Data(file.utf8).write(to: url, options: .atomic)
         if let modified {

@@ -382,7 +382,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .bookmark, .noteMarker, .checkFlag, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .phraseBoundary, .phraseMoved, .finger:
+        case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .phraseBoundary, .phraseMoved, .finger:
             markTapped(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
@@ -432,6 +432,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case .checkFlag(let bar):
             checkModel.showCheckBar(bar)
             checkPicked?(bar)
+        case .differBar(let bar):
+            toggleDiffers(bar)
         case .phraseMark(let number):
             pickPhrase(number)
         case let .partMark(phrase, part):

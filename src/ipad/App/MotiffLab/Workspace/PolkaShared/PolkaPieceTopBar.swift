@@ -9,10 +9,13 @@ import SwiftUI
 /// пьесе» (Andrei's answer 7 of 21.12). A title longer than its room is cut, the title alone and never a control's
 /// name, whole for VoiceOver and a pointer (E-pupitr-top-1). A recording's screen says so before the title (`badge`,
 /// «Запись» in `paper` on an `ink` plate, as the kit's current letter of the index, so the dark theme turns it light on
-/// the dark page), in the middle with it.
+/// the dark page), in the middle with it; the notes' screen tells there that the place's notes are hidden (`plate`).
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     var badge: String?
+    /// A state of the notes told before the title, light (canvas B-09, O-04: «Ноты спрятаны», «Фраза 3 спрятана»):
+    /// `ink` on a `surface-3` plate, in the middle with the title.
+    var plate: String?
     /// What stands in the title's place instead of it (the pencil's capsule), in the title's room alone.
     var middle: AnyView?
     let back: PolkaAction
@@ -33,6 +36,14 @@ struct PolkaPieceTopBar<Trailing: View>: View {
                         .padding(.horizontal, PolkaSpace.sm)
                         .padding(.vertical, PolkaSpace.xs)
                         .background(PolkaColor.ink, in: RoundedRectangle(cornerRadius: PolkaRadius.xs))
+                }
+                if let plate {
+                    Text(plate).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, PolkaSpace.md)
+                        .padding(.vertical, PolkaSpace.xs)
+                        .background(PolkaColor.surface3, in: Capsule())
+                        .accessibilityIdentifier("ml-notes-plate")
                 }
                 Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
                     .accessibilityAddTraits(.isHeader)

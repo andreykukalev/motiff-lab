@@ -14,7 +14,7 @@ enum PageCommand: String, CaseIterable {
     case show, layout, anchor, erase, eraseAlong, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, reveal, notes, checks, performance, phraseMarks, phraseSplit, layers, playing, returnToPlayhead
-    case mode, playheads, writing, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed
+    case mode, playheads, writing, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, differs
 }
 
 /// Calls the page's functions. `run` waits for the answer; `post` does not (the playhead, many times a second).
@@ -107,7 +107,7 @@ enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
         case pages, menu, chosen, cleared, picked, zoomSelection, tuplets, bar, bookmark
-        case noteMarker, handles, playheadAway, checkFlag, performanceBar, phraseMark, partMark, phraseBoundary, phraseMoved
+        case noteMarker, handles, playheadAway, checkFlag, differBar, performanceBar, phraseMark, partMark, phraseBoundary, phraseMoved
         case place, heads, drag, blank
         case leave, cardLayout, coloured, tabNote, chordName, finger, markMoved, markAway, ahead
     }
@@ -126,6 +126,8 @@ enum PageEvent {
     case handles([CGPoint])
     case playheadAway(Double)
     case checkFlag(Int)
+    /// A bar's mark «сыграл иначе» touched (2.0 stage 3, page-differs.ts): the bar's printed number.
+    case differBar(Int)
     /// A label over a bar tapped: its bar, and where it is: its bottom left and its top (`top`, v1.4 a-1, for a card opened
     /// above it; nil where the page did not tell it), as for each mark below.
     case performanceBar(Int, left: Double, bottom: Double, top: Double? = nil)
@@ -243,6 +245,8 @@ enum PageEvent {
             return (value as? String).map { .noteMarker($0) }
         case .checkFlag:
             return number(value).map { .checkFlag(Int($0)) }
+        case .differBar:
+            return number(value).map { .differBar(Int($0)) }
         case .phraseMark:
             return number(value).map { .phraseMark(Int($0)) }
         case .partMark:
