@@ -46,7 +46,7 @@ struct PolkaPieceNotices: View {
     }
 
     /// What a notice's own button does (`PolkaSessionNotice.Offer`): each the step of the part that owns it. The
-    /// pencil taken, its notice goes: the boundary tool's capsule stands in its place.
+    /// pencil taken, its notice goes: the boundary tool's capsule stands in its place (E-rule19-3).
     private func action(_ offer: PolkaSessionNotice.Offer) -> PolkaAction {
         let title = text[offer.title]
         switch offer {

@@ -144,7 +144,7 @@ struct PolkaRecordingSegmentsPanelHost: View {
         } footer: {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 let waits = session.cannotSave
-                // Only where it is why the button waits: the sound and the piece come before it (`cannotSave`).
+                // Only where it is why the button waits: the sound and the piece come before it (`cannotSave`, E-rule19-4).
                 if let lacks = PolkaSegmentLacks.words(session.player.segment, text), lacks == waits {
                     PolkaMissingLine(words: lacks).accessibilityIdentifier("ml-segments-lacks")
                 }

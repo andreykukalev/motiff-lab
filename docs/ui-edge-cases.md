@@ -2927,10 +2927,10 @@ Brief 4.4.15, 4.3.16, 4.3.17, 7.34, 7.1 rules 13 and 19; kit rules (revision 103
 B-106. Built by the plan's recommendations for questions 9 and 12 while Andrei's answers are pending; each is listed in
 the pull request. Format: id · the case · what the app does · source · tests.
 
-- `E-chords-1` · «Аккорды по кругу» with no place chosen · the row of «Инструменты» cannot act and says what to do; the
-  switch in its panel likewise · brief 4.4.15 (the chords of the place) · none (layout)
+- `E-chords-1` · «Аккорды по кругу» with no place chosen · the row of «Инструменты» cannot act and the panel's first
+  line says «Место не выбрано» with «Выбрать такт, где курсор» (rule 19, 22.12); the switch in its panel likewise · brief 4.4.15 (the chords of the place) · none (layout)
 - `E-chords-2` · A place where the app reads no chord it can name (one line alone, every chord unsure) · the switch
-  cannot be turned on and says «В этом месте приложение не нашло аккорда, который можно сыграть»; the bars still say
+  is not shown and a grey line says «Аккорд не найден» (rule 19, 22.12; before: off, the reason VoiceOver's); the bars still say
   «тишина» or «без имени»; never a guessed chord · rule 13, music-core's `ChordRound` · `ChordRoundTests`,
   `ChordsFacadeTests`
 - `E-chords-3` · A bar with no chord, and a bar whose chord is too unsure to name · the first is silent, «тишина»; the
@@ -2954,7 +2954,7 @@ the pull request. Format: id · the case · what the app does · source · tests
   the piece whole, in any key (`PolkaWorkTrace.listens`, `PlayerSound.whole`) · review of #1085, MUST 1 ·
   `PolkaWorkTraceTests.testOnlyThePieceWholeIsAListen`
 - `E-chords-12` · The tools' row «Аккорды по кругу» for a place where no chord could be named · it cannot act and
-  says «В этом месте приложение не нашло аккорда…»; until the bars are read it can, and the panel says the same ·
+  says «Аккорд не найден» to VoiceOver; until the bars are read it can, and the panel says the same ·
   brief 4.4.15 · `PolkaChordRoundTests.testTheRowCannotActWhereNoChordWasNamedAndTheChordsAreAskedInTheKeyShown`
 - `E-chords-13` · Another key shown (a piece moved in 1.x) · the chords are read again in that key, so their names and
   the notes agree; an answer for the key before is left · review of #1085 · the same test (the request)
@@ -3088,3 +3088,26 @@ C-03…C-07, F-04, F-07.
   review of #1084, a name starts with what is seen); the pointer's hint of the chip is the row's name, «+1 перед местом»; «Отсюда» and «Досюда» have no
   pointer hint · the kit: the word stays in VoiceOver's names, never on the screen or in hints ·
   `BarCaptionsTests.testAPlaceClearedAndABarAddedAreToldInNumerals`, device check (the hints)
+
+## What is missing, of 2.0 «Полка» (rule 19, 22 December)
+
+Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыканта как опора»; the audit `product/v20/pupitr/rule19-audit.md`.
+
+- `E-rule19-1` · «Новый и прежний подряд» where the place's list holds takes of another stretch that starts at the same
+  tick (a part of the phrase, the phrase before it grew) · the two are the newest takes whose start and end are the
+  place's; with fewer than two of them the row is not shown; the list itself is unchanged (how it lists them is
+  Andrei's question 1) · brief 4.9.6, «прежний дубль той же фразы» ·
+  `TakesStoreTests.testNewAndPreviousAreTheNewestTwoTakesOfThePlacesOwnStretch`
+- `E-rule19-2` · «Записать себя» opened with no place · the line «Место не выбрано» with its button stands where the
+  record card does; the card comes with the place · kit «Недоступное»: an action that gives nothing is not shown ·
+  `PolkaMissingUITests` (the same line in «Инструменты»)
+- `E-rule19-3` · «Поставить границу» pressed on the notice «Своих фраз нет» · the notice goes and the pencil's boundary
+  tool is on, an open panel closed as by the pencil in the top bar · as the fingers' panel's «Поставить границу» ·
+  `PolkaNoticeTests.testTheNoticeOfNoOwnPhrasesOffersToSetABoundary`
+- `E-rule19-4` · «Сохранить выделенное как отрезок» waits for more than one thing (the sound, a piece opened to read,
+  no segment) · the grey line over it says what the segment lacks only where that is why it waits; the sound and the
+  piece stay VoiceOver's hint, as before · `PolkaRecordingSession.cannotSave`'s order ·
+  `PolkaRecordingSavedTests.testASegmentIsSavedWithANameGivenAtOnceOrLaterAndIsThereOnTheNextOpening`
+- `E-rule19-5` · «Две фразы рядом» with one phrase, «Выбрать два места рядом» for a label on one place · not shown ·
+  kit «Недоступное», rule 13 · device check
+

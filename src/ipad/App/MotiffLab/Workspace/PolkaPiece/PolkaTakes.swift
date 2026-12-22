@@ -85,7 +85,7 @@ final class PolkaTakes: ObservableObject {
 
     /// The newest two of `takes` (the newest first) that were played at exactly `place`, its start and its end (brief
     /// 4.9.6: «прежний дубль той же фразы»): a take of another stretch that starts where the place does is listed with
-    /// the place's but never heard as one of the two. Nil with fewer than two.
+    /// the place's but never heard as one of the two (E-rule19-1). Nil with fewer than two.
     nonisolated static func newAndPrevious(of takes: [Take], at place: Range<Int>?) -> [Take]? {
         let same = takes.filter { $0.onset == place?.lowerBound && $0.end == place?.upperBound }
         return same.count > 1 ? Array(same.prefix(2)) : nil

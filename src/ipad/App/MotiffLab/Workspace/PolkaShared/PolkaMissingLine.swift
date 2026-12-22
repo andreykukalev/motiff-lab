@@ -22,7 +22,7 @@ struct PolkaMissingLine: View {
                 Button(action.title, action: action.perform)
                     .buttonStyle(.polka(.normal, place: .panel))
                     .accessibilityHint(hint)
-                    .help(hint)
+                    .help(hint.isEmpty ? action.title : hint)
             }
         }
     }

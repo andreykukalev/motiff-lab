@@ -168,8 +168,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceShelfTools.swift` (the shelf's right after the chips: the hidden notes' part, the metronome's chip only
   while it is on, `items(metronomeOn:)`, and the quiet icon «Инструменты»; it alone observes the hiding and
   `Metronome.shared`), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its
-  signs and fingers, «Как отличить»; `PolkaSignsPanel`, B-107; `PolkaReadingRow`, `PolkaAppMark`,
-  `PolkaMissingLine`), `PolkaFingeringPanel.swift` (B-92, O-01 «Подсказка пальцев»: the musician's
+  signs and fingers, «Как отличить»; `PolkaSignsPanel`, B-107; `PolkaReadingRow`, `PolkaAppMark`),
+  `PolkaNoPlaceLine.swift` (rule 19: «Место не выбрано» with «Выбрать такт, где курсор», `chooseSoundBar`, the first
+  line of every panel whose rows are the place's, tools, rhythm, reading, signs, chords, takes, fingers; `waits`, the
+  one reason a row of the place gives while there is none, the shelf's and the place's panel's too),
+  `PolkaFingeringPanel.swift` (B-92, O-01 «Подсказка пальцев»: the musician's
   digits untouched, the ways, what the way costs, «Закрепить свой палец», «Как подобрано», «Убрать» and «Оставить как
   свои», told by the session's notice), `PolkaFingersRow.swift` (B-93: the pencil's tool
   «пальцы» as the row in the strip's place, `PolkaPieceFoot`; `PolkaFingerDigits`, VoiceOver's «Нота» (`PolkaFingerNoteWords`), 1–5 and «Убрать цифру», in the row
@@ -185,7 +188,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   a take begun while the metronome clicks keeps its `TakeClick` and, with `hearClick` on, sounds it again (`TakeClicks`),
   `play`, `playNewAndPrevious`, `compare` (the take, then the place's notes), `remove`, `leave`; `when`, a row's
   «Сегодня, 00:41»; one sound at a time with the notes' player) and `PolkaTakesPanel.swift` (its panel: the record
-  card, the rows with their waves, «Ещё о записи», the footnote),
+  card, the rows with their waves, «Ещё о записи», the lock that shows where the takes are kept; `newAndPrevious(of:at:)`
+  pairs only takes of the place's own start and end, E-rule19-1),
   `PolkaRhythmModel.swift` (stage 3 PR 2; brief 4.4.9 to 4.4.14, 4.6.9: the one owner of what the musician chose of
   «Крупно», the lanes and the place's rhythm, `PolkaPieceTools.rhythm`: `open` reads `FocusModel.focused`, `large` notes or
   lanes, `lanes` keyboard or the two hands, `alone` reads `PlayerSound.rhythm`, `counting`; it holds
@@ -221,7 +225,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaWorkTrace` owns the stretches read, whether the trace shows, asked in «Ещё», and the card open, `touched`,
   `choose`; it keeps the path's step «listen» as `HeardWhole` tells a place's notes sounded whole, once a place a visit)
   and `PolkaWorkTraceViews.swift` (`PolkaWorkTraceNotice` among the notices, the card `PolkaWorkTraceCard` «Здесь вы
-  работали», and `PolkaToolsBar`, what VoiceOver's bar says of its chord and of the work done there),
+  работали», which names a stretch that is an own phrase or part as `PlaceName` does, `WorkTrace.name`, `spokenName`, and `PolkaToolsBar`, what VoiceOver's bar says of its chord and of the work done there),
   `PolkaMetronomePanel.swift` (B-44: the tempo
   in beats a minute with the switch, «Что щёлкает» as six choice rows with a picture of each one's bar, «Такты тишины»
   with its two counts and the bars in turn; the choice is `Metronome.pattern`, the pictures are music-core's

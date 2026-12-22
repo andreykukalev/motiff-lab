@@ -119,7 +119,7 @@ struct PolkaLibraryLabelPlaces: View {
                         .buttonStyle(.polka(.normal))
                         .disabled(places.isEmpty)
                         .accessibilityIdentifier("ml-labels-walk")
-                    // Not offered for a label on one place: an action that gives nothing is not shown (kit rules, «Недоступное»).
+                    // Not offered for a label on one place: an action that gives nothing is not shown (kit «Недоступное», E-rule19-5).
                     if places.count > 1 {
                         Button(text["polkaLibrary.labels.pair"]) { ticked = [] }
                             .buttonStyle(.polka(.normal))

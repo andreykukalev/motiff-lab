@@ -168,7 +168,7 @@ struct PolkaPhrasesPanel: View {
 
 /// The foot of «Фразы» (canvas F-04, F-06, F-12): «Две фразы рядом» («Две фразы или части рядом» once a phrase is
 /// divided), which starts marking two rows and is not offered while there is one row alone (kit rules, «Недоступное»:
-/// an action that gives nothing is not shown); then «Показать рядом 2 и 5», which cannot act until two are marked, and
+/// an action that gives nothing is not shown; E-rule19-5); then «Показать рядом 2 и 5», which cannot act until two are marked, and
 /// «Отмена».
 struct PolkaPhrasesFooter: View {
     let phrases: PiecePhrases?
