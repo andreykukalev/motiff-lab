@@ -62,34 +62,3 @@ export function frameBars(page: Document, pad: number, radius: number): void {
         host.append(rect);
     }
 }
-
-/**
- * The excerpt the page holds as a picture: a PNG (a data URL) `width` by `height` points at `scale` pixels to a point,
- * in the ink the stylesheet gives the notes and with nothing under them; null where the page holds no excerpt or
- * WebKit cannot draw it. The SVG is drawn on a canvas as an image of its own, so the page need not be on the screen
- * (a list's rows on the iPad show the picture: PolkaExcerptImages).
- */
-export async function picture(page: Document, width: number, height: number, scale: number): Promise<string | null> {
-    const outer = page.querySelector<SVGSVGElement>("body > svg");
-    const view = page.defaultView;
-    if (outer === null || view === null || !(width > 0 && height > 0 && scale > 0)) return null;
-    // An image keeps no stylesheet: the notes' ink goes with the copy that is drawn.
-    const ink = view.getComputedStyle(page.querySelector("svg.definition-scale") ?? outer).color;
-    const copy = outer.cloneNode(true) as SVGSVGElement;
-    (copy.querySelector<SVGSVGElement>("svg.definition-scale") ?? copy).setAttribute("style", `color: ${ink}; fill: ${ink}`);
-    copy.setAttribute("width", String(width));
-    copy.setAttribute("height", String(height));
-    const image = new view.Image();
-    const loaded = new Promise<boolean>((done) => {
-        image.onload = () => done(true);
-        image.onerror = () => done(false);
-    });
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new view.XMLSerializer().serializeToString(copy))}`;
-    const canvas = page.createElement("canvas");
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    const context = canvas.getContext("2d");
-    if (context === null || !await loaded) return null;
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/png");
-}

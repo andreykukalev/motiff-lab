@@ -16,8 +16,9 @@ final class PolkaPieceSession: ObservableObject {
     let text = UIText.current
     /// The whole-piece strip, thin or open (PolkaStripModel): told here what closes it and what keeps it open.
     let strip = PolkaStripModel()
-    /// The starts of the phrases in notes as pictures, for the rows of «Фразы» (PolkaExcerptImages): made once each.
-    let excerpts = PolkaExcerptImages()
+    /// The starts of the phrases in notes as pictures, for the rows of «Фразы» (PolkaExcerptImages): made once each,
+    /// drawn by the score's page.
+    let excerpts: PolkaExcerptImages
     @Published private(set) var notice: PolkaSessionNotice?
     /// The piece's stretch in view, in ticks, and the piece's end, for the strip; nil before the pages are drawn.
     @Published private(set) var inView: Range<Double>?
@@ -64,6 +65,7 @@ final class PolkaPieceSession: ObservableObject {
         ProbeCounts.shared.mark("screen")
         self.piece = piece
         score = ScoreController(mode: .select, gestures: .kit)
+        excerpts = PolkaExcerptImages(page: score.scorePage)
         player = Player()
         #if DEBUG
         ScreensProbe.sound = { [weak player = self.player] in

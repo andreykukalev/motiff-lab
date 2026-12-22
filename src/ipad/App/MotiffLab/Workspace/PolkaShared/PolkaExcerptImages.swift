@@ -1,11 +1,12 @@
 import SwiftUI
-import WebKit
 
 /// The starts of places in notes as pictures (docs/performance.md; review of #1076, MUST 2): a start is engraved once
-/// (music-core and Verovio on the core thread, `MusicCore.run`), drawn once by the one web view that is never on the
-/// screen (PolkaExcerptPainter) and kept as an image, so a row of a list is an `Image`: scrolling makes no web view and
-/// engraves nothing again. One start is made at a time, so a touch that needs music-core waits behind one small
-/// engraving at most. Owned by the screen that lists the places (the piece's session); the pictures go with it.
+/// (music-core and Verovio on the core thread, `MusicCore.run`), drawn once by the score's page, the one web view the
+/// screen already shows (`excerptPicture`, Scripts/score/ipad-page/page-pictures.ts, as the Pages tab's pictures are),
+/// and kept as an image, so a row of a list is an `Image`: scrolling makes no web view and engraves nothing again. No
+/// web view of its own: one kept off the screen answered nothing on the iPad (#1076, iPad runs of 22 December). One
+/// start is made at a time, so a touch that needs music-core waits behind one small engraving at most. Owned by the
+/// screen that lists the places (the piece's session); the pictures go with it.
 @MainActor
 final class PolkaExcerptImages {
     /// What a picture shows: the piece, its notes as last engraved, the bars (the top staff), the key and the theme.
@@ -24,18 +25,20 @@ final class PolkaExcerptImages {
         }
     }
 
-    /// Each start asked and made: its picture, or nil where it could not be engraved or drawn (asked once, too).
+    /// Each start asked and made: its picture, or nil where it could not be engraved (asked once, too).
     private var made: [Key: UIImage?] = [:]
     private var making: [Key: Task<Void, Never>] = [:]
     /// The start asked last: the next is made after it.
     private var last: Task<Void, Never>?
-    private var painter: PolkaExcerptPainter?
+    /// The score's page, which draws the pictures.
+    private let page: ScorePage
     /// Engraves a start; the tests give their own.
     private let engrave: @Sendable (Key) -> PolkaNotesExcerpt?
 
-    init(engrave: @escaping @Sendable (Key) -> PolkaNotesExcerpt? = { key in
+    init(page: ScorePage, engrave: @escaping @Sendable (Key) -> PolkaNotesExcerpt? = { key in
         PolkaNotesExcerpt.engrave(piece: key.piece, bars: key.bars, layout: .start, semitones: key.semitones)
     }) {
+        self.page = page
         self.engrave = engrave
     }
 
@@ -45,7 +48,8 @@ final class PolkaExcerptImages {
     }
 
     /// The picture for `key`, made once however many ask and whenever they do; nil where the notes cannot be
-    /// engraved or drawn. Changes the pictures kept.
+    /// engraved, and where the page cannot draw them now (not there yet, or its process ended), which is asked again
+    /// by the next row that comes. Changes the pictures kept.
     func image(_ key: Key) async -> UIImage? {
         if made.index(forKey: key) == nil {
             let asked = making[key] ?? start(key)
@@ -60,8 +64,7 @@ final class PolkaExcerptImages {
         let before = last
         let task = Task {
             await before?.value
-            let image = await self.make(key)
-            self.made.updateValue(image, forKey: key)
+            if case let .made(image) = await self.make(key) { self.made.updateValue(image, forKey: key) }
             self.making[key] = nil
         }
         making[key] = task
@@ -69,68 +72,20 @@ final class PolkaExcerptImages {
         return task
     }
 
-    private func make(_ key: Key) async -> UIImage? {
+    /// What making a start came to: its picture, or nil for notes that cannot be engraved; or the page did not draw it.
+    private enum Outcome {
+        case made(UIImage?)
+        case notDrawn
+    }
+
+    private func make(_ key: Key) async -> Outcome {
         let engrave = self.engrave
-        guard let excerpt = await MusicCore.run({ engrave(key) }), excerpt.width > 0, excerpt.height > 0 else { return nil }
-        let painter = self.painter ?? PolkaExcerptPainter()
-        self.painter = painter
-        return await painter.picture(of: excerpt, dark: key.dark)
-    }
-}
-
-/// The one web view that draws excerpts for their pictures: the page a live excerpt shows (`PolkaNotesExcerpt.page`),
-/// which draws its notes on a canvas at the music's own size, in the kit's ink with nothing under them, and gives the
-/// picture back (Scripts/score/excerpt.ts `picture`). The view is never on the screen: nothing waits for WebKit to
-/// paint. One picture at a time (PolkaExcerptImages asks so).
-@MainActor
-final class PolkaExcerptPainter: NSObject, WKNavigationDelegate {
-    private let view: WKWebView
-    /// Told once the page asked for has loaded, or could not.
-    private var loaded: CheckedContinuation<Bool, Never>?
-
-    override init() {
-        view = PolkaNotesExcerptView.webView()
-        super.init()
-        view.navigationDelegate = self
-    }
-
-    /// `excerpt` as a picture at its own size in points, in the theme; nil where WebKit could not load or draw it.
-    func picture(of excerpt: PolkaNotesExcerpt, dark: Bool) async -> UIImage? {
-        view.frame = CGRect(x: 0, y: 0, width: excerpt.width, height: excerpt.height)
-        let page = excerpt.page(framed: [], dark: dark)
-        let shown = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
-            loaded = continuation
-            view.loadHTMLString(page, baseURL: BundleSchemeHandler.url("Web/"))
-        }
-        guard shown else { return nil }
+        guard let excerpt = await MusicCore.run({ engrave(key) }), excerpt.width > 0, excerpt.height > 0 else { return .made(nil) }
+        // The page's theme is the screen's (`key.dark` only keeps the two themes' pictures apart).
         let scale = max(1, UITraitCollection.current.displayScale)
-        let drawn = try? await view.callAsyncJavaScript(
-            "return await excerptPicture(width, height, scale)",
-            arguments: ["width": excerpt.width, "height": excerpt.height, "scale": Double(scale)], contentWorld: .page)
-        guard let url = drawn as? String, let comma = url.firstIndex(of: ","),
-              let png = Data(base64Encoded: String(url[url.index(after: comma)...])) else { return nil }
-        return UIImage(data: png, scale: scale)
-    }
-
-    private func tell(_ shown: Bool) {
-        loaded?.resume(returning: shown)
-        loaded = nil
-    }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        tell(true)
-    }
-
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        tell(false)
-    }
-
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        tell(false)
-    }
-
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        tell(false)
+        let asked: [String: Any] = ["svg": excerpt.svg, "width": excerpt.width, "height": excerpt.height, "scale": Double(scale)]
+        let answer = try? await page.call(.excerptPicture, asked)
+        return pagePicture(answer, scale: scale).map { Outcome.made($0) } ?? .notDrawn
     }
 }
 
