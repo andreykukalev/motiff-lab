@@ -87,6 +87,8 @@ struct PolkaStrip<Track: View>: View {
     var pages: PolkaStripPages?
     var cue: PolkaStripCue?
     var actions: [PolkaStripAction] = []
+    /// The action that always ends the line, after the pages («Фразы», canvas C-07).
+    var last: PolkaStripAction?
     /// VoiceOver's step along the piece: a screen later or earlier.
     var step: ((_ later: Bool) -> Void)?
     @ViewBuilder let track: (_ open: Bool) -> Track
@@ -174,11 +176,14 @@ struct PolkaStrip<Track: View>: View {
         .frame(minHeight: PolkaSize.touchMin)
     }
 
-    /// The right slot: the pages in view and the actions, with or without what each action makes and the pages' words.
+    /// The right slot: the actions about the phrases, then the pages in view right before the slot's last button
+    /// («Фразы»; kit rules, «Лист на пюпитре»: the page's number stands before «Фразы»), with or without what each
+    /// action makes and the pages' words.
     private func slot(details: Bool, pageWords: Bool) -> some View {
         HStack(spacing: PolkaSpace.md) {
-            if let pages { turner(pages, words: pageWords) }
             ForEach(actions.indices, id: \.self) { button(actions[$0], detailed: details) }
+            if let pages { turner(pages, words: pageWords) }
+            if let last { button(last, detailed: details) }
         }
     }
 

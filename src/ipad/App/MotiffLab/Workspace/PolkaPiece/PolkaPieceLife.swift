@@ -17,6 +17,7 @@ extension PolkaPieceSession {
         // (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12; E-phrase-open-2: with nothing to go on from it stays thin).
         if score.selectionModel.phrases?.rememberedPlace != nil { strip.take(.pieceOpened) }
         remembersPlaces = true
+        offerPencilHint()
     }
 
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece

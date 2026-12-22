@@ -132,6 +132,7 @@
     { "name": "piece", "on": ["piece"] },
     { "name": "pieces.find", "on": ["piece"] },
     { "name": "pieces.save", "on": ["piece"] },
+    { "name": "places.compare", "on": ["piece"] },
     { "name": "playback", "on": ["piece"] },
     { "name": "playback.clicks", "on": ["piece"] },
     { "name": "playlists", "on": ["piece0"] },

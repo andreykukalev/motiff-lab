@@ -37,20 +37,19 @@ enum PolkaPhraseCue: Equatable {
 
     /// What «Разделить здесь» would make of `place` at `tick`, each new part by its letter and its bars: «станет 5а
     /// 20–21 и 5б 22–23». A phrase already divided has the part with the tick divided, the letters after it moving on.
-    /// The letters are the language's alphabet (`polkaPiece.part.letters`, as music-core's `OwnPhrases.Letter` counts
-    /// them, which answers a letter only for a part that is); nil before the beats are read.
+    /// The letters are music-core's, answered with the phrase (`PhraseUnit.splitLetters`); nil before the beats are read.
     static func splitWords(_ place: PhrasePlace, at tick: Double, beats: BarBeats, text: UIText) -> String? {
         let divided = place.unit.parts.first { $0.onset <= tick && tick < $0.end }
         let whole = divided.map { $0.onset..<$0.end } ?? (place.unit.onset..<place.unit.end)
         let index = divided?.index ?? 0
         guard whole.lowerBound < tick, tick < whole.upperBound,
               let first = beats.ends(whole.lowerBound..<tick), let second = beats.ends(tick..<whole.upperBound) else { return nil }
-        let letters = Array(text["polkaPiece.part.letters"])
+        let letters = place.unit.splitLetters
         func part(_ at: Int, _ bars: (first: BarBeat, last: BarBeat)) -> String {
-            let letter = at < letters.count ? String(letters[at]) : String(at + 1)
+            let letter = at < letters.count ? letters[at] : ""
             // From a pickup the app's one way of saying it (`barsText`), never «0–3»; else the numbers alone, as
             // the kit writes them after the part's name («5а 20–21»).
-            let span = bars.first.bar == 0 ? barsText(0, bars.last.bar, text)
+            let span = bars.first.bar == 0 ? barsText(0, bars.last.bar, text, short: true)
                 : bars.first.bar == bars.last.bar ? String(bars.first.bar)
                 : text.format("polkaPiece.split.bars", String(bars.first.bar), String(bars.last.bar))
             return text.format("polkaPiece.split.part", String(place.unit.number) + letter, span)
@@ -97,6 +96,25 @@ extension PolkaPieceSession {
     func choose(_ place: PhrasePlace) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         score.pick(place)
+    }
+
+    /// A row of «Фразы» touched: the notes go to the phrase or part; the cursor and the place stay. Scrolls the notes.
+    func showInNotes(_ place: PhrasePlace) {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        Task { await score.reveal(place.ticks.lowerBound) }
+    }
+
+    /// Play of a place that stands beside another (PolkaPlacesCompare): the place it is plays or pauses as Play does;
+    /// another becomes the place, a new place as any other, and plays. Changes the place and the sound.
+    func listen(_ place: PhrasePlace) {
+        guard phrasePlace != place else {
+            play()
+            return
+        }
+        Task {
+            await score.select(place.span.lowerBound, place.span.upperBound, replaces: true)
+            if !playing { play() }
+        }
     }
 
     /// «С начала»: no place, the cursor and the notes at the piece's start (E-phrase-open-1). Changes the place and
@@ -149,9 +167,11 @@ extension PolkaPieceSession {
     }
 
     /// The pencil's lens on or off (kit «Лист на пюпитре»): on, the sheet shows the boundaries of the phrases to tap
-    /// and drag and the top bar the pencil's capsule. Changes `ScoreController.phraseTool`.
+    /// and drag and the top bar the pencil's capsule, and the pencil's first-open line goes. Changes
+    /// `ScoreController.phraseTool` and `pencilHint`.
     func setPencil(_ on: Bool) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        if on { closePencilHint() }
         score.phraseTool = on
     }
 

@@ -1,5 +1,6 @@
 import Combine
 import CoreGraphics
+import UIKit
 import WebKit
 
 // The score's web page (`Web/score.html`, `Scripts/score/ipad-page`) as the app sees it, through one port (decision
@@ -11,7 +12,7 @@ import WebKit
 /// The functions of `window.motiff`; the only place that names them.
 enum PageCommand: String, CaseIterable {
     case show, layout, anchor, erase, eraseAlong, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
-    case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, showPage, showTick
+    case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, reveal, notes, checks, performance, phraseMarks, phraseSplit, layers, playing, returnToPlayhead
     case mode, playheads, writing, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed
 }
@@ -74,6 +75,15 @@ final class WebScorePage: ScorePage {
 func pageScript(_ object: String, _ function: String, _ argument: Any?) -> (String, [String: Any]) {
     guard let argument else { return ("return \(object).\(function)()", [:]) }
     return ("return \(object).\(function)(argument)", ["argument": argument])
+}
+
+/// A picture the page answered (`outline`'s pages, `excerptPicture`): a PNG as a data URL, at `scale` pixels to a point;
+/// nil for anything else.
+func pagePicture(_ answer: Any?, scale: CGFloat = 1) -> UIImage? {
+    (answer as? String)
+        .flatMap { $0.split(separator: ",", maxSplits: 1).last }
+        .flatMap { Data(base64Encoded: String($0)) }
+        .flatMap { UIImage(data: $0, scale: scale) }
 }
 
 /// A playhead's handle as the page reports it (`heads`, Scripts/score/playheads.ts `Grip`): the black line from its top to

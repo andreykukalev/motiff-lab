@@ -102,5 +102,11 @@
   "strip-action-main-border": { "$type": "dimension", "$value": "2px", "$source": "canvas F-08: «Продолжить с фразы 4», заливка brass в рамке edge 2" },
   "capsule-tool-border": { "$type": "dimension", "$value": "2px", "$source": "canvas B-17: выбранный инструмент капсулы, paper в рамке edge 2" },
   "capsule-tool-height": { "$type": "dimension", "$value": "40px", "$source": "kit rules, «Лист на пюпитре»: капсула «Карандаш», инструменты 44×40" },
+  "compare-frame": { "$type": "dimension", "$value": "2.5px", "$source": "canvas F-07, B-21: такт, где два места расходятся, обведён рамкой ink 2.5" },
+  "compare-play": { "$type": "dimension", "$value": "56px", "$source": "canvas F-07, B-21: кнопка «Слушать» у места, круг 56 в рамке ink" },
+  "phrase-row-number": { "$type": "dimension", "$value": "30px", "$source": "canvas F-04, F-12: «Фразы», колонка номера фразы 30 (номер почерком 28)" },
+  "phrase-row-buttons": { "$type": "dimension", "$value": "92px", "$source": "canvas F-04, F-12: «Фразы», колонка кнопок «Выбрать» и «Назвать» 92" },
+  "phrase-row-notes": { "$type": "dimension", "$value": "155px", "$source": "canvas F-04, F-12: «Фразы», начало фразы нотами 155 шириной" },
+  "phrase-part-stripe": { "$type": "dimension", "$value": "3px", "$source": "kit rules, «Части фразы» (20.12, F-09…F-13): в «Фразах» строки частей с отступом и полосой line 3 слева" },
   "strip-closes": { "$type": "duration", "$value": "3000ms", "$source": "kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний" }
 }

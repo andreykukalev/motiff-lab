@@ -11,8 +11,8 @@ import SwiftUI
 /// is out of sight), the pages in view with the buttons that turn them, and what the phrases offer in the right slot
 /// (PolkaPhraseCue: «Выбрать фразу N», «Выбрать часть 3б», «Разделить здесь», «Продолжить с фразы N» with «С
 /// начала»). A touch or a drag on the open track scrolls the notes there, to a phrase's start inside a phrase, and
-/// lights the phrase under the finger, never the cursor or the place (E-strip-3). «Фразы» and «Вся пьеса» come with
-/// their stages.
+/// lights the phrase under the finger, never the cursor or the place (E-strip-3). The line ends with the pages in
+/// view and «Фразы», which opens the phrases' panel (canvas C-07; PolkaPhrasesPanel). «Вся пьеса» comes with its stage.
 struct PolkaPieceStrip: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var player: Player
@@ -21,11 +21,14 @@ struct PolkaPieceStrip: View {
     /// Why the strip is open: what it offers follows it (PolkaPhraseCue).
     @ObservedObject var opening: PolkaStripModel
     @ObservedObject private var pageViews = PageViewModel.shared
+    /// «Фразы»: opens the panel of the musician's phrases.
+    let phrases: () -> Void
     /// The phrase under the finger while it drags along the open track, by its number; nil while none is touched.
     @State private var touched: Int?
 
-    init(session: PolkaPieceSession) {
+    init(session: PolkaPieceSession, phrases: @escaping () -> Void) {
         self.session = session
+        self.phrases = phrases
         player = session.player
         selection = session.score.selectionModel
         score = session.score
@@ -40,7 +43,8 @@ struct PolkaPieceStrip: View {
         let offer = session.phraseCue
         PolkaStrip(model: session.strip, name: text["polkaPiece.strip"], value: shown.spoken(pages: pages?.words ?? ""),
                    hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"], line: line(shown.line, offer),
-                   pages: pages, cue: cue, actions: actions(offer), step: { later in session.turn(later ? 1 : -1) }) { open in
+                   pages: pages, cue: cue, actions: actions(offer),
+                   last: PolkaStripAction(title: text["polkaPiece.phrases"], symbol: .sign(.phrases), look: .quiet, perform: phrases), step: { later in session.turn(later ? 1 : -1) }) { open in
             GeometryReader { proxy in
                 Canvas { context, size in draw(in: &context, size: size, open: open) }
                     .contentShape(Rectangle())

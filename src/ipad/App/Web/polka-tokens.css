@@ -262,6 +262,12 @@
   --polka-measure-strip-action-main-border: 2px;
   --polka-measure-capsule-tool-border: 2px;
   --polka-measure-capsule-tool-height: 40px;
+  --polka-measure-compare-frame: 2.5px;
+  --polka-measure-compare-play: 56px;
+  --polka-measure-phrase-row-number: 30px;
+  --polka-measure-phrase-row-buttons: 92px;
+  --polka-measure-phrase-row-notes: 155px;
+  --polka-measure-phrase-part-stripe: 3px;
   --polka-measure-strip-closes: 3000ms;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);

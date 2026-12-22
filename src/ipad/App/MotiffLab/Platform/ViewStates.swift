@@ -118,6 +118,17 @@ enum ViewStates {
     /// point is no home for it: it counts the score's ticks, which a recording has none of.
     static func recordingPlaceKey(_ project: String, _ original: String) -> String { "motiff.recording.place.\(project).\(original)" }
 
+    /// The pencil's first-open line has shown for the piece (canvas B-01): once for a piece, on this iPad.
+    static func pencilHintKey(_ id: String) -> String { "motiff.hint.pencil.\(id)" }
+
+    static func pencilHintSeen(_ id: String, in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: pencilHintKey(id))
+    }
+
+    static func keepPencilHintSeen(_ id: String, in defaults: UserDefaults = .standard) {
+        defaults.set(true, forKey: pencilHintKey(id))
+    }
+
     static func notes(_ id: String, in defaults: UserDefaults = .standard) -> NotesViewState? {
         read(defaults.data(forKey: notesKey(id)))
     }

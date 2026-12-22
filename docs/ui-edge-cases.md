@@ -2686,3 +2686,31 @@ Format: id · the case · what the app does · source · tests.
   boundaries, so no touch there may set or take one); the page takes no tap or drag for the tool in concert mode
   either; back from sight-reading the pencil stays away until it is taken again · review of #1072 (MUST 1), as
   covering the notes with a recording does (`coverNotes`) · `PolkaPhraseCueTests`, `page-concert.test.mjs`
+- `E-phrase-map-1` · «Фразы» is opened in a piece with no phrases · «Своих фраз нет» and the pencil, which closes the
+  panel and turns its lens on; no rows, no count, no foot · kit rule 19, brief 4.3.18 · `PolkaPhraseCueTests` (`rows`)
+- `E-phrase-map-2` · The piece ends with an unmarked rest · it is no row of «Фразы» and cannot be marked · brief
+  4.3.18, Andrei's answer of 22.12 · `PolkaPhraseCueTests`
+- `E-phrase-map-3` · A third row is marked for «Две фразы рядом» · it takes the place of the one marked first; a
+  marked row touched again is unmarked; «Показать рядом» cannot act until two are marked, and says «Отметьте две
+  фразы» · canvas F-06 · `PolkaPhraseCueTests` (`marked`, `pair`)
+- `E-phrase-map-4` · One phrase alone, with no parts · «Две фразы рядом» cannot act: «Нужны две фразы» · kit
+  «Недоступное» · read in the code (`PolkaPhrasesFooter`)
+- `E-phrase-map-5` · The panel is closed, or the pencil taken, while two rows are being marked · the marks go with it;
+  the panel opens again with its own buttons · one panel at a time · read in the code (`PolkaPieceScreen`)
+- `E-compare-1` · The two places have different numbers of bars · the bars are paired in order from each start; a bar
+  with no partner is framed and named «такт N: пары нет», and is counted as not the same · brief 4.6.8, music-core's
+  `places.compare` · `PlaceComparisonTests`, `PolkaPhraseCueTests`
+- `E-compare-2` · One place starts with a pickup and the other with a whole bar · the first pair is compared from the
+  bar's end, so the same upbeat reads as the same · music-core · `PlaceComparisonTests`
+- `E-compare-3` · Every bar is the same · no frame, no line under the notes; the card says «Ноты одинаковые.» ·
+  facts only · `PolkaPhraseCueTests` (`framed`)
+- `E-compare-4` · Play of the place that is not the screen's place · it becomes the place, a new place as any other
+  (the notice with «Вернуть»), and plays; Play of the one that sounds pauses it; the shelf names what sounds · brief
+  4.3.18 («one place chosen and playing from the shelf») · read in the code (`PolkaPieceSession.listen`)
+- `E-compare-5` · The notes cannot be engraved for an excerpt · its room stays empty; the row or the place keeps its
+  words and buttons · degrade without blocking · `PolkaExcerptImagesTests` (a start), read in the code (`PolkaEngravedBars`)
+- `E-pencil-hint-1` · A piece with no phrases opens for the first time · «фразы ставят карандашом» under the pencil,
+  once: it goes by its × or as the pencil is taken, and is kept as shown the moment it shows, so leaving the piece
+  with it open does not bring it back · canvas B-01 · `PolkaPhraseCueTests`
+- `E-pencil-hint-2` · A piece that already has phrases, a piece not saved to a project yet, sight-reading, a recording
+  over the notes, two places side by side · no line · canvas B-01 · `PolkaPhraseCueTests` (`shows`)

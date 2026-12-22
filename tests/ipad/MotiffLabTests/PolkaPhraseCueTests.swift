@@ -4,7 +4,8 @@ import XCTest
 
 /// The musician's phrases on the piece screen (kit rules, «Знак своей фразы» and «Части фразы»; canvas F-01…F-13;
 /// brief 4.3.9, 4.3.14, 4.3.19): how a phrase or a part is named (PhrasePlace), what the open strip offers about them
-/// (PolkaPhraseCue), what «Разделить здесь» says it makes, and what the page is given to draw (ScorePhraseMarks).
+/// (PolkaPhraseCue), what «Разделить здесь» says it makes, what the page is given to draw (ScorePhraseMarks), the
+/// rows of «Фразы» and two of them side by side (PolkaPhraseMap, PolkaPlacesCompare), and the pencil's first-open line.
 @MainActor
 final class PolkaPhraseCueTests: XCTestCase {
     private let russian = UIText(language: "ru")
@@ -19,12 +20,12 @@ final class PolkaPhraseCueTests: XCTestCase {
 
     /// Phrases 1 (bars 1–4, «тема»), 2 (bars 5–8, parts а 5–6 and б 7–8) and 3 (bars 9–10); bars 11–12 unmarked.
     /// `remembered` is the phrase stopped at, with its part.
-    private func phrases(remembered: (phrase: Int, part: Int?)? = nil) throws -> PiecePhrases {
+    private func phrases(remembered: (phrase: Int, part: Int?)? = nil, letters: String = "абв") throws -> PiecePhrases {
         func span(_ first: Int, _ last: Int) -> String {
             #""onset": \#((first - 1) * bar), "end": \#(last * bar), "selectable": {"onset": \#((first - 1) * bar), "end": \#(last * bar)}"#
         }
         func phrase(_ number: Int, _ name: String, _ first: Int, _ last: Int, parts: String = "") -> String {
-            #"{"number": \#(number), "name": \#(name), \#(span(first, last)), "firstBar": \#(first), "lastBar": \#(last), "bar": \#(first), "beat": 1, "parts": [\#(parts)]}"#
+            #"{"number": \#(number), "name": \#(name), \#(span(first, last)), "firstBar": \#(first), "lastBar": \#(last), "bar": \#(first), "beat": 1, "parts": [\#(parts)], "splitLetters": [\#(letters.prefix(parts.isEmpty ? 2 : 3).map { #""\#($0)""# }.joined(separator: ", "))]}"#
         }
         let parts = #"{"index": 0, "letter": "а", "name": null, \#(span(5, 6))}, {"index": 1, "letter": "б", "name": null, \#(span(7, 8))}"#
         let stopped = remembered.map { #"{"onset": 0, "end": 1, "phrase": \#($0.phrase), "part": \#($0.part.map(String.init) ?? "null")}"# } ?? "null"
@@ -133,7 +134,8 @@ final class PolkaPhraseCueTests: XCTestCase {
         let first = try XCTUnwrap(phrases.place(phrase: 1, part: nil))
         XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: beats, text: russian), "станет 1а 1–2 и 1б 3–4")
         XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 4), beats: beats, text: russian), "станет 1а 1–3 и 1б 4")
-        XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: beats, text: UIText(language: "en")), "becomes 1a 1–2 and 1b 3–4")
+        let latin = try XCTUnwrap(self.phrases(letters: "abc").place(phrase: 1, part: nil), "the letters are music-core's, in the piece's language")
+        XCTAssertEqual(PolkaPhraseCue.splitWords(latin, at: tick(bar: 3), beats: beats, text: UIText(language: "en")), "becomes 1a 1–2 and 1b 3–4")
         let second = try XCTUnwrap(phrases.place(phrase: 2, part: nil))
         XCTAssertEqual(PolkaPhraseCue.splitWords(second, at: tick(bar: 8), beats: beats, text: russian), "станет 2б 7 и 2в 8")
         XCTAssertNil(PolkaPhraseCue.splitWords(first, at: 0, beats: beats, text: russian), "nothing before its start")
@@ -145,7 +147,7 @@ final class PolkaPhraseCueTests: XCTestCase {
         let pickup = BarBeats(marks: (0...4).map { BarBeats.Mark(at: Double($0 * bar), place: BarBeat(bar: $0, beat: 1)) })
         let first = try XCTUnwrap(try phrases().place(phrase: 1, part: nil))
         XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: Double(2 * bar), beats: pickup, text: russian),
-                       "станет 1а \(barsText(0, 1, russian)) и 1б 2–3")
+                       "станет 1а с затакта по 1 и 1б 2–3")
     }
 
     /// Sight-reading shows no boundaries, so the pencil is put away as it starts: no touch there sets or takes one.
@@ -168,6 +170,73 @@ final class PolkaPhraseCueTests: XCTestCase {
         XCTAssertEqual(PolkaPhraseCue.partsLost(before: [1920], after: [], edited: 1920), 0, "the boundary taken away itself")
         XCTAssertEqual(PolkaPhraseCue.partsLost(before: [1920], after: [2400], edited: 1920), 0, "a part's boundary moved")
         XCTAssertEqual(PolkaPhraseCue.partsLost(before: [], after: [960], edited: nil), 0)
+    }
+
+    // MARK: - «Фразы» and two places side by side
+
+    /// «Фразы» lists every phrase in order, a divided one with its parts under it; the unmarked rest is no row.
+    func testTheMapListsEachPhraseAndItsPartsAndNeverTheUnmarkedRest() throws {
+        let rows = PolkaPhraseMap.rows(try phrases())
+        XCTAssertEqual(rows.map(\.number), ["1", "2", "2а", "2б", "3"])
+        XCTAssertEqual(PolkaPhraseMap.rows(nil).count, 0)
+    }
+
+    /// Two rows are marked to stand side by side: a touch marks or unmarks, a third takes the place of the first
+    /// marked, and the pair stands in the piece's order, a phrase before its own part.
+    func testTwoRowsAreMarkedAndStandInThePiecesOrder() throws {
+        let rows = PolkaPhraseMap.rows(try phrases())
+        var marked = PolkaPhraseMap.marked([], touching: rows[4])
+        XCTAssertNil(PolkaPhraseMap.pair(marked), "one is no pair")
+        marked = PolkaPhraseMap.marked(marked, touching: rows[0])
+        XCTAssertEqual(PolkaPhraseMap.pair(marked)?.map(\.number), ["1", "3"])
+        marked = PolkaPhraseMap.marked(marked, touching: rows[2])
+        XCTAssertEqual(marked.map(\.number), ["1", "2а"], "the third in place of the first marked")
+        XCTAssertEqual(PolkaPhraseMap.marked(marked, touching: rows[0]).map(\.number), ["2а"], "a marked one is unmarked")
+        XCTAssertEqual(PolkaPhraseMap.pair([rows[2], rows[1]])?.map(\.number), ["2", "2а"])
+        XCTAssertEqual(PolkaPieceCompare.title([rows[0], rows[4]], text: russian), "Фразы 1 и 3 рядом")
+        XCTAssertEqual(PolkaPieceCompare.title([rows[0], rows[3]], text: russian), "1 и 2б рядом")
+        let shown = PolkaPieceCompare.shown(rows[3], beats: beats, text: russian)
+        XCTAssertEqual(shown, PolkaComparedPlace(number: "2б", title: "Часть 2б", ticks: 11520..<15360, bars: 7...8, listen: "Слушать часть 2б"))
+    }
+
+    /// The bars of two places that differ, by each place's own numbers: those whose notes are other, those with no
+    /// partner, and which bars of each excerpt are framed.
+    func testTheBarsThatDifferAreNamedAndFramedInEachPlace() {
+        let answer = PlacesCompareAnswer(bars: [.init(first: 5, second: 20, same: true), .init(first: 6, second: 21, same: false),
+                                                .init(first: 7, second: 22, same: true), .init(first: nil, second: 23, same: false)], same: 2)
+        XCTAssertEqual(answer.other(second: false), [6])
+        XCTAssertEqual(answer.other(second: true), [21])
+        XCTAssertEqual(answer.alone(second: false), [])
+        XCTAssertEqual(answer.alone(second: true), [23])
+        XCTAssertEqual(answer.framed(second: false, from: 5), [1])
+        XCTAssertEqual(answer.framed(second: true, from: 20), [1, 3])
+    }
+
+    /// The bars engraved on their own: a row's start asks for the top staff, a place beside another for every staff,
+    /// both in the key shown; the page names the bars to frame and the dark theme.
+    func testAnExcerptAsksForItsBarsAndItsPageNamesTheFramedOnes() {
+        XCTAssertEqual(PolkaNotesExcerpt.request(bars: 5...6, layout: .start, semitones: 0), #"{"bars":{"first":5,"last":6},"staff":"top"}"#)
+        XCTAssertEqual(PolkaNotesExcerpt.request(bars: 5...8, layout: .across(width: 600), semitones: -2), #"{"bars":{"first":5,"last":8},"semitones":-2}"#)
+        let excerpt = PolkaNotesExcerpt(svg: "<svg/>", width: 300, height: 60)
+        XCTAssertEqual(excerpt.height(at: 600), 120)
+        XCTAssertTrue(excerpt.page(framed: [1, 3], dark: true).contains(#"<html data-polka-theme="dark">"#))
+        XCTAssertTrue(excerpt.page(framed: [1, 3], dark: false).contains(#"<body data-framed="1,3"><svg/></body>"#))
+        XCTAssertTrue(excerpt.page(framed: [], dark: false).hasPrefix("<!doctype html><html><head>"))
+    }
+
+    /// The pencil's first-open line: once for a piece with no phrases, never before the phrases are read, never again.
+    func testThePencilsLineShowsOnceForAPieceWithNoPhrases() throws {
+        let none = try XCTUnwrap(PiecePhrases(answer: #"{"phrases": [], "remembered": null, "state": {"ends": [], "cuts": [], "names": [], "partNames": [], "remembered": null}, "sections": []}"#))
+        XCTAssertTrue(PolkaPencilHint.shows(phrases: none, seen: false))
+        XCTAssertFalse(PolkaPencilHint.shows(phrases: none, seen: true))
+        XCTAssertFalse(PolkaPencilHint.shows(phrases: nil, seen: false), "not before the phrases are read")
+        XCTAssertFalse(PolkaPencilHint.shows(phrases: try phrases(), seen: false), "a piece with phrases needs no line")
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaPhraseCueTests"))
+        defer { defaults.removePersistentDomain(forName: "PolkaPhraseCueTests") }
+        XCTAssertFalse(ViewStates.pencilHintSeen("p_1", in: defaults))
+        ViewStates.keepPencilHintSeen("p_1", in: defaults)
+        XCTAssertTrue(ViewStates.pencilHintSeen("p_1", in: defaults))
+        XCTAssertFalse(ViewStates.pencilHintSeen("p_2", in: defaults), "each piece its own")
     }
 
     // MARK: - What the page draws and asks
