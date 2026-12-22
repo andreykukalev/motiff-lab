@@ -127,8 +127,6 @@ public class FactsDigestTests
         Assert.Equal("Такт 32, самый плотный: 7 нот на долю", Text("density.32"));
         Assert.Equal(FactsDigest.MaxDenseBars, ids.Count(id => id.StartsWith("density.", StringComparison.Ordinal)));
         Assert.Equal("новый материал: такты 24–33", Text("new.24"));
-        Assert.Equal(21, ids.Count(id => id.StartsWith("phrase.", StringComparison.Ordinal)));
-        Assert.Equal("Фраза 2, такты 4–8, начало: такт 4, доля 3", Text("phrase.2"));
         Assert.Equal("Аккорды части A (такты 0–23), тактов у каждого: Am (i) 10, E (V) 7, C (III) 1, G (VII) 1", Text("chords.section_1"));
         Assert.All(
             items.EnumerateArray().Where(item => item.GetProperty("kind").GetString() is not ("summary" or "range" or "tempo")),
@@ -161,22 +159,22 @@ public class FactsDigestTests
         Assert.InRange(session.Request(language, AssistantContext.OfRange(piece, 1, 32)).ToJson().Length, 1, TurnRequest.MaxBytes);
     }
 
-    /// <summary>Decision record 0043: the digest tells the musician's phrases, numbered as the score numbers them; with none it tells none, and nothing read over them.</summary>
+    /// <summary>
+    /// Decision record 0043, section 5 (Andrei's answer 4 of 22.12; brief 4.14.6): the digest never tells the musician's
+    /// phrases, not their numbers, bars or names, whatever structure the piece is read over.
+    /// </summary>
     [Fact]
-    public void The_digest_tells_the_musicians_phrases_and_none_when_there_are_none()
+    public void The_digest_never_tells_the_musicians_phrases()
     {
         ImportedPiece imported = FurElise();
-        JsonElement[] Items(AssistantPiece piece, params string[] kinds) =>
-            [.. Json(Written(FactsDigest.OfPiece(piece))).GetProperty("items").EnumerateArray().Where(item => kinds.Contains(item.GetProperty("kind").GetString()))];
+        AssistantPiece phrased = Open(imported);
+        Assert.NotEmpty(phrased.Structure.Phrases);
 
-        JsonElement[] phrases = Items(Open(imported), "phrase");
-        JsonElement[] none = Items(new AssistantPiece(imported, imported.Notes, [], Words.English), "phrase", "form", "cadence", "sentence");
+        JsonElement digest = Json(Written(FactsDigest.OfPiece(phrased)));
 
-        Assert.Equal(
-            Phrased.Structure(imported).Phrases.Select(phrase => (phrase.FirstBar, phrase.LastBar)),
-            phrases.Select(item => (item.GetProperty("bars").GetProperty("from").GetInt32(), item.GetProperty("bars").GetProperty("to").GetInt32())));
-        Assert.All(phrases, item => Assert.Equal("detected", item.GetProperty("certainty").GetString()));
-        Assert.Empty(none);
+        Assert.DoesNotContain(digest.GetProperty("items").EnumerateArray(), item =>
+            item.GetProperty("kind").GetString() == "phrase" || item.GetProperty("id").GetString()!.StartsWith("phrase.", StringComparison.Ordinal));
+        Assert.DoesNotContain("Phrase ", digest.GetRawText(), StringComparison.Ordinal);
     }
 
     [Fact]

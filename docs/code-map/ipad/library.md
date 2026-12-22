@@ -12,7 +12,8 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 
 ## Files
 
-- `LibraryModel.swift`: `LibraryModel`, the library's model (main actor, `ObservableObject`): the project files of the
+- `LibraryModel.swift`: `LibraryModel`, the library's model (main actor, `ObservableObject`; `reload` first copies
+  aside the files a build before 2.0 wrote, `Before20Copies.keepAll`): the project files of the
   environment's folder and their summaries (`reload`, the newest reading wins; `ProjectFileCache`, each read with its drafts counted,
   `PieceSummary.read(_:drafts:)`, v1.13), the shelf made from
   them (`entries`, `composers`, `tags`, `tagsByUse` for the column's four most used, `playlists`, `query`, `picked`, and `tab`, kept in `library.tab`: another tab

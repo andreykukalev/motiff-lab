@@ -192,6 +192,102 @@ public class OwnPhrasesFacadeTests
         Assert.Equal(2, again.GetProperty("phrases").GetArrayLength());
     }
 
+    private static (long Onset, long End, int FirstBar, int LastBar)? Unmarked(JsonElement answer) =>
+        answer.GetProperty("unmarked") is { ValueKind: JsonValueKind.Object } rest
+            ? (rest.GetProperty("onset").GetInt64(), rest.GetProperty("end").GetInt64(), rest.GetProperty("firstBar").GetInt32(), rest.GetProperty("lastBar").GetInt32())
+            : null;
+
+    /// <summary>
+    /// Andrei's answer 2 of 22.12 (brief 4.3.11, 4.3.18): what lies after the last boundary is the unmarked rest, no phrase:
+    /// it has no number, is not among "phrases" and no arrow goes into it, until a boundary at the piece's end closes the
+    /// last phrase.
+    /// </summary>
+    [Fact]
+    public void After_the_last_boundary_the_piece_is_unmarked_until_a_boundary_at_its_end_closes_the_last_phrase()
+    {
+        Assert.Equal((0L, End, 0, 105), Unmarked(Call(_facade, "phrases")));
+
+        JsonElement marked = Edit("""{"start": 2880}""");
+        Assert.Equal([(1, 0L, 2880L)], Phrases(marked));
+        Assert.Equal((2880L, End, 4, 105), Unmarked(marked));
+        // From the last phrase, and from the rest itself, no arrow goes forwards; back from the rest goes to the last phrase.
+        Assert.Equal(JsonValueKind.Null, Call(_facade, "phrases.neighbour", """{"place": {"onset": 0, "end": 2880}, "cursor": 0, "after": true}""").GetProperty("place").ValueKind);
+        Assert.Equal(JsonValueKind.Null, Call(_facade, "phrases.neighbour", """{"cursor": 40000, "after": true}""").GetProperty("place").ValueKind);
+        Assert.Equal(0, Call(_facade, "phrases.neighbour", """{"cursor": 40000, "after": false}""").GetProperty("place").GetProperty("onset").GetInt64());
+        Assert.Equal("badRequest", Error(_facade, "phrases.edit", """{"split": 40000}"""));
+        Assert.Equal("badRequest", Error(_facade, "phrases.edit", """{"name": {"at": 2880, "name": "кода"}}"""));
+
+        // A boundary asked past the last note lands at the piece's end and closes the last phrase: nothing is unmarked.
+        JsonElement closed = Edit($$"""{"start": {{End - 1}}}""");
+        Assert.Equal([(1, 0L, 2880L), (2, 2880L, End)], Phrases(closed));
+        Assert.Null(Unmarked(closed));
+        Assert.Equal(2880, Call(_facade, "phrases.neighbour", """{"place": {"onset": 0, "end": 2880}, "cursor": 0, "after": true}""").GetProperty("place").GetProperty("onset").GetInt64());
+
+        // The closing boundary taken away, or moved off the end, leaves the rest unmarked again; Undo closes it again.
+        JsonElement removed = Edit($$"""{"remove": {{End}}}""");
+        Assert.Equal((2880L, End, 4, 105), Unmarked(removed));
+        JsonElement undone = Edit($$"""{"restore": {{removed.GetProperty("previous").GetRawText()}}, "expected": {{removed.GetProperty("state").GetRawText()}} }""");
+        Assert.Null(Unmarked(undone));
+        JsonElement moved = Edit($$"""{"move": {"to": 5760, "from": {{End}} } }""");
+        Assert.Equal([(1, 0L, 2880L), (2, 2880L, 5760L)], Phrases(moved));
+        Assert.Equal(5760, Unmarked(moved)!.Value.Onset);
+    }
+
+    /// <summary>The file keeps whether the last phrase is closed at the piece's end ("toEnd"), and a piece opened again has it so.</summary>
+    [Fact]
+    public void A_last_phrase_closed_at_the_pieces_end_is_saved_so_and_an_unmarked_rest_stays_unmarked()
+    {
+        Edit("""{"start": 2880}""");
+        byte[] unmarked = SavedFile(_facade);
+        Edit($$"""{"start": {{End}}}""");
+        byte[] closed = SavedFile(_facade);
+
+        JsonElement Kept(byte[] file) => JsonDocument.Parse(file).RootElement.GetProperty("workspace").GetProperty("phrases");
+        Assert.False(Kept(unmarked).TryGetProperty("toEnd", out _));
+        Assert.True(Kept(closed).GetProperty("toEnd").GetBoolean());
+
+        JsonElement Opened(byte[] file)
+        {
+            var again = new MusicCoreFacade();
+            again.Open("FurElise.motiff.json", file, """{"language": "ru"}""");
+            return Call(again, "phrases");
+        }
+
+        Assert.Null(Unmarked(Opened(closed)));
+        Assert.Equal((2880L, End, 4, 105), Unmarked(Opened(unmarked)));
+        // Closed when the piece ended elsewhere (its notes read again since): the last phrase runs to the end it has now.
+        JsonElement elsewhere = Opened(System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(closed).Replace($"{End}", $"{End - 960}", StringComparison.Ordinal)));
+        Assert.Equal([(1, 0L, 2880L), (2, 2880L, End)], Phrases(elsewhere));
+        Assert.Null(Unmarked(elsewhere));
+    }
+
+    /// <summary>
+    /// The migration's rule for the end (Andrei's answer 2 of 22.12): an earlier version's found phrases ran to the piece's
+    /// end by themselves, so after the last boundary the musician set there the piece is unmarked; only a boundary they
+    /// had set at the piece's end itself keeps the last phrase closed.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_earlier_files_last_boundary_leaves_the_rest_unmarked_unless_it_was_the_pieces_end(bool atEnd)
+    {
+        static JsonElement Opened(string added)
+        {
+            var file = System.Text.Json.Nodes.JsonNode.Parse(Tests.Projects.GoldenFiles.Kept("v24-worked.motiff.json"))!.AsObject();
+            file["workspace"]!["phrases"] = System.Text.Json.Nodes.JsonNode.Parse($$"""{"short":{"added":[],"removed":[]},"sentences":{"added":[],"removed":[]},"removed":[],"added":{{added}} }""");
+            var earlier = new MusicCoreFacade();
+            earlier.Open("worked.motiff.json", System.Text.Encoding.UTF8.GetBytes(file.ToJsonString()), """{"language": "ru"}""");
+            return Call(earlier, "phrases");
+        }
+
+        long end = Unmarked(Opened("[]"))!.Value.End;
+
+        JsonElement migrated = Opened(atEnd ? $"[1920,{end}]" : "[1920]");
+
+        Assert.Equal(atEnd ? [(1, 0L, 1920L), (2, 1920L, end)] : [(1, 0L, 1920L)], Phrases(migrated));
+        Assert.Equal(atEnd ? null : 1920L, Unmarked(migrated)?.Onset);
+    }
+
     [Fact]
     public void The_phrases_are_saved_with_the_piece_and_come_back_when_it_is_opened_again()
     {
