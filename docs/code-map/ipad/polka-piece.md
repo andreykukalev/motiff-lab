@@ -71,8 +71,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, PS-01 and Andrei's answer 7 of
   21.12: the way back, the title and «Ещё»; the notes are the main source, so no source is named here; the pencil's
   button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» in the title's room
-  (the top bar's `middle`; the word gives way first in a narrow window) with the phrase-boundary tool alone, Undo and
-  «Готово», B-17, `PolkaPiecePhrases.setPencil`, the lens read from `PhraseSignsModel.tool`; sight-reading puts the pencil away, `startSightReading`),
+  (the top bar's `middle`; the word gives way first in a narrow window) with the phrase-boundary tool and the fingers' tool (B-93), Undo and
+  «Готово», B-17; `PolkaPencil.swift`: `PolkaPencilTool` and `PolkaPencil`, which of the two tools has the notes, one at a
+  time (`take`, `tool(boundary:taking:)`; no state of its own: `PhraseSignsModel.tool` through `PolkaPiecePhrases.setPencil`,
+  `FingeringModel.taking` through `ScoreFingering.take`); `putAway`, by «Крупно», sight-reading and a cover; `undo` and `canUndo`, the capsule's «Отменить» by tool),
+  `PolkaPiecePanels.swift` (the open `Panel` as its view; the screen owns which panel is open and its height),
   `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the
@@ -164,8 +167,15 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Спрятать снова»; `PolkaBrassButtonStyle`; VoiceOver's «сыграл иначе» on a bar, `PolkaDiffersBar`),
   `PolkaPieceShelfTools.swift` (the shelf's right after the chips: the hidden notes' part, the metronome's chip only
   while it is on, `items(metronomeOn:)`, and the quiet icon «Инструменты»; it alone observes the hiding and
-  `Metronome.shared`), `PolkaToolsPanel.swift` (B-06: the rows built so far, «Полосы на клавиатуре», which opens «Крупно» with the lanes and waits for a place, «Ритм», the metronome's, «Спрятать ноты» with the
-  hidden hand under it and «Записать себя»; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
+  `Metronome.shared`), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its
+  signs and fingers, «Как отличить»; `PolkaSignsPanel`, B-107; `PolkaReadingRow`, `PolkaAppMark`,
+  `PolkaMissingLine`), `PolkaFingeringPanel.swift` (B-92, O-01 «Подсказка пальцев»: the musician's
+  digits untouched, the ways, what the way costs, «Закрепить свой палец», «Как подобрано», «Убрать» and «Оставить как
+  свои», told by the session's notice), `PolkaFingersRow.swift` (B-93: the pencil's tool
+  «пальцы» as the row in the strip's place, `PolkaPieceFoot`; `PolkaFingerDigits`, VoiceOver's «Нота» (`PolkaFingerNoteWords`), 1–5 and «Убрать цифру», in the row
+  and under «Закрепить свой палец»; the models: [workspace-fingering](workspace-fingering.md)),
+  `PolkaToolsPanel.swift` (B-06: the rows built so far, «Полосы на клавиатуре», which opens «Крупно» with the lanes and waits for a place, «Ритм», the metronome's, «Спрятать ноты» with the
+  hidden hand under it, «Записать себя» and «Помощь в чтении»; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
   phrase, «10–13» for any other), `PolkaPieceTools.swift` (stage 3's tools of the open piece, the session's `tools`: it makes `rhythm`,
   `findings`, `hiding` and `takes`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
   hidden notes end as the lanes come) and ends the hiding and a take when another view covers the notes

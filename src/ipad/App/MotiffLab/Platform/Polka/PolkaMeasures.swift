@@ -259,4 +259,10 @@ enum PolkaMeasure {
     static let takeWaveWidth: CGFloat = 104
     /// canvas O-03: волна дубля 104×34, столбики через 4
     static let takeWaveHeight: CGFloat = 34
+    /// kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): цифра на 14 правее головки ноты
+    static let handDigitBeside: CGFloat = 14
+    /// kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): если справа ближе 24 до соседней ноты или знака, цифра уходит над нотой или под ноту
+    static let handDigitRoom: CGFloat = 24
+    /// kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): на 6 от головки или конца штиля
+    static let handDigitClear: CGFloat = 6
 }

@@ -1,9 +1,9 @@
 // Taps on the iPad's score page, and who may make them. Who selects, taps or writes with a finger or the Pencil is
 // Swift's (`input`, InputRules.swift, #479 item 18), under the bar's mode (`mode`) and its Pen (`pen`). A tap on a mark over
 // the bars names it to Swift (a Check flag, a version's label, a margin note, a bookmark, a phrase's number or a part's
-// letter, a guitar version's chord name, a digit of the fingering); a tap on the music
+// letter, a guitar version's chord name); a tap on the music
 // names its bar, or under the modes puts the playhead on the beat under it, but outside Select a guitar version's tablature
-// note names the note (v1.9 и-3), and a notehead names its note while Swift asks for them, for the fingering's pad (v1.10);
+// note names the note (v1.9 и-3), and a notehead names its note while Swift asks for them, for the fingers' 1–5 row;
 // a tap never plays (#338).
 import { beatUnder, modeOf } from "../score-modes.js";
 import { ScoreBeats } from "../selection-beats.js";
@@ -19,7 +19,7 @@ import { phraseToolTap } from "./page-phrase-tool.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
 import { edgeTapped } from "./page-turning.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
-import { fingerAt, fingerElement, fingerNoteAt } from "./page-fingering.js";
+import { fingerNoteAt } from "./page-fingering.js";
 import { tapOnDiffer } from "./page-differs.js";
 
 /** How far above or below a bar's staves a tap still lands on that bar, in pixels. */
@@ -184,19 +184,19 @@ function tapOnTabNote(target: Element): boolean {
 }
 
 /**
- * A digit of the fingering tapped, a mark in any mode, or a notehead while the page takes them (v1.10, `fingering`, by a
- * pointer that does not write): the note goes to Swift with where the digit or the head is, for the 1–5 pad, and is followed.
+ * A tap on or beside a notehead while the page takes them (`fingering`, by a pointer that does not write): the note goes
+ * to Swift with where the head is, for the 1–5 row, and is followed.
  */
-function tapOnFinger(target: Element | null, heads: boolean): boolean {
-    const digit = fingerAt(target);
-    const tapped = digit ?? (heads ? fingerNoteAt(target) : null);
+function tapOnFinger(event: MouseEvent): boolean {
+    const { x, y } = documentPoint(event);
+    const tapped = fingerNoteAt(x, y);
     if (tapped === null) {
         return false;
     }
     const place = windowPoint(tapped.element.getBoundingClientRect());
     post({ finger: tapped.id, ...place });
     const engraved = tapped.element.id;
-    followMark(tapped.element, () => (digit === null ? document.getElementById(engraved) : fingerElement(tapped.id)), place);
+    followMark(tapped.element, () => document.getElementById(engraved), place);
     return true;
 }
 
@@ -242,7 +242,7 @@ export function listenTaps(): void {
         if (phraseToolTap(event, target, barUnder(event))) {
             return;
         }
-        if (tapOnChordName(target) || tapOnMark(target) || tapOnDiffer(target) || tapOnFinger(target, false)) {
+        if (tapOnChordName(target) || tapOnMark(target) || tapOnDiffer(target)) {
             return;
         }
         // A press on a grip is the grip's, a tap on it included: it never places the playhead or selects a bar.
@@ -262,8 +262,8 @@ export function listenTaps(): void {
         if (state.mode !== "select" && tapOnTabNote(target)) {
             return;
         }
-        // A notehead while a fingering suggestion is open or the Pen is on: its note, for the pad (v1.10).
-        if (tapOnFinger(target, true)) {
+        // A notehead while the fingers' tool is on or a finger is being pinned: its note, for the 1–5 row.
+        if (tapOnFinger(event)) {
             return;
         }
         if (state.mode !== null) {

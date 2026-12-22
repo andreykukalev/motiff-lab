@@ -29,6 +29,7 @@ import { listenTurning, pageView, turn } from "./page-turning.js";
 import { concert } from "./page-concert.js";
 import { guitar } from "./page-guitar.js";
 import { fingering } from "./page-fingering.js";
+import { anchors, signFrame } from "./page-reading.js";
 import { closed } from "./page-closed.js";
 import { count } from "./page-count.js";
 import { differs } from "./page-differs.js";
@@ -48,5 +49,5 @@ installCard();
 listenHandScroll();
 listenTurning();
 
-window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, inkHidden, fingering, closed, count, differs } satisfies PageCommands;
+window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

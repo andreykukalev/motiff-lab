@@ -88,11 +88,13 @@ struct Fact: Identifiable, Equatable, Sendable {
 /// phrase's close, the character's, the harmony's), those the stream leads with under Main, and the three strongest.
 struct Understanding: Equatable, Sendable {
     /// A sign the score draws in the selected bars (facade `understand` "signs", v1.16 «Как читать эти знаки»): its kind,
-    /// music-core's one line and where it is first drawn.
+    /// music-core's one line and where it is first drawn: in words, and the tick its bar starts at, for the page to
+    /// frame it there (2.0 stage 3); no tick for a sign every line starts with.
     struct Sign: Equatable, Sendable {
         var kind: String
         var text: String
         var place: String
+        var tick: Double?
     }
 
     /// The lenses in the order the stream lists them (testing item 14): the harmony and the character, which holds the
@@ -129,7 +131,7 @@ struct Understanding: Equatable, Sendable {
         inStream = object["inStream"] as? [String] ?? []
         signs = (object["signs"] as? [[String: Any]] ?? []).compactMap { sign in
             guard let kind = sign["kind"] as? String, let text = sign["text"] as? String else { return nil }
-            return Sign(kind: kind, text: text, place: sign["where"] as? String ?? "")
+            return Sign(kind: kind, text: text, place: sign["where"] as? String ?? "", tick: (sign["tick"] as? NSNumber)?.doubleValue)
         }
         returns = (object["returns"] as? [String: Any]).flatMap(Fact.init(answer:))
         tryFirst = read(object["tryFirst"])

@@ -53,7 +53,9 @@
     "inkHidden",
     "closed",
     "count",
-    "differs"
+    "differs",
+    "anchors",
+    "signFrame"
   ],
   "events": [
     "pages",

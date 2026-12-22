@@ -7,7 +7,8 @@ import SwiftUI
 /// hides the place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check,
 /// «Спрятать снова») with, under it, which hand is hidden where the notes hold the hands apart; «Записать себя» opens
 /// the takes' panel in this one's place (PolkaTakesPanel). Those two need a place: with none they cannot act and say
-/// what to do. With a place its row under the header names it.
+/// what to do. «Помощь в чтении» opens its panel in this one's place (PolkaReadingPanel, B-22), whose rows say what
+/// they need. With a place its row under the header names it.
 struct PolkaToolsPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -55,6 +56,9 @@ struct PolkaToolsPanel: View {
                     PolkaMoreItem(title: text["polkaPiece.takes"], sign: .icon(.mic), close: {}) { open(.takes) }
                         .polkaUnavailable(waits)
                         .accessibilityIdentifier("ml-tools-takes")
+                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaMoreItem(title: text["polkaPiece.reading"], sign: .icon(.read), close: {}) { open(.reading) }
+                        .accessibilityIdentifier("ml-tools-reading")
                 }
             }
             .accessibilityIdentifier("ml-tools-panel")

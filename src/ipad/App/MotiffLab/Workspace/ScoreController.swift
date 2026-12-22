@@ -103,13 +103,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     @Published private(set) var pages = PagesInView()
     /// «Ноты крупнее»: the piece's step and the layouts it gives for the screen (ScoreLargerNotes.swift).
     let largerNotes = LargerNotesModel()
-    /// Piano fingering: the suggestion and its card, the pad (ScoreFingering.swift, v1.10).
-    let fingering = FingeringModel()
+    /// Piano fingering on the score: the suggestion, the fingers' tool and the note picked for a digit (ScoreFingering.swift).
+    let fingering = ScoreFingering()
+    /// «Помощь в чтении» on the score: the reference notes' names and the signs explained (ScoreReading.swift).
+    let reading = ScoreReading()
     /// Closed notes (v1.18 «Сначала сам», ClosedNotes.swift): which of the selection's notes are closed and what a hint put back.
     let closedNotes = ClosedNotes()
-    /// How many times the notes began to be engraved again (`engraveScore`): a suggestion engraved meanwhile is for the
-    /// notes as they were, and is not drawn (`showFingers`).
-    private(set) var notesEngravings = 0
     /// «Тональность»: the key the piece's notes show and sound in (ScoreKey.swift, v1.10).
     let keyModel = KeyViewModel()
 
@@ -218,6 +217,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         marksModel.score = self
         phraseSigns.score = self
         labelSigns.score = self
+        fingering.score = self
+        reading.follow(self)
         closedNotes.read = { [weak self] in await self?.readClosedNotes() ?? [] }
         webView.configuration.userContentController.add(MessageRelay(self), name: "score")
         webView.isOpaque = false
@@ -292,7 +293,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             webView.alpha = Landing.holdsTheNotes(piece.landing) ? 0 : 1
             selectionModel.open(piece)
             largerNotes.open()
-            fingering.open()
+            fingering.model.open()
+            reading.model.open()
             keyModel.open(piece.shownOnly ? nil : piece.own?.id)
             Task { await readKey() }
             rendered = false
@@ -427,9 +429,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             checkPicked?(bar)
         case .differBar(let bar):
             toggleDiffers(bar)
-        case let .finger(id, left, bottom, _):
-            // A digit of the fingering or a notehead (v1.10): the 1–5 pad at it (ScoreFingering.swift).
-            pickFinger(id, at: CGPoint(x: left, y: bottom))
+        case let .finger(id, _, _, _):
+            // A notehead while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
+            fingering.pick(note: id)
         default:
             if !phraseSigns.tapped(event), !labelSigns.tapped(event) { pickMarker(event) }
         }
@@ -467,7 +469,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     func notesDidChange() async {
         focusModel.forgetVersionNotes()
         // A suggestion was for the notes as they were: their ids may have changed (E-fingering-6).
-        _ = fingering.close()
+        _ = fingering.model.close()
         notesChanged?()
         await engraveScore()
     }
@@ -483,16 +485,14 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// Engraves the score again and draws it with its marks.
     func engraveScore() async {
         guard let piece else { return }
-        notesEngravings += 1
+        renders.notesEngraved()
         let id = piece.id
         let title = piece.title
         let even = DeviceSettings.shared.isOn("score.evenBars")
-        // A fingering suggestion shown is engraved with the notes, plum (ScoreFingering.swift).
-        let fingers = fingersEngraved
-        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even, fingers: fingers) }
+        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even) }
         switch engraved {
         case .success(let engraving):
-            var shown = piece.engraved(engraving, fingers: fingers)
+            var shown = piece.engraved(engraving)
             // A title that came while this was engraved (`retitle`) stays, for the engraving it asks for.
             shown.title = self.piece?.title ?? shown.title
             self.piece = shown

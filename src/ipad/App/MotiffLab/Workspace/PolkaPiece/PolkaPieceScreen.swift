@@ -34,6 +34,11 @@ struct PolkaPieceScreen: View {
         case rhythm
         case rhythmFacts
         case takes
+        /// «Помощь в чтении» (PolkaReadingPanel, B-22) and what it opens: «Знаки в тактах» (PolkaSignsPanel, B-107)
+        /// and «Подсказка пальцев» (PolkaFingeringPanel, B-92, O-01).
+        case reading
+        case signs
+        case fingering
         case sample(String)
     }
 
@@ -163,9 +168,13 @@ struct PolkaPieceScreen: View {
                     }
                 }
         } panel: { layout in
-            if let panel = framePanel { panelView(panel, layout: layout) }
+            if let open = framePanel {
+                PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: open, layout: layout, panel: $panel,
+                                 panelHeight: $panelHeight, marked: $marked, dark: colorScheme == .dark, name: askName,
+                                 pencil: turnPencil, compare: compare)
+            }
         } strip: {
-            PolkaPieceStrip(session: session, links: links, phrases: openPhrases)
+            PolkaPieceFoot(session: session, links: links, phrases: openPhrases)
         } shelf: { wide in
             PolkaPieceShelf(session: session, landscape: wide,
                             placePanel: Binding(get: { panel == .place }, set: { open in
@@ -281,7 +290,7 @@ struct PolkaPieceScreen: View {
     /// to itself.
     private func openPhrases() {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-        session.phrases.setPencil(false)
+        PolkaPencil(session).take(nil)
         panel = .phrases
     }
 
@@ -291,11 +300,11 @@ struct PolkaPieceScreen: View {
         compared = places
     }
 
-    /// The pencil in the top bar, or «Готово» in its capsule: its lens on or off; on, the open panel closes, so
-    /// nothing but the capsule and the shelf stands round the notes.
-    private func turnPencil(_ on: Bool) {
-        if on { panel = nil }
-        session.phrases.setPencil(on)
+    /// The pencil in the top bar, a tool of its capsule or its «Готово»: the pencil taken with `tool`, or put away
+    /// (nil); taken, the open panel closes, so nothing but the capsule and the shelf stands round the notes.
+    private func turnPencil(_ tool: PolkaPencilTool?) {
+        if tool != nil { panel = nil }
+        PolkaPencil(session).take(tool)
     }
 
     private func enterOwnTempo() {
@@ -311,49 +320,6 @@ struct PolkaPieceScreen: View {
     /// from the bottom; in landscape it is the shelf's popover.
     private var framePanel: Panel? {
         panel == .place && landscape != false ? nil : panel
-    }
-
-    @ViewBuilder private func panelView(_ open: Panel, layout: PolkaPiecePanelLayout) -> some View {
-        switch open {
-        case .place:
-            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.place.panel"], icon: nil, text: text,
-                                close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaPlacePanel(session: session, popover: false, name: askName) { self.panel = .metronome }
-            }
-        case .tools:
-            PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) { open in
-                if open == .takes { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
-                panel = open
-            }
-        case .metronome:
-            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, text: text,
-                                close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaMetronomePanel(text: text)
-            }
-        case .phrases:
-            PolkaPhrasesPanelHost(session: session, selection: session.score.selectionModel, layout: layout, marked: $marked,
-                                  dark: colorScheme == .dark, name: askName, pencil: { turnPencil(true) }, show: compare,
-                                  close: { panel = nil }, resize: { panelHeight = $0 })
-        case .rhythm:
-            PolkaRhythmPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) {
-                panel = .rhythmFacts
-            }
-        case .rhythmFacts:
-            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.rhythm.facts.title"], icon: .rhythm,
-                                place: session.score.selectionModel.selection.map { session.panelPlace($0) }, text: text,
-                                close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaRhythmFacts(findings: session.tools.findings, selection: session.score.selectionModel, soundWaits: session.soundWaits,
-                                 text: text)
-            }
-        case .takes:
-            PolkaTakesPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
-        case .sample(let title):
-            PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
-                                close: { panel = nil }, resize: { panelHeight = $0 }) {
-                EmptyView()
-            }
-            .onAppear { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
-        }
     }
 
     /// The iPad turned (or the screen first laid out): the page gets the view for the new shape; the notes keep their

@@ -31,7 +31,12 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   it to its box in rows, never larger than a staff space; `legendSvg` writes it. Test: `chord-legend`.
 - `score-geometry.ts`: `ScoreGeometry` places the pages read on screen and puts their bars in time (bars, systems,
   notes, `runs`, `band`, `bracket`, `barNear`, `edgeNear`, `playhead`, `tickAt`, `ring`, `barFrames`), `placeInBar`,
-  `tickInBar`, `bookmarkLevels`, `BRACKET_LIFT`, `BAND_PADDING`. Tests: `score-geometry`, `playhead-*`, `scrub-notes`.
+  `tickInBar`, `BRACKET_LIFT`, `BAND_PADDING`; a note has its notehead's box, the room right of it and its stem's end.
+  Tests: `score-geometry`, `playhead-*`, `scrub-notes`.
+- `bookmark-levels.ts`: `bookmarkLevels`, the levels overlapping bookmarks stack on. Test: `score-bookmarks`.
+- `head-marks.ts`: `placeHeadMarks` (where the marks at noteheads stand, pure, from the geometry: the musician's own
+  digit beside its notehead or beyond the note by `OwnDigitRule`, a chord's digits a column; the app's digits and
+  names clear of the staff and the bar's notes, a row beyond an own digit there), `nearestHead`. Test: `head-marks`.
 
 ## Turning the pages
 

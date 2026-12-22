@@ -9,7 +9,7 @@ import UIKit
 /// only the step, a turn of the iPad or new notes change it. Notes shown over the piece open on a screen of their own,
 /// whose model has no step: they keep the A4 pages (lead decision 27). The pencil's marks need nothing: each is kept
 /// against its bar (the lead's decision 1). The notes in another key (v1.10, `KeyViewModel`) are laid out the same way,
-/// each layout kept by its options and semitones, and the suggested fingers shown (v1.10 fingering).
+/// each layout kept by its options and semitones.
 @MainActor
 final class LargerNotesModel: ObservableObject {
     /// The piece's step as music-core last answered it; nil on notes only shown over the piece, and before it is read.
@@ -22,15 +22,13 @@ final class LargerNotesModel: ObservableObject {
     private(set) var layout = 0
     /// Where the pages land once a new layout shows, kept from the page in view as the layout changed (E-score-17).
     var landing: Double?
-    /// The layouts made, by their options, semitones and the suggested fingers they show (`Self.made`), the newest last;
+    /// The layouts made, by their options and semitones (`Self.made`), the newest last;
     /// `kept` of them: a step in both orientations and the one before. Those that could not be laid out are not tried
     /// again (`failed`, kept alike) until the notes change.
     private var made: [(key: String, engraving: Engraving)] = []
     private var failed: Set<String> = []
     /// How many times the layouts were forgotten: one made for notes that changed meanwhile is not kept.
     private var forgotten = 0
-    /// The suggested fingers the pages shown carry (`showing`): a suggestion that shows the same needs no render.
-    private(set) var shownFingers: [FingerPick] = []
     private static let kept = 4
     private var layouts = 0
     /// The piece whose step was read.
@@ -117,24 +115,22 @@ final class LargerNotesModel: ObservableObject {
         return Engraver.larger(percent: answer.percent, page: page, evenBars: evenBars)
     }
 
-    /// Whether `options` could not be laid out, for the notes `semitones` from the written ones with the suggested
-    /// `fingers`, since the notes last changed.
-    func hasFailed(_ options: String, semitones: Int = 0, fingers: [FingerPick] = []) -> Bool {
-        failed.contains(Self.made(options, semitones, fingers: fingers))
+    /// Whether `options` could not be laid out, for the notes `semitones` from the written ones, since the notes last
+    /// changed.
+    func hasFailed(_ options: String, semitones: Int = 0) -> Bool {
+        failed.contains(Self.made(options, semitones))
     }
 
-    /// The layout for `options` of the notes `semitones` from the written ones with a fingering suggestion's `fingers`
-    /// (v1.10; the piece's own, `OpenPiece.fingers`, by default), made once on the core's thread and kept by all three, so
-    /// a way shown again is not engraved again; a failure is kept too, by the same. Neither is kept when the layouts were
-    /// forgotten meanwhile (the notes changed while it was made).
-    func engraving(_ options: String, of piece: OpenPiece, semitones: Int = 0, fingers: [FingerPick]? = nil) async -> Result<Engraving, EngraveError> {
-        let fingers = fingers ?? piece.fingers
-        let key = Self.made(options, semitones, fingers: fingers)
+    /// The layout for `options` of the notes `semitones` from the written ones, made once on the core's thread and kept
+    /// by both; a failure is kept too, by the same. Neither is kept when the layouts were forgotten meanwhile (the notes
+    /// changed while it was made).
+    func engraving(_ options: String, of piece: OpenPiece, semitones: Int = 0) async -> Result<Engraving, EngraveError> {
+        let key = Self.made(options, semitones)
         if let kept = made.first(where: { $0.key == key }) { return .success(kept.engraving) }
         let id = piece.id
         let title = piece.title
         let since = forgotten
-        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, options: options, semitones: semitones, fingers: fingers) }
+        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, options: options, semitones: semitones) }
         guard forgotten == since else { return engraved }
         switch engraved {
         case .success(let engraving): keep(key, engraving)
@@ -143,11 +139,9 @@ final class LargerNotesModel: ObservableObject {
         return engraved
     }
 
-    /// What a layout is kept by: its options, the semitones where the notes are moved, and the suggested fingers it shows
-    /// where there are any.
-    static func made(_ options: String, _ semitones: Int, fingers: [FingerPick] = []) -> String {
-        let moved = semitones == 0 ? options : "\(semitones) \(options)"
-        return fingers.isEmpty ? moved : moved + " " + fingers.map { "\($0.noteId)=\($0.finger)" }.joined(separator: ",")
+    /// What a layout is kept by: its options, and the semitones where the notes are moved.
+    static func made(_ options: String, _ semitones: Int) -> String {
+        semitones == 0 ? options : "\(semitones) \(options)"
     }
 
     private func keep(_ key: String, _ engraving: Engraving) {
@@ -157,12 +151,10 @@ final class LargerNotesModel: ObservableObject {
     }
 
     /// What a render shows: `engraving`, laid out with `options` for the screen, or the A4 pages for nil, of the notes
-    /// `semitones` from the written ones, with the suggested `fingers` it carries (v1.10); `changed` when it is another
-    /// layout or key than the one shown before.
-    func showing(_ options: String?, _ engraving: Engraving, semitones: Int = 0, fingers: [FingerPick] = []) -> ShownPages {
+    /// `semitones` from the written ones; `changed` when it is another layout or key than the one shown before.
+    func showing(_ options: String?, _ engraving: Engraving, semitones: Int = 0) -> ShownPages {
         let changed = options != shown || semitones != shownSemitones
         shownSemitones = semitones
-        shownFingers = fingers
         if options != shown {
             shown = options
             if options != nil { layouts += 1 }
@@ -223,7 +215,7 @@ extension ScoreController {
     private func layOutAgain() async {
         guard shown, let piece else { return }
         let wanted = largerNotes.options(page: screenPage, evenBars: DeviceSettings.shared.isOn("score.evenBars"))
-        guard wanted != largerNotes.shown, !(wanted.map { largerNotes.hasFailed($0, semitones: keyModel.shown, fingers: fingersEngraved) } ?? false) else { return }
+        guard wanted != largerNotes.shown, !(wanted.map { largerNotes.hasFailed($0, semitones: keyModel.shown) } ?? false) else { return }
         largerNotes.landing = await firstTick(onPage: pages.first)
         guard self.piece?.id == piece.id else { return }
         scheduleRender(layoutOnly: true)
@@ -233,50 +225,49 @@ extension ScoreController {
     func pagesToShow(_ piece: OpenPiece) async -> ShownPages {
         await largerNotes.read(piece)
         let even = DeviceSettings.shared.isOn("score.evenBars")
-        return await notesPages(piece, evenBars: even, semitones: keyModel.shown, fingers: fingersEngraved)
+        return await notesPages(piece, evenBars: even, semitones: keyModel.shown)
     }
 
     /// The piano's notes: the layout for the screen at the piece's step, else the A4 pages. It waits for a layout being
     /// made, and lays out the newest step and shape once that is done, so steps pressed quickly show only the last
     /// (E-score-18); one that cannot be made shows the A4 pages, once. In another key (`semitones`, v1.10) the
-    /// notes moved, laid out alike; with a fingering suggestion's `fingers` (v1.10), each layout engraved with them.
-    private func notesPages(_ piece: OpenPiece, evenBars even: Bool, semitones: Int, fingers: [FingerPick]) async -> ShownPages {
+    /// notes moved, laid out alike.
+    private func notesPages(_ piece: OpenPiece, evenBars even: Bool, semitones: Int) async -> ShownPages {
         var wanted = largerNotes.options(page: screenPage, evenBars: even)
-        while let options = wanted, !largerNotes.hasFailed(options, semitones: semitones, fingers: fingers) {
-            let made = await largerNotes.engraving(options, of: piece, semitones: semitones, fingers: fingers)
+        while let options = wanted, !largerNotes.hasFailed(options, semitones: semitones) {
+            let made = await largerNotes.engraving(options, of: piece, semitones: semitones)
             wanted = largerNotes.options(page: screenPage, evenBars: even)
             guard wanted == options else { continue }
             switch made {
-            case .success(let engraving): return largerNotes.showing(options, engraving, semitones: semitones, fingers: fingers)
+            case .success(let engraving): return largerNotes.showing(options, engraving, semitones: semitones)
             case .failure:
                 wanted = nil
             }
         }
-        return semitones == 0 ? await a4Pages(piece, evenBars: even, fingers: fingers) : await movedA4Pages(piece, evenBars: even, semitones: semitones, fingers: fingers)
+        return semitones == 0 ? await a4Pages(piece, evenBars: even) : await movedA4Pages(piece, evenBars: even, semitones: semitones)
     }
 
     /// The A4 pages of the notes in another key (v1.10), made and kept as a layout; one that cannot be made shows the
     /// written notes, once (E-key-8).
-    private func movedA4Pages(_ piece: OpenPiece, evenBars: Bool, semitones: Int, fingers: [FingerPick]) async -> ShownPages {
+    private func movedA4Pages(_ piece: OpenPiece, evenBars: Bool, semitones: Int) async -> ShownPages {
         let options = Engraver.a4(evenBars: evenBars)
-        if !largerNotes.hasFailed(options, semitones: semitones, fingers: fingers) {
-            switch await largerNotes.engraving(options, of: piece, semitones: semitones, fingers: fingers) {
-            case .success(let moved): return largerNotes.showing(nil, moved, semitones: semitones, fingers: fingers)
+        if !largerNotes.hasFailed(options, semitones: semitones) {
+            switch await largerNotes.engraving(options, of: piece, semitones: semitones) {
+            case .success(let moved): return largerNotes.showing(nil, moved, semitones: semitones)
             case .failure: break
             }
         }
-        return await a4Pages(piece, evenBars: evenBars, fingers: fingers)
+        return await a4Pages(piece, evenBars: evenBars)
     }
 
-    /// The A4 pages: the piece's own where they carry the suggested `fingers` (`OpenPiece.fingers`), else made now (or
-    /// kept) with them, as when it opened laid out for the screen (`OpenPiece.layout`); one that cannot be made shows the
-    /// piece's own pages.
-    private func a4Pages(_ piece: OpenPiece, evenBars: Bool, fingers: [FingerPick]) async -> ShownPages {
+    /// The A4 pages: the piece's own, else made now (or kept) when it opened laid out for the screen
+    /// (`OpenPiece.layout`); one that cannot be made shows the piece's own pages.
+    private func a4Pages(_ piece: OpenPiece, evenBars: Bool) async -> ShownPages {
         let opened = Engraving(pages: piece.pages, timemap: piece.timemap)
-        guard piece.layout != nil || piece.fingers != fingers else { return largerNotes.showing(nil, opened, fingers: fingers) }
-        switch await largerNotes.engraving(Engraver.a4(evenBars: evenBars), of: piece, fingers: fingers) {
-        case .success(let a4): return largerNotes.showing(nil, a4, fingers: fingers)
-        case .failure: return largerNotes.showing(piece.layout, opened, fingers: piece.fingers)
+        guard piece.layout != nil else { return largerNotes.showing(nil, opened) }
+        switch await largerNotes.engraving(Engraver.a4(evenBars: evenBars), of: piece) {
+        case .success(let a4): return largerNotes.showing(nil, a4)
+        case .failure: return largerNotes.showing(piece.layout, opened)
         }
     }
 }
