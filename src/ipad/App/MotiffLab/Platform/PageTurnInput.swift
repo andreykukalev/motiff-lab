@@ -51,6 +51,17 @@ final class PageTurnKey {
     }
 }
 
+/// What a page-turn key or pedal does on the notes (behavior.md, «Педаль и клавиатура», 4.2.3): in «Крупно» it goes
+/// to the next or the previous place, however the pages turn; outside it, it turns the page in «По страницам»; in
+/// «Лентой» the keys are not the notes' (nil).
+enum PageKeyUse: Equatable {
+    case turn, place
+
+    static func of(turnsPages: Bool, focused: Bool) -> PageKeyUse? {
+        focused ? .place : turnsPages ? .turn : nil
+    }
+}
+
 /// The gestures over the pages' view that turn them: where the view has no row of its own a finger moves (the PDF; on the
 /// notes the finger moves the row of pages itself, ipad-page/page-turning.ts, v1.7.1), a swipe left or right by what
 /// scrolls the pages (`follow`: the same pointers and fingers as the scroll view's pan, so a stroke of the pen never

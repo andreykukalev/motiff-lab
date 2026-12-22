@@ -133,9 +133,10 @@ fields, and a guitar version sounds as itself. Set by `PolkaRhythmModel.soundAlo
 
 `PlayerSound.chords` (2.0 stage 3, «Аккорды по кругу»): the stretch whose chords sound in place of the notes (`playback`
 with "of": "chords"), set by `PolkaChordRound`; no hand is asked of it, and with `rhythm` on too the chords sound.
-`PlayerSound.ownNotes`: neither of the two, the piece's own notes. `HeardWhole.swift`: whether a place's notes sounded
+`PlayerSound.whole`: the piece whole, equal to the sound it starts with in the key shown (no hand alone, rhythm,
+chords or guitar). `HeardWhole.swift`: whether a place's notes sounded
 from its start to its end, told from the player's reports (a pause, a jump or another place ends the pass), for the work
-trace's step «listen» (`PolkaWorkTrace`, only while `ownNotes`). Tests: `GuitarViewTests`, `PolkaChordRoundTests`,
+trace's step «listen» (`PolkaWorkTrace.listens`: only while it plays `whole` and not `hearingAlone`). Tests: `GuitarViewTests`, `PolkaChordRoundTests`,
 `PolkaWorkTraceTests`.
 
 `Player.instrument`: the one switch of sound. The guitar view sets it to `.guitar` while it shows a guitar version and

@@ -13,6 +13,8 @@ struct PolkaRhythmFacts: View {
     @ObservedObject var selection: SelectionModel
     /// Why the sound cannot act yet (it loads, or could not); nil when it can.
     let soundWaits: String?
+    /// The beat the piece's pickup starts on, for the bars a figure goes by (`barsList`); nil with no pickup.
+    let pickupBeat: Int?
     let text: UIText
 
     var body: some View {
@@ -49,8 +51,9 @@ struct PolkaRhythmFacts: View {
         .accessibilityIdentifier("ml-rhythm-facts")
     }
 
-    /// A figure the place repeats: its number, its note signs, and the bars that go by it; VoiceOver hears the figure in
-    /// words («четверть–восьмая–восьмая»), never the signs. It shows and sounds the first of its bars.
+    /// A figure the place repeats: its number, its note signs, and the bars that go by it in numerals («1., 3., 5–8»,
+    /// kit «Такты числами»); VoiceOver hears the figure in words («четверть–восьмая–восьмая»), never the signs, and
+    /// the bars in music-core's words («такты 1, 3, 5–8»). It shows and sounds the first of its bars.
     @ViewBuilder
     private func patternRow(_ number: Int, _ pattern: RhythmPlaceAnswer.Pattern) -> some View {
         if let first = pattern.places.first {
@@ -62,7 +65,7 @@ struct PolkaRhythmFacts: View {
                             Text(figure).polkaText(PolkaType.musicInline).foregroundStyle(PolkaColor.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        Text(pattern.label).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                        Text(barsList(pattern.bars, pickupBeat: pickupBeat)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }

@@ -41,9 +41,10 @@ struct PieceCore: Sendable {
     }
 
     /// `playback.chords`: the bars of `stretch` with the chord each sounds in «Аккорды по кругу» (2.0 stage 3), the chords
-    /// named in `language`.
-    func chords(_ stretch: Range<Double>, language: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<ChordRoundAnswer> {
-        await typed("playback.chords", facadeRequest(["span": ChordRoundAnswer.span(stretch), "language": language]))
+    /// of the key shown (`semitones` from the written notes) named in `language`.
+    func chords(_ stretch: Range<Double>, semitones: Int, language: String,
+                isolation: isolated (any Actor)? = #isolation) async -> Answer<ChordRoundAnswer> {
+        await typed("playback.chords", facadeRequest(ChordRoundAnswer.fields(stretch, semitones: semitones, language: language)))
     }
 
     /// `metronome.clicks`, on piece 0: a bar of the request's "beats" beats of the metronome's click pattern, for the

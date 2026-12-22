@@ -18,6 +18,8 @@ final class PolkaPieceTools {
     private let piece: OpenPiece
     private let score: ScoreController
     private let player: Player
+    /// «Повтор» held on while «Крупно» is open, and the musician's own to put back (PolkaLargeRepeat).
+    private var largeRepeat = PolkaLargeRepeat()
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece, score: ScoreController, player: Player, text: UIText) {
@@ -36,8 +38,10 @@ final class PolkaPieceTools {
     /// the sound's cursor was dragged on the lanes, `stopNotes` and `playPlace` for a take (the notes' sound stops
     /// while one is recorded or heard; «Сравнить со звуком нот»). The hidden notes follow the place and sight-reading;
     /// the takes follow the place and stop when the notes play; the chords' round follows what sounds and leaves the
-    /// notes while they are hidden; the trace follows the sound.
-    func wire(cursorMoved: @escaping @MainActor () -> Void, stopNotes: @escaping () -> Void, playPlace: @escaping () -> Void) {
+    /// notes while they are hidden; the trace follows the sound. «Крупно» is told to the session too (`large`: it
+    /// opened), and the page keys and pedals pressed in it (`stepPlace`, +1 or -1: behavior.md, 4.2.3).
+    func wire(cursorMoved: @escaping @MainActor () -> Void, stopNotes: @escaping () -> Void, playPlace: @escaping () -> Void,
+              large: @escaping @MainActor () -> Void, stepPlace: @escaping @MainActor (Int) -> Void) {
         rhythm.wire(moved: cursorMoved)
         findings.wire()
         hiding.wire(piece: piece)
@@ -59,6 +63,17 @@ final class PolkaPieceTools {
             }
             .store(in: &following)
         trace.wire()
+        score.focusModel.placeKeys = stepPlace
+        rhythm.$open.removeDuplicates().filter { $0 }.sink { _ in large() }.store(in: &following)
+        // «Крупно» opened or closed, or «Повтор» pressed: looked at once the model and the player have their new values.
+        rhythm.$open.removeDuplicates().combineLatest(player.$cycle.removeDuplicates())
+            .sink { [weak self] _ in Task { [weak self] in self?.holdRepeat() } }.store(in: &following)
+    }
+
+    /// In «Крупно» the place always repeats (brief 4.4.10): «Повтор» goes on as it opens and stays on while it is
+    /// open, and is the musician's own again as it closes. Changes the player's repeat.
+    private func holdRepeat() {
+        if largeRepeat.toggles(open: rhythm.open, cycle: player.cycle) { player.apply(.cycle) }
     }
 
     /// Another view covers the notes (a recording of the piece): hidden notes show again (brief 4.9.1), a take stops

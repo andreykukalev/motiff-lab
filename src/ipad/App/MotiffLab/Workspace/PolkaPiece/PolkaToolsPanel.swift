@@ -14,6 +14,8 @@ struct PolkaToolsPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var hiding: PolkaHiddenNotes
+    /// The chords of what sounds: «Аккорды по кругу» is not offered where none could be named (brief 4.4.15).
+    @ObservedObject var chords: PolkaChordRound
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
     let resize: (PolkaPanelHeight) -> Void
@@ -25,6 +27,7 @@ struct PolkaToolsPanel: View {
         self.session = session
         selection = session.score.selectionModel
         hiding = session.tools.hiding
+        chords = session.tools.chords
         self.layout = layout
         self.close = close
         self.resize = resize
@@ -59,7 +62,7 @@ struct PolkaToolsPanel: View {
                         .accessibilityIdentifier("ml-tools-takes")
                     PolkaRule(colour: PolkaColor.hair)
                     PolkaMoreItem(title: text["polkaPiece.chords"], sign: .icon(.loop), close: {}) { open(.chords) }
-                        .polkaUnavailable(waits)
+                        .polkaUnavailable(waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil))
                         .accessibilityIdentifier("ml-tools-chords")
                     PolkaRule(colour: PolkaColor.hair)
                     PolkaMoreItem(title: text["polkaPiece.reading"], sign: .icon(.read), close: {}) { open(.reading) }
@@ -105,13 +108,20 @@ struct PolkaToolsPanel: View {
     }
 }
 
+extension PolkaPanelPlace {
+    /// A place by its name (`PlaceName`), with its bars in words for VoiceOver: an own phrase is «Фраза 2, такты 5–8»,
+    /// any other place, whose bars are its name, «такты 10–13».
+    init(_ words: PlaceName, spokenBars: String) {
+        self.init(name: words.name, handwritten: words.own, bars: words.bars, spoken: words.own ? nil : spokenBars,
+                  barsSpoken: words.own ? spokenBars : nil)
+    }
+}
+
 extension PolkaPieceSession {
     /// The chosen place as a panel's row names it (canvas O-03, B-06, T-01): the musician's own phrase or part in their
     /// hand, «Фраза 2», «Часть 2б», with its bars; any other place by its bars alone, said to VoiceOver in words.
     func panelPlace(_ chosen: ScoreSelection) -> PolkaPanelPlace {
-        let words = phrases.words(of: chosen, titled: false)
-        return PolkaPanelPlace(name: words.name, handwritten: words.own, bars: words.bars,
-                               spoken: words.own ? nil : placeWords.spoken(chosen.firstBar, chosen.lastBar))
+        PolkaPanelPlace(phrases.words(of: chosen, titled: false), spokenBars: placeWords.spoken(chosen.firstBar, chosen.lastBar))
     }
 
     /// «Фраза 2» or «Часть 2б» for a place that is the musician's own phrase or part; nil for any other.

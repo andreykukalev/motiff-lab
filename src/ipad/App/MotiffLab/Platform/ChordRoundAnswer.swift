@@ -31,6 +31,12 @@ struct ChordRoundAnswer: Decodable, Equatable, Sendable {
     /// Whether any bar's chord sounds: without one the round is not offered.
     let sounds: Bool
 
+    /// `playback.chords`' fields: the stretch, the key shown (`semitones` from the written notes, so the chords are
+    /// named in the key the notes are shown and sound in) and the language of the names.
+    static func fields(_ stretch: Range<Double>, semitones: Int, language: String) -> [String: Any] {
+        KeyChoice.fields(["span": span(stretch), "language": language], moved: semitones)
+    }
+
     /// A stretch as the call's and `playback`'s "span" take it, in whole ticks.
     static func span(_ stretch: Range<Double>) -> [String: Int] {
         ["onset": Int(stretch.lowerBound), "end": Int(stretch.upperBound)]

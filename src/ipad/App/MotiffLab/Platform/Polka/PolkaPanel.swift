@@ -11,8 +11,15 @@ struct PolkaPanelPlace: Equatable {
     let bars: String
     /// What VoiceOver says of the place where its name is numerals alone («такты 10–13» for «10–13»); nil: the name.
     var spoken: String?
+    /// What VoiceOver says of `bars`, which are numerals («такты 5–8» for «5–8», «с затакта по такт 39»).
+    var barsSpoken: String?
     var note: String?
     var swatch = true
+
+    /// The row as VoiceOver says it: the name, the bars in words and the footnote; never the numerals read as numbers.
+    var said: String {
+        [spoken ?? name, barsSpoken ?? bars, note ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
 }
 
 /// A panel (kit rules, «Компоненты и состояния» and «Области»): `ground` under a `paper` header 60 high with its title in
@@ -22,6 +29,8 @@ struct PolkaPanelPlace: Equatable {
 /// Its width and height are the screen's to set; one panel at a time is the screen's rule too.
 struct PolkaPanel<Content: View, Accessory: View, Footer: View>: View {
     let title: String
+    /// The title as VoiceOver says it where it writes bars in numerals; nil: the title.
+    let titleSpoken: String?
     let icon: PolkaIconName?
     let place: PolkaPanelPlace?
     /// The side the panel meets the notes on: `.leading` on the right of the screen, `.top` from the bottom.
@@ -31,9 +40,10 @@ struct PolkaPanel<Content: View, Accessory: View, Footer: View>: View {
     let content: Content
     let footer: Footer
 
-    init(title: String, icon: PolkaIconName? = nil, place: PolkaPanelPlace? = nil, edge: Edge = .leading, close: PolkaAction,
+    init(title: String, titleSpoken: String? = nil, icon: PolkaIconName? = nil, place: PolkaPanelPlace? = nil, edge: Edge = .leading, close: PolkaAction,
          @ViewBuilder accessory: () -> Accessory, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
         self.title = title
+        self.titleSpoken = titleSpoken
         self.icon = icon
         self.place = place
         self.edge = edge
@@ -61,7 +71,7 @@ struct PolkaPanel<Content: View, Accessory: View, Footer: View>: View {
                        height: edge == .top ? PolkaMeasure.controlBorderWidth : nil)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(title)
+        .accessibilityLabel(titleSpoken ?? title)
     }
 
     private var header: some View {
@@ -72,6 +82,7 @@ struct PolkaPanel<Content: View, Accessory: View, Footer: View>: View {
                     .foregroundStyle(PolkaColor.ink)
             }
             Text(title).polkaText(PolkaType.titlePanel).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                .accessibilityLabel(titleSpoken ?? title)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             accessory
@@ -125,7 +136,7 @@ struct PolkaPanelPlaceRow: View {
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule() }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([place.spoken ?? place.name, place.bars, place.note ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel(place.said)
     }
 }
 

@@ -7,7 +7,7 @@ import XCTest
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
 /// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel. With a
 /// place, the shelf's items act once the sound has loaded (B-62 to B-65, C-04, C-05: «Повтор», the arrows that say «Своих фраз нет»
-/// without an own phrase, the place's panel with «Такт до места» and «Добавить такт N» with «Убрать такт N», the tempo's popover), the overview strip scrolls the notes and leaves the place and the cursor (C-07), the one cursor follows a new place and «Вернуть» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
+/// without an own phrase, the place's panel with «+1 перед местом» and «+1 после места» with «Убрать такт N», the tempo's popover), the overview strip scrolls the notes and leaves the place and the cursor (C-07), the one cursor follows a new place and «Вернуть» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
 /// its exit slider is slid to its end (D-01…D-03; a tap or a drag halfway does not leave) and «Что делает касание» opens over the piece (B-70);
 /// portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR).
 @MainActor
@@ -63,7 +63,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Слушать место"), "Play of the place chosen", timeout: 6)
         // The place's items act once the sound has loaded.
         try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор» once the sound has loaded", timeout: 30)
-        XCTAssertFalse(walk.element("Такт до места").exists, "the place's switches live in its panel, not on the shelf")
+        XCTAssertFalse(walk.element("+1 перед местом").exists, "the place's switches live in its panel, not on the shelf")
         // The arrows are always on the shelf (Andrei's answer 2 of 21.12): with no own phrases a press says so.
         // Dimmed, the arrow's name says why (kit rules of 22.12, B-01).
         try walk.need(walk.button("Предыдущая фраза. Своих фраз нет"), "the arrow to the phrase before")
@@ -140,35 +140,35 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.until("the sound paused") { !$0.on("playing") }
     }
 
-    /// «Такт до места» in the place's panel (C-04, brief 4.4.3), checked in the app's state (the probe's `sounds`, what the player sounds): on,
+    /// «+1 перед местом» in the place's panel (C-04, brief 4.4.3), checked in the app's state (the probe's `sounds`, what the player sounds): on,
     /// the switch is chosen, what sounds starts before the place and ends with it, and the place stays as it was; off
     /// again, what sounds is the place alone, as the rest of the walk plays it. The switch is a toggle to VoiceOver, so it
     /// is found whatever its kind. The walk's place is no bar of the piece's start, so the switch must act here.
     private func leadBar(_ walk: Walk) throws {
-        let lead = walk.element("Такт до места")
+        let lead = walk.element("+1 перед местом")
         let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
         guard let place = chosen.span("sel") else { return }
         guard lead.isEnabled else {
-            XCTFail("«Такт до места» cannot act on the walk's place \(place) (the piece's first bar?): its step is not walked")
+            XCTFail("«+1 перед местом» cannot act on the walk's place \(place) (the piece's first bar?): its step is not walked")
             return
         }
-        try walk.press(lead, "«Такт до места» on")
+        try walk.press(lead, "«+1 перед местом» on")
         try walk.until("what sounds starts a bar before the place and ends with it, the place as it was") { probe in
             guard let sounds = probe.span("sounds") else { return false }
             return probe.span("sel") == place && sounds.lowerBound < place.lowerBound && sounds.upperBound == place.upperBound
         }
-        try walk.see("«Такт до места» chosen") { lead.isSelected || lead.value as? String == "1" }
-        try walk.press(lead, "«Такт до места» off")
+        try walk.see("«+1 перед местом» chosen") { lead.isSelected || lead.value as? String == "1" }
+        try walk.press(lead, "«+1 перед местом» off")
         try walk.until("the place alone sounds again") { $0.span("sounds") == place && $0.span("sel") == place }
-        try walk.see("«Такт до места» off") { !lead.isSelected && lead.value as? String != "1" }
+        try walk.see("«+1 перед местом» off") { !lead.isSelected && lead.value as? String != "1" }
     }
 
-    /// «Добавить такт N» in the place's panel (C-05, brief 4.3.13): the place one bar longer at its end, told with «Убрать такт N», which takes
+    /// «+1 после места» in the place's panel (C-05, brief 4.3.13): the place one bar longer at its end, told with «Убрать такт N», which takes
     /// the bar back.
     private func addBar(_ walk: Walk, _ name: String) throws {
         let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
         guard let place = chosen.span("sel") else { return }
-        try walk.press(walk.button(beginning: "Добавить такт"), "«Добавить такт N»")
+        try walk.press(walk.button(beginning: "+1 после места"), "«+1 после места»")
         // The notice stays the kit's 4 s: its «Убрать такт N» is looked for and pressed first, the probe asked after (as
         // #1050 for the segments). Run 50307224336 asked the probe first and the place stayed a bar longer. The notice's
         // «Убрать такт N» is only offered for a place a bar longer (Notice.made), so finding it shows the bar was added.
@@ -185,7 +185,7 @@ final class PolkaPieceUITests: XCTestCase {
         // The picture of the notice comes from a second bar, left added: a shot taken before the press above outlasted
         // the notice's 4 s on the screenshots run 50320352373. The steps after this one read the place afresh.
         guard walk.pictures else { return }
-        try walk.press(walk.button(beginning: "Добавить такт"), "«Добавить такт N» for the picture")
+        try walk.press(walk.button(beginning: "+1 после места"), "«+1 после места» for the picture")
         try walk.need(walk.button(beginning: "Убрать такт"), "the notice with «Убрать такт N»")
         walk.shot(name + "-added", settle: 0)
     }

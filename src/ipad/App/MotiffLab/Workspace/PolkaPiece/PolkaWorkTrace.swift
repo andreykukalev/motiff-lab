@@ -176,11 +176,11 @@ final class PolkaWorkTrace: ObservableObject {
     // MARK: - The sound and the page
 
     /// The player's report: as the place's own notes come to its end from its start, the path memory keeps «listen»
-    /// there, once a place each visit; not for a view only shown over the piece, nor while the chords or the rhythm
-    /// without pitch sound in the notes' place (`PlayerSound.ownNotes`). Changes the piece's path memory.
+    /// there, once a place each visit; not for a view only shown over the piece, nor while anything but the piece
+    /// whole sounds (`listens`). Changes the piece's path memory.
     private func soundMoved(to tick: Double) {
         let place = score.selectionModel.selection.map { $0.onset..<$0.end }
-        let own = player.state == .playing && player.sound.ownNotes
+        let own = Self.listens(playing: player.state == .playing, sound: player.sound, alone: player.hearingAlone)
         guard hearing.heard(tick, playing: own, place: place), let place, !piece.shownOnly, kept.insert(place).inserted else { return }
         let core = PieceCore(piece: piece.id)
         let now = ISO8601DateFormatter().string(from: Date())
@@ -189,6 +189,13 @@ final class PolkaWorkTrace: ObservableObject {
             _ = await core.keepPathStep(place, door: "listen", now: now, language: language)
             await self?.read()
         }
+    }
+
+    /// Whether what sounds is the musician listening to the piece: it plays, whole (`PlayerSound.whole`: never one
+    /// hand alone, the rhythm without pitch, the chords' round or the guitar's version), and not notes heard on their
+    /// own in the place's stead (a rhythm finding's bars, a scale: `Player.hearingAlone`).
+    nonisolated static func listens(playing: Bool, sound: PlayerSound, alone: Bool) -> Bool {
+        playing && !alone && sound.whole
     }
 
     /// Tells the page the stretches to draw a line under (ipad-page/page-trace.ts), none while the trace is put away.

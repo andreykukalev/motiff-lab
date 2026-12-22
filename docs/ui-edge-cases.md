@@ -2818,6 +2818,20 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-8` · «Счёт над нотами» while sight-reading or in «Крупно» · the count is not drawn there (the pages' layer;
   the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
   `page-count.test.mjs`
+- `E-large-9` · «Повтор» in «Крупно», where the place always repeats (brief 4.4.10) · it goes on as «Крупно» opens
+  and is the musician's own again as it closes; the shelf's «Повтор» stands on there and says «В «Крупно» место
+  повторяется всегда» · a control whose action cannot work is unavailable and says why · review of #1080 ·
+  `PolkaRhythmTests.testTheLargePlaceRepeatsWhateverRepeatWas`
+- `E-large-10` · The round Play of a finding touched again while music-core still answers the first touch, or the
+  place changed meanwhile · one start only; the bars of a place that is no longer chosen do not sound · a second tap
+  during a running action is ignored · review of #1080
+- `E-large-11` · The pencil's lens on as «Крупно» opens · the lens goes: «Крупно» takes no pencil (brief 4.4.10) ·
+  as the pen (`ExpandRules.opens`) · review of #1080
+- `E-large-12` · A page key or pedal in «Крупно» · the next or the previous place, as the shelf's arrows, however the
+  pages turn (behavior.md, 4.2.3) · `PolkaRhythmTests.testThePedalGoesFromPlaceToPlaceInLarge`
+- `E-large-13` · The sound comes to a row of the two hands' strip that is not wholly in view · the strip scrolls that
+  row to its top; a row the musician scrolled away from is not pulled back until the sound comes to another ·
+  brief 4.4.13 · `roll-rhythm.test.mjs`
 
 ## «Помощь в чтении» and the fingers, of 2.0 «Полка» (stage 3 PR 4 of 22 December)
 
@@ -2826,7 +2840,7 @@ canvas B-22, B-107, B-92, O-01, B-93. Built by the plan's recommendations for qu
 are pending; each is listed in the pull request.
 
 - `E-reading-1` · «Помощь в чтении» with no place chosen · its switch and rows cannot act and say what to do («Сначала
-  выберите место…»); «Свои цифры пальцев» needs no place · rule 19's missing context · none (layout)
+  выберите место…») · rule 19's missing context · none (layout)
 - `E-reading-2` · The place changes while «Подписи опорных нот» is on · the names are read for the new place (an answer
   for the old one is left) and drawn there; the place cleared, they go and the switch stays on for the next place ·
   brief 4.5.8 · none (`ReadingHelpModel.answered`, by review)
@@ -2880,9 +2894,27 @@ are pending; each is listed in the pull request.
   `typography.hand-digit` (22 Dec) · node `head-marks`
 - `E-fingers-16` · The pencil's two tools, the phrases' boundary and «пальцы» · one is on at a time: the boundary tool
   takes every tap on the sheet, so taking the fingers' tool puts it away and the other way round; «Готово» of the
-  capsule or of the row puts the pencil away; «Свои цифры пальцев» of «Помощь в чтении» and «Поставить границу» of
-  «Подсказка пальцев» take the pencil with that tool; a finger being pinned in a suggestion is not the pencil's and
+  capsule puts the pencil away (the row has none, and «Помощь в чтении» no row of its own for the tool: review of
+  #1081); «Поставить границу» of «Подсказка пальцев» takes the pencil with that tool; «Крупно», sight-reading and a
+  cover over the notes put away whichever tool is on (`PolkaPencil.putAway`); a finger being pinned in a suggestion is not the pencil's and
   shows no capsule · canvas B-17, B-93 · `FingeringTests.testThePencilHasOneToolOnAtATime`
+- `E-fingers-17` · «Отменить» of the capsule while the fingers' tool is on · takes back the last digit set or taken
+  away with the tool, one at a time; unavailable with none; the tool put away, its steps are the Pen's history only ·
+  canvas B-93 · `FingerToolTests.testTheCapsuleUndoTakesTheToolsLastDigitBack`
+- `E-fingers-18` · VoiceOver, where a notehead cannot be touched · one element «Нота» before the digits (the row and
+  «Закрепить свой палец»): a swipe up or down picks the next or the previous note that can take a digit, from the
+  chosen place's start, in the order the notes sound and a chord from its lowest note; its value is the note's name,
+  bar and beat and finger; at the piece's end it stays; nothing of it is seen · kit: no action is a gesture alone ·
+  `FingerToolTests` (the steps), VoiceOver on the iPad by review
+- `E-fingers-19` · The fingers' tool taken with «Показывать свои» off · the layer is turned on, so a digit set is seen
+  · review of #1081 · by review
+- `E-fingers-20` · «Оставить как свои» · the session's notice says so with «Отменить» (announced by VoiceOver, kept
+  while it is read), not a toast of its own · rule: one notice · `FingeringTests.testTheToastAfterKeepHoldsTheChangeItCanTakeBack`
+- `E-fingers-21` · Two signs of one class in a bar (an accent and a staccato dot, two hairpins, two words) · an
+  explanation frames its own sign: the accent by its glyph, a hairpin by the way it opens, a word by its text; a
+  hairpin cut by the line's end, or a sign not told apart, frames nothing · brief 4.5.7 · node `sign-frames`
+- `E-fingers-22` · The place changes while the signs are read · the old place's answer is left · review of #1081 ·
+  by review
 - `E-fingers-13` · «Мои пометки» hides the musician's marks, or «Показывать свои» is off · their digits are hidden,
   not deleted; the tool still sets them · `MarksModelTests` (the layer), score.css by review
 - `E-fingers-14` · A turn of the iPad, «Вид страницы», «Ноты крупнее», a narrow window · the pages are laid out again
@@ -2918,8 +2950,14 @@ the pull request. Format: id · the case · what the app does · source · tests
   and the hand chosen sounds again once the round is off · `PlayerSound.request` · the same test
 - `E-chords-11` · «Ритм без высоты» on while the round is turned on · the chords sound (`PlayerSound.request`) and the
   block's plate says «звучат аккорды»; the rhythm alone sounds again once the round is off; neither is «прослушали
-  целиком» for the trace (`PlayerSound.ownNotes`) · self-decision at the merge of the two tools (the brief does not
-  say) · `PolkaWorkTraceTests.testOnlyThePiecesOwnNotesAreAListen`
+  целиком» for the trace, nor is one hand alone, the guitar's version or a finding's bars heard on their own: only
+  the piece whole, in any key (`PolkaWorkTrace.listens`, `PlayerSound.whole`) · review of #1085, MUST 1 ·
+  `PolkaWorkTraceTests.testOnlyThePieceWholeIsAListen`
+- `E-chords-12` · The tools' row «Аккорды по кругу» for a place where no chord could be named · it cannot act and
+  says «В этом месте приложение не нашло аккорда…»; until the bars are read it can, and the panel says the same ·
+  brief 4.4.15 · `PolkaChordRoundTests.testTheRowCannotActWhereNoChordWasNamedAndTheChordsAreAskedInTheKeyShown`
+- `E-chords-13` · Another key shown (a piece moved in 1.x) · the chords are read again in that key, so their names and
+  the notes agree; an answer for the key before is left · review of #1085 · the same test (the request)
 - `E-chords-8` · The place's notes hidden while the round is on · the chords leave the notes (a chord's name is a hint
   the musician has not taken) and stay in the panel; the round sounds on · brief 4.9.3 · none (device check)
 - `E-chords-9` · Sight-reading and «Крупно» in focus · no chord over the notes · as the place's other marks ·
@@ -3044,7 +3082,9 @@ C-03…C-07, F-04, F-07.
   ноты другие», others a list, «1., 3.»; VoiceOver says «такты 7, 8: ноты другие» · the kit's «несколько тактов
   списком: 1., 3., 5–8» · `BarCaptionsTests.testSeveralBarsAreAListWithNeighboursAsAStretch`
 - `E-captions-4` · A notice, a row or a chip that writes a bar in numerals, read by VoiceOver or shown as the pointer's
-  hint · VoiceOver gets its own words with «такт» («Добавлен такт 15», «Убрать такт 15», «Такт до места», «Добавить
-  такт 9»); the pointer's hint of the chip is the row's name, «+1 перед местом»; «Отсюда» and «Досюда» have no
+  hint · VoiceOver gets its own words with «такт» («Добавлен такт 15», «Убрать такт 15», a panel's place «такты 5–8»); the
+  two rows of the place's panel keep their visible words as VoiceOver's names, «+1 перед местом» and «+1 после
+  места», with the bars in words in the hints («Звучит с такта 9, место не меняется», «Место станет тактами 5–9»:
+  review of #1084, a name starts with what is seen); the pointer's hint of the chip is the row's name, «+1 перед местом»; «Отсюда» and «Досюда» have no
   pointer hint · the kit: the word stays in VoiceOver's names, never on the screen or in hints ·
   `BarCaptionsTests.testAPlaceClearedAndABarAddedAreToldInNumerals`, device check (the hints)

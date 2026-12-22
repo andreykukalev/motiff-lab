@@ -63,6 +63,8 @@ struct PolkaStripAction {
     let title: String
     /// What it makes, under its name («станет 5а 20–21 и 5б 22–23»).
     var detail: String?
+    /// The same for VoiceOver where the screen writes bars in numerals («станет 5а такты 20–21 и 5б такты 22–23»).
+    var detailSpoken: String?
     /// What VoiceOver says where that is more than the words («Выбрать фразу 2, такты 5–8»).
     var spoken: String?
     var symbol: Symbol?
@@ -217,7 +219,7 @@ struct PolkaStrip<Track: View>: View {
         .buttonStyle(PolkaStripActionStyle(look: action.look))
         .fixedSize()
         .accessibilityLabel(action.spoken ?? action.title)
-        .accessibilityValue(action.detail ?? "")
+        .accessibilityValue(action.detailSpoken ?? action.detail ?? "")
         .help(action.spoken ?? action.title)
     }
 

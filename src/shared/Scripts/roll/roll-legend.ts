@@ -100,7 +100,7 @@ function checkSwatch(): HTMLCanvasElement {
     context.beginPath();
     context.roundRect(8, 0, 12, 12, 2);
     context.fill();
-    context.fillStyle = palette.keyBlack;
+    context.fillStyle = palette.ink;
     context.font = "bold 9px \"Source Sans 3\", system-ui, sans-serif";
     context.textAlign = "center";
     context.textBaseline = "middle";

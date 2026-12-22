@@ -25,6 +25,8 @@ final class PolkaChordRound: ObservableObject {
     private let text: UIText
     /// The stretch the bars are of, or are being read for: what sounds of the place.
     private var stretch: Range<Double>?
+    /// The key the bars are read in: the one the notes sound in (`PlayerSound.semitones`).
+    private var semitones = 0
     /// Whether the chords stay off the notes: while the place's notes are hidden a chord's name would be a hint.
     private var marksHidden = false
     private var reading: Task<Void, Never>?
@@ -39,6 +41,13 @@ final class PolkaChordRound: ObservableObject {
 
     /// What follows what sounds, the sound's cursor and the page. Once, from the tools' `wire`.
     func wire() {
+        // Another key shown: the chords are read again in it, so their names and the notes are in one key.
+        player.$sound.map(\.semitones).removeDuplicates().sink { [weak self] semitones in
+            guard let self, self.semitones != semitones else { return }
+            self.semitones = semitones
+            self.read(self.stretch)
+        }
+        .store(in: &following)
         player.$selection.removeDuplicates().sink { [weak self] sounds in self?.read(sounds) }.store(in: &following)
         player.$tick.sink { [weak self] tick in self?.cursorMoved(to: tick) }.store(in: &following)
         // After a render the page keeps the marks; a page drawn anew is told them again.
@@ -49,6 +58,14 @@ final class PolkaChordRound: ObservableObject {
 
     /// Whether the round has a chord to sound: without one it is not offered (brief 7.1 rule 13).
     var offered: Bool { bars.contains { $0.state == .chord } }
+
+    /// Whether the place's bars were read and none holds a chord to sound: the tools' row then cannot act and says
+    /// so (brief 4.4.15), rather than open a panel with nothing in it. False until the bars are read.
+    var noChord: Bool { Self.noChord(in: bars) }
+
+    nonisolated static func noChord(in bars: [Bar]) -> Bool {
+        !bars.isEmpty && !bars.contains { $0.state == .chord }
+    }
 
     /// The bar that sounds after the one now: the next, and after the last the first while the place repeats.
     var next: Int? {
@@ -112,9 +129,10 @@ final class PolkaChordRound: ObservableObject {
         }
         let core = PieceCore(piece: piece.id)
         let language = text.language
+        let semitones = semitones
         reading = Task { [weak self] in
-            let answer = await core.chords(sounds, language: language)
-            guard let self, !Task.isCancelled, self.stretch == sounds else { return }
+            let answer = await core.chords(sounds, semitones: semitones, language: language)
+            guard let self, !Task.isCancelled, self.stretch == sounds, self.semitones == semitones else { return }
             self.take(answer.value?.bars ?? [])
         }
     }

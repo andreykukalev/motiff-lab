@@ -25,6 +25,24 @@ struct PolkaPencil {
         return taking == .tool ? .fingers : nil
     }
 
+    /// The pencil put away by what takes the notes («Крупно», sight-reading, another view over them): neither tool is
+    /// on, whichever was (review of #1081). Changes `PhraseSignsModel.tool` and what takes a notehead's tap.
+    func putAway() {
+        phrases.putPencilAway()
+        if score.fingering.model.taking == .tool { score.fingering.take(nil) }
+    }
+
+    /// «Отменить» of the capsule: the last digit while the fingers' tool is on (B-93), else the last edit of the
+    /// phrases.
+    func undo(_ tool: PolkaPencilTool) {
+        if tool == .fingers { score.fingering.undoDigit() } else { phrases.undoEdit() }
+    }
+
+    /// Whether the capsule's «Отменить» has a step to take back for `tool`.
+    nonisolated static func canUndo(_ tool: PolkaPencilTool, digits: Int, phraseSteps: Bool) -> Bool {
+        tool == .fingers ? digits > 0 : phraseSteps
+    }
+
     /// The pencil taken with `tool`, or put away (nil). Changes `PhraseSignsModel.tool`, what takes a notehead's tap
     /// (`ScoreFingering.take`) and the pencil's first-open line; a finger being pinned in a suggestion is not the
     /// pencil's and stays.

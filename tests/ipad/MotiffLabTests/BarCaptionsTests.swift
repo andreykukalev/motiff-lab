@@ -82,14 +82,47 @@ final class BarCaptionsTests: XCTestCase {
         XCTAssertEqual([inEnglish.text, inEnglish.backTitle, inEnglish.spoken], ["Added 15.", "Remove 15.", "Added bar 15. Place: bars 10–15"])
     }
 
+    /// A panel's row of the place (review of #1084): VoiceOver hears the bars in words wherever the row writes numerals,
+    /// beside an own phrase's name and where the bars are the name.
+    func testAPanelsPlaceIsSaidInWords() {
+        let words = PolkaPlaceWords(text: russian, pickupBeat: 3)
+        let own = PolkaPanelPlace(PlaceName(name: "Фраза 2", bars: words.bars(5, 8), own: true), spokenBars: words.spoken(5, 8))
+        XCTAssertEqual(own.bars, "5–8")
+        XCTAssertEqual(own.said, "Фраза 2, такты 5–8")
+        let other = PolkaPanelPlace(PlaceName(name: words.bars(10, 13), bars: "", own: false), spokenBars: words.spoken(10, 13))
+        XCTAssertEqual(other.name, "10–13")
+        XCTAssertEqual(other.said, "такты 10–13")
+        let listed = PolkaPanelPlace(name: "9 фраз", handwritten: false, bars: words.bars(0, 39), barsSpoken: words.spoken(0, 39), swatch: false)
+        XCTAssertEqual(listed.bars, "0.3–39")
+        XCTAssertEqual(listed.said, "9 фраз, с затакта по такт 39")
+    }
+
+    /// What stage 3 writes of bars (reviews of #1080 and #1081): the bars a rhythm figure goes by, a sign's bar and the
+    /// signs' title are numerals; VoiceOver has the title in words.
+    func testAFiguresBarsASignsBarAndTheSignsTitleAreNumerals() {
+        XCTAssertEqual(barsList([1, 3, 5, 6, 7, 8], pickupBeat: nil), "1., 3., 5–8")
+        let beats = BarBeats(marks: (0...9).map { BarBeats.Mark(at: Double($0 * 1920), place: BarBeat(bar: $0 + 1, beat: 1)) })
+        let sign = Understanding.Sign(kind: "sharp", text: "Диез: на полтона выше", place: "такт 9", tick: 8 * 1920)
+        XCTAssertEqual(PolkaSignWords.place(sign, beats: beats), "9.")
+        var everyLine = sign
+        everyLine.tick = nil
+        everyLine.place = "в начале каждой строки"
+        XCTAssertEqual(PolkaSignWords.place(everyLine, beats: beats), "в начале каждой строки", "in no one bar: music-core's words")
+        XCTAssertEqual(PolkaSignWords.place(sign, beats: BarBeats()), "такт 9", "before the beats are read")
+        let words = PolkaPlaceWords(text: russian, pickupBeat: nil)
+        XCTAssertEqual(PolkaSignWords.title((1, 8), words: words).shown, "Знаки в 1–8")
+        XCTAssertEqual(PolkaSignWords.title((1, 8), words: words).spoken, "Знаки, такты 1–8")
+        XCTAssertEqual(PolkaSignWords.title(nil, words: words).shown, "Знаки")
+    }
+
     /// The place panel's two rows and the shelf's chip (kit, «Такты числами»; canvas PS-04, C-04, C-05).
     func testThePlacePanelsRowsHaveNoBarWordOnTheScreen() {
         XCTAssertEqual(russian["polkaPiece.leadBar"], "+1 перед местом")
         XCTAssertEqual(russian["polkaPiece.leadBar.mark"], "+1 перед местом", "written over the bar in the notes")
         XCTAssertEqual(russian["polkaPiece.addBar"], "+1 после места")
         XCTAssertEqual(russian.format("polkaPiece.addBar.becomes", barsSpan(5, 9, pickupBeat: nil)), "станет 5–9")
-        XCTAssertEqual(russian["polkaPiece.leadBar.spoken"], "Такт до места", "VoiceOver's name")
-        XCTAssertEqual(russian.format("polkaPiece.addBar.spoken.n", "9"), "Добавить такт 9")
+        // VoiceOver's names are the words on the screen (kit; Voice Control says what it sees): the bars are in the hints.
+        XCTAssertEqual(russian.format("polkaPiece.leadBar.hint", PolkaPlaceWords(text: russian, pickupBeat: nil).spokenFrom(9)), "Звучит с такта 9, место не меняется")
         XCTAssertEqual(russian.format("polkaPiece.addBar.hint", "5", "9"), "Место станет тактами 5–9")
         XCTAssertEqual(english["polkaPiece.leadBar"], "+1 before the place")
         XCTAssertEqual(english["polkaPiece.addBar"], "+1 after the place")

@@ -180,24 +180,3 @@ struct PolkaFingeringPanel: View {
         ([way.strategy] + way.same).map { text["polkaPiece.fingers.way.\($0)"] }.joined(separator: " · ")
     }
 }
-
-/// The line after «Оставить как свои», among the notes' notices: that the digits are the musician's now, with the way
-/// back, for the notice's time (`FingeringModel.showKept`).
-struct PolkaFingersKeptNotice: View {
-    @ObservedObject var fingering: FingeringModel
-    let score: ScoreController
-    let text: UIText
-
-    init(score: ScoreController, text: UIText) {
-        fingering = score.fingering.model
-        self.score = score
-        self.text = text
-    }
-
-    var body: some View {
-        if fingering.kept != nil {
-            PolkaNotice(text: text["polkaPiece.fingers.kept"],
-                        action: PolkaAction(title: text["polkaPiece.bringBack"], perform: score.fingering.undoKept))
-        }
-    }
-}

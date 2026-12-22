@@ -2,8 +2,9 @@ import SwiftUI
 
 /// The fingers' row over the screen's foot, in the strip's place (canvas B-93; brief 4.10.23), while the pencil's tool
 /// «пальцы» is on, for the musician's own digits: a touch of a note rings it; then 1 to 5 writes its finger and «Убрать
-/// цифру» takes it away (PolkaFingerDigits); «Показывать свои», the layer of the musician's digits among their marks;
-/// and «Готово», which puts the tool away, as the pencil's capsule does. The digits are a layer
+/// цифру» takes it away (PolkaFingerDigits); and «Показывать свои», the layer of the musician's digits among their
+/// marks. The tool is the pencil's: its capsule in the top bar has «Отменить», which takes the last digit back, and
+/// «Готово», which puts it away (PolkaPencilCapsule), so the row has neither. The digits are a layer
 /// over the notes, drawn in the musician's hand, apart from anything written with the pen, which stays a drawing (the
 /// hint's words, folded into the row's (i)). Each change is one step of the pencil's history. Nothing counts the digits.
 struct PolkaFingersRow: View {
@@ -54,11 +55,6 @@ struct PolkaFingersRow: View {
         }
         Spacer(minLength: 0)
         PolkaInfoButton(detail: text["polkaPiece.fingers.row.hint"], shown: $hintShown)
-        Button(text["polkaPiece.fingers.row.done"]) { score.fingering.take(nil) }
-            .buttonStyle(.polka(.text, place: .panel))
-            .accessibilityLabel(text["polkaPiece.fingers.row.done.spoken"])
-            .accessibilityHint(text["polkaPiece.fingers.row.hint"])
-            .accessibilityIdentifier("ml-fingers-done")
     }
 }
 
@@ -93,6 +89,25 @@ struct PolkaFingerDigits: View {
                 remove
             }
         }
+        .background(alignment: .topLeading) { noteElement }
+    }
+
+    /// VoiceOver's one element for choosing the note without a touch of the sheet (kit: no action is a gesture alone;
+    /// review of #1081): «Нота», a swipe up or down goes to the next or the previous note, from the chosen place's
+    /// start; its value is the note picked, where it stands and its finger. The digit is then one of the buttons
+    /// after it. Nothing of it is seen, and it takes no touch.
+    private var noteElement: some View {
+        Color.clear
+            .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(text["polkaPiece.fingers.note"])
+            .accessibilityValue(PolkaFingerNoteWords.value(score.fingering.notes.note(fingering.picked?.noteId), finger: fingering.picked?.finger,
+                                                           beats: score.phraseSigns.barBeats, text: text))
+            .accessibilityHint(text["polkaPiece.fingers.note.hint"])
+            .accessibilityAdjustableAction { direction in score.fingering.stepNote(forward: direction == .increment) }
+            .accessibilitySortPriority(1)
+            .accessibilityIdentifier("ml-finger-note")
     }
 
     private var digits: some View {
@@ -120,6 +135,16 @@ struct PolkaFingerDigits: View {
         .buttonStyle(.polka(.normal, place: .panel))
         .polkaUnavailable(fingering.picked?.removable == true ? nil : text["polkaPiece.fingers.row.nothingToRemove"])
         .accessibilityIdentifier("ml-finger-remove")
+    }
+}
+
+/// What VoiceOver's element «Нота» says of the note picked: its name as music-core spells it, where it stands («такт
+/// 3, доля 2») and its finger where it has one; with none picked, that none is.
+enum PolkaFingerNoteWords {
+    static func value(_ note: FingerNotes.Note?, finger: Int?, beats: BarBeats, text: UIText) -> String {
+        guard let note else { return text["polkaPiece.fingers.note.none"] }
+        let parts = [note.name, beats.at(note.onset)?.words(text), finger.map { text.format("polkaPiece.fingers.row.digit", String($0)) }]
+        return parts.compactMap { $0 }.joined(separator: ", ")
     }
 }
 

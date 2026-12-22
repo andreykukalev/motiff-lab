@@ -19,9 +19,11 @@ struct PlayerSound: Equatable {
     /// Which of the guitar version's lines sounds (the pill's «Голоса»).
     var voices = GuitarVoices.all
 
-    /// Whether the piece's own notes sound: neither the chords' round in their place nor their rhythm alone. What is
-    /// heard so is the musician listening to the place (the work's trace, brief 4.3.16).
-    var ownNotes: Bool { chords == nil && !rhythm }
+    /// Whether the piece sounds whole, as written or in the key shown: both hands, their pitches, no chords' round, no
+    /// guitar version. An equality with the sound a piece starts with, so any part this type gets later is left out by
+    /// itself. Only what is heard so is the musician listening to the place (the work's trace, brief 4.3.16; review
+    /// of #1085: one hand alone is not a full listen).
+    var whole: Bool { self == PlayerSound(semitones: semitones) }
 
     /// The `playback` request for it: the guitar version and the voices heard at its level (v1.9 и-1), else the chords
     /// of the stretch, which no hand is asked of, else the hands chosen (nothing for both, as before); each `semitones`

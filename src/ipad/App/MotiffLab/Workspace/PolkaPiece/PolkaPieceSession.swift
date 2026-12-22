@@ -114,12 +114,18 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         // pedals back, on the next turn of the main queue, when the field is no longer the one typed in.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.score.focusPage() }.store(in: &following)
+        score.fingering.kept = { [weak self] in
+            self.map { $0.show(PolkaSessionNotice(text: $0.text["polkaPiece.fingers.kept"], undoesFingers: true)) }
+        }
         wirePlaying()
         wireReading()
         phrases.wire()
         labels.wire()
         tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
-                   playPlace: { [weak self] in self?.playPlaceFromStart() })
+                   playPlace: { [weak self] in self?.playPlaceFromStart() },
+                   // «Крупно» takes no pencil (brief 4.4.10): its lens goes as «Крупно» opens.
+                   large: { [weak self] in self.map { PolkaPencil($0).putAway() } },
+                   stepPlace: { [weak self] by in by > 0 ? self?.nextPlace() : self?.previousPlace() })
     }
 
     // MARK: - The sound

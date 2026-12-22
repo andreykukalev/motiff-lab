@@ -23,6 +23,9 @@ struct PolkaSessionNotice: Equatable {
     var undoesPhrases = false
     /// The notice tells a label taken off a place («Метка снята»): its way back is «Вернуть», which puts the label back.
     var undoesLabel = false
+    /// The notice tells that a suggestion's digits are the musician's own now («Оставить как свои»): its way back is
+    /// «Вернуть», which takes that step back (`ScoreFingering.undoKept`).
+    var undoesFingers = false
     var id = UUID()
 }
 

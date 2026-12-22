@@ -39,6 +39,20 @@ final class PolkaChordRoundTests: XCTestCase {
         XCTAssertEqual((try XCTUnwrap(JSONSerialization.jsonObject(with: Data(moved.utf8)) as? [String: Any]))["semitones"] as? Int, 2)
     }
 
+    /// Review of #1085: «Аккорды по кругу» is not offered where no chord could be named (brief 4.4.15), and the
+    /// chords are asked in the key the notes are shown in.
+    func testTheRowCannotActWhereNoChordWasNamedAndTheChordsAreAskedInTheKeyShown() {
+        XCTAssertFalse(PolkaChordRound.noChord(in: []), "not read yet: nothing is said of nothing")
+        XCTAssertTrue(PolkaChordRound.noChord(in: [bar(1, .silent), bar(2, .unnamed)]), "no chord to sound: the row says so")
+        XCTAssertFalse(PolkaChordRound.noChord(in: [bar(1, .silent), bar(2, .chord, "Am", "ля минор")]))
+        let written = ChordRoundAnswer.fields(0..<2880, semitones: 0, language: "ru")
+        XCTAssertNil(written["semitones"], "as written: no key is asked")
+        XCTAssertEqual(written["language"] as? String, "ru")
+        let moved = ChordRoundAnswer.fields(0..<2880, semitones: -2, language: "ru")
+        XCTAssertEqual(moved["semitones"] as? Int, -2, "the key shown, so the chords' names and the notes are in one key")
+        XCTAssertEqual(moved["span"] as? [String: Int], ["onset": 0, "end": 2880])
+    }
+
     func testTheBarThatSoundsNowIsTheOneTheCursorIsInAndTheNextWrapsOnlyWhileThePlaceRepeats() {
         let bars = [bar(1, .silent), bar(2, .chord, "Am"), bar(3, .chord, "E")]
         XCTAssertEqual(PolkaChordRound.index(at: 1440, in: bars), 0, "a bar starts at its first tick")

@@ -114,11 +114,18 @@ final class PolkaWorkTraceTests: XCTestCase {
                        "the bar before the place sounds first: the pass starts as the sound enters the place")
     }
 
-    /// «Прослушали целиком» is kept only as the piece's own notes sound: not the chords' round, nor «Ритм без высоты».
-    func testOnlyThePiecesOwnNotesAreAListen() {
-        XCTAssertTrue(PlayerSound().ownNotes)
-        XCTAssertTrue(PlayerSound(hands: .left, semitones: 2).ownNotes, "a hand alone and another key are the piece's notes")
-        XCTAssertFalse(PlayerSound(chords: 0..<1920).ownNotes)
-        XCTAssertFalse(PlayerSound(rhythm: true).ownNotes)
+    /// «Прослушали целиком» is kept only as the piece sounds whole (review of #1085): both hands with their pitches,
+    /// in any key; never one hand alone, «Ритм без высоты», the chords' round, or a rhythm finding's bars heard on
+    /// their own.
+    func testOnlyThePieceWholeIsAListen() {
+        let listens = { (sound: PlayerSound, alone: Bool) in PolkaWorkTrace.listens(playing: true, sound: sound, alone: alone) }
+        XCTAssertTrue(listens(PlayerSound(), false))
+        XCTAssertTrue(listens(PlayerSound(semitones: 2), false), "another key shown is the piece still")
+        XCTAssertFalse(listens(PlayerSound(hands: .left), false), "the left hand alone")
+        XCTAssertFalse(listens(PlayerSound(hands: .right, semitones: 2), false), "the right hand alone")
+        XCTAssertFalse(listens(PlayerSound(rhythm: true), false), "the rhythm without pitch")
+        XCTAssertFalse(listens(PlayerSound(chords: 0..<1920), false), "the chords' round")
+        XCTAssertFalse(listens(PlayerSound(), true), "a finding's bars heard on their own, in the place's stead")
+        XCTAssertFalse(PolkaWorkTrace.listens(playing: false, sound: PlayerSound(), alone: false), "nothing sounds")
     }
 }
