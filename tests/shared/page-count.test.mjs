@@ -1,5 +1,6 @@
 // «Счёт над нотами» (brief 4.4.14, canvas B-43; ipad-page/page-count.ts): the count music-core gives is laid over the
-// top staff at each mark's tick, placed again with the pages, never in focus, and taken away with nothing to show. Run in
+// top staff at each mark's tick, placed again with the pages, never in focus nor while notes are hidden, and taken away
+// with nothing to show. Run in
 // Node on the compiled module:
 //   dotnet build src/shared && node --test tests/shared
 
@@ -28,7 +29,7 @@ test("the count's marks stand over the top staff at their ticks, drawn again not
     globalThis.document = document;
     try {
         const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
-        const { count, placeCount } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-count.js");
+        const { count, placeCount, putCountAway } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-count.js");
         state.timeline = { onsetOf: () => undefined };
         // A tick past the pages has no place: its mark is left out.
         state.geometry = { playhead: (tick) => (tick < 1920 ? { x: 100 + tick / 10, top: 90, bottom: 210 } : undefined) };
@@ -44,6 +45,12 @@ test("the count's marks stand over the top staff at their ticks, drawn again not
         assert.equal(placeCount(), 0, "none in focus");
         assert.equal(children.length, 0);
         state.focus = false;
+
+        putCountAway(true);
+        assert.equal(children.length, 0, "notes hidden: the count goes with them (brief 4.9.1)");
+        assert.equal(count({ marks }), 0, "and a count asked for while they are hidden waits");
+        putCountAway(false);
+        assert.equal(children.length, 3, "the notes show again: the count is back");
 
         assert.equal(count({}), 0, "«Счёт над нотами» off: the marks go");
         assert.equal(children.length, 0);
