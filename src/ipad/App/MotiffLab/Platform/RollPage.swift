@@ -11,7 +11,7 @@ import WebKit
 /// The functions of `window.roll`; the only place that names them.
 enum RollCommand: String, CaseIterable {
     case load, nextColour, colour, theme, position, selection, noteNames, highlight, edit, lanes, input, shape
-    case zoom, frame, passage, tuplets
+    case zoom, frame, passage, tuplets, rhythm
 }
 
 /// Calls the roll page's functions, one typed method each: the one place that builds the roll's JavaScript and reads
@@ -139,6 +139,12 @@ final class RollPage {
     /// The tuplet groups as blocks ({start, end} in ticks).
     func tuplets(_ spans: [[String: Double]]) async {
         await send(.tuplets, spans)
+    }
+
+    /// The rhythm of two hands as one strip in the roll's place (`rhythm.hands`, with the strip's words), or the roll
+    /// again (nil).
+    func rhythm(_ hands: RhythmHandsAnswer?, labels: [String: String]) async {
+        await send(.rhythm, ["hands": hands.map { $0.argument as Any } ?? NSNull(), "labels": labels] as [String: Any])
     }
 }
 

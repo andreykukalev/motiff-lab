@@ -110,6 +110,11 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 "of": "guitar"), set by the guitar view with `instrument`; `voices` (`GuitarVoices` in `Practice.swift`, the pill's
 «Голоса») one of its lines, only at «Мелодия и бас»; `notesRequest` is the one `playback` request for the hands or the voices.
 
+`Player.rhythm` (2.0 stage 3, «Ритм без высоты»): the hands chosen sound as their rhythm alone (`playback` with "of":
+"rhythm", each hand on one pitch, music-core's `RhythmSound`); `notesRequest` adds it to the hands' and the key's
+fields, and a guitar version sounds as itself. Set by `PolkaRhythmModel.soundAlone`, applied at once as `hands` is.
+`FocusModel.words` is settable: the interface that opens the card gives its words (`PolkaLargeWords`).
+
 `Player.instrument`: the one switch of sound. The guitar view sets it to `.guitar` while it shows a guitar version and
 back to `.piano` when it leaves; it sounds the piece's notes, a variation, notes heard alone and the scrub alike. The
 engine keeps one set of samples, the last sent (`EngineMessage.samples`).

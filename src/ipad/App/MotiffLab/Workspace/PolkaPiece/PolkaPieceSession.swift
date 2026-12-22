@@ -16,6 +16,8 @@ final class PolkaPieceSession: ObservableObject {
     let text = UIText.current
     /// The whole-piece strip, thin or open (PolkaStripModel): told here what closes it and what keeps it open.
     let strip = PolkaStripModel()
+    /// «Крупно», the lanes and the place's rhythm (PolkaRhythmModel).
+    let rhythm: PolkaRhythmModel
     @Published private(set) var notice: PolkaSessionNotice?
     /// The piece's stretch in view, in ticks, and the piece's end, for the strip; nil before the pages are drawn.
     @Published private(set) var inView: Range<Double>?
@@ -55,6 +57,7 @@ final class PolkaPieceSession: ObservableObject {
         self.piece = piece
         score = ScoreController(mode: .select, gestures: .kit)
         player = Player()
+        rhythm = PolkaRhythmModel(piece: piece, score: score, player: player, text: text)
         #if DEBUG
         ScreensProbe.sound = { [weak player = self.player] in
             player.map { (player: Player) -> String in
@@ -96,6 +99,7 @@ final class PolkaPieceSession: ObservableObject {
             .sink { [weak self] _ in self?.score.focusPage() }.store(in: &following)
         wirePlaying()
         wireReading()
+        rhythm.wire { [weak self] in self?.syncPlayheads() }
     }
 
     // MARK: - The sound

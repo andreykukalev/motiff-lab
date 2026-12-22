@@ -202,13 +202,47 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 .page svg .closed { visibility: hidden; }
 
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
-:is(#focus, #menu-place, .ring, .playhead, .play-bar, .sel-beat, button.sel-handle, .phrase-ink, button.phrase-mark,
+:is(#menu-place, .ring, .playhead, .play-bar, .sel-beat, button.sel-handle, .phrase-ink, button.phrase-mark,
   .phrase-drag, button.bmb, button.marker, .hl, button.check-flag, button.perf-marker, div.taken-bar) { display: none; }
 /* The pen's and the marker's strokes of a piece's file likewise (page-ink.ts draws them as paths with no look of their
    own): kept in the file and laid out, not shown until their stage colours them by the kit. */
 :is(#ink, #ahead .ink) { visibility: hidden; }
 
+/* «Счёт над нотами» (brief 4.4.14, canvas B-43; page-count.ts): the count over the top staff of the place, the app's
+   layer in the app's colour, never engraved; a mark stands over its tick, its foot a small space above the staff. */
+.count-mark {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, calc(-100% - var(--polka-space-xs)));
+  color: var(--polka-color-app);
+  font: var(--polka-type-app-label);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.count-mark:not([data-kind="beat"]) { font: var(--polka-type-caption); }
+
+/* «Крупно» (brief 4.4.9–4.4.10, canvas B-08; page-card.ts): the place alone on the sheet, its bars engraved large across
+   the room, over the pages. No dimmed page and no tap on it to leave: the way back is the top bar's «К нотам» (Swift).
+   The room under the shelf is the body's own bottom padding (`inset`). */
+#focus {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  padding: var(--pad-top) var(--polka-space-lg) var(--pad-bottom);
+  padding-bottom: inherit;
+  background: var(--polka-color-paper);
+  overflow: hidden;
+}
+#focus[hidden], #focus .veil { display: none; }
+#focus :is(.stage, .card) { height: 100%; }
+#focus .card-score { position: relative; height: 100%; overflow: hidden auto; -webkit-overflow-scrolling: touch; }
+#focus .card-page svg { display: block; width: 100%; height: auto; }
+#focus .card-page svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); }
+#focus :is(g.note, g.chord).playing { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }
+#focus .ossia-frame { display: none; }
+
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. */
-body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black) { display: none; }
+body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark) { display: none; }
 body[data-concert] .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

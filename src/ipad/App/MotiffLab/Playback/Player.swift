@@ -44,9 +44,9 @@ final class Player: ObservableObject {
 
     /// Which hands sound (#328): the piece's notes as music-core gives them for both hands or for one
     /// alone. A change applies at once, also while playing, and the loop and the place stay.
-    @Published var hands = PlayerHands.both {
-        didSet { if oldValue != hands { Task { await applyNotes() } } }
-    }
+    @Published var hands = PlayerHands.both { didSet { if oldValue != hands { Task { await applyNotes() } } } }
+    /// Only the rhythm sounds (2.0 stage 3, `playback` "of": "rhythm"): each hand on one pitch. Applied at once, as the hands.
+    @Published var rhythm = false { didSet { if oldValue != rhythm { Task { await applyNotes() } } } }
     /// The guitar version sounding in place of the piece's notes while the guitar view shows it (v1.9 и-1, `playback` "of":
     /// "guitar"), nil for the piece's own; its voices apply, not the hands. A change applies at once, as the hands do.
     @Published var guitar: GuitarPlay? {

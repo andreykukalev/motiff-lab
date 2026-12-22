@@ -13,6 +13,7 @@ extension PolkaPieceSession {
         await player.load(piece: piece.id, key: piece.own?.id)
         applyModel()
         await resume()
+        rhythm.prepare()
         // The piece opened: with own phrases the strip is open, for «Продолжить с фразы N» and «С начала», which the
         // phrases' stage puts there (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12).
         if !ownPhrases.isEmpty { strip.take(.pieceOpened) }
@@ -62,7 +63,8 @@ extension PolkaPieceSession {
     }
 
     /// Back where the musician stopped (#327): the project's latest resume point, with its place, tempo, hands and repeat,
-    /// and a notice that says so (B-105). Nothing starts playing.
+    /// in «Крупно» when it was left there (brief 4.3.15; `ScoreController.arrive`), and a notice that says so (B-105).
+    /// Nothing starts playing.
     private func resume() async {
         guard piece.landing == nil else { return }
         let id = piece.id
@@ -82,7 +84,7 @@ extension PolkaPieceSession {
         ResumePlace.Now(
             passage: score.selectionModel.selection.map { $0.onset..<$0.end },
             tick: player.tick,
-            focused: false,
+            focused: score.focusModel.focused,
             tempoPercent: player.tempoPercent,
             hands: player.hands,
             loop: player.loop != nil
@@ -95,7 +97,7 @@ extension PolkaPieceSession {
         var at = now.tick
         if now.passage == nil, let shown = await score.tickInView() { at = shown }
         let request = ResumePlace.saveRequest(
-            id: resumeId, passage: now.passage, at: at, focused: false, tempoPercent: now.tempoPercent, hands: now.hands, loop: now.loop, now: Date()
+            id: resumeId, passage: now.passage, at: at, focused: now.focused, tempoPercent: now.tempoPercent, hands: now.hands, loop: now.loop, now: Date()
         )
         let answer = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
         if let saved = facadeObject(answer)?["saved"] as? [String: Any], let point = ResumePlace(point: saved) {

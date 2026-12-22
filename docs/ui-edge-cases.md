@@ -2658,3 +2658,32 @@ Format: id · the case · what the app does · source · tests.
   read-only line as the library's card does («≈» for a key the app assumed, said «предположительно»); nothing is
   shown for a piece without notes or before its card is read · Andrei's answer 7 of 21.12 ·
   `PolkaLibraryRulesTests.testTheDetailsSayTheKeyMetreAndTempoAsTheCardDoes`, `PolkaPieceUITests.details`
+
+## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
+
+Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54), «Весь холст в виде «Лист на
+пюпитре»»; canvas B-08, B-41, B-42, B-43, B-45. Format: id · the case · what the app does · source · tests.
+
+- `E-large-1` · «Полосы на клавиатуре», «Ритм без высоты», «Ритм двух рук», «Счёт над нотами» with no place chosen ·
+  the row or the switch is off and says «Сначала выберите место» (VoiceOver's hint too); «Ритм» itself and the
+  metronome open without a place · kit rules, «Недоступное» · none (layout)
+- `E-large-2` · The place taken away («Снять место») while «Крупно» is open, the rhythm alone sounds or the count is
+  written · «Крупно» closes (brief 4.4.10), the rhythm alone and the count turn off: they are the place's, and the
+  piece never plays whole as its rhythm unasked · brief 4.4.10, 4.4.12 («ритм выбранного места») · none (device check)
+- `E-large-3` · Another place chosen (the shelf's phrase arrows) while «Крупно», the lanes or the count show · they
+  show the new place at once; an answer of music-core that comes for the place before is dropped · brief 4.3.12
+  («переход нужен и внутри крупного показа места») · none (device check)
+- `E-large-4` · The hands of the notes were worked out by the app · the lanes' legend says so in the app's colour
+  («Руки определило приложение…»), for the keyboard and for the two hands alike · brief 7.1 rule 13 · none (layout)
+- `E-large-5` · A finding of «Ритм места» pressed to sound while the place plays or repeats · the finding's whole
+  bars sound once as their rhythm alone and stop at their end; pressed again, they stop; then the place, its repeat
+  and the piece's own sound are as they were, and Play plays the place · as the circle's scale (`Player.hearAlone`);
+  brief 4.6.9 · `PolkaRhythmTests.testAFindingSoundsItsWholeBars`
+- `E-large-6` · A place with no repeated figure and no syncopation · «Разобрать» and its row are not in «Ритм»; no
+  «Синкоп здесь нет», no count of findings · brief 4.6.9 («если сказать нечего, приложение молчит»), 7.1 rule 19 ·
+  `PlaceRhythmTests` (music-core)
+- `E-large-7` · A tap on the two hands' strip beside the bars (the hands' names, the room under the rows) · nothing;
+  inside a bar the sound's cursor goes to that tick · a miss does nothing · `roll-rhythm.test.mjs`
+- `E-large-8` · «Счёт над нотами» while sight-reading or in «Крупно» · the count is not drawn there (the pages' layer;
+  the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
+  `page-count.test.mjs`

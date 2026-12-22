@@ -166,10 +166,10 @@ struct PolkaPlacePanel: View {
     }
 }
 
-/// A row of the place's panel: 64 high, an icon of 22, its name in `label` and its control at its end. Its footnote
+/// A row of the place's panel, and of «Ритм» (PolkaRhythmPanel): 64 high, an icon of 22, its name in `label` and its control at its end. Its footnote
 /// (`note`) is folded into an (i) beside the name: a touch shows it under the row, and VoiceOver has it as the
 /// control's hint, so the (i) is not VoiceOver's.
-private struct PolkaPlacePanelRow<Control: View>: View {
+struct PolkaPlacePanelRow<Control: View>: View {
     let icon: PolkaIconName
     let title: String
     var note: String?

@@ -1,0 +1,46 @@
+// «Счёт над нотами» (brief 4.4.14; canvas B-43): the count of the place written over its top staff, each beat's number
+// and, where the place divides the beat, the syllables between. It is the app's layer, never part of the engraving: marks
+// laid over the pages in the app's colour (Web/score.css `.count-mark`), placed again whenever the pages are laid out and
+// engraving nothing. music-core counts (`rhythm.count`: where each mark stands and what it says); this only puts each at
+// its tick over the system that holds it. Hidden while sight-reading (score.css) and in focus, as the place's other marks.
+import { overlayMark } from "../playheads.js";
+import type { PageCommands, PageCountMark } from "../page-contract.js";
+import { state } from "./page-state.js";
+
+const COUNT_CLASS = "count-mark";
+
+let shown: PageCountMark[] = [];
+
+/** The count to show: each mark { at, text, kind } in the piece's ticks; none takes it away. Answers how many it placed. */
+export function count({ marks }: Parameters<PageCommands["count"]>[0]): number {
+    shown = marks ?? [];
+    return placeCount();
+}
+
+/** Puts the count's marks where their ticks are on the pages now. */
+export function placeCount(): number {
+    for (const old of document.querySelectorAll(`body > .${COUNT_CLASS}`)) {
+        old.remove();
+    }
+    const geometry = state.geometry;
+    const timeline = state.timeline;
+    if (geometry === null || timeline === null || state.focus) {
+        return 0;
+    }
+    let placed = 0;
+    for (const mark of shown) {
+        const at = geometry.playhead(mark.at, (id) => timeline.onsetOf(id));
+        if (at === undefined) {
+            continue;
+        }
+        const element = overlayMark(COUNT_CLASS);
+        element.textContent = mark.text;
+        element.dataset.kind = mark.kind;
+        element.style.left = `${at.x}px`;
+        element.style.top = `${at.top}px`;
+        element.hidden = false;
+        document.body.append(element);
+        placed += 1;
+    }
+    return placed;
+}

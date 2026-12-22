@@ -97,6 +97,8 @@ final class RollController: NSObject, ObservableObject {
     /// The tuplet blocks the score's page read (v0.6.4), which the roll's selection grid never splits.
     private var shownTuplets: [[String: Double]] = []
     private var shownHighlight: [RollLitPlace] = []
+    /// The rhythm of two hands shown in the roll's place (`showRhythm`); nil while the roll itself shows.
+    private var shownRhythm: (hands: RhythmHandsAnswer, labels: [String: String])?
     /// Where the player was last said to be (`position`): a load sends it again, so the roll's first load, which comes
     /// after the screen told it, and a page loaded again draw the black playhead where the music is (v1.4 b-1).
     private var shownPosition: (tick: Double, playing: Bool, label: String, looping: Bool)?
@@ -226,6 +228,19 @@ final class RollController: NSObject, ObservableObject {
 
     private func sendPassage() async {
         await page.passage(passage)
+    }
+
+    /// The rhythm of two hands as one strip in the roll's place (2.0 stage 3, brief 4.4.13: music-core's `rhythm.hands`,
+    /// with the strip's words: "right", "left" and "aria"), or the roll again (nil). Kept, so a page loaded again shows it.
+    func showRhythm(_ hands: RhythmHandsAnswer?, labels: [String: String] = [:]) {
+        guard hands != shownRhythm?.hands else { return }
+        shownRhythm = hands.map { ($0, labels) }
+        guard loaded else { return }
+        Task { await sendRhythm() }
+    }
+
+    private func sendRhythm() async {
+        await page.rhythm(shownRhythm?.hands, labels: shownRhythm?.labels ?? [:])
     }
 
     /// The note editor open, with its tool and the note picked, or closed (nil), when the roll goes back to Navigate. A press
@@ -403,6 +418,9 @@ final class RollController: NSObject, ObservableObject {
             sendShape()
             if passage != nil {
                 await sendPassage()
+            }
+            if shownRhythm != nil {
+                await sendRhythm()
             }
         } catch {
             problem = error.localizedDescription

@@ -24,6 +24,12 @@ the handles are drawn on the canvas, so they check what the roll posts.
 - `roll-painter.ts` (`RollPainter.paint`: grid, layers, notes, tags, Check flags with `checkPlaces`; `drawPlayheadLine`),
   `roll-keys-draw.ts` (the keys down the left, the keyboard, `keyAt`), `roll-palette.ts` (the tokens read once per theme:
   `palette`, `measures`, written only by `readPalette`).
+- `roll-rhythm.ts` (2.0 stage 3): `RollRhythm`, the rhythm of two hands as one strip (brief 4.4.13, B-42), shown in the
+  roll's page in place of the roll (`window.roll.rhythm`): music-core's `rhythm.hands` laid out in rows of bars
+  (`rhythmRows`, `xOfTick`, `tickAt`, pure) and drawn on one canvas, the right hand `ink`, the left `brass` with a line
+  along each stroke, the beats between, a bridge where the hands meet, the cursor in `playhead`; a tap posts `seek`.
+  Since the same stage the palette reads the kit «Полка»'s tokens (`--polka-*`, `polka-tokens.css` in roll.html) and
+  has `playhead`; the lanes are ink, brass, then the kit's quiet colours.
 - `roll-legend.ts`: `RollLegend`, the legend's element and its swatches (`show`).
 - `roll-editor.ts`: `RollEditor`, the note editor (testing item 15): its tool, the note picked, the notes a box took,
   a note dragged or lengthened on the sixteenth grid, a finger's tap that waits to be lifted, its keys; posts the
@@ -47,7 +53,7 @@ the handles are drawn on the canvas, so they check what the roll posts.
 
 ## iPad
 
-- `Web/roll.js`: `window.roll`, the 17 host calls (`load`, `selection`, `input`, `edit`, `zoom`, `frame`, …), and the 13
+- `Web/roll.js`: `window.roll`, the 17 host calls (`load`, `selection`, `input`, `edit`, `zoom`, `frame`, `rhythm`, …), and the 13
   messages (`range`, `span`, `notes`, `moveBegan`, `moved`, `edit`, `seek`, `drag`, `zoom`, …) it posts from PianoRoll's
   host callbacks (15 passed on; `OnRollCheckPicked`, `OnRollNotesPicked`, `OnRollPlace`, `OnRollSelection` dropped, the
   web's). The contract: `tests/contracts/roll-page.json` (names, each argument's and message's fields, the answers),

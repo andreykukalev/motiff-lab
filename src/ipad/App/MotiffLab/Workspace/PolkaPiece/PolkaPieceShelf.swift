@@ -8,7 +8,8 @@ import SwiftUI
 /// opens the place's panel (PolkaPlacePanel), a popover from the block in landscape and the screen's panel from the
 /// bottom in portrait (`placePanel`, the screen's). «Такт до места» and the hand that sounds live in that panel and show
 /// on the shelf only while they are on, as chips on the right that open it; after them the metronome's chip while it
-/// is on and «Инструменты» (PolkaPieceShelfTools). While the sound loads (B-14) what needs it cannot act and says why;
+/// is on and «Инструменты» (PolkaPieceShelfTools). While «Ритм без высоты» is on the block says «звучит только ритм»
+/// (B-41, PolkaRhythmModel). While the sound loads (B-14) what needs it cannot act and says why;
 /// with no place Play plays the piece from the cursor. «Спросить» is a later stage's.
 struct PolkaPieceShelf: View {
     /// The most the left group takes: the block at its least and its cross (PolkaShelfLayout).
@@ -17,6 +18,7 @@ struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var tempo: TempoSetting
+    @ObservedObject var rhythm: PolkaRhythmModel
     let landscape: Bool
     /// Whether the place's panel is open.
     @Binding var placePanel: Bool
@@ -32,6 +34,7 @@ struct PolkaPieceShelf: View {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
+        rhythm = session.rhythm
         self.landscape = landscape
         _placePanel = placePanel
         _panel = panel
@@ -62,12 +65,14 @@ struct PolkaPieceShelf: View {
         HStack(spacing: 0) {
             if let chosen = selection.selection {
                 let bars = session.bars(chosen.firstBar, chosen.lastBar)
+                // «Ритм без высоты» on: the block says that only the rhythm sounds (B-41).
+                let alone = rhythm.alone ? text["polkaPiece.rhythm.alone.chip"] : nil
                 PolkaPlaceBlock(place: .bars(name: text.count("polkaPiece.barCount", chosen.lastBar - chosen.firstBar + 1),
                                              bars: barsText(chosen.firstBar, chosen.lastBar, text, short: true)),
-                                spoken: text.format("polkaPiece.place.spoken", bars),
+                                spoken: [text.format("polkaPiece.place.spoken", bars), alone].compactMap { $0 }.joined(separator: ", "),
                                 clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                                 panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
-                                panelOpen: placePanel)
+                                panelOpen: placePanel, state: alone)
             }
         }
         .frame(minHeight: PolkaSize.reach)

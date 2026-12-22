@@ -18,7 +18,7 @@ made as the library shows and a second after a piece lands; `ScoreController` ta
 
 ## The contract
 
-`page-contract.ts`: `PageCommands` (the 43 functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
+`page-contract.ts`: `PageCommands` (the 44 functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
 answers), `PageEvents` (the 25 message kinds, Swift's `PageEvent.Kind`, with what each carries; `performanceBar` with
 `MarkerTap`), `PageMessage`, and the `Window` globals. The names are `tests/contracts/score-page.json`:
 `tests/shared/score-page-contract.test.mjs` checks the interfaces, `page.ts`'s `window.motiff` and every `post(…)` of
@@ -48,6 +48,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`taps: "motifs"`, i-3c) motifs' small commas, whose tap `page-taps.ts` posts as `motifMark`.
 - `page-phrase-drag.ts` (v1.2 i-3a): a number held (`phraseHeld`, for Swift's menu) or dragged (`phraseMoved`): the mark
   lifted, its ghost, the amber line at the note, the caption, the two phrases it would make lit; rule `phrase-drag.ts`.
+- `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
+  at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus or while
+  sight-reading; engraves nothing.
 - `page-marks.ts`: margin notes and highlights (`notes`), Check flags (`checks`), `layers`, `tint`, highlight bands.
 - `page-versions.ts`: another version's or a draft's labels, numbers and seams (`performance`), tints, taken bars.
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,

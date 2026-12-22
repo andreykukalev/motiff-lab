@@ -19,6 +19,8 @@ roll itself and the Swift side are mapped in [`../roll.md`](../roll.md).
   `hidden` (v1.18): the notes closed (`ClosedNotes.hiddenOnRoll`), left out of the answer it loads (`RollAnswer.without`),
   so the roll is empty there and lights no key. A load that failed and showed nothing is `failed` (`problem`, cleared by the next load that shows notes): `RollSurface`
   (`RollTools.swift`) says so in the roll's place (v1.4 r-1b, `RollLoadTests`).
+  `showRhythm` (2.0 stage 3): the two hands' rhythm in the roll's place (`RhythmHandsAnswer`, `RollPage.rhythm`), kept
+  for a load again as the passage is. In 2.0 the one roll is `PolkaRhythmModel.roll`, shown in «Крупно» (`RollPlace.focus`).
   `frame()` (the zoom and view for the "Notes" view) is its, since B7. `page` is settable: a workspace scenario
   (`tests/ipad/Baseline/WorkspaceSession.swift`) puts a recording `RollPage` there.
 - `RollTools.swift`: `RollPick` (bars or beats from a `RollRange`, by `byBeats`), the zoom's words on `RollZoom`, the

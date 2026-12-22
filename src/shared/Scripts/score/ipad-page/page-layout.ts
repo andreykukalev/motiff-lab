@@ -17,6 +17,7 @@ import { forgetRings, placeRings } from "./page-rings.js";
 import { markPicked, keepTuplets, selection } from "./page-selection.js";
 import { drawHeads, reportPlace, reportPlayheadAway } from "./page-playheads.js";
 import { drawLeadBar } from "./page-lead-bar.js";
+import { placeCount } from "./page-count.js";
 import { forgetSounding } from "./page-sounding.js";
 import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-card.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
@@ -97,6 +98,7 @@ export function layout(): LaidOut {
         reportPlace(drawHeads());
     }
     drawLeadBar();
+    placeCount();
     reportPages();
     return { bars: state.frames.length, space: state.frames[0]?.space ?? 0 };
 }

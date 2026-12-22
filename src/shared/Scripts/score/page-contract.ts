@@ -88,6 +88,14 @@ export interface PagePlayheads {
 }
 
 /** The bar before the place while it sounds: its stretch and the words under it («такт до места»). */
+/** A mark of the count over the notes: the tick it stands at, what it says, and whether it is a beat's number, the
+ * half between two beats or a smaller part. */
+export interface PageCountMark {
+    at: number;
+    text: string;
+    kind: "beat" | "half" | "part";
+}
+
 export interface PageLeadBar extends TickRange {
     label: string;
 }
@@ -257,6 +265,9 @@ export interface PageCommands {
     /** Closed notes (v1.18 «Сначала сам», page-closed.ts): the piece's notes `notes` hidden in the stretch [start, end), none
      * for nothing closed; `label` is what a screen reader says of their bars. Answers how many engraved notes hide. */
     closed(chosen: { notes?: string[]; start?: number; end?: number; label?: string }): number;
+    /** «Счёт над нотами» (brief 4.4.14, page-count.ts): the place's count as music-core gives it (`rhythm.count`), each mark
+     * over the top staff at its tick; none takes it away. Answers how many marks it placed. */
+    count(shown: { marks?: PageCountMark[] }): number;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */

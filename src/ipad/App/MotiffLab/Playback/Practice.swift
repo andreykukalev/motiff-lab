@@ -28,7 +28,7 @@ enum GuitarVoices: String, CaseIterable, Sendable {
 /// The `playback` requests for what the player chose to hear.
 extension Player {
     /// The `playback` request for what is chosen now.
-    var notesRequest: String? { Self.notesRequest(hands: hands, guitar: guitar, voices: voices, semitones: semitones) }
+    var notesRequest: String? { Self.notesRequest(hands: hands, guitar: guitar, voices: voices, semitones: semitones, rhythm: rhythm) }
 
     /// The `playback` request for the hands chosen: nothing for both, as before.
     nonisolated static func handsRequest(_ hands: PlayerHands) -> String? {
@@ -36,13 +36,17 @@ extension Player {
     }
 
     /// The `playback` request for the guitar version and the voices heard at its level (v1.9 и-1), else for the hands chosen;
-    /// either `semitones` from the written notes (the key shown, v1.10).
-    nonisolated static func notesRequest(hands: PlayerHands, guitar: GuitarPlay?, voices: GuitarVoices, semitones: Int = 0) -> String? {
+    /// either `semitones` from the written notes (the key shown, v1.10). With `rhythm` (2.0 stage 3, «Ритм без высоты») the
+    /// hands chosen sound as their rhythm alone ("of": "rhythm"); a guitar version sounds as itself.
+    nonisolated static func notesRequest(hands: PlayerHands, guitar: GuitarPlay?, voices: GuitarVoices, semitones: Int = 0,
+                                         rhythm: Bool = false) -> String? {
         if let guitar {
             return facadeRequest(KeyChoice.fields(guitar.fields.merging(["of": "guitar", "voice": voices.heard(at: guitar.level).rawValue]) { _, new in new }, moved: semitones))
         }
-        guard semitones != 0 else { return handsRequest(hands) }
-        return facadeRequest(KeyChoice.fields(hands == .both ? [:] : ["hands": hands.rawValue], moved: semitones))
+        guard semitones != 0 || rhythm else { return handsRequest(hands) }
+        var fields: [String: Any] = hands == .both ? [:] : ["hands": hands.rawValue]
+        if rhythm { fields["of"] = "rhythm" }
+        return facadeRequest(KeyChoice.fields(fields, moved: semitones))
     }
 
     /// The guitar version's voices heard now; nil on the piano's notes.
