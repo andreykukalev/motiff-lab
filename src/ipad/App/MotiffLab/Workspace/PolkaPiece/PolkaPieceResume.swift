@@ -34,7 +34,7 @@ final class PolkaPieceResume {
             tick: player.tick,
             focused: false,
             tempoPercent: player.tempoPercent,
-            hands: player.hands,
+            hands: player.sound.hands,
             loop: player.loop != nil
         )
     }

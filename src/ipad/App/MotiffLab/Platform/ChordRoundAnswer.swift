@@ -1,0 +1,38 @@
+import Foundation
+
+/// `playback.chords` («Аккорды по кругу», 2.0 stage 3, brief 4.4.15; music-core's `ChordRound`): the bars of a stretch
+/// with the chord each sounds in the round, and whether any does. A bar with no chord is silent; a chord too unsure to
+/// name has no name and stays silent too; music-core alone decides which, and names the chords.
+struct ChordRoundAnswer: Decodable, Equatable, Sendable {
+    struct Bar: Decodable, Equatable, Sendable, Identifiable {
+        enum State: String, Decodable, Sendable {
+            /// The bar's chord sounds.
+            case chord
+            /// The bar holds no chord.
+            case silent
+            /// The bar's chord has no name, so it does not sound.
+            case unnamed
+        }
+
+        /// The bar's printed number.
+        let bar: Int
+        let onset: Double
+        let end: Double
+        let state: State
+        /// «Am»; empty unless the chord sounds.
+        let symbol: String
+        /// The chord in words, «ля минор», as VoiceOver reads it; empty unless it sounds, and for a kind with no words.
+        let name: String
+
+        var id: Double { onset }
+    }
+
+    let bars: [Bar]
+    /// Whether any bar's chord sounds: without one the round is not offered.
+    let sounds: Bool
+
+    /// A stretch as the call's and `playback`'s "span" take it, in whole ticks.
+    static func span(_ stretch: Range<Double>) -> [String: Int] {
+        ["onset": Int(stretch.lowerBound), "end": Int(stretch.upperBound)]
+    }
+}

@@ -125,6 +125,17 @@ export interface PageDifferBar {
     label: string;
 }
 
+/**
+ * A mark of «Аккорды по кругу» over the notes (brief 4.4.15, page-chords.ts): the tick of the bar it stands over, what it
+ * says (a chord's name, or «без имени»), whether the app named the chord, and whether it is the one sounding now.
+ */
+export interface PageRoundChord {
+    tick: number;
+    text: string;
+    kind: "chord" | "unnamed";
+    now: boolean;
+}
+
 /** A bar Check asks about. */
 export interface PageCheck {
     bar: number;
@@ -270,6 +281,12 @@ export interface PageCommands {
     /** «Сыграл иначе» (2.0 stage 3, page-differs.ts): the bars of the place open after a try, each with whether the musician
      * marked it, none for no marks; `word` is what a marked bar shows («иначе»). Answers how many marks are drawn. */
     differs(given: { bars?: PageDifferBar[]; word?: string }): number;
+    /** «Аккорды по кругу» (brief 4.4.15, page-chords.ts): the round's marks over their bars while it sounds; none takes them
+     * away. Answers how many marks it placed. */
+    chords(shown: { marks?: PageRoundChord[] }): number;
+    /** The trace of the musician's work (brief 4.3.16, page-trace.ts): the stretches worked at, a dotted line under each
+     * while the musician asks to see them; none takes it away. Answers how many lines it drew. */
+    trace(shown: { places?: TickRange[] }): number;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */

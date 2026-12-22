@@ -112,7 +112,8 @@ struct PolkaPieceNotes: View {
             .accessibilityLabel(text.format("bars.one", String(bar.number)))
             .accessibilityAction(named: text["polkaPiece.bar.choose"]) { session.chooseBar(bar.number) }
             .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.player.apply(.place(bar.id)) }
-            .modifier(PolkaDiffersBar(hiding: session.hiding, bar: bar.number, text: text))
+            .modifier(PolkaToolsBar(chords: session.tools.chords, trace: session.tools.trace, bar: bar.number, tick: bar.id, text: text))
+            .modifier(PolkaDiffersBar(hiding: session.tools.hiding, bar: bar.number, text: text))
         if signs.tool, bar.id > 0 {
             element.accessibilityAction(named: text["polkaPiece.pencil.boundary.here"]) { session.phrases.editBoundary(.set(bar.id)) }
         } else {

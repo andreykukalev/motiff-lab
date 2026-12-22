@@ -19,6 +19,7 @@ screen that had it first; a part every app could use and that knows nothing of a
 
 ## Files
 
+- `PolkaPanelHeading.swift`: a section's name before a rule in a panel (the metronome's, the chords').
 - `PolkaPieceFrame.swift`: the piece screen's one layout, for the notes' screen and the recording's
   ([polka-recording](polka-recording.md)): `PolkaPieceFrame` with six slots (`header`, `content`, `panel`, `strip`,
   `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content in

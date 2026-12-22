@@ -2724,6 +2724,67 @@ Format: id · the case · what the app does · source · tests.
   the captions' change writes «0.3–4»; never «0–4» · Andrei's answer 5 and section 3 of 22.12 · `PolkaPhraseCueTests`
 - `E-place-name-2` · An own name is longer than 11 characters · two lines in `hand-place-long`, and past two lines
   it is cut · kit rules of 22.12, «Новые токены» · `PolkaPhraseCueTests` (`long`)
+## The chords' round and the trace of the work, of 2.0 «Полка» (stage 3 PR 5 of 22 December)
+
+Brief 4.4.15, 4.3.16, 4.3.17, 7.34, 7.1 rules 13 and 19; kit rules (revision 103), «Аккорд приложения»; canvas B-49,
+B-106. Built by the plan's recommendations for questions 9 and 12 while Andrei's answers are pending; each is listed in
+the pull request. Format: id · the case · what the app does · source · tests.
+
+- `E-chords-1` · «Аккорды по кругу» with no place chosen · the row of «Инструменты» cannot act and says what to do; the
+  switch in its panel likewise · brief 4.4.15 (the chords of the place) · none (layout)
+- `E-chords-2` · A place where the app reads no chord it can name (one line alone, every chord unsure) · the switch
+  cannot be turned on and says «В этом месте приложение не нашло аккорда, который можно сыграть»; the bars still say
+  «тишина» or «без имени»; never a guessed chord · rule 13, music-core's `ChordRound` · `ChordRoundTests`,
+  `ChordsFacadeTests`
+- `E-chords-3` · A bar with no chord, and a bar whose chord is too unsure to name · the first is silent, «тишина»; the
+  second is silent too and says «без имени», over the notes and in the panel, and «Где сопровождение молчит» names both
+  by their numbers · B-49; correcting a chord is a later stage's · `ChordRoundTests`,
+  `PolkaChordRoundTests.testWhereTheAccompanimentIsSilentIsSaidInWordsAndNotAtAllWhereEveryBarSounds`
+- `E-chords-4` · One harmony over several bars · one chord struck where it starts and held over them, struck again at
+  the place's start, so a lap that begins inside it sounds; each bar still shows its name · music-core's
+  `ChordRound.Strokes` · `ChordRoundTests`
+- `E-chords-5` · The place changes while the round is on (an edge moved, «Такт до места», another place) · the round
+  stays on with the chords of what sounds now, read again; it ends, with no notice, when the place is taken off or the
+  new one has no chord to sound; the block's plate «звучат аккорды» says which it is · self-decision (the brief does
+  not say); `PolkaChordRound.take` · none (device check)
+- `E-chords-6` · The round turned on or off while the place plays · the sound changes at once, the loop, the cursor and
+  the speed kept · `Player.sound` · `PolkaChordRoundTests.testThePlayerAsksForTheChordsOfTheStretchInPlaceOfTheHands`
+- `E-chords-7` · A hand chosen to sound alone while the round is on · the round has no hands: the chords sound whole,
+  and the hand chosen sounds again once the round is off · `PlayerSound.request` · the same test
+- `E-chords-8` · The place's notes hidden while the round is on · the chords leave the notes (a chord's name is a hint
+  the musician has not taken) and stay in the panel; the round sounds on · brief 4.9.3 · none (device check)
+- `E-chords-9` · Sight-reading and «Крупно» in focus · no chord over the notes · as the place's other marks ·
+  `page-chords.test.mjs`
+- `E-chords-10` · VoiceOver · a bar in the notes reads its chord in words, «такт 2, ля минор», «аккорда нет», «аккорд без
+  имени, не звучит»; a cell of the panel the same, with «звучит сейчас»; the place's block adds «звучат аккорды» · B-49 ·
+  `PolkaChordRoundTests.testAPanelsBarSaysItsChordSilenceOrNoNameAndVoiceOverHearsItInWords`
+- `E-trace-1` · A piece the musician has not worked at · «Ещё» has no row «Где вы работали» · rule 13 · none (layout)
+- `E-trace-2` · What counts as work at a stretch · the place's own notes heard from its start to its end with no pause
+  or jump («прослушали целиком», the path memory's «listen», kept once a place a visit; not while the chords sound in
+  their place), the notes hidden and shown after a try («пробовали сами», «tryFirst»), a take kept on this iPad
+  («записывали себя»); a place older versions kept by another door is a stretch too and says only when · the plan's
+  question 9 by its recommendation · `PolkaWorkTraceTests`
+- `E-trace-3` · How often and how well · never said: no count, no state of a place, no praise, and no next step
+  advised; the card's last line is only when, «последний раз вчера» · rule 19, brief 4.3.17 ·
+  `PolkaWorkTraceTests.testAStretchSaysWhatWasDoneAndWhenLastWithNoCount`, `PathFacadeTests.No_next_door_is_advised`
+- `E-trace-4` · The trace in the notes · only while asked for in «Ещё»: a dotted line under each system of a stretch,
+  stretches that meet on a system as one line, and the strip «След работы» with «Убрать» over the notes' foot; it goes
+  with «Убрать», with «Выбрать это место», and when a recording's screen covers the notes · brief 7.34 point 4 ·
+  `page-chords.test.mjs`
+- `E-trace-5` · A touch of the notes while the trace shows · inside a stretch, its card «Здесь вы работали» opens at
+  the notes' lower right (where two hold the touch, the one worked at last); outside every stretch the card closes;
+  the touch moves the sound's cursor as always · B-106 ·
+  `PolkaWorkTraceTests.testATouchMeansTheStretchWorkedAtLastOfThoseThatHoldIt`
+- `E-trace-6` · «Выбрать это место» · the stretch becomes the place, in place of the one there was, with «Вернуть» as
+  for any new place, and the trace is put away · B-106 · none (device check)
+- `E-trace-7` · A take of a place whose bars are not known (the notes changed since) · left out of the trace · no
+  guessed bars · `PolkaWorkTraceTests.testAStretchIsOneEntryFromThePathAndTheTakesInThePiecesOrder`
+- `E-trace-8` · A view shown over the piece (other notes, a draft's view) · nothing is kept for it and it has no takes:
+  no trace · as the path memory, E-path-4 · none
+- `E-trace-9` · VoiceOver · while the trace shows, a bar of a stretch reads «Здесь вы работали, такты 17–22:
+  прослушали целиком, последний раз вчера» and has the action «Выбрать это место»; the card's escape closes it · B-106 ·
+  `PolkaWorkTraceTests`
+
 ## Hidden notes and takes of oneself, of 2.0 «Полка» («Лист на пюпитре», stage 3 PR 3 of 22 December)
 
 Brief 4.9.1–4.9.6, 6.8.8, 7.1 rules 17–19; kit rules, «Память (O-04)» and «Самозапись (O-03)»; canvas B-09, O-04,

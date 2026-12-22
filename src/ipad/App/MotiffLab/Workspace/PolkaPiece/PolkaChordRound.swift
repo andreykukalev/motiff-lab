@@ -1,0 +1,166 @@
+import Combine
+import SwiftUI
+
+/// «Аккорды по кругу» on the piece screen (2.0 stage 3; brief 4.4.15; canvas B-49): the chords of what sounds of the
+/// chosen place go round as an accompaniment, the melody silent, and the musician plays their own over them. The one
+/// owner of whether the round is on, of the bars with the chord each sounds, and of which bar sounds now. music-core
+/// names the chords and makes their notes (`playback.chords`, `playback` "of": "chords"; a bar with no chord is
+/// silent, a chord too unsure to name stays silent and says so): this asks for them off the main thread as what
+/// sounds changes, tells the player what to sound (`PlayerSound.chords`) and the page which chords to show over the
+/// bars. The round stays on as the place changes and ends with the place, or where the new place has no chord to sound.
+/// Not here: the views (PolkaChordsPanel.swift), the sound itself (Player), the place's block on the shelf.
+@MainActor
+final class PolkaChordRound: ObservableObject {
+    typealias Bar = ChordRoundAnswer.Bar
+
+    /// The bars of what sounds with the chord each sounds in the round; none before they are read and with no place.
+    @Published private(set) var bars: [Bar] = []
+    /// Whether the round sounds in place of the piece's notes.
+    @Published private(set) var on = false
+    /// The index in `bars` of the bar the sound's cursor is in, while the round is on; nil outside them and while off.
+    @Published private(set) var now: Int?
+    private let piece: OpenPiece
+    private let score: ScoreController
+    private let player: Player
+    private let text: UIText
+    /// The stretch the bars are of, or are being read for: what sounds of the place.
+    private var stretch: Range<Double>?
+    /// Whether the chords stay off the notes: while the place's notes are hidden a chord's name would be a hint.
+    private var marksHidden = false
+    private var reading: Task<Void, Never>?
+    private var following: Set<AnyCancellable> = []
+
+    init(piece: OpenPiece, score: ScoreController, player: Player, text: UIText) {
+        self.piece = piece
+        self.score = score
+        self.player = player
+        self.text = text
+    }
+
+    /// What follows what sounds, the sound's cursor and the page. Once, from the tools' `wire`.
+    func wire() {
+        player.$selection.removeDuplicates().sink { [weak self] sounds in self?.read(sounds) }.store(in: &following)
+        player.$tick.sink { [weak self] tick in self?.cursorMoved(to: tick) }.store(in: &following)
+        // After a render the page keeps the marks; a page drawn anew is told them again.
+        score.$shown.removeDuplicates().filter { $0 }.sink { [weak self] _ in self?.postMarks() }.store(in: &following)
+    }
+
+    // MARK: - What the screen reads
+
+    /// Whether the round has a chord to sound: without one it is not offered (brief 7.1 rule 13).
+    var offered: Bool { bars.contains { $0.state == .chord } }
+
+    /// The bar that sounds after the one now: the next, and after the last the first while the place repeats.
+    var next: Int? {
+        now.flatMap { Self.next(after: $0, of: bars.count, looping: player.cycle) }
+    }
+
+    nonisolated static func next(after now: Int, of count: Int, looping: Bool) -> Int? {
+        if now + 1 < count { return now + 1 }
+        return looping && count > 1 ? 0 : nil
+    }
+
+    /// The index of the bar `tick` is in; nil outside the bars.
+    nonisolated static func index(at tick: Double, in bars: [Bar]) -> Int? {
+        bars.firstIndex { $0.onset <= tick && tick < $0.end }
+    }
+
+    /// The chord of bar `bar` in words while the round is on, as VoiceOver reads it over the notes («ля минор», «аккорда
+    /// нет», «аккорд без имени»); nil while it is off and for a bar outside the round.
+    func spoken(bar: Int) -> String? {
+        guard on, let found = bars.first(where: { $0.bar == bar }) else { return nil }
+        return Self.spoken(found, text)
+    }
+
+    nonisolated static func spoken(_ bar: Bar, _ text: UIText) -> String {
+        switch bar.state {
+        case .chord: return bar.name.isEmpty ? bar.symbol : bar.name
+        case .silent: return text["polkaPiece.chords.silent.spoken"]
+        case .unnamed: return text["polkaPiece.chords.unnamed.spoken"]
+        }
+    }
+
+    // MARK: - What the musician does
+
+    /// Turns the round on or off. On, the chords sound in place of the piece's notes at once, also while playing, and
+    /// stand over the bars; off, the notes sound again. Changes what the player sounds and what the page shows.
+    func set(_ value: Bool) {
+        guard value != on, !value || (offered && stretch != nil) else { return }
+        on = value
+        player.sound.chords = value ? stretch : nil
+        now = value ? Self.index(at: player.tick, in: bars) : nil
+        postMarks()
+    }
+
+    /// The place's notes were hidden or shown: hidden, the chords leave the notes (a chord's name is a hint the
+    /// musician has not taken, brief 4.9.3); the round sounds on. Changes what the page shows.
+    func hideMarks(_ hidden: Bool) {
+        guard hidden != marksHidden else { return }
+        marksHidden = hidden
+        postMarks()
+    }
+
+    // MARK: - Following the place and the sound
+
+    /// What sounds changed: its bars are asked of music-core, off the main thread, and taken if it still sounds then.
+    private func read(_ sounds: Range<Double>?) {
+        reading?.cancel()
+        stretch = sounds
+        guard let sounds else {
+            take([])
+            return
+        }
+        let core = PieceCore(piece: piece.id)
+        let language = text.language
+        reading = Task { [weak self] in
+            let answer = await core.chords(sounds, language: language)
+            guard let self, !Task.isCancelled, self.stretch == sounds else { return }
+            self.take(answer.value?.bars ?? [])
+        }
+    }
+
+    /// The bars of what sounds now. A round that is on goes on with them, or ends where they hold no chord to sound.
+    private func take(_ read: [Bar]) {
+        bars = read
+        guard on else { return }
+        if let stretch, offered {
+            player.sound.chords = stretch
+            now = Self.index(at: player.tick, in: read)
+        } else {
+            on = false
+            player.sound.chords = nil
+            now = nil
+        }
+        postMarks()
+    }
+
+    /// The sound's cursor moved: the bar that sounds now, published only as it changes (the player reports its
+    /// position many times a second).
+    private func cursorMoved(to tick: Double) {
+        guard on else { return }
+        let index = Self.index(at: tick, in: bars)
+        guard index != now else { return }
+        now = index
+        postMarks()
+    }
+
+    /// The chords the page shows over the bars: each bar's that sounds, and «без имени» where the chord has none; a
+    /// silent bar has no mark.
+    nonisolated static func marks(_ bars: [Bar], now: Int?, unnamed: String) -> [[String: Any]] {
+        bars.enumerated().compactMap { index, bar -> [String: Any]? in
+            switch bar.state {
+            case .chord: return ["tick": bar.onset, "text": bar.symbol, "kind": "chord", "now": index == now]
+            case .unnamed: return ["tick": bar.onset, "text": unnamed, "kind": "unnamed", "now": false]
+            case .silent: return nil
+            }
+        }
+    }
+
+    /// Tells the page the chords over the bars (ipad-page/page-chords.ts), none while the round is off or the notes
+    /// are hidden. The page only lays marks over the notes: nothing is engraved.
+    private func postMarks() {
+        guard score.shown else { return }
+        let shown = on && !marksHidden ? Self.marks(bars, now: now, unnamed: text["polkaPiece.chords.unnamed"]) : []
+        score.scorePage.post(.chords, ["marks": shown])
+    }
+}

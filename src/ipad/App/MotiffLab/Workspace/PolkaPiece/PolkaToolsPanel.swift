@@ -5,7 +5,8 @@ import SwiftUI
 /// no place (brief 4.4.8) and opens its panel in this one's place. «Спрятать ноты» hides the place's notes at once
 /// (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check, «Спрятать снова») with, under it,
 /// which hand is hidden where the notes hold the hands apart; «Записать себя» opens the takes' panel in this one's
-/// place (PolkaTakesPanel). Those two need a place: with none they cannot act and say what to do.
+/// place (PolkaTakesPanel); «Аккорды по кругу» opens its panel likewise (PolkaChordsPanel, B-49). Those three need a
+/// place: with none they cannot act and say what to do.
 struct PolkaToolsPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -13,19 +14,18 @@ struct PolkaToolsPanel: View {
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
     let resize: (PolkaPanelHeight) -> Void
-    let metronomePanel: () -> Void
-    let takesPanel: () -> Void
+    /// Opens another panel in this one's place.
+    let open: (PolkaPieceScreen.Panel) -> Void
 
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void, metronomePanel: @escaping () -> Void, takesPanel: @escaping () -> Void) {
+         resize: @escaping (PolkaPanelHeight) -> Void, open: @escaping (PolkaPieceScreen.Panel) -> Void) {
         self.session = session
         selection = session.score.selectionModel
-        hiding = session.hiding
+        hiding = session.tools.hiding
         self.layout = layout
         self.close = close
         self.resize = resize
-        self.metronomePanel = metronomePanel
-        self.takesPanel = takesPanel
+        self.open = open
     }
 
     private var text: UIText { session.text }
@@ -41,14 +41,18 @@ struct PolkaToolsPanel: View {
                             close: close, resize: resize) {
             PolkaCard {
                 VStack(alignment: .leading, spacing: 0) {
-                    PolkaMoreItem(title: text["polkaPiece.metronome"], sign: .icon(.metro), close: {}, action: metronomePanel)
+                    PolkaMoreItem(title: text["polkaPiece.metronome"], sign: .icon(.metro), close: {}) { open(.metronome) }
                     PolkaRule(colour: PolkaColor.hair)
                     hideRow
                     if hiding.hidden, hiding.handsOffered { handsRow }
                     PolkaRule(colour: PolkaColor.hair)
-                    PolkaMoreItem(title: text["polkaPiece.takes"], sign: .icon(.mic), close: {}, action: takesPanel)
+                    PolkaMoreItem(title: text["polkaPiece.takes"], sign: .icon(.mic), close: {}) { open(.takes) }
                         .polkaUnavailable(waits)
                         .accessibilityIdentifier("ml-tools-takes")
+                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaMoreItem(title: text["polkaPiece.chords"], sign: .icon(.loop), close: {}) { open(.chords) }
+                        .polkaUnavailable(waits)
+                        .accessibilityIdentifier("ml-tools-chords")
                 }
             }
             .accessibilityIdentifier("ml-tools-panel")
@@ -95,26 +99,5 @@ extension PolkaPieceSession {
     /// «Фраза 2» or «Часть 2б» for a place that is the musician's own phrase or part; nil for any other.
     func placeName(_ chosen: ScoreSelection) -> String? {
         score.selectionModel.phrases?.place(selected: chosen.onset..<chosen.end)?.kind(text)
-    }
-}
-
-extension PolkaPieceSession {
-    /// Stage 3's tools wired to the piece. Once, from `wire`: the hidden notes follow the place and sight-reading; the
-    /// takes follow the place, stop the notes' sound while one is recorded or heard, and stop when the notes play.
-    func wireTools() {
-        hiding.wire(piece: piece)
-        takes.wire(piece: piece, score: score)
-        takes.stopNotes = { [weak self] in self?.stopSound() }
-        takes.playPlace = { [weak self] in self?.playPlaceFromStart() }
-        player.$state.removeDuplicates().filter { $0 == .playing }
-            .sink { [weak self] _ in self?.takes.notesPlay() }.store(in: &following)
-    }
-
-    /// The chosen place's notes from its start, after a take («Сравнить со звуком нот»): the cursor goes to the start
-    /// of what sounds and Play is pressed. Nothing while the sound waits or already plays.
-    private func playPlaceFromStart() {
-        guard soundWaits == nil, player.state == .stopped, let sounds = whatSounds else { return }
-        player.apply(.place(sounds.lowerBound))
-        play()
     }
 }

@@ -1,0 +1,101 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "playback.chords",
+   "request": {
+    "span": {
+     "onset": 0,
+     "end": 6000
+    },
+    "language": "en"
+   },
+   "answer": {
+    "bars": [
+     {
+      "bar": 0,
+      "onset": 0,
+      "end": 240,
+      "state": "silent",
+      "symbol": "",
+      "name": ""
+     },
+     {
+      "bar": 1,
+      "onset": 240,
+      "end": 960,
+      "state": "silent",
+      "symbol": "",
+      "name": ""
+     },
+     {
+      "bar": 2,
+      "onset": 960,
+      "end": 1680,
+      "state": "chord",
+      "symbol": "Am",
+      "name": "A minor"
+     },
+     {
+      "bar": 3,
+      "onset": 1680,
+      "end": 2400,
+      "state": "chord",
+      "symbol": "E",
+      "name": "E major"
+     },
+     {
+      "bar": 4,
+      "onset": 2400,
+      "end": 3120,
+      "state": "chord",
+      "symbol": "Am",
+      "name": "A minor"
+     },
+     {
+      "bar": 5,
+      "onset": 3120,
+      "end": 3840,
+      "state": "silent",
+      "symbol": "",
+      "name": ""
+     },
+     {
+      "bar": 6,
+      "onset": 3840,
+      "end": 4560,
+      "state": "chord",
+      "symbol": "Am",
+      "name": "A minor"
+     },
+     {
+      "bar": 7,
+      "onset": 4560,
+      "end": 5280,
+      "state": "chord",
+      "symbol": "E",
+      "name": "E major"
+     },
+     {
+      "bar": 8,
+      "onset": 5280,
+      "end": 5760,
+      "state": "unnamed",
+      "symbol": "",
+      "name": ""
+     },
+     {
+      "bar": 9,
+      "onset": 5760,
+      "end": 6000,
+      "state": "unnamed",
+      "symbol": "",
+      "name": ""
+     }
+    ],
+    "sounds": true
+   }
+  }
+ ]
+}

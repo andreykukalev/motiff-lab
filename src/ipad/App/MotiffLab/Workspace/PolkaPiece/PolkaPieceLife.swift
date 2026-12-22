@@ -25,7 +25,7 @@ extension PolkaPieceSession {
     func disappeared(saved: @escaping @MainActor (URL) -> Void) {
         let now = resumePoint.now()
         Metronome.shared.stop()
-        takes.leave()
+        tools.takes.leave()
         player.shutdown()
         let id = piece.id
         let file = piece.file
@@ -45,8 +45,7 @@ extension PolkaPieceSession {
         if covered {
             stopSound()
             score.phraseSigns.tool = false
-            hiding.end()
-            takes.leave()
+            tools.endForCover()
         }
         score.covered = covered
     }
@@ -56,11 +55,19 @@ extension PolkaPieceSession {
         if player.state != .stopped { player.apply(.press) }
     }
 
+    /// The chosen place's notes from its start, after a take («Сравнить со звуком нот»): the cursor goes to the start
+    /// of what sounds and Play is pressed. Nothing while the sound waits or already plays.
+    func playPlaceFromStart() {
+        guard soundWaits == nil, player.state == .stopped, let sounds = whatSounds else { return }
+        player.apply(.place(sounds.lowerBound))
+        play()
+    }
+
     /// The app leaves the screen: the project file is written, so nothing waits for a Save button; back, the iPad's
     /// setting «Only draw with Apple Pencil» may have changed.
     func scenePhaseChanged(_ phase: ScenePhase) {
         if phase == .active { score.applyInput() }
-        if phase == .background { takes.leave() }
+        if phase == .background { tools.takes.leave() }
         guard phase == .background, let file = piece.file else { return }
         let id = piece.id
         let now = resumePoint.now()
@@ -75,7 +82,7 @@ extension PolkaPieceSession {
     private func resume() async {
         guard piece.landing == nil, let place = await resumePoint.read() else { return }
         player.tempoPercent = place.tempoPercent
-        if player.handsHeld.canSeparate { player.hands = place.hands }
+        if player.handsHeld.canSeparate { player.sound.hands = place.hands }
         await score.arrive(at: place)
         // The place arrived has turned the repeat on (the model's T9); a place left playing once gets it off again.
         if player.selection != nil, player.cycle != place.loop { player.apply(.cycle) }

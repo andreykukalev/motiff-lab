@@ -18,7 +18,7 @@ extension ScoreController {
         await select(request: Self.barsRequest(offer.first, offer.last))
         guard let selection = selectionModel.selection, selection.firstBar == offer.first, selection.lastBar == offer.last else { return }
         player.tempoPercent = offer.tempo
-        if player.handsHeld.canSeparate { player.hands = PlayerHands(rawValue: offer.hand) ?? .both }
+        if player.handsHeld.canSeparate { player.sound.hands = PlayerHands(rawValue: offer.hand) ?? .both }
         await reveal(selection.onset)
         playSelection(looped: offer.loop, on: player)
     }

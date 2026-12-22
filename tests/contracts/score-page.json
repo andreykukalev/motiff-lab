@@ -51,7 +51,9 @@
     "fingering",
     "inkHidden",
     "closed",
-    "differs"
+    "differs",
+    "chords",
+    "trace"
   ],
   "events": [
     "pages",

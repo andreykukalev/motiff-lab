@@ -50,7 +50,7 @@ public class PathFacadeTests
         $$"""{"span": {{span}}, "door": "{{door}}", "now": "2026-12-08T10:{{minutes:D2}}:00Z"}""";
 
     [Fact]
-    public void A_door_passed_is_kept_with_the_place_named_by_its_role_in_the_form_and_its_next_door()
+    public void A_door_passed_is_kept_with_the_place_named_by_its_role_in_the_form()
     {
         MusicCoreFacade facade = Open();
         string first = Section(facade, 0), second = Section(facade, 1);
@@ -66,7 +66,7 @@ public class PathFacadeTests
         Assert.Equal(0, path.GetProperty("latest").GetInt32());
         JsonElement place = places[0];
         Assert.Equal(["listen", "howToPlay"], place.GetProperty("doors").EnumerateArray().Select(static door => door.GetString()));
-        Assert.Equal(("howToPlay", "understand"), (place.GetProperty("last").GetString(), place.GetProperty("next").GetString()));
+        Assert.Equal("howToPlay", place.GetProperty("last").GetString());
         Assert.Equal("2026-12-08T10:09:00.0000000+00:00", place.GetProperty("at").GetString());
         int firstBar = place.GetProperty("firstBar").GetInt32(), lastBar = place.GetProperty("lastBar").GetInt32();
         Assert.Equal(Words.Russian.Bars(firstBar, lastBar), place.GetProperty("bars").GetString());
@@ -82,25 +82,20 @@ public class PathFacadeTests
     }
 
     /// <summary>
-    /// «Сам» (v1.18, the plan's default 2): "tried" says whether some place passed it, the rule "next" follows, so the app
-    /// reads it rather than working it out again (`DoorPath.tried`).
+    /// Version 2.0 (brief 4.3.17, excluded by the owner): the app proposes no next step, so the answer advises no door
+    /// and says only what was done at each place.
     /// </summary>
     [Fact]
-    public void Tried_says_whether_some_place_passed_try_first_as_next_advises_it()
+    public void No_next_door_is_advised()
     {
         MusicCoreFacade facade = Open();
         string first = Section(facade, 0), second = Section(facade, 1);
-        Assert.False(Call(facade, "path").GetProperty("tried").GetBoolean(), "no place yet");
+        Call(facade, "path.step", Step(first, "listen", 0));
+        JsonElement path = Call(facade, "path.step", Step(second, "tryFirst", 5));
 
-        JsonElement path = Call(facade, "path.step", Step(first, "listen", 0));
-        Assert.False(path.GetProperty("tried").GetBoolean());
-        Assert.Equal("howToPlay", path.GetProperty("places")[0].GetProperty("next").GetString());
-
-        path = Call(facade, "path.step", Step(second, "tryFirst", 5));
-        Assert.True(path.GetProperty("tried").GetBoolean());
-        Assert.Equal("tryFirst", path.GetProperty("places")[0].GetProperty("next").GetString());
-        Assert.Equal("howToPlay", path.GetProperty("places")[1].GetProperty("next").GetString());
-        Assert.True(Call(facade, "path").GetProperty("tried").GetBoolean());
+        Assert.False(path.TryGetProperty("tried", out _));
+        Assert.All(path.GetProperty("places").EnumerateArray(), static place => Assert.False(place.TryGetProperty("next", out _)));
+        Assert.Equal(["tryFirst"], path.GetProperty("places")[1].GetProperty("doors").EnumerateArray().Select(static door => door.GetString()));
     }
 
     [Fact]

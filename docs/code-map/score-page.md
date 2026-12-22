@@ -95,6 +95,13 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   from `layout` as a button under each bar's middle, below its ink, never over the notes; `tapOnDiffer`, which
   `page-taps.ts` posts as `differBar`; none in focus and in concert mode. Swift's `ClosedNotes` owns the marks. Test:
   `page-differs`.
+- `page-chords.ts` (2.0 stage 3, brief 4.4.15, B-49): `chords` (the marks of «Аккорды по кругу» while it sounds: a
+  chord's name over the bar where it is struck, «без имени» over a bar whose chord has none, the one sounding now
+  told apart), placed by `placeChords` from `layout` at the bar's left, above its staves and its ink; none in focus and
+  in concert mode. Swift's `PolkaChordRound` owns them. `page-trace.ts` (brief 4.3.16, B-106): `trace` (the stretches the
+  musician worked at, while asked for), drawn by `placeTrace` from `layout` as one dotted line under each system a
+  stretch touches, stretches that meet on a system joined; Swift's `PolkaWorkTrace` owns them. Neither posts a
+  message: a touch of a stretch is the notes' own tap. Test: `page-chords`.
 - `page-ink-hidden.ts`: `inkHidden` (v1.10: `data-ink-hidden` hides the pen's strokes, not deleted, while the notes shown
   are not the written ones, a guitar version or another key; Swift's `ScoreController.penRefusal`). Test: `page-ink-hidden`.
 - `page-guitar.ts`: `guitar` (the guitar view, v1.9 и-1, ADR 0038): `data-guitar` (`Web/score.css` hides the marks written

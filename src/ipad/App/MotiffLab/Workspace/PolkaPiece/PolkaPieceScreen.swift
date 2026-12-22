@@ -18,8 +18,8 @@ import SwiftUI
 struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel: a popover from the shelf's block in landscape, the panel from the
     /// bottom in portrait), the phrases', «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel,
-    /// B-44), the takes' (PolkaTakesPanel, O-03), or a Debug build's sample panel by its title (the speed is the shelf's
-    /// popover, PolkaSpeedControl).
+    /// B-44), the takes' (PolkaTakesPanel, O-03), «Аккорды по кругу» (PolkaChordsPanel, B-49), or a Debug build's
+    /// sample panel by its title (the speed is the shelf's popover, PolkaSpeedControl).
     enum Panel: Equatable {
         case place
         /// «Фразы», from the open strip (PolkaPhrasesPanel).
@@ -27,6 +27,7 @@ struct PolkaPieceScreen: View {
         case tools
         case metronome
         case takes
+        case chords
         case sample(String)
     }
 
@@ -118,7 +119,7 @@ struct PolkaPieceScreen: View {
             if let compared {
                 PolkaPieceCompare.header(compared, piece: details?.title ?? session.piece.title, text: text) { self.compared = nil }
             } else {
-                PolkaPieceHeader(session: session, hiding: session.hiding, landscape: wide, details: details, materials: materials,
+                PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: wide, details: details, materials: materials,
                                  touches: openTouchGuide, pencil: turnPencil, back: back)
             }
         } content: { layout, open in
@@ -144,6 +145,10 @@ struct PolkaPieceScreen: View {
                     if !sight, !covered {
                         PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? PolkaPlacePanel.popoverReach : 0)
                     }
+                }
+                // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
+                .overlay {
+                    if !sight, !covered, compared == nil { PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, text: text) }
                 }
         } panel: { layout in
             if let panel = framePanel { panelView(panel, layout: layout) }
@@ -172,7 +177,7 @@ struct PolkaPieceScreen: View {
         // Marking two rows of «Фразы» ends with its panel.
         .onChange(of: panel) { _, open in if open != .phrases { marked = nil } }
         // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.
-        .onChange(of: panel == .takes) { _, open in if !open { session.takes.leave() } }
+        .onChange(of: panel == .takes) { _, open in if !open { session.tools.takes.leave() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
@@ -247,12 +252,10 @@ struct PolkaPieceScreen: View {
                 PolkaPlacePanel(session: session, popover: false, name: askName) { self.panel = .metronome }
             }
         case .tools:
-            PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 },
-                            metronomePanel: { panel = .metronome },
-                            takesPanel: {
-                                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-                                panel = .takes
-                            })
+            PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) { open in
+                if open == .takes { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+                panel = open
+            }
         case .metronome:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
@@ -264,6 +267,8 @@ struct PolkaPieceScreen: View {
                                   close: { panel = nil }, resize: { panelHeight = $0 })
         case .takes:
             PolkaTakesPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
+        case .chords:
+            PolkaChordsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {

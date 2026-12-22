@@ -9,7 +9,8 @@ import SwiftUI
 /// bottom in portrait (`placePanel`, the screen's). «Такт до места» and the hand that sounds live in that panel and show
 /// on the shelf only while they are on, as chips on the right that open it; after them, while the place's notes are
 /// hidden, their hints and «Показать ноты», the metronome's chip while it is on, and «Инструменты»
-/// (PolkaPieceShelfTools). While the sound loads (B-14) what needs it cannot act and says why; with no place Play plays
+/// (PolkaPieceShelfTools). While «Аккорды по кругу» is on the block says «звучат аккорды» (B-49, PolkaPieceShelfPlace).
+/// While the sound loads (B-14) what needs it cannot act and says why; with no place Play plays
 /// the piece from the cursor. «Спросить» is a later stage's.
 struct PolkaPieceShelf: View {
     /// The most the left group takes: the block at its least and its cross (PolkaShelfLayout).
@@ -53,7 +54,7 @@ struct PolkaPieceShelf: View {
             tempoControl
         } trailing: {
             chips
-            PolkaPieceShelfTools(hiding: session.hiding, text: text, panel: $panel)
+            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel)
         }
         // «Снять место» is the way back to the clean sheet: the place's panel goes with the place.
         .onChange(of: selection.selection == nil) { _, none in
@@ -67,13 +68,7 @@ struct PolkaPieceShelf: View {
     private var place: some View {
         HStack(spacing: 0) {
             if let chosen = selection.selection {
-                let bars = session.bars(chosen.firstBar, chosen.lastBar)
-                let words = session.phrases.words(of: chosen, titled: true)
-                PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: words.bars) : .bars(name: words.name, bars: words.bars),
-                                spoken: text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: session.player.barBeats, text) ?? bars),
-                                clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
-                                panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
-                                panelOpen: placePanel)
+                PolkaPieceShelfPlace(session: session, chords: session.tools.chords, chosen: chosen, panelOpen: placePanel, toggle: togglePanel)
             }
         }
         .frame(minHeight: PolkaSize.reach)
@@ -149,5 +144,29 @@ struct PolkaPieceShelf: View {
     private var playTitle: String {
         if session.playing { return text["polkaPiece.pause"] }
         return text[selection.selection == nil ? "polkaPiece.listenPiece" : "polkaPiece.listenPlace"]
+    }
+}
+
+/// The chosen place's block on the notes' shelf: its name and bars (`PlaceName`), and while «Аккорды по кругу» is on,
+/// «звучат аккорды» in a plate over the name (canvas B-49), which VoiceOver hears after the place. It alone observes
+/// the round, so the shelf is not drawn again as the round's bar changes.
+private struct PolkaPieceShelfPlace: View {
+    let session: PolkaPieceSession
+    @ObservedObject var chords: PolkaChordRound
+    let chosen: ScoreSelection
+    let panelOpen: Bool
+    let toggle: () -> Void
+
+    var body: some View {
+        let text = session.text
+        let bars = session.bars(chosen.firstBar, chosen.lastBar)
+        let words = session.phrases.words(of: chosen, titled: true)
+        let sounding = chords.on ? text["polkaPiece.chords.chip"] : nil
+        let place = text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: session.player.barBeats, text) ?? bars)
+        PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: words.bars) : .bars(name: words.name, bars: words.bars),
+                        spoken: [place, sounding].compactMap { $0 }.joined(separator: ", "),
+                        clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
+                        panel: PolkaAction(title: text["polkaPiece.place.open"], perform: toggle),
+                        panelOpen: panelOpen, state: sounding)
     }
 }

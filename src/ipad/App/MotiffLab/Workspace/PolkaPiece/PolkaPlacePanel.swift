@@ -123,7 +123,7 @@ struct PolkaPlacePanel: View {
                 PolkaOption(value: PlayerHands.left, title: text["polkaPiece.hands.left"]),
                 PolkaOption(value: PlayerHands.both, title: text["polkaPiece.hands.both"]),
                 PolkaOption(value: PlayerHands.right, title: text["polkaPiece.hands.right"]),
-            ], selection: Binding(get: { session.hands }, set: { session.player.hands = $0 }))
+            ], selection: Binding(get: { session.hands }, set: { session.player.sound.hands = $0 }))
             .fixedSize()
             .polkaUnavailable(session.soundWaits)
         }

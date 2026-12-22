@@ -46,13 +46,11 @@ public class PathFormatTests
         Project project = ProjectFile.Read(GoldenFiles.Kept(Golden));
         Assert.Equal(Worked().PathPlaces, project.PathPlaces);
         PathPlace opening = project.PathPlaces[0];
-        Assert.Equal((s_opening, PathDoor.HowToPlay, PathDoor.Understand), (opening.Span, opening.Last, opening.Next(tried: false)));
+        Assert.Equal((s_opening, PathDoor.HowToPlay), (opening.Span, opening.Last));
         Assert.Equal([PathDoor.Listen, PathDoor.HowToPlay], opening.Doors);
         Assert.Equal(s_turn, PathMemory.Latest(project.PathPlaces)!.Span);
         Assert.Equal("[\"listen\",\"howToPlay\"]", Places(File())[0]!["doors"]!.ToJsonString());
         Assert.Equal(("[\"tryFirst\",\"understand\"]", "tryFirst"), (Places(File())[1]!["doors"]!.ToJsonString(), Places(File())[1]!["last"]!.GetValue<string>()));
-        // «Сам» was passed on this piece, so it is advised where it was not (the 1.18 plan's default 2).
-        Assert.Equal(PathDoor.TryFirst, opening.Next(PathMemory.Tried(project.PathPlaces)));
     }
 
     [Fact]

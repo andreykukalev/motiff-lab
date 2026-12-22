@@ -19,10 +19,9 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
     /// The musician's phrases on the screen (PolkaPiecePhrases): what the strip offers of them, their edits told, the
     /// pencil's lens and its first-open line; the one owner of its state.
     let phrases: PolkaPiecePhrases
-    /// «Спрятать ноты» for the chosen place and what ends it (PolkaHiddenNotes), and the musician's takes of the place
-    /// (PolkaTakes): stage 3's tools, each the one owner of its state.
-    let hiding: PolkaHiddenNotes
-    let takes: PolkaTakes
+    /// Stage 3's tools, each the one owner of its state: hidden notes, takes, the chords' round, the work's trace
+    /// (PolkaPieceTools).
+    let tools: PolkaPieceTools
     /// The notice above the shelf and how long it stays (PolkaTold), the one owner of both; the notices' view observes it.
     let told = PolkaTold()
     /// The notice shown now.
@@ -69,8 +68,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
         self.strip = strip
         phrases = PolkaPiecePhrases(piece: piece, score: score, player: player, strip: strip, text: text)
         resumePoint = PolkaPieceResume(piece: piece.id, score: score, player: player)
-        hiding = PolkaHiddenNotes(score: score, text: text)
-        takes = PolkaTakes()
+        tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text)
         phrases.host = self
         #if DEBUG
         ScreensProbe.sound = { [weak player = self.player] in
@@ -96,7 +94,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
         player.$soundFailed.removeDuplicates().assign(to: &$soundFailed)
         player.$ready.removeDuplicates().assign(to: &$ready)
         player.$cycle.removeDuplicates().assign(to: &$repeating)
-        player.$hands.removeDuplicates().assign(to: &$hands)
+        player.$sound.map(\.hands).removeDuplicates().assign(to: &$hands)
         player.$handsHeld.map(\.canSeparate).removeDuplicates().assign(to: &$handsApart)
         player.$cycle.removeDuplicates().sink { [weak self] _ in self?.syncPlayheads() }.store(in: &following)
         score.focusModel.$playRange.removeDuplicates().sink { [weak self] range in self?.playRangeChanged(range) }.store(in: &following)
@@ -114,15 +112,17 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost {
         wirePlaying()
         wireReading()
         phrases.wire()
-        wireTools()
+        tools.wire(stopNotes: { [weak self] in self?.stopSound() }, playPlace: { [weak self] in self?.playPlaceFromStart() })
     }
 
     // MARK: - The sound
 
     /// A tap on the notes: the sound's position goes to the beat tapped (kit rules, «Зоны касания и жесты»); no sound.
-    /// Kept as the first tap of a double tap it may be (`PolkaCursorReturn.tapped`).
+    /// Kept as the first tap of a double tap it may be (`PolkaCursorReturn.tapped`). While the trace of the work shows,
+    /// the tap also opens the card of the stretch tapped (PolkaWorkTrace).
     private func placeTapped(_ beat: Range<Double>) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        tools.trace.touched(at: beat.lowerBound)
         cursorReturn.tapped(from: player.tick, beat: beat, at: .now)
         player.apply(.place(beat.lowerBound))
     }
