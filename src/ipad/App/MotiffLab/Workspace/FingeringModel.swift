@@ -84,15 +84,12 @@ final class FingeringModel: ObservableObject {
     /// What takes a notehead's tap now; nil while nothing does.
     @Published private(set) var taking: Taking?
     @Published private(set) var picked: Picked?
-    /// The toast after «Оставить», with «Отменить», for a while (`SelectionModel.toastSeconds`, as the selection's); nil
-    /// while none shows.
-    @Published private(set) var kept: Kept?
-
-    /// A suggestion just kept: the change it made, which the toast's «Отменить» takes back.
-    struct Kept: Equatable {
-        let change: FingerChange
-        var id = UUID()
-    }
+    /// The change «Оставить как свои» made last, which the notice's «Вернуть» takes back (`closeKept`); the notice
+    /// and how long it stays are the screen's (the piece's session).
+    private(set) var kept: FingerChange?
+    /// The digits the musician set or took away with the pencil's tool since it was taken, the last one last: what the
+    /// capsule's «Отменить» takes back, one at a time (`undoneDigit`).
+    @Published private(set) var digits: [FingerChange] = []
     private var asked = 0
     private let defaults: UserDefaults
 
@@ -196,6 +193,7 @@ final class FingeringModel: ObservableObject {
     func take(_ taking: Taking?) {
         self.taking = taking
         picked = nil
+        if !digits.isEmpty { digits = [] }
     }
 
     /// A notehead tapped (`id`): the note waits for its digit, where the tool may set the musician's own finger there
@@ -203,16 +201,23 @@ final class FingeringModel: ObservableObject {
     /// otherwise. `own`: the musician's fingers shown.
     @discardableResult
     func pick(_ id: String, own: [String: Int], ownEditable: Bool) -> Bool {
-        switch taking {
-        case .tool where ownEditable:
+        guard canPick(id, own: own, ownEditable: ownEditable) else { return false }
+        if taking == .tool {
             picked = Picked(noteId: id, finger: own[id], removable: own[id] != nil)
-        case .pinning where passage?.notes.contains(id) == true && own[id] == nil:
+        } else {
             let fixed = suggestion?.fixed[id]
             picked = Picked(noteId: id, finger: fixed ?? suggestion?.way?.fingers.first { $0.noteId == id }?.finger, removable: fixed != nil)
-        default:
-            return false
         }
         return true
+    }
+
+    /// Whether the note `id` can wait for a digit now (`pick`'s rule).
+    func canPick(_ id: String, own: [String: Int], ownEditable: Bool) -> Bool {
+        switch taking {
+        case .tool: ownEditable
+        case .pinning: passage?.notes.contains(id) == true && own[id] == nil
+        case nil: false
+        }
     }
 
     /// A finger (1–5) or «Убрать цифру» (nil) chosen for the note picked, which is let go: with the tool a change of the
@@ -234,19 +239,24 @@ final class FingeringModel: ObservableObject {
         }
     }
 
-    /// Shows the line after «Оставить как свои», with its «Отменить», for a while.
-    func showKept(_ change: FingerChange) {
-        let shown = Kept(change: change)
-        kept = shown
-        Task { [weak self] in
-            try? await Task.sleep(for: .seconds(SelectionModel.toastSeconds))
-            if self?.kept == shown { self?.kept = nil }
-        }
+    /// «Оставить как свои» made `change`: kept for the notice's way back.
+    func noteKept(_ change: FingerChange) {
+        kept = change
     }
 
     /// The toast put away (✕, or its «Отменить»): the change it showed, nil with none.
     func closeKept() -> FingerChange? {
         defer { kept = nil }
-        return kept?.change
+        return kept
+    }
+
+    /// The pencil's tool made `change` of the musician's own digits: the capsule's «Отменить» can take it back.
+    func noteDigit(_ change: FingerChange) {
+        if taking == .tool { digits.append(change) }
+    }
+
+    /// «Отменить» of the pencil's capsule: the tool's last change, which is no longer its to take back; nil with none.
+    func undoneDigit() -> FingerChange? {
+        digits.popLast()
     }
 }

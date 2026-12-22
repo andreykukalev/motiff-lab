@@ -223,6 +223,7 @@
   "polkaPiece.large.notes": "Ноты крупно",
   "polkaPiece.large.lanes": "Полосы",
   "polkaPiece.large.spoken": "Крупно: {0}",
+  "polkaPiece.large.repeats": "В «Крупно» место повторяется всегда",
   "polkaPiece.lanes": "Полосы на клавиатуре",
   "polkaPiece.lanes.what": "Что показывают полосы",
   "polkaPiece.lanes.keyboard": "Ноты на клавиатуре",
@@ -939,10 +940,11 @@
   "polkaPiece.fingers.kept": "Цифры теперь ваши",
   "polkaPiece.fingers.row.hint": "Коснитесь ноты, потом цифры. Цифра пером остаётся рисунком.",
   "polkaPiece.fingers.row.pickFirst": "Сначала коснитесь ноты",
+  "polkaPiece.fingers.note": "Нота",
+  "polkaPiece.fingers.note.none": "не выбрана",
+  "polkaPiece.fingers.note.hint": "Смахните вверх или вниз, чтобы перейти к следующей или предыдущей ноте, потом выберите палец",
   "polkaPiece.fingers.row.digit": "Палец {0}",
   "polkaPiece.fingers.row.remove": "Убрать цифру",
   "polkaPiece.fingers.row.nothingToRemove": "У этой ноты нет цифры",
-  "polkaPiece.fingers.row.showOwn": "Показывать свои",
-  "polkaPiece.fingers.row.done": "Готово",
-  "polkaPiece.fingers.row.done.spoken": "Готово: убрать цифры пальцев"
+  "polkaPiece.fingers.row.showOwn": "Показывать свои"
 }

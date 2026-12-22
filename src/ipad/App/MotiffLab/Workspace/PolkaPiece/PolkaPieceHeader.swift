@@ -46,8 +46,10 @@ struct PolkaPieceHeader: View {
         let text = session.text
         let tool = PolkaPencil.tool(boundary: signs.tool, taking: fingering.taking)
         let lens = tool != nil
-        let capsule = PolkaPencilCapsule(text: text, chosen: tool ?? .boundary, choose: { pencil($0) }, canUndo: selection.phraseSteps.canUndo,
-                                         undo: session.phrases.undoEdit) { pencil(nil) }
+        let chosen = tool ?? .boundary
+        let canUndo = PolkaPencil.canUndo(chosen, digits: fingering.digits.count, phraseSteps: selection.phraseSteps.canUndo)
+        let capsule = PolkaPencilCapsule(text: text, chosen: chosen, choose: { pencil($0) }, canUndo: canUndo,
+                                         undo: { PolkaPencil(session).undo(chosen) }) { pencil(nil) }
         PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, plate: hiding.plate,
                          middle: lens ? AnyView(capsule) : nil, back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             Button { pencil(lens ? nil : .boundary) } label: {

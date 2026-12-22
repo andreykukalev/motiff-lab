@@ -51,3 +51,19 @@ test("a band running out of view draws no edge at the side of the view it runs p
     assert.deepEqual(edgeLines({ start: 1200, end: 9000 }), [86], "running past the right: only its start, no line at the roll's edge");
     assert.deepEqual(edgeLines({ start: 0, end: 9000 }), [], "past both sides: no edge in view");
 });
+
+// Last in the file: it reads the palette again for the dark theme.
+test("the keyboard stays light in the dark theme: white keys the lighter colour, black keys the darker", () => {
+    const [paper, ink] = [palette.surface, palette.ink];
+    assert.deepEqual([palette.keyWhite, palette.keyBlack], [paper, ink], "the light theme: the page's white, the ink's black");
+    document.documentElement.setAttribute("data-polka-theme", "dark");
+    try {
+        assert.equal(readPalette(globalThis.document.documentElement), true, "the theme changed: read again");
+        // The dark theme's page token is the dark colour and its ink the light one; the fake page keeps one set of
+        // values, so here the keys change sides, which is what keeps them as they are when the tokens change sides.
+        assert.deepEqual([palette.keyWhite, palette.keyBlack], [palette.ink, palette.surface]);
+    } finally {
+        document.documentElement.removeAttribute("data-polka-theme");
+        readPalette(globalThis.document.documentElement);
+    }
+});

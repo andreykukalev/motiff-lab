@@ -50,13 +50,14 @@ final class ScoreReading {
     }
 
     /// «Объяснить знаки в этих тактах»: music-core's list of the signs drawn in the chosen place's bars, in the key
-    /// shown (`understand`'s "signs"), read on its thread.
+    /// shown (`understand`'s "signs"), read on its thread. An answer that comes after the place changed is left.
     func readSigns() async {
-        guard let score, let piece = score.piece, score.selectionModel.selection != nil else { return model.show(signs: []) }
+        guard let score, let piece = score.piece, let place = score.selectionModel.selection else { return model.show(signs: []) }
         let request = facadeRequest(KeyChoice.fields(["naming": DeviceSettings.shared["notes.naming"]], moved: score.semitonesShown))
         let id = piece.id
         let answer = await MusicCore.run { PieceCore(piece: id).send(.understand, request) }
-        guard score.piece?.id == id else { return }
+        // Another place chosen meanwhile asks for its own signs: this answer is the old place's (review of #1081).
+        guard score.piece?.id == id, let now = score.selectionModel.selection, now.onset == place.onset, now.end == place.end else { return }
         model.show(signs: Understanding(answer: answer)?.signs ?? [])
     }
 

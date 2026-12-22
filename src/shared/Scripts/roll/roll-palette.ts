@@ -118,12 +118,13 @@ let paletteKey = "";
 /** Reads the palette and the measures from the tokens; true when they changed since the last read. */
 export function readPalette(element: Element): boolean {
     const t = (name: string): string => token(`polka-${name}`, element);
-    const key = ["color-paper", "color-ink", "color-brass", "color-edge", "color-band", "color-playhead"].map(t).join("|");
+    const dark = document.documentElement.getAttribute("data-polka-theme") === "dark";
+    const key = [dark ? "dark" : "light", ...["color-paper", "color-ink", "color-brass", "color-edge", "color-band", "color-playhead"].map(t)].join("|");
     if (key === paletteKey) {
         return false;
     }
     paletteKey = key;
-    readColours(t);
+    readColours(t, dark);
     measures.touch = Number.parseFloat(t("size-touch-min")) || measures.touch;
     measures.knobRadius = Number.parseFloat(t("radius-xs")) || measures.knobRadius;
     measures.fitMargin = Number.parseFloat(t("space-lg")) || measures.fitMargin;
@@ -134,7 +135,7 @@ export function readPalette(element: Element): boolean {
     return true;
 }
 
-function readColours(t: (name: string) => string): void {
+function readColours(t: (name: string) => string, dark: boolean): void {
     const p = palette;
     p.surface = t("color-paper");
     p.ink = t("color-ink");
@@ -151,8 +152,10 @@ function readColours(t: (name: string) => string): void {
     p.beatLine = t("color-hair");
     p.selectionBand = t("color-band");
     p.selectionHeader = p.accent;
-    p.keyWhite = t("color-paper");
-    p.keyBlack = t("color-ink");
+    // The keyboard is light in both themes (kit rules: «клавиатура светлая»): its white keys take the lighter of the
+    // page and the ink, which the dark theme swaps, and its black keys the darker.
+    p.keyWhite = t(dark ? "color-ink" : "color-paper");
+    p.keyBlack = t(dark ? "color-paper" : "color-ink");
     p.checkFill = t("color-warn");
     p.playRange = p.ink;
     p.playRangeExtension = p.selectionBand;

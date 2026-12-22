@@ -99,7 +99,7 @@ function drawRowKey(context: CanvasRenderingContext2D, frame: GutterFrame, pitch
     context.fillRect(OCTAVE_BAND, y, GUTTER - 3 - OCTAVE_BAND, row);
     context.fillStyle = palette.barLine;
     context.fillRect(OCTAVE_BAND, y + row - 1, GUTTER - 3 - OCTAVE_BAND, pitch % 12 === 0 || pitch % 12 === 5 ? 1 : 0);
-    context.fillStyle = lit ? palette.onNote : keyFill(pointed, black, palette.accent, palette.keyWhite, palette.ink);
+    context.fillStyle = lit ? palette.onNote : keyFill(pointed, black, palette.accent, palette.keyWhite, palette.keyBlack);
     if (row >= NAMED_ROW || pitch % 12 === 0) {
         context.fillText(name, OCTAVE_BAND + 4, y + row / 2, GUTTER - 9 - OCTAVE_BAND);
     }

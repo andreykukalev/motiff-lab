@@ -208,6 +208,11 @@ final class PolkaPiecePhrases: ObservableObject {
         score.phraseSigns.tool = on
     }
 
+    /// The pencil put away by what takes the notes («Крупно»): its lens off if it is on. Changes `PhraseSignsModel.tool`.
+    func putPencilAway() {
+        if score.phraseSigns.tool { score.phraseSigns.tool = false }
+    }
+
     /// The pencil's first-open line shown where the piece has no phrases, has not shown it and the line is not over
     /// for every piece (`PolkaPencilHint.shows`), and kept as shown on this iPad, so it never shows for the piece
     /// again; a piece that opens with own phrases ends the line for every piece, as a boundary set does. Once, as the

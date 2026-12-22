@@ -116,9 +116,11 @@ struct PolkaPieceShelf: View {
             playing: session.playing, playTitle: playTitle, unavailable: session.soundWaits, play: session.play)
     }
 
-    /// «Повтор»: the place's, so it waits for one, and for the sound.
+    /// «Повтор»: the place's, so it waits for one, and for the sound; in «Крупно» the place always repeats (brief
+    /// 4.4.10), so there it stands on and says why it cannot be turned off.
     private var repeatButton: some View {
         let waits = session.soundWaits ?? (selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil)
+            ?? (rhythm.open ? text["polkaPiece.large.repeats"] : nil)
         return PolkaShelfIconButton(icon: .loop, title: text["polkaPiece.repeat.spoken"],
                                     selected: session.repeating && selection.selection != nil, unavailable: waits,
                                     action: session.toggleRepeat)

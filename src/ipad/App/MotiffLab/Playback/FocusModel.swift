@@ -154,6 +154,16 @@ final class FocusModel: ObservableObject {
         return phrases.unit(selected: selected) ?? phrases.unit(at: selected.onset)
     }
 
+    /// A page-turn key or pedal pressed while the place is in focus (behavior.md, «Педаль и клавиатура», 4.2.3: there
+    /// the pedal goes to the next and the previous place), told +1 or -1 to who owns the places' arrows (the piece's
+    /// session); nil where none does, and the keys then do nothing in focus.
+    var placeKeys: (@MainActor (Int) -> Void)?
+
+    /// A page-turn key or pedal pressed in focus: forward (1) or back (-1), told to `placeKeys`.
+    func placeKey(_ by: Int) {
+        placeKeys?(by)
+    }
+
     var canStepBack: Bool { (unit?.number ?? 1) > 1 }
 
     var canStepOn: Bool { unit.map { $0.number < (selection.phrases?.units.count ?? 0) } ?? false }

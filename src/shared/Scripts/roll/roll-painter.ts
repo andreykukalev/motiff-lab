@@ -504,7 +504,7 @@ function drawChecks(context: CanvasRenderingContext2D, places: readonly { x: num
         context.beginPath();
         context.roundRect(flag.x, (BAR_ROW - CHECK_FLAG) / 2, CHECK_FLAG, CHECK_FLAG, 2);
         context.fill();
-        context.fillStyle = palette.keyBlack;
+        context.fillStyle = palette.ink;
         context.fillText("?", flag.x + CHECK_FLAG / 2, BAR_ROW / 2 + 0.5);
     }
 }

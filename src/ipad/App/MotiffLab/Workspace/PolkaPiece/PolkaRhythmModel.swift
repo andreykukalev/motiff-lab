@@ -177,11 +177,17 @@ final class PolkaRhythmModel: ObservableObject {
         handsInferred = false
     }
 
+    /// What a count would be asked for now.
+    private var countAsk: PolkaCountAsk {
+        PolkaCountAsk(on: counting, place: score.selectionModel.selection.map { $0.onset..<$0.end })
+    }
+
     private func sendCount() async {
-        let on = counting
+        let asked = countAsk
         var marks: RhythmCountAnswer?
-        if on { marks = await PieceCore(piece: piece.id).rhythmCount().value }
-        guard on == counting else { return }
+        if asked.on { marks = await PieceCore(piece: piece.id).rhythmCount().value }
+        // The count turned off or another place chosen while music-core answered: the newer call draws its own.
+        guard asked == countAsk else { return }
         await score.scorePage.send(.count, marks?.argument ?? ["marks": [Any]()])
     }
 }
