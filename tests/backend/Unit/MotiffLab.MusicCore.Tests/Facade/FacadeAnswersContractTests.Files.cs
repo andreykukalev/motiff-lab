@@ -322,6 +322,8 @@ public partial class FacadeAnswersContractTests
         // The suggested piano fingering (version 1.10, fingering-core, decision record 0039): bars 1–4, both hands, every
         // strategy (those giving the same fingers answered once), each note's finger inferred with its confidence, the facts.
         ["fingering.suggest"] = [("fingering.suggest", """{"bars":{"first":1,"last":4}}""")],
+        // «Подписи опорных нот» (2.0 stage 3, brief 4.5.9): the reference notes of bars 1–8 with their names.
+        ["reading.anchors"] = [("reading.anchors", """{"bars":{"first":1,"last":8}}""")],
         // The path memory (version 1.16, decision record 0040, project file 22): «Как сыграть» opened at the first bars, the
         // next bars heard whole, and the places named in English, the latest the place heard.
         ["path"] =

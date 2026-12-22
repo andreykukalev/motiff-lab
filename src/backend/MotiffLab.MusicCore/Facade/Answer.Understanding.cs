@@ -164,7 +164,10 @@ internal static partial class Answer
         Ranking(json, [.. context.Motif.Facts, .. context.Structure.Facts, .. context.Character, .. context.Harmony.Facts, .. phrase], words);
     }
 
-    /// <summary>"signs": [{"kind", "text", "where"}] in the order first drawn (v1.16, «Как читать эти знаки»).</summary>
+    /// <summary>
+    /// "signs": [{"kind", "text", "where", "bar"? (the bar it is first drawn in; none for one every line starts with)}] in
+    /// the order first drawn (v1.16, «Как читать эти знаки»; 2.0 «Знаки в тактах», canvas B-107).
+    /// </summary>
     public static void Signs(Utf8JsonWriter json, IReadOnlyList<DrawnSign> signs)
     {
         json.WriteStartArray("signs");
@@ -174,6 +177,11 @@ internal static partial class Answer
             json.WriteString("kind", sign.Kind);
             json.WriteString("text", sign.Text);
             json.WriteString("where", sign.Where);
+            if (sign.Bar is { } bar)
+            {
+                json.WriteNumber("bar", bar);
+            }
+
             json.WriteEndObject();
         }
 

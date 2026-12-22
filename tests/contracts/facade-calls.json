@@ -165,6 +165,7 @@
     { "name": "project.save", "on": ["piece", "pdf", "recording"] },
     { "name": "project.summary", "on": ["piece0"] },
     { "name": "project.sync", "on": ["piece0"] },
+    { "name": "reading.anchors", "on": ["piece"] },
     { "name": "recording.parts", "on": ["piece0"] },
     { "name": "recording.segment.add", "on": ["piece", "pdf", "recording"] },
     { "name": "recording.segment.change", "on": ["piece", "pdf", "recording"] },

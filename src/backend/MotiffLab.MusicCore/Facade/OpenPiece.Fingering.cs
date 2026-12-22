@@ -3,7 +3,6 @@ using System.Text.Json;
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Fingers;
-using MotiffLab.MusicCore.Notation;
 using MotiffLab.MusicCore.Playback;
 using MotiffLab.MusicCore.Time;
 
@@ -21,6 +20,7 @@ internal sealed partial class OpenPiece
         public static readonly FacadeCall<OpenPiece>[] Fingering =
         [
             new("fingering.suggest", static (piece, request) => piece.SuggestFingering(request), CallFlags.Showing),
+            new("reading.anchors", static (piece, request) => piece.ReadingAnchors(request), CallFlags.Showing),
         ];
     }
 
@@ -33,7 +33,7 @@ internal sealed partial class OpenPiece
     /// </summary>
     private string SuggestFingering(Request request)
     {
-        TickSpan span = request.Has("span") || request.Has("bars") || request.Has("phrase") ? Span(request) : Selection.Required().Span;
+        TickSpan span = Passage(request);
         Hand? hand = request.Text("hand") switch
         {
             null or "both" => null,
@@ -41,14 +41,33 @@ internal sealed partial class OpenPiece
             "left" => Hand.Left,
             _ => throw FacadeException.BadRequest("\"hand\" is \"both\", \"right\" or \"left\"."),
         };
-        IReadOnlyList<PianoStrategy> strategies = request.Text("strategy") is null or "all" ? Enum.GetValues<PianoStrategy>() : [request.Enum<PianoStrategy>("strategy")!.Value];
+        Tick[] phrases = [.. Structure.Phrases.Select(static phrase => phrase.Span.Onset)];
+        // «По фразам» stands on the musician's own phrases (brief 4.10.22, 7.1 rule 19): with none it is not worked out.
+        IReadOnlyList<PianoStrategy> strategies = request.Text("strategy") is null or "all"
+            ? [.. Enum.GetValues<PianoStrategy>().Where(strategy => strategy != PianoStrategy.Phrases || phrases.Length > 0)]
+            : [request.Enum<PianoStrategy>("strategy")!.Value];
         HandSize size = request.Enum<HandSize>("handSize") ?? HandSize.Medium;
         KeyView view = InKey(request);
         Note[] notes = [.. view.Notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)];
-        Tick[] phrases = [.. Structure.Phrases.Select(static phrase => phrase.Span.Onset)];
         FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, Own(request, notes, view.Semitones == 0), size, phrases, PlaybackScore.FromPiece(Piece).Tempos, strategies, Tonic(view), hand, view.Notes);
-        return Answer.Write(json => FingeringAnswer.Write(json, suggestion, notes, hand, Piece.Meter, Words));
+        return Answer.Write(json =>
+        {
+            FingeringAnswer.Write(json, suggestion, notes, hand, Piece.Meter, Words);
+            json.WriteBoolean("ownPhrases", phrases.Length > 0);
+        });
     }
+
+    /// <summary>
+    /// <c>reading.anchors</c> (2.0 stage 3, brief 4.5.9): the reference notes of the passage as <c>fingering.suggest</c>
+    /// takes one ("span", "bars" or "phrase"; else the selection's), named by "naming" ("letters", "syllables" or, by
+    /// default, the piece's language's) in the key "semitones" shows.
+    /// </summary>
+    private string ReadingAnchors(Request request) =>
+        ReadingRequest.Anchors(InKey(request), Passage(request), Piece.Meter, NoteNames.For(request.Text("naming"), Words));
+
+    /// <summary>The passage a request names ("span", "bars" or "phrase"), else the selection's.</summary>
+    private TickSpan Passage(Request request) =>
+        request.Has("span") || request.Has("bars") || request.Has("phrase") ? Span(request) : Selection.Required().Span;
 
     /// <summary>
     /// The player's own fingers on the passage's <paramref name="notes"/> where they are for the key shown
@@ -79,27 +98,6 @@ internal sealed partial class OpenPiece
             int finger = one.Int("finger") is int given and >= 1 and <= 5 ? given : throw FacadeException.BadRequest($"Each of \"{name}\" needs \"finger\", 1 to 5.");
             return (noteId, finger);
         });
-
-    /// <summary>
-    /// The fingers <c>notation</c> writes by the piece's notes: the player's <paramref name="own"/> (left out in another key:
-    /// they were given for the written one, plan decision 5), and those of a suggestion shown, sent as "suggestedFingers"
-    /// [{"noteId", "finger"}] (a note with a finger of the player's own keeps it).
-    /// </summary>
-    private Dictionary<string, WrittenFinger> WrittenFingers(Request request, bool own)
-    {
-        var written = new Dictionary<string, WrittenFinger>(StringComparer.Ordinal);
-        foreach ((string noteId, int finger) in Fingers(request, "suggestedFingers"))
-        {
-            written[noteId] = new WrittenFinger(finger, Suggested: true);
-        }
-
-        foreach (Projects.Fingering finger in own ? Project.Marks.Fingering : [])
-        {
-            written[finger.NoteId] = new WrittenFinger(finger.Finger, Suggested: false);
-        }
-
-        return written;
-    }
 }
 
 /// <summary>The answer of <c>fingering.suggest</c> (decision record 0039), its own writer, out of <see cref="Answer"/>.</summary>

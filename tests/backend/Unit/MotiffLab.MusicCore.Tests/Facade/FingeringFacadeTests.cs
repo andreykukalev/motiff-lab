@@ -31,7 +31,9 @@ public class FingeringFacadeTests
         Assert.Equal("Chosen by the app for a medium-sized hand.", answer.GetProperty("basis").GetString());
         JsonElement[] strategies = [.. answer.GetProperty("strategies").EnumerateArray()];
         Assert.InRange(strategies.Length, 1, 3);
-        Assert.Equal(3, strategies.Sum(static strategy => 1 + strategy.GetProperty("same").GetArrayLength()));
+        // «По фразам» stands on the musician's phrases: the example has none, so two ways are worked out.
+        Assert.Equal(2, strategies.Sum(static strategy => 1 + strategy.GetProperty("same").GetArrayLength()));
+        Assert.False(answer.GetProperty("ownPhrases").GetBoolean());
         foreach (JsonElement strategy in strategies)
         {
             JsonElement[] fingers = [.. strategy.GetProperty("fingers").EnumerateArray()];
@@ -55,7 +57,7 @@ public class FingeringFacadeTests
     }
 
     [Fact]
-    public void The_players_fingers_are_kept_in_one_step_written_by_the_notes_and_fixed_in_the_next_suggestion()
+    public void The_players_fingers_are_kept_in_one_step_and_fixed_in_the_next_suggestion_and_the_notation_writes_none()
     {
         MusicCoreFacade facade = Elise();
         JsonElement suggested = Call(facade, "fingering.suggest", """{"bars": {"first": 1, "last": 2}, "hand": "right", "strategy": "positions"}""")
@@ -73,14 +75,9 @@ public class FingeringFacadeTests
         Assert.Equal(fingers.Count, marks.GetProperty("fingering").GetArrayLength());
         Assert.Equal(fingers.Count, Saved(facade).Marks.Fingering.Count);
 
-        string mei = Call(facade, "notation", $$"""{"suggestedFingers": [{"noteId": "{{first}}", "finger": {{changed}}}, {"noteId": "n_9999", "finger": 2}]}""").GetProperty("mei").GetString()!;
-        Assert.Contains($"""<fing xml:id="fing-{first}" startid="#{first}" """, mei, StringComparison.Ordinal);
-        Assert.Equal(fingers.Count, mei.Split("<fing ").Length - 1);
-        Assert.DoesNotContain("type=\"suggested\"", mei, StringComparison.Ordinal);
-
-        Call(facade, "fingering.remove", $$"""{"noteId": "{{first}}"}""");
-        mei = Call(facade, "notation", $$"""{"suggestedFingers": [{"noteId": "{{first}}", "finger": {{changed}}}]}""").GetProperty("mei").GetString()!;
-        Assert.Contains($"""<fing xml:id="fing-{first}" startid="#{first}" staff="1" place="above" type="suggested">{changed}</fing>""", mei, StringComparison.Ordinal);
+        // The digits are the page's layer (2.0, decision record 0039's note of 22 December 2026): the notation writes none,
+        // so setting or taking a finger never engraves the notes again.
+        Assert.DoesNotContain("<fing", Call(facade, "notation", "{}").GetProperty("mei").GetString(), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -119,20 +116,6 @@ public class FingeringFacadeTests
     }
 
     [Fact]
-    public void In_another_key_the_notation_leaves_the_players_own_fingers_out_and_writes_a_suggestion_shown()
-    {
-        MusicCoreFacade facade = Elise();
-        Call(facade, "fingering.set", """{"fingers": [{"noteId": "n_0003", "finger": 4}, {"noteId": "n_0004", "finger": 3}]}""");
-
-        string written = Call(facade, "notation", "{}").GetProperty("mei").GetString()!;
-        string moved = Call(facade, "notation", """{"semitones": 2, "suggestedFingers": [{"noteId": "n_0004", "finger": 2}]}""").GetProperty("mei").GetString()!;
-
-        Assert.Equal(2, written.Split("<fing ").Length - 1);
-        Assert.DoesNotContain("fing-n_0003", moved, StringComparison.Ordinal);
-        Assert.Contains("""<fing xml:id="fing-n_0004" startid="#n_0004" staff="1" place="above" type="suggested">2</fing>""", moved, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void In_another_key_the_suggestion_holds_only_the_fingers_the_request_fixes()
     {
         MusicCoreFacade facade = Elise();
@@ -147,6 +130,32 @@ public class FingeringFacadeTests
         Assert.NotEqual(1, moved["n_0003"].Finger);
         Assert.Equal((1, true), fixedMoved["n_0003"]);
     }
+
+    [Fact]
+    public void The_way_by_phrases_is_worked_out_only_with_the_musicians_own_phrases_and_never_changes_their_fingers()
+    {
+        MusicCoreFacade facade = Elise();
+        Call(facade, "fingering.set", """{"fingers": [{"noteId": "n_0003", "finger": 4}]}""");
+        JsonElement without = Call(facade, "fingering.suggest", """{"bars": {"first": 1, "last": 8}}""");
+        Assert.False(without.GetProperty("ownPhrases").GetBoolean());
+        Assert.DoesNotContain("phrases", Ways(without));
+
+        // A boundary after bar 4 (3/8 with a pickup of an eighth... the fifth bar's first note): two phrases of their own.
+        Call(facade, "phrases.edit", """{"start": 2880}""");
+        JsonElement with = Call(facade, "fingering.suggest", """{"bars": {"first": 1, "last": 8}}""");
+
+        Assert.True(with.GetProperty("ownPhrases").GetBoolean());
+        Assert.Contains("phrases", Ways(with));
+        foreach (JsonElement way in with.GetProperty("strategies").EnumerateArray())
+        {
+            JsonElement mine = way.GetProperty("fingers").EnumerateArray().Single(static finger => finger.GetProperty("noteId").GetString() == "n_0003");
+            Assert.Equal((4, true), (mine.GetProperty("finger").GetInt32(), mine.GetProperty("own").GetBoolean()));
+        }
+    }
+
+    /// <summary>Every strategy an answer worked out, those that came out as another too.</summary>
+    private static string[] Ways(JsonElement answer) =>
+        [.. answer.GetProperty("strategies").EnumerateArray().SelectMany(static way => way.GetProperty("same").EnumerateArray().Select(static same => same.GetString()!).Prepend(way.GetProperty("strategy").GetString()!))];
 
     private static Dictionary<string, (int Finger, bool Own)> Own(JsonElement answer) =>
         answer.GetProperty("strategies")[0].GetProperty("fingers").EnumerateArray()

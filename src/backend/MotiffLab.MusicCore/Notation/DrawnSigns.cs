@@ -7,7 +7,8 @@ namespace MotiffLab.MusicCore.Notation;
 /// <param name="Kind">"timeSignature", "clef", "keySignature", "sharp", "slur", "dynamics", … (<see cref="SignCatalogue"/>).</param>
 /// <param name="Text">One short line: what it is and how to play it.</param>
 /// <param name="Where">"bar 9"; «такт 9»; «в начале каждой строки» for a clef or a key signature the page repeats there.</param>
-internal sealed record DrawnSign(string Kind, string Text, string Where);
+/// <param name="Bar">The bar it is first drawn in, for the page to show it there; null for one every line starts with.</param>
+internal sealed record DrawnSign(string Kind, string Text, string Where, int? Bar);
 
 /// <summary>
 /// «Как читать эти знаки» (v1.16 plan item 3, lead decision 6): the signs drawn in a stretch of bars, read from the MEI
@@ -33,11 +34,12 @@ internal static class DrawnSigns
         /// <summary>The dynamic levels in the order heard, said together in one line.</summary>
         public List<string> Levels { get; } = [];
 
-        public void Add(string kind, string text, string where)
+        /// <summary>A sign first drawn in <paramref name="bar"/>, said to be there; with none, one every line starts with.</summary>
+        public void Add(string kind, string text, int? bar)
         {
             if (Signs.All(sign => sign.Kind != kind))
             {
-                Signs.Add(new DrawnSign(kind, text, where));
+                Signs.Add(new DrawnSign(kind, text, bar is { } at ? W.Bars(at, at) : SignCatalogue.EveryLine(W), bar));
             }
         }
     }
@@ -62,7 +64,7 @@ internal static class DrawnSigns
                     key = Attribute(element, "keysig");
                     if (atStart && Attribute(element, "meter.count") is { } count && Attribute(element, "meter.unit") is { } unit)
                     {
-                        found.Add("timeSignature", SignCatalogue.Meter(Number(count), Number(unit), words), words.Bars(first, first));
+                        found.Add("timeSignature", SignCatalogue.Meter(Number(count), Number(unit), words), first);
                     }
 
                     break;
@@ -105,14 +107,14 @@ internal static class DrawnSigns
         bool selected = bar >= found.First && bar <= found.Last;
         if (selected && change is { Count: { } count, Unit: { } unit })
         {
-            found.Add("timeSignature", SignCatalogue.Meter(Number(count), Number(unit), found.W), found.W.Bars(bar, bar));
+            found.Add("timeSignature", SignCatalogue.Meter(Number(count), Number(unit), found.W), bar);
         }
 
         if (change?.Key is { } changed)
         {
             if (selected)
             {
-                found.Add("keySignature", SignCatalogue.Key(Fifths(changed), changed: true, found.W), found.W.Bars(bar, bar));
+                found.Add("keySignature", SignCatalogue.Key(Fifths(changed), changed: true, found.W), bar);
             }
 
             return changed;
@@ -120,7 +122,7 @@ internal static class DrawnSigns
 
         if (bar == found.First && key is { } inForce && Fifths(inForce) != 0)
         {
-            found.Add("keySignature", SignCatalogue.Key(Fifths(inForce), changed: false, found.W), atStart ? found.W.Bars(bar, bar) : SignCatalogue.EveryLine(found.W));
+            found.Add("keySignature", SignCatalogue.Key(Fifths(inForce), changed: false, found.W), atStart ? bar : null);
         }
 
         return key;
@@ -139,22 +141,21 @@ internal static class DrawnSigns
         };
         if (kind.Length > 0)
         {
-            found.Add(kind, SignCatalogue.Clef(kind, found.W), SignCatalogue.EveryLine(found.W));
+            found.Add(kind, SignCatalogue.Clef(kind, found.W), null);
         }
     }
 
     /// <summary>The signs an element of a bar draws: its accidentals, dots, ties and grace, or the element itself.</summary>
     private static void InBar(Found found, XElement element, int bar)
     {
-        string where = found.W.Bars(bar, bar);
         if (element.Name.LocalName is "note" or "chord" or "rest")
         {
-            Attributes(found, element, where);
+            Attributes(found, element, bar);
         }
 
         if (SignCatalogue.Element(element, found.W) is { } sign)
         {
-            found.Add(sign.Kind, sign.Text, where);
+            found.Add(sign.Kind, sign.Text, bar);
         }
 
         if (element.Name.LocalName == "dynam")
@@ -165,35 +166,35 @@ internal static class DrawnSigns
                 found.Levels.Add(level);
             }
 
-            found.Add("dynamics", "", where);
+            found.Add("dynamics", "", bar);
         }
         else if (element.Name.LocalName == "dir" && SignCatalogue.Word(element.Value.Trim(), found.W) is { } word)
         {
-            found.Add(word.Kind, word.Text, where);
+            found.Add(word.Kind, word.Text, bar);
         }
     }
 
     /// <summary>A note's, chord's or rest's own signs: its accidental, dots, tie and whether it is a grace note.</summary>
-    private static void Attributes(Found found, XElement element, string where)
+    private static void Attributes(Found found, XElement element, int bar)
     {
         if (Attribute(element, "accid") is { } accid && SignCatalogue.Accidental(accid, found.W) is { } sign)
         {
-            found.Add(sign.Kind, sign.Text, where);
+            found.Add(sign.Kind, sign.Text, bar);
         }
 
         if (Attribute(element, "dots") is not null)
         {
-            found.Add("dot", SignCatalogue.Dot(found.W), where);
+            found.Add("dot", SignCatalogue.Dot(found.W), bar);
         }
 
         if (Attribute(element, "tie") is "i" or "m")
         {
-            found.Add("tie", SignCatalogue.Tie(found.W), where);
+            found.Add("tie", SignCatalogue.Tie(found.W), bar);
         }
 
         if (Attribute(element, "grace") is not null)
         {
-            found.Add("grace", SignCatalogue.Grace(found.W), where);
+            found.Add("grace", SignCatalogue.Grace(found.W), bar);
         }
     }
 

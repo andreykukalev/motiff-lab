@@ -49,6 +49,9 @@ public class DrawnSignsTests
             ],
             Kinds(DrawnSigns.Of(Excerpt, 5, 6, atStart: false, Words.English)));
 
+        // The bar a sign is first drawn in, for the page to show it there; none for what every line starts with.
+        Assert.Equal([null, null, null, 5, 5, 5, 5, 5, 6, 6, 6], DrawnSigns.Of(Excerpt, 5, 6, atStart: false, Words.English).Select(static sign => sign.Bar));
+
         IReadOnlyList<DrawnSign> ru = DrawnSigns.Of(Excerpt, 5, 6, atStart: false, Words.Russian);
         Assert.Equal("Ключевые знаки, 2 бемоля (си, ми): эти ноты на полтона ниже везде, пока не сказано иначе", ru[2].Text);
         Assert.Equal("p, f — громкость: p — тихо, f — громко", ru.Single(static sign => sign.Kind == "dynamics").Text);
@@ -105,6 +108,8 @@ public class DrawnSignsTests
             ["timeSignature", "treble", "bass", "sharp", "natural", "rest"],
             signs.Select(static sign => sign!["kind"]!.GetValue<string>()));
         Assert.Equal("Размер 3/8: в такте 3 восьмых, считайте до 3", signs[0]!["text"]!.GetValue<string>());
+        Assert.Equal(1, signs[0]!["bar"]!.GetValue<int>());
+        Assert.Null(signs[1]!["bar"]);
 
         // A minor a semitone up, as the score shows it in «Тональность»: B♭ minor, five flats on every line.
         JsonArray moved = JsonNode.Parse(facade.Call(piece, "understand", """{"semitones":1}"""))!["signs"]!.AsArray();

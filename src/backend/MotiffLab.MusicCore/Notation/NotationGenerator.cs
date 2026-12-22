@@ -63,10 +63,10 @@ internal static class NotationGenerator
     /// <summary>Notation for a MIDI import, with its key signatures.</summary>
     /// <param name="asHeard">See <see cref="Generate"/>.</param>
     /// <param name="tempos">The tempo marked on the score, as <see cref="Generate"/> takes it.</param>
-    public static GeneratedNotation FromMidi(MidiImport import, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? tempos = null, IReadOnlyDictionary<string, WrittenFinger>? fingers = null)
+    public static GeneratedNotation FromMidi(MidiImport import, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? tempos = null)
     {
         ArgumentNullException.ThrowIfNull(import);
-        return Generate(import.Notes, import.Meter, import.KeySignatures.Select(key => new KeyChange(key.At, Math.Clamp(key.Sharps, -7, 7))), import.End, title, asHeard, tempos: tempos, fingers: fingers);
+        return Generate(import.Notes, import.Meter, import.KeySignatures.Select(key => new KeyChange(key.At, Math.Clamp(key.Sharps, -7, 7))), import.End, title, asHeard, tempos: tempos);
     }
 
     /// <summary>
@@ -74,15 +74,14 @@ internal static class NotationGenerator
     /// generated elsewhere. Key signatures come from the first part.
     /// </summary>
     /// <param name="tempos">The tempo marked on the score, as <see cref="Generate"/> takes it.</param>
-    /// <param name="fingers">The fingers written by the notes, as <see cref="Generate"/> takes them.</param>
-    public static GeneratedNotation FromMusicXml(MusicXmlImport import, string? title = null, IReadOnlyList<PlaybackTempo>? tempos = null, IReadOnlyDictionary<string, WrittenFinger>? fingers = null)
+    public static GeneratedNotation FromMusicXml(MusicXmlImport import, string? title = null, IReadOnlyList<PlaybackTempo>? tempos = null)
     {
         ArgumentNullException.ThrowIfNull(import);
         int firstTrack = import.KeySignatures.Count == 0 ? 0 : import.KeySignatures.Min(key => key.Track);
         IEnumerable<KeyChange> keys = import.KeySignatures
             .Where(key => key.Track == firstTrack)
             .Select(key => new KeyChange(key.At, Math.Clamp(key.Fifths, -7, 7)));
-        return Generate(import.Notes, import.Meter, keys, import.End, title, tempos: tempos, printed: PrintedNotation.Of(import), fingers: fingers);
+        return Generate(import.Notes, import.Meter, keys, import.End, title, tempos: tempos, printed: PrintedNotation.Of(import));
     }
 
     /// <param name="notes">The notes to write, in any order.</param>

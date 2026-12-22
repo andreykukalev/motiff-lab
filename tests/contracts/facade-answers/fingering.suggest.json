@@ -132,7 +132,7 @@
         "hand": "left",
         "own": false,
         "provenance": "inferred",
-        "confidence": 0.6
+        "confidence": 0.8
        },
        {
         "noteId": "n_0017",
@@ -148,7 +148,7 @@
         "hand": "left",
         "own": false,
         "provenance": "inferred",
-        "confidence": 0.6
+        "confidence": 0.8
        },
        {
         "noteId": "n_0019",
@@ -156,7 +156,7 @@
         "hand": "left",
         "own": false,
         "provenance": "inferred",
-        "confidence": 0.6
+        "confidence": 0.8
        },
        {
         "noteId": "n_0020",
@@ -396,7 +396,7 @@
         "hand": "left",
         "own": false,
         "provenance": "inferred",
-        "confidence": 0.6
+        "confidence": 0.8
        },
        {
         "noteId": "n_0017",
@@ -412,7 +412,7 @@
         "hand": "left",
         "own": false,
         "provenance": "inferred",
-        "confidence": 0.6
+        "confidence": 0.8
        },
        {
         "noteId": "n_0019",
@@ -420,7 +420,7 @@
         "hand": "left",
         "own": false,
         "provenance": "inferred",
-        "confidence": 0.6
+        "confidence": 0.8
        },
        {
         "noteId": "n_0020",
@@ -552,291 +552,16 @@
         ]
        }
       ]
-     },
-     {
-      "strategy": "phrases",
-      "same": [],
-      "summary": "1 crossing over the thumb, 3 position shifts (bars 2–4).",
-      "fingers": [
-       {
-        "noteId": "n_0003",
-        "finger": 5,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0004",
-        "finger": 4,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0005",
-        "finger": 5,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0006",
-        "finger": 2,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.6
-       },
-       {
-        "noteId": "n_0007",
-        "finger": 3,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.6
-       },
-       {
-        "noteId": "n_0008",
-        "finger": 2,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.6
-       },
-       {
-        "noteId": "n_0009",
-        "finger": 5,
-        "hand": "left",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0010",
-        "finger": 1,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.6
-       },
-       {
-        "noteId": "n_0011",
-        "finger": 2,
-        "hand": "left",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0012",
-        "finger": 1,
-        "hand": "left",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0013",
-        "finger": 1,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0014",
-        "finger": 2,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0015",
-        "finger": 4,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0016",
-        "finger": 5,
-        "hand": "left",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.6
-       },
-       {
-        "noteId": "n_0017",
-        "finger": 5,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0018",
-        "finger": 1,
-        "hand": "left",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.6
-       },
-       {
-        "noteId": "n_0019",
-        "finger": 3,
-        "hand": "left",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.6
-       },
-       {
-        "noteId": "n_0020",
-        "finger": 1,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0021",
-        "finger": 2,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0022",
-        "finger": 4,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0023",
-        "finger": 5,
-        "hand": "left",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0024",
-        "finger": 5,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0025",
-        "finger": 2,
-        "hand": "left",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0026",
-        "finger": 1,
-        "hand": "left",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0027",
-        "finger": 1,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0028",
-        "finger": 5,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       },
-       {
-        "noteId": "n_0029",
-        "finger": 4,
-        "hand": "right",
-        "own": false,
-        "provenance": "inferred",
-        "confidence": 0.8
-       }
-      ],
-      "facts": [
-       {
-        "id": "fingering.passings",
-        "text": "The thumb passes under or a finger crosses over it 1 time: bar 3.",
-        "places": [
-         {
-          "label": "crossing over the thumb",
-          "onset": 1800,
-          "end": 2040,
-          "noteIds": [
-           "n_0018",
-           "n_0019"
-          ]
-         }
-        ]
-       },
-       {
-        "id": "fingering.shifts",
-        "text": "The hand moves to another position 3 times: bars 2–4.",
-        "places": [
-         {
-          "label": "position shift",
-          "onset": 960,
-          "end": 1440,
-          "noteIds": [
-           "n_0010",
-           "n_0013"
-          ]
-         },
-         {
-          "label": "position shift",
-          "onset": 1200,
-          "end": 1800,
-          "noteIds": [
-           "n_0012",
-           "n_0016"
-          ]
-         },
-         {
-          "label": "position shift",
-          "onset": 1920,
-          "end": 2520,
-          "noteIds": [
-           "n_0019",
-           "n_0023"
-          ]
-         }
-        ]
-       }
-      ]
      }
     ],
     "differ": [
      "n_0006",
      "n_0007",
      "n_0008",
-     "n_0010",
-     "n_0016",
-     "n_0018",
-     "n_0019"
+     "n_0010"
     ],
-    "unfingered": []
+    "unfingered": [],
+    "ownPhrases": false
    }
   }
  ]
