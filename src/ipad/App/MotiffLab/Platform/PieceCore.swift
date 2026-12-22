@@ -76,6 +76,21 @@ struct PieceCore: Sendable {
         await typed("roll", request)
     }
 
+    /// `rhythm.count`: the count over the chosen place's notes («Счёт над нотами», 2.0 stage 3).
+    func rhythmCount(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmCountAnswer> {
+        await typed("rhythm.count", nil)
+    }
+
+    /// `rhythm.hands`: the chosen place's rhythm hand by hand («Ритм двух рук одной полосой»).
+    func rhythmHands(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmHandsAnswer> {
+        await typed("rhythm.hands", nil)
+    }
+
+    /// `rhythm.place`: how the chosen place's rhythm is made («Как устроен ритм этого места»).
+    func rhythmPlace(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmPlaceAnswer> {
+        await typed("rhythm.place", nil)
+    }
+
     /// `ideas`: the ideas kept with the project.
     func ideas(isolation: isolated (any Actor)? = #isolation) async -> Answer<IdeasAnswer> {
         await typed("ideas", nil)

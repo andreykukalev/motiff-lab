@@ -18,14 +18,14 @@ struct PolkaMetronomePanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             tempoRow
-            heading("polkaPiece.metronome.what")
+            PolkaPanelHeading(title: text["polkaPiece.metronome.what"])
             VStack(spacing: PolkaSpace.xs) {
                 ForEach(ClickPattern.What.allCases, id: \.self) { what in
                     PolkaClickChoice(title: text["polkaPiece.metronome.what.\(what.rawValue)"], bar: pictures[what],
                                      chosen: metronome.pattern.what == what) { change { $0.what = what } }
                 }
             }
-            heading("polkaPiece.metronome.release")
+            PolkaPanelHeading(title: text["polkaPiece.metronome.release"])
             silenceCard
         }
         .task(id: pictureBeats) { await readPictures() }
@@ -89,15 +89,6 @@ struct PolkaMetronomePanel: View {
                           slower: PolkaAction(title: text.format("polkaPiece.metronome.less", name)) { change { set(&$0, now - 1) } },
                           faster: PolkaAction(title: text.format("polkaPiece.metronome.more", name)) { change { set(&$0, now + 1) } },
                           canSlow: now > ClickPattern.bars.lowerBound, canSpeed: now < ClickPattern.bars.upperBound, wide: true)
-    }
-
-    /// A section's name before a rule (B-44: «Что щёлкает», «Отпустить метроном»).
-    private func heading(_ key: String) -> some View {
-        HStack(spacing: PolkaSpace.sm) {
-            Text(text[key]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted).fixedSize()
-                .accessibilityAddTraits(.isHeader)
-            PolkaRule()
-        }
     }
 
     private func change(_ edit: (inout ClickPattern) -> Void) {

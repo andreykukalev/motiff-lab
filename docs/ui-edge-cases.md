@@ -2787,6 +2787,49 @@ Format: id · the case · what the app does · source · tests.
 - `E-label-19` · A label's sign starts where a phrase's number or a part's letter is, or beside another label's
   sign · its 44 pt target moves right with the sign until it covers no other target, within its system; with no
   room left it stays at its place · every touch target at least 44 pt · `label-signs.test.mjs`
+
+## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
+
+Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54), «Весь холст в виде «Лист на
+пюпитре»»; canvas B-08, B-41, B-42, B-43, B-45. Format: id · the case · what the app does · source · tests.
+
+- `E-large-1` · «Полосы на клавиатуре», «Ритм без высоты», «Ритм двух рук», «Счёт над нотами» with no place chosen ·
+  the row or the switch is off and says «Сначала выберите место» (VoiceOver's hint too); «Ритм» itself and the
+  metronome open without a place · kit rules, «Недоступное» · none (layout)
+- `E-large-2` · The place taken away («Снять место») while «Крупно» is open, the rhythm alone sounds or the count is
+  written · «Крупно» closes (brief 4.4.10), the rhythm alone and the count turn off: they are the place's, and the
+  piece never plays whole as its rhythm unasked · brief 4.4.10, 4.4.12 («ритм выбранного места») · none (device check)
+- `E-large-3` · Another place chosen (the shelf's phrase arrows) while «Крупно», the lanes or the count show · they
+  show the new place at once; an answer of music-core that comes for the place before is dropped · brief 4.3.12
+  («переход нужен и внутри крупного показа места») · none (device check)
+- `E-large-4` · The hands of the notes were worked out by the app · the lanes' legend says so in the app's colour
+  («Руки определило приложение…»), for the keyboard and for the two hands alike · brief 7.1 rule 13 · none (layout)
+- `E-large-5` · A finding of «Ритм места» pressed to sound while the place plays or repeats · the finding's whole
+  bars sound once as their rhythm alone and stop at their end; pressed again, they stop; then the place, its repeat
+  and the piece's own sound are as they were, and Play plays the place · as the circle's scale (`Player.hearAlone`);
+  brief 4.6.9 · `PolkaRhythmTests.testAFindingSoundsItsWholeBars`
+- `E-large-6` · A place with no repeated figure and no syncopation · «Разобрать» and its row are not in «Ритм»; no
+  «Синкоп здесь нет», no count of findings · brief 4.6.9 («если сказать нечего, приложение молчит»), 7.1 rule 19 ·
+  `PlaceRhythmTests` (music-core)
+- `E-large-7` · A tap on the two hands' strip beside the bars (the hands' names, the room under the rows) · nothing;
+  inside a bar the sound's cursor goes to that tick · a miss does nothing · `roll-rhythm.test.mjs`
+- `E-large-8` · «Счёт над нотами» while sight-reading or in «Крупно» · the count is not drawn there (the pages' layer;
+  the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
+  `page-count.test.mjs`
+- `E-large-9` · «Повтор» in «Крупно», where the place always repeats (brief 4.4.10) · it goes on as «Крупно» opens
+  and is the musician's own again as it closes; the shelf's «Повтор» stands on there and says «В «Крупно» место
+  повторяется всегда» · a control whose action cannot work is unavailable and says why · review of #1080 ·
+  `PolkaRhythmTests.testTheLargePlaceRepeatsWhateverRepeatWas`
+- `E-large-10` · The round Play of a finding touched again while music-core still answers the first touch, or the
+  place changed meanwhile · one start only; the bars of a place that is no longer chosen do not sound · a second tap
+  during a running action is ignored · review of #1080
+- `E-large-11` · The pencil's lens on as «Крупно» opens · the lens goes: «Крупно» takes no pencil (brief 4.4.10) ·
+  as the pen (`ExpandRules.opens`) · review of #1080
+- `E-large-12` · A page key or pedal in «Крупно» · the next or the previous place, as the shelf's arrows, however the
+  pages turn (behavior.md, 4.2.3) · `PolkaRhythmTests.testThePedalGoesFromPlaceToPlaceInLarge`
+- `E-large-13` · The sound comes to a row of the two hands' strip that is not wholly in view · the strip scrolls that
+  row to its top; a row the musician scrolled away from is not pulled back until the sound comes to another ·
+  brief 4.4.13 · `roll-rhythm.test.mjs`
 ## Hidden notes and takes of oneself, of 2.0 «Полка» («Лист на пюпитре», stage 3 PR 3 of 22 December)
 
 Brief 4.9.1–4.9.6, 6.8.8, 7.1 rules 17–19; kit rules, «Память (O-04)» and «Самозапись (O-03)»; canvas B-09, O-04,
@@ -2822,6 +2865,13 @@ listed in the pull request.
   parts' strokes stand above) · `page-differs.test.mjs`, `ClosedNotesTests`
 - `E-hidden-10` · A view shown over the piece (other notes, a draft's view) · the notes can be hidden; «Показать
   ноты» writes no step into the path memory there · as `shownOnly` everywhere · none (device check)
+- `E-hidden-11` · «Счёт над нотами» is on while the place's notes are hidden · the count goes with the notes and is
+  back as they show («Показать ноты», the end); a count turned on meanwhile waits the same way · brief 4.9.1 (with
+  the notes goes all that is tied to them) · `page-count.test.mjs`, `page-closed.test.mjs`
+- `E-hidden-12` · The lanes of «Крупно» while notes are hidden · the roll hides no notes yet, so the lanes and hidden
+  notes never show together: the lanes opened end the hiding, said as in E-hidden-2, and «Спрятать ноты» pressed in
+  the lanes turns «Крупно» to the notes large first; «Ноты крупно» keeps the notes hidden in its card · brief 4.9.1
+  (hidden in the keyboard's view too; ends with a change of the view) · none (device check)
 - `E-takes-1` · «Записать себя» with no place · the row of «Инструменты» cannot act and says what to do; a place
   cleared while the panel is open leaves the record button unable, with the same words beside it · brief 4.9.6 (a
   take belongs to the place it was begun at) · none (layout)

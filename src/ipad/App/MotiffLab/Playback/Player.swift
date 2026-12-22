@@ -42,21 +42,10 @@ final class Player: ObservableObject {
         ProbeCounts.shared.add("player", -1)
     }
 
-    /// Which hands sound (#328): the piece's notes as music-core gives them for both hands or for one
-    /// alone. A change applies at once, also while playing, and the loop and the place stay.
-    @Published var hands = PlayerHands.both {
-        didSet { if oldValue != hands { Task { await applyNotes() } } }
-    }
-    /// The guitar version sounding in place of the piece's notes while the guitar view shows it (v1.9 и-1, `playback` "of":
-    /// "guitar"), nil for the piece's own; its voices apply, not the hands. A change applies at once, as the hands do.
-    @Published var guitar: GuitarPlay? {
-        didSet { if oldValue != guitar { Task { await applyNotes() } } }
-    }
-    /// The semitones the notes sound from the written ones (v1.10, `KeyViewModel.shown`): applied at once, as the hands.
-    @Published var semitones = 0 { didSet { if oldValue != semitones { Task { await applyNotes() } } } }
-    /// Which of the guitar version's lines sounds (the pill's «Голоса»).
-    @Published var voices = GuitarVoices.all {
-        didSet { if oldValue != voices { Task { await applyNotes() } } }
+    /// What of the piece sounds (PlayerSound): the hands, the rhythm alone, the guitar version and its voices, the key.
+    /// A change applies at once, also while playing, and the loop and the place stay.
+    @Published var sound = PlayerSound() {
+        didSet { if oldValue != sound { Task { await applyNotes() } } }
     }
     /// The instrument every note the player plays sounds with: the piano, or the guitar a guitar version plays with
     /// (v1.9 з-1). A change applies at once, also while playing: the notes sounding ring on, the next ones take it, and the

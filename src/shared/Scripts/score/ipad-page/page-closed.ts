@@ -11,6 +11,7 @@ import type { ScoreTimeline } from "../score-timeline.js";
 import { state } from "./page-state.js";
 import { standsFor } from "./page-guitar.js";
 import { card, cardScore } from "./page-card.js";
+import { putCountAway } from "./page-count.js";
 import { drawRings } from "./page-rings.js";
 import { engravedPages } from "./page-layout.js";
 
@@ -31,6 +32,7 @@ export function closed({ notes, start, end, label }: Parameters<PageCommands["cl
     const count = closePages();
     closeCard();
     drawRings();
+    putCountAway(shown !== null);
     return count;
 }
 

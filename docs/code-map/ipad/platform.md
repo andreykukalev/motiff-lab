@@ -27,12 +27,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   to a call by name (0031 step 1b), the typed calls answering `PieceCore.Answer` (v1.16: `path`, `keepPathStep`, answered
   as `PathAnswer.swift`, the path memory's places; v2.0, decision record 0042: `recordingWork`, `addRecordingSegment`, `restoreRecordingSegment`, `changeRecordingSegment`, `removeRecordingSegment`, `setRecordingSound`, `resetRecordingSound`, the `recording.*` calls on a recording of the piece by its original's id, each answering `RecordingWorkAnswer.swift`: the recording's length, its saved segments and marks in time order, its sound and the sound's limits, and after a removal the entry removed, which the restore sends back); `PieceCoreCalls.swift`: the calls not
   typed yet (`PieceCore.Call`, `PieceCore.NoPiece` by raw value); a helper takes a case, never a name. `ScorePage.swift`
-  (`PageCommand`, `PageEvent`, `HeadGrip`, `HeadSpots` (the handles last reported, observed by VoiceOver's cursor), `pageScript`) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollEvent` with the roll's
-  values and `NoteEditorState`; a message the page never sends goes to `RollEvent.broken`, a hook apart from
+  (`PageCommand`, `PageEvent`, `HeadGrip`, `HeadSpots` (the handles last reported, observed by VoiceOver's cursor), `pageScript`) and `RollPage.swift` (`RollCommand`, `RollPage`, what a call shows and `NoteEditorState`) with `RollEvent.swift` (`RollEvent` with the roll's
+  values; a message the page never sends goes to `RollEvent.broken`, a hook apart from
   `FacadeAnswer.broken`): the one port to each page (0031 steps 2, 12).
 - Typed answers, naming no feature type: `RecordingFrameAnswer.swift` (`RecordingFrameAnswer`: `frame` with its "offered" and "signatures"; `RecordingFrameWritten`: `sources.notes.frame`; v1.8 з-6), `PieceAnswers.swift` (`SelectionAnswer`,
   `PlaybackAnswer`,
-  `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,
+  `RhythmCountAnswer`, `RhythmHandsAnswer` and `RhythmPlaceAnswer` (`RhythmAnswers.swift`, 2.0 stage 3: `rhythm.count`, `rhythm.hands`, `rhythm.place`), `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,
   `VersionHead`, `LargerNotesAnswer`), `PhraseAnswers.swift` (the musician's own phrases and two places side by side:
   `PhrasesAnswer`, `PhraseState`, `PhraseNeighbourAnswer`, `PlacesCompareAnswer`), `GuitarAnswer.swift` (`GuitarViewAnswer`, `guitar.view`, v1.9 и-1),
   `GuitarChoice.swift` (the piece's «Инструмент» choice kept on the device, `motiff.guitar.<id>`, its Pro part, and
@@ -137,7 +137,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 
 - Every facade name sent is in `tests/contracts/facade-calls.json`; only the port's two files call `MusicCore.call`,
   each enum case named after its call (`facade-calls-contract.test.mjs`).
-- The typed answers decode `tests/contracts/facade-answers/*.json` (`FacadeAnswerFixturesTests`, the phrases' in `PhraseAnswerFixturesTests`, both a `FacadeFixturesCase`), kept equal to the
+- The typed answers decode `tests/contracts/facade-answers/*.json` (`FacadeAnswerFixturesTests`, the phrases' in `PhraseAnswerFixturesTests`, the rhythm's in `RhythmAnswerFixturesTests`, each a `FacadeFixturesCase`), kept equal to the
   facade's answers by `FacadeAnswersContractTests`.
 - `PageCommand`, `PageEvent` are `tests/contracts/score-page.json` (`score-page-contract.test.mjs`,
   `ScorePageContractTests`); `RollCommand`, `RollEvent` are `roll-page.json` (`roll-page-contract.test.mjs`,

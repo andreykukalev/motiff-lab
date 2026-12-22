@@ -52,6 +52,7 @@
     "fingering",
     "inkHidden",
     "closed",
+    "count",
     "differs"
   ],
   "events": [

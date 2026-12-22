@@ -115,9 +115,18 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## The contract others may rely on
 
-`Player.guitar` (v1.9 и-1): the guitar version that sounds in place of the piece's notes (`GuitarPlay`, `playback` with
-"of": "guitar"), set by the guitar view with `instrument`; `voices` (`GuitarVoices` in `Practice.swift`, the pill's
-«Голоса») one of its lines, only at «Мелодия и бас»; `notesRequest` is the one `playback` request for the hands or the voices.
+`Player.sound` (`PlayerSound.swift`): what of the piece sounds, one value whose change applies at once, also while
+playing: `hands`, `rhythm`, `guitar`, `voices`, `semitones`; `PlayerSound.request` is the one `playback` request for it
+(`Player.notesRequest` reads it).
+
+`PlayerSound.guitar` (v1.9 и-1): the guitar version that sounds in place of the piece's notes (`GuitarPlay`, `playback`
+with "of": "guitar"), set by the guitar view with `instrument`; `voices` (`GuitarVoices` in `Practice.swift`, the pill's
+«Голоса») one of its lines, only at «Мелодия и бас».
+
+`PlayerSound.rhythm` (2.0 stage 3, «Ритм без высоты»): the hands chosen sound as their rhythm alone (`playback` with
+"of": "rhythm", each hand on one pitch, music-core's `RhythmSound`); the request adds it to the hands' and the key's
+fields, and a guitar version sounds as itself. Set by `PolkaRhythmModel.soundAlone`.
+`FocusModel.words` is settable: the interface that opens the card gives its words (`PolkaLargeWords`).
 
 `Player.instrument`: the one switch of sound. The guitar view sets it to `.guitar` while it shows a guitar version and
 back to `.piano` when it leaves; it sounds the piece's notes, a variation, notes heard alone and the scrub alike. The

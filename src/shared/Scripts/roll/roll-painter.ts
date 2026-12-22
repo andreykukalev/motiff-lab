@@ -504,13 +504,13 @@ function drawChecks(context: CanvasRenderingContext2D, places: readonly { x: num
         context.beginPath();
         context.roundRect(flag.x, (BAR_ROW - CHECK_FLAG) / 2, CHECK_FLAG, CHECK_FLAG, 2);
         context.fill();
-        context.fillStyle = palette.keyBlack;
+        context.fillStyle = palette.ink;
         context.fillText("?", flag.x + CHECK_FLAG / 2, BAR_ROW / 2 + 0.5);
     }
 }
 
 /**
- * The playhead: the kit's 2 px accent line, with its handle hanging under the bar numbers for a finger to drag, ringed
+ * The playhead: the kit's `playhead` line, with its handle hanging under the bar numbers for a finger to drag, ringed
  * while the keyboard is on it; nothing when it is out of view.
  */
 export function drawPlayheadLine(context: CanvasRenderingContext2D, frame: Pick<NotesFrame, "width" | "height" | "header">, at: number, focused: boolean, radius: number): void {
@@ -518,13 +518,13 @@ export function drawPlayheadLine(context: CanvasRenderingContext2D, frame: Pick<
         return;
     }
     const x = Math.round(at);
-    context.fillStyle = palette.accent;
+    context.fillStyle = palette.playhead;
     context.fillRect(x - 1, 0, 2, frame.height);
     context.beginPath();
     context.roundRect(x - KNOB_WIDTH / 2, frame.header, KNOB_WIDTH, KNOB_HEIGHT, [0, 0, radius, radius]);
     context.fill();
     if (focused) {
-        context.strokeStyle = palette.accent;
+        context.strokeStyle = palette.playhead;
         context.lineWidth = 2;
         context.strokeRect(x - KNOB_WIDTH / 2 - 3, frame.header - 3, KNOB_WIDTH + 6, KNOB_HEIGHT + 6);
     }

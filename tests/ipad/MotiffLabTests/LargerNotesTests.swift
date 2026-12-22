@@ -82,6 +82,25 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertEqual(FacadeAnswer.decode(LargerNotesAnswer.self, set.text, of: "largerNotes.set"), LargerNotesAnswer(step: 7, percent: 170, maxStep: 10))
     }
 
+    /// Two steps pressed before music-core answers the first (E-score-18): the answers come back each in a task of its
+    /// own, and when the first step's arrives after the second's, the second's stays, as the project keeps it. (The
+    /// iPad run of 22.12 had the first step's answer last and showed step 8 with step 9 kept.)
+    func testAnEarlierStepsAnswerArrivingLateDoesNotReplaceTheLaterSteps() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let model = LargerNotesModel()
+        await model.read(piece)
+        let first = try XCTUnwrap(model.beginAsk(by: 1))
+        let second = try XCTUnwrap(model.beginAsk(by: 1))
+        XCTAssertEqual([first.step, second.step], [1, 2], "both count")
+
+        XCTAssertTrue(model.took(LargerNotesAnswer(step: 2, percent: 120, maxStep: 10), for: second))
+        XCTAssertTrue(model.took(LargerNotesAnswer(step: 1, percent: 110, maxStep: 10), for: first))
+        XCTAssertEqual(model.answer?.step, 2, "the later step's answer")
+        XCTAssertEqual(model.beginAsk(by: 1)?.step, 3, "and the next step counts from it")
+    }
+
     /// The A4 pages at step 0, before the room is known and on notes only shown over the piece; at a step, the layout for
     /// the room, numbered anew each time it changes so the strip says «крупно» and the Contents' pages follow.
     func testTheStepChoosesTheLayoutAndAPieceWithNoneShowsTheA4Pages() async throws {

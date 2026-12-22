@@ -109,8 +109,8 @@ final class FocusModel: ObservableObject {
     private var versionPlayback: (id: String, semitones: Int, notes: [PlaybackNote])?
     /// The score Expand lifts its passages from, set by the root once it is made.
     weak var score: FocusScore?
-    /// What the card says, in the interface's words; none from an interface that opens no card.
-    private let words: (any FocusCardWords)?
+    /// What the card says, in the interface's words, which the interface that opens the card gives; none until then.
+    var words: (any FocusCardWords)?
 
     init(selection: SelectionModel, words: (any FocusCardWords)? = nil) {
         self.selection = selection
@@ -152,6 +152,16 @@ final class FocusModel: ObservableObject {
     var unit: PhraseUnit? {
         guard let selected = selection.selection, let phrases = selection.phrases else { return nil }
         return phrases.unit(selected: selected) ?? phrases.unit(at: selected.onset)
+    }
+
+    /// A page-turn key or pedal pressed while the place is in focus (behavior.md, «Педаль и клавиатура», 4.2.3: there
+    /// the pedal goes to the next and the previous place), told +1 or -1 to who owns the places' arrows (the piece's
+    /// session); nil where none does, and the keys then do nothing in focus.
+    var placeKeys: (@MainActor (Int) -> Void)?
+
+    /// A page-turn key or pedal pressed in focus: forward (1) or back (-1), told to `placeKeys`.
+    func placeKey(_ by: Int) {
+        placeKeys?(by)
     }
 
     var canStepBack: Bool { (unit?.number ?? 1) > 1 }

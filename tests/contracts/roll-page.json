@@ -16,7 +16,8 @@
     "zoom",
     "frame",
     "passage",
-    "tuplets"
+    "tuplets",
+    "rhythm"
   ],
   "events": [
     "range",
@@ -66,7 +67,11 @@
     "zoom": { "axis": "time", "direction": 1 },
     "frame": null,
     "passage": { "start": 720, "end": 2160 },
-    "tuplets": [{ "start": 0, "end": 480 }]
+    "tuplets": [{ "start": 0, "end": 480 }],
+    "rhythm": {
+      "hands": { "bars": [{ "number": 1, "onset": 0, "end": 720 }], "beats": [0, 240, 480], "right": [{ "onset": 0, "end": 240 }], "left": [{ "onset": 0, "end": 720 }], "together": [0] },
+      "labels": { "right": "right", "left": "left", "aria": "The rhythm of bar 1 in two lines" }
+    }
   },
   "answers": {
     "load": { "colourBy": "hand", "modes": ["hand", "track"] },

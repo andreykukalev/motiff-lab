@@ -22,10 +22,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// The musician's phrases on the screen (PolkaPiecePhrases): what the strip offers of them, their edits told, the
     /// pencil's lens and its first-open line; the one owner of its state.
     let phrases: PolkaPiecePhrases
-    /// «Спрятать ноты» for the chosen place and what ends it (PolkaHiddenNotes), and the musician's takes of the place
-    /// (PolkaTakes): stage 3's tools, each the one owner of its state.
-    let hiding: PolkaHiddenNotes
-    let takes: PolkaTakes
+    /// Stage 3's tools, each the one owner of its state: «Крупно» and the rhythm, hidden notes, takes (PolkaPieceTools).
+    let tools: PolkaPieceTools
     /// The notice above the shelf and how long it stays (PolkaTold), the one owner of both; the notices' view observes it.
     let told = PolkaTold()
     /// The notice shown now.
@@ -73,8 +71,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         phrases = PolkaPiecePhrases(piece: piece, score: score, player: player, strip: strip, text: text)
         resumePoint = PolkaPieceResume(piece: piece.id, score: score, player: player)
         labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, strip: strip, text: text, catalogue: catalogue)
-        hiding = PolkaHiddenNotes(score: score, text: text)
-        takes = PolkaTakes()
+        tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text)
         phrases.host = self
         labels.host = self
         #if DEBUG
@@ -101,7 +98,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         player.$soundFailed.removeDuplicates().assign(to: &$soundFailed)
         player.$ready.removeDuplicates().assign(to: &$ready)
         player.$cycle.removeDuplicates().assign(to: &$repeating)
-        player.$hands.removeDuplicates().assign(to: &$hands)
+        player.$sound.map(\.hands).removeDuplicates().assign(to: &$hands)
         player.$handsHeld.map(\.canSeparate).removeDuplicates().assign(to: &$handsApart)
         player.$cycle.removeDuplicates().sink { [weak self] _ in self?.syncPlayheads() }.store(in: &following)
         score.focusModel.$playRange.removeDuplicates().sink { [weak self] range in self?.playRangeChanged(range) }.store(in: &following)
@@ -120,7 +117,11 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wireReading()
         phrases.wire()
         labels.wire()
-        wireTools()
+        tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
+                   playPlace: { [weak self] in self?.playPlaceFromStart() },
+                   // «Крупно» takes no pencil (brief 4.4.10): its lens goes as «Крупно» opens.
+                   large: { [weak self] in self?.phrases.putPencilAway() },
+                   stepPlace: { [weak self] by in by > 0 ? self?.nextPlace() : self?.previousPlace() })
     }
 
     // MARK: - The sound

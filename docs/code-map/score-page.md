@@ -18,7 +18,7 @@ made as the library shows and a second after a piece lands; `ScoreController` ta
 
 ## The contract
 
-`page-contract.ts`: `PageCommands` (the 43 functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
+`page-contract.ts`: `PageCommands` (the 44 functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
 answers), `PageEvents` (the 25 message kinds, Swift's `PageEvent.Kind`, with what each carries; `performanceBar` with
 `MarkerTap`), `PageMessage`, and the `Window` globals. The names are `tests/contracts/score-page.json`:
 `tests/shared/score-page-contract.test.mjs` checks the interfaces, `page.ts`'s `window.motiff` and every `post(…)` of
@@ -62,6 +62,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`,
   `systemBottom`; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`);
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
+- `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
+  at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
+  sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
 - `page-marks.ts`: margin notes and highlights (`notes`), Check flags (`checks`), `layers`, `tint`, highlight bands.
 - `page-versions.ts`: another version's or a draft's labels, numbers and seams (`performance`), tints, taken bars.
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,

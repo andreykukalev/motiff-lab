@@ -9,10 +9,10 @@ import SwiftUI
 /// bottom in portrait (`placePanel`, the screen's). «Такт до места» and the hand that sounds live in that panel and show
 /// on the shelf only while they are on, as chips on the right that open it; after them, while the place's notes are
 /// hidden, their hints and «Показать ноты», the metronome's chip while it is on, and «Инструменты»
-/// (PolkaPieceShelfTools). While the sound loads (B-14) what needs it cannot act and says why; with no place Play plays
-/// the piece from the cursor. Right after the place's block, the kit's 20 from its cross, «Метка»
-/// (PolkaPieceLabelButton; kit «Метки приёмов», canvas T-01), only while a place is chosen. «Спросить» is a later
-/// stage's.
+/// (PolkaPieceShelfTools). While «Ритм без высоты» is on the block says «звучит только ритм» (B-41, PolkaRhythmModel).
+/// While the sound loads (B-14) what needs it cannot act and says why; with no place Play plays the piece from the
+/// cursor. Right after the place's block, the kit's 20 from its cross, «Метка» (PolkaPieceLabelButton; kit «Метки
+/// приёмов», canvas T-01), only while a place is chosen. «Спросить» is a later stage's.
 struct PolkaPieceShelf: View {
     /// The most the left group takes: the block at its least, its cross and «Метка» (PolkaShelfLayout).
     static let reserve = 2 * PolkaSize.reach + PolkaMeasure.shelfIconButtonWidth + PolkaPieceLabelButton.width
@@ -20,6 +20,7 @@ struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var tempo: TempoSetting
+    @ObservedObject var rhythm: PolkaRhythmModel
     let landscape: Bool
     /// Whether the place's panel is open.
     @Binding var placePanel: Bool
@@ -41,6 +42,7 @@ struct PolkaPieceShelf: View {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
+        rhythm = session.tools.rhythm
         self.landscape = landscape
         _placePanel = placePanel
         _labelPicker = labelPicker
@@ -64,7 +66,7 @@ struct PolkaPieceShelf: View {
             tempoControl
         } trailing: {
             chips
-            PolkaPieceShelfTools(hiding: session.hiding, text: text, panel: $panel)
+            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel)
         }
         // «Снять место» is the way back to the clean sheet: the place's panel and «Метка приёма» go with the place.
         .onChange(of: selection.selection == nil) { _, none in
@@ -81,12 +83,15 @@ struct PolkaPieceShelf: View {
         HStack(spacing: 0) {
             if let chosen = selection.selection {
                 let bars = session.bars(chosen.firstBar, chosen.lastBar)
+                // «Ритм без высоты» on: the block says that only the rhythm sounds (B-41).
+                let alone = rhythm.alone ? text["polkaPiece.rhythm.alone.chip"] : nil
                 let words = session.phrases.words(of: chosen, titled: true)
+                let spoken = text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: session.player.barBeats, text) ?? bars)
                 PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: words.bars) : .bars(name: words.name, bars: words.bars),
-                                spoken: text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: session.player.barBeats, text) ?? bars),
+                                spoken: [spoken, alone].compactMap { $0 }.joined(separator: ", "),
                                 clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                                 panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
-                                panelOpen: placePanel)
+                                panelOpen: placePanel, state: alone)
             }
         }
         .frame(minHeight: PolkaSize.reach)
@@ -111,9 +116,11 @@ struct PolkaPieceShelf: View {
             playing: session.playing, playTitle: playTitle, unavailable: session.soundWaits, play: session.play)
     }
 
-    /// «Повтор»: the place's, so it waits for one, and for the sound.
+    /// «Повтор»: the place's, so it waits for one, and for the sound; in «Крупно» the place always repeats (brief
+    /// 4.4.10), so there it stands on and says why it cannot be turned off.
     private var repeatButton: some View {
         let waits = session.soundWaits ?? (selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil)
+            ?? (rhythm.open ? text["polkaPiece.large.repeats"] : nil)
         return PolkaShelfIconButton(icon: .loop, title: text["polkaPiece.repeat.spoken"],
                                     selected: session.repeating && selection.selection != nil, unavailable: waits,
                                     action: session.toggleRepeat)

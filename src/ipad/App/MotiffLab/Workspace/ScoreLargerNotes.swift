@@ -39,6 +39,10 @@ final class LargerNotesModel: ObservableObject {
     private var shownSemitones = 0
     /// The step last asked of music-core and not answered yet, so steps pressed quickly each count (E-score-18).
     private var asked: Int?
+    /// How many steps were asked, and which of them `answer` is the answer to: the answers come back each in a task of
+    /// its own, in no promised order, and one to an earlier step never replaces a later step's (`took`).
+    private var asks = 0
+    private var answeredAsk = 0
 
     /// Another piece in the controller: nothing of the last one's is kept.
     func open() {
@@ -71,15 +75,38 @@ final class LargerNotesModel: ObservableObject {
     /// A step more (1) or less (-1) than the one last asked, within the steps, set as music-core keeps it; false when it
     /// changed nothing or music-core refused.
     func step(by change: Int, on piece: Int32) async -> Bool {
-        guard let answer else { return false }
+        guard let ask = beginAsk(by: change) else { return false }
+        return took(await PieceCore(piece: piece).setLargerNotes(ask.step).value, for: ask)
+    }
+
+    /// A step asked of music-core: which, and its number among the steps asked.
+    struct Ask {
+        let step: Int
+        let number: Int
+    }
+
+    /// The step `change` from the one last asked, within the steps, noted as asked (`asked`); nil when that is no other
+    /// step or no step was read.
+    func beginAsk(by change: Int) -> Ask? {
+        guard let answer else { return nil }
         let from = asked ?? answer.step
         let next = min(max(from + change, 0), answer.maxStep)
-        guard next != from else { return false }
+        guard next != from else { return nil }
         asked = next
-        let set = await PieceCore(piece: piece).setLargerNotes(next).value
-        if asked == next { asked = nil }
+        asks += 1
+        return Ask(step: next, number: asks)
+    }
+
+    /// Music-core's answer to `ask`, nil for a refusal: it becomes `answer` unless a later step's answer already has,
+    /// since music-core takes the steps in the order asked and the last one's answer is what the project keeps. False
+    /// for a refusal.
+    func took(_ set: LargerNotesAnswer?, for ask: Ask) -> Bool {
+        if asked == ask.step { asked = nil }
         guard let set else { return false }
-        self.answer = set
+        if ask.number > answeredAsk {
+            answeredAsk = ask.number
+            answer = set
+        }
         return true
     }
 
