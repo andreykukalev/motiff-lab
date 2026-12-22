@@ -99,7 +99,7 @@ internal static class AzureOpenAIRequest
 
     private static IEnumerable<ResponseItem> Items(TurnEntry entry, ToolNames names) => entry.Kind switch
     {
-        TurnEntryKind.Question => Message(entry.Text, static text => ResponseItem.CreateUserMessageItem(text)),
+        TurnEntryKind.Question => Message(entry.Asked, static text => ResponseItem.CreateUserMessageItem(text)),
         TurnEntryKind.ToolCalls => entry.Calls.Select(call => (ResponseItem)ResponseItem.CreateFunctionCallItem(
             call.Id, names.Wire(call.Name), BinaryData.FromString(call.Arguments.ValueKind == JsonValueKind.Object ? call.Arguments.GetRawText() : "{}"))),
         TurnEntryKind.ToolResults => entry.Results.Select(static result => (ResponseItem)ResponseItem.CreateFunctionCallOutputItem(result.Id, result.Content.GetRawText())),

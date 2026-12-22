@@ -224,10 +224,11 @@ internal sealed partial class OpenPiece
         new("import", exception.Text(words)) { Data = { ["reason"] = "damaged" } };
 
     /// <summary>
-    /// What the assistant's tools read of the piece (<see cref="AssistantRequest.Calls"/>, corrections.acceptDraft): never the
-    /// musician's phrases or what is read over them, until the consent names them (decision record 0043, section 5).
+    /// What the assistant's calls read of the piece (<see cref="AssistantRequest.Calls"/>, corrections.acceptDraft), as it is at
+    /// this moment: a question's context is built from it anew each time. The musician's phrases go with the project, as
+    /// theirs; nothing is read over them (decision record 0043, section 5).
     /// </summary>
-    internal AssistantPiece Assistant => new(Piece, Notes, Project.Check ?? [], Words);
+    internal AssistantPiece Assistant => new(Piece, Notes, Project.Check ?? [], Words) { Project = Project };
 
     public void Summary(Utf8JsonWriter json)
     {

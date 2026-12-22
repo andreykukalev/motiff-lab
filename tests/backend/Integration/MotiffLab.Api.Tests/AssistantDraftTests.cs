@@ -12,7 +12,7 @@ namespace MotiffLab.Api.Tests;
 /// <summary>
 /// The assistant in a draft (decision record 0034, section 6; the plan of version 1.2, answer 7): the relay serves the
 /// place assembler, the explainer and the seam chooser, each with its own instructions and only its own tools, and the turn
-/// the device sends for a place holds the notes of its base and of the variant built from, never a file's name or a title.
+/// the device sends for a place holds the notes of its base and of the variant built from, never a file's name.
 /// </summary>
 public sealed class AssistantDraftTests(AssistantApiTests.WithModel api) : IClassFixture<AssistantApiTests.WithModel>
 {
@@ -35,7 +35,7 @@ public sealed class AssistantDraftTests(AssistantApiTests.WithModel api) : IClas
         AssistantSession.Start(role).Ask(question).Request("en", context);
 
     private static TurnRequest WithHistory(AssistantRole role, JsonElement context, string history) =>
-        TurnRequest.Read(JsonDocument.Parse($$"""{"version": 1, "role": "{{AssistantRoles.Id(role)}}", "language": "en", "context": {{context.GetRawText()}}, "history": [{{history}}]}""").RootElement, out _)!;
+        TurnRequest.Read(JsonDocument.Parse($$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "role": "{{AssistantRoles.Id(role)}}", "language": "en", "context": {{context.GetRawText()}}, "history": [{{history}}]}""").RootElement, out _)!;
 
     private HttpClient Client(string player)
     {
@@ -110,17 +110,16 @@ public sealed class AssistantDraftTests(AssistantApiTests.WithModel api) : IClas
     }
 
     [Fact]
-    public void A_place_of_32_bars_with_a_variant_of_32_fits_one_turn_and_names_no_file_or_title()
+    public void A_place_of_32_bars_with_a_variant_of_32_fits_one_turn_and_names_no_file()
     {
         JsonElement context = PlaceContext(last: 32);
-        Assert.Equal(32, context.GetProperty("digest").GetProperty("bars").GetProperty("to").GetInt32());
-        Assert.True(context.GetProperty("variantNotes").GetProperty("notes").GetArrayLength() > 0);
+        Assert.Equal(32, ModelTurns.Part(context, "place.facts").First(static fact => fact.GetProperty("id").GetString() == "place").GetProperty("bars").GetProperty("to").GetInt32());
+        Assert.True(ModelTurns.Part(context, "draft.notes").Length > 0);
 
         byte[] turn = Turn(AssistantRole.PlaceAssembler, "Assemble this place.", context).ToJson();
         // About 60 KB for 536 notes: a quarter of the turn is left for the conversation and the tools' results.
         Assert.True(turn.Length < TurnRequest.MaxBytes * 3 / 4, $"{turn.Length} bytes");
         string text = Encoding.UTF8.GetString(turn);
-        Assert.DoesNotContain("Elise", text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("musicxml", text, StringComparison.OrdinalIgnoreCase);
     }
 

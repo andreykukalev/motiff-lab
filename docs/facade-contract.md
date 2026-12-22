@@ -49,6 +49,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | --- | --- | --- |
 | `assistant.address` | piece |  |
 | `assistant.call` | piece |  |
+| `assistant.consent` | piece0 |  |
 | `assistant.context` | piece |  |
 | `assistant.digest` | piece |  |
 | `assistant.tools` | piece0 |  |

@@ -24,15 +24,13 @@ public sealed partial class FactsDigest
     /// <summary>The most note addresses a place lists; it says how many more it has.</summary>
     internal const int MaxPlaceNotes = 8;
 
-    private readonly IReadOnlyList<DigestItem> _items;
-
     private FactsDigest(string scope, int firstBar, int lastBar, Hand? hand, IReadOnlyList<DigestItem> items, IReadOnlyList<(string Name, string Value)> header)
     {
         Scope = scope;
         FirstBar = firstBar;
         LastBar = lastBar;
         Hand = hand;
-        _items = items;
+        Items = items;
         Header = header;
     }
 
@@ -48,6 +46,9 @@ public sealed partial class FactsDigest
 
     /// <summary>The digest's plain fields (meter, key) in order.</summary>
     public IReadOnlyList<(string Name, string Value)> Header { get; }
+
+    /// <summary>The facts, in order.</summary>
+    internal IReadOnlyList<DigestItem> Items { get; }
 
     /// <summary>
     /// The digest of bars <paramref name="from"/> to <paramref name="to"/> (in one hand, or both): the meter and key, the
@@ -81,10 +82,7 @@ public sealed partial class FactsDigest
         ArgumentNullException.ThrowIfNull(json);
         json.WriteStartObject();
         json.WriteString("scope", Scope);
-        json.WriteStartObject("bars");
-        json.WriteNumber("from", FirstBar);
-        json.WriteNumber("to", LastBar);
-        json.WriteEndObject();
+        JsonBars.Write(json, (FirstBar, LastBar));
         json.WriteString("hand", Hand is { } hand ? ToolSchema.Camel(hand.ToString()) : "both");
         foreach ((string name, string value) in Header)
         {
@@ -92,14 +90,14 @@ public sealed partial class FactsDigest
         }
 
         json.WriteStartArray("items");
-        foreach (DigestItem item in _items)
+        foreach (DigestItem item in Items)
         {
             item.Write(json);
         }
 
         json.WriteEndArray();
         json.WriteStartArray("ids");
-        foreach (DigestItem item in _items)
+        foreach (DigestItem item in Items)
         {
             json.WriteStringValue(item.Id);
         }
@@ -150,12 +148,12 @@ public sealed partial class FactsDigest
             $"{CheckFlag.NameOf(flag.Reason, piece.Words)}, {piece.Words.T("bar", "такт")} {flag.Bar}")
         { Bars = (flag.Bar, flag.Bar) });
 
-    /// <summary>Each hand's (or track's) notes in the range: how many, the lowest and the highest.</summary>
-    private static IEnumerable<DigestItem> Lines(IReadOnlyList<Note> notes, HashSet<string> ids, Words w) => notes
+    /// <summary>Each hand's (or track's) notes in the range, or of the whole piece ("piece." before their ids): how many, the lowest and the highest.</summary>
+    private static IEnumerable<DigestItem> Lines(IReadOnlyList<Note> notes, HashSet<string> ids, Words w, string of = "") => notes
         .GroupBy(static note => note.Hand is { } hand ? (hand.Value == Events.Hand.Right ? "R" : "L") : string.Create(CultureInfo.InvariantCulture, $"T{note.Track + 1}"))
         .OrderBy(static line => line.Key, StringComparer.Ordinal)
         .Select(line => new DigestItem(
-            Unique($"range.{line.Key}", ids),
+            Unique($"{of}range.{line.Key}", ids),
             "range",
             line.Any(static note => note.Hand?.Attribution.Provenance == Provenance.Inferred) ? "inferred" : "detected",
             w.T(
@@ -244,10 +242,7 @@ internal sealed record DigestItem(string Id, string Kind, string Certainty, stri
 
         if (Bars is { } bars)
         {
-            json.WriteStartObject("bars");
-            json.WriteNumber("from", bars.From);
-            json.WriteNumber("to", bars.To);
-            json.WriteEndObject();
+            JsonBars.Write(json, bars);
         }
 
         if (Places.Count > 0)

@@ -20,10 +20,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
 {
     private const string Question = "Why does bar 6 sound so dark?";
 
-    private static readonly string s_context = """
-        {"digest": {"scope": "range", "items": [{"id": "chord.6.1", "kind": "chord", "certainty": "inferred", "text": "Am, bar 6, beat 1"}], "ids": ["chord.6.1"]},
-         "notes": {"notes": [{"address": "6.R.1", "pitch": "A4"}]}}
-        """;
+    private static readonly string s_context = ModelTurns.Context("""{"id": "chord.6.1", "kind": "chord", "certainty": "inferred", "text": "Am, bar 6, beat 1"}""");
 
     private readonly WithModel _api;
     private readonly WithoutModel _bare;
@@ -37,7 +34,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
     private static string Turn(string question = Question) => Raw($$"""{"kind": "question", "text": "{{question}}"}""");
 
     private static string Raw(string history) =>
-        $$"""{"version": 1, "role": "mentor", "language": "en", "context": {{s_context}}, "history": [{{history}}]}""";
+        $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "role": "mentor", "language": "en", "context": {{s_context}}, "history": [{{history}}]}""";
 
     private static StringContent Body(string json) => new(json, Encoding.UTF8, "application/json");
 

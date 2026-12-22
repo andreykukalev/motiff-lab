@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 using MotiffLab.Api.Assistant;
 using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Pieces;
@@ -51,14 +52,14 @@ public sealed class AssistantSelectionTests(AssistantSelectionTests.WithAzure ap
         // The context stands just before the question it belongs to, after the earlier one, and says which bars were selected.
         JsonElement given = ContextBeside("What happens here?", "What is the form?", "The player selected bars 3-4 in the score");
 
-        // Every note of bars 3-4, by address and pitch, and every fact of their digest, by id.
+        // Every note of bars 3-4, by address and pitch, and every fact of theirs, by id.
         string[] addresses = [.. piece.Notes.Select(note => piece.Addresses.AddressOf(note.Id)!.Value).Where(static address => address.Bar is 3 or 4).Select(static address => address.ToString())];
         Assert.Equal(6, addresses.Length);
-        Assert.Equal(addresses.Order(StringComparer.Ordinal), given.GetProperty("notes").GetProperty("notes").EnumerateArray().Select(static note => note.GetProperty("address").GetString()!).Order(StringComparer.Ordinal));
-        Assert.Contains(given.GetProperty("notes").GetProperty("notes").EnumerateArray(), static note => note.GetProperty("pitch").GetString() == "C6");
-        string[] ids = [.. AssistantContext.OfRange(piece, 3, 4).GetProperty("digest").GetProperty("ids").EnumerateArray().Select(static id => id.GetString()!)];
+        Assert.Equal(addresses.Order(StringComparer.Ordinal), ModelTurns.Part(given, "place.notes").Select(static note => note.GetProperty("address").GetString()!).Order(StringComparer.Ordinal));
+        Assert.Contains(ModelTurns.Part(given, "place.notes"), static note => note.GetProperty("pitch").GetString() == "C6");
+        string[] ids = [.. ModelTurns.Part(AssistantContext.OfRange(piece, 3, 4), "place.facts").Select(static fact => fact.GetProperty("id").GetString()!)];
         Assert.NotEmpty(ids);
-        Assert.Equal(ids, given.GetProperty("digest").GetProperty("ids").EnumerateArray().Select(static id => id.GetString()!));
+        Assert.Equal(ids, ModelTurns.Part(given, "place.facts").Select(static fact => fact.GetProperty("id").GetString()!));
         Assert.Contains("never ask the player which bars they mean", api.Provider.Body.GetProperty("instructions").GetString(), StringComparison.Ordinal);
     }
 
@@ -95,8 +96,8 @@ public sealed class AssistantSelectionTests(AssistantSelectionTests.WithAzure ap
         string seen = texts[at - 1];
         Assert.StartsWith(about, seen, StringComparison.Ordinal);
         JsonElement given = JsonDocument.Parse(seen[(seen.IndexOf('\n', StringComparison.Ordinal) + 1)..]).RootElement.Clone();
-        Assert.Equal(3, given.GetProperty("digest").GetProperty("bars").GetProperty("from").GetInt32());
-        Assert.Equal(4, given.GetProperty("digest").GetProperty("bars").GetProperty("to").GetInt32());
+        Assert.Equal(3, given.GetProperty("question").GetProperty("bars").GetProperty("from").GetInt32());
+        Assert.Equal(4, given.GetProperty("question").GetProperty("bars").GetProperty("to").GetInt32());
         return given;
     }
 

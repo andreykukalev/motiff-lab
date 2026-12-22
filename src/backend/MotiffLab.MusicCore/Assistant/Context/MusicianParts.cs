@@ -1,0 +1,150 @@
+using System.Text.Json;
+
+using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Import.Scan;
+using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Time;
+
+namespace MotiffLab.MusicCore.Assistant.Context;
+
+/// <summary>The key, the meter and the tempo the musician named where the notes did not say them, or said them wrong.</summary>
+internal sealed class NamedPart() : ContextPart("named", ContextLayer.Musician, ConsentItem.Named,
+    "The key signature (\"fifths\": sharps, or flats below 0), the time signature and the tempo (quarter notes a minute) the musician named themselves, each from its bar on. The meter and key are what they say the page prints.")
+{
+    protected override PartItems Of(ContextQuestion question)
+    {
+        Project? project = question.Piece.Project;
+        List<Action<Utf8JsonWriter>> items = [];
+        foreach (ReadingMark mark in project?.Scan?.Marks ?? [])
+        {
+            if (mark.Kind == ReadingMarkKind.Meter)
+            {
+                items.Add(FromBar(mark.Bar, json => json.WriteString("meter", mark.Value)));
+            }
+            else if (mark.Kind == ReadingMarkKind.Key)
+            {
+                items.Add(FromBar(mark.Bar, json => json.WriteNumber("fifths", mark.Fifths)));
+            }
+        }
+
+        if (project?.PlayerTempo is { } tempo)
+        {
+            items.Add(FromBar(question.Piece.FirstBar, json => json.WriteNumber("tempo", tempo)));
+        }
+
+        return new(items);
+    }
+}
+
+/// <summary>The musician's phrases, each with its parts and the names they gave.</summary>
+internal sealed class PhrasesPart() : ContextPart("phrases", ContextLayer.Musician, ConsentItem.Work,
+    "The musician's own phrases, numbered in order, with their parts by letter and the names they gave. The app sets none: where they end is the musician's reading, not a fact. None: they have marked none.")
+{
+    protected override PartItems Of(ContextQuestion question) => PartItems.OfWork(question, question.Piece.OwnPhrases.Phrases.Select(phrase => new PlacedItem(question.Piece.BarsOf(phrase.Span), json =>
+    {
+        json.WriteNumber("phrase", phrase.Number);
+        WriteName(json, phrase.Name);
+        if (phrase.Parts.Count > 0)
+        {
+            json.WriteStartArray("parts");
+            foreach (OwnPart part in phrase.Parts)
+            {
+                json.WriteStartObject();
+                json.WriteString("part", OwnPhrases.Letter(part.Index, question.Words.IsRussian));
+                JsonBars.Write(json, question.Piece.BarsOf(part.Span));
+                WriteName(json, part.Name);
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+        }
+    })));
+
+    private static void WriteName(Utf8JsonWriter json, string? name)
+    {
+        if (name is not null)
+        {
+            json.WriteString("name", name);
+        }
+    }
+}
+
+/// <summary>The labels the musician put on places.</summary>
+internal sealed class LabelsPart() : ContextPart("labels", ContextLayer.Musician, ConsentItem.Work,
+    "The musician's own words on places, such as the technique a place needs from them.")
+{
+    protected override PartItems Of(ContextQuestion question) => PartItems.OfWork(question, (question.Piece.Project?.Labels ?? []).Select(label =>
+        new PlacedItem(question.Piece.BarsOf(label.Span), json => json.WriteString("text", label.Name))));
+}
+
+/// <summary>The musician's bookmarks.</summary>
+internal sealed class BookmarksPart() : ContextPart("bookmarks", ContextLayer.Musician, ConsentItem.Work,
+    "The musician's bookmarks: places of the piece with the titles they gave.")
+{
+    protected override PartItems Of(ContextQuestion question) => PartItems.OfWork(question, (question.Piece.Project?.Bookmarks ?? [])
+        .Where(static bookmark => bookmark.CategoryId != BookmarkCategory.PiecesId)
+        .OrderBy(static bookmark => bookmark.Span.Onset)
+        .Select(bookmark => new PlacedItem(question.Piece.BarsOf(bookmark.Span), json => json.WriteString("text", bookmark.Title))));
+}
+
+/// <summary>The fingers the musician wrote over the notes the question gives.</summary>
+internal sealed class FingersPart() : ContextPart("fingers", ContextLayer.Musician, ConsentItem.Work,
+    "The fingers (1 to 5) the musician wrote over notes given in the notes layer, by address; \"left\" counts those over notes not given.")
+{
+    protected override PartItems Of(ContextQuestion question)
+    {
+        AssistantPiece piece = question.Piece;
+        var notes = piece.Notes.ToDictionary(static note => note.Id, StringComparer.Ordinal);
+        return PartItems.OfNotes(question, (piece.Project?.Marks.Fingering ?? [])
+            .Where(finger => notes.ContainsKey(finger.NoteId))
+            .Select(finger => (finger.Finger, Note: notes[finger.NoteId]))
+            .OrderBy(static finger => finger.Note.Span.Onset).ThenBy(static finger => finger.Note.Pitch.MidiNumber)
+            .Select(finger => new PlacedItem(CorrectionsPart.BarOf(piece, finger.Note.Span), json =>
+            {
+                json.WriteString("note", piece.Addresses.TextOf(finger.Note.Id));
+                json.WriteNumber("finger", finger.Finger);
+            })));
+    }
+}
+
+/// <summary>The notes the musician corrected among those the question gives.</summary>
+internal sealed class CorrectionsPart() : ContextPart("corrections", ContextLayer.Musician, ConsentItem.PlaceNotes,
+    "What the musician corrected in the notes the notes layer gives, which already has the corrections: \"note\" is the address now, \"was\" the pitch before; a note added has no \"was\", a note removed no \"note\". \"left\" counts corrections of notes not given.")
+{
+    protected override PartItems Of(ContextQuestion question)
+    {
+        AssistantPiece piece = question.Piece;
+        return PartItems.OfNotes(question, (piece.Project?.Edits.Edits ?? [])
+            .GroupBy(static edit => edit.NoteId, StringComparer.Ordinal)
+            .Select(static edits => (Id: edits.Key, Was: edits.First().Before, Now: edits.Last().After))
+            .Where(static edit => edit.Was is not null || edit.Now is not null)
+            .Select(edit => new PlacedItem(BarOf(piece, (edit.Now ?? edit.Was)!.Value.Span), json =>
+            {
+                if (edit.Now is not null && piece.Addresses.TextOf(edit.Id) is { } address)
+                {
+                    json.WriteString("note", address);
+                }
+
+                if (edit.Was is { } was)
+                {
+                    json.WriteString("was", was.Pitch.ToString());
+                }
+            })));
+    }
+
+    /// <summary>The bar a note starts in: where its address is.</summary>
+    internal static (int From, int To) BarOf(AssistantPiece piece, TickSpan note)
+    {
+        int bar = piece.Meter.BarAt(note.Onset).Number;
+        return (bar, bar);
+    }
+}
+
+/// <summary>The musician's observations about music, common to all their pieces: the place for them until they can write any (step A6).</summary>
+internal sealed class ObservationsPart() : ContextPart("observations", ContextLayer.Musician, ConsentItem.Observations,
+    "The musician's own observations about music, common to all their pieces: their words, never a fact.")
+{
+    protected override PartItems Of(ContextQuestion question) => PartItems.None;
+}

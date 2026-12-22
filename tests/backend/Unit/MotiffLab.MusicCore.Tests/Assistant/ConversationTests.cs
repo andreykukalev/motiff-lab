@@ -2,10 +2,12 @@ using System.Text;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Time;
 
 using static MotiffLab.MusicCore.Tests.Assistant.AssistantScores;
+using static MotiffLab.MusicCore.Tests.Assistant.Contexts;
 
 namespace MotiffLab.MusicCore.Tests.Assistant;
 
@@ -49,10 +51,10 @@ public class ConversationTests
 
         TurnRequest first = RoundTrip(session.Request("en", context));
         Assert.Equal("What happens in bar 1?", Assert.Single(first.History).Text);
-        Assert.Equal(3, context.GetProperty("notes").GetProperty("notes").GetArrayLength());
+        Assert.Equal(3, Part(context, "place.notes").Length);
 
         // The server answers with a call; the device runs it and the next turn carries its result.
-        TurnReply reply = TurnReply.Read(Json(Written(TurnReply.Called([Call("c1", "harmony.chords", """{"bars": {"from": 1, "to": 2}}""")]).Write)))!;
+        TurnReply reply = TurnReply.Read(Json(Written(TurnReply.Called([Call("c1", "harmony.chords", """{"bars": {"from": 1, "to": 1}}""")]).Write)))!;
         session = session.Called(reply.Calls);
         Assert.True(session.AwaitsResults);
         IReadOnlyList<ToolOutcome> results = TurnRunner.Run(piece, session.Role, reply.Calls, session.ToolCallsInQuestion - reply.Calls.Count);
@@ -61,7 +63,7 @@ public class ConversationTests
 
         TurnRequest second = RoundTrip(session.Request("en", context));
         Assert.Equal(1, second.ToolCallsInQuestion);
-        string known = context.GetProperty("digest").GetProperty("ids")[0].GetString()!;
+        string known = Part(context, "place.facts")[0].GetProperty("id").GetString()!;
         Assert.Contains(known, second.KnownIds);
 
         CheckedAnswer answer = AnswerCheck.Check($"Bar 1 steps down [[{known}]].", second.KnownIds, context, Words.English);
@@ -95,11 +97,11 @@ public class ConversationTests
     [Fact]
     public void A_turn_out_of_order_beyond_the_cap_or_with_a_tool_the_role_lacks_is_refused()
     {
-        string context = """{"digest": {"ids": ["a"]}}""";
+        string context = ContextOf("""{"id": "a", "text": "A fact"}""").GetRawText();
         string question = """{"kind": "question", "text": "Why?"}""";
         string Calls(int count, string tool = "check.flags") => $$"""{"kind": "toolCalls", "calls": [{{string.Join(",", Enumerable.Range(1, count).Select(i => "{\"id\": \"c" + i + "\", \"name\": \"" + tool + "\", \"arguments\": {}}"))}}]}""";
         string Results(int count) => $$"""{"kind": "toolResults", "results": [{{string.Join(",", Enumerable.Range(1, count).Select(i => "{\"id\": \"c" + i + "\", \"name\": \"check.flags\", \"content\": {}}"))}}]}""";
-        string Turn(params string[] history) => $$"""{"version": 1, "role": "mentor", "language": "en", "context": {{context}}, "history": [{{string.Join(",", history)}}]}""";
+        string Turn(params string[] history) => $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "role": "mentor", "language": "en", "context": {{context}}, "history": [{{string.Join(",", history)}}]}""";
 
         Assert.Null(Refusal(Turn(question, Calls(2), Results(2))));
         Assert.Contains("at most 8", Refusal(Turn(question, Calls(9), Results(9))), StringComparison.Ordinal);
@@ -108,8 +110,8 @@ public class ConversationTests
         Assert.Contains("ends on a question", Refusal(Turn(question, Calls(1))), StringComparison.Ordinal);
         Assert.Contains("one result with its id", Refusal(Turn(question, Calls(2), Results(1))), StringComparison.Ordinal);
         Assert.Contains("1 to 1000", Refusal(Turn($$"""{"kind": "question", "text": "{{new string('x', 1001)}}"}""")), StringComparison.Ordinal);
-        Assert.Contains("version 1", Refusal(Turn(question).Replace("\"version\": 1", "\"version\": 2", StringComparison.Ordinal)), StringComparison.Ordinal);
-        Assert.Contains("digest", Refusal(Turn(question).Replace(context, "{}", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.Contains("version 2", Refusal(Turn(question).Replace("\"version\": 2,", "\"version\": 1,", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.Contains("version 3", Refusal(Turn(question).Replace(context, "{}", StringComparison.Ordinal)), StringComparison.Ordinal);
         Assert.Contains("en or ru", Refusal(Turn(question).Replace("\"en\"", "\"lt\"", StringComparison.Ordinal)), StringComparison.Ordinal);
     }
 
@@ -154,7 +156,7 @@ public class ConversationTests
         }
 
         session = session.Ask("Last?");
-        TurnRequest request = session.Request("ru", Json("""{"digest": {"ids": ["a"]}}"""));
+        TurnRequest request = session.Request("ru", ContextOf("""{"id": "a", "text": "A fact"}"""));
 
         Assert.True(request.History.Count <= TurnRequest.MaxEntries);
         Assert.Equal("Last?", request.History[^1].Text);
@@ -184,7 +186,7 @@ public class ConversationTests
     [Fact]
     public void A_reply_is_written_and_read_back()
     {
-        CheckedAnswer answer = AnswerCheck.Template(Json("""{"digest": {"items": [{"id": "x.1", "text": "A fact"}], "ids": ["x.1"]}}"""), Words.English, "unknownFact");
+        CheckedAnswer answer = AnswerCheck.Template(ContextOf("""{"id": "x.1", "text": "A fact"}"""), Words.English, "unknownFact");
 
         TurnReply read = TurnReply.Read(Json(Written(TurnReply.Answered(answer).Write)))!;
 
@@ -215,15 +217,13 @@ public class ConversationTests
         Assert.True(whole.IsWholePiece(bars3To4));
         Assert.False(whole.IsWholePiece(bar7));
 
-        // The context of a question about the selection is its bars, read whole: their digest and their notes.
+        // The context of a question about the selection is its bars, read whole: their facts and their notes.
         JsonElement context = AssistantContext.OfQuestion(piece, TickSpan.FromBounds(new Tick(bars3To4.Onset.Value + 120), new Tick(bars3To4.End.Value - 120)), opened)!.Value;
-        JsonElement digest = context.GetProperty("digest");
-        Assert.Equal("selection", digest.GetProperty("scope").GetString());
-        Assert.Equal((3, 4), (digest.GetProperty("bars").GetProperty("from").GetInt32(), digest.GetProperty("bars").GetProperty("to").GetInt32()));
-        string[] addresses = [.. context.GetProperty("notes").GetProperty("notes").EnumerateArray().Select(note => note.GetProperty("address").GetString()!)];
+        Assert.Equal("""{"about":"place","bars":{"from":3,"to":4}}""", context.GetProperty("question").GetRawText());
+        string[] addresses = [.. Part(context, "place.notes").Select(note => note.GetProperty("address").GetString()!)];
         Assert.NotEmpty(addresses);
         Assert.All(addresses, address => Assert.Matches(@"^[34]\.", address));
-        Assert.Equal("piece", AssistantContext.OfQuestion(piece, bars3To4, whole)!.Value.GetProperty("digest").GetProperty("scope").GetString());
+        Assert.Equal("""{"about":"piece"}""", AssistantContext.OfQuestion(piece, bars3To4, whole)!.Value.GetProperty("question").GetRawText());
 
         // More bars than a range holds give no context, rather than another one.
         TickSpan tooLong = TickSpan.FromBounds(piece.Meter.GetBar(1).Span.Onset, piece.Meter.GetBar(1 + MusicCore.Motifs.MotifSelection.MaxBars).Span.End);

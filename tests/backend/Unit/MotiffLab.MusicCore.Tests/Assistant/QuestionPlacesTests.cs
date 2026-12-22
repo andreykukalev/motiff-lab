@@ -1,0 +1,74 @@
+using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Context;
+using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Time;
+
+using static MotiffLab.MusicCore.Tests.Assistant.AssistantScores;
+
+namespace MotiffLab.MusicCore.Tests.Assistant;
+
+/// <summary>The places a question names in words, whose notes go with it (Andrei's answers of 2026-12-22): only what the musician named.</summary>
+public class QuestionPlacesTests
+{
+    /// <summary>Für Elise with phrases over bars 1–4 (named «Вопрос», its parts 1–2 and 3–4), 5–8 and 9–16, and a bookmark on 20–22.</summary>
+    internal static AssistantPiece Worked(Words words = default)
+    {
+        ImportedPiece piece = FurElise();
+        Tick End(int bar) => piece.Meter.GetBar(bar).Span.End;
+        TickSpan Bars(int from, int to) => TickSpan.FromBounds(piece.Meter.GetBar(from).Span.Onset, End(to));
+        Project project = Project.Create("p_worked", "FurElise.musicxml", FurEliseFile(), DateTimeOffset.UnixEpoch) with
+        {
+            Phrases = OwnPhrases.Of([End(4), End(8), End(16)], [End(2)], [new PhraseName(Tick.Zero, "Вопрос")], [new PhraseName(End(2), "ответ")], null),
+            Bookmarks = [new Bookmark("b_0001", "Трудный ход", BookmarkCategory.PractiseId, Bars(20, 22), FromPhrase: false, DateTimeOffset.UnixEpoch)],
+            Labels = [new PlaceLabel(Bars(5, 5), "растяжка", DateTimeOffset.UnixEpoch)],
+        };
+        return new AssistantPiece(piece, piece.Notes, [], words) { Project = project };
+    }
+
+    private static string Named(string question, (int, int)? place = null) =>
+        string.Join(' ', QuestionPlaces.Of(question, Worked(), place).Stretches.Select(static run => $"{run.First}-{run.Last}"));
+
+    [Theory]
+    [InlineData("Чем это отличается от 17–20?", "17-20")]
+    [InlineData("Чем это отличается от 17 - 20.", "17-20")]
+    [InlineData("Сравни с тактами 9–12 и 14", "9-12 14-14")]
+    [InlineData("How do bars 3 to 6 differ?", "3-6")]
+    [InlineData("Что в 12-м такте?", "12-12")]
+    [InlineData("Сравни с фразой 2", "5-8")]
+    [InlineData("Сравни фразы 1 и 3", "0-4 9-16")]
+    [InlineData("Сравни фразы 2–3", "5-16")]
+    [InlineData("Чем часть 1б отличается от 1а?", "3-4")]
+    [InlineData("What is in phrase 1b?", "3-4")]
+    [InlineData("Почему «Вопрос» звучит открыто?", "0-4")]
+    [InlineData("А ответ?", "3-4")]
+    [InlineData("Как играть трудный ход?", "20-22")]
+    public void Bars_phrases_parts_and_names_name_their_places(string question, string bars) => Assert.Equal(bars, Named(question));
+
+    [Theory]
+    [InlineData("Что здесь происходит?")]
+    [InlineData("Играть в темпе 60–80?")]
+    [InlineData("Играть 60–80 bpm?")]
+    [InlineData("Почему пальцы 3–5?")]
+    [InlineData("Сыграть 3-4 раза?")]
+    [InlineData("Написано в 1810–1812 годах")]
+    [InlineData("Размер 3/8?")]
+    [InlineData("Что во второй части? А в части 2?")]
+    [InlineData("Сравни с фразой 9")]
+    [InlineData("Такт 900")]
+    [InlineData("Какой это вопросник?")]
+    [InlineData("Где в пьесе растяжка?")]
+    [InlineData("")]
+    public void What_is_no_place_of_the_piece_names_none(string question) => Assert.Equal("", Named(question));
+
+    [Fact]
+    public void The_places_named_count_apart_from_the_place_asked_about_and_more_than_32_bars_are_too_long()
+    {
+        Assert.Equal("17-20", Named("Чем 5–8 отличаются от 17–20?", (5, 8)));
+        Assert.Equal("9-10", Named("А такты 7–10?", (5, 8)));
+
+        Assert.False(QuestionPlaces.Of("Такты 9–40?", Worked(), (1, 8)).TooLong);
+        Assert.True(QuestionPlaces.Of("Такты 9–41?", Worked(), (1, 8)).TooLong);
+        Assert.False(QuestionPlaces.Of("Такты 1–40?", Worked(), (1, 8)).TooLong);
+    }
+}

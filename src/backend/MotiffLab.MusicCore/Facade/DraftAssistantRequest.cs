@@ -1,5 +1,5 @@
 using MotiffLab.MusicCore.Assistant;
-using MotiffLab.MusicCore.Assistant.Conversation;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Drafts;
 
 namespace MotiffLab.MusicCore.Facade;
@@ -14,7 +14,7 @@ internal static class DraftAssistantRequest
 {
     /// <summary>
     /// drafts.context: {"context": …}, what a turn in the draft sends as its "context" (<see cref="AssistantContext.OfDraft"/>):
-    /// the place's digest, its base's notes and the variant's; a bad request for a place or a variant of more than 32 bars.
+    /// the place's facts, its base's notes and the variant's, and the piece as for any question; a bad request for a place or a variant of more than 32 bars.
     /// </summary>
     public static string Context(OpenPiece owner, Request request)
     {
@@ -22,7 +22,7 @@ internal static class DraftAssistantRequest
         return Answer.Write(json =>
         {
             json.WritePropertyName("context");
-            AssistantContext.OfDraft(scope).WriteTo(json);
+            AssistantContext.OfDraft(owner.Assistant, scope).WriteTo(json);
         });
     }
 
@@ -30,7 +30,7 @@ internal static class DraftAssistantRequest
     /// drafts.call {"tool", "parameters", "role"?, "now"?}: the tool's answer as assistant.call gives it, run on the place (its
     /// base for a piece's reading tools); a draft's tool proposes as one entry of "drafts" (<see cref="DraftProposal.Write"/>).
     /// </summary>
-    public static string Call(OpenPiece owner, Request request) => AssistantRequest.Run(request, ScopeOf(owner, request).Base);
+    public static string Call(OpenPiece owner, Request request) => AssistantRequest.Answered(request, ScopeOf(owner, request).Base);
 
     /// <summary>
     /// drafts.accept {"tool", "parameters", "role"?, "now"}: «Принять» — the same call made again on the draft as it is now

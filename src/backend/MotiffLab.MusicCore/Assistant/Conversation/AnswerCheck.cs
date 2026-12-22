@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+using MotiffLab.MusicCore.Assistant.Context;
+
 namespace MotiffLab.MusicCore.Assistant.Conversation;
 
 /// <summary>A piece of an answer: text, the fact id it cites when it is a citation, or the term it links.</summary>
@@ -25,9 +27,9 @@ public sealed record CheckedAnswer(IReadOnlyList<AnswerPart> Parts, bool FellBac
 /// <summary>
 /// The check every answer of the model passes before the player sees it (0003 section 5; 0028 section 3; CLAUDE.md: AI
 /// output cites fact ids from the digest, else template text): the answer cites its facts as [[id]]; it must cite at least
-/// one, every id it cites must be one the turn gave it (the digest's or a tool result's, the same rule as
+/// one, every id it cites must be one the turn gave it (the context's or a tool result's, the same rule as
 /// <see cref="FactsDigest.Unknown"/>), and it must be no longer than <see cref="MaxLength"/>. An answer that fails is
-/// replaced by the engine's template: the digest's facts nearest to the question (<see cref="NearestFacts"/>) in the
+/// replaced by the engine's template: the context's facts nearest to the question (<see cref="NearestFacts"/>) in the
 /// engine's own words, each cited. Pure; the server and the device check the same way.
 /// Since the Assistant links (2026-12-09) an answer may also link a term the context lists as [[term.id|its words]]
 /// (<see cref="AnswerTerms"/>: a term not listed, or words that do not name it, stay plain words) and end with up to
@@ -82,12 +84,11 @@ public static partial class AnswerCheck
     public static IReadOnlyList<string> Cited(string text) =>
         [.. CitationPattern().Matches(text ?? "").Select(static match => match.Groups[1].Value).Distinct(StringComparer.Ordinal)];
 
-    /// <summary>The ids a turn gives the model: every string of an "ids" list in the context and in the tool results.</summary>
+    /// <summary>The ids a turn gives the model: the facts of the context, and every string of an "ids" list in the tool results.</summary>
     public static IReadOnlySet<string> Known(JsonElement context, IEnumerable<ToolOutcome> results)
     {
         ArgumentNullException.ThrowIfNull(results);
-        var known = new HashSet<string>(StringComparer.Ordinal);
-        Collect(context, known);
+        var known = ContextFacts.Of(context).Select(static fact => ContextFacts.Id(fact)!).ToHashSet(StringComparer.Ordinal);
         foreach (ToolOutcome result in results)
         {
             Collect(result.Content, known);
@@ -154,15 +155,14 @@ public static partial class AnswerCheck
         };
     });
 
-    /// <summary>The engine's template: a line that says the answer could not be checked, then the digest's facts nearest to <paramref name="question"/>, each cited.</summary>
+    /// <summary>The engine's template: a line that says the answer could not be checked, then the context's facts nearest to <paramref name="question"/>, each cited.</summary>
     public static CheckedAnswer Template(JsonElement context, Words words, string reason, string? question = null)
     {
         var text = new StringBuilder(words.T(
             "The assistant's answer could not be checked against the engine's facts, so here is what the engine found:",
             "Ответ ассистента не удалось сверить с фактами движка, поэтому вот что нашёл движок:"));
-        JsonElement digest = context.ValueKind == JsonValueKind.Object && context.TryGetProperty("digest", out JsonElement found) ? found : default;
         var cited = new List<string>();
-        foreach ((string id, string line) in NearestFacts.Of(digest, question).Take(TemplateFacts))
+        foreach ((string id, string line) in NearestFacts.Of(context, question).Take(TemplateFacts))
         {
             text.Append('\n').Append("· ").Append(line).Append(" [[").Append(id).Append("]]");
             cited.Add(id);

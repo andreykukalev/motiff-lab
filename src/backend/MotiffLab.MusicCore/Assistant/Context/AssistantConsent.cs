@@ -1,0 +1,99 @@
+using System.Text.Json;
+
+namespace MotiffLab.MusicCore.Assistant.Context;
+
+/// <summary>
+/// One item of the list the musician agrees to before their first question (decision record 0045, section 4; brief
+/// 4.14.6), in the list's order. The apps hold its words by its id; music-core holds which item covers what is sent.
+/// </summary>
+public enum ConsentItem
+{
+    /// <summary>The piece's title and its composer.</summary>
+    Title,
+
+    /// <summary>The notes of the place asked about, with the musician's corrections of them.</summary>
+    PlaceNotes,
+
+    /// <summary>The notes of the places the musician named in the question, and of a take in a draft.</summary>
+    QuestionNotes,
+
+    /// <summary>What music-core found in the place and in the whole piece.</summary>
+    Facts,
+
+    /// <summary>The key, the meter and the tempo the musician named.</summary>
+    Named,
+
+    /// <summary>The musician's work on the piece: phrases and parts with their names, labels, bookmarks, fingers.</summary>
+    Work,
+
+    /// <summary>The musician's own observations about music.</summary>
+    Observations,
+
+    /// <summary>The question and the conversation.</summary>
+    Conversation,
+}
+
+/// <summary>What the musician agreed to: the list's version and the company named with it.</summary>
+public sealed record ConsentGiven(string Version, string? Provider);
+
+/// <summary>
+/// The assistant's one consent (decision record 0045, section 4): the version of its list, the items, and the company whose
+/// model answers. The apps show it and keep what was agreed to; each turn carries that, and the relay refuses a turn whose
+/// consent is not this one (<see cref="Conversation.TurnRequest"/>). A change of the list or of the company asks again.
+/// </summary>
+public static class AssistantConsent
+{
+    /// <summary>The version of the list as it is now: another one whenever the items change.</summary>
+    public const string Version = "2.0";
+
+    /// <summary>The list a 1.x build asked consent to, named here so the first consent of 2.0 can say what is new since then.</summary>
+    public const string FirstVersion = "1";
+
+    /// <summary>
+    /// The company whose model answers, named in the consent before the release; null until it is chosen (Andrei's answers of
+    /// 2026-12-22). Changing it asks every musician again.
+    /// </summary>
+    public static string? Provider => null;
+
+    private static readonly Dictionary<string, ConsentItem[]> s_lists = new(StringComparer.Ordinal)
+    {
+        [FirstVersion] = [ConsentItem.PlaceNotes, ConsentItem.Facts, ConsentItem.Conversation],
+        [Version] = Enum.GetValues<ConsentItem>(),
+    };
+
+    /// <summary>What a question sends, in the list's order.</summary>
+    public static IReadOnlyList<ConsentItem> Items => s_lists[Version];
+
+    /// <summary>Whether <paramref name="given"/> is consent to what a question sends now.</summary>
+    public static bool Covers(ConsentGiven? given) => given is not null && given.Version == Version && given.Provider == Provider;
+
+    /// <summary>The items that are not on the list <paramref name="given"/> agreed to; none for a first consent, which has nothing to compare with.</summary>
+    public static IReadOnlyList<ConsentItem> NewSince(ConsentGiven? given) =>
+        given is null ? [] : [.. Items.Except(s_lists.GetValueOrDefault(given.Version) ?? [])];
+
+    /// <summary>"placeNotes".</summary>
+    public static string Id(ConsentItem item) => ToolSchema.Camel(item.ToString());
+
+    /// <summary>
+    /// {"version", "provider", "state": "given" (it covers a question now), "again" (another list or company was agreed to) or
+    /// "first", "items": [{"id", "new"}]}, "new" for an item added since the list agreed to.
+    /// </summary>
+    public static void Write(Utf8JsonWriter json, ConsentGiven? given)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        IReadOnlyList<ConsentItem> added = NewSince(given);
+        json.WriteString("version", Version);
+        json.WriteString("provider", Provider);
+        json.WriteString("state", Covers(given) ? "given" : given is null ? "first" : "again");
+        json.WriteStartArray("items");
+        foreach (ConsentItem item in Items)
+        {
+            json.WriteStartObject();
+            json.WriteString("id", Id(item));
+            json.WriteBoolean("new", added.Contains(item));
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+    }
+}

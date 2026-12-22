@@ -2,6 +2,7 @@ using System.Text.Json;
 
 using MotiffLab.MusicCore.Facade;
 
+using static MotiffLab.MusicCore.Tests.Assistant.Contexts;
 using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
 
 namespace MotiffLab.MusicCore.Tests.Facade;
@@ -64,16 +65,16 @@ public class AssistantFacadeTests
     }
 
     /// <summary>
-    /// Andrei's answer 4 of 22.12 (decision record 0043, section 5; brief 4.14.6): the musician's phrases do not go to the
-    /// assistant until the consent names them. What it is given of a piece, and of a selection that is one of the phrases,
-    /// is the same with the phrases set as without: no phrase, and no form or close read over them.
+    /// The musician's phrases go to the assistant as theirs, under the consent that names them (decision record 0045, section
+    /// 3); the app's facts are the same with the phrases set as without: no form or close is read over them (0043, answer 7).
     /// </summary>
     [Fact]
-    public void What_the_assistant_is_given_holds_nothing_of_the_musicians_phrases()
+    public void The_musicians_phrases_go_as_theirs_and_no_fact_is_read_over_them()
     {
         MusicCoreFacade facade = Opened();
         string[] asked = ["""{}""", """{"selection": {"onset": 0, "end": 2880}}"""];
-        string[] before = [.. asked.Select(request => Call(facade, "assistant.context", request).GetRawText())];
+        string[] Facts() => [.. asked.Select(request => Call(facade, "assistant.context", request).GetProperty("context").GetProperty("layers").GetProperty("app").GetRawText())];
+        string[] before = Facts();
         string digest = Call(facade, "assistant.digest").GetRawText();
 
         FacadePhrases.Mark(facade, 1, Tests.Analysis.Phrased.FurEliseOpening);
@@ -81,11 +82,13 @@ public class AssistantFacadeTests
         Assert.Equal(2, Call(facade, "phrases").GetProperty("phrases").GetArrayLength());
         Assert.NotEmpty(Call(facade, "phrases").GetProperty("sections").EnumerateArray());
 
-        Assert.Equal(before, asked.Select(request => Call(facade, "assistant.context", request).GetRawText()));
+        Assert.Equal(before, Facts());
         Assert.Equal(digest, Call(facade, "assistant.digest").GetRawText());
         Assert.DoesNotContain(Call(facade, "assistant.digest").GetProperty("digest").GetProperty("items").EnumerateArray(),
             static item => item.GetProperty("kind").GetString() is "phrase" or "form" or "cadence");
-        Assert.DoesNotContain("Вопрос", string.Concat(before), StringComparison.Ordinal);
+        JsonElement context = Call(facade, "assistant.context", asked[1]).GetProperty("context");
+        Assert.Equal((1, "Вопрос"), (Part(context, "phrases")[0].GetProperty("phrase").GetInt32(), Part(context, "phrases")[0].GetProperty("name").GetString()));
+        Assert.Equal(("Phrase 1", "Вопрос"), (context.GetProperty("question").GetProperty("own").GetString(), context.GetProperty("question").GetProperty("name").GetString()));
     }
 
     [Fact]
@@ -98,10 +101,10 @@ public class AssistantFacadeTests
         JsonElement whole = Call(facade, "assistant.context", """{"selection": {"onset": 300, "end": 1500}, "wholePiece": true}""").GetProperty("context");
         JsonElement none = Call(facade, "assistant.context").GetProperty("context");
 
-        Assert.Equal("selection", selected.GetProperty("digest").GetProperty("scope").GetString());
-        Assert.True(selected.GetProperty("notes").GetProperty("notes").GetArrayLength() > 0);
-        Assert.Equal("piece", whole.GetProperty("digest").GetProperty("scope").GetString());
-        Assert.Equal("piece", none.GetProperty("digest").GetProperty("scope").GetString());
+        Assert.Equal("place", selected.GetProperty("question").GetProperty("about").GetString());
+        Assert.True(Part(selected, "place.notes").Length > 0);
+        Assert.Equal("piece", whole.GetProperty("question").GetProperty("about").GetString());
+        Assert.Equal("piece", none.GetProperty("question").GetProperty("about").GetString());
         Assert.Equal("badRequest", Error(facade, "assistant.context", """{"selection": {"onset": 500, "end": 400}}"""));
         Assert.Contains("notes.join", Json(new MusicCoreFacade().Call(0, "assistant.tools")).GetProperty("tools").EnumerateArray().Select(tool => tool.GetProperty("name").GetString()));
     }
@@ -151,8 +154,8 @@ public class AssistantFacadeTests
             {"bars": {"from": 1, "to": 1}, "edits": [{"kind": "remove", "address": "1.R.1", "bar": null, "hand": null, "start": null, "length": null, "pitch": null, "velocity": null}]}
             """;
 
-        JsonElement mentor = Call(facade, "assistant.call", $$"""{"tool": "notes.edit", "parameters": {{Parameters}}, "role": "mentor"}""");
-        JsonElement proposer = Call(facade, "assistant.call", $$"""{"tool": "notes.edit", "parameters": {{Parameters}}, "role": "proposer"}""");
+        JsonElement mentor = Call(facade, "assistant.call", $$"""{"tool": "notes.edit", "parameters": {{Parameters}}, "role": "mentor", "selection": {"onset": 240, "end": 960} }""");
+        JsonElement proposer = Call(facade, "assistant.call", $$"""{"tool": "notes.edit", "parameters": {{Parameters}}, "role": "proposer", "selection": {"onset": 240, "end": 960} }""");
 
         Assert.False(mentor.GetProperty("ok").GetBoolean());
         Assert.False(mentor.TryGetProperty("drafts", out _));
@@ -161,12 +164,12 @@ public class AssistantFacadeTests
     }
 
     [Fact]
-    public void The_contract_is_18()
+    public void The_contract_is_19()
     {
         // The assistant's calls came within 12; 13 is the merge calls removed (version 1.1, ADR 0034 section 8), 14 phrases.level,
         // 15 reference.explorer's chosen tempo renamed "chosenTempo" (version 1.4), 16 bookmark.structure removed (version 1.5),
         // 17 the phrases answer's "level" and "levels" removed (version 1.6), 18 the musician's own phrases in place of the
-        // found ones (version 2.0, decision record 0043).
-        Assert.Equal(18, Json(MusicCoreFacade.Version()).GetProperty("contract").GetInt32());
+        // found ones (version 2.0, decision record 0043), 19 the assistant's context in layers (decision record 0045).
+        Assert.Equal(19, Json(MusicCoreFacade.Version()).GetProperty("contract").GetInt32());
     }
 }

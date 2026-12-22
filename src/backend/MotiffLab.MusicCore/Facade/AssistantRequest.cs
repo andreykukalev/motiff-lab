@@ -1,8 +1,10 @@
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Facade;
 
@@ -16,6 +18,16 @@ internal static class AssistantRequest
     /// <summary>assistant.tools: {"tools": [{name, kind, description, parameters}]}, the same for every request.</summary>
     public static string Tools() => Answer.Write(AssistantTools.WriteCatalogue);
 
+    /// <summary>
+    /// assistant.consent {"agreed"?: {"version", "provider"}}: the consent the assistant asks for now and what is new since the
+    /// one agreed to (<see cref="AssistantConsent.Write"/>).
+    /// </summary>
+    public static string Consent(Request request)
+    {
+        Request? agreed = request.Has("agreed") ? request.Object("agreed") : null;
+        return Answer.Write(json => AssistantConsent.Write(json, agreed is null ? null : new ConsentGiven(agreed.Required("version"), agreed.Text("provider"))));
+    }
+
     /// <summary>The assistant's calls on an open piece (<see cref="CallRegistry.OnPiece"/>), on what its tools read of it.</summary>
     public static readonly FacadeCall<AssistantPiece>[] Calls =
     [
@@ -28,9 +40,22 @@ internal static class AssistantRequest
     /// <summary>
     /// assistant.call {"tool", "parameters", "role"?}: the tool's answer, {"tool", "kind", "ok"} with "refusal" or "result" and
     /// "drafts". A refusal is an answer, not an error: it is what a model is told back. With "role" ("mentor" or "proposer",
-    /// the iPad's turn), the call is first checked as the relay checks it (<see cref="AssistantRoles.CallRefusal"/>).
+    /// the iPad's turn), the call is first checked as the relay checks it (<see cref="AssistantRoles.CallRefusal"/>), and it
+    /// reads only as far as the question does, which it says as assistant.context takes it ("selection", "wholePiece",
+    /// "question"; <see cref="ToolReach"/>).
     /// </summary>
-    internal static string Run(Request request, AssistantPiece piece)
+    private static string Run(Request request, AssistantPiece piece)
+    {
+        if (request.Has("role"))
+        {
+            _ = Asked(request, piece);
+        }
+
+        return Answered(request, piece);
+    }
+
+    /// <summary>The tool's answer on <paramref name="piece"/>, as far as its reach goes.</summary>
+    internal static string Answered(Request request, AssistantPiece piece)
     {
         string tool = request.Required("tool");
         ToolResult result = Result(request, tool, piece);
@@ -85,13 +110,23 @@ internal static class AssistantRequest
 
     /// <summary>
     /// assistant.context {"selection": {"onset", "end"} in ticks, or absent for nothing selected; "wholePiece": the player
-    /// chose the whole piece for this selection}: {"context": …}, what a turn sends as its "context"
-    /// (<see cref="Assistant.Conversation.AssistantContext.OfQuestion"/>), the bars the selection touches or the piece's
-    /// digest; an error when the selection spans more bars than a range may hold.
+    /// chose the whole piece for this selection; "question": its words}: {"context": …}, what a turn sends as its "context"
+    /// (<see cref="AssistantContext"/>); an error when the selection spans more bars than a place may hold.
     /// </summary>
     private static string Context(Request request, AssistantPiece piece)
     {
-        Time.TickSpan? selection = null;
+        ContextQuestion question = Asked(request, piece);
+        return Answer.Write(json =>
+        {
+            json.WritePropertyName("context");
+            AssistantContext.Of(question).WriteTo(json);
+        });
+    }
+
+    /// <summary>The question a request is about; it sets how far <paramref name="piece"/>'s tools read.</summary>
+    private static ContextQuestion Asked(Request request, AssistantPiece piece)
+    {
+        TickSpan? selection = null;
         if (request.Has("selection"))
         {
             Request span = request.Object("selection");
@@ -102,17 +137,11 @@ internal static class AssistantRequest
                 throw FacadeException.BadRequest("A selection ends after it starts.");
             }
 
-            selection = Time.TickSpan.FromBounds(new Time.Tick(onset), new Time.Tick(end));
+            selection = TickSpan.FromBounds(new Tick(onset), new Tick(end));
         }
 
-        var scope = Assistant.Conversation.AskScope.Choose(request.Bool("wholePiece") ?? false, selection);
-        JsonElement context = Assistant.Conversation.AssistantContext.OfQuestion(piece, selection, scope)
+        return ContextQuestion.About(piece, selection, AskScope.Choose(request.Bool("wholePiece") ?? false, selection), request.Text("question"))
             ?? throw FacadeException.BadRequest(piece.Words.T("Select fewer bars: a question takes at most 32.", "Выделите меньше тактов: вопрос берёт не больше 32."));
-        return Answer.Write(json =>
-        {
-            json.WritePropertyName("context");
-            context.WriteTo(json);
-        });
     }
 
     /// <summary>assistant.address {"address": "6.L.1"} or {"noteId"}: {"address", "noteId"}, so the app highlights the note an answer names.</summary>
