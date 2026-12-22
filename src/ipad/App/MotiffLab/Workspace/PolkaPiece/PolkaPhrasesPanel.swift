@@ -259,6 +259,7 @@ struct PolkaPhrasesPanelHost: View {
     private var listed: PolkaPanelPlace? {
         guard let units = selection.phrases?.units, let first = units.first, let last = units.last else { return nil }
         return PolkaPanelPlace(name: session.text.count("polkaPiece.phraseCount", units.count), handwritten: false,
-                               bars: session.placeWords.bars(first.firstBar, last.lastBar), swatch: false)
+                               bars: session.placeWords.bars(first.firstBar, last.lastBar),
+                               barsSpoken: session.placeWords.spoken(first.firstBar, last.lastBar), swatch: false)
     }
 }

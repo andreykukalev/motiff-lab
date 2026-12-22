@@ -109,7 +109,6 @@ const SPOKEN_BARS = new Map([
     ["polkaPiece.pencil.boundary.after", "a boundary's accessibility label"],
     ["polkaPiece.pencil.boundary.part", "a part boundary's accessibility label"],
     ["polkaPiece.fromBar", "the hint of «+1 перед местом» for VoiceOver"],
-    ["polkaPiece.addBar.spoken.n", "VoiceOver's name of «+1 после места»"],
     ["polkaPiece.addBar.hint", "VoiceOver's hint of «+1 после места»"],
     ["closed.differs.on", "the aria-label of the page's mark under a bar"],
     ["closed.differs.off", "the aria-label of the page's mark under a bar"],
@@ -154,4 +153,56 @@ test("the place's rows and notices say «+1» and numerals, never «такт д�
     for (const key of ["polkaPiece.added", "polkaPiece.removeBar", "polkaPiece.strip.cursor", "polkaPiece.newPlace", "polkaPiece.cleared", "polkaPiece.addBar.becomes"]) {
         assert.doesNotMatch(shown.get(key), /такт/i, `${key} is on the screen`);
     }
+});
+
+/**
+ * music-core's own texts that a screen of «Полка» writes as they are (the stage 3 panels; review of #1084: the words
+ * above are not all the screen shows): by call, each field shown, as music-core answers it in the contract fixtures
+ * (tests/contracts/facade-answers, in English). A field the iPad writes in numerals itself and gives VoiceOver alone is
+ * not here: `rhythm.place` patterns[].label (PolkaRhythmFacts writes `barsList` of its bars) and `understand`
+ * signs[].where (PolkaSignWords.place writes the bar of its tick).
+ */
+const CORE_SHOWN = {
+    "fingering.suggest": ["basis", "strategies[].summary", "strategies[].facts[].text", "strategies[].facts[].places[].label"],
+    "rhythm.place": ["patterns[].figure", "syncopations[].label"],
+    understand: ["signs[].text"],
+};
+/** Fields that still name a bar by the word, with what waits: music-core has to answer the screen's text and VoiceOver's apart. */
+const CORE_AWAITS = new Map([
+    ["fingering.suggest strategies[].summary", "«3 смены позиции (т. 2–3)»: canvas B-92 writes «в 2–3»; a facade field for VoiceOver's words is Andrei's open question"],
+    ["fingering.suggest strategies[].facts[].text", "«…в такте 4»: canvas B-92 writes «в 4.»; the same"],
+    ["rhythm.place syncopations[].label", "«такт 2 после доли 1, до доли 2»: the position in numerals with its words needs the same pair of fields"],
+]);
+const CORE_NUMBERED_BAR = /\bbars? \d|такт\S* \d|т\. \d/i;
+
+/** Every string at `path` ("a[].b") of `value`. */
+function fieldTexts(value, path) {
+    return path.split(".").reduce((found, step) => found.flatMap((each) => {
+        const next = each?.[step.replace("[]", "")];
+        return step.endsWith("[]") ? next ?? [] : [next];
+    }), [value]).filter((text) => typeof text === "string");
+}
+
+test("no text of music-core's that a «Полка» screen writes names a bar by the word, but those listed as waiting", () => {
+    const fixtures = new URL("../contracts/facade-answers/", import.meta.url);
+    const answers = readdirSync(fixtures).filter((file) => file.endsWith(".json")).flatMap((file) => read(new URL(file, fixtures)).answers ?? []);
+    const worded = new Set();
+    for (const [call, paths] of Object.entries(CORE_SHOWN)) {
+        const answered = answers.filter((answer) => answer.call === call).map((answer) => answer.answer);
+        assert.ok(answered.length > 0, `${call}: no answer in the fixtures`);
+        for (const path of paths) {
+            if (answered.flatMap((answer) => fieldTexts(answer, path)).some((text) => CORE_NUMBERED_BAR.test(text))) {
+                worded.add(`${call} ${path}`);
+            }
+        }
+    }
+    const unlisted = [...worded].filter((field) => !CORE_AWAITS.has(field));
+    assert.deepEqual(unlisted, [], "the screen writes numerals (barsSpan), VoiceOver the words: answer both, or write the numerals on the iPad");
+});
+
+test("the fields read are there: a renamed field does not pass by being empty", () => {
+    assert.deepEqual(fieldTexts({ a: [{ b: "x" }, { b: "y" }, {}] }, "a[].b"), ["x", "y"]);
+    assert.deepEqual(fieldTexts({ a: "x" }, "b[].c"), []);
+    assert.equal(CORE_NUMBERED_BAR.test("3 position shifts (bars 2–3)."), true);
+    assert.equal(CORE_NUMBERED_BAR.test("по аккорду на такт"), false, "the word as a concept stays");
 });

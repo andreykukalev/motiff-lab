@@ -133,6 +133,7 @@ final class PolkaPhraseCueTests: XCTestCase {
         let phrases = try phrases()
         let first = try XCTUnwrap(phrases.place(phrase: 1, part: nil))
         XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: beats, text: russian), "станет 1а 1–2 и 1б 3–4")
+        XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 4), beats: beats, text: russian, spoken: true), "станет 1а такты 1–3 и 1б такт 4", "VoiceOver")
         XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 4), beats: beats, text: russian), "станет 1а 1–3 и 1б 4.", "one bar by its number with a point (Andrei, 22.12)")
         let latin = try XCTUnwrap(self.phrases(letters: "abc").place(phrase: 1, part: nil), "the letters are music-core's, in the piece's language")
         XCTAssertEqual(PolkaPhraseCue.splitWords(latin, at: tick(bar: 3), beats: beats, text: UIText(language: "en")), "becomes 1a 1–2 and 1b 3–4")

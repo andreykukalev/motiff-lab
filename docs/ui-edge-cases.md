@@ -3011,7 +3011,9 @@ C-03…C-07, F-04, F-07.
   ноты другие», others a list, «1., 3.»; VoiceOver says «такты 7, 8: ноты другие» · the kit's «несколько тактов
   списком: 1., 3., 5–8» · `BarCaptionsTests.testSeveralBarsAreAListWithNeighboursAsAStretch`
 - `E-captions-4` · A notice, a row or a chip that writes a bar in numerals, read by VoiceOver or shown as the pointer's
-  hint · VoiceOver gets its own words with «такт» («Добавлен такт 15», «Убрать такт 15», «Такт до места», «Добавить
-  такт 9»); the pointer's hint of the chip is the row's name, «+1 перед местом»; «Отсюда» and «Досюда» have no
+  hint · VoiceOver gets its own words with «такт» («Добавлен такт 15», «Убрать такт 15», a panel's place «такты 5–8»); the
+  two rows of the place's panel keep their visible words as VoiceOver's names, «+1 перед местом» and «+1 после
+  места», with the bars in words in the hints («Звучит с такта 9, место не меняется», «Место станет тактами 5–9»:
+  review of #1084, a name starts with what is seen); the pointer's hint of the chip is the row's name, «+1 перед местом»; «Отсюда» and «Досюда» have no
   pointer hint · the kit: the word stays in VoiceOver's names, never on the screen or in hints ·
   `BarCaptionsTests.testAPlaceClearedAndABarAddedAreToldInNumerals`, device check (the hints)

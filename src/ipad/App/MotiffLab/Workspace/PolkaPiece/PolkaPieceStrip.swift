@@ -103,6 +103,7 @@ struct PolkaPieceStrip: View {
         case let .split(place, tick)?:
             return [PolkaStripAction(title: text["polkaPiece.splitHere"],
                                      detail: PolkaPhraseCue.splitWords(place, at: tick, beats: player.barBeats, text: text),
+                                     detailSpoken: PolkaPhraseCue.splitWords(place, at: tick, beats: player.barBeats, text: text, spoken: true),
                                      symbol: .sign(.split)) { ownPhrases.split(place, at: tick) }]
         case nil:
             return []
