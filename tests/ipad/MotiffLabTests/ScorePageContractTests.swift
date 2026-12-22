@@ -115,30 +115,25 @@ final class ScorePageContractTests: XCTestCase {
         XCTAssertEqual([left, bottom], [50, 60])
     }
 
-    /// A phrase's number and a section's letter tapped on the score (the phrases spec, v1.2) name what they mark.
-    func testAPhraseMarkNamesItsPhraseAndALetterItsSection() {
+    /// A phrase's number and a part's letter tapped on the score (kit «Полка», «Знак своей фразы», «Части фразы») name
+    /// what they mark.
+    func testAPhraseMarkNamesItsPhraseAndALetterItsPart() {
         guard case .phraseMark(let number)? = PageEvent.events(in: ["phraseMark": 2]).first else { return XCTFail("a phrase's number") }
         XCTAssertEqual(number, 2)
-        guard case .sectionMark(let id)? = PageEvent.events(in: ["sectionMark": "section_2"]).first else { return XCTFail("a section's letter") }
-        XCTAssertEqual(id, "section_2")
+        guard case let .partMark(phrase, part)? = PageEvent.events(in: ["partMark": ["phrase": 3, "part": 1]]).first else { return XCTFail("a part's letter") }
+        XCTAssertEqual([phrase, part], [3, 1])
+        XCTAssertTrue(PageEvent.events(in: ["partMark": ["phrase": 3]]).isEmpty, "a part needs its place")
     }
 
-    /// A motif's comma tapped on the card in focus (the phrases spec, decision 2) names its phrase and its place in it.
-    func testAMotifMarkNamesItsPhraseAndItsPlace() {
-        guard case let .motifMark(phrase, motif)? = PageEvent.events(in: ["motifMark": ["phrase": 3, "motif": 2]]).first else { return XCTFail("a motif's comma") }
-        XCTAssertEqual([phrase, motif], [3, 2])
-        XCTAssertTrue(PageEvent.events(in: ["motifMark": ["phrase": 3]]).isEmpty, "a motif needs its place")
-    }
-
-    /// A phrase's number held names its phrase with where it is, for its menu; a mark dragged and let go, the start it
-    /// moves from and the note it goes to (the phrases spec, v1.2 i-3a).
-    func testAPhraseMarkHeldCarriesItsPlaceAndOneDraggedItsMove() {
-        let held = PageEvent.events(in: ["phraseHeld": 3, "left": 12.5, "bottom": 80])
-        XCTAssertEqual(held.count, 1, "left and bottom belong to the mark")
-        guard case let .phraseHeld(number, left, bottom, _)? = held.first else { return XCTFail("a mark held: \(held)") }
-        XCTAssertEqual(number, 3)
-        XCTAssertEqual([left, bottom], [12.5, 80])
-        guard case let .phraseMoved(from, to)? = PageEvent.events(in: ["phraseMoved": ["from": 2880, "to": 2520]]).first else { return XCTFail("a mark moved") }
+    /// The pencil's boundary tool (canvas B-17): a tap sets a boundary or takes away the one there; a boundary dragged
+    /// and let go tells where it stood and where it goes.
+    func testTheBoundaryToolSetsRemovesAndMoves() {
+        guard case let .phraseBoundary(set, false)? = PageEvent.events(in: ["phraseBoundary": ["set": 2880]]).first else { return XCTFail("a boundary set") }
+        XCTAssertEqual(set, 2880)
+        guard case let .phraseBoundary(gone, true)? = PageEvent.events(in: ["phraseBoundary": ["remove": 5760]]).first else { return XCTFail("a boundary taken away") }
+        XCTAssertEqual(gone, 5760)
+        XCTAssertTrue(PageEvent.events(in: ["phraseBoundary": [:] as [String: Any]]).isEmpty, "a tap names a tick")
+        guard case let .phraseMoved(from, to)? = PageEvent.events(in: ["phraseMoved": ["from": 2880, "to": 2520]]).first else { return XCTFail("a boundary moved") }
         XCTAssertEqual([from, to], [2880, 2520])
         XCTAssertTrue(PageEvent.events(in: ["phraseMoved": ["from": 2880]]).isEmpty, "a move needs both ticks")
     }

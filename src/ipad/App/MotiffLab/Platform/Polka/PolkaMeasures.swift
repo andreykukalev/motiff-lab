@@ -105,12 +105,40 @@ enum PolkaMeasure {
     static let leadBarEdge: CGFloat = 2
     /// kit rules, «Курсор звука, место и что звучит» (17.12): такт до места заштрихован латунью; полосы по 6, как прежняя штриховка записи (B-145)
     static let leadBarStripe: CGFloat = 6
-    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: плашка 28, зона 44
-    static let phraseSign: CGFloat = 28
-    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: скругление 7
-    static let phraseSignRadius: CGFloat = 7
-    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: рамка pencil 1.5
-    static let phraseSignBorder: CGFloat = 1.5
+    /// kit rules, «Знак своей фразы» (20.12, F-01…F-08): номер рукописной цифрой 28
+    static let phraseNumber: CGFloat = 28
+    /// kit rules, «Знак своей фразы» (20.12, F-01…F-08): имя тем же почерком 22 рядом
+    static let phraseName: CGFloat = 22
+    /// kit rules, «Знак своей фразы» (20.12, F-01…F-08): номер на 12 правее тактовой черты
+    static let phraseNumberRight: CGFloat = 12
+    /// kit rules, «Знак своей фразы» (20.12, F-01…F-08): верх цифры на 50 выше верхней линии
+    static let phraseNumberAbove: CGFloat = 50
+    /// kit rules, «Знак своей фразы» (20.12, F-01…F-08): дыхательная запятая на 19 левее черты
+    static let phraseCommaLeft: CGFloat = 19
+    /// kit rules, «Знак своей фразы» (20.12, F-01…F-08): дыхательная запятая на 27 выше верхней линии
+    static let phraseCommaAbove: CGFloat = 27
+    /// canvas F-01: дыхательная запятая, рисунок 13×20 (кружок 3,3 и хвост 2,3)
+    static let phraseCommaWidth: CGFloat = 13
+    /// canvas F-01: дыхательная запятая, рисунок 13×20 (кружок 3,3 и хвост 2,3)
+    static let phraseCommaHeight: CGFloat = 20
+    /// kit rules, «Части фразы» (20.12, F-09…F-13): буквы а, б почерком 27
+    static let phraseLetter: CGFloat = 27
+    /// kit rules, «Части фразы» (20.12, F-09…F-13): граница части, штрих pencil 2,2×15
+    static let phrasePartWidth: CGFloat = 2.2
+    /// kit rules, «Части фразы» (20.12, F-09…F-13): граница части, штрих pencil 2,2×15
+    static let phrasePartHeight: CGFloat = 15
+    /// kit rules, «Части фразы» (20.12, F-09…F-13): штрих на 7 левее черты
+    static let phrasePartLeft: CGFloat = 7
+    /// kit rules, «Части фразы» (20.12, F-09…F-13): штрих на 24 выше верхней линии
+    static let phrasePartAbove: CGFloat = 24
+    /// canvas B-17: граница фразы под карандашом, линия pencil 3 по высоте системы
+    static let phraseBoundaryLine: CGFloat = 3
+    /// canvas B-17: ручка границы фразы, кольцо 24 в зоне 44
+    static let phraseBoundaryRing: CGFloat = 24
+    /// canvas B-17: кольцо ручки границы белое, рамка pencil 3
+    static let phraseBoundaryRingBorder: CGFloat = 3
+    /// kit rules, «Части фразы» (20.12, F-09…F-13): «Разделить здесь», будущая граница пунктиром (F-11); толщина как край места, 2
+    static let phraseSplitLine: CGFloat = 2
     /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): отступ внутри карточки 14×16 (14 сверху и снизу; 16 по бокам space.lg)
     static let cardInset: CGFloat = 14
     /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): колонка «Ваше место» справа 132
@@ -127,6 +155,8 @@ enum PolkaMeasure {
     static let videoDialogWidth: CGFloat = 900
     /// canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте
     static let shelfPlaceWidth: CGFloat = 176
+    /// kit rules of 22.12, «Новые токены»: своё имя места длиннее 11 знаков в блоке места пишется в две строки typography.hand-place-long
+    static let placeNameLong: Int = 11
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
     static let shelfIconButtonWidth: CGFloat = 52
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
@@ -169,6 +199,30 @@ enum PolkaMeasure {
     static let stripWaveStep: CGFloat = 3
     /// canvas R-01: тонкая линия волны в полосе записи, столбик 1.4 шириной
     static let stripWaveBar: CGFloat = 1.4
+    /// kit rules, «Части фразы» (20.12, F-09…F-13): в полосе части тонкими делениями pencil 1,2 внутри отрезка фразы
+    static let stripPartLine: CGFloat = 1.2
+    /// kit rules, «Знак своей фразы» (20.12, F-01…F-08): в полосе фраза с курсором обведена pencil 2
+    static let stripCellCursor: CGFloat = 2
+    /// canvas F-01, F-08, F-11: значок 20 в кнопке действия раскрытой полосы
+    static let stripActionIcon: CGFloat = 20
+    /// canvas F-08: «Продолжить с фразы 4», заливка brass в рамке edge 2
+    static let stripActionMainBorder: CGFloat = 2
+    /// canvas B-17: выбранный инструмент капсулы, paper в рамке edge 2
+    static let capsuleToolBorder: CGFloat = 2
+    /// kit rules, «Лист на пюпитре»: капсула «Карандаш», инструменты 44×40
+    static let capsuleToolHeight: CGFloat = 40
+    /// canvas F-07, B-21: такт, где два места расходятся, обведён рамкой ink 2.5
+    static let compareFrame: CGFloat = 2.5
+    /// canvas F-07, B-21: кнопка «Слушать» у места, круг 56 в рамке ink
+    static let comparePlay: CGFloat = 56
+    /// canvas F-04, F-12: «Фразы», колонка номера фразы 30 (номер почерком 28)
+    static let phraseRowNumber: CGFloat = 30
+    /// canvas F-04, F-12: «Фразы», колонка кнопок «Выбрать» и «Назвать» 92
+    static let phraseRowButtons: CGFloat = 92
+    /// canvas F-04, F-12: «Фразы», начало фразы нотами 155 шириной
+    static let phraseRowNotes: CGFloat = 155
+    /// kit rules, «Части фразы» (20.12, F-09…F-13): в «Фразах» строки частей с отступом и полосой line 3 слева
+    static let phrasePartStripe: CGFloat = 3
     /// kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний
     static let stripCloses: TimeInterval = 3
     /// canvas O-03, B-20: кнопка «Записать себя» 60, кольцо ink 3

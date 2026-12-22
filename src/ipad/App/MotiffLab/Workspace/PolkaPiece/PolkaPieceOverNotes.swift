@@ -8,6 +8,8 @@ import SwiftUI
 struct PolkaPieceNotices: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var strip: PolkaStripModel
+    /// Observed for the notice the session tells (PolkaTold).
+    @ObservedObject var told: PolkaTold
     /// How far from the left they start: past the place's popover while it is open, which would lie over them.
     let inset: CGFloat
     @StateObject private var zoom: PolkaZoomWatch
@@ -15,6 +17,7 @@ struct PolkaPieceNotices: View {
     init(session: PolkaPieceSession, inset: CGFloat) {
         self.session = session
         strip = session.strip
+        told = session.told
         self.inset = inset
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
     }
@@ -27,8 +30,10 @@ struct PolkaPieceNotices: View {
                 PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed), detail: text["polkaPiece.zoomed.more"],
                             action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
             }
-            if let shown = session.notice {
-                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, read: session.noticeWait.setRead)
+            if let shown = told.notice {
+                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack,
+                               offer: shown.undoesPhrases ? PolkaAction(title: text["polkaPiece.pencil.undo"], perform: session.phrases.undoEdit) : nil,
+                               read: told.setRead)
             } else if !session.ready, !session.soundFailed {
                 PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
             }

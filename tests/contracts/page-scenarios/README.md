@@ -85,8 +85,8 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
   - `{"grip": "black" | "blue"}` is the centre of a drawn playhead handle.
   - `{"marker": "place", "bar": 6}` is the centre of the first drawn marker over the bars of that kind (`version`,
     `place`, `technique`, `seam` or `anchor`, as the mark `markers` reads them), of that bar when `bar` is given.
-  - `{"phrase": 2}` is the centre of the touch target of phrase 2's number, `{"section": "section_2"}` of that section's
-    letter, as the mark `phraseTargets` reads them.
+  - `{"phrase": 2}` is the centre of the touch target of phrase 2's number, `{"phrase": 2, "part": 1}` of the letter of
+    its part 1 (from 0), as the mark `phraseTargets` reads them.
   - `{"motif": 1, "of": 2}` is the centre of the touch target of motif 1's comma of phrase 2 on Expand's card, as the
     mark `motifTargets` reads them.
   - Each point may add `dx` and `dy` in pixels.
@@ -129,14 +129,13 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
       text, state, left, top, right, bottom}`: `kind` is `version` (another version's label), or a draft's `place`
       label, `technique` number, `seam` diamond or `anchor` mark, `bar` the bar it names, `state` its `state-…` class
       or null;
-    - `phrases`: the phrases' marks on the pages, each part as it is drawn, `{kind, phrase, text, own, selected,
-      current, left, top, right, bottom}`: `kind` is `comma`, `letter` or `number`, `phrase` its number (null for a
-      section's letter where no phrase starts, and for the faint comma where a moved start was found, which adds
-      `ghost: true`), `own` the player's boundary, `selected` the selected phrase's number, `current` the phrase playing;
+    - `phrases`: the phrases' signs on the pages (version 2.0), each part as it is drawn, `{kind, text, left, top,
+      right, bottom}` with the keys of the marks before 2.0 (`phrase`, `own`, `selected`, `current`) empty: `kind` is
+      `number`, `name`, `letter`, `comma` or `part` (a part's stroke);
     - `cardPhrases`: the same marks over Expand's card, adding `motif: true` on a motif's small comma, `paint` (the
       token it is painted in) and `inside` (whether a comma's drawing keeps inside its box);
-    - `phraseTargets`: the touch targets of the numbers and the letters, `{phrase, section, label, left, top, right,
-      bottom}`; `motifTargets`: those of the motifs' commas on the card, `{motif, of, label, left, top, right, bottom}`;
+    - `phraseTargets`: the touch targets of the numbers and the parts' letters, `{phrase, part, label, left, top,
+      right, bottom}`, `part` null for a number; `motifTargets`: those of the motifs' commas on the card, `{motif, of, label, left, top, right, bottom}`;
     - `scroll`: `{x, y}`;
     - `ink`: the pencil marks' layer as drawn, `{width, height}`.
     - `ahead`: the next page's top half over the page («Половина страницы заранее»), `{left, top, right, bottom,

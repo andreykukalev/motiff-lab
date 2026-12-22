@@ -81,9 +81,12 @@ extension PolkaPieceSession {
 
     /// «Игра с листа» (B-27): the sound stops, the chosen size comes back, and only the pages show until its exit slider
     /// is slid to the end, or Esc or Cmd+. is pressed. The mode is never kept: the piece closed or the app opened again is in the normal view (brief 4.2.11,
-    /// `PageViewModel.pieceClosed`). Changes the transport and PageViewModel's concert mode.
+    /// `PageViewModel.pieceClosed`). The pencil is put away: its boundaries are not shown there, so no touch may set
+    /// or take one (review of #1072, MUST 1). Changes the transport, `PhraseSignsModel.tool` and PageViewModel's
+    /// concert mode.
     func startSightReading() {
         if player.state == .playing { player.apply(.press) }
+        score.phraseSigns.tool = false
         score.restoreSize()
         PageViewModel.shared.choose(concert: true)
     }

@@ -3,7 +3,8 @@
 // measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json), the 81 icons of
 // design/polka/icons and the signs the canvas draws that the icons lack (canvas-signs.json, each with its source). This
 // writes
-//   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads
+//   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads: the colours,
+//   …/PolkaTypeTokens.swift and …/PolkaSizeTokens.swift        the families and text styles, and the sizes and the rest
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift  the kit's measures that are no tokens yet, the same way
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
@@ -24,7 +25,14 @@ export const FACES = "tools/polka/faces.json";
 export const FONTS = "src/ipad/App/PolkaFonts";
 export const ICONS = "design/polka/icons";
 export const SIGNS = "tools/polka/canvas-signs.json";
+/** The typed tokens in three files by what they are, so none outgrows the size the quality checks allow a file: the colours, */
 export const SWIFT_TOKENS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift";
+/** the families and the text styles, */
+export const SWIFT_TYPE_TOKENS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTypeTokens.swift";
+/** and the spacing, radii, sizes, shadows, durations, opacities and behaviour. */
+export const SWIFT_SIZE_TOKENS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaSizeTokens.swift";
+/** All three. */
+export const SWIFT_TOKEN_FILES = [SWIFT_TOKENS, SWIFT_TYPE_TOKENS, SWIFT_SIZE_TOKENS];
 /** The measures apart from the tokens, so neither file outgrows the size the quality checks allow a file. */
 export const SWIFT_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
@@ -182,6 +190,9 @@ function dimensions(group) {
         if (token.$type === "duration") {
             // A time the kit's rules state and the tokens lack (the open strip's 3 s), in seconds as `motion`'s are.
             lines = [`    static let ${id}: TimeInterval = ${seconds(value)}`];
+        } else if (token.$type === "number") {
+            // A count the kit's rules state (the characters past which an own name takes two lines).
+            lines = [`    static let ${id}: Int = ${value}`];
         } else if (token.$type === "strokeStyle") {
             lines = [`    static let ${id}: [CGFloat] = [${value.dashArray.map(points).join(", ")}]`,
                 `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];
@@ -281,34 +292,53 @@ function swiftEnum(name, summary, lines, kind = "enum") {
     return ["", `/// ${summary}`, `${kind} ${name} {`, ...lines, "}"];
 }
 
-/** The Swift file of typed tokens. */
-export function swiftTokens(tokens, faces) {
-    const c = tokens.color;
+/** A Swift file of typed tokens: the header, what the file holds (`about`) and its enums. */
+function swiftTokenFile(about, enums) {
     return [
         `// ${HEADER}`,
-        "// The values of the kit «Полка» by name (design/polka/tokens.json; its measures are in PolkaMeasures.swift); what they mean is",
-        "// in design/polka/kit-rules.ru.md. The types they are made of and the views that use them are written by hand beside it.",
+        `// The values of the kit «Полка» by name (design/polka/tokens.json): ${about}. What they mean is in`,
+        "// design/polka/kit-rules.ru.md. The types they are made of and the views that use them are written by hand beside it.",
         "import SwiftUI",
-        ...swiftEnum("PolkaPalette", "The colours (`color`, `color.state`): each light value with its dark one (`color.dark`); nil where none.",
-            palette(tokens)),
-        ...swiftEnum("PolkaColor", "The colours as SwiftUI resolves them in the theme a view is drawn in.", colours(tokens)),
-        ...swiftEnum("PolkaPen", "The pen's colours (`color.pen`), the musician's to choose from, each with its value on the dark page "
-            + "(`color.dark.pen`).", swatches(tokens, c.pen, c.dark.pen)),
-        ...swiftEnum("PolkaMarker", "The marker's colours (`color.marker`), each with its value on the dark page (`color.dark.marker`).",
-            swatches(tokens, c.marker, c.dark.marker)),
-        ...swiftEnum("PolkaFill", "The colours that fill bars (`color.fill`).", fills(tokens, c.fill)),
-        ...swiftEnum("PolkaFontFamily", "The four families (`font.family`), each with its role.", families(tokens.font, faces)),
-        ...swiftEnum("PolkaType", "The text styles (`typography`).", textStyles(writtenStyles(tokens))),
-        ...swiftEnum("PolkaSpace", "Spacing (`space`), in points.", dimensions(tokens.space)),
-        ...swiftEnum("PolkaRadius", "Corner radii (`radius`), in points.", dimensions(tokens.radius)),
-        ...swiftEnum("PolkaSize", "Sizes of the screen's areas and controls (`size`), in points.", dimensions(tokens.size)),
-        ...swiftEnum("PolkaShadow", "The two shadows (`shadow`).", shadows(tokens.shadow)),
-        ...swiftEnum("PolkaMotion", "Durations (`motion`), in seconds.", durations(tokens.motion)),
-        ...swiftEnum("PolkaOpacity", "Opacities (`opacity`), from 0 to 1.", numbers(tokens.opacity)),
-        ...swiftEnum("PolkaBehavior", "Behaviour (`behavior`): thresholds as fractions, steps as whole numbers, times in seconds.",
-            behaviours(tokens.behavior)),
+        ...enums.flat(),
         "",
-    ].join("\n").replace(/ = PolkaColorPair\(light: (.*), dark: nil\)/g, " = PolkaColorPair(light: $1)");
+    ].join("\n");
+}
+
+/** The Swift file of the colour tokens. */
+export function swiftTokens(tokens) {
+    const c = tokens.color;
+    return swiftTokenFile("the colours (the text styles are in PolkaTypeTokens.swift, the sizes in PolkaSizeTokens.swift, the kit's measures in PolkaMeasures.swift)", [
+        swiftEnum("PolkaPalette", "The colours (`color`, `color.state`): each light value with its dark one (`color.dark`); nil where none.",
+            palette(tokens)),
+        swiftEnum("PolkaColor", "The colours as SwiftUI resolves them in the theme a view is drawn in.", colours(tokens)),
+        swiftEnum("PolkaPen", "The pen's colours (`color.pen`), the musician's to choose from, each with its value on the dark page "
+            + "(`color.dark.pen`).", swatches(tokens, c.pen, c.dark.pen)),
+        swiftEnum("PolkaMarker", "The marker's colours (`color.marker`), each with its value on the dark page (`color.dark.marker`).",
+            swatches(tokens, c.marker, c.dark.marker)),
+        swiftEnum("PolkaFill", "The colours that fill bars (`color.fill`).", fills(tokens, c.fill)),
+    ]).replace(/ = PolkaColorPair\(light: (.*), dark: nil\)/g, " = PolkaColorPair(light: $1)");
+}
+
+/** The Swift file of the families and the text styles. */
+export function swiftTypeTokens(tokens, faces) {
+    return swiftTokenFile("the families and the text styles (the colours are in PolkaTokens.swift)", [
+        swiftEnum("PolkaFontFamily", "The four families (`font.family`), each with its role.", families(tokens.font, faces)),
+        swiftEnum("PolkaType", "The text styles (`typography`).", textStyles(writtenStyles(tokens))),
+    ]);
+}
+
+/** The Swift file of the spacing, radii, sizes, shadows, durations, opacities and behaviour. */
+export function swiftSizeTokens(tokens) {
+    return swiftTokenFile("spacing, radii, sizes, shadows, durations, opacities and behaviour (the colours are in PolkaTokens.swift)", [
+        swiftEnum("PolkaSpace", "Spacing (`space`), in points.", dimensions(tokens.space)),
+        swiftEnum("PolkaRadius", "Corner radii (`radius`), in points.", dimensions(tokens.radius)),
+        swiftEnum("PolkaSize", "Sizes of the screen's areas and controls (`size`), in points.", dimensions(tokens.size)),
+        swiftEnum("PolkaShadow", "The two shadows (`shadow`).", shadows(tokens.shadow)),
+        swiftEnum("PolkaMotion", "Durations (`motion`), in seconds.", durations(tokens.motion)),
+        swiftEnum("PolkaOpacity", "Opacities (`opacity`), from 0 to 1.", numbers(tokens.opacity)),
+        swiftEnum("PolkaBehavior", "Behaviour (`behavior`): thresholds as fractions, steps as whole numbers, times in seconds.",
+            behaviours(tokens.behavior)),
+    ]);
 }
 
 /** The Swift file of the kit's measures (kit-measures.json). */
@@ -474,7 +504,9 @@ export function outputs() {
     const icons = readIcons();
     const signs = readSigns();
     const files = {
-        [SWIFT_TOKENS]: swiftTokens(tokens, faces),
+        [SWIFT_TOKENS]: swiftTokens(tokens),
+        [SWIFT_TYPE_TOKENS]: swiftTypeTokens(tokens, faces),
+        [SWIFT_SIZE_TOKENS]: swiftSizeTokens(tokens),
         [SWIFT_MEASURES]: swiftMeasures(measures),
         [SWIFT_ICONS]: swiftIconNames(icons, signs),
         [CSS]: css(tokens, measures, faces),
@@ -490,5 +522,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         mkdirSync(dirname(`${root}${path}`), { recursive: true });
         writeFileSync(`${root}${path}`, content);
     }
-    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKENS}, ${SWIFT_MEASURES}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
+    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKEN_FILES.join(", ")}, ${SWIFT_MEASURES}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
 }
