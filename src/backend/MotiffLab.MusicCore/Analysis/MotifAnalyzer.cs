@@ -199,7 +199,7 @@ internal static partial class MotifAnalyzer
     /// <summary>True when an onset falls on one of the grids, measured from the bar line.</summary>
     private static bool OnGrid(MeterMap meter, Tick onset) => s_grids.Any(grid => OffsetInBar(meter, onset) % grid.Ticks == 0);
 
-    private static int OffGridCount(Note[] notes, MeterMap meter) => notes.Count(note => !OnGrid(meter, note.Span.Onset));
+    internal static int OffGridCount(Note[] notes, MeterMap meter) => notes.Count(note => !OnGrid(meter, note.Span.Onset));
 
     /// <summary>Ticks from the bar line, counting a pickup from where a full bar would start.</summary>
     private static long OffsetInBar(MeterMap meter, Tick position)

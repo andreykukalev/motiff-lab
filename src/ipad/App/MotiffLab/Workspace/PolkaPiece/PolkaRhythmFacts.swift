@@ -6,10 +6,10 @@ import SwiftUI
 /// нотах») and so is its rhythm without pitch (the round Play at the row's end; brief 4.6.9). It is the app's reading, so its headings are in the
 /// app's colour and it says so where the notes do not stand on note values (`inferred`). Nothing is said of nothing
 /// (brief 7.1 rule 19): a part with no finding has no card, no «Синкоп здесь нет», and no count of what was found. The
-/// answer is the rhythm model's (`PolkaRhythmModel.facts`), read off the main thread, again when the place changes; the
+/// answer is PolkaRhythmFindings' (`facts`), read off the main thread, again when the place changes; the
 /// panel's first frame does not wait for it.
 struct PolkaRhythmFacts: View {
-    @ObservedObject var rhythm: PolkaRhythmModel
+    @ObservedObject var findings: PolkaRhythmFindings
     @ObservedObject var selection: SelectionModel
     /// Why the sound cannot act yet (it loads, or could not); nil when it can.
     let soundWaits: String?
@@ -17,7 +17,7 @@ struct PolkaRhythmFacts: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            if let answer = rhythm.facts {
+            if let answer = findings.facts {
                 if !answer.patterns.isEmpty {
                     PolkaPanelHeading(title: text["polkaPiece.rhythm.patterns"])
                     ForEach(Array(answer.patterns.enumerated()), id: \.offset) { index, pattern in
@@ -45,7 +45,7 @@ struct PolkaRhythmFacts: View {
                 }
             }
         }
-        .task(id: selection.selection.map { $0.onset..<$0.end }) { await rhythm.readFacts() }
+        .task(id: selection.selection.map { $0.onset..<$0.end }) { await findings.read() }
         .accessibilityIdentifier("ml-rhythm-facts")
     }
 
@@ -75,10 +75,10 @@ struct PolkaRhythmFacts: View {
     /// bars as their rhythm alone, once (Stop while they sound). Both a finger's size; the Play says why while the sound
     /// cannot act.
     private func finding<Label: View>(_ span: RhythmSpan, spoken: String, @ViewBuilder label: () -> Label) -> some View {
-        let sounding = rhythm.hearing == span.onset
+        let sounding = findings.hearing == span.onset
         let hear = text[sounding ? "polkaPiece.rhythm.stop" : "polkaPiece.rhythm.hearIt"]
         return HStack(spacing: PolkaSpace.xs) {
-            Button { rhythm.showInNotes(span.onset) } label: {
+            Button { findings.showInNotes(span.onset) } label: {
                 label()
                     .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin, alignment: .leading)
                     .padding(PolkaSpace.sm)
@@ -87,7 +87,7 @@ struct PolkaRhythmFacts: View {
             .accessibilityLabel(spoken)
             .accessibilityHint(text["polkaPiece.rhythm.show"])
             .help(text["polkaPiece.rhythm.show"])
-            Button { rhythm.hear(span) } label: {
+            Button { findings.hear(span) } label: {
                 PolkaIcon(sounding ? .pause : .play, size: PolkaMeasure.moreIcon)
                     .foregroundStyle(PolkaColor.paper)
                     .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)

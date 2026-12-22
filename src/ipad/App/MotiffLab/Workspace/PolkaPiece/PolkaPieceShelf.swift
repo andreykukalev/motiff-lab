@@ -35,7 +35,7 @@ struct PolkaPieceShelf: View {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
-        rhythm = session.rhythm
+        rhythm = session.tools.rhythm
         self.landscape = landscape
         _placePanel = placePanel
         _panel = panel
@@ -53,7 +53,7 @@ struct PolkaPieceShelf: View {
             tempoControl
         } trailing: {
             chips
-            PolkaPieceShelfTools(hiding: session.hiding, text: text, panel: $panel)
+            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel)
         }
         // «Снять место» is the way back to the clean sheet: the place's panel goes with the place.
         .onChange(of: selection.selection == nil) { _, none in

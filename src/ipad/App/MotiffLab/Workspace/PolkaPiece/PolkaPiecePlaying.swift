@@ -138,9 +138,9 @@ extension PolkaPieceSession {
                 return
             }
             // The neighbouring own phrase arrives with its notes hidden while the notes are (brief 4.9.5).
-            hiding.carries = hiding.closed.span != nil
+            tools.hiding.carries = tools.hiding.closed.span != nil
             await score.select(.span(next))
-            hiding.carries = false
+            tools.hiding.carries = false
         }
     }
 

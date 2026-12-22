@@ -28,7 +28,7 @@ public class PlaceRhythmTests
     {
         (Note[] notes, MotifSelection selection) = Bars(s_quarterAndEighths, s_quarters, s_quarterAndEighths, s_quarters, s_quarterAndEighths, s_quarterAndEighths, s_quarterAndEighths, s_quarterAndEighths);
 
-        PlaceRhythm rhythm = MotifAnalyzer.RhythmOf(notes, s_threeFour, selection, Words.Russian);
+        PlaceRhythm rhythm = PlaceRhythm.Of(notes, s_threeFour, selection, Words.Russian);
 
         Assert.Equal(2, rhythm.Patterns.Count);
         Assert.Equal([1, 3, 5, 6, 7, 8], rhythm.Patterns[0].Bars);
@@ -47,7 +47,7 @@ public class PlaceRhythmTests
     {
         (Note[] notes, MotifSelection selection) = Bars(s_quarterAndEighths, s_quarters);
 
-        Assert.Empty(MotifAnalyzer.RhythmOf(notes, s_threeFour, selection).Patterns);
+        Assert.Empty(PlaceRhythm.Of(notes, s_threeFour, selection).Patterns);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class PlaceRhythmTests
     {
         (Note[] notes, MotifSelection selection) = Bars([480, 960], [480, 960], [0, 200], [0, 200]);
 
-        PlaceRhythm rhythm = MotifAnalyzer.RhythmOf(notes, s_threeFour, selection, Words.English);
+        PlaceRhythm rhythm = PlaceRhythm.Of(notes, s_threeFour, selection, Words.English);
 
         Assert.Equal("𝄽 ♩ ♩", rhythm.Patterns[0].Figure);
         Assert.Equal("quarter rest–quarter–quarter", rhythm.Patterns[0].Spoken);
@@ -71,7 +71,7 @@ public class PlaceRhythmTests
         Note[] notes = [ImportedNote.Of("a", 60, 0, 240), ImportedNote.Of("b", 62, 240, 480), ImportedNote.Of("c", 64, 720, 240)];
         MotifSelection selection = MotifSelector.Select(notes, s_threeFour, TickSpan.FromBounds(Tick.Zero, new Tick(1440)), SelectionFilter.All);
 
-        FactPlace place = Assert.Single(MotifAnalyzer.RhythmOf(notes, s_threeFour, selection, Words.English).Syncopations);
+        FactPlace place = Assert.Single(PlaceRhythm.Of(notes, s_threeFour, selection, Words.English).Syncopations);
 
         Assert.Equal(["b"], place.NoteIds);
         Assert.Equal("bar 1 after beat 1, held into beat 2", place.Label);

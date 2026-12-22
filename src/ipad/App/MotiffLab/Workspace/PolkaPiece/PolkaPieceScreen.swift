@@ -108,12 +108,12 @@ struct PolkaPieceScreen: View {
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelHeight: panelHeight, line: placeLine,
                                hasStrip: true, turned: turned) { wide in
             // In «Крупно» its own bar stands here (B-08): «К нотам», the place and «Ноты крупно | Полосы».
-            PolkaLargeHeader(rhythm: session.rhythm, selection: session.score.selectionModel, text: text) {
-                PolkaPieceHeader(session: session, hiding: session.hiding, landscape: wide, details: details, materials: materials,
+            PolkaLargeHeader(rhythm: session.tools.rhythm, selection: session.score.selectionModel, text: text) {
+                PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: wide, details: details, materials: materials,
                                  touches: openTouchGuide, back: back)
             }
         } content: { layout, open in
-            PolkaLanesOver(rhythm: session.rhythm, text: text) {
+            PolkaLanesOver(rhythm: session.tools.rhythm, text: text) {
                 PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered)
                     .accessibilityHidden(sight)
                     .overlay {
@@ -154,9 +154,9 @@ struct PolkaPieceScreen: View {
         // shows no strip, closes it too, so it is thin when the screen is back.
         .onChange(of: panel != nil || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
         // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.
-        .onChange(of: panel == .takes) { _, open in if !open { session.takes.leave() } }
+        .onChange(of: panel == .takes) { _, open in if !open { session.tools.takes.leave() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
-        .onChange(of: colorScheme, initial: true) { _, scheme in session.rhythm.dark = scheme == .dark }
+        .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.rhythm.dark = scheme == .dark }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
             showPageView()
@@ -214,7 +214,7 @@ struct PolkaPieceScreen: View {
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.rhythm.facts.title"], icon: .rhythm,
                                 place: session.score.selectionModel.selection.map { session.panelPlace($0) }, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaRhythmFacts(rhythm: session.rhythm, selection: session.score.selectionModel, soundWaits: session.soundWaits,
+                PolkaRhythmFacts(findings: session.tools.findings, selection: session.score.selectionModel, soundWaits: session.soundWaits,
                                  text: text)
             }
         case .takes:

@@ -108,20 +108,26 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   while it is on, `items(metronomeOn:)`, and the quiet icon «Инструменты»; it alone observes the hiding and
   `Metronome.shared`), `PolkaToolsPanel.swift` (B-06: the rows built so far, «Полосы на клавиатуре», which opens «Крупно» with the lanes and waits for a place, «Ритм», the metronome's, «Спрятать ноты» with the
   hidden hand under it and «Записать себя»; the session's `panelPlace` and `placeName`, how a panel names the place, «Фраза 2» for an own
-  phrase; `wireTools`), `PolkaTakes.swift` (brief 4.9.6, O-03: the takes of the chosen place, by its start: the
+  phrase), `PolkaPieceTools.swift` (stage 3's tools of the open piece, the session's `tools`: it makes `rhythm`,
+  `findings`, `hiding` and `takes`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
+  hidden notes end as the lanes come) and ends the hiding and a take when another view covers the notes
+  (`endForCover`); the session holds no tool's state), `PolkaTakes.swift` (brief 4.9.6, O-03: the takes of the chosen place, by its start: the
   record button over `TakeRecorder`, kept by `TakesStore` on this iPad only, heard with a `RecordingPlayer` a take,
   a take begun while the metronome clicks keeps its `TakeClick` and, with `hearClick` on, sounds it again (`TakeClicks`),
   `play`, `playNewAndPrevious`, `compare` (the take, then the place's notes), `remove`, `leave`; `when`, a row's
   «Сегодня, 00:41»; one sound at a time with the notes' player) and `PolkaTakesPanel.swift` (its panel: the record
   card, the rows with their waves, «Ещё о записи», the footnote),
   `PolkaRhythmModel.swift` (stage 3 PR 2; brief 4.4.9 to 4.4.14, 4.6.9: the one owner of what the musician chose of
-  «Крупно», the lanes and the place's rhythm, the session's `rhythm`: `open` reads `FocusModel.focused`, `large` notes or
-  lanes, `lanes` keyboard or the two hands, `alone` reads `Player.rhythm`, `counting`, `facts` and `hearing`; it holds
+  «Крупно», the lanes and the place's rhythm, `PolkaPieceTools.rhythm`: `open` reads `FocusModel.focused`, `large` notes or
+  lanes, `lanes` keyboard or the two hands, `alone` reads `PlayerSound.rhythm`, `counting`; it holds
   the roll's one `RollController`, made with the session and loaded by `prepare()` once the piece is open, so «Полосы»
-  never waits for a web view; `enter`, `enterLanes`, `leave`, `soundAlone`, `count`, `readFacts`, `showInNotes` and
-  `hear` (a finding's whole bars, `wholeBars`, once as their rhythm alone through `Player.hearAlone`, the place's loop
-  put back by `endHearing`); a place taken away turns the rhythm alone and the count off; `rhythm.hands`,
-  `rhythm.count` and `rhythm.place` are read off the main thread; `PolkaLargeWords` is the card's words),
+  never waits for a web view, and its `RollRhythmStrip`; `enter`, `enterLanes`, `leave`, `soundAlone`, `count`; a place
+  taken away turns the rhythm alone and the count off; `rhythm.hands` and `rhythm.count` are read off the main
+  thread; `PolkaLargeWords` is the card's words),
+  `PolkaRhythmFindings.swift` (brief 4.6.9, B-45: the one owner of how the place's rhythm is made,
+  `PolkaPieceTools.findings`: `facts`, music-core's `rhythm.place` read off the main thread by `read`, and `hearing`;
+  `showInNotes` and `hear`, a finding's whole bars, `wholeBars`, once as their rhythm alone through
+  `Player.hearAlone`, the place's loop put back by `endHearing`),
   `PolkaLargeViews.swift` (B-08, B-42: `PolkaLargeHeader`, the top bar of «Крупно» in the usual one's place, «К нотам»,
   the plate «Крупно», the place's bars and «Ноты крупно | Полосы»; `PolkaLanesOver`, the roll over the notes while the
   lanes show, with the legend in words and «Что показывают полосы» at its foot),

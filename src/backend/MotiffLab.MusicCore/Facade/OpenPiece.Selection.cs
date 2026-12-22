@@ -27,10 +27,6 @@ internal sealed partial class OpenPiece
             new("understand", static (piece, request) => piece.Understand(request), CallFlags.OpenFirst),
             // tryFirst.rhythm: "hand" ("right", "left") for one hand's rhythm, both hands without it (TryFirstRhythm).
             new("tryFirst.rhythm", static (piece, request) => TryFirstRhythm.Answer(piece.State, piece.Selection.Required(), request.Enum<Hand>("hand"))),
-            // The rhythm of the selection for the tools (2.0 stage 3, RhythmRequest): the count, the two hands' lanes, how it is made.
-            new("rhythm.count", static (piece, _) => RhythmRequest.Count(piece.State, piece.Selection.Required())),
-            new("rhythm.hands", static (piece, _) => RhythmRequest.Hands(piece.State, piece.Selection.Required())),
-            new("rhythm.place", static (piece, _) => RhythmRequest.Place(piece.State, piece.Selection.Required())),
             new("circle", static (piece, _) => piece.Circle(), CallFlags.OpenFirst),
             new("try", static (piece, request) => piece.ChainAnswer(piece.Selection.Try(piece.State, request.Required("chip"))), CallFlags.OpenFirst),
             new("variation", static (piece, _) => piece.ChainAnswer(piece.Selection.Variation())),

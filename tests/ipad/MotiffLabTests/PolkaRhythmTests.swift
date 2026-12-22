@@ -13,16 +13,16 @@ final class PolkaRhythmTests: XCTestCase {
     /// «Ритм без высоты» asks music-core for the rhythm alone, of the hand chosen and in the key shown; off, the request
     /// is what it was before; a guitar version sounds as itself.
     func testTheRhythmAloneIsAskedOfMusicCoreWithTheHandChosen() throws {
-        let both = try fields(Player.notesRequest(hands: .both, guitar: nil, voices: .all, rhythm: true))
+        let both = try fields(PlayerSound(rhythm: true).request)
         XCTAssertEqual(both["of"] as? String, "rhythm")
         XCTAssertNil(both["hands"])
-        let left = try fields(Player.notesRequest(hands: .left, guitar: nil, voices: .all, semitones: 2, rhythm: true))
+        let left = try fields(PlayerSound(hands: .left, rhythm: true, semitones: 2).request)
         XCTAssertEqual(left["of"] as? String, "rhythm")
         XCTAssertEqual(left["hands"] as? String, "left")
         XCTAssertEqual((left["semitones"] as? NSNumber)?.intValue, 2)
-        XCTAssertNil(Player.notesRequest(hands: .both, guitar: nil, voices: .all, rhythm: false))
-        XCTAssertEqual(Player.notesRequest(hands: .right, guitar: nil, voices: .all, rhythm: false), Player.handsRequest(.right))
-        let guitar = try fields(Player.notesRequest(hands: .both, guitar: GuitarPlay(level: .melody, capo: nil, strategy: .comfortable), voices: .all, rhythm: true))
+        XCTAssertNil(PlayerSound().request)
+        XCTAssertEqual(PlayerSound(hands: .right).request, Player.handsRequest(.right))
+        let guitar = try fields(PlayerSound(rhythm: true, guitar: GuitarPlay(level: .melody, capo: nil, strategy: .comfortable)).request)
         XCTAssertEqual(guitar["of"] as? String, "guitar")
     }
 
@@ -51,9 +51,9 @@ final class PolkaRhythmTests: XCTestCase {
     func testAFindingSoundsItsWholeBars() {
         let marks = [(0.0, 1, 1), (480, 1, 2), (960, 2, 1), (1440, 2, 2), (1920, 3, 1), (2400, 3, 2)]
         let beats = BarBeats(marks: marks.map { BarBeats.Mark(at: $0.0, place: BarBeat(bar: $0.1, beat: $0.2)) })
-        XCTAssertEqual(PolkaRhythmModel.wholeBars(1200..<1440, beats: beats), 960..<1920)
-        XCTAssertEqual(PolkaRhythmModel.wholeBars(1680..<2160, beats: beats), 960..<2880)
-        XCTAssertEqual(PolkaRhythmModel.wholeBars(960..<1920, beats: beats), 960..<1920)
-        XCTAssertEqual(PolkaRhythmModel.wholeBars(1200..<1440, beats: BarBeats()), 1200..<1440)
+        XCTAssertEqual(PolkaRhythmFindings.wholeBars(1200..<1440, beats: beats), 960..<1920)
+        XCTAssertEqual(PolkaRhythmFindings.wholeBars(1680..<2160, beats: beats), 960..<2880)
+        XCTAssertEqual(PolkaRhythmFindings.wholeBars(960..<1920, beats: beats), 960..<1920)
+        XCTAssertEqual(PolkaRhythmFindings.wholeBars(1200..<1440, beats: BarBeats()), 1200..<1440)
     }
 }

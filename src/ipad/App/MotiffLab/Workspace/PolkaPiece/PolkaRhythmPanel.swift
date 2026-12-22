@@ -10,6 +10,7 @@ import SwiftUI
 struct PolkaRhythmPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var rhythm: PolkaRhythmModel
+    @ObservedObject var findings: PolkaRhythmFindings
     @ObservedObject var selection: SelectionModel
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
@@ -20,7 +21,8 @@ struct PolkaRhythmPanel: View {
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
          resize: @escaping (PolkaPanelHeight) -> Void, facts: @escaping () -> Void) {
         self.session = session
-        rhythm = session.rhythm
+        rhythm = session.tools.rhythm
+        findings = session.tools.findings
         selection = session.score.selectionModel
         self.layout = layout
         self.close = close
@@ -57,7 +59,7 @@ struct PolkaRhythmPanel: View {
                               on: rhythm.counting, unavailable: waits) { rhythm.count($0) }
                 }
                 // Only where the app has something to say of the place's rhythm (brief 7.1 rule 19).
-                if rhythm.facts?.isEmpty == false {
+                if findings.facts?.isEmpty == false {
                     PolkaPanelHeading(title: text["polkaPiece.rhythm.study"])
                     PolkaCard {
                         PolkaMoreItem(title: text["polkaPiece.rhythm.facts"], sign: .icon(.search), close: {}, action: facts)
@@ -66,7 +68,7 @@ struct PolkaRhythmPanel: View {
                     }
                 }
             }
-            .task(id: selection.selection.map { $0.onset..<$0.end }) { await rhythm.readFacts() }
+            .task(id: selection.selection.map { $0.onset..<$0.end }) { await findings.read() }
             .accessibilityIdentifier("ml-rhythm-panel")
         }
     }

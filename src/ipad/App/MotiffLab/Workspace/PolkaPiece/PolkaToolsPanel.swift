@@ -22,7 +22,7 @@ struct PolkaToolsPanel: View {
          resize: @escaping (PolkaPanelHeight) -> Void, open: @escaping (PolkaPieceScreen.Panel) -> Void) {
         self.session = session
         selection = session.score.selectionModel
-        hiding = session.hiding
+        hiding = session.tools.hiding
         self.layout = layout
         self.close = close
         self.resize = resize
@@ -42,7 +42,7 @@ struct PolkaToolsPanel: View {
                             close: close, resize: resize) {
             PolkaCard {
                 VStack(alignment: .leading, spacing: 0) {
-                    PolkaMoreItem(title: text["polkaPiece.lanes"], sign: .icon(.keys), close: close) { session.rhythm.enterLanes(.keyboard) }
+                    PolkaMoreItem(title: text["polkaPiece.lanes"], sign: .icon(.keys), close: close) { session.tools.rhythm.enterLanes(.keyboard) }
                         .polkaUnavailable(waits)
                     PolkaRule(colour: PolkaColor.hair)
                     PolkaMoreItem(title: text["polkaPiece.rhythm"], sign: .icon(.rhythm), close: {}) { open(.rhythm) }
@@ -79,7 +79,7 @@ struct PolkaToolsPanel: View {
     /// «Спрятать ноты»: from the lanes «Крупно» goes to the notes large first, since the roll hides no notes yet and
     /// hidden notes are hidden in every view (brief 4.9.1).
     private func hide() {
-        if session.rhythm.open, session.rhythm.large == .lanes { session.rhythm.enter(.notes) }
+        if session.tools.rhythm.open, session.tools.rhythm.large == .lanes { session.tools.rhythm.enter(.notes) }
         hiding.hide()
     }
 
@@ -112,26 +112,5 @@ extension PolkaPieceSession {
         PolkaHiddenNotes.ownName(of: chosen, in: score.selectionModel.phrases).map {
             text.format($0.contains(where: \.isLetter) ? "polkaPiece.place.part" : "polkaPiece.place.phrase", $0)
         }
-    }
-}
-
-extension PolkaPieceSession {
-    /// Stage 3's tools wired to the piece. Once, from `wire`: the hidden notes follow the place and sight-reading; the
-    /// takes follow the place, stop the notes' sound while one is recorded or heard, and stop when the notes play.
-    func wireTools() {
-        hiding.wire(piece: piece)
-        takes.wire(piece: piece, score: score)
-        takes.stopNotes = { [weak self] in self?.stopSound() }
-        takes.playPlace = { [weak self] in self?.playPlaceFromStart() }
-        player.$state.removeDuplicates().filter { $0 == .playing }
-            .sink { [weak self] _ in self?.takes.notesPlay() }.store(in: &following)
-    }
-
-    /// The chosen place's notes from its start, after a take («Сравнить со звуком нот»): the cursor goes to the start
-    /// of what sounds and Play is pressed. Nothing while the sound waits or already plays.
-    private func playPlaceFromStart() {
-        guard soundWaits == nil, player.state == .stopped, let sounds = whatSounds else { return }
-        player.apply(.place(sounds.lowerBound))
-        play()
     }
 }

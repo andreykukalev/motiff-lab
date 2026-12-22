@@ -17,12 +17,10 @@ internal sealed record RhythmPattern(int[] Bars, string Label, IReadOnlyList<Tic
 /// How the rhythm of a place is made (brief 4.6.9; canvas B-45): the patterns its bars go by, only where one of them
 /// repeats, and its syncopations. Nothing is counted or graded, and a place with neither has neither: the app then says
 /// nothing. <paramref name="Inferred"/> where the notes are off the grid of note values (a performance), so the rhythm
-/// is a reading of them.
+/// is a reading of them. Read from the same measures as the rhythm facts (<see cref="BarRhythm"/>, the syncopations of
+/// <see cref="MotifAnalyzer"/>).
 /// </summary>
-internal sealed record PlaceRhythm(IReadOnlyList<RhythmPattern> Patterns, IReadOnlyList<FactPlace> Syncopations, bool Inferred);
-
-/// <summary>The rhythm of a place for the musician who asks how it is made, read from the same measures as the rhythm facts.</summary>
-internal static partial class MotifAnalyzer
+internal sealed record PlaceRhythm(IReadOnlyList<RhythmPattern> Patterns, IReadOnlyList<FactPlace> Syncopations, bool Inferred)
 {
     private static readonly (long Ticks, string Note, string Pause)[] s_signs =
     [
@@ -30,33 +28,33 @@ internal static partial class MotifAnalyzer
         (360, "♪.", "𝄾."), (240, "♪", "𝄾"), (180, "𝅘𝅥𝅯.", "𝄿."), (120, "𝅘𝅥𝅯", "𝄿"),
     ];
 
-    /// <summary>The place's patterns and syncopations; pure, as every measure here.</summary>
-    public static PlaceRhythm RhythmOf(IEnumerable<Note> notes, MeterMap meter, MotifSelection selection, Words words = default)
+    /// <summary>The place's patterns and syncopations; pure, as every measure of the analysis.</summary>
+    public static PlaceRhythm Of(IEnumerable<Note> notes, MeterMap meter, MotifSelection selection, Words words = default)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
         ArgumentNullException.ThrowIfNull(selection);
-        Note[] chosen = Chosen(notes, selection);
-        Hit[] hits = Hits(chosen.GroupBy(note => note.Span.Onset));
-        (int[] Bars, long Length, long[] Onsets)[] rhythms = BarRhythms(hits, meter, selection.Span);
+        Note[] chosen = MotifAnalyzer.Chosen(notes, selection);
+        BarRhythm[] rhythms = BarRhythm.In([.. chosen.Select(note => note.Span.Onset).Distinct().Order()], meter, selection.Span);
         RhythmPattern[] patterns = rhythms.Any(rhythm => rhythm.Bars.Length > 1)
-            ? [.. rhythms.Select(rhythm => Pattern(rhythm.Bars, rhythm.Length, rhythm.Onsets, meter, words))]
+            ? [.. rhythms.Select(rhythm => Pattern(rhythm, meter, words))]
             : [];
-        return new PlaceRhythm(patterns, SyncopationPlaces(Syncopations(chosen, hits, meter), words), OffGridCount(chosen, meter) > 0);
+        return new PlaceRhythm(patterns, MotifAnalyzer.SyncopationPlaces(chosen, meter, words), MotifAnalyzer.OffGridCount(chosen, meter) > 0);
     }
 
-    private static RhythmPattern Pattern(int[] bars, long length, long[] onsets, MeterMap meter, Words w)
+    private static RhythmPattern Pattern(BarRhythm rhythm, MeterMap meter, Words w)
     {
-        long[] lengths = [.. onsets.Select((onset, i) => (i + 1 < onsets.Length ? onsets[i + 1] : length) - onset)];
+        long[] onsets = rhythm.Onsets;
+        long[] lengths = [.. onsets.Select((onset, i) => (i + 1 < onsets.Length ? onsets[i + 1] : rhythm.Length) - onset)];
         (string Note, string Pause)?[] signs = [.. lengths.Prepend(onsets[0]).Select(Sign)];
         bool written = signs.Skip(1).All(sign => sign is not null) && (onsets[0] == 0 || signs[0] is not null);
         string? figure = written
             ? string.Join(" ", signs.Skip(1).Select(sign => sign!.Value.Note).Prepend(onsets[0] == 0 ? "" : signs[0]!.Value.Pause)).TrimStart()
             : null;
         string? spoken = written
-            ? string.Join("–", lengths.Select(ticks => ValueName(ticks, w)).Prepend(onsets[0] == 0 ? "" : w.T($"{ValueName(onsets[0], w)} rest", $"пауза {ValueName(onsets[0], w)}"))).TrimStart('–')
+            ? string.Join("–", lengths.Select(ticks => MotifAnalyzer.ValueName(ticks, w)).Prepend(onsets[0] == 0 ? "" : w.T($"{MotifAnalyzer.ValueName(onsets[0], w)} rest", $"пауза {MotifAnalyzer.ValueName(onsets[0], w)}"))).TrimStart('–')
             : null;
-        return new RhythmPattern(bars, BarsLabel(bars, w), [.. bars.Select(bar => meter.GetBar(bar).Span)], figure, spoken);
+        return new RhythmPattern(rhythm.Bars, BarsLabel(rhythm.Bars, w), [.. rhythm.Bars.Select(bar => meter.GetBar(bar).Span)], figure, spoken);
     }
 
     private static (string Note, string Pause)? Sign(long ticks)

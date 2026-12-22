@@ -14,11 +14,19 @@ namespace MotiffLab.MusicCore.Facade;
 /// The rhythm of the selection for the tools of 2.0 stage 3 (brief 4.4.13, 4.4.14, 4.6.9; canvas B-42, B-43, B-45),
 /// three calls that only read: rhythm.count, the count over the notes (<see cref="BeatCount"/>); rhythm.hands, the two
 /// hands' rhythm as two lanes (the strokes <see cref="RhythmSound"/> sounds, so what is seen is what is heard);
-/// rhythm.place, how the place's rhythm is made (<see cref="MotifAnalyzer.RhythmOf"/>). Its own class keeps their types
-/// out of <see cref="OpenPiece"/>'s coupling.
+/// rhythm.place, how the place's rhythm is made (<see cref="PlaceRhythm"/>). Its own class, with its calls' list
+/// (<see cref="CallRegistry.OnPiece"/>), keeps them out of <see cref="OpenPiece"/>.
 /// </summary>
 internal static class RhythmRequest
 {
+    /// <summary>The rhythm's calls on an open piece, each answered for its selection.</summary>
+    public static readonly FacadeCall<OpenPiece>[] Calls =
+    [
+        new("rhythm.count", static (piece, _) => Count(piece.State, piece.Selection.Required())),
+        new("rhythm.hands", static (piece, _) => Hands(piece.State, piece.Selection.Required())),
+        new("rhythm.place", static (piece, _) => Place(piece.State, piece.Selection.Required())),
+    ];
+
     /// <summary>{"marks": [{"at", "text", "kind": "beat" | "half" | "part"}]}.</summary>
     public static string Count(SessionPiece state, MotifSelection selection)
     {
@@ -91,7 +99,7 @@ internal static class RhythmRequest
     /// </summary>
     public static string Place(SessionPiece state, MotifSelection selection)
     {
-        PlaceRhythm rhythm = MotifAnalyzer.RhythmOf(state.Notes, state.Piece.Meter, selection, state.Words);
+        PlaceRhythm rhythm = PlaceRhythm.Of(state.Notes, state.Piece.Meter, selection, state.Words);
         return Answer.Write(json =>
         {
             json.WriteStartArray("patterns");

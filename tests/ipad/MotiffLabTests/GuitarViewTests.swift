@@ -65,16 +65,16 @@ final class GuitarViewTests: XCTestCase {
     /// What sounds: the hands on the piano; on the guitar the version the page shows and one voice, which only «Мелодия и
     /// бас» has two of, so a bass chosen there never leaves the melody silent at another level.
     func testThePlaybackRequestIsTheHandsOrTheGuitarVersionsVoices() throws {
-        XCTAssertEqual(Player.notesRequest(hands: .right, guitar: nil, voices: .bass), Player.handsRequest(.right))
-        XCTAssertNil(Player.notesRequest(hands: .both, guitar: nil, voices: .all))
-        let bass = try fields(Player.notesRequest(hands: .right, guitar: GuitarPlay(level: .melodyAndBass, capo: 2, strategy: .low), voices: .bass))
+        XCTAssertEqual(PlayerSound(hands: .right, voices: .bass).request, Player.handsRequest(.right))
+        XCTAssertNil(PlayerSound().request)
+        let bass = try fields(PlayerSound(hands: .right, guitar: GuitarPlay(level: .melodyAndBass, capo: 2, strategy: .low), voices: .bass).request)
         XCTAssertEqual(bass["of"] as? String, "guitar")
         XCTAssertEqual(bass["voice"] as? String, "bass")
         XCTAssertEqual(bass["level"] as? String, "melodyAndBass")
         XCTAssertEqual((bass["capo"] as? NSNumber)?.intValue, 2)
         XCTAssertEqual(bass["strategy"] as? String, "low")
         XCTAssertNil(bass["hands"], "the voices, not the hands")
-        let melody = try fields(Player.notesRequest(hands: .both, guitar: GuitarPlay(level: .melody, capo: nil, strategy: .comfortable), voices: .bass))
+        let melody = try fields(PlayerSound(guitar: GuitarPlay(level: .melody, capo: nil, strategy: .comfortable), voices: .bass).request)
         XCTAssertEqual(melody["voice"] as? String, "all")
         XCTAssertEqual(melody["capo"] as? String, "auto")
         XCTAssertEqual(GuitarChoice(instrument: .guitar, level: .melodyAndBass).play, GuitarPlay(level: .melodyAndBass, capo: nil, strategy: .comfortable))
