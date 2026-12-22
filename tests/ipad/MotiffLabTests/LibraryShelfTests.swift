@@ -263,8 +263,8 @@ final class LibraryShelfTests: XCTestCase {
         XCTAssertEqual(kept, LibraryQuery(composer: "Ludwig van Beethoven"))
     }
 
-    /// Brief 6.8.2 and 7.22, item 5: the library's column lists the four most used tags, the rest stand behind «Все теги».
-    func testTheColumnListsTheFourTagsOnMostPiecesAndTheOneChosen() {
+    /// Kit rules of 22.12, over brief 7.22 item 5: the library's column lists the three most used tags, the rest stand behind «Все теги».
+    func testTheColumnListsTheThreeTagsOnMostPiecesAndTheOneChosen() {
         let pieces = [
             entry("One", nil, ["Jazz", "baroque", "Exam", "Waltzes", "Scales"]),
             entry("Two", nil, ["jazz", "Baroque", "exam"]),
@@ -273,13 +273,13 @@ final class LibraryShelfTests: XCTestCase {
         let byUse = LibraryShelf.tagsByUse(pieces, locale: english)
         // Three pieces, two, two, then those on one piece, each run in the language's order, whatever the letter case.
         XCTAssertEqual(byUse, ["Jazz", "baroque", "Exam", "Études", "Scales", "Waltzes"])
-        XCTAssertEqual(LibraryShelf.columnTagCount, 4)
-        XCTAssertEqual(LibraryShelf.columnTags(byUse, chosen: nil), ["Jazz", "baroque", "Exam", "Études"])
-        XCTAssertEqual(LibraryShelf.columnTags(byUse, chosen: "exam"), ["Jazz", "baroque", "Exam", "Études"], "one of the four: listed once")
-        XCTAssertEqual(LibraryShelf.columnTags(byUse, chosen: "waltzes"), ["Jazz", "baroque", "Exam", "Études", "Waltzes"],
+        XCTAssertEqual(LibraryShelf.columnTagCount, 3)
+        XCTAssertEqual(LibraryShelf.columnTags(byUse, chosen: nil), ["Jazz", "baroque", "Exam"])
+        XCTAssertEqual(LibraryShelf.columnTags(byUse, chosen: "exam"), ["Jazz", "baroque", "Exam"], "one of the three: listed once")
+        XCTAssertEqual(LibraryShelf.columnTags(byUse, chosen: "waltzes"), ["Jazz", "baroque", "Exam", "Waltzes"],
                        "the tag shown stays in the column while it is chosen")
-        XCTAssertEqual(LibraryShelf.columnTags(byUse, chosen: "gone"), ["Jazz", "baroque", "Exam", "Études"])
-        XCTAssertEqual(LibraryShelf.columnTags(["Exam"], chosen: nil), ["Exam"], "fewer than four: all of them")
+        XCTAssertEqual(LibraryShelf.columnTags(byUse, chosen: "gone"), ["Jazz", "baroque", "Exam"])
+        XCTAssertEqual(LibraryShelf.columnTags(["Exam"], chosen: nil), ["Exam"], "fewer than three: all of them")
         XCTAssertEqual(LibraryShelf.tagsByUse([], locale: english), [])
     }
 

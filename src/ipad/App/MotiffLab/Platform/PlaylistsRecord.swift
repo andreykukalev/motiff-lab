@@ -62,14 +62,15 @@ final class PlaylistsRecord: PlaylistsFileStore {
     nonisolated static let movedName = ".Playlists-moved.json"
     private static var records: [String: PlaylistsRecord] = [:]
 
-    let url: URL
+    private let file: LibraryFile
     /// How music-core answers a call; a test puts a step of its own before it.
     var core: (PieceCore.NoPiece, [String: Any]) async -> [String: Any]? = PieceCore.answer
 
+    var url: URL { file.url }
     private var movedURL: URL { url.deletingLastPathComponent().appendingPathComponent(Self.movedName) }
 
     private init(url: URL) {
-        self.url = url
+        file = LibraryFile(url: url)
     }
 
     /// The record of the project files in `folder`: one object per folder, so its edits never cross.
@@ -86,24 +87,24 @@ final class PlaylistsRecord: PlaylistsFileStore {
 
     /// The file here and when it was saved; nil while there is none or it cannot be read.
     func current() async -> PlaylistsCopy? {
-        if case .file(let copy) = here() { return copy }
+        if case .file(let text, let saved) = file.here() { return PlaylistsCopy(file: text, saved: saved) }
         return nil
     }
 
     /// Writes the sync's file in place of `over` while that is still the one here (nil: there was none); never over a file
     /// that cannot be read.
     func replace(_ over: String?, with file: String) async -> Bool {
-        holds(over) && write(file)
+        self.file.holds(over) && self.file.write(file)
     }
 
     /// The playlists here as music-core reads them, and whether they are a later build's (read-only); none while there is no
     /// file, nil when the file cannot be read (damaged).
     func playlists() async -> (playlists: [ShelfPlaylist], readOnly: Bool)? {
-        switch here() {
+        switch file.here() {
         case .absent: return ([], false)
         case .unreadable: return nil
-        case .file(let copy):
-            guard let answer = await core(.playlists, ["file": copy.file]) else { return nil }
+        case .file(let text, _):
+            guard let answer = await core(.playlists, ["file": text]) else { return nil }
             return (ShelfPlaylist.of(answer), answer["readOnly"] as? Bool ?? false)
         }
     }
@@ -151,52 +152,15 @@ final class PlaylistsRecord: PlaylistsFileStore {
         return all
     }
 
-    /// What is here: no file, the file as text, or a file that cannot be read as text (damaged).
-    private enum Here {
-        case absent
-        case file(PlaylistsCopy)
-        case unreadable
-    }
-
-    private func here() -> Here {
-        guard exists else { return .absent }
-        guard let data = try? Data(contentsOf: url), let file = String(data: data, encoding: .utf8) else { return .unreadable }
-        let saved = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? Date()
-        return .file(PlaylistsCopy(file: file, saved: saved))
-    }
-
-    /// Whether the file here is still `file` (nil: there is none); never one that cannot be read.
-    private func holds(_ file: String?) -> Bool {
-        switch here() {
-        case .absent: file == nil
-        case .file(let copy): copy.file == file
-        case .unreadable: false
-        }
-    }
-
-    /// One change by music-core of the file here (none: no playlists yet): its answer is written in its place, only while
-    /// the file is still the one it was given; a file written meanwhile (the sync's, another edit's) is changed again, so
-    /// neither is lost. Not done when the file cannot be read, is a later build's or music-core refused.
+    /// One change by music-core of the file here (`LibraryFile.change`); a name another playlist has (`taken`) writes
+    /// nothing.
     private func change(_ call: PieceCore.NoPiece, _ fields: [String: Any]) async -> PlaylistsEdit {
-        for _ in 0..<3 {
-            let before: String?
-            switch here() {
-            case .absent: before = nil
-            case .file(let copy): before = copy.file
-            case .unreadable: return .failed
-            }
-            var request = fields
-            if let before { request["file"] = before }
-            guard let answer = await core(call, request), let file = answer["file"] as? String else { return .failed }
-            let playlists = ShelfPlaylist.of(answer)
-            if let taken = answer["taken"] as? String {
-                return playlists.first { $0.id == taken }.map(PlaylistsEdit.taken) ?? .failed
-            }
-            guard holds(before) else { continue }
-            guard file == before || write(file) else { return .failed }
-            return .done(playlists, id: answer["id"] as? String)
+        guard let answer = await file.change(fields, writes: { !($0["taken"] is String) }, by: { await core(call, $0) }) else { return .failed }
+        let playlists = ShelfPlaylist.of(answer)
+        if let taken = answer["taken"] as? String {
+            return playlists.first { $0.id == taken }.map(PlaylistsEdit.taken) ?? .failed
         }
-        return .failed
+        return .done(playlists, id: answer["id"] as? String)
     }
 
     private func movedPieces() -> Set<String> {
@@ -206,15 +170,5 @@ final class PlaylistsRecord: PlaylistsFileStore {
 
     private func saveMoved(_ ids: Set<String>) {
         if let data = try? JSONEncoder().encode(ids.sorted()) { try? data.write(to: movedURL, options: .atomic) }
-    }
-
-    private func write(_ file: String) -> Bool {
-        do {
-            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try Data(file.utf8).write(to: url, options: .atomic)
-            return true
-        } catch {
-            return false
-        }
     }
 }

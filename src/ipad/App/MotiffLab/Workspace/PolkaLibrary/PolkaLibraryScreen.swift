@@ -11,7 +11,8 @@ import SwiftUI
 /// in stage 1, and a notice says so. «Добавить пьесу» (B-26), the files not added (B-139), «Сведения о пьесе» (B-61) and
 /// what the library asks (`PolkaLibraryAsking`: a confirmation, a name, what to do to the pieces chosen) are dialogs over it.
 /// «Метки приёмов» of the column's «Места» (T-03) shows the labels and their places in the list's place (PolkaLibraryLabels),
-/// with its own dialogs (`PolkaLibraryLabelAsking`) and a notice with «Вернуть» after a label is renamed or deleted.
+/// with its own dialogs (`PolkaLibraryLabelAsking`) and a notice with «Вернуть» after a label is renamed or deleted;
+/// «Мои наблюдения» of «Не пьесы» (B-155) shows the musician's own (PolkaLibraryObservations, with its host).
 struct PolkaLibraryScreen: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var adding: PolkaLibraryAdding
@@ -69,6 +70,7 @@ struct PolkaLibraryScreen: View {
                 .ignoresSafeArea()
         }
         .polkaPopoverHost()
+        .modifier(PolkaLibraryObservationsHost(text: text))
         .fileImporter(isPresented: $picking, allowedContentTypes: way.types, allowsMultipleSelection: true) { result in
             add(result, as: way)
         }
@@ -88,10 +90,10 @@ struct PolkaLibraryScreen: View {
     private func main(wide: Bool) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             if !wide {
-                PolkaLibraryPortraitBar(title: title, count: browser.labelsShown ? nil : browser.shownCount, text: text,
+                PolkaLibraryPortraitBar(title: title, count: browser.listsPieces ? browser.shownCount : nil, text: text,
                                         sections: { sectionsOpen = true }, add: { choosingWay = true })
             }
-            if !library.entries.isEmpty, !browser.labelsShown {
+            if !library.entries.isEmpty, browser.listsPieces {
                 PolkaLibraryTop(library: library, browser: browser, wide: wide, narrow: narrowScreen, title: title, count: browser.shownCount,
                                 text: text, ask: { asking = $0 })
             }
@@ -106,6 +108,8 @@ struct PolkaLibraryScreen: View {
         if browser.labelsShown {
             PolkaLibraryLabels(browser: browser, catalogue: labels, titled: wideScreen ?? true, narrow: narrowScreen, text: text,
                                open: openPlace, edit: { labelAsking = .all })
+        } else if browser.observationsShown {
+            PolkaLibraryObservations(titled: wideScreen ?? true, text: text)
         } else if library.entries.isEmpty {
             ScrollView {
                 VStack(alignment: .leading, spacing: PolkaSpace.lg) {
@@ -152,6 +156,7 @@ struct PolkaLibraryScreen: View {
     /// The section shown: «Недавние», «Все пьесы», or the tag or playlist the pieces are narrowed to.
     private var title: String {
         if browser.labelsShown { return text["polkaLibrary.labels"] }
+        if browser.observationsShown { return text["polkaLibrary.observations"] }
         if library.entries.isEmpty { return text["polkaLibrary.all"] }
         if browser.recentShown { return text["polkaLibrary.recent"] }
         if let selection = browser.shownSelection { return selection.name }

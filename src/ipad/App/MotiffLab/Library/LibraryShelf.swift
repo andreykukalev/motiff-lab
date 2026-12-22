@@ -282,8 +282,8 @@ enum LibraryShelf {
         distinct(entries.flatMap(\.tags), locale: locale)
     }
 
-    /// How many tags the library's column lists before «Все теги» (brief 7.22, item 5).
-    static let columnTagCount = 4
+    /// How many tags the library's column lists before «Все теги» (kit rules, 22.12: «три тега»; four before).
+    static let columnTagCount = 3
 
     /// From how many pieces found the library's list stands in groups by letter or composer (kit rules «Полка»,
     /// «Библиотека: карточка пьесы», L2-01, L2-03); fewer stand in one list.
@@ -306,9 +306,9 @@ enum LibraryShelf {
         return uses.map(\.tag)
     }
 
-    /// The tags the library's column lists (brief 6.8.2 and 7.22, item 5): the four most used of `byUse`, the rest
+    /// The tags the library's column lists (brief 6.8.2 and 7.22, item 5): the three most used of `byUse`, the rest
     /// behind «Все теги». The tag the pieces are narrowed to (`chosen`) stays listed after them while it is none of
-    /// the four, so the section shown is always marked in the column.
+    /// the three, so the section shown is always marked in the column.
     static func columnTags(_ byUse: [String], chosen: String?) -> [String] {
         let listed = Array(byUse.prefix(columnTagCount))
         guard let chosen = chosen.flatMap({ picked in byUse.first { same($0, picked) } }), !listed.contains(chosen) else { return listed }
