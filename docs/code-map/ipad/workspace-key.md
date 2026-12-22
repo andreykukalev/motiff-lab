@@ -2,8 +2,8 @@
 
 Part of [`workspace.md`](workspace.md), beside [`workspace-guitar.md`](workspace-guitar.md). v1.10 key-ipad, spec
 «Другая тональность», ADR 0027 section 10: the piece's notes shown and played moved by a number of semitones that music-core works out per call ("semitones", facade 17). Nothing is saved in the project. Edge
-cases: `docs/ui-edge-cases.md` E-key-1 to 22. The 2.0 cutover deleted its control (ADR 0041); the piece screen's
-header reads the written key from `KeyViewModel` (`PolkaPieceHeader`), and no 2.0 screen moves it yet.
+cases: `docs/ui-edge-cases.md` E-key-1 to 22. The 2.0 cutover deleted its control (ADR 0041), and no 2.0 screen shows or moves it yet (the piece's key is said in
+«Сведения о пьесе», from the library's card).
 
 ## Swift
 

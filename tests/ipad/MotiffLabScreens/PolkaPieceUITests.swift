@@ -189,19 +189,33 @@ final class PolkaPieceUITests: XCTestCase {
         walk.shot(name + "-added", settle: 0)
     }
 
-    /// The overview strip (C-07; kit rules, «Правило состояния»: «Прокрутка и полоса пьесы курсор и место не трогают»): a
-    /// touch near the end of its track scrolls the notes there, as its value («На экране такты …») says, and the place and
-    /// the cursor stay where they were.
+    /// The whole-piece strip (PS-01, PS-03; kit rules, «Лист на пюпитре» and «Правило состояния»: «Прокрутка и полоса
+    /// пьесы курсор и место не трогают»): thin, it has no page buttons and a touch only opens it; open, it shows the
+    /// pages in view, and a touch near the end of its track scrolls the notes there, as its value («На экране такты …»)
+    /// says; the place and the cursor stay where they were, and the cursor now out of sight has «Вернуться к курсору».
+    /// A touch beside it closes it.
     private func strip(_ walk: Walk, _ name: String) throws {
         let before = try walk.until("the place chosen, the sound paused") { $0.span("sel") != nil && !$0.on("playing") }
-        let strip = try walk.need(walk.element(id: "ml-strip"), "the overview strip")
+        let strip = try walk.need(walk.element(id: "ml-strip"), "the whole-piece strip")
+        let pages = walk.element(id: "ml-page")
+        XCTAssertFalse(pages.exists, "thin at rest: no words and no buttons")
         let shown = strip.value as? String
+        try walk.press(strip, "the thin strip")
+        try walk.need(pages, "the pages in view in the open strip")
+        XCTAssertEqual(strip.value as? String, shown, "the touch that opens it moves nothing")
         strip.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         try walk.see("the notes scrolled towards the piece's end") { strip.value as? String != shown }
+        try walk.need(walk.button(beginning: "Вернуться к курсору"), "«Вернуться к курсору» in the strip, the cursor out of sight")
         walk.shot(name + "-strip")
         try walk.until("the place and the cursor where they were") { probe in
             probe.span("sel") == before.span("sel") && probe.int("tick") == before.int("tick")
         }
+        try walk.press(walk.button(beginning: "Вернуться к курсору"), "«Вернуться к курсору»")
+        try walk.see("the cursor in sight again: nothing to return to") { !walk.button(beginning: "Вернуться к курсору").exists }
+        try walk.need(pages, "the strip still open after the return")
+        // Beside the strip, on the top bar's paper by its way back, where a touch does nothing else.
+        walk.button("Библиотека").coordinate(withNormalizedOffset: CGVector(dx: 3, dy: 0.5)).tap()
+        try walk.see("the strip thin again by a touch beside it") { !pages.exists }
     }
 
     /// «Полстраницы вперёд» in «Ещё» (brief 4.2.4, the owner's answer 1 of 7.22): not there where no half page comes
@@ -314,11 +328,13 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.see("the dialog gone") { !walk.said("Двойное касание такта").exists }
     }
 
-    /// «Сведения о пьесе» from «Ещё» (Andrei, 2026-12-16): the library's dialog over the piece. A title typed and
+    /// «Сведения о пьесе» from «Ещё» (Andrei, 2026-12-16): the library's dialog over the piece, with its key, metre and
+    /// tempo. A title typed and
     /// «Сохранить сведения» show it in the top bar, the piece still on the screen; «Удалить пьесу…», confirmed, leaves the screen
     /// for the library without the piece (its first-launch page again, the library cleared by the walk).
     private func details(_ walk: Walk, _ name: String) throws {
         try openDetails(walk)
+        try walk.need(walk.said("ля минор · 3/8"), "the key and metre, here since they left the top bar (Andrei's answer 7 of 21.12)", timeout: 10)
         walk.shot(name + "-details")
         // Pressed once the dialog stands still, in its middle, past its few words, so what is typed follows them.
         let title = walk.app.textFields["Название"]
@@ -364,11 +380,13 @@ final class PolkaPieceUITests: XCTestCase {
         defer { walk.app.terminate() }
         try walk.openFurElise()
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
-        try walk.need(walk.element("Обзор пьесы"), "the overview strip")
+        try walk.need(walk.element("Карта пьесы и фраз"), "the whole-piece strip")
         XCTAssertFalse(walk.element(id: "ml-place").exists, "a clean shelf with no place: no place block (PS-01)")
         try walk.need(walk.button("Следующая фраза"), "the shelf's arrows, there in every state")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
-        try walk.need(walk.said("ля минор · 3/8"), "the top line's key and meter from the first open (C-01, P-01)", timeout: 10)
+        // Andrei's answer 7 of 21.12: the key, metre and tempo left the top bar for «Сведения о пьесе» (`details`).
+        XCTAssertFalse(walk.said("ля минор · 3/8").exists, "the top bar has the way back, the title and «Ещё» alone (PS-01, P-01)")
+        XCTAssertFalse(walk.element(id: "ml-page").exists, "no page plate under the notes; the strip is thin at rest")
         walk.shot("polka-piece-" + side)
         // On the first system of the first page, in both orientations.
         walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).doubleTap()

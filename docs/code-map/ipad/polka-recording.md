@@ -66,9 +66,15 @@ facade; the pencil and «Получить ноты из записи» are later
   that opens its entry, laid out by `PolkaRecordingFlagLanes` (names that would meet in lanes, the lowest over the
   cursor's knob, `lanes(of:gap:)`), and `PolkaRecordingFlagLines`, their lines down the row's bars.
 - `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (the frame with the header, the wave, the shelf and one of «Отрезки
-  записи» and «Звук записи» as its panel (`Panel`), the name's dialog over it; no strip yet; the session's notice over the foot of the wave, not over the line under it) and
-  `PolkaRecordingHeader` (the top bar: «Библиотека», or «К нотам» when the piece has notes; «Запись», the title, the
-  recording's length, the materials button of a piece with notes, «Ещё» with «Сведения о пьесе»).
+  записи» and «Звук записи» as its panel (`Panel`), the name's dialog over it, the strip; the session's notice over the foot of the wave, not over the line under it) and
+  `PolkaRecordingHeader` (the top bar: «Библиотека», or «К нотам» when the piece has notes; «Запись», the title, the source picker of a piece with notes, «Ещё» with «Сведения о пьесе»; the recording's length
+  is the strip's to say).
+- `PolkaRecordingStrip.swift`: `PolkaRecordingStrip`, the whole recording in the shared `PolkaStrip`
+  ([polka-shared](polka-shared.md); kit «у записи та же тонкая линия волны с отрезком латунью», R-01): the wave as a
+  thin line of bars (`PolkaRecordingStripBars`, `Equatable`, `Look.strip`), the segment as an `edge` line, the stretch
+  on the screen (`PolkaRecordingSession.stretchInView`, from the rows the wave's view reports, `sawRows`, or the zoom)
+  and the cursor; open, taller, with the segment's name and ends and the cursor's moment of the length; a touch of the
+  open track brings that moment into view (`show(moment:)`, `wanted`) and moves neither the cursor nor the segment.
 - `PolkaRecordingWaveView.swift`: `PolkaRecordingWaveView` (the zoom line; the whole recording as rows in one scroll,
   or the close row, the room around it taking the drag as a layer behind it, never as its container's content
   shape, which would be the row's frame for VoiceOver; the line under them; the row the playing sound enters brought into view while the musician has
@@ -153,7 +159,7 @@ facade; the pencil and «Получить ноты из записи» are later
 
 ## The state it owns
 
-The session: the sound's state, the wave, the notice, `moves`, the last press of «Отсюда» or «Досюда» and of «Метка», `zoom`, the
+The session: the sound's state, the wave, the notice, `moves`, the last press of «Отсюда» or «Досюда» and of «Метка», `zoom`, whether the strip is open (`strip`, `PolkaStripModel`), the rows in view (`rowsInView`) and the moment the strip asked to see (`wanted`), the
 row's width last drawn, the name asked for (`naming`), the segment being drawn (`drawing`) and what the notice shown
 can bring back or name (`taken`, `removed`, `offered`); the place the musician stopped at, the only writer of
 `motiff.recording.place.<project>.<original>` (the library's card reads it). The keeper: music-core's last answer (`work`) and whether a change waits to be saved. The

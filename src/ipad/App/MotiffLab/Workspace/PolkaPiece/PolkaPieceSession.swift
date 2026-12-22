@@ -14,6 +14,8 @@ final class PolkaPieceSession: ObservableObject {
     let score: ScoreController
     let player: Player
     let text = UIText.current
+    /// The whole-piece strip, thin or open (PolkaStripModel): told here what closes it and what keeps it open.
+    let strip = PolkaStripModel()
     @Published private(set) var notice: PolkaSessionNotice?
     /// The piece's stretch in view, in ticks, and the piece's end, for the strip; nil before the pages are drawn.
     @Published private(set) var inView: Range<Double>?
@@ -82,6 +84,9 @@ final class PolkaPieceSession: ObservableObject {
         score.focusModel.$playRange.removeDuplicates().sink { [weak self] range in self?.playRangeChanged(range) }.store(in: &following)
         score.selectionModel.$toast.compactMap { $0 }.sink { [weak self] toast in self?.placeLeft(toast) }.store(in: &following)
         score.$pages.removeDuplicates().sink { [weak self] _ in self?.pagesMoved() }.store(in: &following)
+        // The open strip stays with «Вернуться к курсору» while a jump from it has the cursor out of sight (answer 6 of 21.12).
+        score.$playheadAway.map { $0 != nil }.removeDuplicates().sink { [weak self] away in self?.strip.take(.cursor(away: away)) }
+            .store(in: &following)
         // The page tells its pages while it draws them, before a call can go to it: the view is read once they are drawn.
         score.$shown.removeDuplicates().filter { $0 }.sink { [weak self] _ in Task { await self?.readView() } }.store(in: &following)
         // A field over the screen let the keyboard go («Сведения о пьесе»): the page takes the page-turn keys and
@@ -146,6 +151,7 @@ final class PolkaPieceSession: ObservableObject {
     /// A new Play follows the music again, even after the musician scrolled away.
     private func playerStateChanged(to state: TransportState) {
         playing = state == .playing
+        if playing { strip.take(.play) }
         score.playhead(player.tick, playing: state == .playing, follow: state == .playing)
     }
 
@@ -154,6 +160,7 @@ final class PolkaPieceSession: ObservableObject {
     /// place than this one goes (`Notice.made`).
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
         if let made = notice?.made, range?.range != made { notice = nil }
+        strip.take(.chose)
         let kind = score.selectionModel.changed
         let change = returning.map(PlaybackModel.PlaceChange.back) ?? Self.placeChange(kind)
         returning = nil
@@ -312,8 +319,10 @@ final class PolkaPieceSession: ObservableObject {
         inView = start..<max(end ?? pieceEnd, start + 1)
     }
 
-    /// The pages in view: the strip's frame goes there.
-    func show(tick: Double) {
+    /// A touch of the open strip's track: the notes go there, and the strip stays open while that leaves the cursor
+    /// out of sight. Scrolls the notes and tells the strip; the cursor and the place stay.
+    func jump(to tick: Double) {
+        strip.take(.jumped(cursorAway: score.playheadAway != nil))
         Task { await score.reveal(tick) }
     }
 

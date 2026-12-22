@@ -83,6 +83,17 @@ struct PolkaTextStyle: Equatable, Sendable {
         PolkaTextStyle(family: .music, weight: weight, size: size, lineHeight: lineHeight, trackingEm: trackingEm, uppercase: false)
     }
 
+    /// The same style at a size the kit's rules give and its styles lack (a phrase's number in the whole-piece strip).
+    func sized(_ size: CGFloat) -> PolkaTextStyle {
+        PolkaTextStyle(family: family, weight: weight, size: size, lineHeight: lineHeight, trackingEm: trackingEm, uppercase: uppercase)
+    }
+
+    /// The face at its size whatever the system's text size: for a mark drawn on a map of a fixed height (the strip's
+    /// numbers), which is no text to read and has its words for VoiceOver.
+    var fixedFont: Font {
+        Font.custom(family.face(weight: weight), fixedSize: size)
+    }
+
     /// The same style at the next weight up that its family carries, 600 → 700, or itself at the heaviest: a preset
     /// chosen (`typography.preset`: «выбранное 700»).
     var bolder: PolkaTextStyle {

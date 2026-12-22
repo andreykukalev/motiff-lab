@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-21, «Лист на пюпитре» PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2410,24 +2410,28 @@ Format: id · the case · what the app does · source · tests.
   прежнее») is up · the notice goes: its way back is the last step's Undo, which would now take back that other change ·
   review of #1051 · `PolkaPieceCursorTests.testTheAddedBarsWayBackGoesOnceThePlaceIsAnother`,
   `PolkaPieceCursorTests.testANewPlacesWayBackGoesOnceAnEdgeMoves`
-- `E-strip-1` · The overview strip with no place chosen · its left says «Место не выбрано» and «Звучит пьеса от
-  курсора», the track has no place and no hatched bar; the cursor's bar stands at the right · kit rules, «Полоса всей
-  пьесы» names only the place's words; with none, Play plays the piece from the cursor (playback model T3) ·
+- `E-strip-1` · The whole-piece strip with no place chosen · open, its line is the cursor's bar alone; the track has
+  no place; VoiceOver's value says «Место не выбрано» and «Звучит пьеса от курсора» · kit rules, «Лист на пюпитре»
+  («одна строка (имя места, такты, такт курсора)»); with none, Play plays the piece from the cursor (playback model T3) ·
   `PolkaStripWordsTests.testWithNoPlaceThePieceSoundsFromTheCursor`
-- `E-strip-2` · The strip before the piece's beats are read (the sound still loading, or it failed) · the place's words
-  stand (the selection has its bars), the right slot and the track's bar numbers are empty, and VoiceOver's value is the
-  page in view («страница 2 из 5») until the bars on screen can be said · a number not known is not shown ·
-  `PolkaStripWordsTests.testTheCursorsBarAndTheBarsOnScreenOfThePiece`
-- `E-strip-3` · A touch or a drag on the strip's track, the cursor and the place far from where it goes · the notes
-  scroll there (a touch jumps, a drag follows the finger); the cursor and the place stay; the window of the visible
-  follows the notes · kit rules, «Правило состояния» («Прокрутка и полоса пьесы курсор и место не трогают»); the touch
-  that jumps is the analysis' assumption of 17.12 · `PolkaPieceUITests.strip`
-- `E-strip-4` · The screen narrower than the strip's words, its track and its slot (Split View, Slide Over) · the words
-  at the left go, the track and the cursor's bar stay; the place and what sounds are still on the shelf and in the
-  notes · the track is the strip's purpose; the kit gives no narrow strip · none (layout)
-- `E-strip-5` · The cursor in a pickup, a place from the pickup · the slot says «затакт», the place «затакт – такт 3 ·
-  4 такта» (the pickup counted as a bar, as the shelf counts it); the track's first number is still «1» · `barsText`,
-  as everywhere · `PolkaStripWordsTests.testTheCursorsBarAndTheBarsOnScreenOfThePiece`
+- `E-strip-2` · The strip before the piece's beats are read (the sound still loading, or it failed) · the line has
+  the place's bars and no cursor's bar, and VoiceOver's value has no bars on screen until they can be said; before the
+  pages are drawn, no pages either · a number not known is not shown ·
+  `PolkaStripWordsTests.testTheOpenStripsLineIsThePlaceAndTheCursorsBarOfThePiece`,
+  `PolkaStripWordsTests.testVoiceOversValueEndsWithThePagesInView`
+- `E-strip-3` · A touch or a drag on the open strip's track, the cursor and the place far from where it goes · the
+  notes scroll there (a touch jumps, to the start of the own phrase it is in; a drag follows the finger); the cursor
+  and the place stay; the window of the visible follows the notes; the strip stays open with «Вернуться к курсору · такт
+  N» while the cursor is out of sight · kit rules, «Правило состояния» («Прокрутка и полоса пьесы курсор и место не
+  трогают»); brief 6.8.4 item 13 · `PolkaPieceUITests.strip`,
+  `PolkaStripOpeningTests.testAJumpThatLeavesTheCursorOutOfSightHoldsItOpenUntilTheCursorShows`
+- `E-strip-4` · The screen narrower than the open strip's line, the pages and its action (Split View, Slide Over,
+  the largest text) · the line gives way: first to the cursor's bar alone, then cut; the pages and the action's name
+  are never cut; the track is under them at its full width · the kit: «не больше одного действия», its name whole ·
+  none (layout)
+- `E-strip-5` · The cursor in a pickup, a place from the pickup · the line says «курсор в затакте», VoiceOver's value
+  the place «затакт – такт 3 · 4 такта» (the pickup counted as a bar, as the shelf counts it) · `barsText`,
+  as everywhere · `PolkaStripWordsTests.testTheOpenStripsLineIsThePlaceAndTheCursorsBarOfThePiece`
 - `E-sight-1` · Sight-reading's exit slider touched, tapped, slid part of the way, or slid and taken off the iPad's
   screen (a call, Control Centre) · a tap and a release short of 85 % of the track spring the handle back with the hint
   gone, and the pages stay; only a release past it leaves; a touch the iPad takes away springs it back too and does not
@@ -2532,3 +2536,45 @@ Format: id · the case · what the app does · source · tests.
   no segment · Andrei's answer 4 of 21.12 ·
   `PolkaShelfTests.testOnARecordingAnArrowGoesToTheNeighbouringSavedSegment`,
   `PolkaRecordingSavedTests.testTheShelfsArrowsOpenTheNeighbouringSavedSegment`
+
+## The whole-piece strip and the top bar, of 2.0 «Полка» («Лист на пюпитре», PR 2 of 21 December)
+
+Kit rules (revision 52), «Лист на пюпитре» and «Весь холст в виде «Лист на пюпитре»»; brief 6.8.4 item 13; canvas
+PS-01…PS-03, R-01, P-01; Andrei's answers 6 and 7 of 21.12. The strip's own cases of before stay `E-strip-1` to `5`.
+Format: id · the case · what the app does · source · tests.
+
+- `E-pupitr-strip-1` · A touch beside the open strip (the notes, the shelf, the top bar) · the strip closes and the
+  touch still does what it does: the notes scroll, Play plays, a button acts; nothing is eaten · the kit's «касание мимо
+  закрывает», and the speed rule (a second touch to scroll would be a wait) · `PolkaPieceUITests.strip`,
+  `PolkaStripOpeningTests.testATouchBesidePlayAChoiceOrAPanelCloseItHoweverItOpened`
+- `E-pupitr-strip-2` · A side panel or the place's panel open · the strip is thin and a touch of it does not open it;
+  a panel opened while it is open closes it · kit rules, «Весь холст…»: «при открытой боковой панели полоса остаётся
+  тонкой» · `PolkaStripOpeningTests.testWithAPanelOpenItStaysThin`,
+  `PolkaStripOpeningTests.testTheModelFollowsTheRuleAndAPanelClosesIt`
+- `E-pupitr-strip-3` · VoiceOver running · the open strip does not close by time (VoiceOver reads at its own pace):
+  the escape gesture or its action «Свернуть карту» closes it; the thin strip is one button, «Карта пьесы и фраз», with
+  the bars on screen, the place, what sounds, the cursor's bar and the pages as its value; the pages are the notes'
+  value too · as the notices, which stay until closed under VoiceOver · none (the time is the model's; device check)
+- `E-pupitr-strip-4` · The musician scrolls or turns the notes and the cursor leaves the screen · the strip stays
+  thin (open, it would cover the lowest system); the red line in it shows where the cursor is, and a touch opens it
+  with «Вернуться к курсору · такт N» · Andrei's answer 6 of 21.12 ·
+  `PolkaStripOpeningTests.testTheCursorLeavingTheScreenNeverOpensIt`
+- `E-pupitr-strip-5` · The piece opened · the strip opens by itself only when the piece has own phrases (what it
+  would offer, «Продолжить с фразы N», comes with the phrases' stage); then it stays until a choice, Play or a touch
+  beside it, never by time · brief 6.8.4 item 13 · `PolkaStripOpeningTests.testOpenedByTheAppItDoesNotCloseByTime`
+- `E-pupitr-strip-6` · An own phrase or the place narrower than a mark across the strip (a bar of a long piece) · it
+  is drawn a mark wide, never a hair; neighbouring numbers may then touch · the map is to find a place by; the kit
+  gives no least width · none (drawing)
+- `E-pupitr-strip-7` · The recording's strip: a touch of the open track · that moment of the recording comes into
+  view (the row it is in; drawn close, the stretch about it); the sound and the segment stay · as E-strip-3 · none
+  (device check)
+- `E-pupitr-top-1` · A title longer than the top bar's room (portrait, Split View, the largest text) · the title alone
+  is cut with an ellipsis; the way back, «Запись», the source picker and «Ещё» keep their size; VoiceOver and a
+  pointer's hint say the title whole · brief, PR 2 item 5 · none (layout)
+- `E-pupitr-top-2` · A piece with notes and a recording · on the notes, the main source, the top bar names no source:
+  the notes and the recordings are rows of «Ещё»; on the recording the source picker stands in the top bar, and «К
+  нотам» is its way back · Andrei's answer 7 of 21.12 · `PolkaRecordingUITests.switchViews`
+- `E-pupitr-top-3` · The key, metre and tempo of the piece · not in the top bar: «Сведения о пьесе» says them on one
+  read-only line as the library's card does («≈» for a key the app assumed, said «предположительно»); nothing is
+  shown for a piece without notes or before its card is read · Andrei's answer 7 of 21.12 ·
+  `PolkaLibraryRulesTests.testTheDetailsSayTheKeyMetreAndTempoAsTheCardDoes`, `PolkaPieceUITests.details`

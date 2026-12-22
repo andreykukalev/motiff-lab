@@ -14,7 +14,7 @@ extension PolkaPieceSession {
         }.store(in: &following)
     }
 
-    /// The pages in view in words (brief 4.2.6), for the counter over the notes: «стр. 1 из 4», «стр. 1–2 из 4» with two
+    /// The pages in view in words (brief 4.2.6), for the open strip and the notes' value for VoiceOver: «стр. 1 из 4», «стр. 1–2 из 4» with two
     /// to a row, «стр. 1 → 2 из 4» while half of the next page shows over this one (B-103).
     var pagesInView: String {
         pagesWords(page: "polkaPiece.page")

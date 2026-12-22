@@ -17,6 +17,7 @@ struct PolkaMoreButton<Content: View>: View {
         }
         .buttonStyle(PolkaPressStyle(surface: .paper))
         .accessibilityLabel(name)
+        .help(name)
         .polkaPopover(isPresented: $open) {
             content { open = false }
         }

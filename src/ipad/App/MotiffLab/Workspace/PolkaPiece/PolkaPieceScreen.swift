@@ -5,10 +5,10 @@ import SwiftUI
 /// notes at the width the panel leaves, the whole-piece strip and the shelf. The notes' web view stays the same view
 /// through a turn of the iPad: the place in the notes (the page keeps its view on a resize,
 /// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
-/// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, under them their page's margin
-/// (PolkaPieceMargin: the way back to the cursor and the page in view, never over a note), and over that margin the
-/// light notices (PolkaPieceNotices: the place replaced or cleared, with the way back; the sound loading, B-14); in sight-reading (B-27) only
-/// the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of the speed's popover are its dialogs. A
+/// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, and over their foot the light notices
+/// (PolkaPieceNotices: the place replaced or cleared, with the way back; the sound loading, B-14), above the strip when
+/// it is open; the way back to the cursor and the pages in view are the open strip's (PolkaPieceStrip; Andrei's answer 6
+/// of 21.12: no band under the notes); in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of the speed's popover are its dialogs. A
 /// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) is shown by its own screen over the notes'
 /// (PolkaRecordingScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
 /// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the recording's screen away and the notes are where
@@ -104,23 +104,20 @@ struct PolkaPieceScreen: View {
             PolkaPieceHeader(session: session, landscape: wide, details: details, materials: materials,
                              touches: openTouchGuide, back: back)
         } content: { layout, open in
-            VStack(spacing: 0) {
-                PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered)
-                    .accessibilityHidden(sight)
-                    .overlay {
-                        if sight { PolkaSightReading(session: session) } else if !covered { PolkaPieceOverNotes(session: session) }
-                    }
-                    // The high panel leaves the system with the place and the margin under it.
-                    .modifier(PolkaPiecePlaceLineReader(session: session, active: !layout.landscape && open && panelHeight == .high,
-                                                        notesHeight: layout.room.height - layout.height) { placeLine = $0 + PolkaPieceMargin.height })
-                if !sight { PolkaPieceMargin(session: session, shown: !covered) }
-            }
-            // The notices stand over the page's margin under the notes, where they cover no note.
-            .overlay {
-                if !sight, !covered {
-                    PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? PolkaPlacePanel.popoverReach : 0)
+            PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered)
+                .accessibilityHidden(sight)
+                .overlay {
+                    if sight { PolkaSightReading(session: session) } else if !covered { PolkaPieceOverNotes(session: session) }
                 }
-            }
+                // The high panel leaves the system with the place.
+                .modifier(PolkaPiecePlaceLineReader(session: session, active: !layout.landscape && open && panelHeight == .high,
+                                                    notesHeight: layout.room.height - layout.height) { placeLine = $0 })
+                // The notices stand over the notes' foot, above the shelf and the strip.
+                .overlay {
+                    if !sight, !covered {
+                        PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? PolkaPlacePanel.popoverReach : 0)
+                    }
+                }
         } panel: { layout in
             if let panel = framePanel { panelView(panel, layout: layout) }
         } strip: {
@@ -140,6 +137,9 @@ struct PolkaPieceScreen: View {
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
         // The place's edges show their handles only while its panel is open (kit «Лист на пюпитре»).
         .onChange(of: panel == .place, initial: true) { _, open in session.score.placeHandles = open }
+        // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
+        // shows no strip, closes it too, so it is thin when the screen is back.
+        .onChange(of: panel != nil || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
@@ -217,8 +217,8 @@ struct PolkaPieceScreen: View {
 
 extension PolkaPieceScreen {
     /// What the piece screen takes of the screen around the notes' page, for «Ноты крупнее» (`ScreenPage.room`): the top
-    /// row, the strip and the shelf as landscape lays them, the margin under the notes (`PolkaPieceMargin`), the page's
+    /// row, the thin strip and the shelf as landscape lays them, the page's
     /// margin (score.css, `space.lg`) and the status bar's height where it is hidden. The app hands it over as it starts.
-    static let pageRoom = ScreenPage.Room(strips: PolkaSize.topbar + PolkaMeasure.stripBeforePupitr + PolkaSize.shelf + PolkaPieceMargin.height,
+    static let pageRoom = ScreenPage.Room(strips: PolkaSize.topbar + PolkaSize.stripRest + PolkaSize.shelf,
                                           margin: PolkaSpace.lg, statusBar: PolkaSpace.xxl)
 }

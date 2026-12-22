@@ -1,20 +1,20 @@
 import SwiftUI
 
-/// The overview strip, the whole piece in one line (kit rules, «Курсор звука, место и что звучит», «Полоса всей пьесы»;
-/// canvas C-01…C-08; brief 6.8.4 item 13): `strip` high over the shelf on `surface-2` under a `hair` line. At its left,
-/// `strip-readout` wide, what the place is and what sounds of it (`PolkaStripWords`); in its middle the track: the
-/// piece's time across it on `hair` framed in `control-border`, the place in `brass` framed in `edge`, the bar before it
-/// hatched while «Такт до места» sounds it, the stretch in view as a window (`viewport-fill` framed in `ink`) and the one
-/// red cursor with its dark outline, the first and the last bar under it; at its right, `strip-slot` wide, the cursor's
-/// bar of the piece's. A touch or a drag on the track scrolls the notes there, never the cursor or the place
-/// (E-strip-3); VoiceOver has the track as one adjustable element, «Обзор пьесы», a screen a step. Narrower than the
-/// three, the words at the left go (E-strip-4). Own phrases on the track and «Выбрать фразу N» in the right slot come
-/// with the musician's phrases (stage 5; Andrei's answer 1 of 17.12).
+/// The notes' whole-piece strip (kit rules, «Лист на пюпитре»; canvas PS-01…PS-03, P-01; brief 6.8.4 item 13), in the
+/// shared PolkaStrip. Thin, the map alone: the piece as a `control-border` line to its end with a tick, the musician's
+/// own phrases as pencil segments with their numbers, the place as an `edge` line, the stretch in view and the one red
+/// cursor. Open, the same at the same x: the phrases as cells with the place's lit, the stretch in view as a window; over
+/// them the place's bars and the cursor's bar, the pages in view with the buttons that turn them, and «Вернуться к
+/// курсору · такт N» while the cursor is out of sight. A touch or a drag on the open track scrolls the notes there, to a
+/// phrase's start inside a phrase, never the cursor or the place (E-strip-3). The own phrases are the session's
+/// (`ownPhrases`, which the phrases' stage rewires); «Выбрать фразу N», «Разделить здесь», «Продолжить с фразы N»,
+/// «Фразы» and «Вся пьеса» come with their stages.
 struct PolkaPieceStrip: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var player: Player
     @ObservedObject var selection: SelectionModel
     @ObservedObject var score: ScoreController
+    @ObservedObject private var pageViews = PageViewModel.shared
 
     init(session: PolkaPieceSession) {
         self.session = session
@@ -27,22 +27,16 @@ struct PolkaPieceStrip: View {
 
     var body: some View {
         let shown = words
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: PolkaSpace.md) {
-                readout(shown)
-                track(shown).frame(minWidth: PolkaSize.stripSlot)
-                slot(shown)
-            }
-            HStack(spacing: PolkaSpace.md) {
-                track(shown)
-                slot(shown)
+        let pages = self.pages
+        PolkaStrip(model: session.strip, name: text["polkaPiece.strip"], value: shown.spoken(pages: pages?.words ?? ""),
+                   hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"], line: shown.line,
+                   pages: pages, cue: cue, step: { later in session.turn(later ? 1 : -1) }) { open in
+            GeometryReader { proxy in
+                Canvas { context, size in draw(in: &context, size: size, open: open) }
+                    .contentShape(Rectangle())
+                    .gesture(open ? DragGesture(minimumDistance: 0).onChanged { drag in go(to: drag.location.x, width: proxy.size.width) } : nil)
             }
         }
-        .padding(.horizontal, PolkaSpace.lg)
-        .frame(maxWidth: .infinity)
-        .frame(height: PolkaMeasure.stripBeforePupitr)
-        .background(PolkaColor.surface2)
-        .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair) }
     }
 
     /// The words of the strip from the models as they stand: the place (`SelectionModel`), what sounds, the cursor and
@@ -61,75 +55,30 @@ struct PolkaPieceStrip: View {
                                piece: session.pieceBars, text: text)
     }
 
-    // MARK: - The words at the left
-
-    /// The place and what sounds, each line with its swatch: the place's `brass`, the bar before it hatched.
-    private func readout(_ words: PolkaStripWords) -> some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            line(words.place, swatch: selection.selection == nil ? nil : Swatch.place)
-            line(words.sound, swatch: words.leads ? Swatch.lead : nil)
-        }
-        .lineLimit(1)
-        .frame(width: PolkaSize.stripReadout, alignment: .leading)
-        .accessibilityElement(children: .combine)
+    /// The pages in view (brief 4.2.6; Andrei's answer 6 of 21.12: in the open strip and in VoiceOver), in «По
+    /// страницам» with the buttons that turn them, which are what a swipe or a tap at the edge does; none before the
+    /// pages are drawn.
+    private var pages: PolkaStripPages? {
+        let pages = score.pages
+        guard pages.count > 0 else { return nil }
+        return PolkaStripPages(words: session.pagesInView, turns: pageViews.settings.turning == .pages,
+                               previous: PolkaAction(title: text["pageView.previous"]) { session.turn(-1) },
+                               next: PolkaAction(title: text["pageView.next"]) { session.turn(1) },
+                               hasPrevious: pages.first > 1, hasNext: pages.last < pages.count)
     }
 
-    private enum Swatch {
-        case place, lead
-    }
-
-    private func line(_ line: PolkaStripWords.Line, swatch: Swatch?) -> some View {
-        HStack(spacing: PolkaSpace.sm) {
-            self.swatch(swatch)
-                .frame(width: PolkaSize.placeSwatch.width, height: PolkaSize.placeSwatch.height / 2)
-            Text(line.name).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-            if let bars = line.bars {
-                Text(bars).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.ink).monospacedDigit()
-            }
-        }
-    }
-
-    @ViewBuilder private func swatch(_ swatch: Swatch?) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaSpace.xxs)
-        switch swatch {
-        case .place?:
-            shape.fill(PolkaColor.brass).overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaSize.lineWidth) }
-        case .lead?:
-            PolkaLeadBarStripes().fill(PolkaColor.brass).clipShape(shape)
-                .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaSize.lineWidth) }
-        case nil:
-            Color.clear
-        }
+    /// «Вернуться к курсору · такт 5» while the cursor is out of sight (kit rules, «Лист на пюпитре»; brief 6.8.4 item
+    /// 9): the strip's one action. While it plays, why the page does not follow the cursor is its hint (B-66).
+    private var cue: PolkaStripCue? {
+        guard let away = score.playheadAway else { return nil }
+        let bar = player.barNumber(at: away).map { barsText($0, $0, text) }
+        let why = pageViews.settings.turning == .scroll ? "polkaPiece.scrolledAway" : "polkaPiece.turnedAway"
+        return PolkaStripCue(title: bar.map { text.format("polkaPiece.backToCursor.bar", $0) } ?? text["polkaPiece.backToCursor"],
+                             spoken: bar.map { text.format("polkaPiece.backToCursor.spoken", $0) } ?? text["polkaPiece.backToCursor"],
+                             hint: session.playing ? text[why] : "", perform: session.returnToPlay)
     }
 
     // MARK: - The track
-
-    private func track(_ words: PolkaStripWords) -> some View {
-        GeometryReader { proxy in
-            Canvas { context, size in draw(in: &context, size: size) }
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 0).onChanged { drag in go(to: drag.location.x, width: proxy.size.width) })
-        }
-        .overlay(alignment: .bottom) {
-            if let ends = words.ends {
-                // On the strip's own `surface-2`, so the window's frame passes behind a bar's number, never through it
-                // (S11 of the 1.22 screen check: the frame over «105»).
-                HStack {
-                    Text(ends.first).background(PolkaColor.surface2)
-                    Spacer(minLength: 0)
-                    Text(ends.last).background(PolkaColor.surface2)
-                }
-                .polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
-                .allowsHitTesting(false)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement()
-        .accessibilityLabel(text["polkaPiece.strip"])
-        .accessibilityIdentifier("ml-strip")
-        .accessibilityValue(words.inView ?? text.format("polkaPiece.strip.value", String(score.pages.first), String(score.pages.count)))
-        .accessibilityAdjustableAction { direction in session.turn(direction == .increment ? 1 : -1) }
-    }
 
     private var end: Double { max(session.pieceEnd, 1) }
 
@@ -137,89 +86,85 @@ struct PolkaPieceStrip: View {
         CGFloat(min(max(tick / end, 0), 1)) * width
     }
 
-    /// The stretch from `start` to `end` across the track `row`, never narrower than its frame.
-    private func band(_ start: Double, _ end: Double, in row: CGRect) -> CGRect {
-        let left = x(start, row.width)
-        return CGRect(x: left, y: row.minY, width: max(x(end, row.width) - left, PolkaMeasure.stripPlaceBorder * 2), height: row.height)
+    /// The stretch across the track, `high` about the line at `y`, never narrower than it is high or than a mark.
+    private func band(_ stretch: Range<Double>, y: CGFloat, high: CGFloat, width: CGFloat) -> CGRect {
+        let left = x(stretch.lowerBound, width)
+        return CGRect(x: left, y: y - high / 2, width: max(x(stretch.upperBound, width) - left, PolkaMeasure.stripPlaceLine), height: high)
     }
 
-    private func draw(in context: inout GraphicsContext, size: CGSize) {
-        let row = CGRect(x: 0, y: (size.height - PolkaMeasure.stripTrack) / 2, width: size.width, height: PolkaMeasure.stripTrack)
-        let track = Path(roundedRect: row, cornerRadius: PolkaRadius.xs)
-        context.fill(track, with: .color(PolkaColor.hair))
-        context.stroke(track, with: .color(PolkaColor.controlBorder), lineWidth: PolkaSize.lineWidth)
-        if let place = selection.selection {
-            if let sounding = player.selection, sounding.lowerBound < place.onset {
-                let lead = band(sounding.lowerBound, place.onset, in: row)
-                var hatched = context
-                hatched.clip(to: Path(lead))
-                hatched.fill(PolkaLeadBarStripes().path(in: lead), with: .color(PolkaColor.brass))
+    private func draw(in context: inout GraphicsContext, size: CGSize, open: Bool) {
+        let width = size.width
+        // Thin, the line stands low, the numbers over it (PS-01); open, through the cells' middle (PS-03).
+        let y = open ? size.height / 2 : size.height - PolkaSpace.sm - PolkaSpace.xxs
+        let mark = PolkaMeasure.stripMark
+        var line = Path()
+        line.move(to: CGPoint(x: 0, y: y))
+        line.addLine(to: CGPoint(x: width, y: y))
+        line.move(to: CGPoint(x: width, y: y - mark / 2))
+        line.addLine(to: CGPoint(x: width, y: y + mark / 2))
+        context.stroke(line, with: .color(PolkaColor.controlBorder), lineWidth: PolkaMeasure.controlBorderWidth)
+        let place = selection.selection.map { $0.onset..<$0.end }
+        let phrases = session.ownPhrases
+        if open {
+            if let view = session.inView {
+                let window = Path(roundedRect: band(view, y: y, high: PolkaMeasure.stripCell + PolkaSpace.sm, width: width), cornerRadius: PolkaRadius.xs)
+                context.fill(window, with: .color(PolkaColor.viewportFill))
+                context.stroke(window, with: .color(PolkaColor.controlBorder), lineWidth: PolkaMeasure.controlBorderWidth)
             }
-            let shape = Path(roundedRect: band(place.onset, place.end, in: row), cornerRadius: PolkaSpace.xxs)
-            context.fill(shape, with: .color(PolkaColor.brass))
-            context.stroke(shape, with: .color(PolkaColor.edge), lineWidth: PolkaMeasure.stripPlaceBorder)
+            for (index, phrase) in phrases.enumerated() { cell(phrase, number: index + 1, chosen: phrase == place, y: y, width: width, in: &context) }
+            if let place, !phrases.contains(place) { cell(place, number: nil, chosen: true, y: y, width: width, in: &context) }
+        } else {
+            for (index, phrase) in phrases.enumerated() {
+                let span = band(phrase, y: y, high: PolkaMeasure.stripPhraseLine, width: width)
+                stroke(span, PolkaColor.pencil, in: &context)
+                context.draw(number(index + 1, PolkaMeasure.stripNumber), at: CGPoint(x: span.midX, y: y - PolkaSpace.xs), anchor: .bottom)
+            }
+            if let place { stroke(band(place, y: y, high: PolkaMeasure.stripPlaceLine, width: width), PolkaColor.edge, in: &context) }
+            if let view = session.inView {
+                let window = band(view, y: y, high: PolkaMeasure.stripPlaceLine, width: width)
+                context.fill(Path(roundedRect: window, cornerRadius: window.height / 2), with: .color(PolkaColor.viewportFill))
+            }
         }
-        if let view = session.inView {
-            let window = Path(roundedRect: band(view.lowerBound, view.upperBound, in: row).insetBy(dx: 0, dy: -PolkaSpace.sm),
-                              cornerRadius: PolkaMeasure.stripViewportRadius)
-            context.fill(window, with: .color(PolkaColor.viewportFill))
-            context.stroke(window, with: .color(PolkaColor.ink), lineWidth: PolkaMeasure.stripViewportBorder)
-        }
-        // The cursor whole at the piece's ends too, where half of it would fall off the track; its outline under it.
-        let outline = PolkaMeasure.soundLine + PolkaSize.lineWidth * 2
-        let at = min(max(x(player.tick, size.width), outline / 2), size.width - outline / 2)
+        // The cursor whole at the piece's ends too, where half of it would fall off the track.
+        let half = PolkaMeasure.soundLine / 2
+        let at = min(max(x(player.tick, width), half), width - half)
+        let reach = open ? size.height / 2 - PolkaSpace.xxs : mark / 2
         var cursor = Path()
-        cursor.move(to: CGPoint(x: at, y: PolkaSpace.xs))
-        cursor.addLine(to: CGPoint(x: at, y: size.height - PolkaSpace.xs))
-        context.stroke(cursor, with: .color(PolkaColor.ledge), style: StrokeStyle(lineWidth: outline, lineCap: .round))
+        cursor.move(to: CGPoint(x: at, y: y - reach))
+        cursor.addLine(to: CGPoint(x: at, y: y + reach))
         context.stroke(cursor, with: .color(PolkaColor.playhead), style: StrokeStyle(lineWidth: PolkaMeasure.soundLine, lineCap: .round))
     }
 
-    /// A touch on the track: the notes go to that place in the piece; the cursor and the place stay (kit «Правило
-    /// состояния»: «Прокрутка и полоса пьесы курсор и место не трогают»).
+    /// A stretch of the thin strip as a line with round ends, as thick as `span` is high, inside its ends.
+    private func stroke(_ span: CGRect, _ colour: Color, in context: inout GraphicsContext) {
+        var line = Path()
+        line.move(to: CGPoint(x: span.minX + span.height / 2, y: span.midY))
+        line.addLine(to: CGPoint(x: max(span.maxX - span.height / 2, span.minX + span.height / 2), y: span.midY))
+        context.stroke(line, with: .color(colour), style: StrokeStyle(lineWidth: span.height, lineCap: .round))
+    }
+
+    /// A phrase's cell in the open strip (`strip-cell` high, on `paper` in a pencil frame, its number by hand), or the
+    /// place's: lit as the place is in the notes, `band` in an `edge` frame.
+    private func cell(_ stretch: Range<Double>, number: Int?, chosen: Bool, y: CGFloat, width: CGFloat, in context: inout GraphicsContext) {
+        let frame = band(stretch, y: y, high: PolkaMeasure.stripCell, width: width).insetBy(dx: PolkaSpace.xxs / 2, dy: 0)
+        let shape = Path(roundedRect: frame, cornerRadius: PolkaRadius.xs)
+        if number != nil { context.fill(shape, with: .color(PolkaColor.paper)) }
+        if chosen { context.fill(shape, with: .color(PolkaColor.band)) }
+        context.stroke(shape, with: .color(chosen ? PolkaColor.edge : PolkaColor.pencil),
+                       lineWidth: chosen ? PolkaMeasure.stripCellChosen : PolkaMeasure.controlBorderWidth)
+        if let number { context.draw(self.number(number, PolkaMeasure.stripCellNumber), at: CGPoint(x: frame.midX, y: frame.midY)) }
+    }
+
+    /// A phrase's number in the musician's hand, at the size the strip draws it whatever the system's text size.
+    private func number(_ number: Int, _ size: CGFloat) -> Text {
+        Text(String(number)).font(PolkaType.handMark.sized(size).fixedFont).foregroundStyle(PolkaColor.pencil)
+    }
+
+    /// A touch on the open track: the notes go to that place in the piece, to the start of the own phrase it is in; the
+    /// cursor and the place stay (kit «Правило состояния»: «Прокрутка и полоса пьесы курсор и место не трогают»).
     private func go(to location: CGFloat, width: CGFloat) {
         guard width > 0 else { return }
-        session.show(tick: Double(min(max(location / width, 0), 1)) * end)
-    }
-
-    // MARK: - The slot at the right
-
-    /// The cursor's bar in the cursor's colour (`playhead-text` on `surface-2`) over the piece's bars.
-    private func slot(_ words: PolkaStripWords) -> some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            if let bar = words.cursorBar {
-                HStack(spacing: PolkaSpace.xs) {
-                    RoundedRectangle(cornerRadius: PolkaSize.lineWidth).fill(PolkaColor.playhead)
-                        .frame(width: PolkaMeasure.soundLine, height: PolkaSpace.md)
-                    Text(bar).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.playheadText).monospacedDigit()
-                }
-            }
-            if let of = words.ofBars {
-                Text(of).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
-            }
-        }
-        .lineLimit(1)
-        .frame(width: PolkaSize.stripSlot, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// The hatching of the bar before the place while «Такт до места» sounds it (kit rules, «Курсор звука, место и что
-/// звучит»: «Заштрихован латунью»): slanted stripes, one filled and one clear, each `lead-bar-stripe` wide, counted from
-/// the left; filled with the brass the place is on the strip, as the page's take the place's `band` (score.css `.lead-bar`).
-struct PolkaLeadBarStripes: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let stripe = PolkaMeasure.leadBarStripe
-        var x = rect.minX - rect.height
-        while x < rect.maxX {
-            path.move(to: CGPoint(x: x, y: rect.maxY))
-            path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
-            path.addLine(to: CGPoint(x: x + rect.height + stripe, y: rect.minY))
-            path.addLine(to: CGPoint(x: x + stripe, y: rect.maxY))
-            path.closeSubpath()
-            x += stripe * 2
-        }
-        return path
+        let tick = Double(min(max(location / width, 0), 1)) * end
+        session.jump(to: session.ownPhrases.first { $0.contains(tick) }?.lowerBound ?? tick)
     }
 }

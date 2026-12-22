@@ -29,6 +29,18 @@ enum PolkaLibraryFactsWords {
         return parts.isEmpty ? nil : parts.joined(separator: separator)
     }
 
+    /// What «Сведения о пьесе» says of the music (Andrei's answer 7 of 21.12: the key, metre and «♩ = 72» of the piece
+    /// screen's former top line): «≈ ля минор · 3/8 · ♩ = 72», or with `spoken` the key the app assumed in words; nil
+    /// before the card is read and for a piece without notes.
+    static func music(_ card: PolkaPieceCard?, spoken: Bool = false, text: UIText) -> String? {
+        guard let card else { return nil }
+        var key = card.key
+        if card.keyInferred { key = key.map { spoken ? text.format("polkaLibrary.key.inferred.spoken", $0) : approx + $0 } }
+        let tempo = card.tempo.map { TempoReading.mark(TempoReading.quarterNote, String($0)) }
+        let parts = [key, card.meter, tempo].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: separator)
+    }
+
     /// «Ваше место» (kit rules, «Справа»).
     static func place(_ card: PolkaPieceCard?, entry: LibraryEntry, text: UIText, defaults: UserDefaults = .standard) -> Place {
         if entry.withoutNotes {

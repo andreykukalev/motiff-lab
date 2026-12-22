@@ -179,7 +179,10 @@ function dimensions(group) {
         const id = swiftName(name);
         const size = typeof value === "string" ? /^(\d+)x(\d+)$/.exec(value) : null;
         let lines;
-        if (token.$type === "strokeStyle") {
+        if (token.$type === "duration") {
+            // A time the kit's rules state and the tokens lack (the open strip's 3 s), in seconds as `motion`'s are.
+            lines = [`    static let ${id}: TimeInterval = ${seconds(value)}`];
+        } else if (token.$type === "strokeStyle") {
             lines = [`    static let ${id}: [CGFloat] = [${value.dashArray.map(points).join(", ")}]`,
                 `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];
         } else if (typeof value === "object") {

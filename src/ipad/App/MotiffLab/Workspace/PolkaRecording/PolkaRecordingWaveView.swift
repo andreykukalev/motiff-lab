@@ -44,7 +44,7 @@ struct PolkaRecordingWaveView<Over: View>: View {
                 }
             }
             .overlay {
-                PolkaPieceOverFoot {
+                PolkaPieceOverFoot(lift: session.strip.isOpen ? PolkaSize.strip - PolkaSize.stripRest : 0) {
                     // In the middle, as before the notices went to the corner (kit «Лист на пюпитре»).
                     if player.state == .playing, !following { backToPlay.frame(maxWidth: .infinity) }
                     over()
@@ -83,6 +83,10 @@ struct PolkaRecordingWaveView<Over: View>: View {
                                 return frame.maxY > 0 && frame.minY < height
                             } action: { shown in
                                 if shown { seen.insert(row) } else { seen.remove(row) }
+                                // The strip's window: the rows in view as a stretch of the recording.
+                                session.sawRows(seen.min().flatMap { first in
+                                    seen.max().map { rows.range(of: first).lowerBound..<rows.range(of: $0).upperBound }
+                                })
                             }
                             .id(row)
                     }
@@ -99,6 +103,8 @@ struct PolkaRecordingWaveView<Over: View>: View {
                 if following { scroll.scrollTo(rows.row(of: player.heard)) }
             }
             .onChange(of: following) { _, now in if now { scroll.scrollTo(rows.row(of: player.heard)) } }
+            // A touch of the open strip's track: that moment's row comes into view; the cursor stays.
+            .onChange(of: session.wanted) { _, moment in if let moment { scroll.scrollTo(rows.row(of: moment)) } }
             .task(id: Follow(playing: player.state == .playing, rows: rows)) { await follow(rows, scroll) }
         }
     }
@@ -259,6 +265,8 @@ struct PolkaRecordingRow: View {
 
         static let rows = Look(height: PolkaMeasure.waveRowHeight, barStep: PolkaMeasure.waveBarStep, barWidth: PolkaMeasure.waveBarWidth)
         static let close = Look(height: PolkaMeasure.waveCloseHeight, barStep: PolkaMeasure.waveCloseBarStep, barWidth: PolkaMeasure.waveCloseBarWidth)
+        /// The thin line of the whole recording's wave in the strip (R-01; PolkaRecordingStrip).
+        static let strip = Look(height: PolkaSpace.sm, barStep: PolkaMeasure.stripWaveStep, barWidth: PolkaMeasure.stripWaveBar)
 
         /// The segment's tint and the cursor reach past the bars, above and below (B-145: by 12 and by 16).
         var tintHeight: CGFloat { height + PolkaSpace.md * 2 }

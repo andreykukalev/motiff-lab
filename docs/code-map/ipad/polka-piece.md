@@ -22,7 +22,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   switch (`leadBar`, `toggleLeadBar`, beside its one writer), the bar moves that stand for the gestures (`moveEdge`,
   `moveSound`, `chooseSoundBar`, `chooseBar`: a new place as a double tap makes it, `turn`), the probe's ` tick= loop=
   playing= sounds=` (`ScreensProbe.sound`, Debug), the
-  stretch in view for the strip, and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`;
+  stretch in view for the strip, the strip's opening (`strip`, the shared `PolkaStripModel`: the session tells it of the
+  piece opened with own phrases, a jump from the strip, `jump(to:)`, the cursor out of sight, Play and a place chosen), and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`;
   the shelf does not observe the player's position reports).
 - `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл), «Такт до места» (what sounds,
   `whatSounds`/`sounding`, the place with the bar before it, handed to the model as its selection; the place unchanged),
@@ -53,34 +54,39 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceStrip`, `PolkaPieceShelf`; the page told the view for the shape and concert mode; in sight-reading
   only the notes (`bare`). Its dialogs («Что делает касание», «Свой темп»: `Dialog`) are the frame's `over`, so a
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
-- `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it: what is known of the piece
-  beside its title, from the kept models; the materials' button and «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
+- `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, PS-01 and Andrei's answer 7 of
+  21.12: the way back, the title and «Ещё» alone; the notes are the main source, so no source is named here),
+  `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the
-  bars, the notes' size, «Игра с листа», «Сведения о пьесе», «Что делает касание»; one grid, so the choices share a column, a
+  bars, the notes' size, «Игра с листа», «Сведения о пьесе», in a piece with a recording its sources (the shared
+  `PolkaMaterialsList`), «Что делает касание»; one grid, so the choices share a column, a
   rule over every row, in the shared `PolkaMoreButton`), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
   dialog over the screen, the shared `PolkaDialog`, listing `PolkaTouch`, the touches that act in this stage,
   each with B-70's sign (`PolkaSign`) and its words; Space plays and stops, `ScoreController.playPressed`; a later stage adds its cases, and the stylus' modes theirs),
-  `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions, the bars in
+  `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions and the pages
+  in view as their value, the bars in
   view, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
   observes the player and the line's place (the page's report, `ScoreController.headSpots`, and the notes' scroll while
   VoiceOver runs), its value the bar, adjustable a bar at a time),
-  `PolkaPieceOverNotes.swift` (`PolkaPieceNotices`, the light notices over the page's margin under the notes, beside
+  `PolkaPieceOverNotes.swift` (`PolkaPieceNotices`, the light notices over the notes' foot above the strip, B-64, lifted
+  over the strip while it is open, beside
   the place's popover while it is open: the zoom's, the session's (or «Звук загружается», B-14), each two to four words
-  with the rest in its (i); `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceMargin.swift` (the
-  notes' page margin under their view, answer 2 of 18.12: a paper strip always laid out but in sight-reading, under the
-  dialogs' scrim, never over a note; in it «Вернуться к курсору · такт N» whenever the cursor is out of sight, C-07's
-  capsule in a `playhead` frame with its red mark, why the page does not follow beside it while playing, and the page in
-  view with its turn buttons (`PolkaPieceSession.pagesInView`; sight-reading's counter is `sightReadingPages`, D-01's
-  «страница N из M», both from `pagesWords(page:)`); «Ноты крупнее»'s room and the high panel count its height), `PolkaSightReading.swift` (B-27: the cover that turns
+  with the rest in its (i); `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceReading.swift` (the
+  pages in view in words, `pagesInView`, for the open strip and the notes' VoiceOver value; sight-reading's counter is
+  `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27: the cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
-  escape too), `PolkaPieceStrip.swift` (the overview strip, 17.12,
-  C-01…C-08: the whole piece in one line, 48 high, light; at its left the place and what sounds in words, in its middle
-  the track with the place, the bar before it hatched (`PolkaLeadBarStripes`, `lead-bar-stripe`), the window of the stretch in view and the one red cursor, at its
-  right the cursor's bar of the piece's; a touch or a drag scrolls the notes and moves neither the cursor nor the place;
-  VoiceOver «Обзор пьесы», the bars on screen, a screen a step; the stretch in view is read as the pages move and once
+  escape too), `PolkaPieceStrip.swift` (the whole-piece strip, kit «Лист на пюпитре», PS-01…PS-03, in the shared
+  `PolkaStrip` ([polka-shared](polka-shared.md)): thin, `strip-rest`, one canvas with the piece's line to its end, the
+  own phrases as pencil segments with their numbers (`PolkaPieceSession.ownPhrases`), the place as an `edge` line, the
+  stretch in view and the one red cursor; open, `strip`, the same x with the phrases as cells, and over them the line
+  (the place's bars, the cursor's bar), the pages in view with the turn buttons while the pages turn, and «Вернуться к
+  курсору · такт N» while the cursor is out of sight; a touch or a drag of the open track scrolls the notes
+  (`jump(to:)`, to a phrase's start inside one) and moves neither the cursor nor the place;
+  VoiceOver «Карта пьесы и фраз», its value the bars on screen, the place, what sounds, the cursor's bar and the pages,
+  a screen a step; the stretch in view is read as the pages move and once
   they are drawn, `ScoreController.$shown`), `PolkaStripWords.swift` (its words from the bars alone, pure:
-  `PolkaStripWords`, the cursor before, inside or after what sounds), `PolkaPieceShelf.swift` (kit «Лист на пюпитре», PS-01, PS-02, P-01:
+  `PolkaStripWords`: the open strip's `line`, VoiceOver's value `spoken(pages:)`, the cursor before, inside or after what sounds), `PolkaPieceShelf.swift` (kit «Лист на пюпитре», PS-01, PS-02, P-01:
   the light shelf in the kit's `PolkaShelfRows`; on the left the place block only while a place is chosen, which opens
   the place's panel (a popover from it in landscape, not modal); the centre the same in every state: the arrows with
   Play, `PolkaShelfTransport`, «Повтор», the speed; on the right the chips of what is on in the panel, `leadBarShown`
@@ -96,8 +102,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPiecePlaceLine.swift` (the bars and systems from the
   page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top).
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place's block),
-  `ml-place-panel`, `ml-strip` (its value the stretch in view), `ml-panel`, `ml-page` (the page counter), `ml-materials` with its rows `ml-materials-notes`
-  and `ml-materials-recording`.
+  `ml-place-panel`, `ml-strip` (the strip's track; its value begins with the stretch in view), `ml-panel`, `ml-page` (the pages in view,
+  in the open strip only; the notes' value says them always), the sources' rows `ml-materials-notes`
+  and `ml-materials-recording` (in «Ещё» here; in the picker `ml-materials` of the recording's top bar).
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/score.html`
   and `score.css` (the stage-1 marks in the kit's look, every value a `--polka-*` token, the other marks hidden).
 
@@ -112,7 +119,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 
 ## The state it owns
 
-The session: the notice, the stretch in view, whether the sound plays or failed, the resume point's id, «Такт до места»
+The session: the notice, the stretch in view, whether the strip is open and why (`strip`, `PolkaStripModel`), whether the sound plays or failed, the resume point's id, «Такт до места»
 (`leadBar`, never kept: Andrei's answer 4 of 17.12), the zoom shown. `PolkaPieceMaterials`: the piece's recordings and which one is
 shown over the notes. The screen: the open panel (the place's, `Panel.place`, in the frame only in portrait; while it is open the place's
 edges show their handles, `ScoreController.placeHandles`, the page's `input.placeHandles`), its portrait height as chosen (kept
@@ -126,5 +133,5 @@ the ramp `TempoSetting`'s. The place, the sound's position and the pages stay th
 None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume`, `turn` and `half-page` in
 `tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it. Speed: `SpeedUITests.swift`. Tests:
 `tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPieceJoinTests.swift` (the lead bar and the added bar), `PolkaShelfTests.swift` (the shelf's rows, the arrows' rule, the chips, the handles' rule, the bookmark's words), `PolkaStripWordsTests.swift` (the strip's words),
-`PolkaPieceCursorTests.swift` (the one cursor), `PolkaPieceMarginTests.swift` (the margin's room), `PolkaPieceLeavingTests.swift` (the card of the piece left), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
+`PolkaPieceCursorTests.swift` (the one cursor), `PolkaStripOpeningTests.swift` (when the strip is open), `PolkaPieceLeavingTests.swift` (the card of the piece left), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
 (`InputRules.Gestures.kit`), `tests/shared/selection-places.test.mjs` and `selection-place-layer.test.mjs` (the `touch` rule).
