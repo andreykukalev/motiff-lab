@@ -48,9 +48,8 @@ behind them and the pull request reviewer (`governance/roles/pr-reviewer.md`) ch
    piece of state is written in one place, the rest read it or get an event, no second copy kept in sync by hand.
 4. **The right layer and module.** Analysis, notes and rules in music-core; the apps display and route input; shared score
    and roll behaviour once, in `Scripts/score` and `Scripts/roll`, and the selection's rules both use once, in
-   `Scripts/selection`. One responsibility per type and file: a change that adds one to a big file moves it to its own
-   file, and the code map names it. Which module may use which: the `dependencies` check
-   (`governance/quality/README.md`).
+   `Scripts/selection`. Which module may use which: the `dependencies` check (`governance/quality/README.md`). One
+   responsibility per type: rule 12.
 5. **A duplicate** is the same logic in two places, copied or reworded: 10 or more copied lines (jscpd), a second
    implementation of an existing rule (a tick conversion, a hit test, a selection rule, a text format), a helper that
    does what another does. Call the existing one, or move it where both can.
@@ -63,8 +62,25 @@ behind them and the pull request reviewer (`governance/roles/pr-reviewer.md`) ch
 10. **A cleanup pass before the push.** Once the change works, read the whole diff again as a reviewer would
     (`git diff origin/develop...`): duplicates, dead code, broken conventions, abstractions the task does not need,
     anything added that existing code already does. Simplify, then run the checks again.
-11. **The checks are the limit.** Tests and the quality checks (size, complexity, duplicates, suppressions,
-    dependencies) block a merge; they are never loosened to pass.
+11. **The checks are the limit.** Tests and the quality checks (size of functions, files and types, complexity,
+    duplicates, suppressions, dependencies) block a merge; they are never loosened to pass.
+12. **Small types with one responsibility (SOLID; Andrei, 2026-12-22: clean structured code, never layers piled onto a
+    big class).** A type does one thing and its name says what. A change that brings a new responsibility (a piece of
+    state with the code that writes it, a concern of a screen, a kind of request) creates a type that owns it, and the
+    old type holds or calls it through a narrow interface; the code map names it. A big type is never grown by another
+    Swift extension or C# partial part in a file of its own (those are for a protocol conformance, or to split what
+    is already one responsibility), nor kept under a limit by squeezing lines.
+    - Single responsibility: one reason to change per type. A composition root (the app, a screen's session) creates
+      and wires its parts and holds no feature state of its own.
+    - Open for extension: a new kind (a request, a panel, a mark) is a new type behind an existing protocol or table,
+      not one more branch in a central `switch`.
+    - Small interfaces: a protocol is named for what its user needs and holds only that; a view observes only the model
+      it shows.
+    - Dependencies point at contracts: a module reaches another (music-core, the score page, the player, storage)
+      through a typed port, a protocol or a facade request with its contract, not through a big concrete type.
+    - The limits (`governance/quality/README.md`): a type at most 400 code lines over all its files, a class at most 15
+      stored properties, a file 400 lines, a function 80. A type already over them only shrinks: a change that must
+      add to it first moves a responsibility out into a type of its own.
 
 ## Commands
 

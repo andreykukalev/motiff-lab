@@ -1,6 +1,7 @@
 # Code-quality checks
 
-Agents write code to a measurable spec: functions and files stay small and simple, copy-paste is caught (#332), and each module uses only the modules it may
+Agents write code to a measurable spec: functions, files and types stay small and simple, a type stays one type however
+many files it is written in (the `types` check), copy-paste is caught (#332), and each module uses only the modules it may
 (the `dependencies` check, `CLAUDE.md` «Writing code» 4).
 The checks run in the repository, with no external service: locally with one command, in CI in `build-test` on every
 pull request. The thresholds and the switch below are the agents' own rules (decision 6 in `governance/README.md`):
@@ -10,7 +11,7 @@ they change only in a pull request Andrei merges.
 
 ```bash
 node tools/quality/quality.mjs                    # all checks; the CA rules need a quality build (about a minute)
-node tools/quality/quality.mjs --only eslint,jscpd,csharp,swiftlint,suppressions,dependencies   # quick, no build
+node tools/quality/quality.mjs --only eslint,jscpd,csharp,swiftlint,suppressions,dependencies,types   # quick, no build
 node tools/quality/quality.mjs --update-baseline  # after fixing code, or to list a new deviation (then write its why)
 node --test "tools/quality/*.test.mjs"            # the ratchet's own tests
 ```
@@ -23,19 +24,33 @@ job summary, and each new violation is an annotation on its line.
 ## What is checked
 
 The thresholds are kept in one place, [`settings.json`](settings.json): function complexity 15, function 80 lines, file
-600 lines, nesting 4, duplicates from 10 lines. `CodeMetricsConfig.txt` and `src/ipad/.swiftlint.yml` are written from it
+400 lines, a type 400 code lines over all its files, a class 15 stored properties, nesting 4, duplicates from 10 lines
+(file 600 and no type limit until 2026-12-22: files had settled just under 600, and a type grew past every limit by
+extensions in files of its own). `CodeMetricsConfig.txt` and `src/ipad/.swiftlint.yml` are written from it
 (`--write-config`), and the check `config` fails when they differ; ESLint reads it directly.
 
 | Check | Tool | Rules (threshold) |
 | --- | --- | --- |
 | `dotnet` | .NET code-metrics analyzers, every project of `MotiffLab.slnx` | CA1502 cyclomatic complexity (15), CA1505 maintainability index (below 10), CA1506 class coupling (95 types per type, 40 per member) |
-| `csharp` | `tools/quality/csharp-length.cs` (Roslyn syntax) and a line count | method, accessor and local function length (80); `.cs` and `.razor` file length (600) |
-| `eslint` | ESLint with `eslint-plugin-sonarjs`, `src/shared/Scripts` | `sonarjs/cognitive-complexity` (15), `max-lines-per-function` (80), `max-depth` (4), `max-lines` (600) |
-| `swiftlint` | SwiftLint in Docker on Linux, `src/ipad/App` and `tests/ipad` | `cyclomatic_complexity` (15), `function_body_length` (80), `file_length` (600), `type_body_length` (600), `nesting` (4) |
+| `csharp` | `tools/quality/csharp-length.cs` (Roslyn syntax) and a line count | method, accessor and local function length (80); `.cs` and `.razor` file length (400) |
+| `eslint` | ESLint with `eslint-plugin-sonarjs`, `src/shared/Scripts` | `sonarjs/cognitive-complexity` (15), `max-lines-per-function` (80), `max-depth` (4), `max-lines` (400) |
+| `swiftlint` | SwiftLint in Docker on Linux, `src/ipad/App` and `tests/ipad` | `cyclomatic_complexity` (15), `function_body_length` (80), `file_length` (400), `nesting` (4); a type's length is the `types` check's |
 | `jscpd` | jscpd, C#, Razor, TypeScript, Swift and Python (`.jscpd.json`) | duplicated blocks from 10 lines |
 | `suppressions` | `tools/quality/quality.mjs` (a scan of the tracked sources and build files) | each way to hide a violation from the checks above is a violation itself: `eslint-disable` and other ESLint directives (ignored anyway: `noInlineConfig`), `swiftlint:disable`, `jscpd:ignore`, `#pragma warning disable` (bare or naming CA1502/CA1505/CA1506), `SuppressMessage` for them, `dotnet_diagnostic.CA150x` or a Maintainability-wide severity in an `.editorconfig` or `.globalconfig`, `NoWarn` naming them, analyzers turned off |
 | `dependencies` | `tools/quality/dependencies.mjs` | music-core references no project of the solution and no web, cloud or AI package or namespace (`Microsoft.AspNetCore`, `Microsoft.JSInterop`, `Microsoft.Extensions.AI`, `Microsoft.Identity`, `Azure`, `OpenAI`, `System.Net.Http`); every module the iPad's pages (`src/ipad/App/Web/*.js`) load, followed through their imports, exists and lies in a folder `src/ipad/App/project.yml` bundles (CI does not build the iPad app, so such a break would show only on the device); each folder of the shared scripts (`src/shared/Scripts/<folder>`) imports only the folders it may, and every folder there is listed (below); each folder of the iPad app uses only the folders it may (below); each namespace of music-core uses only the layers below its own (below) |
+| `types` | `tools/quality/types.mjs`, the product's Swift (`src/ipad/App/MotiffLab`) and C# (`src/`) | `type-length`: a type's code lines over its declaration and every extension (Swift) or partial part (C#) in any file (400); `type-state`: the stored properties of a class or actor, the owners of state (15) |
 | `config` | `tools/quality/quality.mjs` | the generated configuration matches `settings.json` |
+
+A type is one responsibility however many files it is written in (`CLAUDE.md`, «Writing code» 12; Andrei, 2026-12-22:
+small classes with one responsibility, never layers piled onto a big one). The file limit alone let a type grow by a
+Swift extension or a C# partial part in a file of its own: on 2026-12-22 `ScoreController` was 27 blocks in 26 files,
+1,498 code lines and 62 stored properties, `OpenPiece` 17 partial files and 1,706 code lines, each file under 600 lines.
+`types` adds up every block that declares or extends a type and counts its code lines (not blank, not only a comment)
+and, for a class or actor, its stored properties (`let`, a `var` with a value or observers, a C# field or
+auto-property; not `static`, not computed). A finding `src/ipad/App/MotiffLab/Playback/Player.swift:10 | types
+type-length | Player` names the type and the file named after it. Fix it by moving a responsibility, with the state it
+writes, into a type of its own that the old one holds or that replaces part of it, never by another extension or
+partial part, and never by squeezing lines. What the scan cannot see is written at the top of `types.mjs`.
 
 The shared scripts' folders are bundled one by one into the iPad's pages, and TypeScript lets them import each other
 in a loop. `dependencies` keeps them apart (v1.6 i-15, audit W3.11): an import (a type import too) of a module in
