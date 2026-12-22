@@ -2644,6 +2644,10 @@ Format: id · the case · what the app does · source · tests.
   takes it away and the rest is unmarked again; VoiceOver has «Поставить границу фразы в конце пьесы» at that barline
   while the rest is unmarked · Andrei's answer of 22.12 (brief 4.3.11), as the tool's other stops ·
   `phrase-signs.test.mjs` (`stopIn`), `PolkaPhraseCueTests`
+- `E-phrase-sight-1` · «Игра с листа» starts while the pencil is on · the pencil is put away (sight-reading shows no
+  boundaries, so no touch there may set or take one); the page takes no tap or drag for the tool in concert mode
+  either; back from sight-reading the pencil stays away until it is taken again · review of #1072 (MUST 1), as
+  covering the notes with a recording does (`coverNotes`) · `PolkaPhraseCueTests`, `page-concert.test.mjs`
 - `E-phrase-map-1` · «Фразы» is opened in a piece with no phrases · «Своих фраз нет» and the pencil, which closes the
   panel and turns its lens on; no rows, no count, no foot · kit rule 19, brief 4.3.18 · `PolkaPhraseCueTests` (`rows`)
 - `E-phrase-map-2` · The piece ends with an unmarked rest · it is no row of «Фразы» and cannot be marked · brief
@@ -2666,7 +2670,7 @@ Format: id · the case · what the app does · source · tests.
   (the notice with «Вернуть»), and plays; Play of the one that sounds pauses it; the shelf names what sounds · brief
   4.3.18 («one place chosen and playing from the shelf») · read in the code (`PolkaPieceSession.listen`)
 - `E-compare-5` · The notes cannot be engraved for an excerpt · its room stays empty; the row or the place keeps its
-  words and buttons · degrade without blocking · read in the code (`PolkaEngravedBars`)
+  words and buttons · degrade without blocking · `PolkaExcerptImagesTests` (a start), read in the code (`PolkaEngravedBars`)
 - `E-pencil-hint-1` · A piece with no phrases opens for the first time · «фразы ставят карандашом» under the pencil,
   once: it goes by its × or as the pencil is taken, and is kept as shown the moment it shows, so leaving the piece
   with it open does not bring it back · canvas B-01 · `PolkaPhraseCueTests`

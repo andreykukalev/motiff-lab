@@ -36,7 +36,8 @@ struct PolkaPieceHeader: View {
     var body: some View {
         let text = session.text
         let lens = score.phraseTool
-        PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, titleHidden: lens,
+        let capsule = PolkaPencilCapsule(text: text, canUndo: selection.phraseSteps.canUndo, undo: session.undoPhraseEdit) { pencil(false) }
+        PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, middle: lens ? AnyView(capsule) : nil,
                          back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             Button { pencil(!lens) } label: {
                 PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
@@ -49,11 +50,6 @@ struct PolkaPieceHeader: View {
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open,
                                touches: touches, close: close)
-            }
-        }
-        .overlay {
-            if lens {
-                PolkaPencilCapsule(text: text, canUndo: selection.phraseSteps.canUndo, undo: session.undoPhraseEdit) { pencil(false) }
             }
         }
     }

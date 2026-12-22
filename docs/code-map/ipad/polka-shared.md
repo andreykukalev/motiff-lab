@@ -51,8 +51,13 @@ screen that had it first; a part every app could use and that knows nothing of a
   `bars`, `staff: top` for a row's start, the key shown; `options`, the Reference's layout at its own scales; `engrave`
   in `MusicCore.run`; `page`, the HTML the view loads from `Web/` with `excerpt.css` and `excerpt.js`, the dark theme
   and the bars to frame), `PolkaNotesExcerptView` (a transparent web view that takes no touch and is hidden from
-  VoiceOver, loaded again only when its page changes), `PolkaEngravedBars` (engraves as it comes and sizes itself: a
-  start at its own size cut at `phrase-row-notes`, a place across the width it has).
+  VoiceOver, loaded again only when its page changes; live only for two places side by side), `PolkaEngravedBars` (a
+  place engraved as it comes, across the width it has).
+- `PolkaExcerptImages.swift`: a list's starts in notes as pictures (docs/performance.md): `PolkaExcerptImages`, owned by
+  the screen's session (`PolkaPieceSession.excerpts`), engraves each `Key` (piece, notes' version, bars, key, theme)
+  once in `MusicCore.run`, one at a time, has `PolkaExcerptPainter` (one web view under the window's content) draw it
+  and keeps the image; an older notes' version is forgotten. `PolkaExcerptStart` is the row's `Image`, cut at
+  `phrase-row-notes`. Rule: a row never makes a web view or engraves.
 - `PolkaPlacesCompare.swift`: two places side by side (F-07, B-21; later T-05): `PolkaComparedPlace` (plain values, so
   any screen can fill it), `PlacesCompareAnswer.read` (`places.compare`), `other`, `alone` and `framed` (which bars of
   each place differ, pure), `PolkaPlacesCompare` (each place's hand number, name, bars, Play of `compare-play`, notes

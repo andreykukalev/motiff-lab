@@ -101,7 +101,7 @@ struct PolkaPlacesCompare: View {
                 .help(sounding ? text["polkaPiece.pause"] : place.listen)
                 .accessibilityIdentifier("ml-compare-play")
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                    PolkaEngravedBars(piece: piece, bars: place.bars, start: false,
+                    PolkaEngravedBars(piece: piece, bars: place.bars,
                                       framed: difference?.framed(second: index == 1, from: place.bars.lowerBound) ?? [],
                                       semitones: semitones, dark: dark)
                     if let differs = difference.flatMap({ differs($0, second: index == 1) }) {

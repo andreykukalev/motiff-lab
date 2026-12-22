@@ -4,7 +4,8 @@ import SwiftUI
 /// `surface-3`, «Карандаш», the one tool there is, the phrases' boundary (on: `paper` in an `edge` frame; a touch of
 /// the notes sets a boundary, of a boundary takes it away, a drag moves it), «Отменить», which takes back the last
 /// edit of the phrases, and «Готово», which puts the pencil away. Tools the app has not got are not shown. Each
-/// tool is drawn 44×40 in a touch target of 44.
+/// tool is drawn 44×40 in a touch target of 44. In a narrow window the word «Карандаш» gives way first (its name
+/// stays the capsule's for VoiceOver), so the capsule keeps to the title's room.
 struct PolkaPencilCapsule: View {
     let text: UIText
     let canUndo: Bool
@@ -12,10 +13,23 @@ struct PolkaPencilCapsule: View {
     let done: () -> Void
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            capsule(named: true)
+            capsule(named: false)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(text["polkaPiece.pencil"])
+        .accessibilityIdentifier("ml-pencil-capsule")
+    }
+
+    private func capsule(named: Bool) -> some View {
         HStack(spacing: PolkaSpace.xs) {
-            Text(text["polkaPiece.pencil"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                .padding(.horizontal, PolkaSpace.sm)
-                .accessibilityAddTraits(.isHeader)
+            if named {
+                Text(text["polkaPiece.pencil"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, PolkaSpace.sm)
+                    .accessibilityHidden(true)
+            }
             tool(.phrase, text["polkaPiece.pencil.tool"], hint: text["polkaPiece.pencil.tool.hint"], selected: true) {}
             tool(.undo, text["polkaPiece.pencil.undo"], selected: false, action: undo)
                 .polkaUnavailable(canUndo ? nil : text["polkaPiece.pencil.nothingToUndo"])
@@ -27,8 +41,6 @@ struct PolkaPencilCapsule: View {
         .padding(.horizontal, PolkaSpace.sm)
         .frame(height: PolkaSize.controlCompact)
         .background(PolkaColor.surface3, in: Capsule())
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("ml-pencil-capsule")
     }
 
     private func tool(_ icon: PolkaIconName, _ title: String, hint: String = "", selected: Bool, action: @escaping () -> Void) -> some View {
