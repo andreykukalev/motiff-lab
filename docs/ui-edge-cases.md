@@ -3041,9 +3041,12 @@ listed in the pull request.
   there; nothing else changes · rule 19's missing context, as `Dictation` · none (device check)
 - `E-takes-3` · The place changes, the panel closes, the app leaves the screen or the screen goes while a take is
   recorded · the take stops and is kept at the place it was begun at · brief 4.9.6 · none (device check)
-- `E-takes-4` · The place's edge moved or a bar added after takes were made · the takes still show: a take shows at
-  every place that starts where its own did · the plan's question 7 ·
-  `TakesStoreTests.testATakeShowsAtAnyPlaceThatStartsWhereItsOwnDid`
+- `E-takes-4` · The place's edge moved, a bar added or a phrase's boundary moved after takes were made · no take is
+  deleted or rewritten: a take keeps the stretch it was played at and shows at that stretch and at every place that
+  holds it whole, there under «Внутри …» by its own bars («5–8»); at a place that no longer holds it whole it is not
+  listed · Andrei's answer 1 of 22.12; kit rules 108, «Записи себя» ·
+  `TakesStoreTests.testATakeShowsAtItsStretchAndAtEveryPlaceThatHoldsItWhole`,
+  `PolkaTakeGroupsTests.testATakeKeepsItsBarsWhenThePhrasesBoundaryMoves`
 - `E-takes-5` · One take only · no «Новый и прежний подряд»; it appears with the second · brief 4.9.6 · none (layout)
 - `E-takes-6` · A take and the notes' sound · one sound at a time: a take heard or recorded stops the notes, the
   notes' Play stops a take; «Сравнить со звуком нот» plays the take once, then the place's notes from its start ·
@@ -3093,11 +3096,16 @@ C-03…C-07, F-04, F-07.
 
 Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыканта как опора»; the audit `product/v20/pupitr/rule19-audit.md`.
 
-- `E-rule19-1` · «Новый и прежний подряд» where the place's list holds takes of another stretch that starts at the same
-  tick (a part of the phrase, the phrase before it grew) · the two are the newest takes whose start and end are the
-  place's; with fewer than two of them the row is not shown; the list itself is unchanged (how it lists them is
-  Andrei's question 1) · brief 4.9.6, «прежний дубль той же фразы» ·
-  `TakesStoreTests.testNewAndPreviousAreTheNewestTwoTakesOfThePlacesOwnStretch`
+- `E-rule19-1` · «Новый и прежний подряд» where the place's list holds takes of other stretches (a part of the phrase,
+  bars inside it) · the two are the newest takes whose start and end are the place's; with fewer than two of them the
+  row is not shown; the others are listed under «Внутри фразы 2», each captioned «Часть 2а» or «5–6», the newest
+  first · brief 4.9.6, «прежний дубль той же фразы»; Andrei's answer 1 of 22.12, kit rules 108 ·
+  `TakesStoreTests.testNewAndPreviousAreTheNewestTwoTakesOfThePlacesOwnStretch`,
+  `PolkaTakeGroupsTests.testThePlacesOwnTakesComeFirstThenThoseInsideItEachNewestFirst`
+- `E-rule19-6` · A place with takes only inside it (none of its own) · no heading of its own and no «Новый и прежний
+  подряд»; «Внутри …» alone, at a place that is no own phrase or part by its bars, «Внутри 5–8» (VoiceOver: «Внутри
+  места, такты 5–8») · kit rules 108 name only «Внутри фразы 2»: the same words with the place's name ·
+  device check
 - `E-rule19-2` · «Записать себя» opened with no place · the line «Место не выбрано» with its button stands where the
   record card does; the card comes with the place · kit «Недоступное»: an action that gives nothing is not shown ·
   `PolkaMissingUITests` (the same line in «Инструменты»)

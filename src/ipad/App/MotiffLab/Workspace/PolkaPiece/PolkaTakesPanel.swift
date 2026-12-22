@@ -3,8 +3,10 @@ import SwiftUI
 /// «Записать себя» (canvas O-03, B-20; brief 4.9.6; kit rules, «Самозапись (O-03)»): the record button for the chosen
 /// place, then that place's takes, the newest first, each with its Play, when it was recorded, how long it is, its wave
 /// and «Ещё» (compare with the notes' sound, delete); with two takes or more of the place's own stretch, «Новый и
-/// прежний подряд» above them. At its foot the lock, a button that shows where the takes are kept («у фразы 2» at an
-/// own phrase) and that the app does not rate or compare them. No score, no count, no praise (rule 19). With no place
+/// прежний подряд» above them; under «Внутри фразы 2» the takes of the stretches that lie whole inside the place, the
+/// newest first, each captioned with its stretch («Часть 2а», «5–6»; Andrei's answer 1 of 22.12, kit rules 108). At
+/// its foot the lock, a button that shows where the takes are kept («у фразы 2» at an own phrase) and that the app
+/// does not rate or compare them. No score, no count, no praise (rule 19). With no place
 /// the panel says so with the way to choose one (PolkaNoPlaceLine) in the record card's place. While a take is
 /// recorded the button stops it and the card shows the time; a microphone that is not allowed says so with the way
 /// to Settings right there.
@@ -145,25 +147,44 @@ struct PolkaTakesPanel: View {
     // MARK: - The takes
 
     @ViewBuilder private var list: some View {
-        HStack(spacing: PolkaSpace.sm) {
-            Text(selection.selection.flatMap { session.placeName($0) } ?? text["polkaPiece.takes.heading"])
-                .polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-            PolkaRule()
+        let groups = takes.groups
+        if !groups.own.isEmpty {
+            heading(selection.selection.flatMap { session.placeName($0) } ?? text["polkaPiece.takes.heading"], spoken: nil)
         }
-        .padding(.top, PolkaSpace.xs)
         if takes.newAndPrevious != nil {
             PolkaMoreItem(title: text["polkaPiece.takes.both"], sign: .icon(.swap), close: {}, action: takes.playNewAndPrevious)
                 .polkaUnavailable(takes.recording ? text["polkaPiece.takes.recording"] : nil)
                 .modifier(PolkaTakeCard())
                 .accessibilityIdentifier("ml-takes-both")
         }
-        ForEach(takes.takes) { take in
-            PolkaTakeRow(take: take, wave: takes.waves[take.id], playing: takes.playing == take.id,
-                         waits: takes.recording ? text["polkaPiece.takes.recording"] : nil, text: text,
-                         play: { takes.play(take) }, compare: { takes.compare(take) }, remove: { takes.remove(take) },
-                         hearClick: { takes.hearClick($0, of: take) })
+        ForEach(groups.own) { row($0, stretch: nil) }
+        if !groups.inside.isEmpty, let chosen = selection.selection {
+            heading(ownWords("polkaPiece.takes.inside") ?? text.format("polkaPiece.takes.inside", session.placeWords.bars(chosen.firstBar, chosen.lastBar)),
+                    spoken: ownWords("polkaPiece.takes.inside") == nil
+                        ? text.format("polkaPiece.takes.inside.spoken", session.placeWords.spoken(chosen.firstBar, chosen.lastBar)) : nil)
+                .accessibilityIdentifier("ml-takes-inside")
+            ForEach(groups.inside) { take in
+                row(take, stretch: PolkaTakes.stretch(of: take, phrases: selection.phrases, beats: session.player.barBeats, text))
+            }
         }
+    }
+
+    /// A group's heading over its takes: «Фраза 2», «Внутри фразы 2»; `spoken` where VoiceOver says bars in words.
+    private func heading(_ words: String, spoken: String?) -> some View {
+        HStack(spacing: PolkaSpace.sm) {
+            Text(words).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                .accessibilityLabel(spoken ?? words)
+                .accessibilityAddTraits(.isHeader)
+            PolkaRule()
+        }
+        .padding(.top, PolkaSpace.xs)
+    }
+
+    private func row(_ take: Take, stretch: (shown: String, spoken: String)?) -> some View {
+        PolkaTakeRow(take: take, stretch: stretch, wave: takes.waves[take.id], playing: takes.playing == take.id,
+                     waits: takes.recording ? text["polkaPiece.takes.recording"] : nil, text: text,
+                     play: { takes.play(take) }, compare: { takes.compare(take) }, remove: { takes.remove(take) },
+                     hearClick: { takes.hearClick($0, of: take) })
     }
 
     /// The lock at the panel's foot (O-03): a touch shows where the takes are kept, at an own phrase or part by its
@@ -204,9 +225,12 @@ private struct PolkaTakeCard: ViewModifier {
 }
 
 /// A take's row (O-03): Play in a ring of 44, when it was recorded over how long it is (and «с метрономом» for a take
-/// recorded with it, B-48), its wave, and «Ещё».
+/// recorded with it, B-48), its wave, and «Ещё». A take listed under «Внутри фразы 2» says its own stretch after its
+/// length («0:06 · 5–6», «0:06 · с метрономом · Часть 2а»).
 private struct PolkaTakeRow: View {
     let take: Take
+    /// The take's stretch where it is not the chosen place's: on the screen and for VoiceOver.
+    let stretch: (shown: String, spoken: String)?
     let wave: RecordingWave?
     let playing: Bool
     /// Why the take cannot be heard now (a take is being recorded).
@@ -234,13 +258,17 @@ private struct PolkaTakeRow: View {
             .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
             .polkaUnavailable(waits)
             .accessibilityLabel(text.format(playing ? "polkaPiece.takes.pause" : "polkaPiece.takes.listen", when))
-            .accessibilityValue(length)
+            .accessibilityValue([stretch?.spoken, length].compactMap { $0 }.joined(separator: ", "))
             .help(text.format(playing ? "polkaPiece.takes.pause" : "polkaPiece.takes.listen", when))
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(when).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(length).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                (Text(stretch == nil ? length : length + " · ").foregroundStyle(PolkaColor.textMuted)
+                    + Text(stretch?.shown ?? "").foregroundStyle(PolkaColor.ink))
+                    .polkaText(PolkaType.caption)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(minWidth: PolkaMeasure.takeNameColumn, alignment: .leading)
             .accessibilityHidden(true)

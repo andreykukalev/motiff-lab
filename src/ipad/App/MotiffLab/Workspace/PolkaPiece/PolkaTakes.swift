@@ -4,8 +4,9 @@ import SwiftUI
 /// «Записать себя» on the piece screen (2.0 stage 3; brief 4.9.6; kit rules, «Самозапись (O-03)»; canvas O-03, B-20):
 /// the musician's takes of the chosen place, each recorded with the iPad's microphone (`TakeRecorder`), kept on this
 /// iPad only (`TakesStore`) and heard again with the recording's own player (`RecordingPlayer`, a take played once).
-/// A take belongs to the place it was begun at and shows at every place that starts there; the new one and the one
-/// before it of the place's own stretch are heard one after the other; a take can be compared with the notes' sound (the take, then the place).
+/// A take belongs to the stretch it was begun at and shows there and at every place that holds that stretch whole; the
+/// new one and the one before it of the place's own stretch are heard one after the other; a take can be compared with
+/// the notes' sound (the take, then the place).
 /// One sound at a time: a take stops the notes' sound, the notes' Play stops a take. Nothing is rated, counted or
 /// compared by the app, and nothing here writes the piece's file. A take begun while the metronome clicks keeps what
 /// it clicked (`TakeClick`), and with «Слышать щелчок» on, the click sounds again with the take (`TakeClicks`).
@@ -24,7 +25,7 @@ final class PolkaTakes: ObservableObject {
         case unreadable
     }
 
-    /// The takes of the chosen place, the newest first.
+    /// The takes of the chosen place and of the stretches inside it, the newest first.
     @Published private(set) var takes: [Take] = []
     /// When the take being recorded began; nil while none is.
     @Published private(set) var recordingSince: Date?
@@ -83,12 +84,36 @@ final class PolkaTakes: ObservableObject {
         Self.newAndPrevious(of: takes, at: place)
     }
 
-    /// The newest two of `takes` (the newest first) that were played at exactly `place`, its start and its end (brief
-    /// 4.9.6: «прежний дубль той же фразы»): a take of another stretch that starts where the place does is listed with
-    /// the place's but never heard as one of the two (E-rule19-1). Nil with fewer than two.
+    /// The takes as the panel lists them: the place's own, then those of the stretches inside it.
+    var groups: (own: [Take], inside: [Take]) {
+        Self.groups(of: takes, at: place)
+    }
+
+    /// `takes` in the panel's two groups, each in the order given (the newest first): those played at exactly `place`,
+    /// its start and its end, and those of any other stretch, which lie inside it (Andrei's answer 1 of 22.12).
+    nonisolated static func groups(of takes: [Take], at place: Range<Int>?) -> (own: [Take], inside: [Take]) {
+        let own = takes.filter { $0.onset == place?.lowerBound && $0.end == place?.upperBound }
+        return (own, takes.filter { taken in !own.contains { $0.id == taken.id } })
+    }
+
+    /// The newest two of `takes` (the newest first) that were played at exactly `place` (brief 4.9.6: «прежний дубль
+    /// той же фразы»; kit rules 108: «подряд играют только записи одного и того же места»): a take of a stretch inside
+    /// the place is listed under it but never heard as one of the two (E-rule19-1). Nil with fewer than two.
     nonisolated static func newAndPrevious(of takes: [Take], at place: Range<Int>?) -> [Take]? {
-        let same = takes.filter { $0.onset == place?.lowerBound && $0.end == place?.upperBound }
+        let same = groups(of: takes, at: place).own
         return same.count > 1 ? Array(same.prefix(2)) : nil
+    }
+
+    /// What a take of a stretch inside the place is captioned with beside its length (O-03; kit rules 108): the own
+    /// phrase or part its stretch is exactly, «Часть 2а», else its bars, «5–6» (`spoken`: in words). The stretch is the
+    /// take's own, as it was played: a phrase boundary moved later changes no take. Nil while the beats are not read.
+    nonisolated static func stretch(of take: Take, phrases: PiecePhrases?, beats: BarBeats, _ text: UIText) -> (shown: String, spoken: String)? {
+        let span = Double(take.onset)..<Double(take.end)
+        guard let ends = beats.ends(span) else { return nil }
+        let bars = ends.first.bar...max(ends.last.bar, ends.first.bar)
+        let own = phrases?.place(selected: span)
+        let shown = PlaceName.of(own, bars: bars, pickupBeat: beats.pickupBeat, titled: false, text).name
+        return (shown, own?.kind(text) ?? barsText(bars.lowerBound, bars.upperBound, text))
     }
 
     /// When a take was recorded, as its row names it: «Сегодня, 00:41», «Вчера, 21:15», «19 дек., 22:10».
@@ -290,14 +315,15 @@ final class PolkaTakes: ObservableObject {
         Task { await read() }
     }
 
-    /// The takes of the chosen place, read off the main thread, and the waves of those not read yet.
+    /// The takes of the chosen place and of the stretches inside it, read off the main thread, and the waves of those
+    /// not read yet.
     private func read() async {
         guard let piece, let place else {
             takes = []
             return
         }
         let store = store
-        let found = await Task.detached(priority: .userInitiated) { store.takes(of: piece, at: place.lowerBound) }.value
+        let found = await Task.detached(priority: .userInitiated) { store.takes(of: piece, within: place) }.value
         guard place == self.place else { return }
         takes = found
         waves = waves.filter { wave in found.contains { $0.id == wave.key } }
