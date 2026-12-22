@@ -2,8 +2,8 @@ import SwiftUI
 import WebKit
 
 /// The starts of places in notes as pictures (docs/performance.md; review of #1076, MUST 2): a start is engraved once
-/// (music-core and Verovio on the core thread, `MusicCore.run`), drawn once by the one web view kept out of sight
-/// (PolkaExcerptPainter) and kept as an image, so a row of a list is an `Image`: scrolling makes no web view and
+/// (music-core and Verovio on the core thread, `MusicCore.run`), drawn once by the one web view that is never on the
+/// screen (PolkaExcerptPainter) and kept as an image, so a row of a list is an `Image`: scrolling makes no web view and
 /// engraves nothing again. One start is made at a time, so a touch that needs music-core waits behind one small
 /// engraving at most. Owned by the screen that lists the places (the piece's session); the pictures go with it.
 @MainActor
@@ -79,9 +79,9 @@ final class PolkaExcerptImages {
 }
 
 /// The one web view that draws excerpts for their pictures: the page a live excerpt shows (`PolkaNotesExcerpt.page`),
-/// loaded at the music's own size and asked of WebKit as an image with nothing under the notes. It stands in the
-/// app's window under everything (WebKit paints a view only in a window), takes no touch and is hidden from
-/// VoiceOver. One picture at a time (PolkaExcerptImages asks so).
+/// which draws its notes on a canvas at the music's own size, in the kit's ink with nothing under them, and gives the
+/// picture back (Scripts/score/excerpt.ts `picture`). The view is never on the screen: nothing waits for WebKit to
+/// paint. One picture at a time (PolkaExcerptImages asks so).
 @MainActor
 final class PolkaExcerptPainter: NSObject, WKNavigationDelegate {
     private let view: WKWebView
@@ -97,23 +97,19 @@ final class PolkaExcerptPainter: NSObject, WKNavigationDelegate {
     /// `excerpt` as a picture at its own size in points, in the theme; nil where WebKit could not load or draw it.
     func picture(of excerpt: PolkaNotesExcerpt, dark: Bool) async -> UIImage? {
         view.frame = CGRect(x: 0, y: 0, width: excerpt.width, height: excerpt.height)
-        if view.window == nil {
-            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-            (windows.first(where: \.isKeyWindow) ?? windows.first)?.insertSubview(view, at: 0)
-        }
         let page = excerpt.page(framed: [], dark: dark)
         let shown = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
             loaded = continuation
             view.loadHTMLString(page, baseURL: BundleSchemeHandler.url("Web/"))
         }
         guard shown else { return nil }
-        let configuration = WKSnapshotConfiguration()
-        configuration.rect = view.bounds
-        // In a window WebKit waits for the page's first frame; out of one (no scene yet) no frame comes to wait for.
-        configuration.afterScreenUpdates = view.window != nil
-        return await withCheckedContinuation { (continuation: CheckedContinuation<UIImage?, Never>) in
-            view.takeSnapshot(with: configuration) { image, _ in continuation.resume(returning: image) }
-        }
+        let scale = max(1, UITraitCollection.current.displayScale)
+        let drawn = try? await view.callAsyncJavaScript(
+            "return await excerptPicture(width, height, scale)",
+            arguments: ["width": excerpt.width, "height": excerpt.height, "scale": Double(scale)], contentWorld: .page)
+        guard let url = drawn as? String, let comma = url.firstIndex(of: ","),
+              let png = Data(base64Encoded: String(url[url.index(after: comma)...])) else { return nil }
+        return UIImage(data: png, scale: scale)
     }
 
     private func tell(_ shown: Bool) {
