@@ -18,6 +18,8 @@ final class PolkaPieceSession: ObservableObject {
     let strip = PolkaStripModel()
     /// The piece's labels of приёмы, the walk along a label and a sign's menu (PolkaPieceLabels.swift).
     let labels: PolkaPieceLabelsModel
+    /// The starts of the phrases in notes as pictures, for the rows of «Фразы» (PolkaExcerptImages): made once each.
+    let excerpts = PolkaExcerptImages()
     @Published private(set) var notice: PolkaSessionNotice?
     /// The piece's stretch in view, in ticks, and the piece's end, for the strip; nil before the pages are drawn.
     @Published private(set) var inView: Range<Double>?
@@ -289,7 +291,13 @@ final class PolkaPieceSession: ObservableObject {
     /// «Вернуть»: the place before comes back, and after a new place the cursor where it stood, playing on if it
     /// played (the lead's decision of 17.12).
     func bringBack() {
-        returning = score.selectionModel.steps.canUndo ? notice?.cursor : nil
+        bringPlaceBack(cursor: notice?.cursor)
+    }
+
+    /// The place before comes back, and the cursor to `cursor`, where it stood (the notice's, or the one a label's
+    /// walk kept for the strip's «Вернуть прежнее»). Changes the place, the cursor and the notice.
+    func bringPlaceBack(cursor: Double?) {
+        returning = score.selectionModel.steps.canUndo ? cursor : nil
         notice = nil
         score.undoSelection()
     }

@@ -72,9 +72,9 @@ struct PolkaNotesExcerpt: Equatable, Sendable {
     }
 }
 
-/// An excerpt as a picture: a web view of its own page, with nothing under the notes, that takes no touch and is
-/// hidden from VoiceOver (the row or the place it stands in says what it shows). Drawn again only when the excerpt,
-/// the framed bars or the theme change.
+/// An excerpt live: a web view of its own page, with nothing under the notes, that takes no touch and is hidden from
+/// VoiceOver (the place it stands in says what it shows). Drawn again only when the excerpt, the framed bars or the
+/// theme change. Only for the two places side by side: a list's rows show pictures (PolkaExcerptImages).
 struct PolkaNotesExcerptView: UIViewRepresentable {
     let excerpt: PolkaNotesExcerpt
     var framed: [Int] = []
@@ -83,6 +83,11 @@ struct PolkaNotesExcerptView: UIViewRepresentable {
     func makeCoordinator() -> Shown { Shown() }
 
     func makeUIView(context: Context) -> WKWebView {
+        Self.webView()
+    }
+
+    /// A web view for an excerpt's page: clear, still, taking no touch, hidden from VoiceOver.
+    static func webView() -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
         let view = WKWebView(frame: .zero, configuration: configuration)
@@ -109,14 +114,11 @@ struct PolkaNotesExcerptView: UIViewRepresentable {
     }
 }
 
-/// The bars of an open piece engraved as the view comes, and shown at the size its layout gives: a row's start at its
-/// own size, cut at `PolkaMeasure.phraseRowNotes`; a place across the width the view has. Until it is engraved, and
-/// where it cannot be, its room stays empty (a start's) or is not taken (a place's).
+/// The bars of an open piece engraved as the view comes, a place beside another across the width the view has. Until
+/// it is engraved, and where it cannot be, its room is not taken.
 struct PolkaEngravedBars: View {
     let piece: Int32
     let bars: ClosedRange<Int>
-    /// True for a row's start, false for a place across the view's width.
-    let start: Bool
     var framed: [Int] = []
     let semitones: Int
     let dark: Bool
@@ -124,23 +126,18 @@ struct PolkaEngravedBars: View {
     @State private var room: CGFloat = 0
 
     var body: some View {
-        Group {
-            if start {
-                shown(width: excerpt?.width).frame(width: PolkaMeasure.phraseRowNotes, alignment: .leading).clipped()
-            } else {
-                shown(width: excerpt == nil ? nil : Double(room)).frame(maxWidth: .infinity, alignment: .leading)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
-            }
-        }
-        .task(id: Asked(bars: bars, semitones: semitones, width: start ? 0 : room)) { await engrave() }
+        shown
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
+            .task(id: Asked(bars: bars, semitones: semitones, width: room)) { await engrave() }
     }
 
-    @ViewBuilder private func shown(width: Double?) -> some View {
-        if let excerpt, let width, width > 0 {
+    @ViewBuilder private var shown: some View {
+        if let excerpt, room > 0 {
             PolkaNotesExcerptView(excerpt: excerpt, framed: framed, dark: dark)
-                .frame(width: width, height: excerpt.height(at: width))
+                .frame(width: room, height: excerpt.height(at: Double(room)))
         } else {
-            Color.clear.frame(height: start ? PolkaSize.touchMin : 0)
+            Color.clear.frame(height: 0)
         }
     }
 
@@ -151,9 +148,9 @@ struct PolkaEngravedBars: View {
     }
 
     private func engrave() async {
-        guard start || room > 0 else { return }
+        guard room > 0 else { return }
         let piece = self.piece, bars = self.bars, semitones = self.semitones
-        let layout: PolkaNotesExcerpt.Layout = start ? .start : .across(width: Double(room))
+        let layout = PolkaNotesExcerpt.Layout.across(width: Double(room))
         let engraved = await MusicCore.run { PolkaNotesExcerpt.engrave(piece: piece, bars: bars, layout: layout, semitones: semitones) }
         guard !Task.isCancelled else { return }
         excerpt = engraved

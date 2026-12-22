@@ -214,7 +214,8 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 /* The sign of a place's labels of приёмы (kit «Полка», «Метки приёмов»; canvas T-01, T-02; page-labels.ts): the kit's tag
    and the musician's words by hand, in pencil, no frame and no fill; its touch target is a button of its own. */
 .label-sign { position: absolute; z-index: 1; display: inline-flex; align-items: center; gap: var(--polka-measure-label-sign-gap); color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); font-size: var(--polka-measure-label-sign); white-space: nowrap; pointer-events: none; }
-.label-sign svg { flex: none; width: var(--polka-measure-label-sign-icon); height: var(--polka-measure-label-sign-icon); }
+/* The kit's icon mtag before the words, in the sign's colour: the kit's own drawing (polka-tokens.css, generated from design/polka/icons). */
+.label-sign::before { content: ""; flex: none; width: var(--polka-measure-label-sign-icon); height: var(--polka-measure-label-sign-icon); background: currentColor; -webkit-mask: var(--polka-icon-mtag) center / contain no-repeat; mask: var(--polka-icon-mtag) center / contain no-repeat; }
 button.label-mark { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 button.phrase-mark { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 /* «Разделить здесь»: where the part's boundary would stand, dashed; and a dragged boundary's new place with its words. */

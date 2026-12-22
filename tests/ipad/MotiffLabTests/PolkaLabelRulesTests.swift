@@ -125,6 +125,31 @@ final class PolkaLabelRulesTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(high.y, 0, "never over the room's top")
     }
 
+    // MARK: - VoiceOver
+
+    /// A labelled place in view is an element of its own over the bar it starts in, past the targets a phrase's
+    /// number and a part's letter take there and past the places before it in that bar; a place out of view has
+    /// none. Its named actions are the menu's: «Все места «…»» where the list can open, and «Снять метку».
+    func testALabelledPlaceIsAnElementWithItsMenusActions() throws {
+        func place(_ onset: Int, _ end: Int, _ names: [String]) -> String {
+            let labels = names.map { #"{"name": "\#($0)", "at": "2026-12-14T09:00:00Z"}"# }.joined(separator: ", ")
+            return #"{"onset": \#(onset), "end": \#(end), "firstBar": null, "lastBar": null, "name": null, "labels": [\#(labels)], "draft": false}"#
+        }
+        let answer = #"{"places": [\#(place(1920, 3840, ["сексты", "трель"])), \#(place(1920, 5760, ["сексты"])), \#(place(9600, 11520, ["трель"]))], "state": []}"#
+        let read = try XCTUnwrap(PieceLabelsAnswer.read(answer, of: "labels")).labels
+        let bar = PolkaPieceNotes.SpokenBar(id: 1920, number: 2, frame: CGRect(x: 200, y: 300, width: 180, height: 120))
+        let spoken = PolkaPieceLabelElements.spoken(read.places, bar: { $0 >= 1920 && $0 < 3840 ? bar : nil }, side: 44)
+        XCTAssertEqual(spoken.map(\.frame), [CGRect(x: 288, y: 256, width: 44, height: 44), CGRect(x: 332, y: 256, width: 44, height: 44)])
+        XCTAssertEqual(spoken.map(\.place.names), [["сексты", "трель"], ["сексты"]], "the place out of view has no element")
+
+        let russian = UIText(language: "ru")
+        let several = PolkaPieceLabelElements.actions(["сексты", "трель"], lists: true, russian)
+        XCTAssertEqual(several.map(\.title), ["Все места «сексты»", "Все места «трель»", "Снять метку «сексты»", "Снять метку «трель»"])
+        XCTAssertEqual(several.map(\.action), [.all("сексты"), .all("трель"), .remove("сексты"), .remove("трель")])
+        let one = PolkaPieceLabelElements.actions(["сексты"], lists: false, russian)
+        XCTAssertEqual(one.map(\.title), ["Снять метку с этого места"], "with no way to the library's list, only what the screen can do")
+    }
+
     // MARK: - Walking a label
 
     /// The walk holds only while the screen's place is exactly the walk's place: then the strip offers the walk's

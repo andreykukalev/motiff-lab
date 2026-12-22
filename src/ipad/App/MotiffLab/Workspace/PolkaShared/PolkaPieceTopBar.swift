@@ -4,7 +4,8 @@ import SwiftUI
 /// R-01; `topbar` high): the way back as an icon, named for VoiceOver and a pointer; the piece's title in `title-page`
 /// in the middle of the room between the back button and the controls, on `paper` over a `hair` line; and the controls
 /// at its end (`trailing`: «Ещё», on the notes the pencil before it, on a recording of a piece with notes the source).
-/// While the pencil's lens is on, its capsule stands in the title's place (`titleHidden`; the screen lays it over). Nothing else of the piece stands here: its composer, key, metre and tempo are in «Сведения о
+/// While the pencil's lens is on, its capsule stands in the title's place (`middle`), in the room between the back
+/// button and the controls and never over them. Nothing else of the piece stands here: its composer, key, metre and tempo are in «Сведения о
 /// пьесе» (Andrei's answer 7 of 21.12). A title longer than its room is cut, the title alone and never a control's
 /// name, whole for VoiceOver and a pointer (E-pupitr-top-1). A recording's screen says so before the title (`badge`,
 /// «Запись» in `paper` on an `ink` plate, as the kit's current letter of the index, so the dark theme turns it light on
@@ -12,8 +13,8 @@ import SwiftUI
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     var badge: String?
-    /// The title gives its place to what the screen lays over the bar's middle (the pencil's capsule).
-    var titleHidden = false
+    /// What stands in the title's place instead of it (the pencil's capsule), in the title's room alone.
+    var middle: AnyView?
     let back: PolkaAction
     @ViewBuilder let trailing: Trailing
 
@@ -40,8 +41,9 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             .help(title)
-            .opacity(titleHidden ? 0 : 1)
-            .accessibilityHidden(titleHidden)
+            .opacity(middle == nil ? 1 : 0)
+            .accessibilityHidden(middle != nil)
+            .overlay { middle }
             trailing
         }
         .foregroundStyle(PolkaColor.ink)

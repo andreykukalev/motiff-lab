@@ -1,19 +1,15 @@
 // The signs of the labels of приёмы on the iPad's score page (kit «Полка», «Метки приёмов»; canvas T-01, T-02; brief
 // 4.11.10), drawn over the pages, never by engraving them again: above the start of each labelled place the kit's tag
 // icon and the musician's words by hand, in pencil (Scripts/score/label-signs.ts places them clear of what is printed
-// and of the phrases' signs). A tap on a sign names its place to Swift with where the sign is (page-taps.ts posts
+// and of the phrases' signs, their targets clear of the phrases' targets). A tap on a sign names its place to Swift with where the sign is (page-taps.ts posts
 // `labelMark`), in a touch target of its own that the place layer leaves alone. The words («перелёт левой · сексты
 // +1») and what a screen reader says are Swift's. Nothing here changes the selection or the labels.
 import type { Rect } from "../page-reader.js";
 import type { PageCommands, PageLabelMark } from "../page-contract.js";
 import { type LabelSizes, placeLabel } from "../label-signs.js";
 import { token } from "../../layout/tokens.js";
-import { phraseSignBoxes, printedOn, startAnchor } from "./page-phrases.js";
+import { phraseSignBoxes, phraseTargetBoxes, printedOn, startAnchor } from "./page-phrases.js";
 import { state } from "./page-state.js";
-
-/** The kit's icon `mtag` (design/polka/icons/mtag.svg), drawn in the sign's colour. */
-const TAG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/></svg>';
 
 /** Everything this module draws on the page. */
 const DRAWN = "body > .label-sign, body > button.label-mark";
@@ -38,7 +34,12 @@ function sizes(): LabelSizes {
     };
 }
 
-/** Draws the signs again where the places are now (the page laid out, the phrases' signs drawn again). */
+/**
+ * Draws the signs again where the places are now (the page laid out, the phrases' signs drawn again). In three passes,
+ * so the page is laid out once for all the signs (docs/performance.md): every sign is made, then all are measured with
+ * what is printed and written round them, then each is placed and gets its touch target. The kit's tag icon before
+ * the words is the stylesheet's (Web/score.css, `--polka-icon-mtag`).
+ */
 export function placeLabels(): void {
     for (const old of document.querySelectorAll(DRAWN)) {
         old.remove();
@@ -47,29 +48,33 @@ export function placeLabels(): void {
     if (geometry === null) {
         return;
     }
-    const measures = sizes();
-    const printed = new Map<number, Rect[]>();
-    // What a sign keeps clear of beside the printed marks: the phrases' signs and the signs drawn before it.
-    const written = phraseSignBoxes();
-    for (const label of labels) {
+    const made = labels.flatMap((label) => {
         const start = startAnchor(geometry, label.onset);
         if (start === null) {
-            continue;
+            return [];
         }
         const sign = document.createElement("span");
         sign.className = "label-sign";
         sign.setAttribute("aria-hidden", "true");
-        sign.innerHTML = TAG;
-        const words = document.createElement("span");
-        words.textContent = label.text;
-        sign.append(words);
+        sign.textContent = label.text;
         document.body.append(sign);
+        return [{ label, start, sign }];
+    });
+    const measures = sizes();
+    const printed = new Map<number, Rect[]>();
+    // What a sign keeps clear of beside the printed marks: the phrases' signs and the signs placed before it; and
+    // its target of the phrases' targets and of the targets before it.
+    const written = phraseSignBoxes();
+    const targets = phraseTargetBoxes();
+    const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, printed: printedOn(each.start.bar, printed) }));
+    for (const { label, start, sign, width, height, printed: marks } of measured) {
         const system = geometry.bars.filter((bar) => bar.system === start.system);
         const limit = Math.max(start.limit, ...system.map((bar) => bar.right));
-        const placed = placeLabel({ x: start.x, staffTop: start.staffTop, limit }, sign.offsetWidth, sign.offsetHeight, [...printedOn(start.bar, printed), ...written], measures);
+        const placed = placeLabel({ x: start.x, staffTop: start.staffTop, limit }, width, height, [...marks, ...written], measures, targets);
         sign.style.left = `${placed.left}px`;
         sign.style.top = `${placed.top}px`;
-        written.push({ left: placed.left, top: placed.top, right: placed.left + sign.offsetWidth, bottom: placed.top + sign.offsetHeight });
+        written.push({ left: placed.left, top: placed.top, right: placed.left + width, bottom: placed.top + height });
+        targets.push(placed.target);
         const button = document.createElement("button");
         button.type = "button";
         button.className = "label-mark";

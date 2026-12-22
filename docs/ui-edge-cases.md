@@ -2644,6 +2644,10 @@ Format: id · the case · what the app does · source · tests.
   takes it away and the rest is unmarked again; VoiceOver has «Поставить границу фразы в конце пьесы» at that barline
   while the rest is unmarked · Andrei's answer of 22.12 (brief 4.3.11), as the tool's other stops ·
   `phrase-signs.test.mjs` (`stopIn`), `PolkaPhraseCueTests`
+- `E-phrase-sight-1` · «Игра с листа» starts while the pencil is on · the pencil is put away (sight-reading shows no
+  boundaries, so no touch there may set or take one); the page takes no tap or drag for the tool in concert mode
+  either; back from sight-reading the pencil stays away until it is taken again · review of #1072 (MUST 1), as
+  covering the notes with a recording does (`coverNotes`) · `PolkaPhraseCueTests`, `page-concert.test.mjs`
 - `E-phrase-map-1` · «Фразы» is opened in a piece with no phrases · «Своих фраз нет» and the pencil, which closes the
   panel and turns its lens on; no rows, no count, no foot · kit rule 19, brief 4.3.18 · `PolkaPhraseCueTests` (`rows`)
 - `E-phrase-map-2` · The piece ends with an unmarked rest · it is no row of «Фразы» and cannot be marked · brief
@@ -2666,7 +2670,7 @@ Format: id · the case · what the app does · source · tests.
   (the notice with «Вернуть»), and plays; Play of the one that sounds pauses it; the shelf names what sounds · brief
   4.3.18 («one place chosen and playing from the shelf») · read in the code (`PolkaPieceSession.listen`)
 - `E-compare-5` · The notes cannot be engraved for an excerpt · its room stays empty; the row or the place keeps its
-  words and buttons · degrade without blocking · read in the code (`PolkaEngravedBars`)
+  words and buttons · degrade without blocking · `PolkaExcerptImagesTests` (a start), read in the code (`PolkaEngravedBars`)
 - `E-pencil-hint-1` · A piece with no phrases opens for the first time · «фразы ставят карандашом» under the pencil,
   once: it goes by its × or as the pencil is taken, and is kept as shown the moment it shows, so leaving the piece
   with it open does not bring it back · canvas B-01 · `PolkaPhraseCueTests`
@@ -2713,8 +2717,9 @@ Format: id · the case · what the app does · source · tests.
   the phrases offer again, and the piece keeps its places as always. Back on the walk's place (the notice's
   «Вернуть»), the walk's ways on return · kit «Идти по метке» · `PolkaLabelRulesTests.testAWalkHoldsOnlyItsOwnPlace`
 - `E-label-13` · A piece is opened from a label, or left while on the label's place · the place it was left at
-  before and the phrase to go on from stay as they were; the label's place is a new place with «Вернуть» to the one
-  before · brief 4.11.11 · read in the code (`PolkaPieceLife.leavingNow`, `rememberPlace`)
+  before and the phrase to go on from stay as they were; the label's place is a new place with «Вернуть прежнее» to
+  the one before, in the notice and, while the walk holds the place, in the open strip before «Следующее место с
+  меткой» · brief 4.11.11, kit «Метки приёмов» · `PolkaLabelWalkTests`
 - `E-label-14` · The last place of a label · no «Следующее место с меткой»; «К списку» stays. No «N из M» anywhere ·
   kit «Идти по метке» · `LabelsFacadeTests` (core)
 - `E-label-15` · The next place is in another piece that does not open · the piece on the screen stays and a notice
@@ -2725,3 +2730,12 @@ Format: id · the case · what the app does · source · tests.
 - `E-label-17` · Two places side by side, the other in another piece · its notes show once that piece is read beside
   the screen; a touch of it opens its piece with the same two, it chosen. Nothing says how the two are alike, and the
   chosen one plays from the shelf · canvas T-05 · read in the code (`PolkaPieceLabelCompare`)
+- `E-label-18` · VoiceOver on a page with labelled places · each place in view is a button of its own beside the
+  phrases' elements («Метка: сексты, такты 10–13»): its touch chooses the place and opens the sign's menu, its named
+  actions are «Все места «…»» and «Снять метку» for each label; several places starting in one bar stand side by
+  side · every gesture has a button, kit «Метки приёмов» ·
+  `PolkaLabelRulesTests.testALabelledPlaceIsAnElementWithItsMenusActions`,
+  `PolkaLabelWalkTests.testALabelledPlacesElementOpensItsSignsMenuAndChoosesThePlace`
+- `E-label-19` · A label's sign starts where a phrase's number or a part's letter is, or beside another label's
+  sign · its 44 pt target moves right with the sign until it covers no other target, within its system; with no
+  room left it stays at its place · every touch target at least 44 pt · `label-signs.test.mjs`

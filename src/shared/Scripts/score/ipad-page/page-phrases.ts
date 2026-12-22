@@ -72,9 +72,13 @@ export function phraseMarks({ phrases: given, end, tool: on, bars: numbered, bou
     return document.querySelectorAll("body > button.phrase-mark, body > button.phrase-boundary").length;
 }
 
-/** Whether the pencil's boundary tool is on: the place layer and the cursor take no press then (page-selection.ts). */
+/**
+ * Whether the pencil's boundary tool is on: the place layer and the cursor take no press then (page-selection.ts).
+ * Never in sight-reading (page-concert.ts, `data-concert`), where the boundaries are not shown: Swift puts the pencil
+ * away as it starts, and the page takes no tap or drag for the tool there either.
+ */
 export function phraseToolOn(): boolean {
-    return tool;
+    return tool && !document.body.hasAttribute("data-concert");
 }
 
 /** The phrase the selection is or is a part of (`select`): its parts' letters show, the one before loses them. */
@@ -113,9 +117,18 @@ export function placePhrases(): void {
     }
 }
 
+/** The touch targets of the phrases' numbers and letters now, in the document's pixels: a label's target keeps off them. */
+export function phraseTargetBoxes(): Rect[] {
+    return boxesOf("body > button.phrase-mark");
+}
+
 /** Where the phrases' numbers, names and letters lie now, in the document's pixels: what a label's sign moves past. */
 export function phraseSignBoxes(): Rect[] {
-    return [...document.querySelectorAll("body > .phrase-sign:is(.number, .name, .letter)")].map((element) => element.getBoundingClientRect())
+    return boxesOf("body > .phrase-sign:is(.number, .name, .letter)");
+}
+
+function boxesOf(selector: string): Rect[] {
+    return [...document.querySelectorAll(selector)].map((element) => element.getBoundingClientRect())
         .map((box) => ({ left: box.left + window.scrollX, top: box.top + window.scrollY, right: box.right + window.scrollX, bottom: box.bottom + window.scrollY }));
 }
 
@@ -227,6 +240,12 @@ interface Target {
     part?: number;
 }
 
+/**
+ * A sign made and on the page, not yet in its place: called, it reads the sign's size and what is printed on its
+ * system (reads only, never a write), and answers what moves the sign there and names its touch target.
+ */
+type Made = () => (() => void);
+
 /** Every sign over the pages, and with the tool the boundaries' lines; the targets last, shared where they are close. */
 function draw(): void {
     clear();
@@ -237,11 +256,17 @@ function draw(): void {
     const measures = sizes();
     const printed = new Map<number, Rect[]>();
     const targets: Target[] = [];
+    // Three passes, so the page is laid out once for all the signs and not once for each (docs/performance.md, a tap
+    // answers within 100 ms): every sign is made, then all are measured with what is printed round them, then moved.
+    const made: Made[] = [];
     for (const phrase of phrases) {
         const parts = phrase.number === selected ? phrase.parts ?? [] : [];
-        drawNumber(geometry, phrase, parts[0], measures, printed, targets);
-        drawLetters(geometry, phrase, parts.slice(1), measures, printed, targets);
+        made.push(...makeNumber(geometry, phrase, parts[0], measures, printed, targets));
+        made.push(...makeLetters(geometry, phrase, parts.slice(1), measures, printed, targets));
         drawEnds(geometry, phrase, measures);
+    }
+    for (const move of made.map((measure) => measure())) {
+        move();
     }
     if (tool) {
         drawBoundaries(geometry, measures);
@@ -278,46 +303,57 @@ function drawTargets(targets: Target[]): void {
 }
 
 /** A phrase's number with its name, and on the chosen phrase its first part's letter (`first`) right after the number. */
-function drawNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: PagePhrasePart | undefined, measures: SignSizes,
-    printed: Map<number, Rect[]>, targets: Target[]): void {
+function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: PagePhrasePart | undefined, measures: SignSizes,
+    printed: Map<number, Rect[]>, targets: Target[]): Made[] {
     const start = startAnchor(geometry, phrase.tick);
     if (start === null) {
-        return;
+        return [];
     }
     const number = sign("number", String(phrase.number));
     const letter = first === undefined ? null : sign("letter", first.letter);
     const name = phrase.name ? sign("name", phrase.name) : null;
-    const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight };
-    const placed = placeSign(start, ink, printedOn(start.bar, printed), measures);
-    const middle = placed.top + ink.height / 2;
-    moveTo(number, placed.number, placed.top);
-    // The number's target takes its name too, as on the canvas.
-    const wide = letter === null ? placed.right - placed.number : ink.number;
-    targets.push({ rect: targetOver(placed.number, wide, middle, measures.target), system: start.system, label: phrase.label, phrase: phrase.number });
-    if (letter !== null && first !== undefined) {
-        const left = placed.letter ?? placed.number;
-        moveTo(letter, left, middle - letter.offsetHeight / 2);
-        targets.push({ rect: targetOver(left, ink.letter, middle, measures.target), system: start.system, label: first.label, phrase: phrase.number, part: first.index });
-    }
-    if (name !== null) {
-        moveTo(name, placed.name ?? placed.number, middle - name.offsetHeight / 2);
-    }
+    return [() => {
+        const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight };
+        const high = { letter: letter?.offsetHeight ?? 0, name: name?.offsetHeight ?? 0 };
+        const placed = placeSign(start, ink, printedOn(start.bar, printed), measures);
+        const middle = placed.top + ink.height / 2;
+        return () => {
+            moveTo(number, placed.number, placed.top);
+            // The number's target takes its name too, as on the canvas.
+            const wide = letter === null ? placed.right - placed.number : ink.number;
+            targets.push({ rect: targetOver(placed.number, wide, middle, measures.target), system: start.system, label: phrase.label, phrase: phrase.number });
+            if (letter !== null && first !== undefined) {
+                const left = placed.letter ?? placed.number;
+                moveTo(letter, left, middle - high.letter / 2);
+                targets.push({ rect: targetOver(left, ink.letter, middle, measures.target), system: start.system, label: first.label, phrase: phrase.number, part: first.index });
+            }
+            if (name !== null) {
+                moveTo(name, placed.name ?? placed.number, middle - high.name / 2);
+            }
+        };
+    }];
 }
 
 /** On the chosen phrase, the letter of each part after the first where the part starts. */
-function drawLetters(geometry: ScoreGeometry, phrase: PagePhraseMark, parts: PagePhrasePart[], measures: SignSizes,
-    printed: Map<number, Rect[]>, targets: Target[]): void {
+function makeLetters(geometry: ScoreGeometry, phrase: PagePhraseMark, parts: PagePhrasePart[], measures: SignSizes,
+    printed: Map<number, Rect[]>, targets: Target[]): Made[] {
+    const made: Made[] = [];
     for (const part of parts) {
         const at = startAnchor(geometry, part.tick);
         if (at === null) {
             continue;
         }
         const letter = sign("letter", part.letter);
-        const ink = { number: letter.offsetWidth, letter: 0, name: 0, height: letter.offsetHeight };
-        const placed = placeSign(at, ink, printedOn(at.bar, printed), measures);
-        moveTo(letter, placed.number, placed.top);
-        targets.push({ rect: targetOver(placed.number, ink.number, placed.top + ink.height / 2, measures.target), system: at.system, label: part.label, phrase: phrase.number, part: part.index });
+        made.push(() => {
+            const ink = { number: letter.offsetWidth, letter: 0, name: 0, height: letter.offsetHeight };
+            const placed = placeSign(at, ink, printedOn(at.bar, printed), measures);
+            return () => {
+                moveTo(letter, placed.number, placed.top);
+                targets.push({ rect: targetOver(placed.number, ink.number, placed.top + ink.height / 2, measures.target), system: at.system, label: part.label, phrase: phrase.number, part: part.index });
+            };
+        });
     }
+    return made;
 }
 
 /** The dashed line where «Разделить здесь» would set a part's boundary, down its system. */
@@ -394,11 +430,11 @@ function stopAt(geometry: ScoreGeometry, x: number, y: number): number | undefin
 
 /**
  * A tap while the boundary tool is on (page-taps.ts): on a boundary's line it takes that boundary away, on a bar it
- * sets one at the nearest barline or note, or takes away the one there. False while the tool is off: the tap is the
- * page's. With the tool on a tap never places the cursor or chooses a bar.
+ * sets one at the nearest barline or note, or takes away the one there. False while the tool is off, and in
+ * sight-reading: the tap is the page's. With the tool on a tap never places the cursor or chooses a bar.
  */
 export function phraseToolTap(event: MouseEvent, target: Element | null, bar: ScoreBar | undefined): boolean {
-    if (!tool) {
+    if (!phraseToolOn()) {
         return false;
     }
     if (swallowNextClick) {
@@ -431,7 +467,7 @@ export function listenPhraseTool(): void {
         const grip = event.target instanceof Element ? event.target.closest<HTMLElement>("button.phrase-boundary") : null;
         const geometry = state.geometry;
         const boundary = grip === null || geometry === null ? undefined : boundaries().find((each) => String(each.at) === grip.dataset.at);
-        if (!tool || boundary === undefined || (event.pointerType === "mouse" && event.button !== 0)) {
+        if (!phraseToolOn() || boundary === undefined || (event.pointerType === "mouse" && event.button !== 0)) {
             return;
         }
         endDrag(false);

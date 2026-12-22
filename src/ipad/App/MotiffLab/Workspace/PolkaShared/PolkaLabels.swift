@@ -19,6 +19,16 @@ enum PolkaLabelWords {
         return names.count > 2 ? "\(shown) +\(names.count - 2)" : shown
     }
 
+    /// «Все места «сексты»», of a sign's menu and of its element for VoiceOver.
+    static func allPlaces(_ name: String, _ text: UIText) -> String {
+        text.format("polkaPiece.label.all", name)
+    }
+
+    /// «Снять метку с этого места», by the label's name where the place has several (`names`).
+    static func remove(_ name: String, among names: [String], _ text: UIText) -> String {
+        names.count == 1 ? text["polkaPiece.label.remove"] : text.format("polkaPiece.label.remove.named", name)
+    }
+
     /// «отмечено 14 дек.»'s date: the day and the short month of when a label was put (music-core's ISO 8601 `at`,
     /// read without its fractions of a second), in the interface's language and the device's time zone unless one is
     /// given; nil for a date that does not read.

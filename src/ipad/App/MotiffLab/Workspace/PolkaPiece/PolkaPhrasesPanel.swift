@@ -60,9 +60,10 @@ struct PolkaPhrasesPanel: View {
         } else {
             let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
             LazyVStack(spacing: 0) {
-                ForEach(rows.indices, id: \.self) { index in
-                    if index > 0 { PolkaRule(colour: PolkaColor.hair) }
-                    row(rows[index])
+                // A row is its phrase or part by number, so an edit of the phrases keeps the other rows as they are.
+                ForEach(rows, id: \.number) { place in
+                    if place != rows.first { PolkaRule(colour: PolkaColor.hair) }
+                    row(place)
                 }
             }
             .background(PolkaColor.paper, in: shape)
@@ -128,8 +129,9 @@ struct PolkaPhrasesPanel: View {
                 Text(barsText(bars.lowerBound, bars.upperBound, text)).polkaText(PolkaType.caption)
                     .foregroundStyle(PolkaColor.textMuted).monospacedDigit().lineLimit(1)
                 if let piece = session.score.piece {
-                    PolkaEngravedBars(piece: piece.id, bars: bars.lowerBound...min(bars.lowerBound + 1, bars.upperBound), start: true,
-                                      semitones: session.score.keyModel.shown, dark: dark)
+                    PolkaExcerptStart(images: session.excerpts, key: PolkaExcerptImages.Key(
+                        piece: piece.id, notes: session.score.notesEngravings, bars: PolkaExcerptImages.Key.start(of: bars),
+                        semitones: session.score.keyModel.shown, dark: dark))
                 }
             }
             Spacer(minLength: 0)

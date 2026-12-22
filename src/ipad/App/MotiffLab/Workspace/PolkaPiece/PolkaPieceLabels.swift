@@ -26,6 +26,8 @@ final class PolkaPieceLabelsModel: ObservableObject {
     @Published fileprivate(set) var menu: Menu?
     /// The library's labels; nil for a piece opened with none (a test, a preview).
     let catalogue: LabelCatalogue?
+    /// Where the cursor stood before the walk came to its place, for «Вернуть прежнее» of the open strip.
+    fileprivate var cursorBefore: Double?
     /// The label taken off last with «Снять метку»: the labels the piece keeps after it and kept before, for «Вернуть».
     fileprivate var taken: (state: [PlaceLabelEntry], previous: [PlaceLabelEntry])?
 
@@ -61,11 +63,15 @@ extension PolkaPieceSession {
     private func showLabels(_ answer: PieceLabelsAnswer) {
         labels.places = answer
         score.showLabelMarks(answer.places.map { place in
-            let named = text.format("polkaPiece.label.sign.spoken", place.names.joined(separator: ", "))
-            let at = place.bars.map { bars($0.lowerBound, $0.upperBound) }
-            return ScoreLabelMark(place: place.ticks, text: PolkaLabelWords.sign(place.names),
-                                  spoken: [named, at].compactMap { $0 }.joined(separator: ", "))
+            ScoreLabelMark(place: place.ticks, text: PolkaLabelWords.sign(place.names), spoken: labelSpoken(place))
         })
+    }
+
+    /// What a screen reader says of a labelled place's sign: «Метка: сексты, такты 10–13».
+    func labelSpoken(_ place: PieceLabelsAnswer.Place) -> String {
+        let named = text.format("polkaPiece.label.sign.spoken", place.names.joined(separator: ", "))
+        let at = place.bars.map { bars($0.lowerBound, $0.upperBound) }
+        return [named, at].compactMap { $0 }.joined(separator: ", ")
     }
 
     // MARK: - Putting and taking off
@@ -132,10 +138,10 @@ extension PolkaPieceSession {
 
     // MARK: - The sign's menu
 
-    /// A sign on the sheet touched: its place becomes the screen's place, as a phrase's number chooses its phrase,
-    /// and the sign's menu opens beside it; a second touch of the same sign closes the menu. Changes the place and
-    /// `labels.menu`.
-    private func labelTapped(_ place: Range<Double>, at sign: CGRect) {
+    /// A sign on the sheet touched, or its element by VoiceOver (PolkaPieceLabelElements): its place becomes the
+    /// screen's place, as a phrase's number chooses its phrase, and the sign's menu opens beside it; a second touch
+    /// of the same sign closes the menu. Changes the place and `labels.menu`.
+    func labelTapped(_ place: Range<Double>, at sign: CGRect) {
         guard labels.menu?.place != place else { return closeLabelMenu() }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         labels.menu = PolkaPieceLabelsModel.Menu(place: place, sign: sign)
@@ -163,11 +169,13 @@ extension PolkaPieceSession {
     }
 
     /// The piece opened from a label, or the walk came to another place of it: the place becomes the screen's as a new
-    /// place does (the way back in its notice, the repeat on, the speed the piece's own), the notes go there and the
-    /// strip opens with the walk's ways on. Changes the place, the repeat, `labels.walk` and the strip.
+    /// place does (the way back in its notice and, while the walk holds the place, in the open strip; the repeat on,
+    /// the speed the piece's own), the notes go there and the strip opens with the walk's ways on. Changes the place,
+    /// the repeat, `labels.walk` and the strip.
     func arrive(at walk: PolkaLabelWalk) async {
         labels.walk = walk
         labels.next = nil
+        labels.cursorBefore = player.tick
         let place = walk.place.ticks
         await score.select(place.lowerBound, place.upperBound, replaces: true)
         guard labelWalk != nil else { return }
@@ -175,6 +183,21 @@ extension PolkaPieceSession {
         await score.reveal(place.lowerBound)
         strip.take(.pieceOpened)
         await readNext(after: walk)
+    }
+
+    /// Whether the open strip offers «Вернуть прежнее»: a label's walk holds the place, and there is a step to take
+    /// back.
+    var walkBringsBack: Bool {
+        labelWalk != nil && score.selectionModel.steps.canUndo
+    }
+
+    /// «Вернуть прежнее» of the open strip while a label's walk holds the place (kit «Метки приёмов»: «в полосе есть
+    /// «Вернуть прежнее»»; brief 4.11.11): the place before the walk came and the cursor where it stood, as the new
+    /// place's notice brings them back (`bringBack`). Changes the place and the cursor.
+    func bringBackFromWalk() {
+        guard walkBringsBack else { return }
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        bringPlaceBack(cursor: labels.cursorBefore)
     }
 
     /// «Следующее место с меткой»: in this piece the walk comes to it here; a place of another piece is `open`ed by

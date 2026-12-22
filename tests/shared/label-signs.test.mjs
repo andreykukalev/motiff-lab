@@ -46,3 +46,27 @@ test("with no room left on its system the sign stays at the start of its place",
     const wide = { left: 100, top: 240, right: 520, bottom: 262 };
     assert.equal(placeLabel(anchor, 120, 24, [wide], sizes).left, 112);
 });
+
+test("a sign's touch target keeps off the target of a phrase's number: the sign moves right of it", () => {
+    // The number's ink is under the sign's row, so only the targets meet.
+    const number = { left: 100, top: 262, right: 144, bottom: 306 };
+    const placed = placeLabel(anchor, 120, 24, [], sizes, [number]);
+    assert.equal(placed.target.left, 144, "its target starts where the number's ends");
+    assert.equal(placed.left, 144, "a sign wider than a target is its target's width");
+    const narrow = placeLabel(anchor, 20, 24, [], sizes, [number]);
+    assert.equal(narrow.target.left, 144);
+    assert.equal(narrow.left, 144 + (44 - 20) / 2, "a narrow sign stands in its target's middle");
+});
+
+test("a sign keeps off the targets of the signs before it, and of what is printed after them", () => {
+    const first = placeLabel(anchor, 60, 24, [], sizes).target;
+    const tempo = { left: first.right + 4, top: 240, right: first.right + 40, bottom: 270 };
+    const second = placeLabel(anchor, 60, 24, [tempo], sizes, [first]);
+    assert.ok(second.target.left >= first.right, "off the first sign's target");
+    assert.equal(second.left, tempo.right + 8, "and past the printed mark it would then lie on");
+});
+
+test("with no room for its target off the others a sign stays at its place", () => {
+    const wide = { left: 90, top: 262, right: 590, bottom: 306 };
+    assert.equal(placeLabel(anchor, 120, 24, [], sizes, [wide]).left, 112);
+});

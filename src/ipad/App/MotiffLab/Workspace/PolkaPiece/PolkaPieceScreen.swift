@@ -134,7 +134,8 @@ struct PolkaPieceScreen: View {
                                  touches: openTouchGuide, pencil: turnPencil, back: back)
             }
         } content: { layout, open in
-            PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered && !comparing)
+            PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered && !comparing,
+                            allLabelPlaces: links?.list)
                 .accessibilityHidden(sight || comparing)
                 .overlay { overNotes(sight: sight, covered: covered) }
                 .overlay {

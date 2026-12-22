@@ -71,7 +71,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   `ipad-page/page-phrases.ts`.
 - `label-signs.ts` (2.0 PR 8, the labels of приёмы on the sheet): `placeLabel`, where a place's sign stands, with no
   DOM: right of the place's start above the staff, moved right past whatever is printed or written by hand there
-  (`clearOf`) while it ends inside its system, else at its place; its target a touch target high (`targetOver`).
+  (`clearOf`) and until its target covers no other target (`targets`: the phrases' numbers and letters, the signs
+  placed before it) while it ends inside its system, else at its place; its target a touch target high (`targetOver`).
   Drawn by `ipad-page/page-labels.ts`. Tests: `tests/shared/label-signs.test.mjs`.
 
 ## Not reached by the iPad's pages (W0.6, measured 2026-11-16; written down, not cut)

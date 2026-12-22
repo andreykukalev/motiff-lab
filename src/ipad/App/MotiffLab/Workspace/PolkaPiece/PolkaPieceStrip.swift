@@ -111,15 +111,23 @@ struct PolkaPieceStrip: View {
                          symbol: .icon(.left), look: .quiet) { links?.list(walk.label) }
     }
 
-    /// «Следующее место с меткой» with where it is («такты 27–30», another piece's title before its bars); nothing
-    /// after the label's last place.
+    /// A label's walk in the strip's right slot: «Вернуть прежнее» while there is a place to bring back (kit «Метки
+    /// приёмов»; brief 4.11.11: the place opened by a label is a new place), then «Следующее место с меткой» with
+    /// where it is («такты 27–30», another piece's title before its bars); no next after the label's last place.
     private func walkActions(_ walk: PolkaLabelWalk) -> [PolkaStripAction] {
-        guard let links, let next = labels.next else { return [] }
-        let bars = next.bars.map { barsText($0.lowerBound, $0.upperBound, text) }
-        let at = [next.otherPiece, bars].compactMap { $0 }.joined(separator: " · ")
-        return [PolkaStripAction(title: text["polkaPiece.label.next"], detail: at.isEmpty ? nil : at, symbol: .icon(.mtag)) {
-            session.walkOn(open: links.open)
-        }]
+        var actions: [PolkaStripAction] = []
+        if session.walkBringsBack {
+            actions.append(PolkaStripAction(title: text["polkaPiece.label.bringBack"], symbol: .icon(.undo), look: .quiet,
+                                            perform: session.bringBackFromWalk))
+        }
+        if let links, let next = labels.next {
+            let bars = next.bars.map { barsText($0.lowerBound, $0.upperBound, text) }
+            let at = [next.otherPiece, bars].compactMap { $0 }.joined(separator: " · ")
+            actions.append(PolkaStripAction(title: text["polkaPiece.label.next"], detail: at.isEmpty ? nil : at, symbol: .icon(.mtag)) {
+                session.walkOn(open: links.open)
+            })
+        }
+        return actions
     }
 
     /// The words of the strip from the models as they stand: the place (`SelectionModel`), what sounds, the cursor and

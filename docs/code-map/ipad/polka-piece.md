@@ -56,8 +56,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
 - `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, PS-01 and Andrei's answer 7 of
   21.12: the way back, the title and «Ещё»; the notes are the main source, so no source is named here; the pencil's
-  button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» over the title
-  with the phrase-boundary tool alone, Undo and «Готово», B-17, `PolkaPieceSession.setPencil`),
+  button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» in the title's room
+  (the top bar's `middle`; the word gives way first in a narrow window) with the phrase-boundary tool alone, Undo and
+  «Готово», B-17, `PolkaPieceSession.setPencil`; sight-reading puts the pencil away, `startSightReading`),
   `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the
@@ -106,7 +107,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPhrasesPanel.swift` («Фразы», F-04, F-06, F-12, `Panel.phrases`, opened by the strip's last action:
   `PolkaPhraseMap`, the pure rules: `rows`, every phrase then its parts, never the unmarked rest; `marked` and `pair`,
   the two rows marked; `PolkaPhrasesPanel`, the rows in a lazy stack: number by hand, name, bars, the start in notes
-  (`PolkaEngravedBars`, [polka-shared](polka-shared.md)), a touch brings the notes there (`showInNotes`), «Выбрать»
+  (`PolkaExcerptStart`, a picture made once, [polka-shared](polka-shared.md); rows keyed by the place's number), a touch brings the notes there (`showInNotes`), «Выбрать»
   (`choose`) and «Назвать» (the screen's `Dialog.name`, the panel stays), part rows behind a `line` stripe, with no
   phrases «Своих фраз нет» and the pencil; `PolkaPhrasesFooter`, «Две фразы рядом», then «Показать рядом 2 и 5» and
   «Отмена»; `PolkaPhrasesPanelHost`, the kit's panel with «9 фраз · такты 1–39»),
@@ -119,7 +120,12 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `labels.edit` that draws the signs again and tells the catalogue; `labelTapped` chooses the sign's place and opens
   its menu, `labelMenuFollows` closes it when the place changes or the pages move; `arrive(at:)`, the place of a
   label as a new place with the repeat on, `labelWalk`, the walk while the place is its own: then `rememberPlace` and
-  the resume point, `PolkaPieceLife.leavingNow`, keep nothing; `walkOn`; tests `PolkaLabelRulesTests.swift`),
+  the resume point, `PolkaPieceLife.leavingNow`, keep nothing; `walkBringsBack` and `bringBackFromWalk`, the open
+  strip's «Вернуть прежнее» during a walk, through the session's `bringPlaceBack(cursor:)` the notice uses too;
+  `walkOn`; tests `PolkaLabelRulesTests.swift`, and on a wired session `PolkaLabelWalkTests.swift`),
+  `PolkaPieceLabelElements.swift` (the signs for VoiceOver: a button per labelled place in view over the bar it
+  starts in, beside the phrases' elements of `PolkaPieceNotes`; `spoken` places them, `actions` are the menu's own
+  «Все места «…»» and «Снять метку»; its touch is `labelTapped`),
   `PolkaPieceLabelViews.swift` (`PolkaPieceLabelButton`, the shelf's «Метка» after the place's block with its popover
   `PolkaLabelPicker`; `PolkaPieceLabelWriting`, the screen's `Dialog.label`; `PolkaPieceLabelMenu`, the sign's menu
   beside it, `origin`: «Все места «…»», «Ещё метка этому месту», «Снять метку с этого места»),

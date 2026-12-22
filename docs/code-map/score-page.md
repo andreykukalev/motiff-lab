@@ -39,9 +39,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-bookmarks.ts`: `bookmarks`, `bookmarksTop` (the menu clears them).
 - `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
   (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
-  `mtag` and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by
+  `mtag` (the generated `--polka-icon-mtag` of `polka-tokens.css`, a mask in `score.css`) and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by
   `label-signs.ts` `placeLabel` clear of what is printed on its system and of the phrases' signs
-  (`page-phrases.ts` `printedOn`, `phraseSignBoxes`, `startAnchor`). Its 44 pt target (`button.label-mark`, which the
+  (`page-phrases.ts` `printedOn`, `phraseSignBoxes`, `phraseTargetBoxes`, `startAnchor`). Its 44 pt target (`button.label-mark`, which the
   place layer leaves alone: `selection-place-layer.ts` `OWN_TARGETS`) posts `labelMark` with the place and the sign's
   box in the web view's points (`page-taps.ts`). Placed again after the phrases' signs each time they are drawn
   (`placeLabels`); hidden in concert mode, not by the layer `phrases`. The words and the spoken name are Swift's.

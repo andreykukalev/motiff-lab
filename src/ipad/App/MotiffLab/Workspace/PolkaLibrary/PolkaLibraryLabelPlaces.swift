@@ -4,7 +4,7 @@ import SwiftUI
 /// many places carry it, «По пьесам» or «По дате», «Идти по метке с первого места» and «Выбрать два места рядом»; then
 /// the places under their pieces' titles. A place's row: the musician's name of the phrase or part it is, in pencil,
 /// its bars, when the label was put, «Черновик» only where the place has a draft, and the start of the place in notes
-/// (the phrases' excerpt, PolkaEngravedBars, from the piece's file opened beside the screen, LabelNotes). A touch
+/// (the phrases' picture of a start, PolkaExcerptStart, from the piece's file opened beside the screen, LabelNotes). A touch
 /// opens the piece at the place and chooses it; while two are being ticked, a touch ticks the row, and «Показать
 /// рядом» opens the two side by side. Nothing is counted but the places, and nothing says when to play.
 struct PolkaLibraryLabelPlaces: View {
@@ -14,6 +14,8 @@ struct PolkaLibraryLabelPlaces: View {
     let text: UIText
     let open: (PolkaLabelArrival) -> Void
     @StateObject private var notes: LabelNotes
+    /// The rows' starts in notes as pictures, each made once while the list stands (PolkaExcerptImages).
+    @State private var excerpts: PolkaExcerptImages
     @State private var places: [LabelPlaceRef] = []
     /// The places ticked for «Два места рядом»; nil while none are being ticked.
     @State private var ticked: [LabelPlaceRef]?
@@ -27,6 +29,7 @@ struct PolkaLibraryLabelPlaces: View {
         self.text = text
         self.open = open
         _notes = StateObject(wrappedValue: LabelNotes(language: text.language))
+        _excerpts = State(initialValue: PolkaExcerptImages())
     }
 
     /// What the list is read for: the label, the order, and the catalogue as it stands (a label put or taken off).
@@ -190,9 +193,9 @@ struct PolkaLibraryLabelPlaces: View {
                 }
                 Spacer(minLength: PolkaSpace.sm)
                 if let open = read?.open, let span = known?.bars {
-                    PolkaEngravedBars(piece: open, bars: span, start: true, semitones: 0, dark: colorScheme == .dark)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
+                    // As written: the key shown is a choice of the piece's own screen, which the list has not got.
+                    PolkaExcerptStart(images: excerpts, key: PolkaExcerptImages.Key(
+                        piece: open, notes: 0, bars: PolkaExcerptImages.Key.start(of: span), semitones: 0, dark: colorScheme == .dark))
                 }
                 if on == nil { PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted) }
             }

@@ -152,10 +152,13 @@ struct PolkaStrip<Track: View>: View {
     // MARK: - The line over the track
 
     /// The line at the left (after `leading`, where there is one), or the way back to the cursor in its place (canvas
-    /// F-03); the pages and the actions at the right, a touch target high.
+    /// F-03); the pages and the actions at the right, a touch target high. In a narrow window or at a large text size
+    /// the line gives way first (the right slot is laid out before it), then what an action makes under its name
+    /// (VoiceOver keeps it as the value), then the pages' words (the notes' value keeps them); an action's name is
+    /// never cut.
     private var row: some View {
         HStack(spacing: PolkaSpace.md) {
-            if let leading { button(leading) }
+            if let leading { button(leading, detailed: true) }
             if let cue {
                 capsule(cue)
             } else {
@@ -167,15 +170,29 @@ struct PolkaStrip<Track: View>: View {
                 .accessibilityLabel(line.spoken)
             }
             Spacer(minLength: 0)
-            if let pages { turner(pages) }
-            ForEach(actions.indices, id: \.self) { button(actions[$0]) }
-            if let last { button(last) }
+            ViewThatFits(in: .horizontal) {
+                slot(details: true, pageWords: true)
+                slot(details: false, pageWords: true)
+                slot(details: false, pageWords: false)
+            }
+            .layoutPriority(1)
         }
         .frame(minHeight: PolkaSize.touchMin)
     }
 
+    /// The right slot: the actions about the phrases, then the pages in view right before the slot's last button
+    /// («Фразы»; kit rules, «Лист на пюпитре»: the page's number stands before «Фразы»), with or without what each
+    /// action makes and the pages' words.
+    private func slot(details: Bool, pageWords: Bool) -> some View {
+        HStack(spacing: PolkaSpace.md) {
+            ForEach(actions.indices, id: \.self) { button(actions[$0], detailed: details) }
+            if let pages { turner(pages, words: pageWords) }
+            if let last { button(last, detailed: details) }
+        }
+    }
+
     /// An action of the right slot: its sign and its words, never cut (the line beside it gives way).
-    private func button(_ action: PolkaStripAction) -> some View {
+    private func button(_ action: PolkaStripAction, detailed: Bool) -> some View {
         Button(action: action.perform) {
             HStack(spacing: PolkaSpace.sm) {
                 switch action.symbol {
@@ -185,7 +202,7 @@ struct PolkaStrip<Track: View>: View {
                 }
                 VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
                     Text(action.title).polkaText(PolkaType.label).lineLimit(1)
-                    if let detail = action.detail {
+                    if detailed, let detail = action.detail {
                         Text(detail).polkaText(PolkaType.shelfSub).monospacedDigit().lineLimit(1)
                     }
                 }
@@ -216,13 +233,15 @@ struct PolkaStrip<Track: View>: View {
     }
 
     /// The pages in view between the buttons that turn them.
-    private func turner(_ pages: PolkaStripPages) -> some View {
+    private func turner(_ pages: PolkaStripPages, words: Bool) -> some View {
         HStack(spacing: 0) {
             if pages.turns { turn(.left, pages.previous, enabled: pages.hasPrevious) }
-            Text(pages.words).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
-                .accessibilityIdentifier("ml-page")
+            if words {
+                Text(pages.words).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
+                    .accessibilityIdentifier("ml-page")
+            }
             if pages.turns { turn(.right, pages.next, enabled: pages.hasNext) }
         }
     }

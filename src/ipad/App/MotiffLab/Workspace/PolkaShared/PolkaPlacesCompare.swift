@@ -131,7 +131,7 @@ struct PolkaPlacesCompare: View {
     /// The place's bars across the width, once its piece is open in music-core.
     @ViewBuilder private func notes(_ place: PolkaComparedPlace, framed: [Int] = []) -> some View {
         if let piece = place.piece {
-            PolkaEngravedBars(piece: piece, bars: place.bars, start: false, framed: framed, semitones: place.semitones, dark: dark)
+            PolkaEngravedBars(piece: piece, bars: place.bars, framed: framed, semitones: place.semitones, dark: dark)
         } else {
             Color.clear.frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
         }

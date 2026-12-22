@@ -126,7 +126,7 @@ struct PolkaPieceLabelMenu: View {
         let counts = labels.catalogue?.listed.labels ?? []
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(names, id: \.self) { name in
-                row(.mtag, text.format("polkaPiece.label.all", name),
+                row(.mtag, PolkaLabelWords.allPlaces(name, text),
                     detail: counts.first { $0.name == name }.map { text.count("polkaPiece.label.places", $0.places) }) {
                     session.closeLabelMenu()
                     all(name)
@@ -139,7 +139,7 @@ struct PolkaPieceLabelMenu: View {
             }
             ForEach(names, id: \.self) { name in
                 PolkaRule()
-                row(.x, names.count == 1 ? text["polkaPiece.label.remove"] : text.format("polkaPiece.label.remove.named", name), danger: true) {
+                row(.x, PolkaLabelWords.remove(name, among: names, text), danger: true) {
                     session.takeLabelOff(name, from: menu.place)
                 }
             }
