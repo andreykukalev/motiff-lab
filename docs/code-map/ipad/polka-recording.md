@@ -103,10 +103,11 @@ facade; the pencil and «Получить ноты из записи» are later
   the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
 - `PolkaRecordingShelf.swift`: the light shelf (kit «Лист на пюпитре», R-01): the place block in its three states, one
   width in all (`shelf-place-width`, E-recscreen-31); the centre: the arrows to the saved segments with Play
-  (`PolkaShelfTransport`), the icon buttons «Отсюда» and «Досюда» (18.12; 52×60, «Досюда» lit while the end is open),
-  «Повтор», the speed (`PolkaSpeedControl`, the notes' own, through the keeper); on the right the icons «Отрезки» and
-  «Звук записи» (each opens and closes its panel) and the bookmark; in the kit's `PolkaShelfRows` as the notes' shelf,
-  which folds it where it does not fit one row.
+  (`PolkaShelfTransport`), «Повтор», the icon buttons «Отсюда» and «Досюда» (18.12; 52×60, «Досюда» lit while the end
+  is open), the speed (`PolkaSpeedControl`, the notes' own, through the keeper); on the right the bookmark first, then the
+  icons «Отрезки» and «Звук записи» (each opens and closes its panel; R-01…R-07 of 22.12); in the kit's
+  `PolkaShelfRows` as the notes' shelf, which folds it where it does not fit one row: two rows in portrait and in half
+  the screen, the speed its number alone there (R-07).
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:
   `Workspace/RecordingWaveRows.swift` (the rows' arithmetic: seconds a row, a moment's row and place, a touch's
   moment, a segment's part of a row and its `edges` in it, the bars of the last row, the time labels by the scale; one row of any stretch

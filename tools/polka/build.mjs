@@ -1,6 +1,6 @@
 // The kit «Полка» in code (0041). Sources: design/polka/tokens.json (DTCG, Andrei's), the measures the kit's rules or the
 // canvas state that tokens.json has no token for (kit-measures.json beside this file, each a size with its source; a
-// measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json), the 80 icons of
+// measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json), the 81 icons of
 // design/polka/icons and the signs the canvas draws that the icons lack (canvas-signs.json, each with its source). This
 // writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads

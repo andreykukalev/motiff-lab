@@ -106,7 +106,7 @@ struct PolkaPlacePanel: View {
     }
 
     /// What the place becomes, for VoiceOver (Andrei's answer 5 of 17.12): «место станет тактами 5–9», from a pickup
-    /// «место станет: затакт – такт 9».
+    /// «место станет с затакта по такт 9» (PS-04).
     private func addedHint(_ first: Int, _ last: Int) -> String {
         first == 0 ? text.format("polkaPiece.addBar.hintFrom", session.bars(first, last))
             : text.format("polkaPiece.addBar.hint", String(first), String(last))
