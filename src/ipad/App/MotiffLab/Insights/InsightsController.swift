@@ -6,7 +6,7 @@ import Foundation
 /// places are ringed on the score and lit on the roll, or one place of it. A fact's Try opens the ways music-core offers
 /// for it; a way sounds at once (facade `try`, then the piece with the variation in place, `playback` of `inPlace`), and
 /// the row that holds it can Keep it as an idea (`idea.keep`) or Leave it (`variation.clear`); the ideas kept (`ideas`)
-/// show at the stream's top on the phrase of their anchor (#318). While a guitar version is on the page, how the engine
+/// show at the stream's top by the bars they were kept on. While a guitar version is on the page, how the engine
 /// made it is the stream's «Гитара» group (`guitar`, v1.9 и-3), its own lens. Each state is written only
 /// by its methods here; the views (InsightsStream.swift, FactRow.swift, KeyCircleCard.swift) show it and call
 /// them, and the score's workspace hands in the callbacks to the player. No view and no player belong here.
@@ -82,9 +82,6 @@ final class InsightsController: ObservableObject {
     var scaleReady: (@MainActor (_ notes: [PlaybackNote], _ range: Range<Double>) -> Void)?
     /// Stop the scale before its end.
     var scaleStop: (@MainActor () -> Void)?
-    /// An idea kept: music-core attached it to its phrase's anchor (#318), minted for it when the phrase had none, so the
-    /// phrases are to be read again.
-    var ideaKept: (@MainActor () -> Void)?
     /// Whether the scale sounds now: its button then stops it. The player's, told by `hearingAloneChanged`.
     @Published private(set) var scaleHeard = false
     /// «Слушать подряд» (v1.17): the places of the harmony's returns to hear in turn, through the workspace's player.
@@ -202,25 +199,11 @@ final class InsightsController: ObservableObject {
         }
     }
 
-    /// The ideas kept with `piece`, read again: with the stream, and when the phrase anchors changed, sheet open or not,
-    /// whether or not the stream was read yet (an edit of the boundaries carries them and may join two into one, whose
-    /// ideas then name the one kept). Kept as they were when the call is refused; none on a view only shown (`keepsIdeas`).
+    /// The ideas kept with `piece`, read again with the stream. Kept as they were when the call is refused; none on a view
+    /// only shown (`keepsIdeas`).
     func loadIdeas(of piece: Int32) async {
         guard keepsIdeas else { return }
         if let read = await PieceCore(piece: piece).ideas().value { ideas = read.ideas.map(KeptIdea.init) }
-    }
-
-    /// The ideas on the passage read, the strip at the stream's top (0018 section 6): each on the phrase of its anchor (#318,
-    /// its number from the phrases' "anchors"), whatever bars it was kept on, when that phrase overlaps the passage; one
-    /// attached to no phrase now (none, or one whose anchor no longer matches, E-insights-6) by its own bars.
-    func ideasShown(on phrases: PiecePhrases?) -> [KeptIdea.Shown] {
-        guard let passage = understood else { return [] }
-        return ideas.compactMap { idea in
-            let phrase = phrases?.unit(anchor: idea.anchor)
-            let onset = phrase?.onset ?? idea.onset
-            let end = phrase?.end ?? idea.end
-            return onset < passage.end && passage.onset < end ? KeptIdea.Shown(idea: idea, phrase: phrase) : nil
-        }
     }
 
     /// The same selection read again, when what its facts rest on changed: a note fixed, or a bar checked or to check again,
@@ -425,7 +408,6 @@ final class InsightsController: ObservableObject {
         }
         self.trial?.kept = true
         ideas = kept.ideas.map(KeptIdea.init)
-        ideaKept?()
     }
 
     /// Leaves the variation: music-core forgets it, and the original sounds again.

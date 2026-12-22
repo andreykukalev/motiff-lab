@@ -36,20 +36,20 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(opened["language"] as? String, "ru")
     }
 
-    func testPhrasesAnswerTheUnitsOfThePhrases() throws {
+    func testAPieceHasNoPhrasesUntilTheMusicianSetsThem() throws {
         let phrases = try call("phrases")
-        XCTAssertNil(phrases["level"], "contract 17: the level shown is not answered")
-        XCTAssertNil(phrases["levels"], "contract 17: the levels are not listed")
-        let units = try XCTUnwrap(phrases["units"] as? [[String: Any]])
-        XCTAssertFalse(units.isEmpty)
-        XCTAssertTrue(units.allSatisfy { $0["level"] as? String == "phrase" })
+        XCTAssertEqual((phrases["phrases"] as? [Any])?.count, 0, "contract 18: nothing finds phrases")
+        XCTAssertNil(phrases["units"], "contract 18: no found units")
+        let edited = try call("phrases.edit", #"{"start": 2880}"#)
+        XCTAssertEqual((edited["phrases"] as? [[String: Any]])?.map { $0["number"] as? Int }, [1])
     }
 
     func testThePhrasesAndTheSelectionAreReadFromMusicCore() throws {
+        KitPiece.markPhrases(of: piece)
         let shown = try XCTUnwrap(PiecePhrases(answer: MusicCore.call(piece: piece, "phrases")))
         let first = try XCTUnwrap(shown.units.first)
-        XCTAssertEqual(first.number, 1, "the first unit starts the piece")
-        XCTAssertEqual(first.name, "фраза", "a unit is named in the piece's language")
+        XCTAssertEqual(first.number, 1, "the first phrase starts the piece")
+        XCTAssertEqual(first.name, "", "named only by the musician")
         XCTAssertLessThan(first.onset, first.end)
 
         let request = "{\"span\": {\"onset\": \(Int(first.selectableOnset)), \"end\": \(Int(first.selectableEnd))}}"
@@ -61,6 +61,7 @@ final class FacadeTests: XCTestCase {
 
     /// v0.6.4 (#614 item 4): the iPad's span is a passage of time; with no notes in it, it is still the selection.
     func testAPassageWithNoNotesIsSelectedAsTheIPadAsks() throws {
+        KitPiece.markPhrases(of: piece)
         let shown = try XCTUnwrap(PiecePhrases(answer: MusicCore.call(piece: piece, "phrases")))
         let first = try XCTUnwrap(shown.units.first)
         // Ten ticks just after a note starts, where no other note starts.

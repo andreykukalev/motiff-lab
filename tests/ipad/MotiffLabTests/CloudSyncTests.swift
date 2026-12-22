@@ -382,7 +382,7 @@ final class CloudSyncTests: XCTestCase {
             "workspace.observations": .ideas, "workspace.variations": .motifs, "workspace.drafts": .drafts,
             "workspace.resumePoints": .resumePoints, "workspace.bookmarks.items": .bookmarks,
             "originals.marks.bookmarks": .bookmarks, "originals.marks.ink": .marks, "originals.marks": .marks,
-            "workspace.marks.fingering": .marks, "notes.marks": .marks, "workspace.phrases.anchors": .phrases,
+            "workspace.marks.fingering": .marks, "notes.marks": .marks, "workspace.phrases.ends": .phrases,
             "notes": .notes, "notes.edits": .notes, "notes.scan.marks": .notes, "notes.name": .notes,
             "workspace.metadata": .details, "workspace.settings": .details, "workspace.future": .other,
             "originals.future": .other,

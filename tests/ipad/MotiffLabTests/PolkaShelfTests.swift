@@ -63,43 +63,6 @@ final class PolkaShelfTests: XCTestCase {
 
     // MARK: - The arrows
 
-    private let phrases: [Range<Double>] = [0..<1_920, 3_840..<5_760, 7_680..<9_600]
-
-    func testAnArrowGoesToTheNeighbouringOwnPhraseOfThePlace() {
-        func go(_ place: Range<Double>?, _ cursor: Double = 0, after: Bool) -> Range<Double>? {
-            PolkaPieceSession.neighbour(of: place, cursor: cursor, phrases: phrases, parts: [], after: after)
-        }
-        XCTAssertEqual(go(phrases[1], after: true), phrases[2])
-        XCTAssertEqual(go(phrases[1], after: false), phrases[0])
-        XCTAssertNil(go(phrases[2], after: true), "the last one: said, nothing chosen")
-        XCTAssertNil(go(phrases[0], after: false))
-        XCTAssertEqual(go(2_000..<2_400, after: true), phrases[1], "from a place that is no phrase, by its start")
-        XCTAssertEqual(go(4_000..<4_400, 9_000, after: false), phrases[1], "the place counts, not the cursor")
-    }
-
-    func testWithNoPlaceTheArrowCountsFromTheCursor() {
-        func go(_ cursor: Double, after: Bool) -> Range<Double>? {
-            PolkaPieceSession.neighbour(of: nil, cursor: cursor, phrases: phrases, parts: [], after: after)
-        }
-        XCTAssertEqual(go(0, after: true), phrases[1])
-        XCTAssertEqual(go(4_000, after: true), phrases[2])
-        XCTAssertEqual(go(4_000, after: false), phrases[1], "back to the start of the phrase the cursor is in")
-        XCTAssertNil(go(0, after: false))
-        XCTAssertNil(PolkaPieceSession.neighbour(of: nil, cursor: 0, phrases: [], parts: [], after: true), "no own phrases")
-    }
-
-    func testTheArrowsGoByPartsOnlyWhileAPartIsThePlace() {
-        let parts: [Range<Double>] = [3_840..<4_800, 4_800..<5_760, 7_680..<8_640]
-        func go(_ place: Range<Double>?, after: Bool) -> Range<Double>? {
-            PolkaPieceSession.neighbour(of: place, cursor: 0, phrases: phrases, parts: parts, after: after)
-        }
-        XCTAssertEqual(go(parts[0], after: true), parts[1], "a part is the place: to the next part")
-        XCTAssertEqual(go(parts[1], after: true), parts[2])
-        XCTAssertEqual(go(parts[1], after: false), parts[0])
-        XCTAssertEqual(go(phrases[1], after: true), phrases[2], "a whole phrase is the place: by whole phrases")
-        XCTAssertEqual(go(nil, after: true), phrases[1], "no place: by whole phrases")
-    }
-
     func testOnARecordingAnArrowGoesToTheNeighbouringSavedSegment() {
         let starts = [1_000, 4_000, 9_000]
         func go(_ segment: Int?, _ cursor: Int = 0, after: Bool) -> Int? {

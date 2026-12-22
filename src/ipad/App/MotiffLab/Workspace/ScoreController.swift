@@ -430,8 +430,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             pickPhrase(number)
         case .sectionMark(let id):
             pickSection(id)
-        case let .motifMark(phrase, motif):
-            pickMotif(motif, of: phrase)
         case let .finger(id, left, bottom, _):
             // A digit of the fingering or a notehead (v1.10): the 1–5 pad at it (ScoreFingering.swift).
             pickFinger(id, at: CGPoint(x: left, y: bottom))

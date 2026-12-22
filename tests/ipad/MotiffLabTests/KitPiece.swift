@@ -29,3 +29,29 @@ extension KitPiece {
         return sources
     }
 }
+
+extension KitPiece {
+    /// Where the first phrases of the kit's piece (and of the app's example) end as a musician marks them: nothing finds
+    /// phrases (decision record 0043), so a test that needs a piece in phrases sets these.
+    static let phraseEnds = [2880, 5760, 10560]
+
+    /// Sets those phrases on an open piece as the musician does, a boundary each (`phrases.edit` "start").
+    static func markPhrases(of piece: Int32) {
+        for end in phraseEnds {
+            _ = MusicCore.call(piece: piece, "phrases.edit", #"{"start": \#(end)}"#)
+        }
+    }
+
+    /// A `phrases` answer as music-core writes one (contract 18) for phrases ending at `ends`, in bars of four quarters
+    /// from bar 1, none named or divided: for a rule of the app's that needs no piece.
+    static func phrasesAnswer(ends: [Int]) -> String {
+        var onset = 0
+        let phrases = ends.enumerated().map { index, end -> String in
+            defer { onset = end }
+            return #"{"number": \#(index + 1), "name": null, "onset": \#(onset), "end": \#(end), "firstBar": \#(onset / 1920 + 1), "lastBar": \#((end - 1) / 1920 + 1), "#
+                + #""bar": \#(onset / 1920 + 1), "beat": 1, "selectable": {"onset": \#(onset), "end": \#(end)}, "parts": []}"#
+        }
+        let state = #"{"ends": \#(ends), "cuts": [], "names": [], "partNames": [], "remembered": null}"#
+        return #"{"phrases": [\#(phrases.joined(separator: ", "))], "remembered": null, "state": \#(state), "sections": []}"#
+    }
+}

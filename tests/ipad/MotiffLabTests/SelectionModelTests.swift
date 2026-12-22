@@ -78,18 +78,24 @@ final class SelectionModelTests: XCTestCase {
         XCTAssertEqual(model.undo()?.after, SelectionSpan(selected), "and makes no step")
     }
 
-    /// The phrases are read with what their marks say (the phrases spec, v1.2): each start's bar, beat and why, whether it
-    /// is the player's own, and the sections' letters; a selection is a phrase only when it is its selectable span.
-    func testThePhrasesAreReadWithTheirStartsAndSections() async throws {
+    /// A piece has no phrases until the musician sets them (decision record 0043); theirs are read with each start's bar
+    /// and beat and the sections' letters, and a selection is a phrase only when it is its selectable span.
+    func testThePhrasesAreTheMusiciansReadWithTheirStartsAndSections() async throws {
         let (model, piece) = try inMusicCore()
         await model.loadPhrases(of: piece)
+        XCTAssertEqual(model.phrases?.units, [], "nothing finds phrases")
+        XCTAssertEqual(model.phrases?.sections, [], "nor a form without them")
+
+        KitPiece.markPhrases(of: piece)
+        await model.loadPhrases(of: piece)
         let phrases = try XCTUnwrap(model.phrases)
+        XCTAssertEqual(phrases.units.map(\.number), [1, 2, 3])
+        XCTAssertEqual(phrases.units.map { Int($0.end) }, KitPiece.phraseEnds)
+        XCTAssertEqual(phrases.state.ends, KitPiece.phraseEnds, "what the project keeps: the boundaries")
         let first = try XCTUnwrap(phrases.unit(1))
         XCTAssertEqual(first.startBar, first.firstBar)
-        XCTAssertFalse(first.why.isEmpty, "«Почему здесь»")
-        XCTAssertTrue(phrases.units.allSatisfy { !$0.own }, "found in the file, none the player's yet")
-        XCTAssertFalse(phrases.sections.isEmpty)
-        XCTAssertEqual(phrases.sections.first?.label, "A")
+        XCTAssertEqual(first.name, "", "not named yet")
+        XCTAssertEqual(first.parts, [], "nor divided")
         XCTAssertEqual(phrases.sections.first?.onset, 0)
 
         _ = await select(model, in: piece, #"{"span": {"onset": \#(Int(first.selectableOnset)), "end": \#(Int(first.selectableEnd))}}"#, step: false)
@@ -98,17 +104,22 @@ final class SelectionModelTests: XCTestCase {
         XCTAssertNil(phrases.unit(selected: model.selection), "a passage that is not the phrase exactly")
     }
 
-    func testAStartThePlayerSetIsTheirOwn() async throws {
+    /// The shelf's arrows ask music-core for the neighbour (`phrases.neighbour`, brief 4.3.12): from the chosen phrase to
+    /// the next or the one before, with no place from the cursor, and nil where there is none or no phrases.
+    func testTheNeighbourOfAPlaceIsMusicCores() async throws {
         let (model, piece) = try inMusicCore()
-        await model.loadPhrases(of: piece)
-        let found = try XCTUnwrap(model.phrases)
-        let second = try XCTUnwrap(found.unit(2))
-        let inside = Int(second.onset + (second.end - second.onset) / 2)
-        _ = MusicCore.call(piece: piece, "phrases.edit", #"{"start": \#(inside)}"#)
-        await model.loadPhrases(of: piece)
-        let edited = try XCTUnwrap(model.phrases)
-        XCTAssertEqual(edited.units.count, found.units.count + 1, "a phrase started by the player")
-        XCTAssertEqual(edited.units.filter(\.own).map(\.number), [3], "drawn in amber")
+        let none = await model.neighbour(in: piece, of: nil, cursor: 0, after: true)
+        XCTAssertNil(none, "no phrases, no neighbour")
+
+        KitPiece.markPhrases(of: piece)
+        let next = await model.neighbour(in: piece, of: 0..<2880, cursor: 0, after: true)
+        XCTAssertEqual(next, 2880..<5760)
+        let before = await model.neighbour(in: piece, of: 2880..<5760, cursor: 0, after: false)
+        XCTAssertEqual(before, 0..<2880)
+        let first = await model.neighbour(in: piece, of: 0..<2880, cursor: 0, after: false)
+        XCTAssertNil(first, "nothing before the first")
+        let fromCursor = await model.neighbour(in: piece, of: nil, cursor: 3000, after: true)
+        XCTAssertEqual(fromCursor, 5760..<10560, "with no place, counted from where the music stands")
     }
 
     func testARevertedGestureLeavesNoStep() throws {
@@ -121,37 +132,6 @@ final class SelectionModelTests: XCTestCase {
         XCTAssertNil(model.revert("g2"))
     }
 
-    /// A motif's comma tapped in focus (the phrases spec, decision 2): the page gets each phrase's motifs from music-core with
-    /// what a screen reader says, and a tap selects the motif's span in place of the selection there was, one step of the
-    /// selection's history; a motif the phrase has not selects nothing.
-    func testAMotifTappedInFocusIsSelectedAsOneStep() async throws {
-        let example = try XCTUnwrap(OpenPiece.example, "the example piece is in the app")
-        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
-        defer { _ = MusicCore.close(piece: piece.id) }
-        let score = ScoreController()
-        score.scorePage = RecordingScorePage()
-        score.show(piece, dark: false)
-        await score.selectionModel.loadPhrases(of: piece.id)
-        let phrase = try XCTUnwrap(score.selectionModel.phrases?.unit(1))
-        let motif = try XCTUnwrap(phrase.motifs.last, "music-core gives the phrase its motifs")
-        let marks = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
-        let drawn = try XCTUnwrap(marks.first?["motifs"] as? [[String: Any]])
-        XCTAssertEqual(drawn.compactMap { $0["tick"] as? Double }, phrase.motifs.map(\.onset))
-        let label = try XCTUnwrap(drawn.last?["label"] as? String)
-        XCTAssertTrue(label.contains(barsText(motif.firstBar, motif.lastBar, score.text)), label)
-        XCTAssertFalse(label.contains("phrases.motifLabel"), "its words are in the Words")
-
-        score.pickMotif(phrase.motifs.count + 1, of: 1)
-        XCTAssertNil(score.selectionModel.selection, "no such motif")
-        // The piece's history is kept by its number in music-core, which another test may have left steps under.
-        let stepsBefore = score.selectionModel.steps.done.count
-        score.pickMotif(phrase.motifs.count, of: 1)
-        for _ in 0..<100 where score.selectionModel.selection == nil { try await Task.sleep(for: .milliseconds(50)) }
-        let selected = try XCTUnwrap(score.selectionModel.selection, "music-core selects the motif")
-        XCTAssertEqual([selected.onset, selected.end], [motif.onset, motif.end])
-        XCTAssertEqual(score.selectionModel.steps.done.count, stepsBefore + 1, "one step of the selection's history: this tap's")
-    }
-
     /// The path memory's dots (v1.16, E-path-1): a phrase a place the player worked at meets has "worked" and says it to
     /// VoiceOver; the others none.
     func testAPhraseWorkedInHasItsDot() async throws {
@@ -161,11 +141,12 @@ final class SelectionModelTests: XCTestCase {
         let score = ScoreController()
         score.scorePage = RecordingScorePage()
         score.show(piece, dark: false)
+        KitPiece.markPhrases(of: piece.id)
         await score.selectionModel.loadPhrases(of: piece.id)
         let second = try XCTUnwrap(score.selectionModel.phrases?.unit(2))
         score.workedPlaces = { [second.onset..<(second.onset + 1)] }
         let marks = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
-        XCTAssertEqual(marks.map { $0["worked"] as? Bool ?? false }.enumerated().filter(\.element).map(\.offset), [1], "phrase 2 alone")
+        XCTAssertEqual(marks.map { $0["worked"] as? Bool ?? false }, [false, true, false], "phrase 2 alone")
         // The app's language, not the piece's: what VoiceOver adds to the number.
         let workedHere = score.text.format("phrases.markWorked", "")
         XCTAssertTrue((marks[1]["label"] as? String ?? "").hasSuffix(workedHere))
@@ -174,8 +155,7 @@ final class SelectionModelTests: XCTestCase {
 
     /// «Вся фраза» (the phrases spec, decision 5): only for a selection inside one phrase that is not that phrase exactly.
     func testTheWholePhraseIsOfferedOnlyInsideOnePhrase() throws {
-        let answer = #"{"units": [{"number": 1, "onset": 0, "end": 1920}, {"number": 2, "onset": 1920, "end": 3840}], "anchors": [], "unmatched": 0}"#
-        let phrases = try XCTUnwrap(PiecePhrases(answer: answer))
+        let phrases = try XCTUnwrap(PiecePhrases(answer: KitPiece.phrasesAnswer(ends: [1920, 3840])))
         let inside = ScoreSelection(onset: 480, end: 960, firstBar: 1, lastBar: 1)
         XCTAssertEqual(phrases.unit(enclosing: inside)?.number, 1)
         XCTAssertNil(phrases.unit(enclosing: ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 2)), "the phrase exactly")

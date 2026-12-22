@@ -146,43 +146,52 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertEqual(layers.original("src_pdf")?.pageMarks, 1, "its bookmark")
     }
 
-    /// The phrases' marks (the phrases spec, v1.2): each start's bar, beat and «Почему здесь», whether it is the player's,
-    /// and the sections' letters with the span a tap selects, read from `phrases` and from each `phrases.edit`.
-    func testThePhraseMarksDecode() throws {
+    /// The musician's own phrases (contract 18, decision record 0043): none in a piece just opened; then each edit's
+    /// phrases with their bar and beat, parts and names, the state the project keeps with the one before it (a step of
+    /// Undo), the place stopped at, the sections' letters over them, and the neighbour a shelf arrow goes to.
+    func testTheOwnPhrasesDecode() throws {
         let answers = try Self.answers("phrases.marks")
-        XCTAssertEqual(answers.count, 8)
-        let read = try answers.map { try XCTUnwrap(PiecePhrases(answer: $0.text), "\(reported)") }
+        XCTAssertEqual(answers.count, 10)
+        let read = try answers.filter { $0.request?["cursor"] == nil }.map { try XCTUnwrap(PiecePhrases(answer: $0.text), "\(reported)") }
         XCTAssertEqual(reported, [])
 
-        let first = try XCTUnwrap(read[0].unit(1))
+        XCTAssertEqual(read[0].units, [], "nothing finds phrases")
+        XCTAssertEqual(read[0].sections, [])
+        XCTAssertEqual(read[0].state, PhraseState(ends: [], cuts: [], names: [], partNames: [], remembered: nil))
+        XCTAssertNil(read[0].previous, "no edit")
+
+        let first = try XCTUnwrap(read[1].unit(1), "a boundary set: the phrase from the piece's start to it")
+        XCTAssertEqual([first.onset, first.end], [0, 2880])
         XCTAssertEqual([first.startBar, first.startBeat], [0, 3], "the upbeat")
-        XCTAssertEqual(first.why, "the start of the piece")
-        XCTAssertEqual(first.motifs.map { [$0.onset, $0.end] }, [[0, 960], [960, 2880]], "its motifs, the small commas in focus")
-        XCTAssertEqual(first.motifs.map { [$0.firstBar, $0.lastBar] }, [[0, 1], [2, 4]])
-        XCTAssertEqual(read[0].unit(2)?.why, "after a half close and where an earlier passage comes back note for note")
-        XCTAssertTrue(read[0].units.allSatisfy { !$0.own }, "all found")
-        XCTAssertEqual(read[0].sections.map(\.label), ["A", "B", "A", "C", "A"], "the rondo (#365)")
-        XCTAssertEqual(read[0].sections.first?.sharesWith, ["section_3", "section_5"], "the same type as Piece DNA's form")
-        let episode = try XCTUnwrap(read[0].sections.first { $0.id == "section_4" })
-        XCTAssertEqual([episode.onset, episode.selectableOnset, episode.selectableEnd], [43200, 43200, 59760], "a tap selects all of it")
-        XCTAssertEqual([episode.firstBar, episode.lastBar], [61, 83])
+        XCTAssertEqual(first.name, "")
+        XCTAssertEqual(read[1].previous, read[0].state, "the state before the edit: its Undo")
+        XCTAssertEqual(read[1].state.ends, [2880], "the state it left: Undo's expected")
 
-        XCTAssertEqual(read[1].units.filter(\.own).map(\.number), [2], "a start moved by the player")
-        XCTAssertEqual(read[1].unit(2)?.found?.at, 2880, "where it was found, its faint comma")
-        XCTAssertEqual([read[1].unit(2)?.found?.bar, read[1].unit(2)?.found?.beat], [4, 3], "«Вернуть найденную · 4.3»")
-        XCTAssertNil(read[0].unit(2)?.found, "a found start not moved")
-        XCTAssertEqual(read[1].previous?.phrase, PhraseLevelEdits.Edits(added: [], removed: []), "the edits before the move: its Undo")
-        XCTAssertEqual(read[1].edits?.phrase, PhraseLevelEdits.Edits(added: [2520], removed: [2880]), "the edits it left: Undo's expected")
-        XCTAssertEqual(read[3].units.filter(\.own).map(\.number), [4], "a phrase the player started")
-        XCTAssertEqual(read[3].unit(4)?.why, "set by you")
+        XCTAssertEqual(read[2].units.map(\.number), [1, 2])
+        XCTAssertEqual(read[2].sections.map(\.label), ["A", "A′"], "the form over the musician's phrases")
+        XCTAssertEqual(read[2].sections.first?.sharesWith, ["section_2"])
+        XCTAssertEqual([read[2].sections[1].selectableOnset, read[2].sections[1].selectableEnd], [2880, 5760], "a tap selects all of it")
 
-        // «Ваших границ: N» before a reset, and each edit's changed phrases, which the card «Выделить её по новым границам?» reads.
-        XCTAssertEqual(read.map(\.own), [0, 1, 0, 1, 1, 2, 1, 0])
-        XCTAssertTrue(read[0].changed.isEmpty, "no edit")
-        XCTAssertEqual(read[1].changed.map { [$0.before.number, $0.after.number] }, [[1, 1], [2, 2]])
-        XCTAssertEqual(read[1].changed.first?.before.span, [0, 2880], "phrase 1 as it was")
-        XCTAssertEqual(read[1].changed.first?.after.span, [0, 2520], "and by its new boundaries")
-        XCTAssertEqual(read[4].changed.map { [$0.before.number, $0.after.number] }, [[4, 4], [5, 4]], "a boundary removed: two into one")
+        let divided = try XCTUnwrap(read[3].unit(2))
+        XCTAssertEqual(divided.parts.map(\.letter), ["a", "b"], "«2a», «2b»")
+        XCTAssertEqual(divided.parts.map { [$0.onset, $0.end] }, [[2880, 4320], [4320, 5760]])
+        XCTAssertEqual(read[3].state.cuts, [4320])
+        XCTAssertEqual(read[4].unit(2)?.name, "Ответ")
+        XCTAssertEqual(read[4].state.names, [PhraseState.Name(at: 2880, name: "Ответ")], "a name is kept by where its phrase starts")
+        XCTAssertEqual(read[5].unit(2)?.parts.map(\.name), ["", "повтор"])
+
+        XCTAssertEqual(read[6].units.map(\.end), [2520, 5760], "a boundary moved to the note nearest")
+        XCTAssertEqual(read[6].unit(2)?.name, "Ответ", "its name went with it")
+        XCTAssertEqual(read[6].previous?.ends, [2880, 5760])
+
+        XCTAssertEqual(read[7].remembered, PhrasesAnswer.Remembered(onset: 4320, end: 5760, phrase: 2, part: 1), "«Продолжить с фразы 2b»")
+        XCTAssertEqual(read[7].state.remembered, 4320)
+        XCTAssertEqual(read[8].unit(2)?.parts, [], "the part's boundary removed")
+        XCTAssertEqual(read[8].remembered, PhrasesAnswer.Remembered(onset: 2520, end: 5760, phrase: 2, part: nil), "the phrase that holds it now")
+
+        let asked = try XCTUnwrap(Self.answers("phrases.marks", call: "phrases.neighbour").first)
+        let neighbour = try XCTUnwrap(FacadeAnswer.decode(PhraseNeighbourAnswer.self, asked.text, of: "phrases.neighbour"), "\(reported)")
+        XCTAssertEqual(neighbour.place, SpanAnswer(onset: 2520, end: 4320), "from part b back to part a")
     }
 
     /// The приёмы of a variant heard from a recording (c-4b): an inserted bar, with no base to hear and no draft bars yet,

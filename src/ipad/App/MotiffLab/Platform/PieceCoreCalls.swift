@@ -31,7 +31,7 @@ extension PieceCore {
         // Phrases, the piece's own settings and its bookmarks.
         case phrases = "phrases"
         case phrasesEdit = "phrases.edit"
-        case phrasesReattach = "phrases.reattach"
+        case phrasesNeighbour = "phrases.neighbour"
         case settings = "settings"
         case settingsOverride = "settings.override"
         case bookmarks = "bookmarks"
