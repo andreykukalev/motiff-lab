@@ -2,6 +2,8 @@
 
 Status: proposed, 2026-10-22. It becomes accepted once the milestone 2 spike confirms the hosting details marked "verify".
 
+**Amended by [0045](0045-assistant-full-strength.md) (2026-12-22):** the assistant's answer is no longer replaced by template text when it cites no fact; its parts name their source, and the app's facts are checked by id.
+
 ## Context
 
 Stage 1 adds AI assistance (`docs/01-mvp-stage-1.md`, AI assistance): explanations, variation suggestions, rhythm-restoration recommendations, motif relationships, and questions, hints and feedback in the learning modes. The deterministic music-core stays responsible for notes, timing, analysis, transformations and Keep checks; AI interprets its results.
