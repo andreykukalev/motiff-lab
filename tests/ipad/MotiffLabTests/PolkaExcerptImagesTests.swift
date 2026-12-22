@@ -58,6 +58,11 @@ final class PolkaExcerptImagesTests: XCTestCase {
         XCTAssertEqual(try alpha(of: image, at: CGPoint(x: 32, y: 10)), 0, "nothing under the notes: the row shows through")
     }
 
+    func testAPlacesStartIsItsFirstTwoBars() {
+        XCTAssertEqual(PolkaExcerptImages.Key.start(of: 5...12), 5...6)
+        XCTAssertEqual(PolkaExcerptImages.Key.start(of: 7...7), 7...7)
+    }
+
     func testAStartThatCannotBeEngravedIsAskedOnce() async {
         let count = Count()
         let images = PolkaExcerptImages { _ in

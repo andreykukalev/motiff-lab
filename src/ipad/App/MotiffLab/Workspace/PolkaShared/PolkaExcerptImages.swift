@@ -17,6 +17,11 @@ final class PolkaExcerptImages {
         let bars: ClosedRange<Int>
         let semitones: Int
         let dark: Bool
+
+        /// The bars that show where a place of `bars` starts: its first two, or its one. Every list's row asks by it.
+        static func start(of bars: ClosedRange<Int>) -> ClosedRange<Int> {
+            bars.lowerBound...min(bars.lowerBound + 1, bars.upperBound)
+        }
     }
 
     /// Each start asked and made: its picture, or nil where it could not be engraved or drawn (asked once, too).

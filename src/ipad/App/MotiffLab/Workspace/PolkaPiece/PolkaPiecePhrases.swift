@@ -53,8 +53,6 @@ enum PolkaPhraseCue: Equatable {
                 : bars.first.bar == bars.last.bar ? String(bars.first.bar)
                 : text.format("polkaPiece.split.bars", String(bars.first.bar), String(bars.last.bar))
             return text.format("polkaPiece.split.part", String(place.unit.number) + letter, span)
-                : text.format("polkaPiece.split.bars", String(bars.first.bar), String(bars.last.bar))
-            return text.format("polkaPiece.split.part", String(place.unit.number) + letter, span)
         }
         return text.format("polkaPiece.split.becomes", part(index, first), part(index + 1, second))
     }
