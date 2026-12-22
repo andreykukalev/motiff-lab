@@ -113,6 +113,13 @@ public class ConversationTests
         Assert.Contains("version 2", Refusal(Turn(question).Replace("\"version\": 2,", "\"version\": 1,", StringComparison.Ordinal)), StringComparison.Ordinal);
         Assert.Contains("version 3", Refusal(Turn(question).Replace(context, "{}", StringComparison.Ordinal)), StringComparison.Ordinal);
         Assert.Contains("en or ru", Refusal(Turn(question).Replace("\"en\"", "\"lt\"", StringComparison.Ordinal)), StringComparison.Ordinal);
+
+        // The consent of now, and earlier questions without what their tools answered then (0045, sections 3 and 4).
+        const string answer = """{"kind": "answer", "text": "So [[a]]"}""";
+        Assert.Contains("consent", Refusal(Turn(question).Replace("\"2.0\"", "\"1\"", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.Contains("consent", Refusal(Turn(question).Replace("\"provider\": null", "\"provider\": \"Another company\"", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.Null(Refusal(Turn(question, answer, question)));
+        Assert.Contains("without its tool calls", Refusal(Turn(question, Calls(1), Results(1), answer, question)), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -161,7 +168,24 @@ public class ConversationTests
         Assert.True(request.History.Count <= TurnRequest.MaxEntries);
         Assert.Equal("Last?", request.History[^1].Text);
         Assert.Equal(TurnEntryKind.Question, request.History[0].Kind);
+        Assert.Equal(TurnRequest.MaxEntries + 1, request.LeftOut + request.History.Count(static entry => entry.Kind == TurnEntryKind.Question));
         Assert.NotNull(TurnRequest.Read(Json(Encoding.UTF8.GetString(request.ToJson())), out _));
+    }
+
+    [Fact]
+    public void An_earlier_question_goes_as_its_words_what_it_was_about_and_its_answer()
+    {
+        JsonElement context = ContextOf("""{"id": "a", "text": "A fact"}""");
+        AssistantSession session = AssistantSession.Start(AssistantRole.Mentor).Ask("One?", "Phrase 2, bars 5–8")
+            .Called([Call("c1", "piece.describe", "{}")]).Resulted([new ToolOutcome("c1", "piece.describe", Json("""{"ok": true}"""))]).Answered("[[a]]")
+            .Ask("Two?");
+
+        TurnRequest request = RoundTrip(session.Request("en", context));
+
+        Assert.Equal([TurnEntryKind.Question, TurnEntryKind.Answer, TurnEntryKind.Question], request.History.Select(static entry => entry.Kind));
+        Assert.Equal("Phrase 2, bars 5–8", request.History[0].About);
+        Assert.Contains("Phrase 2, bars 5–8", request.History[0].Asked, StringComparison.Ordinal);
+        Assert.Equal(("Two?", 0), (request.History[2].Asked, request.LeftOut));
     }
 
     [Fact]

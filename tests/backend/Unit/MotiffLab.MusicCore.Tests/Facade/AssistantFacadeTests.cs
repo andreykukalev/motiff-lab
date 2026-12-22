@@ -164,6 +164,33 @@ public class AssistantFacadeTests
     }
 
     [Fact]
+    public void A_call_with_its_role_reads_as_far_as_its_question_and_the_musicians_own_reads_anywhere()
+    {
+        MusicCoreFacade facade = Opened();
+        const string Read = "\"tool\": \"notes.list\", \"parameters\": {\"bars\": {\"from\": 5, \"to\": 6}, \"hand\": \"both\"}";
+        const string Asked = "\"role\": \"mentor\", \"selection\": {\"onset\": 240, \"end\": 960}";
+
+        Assert.False(Call(facade, "assistant.call", $"{{{Read}, {Asked}}}").GetProperty("ok").GetBoolean());
+        Assert.True(Call(facade, "assistant.call", $"{{{Read}, {Asked}, \"question\": \"And bars 5–6?\"}}").GetProperty("ok").GetBoolean());
+        Assert.True(Call(facade, "assistant.call", $"{{{Read}}}").GetProperty("ok").GetBoolean());
+    }
+
+    [Fact]
+    public void The_consent_answers_without_a_piece_what_is_asked_and_what_is_new()
+    {
+        var facade = new MusicCoreFacade();
+        JsonElement first = Json(facade.Call(0, "assistant.consent"));
+        JsonElement again = Json(facade.Call(0, "assistant.consent", """{"agreed": {"version": "1", "provider": null}}"""));
+        JsonElement given = Json(facade.Call(0, "assistant.consent", """{"agreed": {"version": "2.0", "provider": null}}"""));
+
+        Assert.Equal(("2.0", "first", 8), (first.GetProperty("version").GetString(), first.GetProperty("state").GetString(), first.GetProperty("items").GetArrayLength()));
+        Assert.Equal(JsonValueKind.Null, first.GetProperty("provider").ValueKind);
+        Assert.Equal(["title", "questionNotes", "named", "work", "observations"],
+            again.GetProperty("items").EnumerateArray().Where(static item => item.GetProperty("new").GetBoolean()).Select(static item => item.GetProperty("id").GetString()));
+        Assert.Equal(("again", "given"), (again.GetProperty("state").GetString(), given.GetProperty("state").GetString()));
+    }
+
+    [Fact]
     public void The_contract_is_19()
     {
         // The assistant's calls came within 12; 13 is the merge calls removed (version 1.1, ADR 0034 section 8), 14 phrases.level,

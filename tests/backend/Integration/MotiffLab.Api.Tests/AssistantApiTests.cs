@@ -69,6 +69,28 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
         Assert.Equal("pro", (await JsonOf(free)).GetProperty("code").GetString());
     }
 
+    [Theory]
+    [InlineData("\"version\": \"2.0\"", "\"version\": \"1\"")]
+    [InlineData("\"provider\": null", "\"provider\": \"Another company\"")]
+    [InlineData("\"consent\"", "\"agreed\"")]
+    public async Task A_turn_under_another_consent_or_none_is_refused_before_the_model(string now, string other)
+    {
+        const string asked = "Is this sent?";
+        HttpResponseMessage refused = await Client(_api, "allowed-6").PostAsync("/assistant/turn", Body(Turn(asked).Replace(now, other, StringComparison.Ordinal)));
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal("consent", (await JsonOf(refused)).GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task A_context_with_a_part_the_consent_does_not_cover_is_refused()
+    {
+        HttpResponseMessage refused = await Client(_api, "allowed-6").PostAsync("/assistant/turn", Body(Turn().Replace("\"piece.facts\"", "\"ink\"", StringComparison.Ordinal)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("ink", (await JsonOf(refused)).GetProperty("message").GetString(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task With_no_model_configured_it_says_so_and_sends_nothing()
     {
