@@ -10,7 +10,9 @@ import SwiftUI
 /// each other): its caption is never broken inside a word, so where it does not fit between − and + on one line it
 /// goes under them across the whole group (the stage 2 screens check, B2: «полутонов»). `shelf`, it is the light
 /// shelf's speed (kit rules, «Лист на пюпитре»: «− число +», no caption, no frame): − and + are targets of `size.reach`
-/// and the number, in `speed-value`, has one width whatever it reads, so the shelf's centre never moves.
+/// and the number, in `speed-value`, has one width whatever it reads, so the shelf's centre never moves. `compact`, it
+/// is the number alone, which opens the popover (canvas R-07: the shelf in half the screen); VoiceOver's element is the
+/// same, adjustable as before.
 struct PolkaTempo: View {
     let value: String
     let caption: String?
@@ -23,6 +25,7 @@ struct PolkaTempo: View {
     var wide = false
     var accelerates = false
     var shelf = false
+    var compact = false
     /// What VoiceOver reads as the value where it is more than the number shown (the ramp's «75 % → 100»).
     var spoken: String?
     /// The shelf's number's one width, grown with the text size as its `speed-value` words are, so a larger text never
@@ -71,14 +74,14 @@ struct PolkaTempo: View {
     /// −, the number with `caption` under it, +.
     private func steps(caption: String?) -> some View {
         HStack(spacing: 0) {
-            step(.minus, slower, enabled: canSlow)
+            if !compact { step(.minus, slower, enabled: canSlow) }
             if let open {
                 Button(action: open.perform) { number(caption: caption) }
                     .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             } else {
                 number(caption: caption)
             }
-            step(.plus, faster, enabled: canSpeed)
+            if !compact { step(.plus, faster, enabled: canSpeed) }
         }
     }
 

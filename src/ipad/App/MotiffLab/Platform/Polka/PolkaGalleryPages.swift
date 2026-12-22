@@ -96,7 +96,7 @@ struct PolkaGalleryFloating: View {
             PolkaGallerySample(name: "Всплывающее окно: коснитесь, чтобы открыть") {
                 Button { open = true } label: { PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin) }
                     .buttonStyle(PolkaPressStyle())
-                    .accessibilityLabel("Ещё: пьеса и настройки")
+                    .accessibilityLabel("Ещё: о пьесе, источники нот, настройки")
                     .polkaPopover(isPresented: $open) {
                         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                             Text("Как читать").polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)

@@ -125,7 +125,7 @@ final class ScreensUITests: XCTestCase {
     /// whole. The pages are read from the notes' value, which says them whether the strip is open or thin.
     private func halfPage(_ walk: Walk) throws {
         try walk.openFurElise()
-        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
+        try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
         let whole = walk.button("Целиком")
         try walk.press(whole, "«Размер: целиком» in «Ещё»")
         try walk.see("«Целиком» read as chosen") { whole.isSelected }
