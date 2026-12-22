@@ -1,0 +1,144 @@
+import SwiftUI
+
+/// The fingers' row over the screen's foot, in the strip's place (canvas B-93; brief 4.10.23), while the pencil's tool
+/// «пальцы» is on, for the musician's own digits: a touch of a note rings it; then 1 to 5 writes its finger and «Убрать
+/// цифру» takes it away (PolkaFingerDigits); «Показывать свои», the layer of the musician's digits among their marks;
+/// and «Готово», which puts the tool away (the pencil's capsule does once it carries the tool). The digits are a layer
+/// over the notes, drawn in the musician's hand, apart from anything written with the pen, which stays a drawing (the
+/// hint's words, folded into the row's (i)). Each change is one step of the pencil's history. Nothing counts the digits.
+struct PolkaFingersRow: View {
+    @ObservedObject var marks: MarksModel
+    let score: ScoreController
+    let text: UIText
+    @State private var hintShown = false
+
+    init(score: ScoreController, text: UIText) {
+        marks = score.marksModel
+        self.score = score
+        self.text = text
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: PolkaSpace.md) {
+                    PolkaFingerDigits(score: score, text: text)
+                    rest
+                }
+                VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                    PolkaFingerDigits(score: score, text: text)
+                    HStack(spacing: PolkaSpace.md) { rest }
+                }
+            }
+            if hintShown { PolkaInfoText(detail: text["polkaPiece.fingers.row.hint"]) }
+        }
+        .padding(.horizontal, PolkaSpace.lg)
+        .padding(.vertical, PolkaSpace.sm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(PolkaColor.paper)
+        .overlay(alignment: .top) { Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(text["polkaPiece.fingers.tool"])
+        .accessibilityIdentifier("ml-fingers-row")
+    }
+
+    @ViewBuilder private var rest: some View {
+        HStack(spacing: PolkaSpace.sm) {
+            PolkaSwitch(isOn: Binding(get: { marks.fingeringShown }, set: { marks.showFingering($0) }),
+                        name: text["polkaPiece.fingers.row.showOwn"], hint: nil)
+                .fixedSize()
+                .polkaSwitchFrame()
+            Text(text["polkaPiece.fingers.row.showOwn"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+                .lineLimit(1)
+                .accessibilityHidden(true)
+        }
+        Spacer(minLength: 0)
+        PolkaInfoButton(detail: text["polkaPiece.fingers.row.hint"], shown: $hintShown)
+        Button(text["polkaPiece.fingers.row.done"]) { score.takeFingers(nil) }
+            .buttonStyle(.polka(.text, place: .panel))
+            .accessibilityLabel(text["polkaPiece.fingers.row.done.spoken"])
+            .accessibilityHint(text["polkaPiece.fingers.row.hint"])
+            .accessibilityIdentifier("ml-fingers-done")
+    }
+}
+
+/// 1 to 5 and «Убрать цифру» for the note picked (B-93), in the fingers' row and under «Закрепить свой палец» of a
+/// suggestion (PolkaFingeringPanel): the finger the note has now is the chosen one; until a note is picked, and where
+/// the musician's fingers cannot be set, they cannot act and say why. On two lines where one is too narrow.
+struct PolkaFingerDigits: View {
+    @ObservedObject var fingering: FingeringModel
+    let score: ScoreController
+    let text: UIText
+
+    init(score: ScoreController, text: UIText) {
+        fingering = score.fingering
+        self.score = score
+        self.text = text
+    }
+
+    /// Why a digit cannot be chosen: here the musician's fingers cannot be set, or no note is picked.
+    private var waits: String? {
+        if fingering.taking == .tool, let why = score.fingeringKeeping.why { return text[why] }
+        return fingering.picked == nil ? text["polkaPiece.fingers.row.pickFirst"] : nil
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: PolkaSpace.md) {
+                digits
+                remove
+            }
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                digits
+                remove
+            }
+        }
+    }
+
+    private var digits: some View {
+        HStack(spacing: PolkaSpace.sm) {
+            ForEach(1...5, id: \.self) { finger in
+                let chosen = fingering.picked?.finger == finger
+                Button(String(finger)) { score.chooseFinger(finger) }
+                    .buttonStyle(.polka(chosen ? .main : .normal, place: .panel))
+                    .polkaSelected(chosen)
+                    .polkaUnavailable(waits)
+                    .accessibilityLabel(text.format("polkaPiece.fingers.row.digit", String(finger)))
+                    .help(waits ?? text.format("polkaPiece.fingers.row.digit", String(finger)))
+                    .accessibilityIdentifier("ml-finger-\(finger)")
+            }
+        }
+    }
+
+    private var remove: some View {
+        Button { score.chooseFinger(nil) } label: {
+            HStack(spacing: PolkaSpace.xs) {
+                PolkaIcon(.x, size: PolkaMeasure.iconSmall).accessibilityHidden(true)
+                Text(text["polkaPiece.fingers.row.remove"]).lineLimit(1)
+            }
+        }
+        .buttonStyle(.polka(.normal, place: .panel))
+        .polkaUnavailable(fingering.picked?.removable == true ? nil : text["polkaPiece.fingers.row.nothingToRemove"])
+        .accessibilityIdentifier("ml-finger-remove")
+    }
+}
+
+/// The screen's foot over the shelf: the whole-piece strip, or the fingers' row while the pencil's tool «пальцы» is on
+/// (B-93: the row stands where the strip does).
+struct PolkaPieceFoot: View {
+    let session: PolkaPieceSession
+    @ObservedObject var fingering: FingeringModel
+
+    init(session: PolkaPieceSession) {
+        self.session = session
+        fingering = session.score.fingering
+    }
+
+    var body: some View {
+        if fingering.taking == .tool {
+            PolkaFingersRow(score: session.score, text: session.text)
+        } else {
+            PolkaPieceStrip(session: session)
+        }
+    }
+}

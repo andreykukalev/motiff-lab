@@ -74,6 +74,7 @@ extension ScoreController {
             await sendConcertNow()
             ProbeCounts.shared.mark("concert")
             await sendFingeringNow()
+            await sendReadingNow()
             ProbeCounts.shared.mark("fingers")
             await sendInkHiddenNow()
             ProbeCounts.shared.mark("inkhidden")

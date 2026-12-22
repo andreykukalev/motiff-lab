@@ -23,6 +23,11 @@ struct PolkaPieceScreen: View {
         case tools
         case metronome
         case takes
+        /// «Помощь в чтении» (PolkaReadingPanel, B-22) and what it opens: «Знаки в тактах» (PolkaSignsPanel, B-107)
+        /// and «Подсказка пальцев» (PolkaFingeringPanel, B-92, O-01).
+        case reading
+        case signs
+        case fingering
         case sample(String)
     }
 
@@ -125,7 +130,7 @@ struct PolkaPieceScreen: View {
         } panel: { layout in
             if let panel = framePanel { panelView(panel, layout: layout) }
         } strip: {
-            PolkaPieceStrip(session: session)
+            PolkaPieceFoot(session: session)
         } shelf: { wide in
             PolkaPieceShelf(session: session, landscape: wide,
                             placePanel: Binding(get: { panel == .place }, set: { open in
@@ -194,6 +199,10 @@ struct PolkaPieceScreen: View {
                             takesPanel: {
                                 PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
                                 panel = .takes
+                            },
+                            readingPanel: {
+                                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                                panel = .reading
                             })
         case .metronome:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, text: text,
@@ -202,6 +211,17 @@ struct PolkaPieceScreen: View {
             }
         case .takes:
             PolkaTakesPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
+        case .reading:
+            PolkaReadingPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) { next in
+                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                panel = next
+            }
+        case .signs:
+            PolkaSignsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
+        case .fingering:
+            // The way to mark a phrase is the pencil's boundary tool, which comes with the phrases on the sheet.
+            PolkaFingeringPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 },
+                                markPhrase: nil)
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {

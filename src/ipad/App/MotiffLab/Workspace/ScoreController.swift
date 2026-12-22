@@ -104,13 +104,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     @Published private(set) var pages = PagesInView()
     /// «Ноты крупнее»: the piece's step and the layouts it gives for the screen (ScoreLargerNotes.swift).
     let largerNotes = LargerNotesModel()
-    /// Piano fingering: the suggestion and its card, the pad (ScoreFingering.swift, v1.10).
+    /// Piano fingering: the suggestion, the fingers' tool and the note picked for a digit (ScoreFingering.swift).
     let fingering = FingeringModel()
+    /// «Помощь в чтении»: the reference notes' names and the signs explained (ScoreReading.swift).
+    let reading = ReadingHelpModel()
     /// Closed notes (v1.18 «Сначала сам», ClosedNotes.swift): which of the selection's notes are closed and what a hint put back.
     let closedNotes = ClosedNotes()
-    /// How many times the notes began to be engraved again (`engraveScore`): a suggestion engraved meanwhile is for the
-    /// notes as they were, and is not drawn (`showFingers`).
-    private(set) var notesEngravings = 0
     /// «Тональность»: the key the piece's notes show and sound in (ScoreKey.swift, v1.10).
     let keyModel = KeyViewModel()
 
@@ -292,6 +291,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             selectionModel.open(piece)
             largerNotes.open()
             fingering.open()
+            reading.open()
             keyModel.open(piece.shownOnly ? nil : piece.own?.id)
             Task { await readKey() }
             rendered = false
@@ -433,8 +433,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case .sectionMark(let id):
             pickSection(id)
         case let .finger(id, left, bottom, _):
-            // A digit of the fingering or a notehead (v1.10): the 1–5 pad at it (ScoreFingering.swift).
-            pickFinger(id, at: CGPoint(x: left, y: bottom))
+            // A notehead while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
+            pickFinger(id)
         default:
             pickMarker(event)
         }
@@ -488,16 +488,13 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// Engraves the score again and draws it with its marks.
     func engraveScore() async {
         guard let piece else { return }
-        notesEngravings += 1
         let id = piece.id
         let title = piece.title
         let even = DeviceSettings.shared.isOn("score.evenBars")
-        // A fingering suggestion shown is engraved with the notes, plum (ScoreFingering.swift).
-        let fingers = fingersEngraved
-        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even, fingers: fingers) }
+        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even) }
         switch engraved {
         case .success(let engraving):
-            var shown = piece.engraved(engraving, fingers: fingers)
+            var shown = piece.engraved(engraving)
             // A title that came while this was engraved (`retitle`) stays, for the engraving it asks for.
             shown.title = self.piece?.title ?? shown.title
             self.piece = shown

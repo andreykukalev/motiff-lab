@@ -182,16 +182,13 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertFalse(model.hasFailed(options))
     }
 
-    /// A layout that failed with a fingering suggestion's digits is kept failed by them, like the layouts, so the plain
-    /// layout is still tried (v1.10).
-    func testAFailureIsKeptByTheFingersToo() async {
+    /// A layout that failed in another key is kept failed by its semitones, so the written notes' layout is still tried.
+    func testAFailureIsKeptByTheSemitonesToo() async {
         let model = LargerNotesModel()
         let gone = OpenPiece(id: 9999, title: "None", pages: [], timemap: "[]")
         let options = Engraver.a4(evenBars: false)
-        let fingers = [FingerPick(noteId: "n_1", finger: 2)]
-        guard case .failure = await model.engraving(options, of: gone, semitones: 3, fingers: fingers) else { return XCTFail("no piece 9999") }
-        XCTAssertTrue(model.hasFailed(options, semitones: 3, fingers: fingers))
-        XCTAssertFalse(model.hasFailed(options, semitones: 3), "the same key without the suggestion is tried")
+        guard case .failure = await model.engraving(options, of: gone, semitones: 3) else { return XCTFail("no piece 9999") }
+        XCTAssertTrue(model.hasFailed(options, semitones: 3))
         XCTAssertFalse(model.hasFailed(options))
     }
 

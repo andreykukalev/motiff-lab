@@ -5,7 +5,8 @@ import SwiftUI
 /// no place (brief 4.4.8) and opens its panel in this one's place. «Спрятать ноты» hides the place's notes at once
 /// (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check, «Спрятать снова») with, under it,
 /// which hand is hidden where the notes hold the hands apart; «Записать себя» opens the takes' panel in this one's
-/// place (PolkaTakesPanel). Those two need a place: with none they cannot act and say what to do.
+/// place (PolkaTakesPanel). Those two need a place: with none they cannot act and say what to do. «Помощь в чтении»
+/// opens its panel in this one's place (PolkaReadingPanel, B-22), whose rows say what they need.
 struct PolkaToolsPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -15,9 +16,11 @@ struct PolkaToolsPanel: View {
     let resize: (PolkaPanelHeight) -> Void
     let metronomePanel: () -> Void
     let takesPanel: () -> Void
+    let readingPanel: () -> Void
 
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void, metronomePanel: @escaping () -> Void, takesPanel: @escaping () -> Void) {
+         resize: @escaping (PolkaPanelHeight) -> Void, metronomePanel: @escaping () -> Void, takesPanel: @escaping () -> Void,
+         readingPanel: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         hiding = session.hiding
@@ -26,6 +29,7 @@ struct PolkaToolsPanel: View {
         self.resize = resize
         self.metronomePanel = metronomePanel
         self.takesPanel = takesPanel
+        self.readingPanel = readingPanel
     }
 
     private var text: UIText { session.text }
@@ -49,6 +53,9 @@ struct PolkaToolsPanel: View {
                     PolkaMoreItem(title: text["polkaPiece.takes"], sign: .icon(.mic), close: {}, action: takesPanel)
                         .polkaUnavailable(waits)
                         .accessibilityIdentifier("ml-tools-takes")
+                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaMoreItem(title: text["polkaPiece.reading"], sign: .icon(.read), close: {}, action: readingPanel)
+                        .accessibilityIdentifier("ml-tools-reading")
                 }
             }
             .accessibilityIdentifier("ml-tools-panel")
