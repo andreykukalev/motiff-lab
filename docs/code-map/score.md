@@ -14,8 +14,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 - `excerpt.ts` (2.0, «Фразы»): bars engraved on their own in a small view of the iPad (`Web/excerpt.css`, `excerpt.js`;
   `PolkaNotesExcerptView`): `framedBars` (the bars the page names, `data-framed`), `frames` (one frame per run of
-  neighbouring bars on a system, as high as the system), `frameBars` (draws them into the SVG); `picture`, the excerpt as a PNG in the page's ink with nothing under it, drawn
-  on a canvas for `PolkaExcerptPainter` (the page's `excerptPicture`; checked in WebKit by `PolkaExcerptImagesTests`).
+  neighbouring bars on a system, as high as the system), `frameBars` (draws them into the SVG). A row's start as a picture is the score page's
+  (`ipad-page/page-pictures.ts`).
   Tests: `excerpt.test.mjs`.
 - `page-reader.ts` (W3.13): one engraved page read from Verovio's SVG text in page units (`readPage`: a `PageReader`
   walk, a reader per `g.system`, `g.measure`, `g.staff`, `g.note`; `placedMatrix`), `staffFrames`, the page types and

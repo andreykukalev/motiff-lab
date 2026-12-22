@@ -11,15 +11,11 @@ extension ScoreController {
         else { return [] }
         return answer.compactMap { entry in
             guard let page = entry as? [String: Any], let number = (page["page"] as? NSNumber)?.intValue else { return nil }
-            let image = (page["image"] as? String)
-                .flatMap { $0.split(separator: ",", maxSplits: 1).last }
-                .flatMap { Data(base64Encoded: String($0)) }
-                .flatMap { UIImage(data: $0) }
             return PageOutline(
                 page: number,
                 start: (page["start"] as? NSNumber)?.doubleValue ?? 0,
                 end: (page["end"] as? NSNumber)?.doubleValue ?? .infinity,
-                image: image
+                image: pagePicture(page["image"])
             )
         }
     }

@@ -223,6 +223,7 @@ export interface PageCommands {
     bookmarks(given: { items?: PageBookmark[] }): number;
     clearLeft(drawer: { width?: number }): void;
     outline(size: { width: number }): Promise<PageOutline[]>;
+    excerptPicture(excerpt: { svg: string; width: number; height: number; scale: number }): Promise<string>;
     showPage(shown: { page: number; instant?: boolean }): boolean;
     showTick(shown: { tick: number; instant?: boolean }): boolean;
     firstTickOn(on: { page: number }): number | null;

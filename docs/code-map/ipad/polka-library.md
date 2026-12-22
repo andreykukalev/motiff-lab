@@ -81,7 +81,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   narrow), `shown`, and «Переименовать, удалить». `PolkaLibraryLabelPlaces.swift`: the label's places under their
   pieces (`groups`), «По пьесам» / «По дате», «Идти по метке с первого места», «Выбрать два места рядом» (`ticking`,
   «Показать рядом»); a row: the phrase's name in pencil, bars, when marked, «Черновик» only with a draft, the start
-  in notes (`PolkaExcerptStart`, a picture kept by the view's `PolkaExcerptImages`, over `LabelNotes`); a touch opens the piece at the place (`PolkaLabelArrival`, which
+  in notes (`PolkaExcerptStart`, a picture drawn and kept by the view's `PolkaPicturesPage`, which stands behind the list, over `LabelNotes`); a touch opens the piece at the place (`PolkaLabelArrival`, which
   the root hands to the piece's screen: `PolkaLibraryRoot.arriving`, `links(of:)`, `openPlace`).
   `PolkaLibraryLabelsDialog.swift`: `PolkaLibraryLabelAsking` and its dialogs (deleting asks; a rename onto another
   label's name asks, the two become one), `PolkaLibraryLabelEdit.apply` / `undo` (`LabelFiles`, then the library read

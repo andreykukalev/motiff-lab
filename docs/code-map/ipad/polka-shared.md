@@ -55,9 +55,14 @@ screen that had it first; a part every app could use and that knows nothing of a
   place engraved as it comes, across the width it has).
 - `PolkaExcerptImages.swift`: a list's starts in notes as pictures (docs/performance.md): `PolkaExcerptImages`, owned by
   the screen's session (`PolkaPieceSession.excerpts`), engraves each `Key` (piece, notes' version, bars, key, theme)
-  once in `MusicCore.run`, one at a time, has `PolkaExcerptPainter` draw it (one web view never on the screen: its page draws the
-  notes on a canvas, `excerpt.ts` `picture`) and keeps the image; an older notes' version is forgotten. `PolkaExcerptStart` is the row's `Image`, cut at
+  once in `MusicCore.run`, one at a time, has the score's page draw it (`ScorePage` `excerptPicture`, the web view the
+  screen already shows; never a web view of its own, which answered nothing off the screen on the iPad) and keeps the
+  image; an older notes' version is forgotten, and a start the page did not draw is asked again. `PolkaExcerptStart` is the row's `Image`, cut at
   `phrase-row-notes`. Rule: a row never makes a web view or engraves.
+- `PolkaPicturesPage.swift`: the page that draws those pictures where no score is on the screen (the library's list of
+  a label's places): a small web view of `Web/pictures.html` (`pictures.js`: the score page's `excerptPicture` alone,
+  `?dark` for the dark theme), its `images`, and `PolkaPicturesPageView`, which stands in the screen showing nothing.
+  A call waits for the page to load. Rule: the web view is in a window (one in none answered no picture on the iPad).
 - `PolkaPlacesCompare.swift`: two places side by side (F-07, B-21; later T-05): `PolkaComparedPlace` (plain values, so
   any screen can fill it), `PlacesCompareAnswer.read` (`places.compare`), `other`, `alone` and `framed` (which bars of
   each place differ, pure), `PolkaPlacesCompare` (each place's hand number, name, bars, Play of `compare-play`, notes
