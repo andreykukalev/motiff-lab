@@ -7,7 +7,8 @@
   "opening.unreadable": "Файл проекта не читается.",
   "bars.range": "такты {0}–{1}",
   "bars.pickup": "затакт",
-  "bars.fromPickup": "затакт – такт {0}",
+  "bars.fromPickup": "с затакта по такт {0}",
+  "bars.fromPickup.short": "с затакта по {0}",
   "bars.pickupBeat": "затакт, доля {0}",
   "notes.at": "такт {0}, доля {1}",
   "import.scanSetUp": "Motiff Lab может прочитать ноты из PDF или фото страницы с помощью сервера распознавания."

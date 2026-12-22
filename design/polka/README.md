@@ -12,13 +12,15 @@ control) add only: `typography.speed-value` and `preset`, `size.speed-popover` a
 hold's times (`repeat-delay`, `repeat-interval`, `repeat-fast-after`, `repeat-interval-fast`) and `speed-step`. Rules revision 52
 (2026-12-21) adds «Лист на пюпитре»: the light shelf (`color.shelf`, `size.shelf` 88, `size.play` 76, `size.reach` 64), the
 place's fill at 0.12 (`color.band`), the strip at rest and open (`size.strip-rest` 32, `size.strip` 96), the cue (`size.cue`,
-`shadow.cue`, `typography.label-cue`), the library card's and the speed popover's styles and `color.dark.surface-selected`.
+`shadow.cue`, `typography.label-cue`), the library card's and the speed popover's styles and `color.dark.surface-selected`. Rules revisions 53 and 54
+(2026-12-22) add the answers to the implementation («Ответы агенту реализации») and «Работа музыканта как опора»
+(rule 19), and the icon `mtag`; the tokens did not change.
 
 | File | What it is |
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
 | `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds, steps and times. Units are iOS points |
-| `icons/` | 80 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
+| `icons/` | 81 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 
 The kit beats the canvas on values; the brief decides behaviour; what none of them says goes to Andrei. The canvas, the
 brief and the vision live in the project files, not here. Fonts (Golos Text, Old Standard TT, Caveat, Noto Music, all

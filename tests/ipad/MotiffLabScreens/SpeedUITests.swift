@@ -101,7 +101,7 @@ final class SpeedUITests: XCTestCase {
     /// «Ещё» at the top bar's end until its popover's first frame (`panel.first-frame`), «Лентой» in it.
     func testMore() throws {
         try piece { walk in
-            let more = walk.button("Ещё: пьеса и настройки")
+            let more = walk.button("Ещё: о пьесе, источники нот, настройки")
             let scroll = walk.button("Лентой")
             Speed.signposts([SpeedMark(action: "panel.more", signpost: "panel.first-frame", budget: .panel)], in: self, act: {
                 more.tap()
@@ -178,7 +178,7 @@ final class SpeedUITests: XCTestCase {
     /// The notes as one continuous document («Лентой»), flicked up and back.
     func testScoreScroll() throws {
         try piece { walk in
-            try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
+            try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
             try walk.press(walk.button("Лентой"), "«Лентой» in «Ещё»")
             walk.outside()
             try walk.until("the notes as one document", timeout: 30) { $0.ready }
@@ -322,7 +322,7 @@ final class SpeedUITests: XCTestCase {
     /// timed here.
     func testNotesToRecording() throws {
         try materials { walk in
-            let menu = walk.button("Ещё: пьеса и настройки")
+            let menu = walk.button("Ещё: о пьесе, источники нот, настройки")
             let row = walk.element(id: "ml-materials-recording")
             Speed.signposts([SpeedMark(action: "view-switch.to-recording", signpost: "view-switch", budget: .openPiece)], in: self, timeout: 30, act: {
                 menu.tap()
