@@ -49,7 +49,9 @@
     "fingering",
     "inkHidden",
     "closed",
-    "differs"
+    "differs",
+    "anchors",
+    "signFrame"
   ],
   "events": [
     "pages",

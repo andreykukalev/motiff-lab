@@ -1,6 +1,7 @@
-// Piano fingering on the iPad's score page (version 1.10, ADR 0039; ipad-page/page-fingering.ts, page-taps.ts, page-marks.ts
-// `layers`): a digit tapped names its note, a notehead only while Swift asks for them, the digits where the suggestion's
-// ways differ are marked. Run in Node on the compiled modules:
+// Piano fingering on the iPad's score page (ADR 0039 with its note of 22 Dec 2026, 2.0 stage 3;
+// ipad-page/page-fingering.ts, page-head-marks.ts, page-marks.ts `layers`): the digits are a layer over the notes, the
+// musician's own and a suggestion's apart, and a notehead names its note, from half a touch target round it, only while
+// Swift asks for them. Run in Node on the compiled modules:
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
@@ -19,54 +20,78 @@ globalThis.CSS ??= { escape: (id) => id };
 
 const page = () => import("../../src/shared/wwwroot/js/score/ipad-page/page-fingering.js");
 
-/** A target whose nearest ancestor matching a selector is `found` for the selectors that name `part`. */
-const target = (found, part) => ({ closest: (selector) => (selector.includes(part) ? found : null) });
-
-/** An engraved element with an id that keeps its classes. */
-const engraved = (id) => {
-    const names = new Set();
-    return { id, names, classList: { toggle: (name, on) => (on ? names.add(name) : names.delete(name)) } };
+/** The score's geometry with the noteheads `notes`, each 10 wide and 8 high at its left top corner, in one bar of one staff. */
+const geometryOf = (notes) => {
+    const heads = notes.map(([id, left, top]) => ({ id, bar: 0, staff: 1, left, top, right: left + 10, bottom: top + 8, cx: left + 5, cy: top + 4 }));
+    return { notes: heads, bars: [{ staves: [{ n: 1, top: 100, bottom: 140, space: 10 }] }], note: (id) => heads.find((head) => head.id === id) };
 };
 
-test("a tap on a digit names the note it fingers, by the digit's id", async () => {
-    const { fingerAt } = await page();
-    const digit = { id: "fing-n_0003" };
-    assert.deepEqual(fingerAt(target(digit, "g.fing")), { id: "n_0003", element: digit });
-    assert.equal(fingerAt(target(null, "g.fing")), null);
-    assert.equal(fingerAt(null), null);
-});
-
-test("a guitar version's digit names no note: the app's left-hand fingers take no pad (E-fingering-16)", async () => {
-    const { fingerAt } = await page();
-    const digit = { id: "fing-tab-n_0004" };
-    const onGuitar = { closest: (selector) => (selector === "body[data-guitar]" ? {} : selector.includes("g.fing") ? digit : null) };
-    assert.equal(fingerAt(onGuitar), null, "a tap there is a tap on the music");
-    assert.deepEqual(fingerAt(target(digit, "g.fing")), { id: "tab-n_0004", element: digit }, "off the guitar view the digit is a mark");
-});
+/** A document that keeps the marks appended to its body, and finds an engraved element by its id. */
+const pageWith = (touch = "44px") => {
+    const marks = [];
+    const element = () => {
+        const own = { style: { setProperty: (name, value) => (own.style[name] = value) }, dataset: {}, attributes: new Set(), setAttribute: () => {}, toggleAttribute: (name, on) => on && own.attributes.add(name), remove: () => marks.splice(marks.indexOf(own), 1) };
+        return own;
+    };
+    globalThis.document = {
+        createElement: element,
+        body: { append: (mark) => marks.push(mark) },
+        documentElement: {},
+        querySelectorAll: () => [...marks],
+        getElementById: (id) => ({ id }),
+    };
+    globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => (name === "--h-touch" ? touch : "") });
+    return marks;
+};
 
 test("a notehead names its note only while Swift asks for them, a tied note's later piece the note, never a tablature's", async () => {
     const { fingerNoteAt, fingering } = await page();
     const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
-    const head = { id: "n_0004" };
-    globalThis.document = { querySelectorAll: () => [] };
+    pageWith();
     state.timeline = { spans: [{ id: "n_0004", onset: 0, end: 480 }, { id: "draft-3", onset: 480, end: 960 }], rests: [] };
+    state.geometry = geometryOf([["n_0004", 100, 100], ["n_0004-2", 300, 100], ["draft-3", 500, 100], ["tab-n_0004", 700, 100]]);
     fingering({ notes: false });
-    assert.equal(fingerNoteAt(target(head, "g.note")), null, "no suggestion open, no Pen: a tap on a note is a tap on the music");
+    assert.equal(fingerNoteAt(105, 104), null, "no tool on, no finger being pinned: a tap on a note is a tap on the music");
     fingering({ notes: true });
-    assert.deepEqual(fingerNoteAt(target(head, "g.note")), { id: "n_0004", element: head });
-    assert.equal(fingerNoteAt(target({ id: "n_0004-2" }, "g.note"))?.id, "n_0004");
-    assert.equal(fingerNoteAt(target({ id: "draft-3" }, "g.note"))?.id, "draft-3", "a draft's note is itself, not «draft»");
-    assert.equal(fingerNoteAt(target({ id: "tab-n_0004" }, "g.note")), null);
+    assert.deepEqual(fingerNoteAt(105, 104), { id: "n_0004", element: { id: "n_0004" } });
+    assert.equal(fingerNoteAt(305, 104)?.id, "n_0004");
+    assert.equal(fingerNoteAt(505, 104)?.id, "draft-3", "a draft's note is itself, not «draft»");
+    assert.equal(fingerNoteAt(705, 104), null);
     fingering({ notes: false });
     state.timeline = null;
+    state.geometry = null;
 });
 
-test("the digits of the notes the ways finger differently are marked, every other loses the mark", async () => {
-    const { markDiffer, DIFFER } = await page();
-    const digits = [engraved("fing-n_1"), engraved("fing-n_2")];
-    digits[1].names.add(DIFFER);
-    markDiffer({ querySelectorAll: (selector) => (selector === "#pages g.fing" ? digits : []) }, ["n_1"]);
-    assert.deepEqual(digits.map((digit) => digit.names.has(DIFFER)), [true, false]);
+test("a tap beside a notehead means it from half a touch target away, the nearest of two, and no farther", async () => {
+    const { fingerNoteAt, fingering } = await page();
+    const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
+    pageWith("44px");
+    state.geometry = geometryOf([["n_1", 100, 100], ["n_2", 130, 100]]);
+    fingering({ notes: true });
+    assert.equal(fingerNoteAt(105, 84)?.id, "n_1", "20 px above the head's middle");
+    assert.equal(fingerNoteAt(122, 104)?.id, "n_2", "between two heads: the nearer");
+    assert.equal(fingerNoteAt(105, 130), null, "26 px away: the music");
+    fingering({ notes: false });
+    state.geometry = null;
+});
+
+test("the digits are drawn over the notes: the musician's own and the suggested apart, where the ways differ marked, the picked head ringed", async () => {
+    const { fingering } = await page();
+    const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
+    const marks = pageWith();
+    state.timeline = { spans: [{ id: "n_1", onset: 0, end: 480 }, { id: "n_2", onset: 480, end: 960 }], rests: [] };
+    state.geometry = geometryOf([["n_1", 100, 110], ["n_2", 200, 120]]);
+    fingering({ notes: true, own: [{ id: "n_1", text: "1" }], suggested: [{ id: "n_2", text: "3" }, { id: "n_9", text: "5" }], differ: ["n_2"], picked: "n_2" });
+    const digits = marks.filter((mark) => mark.className.startsWith("head-mark"));
+    assert.deepEqual(digits.map((mark) => [mark.className, mark.textContent, mark.dataset.note, mark.attributes.has("data-differ")]),
+        [["head-mark own", "1", "n_1", false], ["head-mark suggested", "3", "n_2", true]], "a note not engraved now has no digit");
+    assert.deepEqual([digits[0].style.left, digits[0].style.top], ["105px", "90px"], "over its notehead, a staff space clear of the staff");
+    const ring = marks.find((mark) => mark.className === "head-pick");
+    assert.deepEqual([ring.style.left, ring.style.top, ring.style.width, ring.style.height], ["200px", "120px", "10px", "8px"]);
+    fingering({ notes: false });
+    assert.deepEqual(marks, [], "nothing told, nothing drawn");
+    state.timeline = null;
+    state.geometry = null;
 });
 
 test("the layer «Аппликатура» is one of the page's layers", async () => {

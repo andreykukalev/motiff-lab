@@ -259,9 +259,10 @@ export interface PageCommands {
     /** The guitar view (0038, v1.9 и-1): its chord legend, the count of its chord names and those uncertain (page-guitar.ts);
      * in a guitar draft (и-4) the notes the player put on another string, `moved`. */
     guitar(chosen: { on: boolean; legend?: ChordLegend | null; chords?: number; uncertain?: number[]; moved?: string[] }): void;
-    /** Piano fingering (v1.10, ADR 0039; page-fingering.ts): whether a tap on a notehead names its note (a suggestion open, the
-     * Pen on), and the notes whose digits the suggestion's ways give differently, `differ`. */
-    fingering(shown: { notes: boolean; differ?: string[] }): void;
+    /** Piano fingering (ADR 0039, 2.0 stage 3; page-fingering.ts), drawn over the notes: whether a tap on a notehead names
+     * its note (the fingers' tool on, a finger being pinned), the musician's `own` digits and the `suggested` ones by note,
+     * the notes whose digits the suggestion's ways give differently, `differ`, and the note `picked` for a digit. */
+    fingering(shown: { notes: boolean; own?: NoteText[]; suggested?: NoteText[]; differ?: string[]; picked?: string | null }): void;
     /** The player's ink hidden, not deleted, while the notes shown are not the written ones (v1.10: a guitar version, the
      * piece in another key), as the strokes lie over the written notes (page-ink-hidden.ts). */
     inkHidden(chosen: { on: boolean }): void;
@@ -271,6 +272,17 @@ export interface PageCommands {
     /** «Сыграл иначе» (2.0 stage 3, page-differs.ts): the bars of the place open after a try, each with whether the musician
      * marked it, none for no marks; `word` is what a marked bar shows («иначе»). Answers how many marks are drawn. */
     differs(given: { bars?: PageDifferBar[]; word?: string }): number;
+    /** «Подписи опорных нот» (2.0 stage 3, page-reading.ts): the reference notes' names, each at its note; none for none. */
+    anchors(shown: { names?: NoteText[] }): void;
+    /** «Знаки в тактах» (2.0 stage 3, page-reading.ts): the sign of `kind` (music-core's, `understand`) in the bar at `tick`
+     * framed and brought into view; no kind for none. Answers whether it was found on the pages. */
+    signFrame(sign: { kind?: string | null; tick?: number | null }): boolean;
+}
+
+/** A short text at a note: a finger's digit, a reference note's name. */
+export interface NoteText {
+    id: string;
+    text: string;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */
@@ -318,7 +330,7 @@ export interface PageEvents {
     tabNote: string;
     /** A guitar version's chord name tapped: its place among the answer's chords, with where it is (`MarkPlace`). */
     chordName: number;
-    /** A digit of the fingering tapped, or a notehead while the page takes them (v1.10): the note's id, with where it is (`MarkPlace`). */
+    /** A notehead tapped while the page takes them (`fingering`): the note's id, with where it is (`MarkPlace`). */
     finger: string;
     /** The mark whose card Swift shows (a `performanceBar`, `phraseHeld`, `tabNote` or `chordName`) moved: where it is now, in the web view's points (r-1). */
     markMoved: MarkPlace;
