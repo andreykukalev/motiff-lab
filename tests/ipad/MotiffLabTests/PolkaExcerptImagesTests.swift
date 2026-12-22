@@ -25,14 +25,13 @@ final class PolkaExcerptImagesTests: XCTestCase {
     /// The alpha of the pixel at a point of `image`, from 0 to 255.
     private func alpha(of image: UIImage, at point: CGPoint) throws -> UInt8 {
         let cgImage = try XCTUnwrap(image.cgImage)
-        var pixel = [UInt8](repeating: 0, count: 4)
-        let context = try XCTUnwrap(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+        let context = try XCTUnwrap(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
                                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let scale = CGFloat(cgImage.width) / image.size.width
         // Core Graphics counts from the bottom: the image is drawn so that `point` from its top left lands on the pixel.
         context.draw(cgImage, in: CGRect(x: -point.x * scale, y: -(CGFloat(cgImage.height) - point.y * scale - 1),
                                          width: CGFloat(cgImage.width), height: CGFloat(cgImage.height)))
-        return pixel[3]
+        return try XCTUnwrap(context.data).load(fromByteOffset: 3, as: UInt8.self)
     }
 
     func testAStartIsEngravedAndDrawnOnceAndKeptAsAPictureWithNothingUnderTheNotes() async throws {
