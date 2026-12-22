@@ -23,7 +23,7 @@ extension ScoreController {
 }
 
 extension ScoreController {
-    /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
+    /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a bar's «сыграл иначе» is set or taken off (ClosedNotes.swift), a version's or a
     /// draft's marker opens its card, a phrase's number or a part's letter selects it, the pencil's boundary tool edits a boundary
     /// (ScorePhraseMarks.swift), the sign of a place's labels is told to its screen (ScoreLabelMarks.swift), a digit of the fingering opens the pad.
     func markTapped(_ event: PageEvent) {
@@ -35,6 +35,8 @@ extension ScoreController {
         case .checkFlag(let bar):
             checkModel.showCheckBar(bar)
             checkPicked?(bar)
+        case .differBar(let bar):
+            toggleDiffers(bar)
         case .phraseMark(let number):
             pickPhrase(number)
         case let .partMark(phrase, part):

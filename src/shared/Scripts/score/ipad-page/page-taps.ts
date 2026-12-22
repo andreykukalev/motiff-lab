@@ -20,6 +20,7 @@ import { followMark, windowPoint } from "./page-mark-place.js";
 import { edgeTapped } from "./page-turning.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
 import { fingerAt, fingerElement, fingerNoteAt } from "./page-fingering.js";
+import { tapOnDiffer } from "./page-differs.js";
 
 /** How far above or below a bar's staves a tap still lands on that bar, in pixels. */
 const BAR_REACH = 24;
@@ -241,7 +242,7 @@ export function listenTaps(): void {
         if (phraseToolTap(event, target, barUnder(event))) {
             return;
         }
-        if (tapOnChordName(target) || tapOnMark(target) || tapOnFinger(target, false)) {
+        if (tapOnChordName(target) || tapOnMark(target) || tapOnDiffer(target) || tapOnFinger(target, false)) {
             return;
         }
         // A press on a grip is the grip's, a tap on it included: it never places the playhead or selects a bar.

@@ -21,6 +21,7 @@ import { forgetSounding } from "./page-sounding.js";
 import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-card.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
+import { drawDiffers } from "./page-differs.js";
 import { keepView, turningPages } from "./page-turning.js";
 import { hideAhead } from "./page-ahead.js";
 
@@ -89,6 +90,7 @@ export function layout(): LaidOut {
     placePhrases();
     placeBookmarks();
     placeNotes();
+    drawDiffers();
     placeRings();
     markPicked();
     selection.place();

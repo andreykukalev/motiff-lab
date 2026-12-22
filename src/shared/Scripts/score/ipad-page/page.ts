@@ -29,6 +29,7 @@ import { concert } from "./page-concert.js";
 import { guitar } from "./page-guitar.js";
 import { fingering } from "./page-fingering.js";
 import { closed } from "./page-closed.js";
+import { differs } from "./page-differs.js";
 
 // The page's own listeners first, then the layers', each pointer's press reaching them in this order.
 listenPointerKind();
@@ -45,5 +46,5 @@ installCard();
 listenHandScroll();
 listenTurning();
 
-window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, inkHidden, fingering, closed } satisfies PageCommands;
+window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, inkHidden, fingering, closed, differs } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

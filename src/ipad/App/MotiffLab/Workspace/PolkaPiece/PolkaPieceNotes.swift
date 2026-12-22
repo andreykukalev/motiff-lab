@@ -114,6 +114,7 @@ struct PolkaPieceNotes: View {
             .accessibilityLabel(text.format("bars.one", String(bar.number)))
             .accessibilityAction(named: text["polkaPiece.bar.choose"]) { session.chooseBar(bar.number) }
             .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.player.apply(.place(bar.id)) }
+            .modifier(PolkaDiffersBar(hiding: session.hiding, bar: bar.number, text: text))
         if score.phraseTool, bar.id > 0 {
             element.accessibilityAction(named: text["polkaPiece.pencil.boundary.here"]) { session.editBoundary(.set(bar.id)) }
         } else {

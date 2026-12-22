@@ -1,12 +1,13 @@
 import SwiftUI
 
 /// What stage 3 puts on the right of the notes' shelf (brief 6.8.4 item 13 and 7.1 rule 18; kit rules, «Лист на
-/// пюпитре»; canvas B-06, B-44): the metronome's chip, only while the metronome is on, which opens its panel, and
-/// «Инструменты», a quiet icon that is always there and is selected while its panel is open. Neither is the centre's:
-/// the centre's set is the same in every state. It alone observes the metronome, so the shelf is not drawn again
-/// when the metronome changes.
+/// пюпитре»; canvas B-06, B-09, B-44, O-04): while the notes of the place are hidden, «Подсказки» and «Показать
+/// ноты», and while they are open after a try, «Спрятать снова» (PolkaHiddenShelf); then the metronome's chip, only
+/// while the metronome is on, which opens its panel; then «Инструменты», a quiet icon that is always there and is
+/// selected while its panel is open. None is the centre's: the centre's set is the same in every state. It alone
+/// observes the hiding and the metronome, so the shelf is not drawn again when a hint is taken or the metronome changes.
 struct PolkaPieceShelfTools: View {
-    /// What stands there, from the left.
+    /// What stands there after the hidden notes' buttons, from the left.
     enum Item: Hashable {
         case metronome
         case tools
@@ -17,12 +18,14 @@ struct PolkaPieceShelfTools: View {
         metronomeOn ? [.metronome, .tools] : [.tools]
     }
 
+    @ObservedObject var hiding: PolkaHiddenNotes
     let text: UIText
     /// The screen's open panel.
     @Binding var panel: PolkaPieceScreen.Panel?
     @ObservedObject private var metronome = Metronome.shared
 
     var body: some View {
+        PolkaHiddenShelf(hiding: hiding, text: text)
         ForEach(Self.items(metronomeOn: metronome.running), id: \.self) { item in
             switch item {
             case .metronome: metronomeChip

@@ -118,5 +118,12 @@
   "label-menu-row": { "$type": "dimension", "$value": "52px", "$source": "canvas T-02, T-03: строка меню метки и строка метки в списке не ниже 52" },
   "label-column-width": { "$type": "dimension", "$value": "250px", "$source": "canvas T-03: колонка меток в «Метки приёмов» 250 шириной" },
   "label-title": { "$type": "dimension", "$value": "30px", "$source": "canvas T-03: имя метки над списком её мест рукописным 30" },
-  "strip-closes": { "$type": "duration", "$value": "3000ms", "$source": "kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний" }
+  "strip-closes": { "$type": "duration", "$value": "3000ms", "$source": "kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний" },
+  "take-record-button": { "$type": "dimension", "$value": "60px", "$source": "canvas O-03, B-20: кнопка «Записать себя» 60, кольцо ink 3" },
+  "take-record-ring": { "$type": "dimension", "$value": "3px", "$source": "canvas O-03, B-20: кнопка «Записать себя» 60, кольцо ink 3" },
+  "take-record-dot": { "$type": "dimension", "$value": "26px", "$source": "canvas O-03, B-20: точка записи 26 в кнопке «Записать себя»" },
+  "take-row": { "$type": "dimension", "$value": "62px", "$source": "canvas O-03: строка дубля высотой 62" },
+  "take-name-column": { "$type": "dimension", "$value": "112px", "$source": "canvas O-03: колонка «когда и сколько» в строке дубля 112" },
+  "take-wave-width": { "$type": "dimension", "$value": "104px", "$source": "canvas O-03: волна дубля 104×34, столбики через 4" },
+  "take-wave-height": { "$type": "dimension", "$value": "34px", "$source": "canvas O-03: волна дубля 104×34, столбики через 4" }
 }

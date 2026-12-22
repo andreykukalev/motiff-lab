@@ -200,6 +200,37 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 .page :is(g.note, g.chord).playing { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }
 .page :is(g.note, g.chord).sel-picked { fill: var(--polka-color-edge); stroke: var(--polka-color-edge); color: var(--polka-color-edge); }
 .page svg .closed { visibility: hidden; }
+/* «Сыграл иначе» (brief 4.9.4, page-differs.ts): under each bar of the place open after a try, a pencil ring in a touch
+   target; marked by the musician, the ring is filled and says «иначе» in their hand. The sources draw no such mark:
+   the ring is the place's ring in `pencil`, the word `hand-mark`. */
+button.differ-mark {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--polka-space-xs);
+  min-width: var(--polka-size-touch-min);
+  height: var(--polka-size-touch-min);
+  padding: 0 var(--polka-space-sm);
+  border: 0;
+  background: none;
+  color: var(--polka-color-pencil);
+  font: var(--polka-type-hand-mark);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
+}
+button.differ-mark::before {
+  content: "";
+  flex: none;
+  width: var(--polka-measure-place-ring);
+  height: var(--polka-measure-place-ring);
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: var(--polka-measure-place-ring-border) dashed var(--polka-color-pencil);
+}
+button.differ-mark.on::before { border-style: solid; background: var(--polka-color-pencil); }
 
 /* The musician's own phrases (kit «Полка», «Знак своей фразы» and «Части фразы»; canvas F-01…F-13; page-phrases.ts): only
    pencil signs, no plate, frame or arc. The number by hand with its name, the breath comma at the end, a part's stroke,
@@ -236,5 +267,5 @@ body.hide-phrases :is(.phrase-sign, button.phrase-mark, button.phrase-boundary, 
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. */
-body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption) { display: none; }
+body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark) { display: none; }
 body[data-concert] .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

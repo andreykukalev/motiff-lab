@@ -130,9 +130,27 @@
           "x": 0,
           "y": 0.5,
           "dx": 600
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 600
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 600
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 600
         }
       ],
-      "note": "a short drag to the right on page 2, a tenth of its width"
+      "note": "a short drag to the right on page 2, a tenth of its width, then the finger rests there before it lifts: out of the page's hold within two frames (HOLD_SLOP), and still for 24 frames (400 ms at 60 fps, 100 ms even at 240) so Chromium's fling, which reads the last 100 ms of the finger, sees none"
     },
     {
       "wait": 600
