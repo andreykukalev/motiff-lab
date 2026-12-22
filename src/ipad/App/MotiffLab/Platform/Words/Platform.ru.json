@@ -6,7 +6,6 @@
   "opening.notSaved": "Пьесу не получилось сохранить.",
   "opening.unreadable": "Файл проекта не читается.",
   "bars.range": "такты {0}–{1}",
-  "bars.numbers": "{0}–{1}",
   "bars.pickup": "затакт",
   "bars.fromPickup": "затакт – такт {0}",
   "bars.pickupBeat": "затакт, доля {0}",

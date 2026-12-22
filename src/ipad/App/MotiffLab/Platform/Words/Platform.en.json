@@ -6,7 +6,6 @@
   "opening.notSaved": "The piece could not be saved.",
   "opening.unreadable": "The project file could not be read.",
   "bars.range": "bars {0}–{1}",
-  "bars.numbers": "{0}–{1}",
   "bars.pickup": "pickup",
   "bars.fromPickup": "pickup – bar {0}",
   "bars.pickupBeat": "pickup, beat {0}",

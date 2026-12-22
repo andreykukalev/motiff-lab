@@ -138,9 +138,14 @@ final class PolkaPhraseCueTests: XCTestCase {
         XCTAssertEqual(PolkaPhraseCue.splitWords(second, at: tick(bar: 8), beats: beats, text: russian), "станет 2б 7 и 2в 8")
         XCTAssertNil(PolkaPhraseCue.splitWords(first, at: 0, beats: beats, text: russian), "nothing before its start")
         XCTAssertNil(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: BarBeats(), text: russian))
-        // The bars are said the app's one way (`barsText`), short after the part's name; a pickup keeps its words.
-        XCTAssertEqual(barsText(20, 21, russian, short: true), "20–21")
-        XCTAssertEqual(barsText(0, 3, russian, short: true), "затакт – такт 3", "never «0–3»")
+    }
+
+    /// A phrase from a pickup: the first part's bars are said as the app says a pickup (`barsText`), never «0–3».
+    func testSplitSaysAPickupInWords() throws {
+        let pickup = BarBeats(marks: (0...4).map { BarBeats.Mark(at: Double($0 * bar), place: BarBeat(bar: $0, beat: 1)) })
+        let first = try XCTUnwrap(try phrases().place(phrase: 1, part: nil))
+        XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: Double(2 * bar), beats: pickup, text: russian),
+                       "станет 1а \(barsText(0, 1, russian)) и 1б 2–3")
     }
 
     /// Sight-reading shows no boundaries, so the pencil is put away as it starts: no touch there sets or takes one.
