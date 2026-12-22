@@ -34,6 +34,8 @@ struct Fact: Identifiable, Equatable, Sendable {
     var basis: String
     /// "Rests on recognised notes still to check in bar 5." when the fact does (#352); nil otherwise.
     var doubt: String?
+    /// The doubt for VoiceOver where `doubt` writes its bars in numerals (the hints of "tryFirst"); nil otherwise.
+    var doubtSpoken: String?
     var places: [Place]
     var tries: [Try]
 
@@ -46,6 +48,7 @@ struct Fact: Identifiable, Equatable, Sendable {
         brief = answer["brief"] as? String
         basis = answer["basis"] as? String ?? ""
         doubt = answer["doubt"] as? String
+        doubtSpoken = answer["doubtSpoken"] as? String
         places = (answer["places"] as? [[String: Any]] ?? []).compactMap { place in
             guard let onset = (place["onset"] as? NSNumber)?.doubleValue, let end = (place["end"] as? NSNumber)?.doubleValue else { return nil }
             return Place(label: place["label"] as? String ?? "", onset: onset, end: end, noteIds: place["noteIds"] as? [String] ?? [],

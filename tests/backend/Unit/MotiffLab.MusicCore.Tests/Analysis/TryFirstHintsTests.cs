@@ -101,19 +101,45 @@ public class TryFirstHintsTests
         var selection = new MotifSelection(new TickSpan(Tick.Zero, 3 * 4 * Quarter), 1, 3, SelectionFilter.All, [.. notes.Select(static note => note.Id)], false);
         PieceDna map = Map([], "Am", "E", "Am") with { Keys = [new DnaKey(new MusicalKey(0, KeyMode.Minor), new TickSpan(Tick.Zero, 3 * 4 * Quarter), 1, 3, ModeInferred: true)] };
 
-        MotifFact[] hints = [.. TryFirstHints.Of(notes, selection, s_meter, map, NoteNaming.Syllables, Words.Russian)];
+        MotifFact[] hints = [.. TryFirstHints.Of(notes, selection, s_meter, map, NoteDoubt.None, NoteNaming.Syllables, Words.Russian)];
         MotifFact key = hints.Single(static hint => hint.Id == TryFirstHints.KeyId);
         Assert.Equal(("Ля минор. Дом — ля; отрывок заканчивается дома, на ля.", FactCertainty.Inferred), (key.Text, key.Certainty));
         Assert.Equal("Am → E → Am · T → D → T.", hints.Single(static hint => hint.Id == TryFirstHints.ChordsId).Text);
 
         // The file gives no key (MIDI, a recording): it is said as likely, and marked uncertain.
         PieceDna guessed = map with { Keys = [map.Keys[0] with { ModeInferred = false, KeyInferred = true }] };
-        MotifFact likely = TryFirstHints.Of(notes, selection, s_meter, guessed, NoteNaming.Syllables, Words.Russian).Single(static hint => hint.Id == TryFirstHints.KeyId);
+        MotifFact likely = TryFirstHints.Of(notes, selection, s_meter, guessed, NoteDoubt.None, NoteNaming.Syllables, Words.Russian).Single(static hint => hint.Id == TryFirstHints.KeyId);
         Assert.Equal(("Похоже, ля минор. Дом — ля; отрывок заканчивается дома, на ля.", FactCertainty.Uncertain), (likely.Text, likely.Certainty));
 
         // No key in the lane and no clear chord: neither hint.
         PieceDna bare = Map([], "Am?", "-", "E?") with { Keys = [] };
-        Assert.Equal([LineContour.FactId, TryFirstHints.FirstNotesId], TryFirstHints.Of(notes, selection, s_meter, bare, NoteNaming.Syllables, Words.Russian).Select(static hint => hint.Id));
+        Assert.Equal([LineContour.FactId, TryFirstHints.FirstNotesId], TryFirstHints.Of(notes, selection, s_meter, bare, NoteDoubt.None, NoteNaming.Syllables, Words.Russian).Select(static hint => hint.Id));
+    }
+
+    [Fact]
+    public void A_hint_on_recognised_notes_to_check_names_their_bars_in_numerals_and_says_them_in_words()
+    {
+        // Three bars heard in a recording, some of them to check; the selection is the first bar, the key's stretch all three.
+        Note[] notes = [.. new[] { Note("a", 69, 0), Note("b", 64, 1), Note("c", 68, 4), Note("d", 57, 8) }.Select(static note => note with { Attribution = Attribution.Detected(0.4) })];
+        var bar = new TickSpan(Tick.Zero, 4 * Quarter);
+        PieceDna map = Map([], "Am", "E", "Am") with { Keys = [new DnaKey(new MusicalKey(0, KeyMode.Minor), new TickSpan(Tick.Zero, 3 * 4 * Quarter), 1, 3, ModeInferred: true)] };
+        MotifFact Key(NoteDoubt doubt, params string[] chosen) => TryFirstHints
+            .Of([.. notes.Where(note => chosen.Contains(note.Id))], new MotifSelection(bar, 1, 1, SelectionFilter.All, chosen, false), s_meter, map, doubt, NoteNaming.Syllables, Words.Russian)
+            .Single(static hint => hint.Id == TryFirstHints.KeyId);
+
+        MotifFact own = Key(NoteDoubt.Of(notes, s_meter, [1, 3], Words.Russian), "a", "b", "d");
+        Assert.Equal(FactCertainty.Uncertain, own.Certainty);
+        Assert.Equal("Опирается на распознанные ноты, которые ещё нужно проверить: 1., 3.", own.Doubt);
+        Assert.Equal("Опирается на распознанные ноты, которые ещё нужно проверить: такты 1 и 3.", own.DoubtSpoken);
+
+        MotifFact sure = Key(NoteDoubt.None, "a", "b");
+        Assert.Equal((FactCertainty.Inferred, null, null), (sure.Certainty, sure.Doubt, sure.DoubtSpoken));
+
+        // No note to check in the selection itself: the key still rests on those of its stretch.
+        MotifFact stretch = Key(NoteDoubt.Of(notes, s_meter, [2, 3], Words.Russian), "a", "b");
+        Assert.Equal((FactCertainty.Uncertain, "Опирается на распознанные ноты, которые ещё нужно проверить: 2–3."), (stretch.Certainty, stretch.Doubt));
+        MotifFact english = NoteDoubt.Of(notes, s_meter, [1, 3]).OnScreen(sure, [1, 3], s_meter);
+        Assert.Equal(("Rests on recognised notes still to check in 1. and 3.", "Rests on recognised notes still to check in bars 1 and 3."), (english.Doubt, english.DoubtSpoken));
     }
 
     [Fact]

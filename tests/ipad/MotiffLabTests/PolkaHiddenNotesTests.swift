@@ -44,6 +44,20 @@ final class PolkaHiddenNotesTests: XCTestCase {
         XCTAssertEqual(PolkaHiddenNotes.hints(bare, hands: .both, apart: false), [], "never a guess (E-self-3)")
     }
 
+    /// B-09: the doubt under a taken hint names its bars in numerals on the screen and in words for VoiceOver.
+    func testAHintsDoubtIsNumeralsOnTheScreenAndWordsForVoiceOver() throws {
+        let understanding = try XCTUnwrap(Understanding(answer: """
+            {"motif": {"facts": []}, "tryFirst": [
+              {"id": "tryFirst.key", "text": "Похоже, ля минор.", "doubt": "Нужно проверить: 24., 35–36.", "doubtSpoken": "Нужно проверить: такты 24 и 35–36."},
+              {"id": "tryFirst.chords", "text": "Am → E → Am."}]}
+            """))
+        let key = PolkaHiddenNotes.HintWords(try XCTUnwrap(TryFirst.words(.key, understanding)))
+        XCTAssertEqual(key.shown, "Похоже, ля минор. Нужно проверить: 24., 35–36.")
+        XCTAssertEqual(key.spoken, "Похоже, ля минор. Нужно проверить: такты 24 и 35–36.")
+        let chords = PolkaHiddenNotes.HintWords(try XCTUnwrap(TryFirst.words(.chords, understanding)))
+        XCTAssertEqual([chords.shown, chords.spoken], ["Am → E → Am.", "Am → E → Am."], "sure of it: the hint alone")
+    }
+
     func testTheShelfShowsTheHintsAndTheWayOutWhileHiddenAndTheWayBackAfterATry() {
         XCTAssertEqual(PolkaHiddenShelf.items(hidden: true, opened: false), [.hints, .show])
         XCTAssertEqual(PolkaHiddenShelf.items(hidden: false, opened: true), [.again], "«Спрятать снова», one action (brief 6.8.8)")

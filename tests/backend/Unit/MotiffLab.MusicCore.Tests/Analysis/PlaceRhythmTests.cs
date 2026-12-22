@@ -71,9 +71,23 @@ public class PlaceRhythmTests
         Note[] notes = [ImportedNote.Of("a", 60, 0, 240), ImportedNote.Of("b", 62, 240, 480), ImportedNote.Of("c", 64, 720, 240)];
         MotifSelection selection = MotifSelector.Select(notes, s_threeFour, TickSpan.FromBounds(Tick.Zero, new Tick(1440)), SelectionFilter.All);
 
-        FactPlace place = Assert.Single(PlaceRhythm.Of(notes, s_threeFour, selection, Words.English).Syncopations);
+        (FactPlace place, string spoken) = Assert.Single(PlaceRhythm.Of(notes, s_threeFour, selection, Words.English).Syncopations);
 
         Assert.Equal(["b"], place.NoteIds);
-        Assert.Equal("bar 1 after beat 1, held into beat 2", place.Label);
+        Assert.Equal("after 1.1, held into 1.2", place.Label);
+        Assert.Equal("bar 1, after beat 1, held into beat 2", spoken);
+    }
+
+    [Fact]
+    public void A_syncopation_is_written_in_numerals_on_the_screen_and_in_words_for_a_screen_reader()
+    {
+        // 3/4: an eighth, a quarter from off the beat, and the third beat's quarter held over the bar line.
+        Note[] notes = [ImportedNote.Of("a", 60, 0, 240), ImportedNote.Of("b", 62, 240, 480), ImportedNote.Of("c", 64, 960, 960)];
+        MotifSelection selection = MotifSelector.Select(notes, s_threeFour, TickSpan.FromBounds(Tick.Zero, new Tick(2880)), SelectionFilter.All);
+
+        (FactPlace Place, string Spoken)[] russian = [.. PlaceRhythm.Of(notes, s_threeFour, selection, Words.Russian).Syncopations];
+
+        Assert.Equal(["после 1.1, до 1.2", "1.3, через тактовую черту"], russian.Select(static held => held.Place.Label));
+        Assert.Equal(["такт 1, после доли 1, до доли 2", "такт 1, доля 3, через тактовую черту"], russian.Select(static held => held.Spoken));
     }
 }

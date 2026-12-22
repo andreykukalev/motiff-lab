@@ -339,6 +339,8 @@ Hints follow progressive disclosure: the first AI hint points at a property ("li
 
 ### What is sent and what is not
 
+**Replaced for the assistant of 2.0 by [0045](architecture/adr/0045-assistant-full-strength.md), section 4 (2026-12-22):** the title, the composer, the musician's work and their observations go too, under a new consent. The table is what 1.x sent.
+
 | Sent to the Motiff Lab API, which relays it to the model provider (Pro, after a one-time consent that lists it; 0028, 0034) | Never sent |
 | --- | --- |
 | The notes of the selected bars and the engine's facts about them with their IDs, the meter and the key; in a draft, the notes of one place's base and of the variant whose techniques it takes, at most 32 bars each, with those techniques and the place's seams (0034) | The imported file or its name, the piece's title, the notes of the rest of the piece or of other places, or a recording's sound |

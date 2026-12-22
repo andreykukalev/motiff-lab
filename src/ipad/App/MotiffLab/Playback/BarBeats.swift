@@ -8,14 +8,15 @@ struct BarBeats: Equatable, Sendable {
         var place: BarBeat
     }
 
-    /// In time order.
+    /// In time order: every beat, and before them the start of a piece that begins between two beats, in the beat it lies in.
     var marks: [Mark] = []
 
     /// The piece's last bar, as the beats number it (`SelectionNext`, v1.15 «Дальше»); nil before the beats are read.
     var lastBar: Int? { marks.last?.place.bar }
 
-    /// The beat a pickup starts on, counted as in its full bar («К Элизе»: 3), which a stretch from the pickup is
-    /// written with («0.3–4», `barsSpan`); nil for a piece with no pickup and before the beats are read.
+    /// The beat a pickup starts in, counted as in its full bar («К Элизе»: 3; an eighth before 4/4, the end of beat 4: 4),
+    /// which a stretch from the pickup is written with («0.3–4», `barsSpan`); nil for a piece with no pickup and before
+    /// the beats are read.
     var pickupBeat: Int? {
         marks.first.flatMap { $0.place.bar == 0 ? $0.place.beat : nil }
     }
@@ -60,11 +61,14 @@ struct BarBeats: Equatable, Sendable {
     }
 
     /// The beats of music-core's playback answer, each with its "at", "bar" and "beat"; a beat without its bar and beat is
-    /// left out.
-    static func read(_ beats: [PlaybackAnswer.Beat]) -> BarBeats {
-        let marks = beats.compactMap { beat -> Mark? in
+    /// left out. A pickup that starts between two beats has no beat at its start: its bar's "firstBeat" says where it lies.
+    static func read(_ beats: [PlaybackAnswer.Beat], bars: [PlaybackAnswer.Bar]) -> BarBeats {
+        var marks = beats.compactMap { beat -> Mark? in
             guard let bar = beat.bar, let number = beat.beat else { return nil }
             return Mark(at: beat.at, place: BarBeat(bar: bar, beat: number))
+        }
+        if let first = marks.first, let opening = bars.first, opening.onset < first.at, let beat = opening.firstBeat {
+            marks.insert(Mark(at: opening.onset, place: BarBeat(bar: opening.number, beat: beat)), at: 0)
         }
         return BarBeats(marks: marks)
     }

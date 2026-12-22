@@ -2,6 +2,8 @@
 
 Status: accepted, 2026-11-13, as the direction for the future assistant, with nothing built or changed yet (Andrei, 18:18 and 18:21 UTC, thread «Заменить вариации правкой тактов через ИИ»). The parts marked **Open** are still to be decided. Supersedes the variation catalogue as a feature the player sees ([0009](0009-exploration-layer-and-notebook.md), [0010](0010-explore-experiments.md), the Try chips and Adjust of [0018](0018-redesign.md) section 7 and `design/kit/docs/01-ux-concept.md`) and the request shape of [0003](0003-ai-integration.md) (one request with a fixed schema, no tool use). Answers the open question of [0027](0027-product-concept-v1.md) section 6 on which AI rules the assistant's capabilities change.
 
+**Amended by [0045](0045-assistant-full-strength.md) (2026-12-22):** what is sent (section 5) is the list of 0045, section 4, under one new consent; the roles become one assistant. The tools on the device, the relay and the player's acceptance of every change of notes stay.
+
 Notes behind it (project folder): `product/architecture/ai-bar-edits-2026-11-13.md` (feasibility, read on `develop` `1d8ca4d`) and `product/architecture/ai-variations-2026-11-13.md` (architecture draft).
 
 ## Context

@@ -32,6 +32,41 @@ final class BarCaptionsTests: XCTestCase {
         XCTAssertEqual(BarBeats(marks: pickup + first).at(480 + 5 * 240)?.text, "1.6", "6/8 counts 1 to 6")
     }
 
+    /// The cases music-core's `BarText` answers alike (tests/contracts/bar-text.json, also run by BarTextTests.cs): the
+    /// spans, lists and positions as written and as said, and pickups read from the playback answer, those that start
+    /// between two beats too: an eighth before 4/4 is «0.4», three eighths before 3/4 «0.2».
+    func testTheSharedCaseTableAnswersAsMusicCoreDoes() throws {
+        struct Table: Decodable {
+            struct Span: Decodable { let first: Int, last: Int, pickupBeat: Int?, screen: String, en: String, ru: String }
+            struct List: Decodable { let bars: [Int], pickupBeat: Int?, screen: String }
+            struct Position: Decodable { let bar: Int, beat: Int, screen: String, en: String, ru: String }
+            struct Pickup: Decodable { let why: String, fromPickupToBar4: String, bars: [PlaybackAnswer.Bar], beats: [PlaybackAnswer.Beat] }
+            let spans: [Span], lists: [List], positions: [Position], pickups: [Pickup]
+        }
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/bar-text.json")
+        let table = try JSONDecoder().decode(Table.self, from: Data(contentsOf: url))
+        for span in table.spans {
+            XCTAssertEqual(barsSpan(span.first, span.last, pickupBeat: span.pickupBeat), span.screen)
+            XCTAssertEqual(barsText(span.first, span.last, english), span.en)
+            XCTAssertEqual(barsText(span.first, span.last, russian), span.ru)
+        }
+        for list in table.lists {
+            XCTAssertEqual(barsList(list.bars, pickupBeat: list.pickupBeat), list.screen)
+        }
+        for position in table.positions {
+            let place = BarBeat(bar: position.bar, beat: position.beat)
+            XCTAssertEqual([place.text, place.words(english), place.words(russian)], [position.screen, position.en, position.ru])
+        }
+        XCTAssertEqual(table.pickups.count, 3)
+        for pickup in table.pickups {
+            let beats = BarBeats.read(pickup.beats, bars: pickup.bars)
+            XCTAssertEqual(barsSpan(0, 4, pickupBeat: beats.pickupBeat), pickup.fromPickupToBar4, pickup.why)
+            XCTAssertEqual(beats.at(0)?.bar, 0, "the cursor at the start stands in the pickup: \(pickup.why)")
+            XCTAssertEqual(beats.span(bars: 0...0), 0..<pickup.bars[1].onset, pickup.why)
+        }
+    }
+
     func testSeveralBarsAreAListWithNeighboursAsAStretch() {
         XCTAssertEqual(barsList([1, 3, 5, 6, 7, 8], pickupBeat: nil), "1., 3., 5–8")
         XCTAssertEqual(barsList([8], pickupBeat: nil), "8.")

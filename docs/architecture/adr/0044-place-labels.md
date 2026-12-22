@@ -76,7 +76,8 @@ Adding and removing a label on a place of the open piece is `labels.edit`, with 
 ## Consequences
 
 - A build of 1.x never sees labels: it refuses a version 25 file (0043).
-- Nothing of labels goes to the assistant or to analytics.
+- Nothing of labels goes to analytics. To the assistant they go once the new consent names them
+  ([0045](0045-assistant-full-strength.md), 2026-12-22); until then nothing does.
 - The catalogue costs one read of every piece's summary, which the library already makes; the bars of a label's
   places are read from the piece when the list of places is shown (`project.labels`).
 

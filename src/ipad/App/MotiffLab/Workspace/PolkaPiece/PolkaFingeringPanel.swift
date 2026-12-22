@@ -72,6 +72,7 @@ struct PolkaFingeringPanel: View {
                 PolkaChoiceRow(title: wayName(way), detail: way.summary, chosen: suggestion.way?.strategy == way.strategy) {
                     score.fingering.choose(way: way.strategy)
                 }
+                .accessibilityLabel(wayName(way) + ", " + way.summarySpoken)
             }
         }
         if !suggestion.answer.ownPhrases { noPhrases }
@@ -82,6 +83,7 @@ struct PolkaFingeringPanel: View {
                     ForEach(way.facts, id: \.id) { fact in
                         Text(fact.text).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                             .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityLabel(fact.spoken ?? fact.text)
                     }
                 }
             }

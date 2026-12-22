@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-22, «Такты числами» E-captions-1 to 4, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -3034,13 +3034,16 @@ listed in the pull request.
   notes never show together: the lanes opened end the hiding, said as in E-hidden-2, and «Спрятать ноты» pressed in
   the lanes turns «Крупно» to the notes large first; «Ноты крупно» keeps the notes hidden in its card · brief 4.9.1
   (hidden in the keyboard's view too; ends with a change of the view) · none (device check)
-- `E-takes-1` · «Записать себя» with no place · the row of «Инструменты» cannot act and says what to do; a place
-  cleared while the panel is open leaves the record button unable, with the same words beside it · brief 4.9.6 (a
-  take belongs to the place it was begun at) · none (layout)
+- `E-takes-1` · «Записать себя» with no place · the row of «Инструменты» cannot act and says why, «Место не
+  выбрано»; a place cleared while the panel is open: E-rule19-2, and while a take is recorded E-takes-3 · brief 4.9.6
+  (a take belongs to the place it was begun at) · none (layout)
 - `E-takes-2` · The microphone is not allowed · a line under the record card says so with «Открыть Настройки» right
   there; nothing else changes · rule 19's missing context, as `Dictation` · none (device check)
-- `E-takes-3` · The place changes, the panel closes, the app leaves the screen or the screen goes while a take is
-  recorded · the take stops and is kept at the place it was begun at · brief 4.9.6 · none (device check)
+- `E-takes-3` · While a take is recorded the panel closes, the app leaves the screen or the screen goes · the take
+  stops and is kept at the place it was begun at. The place is cleared or another is chosen · the take goes on, still
+  the earlier place's, and its card stays with «Идёт запись», the time and Stop; Stop keeps it at that earlier place,
+  and only then does «Место не выбрано» stand there, where no place is chosen · brief 4.9.6 ·
+  `PolkaTakeGroupsTests.testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared`, device check (Stop)
 - `E-takes-4` · The place's edge moved, a bar added or a phrase's boundary moved after takes were made · no take is
   deleted or rewritten: a take keeps the stretch it was played at and shows at that stretch and at every place that
   holds it whole, there under «Внутри …» by its own bars («5–8»); at a place that no longer holds it whole it is not
@@ -3091,6 +3094,10 @@ C-03…C-07, F-04, F-07.
   review of #1084, a name starts with what is seen); the pointer's hint of the chip is the row's name, «+1 перед местом»; «Отсюда» and «Досюда» have no
   pointer hint · the kit: the word stays in VoiceOver's names, never on the screen or in hints ·
   `BarCaptionsTests.testAPlaceClearedAndABarAddedAreToldInNumerals`, device check (the hints)
+- `E-captions-5` · A pickup that starts between two beats (an eighth before 4/4, three eighths before 3/4) · it is
+  written with the beat it starts in, «0.4–4» and «0.2–4», as every position is, not with the first beat it holds, which
+  may be none; the cursor at the piece's start stands in bar 0 · the kit's «позиция внутри такта: такт.доля», the beats
+  counted as in the pickup's full bar · `BarCaptionsTests.testTheSharedCaseTableAnswersAsMusicCoreDoes`, `BarTextTests`
 
 ## What is missing, of 2.0 «Полка» (rule 19, 22 December)
 
@@ -3106,8 +3113,9 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   подряд»; «Внутри …» alone, at a place that is no own phrase or part by its bars, «Внутри 5–8» (VoiceOver: «Внутри
   места, такты 5–8») · kit rules 108 name only «Внутри фразы 2»: the same words with the place's name ·
   device check
-- `E-rule19-2` · «Записать себя» opened with no place · the line «Место не выбрано» stands where the record card
-  does, with «Выбрать фразу N» under it only while the cursor stands in an own phrase; the card comes with the place ·
+- `E-rule19-2` · «Записать себя» with no place, opened so or cleared while no take is recorded (else E-takes-3) · the line
+  «Место не выбрано» stands where the record card does, with «Выбрать фразу N» under it only while the cursor stands in
+  an own phrase; the card comes with the place ·
   kit «Недоступное»: an action that gives nothing is not shown; kit rules 108, «Стрелки на полке» ·
   `PolkaMissingUITests` (the same line in «Инструменты»)
 - `E-rule19-3` · «Повтор» touched with no place; an arrow touched with no own phrases · «Повтор» is dimmed, named
@@ -3136,3 +3144,7 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   be (its place is its first bars) goes by its bars; a recording without notes keeps its time; VoiceOver says «Фраза
   1, тема, такты 1–4» · kit rules 108, «Справа»; canvas L2-01, B-12; Andrei's answer 3 of 22.12 ·
   `PolkaLibraryPlaceTests`, `ProjectCardFacadeTests`
+- `E-rule19-9` · «Продолжить» of a piece that stopped at an own phrase or part · its name in the musician's hand beside
+  the title, its bars at the end with how they were played, «1–8 · 70 % · повтор»; without a name «Фраза 3», «Часть
+  2а» beside the title in the caption's face; any other place at the end alone · canvas B-12, one rule with the cards ·
+  `PolkaLibraryPlaceTests.testContinueHasThePhraseBesideTheTitleAndTheBarsAtTheEnd`
