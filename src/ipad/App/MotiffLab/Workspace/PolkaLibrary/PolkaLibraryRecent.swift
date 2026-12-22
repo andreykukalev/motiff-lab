@@ -34,21 +34,25 @@ struct PolkaLibraryRecent: View {
 }
 
 /// «Продолжить» (canvas B-12): the brass Play circle, «Продолжить» over the piece's title, and at the end where the
-/// musician stopped and how it was played, in an `ink` frame.
+/// musician stopped (an own phrase's name in their hand, as on every card) and how it was played, in an `ink` frame.
 struct PolkaLibraryContinue: View {
     let entry: LibraryEntry
     let text: UIText
     let open: () -> Void
     @EnvironmentObject private var facts: PolkaLibraryFacts
 
-    /// «1–8 · 70 % · повтор / левая рука»; nil while nothing is known of where the musician stopped (a dash alone
-    /// at the card's end says nothing). `spoken`, the place as VoiceOver says it («такты 1–8»).
-    private func stopped(spoken: Bool) -> String? {
+    /// Where the musician stopped and how it was played, «70 % · повтор / левая рука»; nil while nothing is known of
+    /// where they stopped (a dash alone at the card's end says nothing).
+    private var stopped: (place: PolkaLibraryFactsWords.Place, played: [String])? {
         let card = facts.cards[entry.url]
         let place = PolkaLibraryFactsWords.place(card, entry: entry, text: text)
         guard place != .notOpened, place != .unknown else { return nil }
-        let played = PolkaLibraryFactsWords.played(card?.stopped, text: text)
-        return ([PolkaLibraryFactsWords.placeWords(place, spoken: spoken, text: text)] + played).joined(separator: PolkaLibraryFactsWords.separator)
+        return (place, PolkaLibraryFactsWords.played(card?.stopped, text: text))
+    }
+
+    /// «1–8 · 70 % · повтор» as VoiceOver says it («такты 1–8 · …»).
+    private var spoken: String? {
+        stopped.map { ([PolkaLibraryFactsWords.placeWords($0.place, spoken: true, text: text)] + $0.played).joined(separator: PolkaLibraryFactsWords.separator) }
     }
 
     var body: some View {
@@ -64,8 +68,10 @@ struct PolkaLibraryContinue: View {
                     Text(entry.title).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink).lineLimit(1)
                 }
                 Spacer(minLength: PolkaSpace.md)
-                if let stopped = stopped(spoken: false) {
-                    Text(stopped).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                if let stopped {
+                    (PolkaLibraryFactsWords.placeText(stopped.place, plain: PolkaType.caption, colour: PolkaColor.textMuted, text: text)
+                        + Text(stopped.played.map { PolkaLibraryFactsWords.separator + $0 }.joined()))
+                        .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
                 }
             }
             .padding(PolkaSpace.md)
@@ -76,7 +82,7 @@ struct PolkaLibraryContinue: View {
         .overlay { shape.strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text.format("polkaLibrary.continue.spoken", entry.title))
-        .accessibilityValue(stopped(spoken: true).map { text.format("polkaLibrary.place.line", $0) } ?? "")
+        .accessibilityValue(spoken.map { text.format("polkaLibrary.place.line", $0) } ?? "")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
     }

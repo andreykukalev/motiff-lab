@@ -1,3 +1,8 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+
+using MotiffLab.MusicCore.Facade;
+
 namespace MotiffLab.MusicCore.Tests.Facade;
 
 /// <summary>The answers files of the calls that need no open piece (<see cref="FacadeAnswersContractTests"/>): the reference cards and the library.</summary>
@@ -32,5 +37,43 @@ public partial class FacadeAnswersContractTests
             ("playlists.move", """{"file":"<playlists>","id":"list_0001","pieces":["p_other"],"before":"p_answers"}"""),
             ("playlists.resolve", """{"here":"<playlists>","savedHere":"2026-11-28T10:05:00Z","online":"<playlists>","savedOnline":"2026-11-28T10:00:00Z"}"""),
         ],
+        // The library's line of a piece (2.0, «Ваше место»; kit rules 108): stopped at the own phrase «тема», at the part
+        // 2а, which has no name, and at bars that are neither.
+        ["project.card"] =
+        [
+            ("project.card", """{"file":"<stoppedAtPhrase>","language":"ru"}"""),
+            ("project.card", """{"file":"<stoppedAtPart>","language":"ru"}"""),
+            ("project.card", """{"file":"<stoppedAtBars>","language":"en"}"""),
+        ],
     };
+
+    /// <summary>
+    /// The example's project file, as a JSON string's text, with the musician's phrase 1 «тема» (ticks 0–2880) and phrase 2
+    /// (2880–5760) in the parts 2а and 2б, left at the passage <paramref name="onset"/>–<paramref name="end"/>; "" for a
+    /// request without <paramref name="mark"/>.
+    /// </summary>
+    private static string StoppedAt(string request, string mark, int onset, int end)
+    {
+        if (!request.Contains(mark, StringComparison.Ordinal))
+        {
+            return "";
+        }
+
+        var facade = new MusicCoreFacade();
+        int piece = Opened(facade, Piece, File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", Piece)), """{"language":"ru","id":"p_answers","now":"2026-12-22T08:00:00Z"}""");
+        string[] calls =
+        [
+            "phrases.edit", """{"start": 2880}""",
+            "phrases.edit", """{"start": 5760}""",
+            "phrases.edit", """{"split": 4320}""",
+            "phrases.edit", """{"name": {"at": 0, "name": "тема"}}""",
+            "resume.save", $$"""{"at": {{onset}}, "passage": {"span": {"onset": {{onset}}, "end": {{end}} } }, "tempoPercent": 70, "loop": true, "now": "2026-12-22T09:00:00Z"}""",
+        ];
+        for (int index = 0; index < calls.Length; index += 2)
+        {
+            Assert.DoesNotContain("error", facade.Call(piece, calls[index], calls[index + 1]), StringComparison.Ordinal);
+        }
+
+        return JsonEncodedText.Encode(facade.Call(piece, "project.save", """{"now":"2026-12-22T09:05:00Z"}"""), JavaScriptEncoder.UnsafeRelaxedJsonEscaping).ToString();
+    }
 }

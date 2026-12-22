@@ -31,7 +31,13 @@ struct PhrasePlace: Equatable, Sendable {
 
     /// «Фраза 2», «Часть 3б»: what it is, without its name.
     func kind(_ text: UIText) -> String {
-        text.format(part == nil ? "polkaPiece.phrase" : "polkaPiece.part", number)
+        Self.kind(number: number, part: part != nil, text)
+    }
+
+    /// «Фраза 2» of the phrase `number`, «Часть 3б» of a part's «3б»: the one wording, for a place the app holds whole
+    /// and for one it only knows by its number (the library's «Ваше место»).
+    static func kind(number: String, part: Bool, _ text: UIText) -> String {
+        text.format(part ? "polkaPiece.part" : "polkaPiece.phrase", number)
     }
 
     /// The shelf's name of it: its own name alone, as the musician wrote it («тема»; kit rev 53, canvas PS-02, C-01),

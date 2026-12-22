@@ -1,0 +1,56 @@
+import XCTest
+@testable import MotiffLab
+
+/// «Ваше место» of a library card where the place is one of the musician's own (kit rules 108, «Справа»; Andrei's
+/// answer 3 of 22.12; canvas L2-01, B-12): a place that is exactly an own phrase or part goes by the musician's name
+/// of it, without one by «Фраза 3» or «Часть 2а»; any other place by its bars in numerals. Read from the answers
+/// music-core gives today (tests/contracts/facade-answers/project.card.json), so a field renamed there fails here.
+final class PolkaLibraryPlaceTests: FacadeFixturesCase {
+    private let russian = UIText.of("ru")
+    private let english = UIText.of("en")
+
+    private var piece: LibraryEntry {
+        var made = LibraryEntry(url: URL(fileURLWithPath: "/pieces/Elise.motiff.json"), project: "Elise", title: "К Элизе",
+                                composer: nil, tags: [], playlists: [], modified: Date(timeIntervalSince1970: 0))
+        made.sources = [.notes]
+        return made
+    }
+
+    private func cards() throws -> [PolkaPieceCard] {
+        try FacadeAnswerFixturesTests.answers("project.card").map { try XCTUnwrap(PolkaPieceCard(answer: $0.text)) }
+    }
+
+    func testAnOwnPhraseGoesByItsNameAndAPartWithoutOneByItsLetter() throws {
+        let cards = try cards()
+        XCTAssertEqual(cards.count, 3)
+        XCTAssertEqual(cards[0].stopped?.phrase, PolkaPieceCard.Phrase(number: "1", part: false, name: "тема"))
+        XCTAssertEqual(cards[1].stopped?.phrase, PolkaPieceCard.Phrase(number: "2а", part: true, name: nil))
+        XCTAssertNil(cards[2].stopped?.phrase, "bars that are no phrase and no part")
+
+        let named = PolkaLibraryFactsWords.place(cards[0], entry: piece, text: russian)
+        XCTAssertEqual(named, .own(kind: "Фраза 1", name: "тема", firstBar: 0, lastBar: 4))
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(named, text: russian), "тема")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(named, spoken: true, text: russian), "Фраза 1, тема, с затакта по такт 4")
+
+        let part = PolkaLibraryFactsWords.place(cards[1], entry: piece, text: russian)
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(part, text: russian), "Часть 2а")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(part, spoken: true, text: russian), "Часть 2а, такты 4–6")
+
+        let bars = try XCTUnwrap(cards[2].stopped)
+        let other = PolkaLibraryFactsWords.place(cards[2], entry: piece, text: english)
+        XCTAssertEqual(other, .bars(bars.firstBar, bars.lastBar), "any other place: numerals")
+        XCTAssertFalse(PolkaLibraryFactsWords.placeWords(other, text: english).contains("bar"))
+        XCTAssertEqual(reported, [])
+    }
+
+    func testAPhraseWithoutANameIsSaidByItsNumberInBothLanguages() {
+        var card = PolkaPieceCard(answer: #"{"card": {"key": null, "meter": null, "tempo": null, "stopped": null}}"#)
+        card?.stopped = PolkaPieceCard.Stopped(firstBar: 9, lastBar: 12, start: false,
+                                               phrase: PolkaPieceCard.Phrase(number: "3", part: false, name: nil))
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), text: russian), "Фраза 3")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(PolkaLibraryFactsWords.place(card, entry: piece, text: english), text: english), "Phrase 3")
+        // A recording without notes keeps its time, a piece at its start its «начало»: the card's phrase changes neither.
+        card?.stopped = PolkaPieceCard.Stopped(firstBar: 1, lastBar: 1, start: true)
+        XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .at("начало"))
+    }
+}
