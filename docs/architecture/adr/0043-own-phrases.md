@@ -129,6 +129,10 @@ arrow goes to. `phrases.reattach` is removed. `understand` answers `phrase` in p
 
 ### 5. The assistant does not get the phrases
 
+**Replaced by [0045](0045-assistant-full-strength.md) (2026-12-22; Andrei, the same day, 13:03 UTC):** the phrases and
+their parts go to the assistant with their names, once the new consent names them. What is read over them (form, closes,
+ideas) still does not. Until that step is built, the code does what this section says.
+
 Sending the musician's phrases to the assistant and the consent text that names them come together (brief 4.14.6;
 Andrei's answer 4 of 2026-12-22). Until then the assistant is given nothing of them: the open piece's
 `AssistantPiece` is read with no phrases, so the piece's digest has no phrase items and neither digest carries a form,
