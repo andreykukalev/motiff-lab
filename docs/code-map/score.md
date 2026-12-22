@@ -31,7 +31,12 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   it to its box in rows, never larger than a staff space; `legendSvg` writes it. Test: `chord-legend`.
 - `score-geometry.ts`: `ScoreGeometry` places the pages read on screen and puts their bars in time (bars, systems,
   notes, `runs`, `band`, `bracket`, `barNear`, `edgeNear`, `playhead`, `tickAt`, `ring`, `barFrames`), `placeInBar`,
-  `tickInBar`, `bookmarkLevels`, `BRACKET_LIFT`, `BAND_PADDING`. Tests: `score-geometry`, `playhead-*`, `scrub-notes`.
+  `tickInBar`, `BRACKET_LIFT`, `BAND_PADDING`; a note has its notehead's box, the room right of it and its stem's end.
+  Tests: `score-geometry`, `playhead-*`, `scrub-notes`.
+- `bookmark-levels.ts`: `bookmarkLevels`, the levels overlapping bookmarks stack on. Test: `score-bookmarks`.
+- `head-marks.ts`: `placeHeadMarks` (where the marks at noteheads stand, pure, from the geometry: the musician's own
+  digit beside its notehead or beyond the note by `OwnDigitRule`, a chord's digits a column; the app's digits and
+  names clear of the staff and the bar's notes, a row beyond an own digit there), `nearestHead`. Test: `head-marks`.
 
 ## Turning the pages
 
@@ -65,12 +70,19 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 ## Phrases
 
+- `bar-numerals.ts`: `barsSpan`, how the page writes bars («8.», «5–8», from the pickup «0.3–4»; kit «Такты числами»),
+  the copy of Swift's `barsSpan` (`Platform/BarBeat.swift`).
 - `phrase-signs.ts` (2.0, the phrases on the sheet): where a sign by hand stands and what the boundary tool does, with no
   DOM: `placeSign` and `clearOf` (right of a printed mark, never over it), `targetOver` and `splitTargets` (the 44 pt
   targets, two that meet share the gap), `boundaryStops`, `nearestStop`, `stopIn` (the stop nearest an x across a bar; in the piece's last bar past the last
   note, the piece's end, where a boundary closes the last phrase), `boundaryTap` (set, or remove on a boundary),
   `boundaryDrop` (a boundary dragged, kept between its neighbours), `boundaryCaption` («1–4 · 5–8»). Drawn by
   `ipad-page/page-phrases.ts` (the signs) and `ipad-page/page-phrase-tool.ts` (the boundaries).
+- `label-signs.ts` (2.0 PR 8, the labels of приёмы on the sheet): `placeLabel`, where a place's sign stands, with no
+  DOM: right of the place's start above the staff, moved right past whatever is printed or written by hand there
+  (`clearOf`) and until its target covers no other target (`targets`: the phrases' numbers and letters, the signs
+  placed before it) while it ends inside its system, else at its place; its target a touch target high (`targetOver`).
+  Drawn by `ipad-page/page-labels.ts`. Tests: `tests/shared/label-signs.test.mjs`.
 
 ## Not reached by the iPad's pages (W0.6, measured 2026-11-16; written down, not cut)
 

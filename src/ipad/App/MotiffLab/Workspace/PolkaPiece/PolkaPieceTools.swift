@@ -1,13 +1,16 @@
 import Combine
 import Foundation
 
-/// Stage 3's tools of one open piece, each the one owner of its state: «Спрятать ноты» for the chosen place and what
+/// Stage 3's tools of one open piece, each the one owner of its state: «Крупно», the lanes and the place's rhythm
+/// (PolkaRhythmModel), how that rhythm is made (PolkaRhythmFindings), «Спрятать ноты» for the chosen place and what
 /// ends it (PolkaHiddenNotes), the musician's takes of the place (PolkaTakes), «Аккорды по кругу» (PolkaChordRound)
 /// and the trace of the musician's work (PolkaWorkTrace). Made with the session (PolkaPieceSession), which holds no
 /// tool's state: this makes them, wires them to the piece and to each other, and tells them what the screen does to
 /// all of them.
 @MainActor
 final class PolkaPieceTools {
+    let rhythm: PolkaRhythmModel
+    let findings: PolkaRhythmFindings
     let hiding: PolkaHiddenNotes
     let takes: PolkaTakes
     let chords: PolkaChordRound
@@ -21,23 +24,32 @@ final class PolkaPieceTools {
         self.piece = piece
         self.score = score
         self.player = player
+        rhythm = PolkaRhythmModel(piece: piece, score: score, player: player, text: text)
+        findings = PolkaRhythmFindings(piece: piece, score: score, player: player)
         hiding = PolkaHiddenNotes(score: score, text: text)
         takes = PolkaTakes()
         chords = PolkaChordRound(piece: piece, score: score, player: player, text: text)
         trace = PolkaWorkTrace(piece: piece, score: score, player: player, text: text)
     }
 
-    /// The tools wired to the piece. Once, from the session's `wire`, which gives what is its own: `stopNotes` and
-    /// `playPlace` for a take (the notes' sound stops while one is recorded or heard; «Сравнить со звуком нот»). The
-    /// hidden notes follow the place and sight-reading; the takes follow the place and stop when the notes play; the
-    /// chords' round follows what sounds and leaves the notes while they are hidden; the trace follows the sound.
-    func wire(stopNotes: @escaping () -> Void, playPlace: @escaping () -> Void) {
+    /// The tools wired to the piece. Once, from the session's `wire`, which gives what is its own: `cursorMoved` after
+    /// the sound's cursor was dragged on the lanes, `stopNotes` and `playPlace` for a take (the notes' sound stops
+    /// while one is recorded or heard; «Сравнить со звуком нот»). The hidden notes follow the place and sight-reading;
+    /// the takes follow the place and stop when the notes play; the chords' round follows what sounds and leaves the
+    /// notes while they are hidden; the trace follows the sound.
+    func wire(cursorMoved: @escaping @MainActor () -> Void, stopNotes: @escaping () -> Void, playPlace: @escaping () -> Void) {
+        rhythm.wire(moved: cursorMoved)
+        findings.wire()
         hiding.wire(piece: piece)
         takes.wire(piece: piece, score: score)
         takes.stopNotes = stopNotes
         takes.playPlace = playPlace
         player.$state.removeDuplicates().filter { $0 == .playing }
             .sink { [weak self] _ in self?.takes.notesPlay() }.store(in: &following)
+        // The lanes show the place's notes and the roll hides none yet: hidden notes end as the lanes come, and the top
+        // bar says so (brief 4.9.1: it ends with a change of the view).
+        rhythm.$open.combineLatest(rhythm.$large).map { $0 && $1 == .lanes }.removeDuplicates().filter { $0 }
+            .sink { [weak self] _ in self?.hiding.end() }.store(in: &following)
         chords.wire()
         // Read on the next turn of the main queue, once the change it tells of is made.
         hiding.closed.objectWillChange.receive(on: DispatchQueue.main)

@@ -3,6 +3,11 @@
 - `PhrasePlace.swift`: `PhrasePlace`, the musician's phrase or one of its parts as a place: its ticks, number («3б»),
   name, bars, the block's title (its name alone, «тема», else «Фраза 2», «Часть 3б») and what VoiceOver says; `PiecePhrases.place(selected:)`
   (a selection that is exactly a phrase or a part), `place(phrase:part:)`, `place(at:)`, `rememberedPlace`.
+- `LabelSignsModel.swift` (2.0 PR 8): `ScoreLabelMark` and `LabelSignsModel`, a type of its own that
+  `ScoreController` holds as `labelSigns` and serves through `LabelSignsScore` (the page, the piece): the signs of
+  the labelled places given to the page (`show`, `draw`, the page's `labelMarks`), drawn again after each layout
+  (`ScoreRender`), none on a view only shown; a sign's tap (`tapped(_:)`, the page's `labelMark`, handed on by
+  `ScoreController.markTapped`) is told to the piece's screen (`signTapped`).
 - `PhraseSignsModel.swift` (the musician's own phrases on the sheet, 0043): `PhraseSignsModel`, a type of its own that
   `ScoreController` holds as `phraseSigns` and serves through `PhraseSignsScore` (the page, the piece, the selection
   with the phrases, the words, `select`, `showSelection`); the phrases themselves stay `SelectionModel`'s. It owns

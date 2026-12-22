@@ -202,6 +202,10 @@ internal static partial class MotifAnalyzer
     private static List<FactPlace> SyncopationPlaces(List<Syncopation> syncopations, Words w) =>
         [.. syncopations.Select(syncopation => FactPlace.Of(SyncopationLabel(syncopation, w), syncopation.Notes))];
 
+    /// <summary>The syncopations of the chosen notes as places, for how a place's rhythm is made (<see cref="PlaceRhythm"/>).</summary>
+    internal static List<FactPlace> SyncopationPlaces(Note[] chosen, MeterMap meter, Words w) =>
+        SyncopationPlaces(Syncopations(chosen, Hits(chosen.GroupBy(note => note.Span.Onset)), meter), w);
+
     /// <summary>"bar 2 after beat 1, held into beat 2", "bar 2 after beat 3, held across the bar line", "bar 2 beat 3, held across the bar line".</summary>
     private static string SyncopationLabel(Syncopation syncopation, Words w)
     {
@@ -295,5 +299,5 @@ internal static partial class MotifAnalyzer
         new(label, slot, [.. notes.Where(note => slot.Contains(note.Span.Onset)).Select(note => note.Id)]);
 
     /// <summary>"sixteenth", or "odd length" for a length that is no single note value; "шестнадцатая".</summary>
-    private static string ValueName(long ticks, Words w) => ValueOf(ticks)?.Name(w) ?? w.T("odd length", "нестандартная длина");
+    internal static string ValueName(long ticks, Words w) => ValueOf(ticks)?.Name(w) ?? w.T("odd length", "нестандартная длина");
 }

@@ -41,13 +41,22 @@ export function highlight({ places, scroll }: Parameters<PageCommands["highlight
     ringed = ringing;
     drawRings();
     const first = scroll ? document.querySelector<HTMLElement>("body > .ring") : null;
-    const box = first?.getBoundingClientRect();
-    // «По страницам» opens the view the first ring is on, across the row (decision 22); «Лентой» scrolls, as before.
-    if (first && box && !showPlace(Number(first.dataset.page), box.top + window.scrollY, box.bottom + window.scrollY)
+    if (first !== null) {
+        bringIntoView(first);
+    }
+    return ringed.size;
+}
+
+/**
+ * Brings a mark over the pages into view (a ring, a sign's frame; its page in `data-page`): «По страницам» opens the view
+ * it is on, across the row (decision 22); «Лентой» scrolls to it when it is off the screen.
+ */
+export function bringIntoView(mark: HTMLElement): void {
+    const box = mark.getBoundingClientRect();
+    if (!showPlace(Number(mark.dataset.page), box.top + window.scrollY, box.bottom + window.scrollY)
         && (box.top < 0 || box.bottom > window.innerHeight)) {
         window.scrollTo({ top: window.scrollY + box.top - window.innerHeight / 3, behavior: "smooth" });
     }
-    return ringed.size;
 }
 
 /** The notes ringed coloured and boxed, but for those closed now (page-closed.ts): after a fact chosen, and as notes close or open. */

@@ -5,7 +5,8 @@
 // owns what is shown and which chord sounds (music-core names the chords, `playback.chords`); this only puts each over
 // its bar. Hidden while sight-reading (score.css) and in focus, as the place's other marks.
 import { overlayMark } from "../playheads.js";
-import type { PageCommands, PageRoundChord } from "../page-contract.js";
+import type { PageCommands } from "../page-contract.js";
+import type { PageRoundChord } from "../page-tool-marks.js";
 import { state } from "./page-state.js";
 
 const CHORD_CLASS = "round-chord";

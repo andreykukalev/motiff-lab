@@ -67,6 +67,29 @@ internal static class PianoRollData
     public static RollNames Names(IReadOnlyList<Note> notes, IReadOnlyList<KeyChange> keys, NoteNaming naming, Words words, TransposedSpelling? spelling = null)
     {
         KeyChange[] ordered = [.. keys.OrderBy(key => key.At)];
+        Func<Note, SpelledPitch> spelled = Spelled(keys, spelling);
+        string[] Spell(bool octave) => [.. notes.Select(note => NoteNames.Name(spelled(note), naming, octave))];
+        KeyChange[] rows = ordered.Length == 0 ? [new KeyChange(Tick.Zero, 0)] : ordered;
+        string[][] Rows(bool octave) =>
+            [.. rows.Select(key => Enumerable.Range(0, Pitch.MaxMidiNumber + 1).Select(pitch => NoteNames.Name(pitch, key.Fifths, naming, octave)).ToArray())];
+        return new RollNames(
+            Spell(octave: true),
+            [.. rows.Select(key => key.At.Value)],
+            Rows(octave: true),
+            Spell(octave: false),
+            Rows(octave: false),
+            [.. Enumerable.Range(0, (Pitch.MaxMidiNumber / 12) + 1).Select(octave => NoteNames.OctaveOf(octave * 12, words))],
+            VoiceNames.Of(notes, words));
+    }
+
+    /// <summary>
+    /// How the score writes each note, for the roll's names and the reading's reference notes alike: for the key signature
+    /// in force at its onset (the first one, or C major, before the first), or as <paramref name="spelling"/> writes a
+    /// note moved to another key.
+    /// </summary>
+    public static Func<Note, SpelledPitch> Spelled(IReadOnlyList<KeyChange> keys, TransposedSpelling? spelling = null)
+    {
+        KeyChange[] ordered = [.. keys.OrderBy(key => key.At)];
         int FifthsAt(Tick at)
         {
             int fifths = ordered.Length == 0 ? 0 : ordered[0].Fifths;
@@ -83,20 +106,7 @@ internal static class PianoRollData
             return fifths;
         }
 
-        string[] Spell(bool octave) => [.. notes.Select(note => spelling is null
-            ? NoteNames.Name(note.Pitch.MidiNumber, FifthsAt(note.Span.Onset), naming, octave)
-            : NoteNames.Name(spelling.Spell(note, FifthsAt(note.Span.Onset)), naming, octave))];
-        KeyChange[] rows = ordered.Length == 0 ? [new KeyChange(Tick.Zero, 0)] : ordered;
-        string[][] Rows(bool octave) =>
-            [.. rows.Select(key => Enumerable.Range(0, Pitch.MaxMidiNumber + 1).Select(pitch => NoteNames.Name(pitch, key.Fifths, naming, octave)).ToArray())];
-        return new RollNames(
-            Spell(octave: true),
-            [.. rows.Select(key => key.At.Value)],
-            Rows(octave: true),
-            Spell(octave: false),
-            Rows(octave: false),
-            [.. Enumerable.Range(0, (Pitch.MaxMidiNumber / 12) + 1).Select(octave => NoteNames.OctaveOf(octave * 12, words))],
-            VoiceNames.Of(notes, words));
+        return note => spelling is null ? PitchSpeller.Spell(note.Pitch.MidiNumber, FifthsAt(note.Span.Onset)) : spelling.Spell(note, FifthsAt(note.Span.Onset));
     }
 
     /// <summary>Imported and player-confirmed values are facts; detected and inferred ones are marked (decision record 0004).</summary>

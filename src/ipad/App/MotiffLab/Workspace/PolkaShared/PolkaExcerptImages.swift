@@ -13,7 +13,7 @@ final class PolkaExcerptImages {
     /// What a picture shows: the piece, its notes as last engraved, the bars (the top staff), the key and the theme.
     struct Key: Hashable, Sendable {
         let piece: Int32
-        /// The notes' version (`ScoreController.notesEngravings` on the piece's screen): the pictures of an older
+        /// The notes' version (`RenderQueue.engravings` on the piece's screen): the pictures of an older
         /// one are forgotten as the first of a newer one is asked.
         let notes: Int
         let bars: ClosedRange<Int>

@@ -2,8 +2,8 @@ import Combine
 import SwiftUI
 
 /// The shelf's playing (canvas B-62 to B-65, C-04, C-05, B-105; kit rules, «Компоненты и состояния» and «Курсор звука,
-/// место и что звучит»): «Повтор» (the playback model's Цикл), «Такт до места» (what sounds: the place with the bar before
-/// it, `sounding`), «Добавить такт N» (one bar more at the place's end, `growth`), the neighbouring own phrases, the ramp
+/// место и что звучит»): «Повтор» (the playback model's Цикл), «+1 перед местом» (what sounds: the place with the bar before
+/// it, `sounding`), «+1 после места» (one bar more at the place's end, `growth`), the neighbouring own phrases, the ramp
 /// (TempoSetting, TempoRamp), and the notices that tell what changed. The player and the score own every state here but
 /// the lead bar's switch; this only asks them and tells the musician.
 extension PolkaPieceSession {
@@ -29,12 +29,12 @@ extension PolkaPieceSession {
         player.apply(.cycle)
     }
 
-    /// What sounds now: the place as Play takes it, with the bar before it while «Такт до места» is on.
+    /// What sounds now: the place as Play takes it, with the bar before it while «+1 перед местом» is on.
     var whatSounds: Range<Double>? {
         sounding(score.focusModel.playRange?.range)
     }
 
-    /// What sounds of the place's play `range`: with «Такт до места» on, the bar before the place's first bar too.
+    /// What sounds of the place's play `range`: with «+1 перед местом» on, the bar before the place's first bar too.
     func sounding(_ range: Range<Double>?) -> Range<Double>? {
         Self.sounding(range, firstBar: score.selectionModel.selection?.firstBar, lead: leadBar, beats: player.barBeats)
     }
@@ -49,7 +49,7 @@ extension PolkaPieceSession {
         return start..<range.upperBound
     }
 
-    /// The bar «Такт до места» sounds before a place that starts in bar `first`: the one before it, the pickup before bar 1
+    /// The bar «+1 перед местом» sounds before a place that starts in bar `first`: the one before it, the pickup before bar 1
     /// included; nil at the piece's first bar, which has none before it (E-leadbar-1), and before the beats are read.
     nonisolated static func leadBar(before first: Int, in beats: BarBeats) -> Int? {
         guard let opening = beats.marks.first?.place.bar, first > opening else { return nil }
@@ -58,7 +58,7 @@ extension PolkaPieceSession {
 
     // MARK: - Adding a bar
 
-    /// What «Добавить такт» does to a place (brief 4.3.13): adds the bar after it, or it cannot, and why.
+    /// What «+1 после места» does to a place (brief 4.3.13): adds the bar after it, or it cannot, and why.
     enum Growth: Equatable {
         case adds(Int)
         /// The place ends at the piece's last bar (E-addbar-1).
@@ -67,14 +67,14 @@ extension PolkaPieceSession {
         case longest
     }
 
-    /// «Добавить такт» for the place of bars `place` in a piece whose last bar is `lastBar`: exactly one bar at its end.
+    /// «+1 после места» for the place of bars `place` in a piece whose last bar is `lastBar`: exactly one bar at its end.
     nonisolated static func growth(of place: ClosedRange<Int>, lastBar: Int) -> Growth {
         if place.upperBound >= lastBar { return .atEnd }
         if place.count >= ScoreSelection.mostBars { return .longest }
         return .adds(place.upperBound + 1)
     }
 
-    /// «Добавить такт N» (brief 4.3.13; kit «Полка», C-05): the place's end a bar later, an edge moved, so the cursor stays
+    /// «+1 после места» (brief 4.3.13; kit «Полка», C-05): the place's end a bar later, an edge moved, so the cursor stays
     /// where it is inside the place (17.12); the notice tells the place it made, with «Убрать такт N» to take it back
     /// (E-addbar-3). A press while music-core has not answered the one before does nothing (`addingBar`).
     /// Changes the place.
@@ -90,14 +90,14 @@ extension PolkaPieceSession {
         }
     }
 
-    /// The place «Добавить такт» made of `place` by adding `bar`, told with the way to take the bar back (`bringBack`, the
+    /// The place «+1 после места» made of `place` by adding `bar`, told with the way to take the bar back (`bringBack`, the
     /// step's Undo), which goes once the place is another (`Notice.made`, E-addbar-4). Nothing is told when music-core
     /// refused it or another place was chosen meanwhile.
     func tellAdded(_ bar: Int, to place: ScoreSelection) {
         guard let now = score.selectionModel.selection, now.firstBar == place.firstBar, now.lastBar == bar else { return }
-        let length = text.count("polkaPiece.barCount", now.lastBar - now.firstBar + 1)
-        show(PolkaSessionNotice(text: text.format("polkaPiece.added", String(bar)),
-                    detail: text.format("polkaPiece.added.more", bars(now.firstBar, now.lastBar), length), bringsBack: true, backTitle: text.format("polkaPiece.removeBar", String(bar)), made: now.onset..<now.end))
+        var told = placeWords.added(bar, from: now.firstBar)
+        told.made = now.onset..<now.end
+        show(told)
     }
 
     // MARK: - The neighbouring own phrases
@@ -184,13 +184,18 @@ extension PolkaPieceSession {
 
     /// The notice of a resumed visit (B-105): what came back, and that the sound waits for Play.
     func tellResumed(_ place: ResumePlace) {
-        var parts: [String] = []
-        if let chosen = score.selectionModel.selection { parts.append(bars(chosen.firstBar, chosen.lastBar)) }
-        parts.append(text.percent(place.tempoPercent))
+        var parts = [text.percent(place.tempoPercent)]
         if place.hands != .both, player.handsHeld.canSeparate {
             parts.append(text[place.hands == .left ? "polkaPiece.resumed.left" : "polkaPiece.resumed.right"])
         }
         if place.loop, score.selectionModel.selection != nil { parts.append(text["polkaPiece.resumed.repeat"]) }
-        show(PolkaSessionNotice(text: text["polkaPiece.resumed"], detail: text.format("polkaPiece.resumed.more", parts.joined(separator: ", "))))
+        // The place in numerals, and in words for VoiceOver (kit, «Такты числами»).
+        let chosen = score.selectionModel.selection
+        func more(_ bars: (Int, Int) -> String) -> String {
+            let listed = (chosen.map { [bars($0.firstBar, $0.lastBar)] } ?? []) + parts
+            return text.format("polkaPiece.resumed.more", listed.joined(separator: ", "))
+        }
+        show(PolkaSessionNotice(text: text["polkaPiece.resumed"], detail: more(placeWords.bars),
+                                spoken: [text["polkaPiece.resumed"], more(placeWords.spoken)].joined(separator: ". ")))
     }
 }

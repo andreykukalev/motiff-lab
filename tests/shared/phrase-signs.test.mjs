@@ -113,8 +113,16 @@ test("a dragged boundary goes only between its neighbours", () => {
 test("a dragged boundary names the two phrases it would make by their bars", () => {
     const bars = [1, 2, 3, 4, 5, 6, 7, 8].map((bar) => ({ at: (bar - 1) * 1920, bar }));
     assert.equal(boundaryCaption(bars, 0, 7680, 15360), "1–4 · 5–8");
-    assert.equal(boundaryCaption(bars, 0, 1920, 3840), "1 · 2");
+    assert.equal(boundaryCaption(bars, 0, 1920, 3840), "1. · 2.", "one bar is its number with a point (kit, «Такты числами»)");
     // The last phrase's end has nothing marked after it.
     assert.equal(boundaryCaption(bars, 7680, 11520, 11520), "5–6");
     assert.equal(boundaryCaption([], 0, 1920, 3840), "");
+});
+
+test("a dragged boundary writes a phrase from the pickup with the beat the pickup starts on", () => {
+    // «К Элизе»: a pickup of one eighth in 3/8 is bar 0 and starts on beat 3.
+    const bars = [0, 1, 2, 3, 4, 5].map((bar) => ({ at: bar === 0 ? 0 : 240 + (bar - 1) * 720, bar }));
+    assert.equal(boundaryCaption(bars, 0, 240 + 4 * 720, 240 + 5 * 720, 3), "0.3–4 · 5.");
+    assert.equal(boundaryCaption(bars, 0, 240, 240 + 720, 3), "0. · 1.", "the pickup alone is its bar");
+    assert.equal(boundaryCaption(bars, 0, 240 + 4 * 720, 240 + 5 * 720), "0–4 · 5.", "the pickup's beat not told");
 });

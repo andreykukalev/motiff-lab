@@ -5,14 +5,18 @@ import SwiftUI
 struct PolkaStripLine: Equatable {
     /// The place's name by hand; nil for a place without one.
     var name: String?
-    /// The place: «такты 1–4», a recording's «0:12–0:25»; nil with none chosen.
+    /// The place: «1–4», a recording's «0:12–0:25»; nil with none chosen.
     var place: String?
-    /// The cursor: «курсор в такте 3 из 106».
+    /// The cursor: «курсор 3.1 из 106».
     var cursor: String?
+    /// What VoiceOver says of the place and of the cursor where they are numerals on the screen («такты 1–4», «курсор:
+    /// такт 3, доля 1»; kit, «Такты числами»); nil: what is shown.
+    var placeSpoken: String?
+    var cursorSpoken: String?
 
     /// The line whole, for VoiceOver.
     var spoken: String {
-        [name, place, cursor].compactMap { $0 }.joined(separator: ", ")
+        [name, placeSpoken ?? place, cursorSpoken ?? cursor].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
@@ -84,6 +88,8 @@ struct PolkaStrip<Track: View>: View {
     /// VoiceOver's action that closes the open strip.
     let close: String
     let line: PolkaStripLine
+    /// The action that stands before the line («К списку» while a label is walked, canvas T-04).
+    var leading: PolkaStripAction?
     var pages: PolkaStripPages?
     var cue: PolkaStripCue?
     var actions: [PolkaStripAction] = []
@@ -149,12 +155,14 @@ struct PolkaStrip<Track: View>: View {
 
     // MARK: - The line over the track
 
-    /// The line at the left, or the way back to the cursor in its place (canvas F-03); the pages and the actions at the
-    /// right, a touch target high. In a narrow window or at a large text size the line gives way first (the right
-    /// slot is laid out before it), then what an action makes under its name (VoiceOver keeps it as the value), then
-    /// the pages' words (the notes' value keeps them); an action's name is never cut.
+    /// The line at the left (after `leading`, where there is one), or the way back to the cursor in its place (canvas
+    /// F-03); the pages and the actions at the right, a touch target high. In a narrow window or at a large text size
+    /// the line gives way first (the right slot is laid out before it), then what an action makes under its name
+    /// (VoiceOver keeps it as the value), then the pages' words (the notes' value keeps them); an action's name is
+    /// never cut.
     private var row: some View {
         HStack(spacing: PolkaSpace.md) {
+            if let leading { button(leading, detailed: true) }
             if let cue {
                 capsule(cue)
             } else {

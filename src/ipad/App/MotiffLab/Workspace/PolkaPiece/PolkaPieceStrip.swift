@@ -13,6 +13,9 @@ import SwiftUI
 /// начала»). A touch or a drag on the open track scrolls the notes there, to a phrase's start inside a phrase, and
 /// lights the phrase under the finger, never the cursor or the place (E-strip-3). The line ends with the pages in
 /// view and «Фразы», which opens the phrases' panel (canvas C-07; PolkaPhrasesPanel). «Вся пьеса» comes with its stage.
+/// While a label is walked and the place is the walk's (kit «Метки приёмов», «Идти по метке»; canvas T-04;
+/// `PolkaPieceLabelsModel.heldWalk`), the line is the label by hand and the place's bars, «К списку» stands before it and
+/// the right slot offers «Следующее место с меткой» with where it is, in place of what the phrases offer; no «N из M».
 struct PolkaPieceStrip: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var player: Player
@@ -20,17 +23,23 @@ struct PolkaPieceStrip: View {
     @ObservedObject var score: ScoreController
     /// Why the strip is open: what it offers follows it (PolkaPhraseCue).
     @ObservedObject var opening: PolkaStripModel
+    /// The walk along a label and the place after it.
+    @ObservedObject var labels: PolkaPieceLabelsModel
     /// Observed for what the strip offers of the phrases, which follows where it last jumped (`PolkaPiecePhrases.cue`).
     @ObservedObject var ownPhrases: PolkaPiecePhrases
     @ObservedObject private var pageViews = PageViewModel.shared
     /// «Фразы»: opens the panel of the musician's phrases.
     let phrases: () -> Void
+    /// The ways out of the piece a label's walk gives: its list, a place of another piece; nil with no library behind.
+    let links: PolkaLabelLinks?
     /// The phrase under the finger while it drags along the open track, by its number; nil while none is touched.
     @State private var touched: Int?
 
-    init(session: PolkaPieceSession, phrases: @escaping () -> Void) {
+    init(session: PolkaPieceSession, links: PolkaLabelLinks? = nil, phrases: @escaping () -> Void) {
         self.session = session
         self.phrases = phrases
+        self.links = links
+        labels = session.labels
         player = session.player
         selection = session.score.selectionModel
         score = session.score
@@ -43,10 +52,12 @@ struct PolkaPieceStrip: View {
     var body: some View {
         let shown = words
         let pages = self.pages
-        let offer = ownPhrases.cue
+        let walk = links == nil ? nil : session.labels.heldWalk
+        let offer = walk == nil ? ownPhrases.cue : nil
         PolkaStrip(model: session.strip, name: text["polkaPiece.strip"], value: shown.spoken(pages: pages?.words ?? ""),
-                   hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"], line: line(shown.line, offer),
-                   pages: pages, cue: cue, actions: actions(offer),
+                   hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"],
+                   line: walk.map { PolkaStripLine(name: $0.label, place: shown.line.place) } ?? line(shown.line, offer),
+                   leading: walk.map(toList), pages: pages, cue: cue, actions: walk.map(walkActions) ?? actions(offer),
                    last: PolkaStripAction(title: text["polkaPiece.phrases"], symbol: .sign(.phrases), look: .quiet, perform: phrases), step: { later in session.turn(later ? 1 : -1) }) { open in
             GeometryReader { proxy in
                 Canvas { context, size in draw(in: &context, size: size, open: open) }
@@ -66,11 +77,12 @@ struct PolkaPieceStrip: View {
     }
 
     /// The open strip's line: the place by the own phrase or part it is («фраза 5», or its name), its bars and the
-    /// cursor's; as the piece opens, the phrase stopped at («фраза 4 · такты 16–19 · в прошлый раз», canvas F-08).
+    /// cursor's; as the piece opens, the phrase stopped at («фраза 4 · 16–19 · в прошлый раз», canvas F-08).
     private func line(_ line: PolkaStripLine, _ offer: PolkaPhraseCue?) -> PolkaStripLine {
         if case .resume(let stopped)? = offer {
             let bars = stopped.bars(in: player.barBeats)
-            return PolkaStripLine(name: stopped.hand(text), place: barsText(bars.lowerBound, bars.upperBound, text), cursor: text["polkaPiece.lastTime"])
+            return PolkaStripLine(name: stopped.hand(text), place: barsSpan(bars.lowerBound, bars.upperBound, pickupBeat: player.barBeats.pickupBeat),
+                                  cursor: text["polkaPiece.lastTime"], placeSpoken: barsText(bars.lowerBound, bars.upperBound, text))
         }
         var named = line
         named.name = ownPhrases.place?.hand(text)
@@ -97,6 +109,31 @@ struct PolkaPieceStrip: View {
         }
     }
 
+    /// «К списку» of a label's walk: the library's list of the label's places.
+    private func toList(_ walk: PolkaLabelWalk) -> PolkaStripAction {
+        PolkaStripAction(title: text["polkaPiece.label.toList"], spoken: text.format("polkaPiece.label.toList.spoken", walk.label),
+                         symbol: .icon(.left), look: .quiet) { links?.list(walk.label) }
+    }
+
+    /// A label's walk in the strip's right slot: «Вернуть прежнее» while there is a place to bring back (kit «Метки
+    /// приёмов»; brief 4.11.11: the place opened by a label is a new place), then «Следующее место с меткой» with
+    /// where it is («такты 27–30», another piece's title before its bars); no next after the label's last place.
+    private func walkActions(_ walk: PolkaLabelWalk) -> [PolkaStripAction] {
+        var actions: [PolkaStripAction] = []
+        if session.labels.walkBringsBack {
+            actions.append(PolkaStripAction(title: text["polkaPiece.label.bringBack"], symbol: .icon(.undo), look: .quiet,
+                                            perform: session.labels.bringBackFromWalk))
+        }
+        if let links, let next = labels.next {
+            let bars = next.bars.map { barsText($0.lowerBound, $0.upperBound, text) }
+            let at = [next.otherPiece, bars].compactMap { $0 }.joined(separator: " · ")
+            actions.append(PolkaStripAction(title: text["polkaPiece.label.next"], detail: at.isEmpty ? nil : at, symbol: .icon(.mtag)) {
+                session.labels.walkOn(open: links.open)
+            })
+        }
+        return actions
+    }
+
     /// The words of the strip from the models as they stand: the place (`SelectionModel`), what sounds, the cursor and
     /// the beats (`Player`), the stretch in view and the piece's bars (the session).
     private var words: PolkaStripWords {
@@ -109,8 +146,8 @@ struct PolkaPieceStrip: View {
         let leads = place.flatMap { place in sounding.flatMap { $0.lowerBound < place.onset ? bars($0) : nil } }
         return PolkaStripWords(place: place.map { $0.firstBar...max($0.lastBar, $0.firstBar) }, sounds: leads,
                                repeating: player.cycle, cursor: .of(player.tick, in: sounding),
-                               cursorBar: beats.at(player.tick)?.bar, inView: session.inView.flatMap(bars),
-                               piece: session.pieceBars, text: text)
+                               cursorAt: beats.at(player.tick), inView: session.inView.flatMap(bars),
+                               piece: session.pieceBars, pickupBeat: beats.pickupBeat, text: text)
     }
 
     /// The pages in view (brief 4.2.6; Andrei's answer 6 of 21.12: in the open strip and in VoiceOver), in «По
@@ -125,14 +162,15 @@ struct PolkaPieceStrip: View {
                                hasPrevious: pages.first > 1, hasNext: pages.last < pages.count)
     }
 
-    /// «Вернуться к курсору · такт 5» while the cursor is out of sight (kit rules, «Лист на пюпитре»; brief 6.8.4 item
-    /// 9): the strip's one action. While it plays, why the page does not follow the cursor is its hint (B-66).
+    /// «Вернуться к курсору · 6.1» while the cursor is out of sight (kit rules, «Лист на пюпитре» and «Такты числами»;
+    /// brief 6.8.4 item 9; canvas C-07), for VoiceOver «Вернуться к курсору, такт 6, доля 1»: the strip's one action.
+    /// While it plays, why the page does not follow the cursor is its hint (B-66).
     private var cue: PolkaStripCue? {
         guard let away = score.playheadAway else { return nil }
-        let bar = player.barNumber(at: away).map { barsText($0, $0, text) }
+        let at = player.barBeats.at(away)
         let why = pageViews.settings.turning == .scroll ? "polkaPiece.scrolledAway" : "polkaPiece.turnedAway"
-        return PolkaStripCue(title: bar.map { text.format("polkaPiece.backToCursor.bar", $0) } ?? text["polkaPiece.backToCursor"],
-                             spoken: bar.map { text.format("polkaPiece.backToCursor.spoken", $0) } ?? text["polkaPiece.backToCursor"],
+        return PolkaStripCue(title: at.map { text.format("polkaPiece.backToCursor.bar", $0.text) } ?? text["polkaPiece.backToCursor"],
+                             spoken: at.map { text.format("polkaPiece.backToCursor.spoken", $0.words(text)) } ?? text["polkaPiece.backToCursor"],
                              hint: session.playing ? text[why] : "", perform: session.returnToPlay)
     }
 

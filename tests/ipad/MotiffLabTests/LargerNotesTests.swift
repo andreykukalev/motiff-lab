@@ -82,6 +82,25 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertEqual(FacadeAnswer.decode(LargerNotesAnswer.self, set.text, of: "largerNotes.set"), LargerNotesAnswer(step: 7, percent: 170, maxStep: 10))
     }
 
+    /// Two steps pressed before music-core answers the first (E-score-18): the answers come back each in a task of its
+    /// own, and when the first step's arrives after the second's, the second's stays, as the project keeps it. (The
+    /// iPad run of 22.12 had the first step's answer last and showed step 8 with step 9 kept.)
+    func testAnEarlierStepsAnswerArrivingLateDoesNotReplaceTheLaterSteps() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let model = LargerNotesModel()
+        await model.read(piece)
+        let first = try XCTUnwrap(model.beginAsk(by: 1))
+        let second = try XCTUnwrap(model.beginAsk(by: 1))
+        XCTAssertEqual([first.step, second.step], [1, 2], "both count")
+
+        XCTAssertTrue(model.took(LargerNotesAnswer(step: 2, percent: 120, maxStep: 10), for: second))
+        XCTAssertTrue(model.took(LargerNotesAnswer(step: 1, percent: 110, maxStep: 10), for: first))
+        XCTAssertEqual(model.answer?.step, 2, "the later step's answer")
+        XCTAssertEqual(model.beginAsk(by: 1)?.step, 3, "and the next step counts from it")
+    }
+
     /// The A4 pages at step 0, before the room is known and on notes only shown over the piece; at a step, the layout for
     /// the room, numbered anew each time it changes so the strip says «крупно» and the Contents' pages follow.
     func testTheStepChoosesTheLayoutAndAPieceWithNoneShowsTheA4Pages() async throws {
@@ -182,16 +201,13 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertFalse(model.hasFailed(options))
     }
 
-    /// A layout that failed with a fingering suggestion's digits is kept failed by them, like the layouts, so the plain
-    /// layout is still tried (v1.10).
-    func testAFailureIsKeptByTheFingersToo() async {
+    /// A layout that failed in another key is kept failed by its semitones, so the written notes' layout is still tried.
+    func testAFailureIsKeptByTheSemitonesToo() async {
         let model = LargerNotesModel()
         let gone = OpenPiece(id: 9999, title: "None", pages: [], timemap: "[]")
         let options = Engraver.a4(evenBars: false)
-        let fingers = [FingerPick(noteId: "n_1", finger: 2)]
-        guard case .failure = await model.engraving(options, of: gone, semitones: 3, fingers: fingers) else { return XCTFail("no piece 9999") }
-        XCTAssertTrue(model.hasFailed(options, semitones: 3, fingers: fingers))
-        XCTAssertFalse(model.hasFailed(options, semitones: 3), "the same key without the suggestion is tried")
+        guard case .failure = await model.engraving(options, of: gone, semitones: 3) else { return XCTFail("no piece 9999") }
+        XCTAssertTrue(model.hasFailed(options, semitones: 3))
         XCTAssertFalse(model.hasFailed(options))
     }
 

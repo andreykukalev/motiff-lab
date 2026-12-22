@@ -48,9 +48,10 @@ enum PolkaPhraseCue: Equatable {
         let letters = place.unit.splitLetters
         func part(_ at: Int, _ bars: (first: BarBeat, last: BarBeat)) -> String {
             let letter = at < letters.count ? letters[at] : ""
-            // The numbers alone, as the kit writes them after the part's name («5а 20–21», one bar «8.»); from a
-            // pickup never «0–3» (`barsSpan`).
-            return text.format("polkaPiece.split.part", String(place.unit.number) + letter, barsSpan(bars.first.bar, bars.last.bar, text))
+            // The numbers alone, as the kit writes them after the part's name («5а 20–21», one bar «8.», from the
+            // pickup «1а 0.3–2»; `barsSpan`).
+            return text.format("polkaPiece.split.part", String(place.unit.number) + letter,
+                               barsSpan(bars.first.bar, bars.last.bar, pickupBeat: beats.pickupBeat))
         }
         return text.format("polkaPiece.split.becomes", part(index, first), part(index + 1, second))
     }

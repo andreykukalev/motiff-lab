@@ -94,6 +94,15 @@ internal static class HandLeaps
     /// <summary>Items that each lie in one bar (<paramref name="barOf"/>), in time order, as runs (<see cref="Joined{T}(IEnumerable{T}, Func{T, int}, Func{T, int})"/>).</summary>
     internal static List<List<T>> Joined<T>(IEnumerable<T> items, Func<T, int> barOf) => Joined(items, barOf, barOf);
 
+    /// <summary>
+    /// The notes each hand lands on after a jump among <paramref name="notes"/>, a group of those struck together for
+    /// each jump, the left hand's first: the same rule as <see cref="Places"/>, for the reading's reference notes
+    /// (<see cref="ReadingAnchors"/>).
+    /// </summary>
+    internal static IEnumerable<Note[]> Landings(IReadOnlyList<Note> notes, IReadOnlyDictionary<string, Hand> hands, MeterMap meter) =>
+        new[] { Hand.Left, Hand.Right }.SelectMany(hand =>
+            Leaps(notes.Where(note => hands.TryGetValue(note.Id, out Hand its) && its == hand), hand, meter).Select(static leap => leap.To));
+
     /// <summary>Each jump of one hand's <paramref name="notes"/>, in time order.</summary>
     private static IEnumerable<Leap> Leaps(IEnumerable<Note> notes, Hand hand, MeterMap meter)
     {

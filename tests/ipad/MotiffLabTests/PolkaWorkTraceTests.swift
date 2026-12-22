@@ -113,4 +113,12 @@ final class PolkaWorkTraceTests: XCTestCase {
         XCTAssertEqual(pass([0, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600, 2800], in: &withLead).filter { $0 }.count, 1,
                        "the bar before the place sounds first: the pass starts as the sound enters the place")
     }
+
+    /// «Прослушали целиком» is kept only as the piece's own notes sound: not the chords' round, nor «Ритм без высоты».
+    func testOnlyThePiecesOwnNotesAreAListen() {
+        XCTAssertTrue(PlayerSound().ownNotes)
+        XCTAssertTrue(PlayerSound(hands: .left, semitones: 2).ownNotes, "a hand alone and another key are the piece's notes")
+        XCTAssertFalse(PlayerSound(chords: 0..<1920).ownNotes)
+        XCTAssertFalse(PlayerSound(rhythm: true).ownNotes)
+    }
 }

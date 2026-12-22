@@ -3,11 +3,11 @@ import XCTest
 
 @testable import MotiffLab
 
-/// Piano fingering on the iPad (version 1.10, ADR 0039; the fingering spec items 1–9): music-core's `fingering.suggest`
-/// read, the request it is asked with (the passage, «Моя рука», the fingers fixed, the semitones shown), the card's ways
-/// and «Оставить», the 1–5 pad, what a draft, a view only shown and another key keep, the player's fingers in the marks,
-/// the layer, the page's tap and Insights' group. The page's part (the digits' colours, a tap found, the ways' differences
-/// marked): tests/shared/page-fingering.test.mjs.
+/// Piano fingering on the iPad (ADR 0039 with its note of 22 Dec 2026; 2.0 stage 3): music-core's `fingering.suggest`
+/// read, the request it is asked with (the passage, the hand kept, the fingers pinned, the semitones shown), the ways
+/// and «Оставить как свои», the digits drawn only at a way's points and never over the musician's own, the fingers'
+/// tool and a finger pinned, what a draft, a view only shown and another key keep, the musician's fingers in the marks,
+/// what the page is sent and its tap. The page's part (the layer over the notes, a tap found): tests/shared/page-fingering.test.mjs.
 @MainActor
 final class FingeringTests: XCTestCase {
     private var defaults: UserDefaults!
@@ -47,7 +47,9 @@ final class FingeringTests: XCTestCase {
 
     func testMusicCoresSuggestionIsRead() throws {
         let answer = try XCTUnwrap(try elise().value)
-        XCTAssertEqual(answer.strategies.map(\.strategy), ["fewerShifts", "positions", "phrases"])
+        XCTAssertEqual(answer.strategies.map(\.strategy), ["fewerShifts", "positions"], "no phrases of the musician's own: «По фразам» is not worked out")
+        XCTAssertFalse(answer.ownPhrases)
+        XCTAssertTrue(answer.strategies.allSatisfy { way in way.fingers.contains(where: \.key) && way.fingers.contains { !$0.key } }, "digits only at the way's points")
         XCTAssertTrue(answer.strategies.allSatisfy { !$0.summary.isEmpty && !$0.fingers.isEmpty && !$0.facts.isEmpty })
         XCTAssertTrue(answer.strategies.flatMap(\.fingers).allSatisfy { (1...5).contains($0.finger) && ["right", "left"].contains($0.hand) })
         XCTAssertFalse(answer.basis.isEmpty, "who chose the fingers, for which hand")
@@ -75,14 +77,12 @@ final class FingeringTests: XCTestCase {
         XCTAssertEqual(ask.request, facadeRequest(["span": ["onset": 0, "end": 960], "handSize": "small"]), "«Моя рука» sent as handSize")
     }
 
-    /// The card shows the ways answered, the first at first; another way chosen tells its facts; asked again (a finger
-    /// fixed) it keeps the way chosen; an answer to an older call, or after the card closed, is left.
+    /// The ways answered, the first at first; asked again (a finger pinned) the way chosen is kept; an answer to an older
+    /// call, or after the suggestion closed, is left.
     func testTheCardsWaysAndTheOneChosen() throws {
         let answer = try elise()
         let value = try XCTUnwrap(answer.value)
         let model = FingeringModel(defaults: defaults)
-        var told: [[PlacedFact]] = []
-        model.factsShown = { told.append($0) }
         let old = model.ask(for: passage(value))
         let ask = model.ask(for: passage(value))
         XCTAssertTrue(model.asking)
@@ -90,11 +90,9 @@ final class FingeringTests: XCTestCase {
         XCTAssertTrue(model.answered(answer, to: ask))
         XCTAssertFalse(model.asking)
         XCTAssertEqual(model.suggestion?.way?.strategy, "fewerShifts")
-        XCTAssertEqual(told, [value.strategies[0].facts])
         XCTAssertTrue(model.choose("positions"))
         XCTAssertFalse(model.choose("positions"), "the same way again changes nothing")
         XCTAssertFalse(model.choose("guitar"), "only a way answered")
-        XCTAssertEqual(told.last, value.strategies[1].facts)
         let again = model.ask(for: passage(value))
         XCTAssertFalse(model.answered(answer, to: again), "the same answer: the page keeps what it shows")
         XCTAssertEqual(model.suggestion?.way?.strategy, "positions")
@@ -102,7 +100,6 @@ final class FingeringTests: XCTestCase {
         XCTAssertTrue(model.close())
         XCTAssertFalse(model.answered(answer, to: late))
         XCTAssertNil(model.suggestion)
-        XCTAssertEqual(told.last, [], "Insights' group goes with the card")
         XCTAssertFalse(model.close(), "nothing more on the page")
     }
 
@@ -115,15 +112,19 @@ final class FingeringTests: XCTestCase {
         XCTAssertNotNil(model.suggestion)
     }
 
-    /// The suggestion's digits are engraved where the player's own do not show; «Оставить» makes them the player's in one
-    /// change, here only: a draft, a view only shown and another key keep nothing (each says why).
+    /// The suggestion's digits are drawn only at the way's points (brief 4.10.22) and never where the musician's own
+    /// show; «Оставить как свои» makes the digits shown theirs in one change, here only: a draft, a view only shown and
+    /// another key keep nothing (each says why).
     func testKeepMakesTheDigitsShownThePlayersOwnOnlyOnThePiecesNotes() throws {
         let (model, value) = try shown()
         let way = value.strategies[0]
-        let own = [way.fingers[0].noteId: 1]
+        let points = way.fingers.filter(\.key)
+        XCTAssertEqual(model.shown(own: [:]).map(\.noteId), points.map(\.noteId), "only the way's points")
+        let own = [points[0].noteId: 1]
         let shown = model.shown(own: own)
-        XCTAssertEqual(shown.count, way.fingers.count - 1)
-        XCTAssertFalse(shown.contains { $0.noteId == way.fingers[0].noteId }, "the player's own digit stays theirs")
+        XCTAssertEqual(shown.count, points.count - 1)
+        XCTAssertFalse(shown.contains { $0.noteId == points[0].noteId }, "the musician's own digit stays theirs")
+        XCTAssertEqual(model.ownInPassage, [], "music-core answered no digit of their own: no word about them")
         XCTAssertTrue(Set(model.differ(own: own)).isSubset(of: Set(shown.map(\.noteId))))
         let change = try XCTUnwrap(model.keep(own: own))
         XCTAssertEqual(change.set, shown.sorted { $0.noteId < $1.noteId })
@@ -149,88 +150,108 @@ final class FingeringTests: XCTestCase {
         XCTAssertNil(model.closeKept(), "put away: nothing to take back")
     }
 
-    /// A way shown again is not engraved again: the layouts are kept by their options, the semitones and the fingers shown.
-    func testLayoutsAreKeptByTheirOptionsSemitonesAndTheSuggestedFingers() {
-        let options = Engraver.a4(evenBars: false)
-        XCTAssertEqual(LargerNotesModel.made(options, 0), options, "as written, no suggestion: the options alone")
-        let one = [FingerPick(noteId: "n_1", finger: 1), FingerPick(noteId: "n_2", finger: 3)]
-        let other = [FingerPick(noteId: "n_1", finger: 2), FingerPick(noteId: "n_2", finger: 3)]
-        XCTAssertEqual(LargerNotesModel.made(options, 0, fingers: one), LargerNotesModel.made(options, 0, fingers: one))
-        XCTAssertNotEqual(LargerNotesModel.made(options, 0, fingers: one), LargerNotesModel.made(options, 0, fingers: other))
-        XCTAssertNotEqual(LargerNotesModel.made(options, 0, fingers: one), options)
-        XCTAssertNotEqual(LargerNotesModel.made(options, 3, fingers: one), LargerNotesModel.made(options, 0, fingers: one), "another key")
-    }
-
-    /// In another key the suggestion is engraved in the same notation request as the notes moved: "semitones" and
-    /// "suggestedFingers" together, the digit plum on the moved pages (v1.10, key-ipad merged).
-    func testTheSuggestionIsEngravedInTheKeyShownInOneRequest() async throws {
+    /// The piano's fingers are never engraved (ADR 0039, the note of 22 Dec 2026): the notation asked for carries none,
+    /// so a suggestion shown, kept or taken away engraves no note again. What music-core writes is compared, not the
+    /// pages: Verovio gives the elements of each document it loads new ids, so no two engravings are the same text.
+    func testTheNotationCarriesNoFingers() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         defer { _ = MusicCore.close(piece: piece.id) }
-        let moved = FingeringModel.Passage(onset: 0, end: 1920, notes: [], keeping: .otherKey, semitones: 3)
-        let answer = await PieceCore(piece: piece.id).fingeringSuggest(facadeRequest(FingeringModel.request(moved, hand: .medium, fixed: [:])))
+        let passage = FingeringModel.Passage(onset: 0, end: 1920, notes: [], keeping: .keeps, semitones: 0)
+        let answer = await PieceCore(piece: piece.id).fingeringSuggest(facadeRequest(FingeringModel.request(passage, hand: .medium, fixed: [:])))
         let finger = try XCTUnwrap(answer.value?.strategies.first?.fingers.first)
-        let pick = FingerPick(noteId: finger.noteId, finger: finger.finger)
-        let engraving = try Engraver.engrave(piece: piece.id, title: example.title, semitones: 3, fingers: [pick]).get()
-        let written = try Engraver.engrave(piece: piece.id, title: example.title, fingers: [pick]).get()
-        XCTAssertNotEqual(engraving.pages, written.pages, "the notes moved")
-        XCTAssertTrue(engraving.pages.joined().contains("fing-\(pick.noteId)"), "the suggested digit on the moved pages")
+        let id = piece.id
+        let before = await MusicCore.run { PieceCore(piece: id).send(.notation) }
+        let set = facadeRequest(["fingers": [FingerPick(noteId: finger.noteId, finger: finger.finger).fields]])
+        _ = await MusicCore.run { PieceCore(piece: id).send(.fingeringSet, set) }
+        let notation = await MusicCore.run { PieceCore(piece: id).send(.notation) }
+        XCTAssertEqual(notation, before, "the musician's own finger changes nothing music-core writes for the engraver")
+        let engraving = try Engraver.engrave(piece: piece.id, title: example.title).get()
+        XCTAssertFalse(engraving.pages.joined().contains("fing-"), "no digit is engraved")
     }
 
-    /// The pad: on a note of the passage a finger is fixed and the rest asked again around it (the request carries it),
-    /// «Убрать» lets it go; elsewhere the player's own finger is changed, where the player may finger here at all.
-    func testThePadFixesAFingerInThePassageAndChangesTheOwnElsewhere() throws {
+    /// «Закрепить свой палец»: a note of the passage tapped waits for its digit with the suggested finger marked; a
+    /// digit pins it and the rest is asked again around it (the request carries it, and the digit is drawn though no
+    /// point of the way), «Убрать цифру» lets it go; a note outside the passage, or one with the musician's own
+    /// finger, is not picked; nothing takes a tap until something asks for it.
+    func testAFingerPinnedIsAConditionTheRestIsAskedAgainAround() throws {
         let (model, value) = try shown()
-        let note = value.strategies[0].fingers[2]
-        XCTAssertTrue(model.pick(note.noteId, at: CGPoint(x: 10, y: 20), own: [:], ownEditable: true))
-        XCTAssertEqual(model.pad?.finger, note.finger, "the suggested finger marked")
-        XCTAssertEqual(model.pad?.removable, false)
-        XCTAssertTrue(model.movePad(to: CGPoint(x: 10, y: 60)))
-        XCTAssertEqual(model.pad?.at, CGPoint(x: 10, y: 60))
-        let other = note.finger == 5 ? 1 : note.finger + 1
+        let note = try XCTUnwrap(value.strategies[0].fingers.first { !$0.key })
+        XCTAssertFalse(model.pick(note.noteId, own: [:], ownEditable: true), "nothing asks for a note yet")
+        model.take(.pinning)
+        XCTAssertFalse(model.pick("n_elsewhere", own: [:], ownEditable: true))
+        XCTAssertFalse(model.pick(note.noteId, own: [note.noteId: 2], ownEditable: true), "their own digit is the tool's to change")
+        XCTAssertTrue(model.pick(note.noteId, own: [:], ownEditable: false))
+        XCTAssertEqual(model.picked, FingeringModel.Picked(noteId: note.noteId, finger: note.finger, removable: false))
+        let other = note.finger == 5 ? 4 : note.finger + 1
         XCTAssertEqual(model.choose(other, own: [:]), .askAgain)
-        XCTAssertNil(model.pad, "the pad closes")
-        let ask = model.ask(for: passage(value))
-        let fields = try XCTUnwrap(facadeObject(ask.request))
-        XCTAssertEqual((fields["fixed"] as? [[String: Any]])?.first?["noteId"] as? String, note.noteId)
-        model.pick(note.noteId, at: .zero, own: [:], ownEditable: true)
-        XCTAssertEqual(model.pad?.finger, other)
-        XCTAssertEqual(model.pad?.removable, true)
+        XCTAssertNil(model.picked, "the note is let go")
+        XCTAssertEqual(model.suggestion?.fixed, [note.noteId: other])
+        let request = try XCTUnwrap(facadeObject(model.ask(for: passage(value)).request))
+        XCTAssertEqual((request["fixed"] as? [[String: Any]])?.first?["noteId"] as? String, note.noteId)
+        XCTAssertTrue(model.shown(own: [:]).contains { $0.noteId == note.noteId }, "the pinned finger is drawn")
+        model.pick(note.noteId, own: [:], ownEditable: false)
+        XCTAssertEqual(model.picked?.removable, true)
         XCTAssertEqual(model.choose(nil, own: [:]), .askAgain)
-        XCTAssertNil(model.suggestion?.fixed[note.noteId])
-
-        let own = ["n_9999": 3]
-        XCTAssertFalse(model.pick("n_9999", at: .zero, own: own, ownEditable: false), "a draft, another key: no own finger outside the passage")
-        XCTAssertTrue(model.pick("n_9999", at: .zero, own: own, ownEditable: true))
-        XCTAssertEqual(model.pad?.finger, 3)
-        XCTAssertEqual(model.choose(4, own: own), .own(FingerChange(setting: ["n_9999": 4], from: own)))
-        model.pick("n_9999", at: .zero, own: own, ownEditable: true)
-        XCTAssertNil(model.choose(3, own: own), "the same finger changes nothing")
-        model.pick("n_9999", at: .zero, own: own, ownEditable: true)
-        guard case .own(let removed)? = model.choose(nil, own: own) else { return XCTFail("«Убрать» takes the player's finger away") }
-        XCTAssertEqual(removed.removed, ["n_9999"])
-        XCTAssertEqual(removed.reversed.set, [FingerPick(noteId: "n_9999", finger: 3)], "Undo puts it back")
-        model.closePad()
-        XCTAssertFalse(model.movePad(to: .zero))
+        XCTAssertEqual(model.suggestion?.fixed, [:])
+        XCTAssertTrue(model.close())
+        XCTAssertNil(model.taking, "pinning goes with the suggestion")
     }
 
-    /// The pad on a note of the passage that has the player's own finger: the suggestion leaves that digit as it is
-    /// (`shown`), so the pick changes the player's own finger, never a fixed one dropped unseen (review 1).
-    func testThePadOnTheirOwnFingerInThePassageChangesTheirOwn() throws {
+    /// The pencil's tool «пальцы»: any note tapped waits for its digit where the musician's fingers can be set, their
+    /// own finger marked; a digit changes their own fingering, the same digit nothing, «Убрать цифру» takes it away.
+    /// The tool stays while a suggestion comes and goes.
+    func testTheFingersToolChangesTheMusiciansOwn() throws {
         let (model, value) = try shown()
         let note = value.strategies[0].fingers[2]
         let own = [note.noteId: 3]
-        XCTAssertFalse(model.shown(own: own).contains { $0.noteId == note.noteId })
-        XCTAssertTrue(model.pick(note.noteId, at: .zero, own: own, ownEditable: true))
-        XCTAssertEqual(model.pad?.finger, 3, "their own finger marked")
+        model.take(.tool)
+        XCTAssertFalse(model.pick(note.noteId, own: own, ownEditable: false), "a draft, another key: no finger of their own is set there")
+        XCTAssertTrue(model.pick(note.noteId, own: own, ownEditable: true))
+        XCTAssertEqual(model.picked, FingeringModel.Picked(noteId: note.noteId, finger: 3, removable: true))
+        XCTAssertNil(model.choose(3, own: own), "the same finger changes nothing")
+        model.pick(note.noteId, own: own, ownEditable: true)
         XCTAssertEqual(model.choose(2, own: own), .own(FingerChange(setting: [note.noteId: 2], from: own)))
-        XCTAssertNil(model.suggestion?.fixed[note.noteId], "nothing fixed")
-        model.pick(note.noteId, at: .zero, own: own, ownEditable: true)
-        guard case .own(let removed)? = model.choose(nil, own: own) else { return XCTFail("«Убрать» takes their finger away") }
+        XCTAssertNil(model.suggestion?.fixed[note.noteId], "nothing pinned")
+        model.pick(note.noteId, own: own, ownEditable: true)
+        guard case .own(let removed)? = model.choose(nil, own: own) else { return XCTFail("«Убрать цифру» takes their finger away") }
         XCTAssertEqual(removed.removed, [note.noteId])
+        XCTAssertTrue(model.pick("n_elsewhere", own: [:], ownEditable: true), "outside the passage too")
+        XCTAssertTrue(model.close())
+        XCTAssertEqual(model.taking, .tool)
+        model.open()
+        XCTAssertNil(model.taking, "another piece: the tool is put away")
     }
 
-    /// «Оставить» is off where it would change nothing: every digit the way shows is the player's already (review 2).
+    /// The pencil has one tool on at a time (B-17, B-93): the fingers' tool puts the boundary tool away, which takes
+    /// every tap on the sheet, and the other way round; put away, neither is on; a finger being pinned in a suggestion
+    /// is not the pencil's.
+    func testThePencilHasOneToolOnAtATime() async throws {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let session = PolkaPieceSession(piece: piece)
+        session.score.scorePage = RecordingScorePage()
+        let (signs, fingering) = (session.score.phraseSigns, session.score.fingering)
+        let pencil = PolkaPencil(session)
+        pencil.take(.boundary)
+        XCTAssertEqual(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking), .boundary)
+        pencil.take(.fingers)
+        XCTAssertFalse(signs.tool)
+        XCTAssertEqual(fingering.model.taking, .tool)
+        XCTAssertEqual(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking), .fingers)
+        pencil.take(.boundary)
+        XCTAssertTrue(signs.tool)
+        XCTAssertNil(fingering.model.taking)
+        pencil.take(nil)
+        XCTAssertNil(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking))
+        fingering.take(.pinning)
+        pencil.take(nil)
+        XCTAssertEqual(fingering.model.taking, .pinning)
+        XCTAssertNil(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking), "pinning shows no capsule")
+    }
+
+    /// «Оставить как свои» is off where it would change nothing: every digit the way shows is the musician's already.
     func testKeepIsOffWhereItWouldChangeNothing() throws {
         let (model, value) = try shown()
         let all = Dictionary(value.strategies[0].fingers.map { ($0.noteId, $0.finger) }) { first, _ in first }
@@ -238,36 +259,37 @@ final class FingeringTests: XCTestCase {
         XCTAssertNotNil(model.keep(own: [:]))
     }
 
-    /// Every engraving of the notes is counted as it begins, so a suggestion engraved meanwhile is not drawn over the
-    /// notes as they were (`showFingers`, v1.10 review).
-    func testEachEngravingOfTheNotesIsCountedAsItBegins() async {
-        // The controller takes its piece as the screen's web view shows it (`ScoreWebView` → `show`), not from the workspace.
+    /// What the page is sent: the musician's own digits and the suggested ones apart, each by its note, where the ways
+    /// differ, whether a notehead takes a tap and the note picked; with the suggestion closed, their own alone.
+    func testThePageIsSentTheDigitsToDrawOverTheNotes() async throws {
+        let answer = try elise()
+        let value = try XCTUnwrap(answer.value)
         let score = ScoreController()
-        score.show(OpenPiece(id: 9999, title: "None", pages: [], timemap: "[]"), dark: false)
-        XCTAssertEqual(score.notesEngravings, 0)
-        await score.engraveScore()
-        XCTAssertEqual(score.notesEngravings, 1, "counted though music-core has no such piece")
-    }
-
-    /// The card closed before music-core answered (still asking): the page is told it no longer takes a notehead's tap,
-    /// though no suggestion was engraved (review 2).
-    func testClosingTheCardWithNoSuggestionTellsThePage() async {
-        let score = ScoreController()
+        let model = score.fingering.model
+        XCTAssertTrue(model.answered(answer, to: model.ask(for: passage(value))))
         let page = RecordingScorePage()
-        let told = expectation(description: "the page is told")
-        var notes: Bool?
+        var sent: [[String: Any]] = []
         page.called = { command, argument in
-            guard command == .fingering else { return }
-            notes = (argument as? [String: Any])?["notes"] as? Bool
-            told.fulfill()
+            if command == .fingering, let fields = argument as? [String: Any] { sent.append(fields) }
         }
         score.scorePage = page
         score.shown = true
-        _ = score.fingering.ask(for: FingeringModel.Passage(onset: 0, end: 1920, notes: ["n_1"], keeping: .keeps, semitones: 0))
-        score.closeFingering()
-        await fulfillment(of: [told], timeout: 2)
-        XCTAssertEqual(notes, false)
-        XCTAssertNil(score.fingering.passage)
+        model.take(.pinning)
+        let point = try XCTUnwrap(value.strategies[0].fingers.first(where: \.key))
+        await score.fingering.sendNow()
+        let first = try XCTUnwrap(sent.last)
+        XCTAssertEqual(first["notes"] as? Bool, true)
+        XCTAssertEqual((first["own"] as? [[String: Any]])?.count, 0)
+        let suggested = try XCTUnwrap(first["suggested"] as? [[String: Any]])
+        XCTAssertEqual(suggested.first?["id"] as? String, point.noteId)
+        XCTAssertEqual(suggested.first?["text"] as? String, String(point.finger))
+        XCTAssertTrue(first["picked"] is NSNull)
+        score.fingering.close()
+        await score.fingering.sendNow()
+        let last = try XCTUnwrap(sent.last)
+        XCTAssertEqual(last["notes"] as? Bool, false, "pinning went with the suggestion")
+        XCTAssertEqual((last["suggested"] as? [[String: Any]])?.count, 0)
+        XCTAssertNil(model.passage)
     }
 
     func testThePlayersFingeringIsReadFromTheMarks() {
@@ -276,9 +298,9 @@ final class FingeringTests: XCTestCase {
         XCTAssertEqual(MarksShelf(object: [:]).fingers, [:])
     }
 
-    func testADigitTappedReachesSwiftWithWhereItIs() throws {
+    func testANoteheadTappedReachesSwiftWithWhereItIs() throws {
         let events = PageEvent.events(in: ["finger": "n_0003", "left": 120, "top": 400, "bottom": 416])
-        guard case let .finger(id, left, bottom, top)? = events.first else { return XCTFail("a digit: \(events)") }
+        guard case let .finger(id, left, bottom, top)? = events.first else { return XCTFail("a notehead: \(events)") }
         XCTAssertEqual(id, "n_0003")
         XCTAssertEqual(left, 120)
         XCTAssertEqual(bottom, 416)

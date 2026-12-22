@@ -1,0 +1,76 @@
+import Combine
+import Foundation
+
+/// «Помощь в чтении» on the score (2.0 stage 3; canvas B-22, B-107): music-core asked on its own thread for the chosen
+/// place's reference notes and signs, the page told what to draw, the names and the signs following the place. A type
+/// of its own that the controller holds (`ScoreController.reading`), with the state it writes (`model`).
+@MainActor
+final class ScoreReading {
+    /// Whether the names show, the names drawn and the signs explained: what the panels show.
+    let model = ReadingHelpModel()
+    private weak var score: ScoreController?
+    private var following: AnyCancellable?
+
+    /// Holds `score` and from now follows its chosen place (`placeChanged`). Once, by the controller that holds this.
+    func follow(_ score: ScoreController) {
+        self.score = score
+        following = score.selectionModel.$selection.map { $0.map { [$0.onset, $0.end] } }.removeDuplicates().dropFirst()
+            .sink { [weak self] _ in self?.placeChanged() }
+    }
+
+    /// «Подписи опорных нот» turned on or off: the names of the chosen place's reference notes drawn, or taken away.
+    func showAnchors(_ on: Bool) {
+        model.turnAnchors(on)
+        Task { await sendNow() }
+    }
+
+    /// The chosen place changed: the names are read for the new one, and its signs when next asked.
+    private func placeChanged() {
+        model.forgetSigns()
+        Task {
+            await score?.scorePage.send(.signFrame, [String: Any]())
+            if model.anchorsOn { await sendNow() }
+        }
+    }
+
+    /// The page told after each render and as the switch or the place changes: the reference notes' names for the
+    /// chosen place in the key shown, read from music-core on its thread; none while the switch is off, without a
+    /// place, or in sight-reading's own layer (the page hides them there).
+    func sendNow() async {
+        guard let score else { return }
+        guard let piece = score.piece, model.anchorsOn, let place = score.selectionModel.selection else {
+            if model.anchorsOn { _ = model.answered([], to: model.ask()) }
+            return await score.scorePage.send(.anchors, ["names": [[String: Any]]()])
+        }
+        let number = model.ask()
+        let fields: [String: Any] = ["span": ["onset": Int(place.onset), "end": Int(place.end)], "naming": DeviceSettings.shared["notes.naming"]]
+        let answer = await PieceCore(piece: piece.id).readingAnchors(facadeRequest(KeyChoice.fields(fields, moved: score.semitonesShown)))
+        guard score.piece?.id == piece.id, model.answered(answer.value?.anchors ?? [], to: number) else { return }
+        await score.scorePage.send(.anchors, ["names": model.anchors.map { ["id": $0.noteId, "text": $0.name] }])
+    }
+
+    /// «Объяснить знаки в этих тактах»: music-core's list of the signs drawn in the chosen place's bars, in the key
+    /// shown (`understand`'s "signs"), read on its thread.
+    func readSigns() async {
+        guard let score, let piece = score.piece, score.selectionModel.selection != nil else { return model.show(signs: []) }
+        let request = facadeRequest(KeyChoice.fields(["naming": DeviceSettings.shared["notes.naming"]], moved: score.semitonesShown))
+        let id = piece.id
+        let answer = await MusicCore.run { PieceCore(piece: id).send(.understand, request) }
+        guard score.piece?.id == id else { return }
+        model.show(signs: Understanding(answer: answer)?.signs ?? [])
+    }
+
+    /// A sign's explanation chosen (or let go): the page frames the sign in the notes and brings it into view. A sign
+    /// every line starts with is looked for on the line of the place's start.
+    func chooseSign(_ index: Int) {
+        let sign = model.choose(sign: index)
+        let tick = sign?.tick ?? score?.selectionModel.selection?.onset
+        Task { await score?.scorePage.send(.signFrame, ["kind": sign?.kind as Any? ?? NSNull(), "tick": tick as Any? ?? NSNull()]) }
+    }
+
+    /// The signs' panel closed: no sign stays framed.
+    func closeSigns() {
+        model.forgetSigns()
+        Task { await score?.scorePage.send(.signFrame, [String: Any]()) }
+    }
+}

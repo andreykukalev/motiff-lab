@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A section's name before a rule in a panel (B-44: «Что щёлкает», «Отпустить метроном»; B-49: «Что звучит»).
+/// A section's name before a rule in a panel (B-41: «Услышать», «Увидеть», «Считать», «Разобрать»; B-44: «Что
+/// щёлкает», «Отпустить метроном»; B-49: «Что звучит»).
 struct PolkaPanelHeading: View {
     let title: String
 

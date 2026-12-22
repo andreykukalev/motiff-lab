@@ -1,12 +1,15 @@
 import SwiftUI
 
 /// «Инструменты» (canvas B-06; brief 7.1 rule 18), opened by its icon on the shelf's right: the tools for the chosen
-/// place, one row each, and only those that are built (no row for a later stage's tool). The metronome's row needs
-/// no place (brief 4.4.8) and opens its panel in this one's place. «Спрятать ноты» hides the place's notes at once
-/// (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check, «Спрятать снова») with, under it,
-/// which hand is hidden where the notes hold the hands apart; «Записать себя» opens the takes' panel in this one's
-/// place (PolkaTakesPanel); «Аккорды по кругу» opens its panel likewise (PolkaChordsPanel, B-49). Those three need a
-/// place: with none they cannot act and say what to do.
+/// place, one row each, and only those that are built (no row for a later stage's tool): «Полосы на клавиатуре», which
+/// opens «Крупно» with the place's lanes (B-08) and so waits for a place; «Ритм», which opens its panel in this one's
+/// place (B-41); the metronome's row, which needs no place (brief 4.4.8) and opens its panel likewise. «Спрятать ноты»
+/// hides the place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check,
+/// «Спрятать снова») with, under it, which hand is hidden where the notes hold the hands apart; «Записать себя» opens
+/// the takes' panel in this one's place (PolkaTakesPanel); «Аккорды по кругу» opens its panel likewise
+/// (PolkaChordsPanel, B-49). Those three need a place: with none they cannot act and say what to do. «Помощь в чтении»
+/// opens its panel in this one's place (PolkaReadingPanel, B-22), whose rows say what they need. With a place its row
+/// under the header names it.
 struct PolkaToolsPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -41,6 +44,11 @@ struct PolkaToolsPanel: View {
                             close: close, resize: resize) {
             PolkaCard {
                 VStack(alignment: .leading, spacing: 0) {
+                    PolkaMoreItem(title: text["polkaPiece.lanes"], sign: .icon(.keys), close: close) { session.tools.rhythm.enterLanes(.keyboard) }
+                        .polkaUnavailable(waits)
+                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaMoreItem(title: text["polkaPiece.rhythm"], sign: .icon(.rhythm), close: {}) { open(.rhythm) }
+                    PolkaRule(colour: PolkaColor.hair)
                     PolkaMoreItem(title: text["polkaPiece.metronome"], sign: .icon(.metro), close: {}) { open(.metronome) }
                     PolkaRule(colour: PolkaColor.hair)
                     hideRow
@@ -53,6 +61,9 @@ struct PolkaToolsPanel: View {
                     PolkaMoreItem(title: text["polkaPiece.chords"], sign: .icon(.loop), close: {}) { open(.chords) }
                         .polkaUnavailable(waits)
                         .accessibilityIdentifier("ml-tools-chords")
+                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaMoreItem(title: text["polkaPiece.reading"], sign: .icon(.read), close: {}) { open(.reading) }
+                        .accessibilityIdentifier("ml-tools-reading")
                 }
             }
             .accessibilityIdentifier("ml-tools-panel")
@@ -68,10 +79,17 @@ struct PolkaToolsPanel: View {
             PolkaMoreItem(title: text["polkaPiece.hidden.again"], sign: .icon(.eyeoff), close: {}, action: hiding.hideAgain)
                 .accessibilityIdentifier("ml-tools-hide-again")
         } else {
-            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), close: {}, action: hiding.hide)
+            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), close: {}, action: hide)
                 .polkaUnavailable(waits)
                 .accessibilityIdentifier("ml-tools-hide")
         }
+    }
+
+    /// «Спрятать ноты»: from the lanes «Крупно» goes to the notes large first, since the roll hides no notes yet and
+    /// hidden notes are hidden in every view (brief 4.9.1).
+    private func hide() {
+        if session.tools.rhythm.open, session.tools.rhythm.large == .lanes { session.tools.rhythm.enter(.notes) }
+        hiding.hide()
     }
 
     /// Which hand is hidden (brief 4.9.1: both, or one), as the place's panel chooses the hand that sounds.
@@ -93,7 +111,7 @@ extension PolkaPieceSession {
     func panelPlace(_ chosen: ScoreSelection) -> PolkaPanelPlace {
         let words = phrases.words(of: chosen, titled: false)
         return PolkaPanelPlace(name: words.name, handwritten: words.own, bars: words.bars,
-                               spoken: words.own ? nil : bars(chosen.firstBar, chosen.lastBar))
+                               spoken: words.own ? nil : placeWords.spoken(chosen.firstBar, chosen.lastBar))
     }
 
     /// «Фраза 2» or «Часть 2б» for a place that is the musician's own phrase or part; nil for any other.

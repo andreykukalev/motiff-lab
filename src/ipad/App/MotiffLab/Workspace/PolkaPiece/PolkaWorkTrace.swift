@@ -176,11 +176,11 @@ final class PolkaWorkTrace: ObservableObject {
     // MARK: - The sound and the page
 
     /// The player's report: as the place's own notes come to its end from its start, the path memory keeps «listen»
-    /// there, once a place each visit; not for a view only shown over the piece, nor while the chords sound in the
-    /// notes' place. Changes the piece's path memory.
+    /// there, once a place each visit; not for a view only shown over the piece, nor while the chords or the rhythm
+    /// without pitch sound in the notes' place (`PlayerSound.ownNotes`). Changes the piece's path memory.
     private func soundMoved(to tick: Double) {
         let place = score.selectionModel.selection.map { $0.onset..<$0.end }
-        let own = player.state == .playing && player.sound.chords == nil
+        let own = player.state == .playing && player.sound.ownNotes
         guard hearing.heard(tick, playing: own, place: place), let place, !piece.shownOnly, kept.insert(place).inserted else { return }
         let core = PieceCore(piece: piece.id)
         let now = ISO8601DateFormatter().string(from: Date())

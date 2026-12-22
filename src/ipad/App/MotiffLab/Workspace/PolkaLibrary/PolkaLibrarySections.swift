@@ -4,7 +4,7 @@ import SwiftUI
 /// пьесу», then «Недавние» and «Все пьесы», the playlists and the tags, each with its count. The section shown is marked
 /// as anything chosen is in «Лист на пюпитре» (kit, «Весь холст…»; canvas L2-01, B-99 of 21.12): a row filled `band` in
 /// an `edge` frame, its words still `ink`, and read as selected. Under the playlists «Новый плейлист»
-/// (B-99); of the tags the four most used (`LibraryShelf.columnTags`; brief 7.22, item 5) and under them «Все теги · 14:
+/// (B-99); «Места» with «Метки приёмов» (T-03), apart from the tags; of the tags the four most used (`LibraryShelf.columnTags`; brief 7.22, item 5) and under them «Все теги · 14:
 /// переименовать, слить» (B-58), then the saved selections («Подборки», each
 /// deleted from its context menu) and «Не пьесы»: «Справка», «Играть поверх» and, at the foot, «Настройки», which open
 /// screens of later stages and do nothing yet. In portrait the same column opens from «Разделы» (P-05).
@@ -29,14 +29,13 @@ struct PolkaLibrarySections: View {
                         chosen: browser.recentShown) { browser.showRecent() }
                 }
                 row(.stack, text["polkaLibrary.all"], count: library.entries.count,
-                    chosen: !browser.recentShown && browser.onlyTag == nil && browser.onlyPlaylist == nil && browser.shownSelection == nil) {
+                    chosen: !browser.recentShown && !browser.labelsShown && browser.onlyTag == nil && browser.onlyPlaylist == nil
+                        && browser.shownSelection == nil) {
                         browser.showAll()
                     }
                 overline(text["polkaLibrary.playlists"])
                 if library.shelfPlaylists.isEmpty {
-                    Text(text["polkaLibrary.playlists.none"])
-                        .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                        .padding(.horizontal, PolkaSpace.sm)
+                    caption(text["polkaLibrary.playlists.none"])
                 }
                 ForEach(library.shelfPlaylists, id: \.id) { playlist in
                     row(.list, playlist.name, count: LibraryGroup.of(playlist, library.entries).count,
@@ -45,12 +44,14 @@ struct PolkaLibrarySections: View {
                 if library.playlistsEditable { textButton(text["polkaLibrary.details.newPlaylist"], icon: .plus) { ask(.newPlaylist) } }
                 if !library.tags.isEmpty {
                     overline(text["polkaLibrary.tags"])
+                    caption(text["polkaLibrary.tags.line"])
                     ForEach(LibraryShelf.columnTags(library.tagsByUse, chosen: browser.onlyTag), id: \.self) { tag in
                         row(.tag, tag, count: PolkaLibraryList.tagged(tag, in: library.entries),
                             chosen: browser.onlyTag == tag) { browser.showTag(tag) }
                     }
                     textButton(text.format("polkaLibrary.tags.allLine", String(library.tags.count)), icon: nil) { ask(.allTags) }
                 }
+                places
                 selections
                 notPieces
             }
@@ -67,6 +68,14 @@ struct PolkaLibrarySections: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaLibrary.sections"])
         .accessibilityIdentifier("ml-library-sections")
+    }
+
+    /// «Места» (canvas T-03; brief 6.8.2 item 10), apart from the tags, which are of a piece whole: «Метки приёмов»,
+    /// with no number beside it.
+    @ViewBuilder private var places: some View {
+        overline(text["polkaLibrary.places"])
+        caption(text["polkaLibrary.places.line"])
+        row(.mtag, text["polkaLibrary.labels"], count: nil, chosen: browser.labelsShown) { browser.showLabels() }
     }
 
     /// «Подборки»: each saved selection with how many pieces it finds now.
@@ -89,9 +98,7 @@ struct PolkaLibrarySections: View {
     /// «Не пьесы» (B-58): what opens from the piece too, without closing it; their screens are later stages'.
     @ViewBuilder private var notPieces: some View {
         overline(text["polkaLibrary.notPieces"])
-        Text(text["polkaLibrary.notPieces.line"])
-            .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-            .padding(.horizontal, PolkaSpace.sm)
+        caption(text["polkaLibrary.notPieces.line"])
         row(.info, text["polkaLibrary.help"], count: nil, chosen: false) {}
         row(.loop, text["polkaLibrary.playAlong"], count: nil, chosen: false) {}
     }
@@ -112,6 +119,13 @@ struct PolkaLibrarySections: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+    }
+
+    /// What a group of the column is of, under its name.
+    private func caption(_ line: String) -> some View {
+        Text(line)
+            .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+            .padding(.horizontal, PolkaSpace.sm)
     }
 
     private func overline(_ title: String) -> some View {

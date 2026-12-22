@@ -157,10 +157,8 @@ enum PolkaMeasure {
     static let shelfPlaceWidth: CGFloat = 176
     /// kit rules of 22.12, «Новые токены»: своё имя места длиннее 11 знаков в блоке места пишется в две строки typography.hand-place-long
     static let placeNameLong: Int = 11
-    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
+    /// canvas PS-02, C-01: крестик «Снять место» в блоке места 52×64; «Отсюда» и «Досюда» с 22.12 в цели 64 (кит, строка «Запись: отрезок, курсор, скорость»; ответ Андрея 2)
     static let shelfIconButtonWidth: CGFloat = 52
-    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
-    static let shelfIconButtonHeight: CGFloat = 60
     /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
     static let iconShelfQuiet: CGFloat = 24
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28
@@ -223,6 +221,26 @@ enum PolkaMeasure {
     static let phraseRowNotes: CGFloat = 155
     /// kit rules, «Части фразы» (20.12, F-09…F-13): в «Фразах» строки частей с отступом и полосой line 3 слева
     static let phrasePartStripe: CGFloat = 3
+    /// canvas T-01, T-02 (kit rules, «Метки приёмов»): знак метки над началом места: слова рукописным 21
+    static let labelSign: CGFloat = 21
+    /// canvas T-01, T-02 (kit rules, «Метки приёмов»): знак метки над началом места: значок mtag 15
+    static let labelSignIcon: CGFloat = 15
+    /// canvas T-01, T-02 (kit rules, «Метки приёмов»): знак метки над началом места: между значком и словами 6
+    static let labelSignGap: CGFloat = 6
+    /// canvas T-01, T-02 (kit rules, «Метки приёмов»): знак метки над началом места: зона касания 44 начинается на 48 выше места, знак в её середине, верх знака на 58 выше верхней линии
+    static let labelSignAbove: CGFloat = 58
+    /// canvas T-01: окошко «Метка приёма» над полкой 470 шириной
+    static let labelPopoverWidth: CGFloat = 470
+    /// canvas T-01: имя метки в окошке рукописным 20, в ячейке высотой 44
+    static let labelChipText: CGFloat = 20
+    /// canvas T-02: меню метки у нот 340 шириной
+    static let labelMenuWidth: CGFloat = 340
+    /// canvas T-02, T-03: строка меню метки и строка метки в списке не ниже 52
+    static let labelMenuRow: CGFloat = 52
+    /// canvas T-03: колонка меток в «Метки приёмов» 250 шириной
+    static let labelColumnWidth: CGFloat = 250
+    /// canvas T-03: имя метки над списком её мест рукописным 30
+    static let labelTitle: CGFloat = 30
     /// kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний
     static let stripCloses: TimeInterval = 3
     /// canvas O-03, B-20: кнопка «Записать себя» 60, кольцо ink 3
@@ -239,4 +257,10 @@ enum PolkaMeasure {
     static let takeWaveWidth: CGFloat = 104
     /// canvas O-03: волна дубля 104×34, столбики через 4
     static let takeWaveHeight: CGFloat = 34
+    /// kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): цифра на 14 правее головки ноты
+    static let handDigitBeside: CGFloat = 14
+    /// kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): если справа ближе 24 до соседней ноты или знака, цифра уходит над нотой или под ноту
+    static let handDigitRoom: CGFloat = 24
+    /// kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): на 6 от головки или конца штиля
+    static let handDigitClear: CGFloat = 6
 }

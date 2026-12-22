@@ -74,7 +74,9 @@ final class PhraseSignsModel: ObservableObject {
         var drawn: [String: Any] = ["phrases": numbers]
         if let end = phrases?.pieceEnd { drawn["end"] = end }
         guard tool else { return drawn }
-        return drawn.merging(["tool": true, "bars": Self.barStarts(barBeats), "boundary": text["polkaPiece.pencil.boundary"]]) { $1 }
+        drawn.merge(["tool": true, "bars": Self.barStarts(barBeats), "boundary": text["polkaPiece.pencil.boundary"]]) { $1 }
+        if let pickup = barBeats.pickupBeat { drawn["pickupBeat"] = pickup }
+        return drawn
     }
 
     /// Each bar's start with its printed number, in time order: the first beat the piece's beats hold of each bar.

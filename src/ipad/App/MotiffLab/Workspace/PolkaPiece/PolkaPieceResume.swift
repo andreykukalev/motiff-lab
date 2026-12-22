@@ -32,7 +32,7 @@ final class PolkaPieceResume {
         ResumePlace.Now(
             passage: score.selectionModel.selection.map { $0.onset..<$0.end },
             tick: player.tick,
-            focused: false,
+            focused: score.focusModel.focused,
             tempoPercent: player.tempoPercent,
             hands: player.sound.hands,
             loop: player.loop != nil
@@ -45,7 +45,7 @@ final class PolkaPieceResume {
         var at = now.tick
         if now.passage == nil, let shown = await score.tickInView() { at = shown }
         let request = ResumePlace.saveRequest(
-            id: point, passage: now.passage, at: at, focused: false, tempoPercent: now.tempoPercent, hands: now.hands, loop: now.loop, now: Date()
+            id: point, passage: now.passage, at: at, focused: now.focused, tempoPercent: now.tempoPercent, hands: now.hands, loop: now.loop, now: Date()
         )
         let answer = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
         if let saved = facadeObject(answer)?["saved"] as? [String: Any], let kept = ResumePlace(point: saved) {

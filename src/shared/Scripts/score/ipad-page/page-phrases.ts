@@ -13,6 +13,7 @@ import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contract.js";
 import { type SignSizes, placeSign, splitTargets, targetOver } from "../phrase-signs.js";
+import { placeLabels } from "./page-labels.js";
 import { state } from "./page-state.js";
 import { button, moveTo, sign } from "./page-phrase-elements.js";
 import { endAnchor, printedOn, sizes, startAnchor, systemBottom } from "./page-phrase-places.js";
@@ -31,14 +32,15 @@ let awaitingFonts = false;
 
 /**
  * The musician's phrases, each { number, tick, end, name, label, parts }, drawn where they start and end; none draws
- * none. `end` is where the piece ends. With `tool` the pencil's boundary tool is on, and `bars` and `boundary` are its
- * words. Answers how many signs take a tap.
+ * none. `end` is where the piece ends. With `tool` the pencil's boundary tool is on, and `bars`, `pickupBeat` and
+ * `boundary` are its words. Answers how many signs take a tap.
  */
-export function phraseMarks({ phrases: given, end, tool: on, bars: numbered, boundary }: Parameters<PageCommands["phraseMarks"]>[0]): number {
+export function phraseMarks({ phrases: given, end, tool: on, bars: numbered, pickupBeat, boundary }: Parameters<PageCommands["phraseMarks"]>[0]): number {
     shown.phrases = [...(given ?? [])].sort((a, b) => a.tick - b.tick);
     shown.pieceEnd = end ?? null;
     shown.tool = on === true;
     shown.bars = numbered ?? [];
+    shown.pickupBeat = pickupBeat ?? null;
     shown.boundaryLabel = boundary ?? "";
     endDrag(false);
     document.body.toggleAttribute("data-phrase-tool", shown.tool);
@@ -65,16 +67,36 @@ export function phraseSplit({ tick }: Parameters<PageCommands["phraseSplit"]>[0]
 /**
  * Draws the signs again where the phrases are now, and once more when the fonts they are set in have loaded: a font
  * starts loading when a sign first uses it, and the signs' widths place them. That drawing waits for no fonts again.
+ * The labels' signs keep clear of these (page-labels.ts), so they are placed again after each drawing.
  */
 export function placePhrases(): void {
-    draw();
+    const drawBoth = (): void => {
+        draw();
+        placeLabels();
+    };
+    drawBoth();
     if (document.fonts.status === "loading" && !awaitingFonts) {
         awaitingFonts = true;
         void document.fonts.ready.then(() => {
-            draw();
+            drawBoth();
             awaitingFonts = false;
         });
     }
+}
+
+/** The touch targets of the phrases' numbers and letters now, in the document's pixels: a label's target keeps off them. */
+export function phraseTargetBoxes(): Rect[] {
+    return boxesOf("body > button.phrase-mark");
+}
+
+/** Where the phrases' numbers, names and letters lie now, in the document's pixels: what a label's sign moves past. */
+export function phraseSignBoxes(): Rect[] {
+    return boxesOf("body > .phrase-sign:is(.number, .name, .letter)");
+}
+
+function boxesOf(selector: string): Rect[] {
+    return [...document.querySelectorAll(selector)].map((element) => element.getBoundingClientRect())
+        .map((box) => ({ left: box.left + window.scrollX, top: box.top + window.scrollY, right: box.right + window.scrollX, bottom: box.bottom + window.scrollY }));
 }
 
 function clear(): void {

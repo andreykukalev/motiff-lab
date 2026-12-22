@@ -21,6 +21,7 @@ import { post, state } from "./page-state.js";
 import { tint } from "./page-marks.js";
 import { drawHeads, grabs, press, reportPlace } from "./page-playheads.js";
 import { drawLeadBar } from "./page-lead-bar.js";
+import { placeCount } from "./page-count.js";
 import { forgetSounding, heard } from "./page-sounding.js";
 import { drawCardClosed } from "./page-closed.js";
 
@@ -183,6 +184,7 @@ export function focus({ open, label, back }: Parameters<PageCommands["focus"]>[0
         reportPlace(drawHeads());
     }
     drawLeadBar();
+    placeCount();
     if (!state.focus) {
         cardGrabs.cancel();
         cardHeads.hide();

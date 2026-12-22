@@ -11,16 +11,21 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Roll`.
 `DrawerFrame`, `RollController`, `RollDrawer`, `RollPickSwitch`, `RollPlace`, `RollTools` (`.swift`): the roll in the drawer, with `Web/roll.js`. The
 roll itself and the Swift side are mapped in [`../roll.md`](../roll.md).
 
-- `RollController.swift`: the web view, its holders (`ScoreRollView`, `RollHolder`) and what the roll is told and kept
+- `RollController.swift`: the web view and what the roll is told and kept
   for a load again (selection, tuplets, highlight, editor, input, passage, lanes, position); the notes it
   loads come typed from `PieceCore.roll` (`RollAnswer`, B7); every call into the page
-  goes through its `RollPage` (`Platform/RollPage.swift`) and every message comes in decoded as `RollEvent`s
+  goes through its `RollPage` (`Platform/RollPage.swift`) and every message comes in decoded as `RollEvent`s (`Platform/RollEvent.swift`)
   (`received` → the callbacks `picked`, `cleared`, `spanPicked`, `notesPicked`, `playheadMoved`, `noteEdited`, …).
   `hidden` (v1.18): the notes closed (`ClosedNotes.hiddenOnRoll`), left out of the answer it loads (`RollAnswer.without`),
   so the roll is empty there and lights no key. A load that failed and showed nothing is `failed` (`problem`, cleared by the next load that shows notes): `RollSurface`
   (`RollTools.swift`) says so in the roll's place (v1.4 r-1b, `RollLoadTests`).
+  `RollRhythmStrip.swift` (2.0 stage 3): the two hands' rhythm in the roll's place (`RhythmHandsAnswer`,
+  `RollPage.rhythm`); it owns what the strip shows (`show`) and tells the page at once and again on each load, which
+  it follows by the roll's published `loaded`. In 2.0 the one roll is `PolkaRhythmModel.roll`, shown in «Крупно» (`RollPlace.focus`).
   `frame()` (the zoom and view for the "Notes" view) is its, since B7. `page` is settable: a workspace scenario
   (`tests/ipad/Baseline/WorkspaceSession.swift`) puts a recording `RollPage` there.
+- `RollHolder.swift`: where the roll's one web view is on screen: `ScoreRollView` and its `RollHolder`, one per place,
+  of which only the newest holder of the place shown (`RollController.place`, `RollPlace.holder`) has the web view.
 - `RollTools.swift`: `RollPick` (bars or beats from a `RollRange`, by `byBeats`), the zoom's words on `RollZoom`, the
   drawer's height, `RollPlace`, the mode switch, the zoom controls, the note editor's tools.
 - `RollPlace.swift`: `RollPickShape`, `RollPlaceInput` (`place`, `stylus` added to `RollInput.page`);

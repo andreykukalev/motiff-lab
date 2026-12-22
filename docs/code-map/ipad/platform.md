@@ -27,12 +27,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   to a call by name (0031 step 1b), the typed calls answering `PieceCore.Answer` (v1.16: `path`, `keepPathStep`, answered
   as `PathAnswer.swift`, the path memory's places as the work trace reads them (each with its doors, its time and its bars); 2.0 stage 3: `chords`, `playback.chords`, answered as `ChordRoundAnswer.swift` (the bars of a stretch with the chord each sounds in «Аккорды по кругу»; `span`, the request's stretch); v2.0, decision record 0042: `recordingWork`, `addRecordingSegment`, `restoreRecordingSegment`, `changeRecordingSegment`, `removeRecordingSegment`, `setRecordingSound`, `resetRecordingSound`, the `recording.*` calls on a recording of the piece by its original's id, each answering `RecordingWorkAnswer.swift`: the recording's length, its saved segments and marks in time order, its sound and the sound's limits, and after a removal the entry removed, which the restore sends back); `PieceCoreCalls.swift`: the calls not
   typed yet (`PieceCore.Call`, `PieceCore.NoPiece` by raw value); a helper takes a case, never a name. `ScorePage.swift`
-  (`PageCommand`, `PageEvent`, `HeadGrip`, `HeadSpots` (the handles last reported, observed by VoiceOver's cursor), `pageScript`) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollEvent` with the roll's
-  values and `NoteEditorState`; a message the page never sends goes to `RollEvent.broken`, a hook apart from
+  (`PageCommand`, `PageEvent`, `HeadGrip`, `HeadSpots` (the handles last reported, observed by VoiceOver's cursor), `pageScript`) and `RollPage.swift` (`RollCommand`, `RollPage`, what a call shows and `NoteEditorState`) with `RollEvent.swift` (`RollEvent` with the roll's
+  values; a message the page never sends goes to `RollEvent.broken`, a hook apart from
   `FacadeAnswer.broken`): the one port to each page (0031 steps 2, 12).
 - Typed answers, naming no feature type: `RecordingFrameAnswer.swift` (`RecordingFrameAnswer`: `frame` with its "offered" and "signatures"; `RecordingFrameWritten`: `sources.notes.frame`; v1.8 з-6), `PieceAnswers.swift` (`SelectionAnswer`,
   `PlaybackAnswer`,
-  `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,
+  `RhythmCountAnswer`, `RhythmHandsAnswer` and `RhythmPlaceAnswer` (`RhythmAnswers.swift`, 2.0 stage 3: `rhythm.count`, `rhythm.hands`, `rhythm.place`), `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,
   `VersionHead`, `LargerNotesAnswer`), `PhraseAnswers.swift` (the musician's own phrases and two places side by side:
   `PhrasesAnswer`, `PhraseState`, `PhraseNeighbourAnswer`, `PlacesCompareAnswer`), `GuitarAnswer.swift` (`GuitarViewAnswer`, `guitar.view`, v1.9 и-1),
   `GuitarChoice.swift` (the piece's «Инструмент» choice kept on the device, `motiff.guitar.<id>`, its Pro part, and
@@ -64,6 +64,13 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
   pauses; under the app's own tests, `silent`, nothing reaches the speakers), `Engraver` (the A4
   page's options `a4`, and `larger` for «Ноты крупнее», v1.7 e-6).
+- `LabelAnswers.swift` (2.0 PR 8): music-core's answers about the labels, typed, no words: `PieceLabelsAnswer`
+  (`labels`, `labels.edit`, `project.labels`: the labelled places with their bars, the phrase's name, the labels in
+  order, `draft`; `place(at:)`, `names(at:)` by exact span; `read(_:of:)` with the `state` and `previous`),
+  `LabelledPiece` (what the catalogue is worked out from), `LabelsAnswer`, `LabelSearchAnswer`, `LabelPlaceRef`,
+  `LabelPlacesAnswer`, `LabelNextAnswer`, `LabelOrder` (by pieces or by date). `PieceCoreCalls.swift` names the calls
+  (`labels`, `labelsEdit`; without a piece `libraryLabels`, `.search`, `.places`, `.next`, `projectLabels`).
+  `ScorePage.swift`: the command `labelMarks` and the event `labelMark(place, at: sign)`.
 - The library's playlists file (v1.7 p-4). `PlaylistsRecord.swift`: `PlaylistsRecord.of(folder)`, one per folder,
   `Playlists.json` beside the project files; its one writer (main actor): `move` (the pieces' old `metadata.playlists`,
   each piece once, by `.Playlists-moved.json` beside it: the library's reading, a copy the sync fetched, «Получить
@@ -77,7 +84,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `ProjectError` (`ProjectFiles.swift`) and `EngraveError` (`Engraver.swift`, with the language a piece was opened in)
   tell a `Reason`, music-core's words or a case; `OnlineFailure.swift`, why a project saved online did not come. Their
   words, the old interface's, are `PlatformWords.swift` (`message`, `OnlineFailure.key`, `FacadeAnswer.problem`), which
-  goes with `UIText`. `BarBeat.swift`: a place as bar and beat (its words `words`, `barWords` in `UIText.swift`).
+  goes with `UIText`. `BarBeat.swift`: a place as bar and beat, and the one way a bar address is
+  written and said (kit «Такты числами», 22.12): on the screen numerals, the same in every language (`BarBeat.text`
+  «6.2», `barsSpan` «8.», «5–8», from the pickup «0.3–4» with `BarBeats.pickupBeat`, `barsList` «1., 3., 5–8»); for
+  VoiceOver words (`BarBeat.words` «такт 7, доля 2», `barsText` «такты 9–12», «с затакта по такт 4»). The page's copy
+  of `barsSpan` is `Scripts/score/bar-numerals.ts`; `tests/shared/glossary.test.mjs` lists every text that says a
+  bar's number in words, each VoiceOver's.
   `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)`,
   `PageTurnGestures.attach(to:swipes:edgeZone:)` take the interface's measures; the old interface's are
   `PlatformMeasures.swift` (`Room.docked`, set by `MotiffLabApp`) and `TypingFocus.swift` (`PageTurnKey()`).
@@ -93,7 +105,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   room between the strips (`frame`, written by `Strips`) and `picture`, what it shows, for «Продолжить» (spec
   library-on-call §3). `UIText.swift`:
   the shared words, then each folder's `<Folder>/Words/<Folder>.<language>.json`, merged (which key goes where:
-  `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `barsText` (the one way bars are said: «такты 9–12», «затакт», from the pickup «с затакта по такт 4», `short` «с затакта по 4» for the place block; kit 22.12); `noScanServer` (v1.13, the
+  `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `noScanServer` (v1.13, the
   words with no scan server, said by Import, Sources and Check).
   `InterfaceLanguage.swift`: a new choice saves the open piece, rebuilds the app under `.id(language)` and opens it again
   (a screen hands its piece over by `handsOver`, `Workspace/PieceScreen.swift`).
@@ -130,7 +142,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 
 - Every facade name sent is in `tests/contracts/facade-calls.json`; only the port's two files call `MusicCore.call`,
   each enum case named after its call (`facade-calls-contract.test.mjs`).
-- The typed answers decode `tests/contracts/facade-answers/*.json` (`FacadeAnswerFixturesTests`, the phrases' in `PhraseAnswerFixturesTests`, both a `FacadeFixturesCase`), kept equal to the
+- The typed answers decode `tests/contracts/facade-answers/*.json` (`FacadeAnswerFixturesTests`, the phrases' in `PhraseAnswerFixturesTests`, the rhythm's in `RhythmAnswerFixturesTests`, each a `FacadeFixturesCase`), kept equal to the
   facade's answers by `FacadeAnswersContractTests`.
 - `PageCommand`, `PageEvent` are `tests/contracts/score-page.json` (`score-page-contract.test.mjs`,
   `ScorePageContractTests`); `RollCommand`, `RollEvent` are `roll-page.json` (`roll-page-contract.test.mjs`,

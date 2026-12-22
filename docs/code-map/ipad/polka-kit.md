@@ -26,7 +26,8 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   - `PolkaIconName.swift`: the 81 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template), and `PolkaSignName`, the canvas's signs (namespace `PolkaCanvas`), drawn by `PolkaSign` (`PolkaIcon.swift`)
     at the size its place gives; `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`
-    rules for the notes page (dark colours under `:root[data-polka-theme="dark"]`).
+    rules for the notes page (dark colours under `:root[data-polka-theme="dark"]`), and the icons the page draws as
+    `--polka-icon-*` mask pictures (`PAGE_ICONS` in the tool: `mtag`, the label's sign).
 - `PolkaValues.swift`: the types the tokens are made of (`PolkaRGBA`, `PolkaColorPair`, `PolkaTextStyle`,
   `PolkaShadowToken`; `PolkaTextStyle.bolder`, the next face up; `sized(_:)` and `fixedFont`, a style's face at a size a rule gives, whatever the system's text size, for a mark drawn on the strip's map), `UIColor.polka(_:)`, `Color(polka:)`, `View.polkaText(_:)`, `View.polkaShadow(_:)`. `PolkaFonts.swift`: a style's face.
   The faces: `src/ipad/App/PolkaFonts` (SIL OFL, each family's licence beside them), registered by `Info.plist`'s

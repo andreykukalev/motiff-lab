@@ -6,6 +6,8 @@ import Foundation
 struct PlayerSound: Equatable {
     /// Which hands sound (#328): the piece's notes as music-core gives them for both hands or for one alone.
     var hands = PlayerHands.both
+    /// Only the rhythm sounds (2.0 stage 3, «Ритм без высоты», `playback` "of": "rhythm"): each hand on one pitch.
+    var rhythm = false
     /// «Аккорды по кругу» (2.0 stage 3, brief 4.4.15, `playback` "of": "chords"): the stretch whose chords sound in
     /// place of the piece's notes, the melody silent; nil for the piece's own notes.
     var chords: Range<Double>?
@@ -17,9 +19,14 @@ struct PlayerSound: Equatable {
     /// Which of the guitar version's lines sounds (the pill's «Голоса»).
     var voices = GuitarVoices.all
 
+    /// Whether the piece's own notes sound: neither the chords' round in their place nor their rhythm alone. What is
+    /// heard so is the musician listening to the place (the work's trace, brief 4.3.16).
+    var ownNotes: Bool { chords == nil && !rhythm }
+
     /// The `playback` request for it: the guitar version and the voices heard at its level (v1.9 и-1), else the chords
     /// of the stretch, which no hand is asked of, else the hands chosen (nothing for both, as before); each `semitones`
-    /// from the written notes (the key shown, v1.10).
+    /// from the written notes (the key shown, v1.10). With `rhythm` the hands chosen sound as their rhythm alone ("of":
+    /// "rhythm"); a guitar version and the chords' round sound as themselves.
     var request: String? {
         if let guitar {
             return facadeRequest(KeyChoice.fields(guitar.fields.merging(["of": "guitar", "voice": voices.heard(at: guitar.level).rawValue]) { _, new in new }, moved: semitones))
@@ -27,7 +34,9 @@ struct PlayerSound: Equatable {
         if let chords {
             return facadeRequest(KeyChoice.fields(["of": "chords", "span": ChordRoundAnswer.span(chords)], moved: semitones))
         }
-        guard semitones != 0 else { return Player.handsRequest(hands) }
-        return facadeRequest(KeyChoice.fields(hands == .both ? [:] : ["hands": hands.rawValue], moved: semitones))
+        guard semitones != 0 || rhythm else { return Player.handsRequest(hands) }
+        var fields: [String: Any] = hands == .both ? [:] : ["hands": hands.rawValue]
+        if rhythm { fields["of"] = "rhythm" }
+        return facadeRequest(KeyChoice.fields(fields, moved: semitones))
     }
 }

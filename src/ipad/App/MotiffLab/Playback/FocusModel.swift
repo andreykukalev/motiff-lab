@@ -109,8 +109,8 @@ final class FocusModel: ObservableObject {
     private var versionPlayback: (id: String, semitones: Int, notes: [PlaybackNote])?
     /// The score Expand lifts its passages from, set by the root once it is made.
     weak var score: FocusScore?
-    /// What the card says, in the interface's words; none from an interface that opens no card.
-    private let words: (any FocusCardWords)?
+    /// What the card says, in the interface's words, which the interface that opens the card gives; none until then.
+    var words: (any FocusCardWords)?
 
     init(selection: SelectionModel, words: (any FocusCardWords)? = nil) {
         self.selection = selection

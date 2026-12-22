@@ -67,7 +67,7 @@ struct PolkaChordsPanel: View {
     nonisolated static func silentWords(_ bars: [ChordRoundAnswer.Bar], _ text: UIText) -> String? {
         let kinds: [(state: ChordRoundAnswer.Bar.State, key: String)] = [(.silent, "polkaPiece.chords.silentIn"), (.unnamed, "polkaPiece.chords.unnamedIn")]
         let sentences = kinds.compactMap { kind -> String? in
-            let numbers = bars.filter { $0.state == kind.state }.map { $0.bar == 0 ? text["polkaPiece.chords.inPickup"] : barsSpan($0.bar, $0.bar, text) }
+            let numbers = bars.filter { $0.state == kind.state }.map { $0.bar == 0 ? text["polkaPiece.chords.inPickup"] : barsSpan($0.bar, $0.bar, pickupBeat: nil) }
             return numbers.isEmpty ? nil : text.format(kind.key, listed(numbers, text))
         }
         return sentences.isEmpty ? nil : sentences.joined(separator: " ")
@@ -102,7 +102,7 @@ private struct PolkaChordsNow: View {
 
     private func half(_ bar: ChordRoundAnswer.Bar, key: String, colour: Color) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            Text(text.format(key, barsSpan(bar.bar, bar.bar, text))).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+            Text(text.format(key, barsSpan(bar.bar, bar.bar, pickupBeat: nil))).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
             Text(PolkaChordCell.words(bar, text)).polkaText(bar.state == .chord ? PolkaType.titlePanel : PolkaType.label)
                 .foregroundStyle(bar.state == .chord ? colour : PolkaColor.textMuted)
         }
@@ -123,7 +123,7 @@ struct PolkaChordCell: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         VStack(spacing: PolkaSpace.xxs) {
-            Text(barsSpan(bar.bar, bar.bar, text)).polkaText(PolkaType.small)
+            Text(barsSpan(bar.bar, bar.bar, pickupBeat: nil)).polkaText(PolkaType.small)
             Text(Self.words(bar, text)).polkaText(bar.state == .chord ? PolkaType.appLabel : PolkaType.small)
                 .lineLimit(2).multilineTextAlignment(.center)
         }

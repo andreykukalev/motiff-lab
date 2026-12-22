@@ -138,19 +138,18 @@ extension ScoreController {
             sourcesModel.pickMarker(SourcesModel.MarkerPick(bar: pick.bar, left: point.x, bottom: point.y))
             moved = true
         }
-        let cards = [draftModel.moveCard(to: point), seamsModel.moveCard(to: point), anchorsModel.moveCard(to: point), fingering.movePad(to: point)]
+        let cards = [draftModel.moveCard(to: point), seamsModel.moveCard(to: point), anchorsModel.moveCard(to: point)]
         return moved || cards.contains(true)
     }
 
     /// The mark whose card shows left the visible part of the page (`markAway`: a scroll, playback turning the page): its
-    /// card goes as a tap beside it would put it away, a version's marker's, a draft's or the fingering's pad (v1.10); a
+    /// card goes as a tap beside it would put it away, a version's marker's or a draft's; a
     /// seam's card on the draft's map stays (v1.4 a-1, answer 14).
     func closeCardAtMark() {
         sourcesModel.pickMarker(nil)
         draftModel.closeCard()
         if seamsModel.label != nil || seamsModel.picked?.at != nil { seamsModel.close() }
         anchorsModel.close()
-        fingering.closePad()
     }
 
     /// A label tapped at `bar` (`left`, `bottom`: its bottom left on the page): in a draft's view the place that starts

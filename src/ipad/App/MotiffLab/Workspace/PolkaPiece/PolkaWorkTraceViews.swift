@@ -23,6 +23,8 @@ struct PolkaWorkTraceNotice: View {
 struct PolkaWorkTraceCard: View {
     @ObservedObject var trace: PolkaWorkTrace
     @ObservedObject var strip: PolkaStripModel
+    /// The beat the piece's pickup starts on, for a stretch from the pickup («0.3–4»).
+    let pickupBeat: Int?
     let text: UIText
 
     var body: some View {
@@ -42,7 +44,7 @@ struct PolkaWorkTraceCard: View {
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                     Text(text["polkaPiece.trace.here"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
                         .accessibilityAddTraits(.isHeader)
-                    Text(barsSpan(place.firstBar, place.lastBar, text)).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink)
+                    Text(barsSpan(place.firstBar, place.lastBar, pickupBeat: pickupBeat)).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink)
                         .accessibilityLabel(barsText(place.firstBar, place.lastBar, text))
                 }
                 Spacer(minLength: 0)

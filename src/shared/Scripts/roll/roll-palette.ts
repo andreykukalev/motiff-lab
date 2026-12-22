@@ -1,9 +1,12 @@
-// The roll's colours, patterns and measures (0018): the page's tokens, read when the roll draws so it follows the
-// theme. The right hand is cobalt and the left teal, the hand colours of the kit; other lanes take the plum and the user
-// inks, each with its pattern so lanes differ by more than colour (WCAG 2.2 AA, 1.4.1). One palette for the page: the
-// painter, the keys, the legend and the strips read it; only readPalette writes it.
+// The roll's colours, patterns and measures: the tokens of the kit «Полка» (`--polka-*`, design/polka through
+// polka-tokens.css), read when the roll draws so it follows the theme (kit rules, «Весь холст в виде «Лист на
+// пюпитре»»: «полосы на клавиатуре и ритм двух рук на бумаге: правая рука чернилами, левая латунью, клавиатура
+// светлая»). The right hand is `ink` and the left `brass`; the kit names no colour for a further lane (a third voice or
+// track), which take its quiet inks, each with its pattern so lanes differ by more than colour (WCAG 2.2 AA, 1.4.1).
+// The place is the notes' own (`band`, `edge`) and the sound's cursor the one `playhead` red. One palette for the page:
+// the painter, the keys, the legend, the strips and the two hands' rhythm read it; only readPalette writes it.
 
-import { mix, token, withAlpha } from "../layout/tokens.js";
+import { token } from "../layout/tokens.js";
 import { easing, milliseconds } from "./roll-view.js";
 
 /** The roll's colours, as readPalette last read them from the tokens. */
@@ -18,6 +21,8 @@ export interface RollPalette {
     /** Letters and dots on a note or a lit key. */
     onNote: string;
     accent: string;
+    /** The sound's cursor (`playhead`): nothing else on the roll is this colour. */
+    playhead: string;
     barLine: string;
     beatLine: string;
     selectionBand: string;
@@ -42,25 +47,25 @@ export interface RollPalette {
     /** The strips of the iPad's roll (roll-strips.ts): the whole-piece track and its muted words. */
     stripLine: string;
     stripMuted: string;
-    /** The lanes' colours in order: cobalt, teal, plum, then the user inks. */
+    /** The lanes' colours in order: the right hand's `ink`, the left's `brass`, then the quiet inks. */
     lanes: string[];
 }
 
 /** The measures and the motion the roll takes from the tokens, with what it uses before they are read. */
 export interface RollMeasures {
-    /** What a finger needs (`--h-touch`), in pixels. */
+    /** What a finger needs (`size.touch-min`), in pixels. */
     touch: number;
-    /** The playhead handle's corners (`--r-xs`), in pixels. */
+    /** The playhead handle's corners (`radius.xs`), in pixels. */
     knobRadius: number;
-    /** The free room either side of what Fit lays across the roll (`--s-4`), in pixels. */
+    /** The free room either side of what Fit lays across the roll (`space.lg`), in pixels. */
     fitMargin: number;
-    /** Fit and a selection brought into view (`--t-slow`), in ms. */
+    /** Fit and a selection brought into view (`motion.panel`), in ms. */
     glideMs: number;
-    /** Following the playhead (`--t-base`), in ms. */
+    /** Following the playhead (`motion.popover`), in ms. */
     followMs: number;
     /** How far back a press still finds a playhead that moves on while playing (#533 4): the kit's slow time, in ms. */
     reachBackMs: number;
-    /** The kit's easing (`--ease`). */
+    /** The motion's curve: even, as the kit names none. */
     ease: (share: number) => number;
 }
 
@@ -73,6 +78,7 @@ export const palette: RollPalette = {
     paper: "",
     onNote: "",
     accent: "",
+    playhead: "",
     barLine: "",
     beatLine: "",
     selectionBand: "",
@@ -111,60 +117,61 @@ let paletteKey = "";
 
 /** Reads the palette and the measures from the tokens; true when they changed since the last read. */
 export function readPalette(element: Element): boolean {
-    const t = (name: string): string => token(name, element);
-    const key = ["surface", "ink", "accent", "teal", "plum", "notation", "paper"].map(t).join("|");
+    const t = (name: string): string => token(`polka-${name}`, element);
+    const key = ["color-paper", "color-ink", "color-brass", "color-edge", "color-band", "color-playhead"].map(t).join("|");
     if (key === paletteKey) {
         return false;
     }
     paletteKey = key;
     readColours(t);
-    measures.touch = Number.parseFloat(t("h-touch")) || measures.touch;
-    measures.knobRadius = Number.parseFloat(t("r-xs")) || measures.knobRadius;
-    measures.fitMargin = Number.parseFloat(t("s-4")) || measures.fitMargin;
-    measures.glideMs = milliseconds(t("t-slow"), measures.glideMs);
+    measures.touch = Number.parseFloat(t("size-touch-min")) || measures.touch;
+    measures.knobRadius = Number.parseFloat(t("radius-xs")) || measures.knobRadius;
+    measures.fitMargin = Number.parseFloat(t("space-lg")) || measures.fitMargin;
+    measures.glideMs = milliseconds(t("motion-panel"), measures.glideMs);
     measures.reachBackMs = measures.glideMs;
-    measures.followMs = milliseconds(t("t-base"), measures.followMs);
-    measures.ease = easing(t("ease"));
+    measures.followMs = milliseconds(t("motion-popover"), measures.followMs);
+    measures.ease = easing("");
     return true;
 }
 
 function readColours(t: (name: string) => string): void {
     const p = palette;
-    p.surface = t("surface");
-    p.ink = t("ink");
-    p.surfaceDark = mix(p.surface, p.ink, 0.04);
-    p.muted = t("ink-2");
-    p.charcoal = t("surface-2");
-    p.paper = t("paper");
-    p.stripLine = t("hairline-strong");
-    p.stripMuted = t("ink-3");
-    p.onNote = t("on-accent");
-    p.accent = t("accent");
-    p.barLine = mix(p.surface, p.ink, 0.3);
-    p.beatLine = mix(p.surface, p.ink, 0.12);
-    p.selectionBand = t("accent-tint");
-    p.selectionHeader = withAlpha(p.accent, 0.45);
-    p.keyWhite = t("paper");
-    p.keyBlack = t("notation");
-    p.checkFill = t("warning-fill");
+    p.surface = t("color-paper");
+    p.ink = t("color-ink");
+    p.surfaceDark = t("color-surface-2");
+    p.muted = t("color-text-muted");
+    p.charcoal = t("color-surface-2");
+    p.paper = t("color-paper");
+    p.stripLine = t("color-control-border");
+    p.stripMuted = t("color-text-muted");
+    p.onNote = t("color-paper");
+    p.accent = t("color-edge");
+    p.playhead = t("color-playhead");
+    p.barLine = t("color-line");
+    p.beatLine = t("color-hair");
+    p.selectionBand = t("color-band");
+    p.selectionHeader = p.accent;
+    p.keyWhite = t("color-paper");
+    p.keyBlack = t("color-ink");
+    p.checkFill = t("color-warn");
     p.playRange = p.ink;
-    p.playRangeExtension = withAlpha(p.ink, 0.08);
-    const plum = t("plum");
-    p.variationFill = withAlpha(plum, 0.28);
-    p.variationFillSounding = withAlpha(plum, 0.75);
-    p.variationLink = withAlpha(plum, 0.45);
-    p.ghostLine = plum;
-    p.phraseMark = p.ink;
+    p.playRangeExtension = p.selectionBand;
+    const app = t("color-app");
+    p.variationFill = t("color-app-bg");
+    p.variationFillSounding = app;
+    p.variationLink = app;
+    p.ghostLine = app;
+    p.phraseMark = t("color-pencil");
     p.phraseInferred = p.muted;
-    p.highlight = p.accent;
-    p.highlightBand = withAlpha(p.accent, 0.12);
-    p.patternInk = withAlpha(p.onNote, 0.6);
-    p.lanes = [p.accent, t("teal"), plum, t("ink-carmine"), t("ink-ochre"), t("ink-forest")];
+    p.highlight = app;
+    p.highlightBand = t("color-app-bg");
+    p.patternInk = t("color-on-brass");
+    p.lanes = [p.ink, t("color-brass"), p.muted, p.phraseMark, p.accent, t("color-text-2")];
 }
 
 /** The patterns that go with the lanes' colours, in the same order. */
 export type PatternKind = "solid" | "rising" | "falling" | "horizontal" | "vertical" | "dots";
-const LANE_PATTERNS: PatternKind[] = ["solid", "rising", "falling", "horizontal", "vertical", "dots"];
+const LANE_PATTERNS: PatternKind[] = ["solid", "horizontal", "falling", "rising", "vertical", "dots"];
 
 /** A lane's colour, by its index among the piece's lanes. */
 export function laneColour(lane: number): string {

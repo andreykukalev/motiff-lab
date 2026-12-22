@@ -22,12 +22,15 @@ struct PlacedFact: Decodable, Equatable, Sendable {
 /// facts; the notes the ways finger differently; and the honesty lines (who chose them for which hand, the hands worked
 /// out by the app). Worked out each time, never saved; music-core's words in the player's language.
 struct FingeringAnswer: Decodable, Equatable, Sendable {
-    /// A note's finger in a way: 1 (thumb) to 5, its hand, and whether it is the player's own.
+    /// A note's finger in a way: 1 (thumb) to 5, its hand, whether it is the player's own, and whether the digit is
+    /// written there (`key`, brief 4.10.22: only at the way's points, where a hand starts, shifts, passes the thumb,
+    /// crosses over or stretches).
     struct Finger: Decodable, Equatable, Sendable {
         let noteId: String
         let finger: Int
         let hand: String
         let own: Bool
+        let key: Bool
     }
 
     /// One way: its strategy ("fewerShifts", "positions", "phrases"), the others that came out the same, its trade-off
@@ -51,9 +54,12 @@ struct FingeringAnswer: Decodable, Equatable, Sendable {
     let differ: [String]
     /// Notes of a chord of more than five keys in a hand, which have no finger.
     let unfingered: [String]
+    /// Whether the musician has marked phrases of their own: without them the way «По фразам» is not worked out, and
+    /// the panel says so with the way to mark one.
+    let ownPhrases: Bool
 }
 
-/// A note's finger as the facade takes it ("fixed", "fingers", "suggestedFingers": {"noteId", "finger"}).
+/// A note's finger as the facade takes it ("fixed", "fingers": {"noteId", "finger"}).
 struct FingerPick: Equatable, Sendable {
     let noteId: String
     let finger: Int

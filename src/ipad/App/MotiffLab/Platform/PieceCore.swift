@@ -70,6 +70,11 @@ struct PieceCore: Sendable {
         await typed("fingering.suggest", request)
     }
 
+    /// `reading.anchors` (2.0 stage 3): the reference notes of a passage, the few whose names the app writes at them.
+    func readingAnchors(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<ReadingAnchorsAnswer> {
+        await typed("reading.anchors", request)
+    }
+
     /// `notation`'s "key" (v1.10) for the notes moved `semitones` from the written ones: what «Тональность» names and its
     /// circle. Asked of the first bar alone, which music-core writes at once; the key is the piece's whatever the bars.
     func notationKey(_ semitones: Int, isolation: isolated (any Actor)? = #isolation) async -> Answer<NotationKeyAnswer> {
@@ -80,6 +85,21 @@ struct PieceCore: Sendable {
     /// language's.
     func roll(_ request: String?, isolation: isolated (any Actor)? = #isolation) async -> Answer<RollAnswer> {
         await typed("roll", request)
+    }
+
+    /// `rhythm.count`: the count over the chosen place's notes («Счёт над нотами», 2.0 stage 3).
+    func rhythmCount(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmCountAnswer> {
+        await typed("rhythm.count", nil)
+    }
+
+    /// `rhythm.hands`: the chosen place's rhythm hand by hand («Ритм двух рук одной полосой»).
+    func rhythmHands(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmHandsAnswer> {
+        await typed("rhythm.hands", nil)
+    }
+
+    /// `rhythm.place`: how the chosen place's rhythm is made («Как устроен ритм этого места»).
+    func rhythmPlace(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmPlaceAnswer> {
+        await typed("rhythm.place", nil)
     }
 
     /// `ideas`: the ideas kept with the project.

@@ -2,7 +2,8 @@
 // after a try, each of its bars has a pencil mark under it that the musician sets and takes off by a touch; the app
 // marks nothing itself. Swift's ClosedNotes owns which bars are marked and sends them (`differs`); the page draws a
 // button under each bar's ink, again whenever the pages are laid out, and names the bar touched (`differBar`). Never in focus, never in sight-reading (score.css).
-import type { PageCommands, PageDifferBar } from "../page-contract.js";
+import type { PageCommands } from "../page-contract.js";
+import type { PageDifferBar } from "../page-tool-marks.js";
 import { post, state } from "./page-state.js";
 
 /** The class of a bar's mark (score.css; a press on it is no place of the selection, selection-place-layer.ts). */

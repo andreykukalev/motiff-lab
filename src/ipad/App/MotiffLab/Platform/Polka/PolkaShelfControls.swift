@@ -149,9 +149,11 @@ struct PolkaShelfLayout: Layout {
 /// 26 in a target of 64, `ink` on the light shelf, pressed `surface-2`. `selected` is on (the repeat, an open panel, the
 /// recording's open end, a chip of what is on): filled `band` in an `edge` frame, read by VoiceOver as selected.
 /// `dimmed`, it has nothing to do now but still takes a press, which says why (the phrase arrows with no own phrases);
-/// with `unavailable` it cannot act and says why. Its name is VoiceOver's and the pointer's hover hint; `hint` says
-/// what a press does now. `size` and `iconSize` are another target's and icon's (the cross of the place, 52×64; «Отсюда»
-/// and «Досюда», 52×60 with an icon of 28, kit «Запись: отрезок, курсор, скорость»; a chip, 44 with an icon of 22).
+/// with `unavailable` it cannot act and says why. Its name is VoiceOver's and the pointer's hover hint, unless
+/// `pointerHint` gives the pointer other words («+1 перед местом», where the name says «такт») or none ("": «Отсюда»
+/// and «Досюда» are words for VoiceOver alone; kit, «Такты числами»); `hint` says what a press does now. `size` and
+/// `iconSize` are another target's and icon's (the cross of the place, 52×64; «Отсюда» and «Досюда», an icon of 28 in
+/// the shelf's target of 64, kit «Запись: отрезок, курсор, скорость»; a chip, 44 with an icon of 22).
 struct PolkaShelfIconButton: View {
     let icon: PolkaIconName
     let title: String
@@ -159,19 +161,21 @@ struct PolkaShelfIconButton: View {
     var selected = false
     var dimmed = false
     var unavailable: String?
+    var pointerHint: String?
     var size = CGSize(width: PolkaSize.reach, height: PolkaSize.reach)
     var iconSize = PolkaMeasure.iconShelf
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        let hover = pointerHint ?? title
+        let button = Button(action: action) {
             PolkaIcon(icon, size: iconSize)
         }
         .buttonStyle(PolkaShelfIconStyle(selected: selected, dimmed: dimmed, size: size))
         .polkaUnavailable(unavailable, hint: hint)
-        .help(title)
         .accessibilityLabel(title)
         .polkaSelected(selected)
+        if hover.isEmpty { button } else { button.help(hover) }
     }
 }
 

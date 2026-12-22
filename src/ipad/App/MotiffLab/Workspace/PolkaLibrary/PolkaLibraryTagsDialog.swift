@@ -10,21 +10,61 @@ struct PolkaLibraryTagsDialog: View {
     let remove: (String) -> Void
     let done: (Bool) -> Void
     let close: () -> Void
+
+    var body: some View {
+        PolkaLibraryNamesDialog(
+            title: text["polkaLibrary.tags.all"], line: text["polkaLibrary.tags.merge"], icon: .tag,
+            items: library.tags.map { .init(name: $0, count: text.count("polkaLibrary.pieces", PolkaLibraryList.tagged($0, in: library.entries))) },
+            text: text, renameSpoken: { text.format("polkaLibrary.tags.rename.spoken", $0) },
+            removeSpoken: { text.format("polkaLibrary.tags.remove.spoken", $0) }, clean: { LibraryShelf.clean($0) },
+            rename: { tag, name in
+                // The tag renamed on every piece that has it (merged with the tag named so, if there is one).
+                done(await PolkaLibraryTagEdit.rename(tag, to: name).write(to: PolkaLibraryTagEdit.pieces(with: tag, in: library.entries), in: library))
+            }, remove: remove, close: close)
+    }
+}
+
+/// The library's names of one kind, renamed and deleted in one place (the tags, «Все теги»; the labels of приёмы,
+/// «Переименовать, удалить» of canvas T-03): each with what it is on; «Переименовать» turns its row into a field, and
+/// the trash asks the screen to delete it. `hand` writes the names as the musician's hand does (a label's).
+struct PolkaLibraryNamesDialog: View {
+    struct Item: Identifiable {
+        let name: String
+        /// What it is on, in words: «7 пьес», «5 мест».
+        let count: String
+        var id: String { name }
+    }
+
+    let title: String
+    let line: String
+    let icon: PolkaIconName
+    let items: [Item]
+    var hand = false
+    let text: UIText
+    /// VoiceOver's names of a row's «Переименовать» and of its trash.
+    let renameSpoken: (String) -> String
+    let removeSpoken: (String) -> String
+    /// What is typed as the name it is saved under; nil for none.
+    let clean: (String) -> String?
+    /// The name saved for the one renamed; the row waits for it.
+    let rename: (_ old: String, _ new: String) async -> Void
+    let remove: (String) -> Void
+    let close: () -> Void
     @State private var renaming: String?
     @State private var name = ""
     @State private var saving = false
     @FocusState private var focused: Bool
 
     var body: some View {
-        PolkaDialog(title: text["polkaLibrary.tags.all"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
+        PolkaDialog(title: title, width: PolkaMeasure.dialogNarrowWidth, close: close) {
             PolkaCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(text["polkaLibrary.tags.merge"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                Text(line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, PolkaSpace.sm)
-                ForEach(library.tags, id: \.self) { tag in
-                    row(tag).overlay(alignment: .bottom) { PolkaRule() }
+                ForEach(items) { item in
+                    row(item).overlay(alignment: .bottom) { PolkaRule() }
                 }
             }
         } footer: {
@@ -32,22 +72,24 @@ struct PolkaLibraryTagsDialog: View {
         }
     }
 
-    @ViewBuilder private func row(_ tag: String) -> some View {
+    @ViewBuilder private func row(_ item: Item) -> some View {
+        let tag = item.name
         HStack(spacing: PolkaSpace.sm) {
-            PolkaIcon(.tag, size: PolkaMeasure.iconMedium).foregroundStyle(PolkaColor.ink)
+            PolkaIcon(icon, size: PolkaMeasure.iconMedium).foregroundStyle(PolkaColor.ink)
             if renaming == tag {
                 TextField(tag, text: $name)
                     .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                     .focused($focused)
                     .submitLabel(.done)
-                    .onSubmit { rename(tag) }
-                    .accessibilityLabel(text.format("polkaLibrary.tags.rename.spoken", tag))
-                Button(text["polkaLibrary.tags.rename"]) { rename(tag) }
+                    .onSubmit { save(tag) }
+                    .accessibilityLabel(renameSpoken(tag))
+                Button(text["polkaLibrary.tags.rename"]) { save(tag) }
                     .buttonStyle(.polka(.text))
-                    .disabled(saving || LibraryShelf.clean(name) == nil)
+                    .disabled(saving || clean(name) == nil)
             } else {
-                Text(tag).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                Text(text.count("polkaLibrary.pieces", PolkaLibraryList.tagged(tag, in: library.entries)))
+                Text(tag).polkaText(hand ? PolkaType.handMark.sized(PolkaMeasure.labelChipText) : PolkaType.label)
+                    .foregroundStyle(PolkaColor.ink).lineLimit(1)
+                Text(item.count)
                     .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 Spacer(minLength: PolkaSpace.sm)
                 Button(text["polkaLibrary.tags.rename"]) {
@@ -56,7 +98,7 @@ struct PolkaLibraryTagsDialog: View {
                     focused = true
                 }
                 .buttonStyle(.polka(.text))
-                .accessibilityLabel(text.format("polkaLibrary.tags.rename.spoken", tag))
+                .accessibilityLabel(renameSpoken(tag))
                 Button {
                     remove(tag)
                 } label: {
@@ -64,24 +106,22 @@ struct PolkaLibraryTagsDialog: View {
                 }
                 .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
                 .foregroundStyle(PolkaColor.danger)
-                .accessibilityLabel(text.format("polkaLibrary.tags.remove.spoken", tag))
-                .help(text.format("polkaLibrary.tags.remove.spoken", tag))
+                .accessibilityLabel(removeSpoken(tag))
+                .help(removeSpoken(tag))
             }
         }
         .frame(minHeight: PolkaSize.touchMin)
     }
 
-    /// The tag renamed on every piece that has it (merged with the tag named so, if there is one).
-    private func rename(_ tag: String) {
-        guard let clean = LibraryShelf.clean(name), !saving else { return }
-        guard clean != tag else { return renaming = nil }
+    /// The name typed saved for `old`; the same name closes the field with nothing changed.
+    private func save(_ old: String) {
+        guard let new = clean(name), !saving else { return }
+        guard new != old else { return renaming = nil }
         saving = true
         Task {
-            let all = await PolkaLibraryTagEdit.rename(tag, to: clean)
-                .write(to: PolkaLibraryTagEdit.pieces(with: tag, in: library.entries), in: library)
+            await rename(old, new)
             saving = false
             renaming = nil
-            done(all)
         }
     }
 }

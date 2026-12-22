@@ -3,8 +3,8 @@ import SwiftUI
 /// What a card says of a piece's music, in words (kit rules, «Библиотека: карточка пьесы»; canvas L2-01…L2-06, B-12):
 /// «ля минор · 3/4», a key the app read from the notes as «≈ ля минор» (VoiceOver: «предположительно ля минор»), with
 /// «♩ = 72» for a recent piece; «нот пока нет» for a piece without notes (brief 4.1.2: the summary is only a piece with
-/// notes'); «Ваше место», where the piece opens: «такты 1–16», «такт 33», «начало», a PDF's «страница 3», a
-/// recording's «3:12 записи», or that it was never opened. Only what music-core worked out (`PolkaPieceCard`) or the
+/// notes'); «Ваше место», where the piece opens: «1–16», «33.» (kit, «Такты числами»; for VoiceOver «такты 1–16»,
+/// «такт 33»), «начало», a PDF's «страница 3», a recording's «3:12 записи», or that it was never opened. Only what music-core worked out (`PolkaPieceCard`) or the
 /// device keeps (the PDF's page, the place in a recording) is said; nothing is guessed.
 enum PolkaLibraryFactsWords {
     static let separator = " · "
@@ -13,7 +13,9 @@ enum PolkaLibraryFactsWords {
 
     /// Where a piece opens, as far as the library knows it.
     enum Place: Equatable {
-        /// The bars of its resume point or a PDF's page, in words.
+        /// The bars of its resume point, written in numerals and said in words (`placeWords`).
+        case bars(Int, Int)
+        /// Another place in words: the piece's start, a PDF's page, a recording's time.
         case at(String)
         /// Never worked from: «ещё не открывали».
         case notOpened
@@ -57,14 +59,14 @@ enum PolkaLibraryFactsWords {
         guard entry.sources.contains(.notes), let card else { return .unknown }
         guard let stopped = card.stopped else { return .notOpened }
         if stopped.start { return .at(text["polkaLibrary.stopped.start"]) }
-        return .at(stopped.firstBar == stopped.lastBar
-            ? text.format("polkaLibrary.stopped.bar", String(stopped.firstBar))
-            : text.format("polkaLibrary.stopped.bars", String(stopped.firstBar), String(stopped.lastBar)))
+        return .bars(stopped.firstBar, stopped.lastBar)
     }
 
-    /// «Ваше место» as the card shows its value: the place, «—» or «ещё не открывали».
-    static func placeWords(_ place: Place, text: UIText) -> String {
+    /// «Ваше место» as the card shows its value: the place, «—» or «ещё не открывали»; `spoken`, as VoiceOver says
+    /// it. The card does not know the beat a pickup starts on, so a place from one is «0–4» (E-captions-1).
+    static func placeWords(_ place: Place, spoken: Bool = false, text: UIText) -> String {
         switch place {
+        case let .bars(first, last): spoken ? barsText(first, last, text) : barsSpan(first, last, pickupBeat: nil)
         case .at(let words): words
         case .notOpened: text["polkaLibrary.place.notOpened"]
         case .unknown: text["polkaLibrary.stopped.none"]

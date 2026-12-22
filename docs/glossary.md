@@ -17,7 +17,8 @@ it at the 2.0 cutover) and the UI assessment of 2026-12-05 («Слишком м�
 | The line that shows where playback is | курсор («Курсор звука» for VoiceOver) | playhead | указатель, плейхед, курсор воспроизведения; EN cursor | Andrei and the kit «Полка» of 17.12 (C-01…C-08): one red cursor, «курсор»; before, «указатель», the most used RU word until then. The kit's EN «playhead». «Указатель букв» in the library is the letter index, not this |
 | The music the player marked out | выделение (выделить) | selection (select) | фрагмент | The music inside it is «отрывок» / "passage" |
 | A phrase, set only by the musician (0043) | фраза | phrase | | «Вся фраза» / "Whole phrase" |
-| A place in the notes | такт 7, доля 2; такты 7–10; затакт | bar 7, beat 2; bars 7–10; pickup | 7.2 or 0.3 for a place; EN measure | The lead's decision 7; `BarBeat.words`, `barsText` |
+| A place in the notes, on the screen | 8.; 6.2; 5–8; from the pickup 0.3–4; 1., 3., 5–8 | the same numerals | «такт» with a bar's number on the screen | Andrei, 22.12 (kit «Полка», «Такты числами»): `barsSpan`, `barsList`, `BarBeat.text`; the word stays where it is a concept («по аккорду на такт») |
+| A place in the notes, for VoiceOver | такт 7, доля 2; такты 7–10; затакт | bar 7, beat 2; bars 7–10; pickup | 7.2 read aloud (a synthesiser reads a fraction); EN measure | The lead's decision 7, since 22.12 VoiceOver's alone; `BarBeat.words`, `barsText` |
 | Playing a passage again and again | Цикл | Loop | петля, повтор | |
 | One pass of the looped passage, from its start back to its start | круг («каждые 2 круга») | time round ("every 2 times round") | повтор (that names Цикл) | What the loop's tempo ramp counts (v1.13) |
 | The pace rising by itself as the loop goes round | Постепенно ускорять | Speed up gradually | разгон, тренажёр | In Цикл's menu, Цикл held (v1.13): «с 70 % до 100 %, +5 % каждые 2 круга» |

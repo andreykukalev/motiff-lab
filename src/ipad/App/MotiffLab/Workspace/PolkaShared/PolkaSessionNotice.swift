@@ -6,16 +6,23 @@ import SwiftUI
 struct PolkaSessionNotice: Equatable {
     var text: String
     var detail: String?
+    /// What VoiceOver is told in place of the words and their explanation where those write bars in numerals («Добавлен
+    /// 15.» is said «Добавлен такт 15»; kit, «Такты числами»); nil: the words as shown.
+    var spoken: String?
     var bringsBack = false
     var cursor: Double?
-    /// The way back's words where they are not «Вернуть»: what it takes back («Убрать такт 9»), a recording's
-    /// segment's own key for the same word (kit rules, «Запись: отрезок, курсор, скорость»; «Вернуть» since 21.12).
+    /// The way back's words where they are not «Вернуть»: what it takes back («Убрать 9.», for VoiceOver `backSpoken`,
+    /// «Убрать такт 9»), a recording's segment's own key for the same word (kit rules, «Запись: отрезок, курсор,
+    /// скорость»; «Вернуть» since 21.12).
     var backTitle: String?
+    var backSpoken: String?
     /// The place the way back takes back, as Play takes it: once the place is another (an edge or a handle moved, another
     /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).
     var made: Range<Double>?
     /// The notice tells an edit of the musician's phrases: its way back is «Отменить», the phrases' own Undo.
     var undoesPhrases = false
+    /// The notice tells a label taken off a place («Метка снята»): its way back is «Вернуть», which puts the label back.
+    var undoesLabel = false
     var id = UUID()
 }
 
@@ -33,7 +40,7 @@ final class PolkaNoticeWait {
 
     /// Announces `notice` and starts its wait, after which `over` is called for the screen to take it off.
     func begin(_ notice: PolkaSessionNotice, over: @escaping @MainActor () -> Void) {
-        UIAccessibility.post(notification: .announcement, argument: [notice.text, notice.detail].compactMap { $0 }.joined(separator: ". "))
+        UIAccessibility.post(notification: .announcement, argument: notice.spoken ?? [notice.text, notice.detail].compactMap { $0 }.joined(separator: ". "))
         shown = (notice.id, over)
         restart()
     }

@@ -99,6 +99,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   icon and span alone, its word VoiceOver's (finding 22).
 - `PlaybackPosition.swift`: `PlaybackModel`, the Swift port of `Scripts/playback/playback-model.ts`; both run
   `tests/ipad/MotiffLabTests/Golden/playback-model.json`.
+- `BarBeats.swift`: the piece's beats with their bar and beat (music-core's playback score; beats by the metre's top
+  number, a pickup's as in its full bar): the beat at a tick, a stretch's ends, `pickupBeat` (what «0.3–4» is written
+  with, `barsSpan`).
 - `Player.swift`: the engine on the audio thread and what the views read of it; between reports the position heard is
   `Player.heard`, at most `heardAhead` past the last report, so a playhead never runs on once the audio stopped (the
   background, a locked screen, a call: v1.4 r-1b); an interruption shows the transport stopped at once (the reports
@@ -116,14 +119,24 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 ## The contract others may rely on
 
 `Player.sound` (`PlayerSound.swift`): what of the piece sounds, one value whose change applies at once, also while
-playing, the loop and the place kept. Its parts: `hands` (#328); `chords` (2.0 stage 3, «Аккорды по кругу»: the stretch
-whose chords sound in place of the notes, `playback` with "of": "chords", set by `PolkaChordRound`); `guitar` (v1.9
-и-1: the guitar version that sounds in place of the piece's notes, `GuitarPlay`, `playback` with "of": "guitar", set
-by the guitar view with `instrument`); `voices` (`GuitarVoices` in `Practice.swift`, the pill's «Голоса», one of its
-lines, only at «Мелодия и бас»); `semitones` (v1.10). `PlayerSound.request` is the one `playback` request for them
-(`Player.notesRequest`). `HeardWhole.swift`: whether a place's notes sounded from its start to its end, told from the
-player's reports (a pause, a jump or another place ends the pass), for the work trace's step «listen»
-(`PolkaWorkTrace`). Tests: `GuitarViewTests`, `PolkaChordRoundTests`, `PolkaWorkTraceTests`.
+playing: `hands`, `rhythm`, `chords`, `guitar`, `voices`, `semitones`; `PlayerSound.request` is the one `playback`
+request for it (`Player.notesRequest` reads it).
+
+`PlayerSound.guitar` (v1.9 и-1): the guitar version that sounds in place of the piece's notes (`GuitarPlay`, `playback`
+with "of": "guitar"), set by the guitar view with `instrument`; `voices` (`GuitarVoices` in `Practice.swift`, the pill's
+«Голоса») one of its lines, only at «Мелодия и бас».
+
+`PlayerSound.rhythm` (2.0 stage 3, «Ритм без высоты»): the hands chosen sound as their rhythm alone (`playback` with
+"of": "rhythm", each hand on one pitch, music-core's `RhythmSound`); the request adds it to the hands' and the key's
+fields, and a guitar version sounds as itself. Set by `PolkaRhythmModel.soundAlone`.
+`FocusModel.words` is settable: the interface that opens the card gives its words (`PolkaLargeWords`).
+
+`PlayerSound.chords` (2.0 stage 3, «Аккорды по кругу»): the stretch whose chords sound in place of the notes (`playback`
+with "of": "chords"), set by `PolkaChordRound`; no hand is asked of it, and with `rhythm` on too the chords sound.
+`PlayerSound.ownNotes`: neither of the two, the piece's own notes. `HeardWhole.swift`: whether a place's notes sounded
+from its start to its end, told from the player's reports (a pause, a jump or another place ends the pass), for the work
+trace's step «listen» (`PolkaWorkTrace`, only while `ownNotes`). Tests: `GuitarViewTests`, `PolkaChordRoundTests`,
+`PolkaWorkTraceTests`.
 
 `Player.instrument`: the one switch of sound. The guitar view sets it to `.guitar` while it shows a guitar version and
 back to `.piano` when it leaves; it sounds the piece's notes, a variation, notes heard alone and the scrub alike. The

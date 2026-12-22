@@ -19,7 +19,8 @@ Edge cases: `docs/ui-edge-cases.md` E-score-15 to 19.
   `engrave(…options:)` lays out with them. `Platform/OpenPiece.swift`: a piece opened at a step is engraved once, for
   the screen (`layout`, its options).
 - `ScoreLargerNotes.swift`: `LargerNotesModel` (the controller's `largerNotes`): the step answered, the step `asked` and
-  not answered yet (quick presses each count, E-score-18), the layouts made by their options (4 kept; a failure kept
+  not answered yet (quick presses each count, E-score-18; `step` is `beginAsk`, the call, `took`: an earlier step's
+  answer arriving after a later step's does not replace it), the layouts made by their options (4 kept; a failure kept
   until the notes change), `shown` (the one fact of pages laid out for the screen: the page told one page whole),
   `takeLanding` (E-score-17). `ShownPages`. The controller's part: `chooseLargerNotes` (from the piece screen's «Ещё»,
   «Размер нот», `PolkaPieceMore`; saved to the file at once), `screenShaped` (as the room changes size), `pagesToShow` (what `ScoreController.render` shows; a

@@ -1,59 +1,50 @@
-// Piano fingering on the iPad's score page (version 1.10, ADR 0039; the fingering spec, items 1–4): the digits are the
-// notation's own, engraved by Verovio from music-core's MEI (`<fing>`, its id "fing-" and the note's id): the player's
-// graphite, a suggestion shown plum (`type="suggested"`, which Verovio adds to the class; Web/score.css). What the page
-// adds: a tap on a digit names its note to Swift (page-taps.ts posts `finger`), and so does a tap on a notehead while
-// Swift asks for it (a suggestion open or the Pen on: `notes`), for the 1–5 pad; and the digits of the notes where the
-// suggestion's ways give different fingers are marked (`DIFFER`). A guitar version's fingers (v1.10) are engraved the same
-// way, plum as a suggestion's, and take no tap.
+// Piano fingering on the iPad's score page (ADR 0039 with its note of 22 Dec 2026; 2.0 stage 3, canvas B-92, B-93, O-01):
+// the digits are a layer over the notes (page-head-marks.ts), never engraved: the musician's own in their hand, a
+// suggestion's printed in the app's frame, only at the notes Swift names (FingeringModel, the one owner of both). What the
+// page adds: a tap on or beside a notehead names its note to Swift while Swift asks for it (the fingers' tool on, or a
+// finger being pinned in a suggestion: `notes`), for the 1–5 row, and the note waiting for its digit is ringed (`picked`).
+// A guitar version's left-hand fingers (v1.10) are still the notation's own, engraved by Verovio, and take no tap.
 import type { PageCommands } from "../page-contract.js";
-import { FING } from "../page-reader.js";
+import { nearestHead } from "../head-marks.js";
+import { token } from "../../layout/tokens.js";
+import { state } from "./page-state.js";
 import { pieceNoteId } from "./page-guitar.js";
 import { noteIdOf } from "./page-selection.js";
+import { isClosed } from "./page-closed.js";
+import { showHeadMarks, showHeadPick } from "./page-head-marks.js";
 
-/** The class of a digit whose note the suggestion's ways finger differently (Web/score.css). */
-export const DIFFER = "fing-differ";
-
-/** Whether a tap on a notehead names its note to Swift, for the pad (`fingering`). */
+/** Whether a tap on a notehead names its note to Swift, for the 1–5 row (`fingering`). */
 let notesTake = false;
 
 /**
- * The digit a tap landed on: the note it fingers and the engraved digit; null elsewhere, and on a guitar version, whose
- * left-hand fingers (v1.10, «Пальцы») are the app's with no pad: a tap there is a tap on the music (E-fingering-16).
+ * The notehead a tap at (`x`, `y`), in the document's pixels, means while Swift asks for notes: the one within half a
+ * touch target (`--h-touch`: a notehead is smaller than a fingertip), as the piece's note the selection names
+ * (`noteIdOf`: a tied note's later piece stands for the note) with its engraved element; null elsewhere, on a
+ * tablature's note, on a closed note, or while Swift does not ask.
  */
-export function fingerAt(target: Element | null): { id: string; element: Element } | null {
-    if (target?.closest("body[data-guitar]")) {
+export function fingerNoteAt(x: number, y: number): { id: string; element: Element } | null {
+    const geometry = notesTake ? state.geometry : null;
+    if (geometry === null) {
         return null;
     }
-    const element = target?.closest(`g.fing[id^="${FING}"]`) ?? null;
-    return element === null ? null : { id: element.id.slice(FING.length), element };
-}
-
-/** The digit engraved now for the note `id`; null when there is none (another page, or none yet). */
-export function fingerElement(id: string): Element | null {
-    return document.getElementById(FING + id);
-}
-
-/**
- * The notehead a tap landed on while Swift asks for notes (a suggestion open, the Pen on): the piece's note as the
- * selection names it (`noteIdOf`: a tied note's later piece stands for the note, a draft's "draft-3" is itself), and its
- * engraved element; null elsewhere, on a tablature, or while it does not ask.
- */
-export function fingerNoteAt(target: Element | null): { id: string; element: Element } | null {
-    const element = notesTake ? target?.closest("g.note") ?? null : null;
-    const id = element === null || pieceNoteId(element.id) !== element.id ? null : noteIdOf(element.id);
+    const heads = geometry.notes.filter((note) => pieceNoteId(note.id) === note.id && !isClosed(note.id));
+    const engraved = nearestHead(x, y, heads, parseFloat(token("h-touch")) / 2);
+    const element = engraved === null ? null : document.getElementById(engraved);
+    const id = engraved === null ? null : noteIdOf(engraved);
     return element === null || id === null ? null : { id, element };
 }
 
-/** What Swift tells the page after each render and as it changes: whether a notehead takes a tap, and where the ways differ. */
-export function fingering({ notes, differ }: Parameters<PageCommands["fingering"]>[0]): void {
+/**
+ * What Swift tells the page after each render and as it changes: whether a notehead takes a tap, the musician's `own`
+ * digits and the `suggested` ones to draw (those of `differ`, where the suggestion's ways give different fingers, with a
+ * broken frame), and the note `picked` for a digit.
+ */
+export function fingering({ notes, own, suggested, differ, picked }: Parameters<PageCommands["fingering"]>[0]): void {
     notesTake = notes === true;
-    markDiffer(document, differ ?? []);
-}
-
-/** The digits of the notes `differ` get `DIFFER`; every other digit loses it. */
-export function markDiffer(root: ParentNode, differ: readonly string[]): void {
-    const ids = new Set(differ);
-    for (const digit of root.querySelectorAll("#pages g.fing")) {
-        digit.classList.toggle(DIFFER, ids.has(digit.id.slice(FING.length)));
-    }
+    const differing = new Set(differ ?? []);
+    showHeadMarks("fingers", [
+        ...(own ?? []).map((finger) => ({ ...finger, kind: "own" as const })),
+        ...(suggested ?? []).map((finger) => ({ ...finger, kind: "suggested" as const, differ: differing.has(finger.id) })),
+    ]);
+    showHeadPick(picked ?? null);
 }
