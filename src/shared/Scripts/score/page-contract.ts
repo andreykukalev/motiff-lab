@@ -9,6 +9,7 @@ import type { CardOssia } from "./phrase-card.js";
 import type { BoundaryTap, NumberedBar } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
+import type { PageCountMark, PageDifferBar, PageRoundChord } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
@@ -87,14 +88,6 @@ export interface PagePlayheads {
     words?: string | null;
 }
 
-/** A mark of the count over the notes: the tick it stands at, what it says, and whether it is a beat's number, the
- * half between two beats or a smaller part. */
-export interface PageCountMark {
-    at: number;
-    text: string;
-    kind: "beat" | "half" | "part";
-}
-
 /** The bar before the place while it sounds: its stretch and the words under it («такт до места»). */
 export interface PageLeadBar extends TickRange {
     label: string;
@@ -120,17 +113,6 @@ export interface PageNote {
 export interface PageHighlight extends TickRange {
     id: string;
     ink: string;
-}
-
-/**
- * A bar of the place whose notes are open after a try (brief 4.9.4): its start, its printed number, whether the musician
- * marked it «сыграл иначе», and what a screen reader says of its mark.
- */
-export interface PageDifferBar {
-    tick: number;
-    bar: number;
-    on: boolean;
-    label: string;
 }
 
 /** A bar Check asks about. */
@@ -301,6 +283,12 @@ export interface PageCommands {
     /** «Знаки в тактах» (2.0 stage 3, page-reading.ts): the sign of `kind` (music-core's, `understand`) in the bar at `tick`
      * framed and brought into view; no kind for none. Answers whether it was found on the pages. */
     signFrame(sign: { kind?: string | null; tick?: number | null }): boolean;
+    /** «Аккорды по кругу» (brief 4.4.15, page-chords.ts): the round's marks over their bars while it sounds; none takes them
+     * away. Answers how many marks it placed. */
+    chords(shown: { marks?: PageRoundChord[] }): number;
+    /** The trace of the musician's work (brief 4.3.16, page-trace.ts): the stretches worked at, a dotted line under each
+     * while the musician asks to see them; none takes it away. Answers how many lines it drew. */
+    trace(shown: { places?: TickRange[] }): number;
 }
 
 /** A short text at a note: a finger's digit, a reference note's name. */

@@ -6,13 +6,16 @@ import SwiftUI
 /// place (B-41); the metronome's row, which needs no place (brief 4.4.8) and opens its panel likewise. «Спрятать ноты»
 /// hides the place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check,
 /// «Спрятать снова») with, under it, which hand is hidden where the notes hold the hands apart; «Записать себя» opens
-/// the takes' panel in this one's place (PolkaTakesPanel). Those two need a place: with none they cannot act and say
-/// what to do. «Помощь в чтении» opens its panel in this one's place (PolkaReadingPanel, B-22), whose rows say what
-/// they need. With a place its row under the header names it.
+/// the takes' panel in this one's place (PolkaTakesPanel); «Аккорды по кругу» opens its panel likewise
+/// (PolkaChordsPanel, B-49). Those three need a place: with none they cannot act and say what to do. «Помощь в чтении»
+/// opens its panel in this one's place (PolkaReadingPanel, B-22), whose rows say what they need. With a place its row
+/// under the header names it.
 struct PolkaToolsPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var hiding: PolkaHiddenNotes
+    /// The chords of what sounds: «Аккорды по кругу» is not offered where none could be named (brief 4.4.15).
+    @ObservedObject var chords: PolkaChordRound
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
     let resize: (PolkaPanelHeight) -> Void
@@ -24,6 +27,7 @@ struct PolkaToolsPanel: View {
         self.session = session
         selection = session.score.selectionModel
         hiding = session.tools.hiding
+        chords = session.tools.chords
         self.layout = layout
         self.close = close
         self.resize = resize
@@ -56,6 +60,10 @@ struct PolkaToolsPanel: View {
                     PolkaMoreItem(title: text["polkaPiece.takes"], sign: .icon(.mic), close: {}) { open(.takes) }
                         .polkaUnavailable(waits)
                         .accessibilityIdentifier("ml-tools-takes")
+                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaMoreItem(title: text["polkaPiece.chords"], sign: .icon(.loop), close: {}) { open(.chords) }
+                        .polkaUnavailable(waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil))
+                        .accessibilityIdentifier("ml-tools-chords")
                     PolkaRule(colour: PolkaColor.hair)
                     PolkaMoreItem(title: text["polkaPiece.reading"], sign: .icon(.read), close: {}) { open(.reading) }
                         .accessibilityIdentifier("ml-tools-reading")

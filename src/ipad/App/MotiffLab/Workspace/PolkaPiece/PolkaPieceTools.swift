@@ -1,15 +1,20 @@
 import Combine
+import Foundation
 
 /// Stage 3's tools of one open piece, each the one owner of its state: «Крупно», the lanes and the place's rhythm
-/// (PolkaRhythmModel), how that rhythm is made (PolkaRhythmFindings), «Спрятать ноты» for the chosen place and what ends it (PolkaHiddenNotes), and the musician's
-/// takes of the place (PolkaTakes). Made with the session (PolkaPieceSession), which holds no tool's state: this makes
-/// them, wires them to the piece and to each other, and tells them what the screen does to all of them.
+/// (PolkaRhythmModel), how that rhythm is made (PolkaRhythmFindings), «Спрятать ноты» for the chosen place and what
+/// ends it (PolkaHiddenNotes), the musician's takes of the place (PolkaTakes), «Аккорды по кругу» (PolkaChordRound)
+/// and the trace of the musician's work (PolkaWorkTrace). Made with the session (PolkaPieceSession), which holds no
+/// tool's state: this makes them, wires them to the piece and to each other, and tells them what the screen does to
+/// all of them.
 @MainActor
 final class PolkaPieceTools {
     let rhythm: PolkaRhythmModel
     let findings: PolkaRhythmFindings
     let hiding: PolkaHiddenNotes
     let takes: PolkaTakes
+    let chords: PolkaChordRound
+    let trace: PolkaWorkTrace
     private let piece: OpenPiece
     private let score: ScoreController
     private let player: Player
@@ -25,12 +30,15 @@ final class PolkaPieceTools {
         findings = PolkaRhythmFindings(piece: piece, score: score, player: player)
         hiding = PolkaHiddenNotes(score: score, text: text)
         takes = PolkaTakes()
+        chords = PolkaChordRound(piece: piece, score: score, player: player, text: text)
+        trace = PolkaWorkTrace(piece: piece, score: score, player: player, text: text)
     }
 
     /// The tools wired to the piece. Once, from the session's `wire`, which gives what is its own: `cursorMoved` after
     /// the sound's cursor was dragged on the lanes, `stopNotes` and `playPlace` for a take (the notes' sound stops
     /// while one is recorded or heard; «Сравнить со звуком нот»). The hidden notes follow the place and sight-reading;
-    /// the takes follow the place and stop when the notes play. «Крупно» is told to the session too (`large`: it
+    /// the takes follow the place and stop when the notes play; the chords' round follows what sounds and leaves the
+    /// notes while they are hidden; the trace follows the sound. «Крупно» is told to the session too (`large`: it
     /// opened), and the page keys and pedals pressed in it (`stepPlace`, +1 or -1: behavior.md, 4.2.3).
     func wire(cursorMoved: @escaping @MainActor () -> Void, stopNotes: @escaping () -> Void, playPlace: @escaping () -> Void,
               large: @escaping @MainActor () -> Void, stepPlace: @escaping @MainActor (Int) -> Void) {
@@ -46,6 +54,15 @@ final class PolkaPieceTools {
         // bar says so (brief 4.9.1: it ends with a change of the view).
         rhythm.$open.combineLatest(rhythm.$large).map { $0 && $1 == .lanes }.removeDuplicates().filter { $0 }
             .sink { [weak self] _ in self?.hiding.end() }.store(in: &following)
+        chords.wire()
+        // Read on the next turn of the main queue, once the change it tells of is made.
+        hiding.closed.objectWillChange.receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.chords.hideMarks(self.hiding.hidden)
+            }
+            .store(in: &following)
+        trace.wire()
         score.focusModel.placeKeys = stepPlace
         rhythm.$open.removeDuplicates().filter { $0 }.sink { _ in large() }.store(in: &following)
         // «Крупно» opened or closed, or «Повтор» pressed: looked at once the model and the player have their new values.
@@ -59,10 +76,11 @@ final class PolkaPieceTools {
         if largeRepeat.toggles(open: rhythm.open, cycle: player.cycle) { player.apply(.cycle) }
     }
 
-    /// Another view covers the notes (a recording of the piece): hidden notes show again (brief 4.9.1) and a take
-    /// stops. Ends the hiding and the take's sound or recording.
+    /// Another view covers the notes (a recording of the piece): hidden notes show again (brief 4.9.1), a take stops
+    /// and the trace is put away. Ends the hiding, the take's sound or recording and the trace's showing.
     func endForCover() {
         hiding.end()
         takes.leave()
+        trace.show(false)
     }
 }

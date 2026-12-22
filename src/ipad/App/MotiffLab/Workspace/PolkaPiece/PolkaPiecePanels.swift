@@ -59,6 +59,8 @@ struct PolkaPiecePanels: View {
             }
         case .takes:
             PolkaTakesPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
+        case .chords:
+            PolkaChordsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
         case .reading:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.reading"], icon: .read, place: place, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {

@@ -6,8 +6,11 @@ import SwiftUI
 /// owner's answer 1 of 7.22: off until turned on here; shown only where a half page comes, answer 7 of 1.20), the
 /// bars even or dense and the notes' size, «Игра с листа», and «Сведения о пьесе» (Andrei, 2026-12-16: the details open
 /// from here too; the canvas does not draw the row, so it stands after «Игра с листа») and «Что делает касание» (brief
-/// 4.2.15, the owner's answer 10 of 7.22; not drawn either, so it stands last); before it, in a piece with a recording
-/// beside its notes, the piece's sources (PolkaMaterialsList; PS-01's «Ещё: о пьесе, источники нот, настройки»). Its other rows (what shows in the
+/// 4.2.15, the owner's answer 10 of 7.22; not drawn either, so it stands last); before it, once the musician has
+/// worked somewhere in the piece, «Где вы работали» (brief 4.3.16, 7.34: the trace of the work shows in the notes only
+/// on request; the canvas draws no way in, so it stands here; PolkaWorkTrace), «Убрать след работы» while it shows,
+/// and, in a piece with a recording beside its notes, the piece's sources (PolkaMaterialsList; PS-01's «Ещё: о пьесе,
+/// источники нот, настройки»). Its other rows (what shows in the
 /// notes, another key, the settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's
 /// settings, the piece's step of «Ноты крупнее»; this only shows and asks them. As B-102 draws it: a hair rule over
 /// every row, the names in one column and the choices in the other (the two groups of segments as wide as each other),
@@ -29,6 +32,7 @@ struct PolkaPieceMore: View {
     @ObservedObject private var pageViews = PageViewModel.shared
     @ObservedObject private var settings = DeviceSettings.shared
     @ObservedObject private var largerNotes: LargerNotesModel
+    @ObservedObject private var trace: PolkaWorkTrace
 
     init(session: PolkaPieceSession, landscape: Bool, materials: PolkaPieceMaterials, details: (() -> Void)? = nil,
          touches: @escaping () -> Void, close: @escaping () -> Void) {
@@ -39,6 +43,7 @@ struct PolkaPieceMore: View {
         self.touches = touches
         self.close = close
         largerNotes = session.score.largerNotes
+        trace = session.tools.trace
     }
 
     private var text: UIText { session.text }
@@ -89,6 +94,9 @@ struct PolkaPieceMore: View {
                 session.startSightReading()
             }
             if let details { item(text["polkaLibrary.details"], sign: .icon(.info), action: details) }
+            if !trace.places.isEmpty {
+                item(text[trace.shown ? "polkaPiece.trace.hide.row" : "polkaPiece.trace.show"], sign: .icon(.place)) { trace.show(!trace.shown) }
+            }
             if materials.offered {
                 PolkaRule()
                 PolkaMaterialsList(materials: materials, close: close)
@@ -96,6 +104,8 @@ struct PolkaPieceMore: View {
             item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
         }
         .frame(width: PolkaSize.panelWidth)
+        // What was worked at since the piece opened (a take, a try) is read as «Ещё» opens.
+        .task { await trace.read() }
     }
 
     /// Whether the size chosen changes what shows: only while the pages turn (the scroll lays every page at one size,

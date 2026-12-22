@@ -22,7 +22,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// The musician's phrases on the screen (PolkaPiecePhrases): what the strip offers of them, their edits told, the
     /// pencil's lens and its first-open line; the one owner of its state.
     let phrases: PolkaPiecePhrases
-    /// Stage 3's tools, each the one owner of its state: «Крупно» and the rhythm, hidden notes, takes (PolkaPieceTools).
+    /// Stage 3's tools, each the one owner of its state: «Крупно» and the rhythm, hidden notes, takes, the chords'
+    /// round, the work's trace (PolkaPieceTools).
     let tools: PolkaPieceTools
     /// The notice above the shelf and how long it stays (PolkaTold), the one owner of both; the notices' view observes it.
     let told = PolkaTold()
@@ -130,9 +131,11 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     // MARK: - The sound
 
     /// A tap on the notes: the sound's position goes to the beat tapped (kit rules, «Зоны касания и жесты»); no sound.
-    /// Kept as the first tap of a double tap it may be (`PolkaCursorReturn.tapped`).
+    /// Kept as the first tap of a double tap it may be (`PolkaCursorReturn.tapped`). While the trace of the work shows,
+    /// the tap also opens the card of the stretch tapped (PolkaWorkTrace).
     private func placeTapped(_ beat: Range<Double>) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        tools.trace.touched(at: beat.lowerBound)
         cursorReturn.tapped(from: player.tick, beat: beat, at: .now)
         player.apply(.place(beat.lowerBound))
     }

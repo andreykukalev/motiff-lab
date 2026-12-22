@@ -55,7 +55,9 @@
     "count",
     "differs",
     "anchors",
-    "signFrame"
+    "signFrame",
+    "chords",
+    "trace"
   ],
   "events": [
     "pages",

@@ -25,6 +25,8 @@ import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
 import { drawDiffers } from "./page-differs.js";
+import { placeChords } from "./page-chords.js";
+import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
 import { hideAhead } from "./page-ahead.js";
 
@@ -94,6 +96,8 @@ export function layout(): LaidOut {
     placeBookmarks();
     placeNotes();
     drawDiffers();
+    placeChords();
+    placeTrace();
     placeRings();
     placeMarks();
     placeSignFrame();

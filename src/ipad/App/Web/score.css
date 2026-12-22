@@ -300,6 +300,37 @@ body.hide-phrases :is(.phrase-sign, button.phrase-mark, button.phrase-boundary, 
 /* «Мои пометки» hides the musician's digits with their other marks (page-marks.ts `layers`). */
 body.hide-fingering .head-mark.own { display: none; }
 
+/* «Аккорды по кругу» (brief 4.4.15, canvas B-49; page-chords.ts): the name of each chord of the round over the bar where
+   it is struck, the app's layer in the app's colour, never engraved. A chord the app reads is a guess: a dashed `app`
+   outline (kit «Аккорд приложения, предположенный»); the one sounding now is filled; a bar whose chord has no name says
+   so in the grey plate of «Данных нет». Its foot stands a small space above the bar's staves and ink. */
+.round-chord {
+  position: absolute;
+  z-index: 1;
+  transform: translateY(calc(-100% - var(--polka-space-xs)));
+  padding: var(--polka-space-xs) var(--polka-space-sm);
+  border: var(--polka-measure-control-border-width) dashed var(--polka-color-app);
+  border-radius: var(--polka-radius-xs);
+  background: var(--polka-color-paper);
+  color: var(--polka-color-app);
+  font: var(--polka-type-app-label);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.round-chord[data-now] { border-style: solid; background: var(--polka-color-app); color: var(--polka-color-paper); }
+.round-chord[data-kind="unnamed"] { border: var(--polka-measure-control-border-width) solid var(--polka-color-hair); background: var(--polka-color-surface-2); color: var(--polka-color-text-muted); }
+
+/* The trace of the musician's work (brief 4.3.16, canvas B-106; page-trace.ts): a dotted line under each system of a
+   stretch where work went on, only while the musician asks to see it. The kit names no token for it yet: the dashed
+   edge's width and `text-muted`, the nearest by name. */
+.work-trace {
+  position: absolute;
+  height: 0;
+  margin-top: var(--polka-space-sm);
+  border-top: var(--polka-measure-lead-bar-edge) dotted var(--polka-color-text-muted);
+  pointer-events: none;
+}
+
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
 :is(#menu-place, .ring, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.check-flag, button.perf-marker, div.taken-bar) { display: none; }
 /* The pen's and the marker's strokes of a piece's file likewise (page-ink.ts draws them as paths with no look of their
@@ -342,5 +373,5 @@ body.hide-fingering .head-mark.own { display: none; }
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. */
-body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .head-mark.suggested, .head-mark.anchor, .head-pick, .sign-frame) { display: none; }
+body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .head-mark.suggested, .head-mark.anchor, .head-pick, .sign-frame, .round-chord, .work-trace) { display: none; }
 body[data-concert] .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

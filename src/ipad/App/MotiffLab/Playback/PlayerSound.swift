@@ -8,6 +8,9 @@ struct PlayerSound: Equatable {
     var hands = PlayerHands.both
     /// Only the rhythm sounds (2.0 stage 3, «Ритм без высоты», `playback` "of": "rhythm"): each hand on one pitch.
     var rhythm = false
+    /// «Аккорды по кругу» (2.0 stage 3, brief 4.4.15, `playback` "of": "chords"): the stretch whose chords sound in
+    /// place of the piece's notes, the melody silent; nil for the piece's own notes.
+    var chords: Range<Double>?
     /// The guitar version sounding in place of the piece's notes while the guitar view shows it (v1.9 и-1, `playback` "of":
     /// "guitar"), nil for the piece's own; its voices apply, not the hands.
     var guitar: GuitarPlay?
@@ -16,12 +19,22 @@ struct PlayerSound: Equatable {
     /// Which of the guitar version's lines sounds (the pill's «Голоса»).
     var voices = GuitarVoices.all
 
-    /// The `playback` request for it: the guitar version and the voices heard at its level (v1.9 и-1), else the hands
-    /// chosen (nothing for both, as before), either `semitones` from the written notes (the key shown, v1.10). With
-    /// `rhythm` the hands chosen sound as their rhythm alone ("of": "rhythm"); a guitar version sounds as itself.
+    /// Whether the piece sounds whole, as written or in the key shown: both hands, their pitches, no chords' round, no
+    /// guitar version. An equality with the sound a piece starts with, so any part this type gets later is left out by
+    /// itself. Only what is heard so is the musician listening to the place (the work's trace, brief 4.3.16; review
+    /// of #1085: one hand alone is not a full listen).
+    var whole: Bool { self == PlayerSound(semitones: semitones) }
+
+    /// The `playback` request for it: the guitar version and the voices heard at its level (v1.9 и-1), else the chords
+    /// of the stretch, which no hand is asked of, else the hands chosen (nothing for both, as before); each `semitones`
+    /// from the written notes (the key shown, v1.10). With `rhythm` the hands chosen sound as their rhythm alone ("of":
+    /// "rhythm"); a guitar version and the chords' round sound as themselves.
     var request: String? {
         if let guitar {
             return facadeRequest(KeyChoice.fields(guitar.fields.merging(["of": "guitar", "voice": voices.heard(at: guitar.level).rawValue]) { _, new in new }, moved: semitones))
+        }
+        if let chords {
+            return facadeRequest(KeyChoice.fields(["of": "chords", "span": ChordRoundAnswer.span(chords)], moved: semitones))
         }
         guard semitones != 0 || rhythm else { return Player.handsRequest(hands) }
         var fields: [String: Any] = hands == .both ? [:] : ["hands": hands.rawValue]

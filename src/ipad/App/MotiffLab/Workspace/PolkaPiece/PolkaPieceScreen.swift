@@ -23,8 +23,8 @@ struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel: a popover from the shelf's block in landscape, the panel from the
     /// bottom in portrait), the phrases', «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel,
     /// B-44), «Ритм» (PolkaRhythmPanel, B-41) and its «Ритм места» (PolkaRhythmFacts, B-45), the takes'
-    /// (PolkaTakesPanel, O-03), or a Debug build's sample panel by its title (the speed is the shelf's popover,
-    /// PolkaSpeedControl).
+    /// (PolkaTakesPanel, O-03), «Аккорды по кругу» (PolkaChordsPanel, B-49), or a Debug build's sample panel by its
+    /// title (the speed is the shelf's popover, PolkaSpeedControl).
     enum Panel: Equatable {
         case place
         /// «Фразы», from the open strip (PolkaPhrasesPanel).
@@ -34,6 +34,7 @@ struct PolkaPieceScreen: View {
         case rhythm
         case rhythmFacts
         case takes
+        case chords
         /// «Помощь в чтении» (PolkaReadingPanel, B-22) and what it opens: «Знаки в тактах» (PolkaSignsPanel, B-107)
         /// and «Подсказка пальцев» (PolkaFingeringPanel, B-92, O-01).
         case reading
@@ -166,6 +167,12 @@ struct PolkaPieceScreen: View {
                 .overlay {
                     if !sight, !covered {
                         PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? PolkaPlacePanel.popoverReach : 0)
+                    }
+                }
+                // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
+                .overlay {
+                    if !sight, !covered, !comparing {
+                        PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, pickupBeat: session.player.barBeats.pickupBeat, text: text)
                     }
                 }
         } panel: { layout in

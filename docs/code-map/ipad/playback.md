@@ -119,8 +119,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 ## The contract others may rely on
 
 `Player.sound` (`PlayerSound.swift`): what of the piece sounds, one value whose change applies at once, also while
-playing: `hands`, `rhythm`, `guitar`, `voices`, `semitones`; `PlayerSound.request` is the one `playback` request for it
-(`Player.notesRequest` reads it).
+playing: `hands`, `rhythm`, `chords`, `guitar`, `voices`, `semitones`; `PlayerSound.request` is the one `playback`
+request for it (`Player.notesRequest` reads it).
 
 `PlayerSound.guitar` (v1.9 и-1): the guitar version that sounds in place of the piece's notes (`GuitarPlay`, `playback`
 with "of": "guitar"), set by the guitar view with `instrument`; `voices` (`GuitarVoices` in `Practice.swift`, the pill's
@@ -130,6 +130,14 @@ with "of": "guitar"), set by the guitar view with `instrument`; `voices` (`Guita
 "of": "rhythm", each hand on one pitch, music-core's `RhythmSound`); the request adds it to the hands' and the key's
 fields, and a guitar version sounds as itself. Set by `PolkaRhythmModel.soundAlone`.
 `FocusModel.words` is settable: the interface that opens the card gives its words (`PolkaLargeWords`).
+
+`PlayerSound.chords` (2.0 stage 3, «Аккорды по кругу»): the stretch whose chords sound in place of the notes (`playback`
+with "of": "chords"), set by `PolkaChordRound`; no hand is asked of it, and with `rhythm` on too the chords sound.
+`PlayerSound.whole`: the piece whole, equal to the sound it starts with in the key shown (no hand alone, rhythm,
+chords or guitar). `HeardWhole.swift`: whether a place's notes sounded
+from its start to its end, told from the player's reports (a pause, a jump or another place ends the pass), for the work
+trace's step «listen» (`PolkaWorkTrace.listens`: only while it plays `whole` and not `hearingAlone`). Tests: `GuitarViewTests`, `PolkaChordRoundTests`,
+`PolkaWorkTraceTests`.
 
 `Player.instrument`: the one switch of sound. The guitar view sets it to `.guitar` while it shows a guitar version and
 back to `.piano` when it leaves; it sounds the piece's notes, a variation, notes heard alone and the scrub alike. The

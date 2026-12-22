@@ -24,7 +24,7 @@ internal sealed partial record HarmonyMap
     /// A chord in words, by its root in the key: «ля минор», «септаккорд от ми», «уменьшённое трезвучие от си»; "A minor",
     /// "E seven", "B diminished".
     /// </summary>
-    private static string Name(ChordLabel triad, MusicalKey key, Words w)
+    internal static string Name(ChordLabel triad, MusicalKey key, Words w)
     {
         string root = triad.SpelledIn(key)[0].Said(w);
         return triad.Quality switch

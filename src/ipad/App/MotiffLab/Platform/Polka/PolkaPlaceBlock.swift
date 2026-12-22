@@ -3,7 +3,8 @@ import SwiftUI
 /// The place's block on the shelf (kit rules, «Лист на пюпитре»; canvas PS-02, PS-04, R-01, P-01): the place by its
 /// name in the musician's hand (`hand-place`; an own name longer than 11 characters on two lines in
 /// `hand-place-long`, kit of 22.12) over its bars in `caption` (a recording's segment by its length over its
-/// times; a place that goes by its bars alone, «10–13», has no second line, canvas T-01), and beside it the cross
+/// times; a place that goes by its bars alone, «10–13», has no second line, canvas T-01; with a `state`, what is on
+/// for the place stands over the name in a small plate and the bars' line gives it its room), and beside it the cross
 /// that takes the place off, 52×64, the one way back to the clean sheet. With `panel`
 /// the words are a button in a frame that opens the place's panel, a chevron beside the name (up while the panel is
 /// closed, down while it is open, when the block is filled `surface-2`). With no place it says where the sound is in the
@@ -29,7 +30,8 @@ struct PolkaPlaceBlock: View {
     var panel: PolkaAction?
     var panelOpen = false
     /// What is on for the place and changes how it sounds, as a small light plate over its name in the bars' place
-    /// (canvas B-41: «звучит только ритм»); nil for none. VoiceOver hears it in `spoken`, the caller's.
+    /// (canvas B-41: «звучит только ритм», B-49: «звучат аккорды»); nil for none. VoiceOver hears it in `spoken`, the
+    /// caller's.
     var state: String?
     var width: CGFloat?
 

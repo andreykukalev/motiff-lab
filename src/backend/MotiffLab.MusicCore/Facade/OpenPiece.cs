@@ -468,7 +468,8 @@ internal sealed partial class OpenPiece
 
     /// <summary>
     /// What plays: the piece, the variation heard, the variation in place, another version, the guitar version (0038,
-    /// "of": "guitar", see <see cref="GuitarNotes"/>) or the rhythm without pitch ("of": "rhythm", <see cref="RhythmSound"/>),
+    /// "of": "guitar", see <see cref="GuitarNotes"/>), the rhythm without pitch ("of": "rhythm", <see cref="RhythmSound"/>) or the
+    /// chords' round of "span" ("of": "chords", <see cref="ChordRound"/>),
     /// with "hands" ("right" or "left", #328 within contract 12) only that hand's notes, as the web app plays a hand
     /// alone; "semitones" (version 1.10) whatever plays in another key (<see cref="InKey"/>). The request's words and the
     /// answer: <see cref="PlaybackRequest"/>.
@@ -485,7 +486,8 @@ internal sealed partial class OpenPiece
             "version" => view.Moved(PerformancesSession.Layer(State, Printed, Performance(request), artefacts: false).Notes),
             "guitar" => GuitarNotes(request, view),
             "rhythm" => RhythmSound.Of(view.Notes),
-            _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\", \"guitar\" or \"rhythm\"."),
+            "chords" => ChordRound.Strokes(ChordRoundRequest.Bars(State, view, request)),
+            _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\", \"guitar\", \"rhythm\" or \"chords\"."),
         };
         return PlaybackRequest.Write(request, Piece, hand is { } alone ? notes!.Where(SelectionFilter.ForHand(alone).Matches) : notes, PlaybackHands.Of(Notes));
     }

@@ -5,7 +5,8 @@
 // its tick over the system that holds it. Hidden while sight-reading (score.css) and in focus, as the place's other marks,
 // and while notes are hidden (brief 4.9.1: with the notes goes all that is tied to them; page-closed.ts says when).
 import { overlayMark } from "../playheads.js";
-import type { PageCommands, PageCountMark } from "../page-contract.js";
+import type { PageCommands } from "../page-contract.js";
+import type { PageCountMark } from "../page-tool-marks.js";
 import { state } from "./page-state.js";
 
 const COUNT_CLASS = "count-mark";

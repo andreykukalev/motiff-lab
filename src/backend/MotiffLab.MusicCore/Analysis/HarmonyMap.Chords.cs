@@ -151,7 +151,7 @@ internal sealed partial record HarmonyMap
     }
 
     /// <summary>A form of a chord in close position around middle C, from its bass (its root where the bass is no chord tone).</summary>
-    private static IReadOnlyList<int> Voicing(DnaChord form) =>
+    internal static IReadOnlyList<int> Voicing(DnaChord form) =>
         [.. ChordReference.Close(form.Chord.SpelledIn(form.Key)[0], form.Chord.Type, Math.Max(0, form.Chord.Position(form.Bass.PitchClass))).Select(static tone => tone.Midi)];
 
     /// <summary>How many times the chains come back to a chord heard before in the stretch, an arrival home at the very end aside.</summary>
