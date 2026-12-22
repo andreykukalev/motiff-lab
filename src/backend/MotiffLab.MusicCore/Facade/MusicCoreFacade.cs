@@ -27,7 +27,7 @@ namespace MotiffLab.MusicCore.Facade;
 public sealed partial class MusicCoreFacade
 {
     /// <summary>The facade contract's number, in the version call; what each number added or removed: docs/facade-contract.md.</summary>
-    public const int Contract = 19;
+    public const int Contract = 18;
 
     private readonly Dictionary<int, OpenPiece> _pieces = [];
     private readonly IdSource _ids;
@@ -212,7 +212,7 @@ public sealed partial class MusicCoreFacade
         return call is null ? throw new FacadeException("unknownCall", $"There is no call \"{name}\".") : call.Run(new PieceCall(this, number, open), fields);
     }
 
-    /// <summary>The calls on piece 0 (<see cref="CallRegistry.WithoutPiece"/>), the Reference's apart (<see cref="ReferenceRequest.Calls"/>).</summary>
+    /// <summary>The calls on piece 0 (<see cref="CallRegistry.WithoutPiece"/>), those of the Reference, the playlists, the labels and the assistant apart.</summary>
     internal static readonly FacadeCall<MusicCoreFacade>[] CallsWithoutPiece =
     [
         new("version", static (_, _) => Version()),
@@ -234,8 +234,6 @@ public sealed partial class MusicCoreFacade
         new("scan.join", static (_, fields) => ScanRequest.Join(fields)),
         new("scan.insert", static (_, fields) => ScanRequest.Insert(fields)),
         new("scan.vector", static (_, fields) => ScanRequest.Vector(fields)),
-        new("assistant.tools", static (_, _) => AssistantRequest.Tools()),
-        new("assistant.consent", static (_, request) => AssistantRequest.Consent(request)),
         new("parts.split", static (_, fields) => PartsRequest.Split(fields)),
         new("library.plan", static (_, fields) => LibraryRequest.Plan(fields)),
         new("library.confirm", static (_, fields) => LibraryRequest.Confirm(fields)),

@@ -16,17 +16,24 @@ namespace MotiffLab.MusicCore.Facade;
 internal static class AssistantRequest
 {
     /// <summary>assistant.tools: {"tools": [{name, kind, description, parameters}]}, the same for every request.</summary>
-    public static string Tools() => Answer.Write(AssistantTools.WriteCatalogue);
+    private static string Tools() => Answer.Write(AssistantTools.WriteCatalogue);
 
     /// <summary>
     /// assistant.consent {"agreed"?: {"version", "provider"}}: the consent the assistant asks for now and what is new since the
     /// one agreed to (<see cref="AssistantConsent.Write"/>).
     /// </summary>
-    public static string Consent(Request request)
+    private static string Consent(Request request)
     {
         Request? agreed = request.Has("agreed") ? request.Object("agreed") : null;
         return Answer.Write(json => AssistantConsent.Write(json, agreed is null ? null : new ConsentGiven(agreed.Required("version"), agreed.Text("provider"))));
     }
+
+    /// <summary>The assistant's calls on piece 0 (<see cref="CallRegistry.WithoutPiece"/>).</summary>
+    public static readonly FacadeCall<MusicCoreFacade>[] CallsWithoutPiece =
+    [
+        new("assistant.tools", static (_, _) => Tools()),
+        new("assistant.consent", static (_, request) => Consent(request)),
+    ];
 
     /// <summary>The assistant's calls on an open piece (<see cref="CallRegistry.OnPiece"/>), on what its tools read of it.</summary>
     public static readonly FacadeCall<AssistantPiece>[] Calls =
@@ -126,6 +133,11 @@ internal static class AssistantRequest
     /// <summary>The question a request is about; it sets how far <paramref name="piece"/>'s tools read.</summary>
     private static ContextQuestion Asked(Request request, AssistantPiece piece)
     {
+        if (piece.Notes.Count == 0)
+        {
+            throw FacadeException.BadRequest(piece.Words.T("The assistant is asked only about a piece with notes.", "Ассистента спрашивают только о пьесе с нотами."));
+        }
+
         TickSpan? selection = null;
         if (request.Has("selection"))
         {
