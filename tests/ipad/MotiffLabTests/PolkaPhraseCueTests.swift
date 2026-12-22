@@ -1,0 +1,205 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// The musician's phrases on the piece screen (kit rules, «Знак своей фразы» and «Части фразы»; canvas F-01…F-13;
+/// brief 4.3.9, 4.3.14, 4.3.19): how a phrase or a part is named (PhrasePlace), what the open strip offers about them
+/// (PolkaPhraseCue), what «Разделить здесь» says it makes, and what the page is given to draw (ScorePhraseMarks).
+@MainActor
+final class PolkaPhraseCueTests: XCTestCase {
+    private let russian = UIText(language: "ru")
+    private let bar = 1920
+
+    /// Bars of four quarters from bar 1, one beat told for each quarter.
+    private var beats: BarBeats {
+        BarBeats(marks: (1...12).flatMap { bar in
+            (1...4).map { BarBeats.Mark(at: Double((bar - 1) * 1920 + ($0 - 1) * 480), place: BarBeat(bar: bar, beat: $0)) }
+        })
+    }
+
+    /// Phrases 1 (bars 1–4, «тема»), 2 (bars 5–8, parts а 5–6 and б 7–8) and 3 (bars 9–10); bars 11–12 unmarked.
+    /// `remembered` is the phrase stopped at, with its part.
+    private func phrases(remembered: (phrase: Int, part: Int?)? = nil) throws -> PiecePhrases {
+        func span(_ first: Int, _ last: Int) -> String {
+            #""onset": \#((first - 1) * bar), "end": \#(last * bar), "selectable": {"onset": \#((first - 1) * bar), "end": \#(last * bar)}"#
+        }
+        func phrase(_ number: Int, _ name: String, _ first: Int, _ last: Int, parts: String = "") -> String {
+            #"{"number": \#(number), "name": \#(name), \#(span(first, last)), "firstBar": \#(first), "lastBar": \#(last), "bar": \#(first), "beat": 1, "parts": [\#(parts)]}"#
+        }
+        let parts = #"{"index": 0, "letter": "а", "name": null, \#(span(5, 6))}, {"index": 1, "letter": "б", "name": null, \#(span(7, 8))}"#
+        let stopped = remembered.map { #"{"onset": 0, "end": 1, "phrase": \#($0.phrase), "part": \#($0.part.map(String.init) ?? "null")}"# } ?? "null"
+        let state = #"{"ends": [7680, 15360, 19200], "cuts": [11520], "names": [{"at": 0, "name": "тема"}], "partNames": [], "remembered": null}"#
+        let answer = #"{"phrases": [\#(phrase(1, #""тема""#, 1, 4)), \#(phrase(2, "null", 5, 8, parts: parts)), \#(phrase(3, "null", 9, 10))], "#
+            + #""remembered": \#(stopped), "state": \#(state), "sections": []}"#
+        return try XCTUnwrap(PiecePhrases(answer: answer))
+    }
+
+    private func tick(bar number: Int, beat: Int = 1) -> Double {
+        Double((number - 1) * bar + (beat - 1) * 480)
+    }
+
+    private func cue(_ phrases: PiecePhrases, place: Range<Double>? = nil, cursor: Double, opening: PolkaStripOpening? = .touched,
+                     jumped: Double? = nil) -> PolkaPhraseCue? {
+        PolkaPhraseCue.of(phrases: phrases, place: place, cursor: cursor, opening: opening, jumped: jumped, beats: beats)
+    }
+
+    // MARK: - Names
+
+    /// The shelf names the place by the phrase or part it is; the strip writes it by hand; VoiceOver says its bars.
+    func testAPhraseAndAPartAreNamedOnTheShelfInTheStripAndForVoiceOver() throws {
+        let phrases = try phrases()
+        let theme = try XCTUnwrap(phrases.place(selected: 0..<7680))
+        XCTAssertEqual(theme.title(russian), "Фраза 1 · тема")
+        XCTAssertEqual(theme.hand(russian), "тема")
+        XCTAssertEqual(theme.spoken(in: beats, russian), "Фраза 1, тема, такты 1–4")
+        let second = try XCTUnwrap(phrases.place(phrase: 2, part: nil))
+        XCTAssertEqual(second.title(russian), "Фраза 2")
+        XCTAssertEqual(second.hand(russian), "фраза 2")
+        XCTAssertEqual(second.spoken(in: beats, russian), "Фраза 2, такты 5–8")
+        let part = try XCTUnwrap(phrases.place(selected: 11520..<15360))
+        XCTAssertEqual(part.number, "2б")
+        XCTAssertEqual(part.title(russian), "Часть 2б")
+        XCTAssertEqual(part.hand(russian), "часть 2б")
+        XCTAssertEqual(part.spoken(in: beats, russian), "Часть 2б, такты 7–8")
+        XCTAssertEqual(UIText(language: "en").format("polkaPiece.choosePart", "2b"), "Choose part 2b")
+    }
+
+    /// A place is an own phrase or part only exactly; a phrase first, where a part would be the same span.
+    func testOnlyAnExactPlaceIsAPhraseOrAPart() throws {
+        let phrases = try phrases()
+        XCTAssertNil(phrases.place(selected: 0..<5760), "inside a phrase")
+        XCTAssertNil(phrases.place(selected: nil))
+        let whole = try XCTUnwrap(phrases.place(selected: 7680..<15360))
+        XCTAssertNil(whole.part, "the phrase whole")
+        XCTAssertEqual(phrases.place(at: tick(bar: 7))?.number, "2б", "the part that holds a tick")
+        XCTAssertEqual(phrases.place(at: tick(bar: 2))?.number, "1")
+        XCTAssertNil(phrases.place(at: tick(bar: 11)), "nothing is marked after the last phrase")
+        XCTAssertNil(phrases.place(phrase: 2, part: 5))
+    }
+
+    // MARK: - What the open strip offers
+
+    /// The piece opened with a phrase stopped at: «Продолжить с фразы N»; with none, the strip offers as at any time.
+    func testAnOpenedPieceGoesOnFromThePhraseStoppedAt() throws {
+        let stopped = try phrases(remembered: (2, 1))
+        let part = try XCTUnwrap(stopped.place(phrase: 2, part: 1))
+        XCTAssertEqual(cue(stopped, cursor: 0, opening: .held(.opening)), .resume(part))
+        XCTAssertEqual(stopped.rememberedPlace?.number, "2б")
+        let none = try phrases()
+        let first = try XCTUnwrap(none.place(phrase: 1, part: nil))
+        XCTAssertEqual(cue(none, cursor: 0, opening: .held(.opening)), .choose(first))
+    }
+
+    /// After a jump from the strip that left the cursor out of sight: the phrase the notes went to, unless it is the place.
+    func testAfterAJumpThePhraseJumpedToIsOffered() throws {
+        let phrases = try phrases()
+        let third = try XCTUnwrap(phrases.place(phrase: 3, part: nil))
+        XCTAssertEqual(cue(phrases, cursor: 0, opening: .held(.away), jumped: tick(bar: 9)), .choose(third))
+        XCTAssertNil(cue(phrases, place: third.span, cursor: 0, opening: .held(.away), jumped: tick(bar: 9)))
+    }
+
+    /// E-phrase-cue-1: the cursor in a phrase that is not the place offers that phrase; where nothing is marked, nothing.
+    func testTheCursorInAnotherPhraseOffersIt() throws {
+        let phrases = try phrases()
+        let first = try XCTUnwrap(phrases.place(phrase: 1, part: nil))
+        XCTAssertEqual(cue(phrases, cursor: tick(bar: 2)), .choose(first))
+        XCTAssertEqual(cue(phrases, place: 15360..<19200, cursor: tick(bar: 2)), .choose(first))
+        XCTAssertEqual(cue(phrases, place: 0..<1920, cursor: tick(bar: 2)), .choose(first), "a place inside it is not it")
+        XCTAssertNil(cue(phrases, cursor: tick(bar: 11)))
+        XCTAssertNil(PolkaPhraseCue.of(phrases: nil, place: nil, cursor: 0, opening: .touched, jumped: nil, beats: beats))
+    }
+
+    /// E-phrase-cue-2: the cursor inside the chosen phrase offers a part's boundary there, in a part's first bar that
+    /// part; a chosen part offers nothing.
+    func testInsideTheChosenPhraseItIsDividedOrItsPartChosen() throws {
+        let phrases = try phrases()
+        let first = try XCTUnwrap(phrases.place(phrase: 1, part: nil))
+        XCTAssertNil(cue(phrases, place: first.span, cursor: 0), "at its start there is nothing to divide")
+        XCTAssertEqual(cue(phrases, place: first.span, cursor: tick(bar: 3)), .split(first, at: tick(bar: 3)))
+        let second = try XCTUnwrap(phrases.place(phrase: 2, part: nil))
+        let partA = try XCTUnwrap(phrases.place(phrase: 2, part: 0))
+        let partB = try XCTUnwrap(phrases.place(phrase: 2, part: 1))
+        XCTAssertEqual(cue(phrases, place: second.span, cursor: tick(bar: 5)), .choose(partA))
+        XCTAssertEqual(cue(phrases, place: second.span, cursor: tick(bar: 7, beat: 3)), .choose(partB))
+        XCTAssertEqual(cue(phrases, place: second.span, cursor: tick(bar: 6)), .split(second, at: tick(bar: 6)))
+        XCTAssertNil(cue(phrases, place: 11520..<15360, cursor: tick(bar: 8)), "the place is a part")
+    }
+
+    /// «Разделить здесь» says what it makes: the two parts by their letters and bars; in a divided phrase the part
+    /// with the cursor is divided.
+    func testSplitSaysTheTwoPartsItMakes() throws {
+        let phrases = try phrases()
+        let first = try XCTUnwrap(phrases.place(phrase: 1, part: nil))
+        XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: beats, text: russian), "станет 1а 1–2 и 1б 3–4")
+        XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 4), beats: beats, text: russian), "станет 1а 1–3 и 1б 4")
+        XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: beats, text: UIText(language: "en")), "becomes 1a 1–2 and 1b 3–4")
+        let second = try XCTUnwrap(phrases.place(phrase: 2, part: nil))
+        XCTAssertEqual(PolkaPhraseCue.splitWords(second, at: tick(bar: 8), beats: beats, text: russian), "станет 2б 7 и 2в 8")
+        XCTAssertNil(PolkaPhraseCue.splitWords(first, at: 0, beats: beats, text: russian), "nothing before its start")
+        XCTAssertNil(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: BarBeats(), text: russian))
+    }
+
+    /// Brief 4.3.19: a phrase's boundary moved over parts takes their boundaries with it, and the notice says how many.
+    func testThePartsAnEditTookAreCounted() {
+        XCTAssertEqual(PolkaPhraseCue.partsLost(before: [1920, 5760], after: [1920], edited: nil), 1)
+        XCTAssertEqual(PolkaPhraseCue.partsLost(before: [1920], after: [], edited: 1920), 0, "the boundary taken away itself")
+        XCTAssertEqual(PolkaPhraseCue.partsLost(before: [1920], after: [2400], edited: 1920), 0, "a part's boundary moved")
+        XCTAssertEqual(PolkaPhraseCue.partsLost(before: [], after: [960], edited: nil), 0)
+    }
+
+    // MARK: - What the page draws and asks
+
+    /// The pencil's tool asks music-core for what its tap or drag means.
+    func testABoundaryEditIsAPhrasesEdit() {
+        XCTAssertEqual(PhraseBoundaryEdit.set(1920).request, #"{"start": 1920}"#)
+        XCTAssertEqual(PhraseBoundaryEdit.remove(3840).request, #"{"remove": 3840}"#)
+        XCTAssertEqual(PhraseBoundaryEdit.move(from: 3840, to: 2880).request, #"{"move": {"from": 3840, "to": 2880}}"#)
+    }
+
+    /// A dragged boundary's words name the bars: each bar's start once, with its printed number.
+    func testEachBarStartsOnce() {
+        let starts = ScoreController.barStarts(beats)
+        XCTAssertEqual(starts.count, 12)
+        XCTAssertEqual(starts.first?["at"] as? Double, 0)
+        XCTAssertEqual(starts.last?["bar"] as? Int, 12)
+        XCTAssertEqual(starts[1]["at"] as? Double, 1920)
+    }
+
+    /// The signs: each phrase with its end, its label and its parts; the boundary tool only while the pencil is on.
+    func testThePageIsGivenThePhrasesSignsAndTheToolWhileItIsOn() async throws {
+        let example = try XCTUnwrap(OpenPiece.example, "the example piece is in the app")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let score = ScoreController()
+        score.scorePage = RecordingScorePage()
+        score.show(piece, dark: false)
+        KitPiece.markPhrases(of: piece.id)
+        await score.selectionModel.loadPhrases(of: piece.id)
+        let units = try XCTUnwrap(score.selectionModel.phrases?.units)
+        let marks = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
+        XCTAssertEqual(marks.compactMap { $0["end"] as? Double }, units.map(\.end), "the comma stands at each phrase's end")
+        XCTAssertEqual(marks.first?["label"] as? String, PhrasePlace(unit: units[0]).spoken(in: score.barBeats, score.text))
+        XCTAssertNil(score.phraseMarks["tool"], "no boundary tool until the pencil is on")
+        score.phraseTool = true
+        XCTAssertEqual(score.phraseMarks["tool"] as? Bool, true)
+        XCTAssertNotNil(score.phraseMarks["boundary"])
+
+        // «Разделить здесь», then Undo after the place stopped at was kept: the step is not refused for it.
+        let second = units[1]
+        let inside = second.onset + ((second.end - second.onset) / 2).rounded()
+        let divided = await score.editPhrases(facadeRequest(["split": Int(inside)]))
+        XCTAssertTrue(divided)
+        let parts = try XCTUnwrap(score.selectionModel.phrases?.unit(2)?.parts)
+        XCTAssertEqual(parts.count, 2, "the phrase has two parts")
+        let drawn = try XCTUnwrap((score.phraseMarks["phrases"] as? [[String: Any]])?[1]["parts"] as? [[String: Any]])
+        XCTAssertEqual(drawn.compactMap { $0["tick"] as? Double }, parts.map(\.onset))
+        await score.selectionModel.rememberPhrase(in: piece.id, at: second.onset)
+        XCTAssertEqual(score.selectionModel.phrases?.rememberedPlace?.unit.number, 2)
+        XCTAssertTrue(score.selectionModel.phraseSteps.canUndo)
+        let undone = await score.stepPhraseEdit(redo: false)
+        XCTAssertTrue(undone, "the place stopped at is no step, and no reason to refuse one")
+        XCTAssertEqual(score.selectionModel.phrases?.unit(2)?.parts.count, 0)
+        XCTAssertEqual(score.selectionModel.phrases?.rememberedPlace?.unit.number, 2, "and Undo keeps it")
+        XCTAssertFalse(score.selectionModel.phraseSteps.canUndo, "keeping the place stopped at made no step")
+    }
+}

@@ -6,7 +6,7 @@ import SwiftUI
 /// place starts the piece, E-leadbar-1); «Добавить такт N» with what the place becomes as its value (brief 4.3.13; it
 /// cannot act at the piece's end or at the longest place, E-addbar-1, E-addbar-2); which hand sounds, where the piece's
 /// notes hold the hands apart; «Назвать», only for a place that is the musician's own phrase or part (`name`, Andrei's
-/// answer 8 of 21.12: none before the phrases' stage); and «Снять место». The metronome's row comes with its stage.
+/// answer 8 of 21.12), which asks its name in the kit's dialog; and «Снять место». The metronome's row comes with its stage.
 /// What is on here shows on the shelf as a chip while it is on (PolkaPieceShelf). In landscape it is a popover from the
 /// block, in portrait the kit's panel from the bottom (PolkaPieceScreen); while it is open the place's edges in the
 /// notes show their handles (`ScoreController.placeHandles`).
@@ -19,11 +19,11 @@ struct PolkaPlacePanel: View {
     @ObservedObject var selection: SelectionModel
     /// In a popover it has the kit's panel's width, or the screen's where that is narrower; in a panel the panel's.
     let popover: Bool
-    /// «Назвать»: the place's name asked for, where the place is the musician's own phrase or part.
-    var name: PolkaAction?
+    /// «Назвать»: asks the name of the own phrase or part the place is.
+    var name: ((PhrasePlace) -> Void)?
     @Environment(\.polkaPopoverWidth) private var room
 
-    init(session: PolkaPieceSession, popover: Bool, name: PolkaAction? = nil) {
+    init(session: PolkaPieceSession, popover: Bool, name: ((PhrasePlace) -> Void)? = nil) {
         self.session = session
         selection = session.score.selectionModel
         self.popover = popover
@@ -46,9 +46,9 @@ struct PolkaPlacePanel: View {
                 PolkaRule(colour: PolkaColor.hair)
                 handsRow
             }
-            if let name {
+            if let name, let own = selection.selection.flatMap({ selection.phrases?.place(selected: $0.onset..<$0.end) }) {
                 PolkaRule(colour: PolkaColor.hair)
-                button(.pencil, name.title, action: name.perform)
+                button(.pencil, text["polkaPiece.name"], value: own.name.isEmpty ? nil : own.name) { name(own) }
             }
             if selection.selection != nil {
                 PolkaRule(colour: PolkaColor.hair)

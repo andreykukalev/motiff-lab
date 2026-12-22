@@ -22,16 +22,20 @@ struct PolkaPieceShelf: View {
     @Binding var placePanel: Bool
     /// Opens «Свой темп» from the speed's popover.
     let enterOwn: () -> Void
+    /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
+    let name: (PhrasePlace) -> Void
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
-    init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, enterOwn: @escaping () -> Void) {
+    init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, enterOwn: @escaping () -> Void,
+         name: @escaping (PhrasePlace) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
         self.landscape = landscape
         _placePanel = placePanel
         self.enterOwn = enterOwn
+        self.name = name
     }
 
     private var text: UIText { session.text }
@@ -52,13 +56,16 @@ struct PolkaPieceShelf: View {
         }
     }
 
-    /// The place's block while a place is chosen, and where the place's popover opens from in landscape.
+    /// The place's block while a place is chosen, named by the own phrase or part it is («Фраза 2 · тема», «Часть
+    /// 3б»), else by its bars' count; and where the place's popover opens from in landscape.
     private var place: some View {
         HStack(spacing: 0) {
             if let chosen = selection.selection {
                 let bars = session.bars(chosen.firstBar, chosen.lastBar)
-                PolkaPlaceBlock(place: .bars(name: text.count("polkaPiece.barCount", chosen.lastBar - chosen.firstBar + 1), bars: bars),
-                                spoken: text.format("polkaPiece.place.spoken", bars),
+                let own = selection.phrases?.place(selected: chosen.onset..<chosen.end)
+                PolkaPlaceBlock(place: own.map { PolkaPlaceBlock.Place.phrase(name: $0.title(text), bars: bars) }
+                                    ?? .bars(name: text.count("polkaPiece.barCount", chosen.lastBar - chosen.firstBar + 1), bars: bars),
+                                spoken: text.format("polkaPiece.place.spoken", own?.spoken(in: session.player.barBeats, text) ?? bars),
                                 clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                                 panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
                                 panelOpen: placePanel)
@@ -67,7 +74,7 @@ struct PolkaPieceShelf: View {
         .frame(minHeight: PolkaSize.reach)
         .polkaPopover(isPresented: Binding(get: { placePanel && landscape }, set: { placePanel = $0 }), arrowEdge: .bottom,
                       modal: false) {
-            PolkaPlacePanel(session: session, popover: true)
+            PolkaPlacePanel(session: session, popover: true, name: name)
         }
     }
 

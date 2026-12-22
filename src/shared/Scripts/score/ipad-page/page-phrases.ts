@@ -1,322 +1,466 @@
-// The phrase marks on the iPad's score page (the phrases spec, v1.2, decision 1 and «Polish of option A»): at each phrase's
-// start a breath mark right before the start note and the phrase's number, and a section of the form's boxed letter at its
-// start, right above the notes and raised only over what is printed there (Scripts/score/phrase-marks.ts places them).
-// Found marks are a tone lighter than the notes, the player's own amber, the selected phrase's number cobalt; while the
-// piece plays, the number of the phrase playing is in full ink and the rest are dimmed; a found start the player moved keeps
-// a faint comma where it was found; a phrase the player worked in has a quiet dot after its number (the path memory,
-// v1.16). A tap on a number or a letter names it to Swift (page-taps.ts), a hold or a drag of a number is
-// page-phrase-drag.ts's; in the Pen they take no touch. In focus the card has the same marks over its bars (page-card.ts
-// hands them its surface, `placeCardPhrases`), only to read, and each motif of a phrase as a small comma without a number
-// (decision 2), whose tap names it to Swift (page-taps.ts); a motif at its phrase's start is marked by the phrase's comma,
-// which takes its tap. Nothing here changes the selection.
+// The signs of the musician's own phrases on the iPad's score page (kit «Полка», «Знак своей фразы» and «Части фразы»;
+// canvas F-01…F-13, B-17; brief 4.3.4, 4.3.9, 4.3.11, 4.3.19), drawn over the pages, never by engraving them again:
+// at each phrase's start its number by hand with its name, at its end a breath comma, at a part's boundary a short
+// stroke, and on the chosen phrase alone its parts' letters (Scripts/score/phrase-signs.ts places them). A tap on a
+// number names the phrase to Swift and a tap on a letter its part (page-taps.ts posts `phraseMark` and `partMark`),
+// each in a touch target of its own that the place layer leaves alone. While the pencil's boundary tool is on (`tool`)
+// the numbers take no tap: every boundary stands as a line with a ring at its foot, a tap sets a boundary at the nearest
+// barline or note or takes away the one there (`phraseBoundary`), and a boundary dragged by its line goes to another
+// one, the two phrases it would make written beside the finger (`phraseMoved`). «Разделить здесь» shows where the
+// part's boundary would stand as a dashed line (`phraseSplit`). Nothing here changes the selection or the phrases.
 import type { Rect } from "../page-reader.js";
-import type { ScoreGeometry } from "../score-geometry.js";
-import type { PageCommands, PagePhraseMark, PageSectionMark } from "../page-contract.js";
-import type { BarBeatPlace } from "../phrase-drag.js";
-import { type MarkSpot, type MarkStart, type PlacedMark, commaOf, markStarts, phraseAt, placeMarks } from "../phrase-marks.js";
+import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
+import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contract.js";
+import {
+    type NumberedBar, type SignAnchor, type SignSizes,
+    boundaryCaption, boundaryDrop, boundaryStops, boundaryTap, nearestStop, placeSign, splitTargets, targetOver,
+} from "../phrase-signs.js";
+import { HOLD_SLOP } from "../../selection/selection-gesture.js";
 import { token } from "../../layout/tokens.js";
-import { state } from "./page-state.js";
+import { documentPoint, post, state } from "./page-state.js";
 
 /**
- * What is printed on a system that a mark stands above where it covers it: the notes with their stems and beams, ledger
- * lines, rests, ties, slurs and tuplets, tempo, voltas, dynamics and words, ornaments and fingering, bar numbers, clefs and
- * signatures.
+ * What is printed on a system that a number moves right of where it would lie on it: tempo, a volta's number, words,
+ * rehearsal marks, bar numbers, and the notes, slurs and ornaments that reach up there.
  */
-const PRINTED = "g.note, g.chord, g.rest, g.mRest, g.beam, g.ledgerLines, g.tie, g.slur, g.tuplet, g.tempo, g.ending, g.dynam, g.dir, "
-    + "g.hairpin, g.artic, g.fermata, g.trill, g.mordent, g.turn, g.octave, g.fing, g.harm, g.reh, g.mNum, g.clef, g.keySig, g.meterSig, g.breath";
+const PRINTED = "g.tempo, g.dir, g.dynam, g.reh, g.harm, g.mNum, g.ending text, g.fermata, g.note, g.chord, g.rest, g.beam, g.ledgerLines, "
+    + "g.slur, g.tie, g.tuplet, g.octave, g.fing, g.artic, g.trill, g.mordent, g.turn";
 
-/** The breath mark: a round head with a tail down to the left, as a pencil writes it over the notes, a unit wide. */
-const COMMA = "M -1 0 a 1 1 0 1 1 2 0 c 0 1.538 -0.769 2.692 -2.077 3.231 c 0.692 -0.692 1 -1.385 1 -2 z";
+/** The breath comma as a pencil writes it (canvas F-01): a round head and a tail down to the left, on a 13×20 grid. */
+const COMMA = '<svg viewBox="0 0 13 20" aria-hidden="true"><circle cx="7.4" cy="5" r="3.3"/>'
+    + '<path d="M10.4 5.6c.4 4.2-2.2 8.4-6.6 11.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';
 
-/**
- * Where the marks are drawn: the pages, in the document's pixels, with the marks' touch targets; or the card in focus, in
- * its own pixels (it scrolls inside itself), its ticks counted from its first bar (`offset` in the piece), only to read.
- */
-export interface PhraseSurface {
-    root: HTMLElement;
-    geometry: ScoreGeometry | null;
-    offset: number;
-    /** Where its notes end, in its ticks: the card's last bar holds no start after its notes. */
-    end: number;
-    onsetOf: (id: string) => number | undefined;
-    /** A box on the screen, in the surface's pixels. */
-    local: (box: DOMRect) => Rect;
-    /** The engraved system that holds a bar, by its id. */
-    system: (bar: string) => Element | null;
-    /**
-     * What takes a tap: the phrases' numbers and the sections' letters (the pages), or the motifs' small commas, which are
-     * drawn only there (the card in focus, decision 2).
-     */
-    taps: "marks" | "motifs";
-}
-
-const pageSurface: PhraseSurface = {
-    root: document.body,
-    get geometry() {
-        return state.geometry;
-    },
-    offset: 0,
-    end: Infinity,
-    onsetOf: (id) => state.timeline?.onsetOf(id),
-    local: (box) => ({ left: box.left + window.scrollX, top: box.top + window.scrollY, right: box.right + window.scrollX, bottom: box.bottom + window.scrollY }),
-    system: (bar) => document.querySelector(`#pages [id="${CSS.escape(bar)}"]`)?.closest("g.system") ?? null,
-    taps: "marks",
-};
-
-/** The card in focus, while it has its bars; null out of focus. */
-let cardSurface: PhraseSurface | null = null;
-
-/** The marks' parts on both surfaces, for the selected and the playing phrase to show on each. */
-const INK = "body > .phrase-ink, #focus .card-score > .phrase-ink";
-const NUMBERS = "body > .phrase-ink.number, #focus .card-score > .phrase-ink.number";
+/** Everything this module draws on the page. */
+const DRAWN = "body > .phrase-sign, body > button.phrase-mark, body > button.phrase-boundary, body > .phrase-split";
 
 let phrases: PagePhraseMark[] = [];
-let sections: PageSectionMark[] = [];
-/** The phrases' starts in time order, for the one playing. */
-let starts: number[] = [];
-/** The piece's beats with their bar and beat, and the words the drag's caption is written in («такт {0} · доля {1}»). */
-let places: BarBeatPlace[] = [];
-let caption = "";
-/** The phrase the selection is (Swift's `select`), whose number is cobalt; null for none. */
+/** The pencil's boundary tool on: the boundaries stand as lines to tap and drag, the numbers take no tap. */
+let tool = false;
+/** The bars' starts with their printed numbers, for a dragged boundary's words; given while the tool is on. */
+let bars: NumberedBar[] = [];
+/** What a screen reader says of a boundary's line. */
+let boundaryLabel = "";
+/** The phrase the selection is, or whose part it is (Swift's `select`): its parts' letters show; null for none. */
 let selected: number | null = null;
-/** The phrase playing, by its place in `starts`; -1 while nothing plays. */
-let playingIndex = -1;
-/** Whether the marks are drawn again once the fonts they are set in have loaded. */
+/** Where «Разделить здесь» would set a part's boundary; null while it is not offered. */
+let split: number | null = null;
+/** Whether the signs are drawn again once the fonts they are set in have loaded. */
 let awaitingFonts = false;
 
 /**
- * The phrases' marks, each { number, tick, own, label, found }, and the sections' letters, each { id, tick, letter, label },
- * drawn where their starts are; none draws none. With them the beats (`places`) and the words (`caption`) a dragged mark's
- * caption is written with. Answers how many marks take a tap.
+ * The musician's phrases, each { number, tick, end, name, label, parts }, drawn where they start and end; none draws
+ * none. With `tool` the pencil's boundary tool is on, and `bars` and `boundary` are its words. Answers how many signs
+ * take a tap.
  */
-export function phraseMarks({ phrases: given, sections: lettered, places: beats, caption: words }: Parameters<PageCommands["phraseMarks"]>[0]): number {
+export function phraseMarks({ phrases: given, tool: on, bars: numbered, boundary }: Parameters<PageCommands["phraseMarks"]>[0]): number {
     phrases = [...(given ?? [])].sort((a, b) => a.tick - b.tick);
-    sections = lettered ?? [];
-    starts = phrases.map((phrase) => phrase.tick);
-    places = beats ?? [];
-    caption = words ?? "";
+    tool = on === true;
+    bars = numbered ?? [];
+    boundaryLabel = boundary ?? "";
+    endDrag(false);
+    document.body.toggleAttribute("data-phrase-tool", tool);
     placePhrases();
-    return document.querySelectorAll("body > .phrase-mark").length;
+    return document.querySelectorAll("body > button.phrase-mark, body > button.phrase-boundary").length;
+}
+
+/** Whether the pencil's boundary tool is on: the place layer and the cursor take no press then (page-selection.ts). */
+export function phraseToolOn(): boolean {
+    return tool;
+}
+
+/** The phrase the selection is or is a part of (`select`): its parts' letters show, the one before loses them. */
+export function showSelectedPhrase(phrase: number | undefined): void {
+    const now = phrase ?? null;
+    if (now !== selected) {
+        selected = now;
+        placePhrases();
+    }
+}
+
+/** «Разделить здесь» offered at `tick`: the part's boundary it would set, dashed; null takes the line away. */
+export function phraseSplit({ tick }: Parameters<PageCommands["phraseSplit"]>[0]): boolean {
+    split = tick ?? null;
+    placePhrases();
+    return document.querySelector("body > .phrase-split") !== null;
 }
 
 /**
- * Draws the marks again where their starts are now, on the pages and on the card in focus, and once more when the fonts
- * they are set in have loaded: a font starts loading when a mark first uses it, and the marks' widths place them.
+ * Draws the signs again where the phrases are now, and once more when the fonts they are set in have loaded: a font
+ * starts loading when a sign first uses it, and the signs' widths place them. That drawing waits for no fonts again.
  */
 export function placePhrases(): void {
-    drawOn(pageSurface);
-    if (cardSurface !== null) {
-        drawOn(cardSurface);
-    }
-    drawAgainWithFonts();
-}
-
-/**
- * Once the fonts the marks are set in have loaded, all of them drawn again: their widths place them. That drawing waits
- * for no fonts again, so a `ready` WebKit has already resolved while the fonts still say "loading" (the card's engraving
- * in focus) draws them once more, never round and round without end.
- */
-function drawAgainWithFonts(): void {
+    draw();
     if (document.fonts.status === "loading" && !awaitingFonts) {
         awaitingFonts = true;
         void document.fonts.ready.then(() => {
-            placePhrases();
+            draw();
             awaitingFonts = false;
         });
     }
 }
 
-/**
- * The card in focus laid out with its bars (page-card.ts `layoutCard`): the same marks over them, the page's left as they
- * are; null (out of focus) takes the card's away.
- */
-export function placeCardPhrases(surface: PhraseSurface | null): void {
-    if (surface === null && cardSurface !== null) {
-        clear(cardSurface);
-    }
-    cardSurface = surface;
-    if (surface !== null) {
-        drawOn(surface);
-        drawAgainWithFonts();
-    }
+function sizes(): SignSizes {
+    const measure = (name: string): number => Number.parseFloat(token(name)) || 0;
+    return {
+        numberRight: measure("polka-measure-phrase-number-right"), numberAbove: measure("polka-measure-phrase-number-above"),
+        commaLeft: measure("polka-measure-phrase-comma-left"), commaAbove: measure("polka-measure-phrase-comma-above"),
+        partLeft: measure("polka-measure-phrase-part-left"), partAbove: measure("polka-measure-phrase-part-above"),
+        gap: measure("polka-space-sm"), target: measure("h-touch"),
+    };
 }
 
-function clear(surface: PhraseSurface): void {
-    for (const old of surface.root.querySelectorAll(":scope > .phrase-mark, :scope > .phrase-ink")) {
+function onsetOf(id: string): number | undefined {
+    return state.timeline?.onsetOf(id);
+}
+
+/** Where the notes that start at `tick` in `bar` begin across: their heads' left, else where that moment is in the bar. */
+function noteLeft(geometry: ScoreGeometry, bar: ScoreBar, tick: number): number {
+    const index = geometry.bars.indexOf(bar);
+    const heads = geometry.notes.filter((note) => note.bar === index && onsetOf(note.id) === tick).map((note) => note.left);
+    return heads.length > 0 ? Math.min(...heads) : geometry.playhead(tick, onsetOf)?.x ?? bar.left;
+}
+
+function anchorIn(bar: ScoreBar, x: number): SignAnchor & { bar: ScoreBar } {
+    return { system: bar.system, x, staffTop: bar.staves[0]?.top ?? bar.top, limit: bar.right, bar };
+}
+
+/** Where something starts at `tick`: at its bar's left barline, or at its note inside the bar; null off the pages. */
+function startAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & { bar: ScoreBar }) | null {
+    const bar = geometry.barAt(tick);
+    return bar === undefined ? null : anchorIn(bar, tick <= bar.tick ? bar.left : noteLeft(geometry, bar, tick));
+}
+
+/** Where something ends at `tick`, in the bar it closes: at that bar's right barline, or at the note inside it. */
+function endAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & { bar: ScoreBar }) | null {
+    const bar = geometry.barAt(tick - 1);
+    return bar === undefined ? null : anchorIn(bar, tick >= bar.end ? bar.right : noteLeft(geometry, bar, tick));
+}
+
+/** The boxes of what is printed on a bar's system, in the document's pixels, read once for each system drawn on. */
+function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
+    let boxes = seen.get(bar.system);
+    if (boxes === undefined) {
+        const system = document.querySelector(`#pages [id="${CSS.escape(bar.id)}"]`)?.closest("g.system");
+        boxes = [...(system?.querySelectorAll(PRINTED) ?? [])].map((element) => element.getBoundingClientRect())
+            .filter((box) => box.width > 0 || box.height > 0)
+            .map((box) => ({ left: box.left + window.scrollX, top: box.top + window.scrollY, right: box.right + window.scrollX, bottom: box.bottom + window.scrollY }));
+        seen.set(bar.system, boxes);
+    }
+    return boxes;
+}
+
+function clear(): void {
+    for (const old of document.querySelectorAll(DRAWN)) {
         old.remove();
     }
 }
 
-/** The marks over the bars of one surface, each start that falls on them. */
-function drawOn(surface: PhraseSurface): void {
-    clear(surface);
-    const geometry = surface.geometry;
+/** A sign's part on the page, not read out: `kind` is its class beside `phrase-sign`. */
+function sign(kind: string, content: string, left = 0, top = 0): HTMLElement {
+    const element = document.createElement("span");
+    element.className = `phrase-sign ${kind}`;
+    element.setAttribute("aria-hidden", "true");
+    if (kind === "comma") {
+        element.innerHTML = content;
+    } else {
+        element.textContent = content;
+    }
+    document.body.append(element);
+    moveTo(element, left, top);
+    return element;
+}
+
+function moveTo(element: HTMLElement, left: number, top: number): void {
+    element.style.left = `${left}px`;
+    element.style.top = `${top}px`;
+}
+
+function button(kind: string, box: Rect, label: string): HTMLButtonElement {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = kind;
+    element.setAttribute("aria-label", label);
+    moveTo(element, box.left, box.top);
+    element.style.width = `${box.right - box.left}px`;
+    element.style.height = `${box.bottom - box.top}px`;
+    document.body.append(element);
+    return element;
+}
+
+/** A sign's touch target: where it is, what a screen reader says of it, and the phrase and part it selects. */
+interface Target {
+    rect: Rect;
+    system: number;
+    label: string;
+    phrase: number;
+    part?: number;
+}
+
+/** Every sign over the pages, and with the tool the boundaries' lines; the targets last, shared where they are close. */
+function draw(): void {
+    clear();
+    const geometry = state.geometry;
     if (geometry === null) {
         return;
     }
-    const drawn = markStarts(phrases, sections, surface.taps === "motifs").flatMap((start) => {
-        const tick = start.tick - surface.offset;
-        const bar = tick < surface.end ? geometry.barAt(tick) : undefined;
-        if (bar === undefined) {
-            return [];
+    const measures = sizes();
+    const printed = new Map<number, Rect[]>();
+    const targets: Target[] = [];
+    for (const phrase of phrases) {
+        const parts = phrase.number === selected ? phrase.parts ?? [] : [];
+        drawNumber(geometry, phrase, parts[0], measures, printed, targets);
+        drawLetters(geometry, phrase, parts.slice(1), measures, printed, targets);
+        drawEnds(geometry, phrase, measures);
+    }
+    if (tool) {
+        drawBoundaries(geometry, measures);
+    } else {
+        drawTargets(targets);
+    }
+    drawSplit(geometry, measures);
+}
+
+/** A phrase's breath comma at its end, and a short stroke at each boundary of its parts. */
+function drawEnds(geometry: ScoreGeometry, phrase: PagePhraseMark, measures: SignSizes): void {
+    const end = endAnchor(geometry, phrase.end);
+    if (end !== null) {
+        sign("comma", COMMA, end.x - measures.commaLeft, end.staffTop - measures.commaAbove);
+    }
+    for (const part of (phrase.parts ?? []).slice(1)) {
+        const cut = endAnchor(geometry, part.tick);
+        if (cut !== null) {
+            sign("part", "", cut.x - measures.partLeft, cut.staffTop - measures.partAbove);
         }
-        const index = geometry.bars.indexOf(bar);
-        const heads = geometry.notes.filter((note) => note.bar === index && surface.onsetOf(note.id) === tick).map((note) => note.left);
-        const noteLeft = heads.length > 0 ? Math.min(...heads) : geometry.playhead(tick, surface.onsetOf)?.x ?? bar.left;
-        return [{ start, bar, noteLeft, ink: inkOf(start, surface.root) }];
-    });
-    const spots: MarkSpot[] = drawn.map(({ start, bar, noteLeft, ink }) => ({
-        system: bar.system, noteLeft, staffTop: bar.staves[0]?.top ?? bar.top,
-        comma: ink.comma?.offsetWidth ?? 0, letter: ink.letter?.offsetWidth ?? 0, number: ink.number?.offsetWidth ?? 0,
-        tap: tapOf(start, surface),
-    }));
-    const height = Math.max(0, ...drawn.map(({ ink }) => (ink.number ?? ink.letter)?.offsetHeight ?? 0));
-    const printed = printedOn(drawn.map(({ bar }) => bar), surface);
-    const sizes = { gap: Number.parseFloat(token("s-1")) || 0, height, target: Number.parseFloat(token("h-touch")) || 0 };
-    placeMarks(spots, (system) => printed.get(system) ?? [], sizes).forEach((place, index) => {
-        const { start, ink } = drawn[index];
-        moveTo(ink.comma, place.comma, place.bottom - (ink.comma?.offsetHeight ?? 0));
-        moveTo(ink.letter, place.letter, place.top);
-        moveTo(ink.number, place.number, place.top);
-        targetsOf(start, place, surface.root);
-    });
-}
-
-/** What of a start's mark takes a tap on a surface: on the pages its letter and number, on the card a motif's comma. */
-function tapOf(start: MarkStart, surface: PhraseSurface): MarkSpot["tap"] {
-    if (surface.taps === "marks") {
-        return "parts";
-    }
-    return start.motif === undefined ? "none" : "comma";
-}
-
-/** The touch targets of a start's mark placed (`placeMarks` makes only those its surface taps), each naming what it marks. */
-function targetsOf(start: MarkStart, place: PlacedMark, root: HTMLElement): void {
-    if (start.motif !== undefined && place.commaTarget !== null) {
-        const button = target(place.commaTarget, start.motif.label, root);
-        button.dataset.motif = String(start.motif.number);
-        button.dataset.motifOf = String(start.motif.of);
-    }
-    if (start.section !== undefined && place.letterTarget !== null) {
-        target(place.letterTarget, start.section.label, root).dataset.section = start.section.id;
-    }
-    if (start.phrase !== undefined && place.numberTarget !== null) {
-        target(place.numberTarget, start.phrase.label, root).dataset.phrase = String(start.phrase.number);
     }
 }
 
-/** What a mark's drag reads: the phrases and their starts in time order, the beats and the caption's words. */
-export function phraseDragContext(): { phrases: readonly PagePhraseMark[]; starts: readonly number[]; places: readonly BarBeatPlace[]; caption: string } {
-    return { phrases, starts, places, caption };
-}
-
-/** The parts of a start's mark, on the page to be measured: the comma and the number for a phrase, the letter for a section. */
-function inkOf(start: MarkStart, root: HTMLElement): { comma?: HTMLElement; letter?: HTMLElement; number?: HTMLElement } {
-    const part = (kind: string): HTMLElement => {
-        const element = document.createElement("span");
-        element.className = `phrase-ink ${kind}`;
-        element.setAttribute("aria-hidden", "true");
-        if (start.phrase !== undefined) {
-            element.dataset.phrase = String(start.phrase.number);
-            element.classList.toggle("own", start.phrase.own === true);
-            element.classList.toggle("current", start.phrase.number === phrases[playingIndex]?.number);
+/** The numbers' and the letters' touch targets, close ones sharing the room between them. */
+function drawTargets(targets: Target[]): void {
+    splitTargets(targets);
+    for (const target of targets) {
+        const element = button("phrase-mark", target.rect, target.label);
+        element.dataset.phrase = String(target.phrase);
+        if (target.part !== undefined) {
+            element.dataset.part = String(target.part);
         }
-        root.append(element);
-        return element;
-    };
-    const ink: { comma?: HTMLElement; letter?: HTMLElement; number?: HTMLElement } = {};
-    const comma = commaOf(start);
-    if (comma !== null) {
-        ink.comma = part(comma);
-        ink.comma.innerHTML = `<svg viewBox="-1.2 -1.2 2.4 4.6" aria-hidden="true"><path d="${COMMA}"/></svg>`;
-    }
-    if (start.section !== undefined) {
-        ink.letter = part("letter");
-        ink.letter.textContent = start.section.letter;
-    }
-    if (start.phrase !== undefined) {
-        ink.number = part("number");
-        ink.number.textContent = String(start.phrase.number);
-        ink.number.classList.toggle("selected", start.phrase.number === selected);
-        ink.number.classList.toggle("worked", start.phrase.worked === true);
-    }
-    return ink;
-}
-
-/** The boxes of what is printed on the systems of these bars, in the surface's pixels, by system. */
-function printedOn(bars: readonly { id: string; system: number }[], surface: PhraseSurface): Map<number, Rect[]> {
-    const bySystem = new Map<number, Rect[]>();
-    for (const bar of bars) {
-        if (bySystem.has(bar.system)) {
-            continue;
-        }
-        const boxes = [...(surface.system(bar.id)?.querySelectorAll(PRINTED) ?? [])].map((element) => element.getBoundingClientRect())
-            .filter((box) => box.width > 0 || box.height > 0)
-            .map(surface.local);
-        bySystem.set(bar.system, boxes);
-    }
-    return bySystem;
-}
-
-function moveTo(element: HTMLElement | undefined, left: number | null, top: number): void {
-    if (element !== undefined && left !== null) {
-        element.style.left = `${left}px`;
-        element.style.top = `${top}px`;
     }
 }
 
-/** A mark's touch target over its letter, number or a motif's comma on a surface, what a screen reader says of it. */
-function target(box: Rect, label: string, root: HTMLElement): HTMLButtonElement {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "phrase-mark";
-    button.setAttribute("aria-label", label);
-    button.style.left = `${box.left}px`;
-    button.style.top = `${box.top}px`;
-    button.style.width = `${box.right - box.left}px`;
-    button.style.height = `${box.bottom - box.top}px`;
-    root.append(button);
-    return button;
-}
-
-/** The phrase the selection is (`select`): its number turns cobalt, the one before goes back; none for no phrase. */
-export function showSelectedPhrase(phrase: number | undefined): void {
-    selected = phrase ?? null;
-    for (const number of document.querySelectorAll<HTMLElement>(NUMBERS)) {
-        number.classList.toggle("selected", Number(number.dataset.phrase) === selected);
-    }
-}
-
-/**
- * Where the player is (`playing`): while the piece plays, the marks of the phrase at `tick` are the current ones, in full
- * ink, and the rest are dimmed; stopped, all are as before.
- */
-export function showPhrasePlaying(tick: number, playing: boolean): void {
-    const index = playing ? phraseAt(starts, tick) : -1;
-    document.body.toggleAttribute("data-phrases-playing", playing && starts.length > 0);
-    if (index === playingIndex) {
+/** A phrase's number with its name, and on the chosen phrase its first part's letter (`first`) right after the number. */
+function drawNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: PagePhrasePart | undefined, measures: SignSizes,
+    printed: Map<number, Rect[]>, targets: Target[]): void {
+    const start = startAnchor(geometry, phrase.tick);
+    if (start === null) {
         return;
     }
-    playingIndex = index;
-    const number = index >= 0 ? phrases[index].number : null;
-    for (const ink of document.querySelectorAll<HTMLElement>(INK)) {
-        ink.classList.toggle("current", ink.dataset.phrase !== undefined && Number(ink.dataset.phrase) === number);
+    const number = sign("number", String(phrase.number));
+    const letter = first === undefined ? null : sign("letter", first.letter);
+    const name = phrase.name ? sign("name", phrase.name) : null;
+    const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight };
+    const placed = placeSign(start, ink, printedOn(start.bar, printed), measures);
+    const middle = placed.top + ink.height / 2;
+    moveTo(number, placed.number, placed.top);
+    // The number's target takes its name too, as on the canvas.
+    const wide = letter === null ? placed.right - placed.number : ink.number;
+    targets.push({ rect: targetOver(placed.number, wide, middle, measures.target), system: start.system, label: phrase.label, phrase: phrase.number });
+    if (letter !== null && first !== undefined) {
+        const left = placed.letter ?? placed.number;
+        moveTo(letter, left, middle - letter.offsetHeight / 2);
+        targets.push({ rect: targetOver(left, ink.letter, middle, measures.target), system: start.system, label: first.label, phrase: phrase.number, part: first.index });
+    }
+    if (name !== null) {
+        moveTo(name, placed.name ?? placed.number, middle - name.offsetHeight / 2);
     }
 }
 
+/** On the chosen phrase, the letter of each part after the first where the part starts. */
+function drawLetters(geometry: ScoreGeometry, phrase: PagePhraseMark, parts: PagePhrasePart[], measures: SignSizes,
+    printed: Map<number, Rect[]>, targets: Target[]): void {
+    for (const part of parts) {
+        const at = startAnchor(geometry, part.tick);
+        if (at === null) {
+            continue;
+        }
+        const letter = sign("letter", part.letter);
+        const ink = { number: letter.offsetWidth, letter: 0, name: 0, height: letter.offsetHeight };
+        const placed = placeSign(at, ink, printedOn(at.bar, printed), measures);
+        moveTo(letter, placed.number, placed.top);
+        targets.push({ rect: targetOver(placed.number, ink.number, placed.top + ink.height / 2, measures.target), system: at.system, label: part.label, phrase: phrase.number, part: part.index });
+    }
+}
+
+/** The dashed line where «Разделить здесь» would set a part's boundary, down its system. */
+function drawSplit(geometry: ScoreGeometry, measures: SignSizes): void {
+    const at = split === null ? null : endAnchor(geometry, split);
+    if (at === null) {
+        return;
+    }
+    const line = document.createElement("div");
+    line.className = "phrase-split";
+    line.setAttribute("aria-hidden", "true");
+    moveTo(line, at.x - measures.partLeft, at.staffTop - measures.partAbove);
+    line.style.height = `${systemBottom(at.bar) - at.staffTop + measures.partAbove}px`;
+    document.body.append(line);
+}
+
+function systemBottom(bar: ScoreBar): number {
+    return bar.staves.length > 0 ? Math.max(...bar.staves.map((staff) => staff.bottom)) : bar.bottom;
+}
+
+// MARK: the pencil's boundary tool
+
+/** A boundary the tool shows: where it stands and whether it ends a phrase or divides one into parts. */
+interface Boundary {
+    at: number;
+    /** The boundaries of its kind it may move between, with the ends it cannot pass. */
+    around: number[];
+    /** Whether the piece goes on unmarked after it (the last phrase's end). */
+    last: boolean;
+}
+
+/** Every boundary: each phrase's end between the piece's start and its end, each part's between its phrase's ends. */
+function boundaries(geometry: ScoreGeometry): Boundary[] {
+    const pieceEnd = geometry.bars.at(-1)?.end ?? 0;
+    const ends = phrases.map((phrase) => phrase.end);
+    const found: Boundary[] = ends.map((at, index) => ({ at, around: [0, ...ends, pieceEnd + 1], last: index === ends.length - 1 }));
+    for (const phrase of phrases) {
+        const cuts = (phrase.parts ?? []).slice(1).map((part) => part.tick);
+        found.push(...cuts.map((at) => ({ at, around: [phrase.tick, ...cuts, phrase.end], last: false })));
+    }
+    return found;
+}
+
+/** Each boundary as a line down its system with a ring at its foot (canvas B-17), a touch target wide. */
+function drawBoundaries(geometry: ScoreGeometry, measures: SignSizes): void {
+    const ring = Number.parseFloat(token("polka-measure-phrase-boundary-ring")) || 0;
+    for (const boundary of boundaries(geometry)) {
+        const at = endAnchor(geometry, boundary.at);
+        if (at === null) {
+            continue;
+        }
+        const top = at.staffTop - measures.commaAbove;
+        const grip = button("phrase-boundary", { left: at.x - measures.target / 2, right: at.x + measures.target / 2, top, bottom: systemBottom(at.bar) + ring }, boundaryLabel);
+        grip.dataset.at = String(boundary.at);
+    }
+}
+
+/** The stop of the boundary tool nearest a point: a barline or a note's start of the bar there; undefined off the bars. */
+function stopAt(geometry: ScoreGeometry, x: number, y: number): number | undefined {
+    const bar = geometry.barNear(x, y);
+    return bar === undefined ? undefined : nearestStop(boundaryStops(bar, geometry.onsets(bar, onsetOf)), geometry.tickAt(bar, x, onsetOf));
+}
+
 /**
- * The top of the marks over a band's first run, in window pixels, for the selection menu to clear; null when none is there.
- * A mark stands on its system's top staff, at most two touch targets above it when printed things raise it; one further up
- * belongs to the system above.
+ * A tap while the boundary tool is on (page-taps.ts): on a boundary's line it takes that boundary away, on a bar it
+ * sets one at the nearest barline or note, or takes away the one there. False while the tool is off: the tap is the
+ * page's. With the tool on a tap never places the cursor or chooses a bar.
  */
-export function phraseMarksTop(band: { left: number; right: number; top: number }): number | null {
-    const reach = 2 * (Number.parseFloat(token("h-touch")) || 0);
-    let top: number | null = null;
-    for (const mark of document.querySelectorAll("body > .phrase-ink")) {
-        const box = mark.getBoundingClientRect();
-        if (box.width > 0 && box.right > band.left && box.left < band.right && box.top < band.top && band.top - box.bottom <= reach) {
-            top = Math.min(top ?? box.top, box.top);
+export function phraseToolTap(event: MouseEvent, target: Element | null, bar: ScoreBar | undefined): boolean {
+    if (!tool) {
+        return false;
+    }
+    if (swallowNextClick) {
+        swallowNextClick = false;
+        return true;
+    }
+    const geometry = state.geometry;
+    const grip = target?.closest<HTMLElement>("button.phrase-boundary");
+    if (grip) {
+        post({ phraseBoundary: { remove: Number(grip.dataset.at) } });
+    } else if (geometry !== null && bar !== undefined) {
+        const point = documentPoint(event);
+        const at = stopAt(geometry, point.x, point.y);
+        const asked = at === undefined ? null : boundaryTap(boundaries(geometry).map((boundary) => boundary.at), at);
+        if (asked !== null) {
+            post({ phraseBoundary: asked });
         }
     }
-    return top;
+    return true;
+}
+
+/** The boundary a pointer holds by its line: where the press came down, and where it would be let go now. */
+let drag: { pointer: number; boundary: Boundary; x: number; y: number; moving: boolean; to: number | null } | null = null;
+/** The click that ends a drag of a boundary is no tap on it. */
+let swallowNextClick = false;
+
+/** Listens for a boundary's line taken and dragged while the tool is on; once it moves, the page stays still under it. */
+export function listenPhraseTool(): void {
+    document.body.addEventListener("pointerdown", (event) => {
+        const grip = event.target instanceof Element ? event.target.closest<HTMLElement>("button.phrase-boundary") : null;
+        const geometry = state.geometry;
+        const boundary = grip === null || geometry === null ? undefined : boundaries(geometry).find((each) => String(each.at) === grip.dataset.at);
+        if (!tool || boundary === undefined || (event.pointerType === "mouse" && event.button !== 0)) {
+            return;
+        }
+        endDrag(false);
+        swallowNextClick = false;
+        drag = { pointer: event.pointerId, boundary, ...documentPoint(event), moving: false, to: null };
+    });
+    window.addEventListener("pointermove", (event) => {
+        if (drag?.pointer === event.pointerId) {
+            moveDrag(documentPoint(event));
+        }
+    });
+    window.addEventListener("pointerup", (event) => {
+        if (drag?.pointer === event.pointerId) {
+            endDrag(true);
+        }
+    });
+    window.addEventListener("pointercancel", (event) => {
+        if (drag?.pointer === event.pointerId) {
+            endDrag(false);
+        }
+    });
+}
+
+/** The boundary follows the pointer from stop to stop: a dashed line where it would stand, and the two phrases it would make. */
+function moveDrag(point: { x: number; y: number }): void {
+    const geometry = state.geometry;
+    if (drag === null || geometry === null) {
+        return;
+    }
+    if (!drag.moving && Math.hypot(point.x - drag.x, point.y - drag.y) <= HOLD_SLOP) {
+        return;
+    }
+    drag.moving = true;
+    clearDragMarks();
+    const { at, around, last } = drag.boundary;
+    drag.to = boundaryDrop(around, at, stopAt(geometry, point.x, point.y));
+    const where = drag.to === null ? null : endAnchor(geometry, drag.to);
+    if (drag.to === null || where === null) {
+        return;
+    }
+    const measures = sizes();
+    const line = document.createElement("div");
+    line.className = "phrase-split phrase-dragged";
+    moveTo(line, where.x, where.staffTop - measures.commaAbove);
+    line.style.height = `${systemBottom(where.bar) - where.staffTop + measures.commaAbove}px`;
+    const index = around.indexOf(at);
+    const words = boundaryCaption(bars, around[index - 1], drag.to, last ? drag.to : around[index + 1]);
+    const caption = document.createElement("div");
+    caption.className = "phrase-caption phrase-dragged";
+    caption.textContent = words;
+    caption.hidden = words === "";
+    document.body.append(line, caption);
+    moveTo(caption, point.x - caption.offsetWidth / 2, point.y - measures.target - caption.offsetHeight);
+}
+
+/** The drag ends: let go (`dropped`) where the boundary may stand, Swift moves it there; else everything stays. */
+function endDrag(dropped: boolean): void {
+    if (drag === null) {
+        return;
+    }
+    const { boundary, moving, to } = drag;
+    drag = null;
+    clearDragMarks();
+    swallowNextClick = dropped && moving;
+    if (dropped && moving && to !== null) {
+        post({ phraseMoved: { from: boundary.at, to } });
+    }
+}
+
+function clearDragMarks(): void {
+    for (const old of document.querySelectorAll("body > .phrase-dragged")) {
+        old.remove();
+    }
 }

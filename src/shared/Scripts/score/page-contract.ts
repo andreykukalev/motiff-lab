@@ -6,7 +6,7 @@
 import type { DragMessage } from "../playback/playhead-drag.js";
 import type { ChordLegend } from "./chord-legend.js";
 import type { CardOssia } from "./phrase-card.js";
-import type { BarBeatPlace } from "./phrase-drag.js";
+import type { BoundaryTap, NumberedBar } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
 import type { Grip } from "./playheads.js";
@@ -67,7 +67,7 @@ export interface InputRules {
 
 /**
  * The selection Swift shows: its span, what a screen reader says for each handle, its hand, the notes picked, and the
- * phrase it is exactly (its selectable span), whose number is cobalt (the phrases spec, decision 1).
+ * own phrase it is or is a part of, whose parts' letters show (kit «Полка», «Части фразы»).
  */
 export interface PageSelection extends ScoreSelection {
     picked?: string[];
@@ -138,32 +138,23 @@ export interface PageMarker {
 }
 
 /**
- * A phrase's mark at its start (the phrases spec, v1.2): its number, its start note's onset, the player's own (amber) or
- * found, what a screen reader says, and for a found start the player moved, where it was found (its faint ghost).
+ * One of the musician's own phrases on the sheet (kit «Полка», «Знак своей фразы»): its number, where it starts and
+ * ends (ticks), its name, what a screen reader says of its number, and its parts when it is divided.
  */
 export interface PagePhraseMark {
     number: number;
     tick: number;
-    own?: boolean;
+    end: number;
+    name?: string;
     label: string;
-    found?: number;
-    /** Whether the player worked in its bars (the path memory, v1.16): a quiet dot at its number, never in concert mode. */
-    worked?: boolean;
-    /** Its motifs (decision 2), in time order: each one's start onset and what a screen reader says; drawn only in focus. */
-    motifs?: PageMotifMark[];
+    parts?: PagePhrasePart[];
 }
 
-/** A motif of a phrase, a small comma on the card in focus that a tap selects: its start's onset and its label. */
-export interface PageMotifMark {
-    tick: number;
-    label: string;
-}
-
-/** A section of the form where it starts: its id (what a tap on its letter posts), its boxed letter and what a screen reader says. */
-export interface PageSectionMark {
-    id: string;
-    tick: number;
+/** A part of a phrase: its place in the phrase (from 0), its letter, where it starts and what a screen reader says. */
+export interface PagePhrasePart {
+    index: number;
     letter: string;
+    tick: number;
     label: string;
 }
 
@@ -229,7 +220,13 @@ export interface PageCommands {
     reveal(shown: { start: number }): boolean;
     notes(given: { notes?: PageNote[]; highlights?: PageHighlight[] }): number;
     checks(given: { flags?: PageCheck[] }): number;
-    phraseMarks(given: { phrases?: PagePhraseMark[]; sections?: PageSectionMark[]; places?: BarBeatPlace[]; caption?: string }): number;
+    /**
+     * The musician's phrases drawn as pencil signs; with `tool` the pencil's boundary tool is on, `bars` (each bar's
+     * start with its printed number) and `boundary` (a boundary's label) are its words (page-phrases.ts).
+     */
+    phraseMarks(given: { phrases?: PagePhraseMark[]; tool?: boolean; bars?: NumberedBar[]; boundary?: string }): number;
+    /** Where «Разделить здесь» would set a part's boundary, dashed; no tick takes the line away. */
+    phraseSplit(given: { tick?: number | null }): boolean;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
     layers(given: { hidden?: string[]; slate?: boolean }): string[];
     playing(position: { tick: number; playing: boolean; follow?: boolean; auto?: boolean }): number | null;
@@ -283,14 +280,12 @@ export interface PageEvents {
     performanceBar: number;
     /** A phrase's number tapped: the phrase's number. */
     phraseMark: number;
-    /** A section's letter tapped: the section's id. */
-    sectionMark: string;
-    /** A phrase's number held still and let go: the phrase's number, with where it is (`MarkerTap`), for its menu. */
-    phraseHeld: number;
-    /** A phrase's mark dragged and let go on a note: the tick its phrase starts at and the onset of that note. */
+    /** A part's letter tapped: its phrase's number and the part's place in it, from 0. */
+    partMark: { phrase: number; part: number };
+    /** A tap of the pencil's boundary tool: a boundary to set at a tick, or the one there to take away. */
+    phraseBoundary: BoundaryTap;
+    /** A boundary dragged with the pencil's tool and let go: the tick it stood at and the tick it goes to. */
     phraseMoved: { from: number; to: number };
-    /** A motif's comma tapped on the card in focus: its phrase's number and the motif's place in it, from 1. */
-    motifMark: { phrase: number; motif: number };
     place: TickRange;
     heads: Grip[];
     drag: DragMessage;
@@ -304,7 +299,7 @@ export interface PageEvents {
     chordName: number;
     /** A digit of the fingering tapped, or a notehead while the page takes them (v1.10): the note's id, with where it is (`MarkPlace`). */
     finger: string;
-    /** The mark whose card Swift shows (a `performanceBar`, `phraseHeld`, `tabNote` or `chordName`) moved: where it is now, in the web view's points (r-1). */
+    /** The mark whose card Swift shows (a `performanceBar`, `tabNote` or `chordName`) moved: where it is now, in the web view's points (r-1). */
     markMoved: MarkPlace;
     /** That mark has left the visible part of the page (playback turned the page): its card closes (v1.4 a-1). */
     markAway: true;
@@ -328,7 +323,7 @@ export interface MarkerTap extends MarkPlace {
 
 /** A message the page posts: one kind with what it carries; a mark whose card opens at it with where the mark is. */
 export type PageMessage = {
-    [Kind in keyof PageEvents]: { [Key in Kind]: PageEvents[Kind] } & (Kind extends "performanceBar" | "phraseHeld" | "tabNote" | "chordName" | "finger" ? MarkerTap : unknown);
+    [Kind in keyof PageEvents]: { [Key in Kind]: PageEvents[Kind] } & (Kind extends "performanceBar" | "tabNote" | "chordName" | "finger" ? MarkerTap : unknown);
 }[keyof PageEvents];
 
 declare global {

@@ -29,8 +29,8 @@ struct PolkaStripPages {
     let hasNext: Bool
 }
 
-/// The open strip's one action (kit rules: «не больше одного действия»): the kit's capsule (`size.cue`), with what
-/// VoiceOver and a pointer are told beside its words.
+/// The open strip's way back to the cursor (canvas F-03): the kit's capsule (`size.cue`) in the line's place, with
+/// what VoiceOver and a pointer are told beside its words.
 struct PolkaStripCue {
     let title: String
     let spoken: String
@@ -38,10 +38,39 @@ struct PolkaStripCue {
     let perform: () -> Void
 }
 
+/// An action of the open strip's right slot (kit rules, «Знак своей фразы» and «Части фразы»; canvas F-01, F-08,
+/// F-11): «Выбрать фразу 2», «Разделить здесь» with what it makes under its name, «Продолжить с фразы 4» with «С
+/// начала» beside it. A button a touch target high, its sign of 20 before its words.
+struct PolkaStripAction {
+    enum Look {
+        /// `paper` in a `control-border` frame.
+        case outline
+        /// The one the strip opened for: `brass` in an `edge` frame.
+        case main
+        /// Words alone, beside the main one.
+        case quiet
+    }
+
+    enum Symbol {
+        case icon(PolkaIconName)
+        case sign(PolkaSignName)
+    }
+
+    let title: String
+    /// What it makes, under its name («станет 5а 20–21 и 5б 22–23»).
+    var detail: String?
+    /// What VoiceOver says where that is more than the words («Выбрать фразу 2, такты 5–8»).
+    var spoken: String?
+    var symbol: Symbol?
+    var look = Look.outline
+    let perform: () -> Void
+}
+
 /// The whole-piece strip of a piece screen (kit rules, «Лист на пюпитре» and «Весь холст в виде «Лист на пюпитре»»;
 /// canvas PS-01…PS-03, R-01, P-01; brief 6.8.4 item 13), the notes' and the recording's alike: thin at rest,
 /// `strip-rest` high, with no words and no buttons, only its `track`; a touch opens it upward to `strip`: the same
-/// track with its marks larger, over it one line, the pages in view and at most one action. It closes by a touch beside
+/// track with its marks larger, over it one line (or the way back to the cursor in its place), the pages in view and
+/// the actions of its right slot. It closes by a touch beside
 /// it (watched without being taken, so that touch still acts: the notes scroll, Play plays) or the kit's time without a
 /// touch (PolkaStripModel). The frame lays it over the content's foot (PolkaPieceFrame), so the content keeps its size.
 /// For VoiceOver the thin strip is one element that opens it; open, its line, its buttons and its track, which closes
@@ -57,6 +86,7 @@ struct PolkaStrip<Track: View>: View {
     let line: PolkaStripLine
     var pages: PolkaStripPages?
     var cue: PolkaStripCue?
+    var actions: [PolkaStripAction] = []
     /// VoiceOver's step along the piece: a screen later or earlier.
     var step: ((_ later: Bool) -> Void)?
     @ViewBuilder let track: (_ open: Bool) -> Track
@@ -117,20 +147,51 @@ struct PolkaStrip<Track: View>: View {
 
     // MARK: - The line over the track
 
-    /// The line at the left, the pages and the one action at the right, a touch target high.
+    /// The line at the left, or the way back to the cursor in its place (canvas F-03); the pages and the actions at the
+    /// right, a touch target high.
     private var row: some View {
         HStack(spacing: PolkaSpace.md) {
-            ViewThatFits(in: .horizontal) {
-                words(line)
-                words(PolkaStripLine(name: nil, place: nil, cursor: line.cursor ?? line.place))
+            if let cue {
+                capsule(cue)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    words(line)
+                    words(PolkaStripLine(name: nil, place: nil, cursor: line.cursor ?? line.place))
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(line.spoken)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(line.spoken)
             Spacer(minLength: 0)
             if let pages { turner(pages) }
-            if let cue { capsule(cue) }
+            ForEach(actions.indices, id: \.self) { button(actions[$0]) }
         }
         .frame(minHeight: PolkaSize.touchMin)
+    }
+
+    /// An action of the right slot: its sign and its words, never cut (the line beside it gives way).
+    private func button(_ action: PolkaStripAction) -> some View {
+        Button(action: action.perform) {
+            HStack(spacing: PolkaSpace.sm) {
+                switch action.symbol {
+                case .icon(let name)?: PolkaIcon(name, size: PolkaMeasure.stripActionIcon)
+                case .sign(let name)?: PolkaSign(name, size: CGSize(width: PolkaMeasure.stripActionIcon, height: PolkaMeasure.stripActionIcon))
+                case nil: EmptyView()
+                }
+                VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
+                    Text(action.title).polkaText(PolkaType.label).lineLimit(1)
+                    if let detail = action.detail {
+                        Text(detail).polkaText(PolkaType.shelfSub).monospacedDigit().lineLimit(1)
+                    }
+                }
+            }
+            .padding(.horizontal, PolkaSpace.md)
+            .frame(minHeight: PolkaSize.touchMin)
+        }
+        .buttonStyle(PolkaStripActionStyle(look: action.look))
+        .fixedSize()
+        .accessibilityLabel(action.spoken ?? action.title)
+        .accessibilityValue(action.detail ?? "")
+        .help(action.spoken ?? action.title)
     }
 
     private func words(_ line: PolkaStripLine) -> some View {
@@ -189,6 +250,41 @@ struct PolkaStrip<Track: View>: View {
         .accessibilityLabel(cue.spoken)
         .accessibilityHint(cue.hint)
         .help(cue.hint.isEmpty ? cue.spoken : cue.hint)
+    }
+}
+
+/// An action of the strip's right slot in each state: `paper` in a `control-border` frame, `brass` in an `edge` frame
+/// for the one the strip opened for, words alone for the quiet one beside it; pressed, `surface-2` (the main one keeps
+/// its `brass`, its frame says the press).
+struct PolkaStripActionStyle: ButtonStyle {
+    let look: PolkaStripAction.Look
+
+    func makeBody(configuration: Configuration) -> some View {
+        PolkaStateReader(pressed: configuration.isPressed) { state in
+            let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+            configuration.label
+                .foregroundStyle(state.enabled ? (look == .main ? PolkaColor.onBrass : PolkaColor.ink) : PolkaColor.nodata)
+                .background(fill(state), in: shape)
+                .overlay { shape.strokeBorder(border(state), lineWidth: look == .main ? PolkaMeasure.stripActionMainBorder : PolkaMeasure.controlBorderWidth) }
+                .contentShape(shape)
+                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+        }
+    }
+
+    private func fill(_ state: PolkaControlState) -> Color {
+        switch look {
+        case .main: PolkaColor.brass
+        case .outline: state.pressed ? PolkaColor.surface2 : PolkaColor.paper
+        case .quiet: state.pressed ? PolkaColor.surface2 : Color.clear
+        }
+    }
+
+    private func border(_ state: PolkaControlState) -> Color {
+        switch look {
+        case .main: state.pressed ? PolkaColor.ink : PolkaColor.edge
+        case .outline: PolkaColor.controlBorder
+        case .quiet: Color.clear
+        }
     }
 }
 

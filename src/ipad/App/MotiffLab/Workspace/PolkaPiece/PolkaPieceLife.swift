@@ -13,9 +13,10 @@ extension PolkaPieceSession {
         await player.load(piece: piece.id, key: piece.own?.id)
         applyModel()
         await resume()
-        // The piece opened: with own phrases the strip is open, for «Продолжить с фразы N» and «С начала», which the
-        // phrases' stage puts there (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12).
-        if !ownPhrases.isEmpty { strip.take(.pieceOpened) }
+        // The piece opened: with a phrase stopped at the strip is open, for «Продолжить с фразы N» and «С начала»
+        // (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12; E-phrase-open-2: with nothing to go on from it stays thin).
+        if score.selectionModel.phrases?.rememberedPlace != nil { strip.take(.pieceOpened) }
+        remembersPlaces = true
     }
 
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
@@ -39,7 +40,10 @@ extension PolkaPieceSession {
     /// (`ScoreController.covered`, written here alone); shown again, the page takes the keys back and nothing sounds
     /// by itself.
     func coverNotes(_ covered: Bool) {
-        if covered { stopSound() }
+        if covered {
+            stopSound()
+            score.phraseTool = false
+        }
         score.covered = covered
     }
 

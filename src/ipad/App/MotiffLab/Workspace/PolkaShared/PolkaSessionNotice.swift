@@ -14,6 +14,8 @@ struct PolkaSessionNotice: Equatable {
     /// The place the way back takes back, as Play takes it: once the place is another (an edge or a handle moved, another
     /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).
     var made: Range<Double>?
+    /// The notice tells an edit of the musician's phrases: its way back is «Отменить», the phrases' own Undo.
+    var undoesPhrases = false
     var id = UUID()
 }
 

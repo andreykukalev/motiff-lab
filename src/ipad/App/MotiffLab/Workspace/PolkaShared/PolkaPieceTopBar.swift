@@ -3,8 +3,8 @@ import SwiftUI
 /// The piece screen's top bar (kit rules, «Лист на пюпитре»: «назад (значок), название, «ещё»»; canvas PS-01, P-01,
 /// R-01; `topbar` high): the way back as an icon, named for VoiceOver and a pointer; the piece's title in `title-page`
 /// in the middle of the room between the back button and the controls, on `paper` over a `hair` line; and the controls
-/// at its end (`trailing`: «Ещё», on a recording of a piece with notes the source before it; the pencil comes with the
-/// phrases' stage). Nothing else of the piece stands here: its composer, key, metre and tempo are in «Сведения о
+/// at its end (`trailing`: «Ещё», on the notes the pencil before it, on a recording of a piece with notes the source).
+/// While the pencil's lens is on, its capsule stands in the title's place (`titleHidden`; the screen lays it over). Nothing else of the piece stands here: its composer, key, metre and tempo are in «Сведения о
 /// пьесе» (Andrei's answer 7 of 21.12). A title longer than its room is cut, the title alone and never a control's
 /// name, whole for VoiceOver and a pointer (E-pupitr-top-1). A recording's screen says so before the title (`badge`,
 /// «Запись» in `paper` on an `ink` plate, as the kit's current letter of the index, so the dark theme turns it light on
@@ -12,6 +12,8 @@ import SwiftUI
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     var badge: String?
+    /// The title gives its place to what the screen lays over the bar's middle (the pencil's capsule).
+    var titleHidden = false
     let back: PolkaAction
     @ViewBuilder let trailing: Trailing
 
@@ -38,6 +40,8 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             .help(title)
+            .opacity(titleHidden ? 0 : 1)
+            .accessibilityHidden(titleHidden)
             trailing
         }
         .foregroundStyle(PolkaColor.ink)

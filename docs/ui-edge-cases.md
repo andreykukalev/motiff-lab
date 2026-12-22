@@ -2578,3 +2578,22 @@ Format: id · the case · what the app does · source · tests.
   read-only line as the library's card does («≈» for a key the app assumed, said «предположительно»); nothing is
   shown for a piece without notes or before its card is read · Andrei's answer 7 of 21.12 ·
   `PolkaLibraryRulesTests.testTheDetailsSayTheKeyMetreAndTempoAsTheCardDoes`, `PolkaPieceUITests.details`
+
+## Phrases on the sheet
+
+- `E-phrase-cue-1` · The cursor stands in a phrase that is not the place, or the place is a part of another phrase ·
+  the open strip offers «Выбрать фразу N» for the cursor's phrase; nothing when that phrase is already the place ·
+  kit «Знак своей фразы», canvas F-03 · `PolkaPhraseCueTests`
+- `E-phrase-cue-2` · The place is a whole phrase and the cursor is inside it · in the first bar of one of its parts
+  the strip offers «Выбрать часть 3б»; elsewhere past the phrase's start «Разделить здесь» with what the two parts
+  become; at the phrase's very start nothing; when the place is a part, nothing (canvas F-10) · kit «Части фразы»,
+  canvas F-08, F-10, F-11 · `PolkaPhraseCueTests`
+- `E-phrase-cue-3` · The sound plays, so the cursor moves · «Разделить здесь» is not offered until it stops: a
+  boundary is never set at a moving point · follows the kit's rule that a boundary is set by the musician ·
+  `PolkaPieceSession.phraseCue`
+- `E-phrase-open-1` · «С начала» beside «Продолжить с фразы N» · no place, the cursor and the notes at the piece's
+  start, the strip closes; the remembered phrase stays until another phrase or part becomes the place · Andrei's
+  answer 6 of 21.12 · `PolkaPieceSession.fromStart`
+- `E-phrase-open-2` · A piece opens with no remembered phrase, or with no phrases · the strip does not open by itself
+  and offers nothing; open, a piece without phrases says «фраз ещё нет» · brief, the strip ·
+  `PolkaPhraseCueTests`

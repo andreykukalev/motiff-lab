@@ -1,14 +1,18 @@
 # Code map: iPad `Workspace/`, the score's controller
 
-- `ScorePhraseMarks.swift` (v1.2 i-2; the musician's own phrases since 0043): `ScoreController`'s part of the phrases' marks: `phraseMarks`
-  (what the page's `phraseMarks` draws, with the labels VoiceOver reads, and "worked", a quiet dot where a place of the
-  path memory meets the phrase, read through `workedPlaces`, v1.16; none on a view only shown,
-  `OpenPiece.shownOnly`: a draft's view, other Notes), `pickPhrase` and `pickSection` (a tap on a number
-  or a letter: the phrase's or the section's selectable span as a new selection, a replace with «Вернуть»).
-- `ScorePhraseEdits.swift`: the musician's phrases edited through `SelectionModel` (`phrases.edit`): a mark dragged
-  (`movePhrase`), `startPhrase` («Начать фразу здесь»), `removeBoundary`, `selectPhrase`, `selectWholePhrase` («Вся
-  фраза»), `stepPhraseEdit` (Undo and Redo of an edit), `drawPhraseMarks`, `setBarBeats` (the drag's caption). The signs,
-  the strip and the pencil that call them come with the phrases' stage of «Полка» (PR 5); until then only the tests do.
+- `PhrasePlace.swift`: `PhrasePlace`, the musician's phrase or one of its parts as a place: its ticks, number («3б»),
+  name, bars, the block's title («Фраза 2 · тема», «Часть 3б») and what VoiceOver says; `PiecePhrases.place(selected:)`
+  (a selection that is exactly a phrase or a part), `place(phrase:part:)`, `place(at:)`, `rememberedPlace`.
+- `ScorePhraseMarks.swift` (the musician's own phrases, 0043): `ScoreController`'s part of the phrases' signs:
+  `phraseMarks` (what the page's `phraseMarks` draws: each phrase's number, ticks, name, parts and the label VoiceOver
+  reads; with `phraseTool` the bars' starts and the boundary's words; none on a view only shown, `OpenPiece.shownOnly`),
+  `pickPhrase`, `pickPart` and `pick(_:)` (a tap on a number or a letter: the phrase or the part as the place, a replace
+  with «Вернуть»).
+- `ScorePhraseEdits.swift`: the musician's phrases edited through `SelectionModel` (`phrases.edit`):
+  `PhraseBoundaryEdit` (the tool's set, remove and move as requests), `editBoundary` (tells `boundaryEdited` what was
+  before), `startPhrase`, `selectWholePhrase`, `editPhrases` and `stepPhraseEdit` (Undo and Redo of an edit, both say
+  whether they did it), `drawPhraseMarks`, `showPhraseSplit(at:)`, `setBarBeats`. `phraseTool` on `ScoreController` is
+  the one owner of whether the boundary tool is on.
 - `ScorePractice.swift` (v1.2 i-4): `playSelection`, the selection just made played looped (Цикл on) or once, which
   `loopPlace` and the assistant's practice action use; `practiseSuggestion` (the chip of `practice.suggest`: bars, tempo, hand).
 - `ScoreColouring.swift` (v0.10 d-5, finding 31): `ScoreController`'s part of the pen's colour bars (`PenScore`'s

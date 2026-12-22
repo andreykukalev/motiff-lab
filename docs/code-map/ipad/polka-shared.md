@@ -30,7 +30,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   corner, past `inset`, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays over the notes' foot
   (`PolkaPieceNotices`) and the recording's over its wave. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaSessionNotice.swift`: `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
-  the way back and its name, the cursor and the place it takes back; `PolkaPieceSession` and `PolkaRecordingSession`
+  the way back and its name, the cursor and the place it takes back, or `undoesPhrases` for an edit of the phrases
+  whose «Отменить» is the phrases' Undo; `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one, `PolkaPieceTold` draws it, and `announce(thenExpireOver:)` tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`).
 - `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
@@ -41,7 +42,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   VoiceOver runs; `tap` marked as it opens).
 - `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone,
   a button `touch-min` in reach; open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
-  between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule); it watches
+  between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule), or in the line's place at the left the caller's
+  `PolkaStripAction`s (the phrases' offers: a title, what it makes, an icon or a sign, the look `main` for the one
+  brass-outlined action); it watches
   the touches beside it without taking them (`TouchesBegan`, [platform](platform.md)); VoiceOver: the track `ml-strip`,
   opened by its action, closed by the escape or «Свернуть карту».
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way back as an icon with its name for VoiceOver and a

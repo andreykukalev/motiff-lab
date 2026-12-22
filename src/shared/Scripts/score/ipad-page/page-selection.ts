@@ -11,7 +11,7 @@ import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PageSelection } from "../page-contract.js";
 import { pointerRules, post, state } from "./page-state.js";
 import { bookmarksTop } from "./page-bookmarks.js";
-import { phraseMarksTop, showSelectedPhrase } from "./page-phrases.js";
+import { phraseToolOn, showSelectedPhrase } from "./page-phrases.js";
 import { tint } from "./page-marks.js";
 import { besideView } from "./page-turning.js";
 import { onAheadChanged } from "./page-ahead.js";
@@ -51,7 +51,7 @@ export function installSelection(): void {
     document.body.append(menu);
     selection = new SelectionLayer(document.body, {
         geometry: () => state.geometry,
-        marksTop: (band) => highestOf(bookmarksTop(band), phraseMarksTop(band)),
+        marksTop: (band) => bookmarksTop(band),
         // While the Pen is on a finger writes, and in focus the page under the veil takes no handle. Once Swift has sent the
         // rules for each pointer (`input`, #479 item 18), they say who takes a handle instead.
         penOn: () => state.focus || (state.input === null && state.pen),
@@ -87,7 +87,8 @@ export function installSelection(): void {
     places = new PlaceLayer(document.body, {
         geometry: () => state.geometry,
         beats: selection.beats,
-        on: () => placesOn(),
+        // The pencil's boundary tool takes the presses on the notes while it is on (page-phrases.ts).
+        on: () => placesOn() && !phraseToolOn(),
         rule: (pointerType) => {
             // A mouse or a trackpad, which Swift names no rule for, selects at once, as the stylus does.
             const rule = pointerRules(pointerType)?.select ?? (pointerType === "mouse" ? "now" : undefined);
@@ -108,11 +109,6 @@ export function installSelection(): void {
         grid: (geometry) => selectionGrid(geometry),
         handles: () => state.input?.placeHandles !== false,
     });
-}
-
-/** The higher of two tops of marks over a band, either of which may be none. */
-function highestOf(a: number | null, b: number | null): number | null {
-    return a === null ? b : b === null ? a : Math.min(a, b);
 }
 
 /**

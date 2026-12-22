@@ -37,17 +37,17 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
 - `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing.
 - `page-bookmarks.ts`: `bookmarks`, `bookmarksTop` (the menu clears them).
-- `page-phrases.ts` (v1.2 i-2, the phrases spec): the phrases' marks (`phraseMarks`): a comma before each start note and
-  the phrase's number, a section's boxed letter, placed by `phrase-marks.ts`, drawn again by `layout` and when the
-  fonts load; their 44 pt targets (`button.phrase-mark`, `page-taps.ts` posts
-  `phraseMark`/`sectionMark`); the selected phrase's number (`select`'s `phrase`), the phrase playing (`playing`),
-  `phraseMarksTop` (the menu clears them); a phrase the player worked in, its number's dot (`worked`, `.number.worked`
-  in score.css, ink-3; v1.16 path memory); hidden by the layer `phrases`. Drawn on a `PhraseSurface`: the pages, and in
-  focus the card's bars (`placeCardPhrases` from `page-card.ts` `layoutCard`, v1.2 i-3b), only to read: a card's layout
-  draws only its own, leaving focus takes them away (the page's stay); `phraseMarks` and `layout` draw both. Only there
-  (`taps: "motifs"`, i-3c) motifs' small commas, whose tap `page-taps.ts` posts as `motifMark`.
-- `page-phrase-drag.ts` (v1.2 i-3a): a number held (`phraseHeld`, for Swift's menu) or dragged (`phraseMoved`): the mark
-  lifted, its ghost, the amber line at the note, the caption, the two phrases it would make lit; rule `phrase-drag.ts`.
+- `page-phrases.ts` (2.0 «Лист на пюпитре», the phrases on the sheet): the musician's phrases as signs by hand over the
+  notes (`phraseMarks`), never engraved: a phrase's number right of its barline above the stave with its name beside
+  (`span.phrase-sign.number`, `.name`), a breath comma at each phrase's end (`.comma`), a part's short stroke and, on the
+  selected phrase alone (`select`'s `phrase`, `showSelectedPhrase`), the parts' letters (`.part`, `.letter`); a sign
+  shifts right of a printed mark, never over it (`phrase-signs.ts` `placeSign`, `clearOf`). Their 44 pt targets
+  (`button.phrase-mark`, `data-phrase`, `data-part`; `page-taps.ts` posts `phraseMark`/`partMark`). With `tool` (the
+  pencil's boundary tool, B-17): a tap on the notes posts `phraseBoundary` at the nearest stop (`phraseToolTap`, a tap on
+  a boundary removes it), a boundary dragged posts `phraseMoved` with the caption of the two phrases it makes
+  (`listenPhraseTool`); the place layer is off meanwhile. `phraseSplit` draws the dashed line where «Разделить здесь»
+  would cut. Drawn again by `layout` and when the fonts load (`placePhrases`); hidden by the layer `phrases` and in
+  concert mode.
 - `page-marks.ts`: margin notes and highlights (`notes`), Check flags (`checks`), `layers`, `tint`, highlight bands.
 - `page-versions.ts`: another version's or a draft's labels, numbers and seams (`performance`), tints, taken bars.
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,

@@ -22,10 +22,12 @@ struct PolkaPieceScreen: View {
         case sample(String)
     }
 
-    /// The dialog over the whole screen: «Что делает касание», or «Свой темп» for the piece's tempo as read.
+    /// The dialog over the whole screen: «Что делает касание», «Свой темп» for the piece's tempo as read, or the
+    /// name of an own phrase or part asked («Назвать»).
     enum Dialog {
         case touches
         case ownTempo(TempoReading)
+        case name(PhrasePlace)
     }
 
     @StateObject private var session: PolkaPieceSession
@@ -102,7 +104,7 @@ struct PolkaPieceScreen: View {
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelHeight: panelHeight, line: placeLine,
                                hasStrip: true, turned: turned) { wide in
             PolkaPieceHeader(session: session, landscape: wide, details: details, materials: materials,
-                             touches: openTouchGuide, back: back)
+                             touches: openTouchGuide, pencil: turnPencil, back: back)
         } content: { layout, open in
             PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered)
                 .accessibilityHidden(sight)
@@ -125,7 +127,7 @@ struct PolkaPieceScreen: View {
         } shelf: { wide in
             PolkaPieceShelf(session: session, landscape: wide,
                             placePanel: Binding(get: { panel == .place }, set: { panel = $0 ? .place : nil }),
-                            enterOwn: enterOwnTempo)
+                            enterOwn: enterOwnTempo, name: askName)
         } over: {
             dialogView
         }
@@ -153,9 +155,27 @@ struct PolkaPieceScreen: View {
             PolkaTouchGuide(text: text) { dialog = nil }
         case .ownTempo(let reading):
             PolkaOwnTempo(reading: reading, text: text, set: { session.player.tempo.percent = $0 }, close: { dialog = nil })
+        case .name(let place):
+            PolkaNameDialog(title: text.format(place.part == nil ? "polkaPiece.name.phrase" : "polkaPiece.name.part", place.number),
+                            placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,
+                            line: text["polkaPiece.name.line"], initial: place.name, mayBeEmpty: true,
+                            save: { session.name(place, $0) }, close: { dialog = nil })
         case nil:
             EmptyView()
         }
+    }
+
+    /// «Назвать» in the place's panel: the panel goes (no popover under the dialog, E-speed-5) and the name is asked.
+    private func askName(_ place: PhrasePlace) {
+        panel = nil
+        dialog = .name(place)
+    }
+
+    /// The pencil in the top bar, or «Готово» in its capsule: its lens on or off; on, the open panel closes, so
+    /// nothing but the capsule and the shelf stands round the notes.
+    private func turnPencil(_ on: Bool) {
+        if on { panel = nil }
+        session.setPencil(on)
     }
 
     private func enterOwnTempo() {
@@ -178,7 +198,7 @@ struct PolkaPieceScreen: View {
         case .place:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.place.panel"], icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaPlacePanel(session: session, popover: false)
+                PolkaPlacePanel(session: session, popover: false, name: askName)
             }
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,

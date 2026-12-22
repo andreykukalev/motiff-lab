@@ -1,0 +1,87 @@
+import Foundation
+
+/// One of the musician's own phrases whole, or one part of it (music-core's `OwnPlace`): what a number or a letter on
+/// the sheet selects, what the shelf names («Фраза 2 · тема», «Часть 3б»), what «Выбрать фразу», «Назвать» and
+/// «Продолжить с фразы N» name (kit «Полка», «Знак своей фразы» and «Части фразы»; brief 4.3.9, 4.3.19).
+struct PhrasePlace: Equatable, Sendable {
+    var unit: PhraseUnit
+    /// The part; nil for the phrase whole.
+    var part: PhraseUnit.Part?
+
+    /// Where it lies, from its start to its boundary.
+    var ticks: Range<Double> { part.map { $0.onset..<$0.end } ?? (unit.onset..<unit.end) }
+
+    /// The span that selects it.
+    var span: Range<Double> {
+        part.map { $0.selectableOnset..<$0.selectableEnd } ?? (unit.selectableOnset..<unit.selectableEnd)
+    }
+
+    /// The musician's name for it; "" for none.
+    var name: String { part?.name ?? unit.name }
+
+    /// «2», «3б»: its number, with its letter for a part.
+    var number: String { String(unit.number) + (part?.letter ?? "") }
+
+    /// Its bars: the phrase's as music-core counts them, a part's as the piece's `beats` number them (the phrase's before
+    /// the beats are read).
+    func bars(in beats: BarBeats) -> ClosedRange<Int> {
+        guard part != nil, let ends = beats.ends(ticks) else { return unit.firstBar...max(unit.lastBar, unit.firstBar) }
+        return ends.first.bar...max(ends.last.bar, ends.first.bar)
+    }
+
+    /// «Фраза 2», «Часть 3б»: what it is, without its name.
+    func kind(_ text: UIText) -> String {
+        text.format(part == nil ? "polkaPiece.phrase" : "polkaPiece.part", number)
+    }
+
+    /// The shelf's name of it: «Фраза 2 · тема», «Часть 3б».
+    func title(_ text: UIText) -> String {
+        name.isEmpty ? kind(text) : text.format("polkaPiece.phrase.named", kind(text), name)
+    }
+
+    /// The open strip's name of it, as the musician's hand writes it: «фраза 5», «часть 3б», or its own name.
+    func hand(_ text: UIText) -> String {
+        name.isEmpty ? text.format(part == nil ? "polkaPiece.phrase.hand" : "polkaPiece.part.hand", number) : name
+    }
+
+    /// What VoiceOver says of its number or letter: «Фраза 1, тема, такты 1–4», «Часть 3б, такты 12–15».
+    func spoken(in beats: BarBeats, _ text: UIText) -> String {
+        let span = bars(in: beats)
+        return [kind(text), name, barsText(span.lowerBound, span.upperBound, text)].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+}
+
+extension PiecePhrases {
+    /// The own phrase or part a place is exactly (a phrase first, as music-core's `Matching`); nil for any other place.
+    func place(selected range: Range<Double>?) -> PhrasePlace? {
+        guard let range else { return nil }
+        if let unit = units.first(where: { $0.selectableOnset == range.lowerBound && $0.selectableEnd == range.upperBound }) {
+            return PhrasePlace(unit: unit)
+        }
+        for unit in units {
+            if let part = unit.parts.first(where: { $0.selectableOnset == range.lowerBound && $0.selectableEnd == range.upperBound }) {
+                return PhrasePlace(unit: unit, part: part)
+            }
+        }
+        return nil
+    }
+
+    /// The part of phrase `number` at `index` (from 0), or with no index the phrase whole; nil where there is none.
+    func place(phrase number: Int, part index: Int?) -> PhrasePlace? {
+        guard let unit = unit(number) else { return nil }
+        guard let index else { return PhrasePlace(unit: unit) }
+        return unit.parts.first { $0.index == index }.map { PhrasePlace(unit: unit, part: $0) }
+    }
+
+    /// The part that holds `tick` where its phrase is divided, else the phrase (music-core's `PlaceAt`); nil where
+    /// nothing is marked.
+    func place(at tick: Double) -> PhrasePlace? {
+        guard let unit = unit(at: tick) else { return nil }
+        return PhrasePlace(unit: unit, part: unit.parts.first { $0.onset <= tick && tick < $0.end })
+    }
+
+    /// The phrase or part the musician stopped at («Продолжить с фразы N»), as the phrases are now; nil for none.
+    var rememberedPlace: PhrasePlace? {
+        remembered.flatMap { place(phrase: $0.phrase, part: $0.part) }
+    }
+}

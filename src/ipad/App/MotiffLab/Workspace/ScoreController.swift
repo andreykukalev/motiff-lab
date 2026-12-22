@@ -72,12 +72,20 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let anchorsModel = DraftAnchorsModel()
     /// The piece's beat lines (SelectionTools.swift): the one selection's grid; the bars/beats choice went in v0.6.4.
     var pieceBeatLines: [Double] = []
-    /// The player's beats with their bar and beat (`setBarBeats`): what a dragged phrase mark's caption writes
-    /// (ScorePhraseEdits.swift).
+    /// The piece's beats with their bar and beat (`setBarBeats`): the phrases' signs name their bars by them
+    /// (ScorePhraseMarks.swift).
     var barBeats = BarBeats()
-    /// The places the player worked at, the path memory's (v1.16, `DoorPath.memory`): a phrase with one in its bars has a
-    /// quiet dot at its number (ScorePhraseMarks.swift).
-    var workedPlaces: (@MainActor () -> [Range<Double>])?
+    /// The pencil's boundary tool on (kit «Полка», canvas B-17): the page shows the phrases' boundaries to tap and drag,
+    /// and takes every tap on the notes for them. The piece screen's pencil turns it on and off; the signs are drawn
+    /// again as it changes.
+    @Published var phraseTool = false {
+        didSet {
+            if phraseTool != oldValue { Task { await drawPhraseMarks() } }
+        }
+    }
+    /// A boundary edited on the page with the pencil's tool (ScorePhraseEdits.swift `editBoundary`): the edit made and
+    /// the phrases before it, for the screen to tell.
+    var boundaryEdited: (@MainActor (PhraseBoundaryEdit, PiecePhrases?) -> Void)?
     /// The tuplet groups the page read, as blocks the selection's grid never splits (v0.6.4, PlaceSelection.swift): the roll takes them.
     var tupletsRead: (@MainActor ([[String: Double]]) -> Void)?
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
@@ -374,10 +382,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .bookmark, .noteMarker, .checkFlag, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .sectionMark, .motifMark, .finger:
+        case .bookmark, .noteMarker, .checkFlag, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .phraseBoundary, .phraseMoved, .finger:
             markTapped(event)
-        case let .phraseMoved(from, to):
-            movePhrase(from: from, to: to)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
         case let .place(start, end):
@@ -415,7 +421,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
-    /// draft's marker opens its card, a phrase's number, a section's letter or a motif's comma selects it
+    /// draft's marker opens its card, a phrase's number or a part's letter selects it, the pencil's boundary tool edits a boundary
     /// (ScorePhraseMarks.swift), a digit of the fingering opens the pad.
     private func markTapped(_ event: PageEvent) {
         switch event {
@@ -428,8 +434,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             checkPicked?(bar)
         case .phraseMark(let number):
             pickPhrase(number)
-        case .sectionMark(let id):
-            pickSection(id)
+        case let .partMark(phrase, part):
+            pickPart(part, of: phrase)
+        case let .phraseBoundary(at, remove):
+            editBoundary(remove ? .remove(at) : .set(at))
+        case let .phraseMoved(from, to):
+            editBoundary(.move(from: from, to: to))
         case let .finger(id, left, bottom, _):
             // A digit of the fingering or a notehead (v1.10): the 1–5 pad at it (ScoreFingering.swift).
             pickFinger(id, at: CGPoint(x: left, y: bottom))

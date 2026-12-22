@@ -55,7 +55,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   only the notes (`bare`). Its dialogs («Что делает касание», «Свой темп»: `Dialog`) are the frame's `over`, so a
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
 - `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, PS-01 and Andrei's answer 7 of
-  21.12: the way back, the title and «Ещё» alone; the notes are the main source, so no source is named here),
+  21.12: the way back, the title and «Ещё»; the notes are the main source, so no source is named here; the pencil's
+  button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» over the title
+  with the phrase-boundary tool alone, Undo and «Готово», B-17, `PolkaPieceSession.setPencil`),
   `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the
@@ -82,18 +84,23 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   stretch in view and the one red cursor; open, `strip`, the same x with the phrases as cells, and over them the line
   (the place's bars, the cursor's bar), the pages in view with the turn buttons while the pages turn, and «Вернуться к
   курсору · такт N» while the cursor is out of sight; a touch or a drag of the open track scrolls the notes
-  (`jump(to:)`, to a phrase's start inside one) and moves neither the cursor nor the place;
+  (`jump(to:)`, to a phrase's start inside one), lights the phrase under the finger and moves neither the cursor nor
+  the place; the parts as pencil divisions in a cell, the cursor's cell outlined, «фраз ещё нет» with none; at its left
+  the cue's actions (`PolkaStripAction`) from `PolkaPhraseCue`: «Продолжить с фразы N» and «С начала» as the piece
+  opens with a remembered phrase, «Выбрать фразу N» after a jump or at the cursor, «Выбрать часть 3б», «Разделить
+  здесь» with what the two parts become and the dashed line on the notes (`showPhraseSplit`);
   VoiceOver «Карта пьесы и фраз», its value the bars on screen, the place, what sounds, the cursor's bar and the pages,
   a screen a step; the stretch in view is read as the pages move and once
   they are drawn, `ScoreController.$shown`), `PolkaStripWords.swift` (its words from the bars alone, pure:
   `PolkaStripWords`: the open strip's `line`, VoiceOver's value `spoken(pages:)`, the cursor before, inside or after what sounds), `PolkaPieceShelf.swift` (kit «Лист на пюпитре», PS-01, PS-02, P-01:
-  the light shelf in the kit's `PolkaShelfRows`; on the left the place block only while a place is chosen, which opens
+  the light shelf in the kit's `PolkaShelfRows`; on the left the place block only while a place is chosen, named by
+  the own phrase or part it is (`PolkaPieceSession.phrasePlace`: «Часть 3б», «Фраза 2 · тема»), which opens
   the place's panel (a popover from it in landscape, not modal); the centre the same in every state: the arrows with
   Play, `PolkaShelfTransport`, «Повтор», the speed; on the right the chips of what is on in the panel, `leadBarShown`
   and `handShown`, each opening it; `reserve`, the room the left group takes in any state),
   `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64 with no second line: «Такт до места» as a switch with
   its footnote in an (i), «Добавить такт N» with what the place becomes, the hands, «Назвать» only when the caller
-  gives it (`name`, for an own phrase or part: the phrases' stage), «Снять место»; `popoverReach`, how far its popover
+  gives it (`name`, for an own phrase or part: the screen's `Dialog.name`, the kit's `PolkaNameDialog`), «Снять место»; `popoverReach`, how far its popover
   reaches, for the notices beside it),
   `PolkaPieceSpeed.swift` (the notes' `extra` of the shared `PolkaSpeedControl`: «Ввести свой», the ramp
   «Ускорять по кругу», the piece's tempo on one line in the note the meter counts, `pieceLine` with

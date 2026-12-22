@@ -32,6 +32,12 @@ final class PolkaPieceSession: ObservableObject {
     /// «Такт до места» on: each lap sounds the bar before the place too (brief 4.4.3; PolkaPiecePlaying.swift). This
     /// session's alone: off as every piece opens, never kept (Andrei's answer 4 of 17.12).
     @Published private(set) var leadBar = false
+    /// Where the notes last went by a touch of the open strip (`jump`), for the phrase it offers to choose there
+    /// (PolkaPhraseCue); nil before any.
+    @Published private(set) var jumpedTo: Double?
+    /// The piece has opened (`appeared`): from now a place that is an own phrase is kept as the one to go on from
+    /// (`rememberPlace`, PolkaPiecePhrases.swift).
+    var remembersPlaces = false
     /// «Добавить такт» asked music-core and has not had its answer: a second press waits for it (PolkaPiecePlaying.swift).
     var addingBar = false
     /// The resume point this visit keeps (music-core's id), once read or saved (PolkaPieceLife.swift).
@@ -95,6 +101,7 @@ final class PolkaPieceSession: ObservableObject {
             .sink { [weak self] _ in self?.score.focusPage() }.store(in: &following)
         wirePlaying()
         wireReading()
+        wirePhrases()
     }
 
     // MARK: - The sound
@@ -171,6 +178,7 @@ final class PolkaPieceSession: ObservableObject {
             tellNewPlace(place, cursor: Self.cursorBefore(place.onset..<place.end, standing: before, tap: lastTap, now: .now))
         }
         if change != .kept { lastTap = nil }
+        rememberPlace()
     }
 
     /// A tap on the notes that moved the cursor: from where, to which beat, when.
@@ -322,6 +330,7 @@ final class PolkaPieceSession: ObservableObject {
     /// A touch of the open strip's track: the notes go there, and the strip stays open while that leaves the cursor
     /// out of sight. Scrolls the notes and tells the strip; the cursor and the place stay.
     func jump(to tick: Double) {
+        if jumpedTo != tick { jumpedTo = tick }
         strip.take(.jumped(cursorAway: score.playheadAway != nil))
         Task { await score.reveal(tick) }
     }

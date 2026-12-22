@@ -60,11 +60,11 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 ## Phrases
 
-- `phrase-marks.ts` (v1.2 i-2): where the phrases' marks stand (`placeMarks`, `liftOver`, `MarkSpot.tap`,
-  `commaTarget`), the starts drawn (`markStarts`, `commaOf`) and which phrase plays (`phraseAt`). Drawn by
+- `phrase-signs.ts` (2.0, the phrases on the sheet): where a sign by hand stands and what the boundary tool does, with no
+  DOM: `placeSign` and `clearOf` (right of a printed mark, never over it), `targetOver` and `splitTargets` (the 44 pt
+  targets, two that meet share the gap), `boundaryStops`, `nearestStop`, `boundaryTap` (set, or remove on a boundary),
+  `boundaryDrop` (a boundary dragged, kept between its neighbours), `boundaryCaption` («1–4 · 5–8»). Drawn by
   `ipad-page/page-phrases.ts`.
-- `phrase-drag.ts` (v1.2 i-3a): a mark's press (`MarkPress`: tap, hold → menu, hold + move → drag), `nearestOnset`,
-  `neighbourSpans`, `barBeatCaption`. Drawn by `ipad-page/page-phrase-drag.ts`.
 
 ## Not reached by the iPad's pages (W0.6, measured 2026-11-16; written down, not cut)
 

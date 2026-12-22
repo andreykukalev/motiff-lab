@@ -180,7 +180,7 @@
      * A point on the score, in window pixels: the nth bar on the pages (from 1), or with `card` the nth bar of Expand's
      * card, `x` across it and `y` down its ink, from 0 to 1 (below 0 or past 1 is beside it); or the handle of the
      * selection's `edge` ("start" or "end"), or of a playhead (`grip`: "black", the cursor's line), or a marker over the bars
-     * (`marker`, `markerPoint`), or a phrase's number or a section's letter (`phrase`, `section`, `phrasePoint`), as the page
+     * (`marker`, `markerPoint`), or a phrase's number or a part's letter (`phrase`, `part`, `phrasePoint`), as the page
      * draws it, moved by `dx` and `dy` pixels.
      */
     function scorePoint(point) {
@@ -190,7 +190,7 @@
         if ("motif" in point) {
             return motifPoint(point);
         }
-        if ("phrase" in point || "section" in point) {
+        if ("phrase" in point) {
             return phrasePoint(point);
         }
         if ("card" in point) {
@@ -230,13 +230,13 @@
     }
 
     /**
-     * The centre of the touch target of a phrase's number (`phrase`, its number) or of a section's letter (`section`, its id)
-     * as the page draws it (v1.2), moved by `dx` and `dy` pixels; window pixels.
+     * The centre of the touch target of a phrase's number (`phrase`, its number) or of its part's letter (`part`, from 0)
+     * as the page draws it, moved by `dx` and `dy` pixels; window pixels.
      */
     function phrasePoint(point) {
-        const drawn = scoreMarks.phraseTargets().filter((each) => ("phrase" in point ? each.phrase === point.phrase : each.section === point.section));
+        const drawn = scoreMarks.phraseTargets().filter((each) => each.phrase === point.phrase && each.part === (point.part ?? null));
         if (drawn.length === 0) {
-            throw new Error(`The page draws no ${"phrase" in point ? `number of phrase ${point.phrase}` : `letter of section ${point.section}`}.`);
+            throw new Error(`The page draws no ${point.part === undefined ? "number" : `letter of part ${point.part}`} of phrase ${point.phrase}.`);
         }
         const box = drawn[0];
         return { x: (box.left + box.right) / 2 + (point.dx ?? 0) - window.scrollX, y: (box.top + box.bottom) / 2 + (point.dy ?? 0) - window.scrollY };
@@ -319,15 +319,14 @@
         return { left: round(box.left + window.scrollX), top: round(box.top + window.scrollY), right: round(box.right + window.scrollX), bottom: round(box.bottom + window.scrollY) };
     }
     const shown = (element) => !element.hidden && element.isConnected && getComputedStyle(element).visibility !== "hidden" && element.getClientRects().length > 0;
-    // A phrase's mark as each part is drawn: its kind (comma, letter or number), its phrase (null for a section's letter
-    // where no phrase starts), its text, whether it is the player's own, the selected phrase's number or the phrase playing,
+    // A phrase's sign as each part is drawn: its kind (comma, letter, number, name or part's stroke), its text, whether it is the player's own, the selected phrase's number or the phrase playing,
     // and its box.
     // With `painted` (the card's, v1.2 i-3b) also the token it is painted in, a comma's fill, and whether a comma's drawing
     // keeps inside its box: what a rule of the card's engraving would take from it.
     const phraseInks = (selector, painted = false) => [...document.querySelectorAll(selector)].filter(shown).map((ink) => {
         const drawing = ink.querySelector("svg");
         const mark = {
-            kind: ["comma", "letter", "number"].find((kind) => ink.classList.contains(kind)),
+            kind: ["comma", "letter", "number", "name", "part"].find((kind) => ink.classList.contains(kind)),
             phrase: ink.dataset.phrase === undefined ? null : Number(ink.dataset.phrase),
             text: ink.textContent,
             own: ink.classList.contains("own"),
@@ -432,13 +431,14 @@
             ...boxOf(marker),
         })),
         // The phrases' marks (v1.2), each part drawn in the order the page draws them (`phraseInks`).
-        phrases: () => phraseInks("body > .phrase-ink"),
+        phrases: () => phraseInks("body > .phrase-sign"),
         // The same marks over the card's bars in focus (v1.2 i-3b), only to read.
         cardPhrases: () => phraseInks("#focus .card-score > .phrase-ink", true),
-        // The touch targets of the phrases' numbers and the sections' letters: which each is, what it says, and its box.
+        // The touch targets of the phrases' numbers and their parts' letters: which each is, what it says, and its box.
         phraseTargets: () => [...document.querySelectorAll("body > .phrase-mark")].filter(shown).map((target) => ({
             phrase: target.dataset.phrase === undefined ? null : Number(target.dataset.phrase),
-            section: target.dataset.section ?? null,
+            // A part's letter (kit «Полка», «Части фразы»): the part's place in its phrase, from 0; null for a number.
+            part: target.dataset.part === undefined ? null : Number(target.dataset.part),
             label: target.getAttribute("aria-label"),
             ...boxOf(target),
         })),
