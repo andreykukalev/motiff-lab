@@ -42,6 +42,14 @@ public class FingeringFacadeTests
             Assert.All(fingers, static finger => Assert.InRange(finger.GetProperty("finger").GetInt32(), 1, 5));
             Assert.Contains(fingers, static finger => finger.GetProperty("hand").GetString() == "left");
             Assert.False(string.IsNullOrEmpty(strategy.GetProperty("summary").GetString()));
+            // The screen's texts name no bar by the word; the screen reader's do (kit «Такты числами»).
+            Assert.DoesNotContain("bar", strategy.GetProperty("summary").GetString(), StringComparison.Ordinal);
+            Assert.Contains("bar", strategy.GetProperty("summarySpoken").GetString(), StringComparison.Ordinal);
+            Assert.All(strategy.GetProperty("facts").EnumerateArray(), static fact =>
+            {
+                Assert.DoesNotContain("bar", fact.GetProperty("text").GetString(), StringComparison.Ordinal);
+                Assert.Contains("bar", fact.GetProperty("spoken").GetString(), StringComparison.Ordinal);
+            });
             Assert.All(strategy.GetProperty("facts").EnumerateArray(), static fact => Assert.StartsWith("fingering.", fact.GetProperty("id").GetString(), StringComparison.Ordinal));
         }
 

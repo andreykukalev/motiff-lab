@@ -2,9 +2,10 @@ import Foundation
 
 /// A place: the bar's printed number (0 for a pickup, as music-core numbers it) and the beat as a selection counts it,
 /// by the metre's top number (6/8: 1 to 6; a pickup's beats as in its full bar). This file is the one way the app writes
-/// a bar address (kit «Полка», «Такты числами», Andrei 22.12): on the screen numerals alone, the same in every language
+/// a bar address of its own (kit «Полка», «Такты числами», Andrei 22.12): on the screen numerals alone, the same in every language
 /// (`text`, `barsSpan`, `barsList`); for VoiceOver words (`words`, `barsText`), since a synthesiser reads «6.2» as a
 /// fraction. What a text says around the address is the screen's own.
+/// music-core's sentences come with their bars written (its `BarText`); tests/contracts/bar-text.json holds both to the same.
 struct BarBeat: Equatable, Sendable {
     var bar: Int
     var beat: Int
@@ -18,7 +19,7 @@ struct BarBeat: Equatable, Sendable {
     }
 }
 
-/// A stretch of bars on the screen: «5–8», one bar «8.», from a pickup «0.3–4» with the beat the pickup starts on
+/// A stretch of bars on the screen: «5–8», one bar «8.», from a pickup «0.3–4» with the beat the pickup starts in
 /// (`BarBeats.pickupBeat`), the pickup alone «0.». Where that beat is not known (the library's card, a piece whose
 /// beats are not read yet) the pickup is its bar alone, «0–4» (E-captions-1).
 func barsSpan(_ first: Int, _ last: Int, pickupBeat: Int?) -> String {

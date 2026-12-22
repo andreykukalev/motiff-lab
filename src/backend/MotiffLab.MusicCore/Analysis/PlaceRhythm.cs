@@ -15,12 +15,13 @@ internal sealed record RhythmPattern(int[] Bars, string Label, IReadOnlyList<Tic
 
 /// <summary>
 /// How the rhythm of a place is made (brief 4.6.9; canvas B-45): the patterns its bars go by, only where one of them
-/// repeats, and its syncopations. Nothing is counted or graded, and a place with neither has neither: the app then says
+/// repeats, and its syncopations, each with its label as the screen writes it and the same in words (<see cref="BarText"/>).
+/// Nothing is counted or graded, and a place with neither has neither: the app then says
 /// nothing. <paramref name="Inferred"/> where the notes are off the grid of note values (a performance), so the rhythm
 /// is a reading of them. Read from the same measures as the rhythm facts (<see cref="BarRhythm"/>, the syncopations of
 /// <see cref="MotifAnalyzer"/>).
 /// </summary>
-internal sealed record PlaceRhythm(IReadOnlyList<RhythmPattern> Patterns, IReadOnlyList<FactPlace> Syncopations, bool Inferred)
+internal sealed record PlaceRhythm(IReadOnlyList<RhythmPattern> Patterns, IReadOnlyList<(FactPlace Place, string Spoken)> Syncopations, bool Inferred)
 {
     private static readonly (long Ticks, string Note, string Pause)[] s_signs =
     [

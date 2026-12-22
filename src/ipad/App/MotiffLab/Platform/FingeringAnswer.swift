@@ -13,7 +13,10 @@ struct PlacedFact: Decodable, Equatable, Sendable {
     }
 
     let id: String
+    /// What the screen shows: a fingering fact names a bar in numerals («…в 4.», kit «Такты числами»).
     let text: String
+    /// The same for VoiceOver, with the bar in words («…в такте 4.»); nil where music-core answers one text (the guitar's).
+    var spoken: String?
     var places: [Place] = []
 }
 
@@ -34,11 +37,12 @@ struct FingeringAnswer: Decodable, Equatable, Sendable {
     }
 
     /// One way: its strategy ("fewerShifts", "positions", "phrases"), the others that came out the same, its trade-off
-    /// line, its fingers and its facts.
+    /// line as the screen shows it («…(в 2–3)») and as VoiceOver says it («…(в тактах 2–3)»), its fingers and its facts.
     struct Way: Decodable, Equatable, Sendable {
         let strategy: String
         let same: [String]
         let summary: String
+        let summarySpoken: String
         let fingers: [Finger]
         let facts: [PlacedFact]
     }

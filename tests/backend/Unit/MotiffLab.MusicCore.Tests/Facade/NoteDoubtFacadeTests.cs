@@ -73,6 +73,30 @@ public class NoteDoubtFacadeTests
     }
 
     [Fact]
+    public void The_hints_of_the_hidden_notes_write_the_bars_to_check_in_numerals_and_say_them_in_words()
+    {
+        // Canvas B-09 draws a hint's text with its doubt; every other fact, the assistant's among them, keeps one sentence in words.
+        MusicCoreFacade facade = Heard("ru");
+        int bar = Call(facade, "check").GetProperty("flags")[0].GetProperty("bar").GetInt32();
+        Call(facade, "select", $$$"""{"bars": {"first": {{{bar}}}, "last": {{{bar + 1}}}}}""");
+        JsonElement understood = Call(facade, "understand");
+
+        JsonElement[] hints = [.. understood.GetProperty("tryFirst").EnumerateArray().Where(static hint => hint.TryGetProperty("doubt", out _))];
+        Assert.Contains(hints, static hint => hint.GetProperty("id").GetString() == "tryFirst.key");
+        Assert.All(hints, static hint =>
+        {
+            Assert.Matches(@"проверить: \d+(\.|–)", hint.GetProperty("doubt").GetString()!);
+            Assert.DoesNotContain("такт", hint.GetProperty("doubt").GetString()!, StringComparison.Ordinal);
+            Assert.Matches(@"проверить: такты? \d", hint.GetProperty("doubtSpoken").GetString()!);
+        });
+        Assert.All(Doubted(understood), static fact =>
+        {
+            Assert.Contains("такт", fact.GetProperty("doubt").GetString()!, StringComparison.Ordinal);
+            Assert.False(fact.TryGetProperty("doubtSpoken", out _));
+        });
+    }
+
+    [Fact]
     public void Resolving_every_flag_clears_every_doubt_and_the_dna_with_it()
     {
         MusicCoreFacade facade = Heard();

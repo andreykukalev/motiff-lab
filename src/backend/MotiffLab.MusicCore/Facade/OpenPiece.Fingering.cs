@@ -105,8 +105,9 @@ internal static class FingeringAnswer
 {
     /// <summary>
     /// {"hand", "handSize", "handsInferred", "basis", "handsNote" (null when the hands are the score's or the player's),
-    /// "strategies" [{"strategy", "same" (the strategies that came out the same), "summary", "fingers" [{"noteId", "finger",
-    /// "hand", "own", "key" (a point where the digit is written, <see cref="FingeringSuggestion.KeyPoints"/>), "provenance", "confidence"}], "facts" [{"id", "text", "places"}]}], "differ" (the notes the strategies
+    /// "strategies" [{"strategy", "same" (the strategies that came out the same), "summary" and each fact's "text" (as the
+    /// screen writes them, a bar in numerals: <see cref="BarText"/>), "summarySpoken" and each fact's "spoken" (the same in words), "fingers" [{"noteId", "finger",
+    /// "hand", "own", "key" (a point where the digit is written, <see cref="FingeringSuggestion.KeyPoints"/>), "provenance", "confidence"}], "facts" [{"id", "text", "spoken", "places"}]}], "differ" (the notes the strategies
     /// answered give different fingers), "unfingered" (notes of a chord of more than five in a hand)}.
     /// </summary>
     public static void Write(Utf8JsonWriter json, FingeringSuggestion suggestion, IReadOnlyList<Note> notes, Hand? hand, MeterMap meter, Words words)
@@ -136,7 +137,8 @@ internal static class FingeringAnswer
             }
 
             json.WriteEndArray();
-            json.WriteString("summary", FingeringSuggestion.Summary(strategy, meter, words));
+            json.WriteString("summary", FingeringSuggestion.Summary(strategy, meter, BarText.OnScreen(words, meter)));
+            json.WriteString("summarySpoken", FingeringSuggestion.Summary(strategy, meter, BarText.Spoken(words)));
             IReadOnlySet<string> points = FingeringSuggestion.KeyPoints(strategy);
             json.WriteStartArray("fingers");
             foreach (Note note in notes.Where(note => strategy.Fingers.ContainsKey(note.Id)).OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber))

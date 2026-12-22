@@ -108,9 +108,21 @@ final class PolkaHiddenNotes: ObservableObject {
 
     /// What a taken hint says in words (the key, the chords, the first notes' names), with the app's doubt where it
     /// is not sure (brief 4.9.3); nil for one that only draws.
-    func words(_ hint: TryFirst.Hint) -> String? {
-        guard taken(hint), let understanding, let fact = TryFirst.words(hint, understanding) else { return nil }
-        return [fact.text, fact.doubt].compactMap { $0 }.joined(separator: " ")
+    func words(_ hint: TryFirst.Hint) -> HintWords? {
+        guard taken(hint), let understanding else { return nil }
+        return TryFirst.words(hint, understanding).map(HintWords.init)
+    }
+
+    /// A hint's words: `shown` on the screen, the doubt's bars in numerals («…ещё нужно проверить: 24., 35–36.»), and
+    /// `spoken` by VoiceOver, the bars in words; both music-core's.
+    struct HintWords: Equatable {
+        let shown: String
+        let spoken: String
+
+        init(_ fact: Fact) {
+            shown = [fact.text, fact.doubt].compactMap { $0 }.joined(separator: " ")
+            spoken = [fact.text, fact.doubtSpoken ?? fact.doubt].compactMap { $0 }.joined(separator: " ")
+        }
     }
 
     // MARK: - What the musician does

@@ -230,7 +230,27 @@ public class PianoFingeringTests
 
         Assert.Contains(phrases.Events, static paid => paid.Rule == FingerRule.ThumbUnder && paid.Cost == 0);
         Assert.Contains(suggestion.Facts(phrases, notes, MeterMap.Default, Words.English), static fact => fact.Id == "fingering.passings");
-        Assert.DoesNotContain("No thumb passings", FingeringSuggestion.Summary(phrases, MeterMap.Default, Words.English), StringComparison.Ordinal);
+        Assert.DoesNotContain("No thumb passings", FingeringSuggestion.Summary(phrases, MeterMap.Default, BarText.Spoken(Words.English)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_way_is_told_with_its_bars_in_numerals_on_the_screen_and_in_words_for_a_screen_reader()
+    {
+        // Two octaves up with the thumb, then the little finger: the hand moves to another position in bar 1.
+        Note[] notes = [NotationParts.Note("n0", 60, 0, Eighth, hand: Hand.Right), NotationParts.Note("n1", 84, Eighth, Eighth, hand: Hand.Right)];
+        FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, new Dictionary<string, int> { ["n0"] = 1, ["n1"] = 5 }, HandSize.Medium, [], [], [PianoStrategy.FewerShifts]);
+        StrategyFingering way = Assert.Single(suggestion.Strategies);
+
+        PlacedFact english = Assert.Single(suggestion.Facts(way, notes, MeterMap.Default, Words.English), static fact => fact.Id == "fingering.shifts");
+        PlacedFact russian = Assert.Single(suggestion.Facts(way, notes, MeterMap.Default, Words.Russian), static fact => fact.Id == "fingering.shifts");
+
+        Assert.Equal("The hand moves to another position 1 time: in 1.", english.Text);
+        Assert.Equal("The hand moves to another position 1 time: in bar 1.", english.Spoken);
+        Assert.Equal("Рука меняет позицию: 1 раз, в 1.", russian.Text);
+        Assert.Equal("Рука меняет позицию: 1 раз, в такте 1.", russian.Spoken);
+        Assert.Equal("1 смена позиции (в 1.).", FingeringSuggestion.Summary(way, MeterMap.Default, BarText.OnScreen(Words.Russian, MeterMap.Default)));
+        Assert.Equal("1 смена позиции (в такте 1).", FingeringSuggestion.Summary(way, MeterMap.Default, BarText.Spoken(Words.Russian)));
+        Assert.Equal("1 position shift (in 1.).", FingeringSuggestion.Summary(way, MeterMap.Default, BarText.OnScreen(Words.English, MeterMap.Default)));
     }
 
     [Fact]

@@ -105,11 +105,14 @@ public sealed class NoteDoubt
             return null;
         }
 
-        string where = _words.Bars(_words.Joined([.. bars.Select(static bar => bar.ToString(System.Globalization.CultureInfo.InvariantCulture))]), bars.Count == 1);
-        return _words.T(
-            $"Rests on recognised notes still to check in {where}.",
-            $"Опирается на распознанные ноты, которые ещё нужно проверить: {where}.");
+        string numbers = _words.Joined([.. bars.Select(static bar => bar.ToString(System.Globalization.CultureInfo.InvariantCulture))]);
+        return Said(_words.InBars(numbers, bars.Count == 1), _words.Bars(numbers, bars.Count == 1));
     }
+
+    /// <summary>The doubt's sentence: the bars after «in» in English, listed after the colon in Russian.</summary>
+    private string Said(string inBars, string bars) => BarText.Ended(_words.T(
+        $"Rests on recognised notes still to check {inBars}",
+        $"Опирается на распознанные ноты, которые ещё нужно проверить: {bars}"));
 
     /// <summary>"The notes in bar 5 are still to check."; «Ноты в такте 5 ещё не проверены.» for the bars given; null for none.</summary>
     public string? Unchecked(IReadOnlyList<int> bars)
@@ -138,18 +141,34 @@ public sealed class NoteDoubt
             return fact;
         }
 
-        string[] placed = [.. fact.Places.SelectMany(static place => place.NoteIds)];
-        if (Sentence(BarsOf(placed.Length > 0 ? placed : selection)) is not { } doubt)
-        {
-            return fact;
-        }
-
-        return fact with
-        {
-            Certainty = fact.Certainty == FactCertainty.Interpretation ? FactCertainty.Interpretation : FactCertainty.Uncertain,
-            Doubt = doubt,
-        };
+        return Sentence(BarsUnder(fact, selection)) is { } doubt ? Doubted(fact, doubt) : fact;
     }
+
+    /// <summary>The bars of the doubtful notes a fact rests on: the notes of its places, or the whole selection when it names none.</summary>
+    internal IReadOnlyList<int> BarsUnder(MotifFact fact, IEnumerable<string> selection)
+    {
+        string[] placed = [.. fact.Places.SelectMany(static place => place.NoteIds)];
+        return BarsOf(placed.Length > 0 ? placed : selection);
+    }
+
+    /// <summary>
+    /// The fact with the doubt of the notes in <paramref name="bars"/> as a screen of version 2.0 writes it («…ещё нужно
+    /// проверить: 24., 35–36.») and the same in words for a screen reader, both by <see cref="BarText"/>; the fact as it
+    /// is for no bars. The facts the assistant is given keep the sentence of <see cref="On(MotifFact, IEnumerable{string})"/>.
+    /// </summary>
+    internal MotifFact OnScreen(MotifFact fact, IReadOnlyList<int> bars, MeterMap meter)
+    {
+        string Sentence(BarText text) => Said(text.In(bars, int.MaxValue), text.Bars(bars, int.MaxValue));
+        return bars.Count == 0
+            ? fact
+            : Doubted(fact, Sentence(BarText.OnScreen(_words, meter))) with { DoubtSpoken = Sentence(BarText.Spoken(_words)) };
+    }
+
+    private static MotifFact Doubted(MotifFact fact, string doubt) => fact with
+    {
+        Certainty = fact.Certainty == FactCertainty.Interpretation ? FactCertainty.Interpretation : FactCertainty.Uncertain,
+        Doubt = doubt,
+    };
 
     /// <summary>The facts with the doubt of the notes each rests on (<see cref="On(MotifFact, IEnumerable{string})"/>).</summary>
     public IReadOnlyList<MotifFact> On(IReadOnlyList<MotifFact> facts, MotifSelection selection)

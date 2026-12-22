@@ -20,7 +20,8 @@
      {
       "strategy": "fewerShifts",
       "same": [],
-      "summary": "2 position shifts (bar 3), a stretch of a minor 3rd (bar 2).",
+      "summary": "2 position shifts (in 3.), a stretch of a minor 3rd (in 2.).",
+      "summarySpoken": "2 position shifts (in bar 3), a stretch of a minor 3rd (in bar 2).",
       "fingers": [
        {
         "noteId": "n_0003",
@@ -269,7 +270,8 @@
       "facts": [
        {
         "id": "fingering.shifts",
-        "text": "The hand moves to another position 2 times: bar 3.",
+        "text": "The hand moves to another position 2 times: in 3.",
+        "spoken": "The hand moves to another position 2 times: in bar 3.",
         "places": [
          {
           "label": "position shift",
@@ -293,7 +295,8 @@
        },
        {
         "id": "fingering.stretch",
-        "text": "The widest stretch is a minor 3rd, in bar 2.",
+        "text": "The widest stretch is a minor 3rd, in 2.",
+        "spoken": "The widest stretch is a minor 3rd, in bar 2.",
         "places": [
          {
           "label": "stretch",
@@ -311,7 +314,8 @@
      {
       "strategy": "positions",
       "same": [],
-      "summary": "3 position shifts (bars 2–3).",
+      "summary": "3 position shifts (in 2–3).",
+      "summarySpoken": "3 position shifts (in bars 2–3).",
       "fingers": [
        {
         "noteId": "n_0003",
@@ -560,7 +564,8 @@
       "facts": [
        {
         "id": "fingering.shifts",
-        "text": "The hand moves to another position 3 times: bars 2–3.",
+        "text": "The hand moves to another position 3 times: in 2–3.",
+        "spoken": "The hand moves to another position 3 times: in bars 2–3.",
         "places": [
          {
           "label": "position shift",
@@ -593,7 +598,8 @@
        },
        {
         "id": "fingering.awkward",
-        "text": "Awkward even this way: bar 2.",
+        "text": "Awkward even this way: 2.",
+        "spoken": "Awkward even this way: bar 2.",
         "places": [
          {
           "label": "awkward",

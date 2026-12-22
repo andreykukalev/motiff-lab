@@ -23,15 +23,17 @@ internal static class TryFirstHints
     /// <summary>The chords' fact id.</summary>
     public const string ChordsId = "tryFirst.chords";
 
-    /// <summary>The hints music-core words for the selection, in the order of the ladder (plan item 4), with the doubt of the notes they rest on.</summary>
+    /// <summary>The hints music-core words for the selection, in the order of the ladder (plan item 4), with the doubt of the notes they rest on as the screen writes it and in words (<see cref="NoteDoubt.OnScreen"/>).</summary>
     /// <param name="chosen">The selection's notes in the key shown, in time order (<see cref="MotifAnalyzer.Chosen"/>).</param>
     /// <param name="map">The piece's key and harmony lanes in the key shown (<see cref="PieceDna.HarmonyOf"/>), with their doubt.</param>
+    /// <param name="doubt">The piece's recognised notes still to check.</param>
     /// <param name="naming">How notes are named: syllables or letters, as the roll names them.</param>
-    public static IReadOnlyList<MotifFact> Of(IReadOnlyList<Note> chosen, MotifSelection selection, MeterMap meter, PieceDna map, NoteNaming naming, Words w)
+    public static IReadOnlyList<MotifFact> Of(IReadOnlyList<Note> chosen, MotifSelection selection, MeterMap meter, PieceDna map, NoteDoubt doubt, NoteNaming naming, Words w)
     {
         ArgumentNullException.ThrowIfNull(chosen);
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(doubt);
         if (chosen.Count == 0)
         {
             return [];
@@ -47,7 +49,14 @@ internal static class TryFirstHints
             place is null ? null : Key(place, chosen, naming, w),
             Chords(map, selection.FirstBar, selection.LastBar, w),
         ];
-        return [.. hints.OfType<MotifFact>()];
+        return [.. hints.OfType<MotifFact>().Select(hint => doubt.OnScreen(hint, Doubtful(hint), meter))];
+
+        // The key is read from its whole stretch: with no doubtful note in the selection itself, the stretch's count.
+        IReadOnlyList<int> Doubtful(MotifFact hint) => doubt.BarsUnder(hint, selection.NoteIds) switch
+        {
+            { Count: 0 } when hint.Id == KeyId && place is { Inferred: true } => doubt.BarsIn(place.Span),
+            var bars => bars,
+        };
     }
 
     /// <summary>The stretch of the key lane the selection starts in: the key of the place (the map's, never a second reading).</summary>
@@ -101,7 +110,7 @@ internal static class TryFirstHints
     /// <summary>
     /// «Ля минор. Дом — ля; отрывок заканчивается дома.»: the key of the place as the map's key lane reads it, its tonic, and
     /// whether the selection's last bass note is the tonic. Inferred where the mode was chosen from the notes; uncertain,
-    /// said «похоже», where the file gives no key at all; with the doubt of the stretch's notes to check.
+    /// said «похоже», where the file gives no key at all.
     /// </summary>
     private static MotifFact Key(DnaKey place, IReadOnlyList<Note> chosen, NoteNaming naming, Words w)
     {
@@ -122,7 +131,7 @@ internal static class TryFirstHints
             _ => w.T("The key the file states here.", "Тональность, которую файл указывает здесь."),
         };
         FactCertainty certainty = place.KeyInferred ? FactCertainty.Uncertain : place.ModeInferred ? FactCertainty.Inferred : FactCertainty.Detected;
-        return new MotifFact(KeyId, FactLens.Key, place.Doubt is null ? certainty : FactCertainty.Uncertain, text, basis) { Doubt = place.Doubt };
+        return new MotifFact(KeyId, FactLens.Key, certainty, text, basis);
     }
 
     /// <summary>

@@ -26,6 +26,6 @@ internal static class SelectionHarmony
         MotifFact? returns = HarmonyReturns.Fact(harmony, view.Notes, selection.FirstBar, selection.LastBar, state.Words);
         Note[] chosen = MotifAnalyzer.Chosen(view.Notes, selection);
         NoteNaming names = NoteNames.For(naming, state.Words);
-        return (returns, doubt.On(TryFirstHints.Of(chosen, selection, state.Piece.Meter, harmony, names, state.Words), selection));
+        return (returns, TryFirstHints.Of(chosen, selection, state.Piece.Meter, harmony, doubt, names, state.Words));
     }
 }

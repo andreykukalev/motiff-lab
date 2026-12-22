@@ -32,7 +32,7 @@ struct PolkaRhythmFacts: View {
                         VStack(spacing: 0) {
                             ForEach(Array(answer.syncopations.enumerated()), id: \.offset) { index, place in
                                 if index > 0 { PolkaRule(colour: PolkaColor.hair) }
-                                finding(RhythmSpan(onset: place.onset, end: place.end), spoken: place.label) {
+                                finding(RhythmSpan(onset: place.onset, end: place.end), spoken: place.spoken) {
                                     Text(place.label).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                                         .multilineTextAlignment(.leading)
                                         .fixedSize(horizontal: false, vertical: true)
