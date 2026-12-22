@@ -37,7 +37,7 @@ public partial class FacadeAnswersContractTests
     private static readonly HashSet<string> s_steps = ["performance.add", "performance.take"];
 
     /// <summary>Calls made on piece 0, with no piece, beside those on the piece open.</summary>
-    private static readonly HashSet<string> s_withoutPiece = ["project.drafts", "scan.join", "catalogue", "metronome.clicks", "reference.key", "reference.scale", "reference.chord", "reference.explorer", "settings.state", "library.plan", "playlists.migrate", "playlists", "playlists.create", "playlists.move", "playlists.resolve"];
+    private static readonly HashSet<string> s_withoutPiece = ["project.drafts", "scan.join", "catalogue", "metronome.clicks", "reference.key", "reference.scale", "reference.chord", "reference.explorer", "settings.state", "library.plan", "playlists.migrate", "playlists", "playlists.create", "playlists.move", "playlists.resolve", "project.card"];
 
     /// <summary>The files whose answers tell the project's times: the piece is opened at a fixed time, so they read the same tomorrow.</summary>
     private static readonly HashSet<string> s_dated = ["open", "marks", "document.marks"];
@@ -205,7 +205,7 @@ public partial class FacadeAnswersContractTests
     /// (base64) of two small PDFs and of the notes the scan server read from the example's first page, and "&lt;played&gt;"
     /// in place of a MIDI file of the example played with three notes more in bar 5; "&lt;homrPage&gt;" and
     /// "&lt;copisteriaPage&gt;" in place of the MusicXML text the two engines read from the example's first page; "&lt;playlists&gt;" in
-    /// place of a playlists file's text.
+    /// place of a playlists file's text; "&lt;stoppedAt…&gt;" in place of a project file's text (<see cref="StoppedAt"/>).
     /// </summary>
     private static string? WithBytes(string? request) => request?
         .Replace("<pdf>", Convert.ToBase64String(Encoding.ASCII.GetBytes(Pdf)), StringComparison.Ordinal)
@@ -215,7 +215,10 @@ public partial class FacadeAnswersContractTests
         .Replace("<copisteriaPage>", request.Contains("<copisteriaPage>", StringComparison.Ordinal) ? ScanPage("copisteria-fur-elise-page1") : "", StringComparison.Ordinal)
         .Replace("<played>", request.Contains("<played>", StringComparison.Ordinal) ? Played() : "", StringComparison.Ordinal)
         .Replace("<pieceA>", request.Contains("<pieceA>", StringComparison.Ordinal) ? PieceA() : "", StringComparison.Ordinal)
-        .Replace("<playlists>", s_playlistsFile, StringComparison.Ordinal);
+        .Replace("<playlists>", s_playlistsFile, StringComparison.Ordinal)
+        .Replace("<stoppedAtPhrase>", StoppedAt(request, "<stoppedAtPhrase>", 0, 2880), StringComparison.Ordinal)
+        .Replace("<stoppedAtPart>", StoppedAt(request, "<stoppedAtPart>", 2880, 4320), StringComparison.Ordinal)
+        .Replace("<stoppedAtBars>", StoppedAt(request, "<stoppedAtBars>", 720, 2160), StringComparison.Ordinal);
 
     /// <summary>A page an engine read, from the scan fixtures, as a JSON string's text.</summary>
     private static string ScanPage(string name) =>

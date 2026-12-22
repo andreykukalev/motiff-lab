@@ -32,8 +32,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   (`PolkaPieceNotices`) and the recording's over its wave. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait (`show`, `close`,
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
-  the way back and its name, the cursor and the place it takes back, or `undoesPhrases` for an edit of the phrases
-  whose «Отменить» is the phrases' Undo; `PolkaPieceSession` and `PolkaRecordingSession`
+  the way back and its name, the cursor and the place it takes back, or `offer`, the one action of a notice that is no
+  place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back, «Выбрать фразу N» of «Место не
+  выбрано», `noPlace`; `noOwnPhrases` has none; the screen's `PolkaPieceNotices` does it); `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
 - `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
@@ -81,14 +82,19 @@ screen that had it first; a part every app could use and that knows nothing of a
   popover «Метка приёма»: the place's labels, then the names last used, `offered`, at most `recentShown`; the field
   opens the dialog), `PolkaLabelWriting` (the dialog with the field: what music-core's search finds first, then
   «Создать «…»»; Return puts or creates). `PolkaStrip` takes `leading`, the action before its line («К списку»);
-  `PolkaSessionNotice.undoesLabel`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
+  `PolkaSessionNotice.Offer.putLabelBack`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way back as an icon with its name for VoiceOver and a
   pointer, the title, which alone is cut when long (whole for VoiceOver and a pointer), between it and the controls, with
   `badge` for the recording's «Запись»; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
   recording in its screen.
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
-  `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end). The notes'
+  `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
+  while it cannot act). The notes'
   «Ещё» itself is `PolkaPieceMore`, the recording's is in its screen.
+- `PolkaMissingLine.swift`: `PolkaMissingLine`, the one look of «what is missing» on every screen (brief 7.1 rule 19;
+  kit, «Работа музыканта как опора»; O-08): two to four words in `typography.lacking` after the `nodata` sign and,
+  where the screen has one, the action right under them. Never a second look beside it: a new «missing» state uses it.
+  Words: `PolkaMissingWordsTests.swift`.
 - `PolkaPiecePanelHost.swift`: `PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
   normal, high, dragged; the grab handle and «Выше или ниже»; an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи».

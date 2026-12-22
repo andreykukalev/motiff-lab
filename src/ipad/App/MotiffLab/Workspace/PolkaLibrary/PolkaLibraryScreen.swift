@@ -104,8 +104,10 @@ struct PolkaLibraryScreen: View {
 
     @ViewBuilder private var content: some View {
         if browser.labelsShown {
+            let last = library.continuing.first?.entry
             PolkaLibraryLabels(browser: browser, catalogue: labels, titled: wideScreen ?? true, narrow: narrowScreen, text: text,
-                               open: openPlace, edit: { labelAsking = .all })
+                               open: openPlace, edit: { labelAsking = .all },
+                               last: last.map { entry in PolkaAction(title: text.format("polkaLibrary.labels.none.open", entry.title)) { open(entry) } })
         } else if library.entries.isEmpty {
             ScrollView {
                 VStack(alignment: .leading, spacing: PolkaSpace.lg) {

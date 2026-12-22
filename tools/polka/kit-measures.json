@@ -132,5 +132,7 @@
   "settings-width": { "$type": "dimension", "$value": "1000px", "$source": "canvas B-97, B-156: лист настроек 1000×766" },
   "settings-height": { "$type": "dimension", "$value": "766px", "$source": "canvas B-97, B-156: лист настроек 1000×766" },
   "settings-sections": { "$type": "dimension", "$value": "290px", "$source": "canvas B-97, B-156: столбец разделов настроек 290" },
-  "profile-photo": { "$type": "dimension", "$value": "52px", "$source": "canvas B-97: круг фото или инициалов 52" }
+  "profile-photo": { "$type": "dimension", "$value": "52px", "$source": "canvas B-97: круг фото или инициалов 52" },
+  "lacking-sign": { "$type": "dimension", "$value": "16px", "$source": "kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata 16 слева от строки «не хватает»" },
+  "lacking-gap": { "$type": "dimension", "$value": "7px", "$source": "kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata слева через 7" }
 }

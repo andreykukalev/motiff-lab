@@ -264,7 +264,8 @@ struct PolkaLibraryHas: View {
 }
 
 /// «Ваше место» in its column at the card's right (L2-01, L2-05): 132 wide beyond a `line` rule, «Ваше место» muted over
-/// the place in `label` with even digits, or «ещё не открывали» alone.
+/// the place in `label` with even digits (an own phrase's name in the musician's hand, `placeText`), or «ещё не
+/// открывали» alone.
 struct PolkaLibraryPlaceColumn: View {
     let place: PolkaLibraryFactsWords.Place
     let text: UIText
@@ -274,9 +275,9 @@ struct PolkaLibraryPlaceColumn: View {
             if place != .notOpened {
                 Text(text["polkaLibrary.place"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
             }
-            Text(PolkaLibraryFactsWords.placeWords(place, text: text))
+            PolkaLibraryFactsWords.placeText(place, plain: place == .notOpened ? PolkaType.caption : PolkaType.label,
+                                             colour: place == .notOpened ? PolkaColor.textMuted : PolkaColor.ink, text: text)
                 .polkaText(place == .notOpened ? PolkaType.caption : PolkaType.label)
-                .foregroundStyle(place == .notOpened ? PolkaColor.textMuted : PolkaColor.ink)
                 .monospacedDigit()
                 .lineLimit(2)
         }
@@ -297,7 +298,7 @@ struct PolkaLibraryPlaceLine: View {
                 Text(PolkaLibraryFactsWords.placeWords(place, text: text)).foregroundStyle(PolkaColor.textMuted)
             } else {
                 Text(text["polkaLibrary.place"] + " ").foregroundStyle(PolkaColor.textMuted)
-                    + Text(PolkaLibraryFactsWords.placeWords(place, text: text)).font(PolkaType.label.font).foregroundStyle(PolkaColor.ink)
+                    + PolkaLibraryFactsWords.placeText(place, plain: PolkaType.label, colour: PolkaColor.ink, text: text)
             }
         }
         .polkaText(PolkaType.caption)

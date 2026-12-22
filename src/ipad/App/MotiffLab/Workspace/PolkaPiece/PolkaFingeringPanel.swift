@@ -48,7 +48,7 @@ struct PolkaFingeringPanel: View {
                             place: place.map { session.panelPlace($0) }, text: text, close: close, resize: resize) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if place == nil {
-                    PolkaMissingLine(words: text["polkaPiece.choosePlaceFirst"])
+                    PolkaNoPlaceLine(session: session)
                 } else if place?.noteIds.isEmpty == true {
                     PolkaMissingLine(words: text["polkaPiece.fingers.noNotes"])
                 } else if let suggestion = fingering.suggestion {
@@ -110,7 +110,7 @@ struct PolkaFingeringPanel: View {
         PolkaCard {
             HStack(spacing: PolkaSpace.md) {
                 Text(digits.prefix(Self.ownShown).map(String.init).joined(separator: " "))
-                    .polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil).lineLimit(1)
+                    .polkaText(PolkaType.handDigit).foregroundStyle(PolkaColor.pencil).lineLimit(1)
                     .accessibilityHidden(true)
                 Text(text["polkaPiece.fingers.ownKept"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -124,16 +124,10 @@ struct PolkaFingeringPanel: View {
 
     /// Without phrases of the musician's own: the grey line, and the way to mark one right under it.
     private var noPhrases: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaMissingLine(words: text["polkaPiece.noOwnPhrases"])
-            if let markPhrase {
-                Button(text["polkaPiece.fingers.markPhrase"], action: markPhrase)
-                    .buttonStyle(.polka(.normal, place: .panel))
-                    .accessibilityHint(text["polkaPiece.fingers.markPhrase.hint"])
-                    .help(text["polkaPiece.fingers.markPhrase.hint"])
-            }
-        }
-        .accessibilityIdentifier("ml-fingers-no-phrases")
+        PolkaMissingLine(words: text["polkaPiece.noOwnPhrases"],
+                         action: markPhrase.map { PolkaAction(title: text["polkaPiece.fingers.markPhrase"], perform: $0) },
+                         hint: text["polkaPiece.fingers.markPhrase.hint"])
+            .accessibilityIdentifier("ml-fingers-no-phrases")
     }
 
     /// «Как подобрано»: music-core's line of who chose the fingers for which hand, and that the hands are the app's

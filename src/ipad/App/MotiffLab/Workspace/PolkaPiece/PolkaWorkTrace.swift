@@ -49,6 +49,19 @@ enum WorkTrace {
         places.filter { $0.span.contains(tick) }.max { $0.last < $1.last }
     }
 
+    /// What a stretch goes by (`PlaceName`, the one rule; brief 4.3.16, «на каких отрезках и своих фразах»): the
+    /// musician's own phrase or part it is exactly by «Фраза 2», «Часть 3б» with its bars beside; any other by its bars.
+    static func name(_ place: WorkTracePlace, phrases: PiecePhrases?, pickupBeat: Int?, _ text: UIText) -> PlaceName {
+        PlaceName.of(phrases?.place(selected: place.span), bars: place.firstBar...max(place.lastBar, place.firstBar),
+                     pickupBeat: pickupBeat, titled: false, text)
+    }
+
+    /// The same for VoiceOver, its bars in words: «Фраза 2, такты 5–8»; any other stretch «такты 17–22».
+    static func spokenName(_ place: WorkTracePlace, phrases: PiecePhrases?, _ text: UIText) -> String {
+        let bars = barsText(place.firstBar, place.lastBar, text)
+        return (phrases?.place(selected: place.span)).map { $0.kind(text) + ", " + bars } ?? bars
+    }
+
     /// What was done at a stretch, a line each, the last saying when: «прослушали целиком», «пробовали сами»,
     /// «записывали себя», «последний раз вчера».
     static func lines(_ place: WorkTracePlace, now: Date = Date(), calendar: Calendar = .current, _ text: UIText) -> [String] {
