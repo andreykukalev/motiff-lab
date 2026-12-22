@@ -102,8 +102,8 @@ public partial class FacadeAnswersContractTests
         ],
         // The musician's own phrases (decision record 0043, contract 18): the piece with none; two boundaries set, the
         // second phrase divided, the phrase and its second part named, the first boundary dragged a little before its note
-        // (snapped to the nearest), the place stopped at, where the arrow back goes from the part, and the part's boundary
-        // taken away.
+        // (snapped to the nearest), the place stopped at, where the arrow back goes from the part, the part's boundary
+        // taken away, and the first two phrases side by side («Две фразы рядом»).
         ["phrases.marks"] =
         [
             ("phrases", null),
@@ -116,6 +116,7 @@ public partial class FacadeAnswersContractTests
             ("phrases.edit", """{"remember":4800}"""),
             ("phrases.neighbour", """{"place":{"onset":4320,"end":5760},"cursor":0,"after":false}"""),
             ("phrases.edit", """{"remove":4320}"""),
+            ("places.compare", """{"first":{"onset":0,"end":2880},"second":{"onset":2880,"end":5760}}"""),
         ],
         // Drafts (0034, version 1.1; the iPad's step 5): the «В черновик» sheet with no draft yet, «Добавить» making a new
         // one (answered as the sources, the draft in the group and in the switch), the sheet again with the same music

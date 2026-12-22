@@ -9,5 +9,6 @@
   "touch-swipe": { "$source": "canvas B-70: «Провести одним пальцем»", "viewBox": "0 0 60 44", "strokeWidth": "2", "drawing": "<circle cx=\"30\" cy=\"30\" r=\"8\" fill=\"#000000\" fill-opacity=\"0.16\"/><path d=\"M30 20V4M24 10l6-6 6 6\"/>" },
   "touch-pinch": { "$source": "canvas B-70: «Свести или развести два пальца»", "viewBox": "0 0 60 44", "strokeWidth": "2", "drawing": "<circle cx=\"18\" cy=\"26\" r=\"7\" fill=\"#000000\" fill-opacity=\"0.16\"/><circle cx=\"42\" cy=\"18\" r=\"7\" fill=\"#000000\" fill-opacity=\"0.16\"/><path d=\"M12 32l-6 6M48 12l6-6\"/>" },
   "touch-keyboard": { "$source": "canvas B-70: «Педаль или клавиатура»", "viewBox": "0 0 60 44", "strokeWidth": "2", "drawing": "<rect x=\"6\" y=\"10\" width=\"48\" height=\"26\" rx=\"5\"/><path d=\"M14 20h6M24 20h6M34 20h6M18 28h24\"/>" },
-  "split": { "$source": "canvas F-11: «Разделить здесь» в правом слоте полосы", "viewBox": "0 0 24 24", "strokeWidth": "2", "drawing": "<path d=\"M12 4v16\"/><path d=\"M8 8l-4 4 4 4\"/><path d=\"M16 8l4 4-4 4\"/>" }
+  "split": { "$source": "canvas F-11: «Разделить здесь» в правом слоте полосы", "viewBox": "0 0 24 24", "strokeWidth": "2", "drawing": "<path d=\"M12 4v16\"/><path d=\"M8 8l-4 4 4 4\"/><path d=\"M16 8l4 4-4 4\"/>" },
+  "phrases": { "$source": "canvas C-07, F-04: «Фразы» в раскрытой полосе и в заголовке панели", "viewBox": "0 0 24 24", "strokeWidth": "2", "drawing": "<path d=\"M4 7h4\"/><path d=\"M11 7h9\"/><path d=\"M4 12h7\"/><path d=\"M14 12h6\"/><path d=\"M4 17h3\"/><path d=\"M10 17h10\"/>" }
 }

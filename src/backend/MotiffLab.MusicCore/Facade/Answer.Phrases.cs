@@ -14,8 +14,9 @@ namespace MotiffLab.MusicCore.Facade;
 internal static partial class Answer
 {
     /// <summary>
-    /// "phrases", each {number, name, parts} with its place (<see cref="PhrasePlace"/>), a part {index, letter, name} with
-    /// its place; "remembered", the phrase or part the musician stopped at ({onset, end, phrase, part: its index or null}),
+    /// "phrases", each {number, name, parts, splitLetters} with its place (<see cref="PhrasePlace"/>), a part {index,
+    /// letter, name} with its place, and "splitLetters", the letters its parts would have with one part more («Разделить
+    /// здесь» says what it makes, «станет 5а … и 5б …», so the alphabet is here alone); "remembered", the phrase or part the musician stopped at ({onset, end, phrase, part: its index or null}),
     /// or null; "unmarked", the rest of the piece after the last boundary ({onset, end, firstBar, lastBar}; the whole piece
     /// while there are no phrases), which is no phrase: no number, a plain line in the strip, not in the phrase map and no
     /// arrow goes into it (brief 4.3.11, 4.3.18), or null once the musician closed the last phrase at the piece's
@@ -45,6 +46,7 @@ internal static partial class Answer
             }
 
             json.WriteEndArray();
+            JsonWrite.Texts(json, "splitLetters", Enumerable.Range(0, Math.Max(phrase.Parts.Count, 1) + 1).Select(index => OwnPhrases.Letter(index, words.IsRussian)));
             json.WriteEndObject();
         }
 
@@ -135,7 +137,7 @@ internal static partial class Answer
         Span(json, "selectable", FormAnalyzer.Selectable(span, firstBar, meter));
     }
 
-    private static void Number(Utf8JsonWriter json, string name, long? value)
+    internal static void Number(Utf8JsonWriter json, string name, long? value)
     {
         if (value is long number)
         {

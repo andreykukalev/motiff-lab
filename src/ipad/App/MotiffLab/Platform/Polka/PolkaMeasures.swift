@@ -207,6 +207,18 @@ enum PolkaMeasure {
     static let capsuleToolBorder: CGFloat = 2
     /// kit rules, «Лист на пюпитре»: капсула «Карандаш», инструменты 44×40
     static let capsuleToolHeight: CGFloat = 40
+    /// canvas F-07, B-21: такт, где два места расходятся, обведён рамкой ink 2.5
+    static let compareFrame: CGFloat = 2.5
+    /// canvas F-07, B-21: кнопка «Слушать» у места, круг 56 в рамке ink
+    static let comparePlay: CGFloat = 56
+    /// canvas F-04, F-12: «Фразы», колонка номера фразы 30 (номер почерком 28)
+    static let phraseRowNumber: CGFloat = 30
+    /// canvas F-04, F-12: «Фразы», колонка кнопок «Выбрать» и «Назвать» 92
+    static let phraseRowButtons: CGFloat = 92
+    /// canvas F-04, F-12: «Фразы», начало фразы нотами 155 шириной
+    static let phraseRowNotes: CGFloat = 155
+    /// kit rules, «Части фразы» (20.12, F-09…F-13): в «Фразах» строки частей с отступом и полосой line 3 слева
+    static let phrasePartStripe: CGFloat = 3
     /// kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний
     static let stripCloses: TimeInterval = 3
 }
