@@ -147,10 +147,17 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `ink.add` | piece |  |
 | `ink.clear` | piece |  |
 | `ink.remove` | piece |  |
+| `labels` | piece | OpenFirst |
+| `labels.edit` | piece |  |
 | `language` | piece | Showing |
 | `largerNotes` | piece | OpenFirst |
 | `largerNotes.set` | piece |  |
 | `library.confirm` | piece0 |  |
+| `library.labels` | piece0 |  |
+| `library.labels.edit` | piece0 |  |
+| `library.labels.next` | piece0 |  |
+| `library.labels.places` | piece0 |  |
+| `library.labels.search` | piece0 |  |
 | `library.link` | piece0 |  |
 | `library.linked` | piece0 |  |
 | `library.plan` | piece0 |  |
@@ -193,6 +200,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `project.card` | piece0 |  |
 | `project.drafts` | piece0 |  |
 | `project.join` | piece0 |  |
+| `project.labels` | piece0 |  |
 | `project.metadata` | piece0, piece, pdf, recording |  |
 | `project.online` | piece0 |  |
 | `project.pulled` | piece0 |  |
