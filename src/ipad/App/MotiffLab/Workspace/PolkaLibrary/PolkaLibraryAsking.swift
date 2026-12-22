@@ -24,7 +24,7 @@ struct PolkaLibraryAskingDialog: View {
     /// The pieces deleted here and online (`LibrarySync.deleteHereAndOnline`, the root's).
     let delete: ([URL]) -> Void
     let ask: (PolkaLibraryAsking?) -> Void
-    let tell: (String) -> Void
+    let tell: (PolkaLibraryNotice.What) -> Void
 
     private func close() { ask(nil) }
 
@@ -43,7 +43,7 @@ struct PolkaLibraryAskingDialog: View {
             PolkaLibraryPlaylistPiecesDialog(pieces: pieces, library: library, text: text, done: listed, close: close)
         case .allTags:
             PolkaLibraryTagsDialog(library: library, text: text, remove: { ask(.removeTag($0)) },
-                                   done: { if !$0 { tell(text["polkaLibrary.tags.notSaved"]) } }, close: close)
+                                   done: { if !$0 { tell(.tags) } }, close: close)
         case .removeTag(let tag):
             let pieces = PolkaLibraryTagEdit.pieces(with: tag, in: library.entries)
             PolkaLibraryConfirm(title: text.format("polkaLibrary.tags.remove.title", tag),
@@ -74,11 +74,11 @@ struct PolkaLibraryAskingDialog: View {
     }
 
     private func tagged(_ all: Bool) {
-        if all { browser.choose(false) } else { tell(text["polkaLibrary.tags.notSaved"]) }
+        if all { browser.choose(false) } else { tell(.tags) }
     }
 
     private func listed(_ done: Bool) {
-        if done { browser.choose(false) } else { tell(text["polkaLibrary.details.playlistsFailed"]) }
+        if done { browser.choose(false) } else { tell(.playlists) }
     }
 
     /// «Новый плейлист» of the column: made empty and shown (a name another playlist has shows that one).
@@ -87,7 +87,7 @@ struct PolkaLibraryAskingDialog: View {
             switch await library.createPlaylist(name) {
             case .done: browser.showPlaylist(name)
             case .taken(let playlist): browser.showPlaylist(playlist.name)
-            case .failed: tell(text["polkaLibrary.details.playlistsFailed"])
+            case .failed: tell(.playlists)
             }
         }
     }

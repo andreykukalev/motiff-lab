@@ -53,7 +53,7 @@ final class PolkaRecordingSession: ObservableObject {
     /// The presses of «Отсюда» and of «Досюда» that count, each edge's apart.
     private var presses: [RecordingSegment.Edge: RecordingMarkPresses] = [:]
     /// The whole segment the last press took off, or the saved segment or mark the last removal took, for the
-    /// notice's «Вернуть прежнее»: one of the two, the one the notice shown tells of.
+    /// notice's «Вернуть»: one of the two, the one the notice shown tells of.
     var taken: RecordingSegment?
     var removed: RecordingWorkAnswer.Segment?
     /// The mark the notice shown offers to name («Назвать метку»), with the notice it is offered by.
@@ -445,7 +445,7 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// A whole segment was taken off, by «Снять выделение», by «Отсюда» for the next one or by a new one drawn: a notice
-    /// with the way back, «Вернуть прежний» (kit rules, «Уведомление»; «Запись: отрезок, курсор, скорость»). A start
+    /// with the way back, «Вернуть» (kit rules, «Уведомление»; «Запись: отрезок, курсор, скорость»). A start
     /// alone goes with no words, and so does a saved segment, which «Отрезки» still has.
     func tellTaken(_ segment: RecordingSegment?) {
         guard let segment, let end = segment.end, player.segment != segment,
@@ -456,7 +456,7 @@ final class PolkaRecordingSession: ObservableObject {
                                 backTitle: text["polkaRecording.bringBack"]))
     }
 
-    /// «Вернуть прежнее»: the segment taken off is the segment again, or the saved segment or mark removed is back
+    /// «Вернуть»: the segment taken off is the segment again, or the saved segment or mark removed is back
     /// in «Отрезки» as it was.
     func bringBack() {
         notice = nil

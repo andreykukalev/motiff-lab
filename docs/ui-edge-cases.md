@@ -2478,6 +2478,16 @@ Format: id · the case · what the app does · source · tests.
   taken is a tap at its point, as on the line · Andrei, 2026-12-18, answer 1 (brief 7.26: the cursor dragged by a finger
   or a stylus) · `playheads.test.mjs`, page scenario `score-sel-playhead-on-edge` steps 21–27
 
+## The library and adding a piece in «Лист на пюпитре», of 2.0 «Полка» (PR 3a of 21 December)
+
+- `E-pupitr-lib-1` · A library notice whose (i) is open when its time runs out, or a second notice while one shows ·
+  the notice stays while its (i) is open and goes the kit's time after the (i) is closed; a new notice takes its place
+  at once, its (i) closed · brief 6.5 (an error says what to do: it must stay to be read); HIG: nothing is taken from
+  under the reader · PR 3a.
+- `E-pupitr-lib-2` · A piece that did not open: the reason is longer than four words · the notice says «Пьеса не
+  открылась», what happened and what to do stand in its (i) and are read by VoiceOver with it · kit «Весь холст в виде
+  «Лист на пюпитре»»; brief 6.5 · `PolkaLibraryRulesTests.testALibraryNoticeIsTwoToFourWordsWithTheRestInItsInfo` · PR 3a.
+
 ## The light shelf, the place's panel and the light notices, of 2.0 «Полка» («Лист на пюпитре», PR 1 of 21 December)
 
 Kit rules (revision 52), «Лист на пюпитре» and «Весь холст в виде «Лист на пюпитре»»; brief 6.8.4 item 13; canvas

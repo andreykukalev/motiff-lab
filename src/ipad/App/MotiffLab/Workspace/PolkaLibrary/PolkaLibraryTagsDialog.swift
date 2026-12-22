@@ -65,6 +65,7 @@ struct PolkaLibraryTagsDialog: View {
                 .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
                 .foregroundStyle(PolkaColor.danger)
                 .accessibilityLabel(text.format("polkaLibrary.tags.remove.spoken", tag))
+                .help(text.format("polkaLibrary.tags.remove.spoken", tag))
             }
         }
         .frame(minHeight: PolkaSize.touchMin)

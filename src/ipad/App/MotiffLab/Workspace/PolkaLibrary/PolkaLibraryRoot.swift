@@ -179,7 +179,8 @@ struct PolkaLibraryRoot: View {
             if let kept {
                 library.showProblem(nil)
                 let title = library.entries.first { $0.url == kept }?.title ?? piece.title
-                pieceTold = PolkaSessionNotice(text: UIText.of(library.language).format("polkaLibrary.delete.failed", title))
+                let told = PolkaLibraryNotice(.notDeleted(title), UIText.of(library.language))
+                pieceTold = PolkaSessionNotice(text: told.text, detail: told.detail)
             } else {
                 library.piece = nil
             }

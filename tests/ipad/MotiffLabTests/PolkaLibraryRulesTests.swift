@@ -275,4 +275,24 @@ final class PolkaLibraryRulesTests: XCTestCase {
         XCTAssertEqual(PolkaLibraryTagPiecesDialog.cannotPut([], library: [], text: russian), russian["polkaLibrary.choose.tag.typeOne"])
         XCTAssertNil(PolkaLibraryTagPiecesDialog.cannotPut(["Классика"], library: ["Классика"], text: russian))
     }
+
+    /// Kit, «Весь холст в виде «Лист на пюпитре»»: a notice is two to four words, and what explains them is in its (i).
+    @MainActor
+    func testALibraryNoticeIsTwoToFourWordsWithTheRestInItsInfo() {
+        let whats: [PolkaLibraryNotice.What] = [.tags, .playlists, .notDeleted("Вальс"), .noNotes("Вальс"), .notPicked,
+                                                .notOpened(.locked), .notOpened(.unread(nil))]
+        for text in [russian, UIText.of("en")] {
+            for what in whats {
+                let notice = PolkaLibraryNotice(what, text)
+                XCTAssertTrue((2...4).contains(notice.text.split(separator: " ").count), notice.text)
+                XCTAssertFalse(notice.text.hasSuffix("."), notice.text)
+                XCTAssertNotNil(notice.detail, notice.text)
+            }
+        }
+        XCTAssertEqual(PolkaLibraryNotice(.noNotes("Вальс"), russian).text, "Нот пока нет")
+        XCTAssertEqual(PolkaLibraryNotice(.notDeleted("Вальс"), russian).detail,
+                       "Пьеса «Вальс» осталась в библиотеке. Попробуйте ещё раз.")
+        XCTAssertEqual(PolkaLibraryNotice(.notOpened(.locked), russian).detail,
+                       "Защищён паролем. Откройте его в приложении, где покупали, и сохраните копию без пароля.")
+    }
 }

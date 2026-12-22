@@ -42,7 +42,7 @@ final class PolkaPieceSession: ObservableObject {
     /// Whether `wire` ran.
     var wired: Bool { !following.isEmpty }
     private var noticeEnds: Task<Void, Never>?
-    /// «Вернуть прежнее» after a new place: the cursor it puts back with the place before, as the next change of the place
+    /// «Вернуть» after a new place: the cursor it puts back with the place before, as the next change of the place
     /// arrives (`playRangeChanged`).
     private var returning: Double?
     /// The last tap on the notes: the cursor before it moved it, the beat tapped and when (`cursorBefore`).
@@ -184,7 +184,7 @@ final class PolkaPieceSession: ObservableObject {
     /// 320 ms apart (selection-places.ts, DOUBLE_TAP_MS), and its answer comes back through music-core.
     nonisolated static let doubleTapAnswer: Duration = .seconds(1)
 
-    /// Where the cursor stood before the musician made the new place `place`, for «Вернуть прежнее»: a double tap's first
+    /// Where the cursor stood before the musician made the new place `place`, for «Вернуть»: a double tap's first
     /// tap moves the cursor (the page's, kit «Зоны касания и жесты»), so when the new place holds that tap's beat and came
     /// within `doubleTapAnswer`, the cursor from before the tap; else where it stood as the place changed (`standing`).
     nonisolated static func cursorBefore(_ place: Range<Double>, standing: Double, tap: TapMove?,

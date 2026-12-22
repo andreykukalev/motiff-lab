@@ -65,6 +65,9 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   «Добавлены не все файлы» (B-139) is the shared `PolkaNotAddedDialog`.
 - `PolkaLibraryDetails.swift`: «Сведения о пьесе» (B-61; with the piece's key, metre and tempo as its card says them, read only, since they left the piece screen's top bar, Andrei's answer 7 of 21.12), saved by `PieceDetailsFile.save` and
   `LibraryModel.keepPlaylists`; a starter's edition and licence (`PolkaLibraryEdition`); «Удалить пьесу…».
+  `PolkaLibraryNotice.swift`: `PolkaLibraryNotice`, what the library tells by what happened (`What`), in two to four
+  words with the rest in the notice's (i) (kit «Весь холст в виде «Лист на пюпитре»»; the words `polkaLibrary.told.*`);
+  the screen shows it over the list, the root over an open piece's shelf.
   `PolkaLibraryAsk.swift`: a confirmation (`PolkaLibraryConfirm`). The dialog's frame, its buttons and a name asked
   for are the shared `PolkaDialog`, `PolkaDialogButtons` and `PolkaNameDialog` ([polka-shared](polka-shared.md)).
 - `PolkaLibraryAsking.swift`: `PolkaLibraryAsking` (what the screen asks) and its dialog, which acts on the answer.
@@ -96,7 +99,7 @@ None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume` and `li
 `tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it, `SpeedUITests.swift` times opening, searching and scrolling
 201 pieces. Tests: `tests/ipad/MotiffLabTests/PolkaLibraryListTests.swift` (the search's rules, the groups, 201 pieces
 within a key, groups from 20 pieces, the index and its current letter), `PolkaLibraryRulesTests.swift` (marks,
-«Найдено по …», the card and its words, «Ваше место», material words, the look kept, selections, tag edits),
+«Найдено по …», the card and its words, «Ваше место», material words, the look kept, selections, tag edits, the notices' words),
 `tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/ProjectCardFacadeTests.cs` (`project.card`),
 `tests/ipad/MotiffLabScreens/PolkaLibraryUITests.swift` (the pictures, «Кратко», details through «⋯»), `PolkaPieceUITests.swift`
 (Für Elise opened from the first-launch page).
