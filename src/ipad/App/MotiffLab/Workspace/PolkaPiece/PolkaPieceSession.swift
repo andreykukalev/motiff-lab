@@ -363,19 +363,33 @@ final class PolkaPieceSession: ObservableObject {
         Task { await score.reveal(tick) }
     }
 
-    /// The pencil's first-open line shown where the piece has no phrases and has not shown it (`PolkaPencilHint.shows`),
-    /// and kept as shown on this iPad, so it never shows for the piece again. Once, as the piece opens. Here beside
-    /// `pencilHint`, its one writer.
+    /// The pencil's first-open line shown where the piece has no phrases, has not shown it and the line is not over
+    /// for every piece (`PolkaPencilHint.shows`), and kept as shown on this iPad, so it never shows for the piece
+    /// again; a piece that opens with own phrases ends the line for every piece, as a boundary set does. Once, as the
+    /// piece opens. Here beside `pencilHint`, its one writer.
     func offerPencilHint(in defaults: UserDefaults = .standard) {
+        guard let phrases = score.selectionModel.phrases else { return }
+        guard phrases.units.isEmpty else {
+            ViewStates.keepPencilHintOver(in: defaults)
+            return
+        }
         guard let id = piece.own?.id,
-              PolkaPencilHint.shows(phrases: score.selectionModel.phrases, seen: ViewStates.pencilHintSeen(id, in: defaults)) else { return }
+              PolkaPencilHint.shows(phrases: phrases, seen: ViewStates.pencilHintSeen(id, in: defaults),
+                                    over: ViewStates.pencilHintOver(in: defaults)) else { return }
         ViewStates.keepPencilHintSeen(id, in: defaults)
         pencilHint = true
     }
 
-    /// The pencil's line closed, by its × or by the pencil taken.
+    /// The pencil's line put away as the pencil is taken: for this piece, where it has shown.
     func closePencilHint() {
         if pencilHint { pencilHint = false }
+    }
+
+    /// The pencil's line over for every piece on this iPad, and put away here: by its ×, or as the musician sets an
+    /// own boundary (kit rules of 22.12, Andrei's answer 7). Writes the device's setting `ViewStates.pencilHintOver`.
+    func endPencilHint(in defaults: UserDefaults = .standard) {
+        ViewStates.keepPencilHintOver(in: defaults)
+        closePencilHint()
     }
 
     /// «Такт до места» on or off (brief 4.4.3): the place stays as it is and what sounds gains or loses the bar before it;

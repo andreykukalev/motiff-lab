@@ -45,6 +45,8 @@
   --polka-color-playhead-text: #B8301A;
   --polka-color-viewport-fill: rgba(20,20,20,0.07);
   --polka-color-shelf: #FFFFFF;
+  --polka-color-source-reading: #8A6420;
+  --polka-color-question-bubble: #E7E2D6;
   --polka-color-state-primary-pressed: #3F3B34;
   --polka-color-state-play-pressed: #A87820;
   --polka-color-state-stepper-pressed: #34302A;
@@ -97,6 +99,13 @@
   --polka-type-card-place: 600 15px/1.15 var(--polka-font-ui);
   --polka-type-music-inline: 400 15px/1 var(--polka-font-music);
   --polka-type-slider-scale: 500 12px/1 var(--polka-font-ui);
+  --polka-type-page-number: 400 14px/1 var(--polka-font-ui);
+  --polka-type-hand-place-long: 600 20px/0.85 var(--polka-font-hand);
+  --polka-type-basis-tag: 600 13.5px/1 var(--polka-font-ui);
+  --polka-type-lacking: 600 14px/1.2 var(--polka-font-ui);
+  --polka-type-hand-digit: 600 21px/1 var(--polka-font-hand);
+  --polka-type-answer-lead: 600 16px/1.38 var(--polka-font-ui);
+  --polka-type-source-tag: 600 13px/1 var(--polka-font-ui);
   --polka-space-2xs: 2px;
   --polka-space-xs: 4px;
   --polka-space-sm: 8px;
@@ -160,6 +169,13 @@
   --polka-size-preset-gap: 6px;
   --polka-size-reach: 64px;
   --polka-size-strip-rest: 32px;
+  --polka-size-basis-tag-height: 30px;
+  --polka-size-basis-tag-radius: 15px;
+  --polka-size-basis-tag-paddingX: 11px;
+  --polka-size-basis-tag-border: 1.5px;
+  --polka-size-basis-tag-icon: 14px;
+  --polka-size-basis-tag-gap: 6px;
+  --polka-size-basis-tag-hit: 44px;
   --polka-measure-icon-small: 18px;
   --polka-measure-icon-medium: 20px;
   --polka-measure-icon-large: 22px;
@@ -235,6 +251,7 @@
   --polka-measure-library-narrow: 640px;
   --polka-measure-video-dialog-width: 900px;
   --polka-measure-shelf-place-width: 176px;
+  --polka-measure-place-name-long: 11;
   --polka-measure-shelf-icon-button-width: 52px;
   --polka-measure-shelf-icon-button-height: 60px;
   --polka-measure-icon-shelf-quiet: 24px;

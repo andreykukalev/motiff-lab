@@ -249,9 +249,10 @@ button.differ-mark.on::before { border-style: solid; background: var(--polka-col
 .label-sign::before { content: ""; flex: none; width: var(--polka-measure-label-sign-icon); height: var(--polka-measure-label-sign-icon); background: currentColor; -webkit-mask: var(--polka-icon-mtag) center / contain no-repeat; mask: var(--polka-icon-mtag) center / contain no-repeat; }
 button.label-mark { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 button.phrase-mark { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
-/* «Разделить здесь»: where the part's boundary would stand, dashed; and a dragged boundary's new place with its words. */
+/* «Разделить здесь»: where the part's boundary would stand, dashed; and a dragged boundary's new place with the two
+   phrases it would make by hand on a strip of paper, «1–4 · 5–8», with no × (canvas B-17; kit rules of 22.12). */
 .phrase-split { position: absolute; z-index: 1; width: 0; border-left: var(--polka-measure-phrase-split-line) dashed var(--polka-color-pencil); pointer-events: none; }
-.phrase-caption { position: absolute; z-index: 3; padding: var(--polka-space-xs) var(--polka-space-sm); border-radius: var(--polka-radius-xs); background: var(--polka-color-pencil); color: var(--polka-color-paper); font: var(--polka-type-shelf-label); white-space: nowrap; pointer-events: none; }
+.phrase-caption { position: absolute; z-index: 3; box-sizing: border-box; height: var(--h-touch); padding: 0 var(--polka-space-md); border: var(--polka-size-line-width) solid var(--polka-color-hair); border-radius: var(--polka-radius-md); background: var(--polka-color-paper); color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); line-height: var(--h-touch); white-space: nowrap; pointer-events: none; }
 /* The pencil's boundary tool (canvas B-17): each boundary a pencil line down its system with a ring at its foot, in a
    touch target wide; the finger moves the boundary, not the page. */
 button.phrase-boundary { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; touch-action: none; -webkit-tap-highlight-color: transparent; }

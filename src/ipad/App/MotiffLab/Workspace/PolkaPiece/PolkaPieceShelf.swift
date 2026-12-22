@@ -75,16 +75,15 @@ struct PolkaPieceShelf: View {
     }
 
     /// The place's block while a place is chosen, named by the own phrase or part it is («тема», «Фраза 2», «Часть
-    /// 3б»), else by its bars' count; and where the place's popover opens from in landscape.
+    /// 3б») over its bars, else by its bars alone, «10–13» (`PlaceName`); and where the place's popover opens from in
+    /// landscape.
     private var place: some View {
         HStack(spacing: 0) {
             if let chosen = selection.selection {
                 let bars = session.bars(chosen.firstBar, chosen.lastBar)
-                let short = barsText(chosen.firstBar, chosen.lastBar, text, short: true)
-                let own = selection.phrases?.place(selected: chosen.onset..<chosen.end)
-                PolkaPlaceBlock(place: own.map { PolkaPlaceBlock.Place.phrase(name: $0.title(text), bars: short) }
-                                    ?? .bars(name: text.count("polkaPiece.barCount", chosen.lastBar - chosen.firstBar + 1), bars: short),
-                                spoken: text.format("polkaPiece.place.spoken", own?.spoken(in: session.player.barBeats, text) ?? bars),
+                let words = session.placeWords(chosen, titled: true)
+                PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: words.bars) : .bars(name: words.name, bars: words.bars),
+                                spoken: text.format("polkaPiece.place.spoken", session.phrasePlace?.spoken(in: session.player.barBeats, text) ?? bars),
                                 clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                                 panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
                                 panelOpen: placePanel)

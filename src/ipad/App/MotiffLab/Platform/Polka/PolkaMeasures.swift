@@ -155,6 +155,8 @@ enum PolkaMeasure {
     static let videoDialogWidth: CGFloat = 900
     /// canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте
     static let shelfPlaceWidth: CGFloat = 176
+    /// kit rules of 22.12, «Новые токены»: своё имя места длиннее 11 знаков в блоке места пишется в две строки typography.hand-place-long
+    static let placeNameLong: Int = 11
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
     static let shelfIconButtonWidth: CGFloat = 52
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60

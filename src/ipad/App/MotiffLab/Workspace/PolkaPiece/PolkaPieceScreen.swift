@@ -144,7 +144,7 @@ struct PolkaPieceScreen: View {
                 .overlay { overNotes(sight: sight, covered: covered) }
                 .overlay {
                     if session.pencilHint, !sight, !covered, !comparing {
-                        PolkaPencilHint(text: text, close: session.closePencilHint)
+                        PolkaPencilHint(text: text) { session.endPencilHint() }
                     }
                 }
                 // The high panel leaves the system with the place.

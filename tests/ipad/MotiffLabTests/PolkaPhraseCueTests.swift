@@ -133,11 +133,11 @@ final class PolkaPhraseCueTests: XCTestCase {
         let phrases = try phrases()
         let first = try XCTUnwrap(phrases.place(phrase: 1, part: nil))
         XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: beats, text: russian), "станет 1а 1–2 и 1б 3–4")
-        XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 4), beats: beats, text: russian), "станет 1а 1–3 и 1б 4")
+        XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: tick(bar: 4), beats: beats, text: russian), "станет 1а 1–3 и 1б 4.", "one bar by its number with a point (Andrei, 22.12)")
         let latin = try XCTUnwrap(self.phrases(letters: "abc").place(phrase: 1, part: nil), "the letters are music-core's, in the piece's language")
         XCTAssertEqual(PolkaPhraseCue.splitWords(latin, at: tick(bar: 3), beats: beats, text: UIText(language: "en")), "becomes 1a 1–2 and 1b 3–4")
         let second = try XCTUnwrap(phrases.place(phrase: 2, part: nil))
-        XCTAssertEqual(PolkaPhraseCue.splitWords(second, at: tick(bar: 8), beats: beats, text: russian), "станет 2б 7 и 2в 8")
+        XCTAssertEqual(PolkaPhraseCue.splitWords(second, at: tick(bar: 8), beats: beats, text: russian), "станет 2б 7. и 2в 8.")
         XCTAssertNil(PolkaPhraseCue.splitWords(first, at: 0, beats: beats, text: russian), "nothing before its start")
         XCTAssertNil(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: BarBeats(), text: russian))
     }
@@ -224,19 +224,106 @@ final class PolkaPhraseCueTests: XCTestCase {
         XCTAssertTrue(excerpt.page(framed: [], dark: false).hasPrefix("<!doctype html><html><head>"))
     }
 
-    /// The pencil's first-open line: once for a piece with no phrases, never before the phrases are read, never again.
+    /// The pencil's first-open line: at most once for a piece with no phrases, never before the phrases are read, and
+    /// never in any piece once it is over (kit rules of 22.12, Andrei's answer 7).
     func testThePencilsLineShowsOnceForAPieceWithNoPhrases() throws {
         let none = try XCTUnwrap(PiecePhrases(answer: #"{"phrases": [], "remembered": null, "state": {"ends": [], "cuts": [], "names": [], "partNames": [], "remembered": null}, "sections": []}"#))
-        XCTAssertTrue(PolkaPencilHint.shows(phrases: none, seen: false))
-        XCTAssertFalse(PolkaPencilHint.shows(phrases: none, seen: true))
-        XCTAssertFalse(PolkaPencilHint.shows(phrases: nil, seen: false), "not before the phrases are read")
-        XCTAssertFalse(PolkaPencilHint.shows(phrases: try phrases(), seen: false), "a piece with phrases needs no line")
+        XCTAssertTrue(PolkaPencilHint.shows(phrases: none, seen: false, over: false))
+        XCTAssertFalse(PolkaPencilHint.shows(phrases: none, seen: true, over: false))
+        XCTAssertFalse(PolkaPencilHint.shows(phrases: none, seen: false, over: true), "over: not in a piece that has not shown it either")
+        XCTAssertFalse(PolkaPencilHint.shows(phrases: nil, seen: false, over: false), "not before the phrases are read")
+        XCTAssertFalse(PolkaPencilHint.shows(phrases: try phrases(), seen: false, over: false), "a piece with phrases needs no line")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaPhraseCueTests"))
         defer { defaults.removePersistentDomain(forName: "PolkaPhraseCueTests") }
         XCTAssertFalse(ViewStates.pencilHintSeen("p_1", in: defaults))
         ViewStates.keepPencilHintSeen("p_1", in: defaults)
         XCTAssertTrue(ViewStates.pencilHintSeen("p_1", in: defaults))
         XCTAssertFalse(ViewStates.pencilHintSeen("p_2", in: defaults), "each piece its own")
+        XCTAssertFalse(ViewStates.pencilHintOver(in: defaults), "a line shown in one piece does not end it for the others")
+        ViewStates.keepPencilHintOver(in: defaults)
+        XCTAssertTrue(ViewStates.pencilHintOver(in: defaults), "one setting of the device, whatever the piece")
+    }
+
+    /// Andrei's answer 7 of 22.12: the line's × ends it for every piece, and so does the musician's first own boundary
+    /// in any piece, set now or found in a piece as it opens; a boundary moved or taken away is none set.
+    func testThePencilsLineIsOverForEveryPieceAfterItsCrossOrAnOwnBoundary() async throws {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let session = PolkaPieceSession(piece: piece)
+        session.score.scorePage = RecordingScorePage()
+        session.wire()
+
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaPencilHintTests"))
+        defer { defaults.removePersistentDomain(forName: "PolkaPencilHintTests") }
+        session.endPencilHint(in: defaults)
+        XCTAssertTrue(ViewStates.pencilHintOver(in: defaults), "the × ends it for every piece")
+        XCTAssertFalse(session.pencilHint)
+
+        // A boundary set with the pencil's tool, as the page tells it (`ScoreController.boundaryEdited`): the device's
+        // own setting, put back as it was after the test.
+        let standard = UserDefaults.standard
+        let was = standard.object(forKey: ViewStates.pencilHintOverKey)
+        defer { standard.set(was, forKey: ViewStates.pencilHintOverKey) }
+        standard.removeObject(forKey: ViewStates.pencilHintOverKey)
+        session.score.boundaryEdited?(.move(from: 1920, to: 3840), nil)
+        session.score.boundaryEdited?(.remove(3840), nil)
+        XCTAssertFalse(ViewStates.pencilHintOver(), "only a boundary set is the musician's first")
+        session.score.boundaryEdited?(.set(1920), nil)
+        XCTAssertTrue(ViewStates.pencilHintOver(), "the first own boundary ends the line everywhere")
+
+        // A piece that opens with own phrases: the musician has set boundaries, so the line is over on this iPad.
+        let fresh = try XCTUnwrap(UserDefaults(suiteName: "PolkaPencilHintOpenTests"))
+        defer { fresh.removePersistentDomain(forName: "PolkaPencilHintOpenTests") }
+        session.offerPencilHint(in: fresh)
+        XCTAssertFalse(ViewStates.pencilHintOver(in: fresh), "not before the phrases are read")
+        KitPiece.markPhrases(of: piece.id)
+        await session.score.selectionModel.loadPhrases(of: piece.id)
+        session.offerPencilHint(in: fresh)
+        XCTAssertTrue(ViewStates.pencilHintOver(in: fresh))
+        XCTAssertFalse(session.pencilHint)
+    }
+
+    /// Andrei's answer 6 of 22.12: Undo brings a boundary back with the phrases' names, so the state a step keeps and
+    /// sends back to music-core (`phrases.edit` "restore") carries the phrases' and the parts' names whole.
+    func testAStepOfUndoCarriesThePhrasesAndThePartsNames() throws {
+        let state = PhraseState(ends: [7680, 15360], cuts: [11520], names: [.init(at: 0, name: "тема"), .init(at: 7680, name: "ответ")],
+                                partNames: [.init(at: 11520, name: "повтор")], remembered: nil)
+        let sent = try JSONDecoder().decode(PhraseState.self, from: Data(state.json.utf8))
+        XCTAssertEqual(sent, state)
+        XCTAssertEqual(sent.names.map(\.name), ["тема", "ответ"])
+        XCTAssertEqual(sent.partNames.map(\.name), ["повтор"])
+    }
+
+    /// Andrei's answer 5 of 22.12 (canvas F-02, F-10, T-01): the shelf's block and a panel's row name an own phrase or
+    /// part «Фраза 2», «Часть 2б» over its bars in numerals; any other place goes by its bars alone, «10–13», never
+    /// by their count («4 такта»), with nothing under them.
+    func testAPlaceThatIsNoOwnPhraseGoesByItsBarsAlone() throws {
+        let phrases = try phrases()
+        let second = try XCTUnwrap(phrases.place(phrase: 2, part: nil))
+        XCTAssertEqual(PlaceName.of(second, bars: 5...8, titled: true, russian), PlaceName(name: "Фраза 2", bars: "5–8", own: true))
+        let part = try XCTUnwrap(phrases.place(selected: 11520..<15360))
+        XCTAssertEqual(PlaceName.of(part, bars: 7...8, titled: false, russian), PlaceName(name: "Часть 2б", bars: "7–8", own: true))
+        let theme = try XCTUnwrap(phrases.place(phrase: 1, part: nil))
+        XCTAssertEqual(PlaceName.of(theme, bars: 1...4, titled: true, russian).name, "тема", "the shelf: a named one by its name alone")
+        XCTAssertEqual(PlaceName.of(theme, bars: 1...4, titled: false, russian).name, "Фраза 1", "a panel's row: by its number")
+        XCTAssertEqual(PlaceName.of(nil, bars: 10...13, titled: true, russian), PlaceName(name: "10–13", bars: "", own: false))
+        XCTAssertEqual(PlaceName.of(nil, bars: 10...13, titled: false, UIText(language: "en")).name, "10–13")
+        XCTAssertEqual(PlaceName.of(nil, bars: 8...8, titled: true, russian).name, "8.", "one bar by its number with a point")
+        XCTAssertEqual(PlaceName.of(nil, bars: 0...4, titled: true, russian).name, "с затакта по 4", "from a pickup never «0–4»")
+    }
+
+    /// Kit rules of 22.12, «Новые токены»: an own name longer than 11 characters goes on two lines in
+    /// `hand-place-long` instead of being cut; a shorter one stays on one line in `hand-place`.
+    func testALongOwnNameTakesTwoLinesInThePlaceBlock() {
+        XCTAssertEqual(PolkaMeasure.placeNameLong, 11)
+        XCTAssertFalse(PolkaPlaceBlock.long("тема снова"), "10 characters")
+        XCTAssertFalse(PolkaPlaceBlock.long("тема снова!"), "11 characters: not longer")
+        XCTAssertTrue(PolkaPlaceBlock.long("светлая середина"))
+        XCTAssertEqual(PolkaType.handPlaceLong.size, 20)
+        XCTAssertEqual(PolkaType.handPlaceLong.lineHeight, 0.85)
+        XCTAssertEqual(PolkaType.pageNumber.size, 14)
+        XCTAssertEqual(PolkaType.pageNumber.weight, 400, "the page number in the open strip")
     }
 
     // MARK: - What the page draws and asks

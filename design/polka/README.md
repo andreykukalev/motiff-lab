@@ -14,7 +14,12 @@ hold's times (`repeat-delay`, `repeat-interval`, `repeat-fast-after`, `repeat-in
 place's fill at 0.12 (`color.band`), the strip at rest and open (`size.strip-rest` 32, `size.strip` 96), the cue (`size.cue`,
 `shadow.cue`, `typography.label-cue`), the library card's and the speed popover's styles and `color.dark.surface-selected`. Rules revisions 53 and 54
 (2026-12-22) add the answers to the implementation («Ответы агенту реализации») and «Работа музыканта как опора»
-(rule 19), and the icon `mtag`; the tokens did not change.
+(rule 19), and the icon `mtag`; the tokens did not change. The tokens of 22 December, 13:03Z (the kit's page
+1797939902-42eb, with rules revision 101; `kit-rules.ru.md` here is still revision 52 with 53 and 54) add
+`typography.page-number`, `hand-place-long`, `basis-tag`, `lacking`, `hand-digit`, `answer-lead`, `answer-head` and
+`source-tag`, `size.basis-tag`, `color.question-bubble` and `color.source-reading` (neither has a dark value yet).
+`typography.answer-head` names `font.family.serif`, which the kit does not hold, so the generator leaves that one style
+out until the kit names its family (`writtenStyles`, `tools/polka/build.mjs`).
 
 | File | What it is |
 | --- | --- |

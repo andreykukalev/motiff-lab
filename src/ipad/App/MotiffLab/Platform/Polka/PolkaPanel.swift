@@ -2,12 +2,15 @@ import SwiftUI
 
 /// The place a panel is about, in its row under the header (kit: «строка места 44»; «Весь холст в виде «Лист на
 /// пюпитре»», 21.12: no words «о месте»; canvas B-15): the place's name (in the musician's hand for their own phrase)
-/// and its bars. `note` is the footnote of what the panel lists, folded into an (i) at the row's end. A row that is
+/// and its bars, or the bars alone as its name («10–13», Andrei's answer 5 of 22.12). `note` is the footnote of what
+/// the panel lists, folded into an (i) at the row's end. A row that is
 /// about the piece's phrases and no one place has no swatch (`swatch` false: «9 фраз · такты 1–39», canvas F-04).
 struct PolkaPanelPlace: Equatable {
     let name: String
     let handwritten: Bool
     let bars: String
+    /// What VoiceOver says of the place where its name is numerals alone («такты 10–13» for «10–13»); nil: the name.
+    var spoken: String?
     var note: String?
     var swatch = true
 }
@@ -109,7 +112,9 @@ struct PolkaPanelPlaceRow: View {
                     .polkaText(place.handwritten ? PolkaType.handPlace : PolkaType.label)
                     .foregroundStyle(place.handwritten ? PolkaColor.pencil : PolkaColor.ink)
                     .lineLimit(1)
-                Text(place.bars).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                if !place.bars.isEmpty {
+                    Text(place.bars).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                }
                 Spacer(minLength: 0)
                 if let note = place.note { PolkaInfoButton(detail: note, shown: $noteShown) }
             }
@@ -120,7 +125,7 @@ struct PolkaPanelPlaceRow: View {
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule() }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([place.name, place.bars, place.note ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([place.spoken ?? place.name, place.bars, place.note ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 }
 

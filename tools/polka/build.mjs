@@ -182,6 +182,9 @@ function dimensions(group) {
         if (token.$type === "duration") {
             // A time the kit's rules state and the tokens lack (the open strip's 3 s), in seconds as `motion`'s are.
             lines = [`    static let ${id}: TimeInterval = ${seconds(value)}`];
+        } else if (token.$type === "number") {
+            // A count the kit's rules state (the characters past which an own name takes two lines).
+            lines = [`    static let ${id}: Int = ${value}`];
         } else if (token.$type === "strokeStyle") {
             lines = [`    static let ${id}: [CGFloat] = [${value.dashArray.map(points).join(", ")}]`,
                 `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];
@@ -217,15 +220,24 @@ function families(font, faces) {
     ];
 }
 
-function textStyles(typography) {
-    const names = entries(typography).map(([name]) => name);
+const familyOf = (token) => /^\{font\.family\.(\w+)\}$/.exec(token.$value.fontFamily)[1];
+
+/**
+ * The text styles the kit can be written from: a style that names a family `font.family` does not hold has no face, so
+ * it is left out of the Swift and the CSS until the kit names one (22.12: `answer-head` asks for `font.family.serif`).
+ */
+export function writtenStyles(tokens) {
+    return entries(tokens.typography).filter(([, token]) => familyOf(token) in tokens.font.family);
+}
+
+function textStyles(styles) {
+    const names = styles.map(([name]) => name);
     const all = ["", "    /// Every style by its name in tokens.json, in the file's order: for the gallery and the tests.",
         "    static let all: [(name: String, style: PolkaTextStyle)] = [", ...names.map((n) => `        ("${n}", ${swiftName(n)}),`), "    ]"];
-    return entries(typography).flatMap(([name, token]) => {
+    return styles.flatMap(([name, token]) => {
         const v = token.$value;
-        const family = /^\{font\.family\.(\w+)\}$/.exec(v.fontFamily)[1];
         const tracking = v.letterSpacing ? Number(/^([\d.]+)em$/.exec(v.letterSpacing)[1]) : 0;
-        return [...doc(token.$description), `    static let ${swiftName(name)} = PolkaTextStyle(family: .${swiftName(family)}, weight: ${v.fontWeight}, `
+        return [...doc(token.$description), `    static let ${swiftName(name)} = PolkaTextStyle(family: .${swiftName(familyOf(token))}, weight: ${v.fontWeight}, `
             + `size: ${points(v.fontSize)}, lineHeight: ${v.lineHeight ?? 1}, trackingEm: ${tracking}, uppercase: ${v.textCase === "uppercase"})`];
     }).concat(all);
 }
@@ -289,7 +301,7 @@ export function swiftTokens(tokens, faces) {
             swatches(tokens, c.marker, c.dark.marker)),
         ...swiftEnum("PolkaFill", "The colours that fill bars (`color.fill`).", fills(tokens, c.fill)),
         ...swiftEnum("PolkaFontFamily", "The four families (`font.family`), each with its role.", families(tokens.font, faces)),
-        ...swiftEnum("PolkaType", "The text styles (`typography`).", textStyles(tokens.typography)),
+        ...swiftEnum("PolkaType", "The text styles (`typography`).", textStyles(writtenStyles(tokens))),
         ...swiftEnum("PolkaSpace", "Spacing (`space`), in points.", dimensions(tokens.space)),
         ...swiftEnum("PolkaRadius", "Corner radii (`radius`), in points.", dimensions(tokens.radius)),
         ...swiftEnum("PolkaSize", "Sizes of the screen's areas and controls (`size`), in points.", dimensions(tokens.size)),
@@ -445,10 +457,8 @@ export function css(tokens, measures, faces, icons = {}) {
         ...cssColours(tokens, c),
         ...[...COLOUR_GROUPS, "fill"].flatMap((group) => cssColours(tokens, c[group], [group])),
         ...entries(tokens.font.family).map(([name, t]) => `  ${cssName("font", name)}: ${t.$value.map(quote).join(", ")};`),
-        ...entries(tokens.typography).flatMap(([name, t]) => {
-            const family = /^\{font\.family\.(\w+)\}$/.exec(t.$value.fontFamily)[1];
-            return [`  ${cssName("type", name)}: ${t.$value.fontWeight} ${t.$value.fontSize}/${t.$value.lineHeight ?? 1} var(${cssName("font", family)});`];
-        }),
+        ...writtenStyles(tokens).map(([name, t]) =>
+            `  ${cssName("type", name)}: ${t.$value.fontWeight} ${t.$value.fontSize}/${t.$value.lineHeight ?? 1} var(${cssName("font", familyOf(t))});`),
         ...["space", "radius"].flatMap((group) => entries(tokens[group]).map(([name, t]) => `  ${cssName(group, name)}: ${t.$value};`)),
         ...cssSizes(tokens.size),
         ...entries(measures).map(([name, t]) => `  ${cssName("measure", name)}: ${t.$value};`),

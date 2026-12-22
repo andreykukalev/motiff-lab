@@ -127,6 +127,31 @@ public class OwnPhrasesFacadeTests
         Assert.Equal("badRequest", Error(_facade, "phrases.edit", $$"""{"restore": {{step.GetProperty("previous").GetRawText()}}}"""));
     }
 
+    /// <summary>Andrei's answer 6 of 22.12 (kit, «Граница фразы без ×»): Undo of a boundary taken away brings it back with the phrases' and the parts' names.</summary>
+    [Fact]
+    public void Undo_of_a_boundary_taken_away_brings_it_back_with_the_names_of_both_phrases_and_their_parts()
+    {
+        FacadePhrases.Mark(_facade, 1, Phrased.Own(2880, 5760));
+        Edit("""{"split": 4320}""");
+        Edit("""{"name": {"at": 0, "name": "Вопрос"}}""");
+        Edit("""{"name": {"at": 2880, "name": "Ответ"}}""");
+        JsonElement named = Edit("""{"name": {"at": 4320, "part": true, "name": "повтор"}}""");
+
+        static IEnumerable<string?> Names(JsonElement answer) => answer.GetProperty("phrases").EnumerateArray().Select(static phrase => phrase.GetProperty("name").GetString());
+        static IEnumerable<string?> PartNames(JsonElement phrase) => phrase.GetProperty("parts").EnumerateArray().Select(static part => part.GetProperty("name").GetString());
+
+        // The boundary between them taken away: one phrase, which keeps the first one's name; the second's is gone with its start.
+        JsonElement removed = Edit("""{"remove": 2880}""");
+        Assert.Equal(["Вопрос"], Names(removed));
+
+        JsonElement undone = Edit($$"""{"restore": {{removed.GetProperty("previous").GetRawText()}}, "expected": {{removed.GetProperty("state").GetRawText()}}}""");
+
+        Assert.Equal([(1, 0L, 2880L), (2, 2880L, 5760L)], Phrases(undone));
+        Assert.Equal(["Вопрос", "Ответ"], Names(undone));
+        Assert.Equal([null, "повтор"], PartNames(undone.GetProperty("phrases")[1]));
+        Assert.Equal(named.GetProperty("state").GetRawText(), undone.GetProperty("state").GetRawText());
+    }
+
     [Fact]
     public void The_place_stopped_at_is_remembered_and_the_arrows_go_by_phrases_or_while_in_a_part_by_parts()
     {

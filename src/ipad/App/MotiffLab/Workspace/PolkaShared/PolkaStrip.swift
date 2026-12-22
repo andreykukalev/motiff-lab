@@ -237,7 +237,7 @@ struct PolkaStrip<Track: View>: View {
         HStack(spacing: 0) {
             if pages.turns { turn(.left, pages.previous, enabled: pages.hasPrevious) }
             if words {
-                Text(pages.words).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
+                Text(pages.words).polkaText(PolkaType.pageNumber).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
                     .lineLimit(1)
                     .fixedSize()
                     .accessibilityIdentifier("ml-page")
