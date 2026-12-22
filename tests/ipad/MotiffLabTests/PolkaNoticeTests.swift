@@ -27,6 +27,26 @@ final class PolkaNoticeTests: XCTestCase {
         XCTAssertEqual(wait.runs, timed, "the notice before no longer holds the wait")
     }
 
+    /// Brief 7.1 rule 19 (what is missing, and the way to give it right there): the shelf's arrows with no own
+    /// phrases say «Своих фраз нет» and offer «Поставить границу», no dead end; it is no place's way back.
+    func testTheNoticeOfNoOwnPhrasesOffersToSetABoundary() {
+        for (language, words, button) in [("ru", "Своих фраз нет", "Поставить границу"), ("en", "No phrases of your own", "Set a boundary")] {
+            let text = UIText.of(language)
+            let notice = PolkaSessionNotice.noOwnPhrases(text)
+            XCTAssertEqual(notice.text, words)
+            XCTAssertEqual(notice.offer, .setBoundary)
+            XCTAssertEqual(notice.offer.map { text[$0.title] }, button)
+            XCTAssertFalse(notice.bringsBack)
+            XCTAssertNil(notice.detail, "no advice and no promise behind an (i)")
+        }
+        // One action a notice, each with its own words: the three ways back keep theirs.
+        let russian = UIText.of("ru")
+        XCTAssertEqual(russian[PolkaSessionNotice.Offer.undoPhrases.title], "Отменить")
+        XCTAssertEqual(russian[PolkaSessionNotice.Offer.putLabelBack.title], "Вернуть")
+        XCTAssertEqual(russian[PolkaSessionNotice.Offer.undoKeptFingers.title], "Вернуть")
+        XCTAssertNil(PolkaSessionNotice(text: "Место снято").offer)
+    }
+
     /// A sound's file refused on the recording's screen (review of PR 1, SHOULD 5): a short notice, and what happened
     /// with what will do instead, the intake's words, in its (i).
     func testASoundsRefusalIsAShortNoticeWithTheIntakesWordsInItsInfo() {

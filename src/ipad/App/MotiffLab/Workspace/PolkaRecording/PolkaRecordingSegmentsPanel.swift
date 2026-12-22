@@ -3,8 +3,9 @@ import SwiftUI
 /// «Отрезки записи» (canvas B-148; brief 4.13.10; Andrei's answer 1 of 16 December), opened by «Отрезки» on the
 /// recording's shelf: the saved segments and the marks in one list, in the order of the recording. A touch of a
 /// segment makes it the loop and plays it; of a mark, puts the sound at its point. Each row has a button that opens
-/// «Переименовать» and «Удалить», which VoiceOver has as the row's actions too. Nothing kept yet, a piece opened to
-/// read and a list that could not be read each say so; what a touch of a row does is the footnote of the panel's row
+/// «Переименовать» and «Удалить», which VoiceOver has as the row's actions too. Nothing kept yet is the grey line
+/// «Сохранённых отрезков нет» (PolkaMissingLine; brief 7.1 rule 19), a piece opened to read and a list that could
+/// not be read each say so; what a touch of a row does is the footnote of the panel's row
 /// of what is kept (`PolkaRecordingSegmentsPanelHost`). The list and its order are music-core's (`RecordingWorkKeeper`).
 struct PolkaRecordingSegmentsPanel: View {
     @ObservedObject var session: PolkaRecordingSession
@@ -16,7 +17,9 @@ struct PolkaRecordingSegmentsPanel: View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             if let nothing = session.keepsNothing { note(nothing).accessibilityIdentifier("ml-segments-read-only") }
             if entries.isEmpty {
-                if session.settings.work != nil { note(text["polkaRecording.saved.empty"]).accessibilityIdentifier("ml-segments-empty") }
+                if session.settings.work != nil {
+                    PolkaMissingLine(words: text["polkaRecording.segment.none"]).accessibilityIdentifier("ml-segments-empty")
+                }
             } else {
                 VStack(spacing: PolkaSpace.xs) {
                     ForEach(entries) { entry in
@@ -125,7 +128,8 @@ struct PolkaRecordingEntryRow: View {
 /// «Отрезки записи» in the panel's place: its icon, the row that counts what is kept (B-148: «4 отрезка», and the marks
 /// beside them; no «о записи», and B-148's sentence of what a touch does folded into the row's (i), kit rules of
 /// 21.12), and at its foot «Сохранить выделенное как отрезок», which waits for a segment with both
-/// ends that is not saved yet and says what it waits for.
+/// ends that is not saved yet and says what it waits for: what the segment lacks stands over it as the grey line
+/// «Отрезок не задан» or «Конец не задан» (PolkaSegmentLacks), the rest is VoiceOver's hint.
 struct PolkaRecordingSegmentsPanelHost: View {
     @ObservedObject var session: PolkaRecordingSession
     let layout: PolkaPiecePanelLayout
@@ -138,16 +142,23 @@ struct PolkaRecordingSegmentsPanelHost: View {
                             close: close, resize: resize) {
             PolkaRecordingSegmentsPanel(session: session)
         } footer: {
-            Button(action: session.askToSave) {
-                HStack(spacing: PolkaSpace.sm) {
-                    PolkaIcon(.plus)
-                    Text(text["polkaRecording.saved.save"])
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                let waits = session.cannotSave
+                // Only where it is why the button waits: the sound and the piece come before it (`cannotSave`).
+                if let lacks = PolkaSegmentLacks.words(session.player.segment, text), lacks == waits {
+                    PolkaMissingLine(words: lacks).accessibilityIdentifier("ml-segments-lacks")
                 }
-                .frame(maxWidth: .infinity)
+                Button(action: session.askToSave) {
+                    HStack(spacing: PolkaSpace.sm) {
+                        PolkaIcon(.plus)
+                        Text(text["polkaRecording.saved.save"])
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.polka(.main))
+                .polkaUnavailable(waits)
+                .accessibilityIdentifier("ml-segments-save")
             }
-            .buttonStyle(.polka(.main))
-            .polkaUnavailable(session.cannotSave)
-            .accessibilityIdentifier("ml-segments-save")
             .padding(.horizontal, PolkaSpace.lg)
             .padding(.vertical, PolkaSpace.md)
             .background(PolkaColor.paper)

@@ -166,13 +166,15 @@ struct PolkaPieceScreen: View {
                 // The notices stand over the notes' foot, above the shelf and the strip.
                 .overlay {
                     if !sight, !covered {
-                        PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? PolkaPlacePanel.popoverReach : 0)
+                        PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? PolkaPlacePanel.popoverReach : 0,
+                                          pencil: turnPencil)
                     }
                 }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
                 .overlay {
                     if !sight, !covered, !comparing {
-                        PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, pickupBeat: session.player.barBeats.pickupBeat, text: text)
+                        PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel,
+                                           pickupBeat: session.player.barBeats.pickupBeat, text: text)
                     }
                 }
         } panel: { layout in

@@ -41,7 +41,7 @@ struct PolkaPieceSpeed: View {
     @ViewBuilder private var ramp: some View {
         PolkaToggle(title: text["polkaPiece.ramp"], detail: text["polkaPiece.ramp.detail"],
                     isOn: Binding(get: { tempo.ramp != nil }, set: { session.setRamp($0) }),
-                    unavailable: selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil)
+                    unavailable: PolkaNoPlaceLine.waits(selection.selection, text))
         Grid(horizontalSpacing: PolkaSpace.sm, verticalSpacing: PolkaSpace.sm) {
             GridRow {
                 number("polkaPiece.ramp.from", TempoRamp.fromChoices, \.from) { $0.starting(at: $1) }

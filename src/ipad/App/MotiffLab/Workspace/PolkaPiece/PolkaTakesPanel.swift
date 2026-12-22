@@ -2,10 +2,12 @@ import SwiftUI
 
 /// «Записать себя» (canvas O-03, B-20; brief 4.9.6; kit rules, «Самозапись (O-03)»): the record button for the chosen
 /// place, then that place's takes, the newest first, each with its Play, when it was recorded, how long it is, its wave
-/// and «Ещё» (compare with the notes' sound, delete); with two takes or more, «Новый и прежний подряд» above them. At
-/// its foot, that the takes stay on this iPad and the app does not rate or compare them. No score, no count, no praise
-/// (rule 19). While a take is recorded the button stops it and the card shows the time; a microphone that is not
-/// allowed says so with the way to Settings right there.
+/// and «Ещё» (compare with the notes' sound, delete); with two takes or more of the place's own stretch, «Новый и
+/// прежний подряд» above them. At its foot the lock, a button that shows where the takes are kept («у фразы 2» at an
+/// own phrase) and that the app does not rate or compare them. No score, no count, no praise (rule 19). With no place
+/// the panel says so with the way to choose one (PolkaNoPlaceLine) in the record card's place. While a take is
+/// recorded the button stops it and the card shows the time; a microphone that is not allowed says so with the way
+/// to Settings right there.
 struct PolkaTakesPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -14,6 +16,7 @@ struct PolkaTakesPanel: View {
     let close: () -> Void
     let resize: (PolkaPanelHeight) -> Void
     @Environment(\.openURL) private var openURL
+    @State private var keptShown = false
 
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
          resize: @escaping (PolkaPanelHeight) -> Void) {
@@ -39,16 +42,19 @@ struct PolkaTakesPanel: View {
     /// «Сыграть 5–8».
     private var playWords: String {
         guard let chosen = selection.selection else { return "" }
-        guard let own = PolkaHiddenNotes.ownName(of: chosen, in: selection.phrases) else {
-            return text.format("polkaPiece.takes.play", session.placeWords.bars(chosen.firstBar, chosen.lastBar))
-        }
-        return text.format(own.contains(where: \.isLetter) ? "polkaPiece.takes.play.part" : "polkaPiece.takes.play.phrase", own)
+        return ownWords("polkaPiece.takes.play") ?? text.format("polkaPiece.takes.play", session.placeWords.bars(chosen.firstBar, chosen.lastBar))
     }
 
-    /// Why no take can be recorded: no place, or a piece shown over another, which keeps none.
+    /// The words of `key` for a place that is the musician's own phrase or part, by its number («Сыграть фразу 2»,
+    /// «…у части 2б…»: the key's `.phrase` or `.part`); nil for any other place.
+    private func ownWords(_ key: String) -> String? {
+        guard let own = PolkaHiddenNotes.ownName(of: selection.selection, in: selection.phrases) else { return nil }
+        return text.format(key + (own.contains(where: \.isLetter) ? ".part" : ".phrase"), own)
+    }
+
+    /// Why no take can be recorded: a piece shown over another, which keeps none.
     private var waits: String? {
-        if takes.piece == nil { return text["polkaPiece.takes.shownOnly"] }
-        return selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil
+        takes.piece == nil ? text["polkaPiece.takes.shownOnly"] : nil
     }
 
     var body: some View {
@@ -56,7 +62,8 @@ struct PolkaTakesPanel: View {
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
                             close: close, resize: resize) {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                recordCard
+                // With no place there is nothing to record: the way to choose one stands where the card does.
+                if selection.selection == nil, waits == nil { PolkaNoPlaceLine(session: session) } else { recordCard }
                 if let problem = takes.problem { problemLine(problem) }
                 if !takes.takes.isEmpty { list }
                 footnote
@@ -99,8 +106,8 @@ struct PolkaTakesPanel: View {
         .modifier(PolkaTakeCard())
     }
 
-    /// Beside the button: «Сыграть фразу 2»; while a take is recorded, «Идёт запись» and the time; with no place, what
-    /// to do first.
+    /// Beside the button: «Сыграть фразу 2»; while a take is recorded, «Идёт запись» and the time; in a piece shown
+    /// over another, why no take is made here.
     @ViewBuilder private var recordWords: some View {
         if let since = takes.recordingSince {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
@@ -159,15 +166,18 @@ struct PolkaTakesPanel: View {
         }
     }
 
-    /// The lock and the words at the panel's foot (O-03).
+    /// The lock at the panel's foot (O-03): a touch shows where the takes are kept, at an own phrase or part by its
+    /// number («у фразы 2»), and that the app does not rate them; VoiceOver reads the words on the lock.
     private var footnote: some View {
-        HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
-            PolkaIcon(.lock, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted).accessibilityHidden(true)
-            Text(text["polkaPiece.takes.note"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
+        let words = ownWords("polkaPiece.takes.note") ?? text["polkaPiece.takes.note"]
+        return VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            PolkaInfoButton(detail: words, shown: $keptShown, icon: .lock)
+            if keptShown { PolkaInfoText(detail: words).padding(.horizontal, PolkaSpace.xs) }
         }
         .padding(.top, PolkaSpace.md)
-        .padding(.horizontal, PolkaSpace.xs)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(words)
+        .accessibilityIdentifier("ml-takes-kept")
     }
 }
 

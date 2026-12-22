@@ -3,7 +3,32 @@ import SwiftUI
 /// A notice above the shelf (kit, «Уведомление»; «Весь холст в виде «Лист на пюпитре»»: two to four words): what
 /// changed, and what explains it folded into the notice's (i) (`detail`); a new place, the place cleared or a bar added
 /// has the way back, and a new place the cursor where it stood before it (`cursor`), which the way back puts back too.
+/// A notice of something else may offer one action of its own (`offer`).
 struct PolkaSessionNotice: Equatable {
+    /// What a notice's button does where it is not a place's way back: the screen that shows the notice does it.
+    enum Offer: Equatable {
+        /// An edit of the musician's phrases was told: «Отменить», the phrases' own Undo.
+        case undoPhrases
+        /// A label taken off a place («Метка снята»): «Вернуть», which puts the label back.
+        case putLabelBack
+        /// A suggestion's digits are the musician's own now («Оставить как свои»): «Вернуть», which takes that step
+        /// back (`ScoreFingering.undoKept`).
+        case undoKeptFingers
+        /// «Своих фраз нет» (brief 7.1 rule 19: what is missing, and the way to give it right there): «Поставить
+        /// границу», the pencil with its boundary tool.
+        case setBoundary
+
+        /// The key of the words on its button.
+        var title: String {
+            switch self {
+            case .undoPhrases: "polkaPiece.pencil.undo"
+            case .putLabelBack, .undoKeptFingers: "polkaPiece.bringBack"
+            case .setBoundary: "polkaPiece.fingers.markPhrase"
+            }
+        }
+    }
+
+
     var text: String
     var detail: String?
     /// What VoiceOver is told in place of the words and their explanation where those write bars in numerals («Добавлен
@@ -19,14 +44,14 @@ struct PolkaSessionNotice: Equatable {
     /// The place the way back takes back, as Play takes it: once the place is another (an edge or a handle moved, another
     /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).
     var made: Range<Double>?
-    /// The notice tells an edit of the musician's phrases: its way back is «Отменить», the phrases' own Undo.
-    var undoesPhrases = false
-    /// The notice tells a label taken off a place («Метка снята»): its way back is «Вернуть», which puts the label back.
-    var undoesLabel = false
-    /// The notice tells that a suggestion's digits are the musician's own now («Оставить как свои»): its way back is
-    /// «Вернуть», which takes that step back (`ScoreFingering.undoKept`).
-    var undoesFingers = false
+    var offer: Offer?
     var id = UUID()
+
+    /// «Своих фраз нет», told by what needs the musician's own phrases where there are none (the shelf's arrows), with
+    /// «Поставить границу».
+    static func noOwnPhrases(_ text: UIText) -> PolkaSessionNotice {
+        PolkaSessionNotice(text: text["polkaPiece.noOwnPhrases"], offer: .setBoundary)
+    }
 }
 
 /// How long a piece screen's notice stays, the notes' or the recording's: posted to VoiceOver as it is shown, it goes

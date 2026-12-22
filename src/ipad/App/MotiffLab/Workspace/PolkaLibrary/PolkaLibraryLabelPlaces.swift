@@ -119,10 +119,12 @@ struct PolkaLibraryLabelPlaces: View {
                         .buttonStyle(.polka(.normal))
                         .disabled(places.isEmpty)
                         .accessibilityIdentifier("ml-labels-walk")
-                    Button(text["polkaLibrary.labels.pair"]) { ticked = [] }
-                        .buttonStyle(.polka(.normal))
-                        .polkaUnavailable(places.count < 2 ? text["polkaLibrary.labels.pair.needTwo"] : nil)
-                        .accessibilityIdentifier("ml-labels-pair")
+                    // Not offered for a label on one place: an action that gives nothing is not shown (kit rules, «Недоступное»).
+                    if places.count > 1 {
+                        Button(text["polkaLibrary.labels.pair"]) { ticked = [] }
+                            .buttonStyle(.polka(.normal))
+                            .accessibilityIdentifier("ml-labels-pair")
+                    }
                 }
             }
             if ticked != nil {

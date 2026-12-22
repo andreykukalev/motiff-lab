@@ -5,7 +5,7 @@ import SwiftUI
 /// the musician's takes of the chosen place, each recorded with the iPad's microphone (`TakeRecorder`), kept on this
 /// iPad only (`TakesStore`) and heard again with the recording's own player (`RecordingPlayer`, a take played once).
 /// A take belongs to the place it was begun at and shows at every place that starts there; the new one and the one
-/// before it are heard one after the other; a take can be compared with the notes' sound (the take, then the place).
+/// before it of the place's own stretch are heard one after the other; a take can be compared with the notes' sound (the take, then the place).
 /// One sound at a time: a take stops the notes' sound, the notes' Play stops a take. Nothing is rated, counted or
 /// compared by the app, and nothing here writes the piece's file. A take begun while the metronome clicks keeps what
 /// it clicked (`TakeClick`), and with «Слышать щелчок» on, the click sounds again with the take (`TakeClicks`).
@@ -78,9 +78,17 @@ final class PolkaTakes: ObservableObject {
 
     var recording: Bool { recordingSince != nil }
 
-    /// The two takes «Новый и прежний подряд» plays, the newest first; nil with fewer than two.
+    /// The two takes «Новый и прежний подряд» plays, the newest first; nil with fewer than two of the place's stretch.
     var newAndPrevious: [Take]? {
-        takes.count > 1 ? Array(takes.prefix(2)) : nil
+        Self.newAndPrevious(of: takes, at: place)
+    }
+
+    /// The newest two of `takes` (the newest first) that were played at exactly `place`, its start and its end (brief
+    /// 4.9.6: «прежний дубль той же фразы»): a take of another stretch that starts where the place does is listed with
+    /// the place's but never heard as one of the two. Nil with fewer than two.
+    nonisolated static func newAndPrevious(of takes: [Take], at place: Range<Int>?) -> [Take]? {
+        let same = takes.filter { $0.onset == place?.lowerBound && $0.end == place?.upperBound }
+        return same.count > 1 ? Array(same.prefix(2)) : nil
     }
 
     /// When a take was recorded, as its row names it: «Сегодня, 00:41», «Вчера, 21:15», «19 дек., 22:10».

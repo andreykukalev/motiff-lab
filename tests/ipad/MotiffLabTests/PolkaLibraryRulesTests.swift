@@ -293,7 +293,10 @@ final class PolkaLibraryRulesTests: XCTestCase {
                 XCTAssertNotNil(notice.detail, notice.text)
             }
         }
-        XCTAssertEqual(PolkaLibraryNotice(.noNotes("Вальс"), russian).text, "Нот пока нет")
+        // No promise («пока») in what is missing (brief 7.1 rule 19).
+        XCTAssertEqual(PolkaLibraryNotice(.noNotes("Вальс"), russian).text, "Нот нет")
+        XCTAssertEqual(PolkaLibraryNotice(.noNotes("Вальс"), russian).detail, "У пьесы «Вальс» нет нот. PDF здесь не открывается.")
+        XCTAssertEqual(PolkaLibraryNotice(.noNotes("Waltz"), UIText.of("en")).detail, "“Waltz” has no notes. A PDF does not open here.")
         XCTAssertEqual(PolkaLibraryNotice(.notDeleted("Вальс"), russian).detail,
                        "Пьеса «Вальс» осталась в библиотеке. Попробуйте ещё раз.")
         XCTAssertEqual(PolkaLibraryNotice(.notOpened(.locked), russian).detail,

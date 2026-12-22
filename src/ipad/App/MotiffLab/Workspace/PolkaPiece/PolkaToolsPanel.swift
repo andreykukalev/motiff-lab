@@ -7,9 +7,9 @@ import SwiftUI
 /// hides the place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check,
 /// «Спрятать снова») with, under it, which hand is hidden where the notes hold the hands apart; «Записать себя» opens
 /// the takes' panel in this one's place (PolkaTakesPanel); «Аккорды по кругу» opens its panel likewise
-/// (PolkaChordsPanel, B-49). Those three need a place: with none they cannot act and say what to do. «Помощь в чтении»
-/// opens its panel in this one's place (PolkaReadingPanel, B-22), whose rows say what they need. With a place its row
-/// under the header names it.
+/// (PolkaChordsPanel, B-49). Those three need a place: with none they cannot act, and the panel's first line says so
+/// with the way to choose one (PolkaNoPlaceLine; brief 7.1 rule 19). «Помощь в чтении» opens its panel in this one's
+/// place (PolkaReadingPanel, B-22), whose rows say what they need. With a place its row under the header names it.
 struct PolkaToolsPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -37,39 +37,44 @@ struct PolkaToolsPanel: View {
     private var text: UIText { session.text }
 
     /// Why a tool of the place cannot act: there is no place.
-    private var waits: String? {
-        selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil
-    }
+    private var waits: String? { PolkaNoPlaceLine.waits(selection.selection, text) }
 
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.tools"], icon: .tools,
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
                             close: close, resize: resize) {
-            PolkaCard {
-                VStack(alignment: .leading, spacing: 0) {
-                    PolkaMoreItem(title: text["polkaPiece.lanes"], sign: .icon(.keys), close: close) { session.tools.rhythm.enterLanes(.keyboard) }
-                        .polkaUnavailable(waits)
-                    PolkaRule(colour: PolkaColor.hair)
-                    PolkaMoreItem(title: text["polkaPiece.rhythm"], sign: .icon(.rhythm), close: {}) { open(.rhythm) }
-                    PolkaRule(colour: PolkaColor.hair)
-                    PolkaMoreItem(title: text["polkaPiece.metronome"], sign: .icon(.metro), close: {}) { open(.metronome) }
-                    PolkaRule(colour: PolkaColor.hair)
-                    hideRow
-                    if hiding.hidden, hiding.handsOffered { handsRow }
-                    PolkaRule(colour: PolkaColor.hair)
-                    PolkaMoreItem(title: text["polkaPiece.takes"], sign: .icon(.mic), close: {}) { open(.takes) }
-                        .polkaUnavailable(waits)
-                        .accessibilityIdentifier("ml-tools-takes")
-                    PolkaRule(colour: PolkaColor.hair)
-                    PolkaMoreItem(title: text["polkaPiece.chords"], sign: .icon(.loop), close: {}) { open(.chords) }
-                        .polkaUnavailable(waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil))
-                        .accessibilityIdentifier("ml-tools-chords")
-                    PolkaRule(colour: PolkaColor.hair)
-                    PolkaMoreItem(title: text["polkaPiece.reading"], sign: .icon(.read), close: {}) { open(.reading) }
-                        .accessibilityIdentifier("ml-tools-reading")
-                }
+            VStack(alignment: .leading, spacing: PolkaSpace.md) {
+                if selection.selection == nil { PolkaNoPlaceLine(session: session) }
+                rows
             }
             .accessibilityIdentifier("ml-tools-panel")
+        }
+    }
+
+    private var rows: some View {
+        PolkaCard {
+            VStack(alignment: .leading, spacing: 0) {
+                PolkaMoreItem(title: text["polkaPiece.lanes"], sign: .icon(.keys), close: close) { session.tools.rhythm.enterLanes(.keyboard) }
+                    .polkaUnavailable(waits)
+                PolkaRule(colour: PolkaColor.hair)
+                PolkaMoreItem(title: text["polkaPiece.rhythm"], sign: .icon(.rhythm), close: {}) { open(.rhythm) }
+                PolkaRule(colour: PolkaColor.hair)
+                PolkaMoreItem(title: text["polkaPiece.metronome"], sign: .icon(.metro), close: {}) { open(.metronome) }
+                PolkaRule(colour: PolkaColor.hair)
+                hideRow
+                if hiding.hidden, hiding.handsOffered { handsRow }
+                PolkaRule(colour: PolkaColor.hair)
+                PolkaMoreItem(title: text["polkaPiece.takes"], sign: .icon(.mic), close: {}) { open(.takes) }
+                    .polkaUnavailable(waits)
+                    .accessibilityIdentifier("ml-tools-takes")
+                PolkaRule(colour: PolkaColor.hair)
+                PolkaMoreItem(title: text["polkaPiece.chords"], sign: .icon(.loop), close: {}) { open(.chords) }
+                    .polkaUnavailable(waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil))
+                    .accessibilityIdentifier("ml-tools-chords")
+                PolkaRule(colour: PolkaColor.hair)
+                PolkaMoreItem(title: text["polkaPiece.reading"], sign: .icon(.read), close: {}) { open(.reading) }
+                    .accessibilityIdentifier("ml-tools-reading")
+            }
         }
     }
 

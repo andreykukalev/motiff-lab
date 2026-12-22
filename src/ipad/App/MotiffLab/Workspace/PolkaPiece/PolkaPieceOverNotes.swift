@@ -4,9 +4,9 @@ import SwiftUI
 /// explains them in an (i); canvas B-64, B-104, B-105), laid by the screen over the notes' foot, above the strip (the
 /// open one too, `lift`), so the shelf's controls stay in reach: the notes zoomed by a pinch with the way back to
 /// their size (kit rules, «У каждого жеста есть видимая альтернатива кнопкой»), what the session tells (the digits
-/// just kept as the musician's among it, with the way back), else that the sound is still loading (B-14), and, while
-/// the trace of the work shows, its strip (PolkaWorkTraceNotice). The page draws none of these, so none engraves the
-/// notes again.
+/// just kept as the musician's among it, with the way back, and «Своих фраз нет» with «Поставить границу»), else
+/// that the sound is still loading (B-14), and, while the trace of the work shows, its strip (PolkaWorkTraceNotice).
+/// The page draws none of these, so none engraves the notes again.
 struct PolkaPieceNotices: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var strip: PolkaStripModel
@@ -14,13 +14,16 @@ struct PolkaPieceNotices: View {
     @ObservedObject var told: PolkaTold
     /// How far from the left they start: past the place's popover while it is open, which would lie over them.
     let inset: CGFloat
+    /// The pencil taken with a tool (the screen's, PolkaPencil): «Поставить границу» of «Своих фраз нет».
+    let pencil: (PolkaPencilTool?) -> Void
     @StateObject private var zoom: PolkaZoomWatch
 
-    init(session: PolkaPieceSession, inset: CGFloat) {
+    init(session: PolkaPieceSession, inset: CGFloat, pencil: @escaping (PolkaPencilTool?) -> Void) {
         self.session = session
         strip = session.strip
         told = session.told
         self.inset = inset
+        self.pencil = pencil
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
     }
 
@@ -33,7 +36,7 @@ struct PolkaPieceNotices: View {
                             action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
             }
             if let shown = told.notice {
-                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, offer: offer(shown),
+                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, offer: shown.offer.map(action),
                                read: told.setRead)
             } else if !session.ready, !session.soundFailed {
                 PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
@@ -42,13 +45,20 @@ struct PolkaPieceNotices: View {
         }
     }
 
-    /// The way back of a notice that is not a place's: «Отменить» of an edit of the phrases, «Вернуть» of a label
-    /// taken off a place.
-    private func offer(_ shown: PolkaSessionNotice) -> PolkaAction? {
-        if shown.undoesPhrases { return PolkaAction(title: text["polkaPiece.pencil.undo"], perform: session.phrases.undoEdit) }
-        if shown.undoesLabel { return PolkaAction(title: text["polkaPiece.bringBack"], perform: session.labels.putBack) }
-        if shown.undoesFingers { return PolkaAction(title: text["polkaPiece.bringBack"], perform: session.score.fingering.undoKept) }
-        return nil
+    /// What a notice's own button does (`PolkaSessionNotice.Offer`): each the step of the part that owns it. The
+    /// pencil taken, its notice goes: the boundary tool's capsule stands in its place.
+    private func action(_ offer: PolkaSessionNotice.Offer) -> PolkaAction {
+        let title = text[offer.title]
+        switch offer {
+        case .undoPhrases: return PolkaAction(title: title, perform: session.phrases.undoEdit)
+        case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
+        case .undoKeptFingers: return PolkaAction(title: title, perform: session.score.fingering.undoKept)
+        case .setBoundary:
+            return PolkaAction(title: title) {
+                told.close()
+                pencil(.boundary)
+            }
+        }
     }
 }
 

@@ -88,6 +88,20 @@ final class TakesStoreTests: XCTestCase {
         XCTAssertEqual(store.takes(of: "elise", at: 960), [take], "the place grown by a bar still has it")
     }
 
+    /// Brief 4.9.6 («прежний дубль той же фразы»; the rule 19 audit, row 4): «Новый и прежний подряд» plays the newest
+    /// two takes of the place's own stretch; a take of another stretch that starts at the same tick is never one of them.
+    func testNewAndPreviousAreTheNewestTwoTakesOfThePlacesOwnStretch() throws {
+        func take(_ id: String, end: Int, _ recorded: String) throws -> Take {
+            Take(id: id, onset: 960, end: end, recorded: try date(recorded), milliseconds: 5000)
+        }
+        let listed = [try take("new", end: 2400, "2026-12-22T10:00:00Z"), try take("part", end: 1440, "2026-12-21T10:00:00Z"),
+                      try take("previous", end: 2400, "2026-12-20T10:00:00Z"), try take("older", end: 2400, "2026-12-19T10:00:00Z")]
+        XCTAssertEqual(PolkaTakes.newAndPrevious(of: listed, at: 960..<2400)?.map(\.id), ["new", "previous"], "the part's take between them is left out")
+        XCTAssertNil(PolkaTakes.newAndPrevious(of: listed, at: 960..<1440), "the part has one take of its own")
+        XCTAssertNil(PolkaTakes.newAndPrevious(of: listed, at: 960..<4800), "the place grown by a bar lists them, none is of its stretch")
+        XCTAssertNil(PolkaTakes.newAndPrevious(of: listed, at: nil), "no place")
+    }
+
     func testDeletingATakeRemovesItsSoundAndLeavesTheOthers() throws {
         let one = try XCTUnwrap(store.add(recorded(), to: "elise", place: 0..<960, milliseconds: 1000, recorded: date("2026-12-20T10:00:00Z")))
         let two = try XCTUnwrap(store.add(recorded(), to: "elise", place: 0..<960, milliseconds: 2000, recorded: date("2026-12-21T10:00:00Z")))

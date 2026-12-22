@@ -40,7 +40,7 @@ struct PolkaPlacePanel: View {
 
     /// Why a row of the place cannot act: the sound waits, or there is no place (the panel opened from a chip).
     private var waits: String? {
-        session.soundWaits ?? (selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil)
+        session.soundWaits ?? PolkaNoPlaceLine.waits(selection.selection, text)
     }
 
     var body: some View {

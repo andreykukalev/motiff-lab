@@ -29,7 +29,8 @@ enum PolkaPhraseMap {
 /// bars and its start in notes (the top staff). A touch of a row brings the notes to it; «Выбрать» makes it the place
 /// and «Назвать» asks its name. The parts of a divided phrase stand under it, indented behind a `line` stripe. While
 /// two rows are being marked (`marked`, «Две фразы рядом») a touch of a row marks it and the rows' own buttons are
-/// away. With no phrases it says so and offers the pencil. Nothing is counted or judged per phrase.
+/// away. With no phrases it says so and offers «Поставить границу», the pencil's boundary tool (PolkaMissingLine).
+/// Nothing is counted or judged per phrase.
 struct PolkaPhrasesPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -73,22 +74,13 @@ struct PolkaPhrasesPanel: View {
         }
     }
 
-    /// No phrases yet: so said, with the pencil that sets them (kit rule 19: what is missing in a few words and the
-    /// action, no promise).
+    /// No phrases yet: so said, with the pencil's tool that sets them, named as everywhere (brief 7.1 rule 19: what
+    /// is missing in a few words and the action, no promise).
     private var empty: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            Text(text["polkaPiece.noOwnPhrases"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-            Button(action: pencil) {
-                HStack(spacing: PolkaSpace.sm) {
-                    PolkaIcon(.pencil)
-                    Text(text["polkaPiece.pencil"])
-                }
-            }
-            .buttonStyle(.polka(.normal, place: .panel))
-            .accessibilityLabel(text["polkaPiece.pencil.open"])
-            .accessibilityIdentifier("ml-phrases-pencil")
-        }
-        .accessibilityIdentifier("ml-phrases-empty")
+        PolkaMissingLine(words: text["polkaPiece.noOwnPhrases"],
+                         action: PolkaAction(title: text["polkaPiece.fingers.markPhrase"], perform: pencil),
+                         hint: text["polkaPiece.fingers.markPhrase.hint"])
+            .accessibilityIdentifier("ml-phrases-empty")
     }
 
     private func row(_ place: PhrasePlace) -> some View {
@@ -175,7 +167,8 @@ struct PolkaPhrasesPanel: View {
 }
 
 /// The foot of «Фразы» (canvas F-04, F-06, F-12): «Две фразы рядом» («Две фразы или части рядом» once a phrase is
-/// divided), which starts marking two rows; then «Показать рядом 2 и 5», which cannot act until two are marked, and
+/// divided), which starts marking two rows and is not offered while there is one row alone (kit rules, «Недоступное»:
+/// an action that gives nothing is not shown); then «Показать рядом 2 и 5», which cannot act until two are marked, and
 /// «Отмена».
 struct PolkaPhrasesFooter: View {
     let phrases: PiecePhrases?
@@ -186,7 +179,7 @@ struct PolkaPhrasesFooter: View {
 
     var body: some View {
         let rows = PolkaPhraseMap.rows(phrases)
-        if !rows.isEmpty {
+        if rows.count > 1 {
             Group {
                 if let marked {
                     marking(PolkaPhraseMap.pair(marked))
@@ -199,7 +192,6 @@ struct PolkaPhrasesFooter: View {
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.polka(.normal))
-                    .polkaUnavailable(rows.count < 2 ? text["polkaPiece.compare.needTwo"] : nil)
                     .accessibilityIdentifier("ml-phrases-compare")
                 }
             }

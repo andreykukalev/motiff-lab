@@ -5,14 +5,16 @@ import SwiftUI
 // row. Where the words stand and what VoiceOver reads them with is the caller's: neither part is VoiceOver's own, so
 // the caller gives the footnote to what it explains, as its label's end or its hint.
 
-/// The (i): a touch shows or hides the footnote (`shown` is the caller's), a pointer's hover names it.
+/// The (i): a touch shows or hides the footnote (`shown` is the caller's), a pointer's hover names it. Where a board
+/// draws the footnote's own sign in its place (the lock of the takes kept on this iPad, O-03), that `icon`.
 struct PolkaInfoButton: View {
     let detail: String
     @Binding var shown: Bool
+    var icon = PolkaIconName.info
 
     var body: some View {
         Button { shown.toggle() } label: {
-            PolkaIcon(.info).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            PolkaIcon(icon).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
         .help(detail)

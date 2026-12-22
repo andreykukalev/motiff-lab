@@ -38,7 +38,8 @@ struct PolkaMoreHeading: View {
 
 /// A row of «Ещё» that closes it and opens what it names, its name alone and an arrow at its end (B-102), on the notes' screen and the
 /// recording's; in «Ещё» with its sign in a round `surface-3` tile at its start (B-102; answer 5 of 18.12), a kit icon
-/// or, where the kit has none, the canvas's sign.
+/// or, where the kit has none, the canvas's sign. While it cannot act (`polkaUnavailable` round it) its name, arrow and
+/// sign are `nodata` (kit rules, «Недоступное»).
 struct PolkaMoreItem: View {
     /// The sign at a row's start: a kit icon, or the canvas's where the kit has none.
     enum Sign {
@@ -50,6 +51,9 @@ struct PolkaMoreItem: View {
     var sign: Sign?
     let close: () -> Void
     let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
+
+    private var ink: Color { enabled ? PolkaColor.ink : PolkaColor.nodata }
 
     var body: some View {
         Button {
@@ -58,9 +62,9 @@ struct PolkaMoreItem: View {
         } label: {
             HStack(spacing: PolkaSpace.md) {
                 if let sign { tile(sign) }
-                Text(title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).multilineTextAlignment(.leading)
+                Text(title).polkaText(PolkaType.label).foregroundStyle(ink).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
+                PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(ink)
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
@@ -76,7 +80,7 @@ struct PolkaMoreItem: View {
             case .canvas(let name): PolkaSign(name, size: CGSize(width: PolkaMeasure.moreIcon, height: PolkaMeasure.moreIcon))
             }
         }
-        .foregroundStyle(PolkaColor.ink)
+        .foregroundStyle(ink)
         .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)
         .background(PolkaColor.surface3, in: Circle())
         .accessibilityHidden(true)

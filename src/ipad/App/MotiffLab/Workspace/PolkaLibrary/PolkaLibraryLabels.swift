@@ -43,7 +43,7 @@ struct PolkaLibraryLabels: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                    Text(text["polkaLibrary.labels.none"]).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink)
+                    PolkaMissingLine(words: text["polkaLibrary.labels.none"])
                     Text(text["polkaLibrary.labels.none.line"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
