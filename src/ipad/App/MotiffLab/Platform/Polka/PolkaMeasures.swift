@@ -263,4 +263,12 @@ enum PolkaMeasure {
     static let handDigitRoom: CGFloat = 24
     /// kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): на 6 от головки или конца штиля
     static let handDigitClear: CGFloat = 6
+    /// canvas B-97, B-156: лист настроек 1000×766
+    static let settingsWidth: CGFloat = 1000
+    /// canvas B-97, B-156: лист настроек 1000×766
+    static let settingsHeight: CGFloat = 766
+    /// canvas B-97, B-156: столбец разделов настроек 290
+    static let settingsSections: CGFloat = 290
+    /// canvas B-97: круг фото или инициалов 52
+    static let profilePhoto: CGFloat = 52
 }

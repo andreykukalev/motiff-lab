@@ -75,6 +75,14 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaLibraryTagsDialog.swift`: «Все теги» (rename, merge, delete). It wraps
   `PolkaLibraryNamesDialog`, the library's names of one kind renamed and deleted in one place (the labels' too). `PolkaLibraryTagEdits.swift`:
   `PolkaLibraryTagEdit`, the tags of several pieces put on, renamed or taken off, written by `PieceDetailsFile.save`.
+- «Настройки» (assistant step A4; canvas B-97, B-156, B-161), opened by `PolkaLibraryAsking.settings`.
+  `PolkaSettings.swift`: `PolkaSettingsSection`, the parts that are done (a new part: a case with its name and icon, and
+  its page in `PolkaSettings`), and the sheet: the column beside the page, in portrait behind «Разделы».
+  `PolkaAccountPage.swift`: «Учётная запись и тариф» over `Account` and `LibrarySync` (`kept`, `online`, `getAllHere`);
+  `PolkaSettingsRow`, `PolkaProblemLine`. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: the photo or
+  initials, «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
+  until what is online was read) and its dialog. The column's row is `PolkaSectionRow`, shared with the library's.
+  Tests: `PolkaAccountTests.swift`. What waits for the sign-in tenant: `infra/README.md`, «What the account pages wait for».
 - «Метки приёмов» (2.0 PR 8; canvas T-03; brief 4.11.10, 4.11.11, 6.8.2 item 10): `PolkaLibrarySections` has «Места»
   apart from the tags with «Метки приёмов», no number; `PolkaLibraryBrowser.Section.labels`, `label`, `labelOrder`,
   `showLabels`. `PolkaLibraryLabels.swift`: the labels by hand with their places' count (a column; a row where

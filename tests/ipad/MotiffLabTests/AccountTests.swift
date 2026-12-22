@@ -68,13 +68,24 @@ final class AccountTests: XCTestCase {
         // {"name":"Андрей","emails":["a@example.com"]} as a JWT payload, base64url without padding.
         let payload = Data(#"{"name":"Андрей","emails":["a@example.com"]}"#.utf8).base64EncodedString()
             .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
-        let claims = Account.tokenClaims("e30.\(payload).sig")
-        XCTAssertEqual(Account.displayName(claims, username: "unknown"), "Андрей")
-        XCTAssertEqual(Account.displayName(["emails": ["a@example.com"]], username: "unknown"), "a@example.com")
-        XCTAssertEqual(Account.displayName([:], username: "unknown"), "")
-        XCTAssertEqual(Account.displayName([:], username: "a@example.com"), "a@example.com")
-        XCTAssertEqual(Account.displayName(["name": "unknown", "email": "a@example.com"], username: "unknown"), "a@example.com")
-        XCTAssertTrue(Account.tokenClaims("not a token").isEmpty)
+        let claims = SignInName.tokenClaims("e30.\(payload).sig")
+        XCTAssertEqual(SignInName.shown(claims, username: "unknown"), "Андрей")
+        XCTAssertEqual(SignInName.shown(["emails": ["a@example.com"]], username: "unknown"), "a@example.com")
+        XCTAssertEqual(SignInName.shown([:], username: "unknown"), "")
+        XCTAssertEqual(SignInName.shown([:], username: "a@example.com"), "a@example.com")
+        XCTAssertEqual(SignInName.shown(["name": "unknown", "email": "a@example.com"], username: "unknown"), "a@example.com")
+        XCTAssertTrue(SignInName.tokenClaims("not a token").isEmpty)
+    }
+
+    /// The settings name the sign-in's email (canvas B-97): the claims', else a username that is an address, never the
+    /// tenant's own name for the account.
+    func testTheEmailIsTheSignInsAddress() {
+        XCTAssertEqual(SignInName.email(["name": "Андрей", "emails": ["a@example.com"]], username: "unknown"), "a@example.com")
+        XCTAssertEqual(SignInName.email(["preferred_username": "a@example.com"], username: nil), "a@example.com")
+        XCTAssertEqual(SignInName.email([:], username: "a@example.com"), "a@example.com")
+        XCTAssertNil(SignInName.email([:], username: "1b2c@motifflab.onmicrosoft.com"))
+        XCTAssertNil(SignInName.email(["name": "Андрей"], username: "unknown"))
+        XCTAssertNil(Account(options: nil).email, "signed out")
     }
 
     /// Signed out, nothing is asked again and Settings shows no "did not answer"; a cold start gets a minute.
