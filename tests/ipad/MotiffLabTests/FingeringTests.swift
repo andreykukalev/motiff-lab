@@ -151,7 +151,8 @@ final class FingeringTests: XCTestCase {
     }
 
     /// The piano's fingers are never engraved (ADR 0039, the note of 22 Dec 2026): the notation asked for carries none,
-    /// so a suggestion shown, kept or taken away engraves no note again.
+    /// so a suggestion shown, kept or taken away engraves no note again. What music-core writes is compared, not the
+    /// pages: Verovio gives the elements of each document it loads new ids, so no two engravings are the same text.
     func testTheNotationCarriesNoFingers() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
@@ -159,12 +160,13 @@ final class FingeringTests: XCTestCase {
         let passage = FingeringModel.Passage(onset: 0, end: 1920, notes: [], keeping: .keeps, semitones: 0)
         let answer = await PieceCore(piece: piece.id).fingeringSuggest(facadeRequest(FingeringModel.request(passage, hand: .medium, fixed: [:])))
         let finger = try XCTUnwrap(answer.value?.strategies.first?.fingers.first)
-        let before = try Engraver.engrave(piece: piece.id, title: example.title).get()
-        let set = facadeRequest(["fingers": [FingerPick(noteId: finger.noteId, finger: finger.finger).fields]])
         let id = piece.id
+        let before = await MusicCore.run { PieceCore(piece: id).send(.notation) }
+        let set = facadeRequest(["fingers": [FingerPick(noteId: finger.noteId, finger: finger.finger).fields]])
         _ = await MusicCore.run { PieceCore(piece: id).send(.fingeringSet, set) }
+        let notation = await MusicCore.run { PieceCore(piece: id).send(.notation) }
+        XCTAssertEqual(notation, before, "the musician's own finger changes nothing music-core writes for the engraver")
         let engraving = try Engraver.engrave(piece: piece.id, title: example.title).get()
-        XCTAssertEqual(engraving.pages, before.pages, "the musician's own finger changes no page")
         XCTAssertFalse(engraving.pages.joined().contains("fing-"), "no digit is engraved")
     }
 
