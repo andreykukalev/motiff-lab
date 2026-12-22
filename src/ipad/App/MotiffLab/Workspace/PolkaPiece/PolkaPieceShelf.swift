@@ -21,6 +21,8 @@ struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var tempo: TempoSetting
+    /// «Крупно» open: the place always repeats there, so «Повтор» cannot be turned off (`repeatButton`).
+    @ObservedObject var rhythm: PolkaRhythmModel
     let landscape: Bool
     /// Whether the place's panel is open.
     @Binding var placePanel: Bool
@@ -42,6 +44,7 @@ struct PolkaPieceShelf: View {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
+        rhythm = session.tools.rhythm
         self.landscape = landscape
         _placePanel = placePanel
         _labelPicker = labelPicker
