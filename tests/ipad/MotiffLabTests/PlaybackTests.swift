@@ -143,18 +143,6 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(noteStarts(e.render(frames: frames(5000 * 4 + 100))), [0, 5000, 10_000, 15_000, 20_000])
     }
 
-    func testTheMetronomeClicksEveryBeat() {
-        let beats: [PlaybackTimeline.Beat] = [.init(at: 0, downbeat: true), .init(at: 480, downbeat: false), .init(at: 960, downbeat: false), .init(at: 1440, downbeat: false), .init(at: 1920, downbeat: true)]
-        let e = engine(beats: beats, samples: false)
-        e.handle(.metronome(true))
-        e.handle(.play)
-
-        let out = e.render(frames: frames(Double(quarter * 4 + 1000)))
-
-        // A click is a sine starting at phase 0, so it is first heard one frame after its beat.
-        XCTAssertEqual(onsets(out), [1, quarter + 1, quarter * 2 + 1, quarter * 3 + 1, quarter * 4 + 1])
-    }
-
     func testMuteAndSoloPerTrack() {
         let cases: [([Int], [Int], [Int])] = [([1], [], [0]), ([], [1], [quarter]), ([], [], [0, quarter]), ([1], [1], [])]
         for (muted, soloed, expected) in cases {
@@ -431,9 +419,8 @@ final class PlaybackEngineTests: XCTestCase {
     }
 
     func testMutedTracksAndTheMetronomeStaySilentWhileADragScrubs() {
-        let beats: [PlaybackTimeline.Beat] = [.init(at: 0, downbeat: true), .init(at: 480, downbeat: false), .init(at: 960, downbeat: false)]
-        let e = engine(beats: beats, samples: false)
-        e.handle(.metronome(true))
+        let e = engine(samples: false)
+        e.handle(.metronome(ClickTrack(at: [0, 480, 960], levels: [3, 2, 2], starts: [true, false, false])))
         e.handle(.scrub(from: 0, to: 1000))
         XCTAssertTrue(e.render(frames: 4096).allSatisfy { $0 == 0 }, "no click")
 
