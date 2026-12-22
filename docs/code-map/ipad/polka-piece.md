@@ -90,10 +90,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the light shelf in the kit's `PolkaShelfRows`; on the left the place block only while a place is chosen, which opens
   the place's panel (a popover from it in landscape, not modal); the centre the same in every state: the arrows with
   Play, `PolkaShelfTransport`, «Повтор», the speed; on the right the chips of what is on in the panel, `leadBarShown`
-  and `handShown`, each opening it; `reserve`, the room the left group takes in any state),
+  and `handShown`, each opening it, then `PolkaPieceShelfTools`; `reserve`, the room the left group takes in any state),
   `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64 with no second line: «Такт до места» as a switch with
   its footnote in an (i), «Добавить такт N» with what the place becomes, the hands, «Назвать» only when the caller
-  gives it (`name`, for an own phrase or part: the phrases' stage), «Снять место»; `popoverReach`, how far its popover
+  gives it (`name`, for an own phrase or part: the phrases' stage), «Метроном» as a switch with «›» to its panel
+  (`metronomePanel`; it needs no place), «Снять место»; `popoverReach`, how far its popover
   reaches, for the notices beside it),
   `PolkaHiddenNotes.swift` (2.0 stage 3, brief 4.9.1–4.9.5, canvas B-09, O-04: «Спрятать ноты» over the kept
   `ClosedNotes`, the one owner of what is hidden: `hide`, `setHands`, the hints `offered` of those `TryFirst` knows,
@@ -103,14 +104,20 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   takes it along, `carries`, set by `chooseNeighbour`), `PolkaHiddenShelf.swift` (what stands on the shelf's right
   while hidden, `items`: «Подсказки» with its popover `PolkaHiddenHints`, the brass «Показать ноты», after a try
   «Спрятать снова»; `PolkaBrassButtonStyle`; VoiceOver's «сыграл иначе» on a bar, `PolkaDiffersBar`),
-  `PolkaPieceShelfTools.swift` (the shelf's right after the chips: the hidden notes' part and the quiet icon
-  «Инструменты»), `PolkaToolsPanel.swift` (B-06: the rows built so far, «Спрятать ноты» with the hidden hand under it
-  and «Записать себя»; the session's `panelPlace` and `placeName`, how a panel names the place, «Фраза 2» for an own
+  `PolkaPieceShelfTools.swift` (the shelf's right after the chips: the hidden notes' part, the metronome's chip only
+  while it is on, `items(metronomeOn:)`, and the quiet icon «Инструменты»; it alone observes the hiding and
+  `Metronome.shared`), `PolkaToolsPanel.swift` (B-06: the rows built so far, the metronome's, «Спрятать ноты» with the
+  hidden hand under it and «Записать себя»; the session's `panelPlace` and `placeName`, how a panel names the place, «Фраза 2» for an own
   phrase; `wireTools`), `PolkaTakes.swift` (brief 4.9.6, O-03: the takes of the chosen place, by its start: the
   record button over `TakeRecorder`, kept by `TakesStore` on this iPad only, heard with a `RecordingPlayer` a take,
+  a take begun while the metronome clicks keeps its `TakeClick` and, with `hearClick` on, sounds it again (`TakeClicks`),
   `play`, `playNewAndPrevious`, `compare` (the take, then the place's notes), `remove`, `leave`; `when`, a row's
   «Сегодня, 00:41»; one sound at a time with the notes' player) and `PolkaTakesPanel.swift` (its panel: the record
   card, the rows with their waves, «Ещё о записи», the footnote),
+  `PolkaMetronomePanel.swift` (B-44: the tempo
+  in beats a minute with the switch, «Что щёлкает» as six choice rows with a picture of each one's bar, «Такты тишины»
+  with its two counts and the bars in turn; the choice is `Metronome.pattern`, the pictures are music-core's
+  `metronome.clicks` answers, read off the main thread after the panel's first frame),
   `PolkaPieceSpeed.swift` (the notes' `extra` of the shared `PolkaSpeedControl`: «Ввести свой», the ramp
   «Ускорять по кругу», the piece's tempo on one line in the note the meter counts, `pieceLine` with
   `TempoReading.countedText`, «Темп пьесы: ♩ = 72 · из нот», «𝅗𝅥» and halves in 2/2; it replaced the side panel «Скорость»), `PolkaOwnTempo.swift` («Свой темп»:

@@ -223,6 +223,7 @@
   --polka-measure-shelf-place-width: 176px;
   --polka-measure-shelf-icon-button-width: 52px;
   --polka-measure-shelf-icon-button-height: 60px;
+  --polka-measure-icon-shelf-quiet: 24px;
   --polka-measure-icon-shelf-edge: 28px;
   --polka-measure-playhead-knob: 20px;
   --polka-measure-playhead-knob-border: 3px;
@@ -242,7 +243,6 @@
   --polka-measure-strip-wave-step: 3px;
   --polka-measure-strip-wave-bar: 1.4px;
   --polka-measure-strip-closes: 3000ms;
-  --polka-measure-icon-shelf-quiet: 24px;
   --polka-measure-take-record-button: 60px;
   --polka-measure-take-record-ring: 3px;
   --polka-measure-take-record-dot: 26px;

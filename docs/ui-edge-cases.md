@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-22, stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-22, stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2478,6 +2478,44 @@ Format: id · the case · what the app does · source · tests.
   taken is a tap at its point, as on the line · Andrei, 2026-12-18, answer 1 (brief 7.26: the cursor dragged by a finger
   or a stylus) · `playheads.test.mjs`, page scenario `score-sel-playhead-on-edge` steps 21–27
 
+## «Инструменты» and the metronome, of 2.0 «Полка» (stage 3, PR 1 of 22 December)
+
+Brief 4.4.8 (with 7.9's additions), 6.8.4 item 13, 7.1 rules 17 to 19; kit rules (revision 54), «Лист на пюпитре»;
+canvas B-06, B-44, PS-04. Format: id · the case · what the app does · source · tests.
+
+- `E-metro-1` · The metronome turned on and off · on, its chip stands on the shelf's right and opens its panel; off, it
+  is only in the place's panel (its row with the switch and «›») and in «Инструменты»; the shelf's centre is the same in
+  both · brief 6.8.4 item 13, the stage plan's question 1 ·
+  `PolkaShelfTests.testTheMetronomeIsOnTheShelfOnlyWhileItIsOnAndInstrumentsAlways`
+- `E-metro-2` · No place chosen · «Инструменты» opens the same panel with the metronome's row, and the metronome's
+  panel is the same; with a place the panel names it under its header · brief 4.4.8 (the metronome needs no place) ·
+  none (device check).
+- `E-metro-3` · The pattern, the beats or the bars of silence changed while the metronome clicks on its own · it
+  clicks the new pattern from a bar's start, once music-core has answered the pattern's bar; until then it clicks the
+  one before · one rule in music-core, nothing worked out in the app · none (the audio thread; device check).
+- `E-metro-4` · The metronome on while the notes play with bars of silence · the bars are counted from Play: the full
+  bars begun since, round a repeated place too, so a place of one bar on repeat with 2 and 2 clicks twice and is
+  silent twice; what sounds before the first full bar (a pickup, a start inside a bar) clicks as the first bar does ·
+  brief 4.4.8 («N тактов щёлкает, M молчит»), self-decided ·
+  `PlaybackEngineTests.testBarsOfSilenceFollowBarsOfClicksAndWhatComesBeforeTheFirstBarClicks`,
+  `testTheBarsOfSilenceGoOnCountingAsAPlaceRepeats`
+- `E-metro-5` · «Такты тишины» off · the two counts and the bars' picture are not shown; the counts stay as chosen (2
+  and 2 at first) and come back with the switch; each is from 1 to 16, − and + off at the bounds · self-decided (the
+  canvas draws the on state) · `MetronomeTests.testAClickPatternIsKeptAfterTheTempoAndAValueKeptBeforeItClicksEveryBeat`,
+  music-core `ClicksFacadeTests`
+- `E-metro-6` · A meter that counts in dotted quarters (6/8, 9/8, 12/8) · a beat is the dotted quarter, alone and with
+  the notes alike; «Доля пополам» there is the beat in two equal parts, not the eighths · brief 4.4.8 ·
+  music-core `ClickPatternTests`
+- `E-metro-7` · A piece whose metronome was kept before the pattern existed · it reads as before and clicks every
+  beat; a pattern is written after the tempo and the beats only once the musician changes it ·
+  `MetronomeTests.testAClickPatternIsKeptAfterTheTempoAndAValueKeptBeforeItClicksEveryBeat`
+- `E-metro-8` · A large text or a narrow panel in «Что щёлкает» · a row whose name and picture do not fit on one line
+  shows the name alone, on as many lines as it needs; the picture is never VoiceOver's · CLAUDE.md (Dynamic Type) ·
+  none (device check).
+- `E-metro-9` · − or + of the tempo stepped to the piece's own tempo · the metronome follows the piece again (no own
+  tempo is kept); a step is a beat a minute, so the piece's tempo is always reachable ·
+  `MetronomeTests.testTheMetronomeFollowsThePieceTempoNotThePaceUntilThePlayerGivesItOne`
+
 ## The remaining built screens in «Лист на пюпитре», of 2.0 «Полка» (PR 3b of 22 December)
 
 Kit rules (revision 52), «Весь холст в виде «Лист на пюпитре»»; canvas B-70, B-102, B-104, B-147, B-148, R-05.
@@ -2676,3 +2714,13 @@ listed in the pull request.
   brief 4.9.6 (kept on the device only) · `TakesStoreTests.testADeletedPiecesTakesAllGoAndOtherPiecesStay`
 - `E-takes-9` · A view shown over the piece (`shownOnly`) · it keeps no takes: the record button cannot act and says
   «Записи делают в рабочих нотах пьесы» · as its marks and phrases · none (device check)
+- `E-takes-10` · A take begun while the metronome clicks on its own · it keeps the tempo, the beats, the click pattern
+  and where in the metronome's bars it began, on this iPad with the take; its row says «с метрономом»; a metronome
+  turned on or changed later in the take changes nothing kept; a take recorded without it has neither the words nor
+  the switch · brief 4.9.6, the plan's question 2 · `TakesStoreTests`
+- `E-takes-11` · «Слышать щелчок» in «Ещё» of such a take · a switch, off until turned on, kept with the take; the
+  menu stays open; turned while that take sounds, the take stops and the next Play has it; the click is the
+  metronome's own sound at music-core's places for the kept pattern, begun where the take began, and stops with the
+  take; «Новый и прежний подряд» and «Сравнить со звуком нот» follow each take's own switch; where the pattern
+  cannot be read or the sound cannot start, the take sounds without it · brief 4.9.6 («по желанию») ·
+  `TakesStoreTests` (kept, the clock's place), device check (the sound)

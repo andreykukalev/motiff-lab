@@ -41,6 +41,48 @@ final class TakesStoreTests: XCTestCase {
         XCTAssertEqual(later.milliseconds, 11_000)
     }
 
+    /// A take begun while the metronome clicked keeps what it clicked (brief 4.9.6; B-48), so the click can be heard
+    /// again: «Слышать щелчок» is off until turned on, kept with the take, and a take without the metronome has none.
+    func testATakeKeepsTheMetronomeItWasRecordedWithAndWhetherItsClickIsHeard() throws {
+        let click = TakeClick((bpm: 72, beats: 3, pattern: ClickPattern(what: .halves, silence: true, clickBars: 2, silentBars: 1), seconds: 1.25))
+        let with = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 9000, click: click))
+        let without = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 9000))
+        XCTAssertEqual(with.click, TakeClick(bpm: 72, beats: 3, pattern: "halves,2,1,1", offset: 1250))
+        XCTAssertEqual(with.click?.clickPattern, ClickPattern(what: .halves, silence: true, clickBars: 2, silentBars: 1))
+        XCTAssertEqual(with.click?.heard, false)
+        XCTAssertNil(without.click)
+        store.hearClick(true, of: with, in: "elise")
+        store.hearClick(true, of: without, in: "elise")
+        let kept = store.takes(of: "elise")
+        XCTAssertEqual(kept.first { $0.id == with.id }?.click?.heard, true)
+        XCTAssertEqual(kept.first { $0.id == with.id }?.click?.seconds, 1.25)
+        XCTAssertNil(kept.first { $0.id == without.id }?.click, "no click to hear for a take recorded without the metronome")
+    }
+
+    /// A list of takes kept before a take had its metronome is read as it was.
+    func testATakeKeptBeforeTheMetronomeIsReadWithNone() throws {
+        let folder = store.folder(of: "elise")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(#"[{"id":"a","onset":960,"end":2400,"recorded":"2026-12-22T00:41:00Z","milliseconds":9000}]"#.utf8)
+            .write(to: folder.appendingPathComponent("index.json"))
+        XCTAssertEqual(store.takes(of: "elise").map(\.id), ["a"])
+        XCTAssertNil(store.takes(of: "elise").first?.click)
+    }
+
+    /// The click heard again starts where in the metronome's bars the take began: the clock set there reads the same.
+    func testATakesClickStartsWhereInItsBarsTheTakeBegan() {
+        let clock = ClickClock()
+        var bar = ClickBar()
+        bar.parts = 2
+        bar.levels = [3, 1, 2, 1, 2, 1]
+        clock.start(bar, bpm: 120, at: 1.3)
+        XCTAssertEqual(clock.seconds, 1.3, accuracy: 0.0001)
+        // At 120 a beat is half a second and a place a quarter: 1.3 s is in the sixth place, the third beat.
+        XCTAssertEqual(clock.beat, 2)
+        clock.stop()
+        XCTAssertEqual(clock.beat, -1)
+    }
+
     func testATakeShowsAtAnyPlaceThatStartsWhereItsOwnDid() throws {
         let take = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 5000))
         XCTAssertEqual(store.takes(of: "elise", at: 960), [take], "the place grown by a bar still has it")

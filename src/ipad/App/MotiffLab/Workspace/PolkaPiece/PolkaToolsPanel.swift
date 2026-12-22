@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// «Инструменты» (canvas B-06; brief 7.1 rule 18), opened by its icon on the shelf's right: the tools for the chosen
-/// place, one row each, and only those that are built (no row for a later stage's tool). «Спрятать ноты» hides the
-/// place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check, «Спрятать
-/// снова») with, under it, which hand is hidden where the notes hold the hands apart; «Записать себя» opens the takes'
-/// panel in this one's place (PolkaTakesPanel). Both need a place: with none they cannot act and say what to do.
+/// place, one row each, and only those that are built (no row for a later stage's tool). The metronome's row needs
+/// no place (brief 4.4.8) and opens its panel in this one's place. «Спрятать ноты» hides the place's notes at once
+/// (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check, «Спрятать снова») with, under it,
+/// which hand is hidden where the notes hold the hands apart; «Записать себя» opens the takes' panel in this one's
+/// place (PolkaTakesPanel). Those two need a place: with none they cannot act and say what to do.
 struct PolkaToolsPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -12,16 +13,18 @@ struct PolkaToolsPanel: View {
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
     let resize: (PolkaPanelHeight) -> Void
+    let metronomePanel: () -> Void
     let takesPanel: () -> Void
 
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void, takesPanel: @escaping () -> Void) {
+         resize: @escaping (PolkaPanelHeight) -> Void, metronomePanel: @escaping () -> Void, takesPanel: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         hiding = session.hiding
         self.layout = layout
         self.close = close
         self.resize = resize
+        self.metronomePanel = metronomePanel
         self.takesPanel = takesPanel
     }
 
@@ -38,6 +41,8 @@ struct PolkaToolsPanel: View {
                             close: close, resize: resize) {
             PolkaCard {
                 VStack(alignment: .leading, spacing: 0) {
+                    PolkaMoreItem(title: text["polkaPiece.metronome"], sign: .icon(.metro), close: {}, action: metronomePanel)
+                    PolkaRule(colour: PolkaColor.hair)
                     hideRow
                     if hiding.hidden, hiding.handsOffered { handsRow }
                     PolkaRule(colour: PolkaColor.hair)

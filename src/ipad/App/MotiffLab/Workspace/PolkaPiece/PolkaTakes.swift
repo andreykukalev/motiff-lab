@@ -7,7 +7,8 @@ import SwiftUI
 /// A take belongs to the place it was begun at and shows at every place that starts there; the new one and the one
 /// before it are heard one after the other; a take can be compared with the notes' sound (the take, then the place).
 /// One sound at a time: a take stops the notes' sound, the notes' Play stops a take. Nothing is rated, counted or
-/// compared by the app, and nothing here writes the piece's file.
+/// compared by the app, and nothing here writes the piece's file. A take begun while the metronome clicks keeps what
+/// it clicked (`TakeClick`), and with «Слышать щелчок» on, the click sounds again with the take (`TakeClicks`).
 /// Not here: the views (PolkaTakesPanel.swift), the microphone, the files.
 @MainActor
 final class PolkaTakes: ObservableObject {
@@ -35,6 +36,8 @@ final class PolkaTakes: ObservableObject {
     /// Stops the notes' sound, and plays the chosen place from its start: the session's.
     var stopNotes: () -> Void = {}
     var playPlace: () -> Void = {}
+    /// What the metronome clicks now, for a take that begins; nil while it does not click. The tests give their own.
+    var clicking: @MainActor () -> TakeClick? = { Metronome.shared.clicking.map { TakeClick($0) } }
 
     private let store: TakesStore
     private let recorder = TakeRecorder()
@@ -43,6 +46,9 @@ final class PolkaTakes: ObservableObject {
     /// The chosen place in whole ticks, and the place the take being recorded was begun at.
     private var place: Range<Int>?
     private var recordedPlace: Range<Int>?
+    /// What the metronome clicked as the take being recorded began.
+    private var recordedClick: TakeClick?
+    private let clicks = TakeClicks()
     private var starting = false
     private var player: RecordingPlayer?
     private var heard: AnyCancellable?
@@ -118,6 +124,7 @@ final class PolkaTakes: ObservableObject {
             return
         }
         recordedPlace = place
+        recordedClick = clicking()
         recordingSince = Date()
     }
 
@@ -131,9 +138,10 @@ final class PolkaTakes: ObservableObject {
             return
         }
         let store = store
+        let click = recordedClick
         Task {
             let kept = await Task.detached(priority: .userInitiated) {
-                store.add(recorded.file, to: piece, place: at, milliseconds: recorded.milliseconds, recorded: began ?? Date())
+                store.add(recorded.file, to: piece, place: at, milliseconds: recorded.milliseconds, recorded: began ?? Date(), click: click)
             }.value
             if kept == nil { problem = .notKept }
             await read()
@@ -195,6 +203,7 @@ final class PolkaTakes: ObservableObject {
         let file = store.sound(of: take, in: piece)
         Task {
             await player.load(file)
+            let click = await Self.clickBar(of: take)
             guard self.player === player else { return }
             guard player.ready else {
                 stopPlaying()
@@ -204,10 +213,31 @@ final class PolkaTakes: ObservableObject {
             heard = player.$state.drop(while: { $0 != .playing }).filter { $0 == .stopped }.first()
                 .receive(on: DispatchQueue.main).sink { [weak self] _ in self?.soundNext() }
             player.playOnce(RecordingSegment(start: 0, end: player.length))
+            if let click, let kept = take.click { clicks.start(click, bpm: kept.bpm, at: kept.seconds) }
+        }
+    }
+
+    /// The bar of the pattern a take was recorded with, from music-core, when its click is to be heard again
+    /// («Слышать щелчок»); nil for any other take.
+    private static func clickBar(of take: Take) async -> ClickBar? {
+        guard let kept = take.click, kept.heard, let pattern = kept.clickPattern else { return nil }
+        return await PieceCore.clickBar(facadeRequest(pattern.fields(beats: kept.beats))).map { ClickBar($0) }
+    }
+
+    /// «Слышать щелчок» of a take recorded with the metronome: kept with the take, and heard from its next Play (a
+    /// take that sounds stops). Writes the piece's list of takes.
+    func hearClick(_ heard: Bool, of take: Take) {
+        guard let piece, take.click != nil, take.click?.heard != heard else { return }
+        if playing == take.id { stopPlaying() }
+        let store = store
+        Task {
+            await Task.detached(priority: .userInitiated) { store.hearClick(heard, of: take, in: piece) }.value
+            await read()
         }
     }
 
     private func silence() {
+        clicks.stop()
         heard = nil
         player?.shutdown()
         player = nil

@@ -10,6 +10,23 @@ struct Take: Codable, Equatable, Identifiable, Sendable {
     let end: Int
     let recorded: Date
     let milliseconds: Int
+    /// The metronome the take was recorded with; nil for a take recorded without it (and for every take kept before
+    /// this was).
+    var click: TakeClick?
+}
+
+/// The metronome as it clicked when a take began (brief 4.9.6; canvas B-48), in plain values, so the click can be
+/// heard again with the take: nothing of it is read from the take's sound. Kept with the take on this iPad only.
+struct TakeClick: Codable, Equatable, Sendable {
+    /// Beats a minute and beats to the bar.
+    let bpm: Int
+    let beats: Int
+    /// The click pattern as the metronome keeps it for a piece (`ClickPattern.kept`).
+    let pattern: String
+    /// How far into the metronome's bars the take began, in milliseconds.
+    let offset: Int
+    /// «Слышать щелчок»: whether the click sounds when the take is heard again. Off until the musician turns it on.
+    var heard = false
 }
 
 /// The takes kept on this iPad, by piece (brief 4.9.6: «только на устройстве»): never in the project file, never
@@ -48,8 +65,9 @@ struct TakesStore: Sendable {
 
     /// Keeps a new take: the sound recorded at `file` moves into the piece's folder and the take joins the list. Nil
     /// when the sound could not be moved or the list written; the sound is then left nowhere here.
-    func add(_ file: URL, to piece: String, place: Range<Int>, milliseconds: Int, recorded: Date = Date()) -> Take? {
-        let take = Take(id: UUID().uuidString, onset: place.lowerBound, end: place.upperBound, recorded: recorded, milliseconds: milliseconds)
+    func add(_ file: URL, to piece: String, place: Range<Int>, milliseconds: Int, recorded: Date = Date(), click: TakeClick? = nil) -> Take? {
+        let take = Take(id: UUID().uuidString, onset: place.lowerBound, end: place.upperBound, recorded: recorded,
+                        milliseconds: milliseconds, click: click)
         let target = sound(of: take, in: piece)
         do {
             try FileManager.default.createDirectory(at: folder(of: piece), withIntermediateDirectories: true)
@@ -66,6 +84,16 @@ struct TakesStore: Sendable {
     func remove(_ take: Take, from piece: String) {
         try? FileManager.default.removeItem(at: sound(of: take, in: piece))
         try? write(takes(of: piece).filter { $0.id != take.id }, of: piece)
+    }
+
+    /// «Слышать щелчок» of a take recorded with the metronome, turned on or off. Writes the piece's list of takes.
+    func hearClick(_ heard: Bool, of take: Take, in piece: String) {
+        let takes = takes(of: piece).map { kept in
+            var kept = kept
+            if kept.id == take.id { kept.click?.heard = heard }
+            return kept
+        }
+        try? write(takes, of: piece)
     }
 
     /// Every take of a piece that was deleted goes with it.

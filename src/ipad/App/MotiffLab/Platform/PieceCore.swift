@@ -34,6 +34,18 @@ struct PieceCore: Sendable {
         await typed("playback", request)
     }
 
+    /// `playback.clicks`: the metronome's click pattern (the request's "what", "clickBars" and "silentBars") over the bars
+    /// the piece plays, for the engine clicking with the notes.
+    func clicks(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<ClicksAnswer> {
+        await typed("playback.clicks", request)
+    }
+
+    /// `metronome.clicks`, on piece 0: a bar of the request's "beats" beats of the metronome's click pattern, for the
+    /// metronome clicking on its own; nil for a refusal or an answer that cannot be read.
+    static func clickBar(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> ClickBarAnswer? {
+        await MusicCore.run { FacadeAnswer.decode(ClickBarAnswer.self, MusicCore.call(piece: 0, "metronome.clicks", request), of: "metronome.clicks") }
+    }
+
     /// `guitar.view`: the piece's guitar version (ADR 0038, v1.9 и-1) for the request's level, capo, strategy, display and
     /// title, worked out from its notes and never saved.
     func guitarView(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<GuitarViewAnswer> {

@@ -153,7 +153,8 @@ struct PolkaTakesPanel: View {
         ForEach(takes.takes) { take in
             PolkaTakeRow(take: take, wave: takes.waves[take.id], playing: takes.playing == take.id,
                          waits: takes.recording ? text["polkaPiece.takes.recording"] : nil, text: text,
-                         play: { takes.play(take) }, compare: { takes.compare(take) }, remove: { takes.remove(take) })
+                         play: { takes.play(take) }, compare: { takes.compare(take) }, remove: { takes.remove(take) },
+                         hearClick: { takes.hearClick($0, of: take) })
         }
     }
 
@@ -191,7 +192,8 @@ private struct PolkaTakeCard: ViewModifier {
     }
 }
 
-/// A take's row (O-03): Play in a ring of 44, when it was recorded over how long it is, its wave, and «Ещё».
+/// A take's row (O-03): Play in a ring of 44, when it was recorded over how long it is (and «с метрономом» for a take
+/// recorded with it, B-48), its wave, and «Ещё».
 private struct PolkaTakeRow: View {
     let take: Take
     let wave: RecordingWave?
@@ -202,11 +204,14 @@ private struct PolkaTakeRow: View {
     let play: () -> Void
     let compare: () -> Void
     let remove: () -> Void
+    /// «Слышать щелчок» turned on or off, for a take recorded with the metronome.
+    let hearClick: (Bool) -> Void
     @State private var moreOpen = false
 
     var body: some View {
         let when = PolkaTakes.when(take.recorded, text)
-        let length = SourceLayers.duration(take.milliseconds)
+        let time = SourceLayers.duration(take.milliseconds)
+        let length = take.click == nil ? time : text.format("polkaPiece.takes.withMetronome", time)
         HStack(spacing: PolkaSpace.sm) {
             Button(action: play) {
                 PolkaIcon(playing ? .pause : .play, size: PolkaMeasure.iconLarge)
@@ -248,7 +253,7 @@ private struct PolkaTakeRow: View {
     private static let look = PolkaRecordingRow.Look(height: PolkaMeasure.takeWaveHeight, barStep: PolkaMeasure.waveBarStep,
                                                      barWidth: PolkaMeasure.waveBarWidth)
 
-    /// «Ещё о записи»: compare with the notes' sound, delete.
+    /// «Ещё о записи»: compare with the notes' sound, «Слышать щелчок» for a take recorded with the metronome, delete.
     private func more(_ when: String) -> some View {
         let name = text.format("polkaPiece.takes.more", when)
         return Button { moreOpen = true } label: {
@@ -263,9 +268,34 @@ private struct PolkaTakeRow: View {
                 PolkaMoreItem(title: text["polkaPiece.takes.compare"], sign: .icon(.swap), close: { moreOpen = false }, action: compare)
                     .polkaUnavailable(waits)
                 PolkaRule(colour: PolkaColor.hair)
+                if let click = take.click {
+                    clickRow(click)
+                    PolkaRule(colour: PolkaColor.hair)
+                }
                 PolkaMoreItem(title: text["polkaPiece.takes.delete"], sign: .icon(.trash), close: { moreOpen = false }, action: remove)
             }
             .frame(width: PolkaSize.panelWidth - PolkaSpace.xxl * 2)
         }
+    }
+
+    /// «Слышать щелчок» (brief 4.9.6; B-48; the plan's question 2): a switch, only for a take recorded with the
+    /// metronome; the menu stays open, so the switch is seen to turn.
+    private func clickRow(_ click: TakeClick) -> some View {
+        let title = text["polkaPiece.takes.click"]
+        return HStack(spacing: PolkaSpace.md) {
+            PolkaIcon(.metro, size: PolkaMeasure.moreIcon).foregroundStyle(PolkaColor.ink)
+                .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)
+                .background(PolkaColor.surface3, in: Circle())
+                .accessibilityHidden(true)
+            Text(title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).multilineTextAlignment(.leading)
+                .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            PolkaSwitch(isOn: Binding(get: { click.heard }, set: hearClick), name: title, hint: nil)
+                .fixedSize()
+                .polkaSwitchFrame()
+        }
+        .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
+        .padding(.horizontal, PolkaSpace.sm)
+        .accessibilityIdentifier("ml-take-click")
     }
 }

@@ -2,17 +2,54 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The metronome's rules (#521 section 15): it follows the piece tempo until the player gives it one of its own, a slide
-/// after the hold sets that tempo, and what is kept for a piece on the device says which of the two it is.
+/// The metronome's rules (#521 section 15): it follows the piece tempo until the player gives it one of its own, what is
+/// kept for a piece on the device says which of the two it is and its click pattern (brief 4.4.8), and where a pattern
+/// clicks is music-core's: the app keeps the choice and sounds the answer.
 final class MetronomeTests: XCTestCase {
-    func testASlideAfterTheHoldSetsTheTempoUpOrRightFasterWithinThirtyToTwoHundredForty() {
-        XCTAssertEqual(MetronomeTempo.dragged(from: 80, by: CGSize(width: 0, height: -40), step: 4), 90, "up is faster")
-        XCTAssertEqual(MetronomeTempo.dragged(from: 80, by: CGSize(width: 20, height: 0), step: 4), 85, "right is faster")
-        XCTAssertEqual(MetronomeTempo.dragged(from: 80, by: CGSize(width: -8, height: 12), step: 4), 75, "down and left are slower")
-        XCTAssertEqual(MetronomeTempo.dragged(from: 80, by: CGSize(width: 0, height: 400), step: 4), 30)
-        XCTAssertEqual(MetronomeTempo.dragged(from: 200, by: CGSize(width: 400, height: 0), step: 4), 240)
-        XCTAssertEqual(MetronomeTempo.dragged(from: 80, by: .zero, step: 4), 80, "a hold without a slide keeps the tempo")
-        XCTAssertEqual(MetronomeTempo.holdSeconds, 0.55, "the web app's long press")
+    func testAClickPatternIsKeptAfterTheTempoAndAValueKeptBeforeItClicksEveryBeat() {
+        XCTAssertEqual(MetronomeTempo.kept("-,3")?.pattern, ClickPattern(), "kept before the pattern: every beat")
+        let pattern = ClickPattern(what: .thirds, silence: true, clickBars: 4, silentBars: 1)
+        XCTAssertEqual(MetronomeTempo.keptText(own: 96, beats: 4, pattern: pattern), "96,4,thirds,4,1,1")
+        XCTAssertEqual(MetronomeTempo.kept("96,4,thirds,4,1,1")?.pattern, pattern)
+        XCTAssertEqual(MetronomeTempo.kept("-,2,first,2,2,0")?.pattern, ClickPattern(what: .first))
+        XCTAssertEqual(MetronomeTempo.keptText(own: nil, beats: 2, pattern: ClickPattern()), "-,2", "every beat is kept as before")
+        XCTAssertNil(MetronomeTempo.kept("96,4,fifths,2,2,0"), "a pattern music-core has no name for")
+        XCTAssertNil(MetronomeTempo.kept("96,4,beat,0,2,1"), "no bars of clicks")
+        XCTAssertNil(MetronomeTempo.kept("96,4,beat,2,17,1"), "more bars than a pattern takes")
+        XCTAssertNil(MetronomeTempo.kept("96,4,beat,2,2"))
+    }
+
+    func testAPatternAsksMusicCoreForItsBarsOfSilenceOnlyWhileTheyAreOn() {
+        let off = ClickPattern(what: .between, clickBars: 3, silentBars: 5).fields(beats: 4)
+        XCTAssertEqual(off["what"] as? String, "between")
+        XCTAssertEqual(off["beats"] as? Int, 4)
+        XCTAssertNil(off["clickBars"])
+        XCTAssertNil(off["silentBars"])
+        let on = ClickPattern(silence: true, clickBars: 3, silentBars: 5).fields()
+        XCTAssertEqual(on["what"] as? String, "beat")
+        XCTAssertEqual(on["clickBars"] as? Int, 3)
+        XCTAssertEqual(on["silentBars"] as? Int, 5)
+        XCTAssertNil(on["beats"])
+    }
+
+    func testBarsClickInTurnAndAClickSoundsByItsLevel() {
+        XCTAssertEqual((0..<6).map { ClickCycle.sounds([true, true, false], bar: $0) }, [true, true, false, true, true, false])
+        XCTAssertTrue(ClickCycle.sounds([true, false], bar: -1), "before the first full bar: as that bar")
+        XCTAssertTrue(ClickCycle.sounds([], bar: 3), "no turn answered: every bar clicks")
+        XCTAssertNil(ClickSound.tone(ClickLevel.silent.rawValue))
+        XCTAssertNil(ClickSound.tone(9), "not one of music-core's levels")
+        let first = ClickSound.tone(ClickLevel.first.rawValue), beat = ClickSound.tone(ClickLevel.beat.rawValue)
+        let part = ClickSound.tone(ClickLevel.part.rawValue)
+        XCTAssertGreaterThan(first?.frequency ?? 0, beat?.frequency ?? 0, "the bar's first beat is higher")
+        XCTAssertGreaterThan(beat?.gain ?? 0, part?.gain ?? 0, "a part of a beat is quieter")
+        XCTAssertGreaterThan(part?.gain ?? 0, 0)
+    }
+
+    func testAnAnswerThatIsNotOneForOneIsCutToWhatItsListsShare() {
+        let track = ClickTrack(at: [0, 480, 960], levels: [3, 2], starts: [true, false, false])
+        XCTAssertEqual(track.at, [0, 480])
+        XCTAssertEqual(track.starts, [true, false])
+        XCTAssertEqual(track.cycle, [true])
     }
 
     func testWhatIsKeptForAPieceSaysWhetherTheMetronomeFollowsThePieceTempo() {
@@ -52,11 +89,16 @@ final class MetronomeTests: XCTestCase {
         metronome.load(piece: "p", tempo: 90)
         XCTAssertEqual(metronome.bpm, 90)
 
+        metronome.change(pattern: ClickPattern(what: .halves))
+        XCTAssertEqual(store.string(forKey: "motiff.pdf.metronome.p"), "-,2,halves,2,2,0", "the pattern is kept with the piece")
+
         metronome.load(piece: "p")
         XCTAssertEqual(metronome.bpm, 90, "the PDF view of the same piece keeps its piece tempo")
+        XCTAssertEqual(metronome.pattern.what, .halves)
         metronome.load(piece: "q")
         XCTAssertEqual(metronome.bpm, 80, "another piece with no tempo is at the default")
         XCTAssertEqual(metronome.beats, 4)
         XCTAssertEqual(metronome.note, "♩")
+        XCTAssertEqual(metronome.pattern, ClickPattern(), "and clicks every beat until its musician says otherwise")
     }
 }

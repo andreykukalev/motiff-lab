@@ -229,6 +229,7 @@ public sealed partial class MusicCoreFacade
         new("project.resolve", static (_, fields) => SyncRequest.Resolve(fields)),
         new("project.same", static (_, fields) => SyncRequest.Same(fields)),
         new("project.join", static (_, fields) => SyncRequest.Join(fields)),
+        new("metronome.clicks", static (_, fields) => ClickRequest.Bar(fields)),
         new("recording.parts", static (_, fields) => RecordingPartsOf(fields)),
         new("scan.join", static (_, fields) => ScanRequest.Join(fields)),
         new("scan.insert", static (_, fields) => ScanRequest.Insert(fields)),

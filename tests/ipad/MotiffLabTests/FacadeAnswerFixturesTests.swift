@@ -52,6 +52,28 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertEqual(reported, [])
     }
 
+    /// The metronome's click pattern (brief 4.4.8): the places over the piece's bars for the engine, one for one, and a
+    /// bar of it for the metronome's own clock, as many places as its beats have parts.
+    func testTheClickPatternDecodes() throws {
+        let answers = try Self.answers("clicks")
+        let clicks = try XCTUnwrap(FacadeAnswer.decode(ClicksAnswer.self, try XCTUnwrap(answers.first).1, of: "playback.clicks"), "\(reported)")
+        let track = ClickTrack(clicks)
+        XCTAssertFalse(track.at.isEmpty)
+        XCTAssertEqual(track.at.count, clicks.at.count, "a level and a bar's start for every place")
+        XCTAssertEqual(track.at, track.at.sorted(), "in time order, as the engine reads them")
+        XCTAssertTrue(track.starts.contains(true))
+        XCTAssertEqual(track.cycle, [true, true, false])
+        XCTAssertTrue(track.levels.allSatisfy { ClickLevel(rawValue: $0) != nil }, "every level is one the click knows")
+
+        let (request, text) = try XCTUnwrap(answers.last)
+        let bar = ClickBar(try XCTUnwrap(FacadeAnswer.decode(ClickBarAnswer.self, text, of: "metronome.clicks"), "\(reported)"))
+        XCTAssertEqual(bar.parts, 2)
+        XCTAssertEqual(bar.levels.count, try XCTUnwrap(request?["beats"] as? Int) * bar.parts)
+        XCTAssertEqual(bar.levels.first, ClickLevel.first.rawValue)
+        XCTAssertEqual(bar.cycle, track.cycle)
+        XCTAssertEqual(reported, [])
+    }
+
     /// The roll's payload (step B7): typed, it reaches the page (`RollAnswer.argument`, RollPage.load) with every field and
     /// value music-core wrote, as the answer was passed on before it was typed.
     func testTheRollsPayloadDecodesAndReachesThePageAsItWas() throws {
