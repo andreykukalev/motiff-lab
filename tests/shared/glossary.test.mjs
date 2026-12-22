@@ -87,3 +87,71 @@ test("only the saving and assistant texts name Motiff Lab's server; scanning say
     const expected = [...MOTIFF_SERVER_TEXTS].flatMap((key) => ["en", "ru"].map((language) => `${language} ${key}`));
     assert.deepEqual(named.sort(), expected.sort(), "«сервер распознавания Motiff Lab» / \"Motiff Lab's scan server\" where a file is read");
 });
+
+/**
+ * A bar's number is never written with the word «такт» on the screen (kit «Полка», «Такты числами»; Andrei, 22.12): the
+ * screen writes «8.», «5–8», «6.2», the same in English, and Swift's `barsSpan` and `BarBeat.text` make them
+ * (BarCaptionsTests). The word with a number stays only in what VoiceOver says, listed here with where it is said.
+ */
+const SPOKEN_BARS = new Map([
+    ["bars.one", "barsText, VoiceOver's words of a bar"],
+    ["bars.range", "barsText, VoiceOver's words of a stretch of bars"],
+    ["bars.fromPickup", "barsText, VoiceOver's words of a stretch from the pickup"],
+    ["notes.at", "BarBeat.words, VoiceOver's words of a position"],
+    ["polkaPiece.strip.cursor.spoken", "the strip's value for VoiceOver"],
+    ["polkaPiece.barCount.one", "the strip's value and the place panel's hints for VoiceOver"],
+    ["polkaPiece.barCount.few", "the strip's value and the place panel's hints for VoiceOver"],
+    ["polkaPiece.barCount.many", "the strip's value and the place panel's hints for VoiceOver"],
+    ["polkaPiece.compare.other.bar", "VoiceOver's label of «8.: ноты другие»"],
+    ["polkaPiece.compare.other.bars", "VoiceOver's label of «7–8: ноты другие»"],
+    ["polkaPiece.compare.alone.bar", "VoiceOver's label of «9.: пары нет»"],
+    ["polkaPiece.compare.alone.bars", "VoiceOver's label of «9–10: пары нет»"],
+    ["polkaPiece.pencil.boundary.after", "a boundary's accessibility label"],
+    ["polkaPiece.pencil.boundary.part", "a part boundary's accessibility label"],
+    ["polkaPiece.fromBar", "the hint of «+1 перед местом» for VoiceOver"],
+    ["polkaPiece.addBar.spoken.n", "VoiceOver's name of «+1 после места»"],
+    ["polkaPiece.addBar.hint", "VoiceOver's hint of «+1 после места»"],
+    ["closed.differs.on", "the aria-label of the page's mark under a bar"],
+    ["closed.differs.off", "the aria-label of the page's mark under a bar"],
+    ["check.flagLabel", "the aria-label of the page's flag on a bar to check"],
+    ["recognition.unreadBefore", "the aria-label of the page's flag for an unread page"],
+    ["recognition.unreadAfter", "the aria-label of the page's flag for an unread page"],
+    ["drafts.techniqueLabel", "the aria-label of the page's number of a technique"],
+    ["drafts.seamLabel", "the aria-label of the page's mark of a seam"],
+    ["drafts.anchorLabel", "the aria-label of the page's mark of an anchor"],
+    ["performance.markerLabel", "the aria-label of the page's marker of a version"],
+    ["roll.js.playheadAt", "the roll's playhead for a screen reader"],
+]);
+/** Texts of the interface before 2.0 that no screen of «Полка» shows yet: each is rewritten with the screen that shows it. */
+const NOT_ON_A_SCREEN_YET = new Map([
+    ["sources.appWrittenBars.one", "«Как напечатано»: the sources' screen is a later stage"],
+    ["sources.appWrittenBars.few", "«Как напечатано»: the sources' screen is a later stage"],
+    ["sources.appWrittenBars.many", "«Как напечатано»: the sources' screen is a later stage"],
+    ["performance.added", "a version's status: the sources' screen is a later stage"],
+    ["drafts.seamTitle", "a draft's seam: drafts are a later stage"],
+    ["drafts.toastAnchored", "a draft's toast: drafts are a later stage"],
+    ["drafts.toastUnanchored", "a draft's toast: drafts are a later stage"],
+    ["drafts.toastResized", "a draft's toast: drafts are a later stage"],
+]);
+const NUMBERED_BAR = {
+    ru: /такт\S*[ :]+\{\d\}|\{\d\} такт|затакт\S* по \{\d\}/i,
+    en: /\bbars?:? \{\d\}|\{\d\} bars?\b|pickup to \{\d\}/i,
+};
+
+test("no text on the screen writes a bar's number with the word «такт»: only VoiceOver's do", () => {
+    const worded = [...new Set(texts.filter(([language, , text]) => NUMBERED_BAR[language].test(text)).map(([, key]) => key))];
+    const unlisted = worded.filter((key) => !SPOKEN_BARS.has(key) && !NOT_ON_A_SCREEN_YET.has(key));
+    assert.deepEqual(unlisted, [], "write the bar in numerals (barsSpan: «8.», «5–8»), or list the text as VoiceOver's with where it is said");
+    const needless = [...SPOKEN_BARS.keys(), ...NOT_ON_A_SCREEN_YET.keys()].filter((key) => !worded.includes(key));
+    assert.deepEqual(needless, [], "a listed text that names no bar's number any more leaves the list");
+});
+
+test("the place's rows and notices say «+1» and numerals, never «такт до места» or «добавить такт», on the screen", () => {
+    const shown = new Map(texts.filter(([language]) => language === "ru").map(([, key, text]) => [key, text]));
+    assert.equal(shown.get("polkaPiece.leadBar"), "+1 перед местом");
+    assert.equal(shown.get("polkaPiece.leadBar.mark"), "+1 перед местом");
+    assert.equal(shown.get("polkaPiece.addBar"), "+1 после места");
+    for (const key of ["polkaPiece.added", "polkaPiece.removeBar", "polkaPiece.strip.cursor", "polkaPiece.newPlace", "polkaPiece.cleared", "polkaPiece.addBar.becomes"]) {
+        assert.doesNotMatch(shown.get(key), /такт/i, `${key} is on the screen`);
+    }
+});

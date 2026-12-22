@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-22, stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-22, «Такты числами» E-captions-1 to 4, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2417,7 +2417,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-strip-2` · The strip before the piece's beats are read (the sound still loading, or it failed) · the line has
   the place's bars and no cursor's bar, and VoiceOver's value has no bars on screen until they can be said; before the
   pages are drawn, no pages either · a number not known is not shown ·
-  `PolkaStripWordsTests.testTheOpenStripsLineIsThePlaceAndTheCursorsBarOfThePiece`,
+  `PolkaStripWordsTests.testTheOpenStripsLineIsThePlaceAndTheCursorsPositionInNumerals`,
   `PolkaStripWordsTests.testVoiceOversValueEndsWithThePagesInView`
 - `E-strip-3` · A touch or a drag on the open strip's track, the cursor and the place far from where it goes · the
   notes scroll there (a touch jumps, to the start of the own phrase it is in; a drag follows the finger); the cursor
@@ -2429,9 +2429,11 @@ Format: id · the case · what the app does · source · tests.
   the largest text) · the line gives way: first to the cursor's bar alone, then cut; the pages and the action's name
   are never cut; the track is under them at its full width · the kit: «не больше одного действия», its name whole ·
   none (layout)
-- `E-strip-5` · The cursor in a pickup, a place from the pickup · the line says «курсор в затакте», VoiceOver's value
-  the place «с затакта по такт 3 · 4 такта» (the pickup counted as a bar, as the shelf counts it; the words of kit
-  22.12, PS-03) · `barsText`, as everywhere · `PolkaStripWordsTests.testTheOpenStripsLineIsThePlaceAndTheCursorsBarOfThePiece`
+- `E-strip-5` · The cursor in a pickup, a place from the pickup · the line says «курсор 0.3 из 106» and «0.3–4»
+  (amended by the captions' change of 22.12: numerals, kit «Такты числами»), VoiceOver's value «курсор: затакт, доля
+  3…» and the place «с затакта по такт 3 · 4 такта» (the pickup counted as a bar, as the shelf counts it; the words
+  of kit 22.12, PS-03) · `barsSpan` and `barsText`, as everywhere ·
+  `PolkaStripWordsTests.testTheOpenStripsLineIsThePlaceAndTheCursorsPositionInNumerals`
 - `E-sight-1` · Sight-reading's exit slider touched, tapped, slid part of the way, or slid and taken off the iPad's
   screen (a call, Control Centre) · a tap and a release short of 85 % of the track spring the handle back with the hint
   gone, and the pages stay; only a release past it leaves; a touch the iPad takes away springs it back too and does not
@@ -2789,3 +2791,25 @@ listed in the pull request.
   take; «Новый и прежний подряд» and «Сравнить со звуком нот» follow each take's own switch; where the pattern
   cannot be read or the sound cannot start, the take sounds without it · brief 4.9.6 («по желанию») ·
   `TakesStoreTests` (kept, the clock's place), device check (the sound)
+
+## Bars in numerals, of 2.0 «Полка» (the captions' change of 22 December)
+
+Kit «Полка», «Такты числами» (Andrei, 22.12 13:03Z section 3, and his answers 1 and 2 of 13:42Z); canvas PS-02…PS-04,
+C-03…C-07, F-04, F-07.
+
+- `E-captions-1` · A place from the pickup where the beat the pickup starts on is not known (the library's card, which
+  has the place's bars alone; a piece whose beats are not read yet) · the pickup is written as its bar, «0–4», never
+  with a guessed beat; VoiceOver says «с затакта по такт 4» as before · rule 13 (nothing made up); the kit's «затакт
+  есть такт 0» · `BarCaptionsTests.testAStretchFromThePickupStartsAtItsBeat`,
+  `PolkaLibraryRulesTests.testSaysWhereThePieceOpensAndHowItWasPlayed`
+- `E-captions-2` · The pickup alone as a place or a part · «0.», the bar's number with a point as any one bar; the
+  beat is written only where a stretch starts in the pickup · the kit's «такт: номер с точкой» ·
+  `BarCaptionsTests.testAStretchFromThePickupStartsAtItsBeat`, `tests/shared/bar-numerals.test.mjs`
+- `E-captions-3` · Bars that differ in «Две фразы рядом» stand next to each other · neighbours are one stretch, «7–8:
+  ноты другие», others a list, «1., 3.»; VoiceOver says «такты 7, 8: ноты другие» · the kit's «несколько тактов
+  списком: 1., 3., 5–8» · `BarCaptionsTests.testSeveralBarsAreAListWithNeighboursAsAStretch`
+- `E-captions-4` · A notice, a row or a chip that writes a bar in numerals, read by VoiceOver or shown as the pointer's
+  hint · VoiceOver gets its own words with «такт» («Добавлен такт 15», «Убрать такт 15», «Такт до места», «Добавить
+  такт 9»); the pointer's hint of the chip is the row's name, «+1 перед местом»; «Отсюда» and «Досюда» have no
+  pointer hint · the kit: the word stays in VoiceOver's names, never on the screen or in hints ·
+  `BarCaptionsTests.testAPlaceClearedAndABarAddedAreToldInNumerals`, device check (the hints)

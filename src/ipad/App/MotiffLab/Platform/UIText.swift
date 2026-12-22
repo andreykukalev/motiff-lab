@@ -91,38 +91,6 @@ struct UIText: Sendable {
     }
 }
 
-extension BarBeat {
-    /// The place in words, the one way the app says a place (v1.11 plan item 3, the lead's decision 7): «такт 7, доля 2»,
-    /// in a pickup «затакт, доля 2», never "0.2".
-    func words(_ text: UIText) -> String {
-        bar == 0 ? text.format("bars.pickupBeat", String(beat)) : text.format("notes.at", String(bar), String(beat))
-    }
-
-    /// The bar alone, «такт 7» or «затакт» (`barsText`): the place where the shelf has no room for its beat (E-shelf-6).
-    func barWords(_ text: UIText) -> String {
-        barsText(bar, bar, text)
-    }
-}
-
-/// "bars 9–12", or "bar 9" (moved from Marks in v1.6 i-18, as Insights names an idea's bars too); a pickup, bar 0 as
-/// music-core numbers it, is «затакт», and bars from it «с затакта по такт 3» (kit rules, «Ответы агенту реализации»
-/// of 22.12; canvas PS-02…PS-04), `short` «с затакта по 3», which the shelf's place block writes under its name.
-func barsText(_ first: Int, _ last: Int, _ text: UIText, short: Bool = false) -> String {
-    if first == 0 {
-        return last == 0 ? text["bars.pickup"] : text.format(short ? "bars.fromPickup.short" : "bars.fromPickup", String(last))
-    }
-    return first == last ? text.format("bars.one", String(first)) : text.format("bars.range", String(first), String(last))
-}
-
-/// A stretch of bars in numerals alone, as a place goes by where no word stands beside it («10–13», one bar «8.»:
-/// Andrei's answer 5 and section 3 of 22.12; canvas T-01, F-02): a place that is no own phrase by it alone, an own
-/// phrase's bars under its name, the parts «Разделить здесь» makes. From a pickup `barsText`'s short words still,
-/// until the captions' own change writes it «0.3–4».
-func barsSpan(_ first: Int, _ last: Int, _ text: UIText) -> String {
-    if first == 0 { return barsText(first, last, text, short: true) }
-    return first == last ? text.format("bars.span.one", String(first)) : text.format("bars.span", String(first), String(last))
-}
-
 extension UIText {
     /// What recognising says with no scan server to send to (scanning off, or a build without Motiff Lab's server and no
     /// address): that a scan server reads the notes, and where its address is set, Settings · «О приложении» · «Для

@@ -157,10 +157,8 @@ enum PolkaMeasure {
     static let shelfPlaceWidth: CGFloat = 176
     /// kit rules of 22.12, «Новые токены»: своё имя места длиннее 11 знаков в блоке места пишется в две строки typography.hand-place-long
     static let placeNameLong: Int = 11
-    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
+    /// canvas PS-02, C-01: крестик «Снять место» в блоке места 52×64; «Отсюда» и «Досюда» с 22.12 в цели 64 (кит, строка «Запись: отрезок, курсор, скорость»; ответ Андрея 2)
     static let shelfIconButtonWidth: CGFloat = 52
-    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
-    static let shelfIconButtonHeight: CGFloat = 60
     /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
     static let iconShelfQuiet: CGFloat = 24
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28

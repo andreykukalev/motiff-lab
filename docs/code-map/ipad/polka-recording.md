@@ -103,8 +103,8 @@ facade; the pencil and «Получить ноты из записи» are later
   the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
 - `PolkaRecordingShelf.swift`: the light shelf (kit «Лист на пюпитре», R-01): the place block in its three states, one
   width in all (`shelf-place-width`, E-recscreen-31); the centre: the arrows to the saved segments with Play
-  (`PolkaShelfTransport`), «Повтор», the icon buttons «Отсюда» and «Досюда» (18.12; 52×60, «Досюда» lit while the end
-  is open), the speed (`PolkaSpeedControl`, the notes' own, through the keeper); on the right the bookmark first, then the
+  (`PolkaShelfTransport`), «Повтор», the icon buttons «Отсюда» and «Досюда» (18.12 and 22.12; targets of 64 at every width, no pointer hint, their
+  words VoiceOver's; «Досюда» lit while the end is open), the speed (`PolkaSpeedControl`, the notes' own, through the keeper); on the right the bookmark first, then the
   icons «Отрезки» and «Звук записи» (each opens and closes its panel; R-01…R-07 of 22.12); in the kit's
   `PolkaShelfRows` as the notes' shelf, which folds it where it does not fit one row: two rows in portrait and in half
   the screen, the speed its number alone there (R-07).

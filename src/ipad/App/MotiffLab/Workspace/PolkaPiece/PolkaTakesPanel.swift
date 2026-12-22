@@ -27,19 +27,20 @@ struct PolkaTakesPanel: View {
 
     private var text: UIText { session.text }
 
-    /// The place as the panel's words name it: «фраза 2», else its bars, «такты 5–8».
+    /// The place as VoiceOver's name of the record button says it: «фраза 2», else its bars in words, «такты 5–8».
     private var placeWords: String? {
         selection.selection.map { chosen in
             session.placeName(chosen)?.lowercased(with: Locale(identifier: text.language))
-                ?? session.bars(chosen.firstBar, chosen.lastBar)
+                ?? session.placeWords.spoken(chosen.firstBar, chosen.lastBar)
         }
     }
 
-    /// The card's words (O-03): «Сыграть фразу 2», «Сыграть часть 2б», else «Сыграть такты 5–8».
+    /// The card's words (O-03): «Сыграть фразу 2», «Сыграть часть 2б», else its bars as the screen writes them,
+    /// «Сыграть 5–8».
     private var playWords: String {
         guard let chosen = selection.selection else { return "" }
         guard let own = PolkaHiddenNotes.ownName(of: chosen, in: selection.phrases) else {
-            return text.format("polkaPiece.takes.play", session.bars(chosen.firstBar, chosen.lastBar))
+            return text.format("polkaPiece.takes.play", session.placeWords.bars(chosen.firstBar, chosen.lastBar))
         }
         return text.format(own.contains(where: \.isLetter) ? "polkaPiece.takes.play.part" : "polkaPiece.takes.play.phrase", own)
     }

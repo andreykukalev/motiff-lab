@@ -99,6 +99,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   icon and span alone, its word VoiceOver's (finding 22).
 - `PlaybackPosition.swift`: `PlaybackModel`, the Swift port of `Scripts/playback/playback-model.ts`; both run
   `tests/ipad/MotiffLabTests/Golden/playback-model.json`.
+- `BarBeats.swift`: the piece's beats with their bar and beat (music-core's playback score; beats by the metre's top
+  number, a pickup's as in its full bar): the beat at a tick, a stretch's ends, `pickupBeat` (what «0.3–4» is written
+  with, `barsSpan`).
 - `Player.swift`: the engine on the audio thread and what the views read of it; between reports the position heard is
   `Player.heard`, at most `heardAhead` past the last report, so a playhead never runs on once the audio stopped (the
   background, a locked screen, a call: v1.4 r-1b); an interruption shows the transport stopped at once (the reports

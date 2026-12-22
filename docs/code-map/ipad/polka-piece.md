@@ -108,7 +108,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   VoiceOver «Карта пьесы и фраз», its value the bars on screen, the place, what sounds, the cursor's bar and the pages,
   a screen a step; the stretch in view is read as the pages move and once
   they are drawn, `ScoreController.$shown`), `PolkaStripWords.swift` (its words from the bars alone, pure:
-  `PolkaStripWords`: the open strip's `line`, VoiceOver's value `spoken(pages:)`, the cursor before, inside or after what sounds), `PolkaPieceShelf.swift` (kit «Лист на пюпитре», PS-01, PS-02, P-01:
+  `PolkaStripWords`: the open strip's `line` in numerals, «10–13 · курсор 9.1 из 106», VoiceOver's value `spoken(pages:)` in words, the cursor before, inside or after what sounds), `PolkaPlaceWords.swift` (what the screen writes and VoiceOver says of a place by its bars, `session.placeWords`: `bars`, `spoken`, and the notices of a new place, a place cleared and a bar added, each with both; pure), `PolkaPieceShelf.swift` (kit «Лист на пюпитре», PS-01, PS-02, P-01:
   the light shelf in the kit's `PolkaShelfRows`; on the left the place block only while a place is chosen, named by
   the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8», a named one by its name alone, «тема»), any other place by its bars alone, «10–13» (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through `PolkaPiecePhrases.words(of:titled:)`), which opens
   the place's panel (a popover from it in landscape, not modal); the centre the same in every state: the arrows with

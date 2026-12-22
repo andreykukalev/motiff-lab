@@ -41,13 +41,14 @@ struct PolkaLibraryContinue: View {
     let open: () -> Void
     @EnvironmentObject private var facts: PolkaLibraryFacts
 
-    /// «такты 1–8 · 70 % · повтор / левая рука»; nil while nothing is known of where the musician stopped (a dash alone
-    /// at the card's end says nothing).
-    private var stopped: String? {
+    /// «1–8 · 70 % · повтор / левая рука»; nil while nothing is known of where the musician stopped (a dash alone
+    /// at the card's end says nothing). `spoken`, the place as VoiceOver says it («такты 1–8»).
+    private func stopped(spoken: Bool) -> String? {
         let card = facts.cards[entry.url]
-        guard case .at(let place) = PolkaLibraryFactsWords.place(card, entry: entry, text: text) else { return nil }
+        let place = PolkaLibraryFactsWords.place(card, entry: entry, text: text)
+        guard place != .notOpened, place != .unknown else { return nil }
         let played = PolkaLibraryFactsWords.played(card?.stopped, text: text)
-        return ([place] + played).joined(separator: PolkaLibraryFactsWords.separator)
+        return ([PolkaLibraryFactsWords.placeWords(place, spoken: spoken, text: text)] + played).joined(separator: PolkaLibraryFactsWords.separator)
     }
 
     var body: some View {
@@ -63,7 +64,7 @@ struct PolkaLibraryContinue: View {
                     Text(entry.title).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink).lineLimit(1)
                 }
                 Spacer(minLength: PolkaSpace.md)
-                if let stopped {
+                if let stopped = stopped(spoken: false) {
                     Text(stopped).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
                 }
             }
@@ -75,7 +76,7 @@ struct PolkaLibraryContinue: View {
         .overlay { shape.strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text.format("polkaLibrary.continue.spoken", entry.title))
-        .accessibilityValue(stopped.map { text.format("polkaLibrary.place.line", $0) } ?? "")
+        .accessibilityValue(stopped(spoken: true).map { text.format("polkaLibrary.place.line", $0) } ?? "")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
     }

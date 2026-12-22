@@ -286,7 +286,7 @@ struct PolkaLibraryPlaceColumn: View {
     }
 }
 
-/// «Ваше место: такты 1–16» on one line: under the tags of a narrow card (L2-04) and at the end of a brief one (L2-06).
+/// «Ваше место: 1–16» on one line: under the tags of a narrow card (L2-04) and at the end of a brief one (L2-06).
 struct PolkaLibraryPlaceLine: View {
     let place: PolkaLibraryFactsWords.Place
     let text: UIText
@@ -307,7 +307,7 @@ struct PolkaLibraryPlaceLine: View {
 
     /// «Ваше место: такты 1–16», or «ещё не открывали».
     static func spoken(_ place: PolkaLibraryFactsWords.Place, text: UIText) -> String {
-        let words = PolkaLibraryFactsWords.placeWords(place, text: text)
+        let words = PolkaLibraryFactsWords.placeWords(place, spoken: true, text: text)
         return place == .notOpened ? words : text.format("polkaLibrary.place.line", words)
     }
 }

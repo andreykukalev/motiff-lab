@@ -66,11 +66,12 @@ struct PolkaPieceStrip: View {
     }
 
     /// The open strip's line: the place by the own phrase or part it is («фраза 5», or its name), its bars and the
-    /// cursor's; as the piece opens, the phrase stopped at («фраза 4 · такты 16–19 · в прошлый раз», canvas F-08).
+    /// cursor's; as the piece opens, the phrase stopped at («фраза 4 · 16–19 · в прошлый раз», canvas F-08).
     private func line(_ line: PolkaStripLine, _ offer: PolkaPhraseCue?) -> PolkaStripLine {
         if case .resume(let stopped)? = offer {
             let bars = stopped.bars(in: player.barBeats)
-            return PolkaStripLine(name: stopped.hand(text), place: barsText(bars.lowerBound, bars.upperBound, text), cursor: text["polkaPiece.lastTime"])
+            return PolkaStripLine(name: stopped.hand(text), place: barsSpan(bars.lowerBound, bars.upperBound, pickupBeat: player.barBeats.pickupBeat),
+                                  cursor: text["polkaPiece.lastTime"], placeSpoken: barsText(bars.lowerBound, bars.upperBound, text))
         }
         var named = line
         named.name = ownPhrases.place?.hand(text)
@@ -109,8 +110,8 @@ struct PolkaPieceStrip: View {
         let leads = place.flatMap { place in sounding.flatMap { $0.lowerBound < place.onset ? bars($0) : nil } }
         return PolkaStripWords(place: place.map { $0.firstBar...max($0.lastBar, $0.firstBar) }, sounds: leads,
                                repeating: player.cycle, cursor: .of(player.tick, in: sounding),
-                               cursorBar: beats.at(player.tick)?.bar, inView: session.inView.flatMap(bars),
-                               piece: session.pieceBars, text: text)
+                               cursorAt: beats.at(player.tick), inView: session.inView.flatMap(bars),
+                               piece: session.pieceBars, pickupBeat: beats.pickupBeat, text: text)
     }
 
     /// The pages in view (brief 4.2.6; Andrei's answer 6 of 21.12: in the open strip and in VoiceOver), in «По
@@ -125,14 +126,15 @@ struct PolkaPieceStrip: View {
                                hasPrevious: pages.first > 1, hasNext: pages.last < pages.count)
     }
 
-    /// «Вернуться к курсору · такт 5» while the cursor is out of sight (kit rules, «Лист на пюпитре»; brief 6.8.4 item
-    /// 9): the strip's one action. While it plays, why the page does not follow the cursor is its hint (B-66).
+    /// «Вернуться к курсору · 6.1» while the cursor is out of sight (kit rules, «Лист на пюпитре» and «Такты числами»;
+    /// brief 6.8.4 item 9; canvas C-07), for VoiceOver «Вернуться к курсору, такт 6, доля 1»: the strip's one action.
+    /// While it plays, why the page does not follow the cursor is its hint (B-66).
     private var cue: PolkaStripCue? {
         guard let away = score.playheadAway else { return nil }
-        let bar = player.barNumber(at: away).map { barsText($0, $0, text) }
+        let at = player.barBeats.at(away)
         let why = pageViews.settings.turning == .scroll ? "polkaPiece.scrolledAway" : "polkaPiece.turnedAway"
-        return PolkaStripCue(title: bar.map { text.format("polkaPiece.backToCursor.bar", $0) } ?? text["polkaPiece.backToCursor"],
-                             spoken: bar.map { text.format("polkaPiece.backToCursor.spoken", $0) } ?? text["polkaPiece.backToCursor"],
+        return PolkaStripCue(title: at.map { text.format("polkaPiece.backToCursor.bar", $0.text) } ?? text["polkaPiece.backToCursor"],
+                             spoken: at.map { text.format("polkaPiece.backToCursor.spoken", $0.words(text)) } ?? text["polkaPiece.backToCursor"],
                              hint: session.playing ? text[why] : "", perform: session.returnToPlay)
     }
 

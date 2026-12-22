@@ -142,12 +142,13 @@ final class PolkaPhraseCueTests: XCTestCase {
         XCTAssertNil(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: BarBeats(), text: russian))
     }
 
-    /// A phrase from a pickup: the first part's bars are said as the app says a pickup (`barsText`), never «0–3».
-    func testSplitSaysAPickupInWords() throws {
-        let pickup = BarBeats(marks: (0...4).map { BarBeats.Mark(at: Double($0 * bar), place: BarBeat(bar: $0, beat: 1)) })
+    /// A phrase from a pickup: the first part's bars are written as the screen writes a pickup, with the beat it starts
+    /// on («0.3–1», `barsSpan`; kit, «Такты числами»), never «0–1».
+    func testSplitWritesAPickupWithItsBeat() throws {
+        let pickup = BarBeats(marks: (0...4).map { BarBeats.Mark(at: Double($0 * bar), place: BarBeat(bar: $0, beat: $0 == 0 ? 3 : 1)) })
         let first = try XCTUnwrap(try phrases().place(phrase: 1, part: nil))
         XCTAssertEqual(PolkaPhraseCue.splitWords(first, at: Double(2 * bar), beats: pickup, text: russian),
-                       "станет 1а с затакта по 1 и 1б 2–3")
+                       "станет 1а 0.3–1 и 1б 2–3")
     }
 
     /// Sight-reading shows no boundaries, so the pencil is put away as it starts: no touch there sets or takes one.
@@ -301,16 +302,16 @@ final class PolkaPhraseCueTests: XCTestCase {
     func testAPlaceThatIsNoOwnPhraseGoesByItsBarsAlone() throws {
         let phrases = try phrases()
         let second = try XCTUnwrap(phrases.place(phrase: 2, part: nil))
-        XCTAssertEqual(PlaceName.of(second, bars: 5...8, titled: true, russian), PlaceName(name: "Фраза 2", bars: "5–8", own: true))
+        XCTAssertEqual(PlaceName.of(second, bars: 5...8, pickupBeat: nil, titled: true, russian), PlaceName(name: "Фраза 2", bars: "5–8", own: true))
         let part = try XCTUnwrap(phrases.place(selected: 11520..<15360))
-        XCTAssertEqual(PlaceName.of(part, bars: 7...8, titled: false, russian), PlaceName(name: "Часть 2б", bars: "7–8", own: true))
+        XCTAssertEqual(PlaceName.of(part, bars: 7...8, pickupBeat: nil, titled: false, russian), PlaceName(name: "Часть 2б", bars: "7–8", own: true))
         let theme = try XCTUnwrap(phrases.place(phrase: 1, part: nil))
-        XCTAssertEqual(PlaceName.of(theme, bars: 1...4, titled: true, russian).name, "тема", "the shelf: a named one by its name alone")
-        XCTAssertEqual(PlaceName.of(theme, bars: 1...4, titled: false, russian).name, "Фраза 1", "a panel's row: by its number")
-        XCTAssertEqual(PlaceName.of(nil, bars: 10...13, titled: true, russian), PlaceName(name: "10–13", bars: "", own: false))
-        XCTAssertEqual(PlaceName.of(nil, bars: 10...13, titled: false, UIText(language: "en")).name, "10–13")
-        XCTAssertEqual(PlaceName.of(nil, bars: 8...8, titled: true, russian).name, "8.", "one bar by its number with a point")
-        XCTAssertEqual(PlaceName.of(nil, bars: 0...4, titled: true, russian).name, "с затакта по 4", "from a pickup never «0–4»")
+        XCTAssertEqual(PlaceName.of(theme, bars: 1...4, pickupBeat: nil, titled: true, russian).name, "тема", "the shelf: a named one by its name alone")
+        XCTAssertEqual(PlaceName.of(theme, bars: 1...4, pickupBeat: nil, titled: false, russian).name, "Фраза 1", "a panel's row: by its number")
+        XCTAssertEqual(PlaceName.of(nil, bars: 10...13, pickupBeat: nil, titled: true, russian), PlaceName(name: "10–13", bars: "", own: false))
+        XCTAssertEqual(PlaceName.of(nil, bars: 10...13, pickupBeat: nil, titled: false, UIText(language: "en")).name, "10–13")
+        XCTAssertEqual(PlaceName.of(nil, bars: 8...8, pickupBeat: nil, titled: true, russian).name, "8.", "one bar by its number with a point")
+        XCTAssertEqual(PlaceName.of(nil, bars: 0...4, pickupBeat: 3, titled: true, russian).name, "0.3–4", "from a pickup with the beat it starts on")
     }
 
     /// Kit rules of 22.12, «Новые токены»: an own name longer than 11 characters goes on two lines in

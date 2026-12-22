@@ -70,12 +70,12 @@ test("the black playhead is a line across the staves at its place, itself its ha
         assert.deepEqual(host.children.map((child) => child.className.split(" ")[0]), [BLACK_CLASS], "no track and no dot under the system");
         const words = () => black().children.find((child) => child.className === "words");
         assert.equal(words(), undefined, "no words while it is not held");
-        marks.place({ global: 1440, held: true, words: "такт 3 · проходимые ноты звучат" });
+        marks.place({ global: 1440, held: true, words: "3.1 · проходимые ноты звучат" });
         assert.equal(black().style.transform, "translate(243px, 60px)", "it follows the pen, playing or not");
         assert.ok(black().classList.contains(HELD_CLASS), "held, wider");
-        assert.equal(words().textContent, "такт 3 · проходимые ноты звучат", "held, the app's words beside it (C-06)");
+        assert.equal(words().textContent, "3.1 · проходимые ноты звучат", "held, the app's words beside it (C-06)");
         assert.equal(words().hidden, false);
-        marks.place({ global: 1440, words: "такт 3 · проходимые ноты звучат" });
+        marks.place({ global: 1440, words: "3.1 · проходимые ноты звучат" });
         assert.equal(black().classList.contains(HELD_CLASS), false, "let go, it stays where it was");
         assert.equal(words().hidden, true, "let go, its words go, even before the app takes them back");
         assert.ok(black().classList.contains("grip"), "the line itself takes the pen or a finger");

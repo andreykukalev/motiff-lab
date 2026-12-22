@@ -126,7 +126,7 @@ struct PolkaPhrasesPanel: View {
                 if !place.name.isEmpty {
                     Text(place.name).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil).lineLimit(1)
                 }
-                Text(barsText(bars.lowerBound, bars.upperBound, text)).polkaText(PolkaType.caption)
+                Text(session.placeWords.bars(bars.lowerBound, bars.upperBound)).polkaText(PolkaType.caption)
                     .foregroundStyle(PolkaColor.textMuted).monospacedDigit().lineLimit(1)
                 if let piece = session.score.piece {
                     PolkaExcerptStart(images: session.phrases.excerpts, key: PolkaExcerptImages.Key(
@@ -259,6 +259,6 @@ struct PolkaPhrasesPanelHost: View {
     private var listed: PolkaPanelPlace? {
         guard let units = selection.phrases?.units, let first = units.first, let last = units.last else { return nil }
         return PolkaPanelPlace(name: session.text.count("polkaPiece.phraseCount", units.count), handwritten: false,
-                               bars: barsText(first.firstBar, last.lastBar, session.text), swatch: false)
+                               bars: session.placeWords.bars(first.firstBar, last.lastBar), swatch: false)
     }
 }

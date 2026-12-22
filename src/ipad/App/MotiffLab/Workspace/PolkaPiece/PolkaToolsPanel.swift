@@ -89,7 +89,7 @@ extension PolkaPieceSession {
     func panelPlace(_ chosen: ScoreSelection) -> PolkaPanelPlace {
         let words = phrases.words(of: chosen, titled: false)
         return PolkaPanelPlace(name: words.name, handwritten: words.own, bars: words.bars,
-                               spoken: words.own ? nil : bars(chosen.firstBar, chosen.lastBar))
+                               spoken: words.own ? nil : placeWords.spoken(chosen.firstBar, chosen.lastBar))
     }
 
     /// «Фраза 2» or «Часть 2б» for a place that is the musician's own phrase or part; nil for any other.

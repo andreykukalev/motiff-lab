@@ -5,14 +5,18 @@ import SwiftUI
 struct PolkaStripLine: Equatable {
     /// The place's name by hand; nil for a place without one.
     var name: String?
-    /// The place: «такты 1–4», a recording's «0:12–0:25»; nil with none chosen.
+    /// The place: «1–4», a recording's «0:12–0:25»; nil with none chosen.
     var place: String?
-    /// The cursor: «курсор в такте 3 из 106».
+    /// The cursor: «курсор 3.1 из 106».
     var cursor: String?
+    /// What VoiceOver says of the place and of the cursor where they are numerals on the screen («такты 1–4», «курсор:
+    /// такт 3, доля 1»; kit, «Такты числами»); nil: what is shown.
+    var placeSpoken: String?
+    var cursorSpoken: String?
 
     /// The line whole, for VoiceOver.
     var spoken: String {
-        [name, place, cursor].compactMap { $0 }.joined(separator: ", ")
+        [name, placeSpoken ?? place, cursorSpoken ?? cursor].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
