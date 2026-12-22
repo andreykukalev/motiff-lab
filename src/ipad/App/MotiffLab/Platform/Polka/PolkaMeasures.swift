@@ -131,6 +131,8 @@ enum PolkaMeasure {
     static let shelfIconButtonWidth: CGFloat = 52
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
     static let shelfIconButtonHeight: CGFloat = 60
+    /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
+    static let iconShelfQuiet: CGFloat = 24
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28
     static let iconShelfEdge: CGFloat = 28
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-01: курсор записи с кружком-ручкой 20 наверху

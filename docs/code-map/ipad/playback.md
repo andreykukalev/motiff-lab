@@ -8,7 +8,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
 
-`CycleControl`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
+`ClickPattern`, `CycleControl`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`,
 `PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `Tempo`, `TempoControl`,
 `TempoRamp` (`.swift`).
@@ -40,6 +40,16 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `edgeSecond`, `near`). Edge cases `E-recloop-1` to `14`, `E-reccursor-8`. Tests: `RecordingPlayerTests`,
   `RecordingSegmentTests`, `RecordingRunTests`, `PolkaRecordingTouchTests` (`RecordingScrub`).
 
+- `Metronome.swift`, `ClickPattern.swift` (brief 4.4.8, B-44; 2.0 stage 3): the one metronome (`Metronome.shared`), its
+  tempo (the piece's until the musician gives it one, a step of 1), beats and click pattern (`ClickPattern`: what of the
+  bar clicks, bars of clicks and of silence) kept per piece on the device (`MetronomeTempo.kept`, `keptText`; a value
+  kept before the pattern reads as every beat). Where a pattern clicks is music-core's one rule
+  (`Playback/ClickPattern.cs`), never worked out here: a bar of it for the metronome's own clock (`metronome.clicks`,
+  `ClickBar`; silent until it is answered) and its places over the piece's bars for the engine's click with the notes
+  (`playback.clicks`, `ClickTrack`, set as `Player.clicks` while the metronome runs). Both sound a place by its level
+  with `ClickSound` and count the bars that click with `ClickCycle`; the engine counts the full bars begun since Play,
+  round a repeated place too. `beat` is read from the audio clock when asked and never published: nothing is drawn
+  again with a click.
 - `PlacesInTurn.swift` (v1.17, «Слушать подряд»): places heard each once in turn through `Player.setLoop(_:from:play:once:)` with a
   pause between, owned by `ScoreWorkspace.inTurn`, followed from the reactions on `player.state` and `player.loop`
   (`followed`, the rule `step`), ended by another loop or a pause, and by the workspace's `stopInTurn` (its Stop, a touch

@@ -1,21 +1,23 @@
 import AVFoundation
-import CoreGraphics
 import Foundation
 
-/// What the render thread and the screen share: the tempo, the beats to the bar, and the beat sounding now.
+/// What the render thread and the screen share: the tempo, the bar as the click pattern has it, and the place
+/// sounding now.
 private final class ClickClock: @unchecked Sendable {
     let lock = NSLock()
     var bpm = 80.0
-    var beats = 4
+    /// The bar's places and which bars click, as music-core answers the pattern (`ClickBar`): nothing clicks before
+    /// it is answered.
+    var bar = ClickBar()
     var running = false
-    /// Frames into the beat sounding now, and that beat counted from the start.
+    /// Frames into the place sounding now, and that place counted from the start.
     var phase = 0.0
     var count = 0
 
     var beat: Int {
         lock.lock()
         defer { lock.unlock() }
-        return running ? count % max(1, beats) : -1
+        return running && !bar.levels.isEmpty ? count % bar.levels.count / bar.parts : -1
     }
 }
 
@@ -26,57 +28,57 @@ enum MetronomeTempo {
     static let beatChoices = [2, 3, 4, 6]
     /// The piece tempo while nothing states one: music-core's `PlaybackTempo.PieceDefaultPerMinute` (version 0.5.5).
     static let pieceDefault = 80
-    /// How long the button is held before a slide sets the tempo.
-    static let holdSeconds = 0.55
 
     static func clamped(_ bpm: Int) -> Int {
         min(range.upperBound, max(range.lowerBound, bpm))
     }
 
-    /// The tempo a slide sets after the hold: one beat a minute for each `step` points, up or right faster, down or left
-    /// slower, within 30 to 240.
-    static func dragged(from bpm: Int, by translation: CGSize, step: CGFloat) -> Int {
-        guard step > 0 else { return clamped(bpm) }
-        return clamped(bpm + Int(((translation.width - translation.height) / step).rounded()))
-    }
-
     /// What is kept for a piece on the device: "bpm,beats" for a tempo the player gave the metronome, "-,beats" while it
-    /// follows the piece tempo; nil for anything else.
-    static func kept(_ value: String?) -> (own: Int?, beats: Int)? {
-        guard let parts = value?.split(separator: ",", omittingEmptySubsequences: false), parts.count == 2,
+    /// follows the piece tempo, and after them the click pattern once the musician changed it (`ClickPattern.kept`; a
+    /// value kept before the pattern reads as every beat clicking); nil for anything else.
+    static func kept(_ value: String?) -> (own: Int?, beats: Int, pattern: ClickPattern)? {
+        guard let parts = value?.split(separator: ",", omittingEmptySubsequences: false), parts.count >= 2,
               let beats = Int(parts[1]) else { return nil }
         let own = Int(parts[0]).map(clamped)
         guard own != nil || parts[0] == "-" else { return nil }
-        return (own, beatChoices.contains(beats) ? beats : 4)
+        guard let pattern = parts.count == 2 ? ClickPattern() : ClickPattern.kept(Array(parts.dropFirst(2))) else { return nil }
+        return (own, beatChoices.contains(beats) ? beats : 4, pattern)
     }
 
-    static func keptText(own: Int?, beats: Int) -> String {
-        "\(own.map { String($0) } ?? "-"),\(beats)"
+    static func keptText(own: Int?, beats: Int, pattern: ClickPattern = ClickPattern()) -> String {
+        "\(own.map { String($0) } ?? "-"),\(beats)" + (pattern == ClickPattern() ? "" : ",\(pattern.kept)")
     }
 }
 
-/// The metronome (0023, #521 section 15, the web app's `Scripts/metronome/metronome.ts`): one for the score and the PDF
-/// view, which goes on clicking as PDF | Notes hands the piece to its other view. Its button starts and stops it at once,
-/// with or without Play; it clicks the piece tempo (never times the playback pace) until the player gives it a tempo of
-/// its own, by holding the button and sliding, or on the PDF view's pill. While the score plays, its own clicks go silent
-/// and the playback engine clicks the beats heard, so the two never drift apart at another pace; once playback stops it
-/// clicks its own tempo again. It clicks with the playback engine's click (a sine dying away fast, the first beat of the
-/// bar higher), on the audio clock, from 30 to 240 beats a minute with 2, 3, 4 or 6 beats to the bar. It needs no notes
-/// and runs on the device, so it is free. Its tempo and beats are kept per piece on the device.
+/// The metronome (0023, #521 section 15; brief 4.4.8, canvas B-44): one for the score and the PDF view, which goes on
+/// clicking as PDF | Notes hands the piece to its other view. Its switch starts and stops it at once, with or without
+/// Play; it clicks the piece tempo (never times the playback pace) until the player gives it a tempo of its own. While
+/// the score plays, its own clicks go silent and the playback engine clicks with the notes, so the two never drift
+/// apart at another pace; once playback stops it clicks its own tempo again, from a bar's start. What clicks is the
+/// musician's click pattern (`pattern`: every beat until they change it), and where a pattern clicks is music-core's
+/// one rule for both: a bar of it for the metronome's own clock (`readBar`), its places over the piece's bars for the
+/// engine (`readClicks`, `Player.clicks`); both sound them with one click (`ClickSound`), on the audio clock. From 30 to
+/// 240 beats a minute with 2, 3, 4 or 6 beats to the bar. It needs no notes and runs on the device, so it is free. Its
+/// tempo, beats and pattern are kept per piece on the device.
 @MainActor
 final class Metronome: ObservableObject {
     static let shared = Metronome()
     static let minBpm = MetronomeTempo.range.lowerBound
     static let maxBpm = MetronomeTempo.range.upperBound
-    static let step = 4
+    /// A beat a minute for a press of − or + (B-44), so the piece tempo, which the metronome then follows again, is
+    /// always a step away.
+    static let step = 1
     /// The beats to the bar the button goes through.
     static let beatChoices = MetronomeTempo.beatChoices
 
     @Published private(set) var running = false
     @Published private(set) var bpm = MetronomeTempo.pieceDefault
     @Published private(set) var beats = 4
-    /// The beat sounding now, from 0, or -1 when stopped.
-    @Published private(set) var beat = -1
+    /// The beat sounding now, from 0, or -1 when stopped: read from the audio clock when asked, never published (the
+    /// screen draws no beat, and nothing is drawn again with every click).
+    var beat: Int { clock.beat }
+    /// What of the bar clicks and the bars of silence, as the musician set them for this piece.
+    @Published private(set) var pattern = ClickPattern()
     /// The beat's note as the piece's tempo mark writes it: "♩", or "♩." for a dotted quarter.
     @Published private(set) var note = "♩"
     /// The tempo the player gave the metronome for this piece, or nil while it follows the piece tempo.
@@ -90,7 +92,10 @@ final class Metronome: ObservableObject {
     /// when a call takes the audio, the app goes to the background or the screen locks, or the headphones go (EngineKeeper;
     /// v1.5 a-2, answer 29).
     private var keeper: EngineKeeper?
-    private var timer: Timer?
+    /// Whether the pattern's bar was asked of music-core (`readBar`): a metronome started before any piece asks then.
+    private var barAsked = false
+    /// The pattern's places over the attached player's bars, as music-core answered them; nil until it has.
+    private var track: ClickTrack?
     private var taps: [Double] = []
     private var id: String?
     private let store: UserDefaults
@@ -119,28 +124,31 @@ final class Metronome: ObservableObject {
         if let note { self.note = note }
         let kept = id.flatMap { MetronomeTempo.kept(store.string(forKey: key($0))) }
         own = kept?.own
+        pattern = kept?.pattern ?? ClickPattern()
         if let kept {
             beats = kept.beats
         } else if let barBeats, MetronomeTempo.beatChoices.contains(barBeats) {
             beats = barBeats
         }
         apply()
+        readBar()
     }
 
     /// The score's player: its engine clicks while the metronome runs, and the metronome follows its piece tempo and keeps
     /// silent while it plays.
     func attach(_ player: Player) {
         playback = player
+        track = nil
         pieceChanged(player)
-        player.metronome = running
         playbackChanged(player)
     }
 
     /// The score closed: the metronome clicks on its own again.
     func detach(_ player: Player) {
         guard playback === player else { return }
-        player.metronome = false
+        player.clicks = nil
         playback = nil
+        track = nil
         lock(false)
     }
 
@@ -151,6 +159,7 @@ final class Metronome: ObservableObject {
         // The time signature's numerator counts eighths in 6/8, where the metronome clicks dotted quarters.
         let bar = player.firstBarBeats.map { reading?.dotted == true && $0 % 3 == 0 ? $0 / 3 : $0 }
         load(piece: player.pieceKey, tempo: reading?.startBeats, note: reading?.note, beats: bar)
+        readClicks()
     }
 
     /// Playback started or stopped.
@@ -185,14 +194,10 @@ final class Metronome: ObservableObject {
             }
             self.engine = engine
             running = true
+            if !barAsked { readBar() }
             restartClock()
             if !engine.isRunning { try engine.start() }
-            let timer = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated { self?.tick() }
-            }
-            RunLoop.main.add(timer, forMode: .common)
-            self.timer = timer
-            playback?.metronome = true
+            playback?.clicks = track
         } catch {
             stop()
         }
@@ -202,12 +207,9 @@ final class Metronome: ObservableObject {
         clock.lock.lock()
         clock.running = false
         clock.lock.unlock()
-        timer?.invalidate()
-        timer = nil
         engine?.pause()
         running = false
-        beat = -1
-        playback?.metronome = false
+        playback?.clicks = nil
     }
 
     /// A new tempo or beats to the bar, heard from the next beat and kept for the piece; the piece tempo itself is the
@@ -215,9 +217,57 @@ final class Metronome: ObservableObject {
     func change(bpm: Int, beats: Int) {
         let bpm = MetronomeTempo.clamped(bpm)
         own = bpm == pieceBpm ? nil : bpm
+        let before = self.beats
         self.beats = Self.beatChoices.contains(beats) ? beats : 4
         apply()
-        if let id { store.set(MetronomeTempo.keptText(own: own, beats: self.beats), forKey: key(id)) }
+        if self.beats != before { readBar() }
+        keep()
+    }
+
+    /// A new click pattern, heard from a bar's start and kept for the piece.
+    func change(pattern: ClickPattern) {
+        guard pattern != self.pattern else { return }
+        self.pattern = pattern
+        readBar()
+        readClicks()
+        keep()
+    }
+
+    private func keep() {
+        if let id { store.set(MetronomeTempo.keptText(own: own, beats: beats, pattern: pattern), forKey: key(id)) }
+    }
+
+    /// A bar of the pattern from music-core for the metronome's own clicks, which then start from a bar's start; a
+    /// pattern or beats set while it answered read their own.
+    private func readBar() {
+        barAsked = true
+        let asked = (pattern: pattern, beats: beats)
+        Task {
+            let answer = await PieceCore.clickBar(facadeRequest(asked.pattern.fields(beats: asked.beats)))
+            guard asked.pattern == pattern, asked.beats == beats, let answer else { return }
+            take(ClickBar(answer))
+        }
+    }
+
+    private func take(_ bar: ClickBar) {
+        clock.lock.lock()
+        clock.bar = bar
+        clock.phase = 0
+        clock.count = 0
+        clock.lock.unlock()
+    }
+
+    /// The pattern's places over the attached player's bars from music-core, for the engine's clicks with the notes; a
+    /// pattern set, or another player attached, while it answered reads its own.
+    private func readClicks() {
+        guard let player = playback, let piece = player.piece else { return }
+        let asked = pattern
+        Task {
+            let answer = await PieceCore(piece: piece).clicks(facadeRequest(asked.fields()))
+            guard asked == pattern, playback === player, let clicks = answer.value else { return }
+            track = ClickTrack(clicks)
+            if running { player.clicks = track }
+        }
     }
 
     func slower() { change(bpm: bpm - Self.step, beats: beats) }
@@ -249,7 +299,6 @@ final class Metronome: ObservableObject {
         bpm = own ?? pieceBpm
         clock.lock.lock()
         clock.bpm = Double(bpm)
-        clock.beats = beats
         clock.lock.unlock()
     }
 
@@ -263,16 +312,10 @@ final class Metronome: ObservableObject {
     private func restartClock() {
         clock.lock.lock()
         clock.bpm = Double(bpm)
-        clock.beats = beats
         clock.phase = 0
         clock.count = 0
         clock.running = running && !locked
         clock.lock.unlock()
-    }
-
-    private func tick() {
-        let now = clock.beat
-        if now != beat { beat = now }
     }
 
     private func makeEngine() throws -> AVAudioEngine {
@@ -291,25 +334,26 @@ final class Metronome: ObservableObject {
 extension Metronome {
     /// The node that renders the clicks. It is made outside the main actor: its block runs on the audio thread.
     nonisolated fileprivate static func clickNode(format: AVAudioFormat, clock: ClickClock, rate: Double) -> AVAudioSourceNode {
-        let length = 0.05 * rate
-        let decay = 1 / (0.012 * rate)
+        let length = ClickSound.seconds * rate
+        let decay = 1 / (ClickSound.decaySeconds * rate)
         return AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList in
             let buffers = UnsafeMutableAudioBufferListPointer(audioBufferList)
             guard let first = buffers.first, let data = first.mData?.assumingMemoryBound(to: Float.self) else { return noErr }
             clock.lock.lock()
             defer { clock.lock.unlock() }
-            let framesPerBeat = rate * 60 / max(1, clock.bpm)
+            // The bar's places are music-core's (`ClickBar`): this only sounds each by its level, in the bars that click.
+            let places = clock.bar.levels.count
+            let framesPerPlace = rate * 60 / max(1, clock.bpm) / Double(clock.bar.parts)
             for frame in 0..<Int(frameCount) {
                 var sample: Float = 0
-                if clock.running {
-                    if clock.phase < length {
-                        let accent = clock.count % max(1, clock.beats) == 0
-                        let omega = 2 * Double.pi * (accent ? 1760 : 1320) / rate
-                        sample = Float(sin(omega * clock.phase) * exp(-clock.phase * decay) * (accent ? 0.5 : 0.3))
+                if clock.running, places > 0 {
+                    if clock.phase < length, ClickCycle.sounds(clock.bar.cycle, bar: clock.count / places),
+                       let tone = ClickSound.tone(clock.bar.levels[clock.count % places]) {
+                        sample = Float(sin(2 * Double.pi * tone.frequency / rate * clock.phase) * exp(-clock.phase * decay) * tone.gain)
                     }
                     clock.phase += 1
-                    if clock.phase >= framesPerBeat {
-                        clock.phase -= framesPerBeat
+                    if clock.phase >= framesPerPlace {
+                        clock.phase -= framesPerPlace
                         clock.count += 1
                     }
                 }
