@@ -148,11 +148,12 @@ final class FacadeAnswerFixturesTests: XCTestCase {
 
     /// The musician's own phrases (contract 18, decision record 0043): none in a piece just opened; then each edit's
     /// phrases with their bar and beat, parts and names, the state the project keeps with the one before it (a step of
-    /// Undo), the place stopped at, the sections' letters over them, and the neighbour a shelf arrow goes to.
+    /// Undo), the place stopped at, the sections' letters over them, the neighbour a shelf arrow goes to, and two places
+    /// compared bar by bar.
     func testTheOwnPhrasesDecode() throws {
         let answers = try Self.answers("phrases.marks")
-        XCTAssertEqual(answers.count, 10)
-        let read = try answers.filter { $0.request?["cursor"] == nil }.map { try XCTUnwrap(PiecePhrases(answer: $0.text), "\(reported)") }
+        XCTAssertEqual(answers.count, 11)
+        let read = try answers.filter { $0.request?["cursor"] == nil && $0.request?["first"] == nil }.map { try XCTUnwrap(PiecePhrases(answer: $0.text), "\(reported)") }
         XCTAssertEqual(reported, [])
 
         XCTAssertEqual(read[0].units, [], "nothing finds phrases")
@@ -165,6 +166,7 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertEqual([first.onset, first.end], [0, 2880])
         XCTAssertEqual([first.startBar, first.startBeat], [0, 3], "the upbeat")
         XCTAssertEqual(first.name, "")
+        XCTAssertEqual(first.splitLetters, ["a", "b"], "the letters «Разделить здесь» would give its parts")
         XCTAssertEqual(read[1].previous, read[0].state, "the state before the edit: its Undo")
         XCTAssertEqual(read[1].state.ends, [2880], "the state it left: Undo's expected")
 
@@ -178,6 +180,7 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         let divided = try XCTUnwrap(read[3].unit(2))
         XCTAssertEqual(divided.parts.map(\.letter), ["a", "b"], "«2a», «2b»")
         XCTAssertEqual(divided.parts.map { [$0.onset, $0.end] }, [[2880, 4320], [4320, 5760]])
+        XCTAssertEqual(divided.splitLetters, ["a", "b", "c"], "one more than it has")
         XCTAssertEqual(read[3].state.cuts, [4320])
         XCTAssertEqual(read[4].unit(2)?.name, "Ответ")
         XCTAssertEqual(read[4].state.names, [PhraseState.Name(at: 2880, name: "Ответ")], "a name is kept by where its phrase starts")
@@ -195,6 +198,11 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         let asked = try XCTUnwrap(Self.answers("phrases.marks", call: "phrases.neighbour").first)
         let neighbour = try XCTUnwrap(FacadeAnswer.decode(PhraseNeighbourAnswer.self, asked.text, of: "phrases.neighbour"), "\(reported)")
         XCTAssertEqual(neighbour.place, SpanAnswer(onset: 2520, end: 4320), "from part b back to part a")
+
+        let compared = try XCTUnwrap(Self.answers("phrases.marks", call: "places.compare").first)
+        let bars = try XCTUnwrap(FacadeAnswer.decode(PlacesCompareAnswer.self, compared.text, of: "places.compare"), "\(reported)")
+        XCTAssertEqual(bars.bars.map(\.same), [true, true, true, false, false], "two places bar by bar")
+        XCTAssertEqual(bars.bars.last, PlacesCompareAnswer.Bar(first: 4, second: 8, same: false))
     }
 
     /// The приёмы of a variant heard from a recording (c-4b): an inserted bar, with no base to hear and no draft bars yet,

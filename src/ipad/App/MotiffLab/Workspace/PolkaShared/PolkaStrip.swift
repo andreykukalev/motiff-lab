@@ -87,6 +87,8 @@ struct PolkaStrip<Track: View>: View {
     var pages: PolkaStripPages?
     var cue: PolkaStripCue?
     var actions: [PolkaStripAction] = []
+    /// The action that always ends the line, after the pages («Фразы», canvas C-07).
+    var last: PolkaStripAction?
     /// VoiceOver's step along the piece: a screen later or earlier.
     var step: ((_ later: Bool) -> Void)?
     @ViewBuilder let track: (_ open: Bool) -> Track
@@ -164,6 +166,7 @@ struct PolkaStrip<Track: View>: View {
             Spacer(minLength: 0)
             if let pages { turner(pages) }
             ForEach(actions.indices, id: \.self) { button(actions[$0]) }
+            if let last { button(last) }
         }
         .frame(minHeight: PolkaSize.touchMin)
     }

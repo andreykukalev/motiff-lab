@@ -2,12 +2,14 @@ import SwiftUI
 
 /// The place a panel is about, in its row under the header (kit: «строка места 44»; «Весь холст в виде «Лист на
 /// пюпитре»», 21.12: no words «о месте»; canvas B-15): the place's name (in the musician's hand for their own phrase)
-/// and its bars. `note` is the footnote of what the panel lists, folded into an (i) at the row's end.
+/// and its bars. `note` is the footnote of what the panel lists, folded into an (i) at the row's end. A row that is
+/// about the piece's phrases and no one place has no swatch (`swatch` false: «9 фраз · такты 1–39», canvas F-04).
 struct PolkaPanelPlace: Equatable {
     let name: String
     let handwritten: Bool
     let bars: String
     var note: String?
+    var swatch = true
 }
 
 /// A panel (kit rules, «Компоненты и состояния» and «Области»): `ground` under a `paper` header 60 high with its title in
@@ -102,7 +104,7 @@ struct PolkaPanelPlaceRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: PolkaSpace.sm) {
-                PolkaPlaceSwatch()
+                if place.swatch { PolkaPlaceSwatch() }
                 Text(place.name)
                     .polkaText(place.handwritten ? PolkaType.handPlace : PolkaType.label)
                     .foregroundStyle(place.handwritten ? PolkaColor.pencil : PolkaColor.ink)

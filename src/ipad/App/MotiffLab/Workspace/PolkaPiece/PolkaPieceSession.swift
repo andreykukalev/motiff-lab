@@ -35,6 +35,8 @@ final class PolkaPieceSession: ObservableObject {
     /// Where the notes last went by a touch of the open strip (`jump`), for the phrase it offers to choose there
     /// (PolkaPhraseCue); nil before any.
     @Published private(set) var jumpedTo: Double?
+    /// The first-open line of the pencil shows (canvas B-01; PolkaPencilHint): once for a piece, until closed.
+    @Published private(set) var pencilHint = false
     /// The piece has opened (`appeared`): from now a place that is an own phrase is kept as the one to go on from
     /// (`rememberPlace`, PolkaPiecePhrases.swift).
     var remembersPlaces = false
@@ -333,6 +335,21 @@ final class PolkaPieceSession: ObservableObject {
         if jumpedTo != tick { jumpedTo = tick }
         strip.take(.jumped(cursorAway: score.playheadAway != nil))
         Task { await score.reveal(tick) }
+    }
+
+    /// The pencil's first-open line shown where the piece has no phrases and has not shown it (`PolkaPencilHint.shows`),
+    /// and kept as shown on this iPad, so it never shows for the piece again. Once, as the piece opens. Here beside
+    /// `pencilHint`, its one writer.
+    func offerPencilHint(in defaults: UserDefaults = .standard) {
+        guard let id = piece.own?.id,
+              PolkaPencilHint.shows(phrases: score.selectionModel.phrases, seen: ViewStates.pencilHintSeen(id, in: defaults)) else { return }
+        ViewStates.keepPencilHintSeen(id, in: defaults)
+        pencilHint = true
+    }
+
+    /// The pencil's line closed, by its × or by the pencil taken.
+    func closePencilHint() {
+        if pencilHint { pencilHint = false }
     }
 
     /// «Такт до места» on or off (brief 4.4.3): the place stays as it is and what sounds gains or loses the bar before it;

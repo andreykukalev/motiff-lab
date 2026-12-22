@@ -93,6 +93,8 @@ struct PhraseUnit: Equatable, Sendable {
     var startBeat: Int
     /// Its parts in time order; none while it is not divided.
     var parts: [Part]
+    /// The letters its parts would have with one more, as music-core counts them («Разделить здесь»).
+    var splitLetters: [String]
 
     /// A phrase music-core answers.
     init(_ phrase: PhrasesAnswer.Phrase) {
@@ -110,6 +112,7 @@ struct PhraseUnit: Equatable, Sendable {
             Part(index: part.index, letter: part.letter, name: part.name ?? "", onset: part.onset, end: part.end,
                  selectableOnset: part.selectable.onset ?? part.onset, selectableEnd: part.selectable.end ?? part.end)
         }
+        splitLetters = phrase.splitLetters
     }
 }
 

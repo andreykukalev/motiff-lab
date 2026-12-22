@@ -9,9 +9,10 @@ struct ReferenceEngraving: Equatable, Sendable {
     var width: Double
     var height: Double
 
-    /// The web's scales: a chord or a scale 64, a progression of up to eight bars 48.
-    static func options(width: Double, stretch: Bool) -> String {
-        let scale = stretch ? 48 : 64
+    /// The web's scales: a chord or a scale 64, a progression of up to eight bars 48; `scale` for other music laid out
+    /// so (bars of a piece on their own, PolkaNotesExcerpt).
+    static func options(width: Double, stretch: Bool, scale given: Int? = nil) -> String {
+        let scale = given ?? (stretch ? 48 : 64)
         let pageWidth = max(900, Int((width * 100 / Double(scale)).rounded()))
         return """
         {"font": "Leland", "scale": \(scale), "pageWidth": \(pageWidth), "pageHeight": 60000, "adjustPageHeight": true,

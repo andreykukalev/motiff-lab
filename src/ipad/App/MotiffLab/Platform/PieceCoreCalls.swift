@@ -32,6 +32,7 @@ extension PieceCore {
         case phrases = "phrases"
         case phrasesEdit = "phrases.edit"
         case phrasesNeighbour = "phrases.neighbour"
+        case placesCompare = "places.compare"
         case settings = "settings"
         case settingsOverride = "settings.override"
         case bookmarks = "bookmarks"

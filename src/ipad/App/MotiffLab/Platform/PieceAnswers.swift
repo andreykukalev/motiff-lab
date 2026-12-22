@@ -47,7 +47,8 @@ struct SelectionAnswer: Decodable, Sendable {
 /// has none until the musician sets them: nothing finds any.
 struct PhrasesAnswer: Decodable, Sendable {
     /// A phrase: its number from 1, the musician's name for it (null for none), where it lies (its ticks, its bars, the
-    /// bar and beat it starts at, the span a tap selects) and its parts, none while it is not divided.
+    /// bar and beat it starts at, the span a tap selects), its parts, none while it is not divided, and the letters its
+    /// parts would have with one more («Разделить здесь»: music-core's alphabet, never the app's).
     struct Phrase: Decodable, Sendable {
         let number: Int
         let name: String?
@@ -59,6 +60,7 @@ struct PhrasesAnswer: Decodable, Sendable {
         let beat: Int
         let selectable: SpanAnswer
         let parts: [Part]
+        let splitLetters: [String]
     }
 
     /// A part of a divided phrase («3а», «3б»): its place in the phrase from 0, its letter in the player's language, its
@@ -133,6 +135,19 @@ struct PhraseState: Codable, Equatable, Sendable {
 /// Where a shelf arrow goes (`phrases.neighbour`): the neighbouring phrase or part, null where there is none.
 struct PhraseNeighbourAnswer: Decodable, Sendable {
     let place: SpanAnswer?
+}
+
+/// Two places bar by bar (`places.compare`): the bars paired in order, each pair with whether its notes are the same
+/// (a bar with no partner has null on the other side and is not the same), and how many pairs are the same.
+struct PlacesCompareAnswer: Decodable, Equatable, Sendable {
+    struct Bar: Decodable, Equatable, Sendable {
+        let first: Int?
+        let second: Int?
+        let same: Bool
+    }
+
+    let bars: [Bar]
+    let same: Int
 }
 
 /// The playback score (`Answer.Playback`: `playback`, the reference's sounds): notes with
