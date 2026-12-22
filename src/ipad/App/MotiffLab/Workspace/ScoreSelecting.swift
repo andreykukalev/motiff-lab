@@ -7,7 +7,7 @@ import Foundation
 extension ScoreController {
     /// Selects a passage through music-core, which keeps it within what a selection may hold; with `gesture`, as part of
     /// that gesture's step of the history; `replaces` for a new selection in place of the one there was (a phrase's
-    /// number or a section's letter tapped, ScorePhraseMarks.swift).
+    /// number or a section's letter tapped, PhraseSignsModel.swift).
     func select(_ start: Double, _ end: Double, gesture: String? = nil, step: Bool = true, replaces: Bool = false) async {
         await select(request: "{\"span\": {\"onset\": \(Int(start)), \"end\": \(Int(end))}}", gesture: gesture, step: step, replaces: replaces)
     }
@@ -87,14 +87,14 @@ extension ScoreController {
         await scorePage.send(.beats, ["lines": beatLines])
     }
 
-    /// Draws the band over the selection, and says which phrase it is exactly, whose number the page turns cobalt.
+    /// Draws the band over the selection, and says which own phrase it is or is a part of, whose parts' letters the page shows.
     func showSelection() async {
         guard shown else { return }
         var band: Any = NSNull()
         if let selection = selectionModel.selection {
             var drawn: [String: Any] = ["start": selection.onset, "end": selection.end, "startLabel": text["selection.handleStart"], "endLabel": text["selection.handleEnd"]]
             if let picked = selection.picked { drawn["picked"] = picked }
-            if let phrase = selectionModel.phrases?.unit(selected: selection) { drawn["phrase"] = phrase.number }
+            if let phrase = selectionModel.phrases?.place(selected: selection.onset..<selection.end) { drawn["phrase"] = phrase.unit.number }
             band = drawn
         }
         await scorePage.send(.select, band)

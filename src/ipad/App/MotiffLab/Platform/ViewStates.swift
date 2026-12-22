@@ -118,6 +118,29 @@ enum ViewStates {
     /// point is no home for it: it counts the score's ticks, which a recording has none of.
     static func recordingPlaceKey(_ project: String, _ original: String) -> String { "motiff.recording.place.\(project).\(original)" }
 
+    /// The pencil's first-open line has shown for the piece (canvas B-01): at most once for a piece, on this iPad.
+    static func pencilHintKey(_ id: String) -> String { "motiff.hint.pencil.\(id)" }
+
+    static func pencilHintSeen(_ id: String, in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: pencilHintKey(id))
+    }
+
+    static func keepPencilHintSeen(_ id: String, in defaults: UserDefaults = .standard) {
+        defaults.set(true, forKey: pencilHintKey(id))
+    }
+
+    /// The pencil's line is over for every piece on this iPad (kit rules of 22.12, Andrei's answer 7): the musician
+    /// closed it by its ×, or has set an own boundary in any piece. A setting of the device, not of a piece's file.
+    static let pencilHintOverKey = "motiff.hint.pencil.over"
+
+    static func pencilHintOver(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: pencilHintOverKey)
+    }
+
+    static func keepPencilHintOver(in defaults: UserDefaults = .standard) {
+        defaults.set(true, forKey: pencilHintOverKey)
+    }
+
     static func notes(_ id: String, in defaults: UserDefaults = .standard) -> NotesViewState? {
         read(defaults.data(forKey: notesKey(id)))
     }

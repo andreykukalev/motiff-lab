@@ -23,7 +23,11 @@
        "onset": 0,
        "end": 2880
       },
-      "parts": []
+      "parts": [],
+      "splitLetters": [
+       "a",
+       "b"
+      ]
      }
     ],
     "remembered": null,
@@ -92,7 +96,11 @@
        "onset": 0,
        "end": 2880
       },
-      "parts": []
+      "parts": [],
+      "splitLetters": [
+       "a",
+       "b"
+      ]
      },
      {
       "number": 2,
@@ -107,7 +115,11 @@
        "onset": 2880,
        "end": 5760
       },
-      "parts": []
+      "parts": [],
+      "splitLetters": [
+       "a",
+       "b"
+      ]
      }
     ],
     "remembered": null,
@@ -199,7 +211,11 @@
        "onset": 0,
        "end": 2880
       },
-      "parts": []
+      "parts": [],
+      "splitLetters": [
+       "a",
+       "b"
+      ]
      },
      {
       "number": 2,
@@ -214,7 +230,11 @@
        "onset": 2880,
        "end": 5760
       },
-      "parts": []
+      "parts": [],
+      "splitLetters": [
+       "a",
+       "b"
+      ]
      }
     ],
     "remembered": null,
@@ -3308,7 +3328,11 @@
        "onset": 0,
        "end": 2880
       },
-      "parts": []
+      "parts": [],
+      "splitLetters": [
+       "а",
+       "б"
+      ]
      }
     ],
     "remembered": null,
@@ -3377,7 +3401,11 @@
        "onset": 0,
        "end": 2880
       },
-      "parts": []
+      "parts": [],
+      "splitLetters": [
+       "а",
+       "б"
+      ]
      },
      {
       "number": 2,
@@ -3392,7 +3420,11 @@
        "onset": 2880,
        "end": 5760
       },
-      "parts": []
+      "parts": [],
+      "splitLetters": [
+       "а",
+       "б"
+      ]
      }
     ],
     "remembered": null,
@@ -3484,7 +3516,11 @@
        "onset": 0,
        "end": 2880
       },
-      "parts": []
+      "parts": [],
+      "splitLetters": [
+       "а",
+       "б"
+      ]
      },
      {
       "number": 2,
@@ -3499,7 +3535,11 @@
        "onset": 2880,
        "end": 5760
       },
-      "parts": []
+      "parts": [],
+      "splitLetters": [
+       "а",
+       "б"
+      ]
      }
     ],
     "remembered": null,

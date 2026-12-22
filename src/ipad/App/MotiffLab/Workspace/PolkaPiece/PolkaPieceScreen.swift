@@ -12,24 +12,30 @@ import SwiftUI
 /// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) is shown by its own screen over the notes'
 /// (PolkaRecordingScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
 /// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the recording's screen away and the notes are where
-/// they were, their panel open as it was (the screen's state).
+/// they were, their panel open as it was (the screen's state). «Фразы» (PolkaPhrasesPanel) opens from the open strip; two
+/// of its rows marked stand side by side over the notes' place (PolkaPieceCompare), with «К нотам» in the top bar the one
+/// way back; the pencil's first-open line (PolkaPencilHint, B-01) stands under the pencil once for a piece.
 struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel: a popover from the shelf's block in landscape, the panel from the
-    /// bottom in portrait), «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel, B-44), the
-    /// takes' (PolkaTakesPanel, O-03), or a Debug build's sample panel by its title (the speed is the shelf's popover,
-    /// PolkaSpeedControl).
+    /// bottom in portrait), the phrases', «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel,
+    /// B-44), the takes' (PolkaTakesPanel, O-03), or a Debug build's sample panel by its title (the speed is the shelf's
+    /// popover, PolkaSpeedControl).
     enum Panel: Equatable {
         case place
+        /// «Фразы», from the open strip (PolkaPhrasesPanel).
+        case phrases
         case tools
         case metronome
         case takes
         case sample(String)
     }
 
-    /// The dialog over the whole screen: «Что делает касание», or «Свой темп» for the piece's tempo as read.
+    /// The dialog over the whole screen: «Что делает касание», «Свой темп» for the piece's tempo as read, or the
+    /// name of an own phrase or part asked («Назвать»).
     enum Dialog {
         case touches
         case ownTempo(TempoReading)
+        case name(PhrasePlace)
     }
 
     @StateObject private var session: PolkaPieceSession
@@ -52,6 +58,10 @@ struct PolkaPieceScreen: View {
     @State private var placeLine: CGFloat?
     /// The dialog shown over the screen; nil while none is.
     @State private var dialog: Dialog?
+    /// The rows of «Фразы» marked to stand side by side; nil while none are being marked.
+    @State private var marked: [PhrasePlace]?
+    /// The two phrases or parts shown side by side over the notes (PolkaPieceCompare); nil while the notes show.
+    @State private var compared: [PhrasePlace]?
     @State private var landscape: Bool?
     /// The piece's materials have been read once, as the notes landed.
     @State private var materialsRead = false
@@ -105,13 +115,26 @@ struct PolkaPieceScreen: View {
         let sight = pageViews.concert
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelHeight: panelHeight, line: placeLine,
                                hasStrip: true, turned: turned) { wide in
-            PolkaPieceHeader(session: session, hiding: session.hiding, landscape: wide, details: details, materials: materials,
-                             touches: openTouchGuide, back: back)
+            if let compared {
+                PolkaPieceCompare.header(compared, piece: details?.title ?? session.piece.title, text: text) { self.compared = nil }
+            } else {
+                PolkaPieceHeader(session: session, hiding: session.hiding, landscape: wide, details: details, materials: materials,
+                                 touches: openTouchGuide, pencil: turnPencil, back: back)
+            }
         } content: { layout, open in
-            PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered)
-                .accessibilityHidden(sight)
+            PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered && compared == nil)
+                .accessibilityHidden(sight || compared != nil)
                 .overlay {
-                    if sight { PolkaSightReading(session: session) } else if !covered { PolkaPieceOverNotes(session: session) }
+                    if sight {
+                        PolkaSightReading(session: session)
+                    } else if let compared, !covered {
+                        PolkaPieceCompare(session: session, places: compared, dark: colorScheme == .dark)
+                    } else if !covered {
+                        PolkaPieceOverNotes(session: session)
+                    }
+                }
+                .overlay {
+                    if !sight, !covered, compared == nil { PolkaPencilHintOverNotes(phrases: session.phrases, text: text) }
                 }
                 // The high panel leaves the system with the place.
                 .modifier(PolkaPiecePlaceLineReader(session: session, active: !layout.landscape && open && panelHeight == .high,
@@ -125,13 +148,13 @@ struct PolkaPieceScreen: View {
         } panel: { layout in
             if let panel = framePanel { panelView(panel, layout: layout) }
         } strip: {
-            PolkaPieceStrip(session: session)
+            PolkaPieceStrip(session: session, phrases: openPhrases)
         } shelf: { wide in
             PolkaPieceShelf(session: session, landscape: wide,
                             placePanel: Binding(get: { panel == .place }, set: { open in
                                 if open { panel = .place } else if panel == .place { panel = nil }
                             }),
-                            panel: $panel, enterOwn: enterOwnTempo)
+                            panel: $panel, enterOwn: enterOwnTempo, name: askName)
         } over: {
             dialogView
         }
@@ -145,7 +168,9 @@ struct PolkaPieceScreen: View {
         .onChange(of: panel == .place, initial: true) { _, open in session.score.placeHandles = open }
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
         // shows no strip, closes it too, so it is thin when the screen is back.
-        .onChange(of: panel != nil || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
+        .onChange(of: panel != nil || compared != nil || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
+        // Marking two rows of «Фразы» ends with its panel.
+        .onChange(of: panel) { _, open in if open != .phrases { marked = nil } }
         // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.
         .onChange(of: panel == .takes) { _, open in if !open { session.takes.leave() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
@@ -161,9 +186,42 @@ struct PolkaPieceScreen: View {
             PolkaTouchGuide(text: text) { dialog = nil }
         case .ownTempo(let reading):
             PolkaOwnTempo(reading: reading, text: text, set: { session.player.tempo.percent = $0 }, close: { dialog = nil })
+        case .name(let place):
+            PolkaNameDialog(title: text.format(place.part == nil ? "polkaPiece.name.phrase" : "polkaPiece.name.part", place.number),
+                            placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,
+                            line: text["polkaPiece.name.line"], initial: place.name, mayBeEmpty: true,
+                            save: { session.phrases.name(place, $0) }, close: { dialog = nil })
         case nil:
             EmptyView()
         }
+    }
+
+    /// «Назвать» in the place's panel or in a row of «Фразы»: the name is asked; the place's panel goes (no popover
+    /// under the dialog, E-speed-5), «Фразы» stays, to show the name given.
+    private func askName(_ place: PhrasePlace) {
+        if panel == .place { panel = nil }
+        dialog = .name(place)
+    }
+
+    /// «Фразы» in the open strip: its panel opens, in place of any other; the pencil's lens goes, which has the notes
+    /// to itself.
+    private func openPhrases() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+        session.phrases.setPencil(false)
+        panel = .phrases
+    }
+
+    /// «Показать рядом»: the two marked rows stand side by side over the notes, and the panel goes.
+    private func compare(_ places: [PhrasePlace]) {
+        panel = nil
+        compared = places
+    }
+
+    /// The pencil in the top bar, or «Готово» in its capsule: its lens on or off; on, the open panel closes, so
+    /// nothing but the capsule and the shelf stands round the notes.
+    private func turnPencil(_ on: Bool) {
+        if on { panel = nil }
+        session.phrases.setPencil(on)
     }
 
     private func enterOwnTempo() {
@@ -186,7 +244,7 @@ struct PolkaPieceScreen: View {
         case .place:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.place.panel"], icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaPlacePanel(session: session, popover: false) { self.panel = .metronome }
+                PolkaPlacePanel(session: session, popover: false, name: askName) { self.panel = .metronome }
             }
         case .tools:
             PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 },
@@ -200,6 +258,10 @@ struct PolkaPieceScreen: View {
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
                 PolkaMetronomePanel(text: text)
             }
+        case .phrases:
+            PolkaPhrasesPanelHost(session: session, selection: session.score.selectionModel, layout: layout, marked: $marked,
+                                  dark: colorScheme == .dark, name: askName, pencil: { turnPencil(true) }, show: compare,
+                                  close: { panel = nil }, resize: { panelHeight = $0 })
         case .takes:
             PolkaTakesPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
         case .sample(let title):

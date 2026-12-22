@@ -104,6 +104,14 @@ test("the vendored Verovio engraves MusicXML as written", async () => {
     assert.deepEqual(timeline.spans.map((span) => [span.onset, span.end]), [[0, 720], [720, 960]]);
 });
 
+test("a measure starts after a tick everywhere but in the last measure", () => {
+    const timeline = ScoreTimeline.fromTimemap([{ qstamp: 0, measureOn: "m1" }, { qstamp: 4, measureOn: "m2" }, { qstamp: 8 }]);
+    assert.equal(timeline.measureAfter(0), true);
+    assert.equal(timeline.measureAfter(1919), true);
+    assert.equal(timeline.measureAfter(1920), false);
+    assert.equal(ScoreTimeline.fromTimemap([{ qstamp: 0 }]).measureAfter(0), false);
+});
+
 test("rests come from the timemap's restsOn and restsOff, apart from the notes", () => {
     const timeline = ScoreTimeline.fromTimemap([
         { qstamp: 0, on: ["a"] },

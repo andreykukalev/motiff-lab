@@ -1,0 +1,10 @@
+/* Bars engraved on their own in a small view of the kit «Полка» (the start of a phrase in «Фразы», two places side by
+   side: canvas F-04, F-07, B-21): Verovio's SVG across the view's width in the page's ink, nothing under it (the view
+   shows through), and a frame round each bar whose notes differ (Scripts/score/excerpt.ts). Every value is a token of
+   polka-tokens.css by name. */
+html, body { margin: 0; background: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body { --frame-pad: var(--polka-space-xs); --frame-radius: var(--polka-radius-sm); overflow: hidden; }
+body > svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* As the notes' page: Verovio gives black as its own colour, which the dark page would swallow. */
+svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); overflow: visible; }
+rect.differs { fill: none; stroke: var(--polka-color-ink); stroke-width: var(--polka-measure-compare-frame); vector-effect: non-scaling-stroke; }

@@ -114,6 +114,15 @@ func barsText(_ first: Int, _ last: Int, _ text: UIText, short: Bool = false) ->
     return first == last ? text.format("bars.one", String(first)) : text.format("bars.range", String(first), String(last))
 }
 
+/// A stretch of bars in numerals alone, as a place goes by where no word stands beside it («10–13», one bar «8.»:
+/// Andrei's answer 5 and section 3 of 22.12; canvas T-01, F-02): a place that is no own phrase by it alone, an own
+/// phrase's bars under its name, the parts «Разделить здесь» makes. From a pickup `barsText`'s short words still,
+/// until the captions' own change writes it «0.3–4».
+func barsSpan(_ first: Int, _ last: Int, _ text: UIText) -> String {
+    if first == 0 { return barsText(first, last, text, short: true) }
+    return first == last ? text.format("bars.span.one", String(first)) : text.format("bars.span", String(first), String(last))
+}
+
 extension UIText {
     /// What recognising says with no scan server to send to (scanning off, or a build without Motiff Lab's server and no
     /// address): that a scan server reads the notes, and where its address is set, Settings · «О приложении» · «Для

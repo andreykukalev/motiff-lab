@@ -127,6 +127,31 @@ public class OwnPhrasesFacadeTests
         Assert.Equal("badRequest", Error(_facade, "phrases.edit", $$"""{"restore": {{step.GetProperty("previous").GetRawText()}}}"""));
     }
 
+    /// <summary>Andrei's answer 6 of 22.12 (kit, «Граница фразы без ×»): Undo of a boundary taken away brings it back with the phrases' and the parts' names.</summary>
+    [Fact]
+    public void Undo_of_a_boundary_taken_away_brings_it_back_with_the_names_of_both_phrases_and_their_parts()
+    {
+        FacadePhrases.Mark(_facade, 1, Phrased.Own(2880, 5760));
+        Edit("""{"split": 4320}""");
+        Edit("""{"name": {"at": 0, "name": "Вопрос"}}""");
+        Edit("""{"name": {"at": 2880, "name": "Ответ"}}""");
+        JsonElement named = Edit("""{"name": {"at": 4320, "part": true, "name": "повтор"}}""");
+
+        static IEnumerable<string?> Names(JsonElement answer) => answer.GetProperty("phrases").EnumerateArray().Select(static phrase => phrase.GetProperty("name").GetString());
+        static IEnumerable<string?> PartNames(JsonElement phrase) => phrase.GetProperty("parts").EnumerateArray().Select(static part => part.GetProperty("name").GetString());
+
+        // The boundary between them taken away: one phrase, which keeps the first one's name; the second's is gone with its start.
+        JsonElement removed = Edit("""{"remove": 2880}""");
+        Assert.Equal(["Вопрос"], Names(removed));
+
+        JsonElement undone = Edit($$"""{"restore": {{removed.GetProperty("previous").GetRawText()}}, "expected": {{removed.GetProperty("state").GetRawText()}}}""");
+
+        Assert.Equal([(1, 0L, 2880L), (2, 2880L, 5760L)], Phrases(undone));
+        Assert.Equal(["Вопрос", "Ответ"], Names(undone));
+        Assert.Equal([null, "повтор"], PartNames(undone.GetProperty("phrases")[1]));
+        Assert.Equal(named.GetProperty("state").GetRawText(), undone.GetProperty("state").GetRawText());
+    }
+
     [Fact]
     public void The_place_stopped_at_is_remembered_and_the_arrows_go_by_phrases_or_while_in_a_part_by_parts()
     {
@@ -300,5 +325,62 @@ public class OwnPhrasesFacadeTests
         again.Open("FurElise.motiff.json", SavedFile(_facade), """{"language": "ru"}""");
 
         Assert.Equal(state, Call(again, "phrases").GetProperty("state").GetRawText());
+    }
+
+    /// <summary>«Разделить здесь» says the letters its two parts get, and they come with the phrase: one more than it has parts, two for a phrase whole.</summary>
+    [Fact]
+    public void Each_phrase_answers_the_letters_its_parts_would_have_with_one_more()
+    {
+        static string[] Letters(JsonElement answer, int phrase) =>
+            [.. answer.GetProperty("phrases")[phrase].GetProperty("splitLetters").EnumerateArray().Select(static letter => letter.GetString()!)];
+
+        JsonElement whole = Edit("""{"start": 2880}""");
+        Assert.Equal(["а", "б"], Letters(whole, 0));
+
+        JsonElement divided = Edit("""{"split": 1440}""");
+        Assert.Equal(["а", "б", "в"], Letters(divided, 0));
+        Assert.Equal([.. divided.GetProperty("phrases")[0].GetProperty("parts").EnumerateArray().Select(static part => part.GetProperty("letter").GetString()!)], Letters(divided, 0)[..2]);
+    }
+
+    /// <summary>
+    /// «Две фразы рядом» (brief 4.3.18): the example's theme and its return, each from its upbeat, bar by bar. The pickup
+    /// stands beside the upbeat that ends bar 4, and only the two bars the phrases end with hold other notes.
+    /// </summary>
+    [Fact]
+    public void Two_places_are_compared_bar_by_bar_and_only_the_bars_with_other_notes_differ()
+    {
+        JsonElement compared = Call(_facade, "places.compare", """{"first": {"onset": 0, "end": 2880}, "second": {"onset": 2880, "end": 5760}}""");
+
+        (int? First, int? Second, bool Same)[] bars = [.. compared.GetProperty("bars").EnumerateArray().Select(static bar =>
+            ((int?)bar.GetProperty("first").GetInt32(), (int?)bar.GetProperty("second").GetInt32(), bar.GetProperty("same").GetBoolean()))];
+        Assert.Equal([(0, 4, true), (1, 5, true), (2, 6, true), (3, 7, false), (4, 8, false)], bars);
+        Assert.Equal(3, compared.GetProperty("same").GetInt32());
+
+        // A place beside itself is the same throughout; the longer place's last bars have no partner.
+        JsonElement itself = Call(_facade, "places.compare", """{"first": {"onset": 240, "end": 1680}, "second": {"onset": 240, "end": 1680}}""");
+        Assert.All(itself.GetProperty("bars").EnumerateArray(), static bar => Assert.True(bar.GetProperty("same").GetBoolean()));
+        JsonElement longer = Call(_facade, "places.compare", """{"first": {"onset": 240, "end": 960}, "second": {"onset": 240, "end": 1680}}""");
+        Assert.Equal(JsonValueKind.Null, longer.GetProperty("bars")[1].GetProperty("first").ValueKind);
+        Assert.False(longer.GetProperty("bars")[1].GetProperty("same").GetBoolean());
+
+        Assert.Equal("badRequest", Error(_facade, "places.compare", """{"first": {"onset": 0, "end": 2880}}"""));
+        Assert.Equal("badRequest", Error(_facade, "places.compare", $$"""{"first": {"onset": 0, "end": 2880}, "second": {"onset": 0, "end": {{End + 720}} } }"""));
+    }
+
+    /// <summary>The start of a phrase as a small line of notes (brief 4.3.18): the excerpt's top staff alone, with its clef and metre.</summary>
+    [Fact]
+    public void Notation_writes_the_top_staff_alone_when_asked()
+    {
+        JsonElement both = Call(_facade, "notation", """{"bars": {"first": 5, "last": 6}}""");
+        JsonElement top = Call(_facade, "notation", """{"bars": {"first": 5, "last": 6}, "staff": "top"}""");
+
+        Assert.Equal(2, both.GetProperty("staves").GetArrayLength());
+        JsonElement staff = Assert.Single(top.GetProperty("staves").EnumerateArray());
+        Assert.Equal(both.GetProperty("staves")[0].GetRawText(), staff.GetRawText());
+        string mei = top.GetProperty("mei").GetString()!;
+        Assert.Contains("<staffDef", mei, StringComparison.Ordinal);
+        Assert.DoesNotContain("n=\"2\"", mei[mei.IndexOf("<staffGrp", StringComparison.Ordinal)..mei.IndexOf("</staffGrp>", StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.Contains("meter.count=\"3\"", mei, StringComparison.Ordinal);
+        Assert.Equal("badRequest", Error(_facade, "notation", """{"staff": "bottom"}"""));
     }
 }

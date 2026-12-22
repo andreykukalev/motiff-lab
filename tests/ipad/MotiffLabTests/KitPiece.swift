@@ -49,7 +49,8 @@ extension KitPiece {
         let phrases = ends.enumerated().map { index, end -> String in
             defer { onset = end }
             return #"{"number": \#(index + 1), "name": null, "onset": \#(onset), "end": \#(end), "firstBar": \#(onset / 1920 + 1), "lastBar": \#((end - 1) / 1920 + 1), "#
-                + #""bar": \#(onset / 1920 + 1), "beat": 1, "selectable": {"onset": \#(onset), "end": \#(end)}, "parts": []}"#
+                + #""bar": \#(onset / 1920 + 1), "beat": 1, "selectable": {"onset": \#(onset), "end": \#(end)}, "parts": [], "#
+                + #""splitLetters": ["a", "b"]}"#
         }
         let state = #"{"ends": \#(ends), "cuts": [], "names": [], "partNames": [], "remembered": null}"#
         return #"{"phrases": [\#(phrases.joined(separator: ", "))], "remembered": null, "state": \#(state), "sections": []}"#
