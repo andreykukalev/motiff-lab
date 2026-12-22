@@ -82,14 +82,7 @@ final class PolkaHiddenNotes: ObservableObject {
 
     /// The number of the own phrase the place `place` is exactly, with its letter for a part of one; nil otherwise.
     nonisolated static func ownName(of place: ScoreSelection?, in phrases: PiecePhrases?) -> String? {
-        guard let place, let phrases else { return nil }
-        if let phrase = phrases.unit(selected: place) { return String(phrase.number) }
-        for phrase in phrases.units {
-            if let part = phrase.parts.first(where: { $0.selectableOnset == place.onset && $0.selectableEnd == place.end }) {
-                return "\(phrase.number)\(part.letter)"
-            }
-        }
-        return nil
+        phrases?.place(selected: place.map { $0.onset..<$0.end })?.number
     }
 
     /// Whether a hand can be hidden alone: the place's notes carry both hands.

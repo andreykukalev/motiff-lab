@@ -62,7 +62,7 @@ internal static class DraftGuitarRequest
         }
 
         GuitarDisplay display = request.Enum<GuitarDisplay>("display") ?? GuitarDisplay.Both;
-        BarRange? bars = OpenPiece.ExcerptOf(request, music.Meter, music.End, selection: null);
+        BarRange? bars = NotationRequest.ExcerptOf(request, music.Meter, music.End, selection: null);
         // Notes an engine heard or read are written in the key that fits them where their source states none, as the
         // draft's page writes them (drafts.open: its notes all detected, Transcribed.AreHeard).
         IEnumerable<KeyChange> keys = OpenPiece.NotationKeys(Transcribed.AreHeard(music.Notes), music.Keys, music.Notes);

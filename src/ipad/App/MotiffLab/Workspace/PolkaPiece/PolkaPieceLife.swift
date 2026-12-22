@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The piece screen's life (docs/v20-kept-layer.md, «UI, deleted at the cutover, and what they leave behind»: the new
 /// screen re-homes the resume point and saving from the old screen's ScoreWorkspaceLife, which goes at the cutover): the
-/// sound loaded and the musician back where they stopped as it opens; the resume point and the project file written as
-/// the app leaves the screen and as it goes. Music-core runs off the main thread (`MusicCore.run`).
+/// sound loaded and the musician back where they stopped as it opens; the resume point (PolkaPieceResume) and the project file
+/// written as the app leaves the screen and as it goes. Music-core runs off the main thread (`MusicCore.run`).
 extension PolkaPieceSession {
     /// The callbacks, the sound and the model, then back where the musician stopped. The screen's `.task`; once, though
     /// SwiftUI runs it again when the screen comes back into view.
@@ -14,23 +14,24 @@ extension PolkaPieceSession {
         applyModel()
         await resume()
         tools.rhythm.prepare()
-        // The piece opened: with own phrases the strip is open, for «Продолжить с фразы N» and «С начала», which the
-        // phrases' stage puts there (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12).
-        if !ownPhrases.isEmpty { strip.take(.pieceOpened) }
+        // The piece opened: with a phrase stopped at the strip is open, for «Продолжить с фразы N» and «С начала»
+        // (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12; E-phrase-open-2: with nothing to go on from it stays thin).
+        if score.selectionModel.phrases?.rememberedPlace != nil { strip.take(.pieceOpened) }
+        phrases.pieceOpened()
     }
 
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
     /// deleted from its details while on the screen, `ProjectFiles.discard`), then `saved` is told the file. The library's
     /// cards are on the screen before the file is written, so it reads the piece's card again then (B1 of the 1.22 check).
     func disappeared(saved: @escaping @MainActor (URL) -> Void) {
-        let now = resumeNow()
+        let now = resumePoint.now()
         Metronome.shared.stop()
         tools.takes.leave()
         player.shutdown()
         let id = piece.id
         let file = piece.file
         Task {
-            await keepResume(now)
+            await resumePoint.keep(now)
             guard let file, (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
             saved(file)
         }
@@ -44,6 +45,7 @@ extension PolkaPieceSession {
     func coverNotes(_ covered: Bool) {
         if covered {
             stopSound()
+            score.phraseSigns.tool = false
             tools.endForCover()
         }
         score.covered = covered
@@ -69,9 +71,9 @@ extension PolkaPieceSession {
         if phase == .background { tools.takes.leave() }
         guard phase == .background, let file = piece.file else { return }
         let id = piece.id
-        let now = resumeNow()
+        let now = resumePoint.now()
         BackgroundTime.run { [self] in
-            await keepResume(now)
+            await resumePoint.keep(now)
             try? await ProjectFiles.save(piece: id, to: file)
         }
     }
@@ -80,42 +82,12 @@ extension PolkaPieceSession {
     /// in «Крупно» when it was left there (brief 4.3.15; `ScoreController.arrive`), and a notice that says so (B-105).
     /// Nothing starts playing.
     private func resume() async {
-        guard piece.landing == nil else { return }
-        let id = piece.id
-        let answer = await MusicCore.run { PieceCore(piece: id).send(.resume) }
-        guard let place = ResumePlace(answer: answer) else { return }
-        resumeId = place.id
+        guard piece.landing == nil, let place = await resumePoint.read() else { return }
         player.tempoPercent = place.tempoPercent
         if player.handsHeld.canSeparate { player.sound.hands = place.hands }
         await score.arrive(at: place)
         // The place arrived has turned the repeat on (the model's T9); a place left playing once gets it off again.
         if player.selection != nil, player.cycle != place.loop { player.apply(.cycle) }
         tellResumed(place)
-    }
-
-    /// Where the musician is now, read before the player stops.
-    private func resumeNow() -> ResumePlace.Now {
-        ResumePlace.Now(
-            passage: score.selectionModel.selection.map { $0.onset..<$0.end },
-            tick: player.tick,
-            focused: score.focusModel.focused,
-            tempoPercent: player.tempoPercent,
-            hands: player.sound.hands,
-            loop: player.loop != nil
-        )
-    }
-
-    /// Keeps where the musician is as the project's resume point (`resume.save`), before the project file is written.
-    private func keepResume(_ now: ResumePlace.Now) async {
-        let id = piece.id
-        var at = now.tick
-        if now.passage == nil, let shown = await score.tickInView() { at = shown }
-        let request = ResumePlace.saveRequest(
-            id: resumeId, passage: now.passage, at: at, focused: now.focused, tempoPercent: now.tempoPercent, hands: now.hands, loop: now.loop, now: Date()
-        )
-        let answer = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
-        if let saved = facadeObject(answer)?["saved"] as? [String: Any], let point = ResumePlace(point: saved) {
-            resumeId = point.id
-        }
     }
 }

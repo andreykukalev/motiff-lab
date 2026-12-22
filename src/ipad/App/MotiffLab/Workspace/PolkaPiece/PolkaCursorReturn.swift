@@ -1,0 +1,59 @@
+import Foundation
+
+/// Where «Вернуть» puts the one cursor back after a new place (17.12; kit «Курсор звука, место и что звучит»): the
+/// cursor the notice of a new place kept, handed to the next change of the place, and the last tap on the notes, which
+/// a double tap's new place goes back before. The piece screen's session holds one and tells it the taps; the rule
+/// (`cursorBefore`) is pure (PolkaPieceCursorTests).
+struct PolkaCursorReturn {
+    /// A tap on the notes that moved the cursor: from where, to which beat, when.
+    struct TapMove {
+        let from: Double
+        let beat: Range<Double>
+        let at: ContinuousClock.Instant
+    }
+
+    /// How long after a tap a new place holding its beat still counts as the double tap it began: the page pairs taps
+    /// 320 ms apart (selection-places.ts, DOUBLE_TAP_MS), and its answer comes back through music-core.
+    static let doubleTapAnswer: Duration = .seconds(1)
+
+    /// «Вернуть» after a new place: the cursor it puts back with the place before, as the next change of the place
+    /// arrives (`takeReturning`).
+    private var returning: Double?
+    /// The last tap on the notes: the cursor before it moved it, the beat tapped and when.
+    private var lastTap: TapMove?
+
+    /// A tap on the notes moved the cursor from `from` to `beat`: kept as the first tap of a double tap it may be.
+    mutating func tapped(from: Double, beat: Range<Double>, at: ContinuousClock.Instant) {
+        lastTap = TapMove(from: from, beat: beat, at: at)
+    }
+
+    /// The place changed by a step of the musician's: the tap before it is no double tap's first any more.
+    mutating func forgetTap() {
+        lastTap = nil
+    }
+
+    /// «Вернуть» pressed: `cursor` goes back with the place before; nil where nothing does.
+    mutating func bringBack(to cursor: Double?) {
+        returning = cursor
+    }
+
+    /// The cursor «Вернуть» puts back, for the change of the place that follows it; given once.
+    mutating func takeReturning() -> Double? {
+        defer { returning = nil }
+        return returning
+    }
+
+    /// Where the cursor stood before the musician made the new place `place` (`cursorBefore`, by the last tap).
+    func before(_ place: Range<Double>, standing: Double, now: ContinuousClock.Instant) -> Double {
+        Self.cursorBefore(place, standing: standing, tap: lastTap, now: now)
+    }
+
+    /// Where the cursor stood before the musician made the new place `place`, for «Вернуть»: a double tap's first
+    /// tap moves the cursor (the page's, kit «Зоны касания и жесты»), so when the new place holds that tap's beat and came
+    /// within `doubleTapAnswer`, the cursor from before the tap; else where it stood as the place changed (`standing`).
+    static func cursorBefore(_ place: Range<Double>, standing: Double, tap: TapMove?,
+                             now: ContinuousClock.Instant) -> Double {
+        guard let tap, now - tap.at <= doubleTapAnswer, place.contains(tap.beat.lowerBound) else { return standing }
+        return tap.from
+    }
+}

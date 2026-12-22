@@ -1,10 +1,10 @@
 namespace MotiffLab.MusicCore.Tests.Facade;
 
-/// <summary>The calls and requests of the drafts' answers files (<see cref="FacadeAnswersContractTests"/>).</summary>
-internal static class FacadeAnswersDraftFiles
+/// <summary>The calls and requests of the drafts' answers files (<see cref="FacadeAnswersContractTests"/>): the rest are in <c>FacadeAnswersContractTests.Files.cs</c>.</summary>
+public partial class FacadeAnswersContractTests
 {
-    /// <summary>The calls and requests each drafts file keeps, in its order.</summary>
-    public static readonly Dictionary<string, (string Call, string? Request)[]> All = new()
+    /// <summary>The calls and requests each of the drafts' files keeps, in its order.</summary>
+    private static readonly Dictionary<string, (string Call, string? Request)[]> s_draftFiles = new()
     {
         // Drafts (0034, version 1.1; the iPad's step 5): the «В черновик» sheet with no draft yet, «Добавить» making a new
         // one (answered as the sources, the draft in the group and in the switch), the sheet again with the same music

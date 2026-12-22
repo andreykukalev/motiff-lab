@@ -2659,6 +2659,71 @@ Format: id · the case · what the app does · source · tests.
   shown for a piece without notes or before its card is read · Andrei's answer 7 of 21.12 ·
   `PolkaLibraryRulesTests.testTheDetailsSayTheKeyMetreAndTempoAsTheCardDoes`, `PolkaPieceUITests.details`
 
+## Phrases on the sheet
+
+- `E-phrase-cue-1` · The cursor stands in a phrase that is not the place, or the place is a part of another phrase ·
+  the open strip offers «Выбрать фразу N» for the cursor's phrase; nothing when that phrase is already the place ·
+  kit «Знак своей фразы», canvas F-03 · `PolkaPhraseCueTests`
+- `E-phrase-cue-2` · The place is a whole phrase and the cursor is inside it · in the first bar of one of its parts
+  the strip offers «Выбрать часть 3б»; elsewhere past the phrase's start «Разделить здесь» with what the two parts
+  become; at the phrase's very start nothing; when the place is a part, nothing (canvas F-10) · kit «Части фразы»,
+  canvas F-08, F-10, F-11 · `PolkaPhraseCueTests`
+- `E-phrase-cue-3` · The sound plays, so the cursor moves · «Разделить здесь» is not offered until it stops: a
+  boundary is never set at a moving point · follows the kit's rule that a boundary is set by the musician ·
+  `PolkaPiecePhrases.cue`
+- `E-phrase-open-1` · «С начала» beside «Продолжить с фразы N» · no place, the cursor and the notes at the piece's
+  start, the strip closes; the remembered phrase stays until another phrase or part becomes the place · Andrei's
+  answer 6 of 21.12 · `PolkaPiecePhrases.fromStart`
+- `E-phrase-open-2` · A piece opens with no remembered phrase, or with no phrases · the strip does not open by itself
+  and offers nothing; open, the piece after the last boundary (all of it with no phrases) is the plain line, with no
+  number and no words (Andrei, 22.12: the unmarked rest) · brief 4.3.18, the strip · `PolkaPhraseCueTests`
+- `E-phrase-end-1` · The pencil's tool is tapped in the piece's last bar past its last note · the boundary lands at
+  the last barline, the piece's end, and closes the last phrase: the nearest stop, as in every bar; a tap on it there
+  takes it away and the rest is unmarked again; VoiceOver has «Поставить границу фразы в конце пьесы» at that barline
+  while the rest is unmarked · Andrei's answer of 22.12 (brief 4.3.11), as the tool's other stops ·
+  `phrase-signs.test.mjs` (`stopIn`), `PolkaPhraseCueTests`
+- `E-phrase-sight-1` · «Игра с листа» starts while the pencil is on · the pencil is put away (sight-reading shows no
+  boundaries, so no touch there may set or take one); the page takes no tap or drag for the tool in concert mode
+  either; back from sight-reading the pencil stays away until it is taken again · review of #1072 (MUST 1), as
+  covering the notes with a recording does (`coverNotes`) · `PolkaPhraseCueTests`, `page-concert.test.mjs`
+- `E-phrase-map-1` · «Фразы» is opened in a piece with no phrases · «Своих фраз нет» and the pencil, which closes the
+  panel and turns its lens on; no rows, no count, no foot · kit rule 19, brief 4.3.18 · `PolkaPhraseCueTests` (`rows`)
+- `E-phrase-map-2` · The piece ends with an unmarked rest · it is no row of «Фразы» and cannot be marked · brief
+  4.3.18, Andrei's answer of 22.12 · `PolkaPhraseCueTests`
+- `E-phrase-map-3` · A third row is marked for «Две фразы рядом» · it takes the place of the one marked first; a
+  marked row touched again is unmarked; «Показать рядом» cannot act until two are marked, and says «Отметьте две
+  фразы» · canvas F-06 · `PolkaPhraseCueTests` (`marked`, `pair`)
+- `E-phrase-map-4` · One phrase alone, with no parts · «Две фразы рядом» cannot act: «Нужны две фразы» · kit
+  «Недоступное» · read in the code (`PolkaPhrasesFooter`)
+- `E-phrase-map-5` · The panel is closed, or the pencil taken, while two rows are being marked · the marks go with it;
+  the panel opens again with its own buttons · one panel at a time · read in the code (`PolkaPieceScreen`)
+- `E-compare-1` · The two places have different numbers of bars · the bars are paired in order from each start; a bar
+  with no partner is framed and named «такт N: пары нет», and is counted as not the same · brief 4.6.8, music-core's
+  `places.compare` · `PlaceComparisonTests`, `PolkaPhraseCueTests`
+- `E-compare-2` · One place starts with a pickup and the other with a whole bar · the first pair is compared from the
+  bar's end, so the same upbeat reads as the same · music-core · `PlaceComparisonTests`
+- `E-compare-3` · Every bar is the same · no frame, no line under the notes; the card says «Ноты одинаковые.» ·
+  facts only · `PolkaPhraseCueTests` (`framed`)
+- `E-compare-4` · Play of the place that is not the screen's place · it becomes the place, a new place as any other
+  (the notice with «Вернуть»), and plays; Play of the one that sounds pauses it; the shelf names what sounds · brief
+  4.3.18 («one place chosen and playing from the shelf») · read in the code (`PolkaPiecePhrases.listen`)
+- `E-compare-5` · The notes cannot be engraved for an excerpt · its room stays empty; the row or the place keeps its
+  words and buttons · degrade without blocking · `PolkaExcerptImagesTests` (a start), read in the code (`PolkaEngravedBars`)
+- `E-pencil-hint-1` · A piece with no phrases opens for the first time · «фразы ставят карандашом» under the pencil,
+  once: it goes by its × or as the pencil is taken, and is kept as shown the moment it shows, so leaving the piece
+  with it open does not bring it back · canvas B-01 · `PolkaPhraseCueTests`
+- `E-pencil-hint-2` · A piece that already has phrases, a piece not saved to a project yet, sight-reading, a recording
+  over the notes, two places side by side · no line · canvas B-01 · `PolkaPhraseCueTests` (`shows`)
+- `E-pencil-hint-3` · The line shows and the musician takes the pencil without its × and sets no boundary · the line
+  goes for this piece (it has shown there) and may show once in another piece; only the × or a boundary set ends it
+  for every piece · kit rules of 22.12, Andrei's answer 7 · `PolkaPhraseCueTests`
+- `E-pencil-hint-4` · A piece opens that already has own phrases (set before this rule, or on another iPad) · the
+  musician has set boundaries, so the line is over for every piece on this iPad · kit rules of 22.12 («пока у
+  музыканта нет ни одной своей границы ни в одной пьесе») · `PolkaPhraseCueTests`
+- `E-place-name-1` · A place that is no own phrase starts with the pickup · its block says «с затакта по 4» until
+  the captions' change writes «0.3–4»; never «0–4» · Andrei's answer 5 and section 3 of 22.12 · `PolkaPhraseCueTests`
+- `E-place-name-2` · An own name is longer than 11 characters · two lines in `hand-place-long`, and past two lines
+  it is cut · kit rules of 22.12, «Новые токены» · `PolkaPhraseCueTests` (`long`)
 ## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
 
 Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54), «Весь холст в виде «Лист на

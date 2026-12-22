@@ -37,17 +37,23 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
 - `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing.
 - `page-bookmarks.ts`: `bookmarks`, `bookmarksTop` (the menu clears them).
-- `page-phrases.ts` (v1.2 i-2, the phrases spec): the phrases' marks (`phraseMarks`): a comma before each start note and
-  the phrase's number, a section's boxed letter, placed by `phrase-marks.ts`, drawn again by `layout` and when the
-  fonts load; their 44 pt targets (`button.phrase-mark`, `page-taps.ts` posts
-  `phraseMark`/`sectionMark`); the selected phrase's number (`select`'s `phrase`), the phrase playing (`playing`),
-  `phraseMarksTop` (the menu clears them); a phrase the player worked in, its number's dot (`worked`, `.number.worked`
-  in score.css, ink-3; v1.16 path memory); hidden by the layer `phrases`. Drawn on a `PhraseSurface`: the pages, and in
-  focus the card's bars (`placeCardPhrases` from `page-card.ts` `layoutCard`, v1.2 i-3b), only to read: a card's layout
-  draws only its own, leaving focus takes them away (the page's stay); `phraseMarks` and `layout` draw both. Only there
-  (`taps: "motifs"`, i-3c) motifs' small commas, whose tap `page-taps.ts` posts as `motifMark`.
-- `page-phrase-drag.ts` (v1.2 i-3a): a number held (`phraseHeld`, for Swift's menu) or dragged (`phraseMoved`): the mark
-  lifted, its ghost, the amber line at the note, the caption, the two phrases it would make lit; rule `phrase-drag.ts`.
+- `page-phrases.ts` (2.0 «Лист на пюпитре», the phrases on the sheet): the musician's phrases as signs by hand over the
+  notes (`phraseMarks`), never engraved: a phrase's number right of its barline above the stave with its name beside
+  (`span.phrase-sign.number`, `.name`), a breath comma at each phrase's end (`.comma`), a part's short stroke and, on the
+  selected phrase alone (`select`'s `phrase`, `showSelectedPhrase`), the parts' letters (`.part`, `.letter`); a sign
+  shifts right of a printed mark, never over it (`phrase-signs.ts` `placeSign`, `clearOf`). Their 44 pt targets
+  (`button.phrase-mark`, `data-phrase`, `data-part`; `page-taps.ts` posts `phraseMark`/`partMark`). With `tool` (the
+  pencil's boundary tool, B-17, `page-phrase-tool.ts`, which draws the boundaries, `drawBoundaries`, and runs the tool): a tap on the notes posts `phraseBoundary` at the nearest stop (`phraseToolTap`, a tap on
+  a boundary removes it), a boundary dragged posts `phraseMoved` with the caption of the two phrases it makes
+  (`listenPhraseTool`); the piece's last barline is a stop too, where the app says the piece ends (`phraseMarks`' `end`;
+  `endOf`, the last bar being the one no measure starts after, `ScoreTimeline.measureAfter`): a boundary there closes
+  the last phrase (E-phrase-end-1); the place layer is off meanwhile. `phraseSplit` draws the dashed line where «Разделить здесь»
+  would cut. Drawn again by `layout` and when the fonts load (`placePhrases`); hidden by the layer `phrases` and in
+  concert mode. One responsibility a module: `page-phrases.ts` takes the page's commands and draws the signs;
+  `page-phrase-state.ts` is what the page was last told (`shown`, written by `page-phrases.ts` alone; `phraseToolOn`);
+  `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`,
+  `systemBottom`; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`);
+  `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
@@ -72,6 +78,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); a click on the
   black line's strip is on what lies beneath it, none after a drag of the line (`tapTarget`, E-shelf-5).
+- `page-pictures.ts`: engraved notes as PNG pictures, Verovio's SVG drawn on a canvas in the page's ink: `drawn` (for
+  `outline`'s pages) and `excerptPicture` (the start of a place for a list's row, nothing under the notes;
+  `PolkaExcerptImages`, checked in WebKit by `PolkaExcerptImagesTests`). It rejects with the reason.
 - `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).

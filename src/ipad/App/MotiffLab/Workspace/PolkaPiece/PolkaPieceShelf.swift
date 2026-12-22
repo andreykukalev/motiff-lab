@@ -27,11 +27,13 @@ struct PolkaPieceShelf: View {
     @Binding var panel: PolkaPieceScreen.Panel?
     /// Opens «Свой темп» from the speed's popover.
     let enterOwn: () -> Void
+    /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
+    let name: (PhrasePlace) -> Void
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
     init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, panel: Binding<PolkaPieceScreen.Panel?>,
-         enterOwn: @escaping () -> Void) {
+         enterOwn: @escaping () -> Void, name: @escaping (PhrasePlace) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
@@ -40,6 +42,7 @@ struct PolkaPieceShelf: View {
         _placePanel = placePanel
         _panel = panel
         self.enterOwn = enterOwn
+        self.name = name
     }
 
     private var text: UIText { session.text }
@@ -61,16 +64,19 @@ struct PolkaPieceShelf: View {
         }
     }
 
-    /// The place's block while a place is chosen, and where the place's popover opens from in landscape.
+    /// The place's block while a place is chosen, named by the own phrase or part it is («тема», «Фраза 2», «Часть
+    /// 3б») over its bars, else by its bars alone, «10–13» (`PlaceName`); and where the place's popover opens from in
+    /// landscape.
     private var place: some View {
         HStack(spacing: 0) {
             if let chosen = selection.selection {
                 let bars = session.bars(chosen.firstBar, chosen.lastBar)
                 // «Ритм без высоты» on: the block says that only the rhythm sounds (B-41).
                 let alone = rhythm.alone ? text["polkaPiece.rhythm.alone.chip"] : nil
-                PolkaPlaceBlock(place: .bars(name: text.count("polkaPiece.barCount", chosen.lastBar - chosen.firstBar + 1),
-                                             bars: barsText(chosen.firstBar, chosen.lastBar, text, short: true)),
-                                spoken: [text.format("polkaPiece.place.spoken", bars), alone].compactMap { $0 }.joined(separator: ", "),
+                let words = session.phrases.words(of: chosen, titled: true)
+                let spoken = text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: session.player.barBeats, text) ?? bars)
+                PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: words.bars) : .bars(name: words.name, bars: words.bars),
+                                spoken: [spoken, alone].compactMap { $0 }.joined(separator: ", "),
                                 clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                                 panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
                                 panelOpen: placePanel, state: alone)
@@ -79,7 +85,7 @@ struct PolkaPieceShelf: View {
         .frame(minHeight: PolkaSize.reach)
         .polkaPopover(isPresented: Binding(get: { placePanel && landscape }, set: { placePanel = $0 }), arrowEdge: .bottom,
                       modal: false) {
-            PolkaPlacePanel(session: session, popover: true) { panel = .metronome }
+            PolkaPlacePanel(session: session, popover: true, name: name) { panel = .metronome }
         }
     }
 

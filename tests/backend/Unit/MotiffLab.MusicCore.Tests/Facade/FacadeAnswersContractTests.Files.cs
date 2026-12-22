@@ -3,8 +3,8 @@ namespace MotiffLab.MusicCore.Tests.Facade;
 /// <summary>The calls and requests of each answers file (<see cref="FacadeAnswersContractTests"/>), apart from how they are answered and kept.</summary>
 public partial class FacadeAnswersContractTests
 {
-    /// <summary>The calls and requests each file keeps, in its order; the drafts' files: <see cref="FacadeAnswersDraftFiles"/>.</summary>
-    private static readonly Dictionary<string, (string Call, string? Request)[]> s_files = new(FacadeAnswersDraftFiles.All)
+    /// <summary>The calls and requests each file keeps, in its order.</summary>
+    private static readonly Dictionary<string, (string Call, string? Request)[]> s_files = new()
     {
         // A passage, and the same narrowed to a hand: "filter" names the hand only then.
         ["select"] =
@@ -119,8 +119,8 @@ public partial class FacadeAnswersContractTests
         ],
         // The musician's own phrases (decision record 0043, contract 18): the piece with none; two boundaries set, the
         // second phrase divided, the phrase and its second part named, the first boundary dragged a little before its note
-        // (snapped to the nearest), the place stopped at, where the arrow back goes from the part, and the part's boundary
-        // taken away.
+        // (snapped to the nearest), the place stopped at, where the arrow back goes from the part, the part's boundary
+        // taken away, and the first two phrases side by side («Две фразы рядом»).
         ["phrases.marks"] =
         [
             ("phrases", null),
@@ -133,6 +133,7 @@ public partial class FacadeAnswersContractTests
             ("phrases.edit", """{"remember":4800}"""),
             ("phrases.neighbour", """{"place":{"onset":4320,"end":5760},"cursor":0,"after":false}"""),
             ("phrases.edit", """{"remove":4320}"""),
+            ("places.compare", """{"first":{"onset":0,"end":2880},"second":{"onset":2880,"end":5760}}"""),
         ],
         // The sources of a piece that is only its PDF, with a bookmark on its pages: no working notes, and page marks.
         ["sources.layers.pdf"] = [("sources.layers", """{"device":"ipad","here":[]}""")],

@@ -1,5 +1,6 @@
 import Combine
 import CoreGraphics
+import UIKit
 import WebKit
 
 // The score's web page (`Web/score.html`, `Scripts/score/ipad-page`) as the app sees it, through one port (decision
@@ -11,8 +12,8 @@ import WebKit
 /// The functions of `window.motiff`; the only place that names them.
 enum PageCommand: String, CaseIterable {
     case show, layout, anchor, erase, eraseAlong, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
-    case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, showPage, showTick
-    case firstTickOn, placeAt, lineAt, reveal, notes, checks, performance, phraseMarks, layers, playing, returnToPlayhead
+    case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
+    case firstTickOn, placeAt, lineAt, reveal, notes, checks, performance, phraseMarks, phraseSplit, layers, playing, returnToPlayhead
     case mode, playheads, writing, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, count, differs
 }
 
@@ -76,6 +77,15 @@ func pageScript(_ object: String, _ function: String, _ argument: Any?) -> (Stri
     return ("return \(object).\(function)(argument)", ["argument": argument])
 }
 
+/// A picture the page answered (`outline`'s pages, `excerptPicture`): a PNG as a data URL, at `scale` pixels to a point;
+/// nil for anything else.
+func pagePicture(_ answer: Any?, scale: CGFloat = 1) -> UIImage? {
+    (answer as? String)
+        .flatMap { $0.split(separator: ",", maxSplits: 1).last }
+        .flatMap { Data(base64Encoded: String($0)) }
+        .flatMap { UIImage(data: $0, scale: scale) }
+}
+
 /// A playhead's handle as the page reports it (`heads`, Scripts/score/playheads.ts `Grip`): the black line from its top to
 /// its bottom, itself its handle (v1.11); the cobalt knob a point, its top and its bottom the same.
 struct HeadGrip: Equatable, Sendable {
@@ -92,12 +102,12 @@ final class HeadSpots: ObservableObject {
 }
 
 /// What the page posts, each kind decoded in one place. A message carries one kind, a mark whose card opens at it
-/// (`performanceBar`, `phraseHeld`, `tabNote`, `chordName`) with its place (and a приём's number or a seam's diamond its key).
+/// (`performanceBar`, `tabNote`, `chordName`) with its place (and a приём's number or a seam's diamond its key).
 enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
         case pages, menu, chosen, cleared, picked, zoomSelection, tuplets, bar, bookmark
-        case noteMarker, handles, playheadAway, checkFlag, differBar, performanceBar, phraseMark, sectionMark, phraseHeld, phraseMoved, motifMark
+        case noteMarker, handles, playheadAway, checkFlag, differBar, performanceBar, phraseMark, partMark, phraseBoundary, phraseMoved
         case place, heads, drag, blank
         case leave, cardLayout, coloured, tabNote, chordName, finger, markMoved, markAway, ahead
     }
@@ -127,18 +137,15 @@ enum PageEvent {
     case seamDiamond(String, left: Double, bottom: Double, top: Double? = nil)
     /// A draft's anchor mark tapped (v1.2): a `performanceBar` message with the anchor's key, and where the mark is.
     case anchorMark(String, left: Double, bottom: Double, top: Double? = nil)
-    /// A phrase's number tapped on the score (the phrases spec, decision 1): which phrase, from 1.
+    /// A phrase's number tapped on the score (kit «Полка», «Знак своей фразы»): which phrase, from 1.
     case phraseMark(Int)
-    /// A section's boxed letter tapped on the score: the section's id.
-    case sectionMark(String)
-    /// A phrase's number held still and let go (the phrases spec, «Polish of option A» 2): which phrase, and where its
-    /// number's bottom left is on the page, for its menu.
-    case phraseHeld(Int, left: Double, bottom: Double, top: Double? = nil)
-    /// A phrase's mark dragged and let go on a note: the tick its phrase starts at and that note's onset.
+    /// A part's letter tapped on the score («Части фразы»): its phrase's number and the part's place in it, from 0.
+    case partMark(phrase: Int, part: Int)
+    /// A tap of the pencil's boundary tool (canvas B-17): a boundary to set at a tick, or (`remove`) the one there to
+    /// take away.
+    case phraseBoundary(at: Double, remove: Bool)
+    /// A boundary dragged with the pencil's tool and let go: the tick it stood at and the tick it goes to.
     case phraseMoved(from: Double, to: Double)
-    /// A motif's comma tapped on the card in focus (the phrases spec, decision 2): its phrase's number and its place in it,
-    /// both from 1.
-    case motifMark(phrase: Int, motif: Int)
     case place(start: Double, end: Double)
     case heads([HeadGrip])
     case drag(PlayheadGesture)
@@ -154,7 +161,7 @@ enum PageEvent {
     /// A digit of the fingering tapped, or a notehead while the page takes them (v1.10): the note's id, and where it is,
     /// for the 1–5 pad.
     case finger(String, left: Double, bottom: Double, top: Double? = nil)
-    /// The mark a card shows at (a `performanceBar`, a `phraseHeld`, a `tabNote` or a `chordName`) moved on the page, a scroll or a new layout: where
+    /// The mark a card shows at (a `performanceBar`, a `tabNote` or a `chordName`) moved on the page, a scroll or a new layout: where
     /// its bottom left is now (r-1), and its top (v1.4 a-1).
     case markMoved(CGPoint, top: Double? = nil)
     /// That mark left the visible part of the page (playback turned the page, a scroll): its card closes (v1.4 a-1,
@@ -169,7 +176,7 @@ enum PageEvent {
     var markHeight: Double? {
         switch self {
         case let .performanceBar(_, _, bottom, top), let .techniqueNumber(_, _, bottom, top), let .seamDiamond(_, _, bottom, top),
-             let .anchorMark(_, _, bottom, top), let .phraseHeld(_, _, bottom, top), let .tabNote(_, _, bottom, top),
+             let .anchorMark(_, _, bottom, top), let .tabNote(_, _, bottom, top),
              let .chordName(_, _, bottom, top), let .finger(_, _, bottom, top):
             return top.map { max(0, bottom - $0) }
         case let .markMoved(point, top):
@@ -229,7 +236,7 @@ enum PageEvent {
     }
 
     /// A mark on the score tapped that names what it marks: a bookmark, a margin note, a Check flag, a phrase's number,
-    /// a section's letter or a motif's comma in focus.
+    /// a part's letter, or a tap of the pencil's boundary tool.
     private static func tapEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
         switch kind {
         case .bookmark:
@@ -242,11 +249,13 @@ enum PageEvent {
             return number(value).map { .differBar(Int($0)) }
         case .phraseMark:
             return number(value).map { .phraseMark(Int($0)) }
-        case .sectionMark:
-            return (value as? String).map { .sectionMark($0) }
-        case .motifMark:
-            guard let fields = value as? [String: Any], let phrase = number(fields["phrase"]), let motif = number(fields["motif"]) else { return nil }
-            return .motifMark(phrase: Int(phrase), motif: Int(motif))
+        case .partMark:
+            guard let fields = value as? [String: Any], let phrase = number(fields["phrase"]), let part = number(fields["part"]) else { return nil }
+            return .partMark(phrase: Int(phrase), part: Int(part))
+        case .phraseBoundary:
+            let fields = value as? [String: Any]
+            if let at = number(fields?["set"]) { return .phraseBoundary(at: at, remove: false) }
+            return number(fields?["remove"]).map { .phraseBoundary(at: $0, remove: true) }
         default:
             return nil
         }
@@ -277,8 +286,6 @@ enum PageEvent {
             return fields.map { .pages(first: int($0["first"]), last: int($0["last"]), count: int($0["count"])) }
         case .performanceBar:
             return markerTap(value, message)
-        case .phraseHeld:
-            return number(value).map { .phraseHeld(Int($0), left: number(message["left"]) ?? 0, bottom: number(message["bottom"]) ?? 0, top: number(message["top"])) }
         case .phraseMoved:
             return fields.flatMap { moved in number(moved["from"]).flatMap { from in number(moved["to"]).map { .phraseMoved(from: from, to: $0) } } }
         case .playheadAway:

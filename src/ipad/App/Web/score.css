@@ -232,9 +232,30 @@ button.differ-mark::before {
 }
 button.differ-mark.on::before { border-style: solid; background: var(--polka-color-pencil); }
 
+/* The musician's own phrases (kit «Полка», «Знак своей фразы» and «Части фразы»; canvas F-01…F-13; page-phrases.ts): only
+   pencil signs, no plate, frame or arc. The number by hand with its name, the breath comma at the end, a part's stroke,
+   and the chosen phrase's letters; a number's and a letter's touch target has no look of its own. */
+.phrase-sign { position: absolute; z-index: 1; color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); white-space: nowrap; pointer-events: none; }
+.phrase-sign.number { font-size: var(--polka-measure-phrase-number); }
+.phrase-sign.name { font-size: var(--polka-measure-phrase-name); }
+.phrase-sign.letter { font-size: var(--polka-measure-phrase-letter); }
+.phrase-sign.comma { width: var(--polka-measure-phrase-comma-width); height: var(--polka-measure-phrase-comma-height); }
+.phrase-sign.comma svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.phrase-sign.part { width: var(--polka-measure-phrase-part-width); height: var(--polka-measure-phrase-part-height); background: var(--polka-color-pencil); border-radius: var(--polka-measure-phrase-part-width); }
+button.phrase-mark { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+/* «Разделить здесь»: where the part's boundary would stand, dashed; and a dragged boundary's new place with the two
+   phrases it would make by hand on a strip of paper, «1–4 · 5–8», with no × (canvas B-17; kit rules of 22.12). */
+.phrase-split { position: absolute; z-index: 1; width: 0; border-left: var(--polka-measure-phrase-split-line) dashed var(--polka-color-pencil); pointer-events: none; }
+.phrase-caption { position: absolute; z-index: 3; box-sizing: border-box; height: var(--h-touch); padding: 0 var(--polka-space-md); border: var(--polka-size-line-width) solid var(--polka-color-hair); border-radius: var(--polka-radius-md); background: var(--polka-color-paper); color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); line-height: var(--h-touch); white-space: nowrap; pointer-events: none; }
+/* The pencil's boundary tool (canvas B-17): each boundary a pencil line down its system with a ring at its foot, in a
+   touch target wide; the finger moves the boundary, not the page. */
+button.phrase-boundary { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
+button.phrase-boundary::before { content: ""; position: absolute; left: 50%; top: 0; bottom: var(--polka-measure-phrase-boundary-ring); width: var(--polka-measure-phrase-boundary-line); background: var(--polka-color-pencil); border-radius: var(--polka-measure-phrase-boundary-line); transform: translateX(-50%); }
+button.phrase-boundary::after { content: ""; position: absolute; left: 50%; bottom: 0; box-sizing: border-box; width: var(--polka-measure-phrase-boundary-ring); height: var(--polka-measure-phrase-boundary-ring); border: var(--polka-measure-phrase-boundary-ring-border) solid var(--polka-color-pencil); border-radius: 50%; background: var(--polka-color-paper); transform: translateX(-50%); }
+body.hide-phrases :is(.phrase-sign, button.phrase-mark, button.phrase-boundary, .phrase-split) { display: none; }
+
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
-:is(#menu-place, .ring, .playhead, .play-bar, .sel-beat, button.sel-handle, .phrase-ink, button.phrase-mark,
-  .phrase-drag, button.bmb, button.marker, .hl, button.check-flag, button.perf-marker, div.taken-bar) { display: none; }
+:is(#menu-place, .ring, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.check-flag, button.perf-marker, div.taken-bar) { display: none; }
 /* The pen's and the marker's strokes of a piece's file likewise (page-ink.ts draws them as paths with no look of their
    own): kept in the file and laid out, not shown until their stage colours them by the kit. */
 :is(#ink, #ahead .ink) { visibility: hidden; }
@@ -275,5 +296,5 @@ button.differ-mark.on::before { border-style: solid; background: var(--polka-col
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. */
-body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .differ-mark) { display: none; }
+body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark) { display: none; }
 body[data-concert] .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

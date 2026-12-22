@@ -1,7 +1,7 @@
 import Foundation
 
 /// The musician's own phrases of a piece (facade `phrases`, decision record 0043): the unit of work. A piece has none
-/// until the musician sets them. Each start is marked on the score (ScorePhraseMarks.swift); focus steps by them, and a
+/// until the musician sets them. Each start is marked on the score (PhraseSignsModel.swift); focus steps by them, and a
 /// selection that is one exactly is named by it.
 struct PiecePhrases: Equatable, Sendable {
     var units: [PhraseUnit]
@@ -12,15 +12,24 @@ struct PiecePhrases: Equatable, Sendable {
     var previous: PhraseState?
     /// The phrase or part the musician stopped at («Продолжить с фразы N»); nil for none.
     var remembered: PhrasesAnswer.Remembered?
+    /// The rest of the piece after the last boundary, as music-core answers it (brief 4.3.11, 4.3.18; Andrei's answer
+    /// of 22.12): no phrase, so it has no number and no arrow goes into it; nil once the last phrase is closed at the
+    /// piece's end.
+    var unmarked: Range<Double>?
 
-    /// The phrases music-core answers (`PhrasesAnswer`, `Answer.Phrases`).
+    /// The phrases music-core answers (`PhrasesAnswer`, music-core's `OwnPhrasesAnswer`).
     init(_ answer: PhrasesAnswer) {
         units = answer.phrases.map(PhraseUnit.init)
         sections = answer.sections.map(FormSection.init)
         state = answer.state
         previous = answer.previous
         remembered = answer.remembered
+        unmarked = answer.unmarked.map { $0.onset..<$0.end }
     }
+
+    /// Where the piece ends: where the unmarked rest does, else where the last phrase is closed; nil for a piece with
+    /// no notes.
+    var pieceEnd: Double? { unmarked?.upperBound ?? units.last?.end }
 
     /// The phrases in a facade answer's text (`phrases`, `phrases.edit`), for the calls not yet made through `PieceCore`; nil
     /// for a refusal or an answer that cannot be read.
@@ -84,6 +93,8 @@ struct PhraseUnit: Equatable, Sendable {
     var startBeat: Int
     /// Its parts in time order; none while it is not divided.
     var parts: [Part]
+    /// The letters its parts would have with one more, as music-core counts them («Разделить здесь»).
+    var splitLetters: [String]
 
     /// A phrase music-core answers.
     init(_ phrase: PhrasesAnswer.Phrase) {
@@ -101,6 +112,7 @@ struct PhraseUnit: Equatable, Sendable {
             Part(index: part.index, letter: part.letter, name: part.name ?? "", onset: part.onset, end: part.end,
                  selectableOnset: part.selectable.onset ?? part.onset, selectableEnd: part.selectable.end ?? part.end)
         }
+        splitLetters = phrase.splitLetters
     }
 }
 

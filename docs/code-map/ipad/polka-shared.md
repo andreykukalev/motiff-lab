@@ -29,8 +29,10 @@ screen that had it first; a part every app could use and that knows nothing of a
   of a screen's notice: `PolkaPieceOverFoot` (what stands at the foot of the content, above the shelf, from its lower left
   corner, past `inset`, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays over the notes' foot
   (`PolkaPieceNotices`) and the recording's over its wave. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
-- `PolkaSessionNotice.swift`: `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
-  the way back and its name, the cursor and the place it takes back; `PolkaPieceSession` and `PolkaRecordingSession`
+- `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait (`show`, `close`,
+  `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
+  the way back and its name, the cursor and the place it takes back, or `undoesPhrases` for an edit of the phrases
+  whose «Отменить» is the phrases' Undo; `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
 - `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
@@ -41,9 +43,27 @@ screen that had it first; a part every app could use and that knows nothing of a
   VoiceOver runs; `tap` marked as it opens).
 - `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone,
   a button `touch-min` in reach; open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
-  between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule); it watches
+  between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule), or in the line's place at the left the caller's
+  `PolkaStripAction`s (the phrases' offers: a title, what it makes, an icon or a sign, the look `main` for the one
+  brass-outlined action), and after the pages the one `last` action that always ends the line («Фразы»); it watches
   the touches beside it without taking them (`TouchesBegan`, [platform](platform.md)); VoiceOver: the track `ml-strip`,
   opened by its action, closed by the escape or «Свернуть карту».
+- `PolkaNotesExcerpt.swift`: bars of the piece engraved on their own: `PolkaNotesExcerpt` (`request`: `notation` with
+  `bars`, `staff: top` for a row's start, the key shown; `options`, the Reference's layout at its own scales; `engrave`
+  in `MusicCore.run`; `page`, the HTML the view loads from `Web/` with `excerpt.css` and `excerpt.js`, the dark theme
+  and the bars to frame), `PolkaNotesExcerptView` (a transparent web view that takes no touch and is hidden from
+  VoiceOver, loaded again only when its page changes; live only for two places side by side), `PolkaEngravedBars` (a
+  place engraved as it comes, across the width it has).
+- `PolkaExcerptImages.swift`: a list's starts in notes as pictures (docs/performance.md): `PolkaExcerptImages`, owned by
+  the screen's session (`PolkaPiecePhrases.excerpts`), engraves each `Key` (piece, notes' version, bars, key, theme)
+  once in `MusicCore.run`, one at a time, has the score's page draw it (`ScorePage` `excerptPicture`, the web view the
+  screen already shows, called once it is ready; a web view of its own, called as its navigation ended, gave no picture on the iPad) and keeps the
+  image; an older notes' version is forgotten, and a start the page did not draw is asked again. `PolkaExcerptStart` is the row's `Image`, cut at
+  `phrase-row-notes`. Rule: a row never makes a web view or engraves.
+- `PolkaPlacesCompare.swift`: two places side by side (F-07, B-21; later T-05): `PolkaComparedPlace` (plain values, so
+  any screen can fill it), `PlacesCompareAnswer.read` (`places.compare`), `other`, `alone` and `framed` (which bars of
+  each place differ, pure), `PolkaPlacesCompare` (each place's hand number, name, bars, Play of `compare-play`, notes
+  with the differing bars framed and named under them; the card of music-core's count, no reading of why).
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way back as an icon with its name for VoiceOver and a
   pointer, the title, which alone is cut when long (whole for VoiceOver and a pointer), between it and the controls, with
   `badge` for the recording's «Запись»; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the

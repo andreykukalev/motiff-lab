@@ -23,7 +23,6 @@ import { drawHeads, grabs, press, reportPlace } from "./page-playheads.js";
 import { drawLeadBar } from "./page-lead-bar.js";
 import { placeCount } from "./page-count.js";
 import { forgetSounding, heard } from "./page-sounding.js";
-import { placeCardPhrases } from "./page-phrases.js";
 import { drawCardClosed } from "./page-closed.js";
 
 /** Only a change of the card's width beyond this engraves it again, as in the web app. */
@@ -138,14 +137,12 @@ function placementOf(svg: Element, page: PageGeometry, view: DOMRect): { left: n
 }
 
 /**
- * Where every bar of the card sits, in the card's own pixels (it scrolls inside itself), as `layout` does for the pages;
- * the phrases' marks drawn over them again.
+ * Where every bar of the card sits, in the card's own pixels (it scrolls inside itself), as `layout` does for the pages.
  */
 export function layoutCard(): void {
     const timeline = card.timeline;
     if (!state.focus || timeline === null) {
         card.geometry = null;
-        placeCardPhrases(null);
         return;
     }
     const view = cardScore.getBoundingClientRect();
@@ -157,20 +154,6 @@ export function layoutCard(): void {
         }
     });
     card.geometry = new ScoreGeometry(card.pages, placements, (id) => timeline.measureOnset(id));
-    placeCardPhrases({
-        root: cardScore,
-        geometry: card.geometry,
-        offset: card.offset,
-        end: timeline.spans.reduce((end, span) => Math.max(end, span.end), 0),
-        onsetOf: (id) => timeline.onsetOf(id),
-        local: (box) => {
-            const at = cardScore.getBoundingClientRect();
-            const [x, y] = [cardScore.scrollLeft - at.left, cardScore.scrollTop - at.top];
-            return { left: box.left + x, top: box.top + y, right: box.right + x, bottom: box.bottom + y };
-        },
-        system: (bar) => cardScore.querySelector(`[id="${CSS.escape(bar)}"]`)?.closest("g.system") ?? null,
-        taps: "motifs",
-    });
 }
 
 /** Draws the card's black playhead (Expand under the playback model), or hides it. */
@@ -209,7 +192,6 @@ export function focus({ open, label, back }: Parameters<PageCommands["focus"]>[0
         card.timeline = null;
         card.geometry = null;
         card.ossias = [];
-        placeCardPhrases(null);
         return {};
     }
     veil.setAttribute("aria-label", back ?? "");
