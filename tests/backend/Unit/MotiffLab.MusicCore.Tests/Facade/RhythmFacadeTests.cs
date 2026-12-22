@@ -89,7 +89,8 @@ public class RhythmFacadeTests
         Assert.All(patterns, static pattern => Assert.Equal(pattern.GetProperty("bars").GetArrayLength(), pattern.GetProperty("places").GetArrayLength()));
         Assert.All(place.GetProperty("syncopations").EnumerateArray(), static held =>
         {
-            Assert.StartsWith("bar ", held.GetProperty("label").GetString(), StringComparison.Ordinal);
+            Assert.DoesNotContain("bar", held.GetProperty("label").GetString(), StringComparison.Ordinal);
+            Assert.StartsWith("bar ", held.GetProperty("spoken").GetString(), StringComparison.Ordinal);
             Assert.NotEqual(0, held.GetProperty("noteIds").GetArrayLength());
         });
         Assert.False(place.GetProperty("inferred").GetBoolean());

@@ -93,7 +93,7 @@ internal static partial class Answer
         json.WriteEndObject();
     }
 
-    /// <summary>"facts": each {"id", "text", "places"}, as the guitar's and the fingering's answers write them.</summary>
+    /// <summary>"facts": each {"id", "text", "spoken" (only where set), "places"}, as the guitar's and the fingering's answers write them.</summary>
     internal static void PlacedFacts(Utf8JsonWriter json, IEnumerable<PlacedFact> facts)
     {
         json.WriteStartArray("facts");
@@ -102,6 +102,11 @@ internal static partial class Answer
             json.WriteStartObject();
             json.WriteString("id", fact.Id);
             json.WriteString("text", fact.Text);
+            if (fact.Spoken is not null)
+            {
+                json.WriteString("spoken", fact.Spoken);
+            }
+
             json.WriteStartArray("places");
             foreach (FactPlace place in fact.Places)
             {

@@ -94,7 +94,7 @@ internal static class RhythmRequest
 
     /// <summary>
     /// {"patterns": [{"bars": [numbers], "label", "places": [{"onset", "end"}], "figure"?, "spoken"?}], "syncopations":
-    /// [{"label", "onset", "end", "noteIds"}], "inferred": the rhythm is a reading (notes off the grid, or heard from a
+    /// [{"label" (as the screen writes it, "after 2.1, held into 2.2"), "spoken" (the same in words), "onset", "end", "noteIds"}], "inferred": the rhythm is a reading (notes off the grid, or heard from a
     /// recording)}. "patterns" is empty unless a pattern repeats.
     /// </summary>
     public static string Place(SessionPiece state, MotifSelection selection)
@@ -132,10 +132,11 @@ internal static class RhythmRequest
 
             json.WriteEndArray();
             json.WriteStartArray("syncopations");
-            foreach (FactPlace place in rhythm.Syncopations)
+            foreach ((FactPlace place, string spoken) in rhythm.Syncopations)
             {
                 json.WriteStartObject();
                 json.WriteString("label", place.Label);
+                json.WriteString("spoken", spoken);
                 json.WriteNumber("onset", place.Span.Onset.Value);
                 json.WriteNumber("end", place.Span.End.Value);
                 json.WriteStartArray("noteIds");
