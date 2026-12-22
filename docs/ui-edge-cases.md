@@ -2838,7 +2838,7 @@ canvas B-22, B-107, B-92, O-01, B-93. Built by the plan's recommendations for qu
 are pending; each is listed in the pull request.
 
 - `E-reading-1` · «Помощь в чтении» with no place chosen · its switch and rows cannot act and say what to do («Сначала
-  выберите место…»); «Свои цифры пальцев» needs no place · rule 19's missing context · none (layout)
+  выберите место…») · rule 19's missing context · none (layout)
 - `E-reading-2` · The place changes while «Подписи опорных нот» is on · the names are read for the new place (an answer
   for the old one is left) and drawn there; the place cleared, they go and the switch stays on for the next place ·
   brief 4.5.8 · none (`ReadingHelpModel.answered`, by review)
@@ -2892,9 +2892,27 @@ are pending; each is listed in the pull request.
   `typography.hand-digit` (22 Dec) · node `head-marks`
 - `E-fingers-16` · The pencil's two tools, the phrases' boundary and «пальцы» · one is on at a time: the boundary tool
   takes every tap on the sheet, so taking the fingers' tool puts it away and the other way round; «Готово» of the
-  capsule or of the row puts the pencil away; «Свои цифры пальцев» of «Помощь в чтении» and «Поставить границу» of
-  «Подсказка пальцев» take the pencil with that tool; a finger being pinned in a suggestion is not the pencil's and
+  capsule puts the pencil away (the row has none, and «Помощь в чтении» no row of its own for the tool: review of
+  #1081); «Поставить границу» of «Подсказка пальцев» takes the pencil with that tool; «Крупно», sight-reading and a
+  cover over the notes put away whichever tool is on (`PolkaPencil.putAway`); a finger being pinned in a suggestion is not the pencil's and
   shows no capsule · canvas B-17, B-93 · `FingeringTests.testThePencilHasOneToolOnAtATime`
+- `E-fingers-17` · «Отменить» of the capsule while the fingers' tool is on · takes back the last digit set or taken
+  away with the tool, one at a time; unavailable with none; the tool put away, its steps are the Pen's history only ·
+  canvas B-93 · `FingerToolTests.testTheCapsuleUndoTakesTheToolsLastDigitBack`
+- `E-fingers-18` · VoiceOver, where a notehead cannot be touched · one element «Нота» before the digits (the row and
+  «Закрепить свой палец»): a swipe up or down picks the next or the previous note that can take a digit, from the
+  chosen place's start, in the order the notes sound and a chord from its lowest note; its value is the note's name,
+  bar and beat and finger; at the piece's end it stays; nothing of it is seen · kit: no action is a gesture alone ·
+  `FingerToolTests` (the steps), VoiceOver on the iPad by review
+- `E-fingers-19` · The fingers' tool taken with «Показывать свои» off · the layer is turned on, so a digit set is seen
+  · review of #1081 · by review
+- `E-fingers-20` · «Оставить как свои» · the session's notice says so with «Отменить» (announced by VoiceOver, kept
+  while it is read), not a toast of its own · rule: one notice · `FingeringTests.testTheToastAfterKeepHoldsTheChangeItCanTakeBack`
+- `E-fingers-21` · Two signs of one class in a bar (an accent and a staccato dot, two hairpins, two words) · an
+  explanation frames its own sign: the accent by its glyph, a hairpin by the way it opens, a word by its text; a
+  hairpin cut by the line's end, or a sign not told apart, frames nothing · brief 4.5.7 · node `sign-frames`
+- `E-fingers-22` · The place changes while the signs are read · the old place's answer is left · review of #1081 ·
+  by review
 - `E-fingers-13` · «Мои пометки» hides the musician's marks, or «Показывать свои» is off · their digits are hidden,
   not deleted; the tool still sets them · `MarksModelTests` (the layer), score.css by review
 - `E-fingers-14` · A turn of the iPad, «Вид страницы», «Ноты крупнее», a narrow window · the pages are laid out again

@@ -48,7 +48,7 @@ extension PolkaPieceSession {
     func coverNotes(_ covered: Bool) {
         if covered {
             stopSound()
-            score.phraseSigns.tool = false
+            PolkaPencil(self).putAway()
             tools.endForCover()
         }
         score.covered = covered

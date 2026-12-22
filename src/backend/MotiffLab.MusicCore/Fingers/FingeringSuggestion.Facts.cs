@@ -119,17 +119,6 @@ internal sealed partial record FingeringSuggestion
                 [.. awkward.Select(step => Place(words.T("awkward", "неудобно"), step.NoteIds))]));
         }
 
-        string[] own = [.. strategy.Fingers.Keys.Where(Own.Contains)];
-        if (own.Length > 0)
-        {
-            facts.Add(new PlacedFact(
-                "fingering.own",
-                words.T(
-                    $"Your fingers on {own.Length} {(own.Length == 1 ? "note are" : "notes are")} kept; the rest is worked out around them.",
-                    $"Ваши пальцы на {own.Length} {Words.RussianForm(own.Length, "ноте", "нотах", "нотах")} оставлены, остальное подобрано вокруг них."),
-                []));
-        }
-
         return facts;
     }
 

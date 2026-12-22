@@ -138,13 +138,13 @@ final class FingeringTests: XCTestCase {
         XCTAssertEqual(FingeringModel.Keeping.otherKey.why, "fingering.otherKey")
     }
 
-    /// The toast after «Оставить» shows the change kept; ✕ or «Отменить» puts it away and hands the change over once.
+    /// After «Оставить» the change kept is held for the notice's «Отменить», which hands it over once.
     func testTheToastAfterKeepHoldsTheChangeItCanTakeBack() throws {
         let (model, _) = try shown()
         let change = try XCTUnwrap(model.keep(own: [:]))
         XCTAssertNil(model.kept)
-        model.showKept(change)
-        XCTAssertEqual(model.kept?.change, change)
+        model.noteKept(change)
+        XCTAssertEqual(model.kept, change)
         XCTAssertEqual(model.closeKept(), change)
         XCTAssertNil(model.kept)
         XCTAssertNil(model.closeKept(), "put away: nothing to take back")

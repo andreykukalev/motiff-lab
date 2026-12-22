@@ -4,7 +4,7 @@
 // (../sign-frames.ts says which engraved element a kind of sign is). Which notes and which signs is music-core's; the page
 // only draws where they are.
 import type { PageCommands } from "../page-contract.js";
-import { showsGlyph, signLook, type SignLook } from "../sign-frames.js";
+import { showsSign, signLook, type SignLook } from "../sign-frames.js";
 import { overlayMark } from "../playheads.js";
 import { state } from "./page-state.js";
 import { showHeadMarks } from "./page-head-marks.js";
@@ -65,5 +65,9 @@ export function placeSignFrame(): HTMLElement | null {
 /** The first engraved element of the measure `id` that is the sign `look` asks for; null when it has none. */
 function signIn(id: string, look: SignLook): Element | null {
     const signs = document.getElementById(id)?.querySelectorAll(look.classes.map((name) => `g.${name}`).join(", ")) ?? [];
-    return [...signs].find((sign) => showsGlyph(look, [...sign.querySelectorAll("use")].map((use) => use.getAttribute("href") ?? use.getAttribute("xlink:href") ?? ""))) ?? null;
+    return [...signs].find((sign) => showsSign(look, {
+        hrefs: [...sign.querySelectorAll("use")].map((use) => use.getAttribute("href") ?? use.getAttribute("xlink:href") ?? ""),
+        text: sign.textContent ?? "",
+        points: (sign.querySelector("polyline")?.getAttribute("points") ?? "").split(/[\s,]+/).filter((point) => point !== "").map(Number),
+    })) ?? null;
 }

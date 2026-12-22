@@ -10,6 +10,13 @@ final class ScoreFingering {
     let model = FingeringModel()
     /// The score fingered; set once, by the controller that holds this.
     weak var score: ScoreController?
+    /// «Оставить как свои» made the digits the musician's own: told to the screen, whose notice says so with the
+    /// way back (`undoKept`).
+    var kept: (@MainActor () -> Void)?
+    /// The piece's notes for VoiceOver's element «Нота» (FingerNotes), read as a notehead's tap begins to be taken,
+    /// and the note it stood at last, which the next step goes on from once its digit is chosen.
+    private(set) var notes = FingerNotes()
+    private var stepped: String?
 
     /// What «Оставить как свои» does on the notes shown (`FingeringModel.Keeping`).
     var keeping: FingeringModel.Keeping {
@@ -66,14 +73,22 @@ final class ScoreFingering {
                 Task { await self.sendNow() }
                 return
             }
-            self.model.showKept(made)
+            self.model.noteKept(made)
+            self.kept?()
         }
     }
 
-    /// «Отменить» after «Оставить как свои»: the Pen's Undo of that step, while it is still the Pen's last.
+    /// «Вернуть» after «Оставить как свои»: the Pen's Undo of that step, while it is still the Pen's last.
     func undoKept() {
         guard let kept = model.closeKept() else { return }
         score?.penModel.undo(fingers: kept)
+    }
+
+    /// «Отменить» of the pencil's capsule while its fingers' tool is on (B-93): the last digit set or taken away with
+    /// the tool goes back, the Pen's Undo of that step while it is still the Pen's last.
+    func undoDigit() {
+        guard let last = model.undoneDigit() else { return }
+        score?.penModel.undo(fingers: last)
     }
 
     /// The pencil's fingers' tool turned on or off, or «Закрепить свой палец» of the open suggestion: the page takes a
@@ -81,6 +96,10 @@ final class ScoreFingering {
     func take(_ taking: FingeringModel.Taking?) {
         guard model.taking != taking else { return }
         model.take(taking)
+        // A digit set must be seen: the tool shows the layer of the musician's digits (review of #1081).
+        if taking == .tool, let marks = score?.marksModel, !marks.fingeringShown { marks.showFingering(true) }
+        stepped = nil
+        if taking != nil { Task { await readNotes() } }
         Task { await sendNow() }
     }
 
@@ -88,6 +107,26 @@ final class ScoreFingering {
     func pick(note id: String) {
         guard model.pick(id, own: ownShown, ownEditable: keeping == .keeps) else { return }
         Task { await sendNow() }
+    }
+
+    /// VoiceOver's element «Нота» swiped up (`forward`) or down: the next or the previous note that can take a digit
+    /// is picked, as a tap on its head picks it, from the chosen place's start when none was, and the notes go to it.
+    func stepNote(forward: Bool) {
+        guard let score else { return }
+        let (own, editable) = (ownShown, keeping == .keeps)
+        let from = model.picked?.noteId ?? stepped
+        guard let note = notes.step(from: from, forward: forward, at: score.selectionModel.selection?.onset ?? 0, takes: { [model] in
+            model.canPick($0.id, own: own, ownEditable: editable)
+        }) else { return }
+        stepped = note.id
+        pick(note: note.id)
+        Task { await score.reveal(note.onset) }
+    }
+
+    private func readNotes() async {
+        guard let piece = score?.piece else { return }
+        let read = await PieceCore(piece: piece.id).roll(nil).value.map(FingerNotes.init(roll:)) ?? FingerNotes()
+        if score?.piece?.id == piece.id { notes = read }
     }
 
     /// A finger or «Убрать цифру» chosen in the 1–5 row: the suggestion asked again around a pinned finger, or the
@@ -99,6 +138,7 @@ final class ScoreFingering {
         case .own(let change):
             score?.penModel.setFingers(change) { [weak self] made in
                 guard let self else { return }
+                if let made { self.model.noteDigit(made) }
                 // The musician's own fingers in the passage are its conditions too.
                 guard let made, let passage = self.model.passage, !made.notes.isDisjoint(with: passage.notes) else { return }
                 Task { await self.ask(passage) }

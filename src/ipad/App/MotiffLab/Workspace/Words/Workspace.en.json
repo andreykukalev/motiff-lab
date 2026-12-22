@@ -921,10 +921,11 @@
   "polkaPiece.fingers.kept": "The numbers are yours now",
   "polkaPiece.fingers.row.hint": "Touch a note, then a number. A number written with the pen stays a drawing.",
   "polkaPiece.fingers.row.pickFirst": "Touch a note first",
+  "polkaPiece.fingers.note": "Note",
+  "polkaPiece.fingers.note.none": "none picked",
+  "polkaPiece.fingers.note.hint": "Swipe up or down to go to the next or the previous note, then choose a finger",
   "polkaPiece.fingers.row.digit": "Finger {0}",
   "polkaPiece.fingers.row.remove": "Remove the number",
   "polkaPiece.fingers.row.nothingToRemove": "This note has no number",
-  "polkaPiece.fingers.row.showOwn": "Show mine",
-  "polkaPiece.fingers.row.done": "Done",
-  "polkaPiece.fingers.row.done.spoken": "Done: put the finger numbers away"
+  "polkaPiece.fingers.row.showOwn": "Show mine"
 }

@@ -42,12 +42,6 @@ struct PolkaReadingPanel: View {
                         open(.fingering)
                     }
                     .accessibilityIdentifier("ml-reading-fingers")
-                    PolkaRule(colour: PolkaColor.hair)
-                    PolkaReadingRow(title: text["polkaPiece.fingers.tool"], detail: text["polkaPiece.fingers.tool.detail"], waits: nil) {
-                        PolkaPencil(session).take(.fingers)
-                        close()
-                    }
-                    .accessibilityIdentifier("ml-reading-own-fingers")
                 }
             }
             PolkaMoreHeading(words: text["polkaPiece.reading.tell"])
