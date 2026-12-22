@@ -58,11 +58,12 @@ the handles are drawn on the canvas, so they check what the roll posts.
   host callbacks (15 passed on; `OnRollCheckPicked`, `OnRollNotesPicked`, `OnRollPlace`, `OnRollSelection` dropped, the
   web's). The contract: `tests/contracts/roll-page.json` (names, each argument's and message's fields, the answers),
   checked against roll.js by `tests/shared/roll-page-contract.test.mjs` and against Swift by `RollPageContractTests`.
-- `Platform/RollPage.swift` (B7): the one place that builds a call (`RollCommand`, `RollPage`) and decodes a message
+- `Platform/RollPage.swift` (B7): the one place that builds a call (`RollCommand`, `RollPage`);
+  `Platform/RollEvent.swift`: the one place that decodes a message
   (`RollEvent`, `RollRange`, `RollZoom`, `RollSpan`, `RollNotesPick`, `RollNoteEdit`); `drag` goes on to Playback's
   `PlayheadGesture`. `load` takes music-core's `roll` answer typed (`RollAnswer`, read by `PieceCore.roll`; fixture
   `tests/contracts/facade-answers/roll.json`) and passes every field on (`RollAnswer.argument`). `RollController.swift`:
-  the web view, `received` → callbacks; `RollPlace.swift`, `RollTools.swift`, `RollDrawer.swift`:
+  the web view, `received` → callbacks; `RollHolder.swift`: the web view's place on screen; `RollPlace.swift`, `RollTools.swift`, `RollDrawer.swift`:
   [`ipad/roll.md`](ipad/roll.md); wiring in `ScoreWorkspace.wire()`.
 
 ## Rules not to break

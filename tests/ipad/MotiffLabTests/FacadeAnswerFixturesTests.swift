@@ -8,17 +8,7 @@ import XCTest
 /// typed answers (PieceAnswers.swift) through `FacadeAnswer.decode`, as `PieceCore` decodes them, and from those into what
 /// the features read. A field renamed or retyped in C# changes the file there, and fails the decode here on the field the
 /// app needs. The files are read where they lie in the repository (`#filePath`).
-final class FacadeAnswerFixturesTests: XCTestCase {
-    private var reported: [String] = []
-
-    override func setUp() {
-        FacadeAnswer.broken = { [weak self] in self?.reported.append($0) }
-    }
-
-    override func tearDown() {
-        FacadeAnswer.broken = FacadeAnswer.loud
-    }
-
+final class FacadeAnswerFixturesTests: FacadeFixturesCase {
     func testTheSelectionsDecode() throws {
         let answers = try Self.answers("select")
         XCTAssertEqual(answers.count, 2)
@@ -49,35 +39,6 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertTrue(score.hands.canSeparate, "the example's notes carry both hands")
         let tempo = try XCTUnwrap(score.tempo, "the tempo shown is read")
         XCTAssertEqual(tempo.source, "notated")
-        XCTAssertEqual(reported, [])
-    }
-
-    /// The chosen place's rhythm (2.0 stage 3): the count for the notes' page, the two hands for the roll's, and how the
-    /// place is made for its panel; the rhythm alone decodes as any playback score, each hand on one pitch.
-    func testThePlacesRhythmDecodes() throws {
-        let playback = try XCTUnwrap(Self.answers("rhythm", call: "playback").first).text
-        let alone = PlaybackScore(try XCTUnwrap(FacadeAnswer.decode(PlaybackAnswer.self, playback, of: "playback"), "\(reported)"))
-        XCTAssertEqual(Set(alone.notes.map(\.pitch)).count, 2, "the right hand's sound and the left's")
-
-        let counted = try XCTUnwrap(Self.answers("rhythm", call: "rhythm.count").first).text
-        let count = try XCTUnwrap(FacadeAnswer.decode(RhythmCountAnswer.self, counted, of: "rhythm.count"), "\(reported)")
-        XCTAssertEqual(count.marks.first?.text, "1")
-        XCTAssertEqual(count.marks.first?.kind, "beat")
-        XCTAssertEqual((count.argument["marks"] as? [[String: Any]])?.count, count.marks.count)
-        XCTAssertEqual(count.marks.map(\.at), count.marks.map(\.at).sorted())
-
-        let lanes = try XCTUnwrap(Self.answers("rhythm", call: "rhythm.hands").first).text
-        let hands = try XCTUnwrap(FacadeAnswer.decode(RhythmHandsAnswer.self, lanes, of: "rhythm.hands"), "\(reported)")
-        XCTAssertEqual(hands.bars.map(\.number), [1, 2, 3, 4])
-        XCTAssertFalse(hands.right.isEmpty)
-        XCTAssertFalse(hands.left.isEmpty)
-        XCTAssertEqual(Set(hands.argument.keys), ["bars", "beats", "right", "left", "together"], "what the roll's page reads")
-
-        let made = try XCTUnwrap(Self.answers("rhythm", call: "rhythm.place").first).text
-        let place = try XCTUnwrap(FacadeAnswer.decode(RhythmPlaceAnswer.self, made, of: "rhythm.place"), "\(reported)")
-        XCTAssertFalse(place.isEmpty)
-        XCTAssertNotNil(place.patterns.first?.figure)
-        XCTAssertNotNil(place.patterns.first?.spoken)
         XCTAssertEqual(reported, [])
     }
 
