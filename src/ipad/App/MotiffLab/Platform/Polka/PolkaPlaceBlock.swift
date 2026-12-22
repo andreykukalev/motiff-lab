@@ -1,8 +1,10 @@
 import SwiftUI
 
 /// The place's block on the shelf (kit rules, «Лист на пюпитре»; canvas PS-02, PS-04, R-01, P-01): the place by its
-/// name in the musician's hand (`hand-place`) over its bars in `caption` (a recording's segment by its length over its
-/// times), and beside it the cross that takes the place off, 52×64, the one way back to the clean sheet. With `panel`
+/// name in the musician's hand (`hand-place`; an own name longer than 11 characters on two lines in
+/// `hand-place-long`, kit of 22.12) over its bars in `caption` (a recording's segment by its length over its
+/// times; a place that goes by its bars alone, «10–13», has no second line, canvas T-01), and beside it the cross
+/// that takes the place off, 52×64, the one way back to the clean sheet. With `panel`
 /// the words are a button in a frame that opens the place's panel, a chevron beside the name (up while the panel is
 /// closed, down while it is open, when the block is filled `surface-2`). With no place it says where the sound is in the
 /// same two lines (a recording, «с 0:42», «запись, 3:18») or why it waits (`empty`), with no frame and no cross; the
@@ -77,15 +79,32 @@ struct PolkaPlaceBlock: View {
             Text(hint).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
         case .sound(let name, let detail):
             lines(name, detail, style: PolkaType.label)
-        case .bars(let name, let detail), .phrase(let name, let detail):
+        case .bars(let name, let detail):
             lines(name, detail, style: PolkaType.handPlace)
+        case .phrase(let name, let detail):
+            if Self.long(name) {
+                lines(name, detail, style: PolkaType.handPlaceLong, colour: PolkaColor.pencil, rows: 2)
+            } else {
+                lines(name, detail, style: PolkaType.handPlace)
+            }
         }
     }
 
-    private func lines(_ name: String, _ detail: String, style: PolkaTextStyle) -> some View {
+    /// Whether the musician's own name goes on two lines in `hand-place-long` instead of being cut (kit rules of
+    /// 22.12, «Новые токены»): one longer than `place-name-long` characters.
+    static func long(_ name: String) -> Bool {
+        name.count > PolkaMeasure.placeNameLong
+    }
+
+    /// The name over its detail; a place that goes by its bars alone («10–13», canvas T-01) has no detail and no
+    /// second line.
+    private func lines(_ name: String, _ detail: String, style: PolkaTextStyle, colour: Color = PolkaColor.ink, rows: Int = 1) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
-            Text(name).polkaText(style).foregroundStyle(PolkaColor.ink).lineLimit(1)
-            Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+            Text(name).polkaText(style).foregroundStyle(colour).lineLimit(rows)
+                .fixedSize(horizontal: false, vertical: true)
+            if !detail.isEmpty {
+                Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+            }
         }
     }
 }

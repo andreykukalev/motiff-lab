@@ -2714,6 +2714,16 @@ Format: id · the case · what the app does · source · tests.
   with it open does not bring it back · canvas B-01 · `PolkaPhraseCueTests`
 - `E-pencil-hint-2` · A piece that already has phrases, a piece not saved to a project yet, sight-reading, a recording
   over the notes, two places side by side · no line · canvas B-01 · `PolkaPhraseCueTests` (`shows`)
+- `E-pencil-hint-3` · The line shows and the musician takes the pencil without its × and sets no boundary · the line
+  goes for this piece (it has shown there) and may show once in another piece; only the × or a boundary set ends it
+  for every piece · kit rules of 22.12, Andrei's answer 7 · `PolkaPhraseCueTests`
+- `E-pencil-hint-4` · A piece opens that already has own phrases (set before this rule, or on another iPad) · the
+  musician has set boundaries, so the line is over for every piece on this iPad · kit rules of 22.12 («пока у
+  музыканта нет ни одной своей границы ни в одной пьесе») · `PolkaPhraseCueTests`
+- `E-place-name-1` · A place that is no own phrase starts with the pickup · its block says «с затакта по 4» until
+  the captions' change writes «0.3–4»; never «0–4» · Andrei's answer 5 and section 3 of 22.12 · `PolkaPhraseCueTests`
+- `E-place-name-2` · An own name is longer than 11 characters · two lines in `hand-place-long`, and past two lines
+  it is cut · kit rules of 22.12, «Новые токены» · `PolkaPhraseCueTests` (`long`)
 ## Hidden notes and takes of oneself, of 2.0 «Полка» («Лист на пюпитре», stage 3 PR 3 of 22 December)
 
 Brief 4.9.1–4.9.6, 6.8.8, 7.1 rules 17–19; kit rules, «Память (O-04)» and «Самозапись (O-03)»; canvas B-09, O-04,

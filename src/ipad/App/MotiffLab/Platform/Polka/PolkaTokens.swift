@@ -73,6 +73,10 @@ enum PolkaPalette {
     static let viewportFill = PolkaColorPair(light: PolkaRGBA(0x141414, alpha: 0.07))
     /// Полка внизу: цвет бумаги; ledge остаётся для тёмных кнопок и подсказок (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
     static let shelf = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x1B1916))
+    /// Знак «Прочтение» в ответе ассистента: латунь темнее brass, 5,35:1 на белом (правило 20, B-24)
+    static let sourceReading = PolkaColorPair(light: PolkaRGBA(0x8A6420))
+    /// Вопрос музыканта в разговоре: светлая плашка, текст ink (было ink с белым текстом; правило 18, 22.12)
+    static let questionBubble = PolkaColorPair(light: PolkaRGBA(0xE7E2D6))
     /// Главная тёмная кнопка (фон ink) при нажатии; текст paper, 11.13:1
     static let statePrimaryPressed = PolkaColorPair(light: PolkaRGBA(0x3F3B34), dark: PolkaRGBA(0xD8D1C3))
     /// Play (фон brass) при нажатии; значок on-brass, 4.71:1
@@ -122,6 +126,8 @@ enum PolkaPalette {
         "playhead-text": playheadText,
         "viewport-fill": viewportFill,
         "shelf": shelf,
+        "source-reading": sourceReading,
+        "question-bubble": questionBubble,
         "state.primary-pressed": statePrimaryPressed,
         "state.play-pressed": statePlayPressed,
         "state.stepper-pressed": stateStepperPressed,
@@ -166,6 +172,8 @@ enum PolkaColor {
     static let playheadText = Color(polka: PolkaPalette.playheadText)
     static let viewportFill = Color(polka: PolkaPalette.viewportFill)
     static let shelf = Color(polka: PolkaPalette.shelf)
+    static let sourceReading = Color(polka: PolkaPalette.sourceReading)
+    static let questionBubble = Color(polka: PolkaPalette.questionBubble)
     static let statePrimaryPressed = Color(polka: PolkaPalette.statePrimaryPressed)
     static let statePlayPressed = Color(polka: PolkaPalette.statePlayPressed)
     static let stateStepperPressed = Color(polka: PolkaPalette.stateStepperPressed)
@@ -288,6 +296,20 @@ enum PolkaType {
     static let musicInline = PolkaTextStyle(family: .music, weight: 400, size: 15, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Числа шкалы ползунка скорости 25…150, цвет text-muted, по центру длинных рисок
     static let sliderScale = PolkaTextStyle(family: .ui, weight: 500, size: 12, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Номер страницы печатных нот в раскрытой полосе («стр. 3 из 4»), цвет text-muted, без переноса (22.12)
+    static let pageNumber = PolkaTextStyle(family: .ui, weight: 400, size: 14, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Своё имя места длиннее 11 знаков в блоке места («светлая середина»): две строки вместо обрезки, цвет pencil (22.12, правило 19)
+    static let handPlaceLong = PolkaTextStyle(family: .hand, weight: 600, size: 20, lineHeight: 0.85, trackingEm: 0, uppercase: false)
+    /// Ярлык основания факта («ваша тональность», «ваш аккорд, такт 8», «ваши разделы»), цвет ink; капсула size.basis-tag (22.12, правило 19, O-05…O-07)
+    static let basisTag = PolkaTextStyle(family: .ui, weight: 600, size: 13.5, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Строка «не хватает» в 2–4 слова («Тональность не указана»), цвет text-muted, значок nodata 16 слева через 7; действия под ней через 8 (22.12, правило 19, O-08)
+    static let lacking = PolkaTextStyle(family: .ui, weight: 600, size: 14, lineHeight: 1.2, trackingEm: 0, uppercase: false)
+    /// Свои цифры пальцев в нотах, цвет pencil, на 14 правее головки ноты; меньше номера фразы 28 (22.12, правило 19, O-01)
+    static let handDigit = PolkaTextStyle(family: .hand, weight: 600, size: 21, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Первый абзац ответа ассистента: суть одним абзацем (правило 20, 22.12, B-24)
+    static let answerLead = PolkaTextStyle(family: .ui, weight: 600, size: 16, lineHeight: 1.38, trackingEm: 0, uppercase: false)
+    /// Знак источника части ответа, простая подпись, не кнопка: «Из нот» color.app со значком note 15, «Прочтение» color.source-reading со значком ask 15, «Общие знания» text-muted без значка (правило 20, B-24)
+    static let sourceTag = PolkaTextStyle(family: .ui, weight: 600, size: 13, lineHeight: 1, trackingEm: 0, uppercase: false)
 
     /// Every style by its name in tokens.json, in the file's order: for the gallery and the tests.
     static let all: [(name: String, style: PolkaTextStyle)] = [
@@ -319,6 +341,13 @@ enum PolkaType {
         ("card-place", cardPlace),
         ("music-inline", musicInline),
         ("slider-scale", sliderScale),
+        ("page-number", pageNumber),
+        ("hand-place-long", handPlaceLong),
+        ("basis-tag", basisTag),
+        ("lacking", lacking),
+        ("hand-digit", handDigit),
+        ("answer-lead", answerLead),
+        ("source-tag", sourceTag),
     ]
 }
 
@@ -428,6 +457,14 @@ enum PolkaSize {
     static let reach: CGFloat = 64
     /// Полоса всей пьесы в покое: отрезки своих фраз карандашом с номерами, видна всегда (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
     static let stripRest: CGFloat = 32
+    /// Капсула ярлыка основания факта: рамка color.control-border, фон color.paper, значок pencil; касание (цель 44) открывает правку этого данного (22.12, правило 19)
+    static let basisTagHeight: CGFloat = 30
+    static let basisTagRadius: CGFloat = 15
+    static let basisTagPaddingX: CGFloat = 11
+    static let basisTagBorder: CGFloat = 1.5
+    static let basisTagIcon: CGFloat = 14
+    static let basisTagGap: CGFloat = 6
+    static let basisTagHit: CGFloat = 44
 }
 
 /// The two shadows (`shadow`).

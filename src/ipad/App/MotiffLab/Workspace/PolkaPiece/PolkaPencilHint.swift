@@ -1,17 +1,18 @@
 import SwiftUI
 
-/// The pencil's first-open line (canvas B-01; brief 4.3.9): «фразы ставят карандашом» in the musician's hand, with an
-/// arrow to the pencil in the top bar over it and its ×. It shows once for a piece that has no phrases yet, over the
-/// notes' top right corner under the pencil, and goes by its × or as the pencil is taken; never again for that piece
-/// (`PolkaPieceSession.offerPencilHint`).
+/// The pencil's first-open line (canvas B-01; brief 4.3.9; kit rules of 22.12, Andrei's answer 7): «фразы ставят
+/// карандашом» in the musician's hand, with an arrow to the pencil in the top bar over it and its ×. It shows over the
+/// notes' top right corner under the pencil, at most once for a piece and only while the musician has no own boundary
+/// in any piece; after the first one, or after its ×, it never shows again in any piece (`ViewStates.pencilHintOver`).
+/// Taking the pencil puts it away for this piece (`PolkaPieceSession.offerPencilHint`, `endPencilHint`).
 struct PolkaPencilHint: View {
     let text: UIText
     let close: () -> Void
 
-    /// Whether the line shows as a piece opens: its phrases are read and there are none, and it has not shown for the
-    /// piece before (`seen`).
-    static func shows(phrases: PiecePhrases?, seen: Bool) -> Bool {
-        guard let phrases else { return false }
+    /// Whether the line shows as a piece opens: its phrases are read and there are none, it has not shown for the
+    /// piece before (`seen`), and it is not over for every piece (`over`).
+    static func shows(phrases: PiecePhrases?, seen: Bool, over: Bool) -> Bool {
+        guard let phrases, !over else { return false }
         return phrases.units.isEmpty && !seen
     }
 

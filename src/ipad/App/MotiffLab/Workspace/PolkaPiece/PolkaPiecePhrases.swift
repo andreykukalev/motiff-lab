@@ -36,7 +36,8 @@ enum PolkaPhraseCue: Equatable {
     }
 
     /// What «Разделить здесь» would make of `place` at `tick`, each new part by its letter and its bars: «станет 5а
-    /// 20–21 и 5б 22–23». A phrase already divided has the part with the tick divided, the letters after it moving on.
+    /// 20–21 и 5б 22–23», a part of one bar «5б 22.». A phrase already divided has the part with the tick divided,
+    /// the letters after it moving on.
     /// The letters are music-core's, answered with the phrase (`PhraseUnit.splitLetters`); nil before the beats are read.
     static func splitWords(_ place: PhrasePlace, at tick: Double, beats: BarBeats, text: UIText) -> String? {
         let divided = place.unit.parts.first { $0.onset <= tick && tick < $0.end }
@@ -47,12 +48,9 @@ enum PolkaPhraseCue: Equatable {
         let letters = place.unit.splitLetters
         func part(_ at: Int, _ bars: (first: BarBeat, last: BarBeat)) -> String {
             let letter = at < letters.count ? letters[at] : ""
-            // From a pickup the app's one way of saying it (`barsText`), never «0–3»; else the numbers alone, as
-            // the kit writes them after the part's name («5а 20–21»).
-            let span = bars.first.bar == 0 ? barsText(0, bars.last.bar, text, short: true)
-                : bars.first.bar == bars.last.bar ? String(bars.first.bar)
-                : text.format("polkaPiece.split.bars", String(bars.first.bar), String(bars.last.bar))
-            return text.format("polkaPiece.split.part", String(place.unit.number) + letter, span)
+            // The numbers alone, as the kit writes them after the part's name («5а 20–21», one bar «8.»); from a
+            // pickup never «0–3» (`barsSpan`).
+            return text.format("polkaPiece.split.part", String(place.unit.number) + letter, barsSpan(bars.first.bar, bars.last.bar, text))
         }
         return text.format("polkaPiece.split.becomes", part(index, first), part(index + 1, second))
     }
@@ -184,10 +182,13 @@ extension PolkaPieceSession {
         }
     }
 
-    /// A boundary set, taken away or moved with the pencil's tool, told with the way back.
+    /// A boundary set, taken away or moved with the pencil's tool, told with the way back. A boundary set also ends
+    /// the pencil's first-open line (`endPencilHint`).
     private func tellBoundary(_ edit: PhraseBoundaryEdit, before: PiecePhrases?) {
         switch edit {
         case .set:
+            // The musician's first own boundary ends the pencil's first-open line for every piece (answer 7 of 22.12).
+            endPencilHint()
             tellEdited(text["polkaPiece.boundary.set"], before: before, edited: nil)
         case .remove(let at):
             tellEdited(text["polkaPiece.boundary.removed"], before: before, edited: Int(at))

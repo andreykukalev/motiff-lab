@@ -52,6 +52,25 @@ struct PhrasePlace: Equatable, Sendable {
     }
 }
 
+/// What a chosen place goes by where it is named, the shelf's block and a panel's row (Andrei's answer 5 of 22.12;
+/// canvas F-02, F-10, T-01): the musician's own phrase or part by «Фраза 2», «Часть 3б» over its bars («5–8»); any
+/// other place by its bars alone («10–13»), which are its name, with nothing under them.
+struct PlaceName: Equatable {
+    let name: String
+    /// Its bars beside its name; "" where the bars are the name.
+    let bars: String
+    /// An own phrase or part: its name is the musician's, written in their hand.
+    let own: Bool
+
+    /// The name of the place of `bars` that is the phrase or part `own` (nil: any other place). `titled`: a phrase the
+    /// musician named goes by that name alone («тема», the shelf), else by its number too («Фраза 2», a panel's row).
+    static func of(_ own: PhrasePlace?, bars: ClosedRange<Int>, titled: Bool, _ text: UIText) -> PlaceName {
+        let span = barsSpan(bars.lowerBound, bars.upperBound, text)
+        guard let own else { return PlaceName(name: span, bars: "", own: false) }
+        return PlaceName(name: titled ? own.title(text) : own.kind(text), bars: span, own: true)
+    }
+}
+
 extension PiecePhrases {
     /// The own phrase or part a place is exactly (a phrase first, as music-core's `Matching`); nil for any other place.
     func place(selected range: Range<Double>?) -> PhrasePlace? {

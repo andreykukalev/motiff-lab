@@ -96,7 +96,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   they are drawn, `ScoreController.$shown`), `PolkaStripWords.swift` (its words from the bars alone, pure:
   `PolkaStripWords`: the open strip's `line`, VoiceOver's value `spoken(pages:)`, the cursor before, inside or after what sounds), `PolkaPieceShelf.swift` (kit «Лист на пюпитре», PS-01, PS-02, P-01:
   the light shelf in the kit's `PolkaShelfRows`; on the left the place block only while a place is chosen, named by
-  the own phrase or part it is (`PolkaPieceSession.phrasePlace`: «Часть 3б», «Фраза 2», a named one by its name alone, «тема»), which opens
+  the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8», a named one by its name alone, «тема»), any other place by its bars alone, «10–13» (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through `PolkaPieceSession.placeWords`), which opens
   the place's panel (a popover from it in landscape, not modal); the centre the same in every state: the arrows with
   Play, `PolkaShelfTransport`, «Повтор», the speed; on the right the chips of what is on in the panel, `leadBarShown`
   and `handShown`, each opening it, then `PolkaPieceShelfTools`; `reserve`, the room the left group takes in any state),
@@ -115,9 +115,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceCompare.swift` (F-07: the two marked places in the shared `PolkaPlacesCompare` over the notes' place,
   the screen's `compared`; `header`, the top bar with «К нотам», the one way back, and the plate «Фразы 2 и 5 рядом»;
   Play of a place is `PolkaPieceSession.listen`: it becomes the place and plays),
-  `PolkaPencilHint.swift` (B-01: «фразы ставят карандашом» with an arrow to the pencil and its ×, once for a piece with
-  no phrases: `shows`, `PolkaPieceSession.offerPencilHint` and `pencilHint`, kept by `ViewStates.pencilHintSeen`;
-  closed by × or `setPencil(true)`),
+  `PolkaPencilHint.swift` (B-01, kit of 22.12: «фразы ставят карандашом» with an arrow to the pencil and its ×, at most
+  once for a piece with no phrases, `ViewStates.pencilHintSeen`, and never again in any piece after its × or the
+  musician's first own boundary, the device's `ViewStates.pencilHintOver`: `shows`, `PolkaPieceSession.offerPencilHint`,
+  `endPencilHint` (the ×, a boundary set, a piece opened with phrases) and `pencilHint`; `setPencil(true)` puts it away
+  for the piece only),
   `PolkaHiddenNotes.swift` (2.0 stage 3, brief 4.9.1–4.9.5, canvas B-09, O-04: «Спрятать ноты» over the kept
   `ClosedNotes`, the one owner of what is hidden: `hide`, `setHands`, the hints `offered` of those `TryFirst` knows,
   read from `understand` and kept taken per place by `TryFirstMemory`, `take`, `show` (the path memory's step
@@ -129,8 +131,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceShelfTools.swift` (the shelf's right after the chips: the hidden notes' part, the metronome's chip only
   while it is on, `items(metronomeOn:)`, and the quiet icon «Инструменты»; it alone observes the hiding and
   `Metronome.shared`), `PolkaToolsPanel.swift` (B-06: the rows built so far, the metronome's, «Спрятать ноты» with the
-  hidden hand under it and «Записать себя»; the session's `panelPlace` and `placeName`, how a panel names the place, «Фраза 2» for an own
-  phrase; `wireTools`), `PolkaTakes.swift` (brief 4.9.6, O-03: the takes of the chosen place, by its start: the
+  hidden hand under it and «Записать себя»; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
+  phrase, «10–13» for any other; `wireTools`), `PolkaTakes.swift` (brief 4.9.6, O-03: the takes of the chosen place, by its start: the
   record button over `TakeRecorder`, kept by `TakesStore` on this iPad only, heard with a `RecordingPlayer` a take,
   a take begun while the metronome clicks keeps its `TakeClick` and, with `hearClick` on, sounds it again (`TakeClicks`),
   `play`, `playNewAndPrevious`, `compare` (the take, then the place's notes), `remove`, `leave`; `when`, a row's
