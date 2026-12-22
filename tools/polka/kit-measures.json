@@ -129,6 +129,10 @@
   "hand-digit-beside": { "$type": "dimension", "$value": "14px", "$source": "kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): цифра на 14 правее головки ноты" },
   "hand-digit-room": { "$type": "dimension", "$value": "24px", "$source": "kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): если справа ближе 24 до соседней ноты или знака, цифра уходит над нотой или под ноту" },
   "hand-digit-clear": { "$type": "dimension", "$value": "6px", "$source": "kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): на 6 от головки или конца штиля" },
+  "settings-width": { "$type": "dimension", "$value": "1000px", "$source": "canvas B-97, B-156: лист настроек 1000×766" },
+  "settings-height": { "$type": "dimension", "$value": "766px", "$source": "canvas B-97, B-156: лист настроек 1000×766" },
+  "settings-sections": { "$type": "dimension", "$value": "290px", "$source": "canvas B-97, B-156: столбец разделов настроек 290" },
+  "profile-photo": { "$type": "dimension", "$value": "52px", "$source": "canvas B-97: круг фото или инициалов 52" },
   "lacking-sign": { "$type": "dimension", "$value": "16px", "$source": "kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata 16 слева от строки «не хватает»" },
   "lacking-gap": { "$type": "dimension", "$value": "7px", "$source": "kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata слева через 7" }
 }

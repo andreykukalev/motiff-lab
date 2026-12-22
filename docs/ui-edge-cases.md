@@ -17,6 +17,19 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   pattern (another place in the app, Apple's Human Interface Guidelines, the usual behaviour of score or document apps),
   the pull request. The code that implements it carries a one-line comment naming the id.
 
+## Settings: the account
+
+- `E-account-1` · «Удалить учётную запись…» with no connection, so what is saved online is not known · the dialog says
+  so, offers to ask again and deletes nothing · canvas B-161 names first what would be lost ·
+  `PolkaAccountTests.testNothingIsDeletedUntilWhatIsOnlineIsKnown`
+- `E-account-2` · Some of the pieces of «Скачать их» do not come · the dialog says so and still names those left ·
+  brief 6.3, «Перенос не удался»: seen, never silent · `PolkaAccountTests.testThePiecesNotHereAreGotFirstAndThoseThatDidNotComeStayNamed`
+- `E-account-3` · A touch beside the dialog, «Отмена» or a second tap while everything online is going · nothing, until it
+  is known how it went; the action also waits for a sync pass under way, which could still send a piece · a step that
+  cannot be stopped half way · `PolkaAccountTests` (one deleting at a time)
+- `E-account-4` · «Имя и фото» before the profile has come from the server · off, saying why: saving it empty would
+  erase the name and photo kept online · device check
+
 ## Score and selection
 
 - `E-score-1` · Bars taken from another version or restored (performance.take, .takeAll, .restore) or a version with

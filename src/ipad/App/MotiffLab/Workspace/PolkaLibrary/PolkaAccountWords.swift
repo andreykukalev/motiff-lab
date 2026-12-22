@@ -1,0 +1,71 @@
+import Foundation
+
+/// «Учётная запись и тариф» in words (canvas B-97, B-156, B-161): who is signed in, the plan, how the pieces are saved
+/// online and what goes with the account. Pure; the page and the dialogs show them.
+struct PolkaAccountWords {
+    let text: UIText
+
+    /// The name and the line under it, «irina.s@example.com · вход выполнен»; the email is the name of one who gave none.
+    func identity(name: String?, email: String?) -> (title: String, line: String) {
+        let signedIn = text["polkaSettings.account.signedIn"]
+        let known = [name, email].compactMap { $0 }.first { !$0.isEmpty }
+        guard let known else { return (text["polkaSettings.account.noName"], signedIn) }
+        guard let email, email != known else { return (known, signedIn) }
+        return (known, text.format("polkaSettings.account.emailSignedIn", email, signedIn))
+    }
+
+    /// The first letters of the name's first two words, «ИС»; one letter of an email; "" for no name.
+    static func initials(_ name: String?) -> String {
+        guard let name else { return "" }
+        let words = name.contains("@") ? [Substring(name)] : name.split(separator: " ").prefix(2).map { $0 }
+        return words.compactMap(\.first).map { String($0).uppercased() }.joined()
+    }
+
+    /// «Тариф: бесплатный»; while the API has not said it, that it is asked or did not answer.
+    func plan(_ plan: AccountPlan?, failed: Bool) -> String {
+        guard let plan else { return text[failed ? "polkaSettings.plan.failed" : "polkaSettings.plan.asking"] }
+        return text[plan.isPro ? "polkaSettings.plan.pro" : "polkaSettings.plan.free"]
+    }
+
+    /// Under «Сохранять пьесы онлайн»: how many are saved (of the free ones without Pro) and when that was last seen, or
+    /// why it is not known; then how many stay here because the free room is full.
+    func saving(on: Bool, syncing: Bool, kept: LibrarySync.Kept, overQuota: Int, isPro: Bool, now: Date = Date()) -> String {
+        guard on else { return text["polkaSettings.saving.off"] }
+        guard !syncing else { return text["polkaSettings.saving.now"] }
+        switch kept {
+        case .unknown: return text["polkaSettings.saving.asking"]
+        case .unreachable: return text["polkaSettings.saving.unreachable"]
+        case .pieces(let count, let listed):
+            let saved = isPro ? text.format("polkaSettings.saving.kept", String(count))
+                : text.format("polkaSettings.saving.keptOfFree", String(count), String(CloudSync.freeProjectsOnline))
+            let line = text.format("polkaSettings.saving.last", saved, ago(listed, now: now))
+            guard overQuota > 0 else { return line }
+            return line + ". " + text.count("polkaSettings.saving.overQuota", overQuota)
+        }
+    }
+
+    /// What goes for good with the account (B-161), a line each; a line that would name nothing is not there.
+    func erased(others: Int, missing: Int) -> [String] {
+        var lines: [String] = []
+        if others > 0 { lines.append(text.count(missing > 0 ? "polkaSettings.delete.otherCopies" : "polkaSettings.delete.copies", others)) }
+        lines.append(text["polkaSettings.delete.profile"])
+        return lines
+    }
+
+    /// Why the profile was not saved.
+    func notSaved(_ why: ProfileNotSaved) -> String {
+        switch why {
+        case .readOnly: text["polkaSettings.readOnly"]
+        case .failed: text["polkaSettings.profile.failed"]
+        case .photoTooLarge: text["polkaSettings.profile.photoTooLarge"]
+        }
+    }
+
+    /// «10 минут назад», «только что» within a minute.
+    private func ago(_ date: Date, now: Date) -> String {
+        guard let minutes = Calendar.current.dateComponents([.minute], from: date, to: now).minute, minutes > 0 else { return text["polkaSettings.saving.justNow"] }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = Locale(identifier: text.language)
+        return formatter.localizedString(for: date, relativeTo: now)
+    }
+}

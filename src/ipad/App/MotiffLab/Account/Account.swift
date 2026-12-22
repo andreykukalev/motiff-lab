@@ -274,6 +274,9 @@ final class Account: ObservableObject {
     /// The name to show: the one the player chose, else the sign-in's; nil when nobody is signed in.
     var shownName: String? { player.map { profile?.name ?? $0 } }
 
+    /// The email the player signs in with, by what MSAL keeps of the sign-in; nil while signed out or when it names none.
+    var email: String? { account.flatMap(SignInName.email(of:)) }
+
     /// MSAL for the tenant, made when first needed, so a failure shows on the sign-in button rather than hiding the
     /// account. Its token cache is in the keychain, which an unsigned build (the iPad workflow's simulator) may not have.
     func client() throws -> MSALPublicClientApplication {
@@ -305,7 +308,7 @@ final class Account: ObservableObject {
         let kept = defaults.string(forKey: Self.accountKey)
         let first = all.first { $0.identifier != nil && $0.identifier == kept } ?? all[0]
         account = first
-        player = defaults.string(forKey: Self.nameKey(first)) ?? Self.name(of: first, idToken: nil)
+        player = defaults.string(forKey: Self.nameKey(first)) ?? SignInName.name(of: first, idToken: nil)
         await refreshPlan()
         await refreshProfile()
     }
@@ -339,7 +342,7 @@ final class Account: ObservableObject {
             }
             account = signedIn
             signInExpired = false
-            let name = Self.name(of: signedIn, idToken: idToken)
+            let name = SignInName.name(of: signedIn, idToken: idToken)
             player = name
             // MSAL keeps the account but not every claim, so the name shown is kept for the next launch.
             defaults.set(name, forKey: Self.nameKey(signedIn))
@@ -368,11 +371,12 @@ final class Account: ObservableObject {
         profile = nil
     }
 
-    /// «Удалить аккаунт и данные онлайн» (the 1.6 plan's decision 14, App Store 5.1.1(v)), once the player confirmed it:
+    /// «Удалить учётную запись» (canvas B-161; the 1.6 plan's decision 14, App Store 5.1.1(v)), once the player confirmed it:
     /// everything they keep online in the environment the app works in goes (the API's DELETE /me: every project, the
     /// playlists and the profile), then they are signed out here. The project files on this iPad stay, and so do its sync records: a piece
     /// here then counts as deleted online, as when another device deleted it, and goes online again only once it changes
-    /// (E-settings-5). Nothing is asked while signed out or while the account is busy with another request.
+    /// (E-settings-5). The sign-in itself (the email and password at External ID) stays: only an administrator of the
+    /// tenant may delete it, which the API has no right to yet (infra/README.md). Nothing is asked while signed out or while the account is busy with another request.
     func deleteOnlineData() async -> OnlineDeletion {
         guard player != nil else { return .signedOut }
         guard !busy else { return .busy }
@@ -390,7 +394,7 @@ final class Account: ObservableObject {
         return .done
     }
 
-    /// What «Удалить аккаунт и данные онлайн» came to (`deleteOnlineData`).
+    /// What «Удалить учётную запись» came to (`deleteOnlineData`).
     enum OnlineDeletion: Equatable, Sendable {
         /// Everything online went, and the player is signed out.
         case done
@@ -539,43 +543,6 @@ final class Account: ObservableObject {
 
     private static func nameKey(_ account: MSALAccount) -> String {
         "ml-account-name." + (account.identifier ?? "")
-    }
-
-    /// The name to show for the player: from the sign-in's ID token, then the claims MSAL kept, as the web app chooses it.
-    private static func name(of account: MSALAccount, idToken: String?) -> String {
-        var claims = account.accountClaims ?? [:]
-        for profile in account.tenantProfiles ?? [] {
-            claims.merge(profile.claims ?? [:]) { kept, _ in kept }
-        }
-        claims.merge(tokenClaims(idToken)) { _, fromToken in fromToken }
-        return displayName(claims, username: account.username)
-    }
-
-    /// name, then email (External ID may send `emails`), then preferred_username, the first that
-    /// is there; "unknown" (External ID's name for a player who gave none at sign-up, and MSAL's) is not a name.
-    static func displayName(_ claims: [String: Any], username: String?) -> String {
-        func text(_ key: String) -> String? {
-            let value = ((claims[key] as? String) ?? (claims[key] as? [String])?.first)?.trimmingCharacters(in: .whitespaces)
-            guard let value, !value.isEmpty, value.lowercased() != "unknown" else { return nil }
-            return value
-        }
-        if let name = text("name") ?? text("email") ?? text("emails") ?? text("preferred_username") { return name }
-        let given = [text("given_name"), text("family_name")].compactMap { $0 }.joined(separator: " ")
-        if !given.isEmpty { return given }
-        if let username, !username.isEmpty, username.lowercased() != "unknown" { return username }
-        return ""
-    }
-
-    /// The claims in a JWT's payload; empty when it cannot be read.
-    static func tokenClaims(_ token: String?) -> [String: Any] {
-        let parts = token?.split(separator: ".") ?? []
-        guard parts.count >= 2 else { return [:] }
-        var payload = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
-        payload += String(repeating: "=", count: (4 - payload.count % 4) % 4)
-        guard let data = Data(base64Encoded: payload),
-              let claims = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-        else { return [:] }
-        return claims
     }
 
     /// The view controller on top, which presents the sign-in page.

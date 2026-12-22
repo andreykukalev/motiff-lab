@@ -45,6 +45,5 @@
   "scanMarked.notRead": "No engine read these pages again: {0}. The notes stay as they were; try again later.",
   "scan.offline": "No internet connection. Check the connection and try again.",
   "scan.signInUnavailable": "Microsoft's sign-in service does not answer now. Try again in a minute.",
-  "scan.unreachableHosted": "Motiff Lab's scan server does not answer. Try again in a minute.",
-  "account.signInAgain": "Sign in again: the sign-in on this iPad has expired."
+  "scan.unreachableHosted": "Motiff Lab's scan server does not answer. Try again in a minute."
 }

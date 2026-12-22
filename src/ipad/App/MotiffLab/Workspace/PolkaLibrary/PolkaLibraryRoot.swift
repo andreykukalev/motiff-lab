@@ -111,6 +111,8 @@ struct PolkaLibraryRoot: View {
                                    online: sync.online.count, getOnline: getOnline,
                                    delete: { sync.deleteHereAndOnline($0, account, library, syncOn: syncOn) })
                     .environmentObject(facts)
+                    // «Настройки» say what is saved online and save it now (PolkaAccountPage).
+                    .environmentObject(sync)
             }
         }
         .modifier(PolkaIntakeHost(intake: intake, library: library))
@@ -256,11 +258,7 @@ struct PolkaLibraryRoot: View {
     /// «Загрузить сохранённые онлайн» (B-99): every piece saved online that is not here is kept here, then the library
     /// is read again.
     private func getOnline() {
-        Task {
-            for project in sync.online { _ = await account.online.keep(project) }
-            await library.reload()
-            await refreshOnline()
-        }
+        Task { await sync.getAllHere(account, library, syncOn: syncOn) }
     }
 }
 
