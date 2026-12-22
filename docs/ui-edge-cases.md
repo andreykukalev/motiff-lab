@@ -29,6 +29,19 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   cannot be stopped half way · `PolkaAccountTests` (one deleting at a time)
 - `E-account-4` · «Имя и фото» before the profile has come from the server · off, saying why: saving it empty would
   erase the name and photo kept online · device check
+- `E-account-5` · A player whose account was made before passwords (1 December) signs in, whatever they typed in
+  «Пароль», also nothing · the service asks for a code: the form becomes the code from the email, with a line that this
+  account has no password; an empty password is told only when the service asks for one · nobody is locked out;
+  B-159's code step · `SignInControllerTests.testAnAccountWithoutAPasswordGetsACode`
+- `E-account-6` · The code is taken but the new password is refused · the code is not asked for again: a new account goes
+  back to its first form, a new password stays on its own, and the next press sends only the password; a flow the
+  service has lost (ten minutes) begins again with a new code · what is typed and done stays (kit rules, «Настройки») ·
+  `SignInControllerTests.testARefusedNewPasswordDoesNotAskForTheCodeAgain`
+- `E-account-7` · A touch outside «Настройки» while a form is open · nothing: only the close button and «Назад» leave
+  it · HIG: what is being typed is not lost by a stray touch · device check
+- `E-account-8` · An answer that comes after the form was left · it changes no form; a new account is not finished
+  behind the player's back, and a sign-in that did succeed stands · as the plan's latest ask wins
+  (`Account.refreshPlan`) · `SignInControllerTests.testAnAnswerAfterLeavingChangesNothing`
 
 ## Score and selection
 

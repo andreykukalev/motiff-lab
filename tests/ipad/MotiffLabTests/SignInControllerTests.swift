@@ -1,0 +1,210 @@
+import XCTest
+@testable import MotiffLab
+
+/// The sign-in service as these tests answer it: its answers in turn, and every step asked, passwords and codes too.
+@MainActor
+final class FakeSignIn: SignInService {
+    var answers: [SignInAnswer] = []
+    private(set) var asked: [String] = []
+    /// Runs while a step waits for its answer.
+    var meanwhile: (() -> Void)?
+
+    private func answer(_ step: String) -> SignInAnswer {
+        asked.append(step)
+        meanwhile?()
+        return answers.isEmpty ? .refused(.unavailable) : answers.removeFirst()
+    }
+
+    func signIn(_ mail: String) async -> SignInAnswer { answer("signIn \(mail)") }
+    func create(_ mail: String) async -> SignInAnswer { answer("create \(mail)") }
+    func resetPassword(_ mail: String) async -> SignInAnswer { answer("reset \(mail)") }
+    func submit(code: String) async -> SignInAnswer { answer("code \(code)") }
+    func submit(password: String) async -> SignInAnswer { answer("password \(password)") }
+}
+
+/// The app's own sign-in forms (canvas B-157…B-159; kit rules, «Настройки»): their steps in order, what is typed kept on an
+/// error, and nothing of a password left once the forms are closed.
+@MainActor
+final class SignInControllerTests: XCTestCase {
+    private lazy var service = FakeSignIn()
+    private lazy var forms = SignInController(service: service)
+
+    private func open(_ form: SignInController.Form, mail: String = " anna@example.com ", password: String = "") {
+        forms.open(form)
+        forms.mail = mail
+        forms.password = password
+    }
+
+    func testSigningInWithAPasswordClosesTheFormAndForgetsThePassword() async {
+        open(.signIn, password: "Right-1")
+        service.answers = [.password, .signedIn]
+        await forms.go()
+        XCTAssertEqual(service.asked, ["signIn anna@example.com", "password Right-1"], "the spaces around the mail go")
+        XCTAssertNil(forms.form)
+        XCTAssertEqual(forms.password, "")
+        XCTAssertFalse(forms.busy)
+    }
+
+    func testAWrongPasswordKeepsWhatIsTyped() async {
+        open(.signIn, password: "wrong")
+        service.answers = [.password, .refused(.wrongPassword)]
+        await forms.go()
+        XCTAssertEqual(forms.form, .signIn)
+        XCTAssertEqual(forms.problem, .wrongPassword)
+        XCTAssertEqual(forms.password, "wrong")
+        forms.password = "wrong1"
+        XCTAssertNil(forms.problem, "typing again takes the error off")
+    }
+
+    func testAnEmptyFieldIsToldWithoutAskingTheService() async {
+        open(.signIn, mail: "  ")
+        await forms.go()
+        XCTAssertEqual(forms.problem, .mailMissing)
+        await forms.forgot()
+        XCTAssertEqual(forms.problem, .mailMissing)
+        open(.create)
+        await forms.go()
+        XCTAssertEqual(forms.problem, .passwordMissing)
+        XCTAssertEqual(service.asked, [])
+    }
+
+    /// E-account-5.
+    func testAnAccountWithoutAPasswordGetsACode() async {
+        open(.signIn)
+        service.answers = [.code(sentTo: "a***@example.com"), .signedIn]
+        await forms.go()
+        XCTAssertEqual(forms.form, .signInCode)
+        XCTAssertEqual(forms.sentTo, "a***@example.com")
+        await forms.go()
+        XCTAssertEqual(forms.problem, .codeMissing)
+        forms.code = "123456"
+        await forms.go()
+        XCTAssertNil(forms.form)
+        XCTAssertEqual(service.asked, ["signIn anna@example.com", "code 123456"])
+    }
+
+    func testAnEmptyPasswordIsToldOnceTheServiceAsksForOne() async {
+        open(.signIn)
+        service.answers = [.password]
+        await forms.go()
+        XCTAssertEqual(forms.problem, .passwordMissing)
+        XCTAssertEqual(service.asked, ["signIn anna@example.com"])
+    }
+
+    /// E-account-6, for a new account and for a new password.
+    func testARefusedNewPasswordDoesNotAskForTheCodeAgain() async {
+        open(.create, password: "weak")
+        service.answers = [.code(sentTo: ""), .password, .refused(.passwordRule), .signedIn]
+        await forms.go()
+        XCTAssertEqual(forms.form, .createCode)
+        XCTAssertEqual(forms.sentTo, "anna@example.com", "the mail typed when the service names none")
+        forms.code = "111111"
+        await forms.go()
+        XCTAssertEqual(forms.form, .create)
+        XCTAssertEqual(forms.problem, .passwordRule)
+        forms.password = "Strong-1"
+        await forms.go()
+        XCTAssertNil(forms.form)
+        XCTAssertEqual(service.asked, ["create anna@example.com", "code 111111", "password weak", "password Strong-1"])
+    }
+
+    func testANewPasswordTakesTheCodeAndThePasswordTogether() async {
+        open(.signIn, password: "forgotten")
+        service.answers = [.code(sentTo: "a@b"), .refused(.wrongCode), .password, .refused(.passwordRule), .refused(.unavailable)]
+        await forms.forgot()
+        XCTAssertEqual(forms.form, .reset)
+        XCTAssertEqual(forms.password, "", "the password forgotten is not the new one")
+        forms.password = "weak"
+        forms.code = "1"
+        await forms.go()
+        XCTAssertEqual(forms.problem, .wrongCode)
+        XCTAssertNil(forms.codeTaken)
+        forms.code = "2"
+        await forms.go()
+        XCTAssertEqual(forms.problem, .passwordRule)
+        XCTAssertEqual(forms.codeTaken, "anna@example.com")
+        await forms.go()
+        XCTAssertEqual(service.asked.suffix(3), ["code 2", "password weak", "password weak"])
+        XCTAssertNil(forms.codeTaken, "a flow the service lost asks for a code again")
+    }
+
+    func testAnotherMailAfterTheCodeBeginsANewAccountAgain() async {
+        open(.create, password: "weak")
+        service.answers = [.code(sentTo: ""), .password, .refused(.passwordRule), .code(sentTo: "")]
+        await forms.go()
+        forms.code = "1"
+        await forms.go()
+        forms.mail = "other@example.com"
+        await forms.go()
+        XCTAssertEqual(service.asked.last, "create other@example.com")
+        XCTAssertEqual(forms.form, .createCode)
+    }
+
+    func testTheCodeIsSentAgainAndTheOldOneCleared() async {
+        open(.create, password: "Strong-1")
+        service.answers = [.code(sentTo: "a@b"), .code(sentTo: "a@b"), .refused(.offline)]
+        await forms.go()
+        forms.code = "1"
+        await forms.sendAgain()
+        XCTAssertTrue(forms.sentAgain)
+        XCTAssertEqual(forms.code, "")
+        XCTAssertEqual(forms.form, .createCode)
+        await forms.sendAgain()
+        XCTAssertEqual(forms.problem, .offline)
+        XCTAssertFalse(forms.sentAgain)
+        XCTAssertEqual(forms.password, "Strong-1", "the password of the new account still waits for its code")
+    }
+
+    /// E-account-8.
+    func testAnAnswerAfterLeavingChangesNothing() async {
+        open(.create, password: "Strong-1")
+        service.answers = [.code(sentTo: "")]
+        await forms.go()
+        forms.code = "1"
+        service.answers = [.password, .signedIn]
+        service.meanwhile = { [forms] in forms.close() }
+        await forms.go()
+        XCTAssertNil(forms.form)
+        XCTAssertNil(forms.problem)
+        XCTAssertFalse(forms.busy)
+        XCTAssertNil(forms.codeTaken)
+        XCTAssertEqual(service.asked, ["create anna@example.com", "code 1"], "the password does not go after the player left")
+    }
+
+    func testBackGoesFromTheCodeToItsFormAndThenOut() async {
+        open(.create, password: "Strong-1")
+        service.answers = [.code(sentTo: "")]
+        await forms.go()
+        forms.back()
+        XCTAssertEqual(forms.form, .create)
+        forms.back()
+        XCTAssertEqual(forms.form, .signIn)
+        XCTAssertEqual(forms.mail, " anna@example.com ", "the mail stays")
+        forms.back()
+        XCTAssertNil(forms.form)
+    }
+
+    /// The tenant's setting not made, MSAL not set up: a refusal that blames nothing typed, never a crash.
+    func testABuildWithoutSignInAnswersUnavailable() async {
+        let answer = await Account(options: nil).signInService().signIn("anna@example.com")
+        XCTAssertEqual(answer, .refused(.unavailable))
+    }
+
+    func testAProblemIsAtItsField() {
+        XCTAssertEqual(PolkaSignInForm.field(.wrongPassword), .password)
+        XCTAssertEqual(PolkaSignInForm.field(.accountExists), .mail)
+        XCTAssertEqual(PolkaSignInForm.field(.wrongCode), .code)
+        XCTAssertNil(PolkaSignInForm.field(.offline))
+        XCTAssertNil(PolkaSignInForm.field(.unavailable))
+    }
+
+    /// The keys made of a problem's name, which no test of literals sees.
+    func testEveryProblemHasItsWords() {
+        for language in ["ru", "en"] {
+            let text = UIText(language: language)
+            for key in SignInProblem.allCases.map({ "polkaSettings.problem." + $0.rawValue }) {
+                XCTAssertNotEqual(text[key], key, "\(language): \(key)")
+            }
+        }
+    }
+}

@@ -7,8 +7,7 @@ enum PolkaAccountAsking {
 }
 
 /// «Учётная запись и тариф» of «Настройки» (brief 4.1.20, 4.1.21, 4.15.10; canvas B-97, B-156). Signed out: one action,
-/// «Войти», and the line that says what it is for; the sign-in, a new account and a new password are on External ID's
-/// page (`Account.signIn`, ADR 0014), the forms of B-157…B-159 waiting for its native sign-in to be on. Signed in: who, the
+/// «Войти», and the line that says what it is for; it opens the forms of B-157…B-159 (`PolkaSignInPage`). Signed in: who, the
 /// plan and what Pro has, the saving online (`LibrarySync`), signing out and deleting the account. Buying Pro has no
 /// button until the App Store sells it: a control that would do nothing is not offered.
 struct PolkaAccountPage: View {
@@ -17,6 +16,8 @@ struct PolkaAccountPage: View {
     @AppStorage(CloudSync.onKey) private var syncOn = true
     let library: LibraryModel
     let text: UIText
+    /// «Войти»: the app's own forms (`PolkaSignInPage`).
+    let signIn: () -> Void
     let ask: (PolkaAccountAsking) -> Void
     @State private var getting = false
     /// Some of the pieces asked for did not come.
@@ -45,24 +46,15 @@ struct PolkaAccountPage: View {
     // MARK: - The sign-in
 
     private var signedOut: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaSettingsRow(title: text["polkaSettings.account.signedOut"], detail: text["polkaSettings.account.why"]) {
-                signInButton
-            }
-            signInProblem
+        PolkaSettingsRow(title: text["polkaSettings.account.signedOut"], detail: text["polkaSettings.account.why"]) {
+            signInButton
         }
     }
 
     private var signInButton: some View {
-        Button(text["polkaSettings.account.signIn"]) { Task { await account.signIn() } }
+        Button(text["polkaSettings.account.signIn"], action: signIn)
             .buttonStyle(.polka(.main, place: .panel))
             .disabled(account.busy || !account.isAvailable)
-    }
-
-    @ViewBuilder private var signInProblem: some View {
-        if let failure = account.signInFailure {
-            PolkaProblemLine(line: [text["polkaSettings.account.failed"], failure.detail].compactMap { $0 }.joined(separator: " "))
-        }
     }
 
     private var identity: some View {
@@ -81,7 +73,6 @@ struct PolkaAccountPage: View {
                     }
                 }
             }
-            signInProblem
         }
     }
 

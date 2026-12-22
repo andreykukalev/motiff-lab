@@ -1,0 +1,46 @@
+import Foundation
+
+/// The sign-in service as the app's own forms ask it (canvas B-157…B-159), one step at a time: MSAL's native
+/// authentication in the app (`NativeSignIn`), a stand-in in the tests. Between the steps the service holds where the
+/// flow stands; the password goes through it and is never kept, logged or put in an answer.
+@MainActor
+protocol SignInService: AnyObject {
+    /// Starts signing in: `.password`, or `.code` for an account made before passwords (its code is already on its way).
+    func signIn(_ mail: String) async -> SignInAnswer
+    /// Starts a new account: `.code`, sent to the mail.
+    func create(_ mail: String) async -> SignInAnswer
+    /// Starts a new password: `.code`, sent to the mail.
+    func resetPassword(_ mail: String) async -> SignInAnswer
+    /// The code from the mail: `.password` for a new account or a new password, `.signedIn` for signing in.
+    func submit(code: String) async -> SignInAnswer
+    /// The password asked for: `.signedIn` when it is taken.
+    func submit(password: String) async -> SignInAnswer
+}
+
+/// What the sign-in service answered a step.
+enum SignInAnswer: Equatable, Sendable {
+    /// The account has the player already (`Account.adopt`).
+    case signedIn
+    case password
+    /// A code was sent, to the mail as the service shows it.
+    case code(sentTo: String)
+    case refused(SignInProblem)
+}
+
+/// Why a form did not go on: the service's answer, or a field left empty.
+enum SignInProblem: String, Equatable, Sendable, CaseIterable {
+    case mailMissing, passwordMissing, codeMissing
+    /// The mail or the password does not fit; which one is not told apart, so a stranger learns nothing of the accounts.
+    case wrongPassword
+    /// A new password the service's rule refuses.
+    case passwordRule
+    /// A code that is wrong or too old.
+    case wrongCode
+    case noAccount
+    case accountExists
+    case badMail
+    case offline
+    /// The service did not answer, failed, or does not take the app's own forms yet (the tenant's setting,
+    /// infra/azure/ipad.ps1): nothing the player typed is at fault.
+    case unavailable
+}

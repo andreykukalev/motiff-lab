@@ -120,7 +120,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaCloseButton`, `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name
   asked for: a new playlist, a selection saved, a recording's segment or mark; `initial`, `mayBeEmpty`).
 - `PolkaField.swift`: `PolkaSearchField` (the library's search and the intake's list of pieces) and `View.polkaField`,
-  a field's frame (`paper`, `control-border`, `ink` while typed in, at least 44 high).
+  a field's frame (`paper`, `control-border`, `ink` while typed in, `danger` when refused, at least 44 high).
 - `PolkaNotAdded.swift`: `PolkaNotAdded` (the files picked and those that made no piece: `Reason`, `File`; `reason`
   from a recording's failure or from the library's problem with a file, a PDF's password read here) and
   `PolkaNotAddedDialog` («Добавлены не все файлы», B-139; `words`: what happened and what to do, which the intake's

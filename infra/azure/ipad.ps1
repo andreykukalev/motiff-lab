@@ -6,8 +6,9 @@
 .DESCRIPTION
   The iPad app signs in with MSAL on the web app's registration 'Motiff Lab' in the sign-in tenant, so it gets the same
   scopes, consent and app roles (Pro, Tester). This adds the registration's iOS redirect msauth.com.andreykukalev.motifflab://auth
-  and turns public client flows on; the web app's redirects stay as they are. setup.ps1 does the same for a new tenant;
-  this script is for a tenant set up before the iPad app signed in, and needs no subscription.
+  and turns public client flows and native authentication on (the app's own forms for signing in, a new account and a new
+  password, version 2.0); the web app's redirects stay as they are. setup.ps1 does the same for a new tenant; this script
+  is for a tenant set up before, and needs no subscription.
 
 .EXAMPLE
   .\infra\azure\ipad.ps1

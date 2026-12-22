@@ -271,6 +271,10 @@ enum PolkaMeasure {
     static let settingsSections: CGFloat = 290
     /// canvas B-97: круг фото или инициалов 52
     static let profilePhoto: CGFloat = 52
+    /// canvas B-157…B-159: поля и кнопка формы входа 400 шириной
+    static let formWidth: CGFloat = 400
+    /// canvas B-157…B-159: поле формы входа 50 высотой
+    static let formField: CGFloat = 50
     /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata 16 слева от строки «не хватает»
     static let lackingSign: CGFloat = 16
     /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata слева через 7
