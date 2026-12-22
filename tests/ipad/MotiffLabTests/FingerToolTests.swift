@@ -70,7 +70,8 @@ final class FingerToolTests: XCTestCase {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         defer { _ = MusicCore.close(piece: piece.id) }
-        let roll = try XCTUnwrap(await PieceCore(piece: piece.id).roll(nil).value)
+        let answer = await PieceCore(piece: piece.id).roll(nil)
+        let roll = try XCTUnwrap(answer.value)
         let notes = FingerNotes(roll: roll)
         XCTAssertEqual(notes.notes.count, roll.ids.count)
         XCTAssertEqual(Set(notes.notes.map(\.id)), Set(roll.ids))
