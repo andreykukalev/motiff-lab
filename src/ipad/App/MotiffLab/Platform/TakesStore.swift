@@ -66,7 +66,9 @@ struct TakesStore: Sendable {
     /// Keeps a new take: the sound recorded at `file` moves into the piece's folder and the take joins the list. Nil
     /// when the sound could not be moved or the list written; the sound is then left nowhere here.
     func add(_ file: URL, to piece: String, place: Range<Int>, milliseconds: Int, recorded: Date = Date(), click: TakeClick? = nil) -> Take? {
-        let take = Take(id: UUID().uuidString, onset: place.lowerBound, end: place.upperBound, recorded: recorded,
+        // The list keeps a take's time in whole seconds (ISO 8601): the take given back is the one read later.
+        let second = Date(timeIntervalSince1970: recorded.timeIntervalSince1970.rounded(.down))
+        let take = Take(id: UUID().uuidString, onset: place.lowerBound, end: place.upperBound, recorded: second,
                         milliseconds: milliseconds, click: click)
         let target = sound(of: take, in: piece)
         do {
