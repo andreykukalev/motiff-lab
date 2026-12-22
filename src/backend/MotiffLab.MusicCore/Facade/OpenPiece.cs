@@ -30,7 +30,7 @@ internal sealed partial class OpenPiece
 {
     private OpenPiece(Project project, ImportedPiece piece, IReadOnlyList<Note> notes, Words words, IdSource ids)
     {
-        _project = project;
+        _project = project with { Phrases = project.Phrases.In(piece.End) };
         Piece = piece;
         Notes = notes;
         Words = words;
@@ -40,15 +40,17 @@ internal sealed partial class OpenPiece
 
     /// <summary>
     /// The project. The musician's phrases are its own (<see cref="Project.Phrases"/>), so whatever replaces it (an edit of
-    /// the phrases, a merge, work that followed other notes), setting it reads the structure over the phrases it has.
+    /// the phrases, a merge, work that followed other notes), setting it reads the structure over the phrases it has, as
+    /// they stand in this piece (<see cref="OwnPhrases.In"/>: a last phrase closed at the piece's end ends where it is now).
     /// </summary>
     public Project Project
     {
         get => _project;
         private set
         {
-            _project = value;
-            Structure = Structure.With(value.Phrases);
+            OwnPhrases phrases = value.Phrases.In(Piece.End);
+            _project = phrases.Equals(value.Phrases) ? value : value with { Phrases = phrases };
+            Structure = Structure.With(phrases);
         }
     }
 
@@ -222,8 +224,12 @@ internal sealed partial class OpenPiece
     private static FacadeException Damaged(ProjectFileException exception, Words words) =>
         new("import", exception.Text(words)) { Data = { ["reason"] = "damaged" } };
 
-    /// <summary>What the assistant's tools read of the piece (<see cref="AssistantRequest.Calls"/>, corrections.acceptDraft).</summary>
-    internal AssistantPiece Assistant => new(Piece, Notes, Project.Check ?? [], Words, Structure);
+    /// <summary>
+    /// What the assistant's tools read of the piece (<see cref="AssistantRequest.Calls"/>, corrections.acceptDraft): never
+    /// the musician's phrases, nor the form and the closes read over them. They go to the assistant only once the consent
+    /// names them, numbers and bars alone (decision record 0043, section 5; brief 4.14.6; Andrei's answer 4 of 22.12).
+    /// </summary>
+    internal AssistantPiece Assistant => new(Piece, Notes, Project.Check ?? [], Words);
 
     public void Summary(Utf8JsonWriter json)
     {

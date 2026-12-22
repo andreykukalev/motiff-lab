@@ -23,8 +23,8 @@ public class NearestFactsTests
         JsonElement russian = AssistantContext.OfPiece(s_russian);
         JsonElement english = AssistantContext.OfPiece(s_english);
 
-        Assert.Equal(["chords.section_2", "phrase.6", "new.24", "form.section_2"], Cited(russian, Words.Russian, "Какие аккорды в такте 30?"));
-        Assert.Equal(["chords.section_2", "phrase.6", "new.24", "form.section_2"], Cited(english, Words.English, "Which chords are in bar 30?"));
+        Assert.Equal(["chords.section_2", "new.24", "form.section_2", "key.1"], Cited(russian, Words.Russian, "Какие аккорды в такте 30?"));
+        Assert.Equal(["chords.section_2", "new.24", "form.section_2", "key.1"], Cited(english, Words.English, "Which chords are in bar 30?"));
         Assert.Equal(["density.32", "density.34", "density.33", "density.35"], Cited(russian, Words.Russian, "Почему такты 32–35 такие трудные?"));
     }
 

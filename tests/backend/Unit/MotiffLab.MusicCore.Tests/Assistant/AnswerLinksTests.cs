@@ -152,7 +152,7 @@ public class AnswerLinksTests
     }
 
     [Fact]
-    public void The_piece_digest_shows_a_key_a_section_and_a_phrase_by_their_names()
+    public void The_piece_digest_shows_a_key_and_a_section_by_their_names()
     {
         JsonElement items = AssistantContext.OfPiece(Open(FurElise(), words: Words.Russian)).GetProperty("digest").GetProperty("items");
 
@@ -160,7 +160,6 @@ public class AnswerLinksTests
         Assert.Equal("ля минор", key.GetProperty("shows").GetString());
         Assert.Equal((0, "minor"), (key.GetProperty("key").GetProperty("fifths").GetInt32(), key.GetProperty("key").GetProperty("mode").GetString()));
         Assert.StartsWith("часть ", items.EnumerateArray().First(item => item.GetProperty("kind").GetString() == "form").GetProperty("shows").GetString(), StringComparison.Ordinal);
-        Assert.Equal("фраза 1", items.EnumerateArray().First(item => item.GetProperty("kind").GetString() == "phrase").GetProperty("shows").GetString());
         Assert.False(items.EnumerateArray().First(item => item.GetProperty("kind").GetString() == "summary").TryGetProperty("shows", out _));
     }
 

@@ -63,6 +63,27 @@ public class OwnPhrasesFormatTests
             Node(written)["workspace"]!["phrases"]!.ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
     }
 
+    /// <summary>
+    /// Andrei's answer 2 of 22.12: the file tells a last phrase that runs to the piece's end ("toEnd": true) from a piece
+    /// unmarked after the last boundary (no "toEnd"), and each reads back as it was written.
+    /// </summary>
+    [Fact]
+    public void The_file_tells_a_phrase_to_the_end_of_the_piece_from_an_unmarked_rest()
+    {
+        OwnPhrases closed = OwnPhrases.Of(s_phrases.Ends, s_phrases.Cuts, s_phrases.Names, s_phrases.PartNames, s_phrases.Remembered, toEnd: true);
+
+        byte[] unmarked = ProjectFile.Write(Worked() with { Phrases = s_phrases });
+        byte[] toEnd = ProjectFile.Write(Worked() with { Phrases = closed });
+
+        Assert.Null(Node(unmarked)["workspace"]!["phrases"]!["toEnd"]);
+        Assert.True(Node(toEnd)["workspace"]!["phrases"]!["toEnd"]!.GetValue<bool>());
+        Assert.False(ProjectFile.Read(unmarked).Phrases.ToEnd);
+        Assert.Equal(closed, ProjectFile.Read(toEnd).Phrases);
+        Assert.NotEqual(s_phrases, ProjectFile.Read(toEnd).Phrases);
+        Assert.Equal(toEnd, ProjectFile.Write(ProjectFile.Read(toEnd)));
+        Assert.False(ProjectFile.Read(With("toEnd", "false")).Phrases.ToEnd);
+    }
+
     [Fact]
     public void A_piece_with_no_phrases_writes_the_four_empty_lists_and_no_place_or_copy()
     {
@@ -96,6 +117,9 @@ public class OwnPhrasesFormatTests
         Project read = ProjectFile.Read(Bytes(EarlierWith(Phrases)));
 
         Assert.Equal(OwnPhrases.Of([new Tick(1920), new Tick(3000)], [], [], [], null), read.Phrases);
+        // The earlier versions' last found phrase ran to the piece's end by itself: the musician never closed it, so after
+        // their last boundary the piece is unmarked.
+        Assert.False(read.Phrases.ToEnd);
         Assert.Equal([(1, 0L, 1920L), (2, 1920L, 3000L)], read.Phrases.Phrases.Select(static phrase => (phrase.Number, phrase.Span.Onset.Value, phrase.Span.End.Value)));
     }
 
@@ -183,6 +207,7 @@ public class OwnPhrasesFormatTests
     [InlineData("remembered", "-1")]
     [InlineData("remembered", "\"here\"")]
     [InlineData("before25", "[]")]
+    [InlineData("toEnd", "1")]
     public void Phrases_this_version_cannot_read_are_damage(string field, string value)
     {
         ProjectFileException refused = Assert.Throws<ProjectFileException>(() => ProjectFile.Read(With(field, value)));

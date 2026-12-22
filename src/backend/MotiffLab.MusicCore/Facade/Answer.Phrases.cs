@@ -16,10 +16,13 @@ internal static partial class Answer
     /// <summary>
     /// "phrases", each {number, name, parts} with its place (<see cref="PhrasePlace"/>), a part {index, letter, name} with
     /// its place; "remembered", the phrase or part the musician stopped at ({onset, end, phrase, part: its index or null}),
-    /// or null; "state", what the project keeps (<see cref="PhraseState"/>); and "sections", where each section of the form
-    /// starts: the section as Piece DNA writes it, with the phrase and the bar and beat it starts at.
+    /// or null; "unmarked", the rest of the piece after the last boundary ({onset, end, firstBar, lastBar}; the whole piece
+    /// while there are no phrases), which is no phrase: no number, a plain line in the strip, not in the phrase map and no
+    /// arrow goes into it (brief 4.3.11, 4.3.18), or null once the musician closed the last phrase at the piece's
+    /// <paramref name="end"/>; "state", what the project keeps (<see cref="PhraseState"/>); and "sections", where each
+    /// section of the form starts: the section as Piece DNA writes it, with the phrase and the bar and beat it starts at.
     /// </summary>
-    public static void Phrases(Utf8JsonWriter json, PieceStructure structure, Words words, MeterMap meter)
+    public static void Phrases(Utf8JsonWriter json, PieceStructure structure, Words words, MeterMap meter, Tick end)
     {
         HashSet<int> within = [.. structure.Phrases.Select(static phrase => phrase.Number)];
         OwnPhrase[] phrases = [.. structure.Own.Phrases.Where(phrase => within.Contains(phrase.Number))];
@@ -60,6 +63,21 @@ internal static partial class Answer
             json.WriteNull("remembered");
         }
 
+        Tick marked = phrases.Length > 0 ? phrases[^1].Span.End : Tick.Zero;
+        if (marked < end)
+        {
+            json.WriteStartObject("unmarked");
+            json.WriteNumber("onset", marked.Value);
+            json.WriteNumber("end", end.Value);
+            json.WriteNumber("firstBar", meter.BarAt(marked).Number);
+            json.WriteNumber("lastBar", meter.BarAt(new Tick(end.Value - 1)).Number);
+            json.WriteEndObject();
+        }
+        else
+        {
+            json.WriteNull("unmarked");
+        }
+
         PhraseState(json, "state", structure.Own);
         json.WriteStartArray("sections");
         foreach (DnaSection section in structure.Sections)
@@ -75,8 +93,9 @@ internal static partial class Answer
     }
 
     /// <summary>
-    /// What the project keeps of the phrases, as its file writes it: {ends, cuts, names, partNames, remembered}. An edit
-    /// answers the one before it as "previous", and phrases.edit "restore" takes one back (Undo, Redo).
+    /// What the project keeps of the phrases: {ends, cuts, names, partNames, remembered}. An edit answers the one before
+    /// it as "previous", and phrases.edit "restore" takes one back (Undo, Redo). The file's "toEnd" is not in it: on an
+    /// open piece the last phrase is closed exactly when the last of "ends" is the piece's end ("unmarked" is then null).
     /// </summary>
     public static void PhraseState(Utf8JsonWriter json, string name, OwnPhrases phrases)
     {
