@@ -187,6 +187,7 @@ public class ChordProgressionsTests
         var facade = new MusicCoreFacade();
         string path = Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml");
         JsonNode opened = JsonNode.Parse(facade.Open("FurElise.musicxml", File.ReadAllBytes(path), $$"""{"language":"{{language}}"}"""))!;
+        Facade.FacadePhrases.Mark(facade, opened["piece"]!.GetValue<int>(), Phrased.FurElise);
         return JsonNode.Parse(facade.Call(opened["piece"]!.GetValue<int>(), "dna", """{"ideas":"musical"}"""))!["harmony"]!.AsObject();
     }
 }

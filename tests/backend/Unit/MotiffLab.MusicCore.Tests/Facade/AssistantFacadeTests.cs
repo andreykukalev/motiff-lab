@@ -136,11 +136,12 @@ public class AssistantFacadeTests
     }
 
     [Fact]
-    public void The_contract_is_17()
+    public void The_contract_is_18()
     {
         // The assistant's calls came within 12; 13 is the merge calls removed (version 1.1, ADR 0034 section 8), 14 phrases.level,
         // 15 reference.explorer's chosen tempo renamed "chosenTempo" (version 1.4), 16 bookmark.structure removed (version 1.5),
-        // 17 the phrases answer's "level" and "levels" removed (version 1.6).
-        Assert.Equal(17, Json(MusicCoreFacade.Version()).GetProperty("contract").GetInt32());
+        // 17 the phrases answer's "level" and "levels" removed (version 1.6), 18 the musician's own phrases in place of the
+        // found ones (version 2.0, decision record 0043).
+        Assert.Equal(18, Json(MusicCoreFacade.Version()).GetProperty("contract").GetInt32());
     }
 }

@@ -1,5 +1,4 @@
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Export;
 using MotiffLab.MusicCore.Motifs;
@@ -118,20 +117,6 @@ public sealed record Observation(
     /// (<see cref="NotesProvenance.Assistant"/>) is kept with no change to the format; null for an idea made in the app.
     /// </summary>
     public NotesProvenance? Provenance { get; init; }
-
-    /// <summary>
-    /// The phrase the idea belongs to among <paramref name="phrases"/>, the phrases of one level (0018,
-    /// section 3; preparation item 4): the one its passage starts in; failing that, the one it overlaps
-    /// most; null when it overlaps none. So after the level changes an idea shows under the phrase that
-    /// contains its beginning, a merge keeps it and a split leaves it on the first part.
-    /// </summary>
-    public TickSpan? Home(IEnumerable<TickSpan> phrases) => PhraseMap.HomeOf(Phrase.Span, phrases);
-
-    /// <summary>
-    /// The phrase anchor the idea is attached to (0026 C1, #318), as <see cref="Project.Anchors"/> names it; null for an
-    /// idea of a file without anchors until something attaches it (<see cref="ProjectAnchors.Attached(Project, Observation, PhraseMap)"/>).
-    /// </summary>
-    public string? Anchor { get; init; }
 
     /// <summary>
     /// An observation from what the player kept. The name and note are trimmed, and a blank note

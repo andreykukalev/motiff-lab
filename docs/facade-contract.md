@@ -173,7 +173,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `performances` | piece | OpenFirst |
 | `phrases` | piece | Showing, OpenFirst |
 | `phrases.edit` | piece |  |
-| `phrases.reattach` | piece |  |
+| `phrases.neighbour` | piece | Showing |
 | `piece` | piece | Showing, OpenFirst |
 | `pieces.find` | piece |  |
 | `pieces.save` | piece |  |

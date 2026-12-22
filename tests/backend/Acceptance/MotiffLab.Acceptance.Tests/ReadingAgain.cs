@@ -120,7 +120,7 @@ public class ReadingAgain
         // 4/4 at 480 a quarter: bar 3 of the new reading starts at 3840. The title by its bar names the new one.
         JsonElement work = Player.Parse(player.Saves()).GetProperty("workspace");
         Assert.Equal([(3840, "Mine"), (3840, "bar 3")], work.GetProperty("bookmarks").GetProperty("items").EnumerateArray().Select(static bookmark => (bookmark.GetProperty("onset").GetInt64(), bookmark.GetProperty("title").GetString())));
-        Assert.Equal([3840], work.GetProperty("phrases").GetProperty("added").EnumerateArray().Select(static start => start.GetInt64()));
+        Assert.Equal([3840], work.GetProperty("phrases").GetProperty("ends").EnumerateArray().Select(static start => start.GetInt64()));
         JsonElement resume = Assert.Single(work.GetProperty("resumePoints").EnumerateArray());
         Assert.Equal((3840, 3840), (resume.GetProperty("at").GetInt64(), resume.GetProperty("passage").GetProperty("onset").GetInt64()));
     }

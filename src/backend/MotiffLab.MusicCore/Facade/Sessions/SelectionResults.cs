@@ -7,10 +7,10 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Facade.Sessions;
 
 /// <summary>
-/// What was understood about the selection (understand): what music-core read for it, the facts about the phrase or the
-/// sentence it is, and the Try chips each fact offers.
+/// What was understood about the selection (understand): what music-core read for it, the fact about the phrase of the
+/// musician's it is, and the Try chips each fact offers.
 /// </summary>
-internal sealed record SelectionUnderstanding(InvitationContext Context, IReadOnlyList<MotifFact> SentenceFacts)
+internal sealed record SelectionUnderstanding(InvitationContext Context, IReadOnlyList<MotifFact> PhraseFacts)
 {
     /// <summary>The Try chips <paramref name="fact"/> offers on the selection (0018, section 7).</summary>
     public IReadOnlyList<TryChip> Chips(MotifFact fact) => TryChips.Offer(fact.Id, Context);

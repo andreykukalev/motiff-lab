@@ -3,10 +3,12 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 
 using MotiffLab.MusicCore;
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.Api.Tests.CheckQuestions;
 
@@ -43,8 +45,14 @@ internal static class CheckQuestionSet
     public static AssistantPiece Piece(CheckQuestion question)
     {
         ImportedPiece piece = PieceImporter.Import("FurElise.musicxml", File.ReadAllBytes(Path.Combine(s_folder, "FurElise.musicxml"))).Piece!;
-        return new AssistantPiece(piece, piece.Notes, [], Words.For(question.Language));
+        Words words = Words.For(question.Language);
+        return new AssistantPiece(piece, piece.Notes, [], words, PieceStructure.Of(piece.Notes, piece.Meter, s_phrases, piece.End, KeySignature.InForce(piece.Keys, Tick.Zero), words));
     }
+
+    /// <summary>The 21 phrases a pianist sets in Für Elise (decision record 0043: nothing finds any), each by the tick it ends at.</summary>
+    private static readonly OwnPhrases s_phrases = OwnPhrases.Of(
+        new long[] { 2880, 5760, 10560, 13440, 16560, 22320, 25200, 27840, 30720, 33120, 37920, 40800, 43200, 48960, 55440, 59760, 62400, 64800, 69600, 72480, 75600 }.Select(static end => new Tick(end)),
+        [], [], [], null);
 
     /// <summary>The question's context: the selected bars' digest and notes, or the piece's digest.</summary>
     public static JsonElement Context(AssistantPiece piece, CheckQuestion question) =>

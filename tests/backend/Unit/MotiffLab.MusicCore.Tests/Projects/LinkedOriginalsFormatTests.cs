@@ -16,8 +16,8 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class LinkedOriginalsFormatTests
 {
-    private const string LinkedGolden = "v24-linked-pdf.motiff.json";
-    private const string FolderGolden = "v24-folder-notes.motiff.json";
+    private const string LinkedGolden = "v25-linked-pdf.motiff.json";
+    private const string FolderGolden = "v25-folder-notes.motiff.json";
 
     private static readonly DateTimeOffset s_now = new(2026, 11, 12, 18, 0, 0, TimeSpan.Zero);
 
@@ -57,7 +57,7 @@ public class LinkedOriginalsFormatTests
     [InlineData(FolderGolden)]
     public void The_files_written_are_the_goldens_and_what_the_files_of_version_0_5_become(string golden)
     {
-        GoldenFiles.AssertIs(golden, ProjectFile.Write(golden == LinkedGolden ? Linked() : FromFolder()), [golden.Replace("v24-", "v15-", StringComparison.Ordinal), golden.Replace("v24-", "v16-", StringComparison.Ordinal), golden.Replace("v24-", "v17-", StringComparison.Ordinal), golden.Replace("v24-", "v18-", StringComparison.Ordinal), golden.Replace("v24-", "v19-", StringComparison.Ordinal), golden.Replace("v24-", "v20-", StringComparison.Ordinal), golden.Replace("v24-", "v21-", StringComparison.Ordinal), golden.Replace("v24-", "v22-", StringComparison.Ordinal), golden.Replace("v24-", "v23-", StringComparison.Ordinal)]);
+        GoldenFiles.AssertIs(golden, ProjectFile.Write(golden == LinkedGolden ? Linked() : FromFolder()), [golden.Replace("v25-", "v15-", StringComparison.Ordinal), golden.Replace("v25-", "v16-", StringComparison.Ordinal), golden.Replace("v25-", "v17-", StringComparison.Ordinal), golden.Replace("v25-", "v18-", StringComparison.Ordinal), golden.Replace("v25-", "v19-", StringComparison.Ordinal), golden.Replace("v25-", "v20-", StringComparison.Ordinal), golden.Replace("v25-", "v21-", StringComparison.Ordinal), golden.Replace("v25-", "v22-", StringComparison.Ordinal), golden.Replace("v25-", "v23-", StringComparison.Ordinal), golden.Replace("v25-", "v24-", StringComparison.Ordinal)]);
     }
 
     [Fact]

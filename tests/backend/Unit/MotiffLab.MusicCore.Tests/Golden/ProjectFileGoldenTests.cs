@@ -49,8 +49,11 @@ public partial class ProjectFileGoldenTests
     /// <summary>What versions 1.18 and 1.19 made of <see cref="Worked15"/>, in version 23: an input since version 24, never rewritten.</summary>
     private const string Worked23 = "v23-worked.motiff.json";
 
-    /// <summary>What today's writer makes of <see cref="Worked15"/> to <see cref="Worked23"/>, in version 24.</summary>
-    private const string Worked = "v24-worked.motiff.json";
+    /// <summary>What versions 1.20 and 1.21 made of <see cref="Worked15"/>, in version 24: an input since version 25, never rewritten.</summary>
+    private const string Worked24 = "v24-worked.motiff.json";
+
+    /// <summary>What today's writer makes of <see cref="Worked15"/> to <see cref="Worked24"/>, in version 25.</summary>
+    private const string Worked = "v25-worked.motiff.json";
 
     /// <summary>The future file made while version 15 was today's: the version 15 file with version 16.</summary>
     private const string Future15 = "v16-future.motiff.json";
@@ -195,22 +198,32 @@ public partial class ProjectFileGoldenTests
     }
 
     /// <summary>
-    /// An earlier file of the layers as this version writes it: version 24, "minReader" and, from a file before 18, without
-    /// the piece's phrase level "phrases.granularity" (the phrases spec).
+    /// An earlier file of the layers as this version writes it: version 25, "minReader", without the piece's phrase level
+    /// "phrases.granularity" (gone in version 18) and with the phrases of version 25, none where the musician had changed
+    /// no boundary (decision record 0043).
     /// </summary>
     private static JsonObject AsThisVersion(JsonObject file)
     {
         bool earlier = file["version"]!.GetValue<int>() < ProjectFile.Version;
         file["version"] = ProjectFile.Version;
         file["minReader"] = ProjectFile.MinReader;
-        return earlier ? WithoutGranularity(file, "workspace") : file;
+        return earlier ? WithoutPhrasing(file, "workspace") : file;
     }
 
-    /// <summary>The file without "phrases.granularity" in the settings at <paramref name="work"/> ("" for a file before version 16).</summary>
-    private static JsonObject WithoutGranularity(JsonObject file, string work)
+    /// <summary>
+    /// The file without "phrases.granularity" in the settings at <paramref name="work"/> ("" for a file before version 16,
+    /// compared laid out as its version, phrases and all) and, in the layers, with its phrases, where no boundary was
+    /// changed, as version 25 writes them.
+    /// </summary>
+    private static JsonObject WithoutPhrasing(JsonObject file, string work)
     {
-        JsonNode parent = work.Length == 0 ? file : file[work]!;
+        JsonObject parent = (work.Length == 0 ? file : file[work]!).AsObject();
         _ = parent["settings"]?.AsObject().Remove("phrases.granularity");
+        if (work.Length > 0 && parent.ContainsKey("phrases"))
+        {
+            parent["phrases"] = JsonNode.Parse(Projects.GoldenFiles.NoPhrases);
+        }
+
         return file;
     }
 
@@ -249,7 +262,7 @@ public partial class ProjectFileGoldenTests
         after.Remove("performances");
         after.Remove("originals");
         after.Remove("minReader");
-        Assert.True(JsonNode.DeepEquals(WithoutGranularity(before, ""), after), "a version 12 file written again keeps every field it had but the phrase level, gone in version 18");
+        Assert.True(JsonNode.DeepEquals(WithoutPhrasing(before, ""), after), "a version 12 file written again keeps every field it had but the phrase level, gone in version 18");
         Assert.Equal(written, ProjectFile.Write(ProjectFile.Read(written)));
         Assert.NotEmpty(opened.Notes);
         Assert.All(opened.Notes, note => Assert.Equal(Provenance.Detected, note.Attribution.Provenance));
@@ -305,14 +318,15 @@ public partial class ProjectFileGoldenTests
         Assert.Equal(ProjectFile.Read(earlier).Originals.Select(original => original.Id), flat["originals"]!.AsArray().Select(original => original!["id"]!.GetValue<string>()));
         flat.Remove("originals");
         flat.Remove("minReader");
-        Assert.True(JsonNode.DeepEquals(WithoutGranularity(Node(earlier), ""), flat), "the file of this version laid out at the top level is the version 15 file, without the phrase level gone in version 18");
+        Assert.True(JsonNode.DeepEquals(WithoutPhrasing(Node(earlier), ""), flat), "the file of this version laid out at the top level is the version 15 file, without the phrase level gone in version 18");
         Assert.Equal(Node(earlier).Select(field => field.Key), flat.Select(field => field.Key));
     }
 
     /// <summary>
-    /// Versions 17 to 24 keep the layout of version 16: the version 16 to 23 files read and are written as the version 24
-    /// file, which is each with the version raised, "minReader" and without the piece's phrase level (version 18); a file
-    /// before 19 has no «Ноты крупнее» step and one before 22 no path memory, and the file written has neither.
+    /// Versions 17 to 25 keep the layout of version 16: the version 16 to 24 files read and are written as the version 25
+    /// file, which is each with the version raised, "minReader", without the piece's phrase level (version 18) and with the
+    /// musician's own phrases in place of the found ones' boundaries (version 25); a file before 19 has no «Ноты крупнее»
+    /// step and one before 22 no path memory, and the file written has neither.
     /// </summary>
     [Theory]
     [InlineData(Worked16, 16)]
@@ -323,7 +337,8 @@ public partial class ProjectFileGoldenTests
     [InlineData(Worked21, 21)]
     [InlineData(Worked22, 22)]
     [InlineData(Worked23, 23)]
-    public void The_version_16_to_23_files_read_and_are_written_as_the_version_24_file_with_only_the_version_and_the_phrase_level_changed(string golden, int version)
+    [InlineData(Worked24, 24)]
+    public void The_version_16_to_24_files_read_and_are_written_as_the_version_25_file_with_only_the_version_and_the_phrasing_changed(string golden, int version)
     {
         byte[] earlier = File(golden);
 
@@ -331,13 +346,13 @@ public partial class ProjectFileGoldenTests
 
         AssertWritten(written, Worked);
         Assert.Equal(version, Node(earlier)["version"]!.GetValue<int>());
-        Assert.True(JsonNode.DeepEquals(AsThisVersion(Node(earlier)), Node(written)), "the version 24 file is the earlier file with version 24, minReader and no phrase level");
+        Assert.True(JsonNode.DeepEquals(AsThisVersion(Node(earlier)), Node(written)), "the version 25 file is the earlier file with version 25, minReader, no phrase level and the phrases of version 25");
         Assert.Equal(0, ProjectFile.Read(earlier).LargerNotes);
         Assert.Empty(ProjectFile.Read(earlier).PathPlaces);
     }
 
     [Fact]
-    public void The_version_24_file_reads_opens_and_is_written_back_unchanged()
+    public void The_version_25_file_reads_opens_and_is_written_back_unchanged()
     {
         byte[] golden = File(Worked);
 
@@ -360,7 +375,7 @@ public partial class ProjectFileGoldenTests
 
     [Theory]
     [MemberData(nameof(EnumValues))]
-    public void The_version_24_file_holds_a_known_value_of_each_enum_type_where_the_future_file_changes_it(string type, string path)
+    public void The_version_25_file_holds_a_known_value_of_each_enum_type_where_the_future_file_changes_it(string type, string path)
     {
         Type found = Assert.Single(typeof(ProjectFile).Assembly.GetTypes(), candidate => candidate.IsEnum && candidate.Name == type);
         string value = Parent(Node(File(Worked)), path, out string last)[last]!.GetValue<string>();
@@ -454,7 +469,7 @@ public partial class ProjectFileGoldenTests
         UnknownEntity kept = Assert.Single(AllUnknown(project), entity => entity.Enum is not null);
         Assert.Equal((list, index, type), (kept.List, kept.Index, kept.Enum));
         Assert.True(JsonNode.DeepEquals(At(file, entityPath), JsonNode.Parse(kept.Json)), "the unknown entity is kept as the file held it");
-        Assert.True(JsonNode.DeepEquals(AsThisVersion(file), written), "the file written back is the version 16 file read, with version 24");
+        Assert.True(JsonNode.DeepEquals(AsThisVersion(file), written), "the file written back is the version 16 file read, with version 25");
     }
 
     /// <summary>
@@ -526,7 +541,7 @@ public partial class ProjectFileGoldenTests
     /// (#315 criterion 1): an unknown field at the top level, in the workspace, in a Notes, an original, a provenance, a
     /// motif, a variation, an idea, a resume point, a bookmark category or a bookmark is kept and written back after the known ones.
     /// A version 15 file's unknown field is lost as before, since no build that wrote one knew a field this one does not.
-    /// Version 16 to 23 files keep them as a version 24 one does, written back with version 24.
+    /// Version 16 to 24 files keep them as a version 25 one does, written back with version 25.
     /// </summary>
     [Theory]
     [InlineData(Worked16)]
@@ -537,6 +552,7 @@ public partial class ProjectFileGoldenTests
     [InlineData(Worked21)]
     [InlineData(Worked22)]
     [InlineData(Worked23)]
+    [InlineData(Worked24)]
     [InlineData(Worked)]
     public void An_unknown_field_in_a_file_of_the_layers_is_kept_where_the_layers_keep_them(string golden)
     {

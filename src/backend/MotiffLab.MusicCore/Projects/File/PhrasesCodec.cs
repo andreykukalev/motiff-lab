@@ -1,0 +1,96 @@
+using System.Text.Json;
+
+using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Time;
+
+using static MotiffLab.MusicCore.Projects.File.JsonRead;
+
+namespace MotiffLab.MusicCore.Projects.File;
+
+/// <summary>
+/// "phrases" of the workspace since version 25 (decision record 0043): the musician's own phrases and their parts,
+/// {ends, cuts, names, partNames}, each boundary a tick after the piece's start in time order and each name {at, name} by
+/// the tick its phrase or part starts at; "remembered", the tick the phrase or part the musician stopped at starts at,
+/// while there is one; and "before25", the phrasing of an earlier file kept for a way back
+/// (<see cref="Legacy.PhrasesBefore25"/>), while the piece had any. A boundary or a name that no phrase holds, as a merge
+/// of two copies can leave, is kept as it is and read as nothing (<see cref="OwnPhrases"/>).
+/// </summary>
+internal static class PhrasesCodec
+{
+    private const string What = "phrases";
+
+    internal static void WritePhrases(Utf8JsonWriter json, Project project)
+    {
+        OwnPhrases phrases = project.Phrases;
+        json.WriteStartObject("phrases");
+        JsonWrite.Numbers(json, "ends", phrases.Ends.Select(static tick => tick.Value));
+        JsonWrite.Numbers(json, "cuts", phrases.Cuts.Select(static tick => tick.Value));
+        WriteNames(json, "names", phrases.Names);
+        WriteNames(json, "partNames", phrases.PartNames);
+        if (phrases.Remembered is { } remembered)
+        {
+            json.WriteNumber("remembered", remembered.Value);
+        }
+
+        if (project.PhrasesBefore25 is { } before)
+        {
+            json.WritePropertyName("before25");
+            using var copy = JsonDocument.Parse(before);
+            copy.RootElement.WriteTo(json);
+        }
+
+        json.WriteEndObject();
+    }
+
+    private static void WriteNames(Utf8JsonWriter json, string list, IReadOnlyList<PhraseName> names)
+    {
+        json.WriteStartArray(list);
+        foreach (PhraseName name in names)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("at", name.At.Value);
+            json.WriteString("name", name.Name);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+    }
+
+    /// <summary>
+    /// The project with the phrases <paramref name="work"/> holds: its own of version 25; of an earlier version, the
+    /// boundaries the musician set, the found ones gone, with what the file held kept beside them
+    /// (<see cref="Legacy.PhrasesBefore25.Migrated"/>).
+    /// </summary>
+    internal static Project WithPhrasesIn(this Project project, JsonElement work, int version)
+    {
+        if (version < 25)
+        {
+            return Legacy.PhrasesBefore25.Migrated(project, work, version);
+        }
+
+        JsonElement phrases = Property(work, "phrases", JsonValueKind.Object);
+        Tick? remembered = phrases.TryGetProperty("remembered", out _) ? At(Long(phrases, "remembered"), 0) : null;
+        return project with
+        {
+            Phrases = OwnPhrases.Of(Ticks(phrases, "ends"), Ticks(phrases, "cuts"), Names(phrases, "names"), Names(phrases, "partNames"), remembered),
+            PhrasesBefore25 = phrases.TryGetProperty("before25", out JsonElement before) ? Expected(before, What).GetRawText() : null,
+        };
+    }
+
+    /// <summary>Boundaries after the piece's start, each once; any order, as a merge leaves them.</summary>
+    private static Tick[] Ticks(JsonElement phrases, string name)
+    {
+        Tick[] ticks = [.. Elements(Property(phrases, name, JsonValueKind.Array), What)
+            .Select(static tick => tick.ValueKind == JsonValueKind.Number && tick.TryGetInt64(out long value) ? At(value, 1) : throw Damaged(What))];
+        return ticks.Distinct().Count() == ticks.Length ? ticks : throw Damaged(What);
+    }
+
+    private static PhraseName[] Names(JsonElement phrases, string list)
+    {
+        PhraseName[] names = [.. Elements(Property(phrases, list, JsonValueKind.Array), What)
+            .Select(static name => new PhraseName(At(Long(Expected(name, What), "at"), 0), Text(name, "name")))];
+        return names.DistinctBy(static name => name.At).Count() == names.Length ? names : throw Damaged(What);
+    }
+
+    private static Tick At(long value, long least) => value >= least ? new Tick(value) : throw Damaged(What);
+}

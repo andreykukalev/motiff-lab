@@ -44,8 +44,7 @@ public partial class ProjectIdTests
         OpenedId(facade, fileName, Fixture(fileName), request);
         Call(facade, "select", """{"bars": {"first": 1, "last": 2}}""");
         Call(facade, "try", """{"chip": "v1.halfTime"}""");
-        JsonElement firstPhrase = Call(facade, "phrases").GetProperty("units")[0];
-        Call(facade, "phrases.edit", $$$"""{"joinWithNext": {{{firstPhrase.GetProperty("number").GetInt32()}}}}""");
+        Call(facade, "phrases.edit", """{"start": 3840}""");
         return Encoding.UTF8.GetBytes(facade.Call(1, "project.save", $$"""{"now": "{{now}}"}"""));
     }
 
@@ -202,8 +201,8 @@ public partial class ProjectIdTests
     {
         byte[] file = Worked(FurElise, $$"""{"id": "{{id}}", "now": "2026-11-01T10:00:00Z"}""", "2026-11-01T11:00:00Z");
         JsonElement root = Json(Encoding.UTF8.GetString(file));
-        Assert.Equal(24, ProjectFile.Version);
-        Assert.Equal(24, root.GetProperty("version").GetInt32());
+        Assert.Equal(25, ProjectFile.Version);
+        Assert.Equal(25, root.GetProperty("version").GetInt32());
         Assert.Equal(id, root.GetProperty("id").GetString());
 
         var facade = new MusicCoreFacade();

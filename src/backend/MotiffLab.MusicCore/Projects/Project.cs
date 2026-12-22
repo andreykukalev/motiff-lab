@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Scan;
@@ -58,24 +57,15 @@ public sealed partial record Project(
     /// <summary>The player's corrections of the imported notes, oldest first (S1-I7).</summary>
     public NoteEditLog Edits { get; init; } = NoteEditLog.Empty;
 
-    /// <summary>The player's changes to the suggested phrase boundaries (S1-I5): boundaries they set and ones they took away.</summary>
-    public PhraseEdits Phrases { get; init; } = PhraseEdits.None;
+    /// <summary>The musician's own phrases and their parts (decision record 0043): the only phrases the piece has; none are found for them.</summary>
+    public OwnPhrases Phrases { get; init; } = OwnPhrases.None;
 
-    /// <summary>The player's changes at the Short level (decision record 0018, section 3): cuts inside phrases they set and suggested ones they took away.</summary>
-    public PhraseEdits ShortPhrases { get; init; } = PhraseEdits.None;
-
-    /// <summary>The player's changes at the Sentence level: phrase boundaries where a sentence must end, and ones the grouping must run on across.</summary>
-    public PhraseEdits Sentences { get; init; } = PhraseEdits.None;
-
-    /// <summary>The edits at all three levels, as <see cref="PhraseLevels"/> takes them.</summary>
-    public LevelEdits PhraseLevels => new(ShortPhrases, Phrases, Sentences);
-
-    /// <summary>The project with the edits of all three levels.</summary>
-    public Project WithPhraseLevels(LevelEdits edits)
-    {
-        ArgumentNullException.ThrowIfNull(edits);
-        return this with { ShortPhrases = edits.Short, Phrases = edits.Phrase, Sentences = edits.Sentence };
-    }
+    /// <summary>
+    /// The phrasing a file before version 25 held, as JSON, kept for a way back (decision record 0043): its "phrases" as
+    /// they were (the boundaries set and taken away at each level, the anchors) and the anchor each idea and resume point
+    /// named. Never read by the app; null for a piece that had none.
+    /// </summary>
+    public string? PhrasesBefore25 { get; init; }
 
     /// <summary>Set when the source was read from a photo or PDF by sheet music recognition (0011); null for a file the player imported.</summary>
     public ScanOrigin? Scan { get; init; }

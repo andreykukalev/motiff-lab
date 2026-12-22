@@ -14,15 +14,7 @@ public class TranscriptionCheckTests
     private const long Quarter = 480;
     private const long Bar = 4 * Quarter;
 
-    private static Note Note(string id, int pitch, long onset, long duration = Quarter) => new()
-    {
-        Id = id,
-        Pitch = new Pitch(pitch),
-        Span = new TickSpan(new Tick(onset), duration),
-        Velocity = 80,
-        Track = 0,
-        Attribution = Attribution.Imported,
-    };
+    private static Note Note(string id, int pitch, long onset, long duration = Quarter) => ImportedNote.Of(id, pitch, onset, duration);
 
     /// <summary>The engine's MIDI for the notes, at 120 BPM in 4/4 as an engine writes it, and the piece as opened (no bars worked out).</summary>
     private static (byte[] Midi, ImportedPiece Piece) Heard(IEnumerable<Note> notes)

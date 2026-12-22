@@ -1,5 +1,4 @@
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Pieces;
@@ -40,12 +39,12 @@ public class MusicalIdeasTests
     [Fact]
     public void The_theme_of_a_rondo_names_the_refrain_it_opens_once_with_how_many_times()
     {
-        (Note[] notes, PhraseLevels levels) = FormAnalyzerTests.Rondo();
-        var structure = PieceStructure.Of(notes, MeterMap.Default, levels);
+        (Note[] notes, OwnPhrases phrases, Tick end) = FormAnalyzerTests.Rondo();
+        var structure = PieceStructure.Of(notes, MeterMap.Default, phrases, end);
         Assert.Equal(["A", "B", "A", "C", "A", "D", "A"], structure.Sections.Select(section => section.Label));
 
         DnaIdea english = MusicalIdeas.Find(notes, MeterMap.Default, structure, [], Words.English)[0];
-        DnaIdea russian = MusicalIdeas.Find(notes, MeterMap.Default, PieceStructure.Of(notes, MeterMap.Default, levels, Words.Russian), [], Words.Russian)[0];
+        DnaIdea russian = MusicalIdeas.Find(notes, MeterMap.Default, PieceStructure.Of(notes, MeterMap.Default, phrases, end, null, Words.Russian), [], Words.Russian)[0];
 
         Assert.Equal(IdeaKind.Theme, english.Kind);
         Assert.EndsWith(" Its opening comes back 3 times and opens A 3 times.", english.Summary);
@@ -106,18 +105,18 @@ public class MusicalIdeasTests
     }
 
     [Fact]
-    public void Promenade_gives_a_denser_contrast_and_a_motif_heard_higher()
+    public void Promenade_gives_a_denser_contrast_and_a_motif_heard_lower()
     {
+        // Over the two-bar phrases a musician sets in it (decision record 0043): the answer in chords is the contrast.
         PieceDna dna = Dna(Promenade());
 
-        Assert.Equal([IdeaKind.Theme, IdeaKind.Contrast, IdeaKind.Motif, IdeaKind.Peak], dna.Ideas.Select(idea => idea.Kind));
-        Assert.Equal("The piece's first phrase, ending on a full close.", dna.Ideas[0].Summary);
-        Assert.Equal("Section B begins here, with material not heard in A: denser (3.3 notes a beat against 1).", dna.Ideas[1].Summary);
+        Assert.Equal([IdeaKind.Theme, IdeaKind.Contrast, IdeaKind.Motif], dna.Ideas.Select(idea => idea.Kind));
+        Assert.Equal("The piece's first phrase, ending on a half close.", dna.Ideas[0].Summary);
+        Assert.Equal("Section B begins here, with material not heard in A: denser (5.2 notes a beat against 1).", dna.Ideas[1].Summary);
         DnaIdea motif = dna.Ideas[2];
-        Assert.Equal("Motif · bar 7", motif.Title);
-        Assert.Equal("Heard 3 times: 1 exactly and 2 higher.", motif.Summary);
-        Assert.Equal(2, motif.Occurrences.Count(place => place.Kind == OccurrenceKind.Transposed));
-        Assert.StartsWith("Holds the highest note of the piece, in bar 13, 14 semitones above", dna.Ideas[3].Summary);
+        Assert.Equal("Motif · bar 13", motif.Title);
+        Assert.Equal("Heard twice: 1 exactly and 1 lower. Opens D′.", motif.Summary);
+        Assert.Equal(1, motif.Occurrences.Count(place => place.Kind == OccurrenceKind.Transposed));
     }
 
     [Fact]
@@ -130,7 +129,7 @@ public class MusicalIdeasTests
         (int, long)[] close = [(67, 2), (65, 2), (64, 4)];
         Note[] notes = Notes([.. opening, .. sequence, .. close]);
         Tick end = new(notes.Max(note => note.Span.End.Value));
-        PieceStructure structure = PieceStructure.Of(notes, MeterMap.Default, PhraseLevels.Suggest(notes, MeterMap.Default, PhraseMarks.None, end, null));
+        PieceStructure structure = PieceStructure.Of(notes, MeterMap.Default, Phrased.Own(end.Value), end);
 
         PieceDna dna = PieceDna.Build(notes, MeterMap.Default, [], end, null, null, default, structure, musicalIdeas: true);
 

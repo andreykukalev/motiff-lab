@@ -39,6 +39,13 @@ public static class ProjectFile
     public const string FormatName = "motiff-lab-project";
 
     /// <summary>
+    /// 25 (version 2.0, decision record 0043) keeps the musician's own phrases and their parts in "workspace"."phrases"
+    /// ({ends, cuts, names, partNames}, "remembered") in place of the changes to the phrases the app found, which are gone
+    /// with the phrase anchors ("anchors" there, "anchor" on an idea and a resume point); a file of 24 or earlier is
+    /// converted on reading (the boundaries the musician set or moved become their phrases, the found ones go) and what it
+    /// held is kept in "before25" for a way back (<c>Projects.File.Legacy.PhrasesBefore25</c>). "phrases" has another shape,
+    /// which an earlier build would refuse as damage or write back wrongly, so "minReader" is 25: a build of 1.6 to 1.19
+    /// refuses a file of 25 rather than open it;
     /// 24 (version 2.0 stage 2, decision record 0042) keeps what the musician made on a recording, in its original's entry:
     /// "segments" (the saved segments and the marks at a point, one list) and "sound" (speed, pause between laps, semitones,
     /// cents); a file of 23 or earlier has neither, and a build of 1.6 to 1.19 opens a file of 24 read-only ("minReader"
@@ -99,14 +106,18 @@ public static class ProjectFile
     /// change the whole selection, versions 1 and 2 have no corrections, and version 1 holds one
     /// step per variation.
     /// </summary>
-    public const int Version = 24;
+    public const int Version = 25;
 
     /// <summary>
     /// The oldest build version that reads a file this build writes (0026 S6, "minReader"): the first with the tolerant reader
     /// that opens a later version read-only. A later build writes a larger one when its file changes what an older reader
-    /// would show or save; a build below a file's "minReader" refuses it.
+    /// would show or save; a build below a file's "minReader" refuses it. 25 since the musician's own phrases took the place
+    /// of the found ones in "phrases" (decision record 0043); it was 18 from version 18 to 24.
     /// </summary>
-    public const int MinReader = 18;
+    public const int MinReader = 25;
+
+    /// <summary>The first version whose files carry "minReader" (#315).</summary>
+    private const int FirstWithMinReader = 18;
 
     /// <summary>The first version laid out in the three layers of decision record 0030; every later one keeps the layout.</summary>
     private const int LayersVersion = 16;
@@ -219,7 +230,7 @@ public static class ProjectFile
             }
 
             // Every file of version 18 or later carries "minReader" (#315); one above this build's was refused above as newer.
-            if (version >= MinReader && minReader is not (>= 1 and <= Version))
+            if (version >= FirstWithMinReader && minReader is not (>= 1 and <= Version))
             {
                 throw Damaged("minReader");
             }

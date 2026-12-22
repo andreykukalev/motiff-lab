@@ -22,6 +22,14 @@ public class MusicCoreFacadeTests
     private static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement;
 
     /// <summary>Für Elise open as piece 1, in English unless asked otherwise.</summary>
+    /// <summary>The opening of Für Elise in the two phrases a musician set in it (decision record 0043: nothing finds any).</summary>
+    private static (MusicCoreFacade Facade, JsonElement Opened) OpenInPhrases(string? request = null)
+    {
+        (MusicCoreFacade facade, JsonElement opened) = Open(request);
+        FacadePhrases.Mark(facade, 1, Analysis.Phrased.FurEliseOpening);
+        return (facade, opened);
+    }
+
     private static (MusicCoreFacade Facade, JsonElement Opened) Open(string? request = null)
     {
         var facade = new MusicCoreFacade();
@@ -178,7 +186,7 @@ public class MusicCoreFacadeTests
     {
         JsonElement version = Json(new MusicCoreFacade().Call(0, "version"));
 
-        Assert.Equal(17, MusicCoreFacade.Contract);
+        Assert.Equal(18, MusicCoreFacade.Contract);
         Assert.Equal(MusicCoreFacade.Contract, version.GetProperty("contract").GetInt32());
         Assert.Equal(ProjectFile.Version, version.GetProperty("projectFile").GetInt32());
         Assert.Contains(".NET", version.GetProperty("runtime").GetString());
@@ -292,82 +300,23 @@ public class MusicCoreFacadeTests
     }
 
     [Fact]
-    public void PhrasesNameTheLevelsAndCanBeEdited()
+    public void APieceOpensWithNoPhrasesAndNothingFindsAny()
     {
+        // Decision record 0043: the phrases are the musician's own; with none the map has no form, no closes and no ideas.
         (MusicCoreFacade facade, _) = Open();
 
         JsonElement phrases = Call(facade, "phrases");
-
-        // Contract 17: the answer no longer names the level shown nor lists the levels; its units are the phrases.
-        Assert.False(phrases.TryGetProperty("level", out _));
-        Assert.False(phrases.TryGetProperty("levels", out _));
-        JsonElement[] found = [.. phrases.GetProperty("units").EnumerateArray()];
-        Assert.True(found.Length > 1);
-        Assert.All(found, unit => Assert.Equal("phrase", unit.GetProperty("level").GetString()));
-        Assert.Equal("phrase", found[0].GetProperty("name").GetString());
-        foreach (string field in new[] { "number", "firstBar", "lastBar", "onset", "end", "selectable", "long", "parent", "start" })
-        {
-            Assert.True(found[0].TryGetProperty(field, out _), field);
-        }
-
-        Assert.Equal("the start of the piece", found[0].GetProperty("start").GetProperty("description").GetString());
-        Assert.Equal(1, found[0].GetProperty("parent").GetInt32());
-
-        JsonElement joined = Call(facade, "phrases.edit", $$$"""{"joinWithNext": {{{found[0].GetProperty("number").GetInt32()}}}}""");
-        Assert.Equal(found.Length - 1, joined.GetProperty("units").GetArrayLength());
-        Assert.NotEmpty(joined.GetProperty("edits").GetProperty("phrase").GetProperty("removed").EnumerateArray());
-
-        JsonElement reset = Call(facade, "phrases.edit", """{"reset": true}""");
-        Assert.Equal(found.Length, reset.GetProperty("units").GetArrayLength());
-        Assert.Equal("badRequest", Error(facade, 1, "phrases.edit", """{"level": "period", "reset": true}"""));
-    }
-
-    [Fact]
-    public void ALevelAskedForIsNotShownAndAPieceOpensInPhrases()
-    {
-        (MusicCoreFacade facade, _) = Open();
-        JsonElement shorts = Call(facade, "phrases", """{"level": "short"}""");
-        JsonElement sentences = Call(facade, "phrases", """{"level": "sentence"}""");
-        int phrases = Call(facade, "phrases").GetProperty("units").GetArrayLength();
-        Assert.True(shorts.GetProperty("units").GetArrayLength() >= phrases);
-        Assert.True(sentences.GetProperty("units").GetArrayLength() <= phrases);
-        Assert.All(shorts.GetProperty("units").EnumerateArray(), unit => Assert.Equal("short", unit.GetProperty("level").GetString()));
-        // Asking for a level does not change the one shown, and no call shows another (contract 14).
-        Assert.All(Call(facade, "phrases").GetProperty("units").EnumerateArray(), unit => Assert.Equal("phrase", unit.GetProperty("level").GetString()));
+        Assert.Empty(phrases.GetProperty("phrases").EnumerateArray());
+        Assert.Empty(phrases.GetProperty("sections").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, phrases.GetProperty("remembered").ValueKind);
+        JsonElement dna = Call(facade, "dna");
+        Assert.Empty(dna.GetProperty("form").GetProperty("sections").EnumerateArray());
+        Assert.Empty(dna.GetProperty("ideas").GetProperty("items").EnumerateArray());
         Assert.Equal("unknownCall", Error(facade, 1, "phrases.level", """{"level": "sentence"}"""));
+        Assert.Equal("unknownCall", Error(facade, 1, "phrases.reattach", "{}"));
 
-        // The level once remembered is no setting any more (version 18): a piece always opens in phrases.
-        Assert.Equal("badRequest", Error(facade, 1, "settings.override", """{"id": "phrases.granularity", "value": "sentences"}"""));
         string saved = facade.Call(1, "project.save", """{"now": "2026-11-01T12:00:00Z"}""");
-        Assert.DoesNotContain("phrases.granularity", saved, StringComparison.Ordinal);
-        var again = new MusicCoreFacade();
-        again.Open("fur-elise" + ProjectFile.Extension, System.Text.Encoding.UTF8.GetBytes(saved));
-        Assert.All(Call(again, "phrases").GetProperty("units").EnumerateArray(), unit => Assert.Equal("phrase", unit.GetProperty("level").GetString()));
-        Assert.Equal(saved, again.Call(1, "project.save", """{"now": "2026-11-01T12:00:00Z"}"""));
-    }
-
-    [Fact]
-    public void EditsAtOneLevelKeepTheLevelsNested()
-    {
-        (MusicCoreFacade facade, _) = Open();
-        JsonElement[] shorts = [.. Call(facade, "phrases", """{"level": "short"}""").GetProperty("units").EnumerateArray()];
-        JsonElement[] phrases = [.. Call(facade, "phrases").GetProperty("units").EnumerateArray()];
-        // A short unit that ends where a phrase ends: joining it with the next joins the phrases too.
-        JsonElement last = shorts.First(unit => unit.GetProperty("end").GetInt64() == phrases[0].GetProperty("end").GetInt64());
-
-        JsonElement joined = Call(facade, "phrases.edit", $$$"""{"level": "short", "joinWithNext": {{{last.GetProperty("number").GetInt32()}}}}""");
-
-        Assert.Equal(phrases.Length - 1, joined.GetProperty("units").GetArrayLength());
-        Assert.NotEmpty(joined.GetProperty("edits").GetProperty("phrase").GetProperty("removed").EnumerateArray());
-        Assert.Empty(joined.GetProperty("edits").GetProperty("short").GetProperty("removed").EnumerateArray());
-
-        // Splitting a sentence puts a phrase boundary there as well.
-        Call(facade, "phrases.edit", """{"reset": true}""");
-        long inside = phrases[0].GetProperty("onset").GetInt64() + ((phrases[0].GetProperty("end").GetInt64() - phrases[0].GetProperty("onset").GetInt64()) / 2);
-        JsonElement split = Call(facade, "phrases.edit", $$$"""{"level": "sentence", "split": {{{inside}}}}""");
-        Assert.NotEmpty(split.GetProperty("edits").GetProperty("phrase").GetProperty("added").EnumerateArray());
-        Assert.NotEmpty(split.GetProperty("edits").GetProperty("sentence").GetProperty("added").EnumerateArray());
-        Assert.Equal(phrases.Length + 1, split.GetProperty("units").GetArrayLength());
+        Assert.Equal(Projects.GoldenFiles.NoPhrases, Json(saved).GetProperty("workspace").GetProperty("phrases").GetRawText().Replace(" ", "", StringComparison.Ordinal).ReplaceLineEndings(""));
     }
 
     [Fact]
@@ -390,7 +339,7 @@ public class MusicCoreFacadeTests
     [Fact]
     public void UnderstandRanksTheFactsAndOffersTryChipsOnlyForBuiltOperations()
     {
-        (MusicCoreFacade facade, _) = Open();
+        (MusicCoreFacade facade, _) = OpenInPhrases();
         Call(facade, "select", """{"bars": {"first": 1, "last": 2}}""");
 
         JsonElement understood = Call(facade, "understand");
@@ -402,7 +351,7 @@ public class MusicCoreFacadeTests
         Assert.Subset(inStream.ToHashSet(), strongest.ToHashSet());
         Assert.Equal(inStream.Length, inStream.Distinct().Count());
         Assert.False(string.IsNullOrEmpty(understood.GetProperty("keyObservation").GetProperty("reason").GetString()));
-        Assert.True(understood.TryGetProperty("sentence", out _));
+        Assert.True(understood.TryGetProperty("phrase", out _));
 
         JsonElement[] facts = [.. understood.GetProperty("motif").GetProperty("facts").EnumerateArray().Concat(understood.GetProperty("character").EnumerateArray())];
         JsonElement[] chips = [.. facts.SelectMany(fact => fact.GetProperty("tryChips").EnumerateArray())];
@@ -642,8 +591,7 @@ public class MusicCoreFacadeTests
         (MusicCoreFacade facade, _) = Open("""{"id": "p_fur"}""");
         Call(facade, "select", """{"bars": {"first": 1, "last": 2}, "filter": {"hand": "right"}}""");
         Call(facade, "try", """{"chip": "v1.halfTime"}""");
-        JsonElement firstPhrase = Call(facade, "phrases").GetProperty("units")[0];
-        Call(facade, "phrases.edit", $$$"""{"joinWithNext": {{{firstPhrase.GetProperty("number").GetInt32()}}}}""");
+        Call(facade, "phrases.edit", """{"start": 2880}""");
 
         string saved = facade.Call(1, "project.save", """{"now": "2026-11-01T12:00:00Z"}""");
         JsonElement file = Json(saved);
@@ -662,7 +610,7 @@ public class MusicCoreFacadeTests
         JsonElement chain = Call(again, "variation");
         Assert.Single(chain.GetProperty("steps").EnumerateArray());
         Assert.Equal("V1", chain.GetProperty("steps")[0].GetProperty("operation").GetString());
-        Assert.NotEmpty(Call(again, "phrases").GetProperty("edits").GetProperty("phrase").GetProperty("removed").EnumerateArray());
+        Assert.Equal([2880L], Call(again, "phrases").GetProperty("state").GetProperty("ends").EnumerateArray().Select(end => end.GetInt64()));
 
         // Saved again without a change, the file is the same bytes.
         Assert.Equal(saved, again.Call(1, "project.save", """{"now": "2026-11-01T12:00:00Z"}"""));
@@ -696,8 +644,8 @@ public class MusicCoreFacadeTests
     [Fact]
     public void BookmarksHaveCategoriesAndStayWhenThePhrasesChange()
     {
-        (MusicCoreFacade facade, _) = Open("""{"language": "ru"}""");
-        JsonElement[] phrases = [.. Call(facade, "phrases").GetProperty("units").EnumerateArray()];
+        (MusicCoreFacade facade, _) = OpenInPhrases("""{"language": "ru"}""");
+        JsonElement[] phrases = [.. Call(facade, "phrases").GetProperty("phrases").EnumerateArray()];
         int first = phrases[0].GetProperty("number").GetInt32();
 
         JsonElement categories = Call(facade, "bookmarks").GetProperty("categories");
@@ -712,7 +660,7 @@ public class MusicCoreFacadeTests
         Assert.Equal(phrases[0].GetProperty("end").GetInt64(), bookmark.GetProperty("span").GetProperty("end").GetInt64());
 
         // A bookmark never moves with a phrase boundary, even one made from a phrase (the phrases spec, 2026-11-20).
-        Call(facade, "phrases.edit", $$$"""{"joinWithNext": {{{first}}}}""");
+        Call(facade, "phrases.edit", $$$"""{"remove": {{{phrases[0].GetProperty("end").GetInt64()}}}}""");
         JsonElement kept = Call(facade, "bookmarks").GetProperty("bookmarks")[0];
         Assert.Equal(phrases[0].GetProperty("end").GetInt64(), kept.GetProperty("span").GetProperty("end").GetInt64());
 
@@ -897,7 +845,7 @@ public class MusicCoreFacadeTests
     [Fact]
     public void PieceDnaGivesEveryLaneWithHowFarItIsFilled()
     {
-        (MusicCoreFacade facade, _) = Open();
+        (MusicCoreFacade facade, _) = OpenInPhrases();
 
         JsonElement dna = Call(facade, "dna");
 
@@ -986,7 +934,7 @@ public class MusicCoreFacadeTests
     public void PieceDnaAsksForTheIdeasByWhatTheyAreInTheMusic()
     {
         // #582 item 15, once the experiment «Идеи по смыслу»: "ideas": "musical" gives the theme first, with why it was chosen.
-        (MusicCoreFacade facade, _) = Open();
+        (MusicCoreFacade facade, _) = OpenInPhrases();
 
         JsonElement theme = Call(facade, "dna", """{"ideas": "musical"}""").GetProperty("ideas").GetProperty("items")[0];
         JsonElement found = Call(facade, "dna").GetProperty("ideas").GetProperty("items")[0];

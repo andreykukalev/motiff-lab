@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Time;
 
@@ -52,8 +51,8 @@ internal static partial class MusicalIdeas
     /// <summary>A sequence has at least this many statements in a row.</summary>
     public const int MinStatements = 3;
 
-    /// <summary>A card plays at most this many bars of a phrase, as a long phrase is read (<see cref="PhraseMap.LongPhraseBars"/>).</summary>
-    private const int MaxBars = PhraseMap.LongPhraseBars;
+    /// <summary>A card plays at most this many bars of a phrase.</summary>
+    private const int MaxBars = 8;
 
     /// <summary>A highest note this many semitones away from the theme's is said to reach higher or stay lower.</summary>
     private const int RegisterStep = 5;
@@ -68,14 +67,13 @@ internal static partial class MusicalIdeas
         ArgumentNullException.ThrowIfNull(meter);
         ArgumentNullException.ThrowIfNull(structure);
         ArgumentNullException.ThrowIfNull(keys);
-        SentenceMap sentences = structure.Levels.Sentences;
         Note[] line = MelodyLine(notes);
-        if (sentences.Sentences.Count == 0 || line.Length < StructureAnalyzer.MinNotesForRecurrence)
+        if (structure.Phrases.Count == 0 || line.Length < StructureAnalyzer.MinNotesForRecurrence)
         {
             return [];
         }
 
-        var piece = new Piece(notes, line, meter, sentences, structure.Sections, keys, words);
+        var piece = new Piece(notes, line, meter, structure.Phrases, structure.Closes, structure.Sections, keys, words);
         var chosen = new List<DnaIdea>();
         // A phrase's card (theme, contrast, peak) shares no bars with another card; a sequence or a motif, a shorter thing
         // heard inside a phrase, only never starts where another card does.
@@ -106,10 +104,7 @@ internal static partial class MusicalIdeas
         return StructureAnalyzer.Line(hands ? notes.Where(note => note.Hand?.Value == Hand.Right) : notes);
     }
 
-    private sealed record Piece(IReadOnlyList<Note> Notes, Note[] Line, MeterMap Meter, SentenceMap Sentences, IReadOnlyList<DnaSection> Sections, IReadOnlyList<DnaKey> Keys, Words W)
-    {
-        public IEnumerable<Phrase> Phrases => Sentences.Sentences.SelectMany(sentence => sentence.Phrases);
-    }
+    private sealed record Piece(IReadOnlyList<Note> Notes, Note[] Line, MeterMap Meter, IReadOnlyList<PhraseSpan> Phrases, PhraseCloses Closes, IReadOnlyList<DnaSection> Sections, IReadOnlyList<DnaKey> Keys, Words W);
 
     /// <summary>What the theme's card line is written from (<c>MusicalIdeas.Facts.cs</c>): whether it is a question and its answer, how its first phrase closes, how often its opening comes back elsewhere, how many of those at another pitch, and the later sections whose start it opens.</summary>
     private sealed record ThemeFound(bool Period, CloseKind FirstClose, int Returns, int Moved, IReadOnlyList<string> Opens);
@@ -124,15 +119,15 @@ internal static partial class MusicalIdeas
 
     private static DnaIdea? Theme(Piece piece)
     {
-        Phrase[] phrases = [.. piece.Phrases];
-        Phrase first = phrases[0];
+        IReadOnlyList<PhraseSpan> phrases = piece.Phrases;
+        PhraseSpan first = phrases[0];
         Note[]? head = IdeaFinder.Opening(piece.Line, piece.Meter, first.Span.Onset);
         List<Recurrence> returns = head is null ? [] : StructureAnalyzer.FindRecurrences(piece.Line, head, piece.Meter);
-        CloseKind firstClose = piece.Sentences.CloseOf(first).Kind;
+        CloseKind firstClose = piece.Closes.Of(first.Number).Kind;
 
         // A question and its answer: the next phrase begins as the first does, the first closes half or not at all, the next fully.
-        Phrase? answer = phrases.Length > 1 ? phrases[1] : null;
-        bool period = answer is not null && firstClose != CloseKind.Full && piece.Sentences.CloseOf(answer).Kind == CloseKind.Full
+        PhraseSpan? answer = phrases.Count > 1 ? phrases[1] : null;
+        bool period = answer is not null && firstClose != CloseKind.Full && piece.Closes.Of(answer.Number).Kind == CloseKind.Full
             && returns.Any(recurrence => Near(recurrence.Span.Onset, answer.Span.Onset, piece.Meter));
         TickSpan span = Capped(piece.Meter, period ? TickSpan.FromBounds(first.Span.Onset, answer!.Span.End) : first.Span);
 
@@ -156,7 +151,7 @@ internal static partial class MusicalIdeas
         DnaSection opening = piece.Sections[0];
         DnaSection? other = piece.Sections.Skip(1).FirstOrDefault(section =>
             Letter(section.Label) != Letter(opening.Label) && !section.SharesWith.Contains(opening.Id) && !opening.SharesWith.Contains(section.Id));
-        Phrase? phrase = other is null ? null : piece.Phrases.FirstOrDefault(candidate => candidate.Span.Onset >= other.Span.Onset);
+        PhraseSpan? phrase = other is null ? null : piece.Phrases.FirstOrDefault(candidate => candidate.Span.Onset >= other.Span.Onset);
         if (other is null || phrase is null)
         {
             return null;
@@ -234,7 +229,7 @@ internal static partial class MusicalIdeas
     private static DnaIdea? Motif(Piece piece, List<DnaIdea> chosen, IReadOnlyList<IdeaOccurrence> taken)
     {
         IdeaOccurrence[] places = [.. taken, .. chosen.SelectMany(idea => idea.Occurrences)];
-        DnaIdea? found = IdeaFinder.Find(piece.Line, piece.Meter, piece.Sentences, piece.Sections, piece.W, places)
+        DnaIdea? found = IdeaFinder.Find(piece.Line, piece.Meter, piece.Phrases, piece.Sections, piece.W, places)
             .FirstOrDefault(idea => !places.Any(place => Inside(idea.Span.Onset, place.Span))
                 && idea.NoteIds.Select(id => piece.Line.First(note => note.Id == id).Pitch.MidiNumber).Distinct().Count() > 1);
         if (found is null)
@@ -254,7 +249,7 @@ internal static partial class MusicalIdeas
 
         Note top = piece.Notes.OrderByDescending(note => note.Pitch.MidiNumber).ThenBy(note => note.Span.Onset).First();
         int above = top.Pitch.MidiNumber - Highest(piece, theme.Span);
-        Phrase? phrase = piece.Phrases.LastOrDefault(candidate => candidate.Span.Onset <= top.Span.Onset);
+        PhraseSpan? phrase = piece.Phrases.LastOrDefault(candidate => candidate.Span.Onset <= top.Span.Onset);
         if (above < RegisterStep || phrase is null)
         {
             return null;

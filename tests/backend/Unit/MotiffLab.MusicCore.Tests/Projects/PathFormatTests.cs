@@ -14,7 +14,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class PathFormatTests
 {
-    private const string Golden = "v24-path.motiff.json";
+    private const string Golden = "v25-path.motiff.json";
 
     private static readonly DateTimeOffset s_now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
 
@@ -26,7 +26,7 @@ public class PathFormatTests
     /// The recording of <see cref="EditsAndMetersFormatTests"/> with two places worked at: its opening heard whole and taken by
     /// hand, then the first 7/8 bar opened to understand and tried first, the notes closed and opened (v1.18).
     /// </summary>
-    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v24-edits-meters.motiff.json"))
+    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v25-edits-meters.motiff.json"))
         .WithPathStep(s_opening, PathDoor.Listen, s_now)
         .WithPathStep(s_opening, PathDoor.HowToPlay, s_now.AddMinutes(4))
         .WithPathStep(s_turn, PathDoor.Understand, s_now.AddMinutes(9))
@@ -41,7 +41,7 @@ public class PathFormatTests
     [Fact]
     public void The_file_written_is_the_golden_and_reads_back_unchanged()
     {
-        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Worked()), ["v23-path.motiff.json"]);
+        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Worked()), ["v23-path.motiff.json", "v24-path.motiff.json"]);
 
         Project project = ProjectFile.Read(GoldenFiles.Kept(Golden));
         Assert.Equal(Worked().PathPlaces, project.PathPlaces);
@@ -60,10 +60,9 @@ public class PathFormatTests
     {
         byte[] earlier = GoldenFiles.Kept("v22-path.motiff.json");
         JsonObject written = JsonNode.Parse(ProjectFile.Write(ProjectFile.Read(earlier)))!.AsObject();
-        JsonObject expected = JsonNode.Parse(earlier)!.AsObject();
-        expected["version"] = ProjectFile.Version;
+        JsonObject expected = GoldenFiles.AsThisVersion(JsonNode.Parse(earlier)!.AsObject());
 
-        Assert.True(JsonNode.DeepEquals(expected, written), "the version 22 file is written back with only its version raised");
+        Assert.True(JsonNode.DeepEquals(expected, written), "the version 22 file is written back with only its version and its phrases changed");
         Assert.DoesNotContain(PathDoor.TryFirst, ProjectFile.Read(earlier).PathPlaces.SelectMany(static place => place.Doors));
     }
 

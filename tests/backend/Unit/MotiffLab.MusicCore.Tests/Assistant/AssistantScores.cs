@@ -36,7 +36,7 @@ internal static class AssistantScores
         PieceImporter.Import("FurElise.musicxml", File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml"))).Piece!;
 
     public static AssistantPiece Open(ImportedPiece piece, IReadOnlyList<CheckFlag>? check = null, Words words = default) =>
-        new(piece, piece.Notes, check ?? [], words);
+        new(piece, piece.Notes, check ?? [], words, Analysis.Phrased.Structure(piece, words));
 
     public static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement.Clone();
 

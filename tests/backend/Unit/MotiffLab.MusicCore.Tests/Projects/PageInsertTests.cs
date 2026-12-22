@@ -1,7 +1,6 @@
 using System.Text;
 using System.Text.Json;
 
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Scan;
@@ -298,7 +297,7 @@ public class PageInsertTests
     {
         // The lead, 2026-11-27 (v1.5 r-2b): they move with an inserted page like bookmarks and resume points, by one rule.
         string file = Worked(Read(3, Page("C"), Page("E")));
-        Project worked = ProjectFile.Read(Encoding.UTF8.GetBytes(file)) with { Phrases = PhraseEdits.None.Adding([new Tick(1920), new Tick(5760)]) };
+        Project worked = ProjectFile.Read(Encoding.UTF8.GetBytes(file)) with { Phrases = OwnPhrases.Of([new Tick(1920), new Tick(5760)], [], [], [], null) };
         Assert.True(worked.CanInsertPage);
         Assert.Single(worked.Motifs);
         Assert.NotEmpty(worked.Variations);
@@ -307,7 +306,7 @@ public class PageInsertTests
         Project inserted = ScanPageInsert.Into(worked, 2, Encoding.UTF8.GetBytes(Page("G")), null, 3).Project!;
 
         // Page 2 is bars 3 and 4 now, 3840 ticks: what was in bar 3 is in bar 5, its first E5 n_0022 (the page's ten notes before it).
-        Assert.Equal([new Tick(1920), new Tick(5760 + 3840)], inserted.Phrases.Added);
+        Assert.Equal([new Tick(1920), new Tick(5760 + 3840)], inserted.Phrases.Ends);
         SavedMotif motif = Assert.Single(inserted.Motifs);
         Assert.Equal((7680L, 3840L), (motif.Span.Onset.Value, motif.Span.Duration));
         Assert.Contains("n_0022", motif.NoteIds);

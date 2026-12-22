@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Experiments;
 using MotiffLab.MusicCore.Import;
@@ -9,6 +8,7 @@ using MotiffLab.MusicCore.Invitations;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
+using MotiffLab.MusicCore.Tests.Analysis;
 using MotiffLab.MusicCore.Variations;
 
 namespace MotiffLab.MusicCore.Tests.Variations;
@@ -136,7 +136,7 @@ public partial class RussianExplanationTests
     private static InvitationContext Context(ImportedPiece piece, MotifSelection selection, Words words)
     {
         KeySignature? key = KeySignature.InForce(piece.Keys, selection.Span.Onset);
-        IReadOnlyList<PhraseBoundary> phrases = PhraseBoundaryFinder.Find(piece.Notes, piece.Meter, PhraseMarks.None);
+        IReadOnlyList<PhraseSpan> phrases = PhraseSpan.Of(Phrased.In(piece), piece.Meter, piece.End);
         return new InvitationContext(
             piece.Notes,
             piece.Meter,

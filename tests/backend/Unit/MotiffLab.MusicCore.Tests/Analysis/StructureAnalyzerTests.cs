@@ -1,5 +1,4 @@
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Time;
@@ -14,15 +13,7 @@ public class StructureAnalyzerTests
 
     private static readonly MeterMap s_meter = MeterMap.Default;
 
-    private static Note Note(string id, int pitch, long onset, long duration, int track = 0) => new()
-    {
-        Id = id,
-        Pitch = new Pitch(pitch),
-        Span = new TickSpan(new Tick(onset), duration),
-        Velocity = 80,
-        Track = track,
-        Attribution = Attribution.Imported,
-    };
+    private static Note Note(string id, int pitch, long onset, long duration, int track = 0) => ImportedNote.Of(id, pitch, onset, duration, track);
 
     /// <summary>Quarter notes in 4/4, one array per bar; a 0 pitch is a rest.</summary>
     private static Note[] Piece(params int[][] bars) =>
@@ -34,7 +25,10 @@ public class StructureAnalyzerTests
     /// <summary>C D E C | C D E C | E F G G | F G A F | C D E C: bar 2 and 5 repeat bar 1, bar 4 is bar 1 a 4th higher.</summary>
     private static Note[] Song() => Piece([60, 62, 64, 60], [60, 62, 64, 60], [64, 65, 67, 67], [65, 67, 69, 65], [60, 62, 64, 60]);
 
-    private static StructureAnalysis Analyze(Note[] notes, int firstBar, int lastBar, IEnumerable<PhraseBoundary>? phrases = null, SelectionFilter? filter = null) =>
+    /// <summary>The song in two phrases of the musician's: bars 1–2 and bars 3–5.</summary>
+    private static readonly IReadOnlyList<PhraseSpan> s_twoPhrases = Phrased.Spans(s_meter, 2 * Bar, 5 * Bar);
+
+    private static StructureAnalysis Analyze(Note[] notes, int firstBar, int lastBar, IReadOnlyList<PhraseSpan>? phrases = null, SelectionFilter? filter = null) =>
         StructureAnalyzer.Analyze(
             notes,
             s_meter,
@@ -77,15 +71,13 @@ public class StructureAnalyzerTests
     [Fact]
     public void Phrases_and_new_material_are_places_in_bars()
     {
-        PhraseBoundary[] slur = [new(new Tick(2 * Bar), [PhraseEvidence.Slur], Attribution.Imported)];
-
-        StructureAnalysis marked = Analyze(Song(), 4, 4, slur);
+        StructureAnalysis marked = Analyze(Song(), 4, 4, s_twoPhrases);
         StructureAnalysis unmarked = Analyze(Song(), 1, 1);
 
         Assert.Equal(
             [("phrase 1, bars 1–2", new TickSpan(Tick.Zero, 2 * Bar)), ("phrase 2, bars 3–5", new TickSpan(new Tick(2 * Bar), 3 * Bar))],
             Fact(marked, "structure.phrases").Places.Select(place => (place.Label, place.Span)));
-        Assert.Equal(["bars 1–5"], Places(Fact(unmarked, "structure.phrases")));
+        Assert.DoesNotContain(unmarked.Facts, fact => fact.Id == "structure.phrases");
         MotifFact newMaterial = Fact(unmarked, "structure.new-material");
         Assert.Equal(["bar 1: b1.1 b1.2 b1.3 b1.4", "bar 3: b3.1 b3.2 b3.3 b3.4"], Places(newMaterial));
         Assert.Equal(new TickSpan(new Tick(2 * Bar), Bar), newMaterial.Places[1].Span);
@@ -250,47 +242,31 @@ public class StructureAnalyzerTests
         Assert.Equal(brief, Fact(analysis, "structure.new-material").Brief);
     }
 
+    /// <summary>Decision record 0043: the phrases are the musician's, told as they are; with none the fact is left out, for none are found.</summary>
     [Fact]
-    public void Phrase_spans_run_between_boundaries_and_name_the_motif_s_phrase()
+    public void The_phrases_are_the_musicians_and_name_the_motif_s_phrase()
     {
-        PhraseBoundary[] slur = [new(new Tick(2 * Bar), [PhraseEvidence.Slur], Attribution.Imported)];
-        PhraseBoundary[] rest = [new(new Tick(2 * Bar), [PhraseEvidence.Rest], Attribution.Inferred(PhraseBoundaryFinder.RestConfidence))];
-
-        StructureAnalysis marked = Analyze(Song(), 4, 4, slur);
-        MotifFact fromRest = Fact(Analyze(Song(), 1, 1, rest), "structure.phrases");
-        MotifFact none = Fact(Analyze(Song(), 1, 1), "structure.phrases");
+        StructureAnalysis marked = Analyze(Song(), 4, 4, s_twoPhrases);
 
         Assert.Equal([(1, 2), (3, 5)], marked.Phrases.Select(phrase => (phrase.FirstBar, phrase.LastBar)));
         MotifFact phrases = Fact(marked, "structure.phrases");
         Assert.Equal("2 phrases: bars 1–2, bars 3–5 (2 and 3 bars). The motif starts in phrase 2.", phrases.Text);
+        Assert.Equal("2 phrases; the motif starts in phrase 2.", phrases.Brief);
         Assert.Equal(FactCertainty.Detected, phrases.Certainty);
-        Assert.Equal(FactCertainty.Inferred, fromRest.Certainty);
-        Assert.Equal("No phrase boundary is marked, so the notes read as one span, bars 1–5.", none.Text);
+        Assert.StartsWith("The phrases are the ones the player set; none is found from the notes.", phrases.Basis);
+        Assert.Empty(Analyze(Song(), 1, 1).Phrases);
     }
 
     [Fact]
-    public void The_phrases_basis_names_what_each_inferred_boundary_rests_on()
+    public void A_motif_past_the_last_phrase_starts_outside_them_and_the_fact_reads_in_russian()
     {
-        PhraseBoundary[] rest = [new(new Tick(2 * Bar), [PhraseEvidence.Rest], Attribution.Inferred(PhraseBoundaryFinder.RestConfidence))];
-        PhraseBoundary[] returns =
-        [
-            new(new Tick(Bar), [PhraseEvidence.Repetition], Attribution.Inferred(PhraseBoundaryFinder.RepetitionConfidence)),
-            new(new Tick(2 * Bar), [PhraseEvidence.Slur, PhraseEvidence.Rest], Attribution.Imported),
-            new(new Tick(4 * Bar), [PhraseEvidence.Restatement], Attribution.Inferred(PhraseBoundaryFinder.RestatementConfidence)),
-        ];
+        IReadOnlyList<PhraseSpan> first = Phrased.Spans(s_meter, 2 * Bar);
+        MotifFact outside = Fact(Analyze(Song(), 4, 4, first), "structure.phrases");
+        MotifFact russian = Fact(StructureAnalyzer.Analyze(Song(), s_meter, MotifSelector.Select(Song(), s_meter, new TickSpan(new Tick(0), Bar), SelectionFilter.All), s_twoPhrases, Words.Russian), "structure.phrases");
 
-        string fromRest = Fact(Analyze(Song(), 1, 1, rest), "structure.phrases").Basis;
-        MotifFact fromReturns = Fact(Analyze(Song(), 1, 1, returns), "structure.phrases");
-        MotifFact russian = Fact(StructureAnalyzer.Analyze(Song(), s_meter, MotifSelector.Select(Song(), s_meter, new TickSpan(new Tick(0), Bar), SelectionFilter.All), returns, Words.Russian), "structure.phrases");
-
-        Assert.EndsWith(" Some boundaries are a reading of the notes, not a mark in the score: each of them rests only on a rest of a beat or more.", fromRest);
-        Assert.EndsWith(
-            " Some boundaries are a reading of the notes, not a mark in the score: each of them rests only on a passage that comes back note for note or a passage that starts again at once.",
-            fromReturns.Basis);
-        Assert.Equal(FactCertainty.Inferred, fromReturns.Certainty);
-        Assert.EndsWith(
-            " Некоторые границы — прочтение нот, а не знак в нотах: каждая из них стоит только по возврату отрывка нота в ноту или немедленному повтору отрывка.",
-            russian.Basis);
+        Assert.Equal("1 phrase: bars 1–2 (2 bars). The motif starts outside them.", outside.Text);
+        Assert.Equal("2 фразы: такты 1–2, такты 3–5 (2 и 3 такта). Мотив начинается во фразе 1.", russian.Text);
+        Assert.Equal("2 фразы; мотив начинается во фразе 1.", russian.Brief);
     }
 
     [Fact]
@@ -308,7 +284,7 @@ public class StructureAnalyzerTests
     public void An_empty_selection_has_no_structure_and_analysis_is_deterministic()
     {
         Note[] notes = Song();
-        PhraseBoundary[] phrases = [new(new Tick(2 * Bar), [PhraseEvidence.Slur], Attribution.Imported)];
+        IReadOnlyList<PhraseSpan> phrases = s_twoPhrases;
 
         Assert.Empty(Analyze(notes, 6, 6).Facts);
         StructureAnalysis first = Analyze(notes, 1, 1, phrases);

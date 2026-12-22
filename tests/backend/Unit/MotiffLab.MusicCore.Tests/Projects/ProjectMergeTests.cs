@@ -8,6 +8,7 @@ using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Tests.Projects;
 
@@ -64,7 +65,7 @@ public class ProjectMergeTests
             ["createdAt"] = "2026-11-27T09:00:00.0000000+00:00",
         }));
 
-    private static Project WithPhraseStart(Project project, int tick) => Edited(project, file => ((JsonArray)file["workspace"]!["phrases"]!["added"]!).Add(tick));
+    private static Project WithPhrases(Project project, Func<OwnPhrases, OwnPhrases> change) => project with { Phrases = change(project.Phrases) };
 
     internal static IReadOnlyList<string> Ideas(Project project) => [.. project.Observations.Select(static idea => $"{idea.Id}:{idea.Note}")];
 
@@ -158,39 +159,64 @@ public class ProjectMergeTests
     }
 
     [Fact]
-    public void Bookmarks_resume_points_and_phrase_boundaries_merge_by_id_and_by_value()
+    public void Bookmarks_and_the_musicians_phrase_boundaries_merge_by_id_and_by_value()
     {
         Project @base = Piece();
-        Project here = WithPhraseStart(WithBookmark(@base, "b_here", 0), 3840);
-        Project online = WithPhraseStart(WithBookmark(@base, "b_online", 1920), 1920);
+        Project here = WithPhrases(WithBookmark(@base, "b_here", 0), static phrases => phrases.StartAt(new Tick(3840)));
+        Project online = WithPhrases(WithBookmark(@base, "b_online", 1920), static phrases => phrases.StartAt(new Tick(1920)));
 
         Project merged = Merge(here, online, @base).Project;
         Assert.Equal(["b_here", "b_online"], merged.Bookmarks.Select(static bookmark => bookmark.Id).Order(StringComparer.Ordinal));
-        Assert.Equal([1920, 3840], merged.Phrases.Added.Select(static tick => tick.Value));
+        Assert.Equal([1920, 3840], merged.Phrases.Ends.Select(static tick => tick.Value));
 
         // A boundary set on both stays once; one taken away on one side since the base goes.
-        Project removed = Edited(merged, file => ((JsonArray)file["workspace"]!["phrases"]!["added"]!).RemoveAt(0));
-        Assert.Equal([3840], Merge(removed, merged, merged).Project.Phrases.Added.Select(static tick => tick.Value));
+        Project removed = WithPhrases(merged, static phrases => phrases.Remove(new Tick(1920)));
+        Assert.Equal([3840], Merge(removed, merged, merged).Project.Phrases.Ends.Select(static tick => tick.Value));
     }
 
+    /// <summary>
+    /// Decision record 0043: sync carries the musician's phrases whole. Two devices that changed other things keep both: a
+    /// phrase divided on one and another named on the other, a boundary moved on one and the phrase to go on from set on
+    /// the other; one name changed on both is a conflict the copy that won keeps.
+    /// </summary>
     [Fact]
-    public void Two_anchors_on_one_span_from_two_devices_become_one_and_the_smaller_id_stays_with_both_ideas()
+    public void Parts_names_and_the_phrase_remembered_merge_each_by_its_own_rule()
     {
-        // c-14d's rule (the lead, 2026-11-27): one anchor per span, the smaller id kept, what the other carried moved to it.
-        Project @base = Piece();
-        JsonObject Anchored(string idea, string anchor) => new(Idea(idea, idea).Select(pair => KeyValuePair.Create(pair.Key, pair.Value?.DeepClone())))
-        {
-            ["anchor"] = anchor,
-        };
-        Project With(string idea, string anchor) => Edited(@base, file =>
-        {
-            List(file, "observations").Add(Anchored(idea, anchor));
-            file["workspace"]!["phrases"]!["anchors"] = new JsonArray(new JsonObject { ["id"] = anchor, ["onset"] = 0, ["duration"] = 1440 });
-        });
+        Project @base = WithPhrases(Piece(), static phrases => phrases.StartAt(new Tick(1920)).StartAt(new Tick(3840)).Named(new Tick(1920), part: false, "Ответ"));
+        Project here = WithPhrases(@base, static phrases => phrases.Split(new Tick(960)).Named(new Tick(960), part: true, "повтор").Named(new Tick(1920), part: false, "Ответ тише"));
+        Project online = WithPhrases(@base, static phrases => phrases.Named(Tick.Zero, part: false, "Вопрос").Named(new Tick(1920), part: false, "Эхо").Remember(new Tick(2000)));
 
-        Project merged = Merge(With("o_a", "ph_bbbb"), With("o_b", "ph_aaaa"), @base).Project;
-        Assert.Equal(["ph_aaaa"], merged.Anchors.Select(static anchor => anchor.Id));
-        Assert.All(merged.Observations, idea => Assert.Equal("ph_aaaa", idea.Anchor));
+        MergedProject merged = Merge(here, online, @base);
+
+        OwnPhrases phrases = merged.Project.Phrases;
+        Assert.Equal([960], phrases.Cuts.Select(static tick => tick.Value));
+        Assert.Equal(["0:Вопрос", "1920:Ответ тише"], phrases.Names.Select(static name => $"{name.At.Value}:{name.Name}"));
+        Assert.Equal(["960:повтор"], phrases.PartNames.Select(static name => $"{name.At.Value}:{name.Name}"));
+        Assert.Equal(new Tick(1920), phrases.Remembered);
+        Assert.Equal([new MergeConflict("workspace.phrases.names", "1920")], merged.Conflicts);
+
+        // A boundary moved on one device while the other divided the phrase it ends: both hold, the new part in the phrase it lies in now.
+        Project moved = WithPhrases(merged.Project, static own => own.Move(new Tick(1920), new Tick(1440)));
+        Project divided = WithPhrases(merged.Project, static own => own.Split(new Tick(1680)));
+        OwnPhrases both = Merge(moved, divided, merged.Project).Project.Phrases;
+        Assert.Equal([1440, 3840], both.Ends.Select(static tick => tick.Value));
+        Assert.Equal(["1:0-1440[0-960][960-1440]", "2:1440-3840[1440-1680][1680-3840]"], both.Phrases.Select(static phrase =>
+            $"{phrase.Number}:{phrase.Span.Onset.Value}-{phrase.Span.End.Value}{string.Concat(phrase.Parts.Select(static part => $"[{part.Span.Onset.Value}-{part.Span.End.Value}]"))}"));
+    }
+
+    /// <summary>Decision record 0043: the phrasing kept from before version 25 comes through a merge as it was.</summary>
+    [Fact]
+    public void The_phrasing_kept_from_before_version_25_survives_a_merge()
+    {
+        const string Kept = """{"phrases":{"added":[1920],"removed":[]},"anchored":{"observations":{},"resumePoints":{}}}""";
+        Project @base = Piece() with { PhrasesBefore25 = Kept };
+        Project here = WithBookmark(@base, "b_here", 0);
+        Project online = WithPhrases(@base, static phrases => phrases.StartAt(new Tick(1920)));
+
+        Project merged = Merge(here, online, @base).Project;
+
+        Assert.Equal(Kept, merged.PhrasesBefore25);
+        Assert.Equal([1920], merged.Phrases.Ends.Select(static tick => tick.Value));
     }
 
     [Fact]
@@ -426,7 +452,7 @@ public class ProjectMergeTests
         Assert.Equal([new MergeConflict("workspace.observations", "o_x")], different.Conflicts);
         Assert.Equal(["o_x:Online."], Ideas(different.PreviousCopy!));
 
-        static Project Same(Project project) => WithPhraseStart(WithIdeas(project, Idea("o_x", "Same.")), 1920).OverrideSetting("layers.analysis", "off");
+        static Project Same(Project project) => WithPhrases(WithIdeas(project, Idea("o_x", "Same.")), static phrases => phrases.StartAt(new Tick(1920))).OverrideSetting("layers.analysis", "off");
         SyncResolution same = Resolve(Same(@base), Same(@base) with { LastOpened = s_now.AddHours(1) }, @base);
         Assert.Empty(same.Conflicts);
         Assert.Null(same.PreviousCopy);
@@ -464,34 +490,16 @@ public class ProjectMergeTests
     }
 
     [Fact]
-    public void A_variation_whose_motif_went_and_an_idea_whose_anchor_went_take_them_back()
+    public void A_variation_whose_motif_went_takes_it_back()
     {
-        static JsonObject Anchored(string idea) => new(Idea(idea, idea).Select(pair => KeyValuePair.Create(pair.Key, pair.Value?.DeepClone()))) { ["anchor"] = "ph_aaaa" };
-        Project @base = Edited(Piece(), file =>
-        {
-            List(file, "motifs").Add(Motif("m_1"));
-            List(file, "observations").Add(Anchored("o_a"));
-            file["workspace"]!["phrases"]!["anchors"] = new JsonArray(new JsonObject { ["id"] = "ph_aaaa", ["onset"] = 0, ["duration"] = 1440 });
-        });
-        // The winner took away the motif, the idea and its anchor; the other copy made a variation of it and an idea there.
-        Project winner = Edited(@base, file =>
-        {
-            List(file, "motifs").Clear();
-            List(file, "observations").Clear();
-            ((JsonObject)file["workspace"]!["phrases"]!).Remove("anchors");
-        });
-        Project loser = Edited(@base, file =>
-        {
-            List(file, "variations").Add(Variation("v_1", "m_1"));
-            List(file, "observations").Add(Anchored("o_b"));
-        });
+        Project @base = Edited(Piece(), file => List(file, "motifs").Add(Motif("m_1")));
+        // The winner took away the motif; the other copy made a variation of it.
+        Project winner = Edited(@base, file => List(file, "motifs").Clear());
+        Project loser = Edited(@base, file => List(file, "variations").Add(Variation("v_1", "m_1")));
 
         MergedProject merged = Merge(winner, loser, @base);
         Assert.Equal(["m_1"], merged.Project.Motifs.Select(static motif => motif.Id));
         Assert.Equal(["v_1"], merged.Project.Variations.Select(static variation => variation.Id));
-        Assert.Equal(["o_b"], merged.Project.Observations.Select(static idea => idea.Id));
-        Assert.Equal(["ph_aaaa"], merged.Project.Anchors.Select(static anchor => anchor.Id));
-        Assert.Equal("ph_aaaa", merged.Project.Observations[0].Anchor);
     }
 
     [Fact]

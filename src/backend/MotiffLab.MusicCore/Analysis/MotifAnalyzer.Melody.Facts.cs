@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Time;
 
@@ -342,30 +341,29 @@ internal static partial class MotifAnalyzer
 
     private static MotifFact PhraseFact(PhraseMeasure measure, Note[] notes, MeterMap meter, Words w)
     {
-        PhraseBoundary[] inside = measure.Inside;
-        string text = inside.Length == 0
-            ? w.T("No phrase boundary falls inside the motif.", "Внутри мотива нет границы фразы.")
-            : w.IsRussian
-                ? $"{w.Count(inside.Length, "", "", "граница фразы", "границы фраз", "границ фраз")} внутри мотива: {string.Join("; ", inside.Select(boundary => $"{Place(meter.ToPosition(boundary.At), w)}, {EvidenceText(boundary, w)}"))}."
-                : $"{Words.EnglishCount(inside.Length, "phrase boundary", "phrase boundaries")} inside the motif: {string.Join("; ", inside.Select(boundary => $"at {Place(meter.ToPosition(boundary.At), w)}, {EvidenceText(boundary, w)}"))}.";
-        if (measure.AtStart is { } atStart)
-        {
-            text += w.T($" It starts where a phrase starts ({EvidenceText(atStart, w)}).", $" Мотив начинается там же, где фраза ({EvidenceText(atStart, w)}).");
-        }
-
-        string basis = w.T(
-            "Boundaries come from phrase slurs, rests of a beat or more and repeat signs in the source, from a passage that comes back note for note or starts again at once, and from boundaries the player set; where none of these marks one, none is invented.",
-            "Границы берутся из фразировочных лиг, пауз длиной в долю и больше и знаков повторения в источнике, из отрывка, который возвращается нота в ноту или сразу начинается снова, и из границ, поставленных исполнителем; там, где ничего из этого границу не отмечает, она не придумывается.");
-        MotifFact fact = measure.Inferred
-            ? new MotifFact("melody.phrases", FactLens.Melody, FactCertainty.Inferred, text, $"{basis} {w.T("A boundary from a rest or a return alone is a reading of the notes, not a mark in the score.", "Граница только по паузе или возврату — это прочтение нот, а не знак в нотах.")}")
-            : new MotifFact("melody.phrases", FactLens.Melody, FactCertainty.Detected, text, basis);
-        FactPlace[] places = [.. inside.Select(boundary => BoundaryPlace($"{w.T("phrase boundary", "граница фразы")}, {Place(meter.ToPosition(boundary.At), w)}", boundary.At, notes))];
+        Tick[] inside = measure.Inside;
         string? brief = inside.Length == 0
             ? null
             : w.IsRussian
                 ? $"{w.Count(inside.Length, "", "", "граница фразы", "границы фраз", "границ фраз")} внутри мотива."
                 : $"{Words.EnglishCount(inside.Length, "phrase boundary", "phrase boundaries")} inside the motif.";
-        return fact with { Places = measure.AtStart is null ? places : [.. places, BoundaryPlace(w.T("phrase start", "начало фразы"), notes[0].Span.Onset, notes)], Brief = brief };
+        string text = brief is null
+            ? w.T("No phrase boundary falls inside the motif.", "Внутри мотива нет границы фразы.")
+            : $"{brief[..^1]}: {string.Join("; ", inside.Select(at => w.T("at ", "") + Place(meter.ToPosition(at), w)))}.";
+        if (measure.AtStart)
+        {
+            text += w.T(" It starts where a phrase starts.", " Мотив начинается там же, где фраза.");
+        }
+
+        string basis = w.T(
+            "The boundaries are those of the phrases the player set; none is found from the notes.",
+            "Границы — это границы фраз, которые отметил исполнитель; по нотам они не ищутся.");
+        FactPlace[] places = [.. inside.Select(at => BoundaryPlace($"{w.T("phrase boundary", "граница фразы")}, {Place(meter.ToPosition(at), w)}", at, notes))];
+        return new MotifFact("melody.phrases", FactLens.Melody, FactCertainty.Detected, text, basis)
+        {
+            Places = measure.AtStart ? [.. places, BoundaryPlace(w.T("phrase start", "начало фразы"), notes[0].Span.Onset, notes)] : places,
+            Brief = brief,
+        };
     }
 
     /// <summary>
@@ -378,39 +376,5 @@ internal static partial class MotifAnalyzer
         return starting.Length > 0
             ? FactPlace.Of(label, starting)
             : new FactPlace(label, TickSpan.FromBounds(at, notes.Where(note => note.Span.Onset > at).Min(note => note.Span.Onset)), []);
-    }
-
-    /// <summary>
-    /// What supports a phrase boundary, after "from" or "по": "a slur", "a rest of a beat or more"; Russian in the dative
-    /// ("лиге", "паузе в долю и больше", "возврату отрывка нота в ноту"), with no clause a list would leave open. Also the
-    /// structure facts' basis says it so.
-    /// </summary>
-    internal static string EvidenceName(PhraseEvidence mark, Words w) => mark switch
-    {
-        PhraseEvidence.Slur => w.T("a slur", "лиге"),
-        PhraseEvidence.Rest => w.T("a rest of a beat or more", "паузе в долю и больше"),
-        PhraseEvidence.RepeatSign => w.T("a repeat sign", "знаку повторения"),
-        PhraseEvidence.Repetition => w.T("a passage that comes back note for note", "возврату отрывка нота в ноту"),
-        PhraseEvidence.Restatement => w.T("a passage that starts again at once", "немедленному повтору отрывка"),
-        _ => mark.ToString(),
-    };
-
-    /// <summary>"from a slur and a rest of a beat or more", "set by the player", or "from a slur, confirmed by the player".</summary>
-    private static string EvidenceText(PhraseBoundary boundary, Words w)
-    {
-        string[] evidence = [.. boundary.Evidence.Select(mark => EvidenceName(mark, w))];
-        string source = evidence.Length switch
-        {
-            0 => "",
-            1 => $"{w.T("from", "по")} {evidence[0]}",
-            _ => $"{w.T("from", "по")} {w.Joined(evidence)}",
-        };
-
-        return boundary.Attribution.Provenance switch
-        {
-            Provenance.UserEdited or Provenance.UserConfirmed when source.Length == 0 => w.T("set by the player", "поставлена исполнителем"),
-            Provenance.UserEdited or Provenance.UserConfirmed => $"{source}, {w.T("confirmed by the player", "подтверждена исполнителем")}",
-            _ => source,
-        };
     }
 }

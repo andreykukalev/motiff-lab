@@ -16,15 +16,7 @@ public class PerformanceComparisonTests
     private const long BarTicks = 4 * Quarter;
     private const int Bars = 8;
 
-    private static Note Printed(string id, int pitch, long onset, long duration = Quarter) => new()
-    {
-        Id = id,
-        Pitch = new Pitch(pitch),
-        Span = new TickSpan(new Tick(onset), duration),
-        Velocity = 80,
-        Track = 0,
-        Attribution = Attribution.Imported,
-    };
+    private static Note Printed(string id, int pitch, long onset, long duration = Quarter) => ImportedNote.Of(id, pitch, onset, duration);
 
     /// <summary>
     /// Eight bars of 4/4: a quarter-note melody in the right hand, and in the left hand a bass note and a

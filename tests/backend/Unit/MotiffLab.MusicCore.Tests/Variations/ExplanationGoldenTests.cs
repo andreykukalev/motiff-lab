@@ -1,7 +1,6 @@
 using System.Text;
 
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Motifs;
@@ -67,7 +66,7 @@ public class ExplanationGoldenTests
         ImportedPiece piece = Piece(name);
         MotifSelection selection = MotifSelector.Select(piece.Notes, piece.Meter, MotifSelector.Bars(piece.Meter, firstBar, lastBar, piece.End), SelectionFilter.All);
         KeySignature? signature = KeySignature.InForce(piece.Keys, selection.Span.Onset);
-        MotifAnalysis analysis = MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, signature, accents: [], PhraseBoundaryFinder.Find(piece.Notes, piece.Meter, PhraseMarks.None), Words.English);
+        MotifAnalysis analysis = MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, signature, accents: [], null, Words.English);
         MusicalKey? key = analysis.Key is { Certainty: not FactCertainty.Uncertain } reading ? reading.Key : null;
         return (VariationFacts.MotifNotes(piece.Notes, selection), VariationContext.For(selection, new HashSet<KeepProperty>(), key: key, meter: piece.Meter));
     }

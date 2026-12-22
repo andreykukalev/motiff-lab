@@ -28,7 +28,7 @@ internal sealed record TryChip(string Id, string OperationId, OperationParameter
 }
 
 /// <summary>One row of the fact-to-chips table: which chips a kind of fact offers, surest fit first.</summary>
-/// <param name="FactKind">A fact id without its trailing number, for example "rhythm.durations" or "sentence.close".</param>
+/// <param name="FactKind">A fact id without its trailing number, for example "rhythm.durations" or "phrase.close".</param>
 internal sealed record TryChipRow(string FactKind, IReadOnlyList<string> ChipIds);
 
 /// <summary>
@@ -134,10 +134,7 @@ internal static class TryChips
         new("character.velocity", ["v8.shift", "v13.detached"]),
         new("structure.recurrences", ["v10.mirror", "v9.wider", "v9.narrower", "v4.up", "v14.ornament", "v11.passing"]),
         new("structure.phrases", ["v13.connected", "v7.air"]),
-        new("sentence.phrases", ["v12.pedal", "v2.held"]),
-        new("sentence.close", ["v12.pedal", "v15.reharmonise"]),
-        new("sentence.repeat", ["v10.mirror", "v9.wider", "v4.up", "v14.ornament", "v11.passing"]),
-        new("sentence.answer", ["v10.mirror", "v9.narrower", "v14.ornament"]),
+        new("phrase.close", ["v12.pedal", "v15.reharmonise"]),
         new("harmony.motion", ["v15.reharmonise", "v12.pedal", "v12.roots"]),
         new("harmony.chords", ["v2.repeated", "v2.arpeggioDown", "v12.pedal", "v15.reharmonise"]),
         new("harmony.bass", ["v12.pedal", "v12.roots", "v2.held"]),
@@ -153,7 +150,7 @@ internal static class TryChips
     /// <summary>The chip with this id, or null.</summary>
     public static TryChip? Find(string id) => s_chips.GetValueOrDefault(id);
 
-    /// <summary>A fact id's kind: the id without a trailing number, so "sentence.close.3" is "sentence.close".</summary>
+    /// <summary>A fact id's kind: the id without a trailing number, so "phrase.close.3" is "phrase.close".</summary>
     public static string KindOf(string factId)
     {
         ArgumentNullException.ThrowIfNull(factId);
