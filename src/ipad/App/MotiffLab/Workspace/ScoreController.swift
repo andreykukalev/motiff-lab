@@ -238,8 +238,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         pageTurns.attach(to: webView, swipes: false, edgeZone: nil)
         pageTurns.restores = { [weak self] in self?.turnsPages ?? false }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
-        turning.pageKeys.turns = { [weak self] in self.map { $0.turnsPages && !$0.focusModel.focused } ?? false }
-        turning.pageKeys.turned = { [weak self] by in self?.turn(by) }
+        turning.pageKeys.turns = { [weak self] in self.map { PageKeyUse.of(turnsPages: $0.turnsPages, focused: $0.focusModel.focused) != nil } ?? false }
+        turning.pageKeys.turned = { [weak self] by in self.map { $0.focusModel.focused ? $0.focusModel.placeKey(by) : $0.turn(by) } }
         turning.leaves = { [weak self] in self?.concertWanted ?? false }
         turning.left = { [weak self] in self?.concertLeft() }
         turning.plays = { [weak self] in self.map { $0.playPressed != nil && !$0.covered && !$0.concertWanted } ?? false }

@@ -196,6 +196,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceTools.findings`: `facts`, music-core's `rhythm.place` read off the main thread by `read`, and `hearing`;
   `showInNotes` and `hear`, a finding's whole bars, `wholeBars`, once as their rhythm alone through
   `Player.hearAlone`, the place's loop put back by `endHearing`),
+  `PolkaLargeRepeat.swift` (brief 4.4.10: `PolkaLargeRepeat`, «Повтор» held on while «Крупно» is open and the
+  musician's own put back as it closes, which `PolkaPieceTools.holdRepeat` asks; `PolkaCountAsk`, what a count was
+  asked for, so a late answer is not drawn over another place, E-large-3),
   `PolkaLargeViews.swift` (B-08, B-42: `PolkaLargeHeader`, the top bar of «Крупно» in the usual one's place, «К нотам»,
   the plate «Крупно», the place's bars and «Ноты крупно | Полосы»; `PolkaLanesOver`, the roll over the notes while the
   lanes show, with the legend in words and «Что показывают полосы» at its foot),

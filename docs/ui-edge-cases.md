@@ -2816,6 +2816,20 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-8` · «Счёт над нотами» while sight-reading or in «Крупно» · the count is not drawn there (the pages' layer;
   the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
   `page-count.test.mjs`
+- `E-large-9` · «Повтор» in «Крупно», where the place always repeats (brief 4.4.10) · it goes on as «Крупно» opens
+  and is the musician's own again as it closes; the shelf's «Повтор» stands on there and says «В «Крупно» место
+  повторяется всегда» · a control whose action cannot work is unavailable and says why · review of #1080 ·
+  `PolkaRhythmTests.testTheLargePlaceRepeatsWhateverRepeatWas`
+- `E-large-10` · The round Play of a finding touched again while music-core still answers the first touch, or the
+  place changed meanwhile · one start only; the bars of a place that is no longer chosen do not sound · a second tap
+  during a running action is ignored · review of #1080
+- `E-large-11` · The pencil's lens on as «Крупно» opens · the lens goes: «Крупно» takes no pencil (brief 4.4.10) ·
+  as the pen (`ExpandRules.opens`) · review of #1080
+- `E-large-12` · A page key or pedal in «Крупно» · the next or the previous place, as the shelf's arrows, however the
+  pages turn (behavior.md, 4.2.3) · `PolkaRhythmTests.testThePedalGoesFromPlaceToPlaceInLarge`
+- `E-large-13` · The sound comes to a row of the two hands' strip that is not wholly in view · the strip scrolls that
+  row to its top; a row the musician scrolled away from is not pulled back until the sound comes to another ·
+  brief 4.4.13 · `roll-rhythm.test.mjs`
 
 ## «Помощь в чтении» and the fingers, of 2.0 «Полка» (stage 3 PR 4 of 22 December)
 

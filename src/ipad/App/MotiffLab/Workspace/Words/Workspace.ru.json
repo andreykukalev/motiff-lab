@@ -220,6 +220,7 @@
   "polkaPiece.large.notes": "Ноты крупно",
   "polkaPiece.large.lanes": "Полосы",
   "polkaPiece.large.spoken": "Крупно: {0}",
+  "polkaPiece.large.repeats": "В «Крупно» место повторяется всегда",
   "polkaPiece.lanes": "Полосы на клавиатуре",
   "polkaPiece.lanes.what": "Что показывают полосы",
   "polkaPiece.lanes.keyboard": "Ноты на клавиатуре",

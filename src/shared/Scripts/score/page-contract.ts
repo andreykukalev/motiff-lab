@@ -87,7 +87,6 @@ export interface PagePlayheads {
     words?: string | null;
 }
 
-/** The bar before the place while it sounds: its stretch and the words under it («такт до места»). */
 /** A mark of the count over the notes: the tick it stands at, what it says, and whether it is a beat's number, the
  * half between two beats or a smaller part. */
 export interface PageCountMark {
@@ -96,6 +95,7 @@ export interface PageCountMark {
     kind: "beat" | "half" | "part";
 }
 
+/** The bar before the place while it sounds: its stretch and the words under it («такт до места»). */
 export interface PageLeadBar extends TickRange {
     label: string;
 }

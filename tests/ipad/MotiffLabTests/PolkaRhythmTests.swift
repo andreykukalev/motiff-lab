@@ -56,4 +56,41 @@ final class PolkaRhythmTests: XCTestCase {
         XCTAssertEqual(PolkaRhythmFindings.wholeBars(960..<1920, beats: beats), 960..<1920)
         XCTAssertEqual(PolkaRhythmFindings.wholeBars(1200..<1440, beats: BarBeats()), 1200..<1440)
     }
+
+    /// In «Крупно» the place always repeats (brief 4.4.10): with «Повтор» off it goes on as «Крупно» opens, goes on
+    /// again when it is turned off there, and is off again as «Крупно» closes; a repeat that was on is left alone.
+    func testTheLargePlaceRepeatsWhateverRepeatWas() {
+        var off = PolkaLargeRepeat()
+        XCTAssertFalse(off.toggles(open: false, cycle: false), "outside «Крупно» «Повтор» is the musician's")
+        XCTAssertTrue(off.toggles(open: true, cycle: false), "«Повтор» off: on as «Крупно» opens")
+        XCTAssertEqual(off.before, false)
+        XCTAssertFalse(off.toggles(open: true, cycle: true), "on now: nothing more")
+        XCTAssertTrue(off.toggles(open: true, cycle: false), "turned off in «Крупно»: on again")
+        XCTAssertEqual(off.before, false, "what it was before «Крупно» is kept")
+        XCTAssertTrue(off.toggles(open: false, cycle: true), "«Крупно» closed: off again, as the musician had it")
+        XCTAssertNil(off.before)
+        XCTAssertFalse(off.toggles(open: false, cycle: false))
+
+        var on = PolkaLargeRepeat()
+        XCTAssertFalse(on.toggles(open: true, cycle: true))
+        XCTAssertFalse(on.toggles(open: false, cycle: true), "it was on: it stays on")
+    }
+
+    /// A count's answer is drawn only for what it was asked for (E-large-3): the count still on and the place the same.
+    func testALateCountIsNotDrawnOverAnotherPlace() {
+        let asked = PolkaCountAsk(on: true, place: 0..<1920)
+        XCTAssertEqual(asked, PolkaCountAsk(on: true, place: 0..<1920))
+        XCTAssertNotEqual(asked, PolkaCountAsk(on: true, place: 1920..<3840), "another place chosen while music-core answered")
+        XCTAssertNotEqual(asked, PolkaCountAsk(on: false, place: 0..<1920), "the count turned off meanwhile")
+        XCTAssertNotEqual(asked, PolkaCountAsk(on: true, place: nil), "the place taken away")
+    }
+
+    /// The page keys and pedals (behavior.md, 4.2.3): in «Крупно» they go from place to place however the pages turn;
+    /// outside it they turn the page in «По страницам» and are not the notes' in «Лентой».
+    func testThePedalGoesFromPlaceToPlaceInLarge() {
+        XCTAssertEqual(PageKeyUse.of(turnsPages: true, focused: true), .place)
+        XCTAssertEqual(PageKeyUse.of(turnsPages: false, focused: true), .place)
+        XCTAssertEqual(PageKeyUse.of(turnsPages: true, focused: false), .turn)
+        XCTAssertNil(PageKeyUse.of(turnsPages: false, focused: false))
+    }
 }
