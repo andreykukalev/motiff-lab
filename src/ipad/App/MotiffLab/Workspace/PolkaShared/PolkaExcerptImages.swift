@@ -4,7 +4,8 @@ import SwiftUI
 /// (music-core and Verovio on the core thread, `MusicCore.run`), drawn once by the score's page, the one web view the
 /// screen already shows (`excerptPicture`, Scripts/score/ipad-page/page-pictures.ts, as the Pages tab's pictures are),
 /// and kept as an image, so a row of a list is an `Image`: scrolling makes no web view and engraves nothing again. No
-/// web view of its own: one kept off the screen answered nothing on the iPad (#1076, iPad runs of 22 December). One
+/// web view of its own: one made for the pictures and called as WebKit said its navigation had ended gave no picture
+/// on the iPad (the page's module had not offered its function yet; #1076 and #1077, iPad runs of 22 December). One
 /// start is made at a time, so a touch that needs music-core waits behind one small engraving at most. Owned by the
 /// screen that lists the places (the piece's session); the pictures go with it.
 @MainActor
