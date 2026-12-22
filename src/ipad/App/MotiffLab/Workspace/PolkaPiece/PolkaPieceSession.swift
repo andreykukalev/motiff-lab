@@ -26,7 +26,10 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// (PolkaTakes): stage 3's tools, each the one owner of its state.
     let hiding: PolkaHiddenNotes
     let takes: PolkaTakes
-    @Published private(set) var notice: PolkaSessionNotice?
+    /// The notice above the shelf and how long it stays (PolkaTold), the one owner of both; the notices' view observes it.
+    let told = PolkaTold()
+    /// The notice shown now.
+    var notice: PolkaSessionNotice? { told.notice }
     /// The piece's stretch in view, in ticks, and the piece's end, for the strip; nil before the pages are drawn.
     @Published private(set) var inView: Range<Double>?
     @Published private(set) var pieceEnd: Double = 0
@@ -44,15 +47,13 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     @Published private(set) var leadBar = false
     /// «Добавить такт» asked music-core and has not had its answer: a second press waits for it (PolkaPiecePlaying.swift).
     var addingBar = false
-    /// The resume point this visit keeps (music-core's id), once read or saved (PolkaPieceLife.swift).
-    var resumeId: String?
+    /// Where the musician stopped, as the project keeps it (PolkaPieceResume): read as the piece opens, kept as it goes.
+    let resumePoint: PolkaPieceResume
     /// The ramp turned off by its switch, which needs no notice that it stopped.
     var rampTurnedOff = false
     var following: Set<AnyCancellable> = []
     /// Whether `wire` ran.
     var wired: Bool { !following.isEmpty }
-    /// How long the notice stays; the screen tells it when the notice's (i) is opened or closed.
-    let noticeWait = PolkaNoticeWait()
     /// The cursor «Вернуть» puts back after a new place, and the last tap on the notes it may go back before
     /// (PolkaCursorReturn).
     private var cursorReturn = PolkaCursorReturn()
@@ -70,6 +71,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         let strip = PolkaStripModel()
         self.strip = strip
         phrases = PolkaPiecePhrases(piece: piece, score: score, player: player, strip: strip, text: text)
+        resumePoint = PolkaPieceResume(piece: piece.id, score: score, player: player)
         labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, strip: strip, text: text, catalogue: catalogue)
         hiding = PolkaHiddenNotes(score: score, text: text)
         takes = PolkaTakes()
@@ -183,7 +185,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// the one cursor goes (17.12); a new place is told with the way back. A notice whose way back takes back another
     /// place than this one goes (`Notice.made`).
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
-        if let made = notice?.made, range?.range != made { notice = nil }
+        if let made = notice?.made, range?.range != made { told.close() }
         strip.take(.chose)
         let kind = score.selectionModel.changed
         let change = cursorReturn.takeReturning().map(PlaybackModel.PlaceChange.back) ?? Self.placeChange(kind)
@@ -286,20 +288,17 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// walk kept for the strip's «Вернуть прежнее»). Changes the place, the cursor and the notice.
     func bringPlaceBack(cursor: Double?) {
         cursorReturn.bringBack(to: score.selectionModel.steps.canUndo ? cursor : nil)
-        notice = nil
+        told.close()
         score.undoSelection()
     }
 
     /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
     func show(_ shown: PolkaSessionNotice) {
-        notice = shown
-        noticeWait.begin(shown) { [weak self] in
-            if self?.notice?.id == shown.id { self?.notice = nil }
-        }
+        told.show(shown)
     }
 
     func closeNotice() {
-        notice = nil
+        told.close()
     }
 
     // MARK: - The pages

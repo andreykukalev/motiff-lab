@@ -60,3 +60,29 @@ final class PolkaNoticeWait {
         }
     }
 }
+
+/// The notice a piece screen shows now and how long it stays (PolkaNoticeWait): the one owner of both. The session
+/// tells through it and the notices' view observes it, so a notice shown or gone draws nothing else again.
+@MainActor
+final class PolkaTold: ObservableObject {
+    @Published private(set) var notice: PolkaSessionNotice?
+    private let wait = PolkaNoticeWait()
+
+    /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
+    func show(_ shown: PolkaSessionNotice) {
+        notice = shown
+        wait.begin(shown) { [weak self] in
+            if self?.notice?.id == shown.id { self?.notice = nil }
+        }
+    }
+
+    /// The notice taken away.
+    func close() {
+        notice = nil
+    }
+
+    /// The (i) of the notice `id` opened (`read`) or closed: it stays while its explanation is read.
+    func setRead(_ read: Bool, of id: UUID) {
+        wait.setRead(read, of: id)
+    }
+}
