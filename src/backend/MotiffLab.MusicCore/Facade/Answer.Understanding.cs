@@ -165,10 +165,11 @@ internal static partial class Answer
     }
 
     /// <summary>
-    /// "signs": [{"kind", "text", "where", "bar"? (the bar it is first drawn in; none for one every line starts with)}] in
-    /// the order first drawn (v1.16, «Как читать эти знаки»; 2.0 «Знаки в тактах», canvas B-107).
+    /// "signs": [{"kind", "text", "where", "bar"? and "tick"? (the bar it is first drawn in and where that bar starts, for
+    /// the page to show it there; none for one every line starts with)}] in the order first drawn (v1.16, «Как читать эти
+    /// знаки»; 2.0 «Знаки в тактах», canvas B-107).
     /// </summary>
-    public static void Signs(Utf8JsonWriter json, IReadOnlyList<DrawnSign> signs)
+    public static void Signs(Utf8JsonWriter json, IReadOnlyList<DrawnSign> signs, MeterMap meter)
     {
         json.WriteStartArray("signs");
         foreach (DrawnSign sign in signs)
@@ -180,6 +181,7 @@ internal static partial class Answer
             if (sign.Bar is { } bar)
             {
                 json.WriteNumber("bar", bar);
+                json.WriteNumber("tick", meter.GetBar(bar).Span.Onset.Value);
             }
 
             json.WriteEndObject();

@@ -6305,7 +6305,8 @@
       "kind": "timeSignature",
       "text": "Time signature 3/8: 3 eighths a bar, count to 3",
       "where": "bar 1",
-      "bar": 1
+      "bar": 1,
+      "tick": 240
      },
      {
       "kind": "treble",
@@ -6321,19 +6322,22 @@
       "kind": "sharp",
       "text": "♯ sharp: the note a semitone higher, to the end of the bar",
       "where": "bar 1",
-      "bar": 1
+      "bar": 1,
+      "tick": 240
      },
      {
       "kind": "natural",
       "text": "♮ natural: cancels a sharp or flat, to the end of the bar",
       "where": "bar 1",
-      "bar": 1
+      "bar": 1,
+      "tick": 240
      },
      {
       "kind": "rest",
       "text": "Rest: silence for as long as that note would last",
       "where": "bar 1",
-      "bar": 1
+      "bar": 1,
+      "tick": 240
      }
     ],
     "returns": {

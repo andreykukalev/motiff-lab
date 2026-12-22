@@ -106,7 +106,7 @@ internal static class FingeringAnswer
     /// <summary>
     /// {"hand", "handSize", "handsInferred", "basis", "handsNote" (null when the hands are the score's or the player's),
     /// "strategies" [{"strategy", "same" (the strategies that came out the same), "summary", "fingers" [{"noteId", "finger",
-    /// "hand", "own", "provenance", "confidence"}], "facts" [{"id", "text", "places"}]}], "differ" (the notes the strategies
+    /// "hand", "own", "key" (a point where the digit is written, <see cref="FingeringSuggestion.KeyPoints"/>), "provenance", "confidence"}], "facts" [{"id", "text", "places"}]}], "differ" (the notes the strategies
     /// answered give different fingers), "unfingered" (notes of a chord of more than five in a hand)}.
     /// </summary>
     public static void Write(Utf8JsonWriter json, FingeringSuggestion suggestion, IReadOnlyList<Note> notes, Hand? hand, MeterMap meter, Words words)
@@ -137,6 +137,7 @@ internal static class FingeringAnswer
 
             json.WriteEndArray();
             json.WriteString("summary", FingeringSuggestion.Summary(strategy, meter, words));
+            IReadOnlySet<string> points = FingeringSuggestion.KeyPoints(strategy);
             json.WriteStartArray("fingers");
             foreach (Note note in notes.Where(note => strategy.Fingers.ContainsKey(note.Id)).OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber))
             {
@@ -145,6 +146,7 @@ internal static class FingeringAnswer
                 json.WriteNumber("finger", strategy.Fingers[note.Id]);
                 json.WriteString("hand", JsonWrite.Name(suggestion.Hands[note.Id]));
                 json.WriteBoolean("own", suggestion.Own.Contains(note.Id));
+                json.WriteBoolean("key", points.Contains(note.Id));
                 Answer.Attribution(json, suggestion.AttributionOf(note));
                 json.WriteEndObject();
             }

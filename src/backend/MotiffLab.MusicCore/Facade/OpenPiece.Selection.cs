@@ -101,7 +101,7 @@ internal sealed partial class OpenPiece
         return Answer.Write(json =>
         {
             Answer.Understanding(json, understood.Context, understood.PhraseFacts, understood.Chips);
-            Answer.Signs(json, signs);
+            Answer.Signs(json, signs, Piece.Meter);
             Answer.Returns(json, returns, Words);
             Answer.Facts(json, "tryFirst", tryFirst, words: Words);
         });

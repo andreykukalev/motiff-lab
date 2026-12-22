@@ -153,6 +153,27 @@ public class FingeringFacadeTests
         }
     }
 
+    [Fact]
+    public void A_digit_is_written_only_at_the_points_of_the_way_where_each_hand_starts_and_where_it_shifts_passes_or_stretches()
+    {
+        JsonElement way = Call(Elise(), "fingering.suggest", """{"bars": {"first": 1, "last": 8}, "strategy": "fewerShifts"}""").GetProperty("strategies")[0];
+        JsonElement[] fingers = [.. way.GetProperty("fingers").EnumerateArray()];
+        string[] points = [.. fingers.Where(static finger => finger.GetProperty("key").GetBoolean()).Select(static finger => finger.GetProperty("noteId").GetString()!)];
+
+        // Fewer than the notes, and among them the first note of each hand.
+        Assert.InRange(points.Length, 2, fingers.Length - 1);
+        Assert.Contains(fingers.First(static finger => finger.GetProperty("hand").GetString() == "right").GetProperty("noteId").GetString(), points);
+        Assert.Contains(fingers.First(static finger => finger.GetProperty("hand").GetString() == "left").GetProperty("noteId").GetString(), points);
+        // Every note a fact of a shift, a passing or the stretch names is one.
+        string[] named = [.. way.GetProperty("facts").EnumerateArray()
+            .Where(static fact => fact.GetProperty("id").GetString() is "fingering.shifts" or "fingering.passings" or "fingering.stretch")
+            .SelectMany(static fact => fact.GetProperty("places").EnumerateArray())
+            .SelectMany(static place => place.GetProperty("noteIds").EnumerateArray())
+            .Select(static id => id.GetString()!)];
+        Assert.NotEmpty(named);
+        Assert.All(named, id => Assert.Contains(id, points));
+    }
+
     /// <summary>Every strategy an answer worked out, those that came out as another too.</summary>
     private static string[] Ways(JsonElement answer) =>
         [.. answer.GetProperty("strategies").EnumerateArray().SelectMany(static way => way.GetProperty("same").EnumerateArray().Select(static same => same.GetString()!).Prepend(way.GetProperty("strategy").GetString()!))];

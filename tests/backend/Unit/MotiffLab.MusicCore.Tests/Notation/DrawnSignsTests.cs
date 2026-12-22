@@ -108,8 +108,10 @@ public class DrawnSignsTests
             ["timeSignature", "treble", "bass", "sharp", "natural", "rest"],
             signs.Select(static sign => sign!["kind"]!.GetValue<string>()));
         Assert.Equal("Размер 3/8: в такте 3 восьмых, считайте до 3", signs[0]!["text"]!.GetValue<string>());
-        Assert.Equal(1, signs[0]!["bar"]!.GetValue<int>());
+        // Where the sign is first drawn, for the page to show it: the bar and its start; none for what every line starts with.
+        Assert.Equal((1, 240), (signs[0]!["bar"]!.GetValue<int>(), signs[0]!["tick"]!.GetValue<int>()));
         Assert.Null(signs[1]!["bar"]);
+        Assert.Null(signs[1]!["tick"]);
 
         // A minor a semitone up, as the score shows it in «Тональность»: B♭ minor, five flats on every line.
         JsonArray moved = JsonNode.Parse(facade.Call(piece, "understand", """{"semitones":1}"""))!["signs"]!.AsArray();
