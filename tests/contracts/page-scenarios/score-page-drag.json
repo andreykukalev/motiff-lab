@@ -129,10 +129,52 @@
           "bar": 1,
           "x": 0,
           "y": 0.5,
+          "dx": 565
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 570
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 575
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 580
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 585
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 590
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 595
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
           "dx": 600
         }
       ],
-      "note": "a short drag to the right on page 2, a tenth of its width"
+      "note": "a short slow drag to the right on page 2, a tenth of its width, in 5 px points so it never flings"
     },
     {
       "wait": 600
