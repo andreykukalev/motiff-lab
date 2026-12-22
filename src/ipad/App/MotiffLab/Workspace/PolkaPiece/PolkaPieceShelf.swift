@@ -7,10 +7,11 @@ import SwiftUI
 /// On the left the place's block, only while a place is chosen, with the cross that takes it off; a touch of the block
 /// opens the place's panel (PolkaPlacePanel), a popover from the block in landscape and the screen's panel from the
 /// bottom in portrait (`placePanel`, the screen's). «Такт до места» and the hand that sounds live in that panel and show
-/// on the shelf only while they are on, as chips on the right that open it; after them the metronome's chip while it
-/// is on and «Инструменты» (PolkaPieceShelfTools). While «Ритм без высоты» is on the block says «звучит только ритм»
-/// (B-41, PolkaRhythmModel). While the sound loads (B-14) what needs it cannot act and says why;
-/// with no place Play plays the piece from the cursor. «Спросить» is a later stage's.
+/// on the shelf only while they are on, as chips on the right that open it; after them, while the place's notes are
+/// hidden, their hints and «Показать ноты», the metronome's chip while it is on, and «Инструменты»
+/// (PolkaPieceShelfTools). While «Ритм без высоты» is on the block says «звучит только ритм» (B-41, PolkaRhythmModel).
+/// While the sound loads (B-14) what needs it cannot act and says why; with no place Play plays the piece from the
+/// cursor. «Спросить» is a later stage's.
 struct PolkaPieceShelf: View {
     /// The most the left group takes: the block at its least and its cross (PolkaShelfLayout).
     static let reserve = 2 * PolkaSize.reach + PolkaMeasure.shelfIconButtonWidth
@@ -52,7 +53,7 @@ struct PolkaPieceShelf: View {
             tempoControl
         } trailing: {
             chips
-            PolkaPieceShelfTools(text: text, panel: $panel)
+            PolkaPieceShelfTools(hiding: session.hiding, text: text, panel: $panel)
         }
         // «Снять место» is the way back to the clean sheet: the place's panel goes with the place.
         .onChange(of: selection.selection == nil) { _, none in

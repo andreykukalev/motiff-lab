@@ -2,9 +2,11 @@ import AVFoundation
 import Foundation
 
 /// What the render thread and the screen share: the tempo, the bar as the click pattern has it, and the place
-/// sounding now.
-private final class ClickClock: @unchecked Sendable {
+/// sounding now. The metronome's, and the one a take's click is heard again by (TakeClicks).
+final class ClickClock: @unchecked Sendable {
     let lock = NSLock()
+    /// The sound's frames a second, set as the clock's engine is made (`Metronome.clickEngine`).
+    var rate = 48000.0
     var bpm = 80.0
     /// The bar's places and which bars click, as music-core answers the pattern (`ClickBar`): nothing clicks before
     /// it is answered.
@@ -18,6 +20,34 @@ private final class ClickClock: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return running && !bar.levels.isEmpty ? count % bar.levels.count / bar.parts : -1
+    }
+
+    /// The frames a place of the bar lasts. Read under the lock.
+    var framesPerPlace: Double { rate * 60 / max(1, bpm) / Double(bar.parts) }
+
+    /// How far into its bars the clock is, in seconds, counted from the bar it started at.
+    var seconds: Double {
+        lock.lock()
+        defer { lock.unlock() }
+        return (Double(count) * framesPerPlace + phase) / rate
+    }
+
+    /// Clicks the bars of `bar` at `bpm` from `seconds` into them, as `seconds` counts.
+    func start(_ bar: ClickBar, bpm: Double, at seconds: Double) {
+        lock.lock()
+        defer { lock.unlock() }
+        self.bar = bar
+        self.bpm = bpm
+        let frames = max(0, seconds) * rate
+        count = Int(frames / framesPerPlace)
+        phase = frames - Double(count) * framesPerPlace
+        running = true
+    }
+
+    func stop() {
+        lock.lock()
+        running = false
+        lock.unlock()
     }
 }
 
@@ -77,6 +107,11 @@ final class Metronome: ObservableObject {
     /// The beat sounding now, from 0, or -1 when stopped: read from the audio clock when asked, never published (the
     /// screen draws no beat, and nothing is drawn again with every click).
     var beat: Int { clock.beat }
+    /// What clicks now and how far into its bars the clock is, in seconds, for a take recorded with it (PolkaTakes,
+    /// `TakeClick`); nil while the metronome does not click by itself.
+    var clicking: (bpm: Int, beats: Int, pattern: ClickPattern, seconds: Double)? {
+        running && !locked ? (bpm, beats, pattern, clock.seconds) : nil
+    }
     /// What of the bar clicks and the bars of silence, as the musician set them for this piece.
     @Published private(set) var pattern = ClickPattern()
     /// The beat's note as the piece's tempo mark writes it: "♩", or "♩." for a dotted quarter.
@@ -188,7 +223,7 @@ final class Metronome: ObservableObject {
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
             try AVAudioSession.sharedInstance().setActive(true)
-            let engine = try self.engine ?? makeEngine()
+            let engine = try self.engine ?? Self.clickEngine(clock)
             if self.engine == nil {
                 keeper = EngineKeeper(engine, wanted: { [weak self] in self?.running == true }) { [weak self] in self?.stop() }
             }
@@ -204,9 +239,7 @@ final class Metronome: ObservableObject {
     }
 
     func stop() {
-        clock.lock.lock()
-        clock.running = false
-        clock.lock.unlock()
+        clock.stop()
         engine?.pause()
         running = false
         playback?.clicks = nil
@@ -318,20 +351,26 @@ final class Metronome: ObservableObject {
         clock.lock.unlock()
     }
 
-    private func makeEngine() throws -> AVAudioEngine {
+}
+
+extension Metronome {
+    /// An engine that sounds the clicks of `clock`, which is told the engine's frames a second: the metronome's own,
+    /// and the one a take's click is heard again by (TakeClicks).
+    static func clickEngine(_ clock: ClickClock) throws -> AVAudioEngine {
         let engine = AVAudioEngine()
         let rate = engine.outputNode.outputFormat(forBus: 0).sampleRate > 0 ? engine.outputNode.outputFormat(forBus: 0).sampleRate : 48000
         guard let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1) else {
             throw NSError(domain: "Metronome", code: 1)
         }
-        let node = Self.clickNode(format: format, clock: clock, rate: rate)
+        clock.lock.lock()
+        clock.rate = rate
+        clock.lock.unlock()
+        let node = clickNode(format: format, clock: clock, rate: rate)
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
         return engine
     }
-}
 
-extension Metronome {
     /// The node that renders the clicks. It is made outside the main actor: its block runs on the audio thread.
     nonisolated fileprivate static func clickNode(format: AVAudioFormat, clock: ClickClock, rate: Double) -> AVAudioSourceNode {
         let length = ClickSound.seconds * rate
@@ -343,7 +382,7 @@ extension Metronome {
             defer { clock.lock.unlock() }
             // The bar's places are music-core's (`ClickBar`): this only sounds each by its level, in the bars that click.
             let places = clock.bar.levels.count
-            let framesPerPlace = rate * 60 / max(1, clock.bpm) / Double(clock.bar.parts)
+            let framesPerPlace = clock.framesPerPlace
             for frame in 0..<Int(frameCount) {
                 var sample: Float = 0
                 if clock.running, places > 0 {

@@ -13,11 +13,15 @@ final class PolkaPieceSession: ObservableObject {
     let piece: OpenPiece
     let score: ScoreController
     let player: Player
-    let text = UIText.current
+    let text: UIText
     /// The whole-piece strip, thin or open (PolkaStripModel): told here what closes it and what keeps it open.
     let strip = PolkaStripModel()
     /// «Крупно», the lanes and the place's rhythm (PolkaRhythmModel).
     let rhythm: PolkaRhythmModel
+    /// «Спрятать ноты» for the chosen place and what ends it (PolkaHiddenNotes), and the musician's takes of the place
+    /// (PolkaTakes): stage 3's tools, each the one owner of its state.
+    let hiding: PolkaHiddenNotes
+    let takes: PolkaTakes
     @Published private(set) var notice: PolkaSessionNotice?
     /// The piece's stretch in view, in ticks, and the piece's end, for the strip; nil before the pages are drawn.
     @Published private(set) var inView: Range<Double>?
@@ -55,9 +59,14 @@ final class PolkaPieceSession: ObservableObject {
     init(piece: OpenPiece) {
         ProbeCounts.shared.mark("screen")
         self.piece = piece
-        score = ScoreController(mode: .select, gestures: .kit)
+        let text = UIText.current
+        self.text = text
+        let score = ScoreController(mode: .select, gestures: .kit)
+        self.score = score
         player = Player()
         rhythm = PolkaRhythmModel(piece: piece, score: score, player: player, text: text)
+        hiding = PolkaHiddenNotes(score: score, text: text)
+        takes = PolkaTakes()
         #if DEBUG
         ScreensProbe.sound = { [weak player = self.player] in
             player.map { (player: Player) -> String in
@@ -100,6 +109,11 @@ final class PolkaPieceSession: ObservableObject {
         wirePlaying()
         wireReading()
         rhythm.wire { [weak self] in self?.syncPlayheads() }
+        wireTools()
+        // The lanes show the place's notes and the roll hides none yet: hidden notes end as the lanes come, and the top
+        // bar says so (brief 4.9.1: it ends with a change of the view).
+        rhythm.$open.combineLatest(rhythm.$large).map { $0 && $1 == .lanes }.removeDuplicates().filter { $0 }
+            .sink { [weak self] _ in self?.hiding.end() }.store(in: &following)
     }
 
     // MARK: - The sound

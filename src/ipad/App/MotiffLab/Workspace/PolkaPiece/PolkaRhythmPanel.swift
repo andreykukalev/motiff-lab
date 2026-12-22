@@ -37,7 +37,7 @@ struct PolkaRhythmPanel: View {
 
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.rhythm"], icon: .rhythm,
-                            place: PolkaPanelPlace(chosen: selection.selection, text: text), text: text,
+                            place: selection.selection.map { session.panelPlace($0) }, text: text,
                             close: close, resize: resize) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 PolkaPanelHeading(title: text["polkaPiece.rhythm.hear"])

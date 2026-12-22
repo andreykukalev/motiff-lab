@@ -139,7 +139,8 @@ const started = Date.now();
 const fresh = freshness();
 const server = await serve(bundle());
 const base = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ channel: process.env.PAGES_CHANNEL || undefined });
+// No overscroll back-navigation: a drag past the first page must fail on its expectation, not by leaving the page.
+const browser = await chromium.launch({ channel: process.env.PAGES_CHANNEL || undefined, args: ["--disable-features=OverscrollHistoryNavigation"] });
 // Each run in a page of its own, a few at a time; reported in order.
 const runs = load(args.filter((arg) => arg !== "--show")).flatMap((entry) => (entry.scenario.chromiumOnly || show ? ["browser"] : ["browser", "synthetic"]).map((input) => ({ ...entry, input })));
 const parallel = show ? 1 : Number(process.env.PAGES_PARALLEL) || 4;

@@ -84,6 +84,22 @@ public class FollowedWorkTests
     }
 
     [Fact]
+    public void The_labels_move_with_their_places_bars_and_back_and_tell_nothing()
+    {
+        // Decision record 0044: a label stays on its music when other Notes become the working ones, as a bookmark does.
+        Project project = Piece("E4 F4 G4 A4 | B4 C5 D5 E5 | F5 G5 A5 B5", "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | F5 G5 A5 B5") with
+        {
+            Labels = [new PlaceLabel(Bars(2, 3), "перелёт левой", s_now), new PlaceLabel(Bars(2, 3), "сексты", s_now.AddMinutes(1)), new PlaceLabel(Bars(1, 1), "сексты", s_now)],
+        };
+
+        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
+
+        Assert.Equal([(Bars(2, 2), "сексты"), (Bars(3, 4), "перелёт левой"), (Bars(3, 4), "сексты")], swapped.Labels.Select(static label => (label.Span, label.Name)));
+        Assert.Null(followed!.Text(Words.English));
+        Assert.Equal(project.Labels.OrderBy(static label => label.Span.Onset).Select(static label => (label.Span, label.Name)), swapped.MakeWorking(project.NotesId, out _).Labels.Select(static label => (label.Span, label.Name)));
+    }
+
+    [Fact]
     public void A_bookmark_in_a_bar_the_new_notes_have_not_is_kept_by_the_music_before_it_and_told()
     {
         Project project = Bookmarked(Piece("E4 F4 G4 A4 | B4 C5 D5 E5 | F5 G5 A5 B5", "E4 F4 G4 A4 | F5 G5 A5 B5"), Bars(2, 2), Bars(3, 3));

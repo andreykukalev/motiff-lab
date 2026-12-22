@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-22, «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-22, stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2687,3 +2687,75 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-8` · «Счёт над нотами» while sight-reading or in «Крупно» · the count is not drawn there (the pages' layer;
   the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
   `page-count.test.mjs`
+## Hidden notes and takes of oneself, of 2.0 «Полка» («Лист на пюпитре», stage 3 PR 3 of 22 December)
+
+Brief 4.9.1–4.9.6, 6.8.8, 7.1 rules 17–19; kit rules, «Память (O-04)» and «Самозапись (O-03)»; canvas B-09, O-04,
+B-20, O-03. Built by the plan's recommendations for questions 2–7 and 12 while Andrei's answers are pending; each is
+listed in the pull request.
+
+- `E-hidden-1` · «Спрятать ноты» with no place chosen · the row of «Инструменты» cannot act and says what to do
+  («Сначала выберите место…»); nothing is hidden for the whole piece · brief 4.9.1 (the chosen place), rule 19's
+  missing context · none (layout)
+- `E-hidden-2` · The place changes while its notes are hidden or open after a try (a double tap elsewhere, an edge
+  moved, «Добавить такт», «Снять место», «Вернуть») · the hiding ends: every note shows, and the top bar's plate says
+  «Ноты показаны» for the kit's notice time, VoiceOver hears it once; the place's own notice stays the one notice ·
+  brief 4.9.1 («об этом должно быть сказано») · `ClosedNotesTests`, `PolkaHiddenNotesTests`
+- `E-hidden-3` · The shelf's arrow to a neighbouring own phrase while the notes are hidden, or open after a try ·
+  the phrase arrives with its notes hidden at once, the same hands; the hints drawn and the bars marked stay behind;
+  both arrows do it · brief 4.9.5, the plan's question 5 ·
+  `ClosedNotesTests.testMoveClosesTheNextPhraseAtOnceWithTheSameHandsAndNoSecondRead`
+- `E-hidden-4` · The arrow at the last or the first own phrase while the notes are hidden · the notice says so and the
+  notes stay hidden where they are · as the arrows' rule · none (device check)
+- `E-hidden-5` · Sight-reading, or a recording's screen over the notes, while the notes are hidden · the hiding ends
+  as in E-hidden-2 · brief 4.9.1 (another view) · none (device check)
+- `E-hidden-6` · A place whose notes hold no hands apart (one staff, MIDI) · no choice of the hidden hand and no
+  hint of a hand's notes · `TryFirst.hints`, E-self-3 ·
+  `PolkaHiddenNotesTests.testOnlyTheHintsOfThisStageAreOfferedAndAHandsNotesOnlyForAHiddenHand`
+- `E-hidden-7` · Music-core answers no hint for the place, or has not answered yet · «Подсказки» opens with one line,
+  «Для этого места подсказок нет» or «Подсказки готовятся…»; never a guess · E-self-3 · the same test
+- `E-hidden-8` · A hint taken on an earlier visit · it is marked «взята» and shows its words; it is drawn in the
+  notes again only when touched again (a new try starts clean) · `TryFirstMemory`, v1.18 · `TryFirstTests`
+- `E-hidden-9` · «Сыграл иначе» · a mark under each bar of the place, below its ink, only while the notes are open
+  after a try: a touch sets it («иначе» in the musician's hand), a second takes it off; VoiceOver has it as the bar's
+  action and value; the marks go with «Спрятать снова», the arrow and the end, are never kept and never counted ·
+  brief 4.9.4, 6.8.8; the plan's question 4 (under the bar, not at its number: the phrase's number, comma and the
+  parts' strokes stand above) · `page-differs.test.mjs`, `ClosedNotesTests`
+- `E-hidden-10` · A view shown over the piece (other notes, a draft's view) · the notes can be hidden; «Показать
+  ноты» writes no step into the path memory there · as `shownOnly` everywhere · none (device check)
+- `E-hidden-11` · «Счёт над нотами» is on while the place's notes are hidden · the count goes with the notes and is
+  back as they show («Показать ноты», the end); a count turned on meanwhile waits the same way · brief 4.9.1 (with
+  the notes goes all that is tied to them) · `page-count.test.mjs`, `page-closed.test.mjs`
+- `E-hidden-12` · The lanes of «Крупно» while notes are hidden · the roll hides no notes yet, so the lanes and hidden
+  notes never show together: the lanes opened end the hiding, said as in E-hidden-2, and «Спрятать ноты» pressed in
+  the lanes turns «Крупно» to the notes large first; «Ноты крупно» keeps the notes hidden in its card · brief 4.9.1
+  (hidden in the keyboard's view too; ends with a change of the view) · none (device check)
+- `E-takes-1` · «Записать себя» with no place · the row of «Инструменты» cannot act and says what to do; a place
+  cleared while the panel is open leaves the record button unable, with the same words beside it · brief 4.9.6 (a
+  take belongs to the place it was begun at) · none (layout)
+- `E-takes-2` · The microphone is not allowed · a line under the record card says so with «Открыть Настройки» right
+  there; nothing else changes · rule 19's missing context, as `Dictation` · none (device check)
+- `E-takes-3` · The place changes, the panel closes, the app leaves the screen or the screen goes while a take is
+  recorded · the take stops and is kept at the place it was begun at · brief 4.9.6 · none (device check)
+- `E-takes-4` · The place's edge moved or a bar added after takes were made · the takes still show: a take shows at
+  every place that starts where its own did · the plan's question 7 ·
+  `TakesStoreTests.testATakeShowsAtAnyPlaceThatStartsWhereItsOwnDid`
+- `E-takes-5` · One take only · no «Новый и прежний подряд»; it appears with the second · brief 4.9.6 · none (layout)
+- `E-takes-6` · A take and the notes' sound · one sound at a time: a take heard or recorded stops the notes, the
+  notes' Play stops a take; «Сравнить со звуком нот» plays the take once, then the place's notes from its start ·
+  the playback model's one sound · none (device check)
+- `E-takes-7` · A take that cannot be kept or read (no room, a file gone) · a line says so; the list is as it was ·
+  as E-intake-4 · `TakesStoreTests.testASoundThatIsNotThereKeepsNoTake`
+- `E-takes-8` · A piece deleted · its takes go from this iPad with it, once no file here holds the piece ·
+  brief 4.9.6 (kept on the device only) · `TakesStoreTests.testADeletedPiecesTakesAllGoAndOtherPiecesStay`
+- `E-takes-9` · A view shown over the piece (`shownOnly`) · it keeps no takes: the record button cannot act and says
+  «Записи делают в рабочих нотах пьесы» · as its marks and phrases · none (device check)
+- `E-takes-10` · A take begun while the metronome clicks on its own · it keeps the tempo, the beats, the click pattern
+  and where in the metronome's bars it began, on this iPad with the take; its row says «с метрономом»; a metronome
+  turned on or changed later in the take changes nothing kept; a take recorded without it has neither the words nor
+  the switch · brief 4.9.6, the plan's question 2 · `TakesStoreTests`
+- `E-takes-11` · «Слышать щелчок» in «Ещё» of such a take · a switch, off until turned on, kept with the take; the
+  menu stays open; turned while that take sounds, the take stops and the next Play has it; the click is the
+  metronome's own sound at music-core's places for the kept pattern, begun where the take began, and stops with the
+  take; «Новый и прежний подряд» and «Сравнить со звуком нот» follow each take's own switch; where the pattern
+  cannot be read or the sound cannot start, the take sounds without it · brief 4.9.6 («по желанию») ·
+  `TakesStoreTests` (kept, the clock's place), device check (the sound)

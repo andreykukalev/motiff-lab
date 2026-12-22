@@ -49,7 +49,8 @@
     "fingering",
     "inkHidden",
     "closed",
-    "count"
+    "count",
+    "differs"
   ],
   "events": [
     "pages",
@@ -65,6 +66,7 @@
     "handles",
     "playheadAway",
     "checkFlag",
+    "differBar",
     "performanceBar",
     "phraseMark",
     "sectionMark",

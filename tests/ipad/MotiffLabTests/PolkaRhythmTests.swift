@@ -45,11 +45,6 @@ final class PolkaRhythmTests: XCTestCase {
         XCTAssertEqual(marks.map { $0["at"] as? Double }, [0, 240])
     }
 
-    /// A panel names no place while none is chosen (its row under the header is not drawn).
-    func testAPanelNamesNoPlaceWithoutOne() {
-        XCTAssertNil(PolkaPanelPlace(chosen: nil, text: UIText.current))
-    }
-
     /// «Услышать ритм» of a finding sounds the whole bars that hold it (brief 4.6.9): a syncopation's note inside bar 2
     /// sounds bar 2, one held over the bar line sounds both bars, and a figure's bar sounds as it is; before the beats
     /// are read, the stretch itself.

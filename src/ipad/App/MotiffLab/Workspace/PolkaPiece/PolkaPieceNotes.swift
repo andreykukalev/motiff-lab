@@ -82,6 +82,7 @@ struct PolkaPieceNotes: View {
             .accessibilityLabel(text.format("bars.one", String(bar.number)))
             .accessibilityAction(named: text["polkaPiece.bar.choose"]) { session.chooseBar(bar.number) }
             .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.player.apply(.place(bar.id)) }
+            .modifier(PolkaDiffersBar(hiding: session.hiding, bar: bar.number, text: text))
     }
 
     /// An edge of the place over its handle (where the page reported it): its bar read, a swipe up or down moves it a bar

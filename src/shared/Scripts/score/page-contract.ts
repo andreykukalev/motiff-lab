@@ -122,6 +122,17 @@ export interface PageHighlight extends TickRange {
     ink: string;
 }
 
+/**
+ * A bar of the place whose notes are open after a try (brief 4.9.4): its start, its printed number, whether the musician
+ * marked it «сыграл иначе», and what a screen reader says of its mark.
+ */
+export interface PageDifferBar {
+    tick: number;
+    bar: number;
+    on: boolean;
+    label: string;
+}
+
 /** A bar Check asks about. */
 export interface PageCheck {
     bar: number;
@@ -268,6 +279,9 @@ export interface PageCommands {
     /** «Счёт над нотами» (brief 4.4.14, page-count.ts): the place's count as music-core gives it (`rhythm.count`), each mark
      * over the top staff at its tick; none takes it away. Answers how many marks it placed. */
     count(shown: { marks?: PageCountMark[] }): number;
+    /** «Сыграл иначе» (2.0 stage 3, page-differs.ts): the bars of the place open after a try, each with whether the musician
+     * marked it, none for no marks; `word` is what a marked bar shows («иначе»). Answers how many marks are drawn. */
+    differs(given: { bars?: PageDifferBar[]; word?: string }): number;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */
@@ -290,6 +304,8 @@ export interface PageEvents {
     /** The bar the playhead is in while it is out of sight, -1 when it is back. */
     playheadAway: number;
     checkFlag: number;
+    /** A bar's «сыграл иначе» mark touched: the bar's printed number. */
+    differBar: number;
     /** A label over a bar tapped: its bar, with where it is (`MarkerTap`). */
     performanceBar: number;
     /** A phrase's number tapped: the phrase's number. */

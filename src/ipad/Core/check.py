@@ -60,6 +60,13 @@ def main() -> int:
     # The musician's own phrases (contract 18): a piece opens with none, and what the project keeps of them is answered.
     check("phrases", phrases.get("phrases") == [] and list(phrases.get("state", {})) == ["ends", "cuts", "names", "partNames", "remembered"], phrases, started)
     started = time.perf_counter()
+    place = '"place": {"onset": 0, "end": 1440}, "name": "трель"'
+    labelled = call("labels.edit", '{"add": {' + place + '}, "now": "2026-12-22T12:00:00Z"}')
+    unlabelled = call("labels.edit", '{"remove": {' + place + "}}")
+    # Labels of приёмы (decision record 0044): a word on a place, and off again, the piece as it was.
+    names = [label.get("name") for entry in labelled.get("places", []) for label in entry.get("labels", [])]
+    check("labels.edit", names == ["трель"] and unlabelled.get("places") == [] and unlabelled.get("previous") == labelled.get("state"), labelled, started)
+    started = time.perf_counter()
     selected = call("select", '{"bars": {"first": 1, "last": 2}}')
     check("select", "selection" in selected, selected, started)
     started = time.perf_counter()

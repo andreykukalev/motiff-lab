@@ -47,13 +47,18 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `ProjectFileCache`, the projects' folder, `save`, `discard` and `keep` (an open piece being deleted: no save writes
   its file from then on, until kept), `saveNew`, `newURL(for:)` (the one naming of a new project file, by
   the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (`isCopy(of:bytes:)`, a piece the app carries as it gave it, v1.17; since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
-  `opened`). `Before20Copies.swift` (2.0, Andrei's answer 3 of 22.12): each project file a build before 2.0 wrote
+  `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `LabelFiles.swift` (2.0 PR 7, decision record 0044):
+  `PlaceLabelEntry`, a label as music-core answers it; `LabelFiles.apply(_:to:open:language:write:)`, a label renamed or
+  deleted in every piece file as one step (music-core's `library.labels.edit` changes them all, the files are written
+  by `PieceDetailsFile.write`, and a failed write puts the written ones back; the piece on the screen takes
+  `labels.edit` and the app's save), and `undo(_:open:language:write:)` with the `Step` it returned (its `restoring`
+  is the redo). No screen calls it yet (PR 8). `Before20Copies.swift` (2.0, Andrei's answer 3 of 22.12): each project file a build before 2.0 wrote
   (version 24 or earlier, read from the file's head) copied once to the projects folder's "Before 2.0" before 2.0 can
   save it (`keepAll(in:)`, called by `LibraryModel.reload` and `CloudSync.run`; `keep`, `isBefore20`); a copy there is
   never written again. `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once (`Picked.addition`, its fields of
   `sources.original.add`), `add` (the one way a recording becomes an original whose sound this iPad keeps, for
-  Sources, the intake and the walk's seed: added, its sound kept, taken out again when the sound could not be), and `request`, the one request of the calls that see the sources as this iPad has them. `ScanReview.swift`: a scan's Check bars kept on
+  Sources, the intake and the walk's seed: added, its sound kept, taken out again when the sound could not be), and `request`, the one request of the calls that see the sources as this iPad has them; `kept`, this environment's folder of a kind of sound kept on the device. `TakesStore.swift` (2.0 stage 3, brief 4.9.6): `Take` and the musician's takes kept on this iPad only, `Takes/<environment>/<piece>/index.json` with each take's `<id>.m4a`, read by piece and by the place's start, `add`, `remove`, `removeAll` (with a deleted piece, `LibraryModel.delete`); never in the project file, never sent. Test: `TakesStoreTests`. `ScanReview.swift`: a scan's Check bars kept on
   this iPad (`ScanReviewStore`), `ScanVariant`. `ChordCard.swift` (the Assistant links): `ChordCardRequest` and the environment's `chordCard`, the one chord card the Workspace gives (Reference's `ChordGlance`) to the answers that name a chord. `ReferenceStart.swift`: where the Reference opens when an answer opens it. `KeyArc.swift` (v1.19): a note's move on the keys, from one key to the one it went to, the map's move card's keys (`HarmonyScheme.Keys`) drawn by the Reference's `MiniKeyboard` marks. `BackgroundReading.swift`: the library's recognition as a piece's
   screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
   pauses; under the app's own tests, `silent`, nothing reaches the speakers), `Engraver` (the A4

@@ -171,4 +171,18 @@ enum PolkaMeasure {
     static let stripWaveBar: CGFloat = 1.4
     /// kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний
     static let stripCloses: TimeInterval = 3
+    /// canvas O-03, B-20: кнопка «Записать себя» 60, кольцо ink 3
+    static let takeRecordButton: CGFloat = 60
+    /// canvas O-03, B-20: кнопка «Записать себя» 60, кольцо ink 3
+    static let takeRecordRing: CGFloat = 3
+    /// canvas O-03, B-20: точка записи 26 в кнопке «Записать себя»
+    static let takeRecordDot: CGFloat = 26
+    /// canvas O-03: строка дубля высотой 62
+    static let takeRow: CGFloat = 62
+    /// canvas O-03: колонка «когда и сколько» в строке дубля 112
+    static let takeNameColumn: CGFloat = 112
+    /// canvas O-03: волна дубля 104×34, столбики через 4
+    static let takeWaveWidth: CGFloat = 104
+    /// canvas O-03: волна дубля 104×34, столбики через 4
+    static let takeWaveHeight: CGFloat = 34
 }
