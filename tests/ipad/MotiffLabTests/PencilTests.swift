@@ -395,7 +395,9 @@ final class PencilTests: XCTestCase {
         let timemap = try JSONSerialization.jsonObject(with: Data(piece.timemap.utf8))
         _ = try await call(view, "show", ["pages": piece.pages, "timemap": timemap, "dark": false])
 
-        // The form found in the piece, filed as Structure bookmarks: a bracket for each, titled at its left end.
+        // The form of the musician's phrases (decision record 0043), filed as Structure bookmarks: a bracket for each,
+        // titled at its left end.
+        KitPiece.markPhrases(of: piece.id)
         let shelf = try XCTUnwrap(BookmarkShelf(answer: MusicCore.call(piece: piece.id, "bookmark.form")))
         XCTAssertFalse(shelf.bookmarks.isEmpty)
         let items = shelf.bookmarks.map { bookmark in

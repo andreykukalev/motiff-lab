@@ -155,8 +155,9 @@ final class InsightsControllerTests: XCTestCase {
         let (insights, _) = try await loaded()
         let returns = try XCTUnwrap(insights.understanding?.returns, "bars 4–12 move Am → E → Am")
         XCTAssertEqual(returns.text, "Am → E → Am · T → D → T is heard 7 more times.")
-        XCTAssertEqual(returns.places.first?.label, "Middle of section A")
-        XCTAssertEqual(returns.places.first?.bars, "bars 24–28")
+        // No phrases set, so no sections to name a place by (decision record 0043): a place is its bars.
+        XCTAssertEqual(returns.places.first?.label, "Bars 24–28")
+        XCTAssertNil(returns.places.first?.bars)
         let inFacts = insights.understanding?.facts.contains { $0.id == returns.id }
         XCTAssertEqual(inFacts, false, "its own row, not one of the facts")
         XCTAssertEqual(insights.returnsShown, returns)

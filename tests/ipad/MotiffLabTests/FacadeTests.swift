@@ -142,7 +142,9 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(changed.bookmarks.first?.category, "practise")
         XCTAssertEqual(changed.bookmarks.first?.title, "Тема")
 
-        // The form music-core found, filed as Structure bookmarks once, named in the piece's language.
+        // The form of the musician's phrases (decision record 0043), filed as Structure bookmarks once, named in the
+        // piece's language.
+        KitPiece.markPhrases(of: piece)
         let filed = try XCTUnwrap(BookmarkShelf(answer: MusicCore.call(piece: piece, "bookmark.form")))
         XCTAssertGreaterThan(filed.bookmarks.count, 1)
         XCTAssertTrue(filed.bookmarks.dropFirst().allSatisfy { $0.category == BookmarkShelf.structure })
@@ -155,7 +157,9 @@ final class FacadeTests: XCTestCase {
     }
 
     func testPieceDnaReadsTheFormKeyHarmonyDensityAndTheIdeasFound() throws {
-        // Piece DNA filled from the engine (testing item 22): the form lettered by what it shares, the lanes by bar, the ideas found.
+        // Piece DNA filled from the engine (testing item 22): the form lettered by what it shares, the lanes by bar, the ideas
+        // found; the form and the ideas only in the musician's phrases (decision record 0043).
+        KitPiece.markPhrases(of: piece)
         let map = try XCTUnwrap(DnaMap(answer: MusicCore.call(piece: piece, "dna")))
         XCTAssertGreaterThan(map.lastBar, map.firstBar)
         XCTAssertEqual(map.barStarts.count, map.lastBar - map.firstBar + 2)
