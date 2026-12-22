@@ -4,11 +4,12 @@ import WebKit
 /// The page that draws starts of places in notes as pictures where no score is on the screen (the library's list of a
 /// label's places): a small web view of `Web/pictures.html`, which offers the score page's `excerptPicture` alone
 /// (Scripts/score/ipad-page/page-pictures.ts) in the theme it was loaded in, and the pictures it draws (`images`). It
-/// stands in the screen that lists the places (`PolkaPicturesPageView`), showing nothing: a web view in no window
-/// answered no picture on the iPad (#1076, iPad runs of 22 December). On a piece's own screen the score's page draws
-/// instead (`PolkaPieceSession.excerpts`). The page says «ready» once its script offers the function, as the score's
-/// page does (`pictures.js`; message handler `pictures`): WebKit's end of a navigation is not what is waited for: a call
-/// made at it got no picture (#1076 and #1077, iPad runs of 22 December). Not for anything else of the score page.
+/// stands in the screen that lists the places (`PolkaPicturesPageView`), showing nothing. On a piece's own screen the
+/// score's page draws instead (`PolkaPieceSession.excerpts`). The page says «ready» once its script offers the
+/// function, as the score's page does (`pictures.js`; message handler `pictures`), and a call waits for that, never
+/// for WebKit's end of the navigation: a call made then got no picture, the module had not run (#1076 and #1077, iPad
+/// runs of 22 December: red on 0518512c, green on 8dc9bd4b with only the wait changed). Not for anything else of the
+/// score page.
 @MainActor
 final class PolkaPicturesPage: NSObject, ObservableObject, WKNavigationDelegate {
     let view = PolkaNotesExcerptView.webView()
