@@ -16,7 +16,10 @@ sees only the diff and the spec section (`roles/pr-reviewer.md`) and cannot find
    the canvas «Полка» and the brief (0041), with the budgets of `docs/performance.md`. Then the area's code map and the feature's whole flow in the
    code, from the touch to what the player sees, and how the code base already does what the task needs: follow that,
    reuse or extend what exists (`CLAUDE.md`, «Writing code» 1). Know how the feature behaves today before changing it.
-3. Make the change with the smallest diff that does it. Follow `CLAUDE.md` («Writing code» and the product rules:
+3. Make the change with the smallest diff that does it, in small types with one responsibility each (`CLAUDE.md`,
+   «Writing code» 12): before adding to a type, see its size over all its files (`node tools/quality/quality.mjs
+   --only types`); a new responsibility goes into a type of its own, never into another extension of a big one.
+   Follow `CLAUDE.md` («Writing code» and the product rules:
    ticks without floating point, provenance and confidence on events, pure variation operations, design tokens instead
    of literals, Russian and English for every interface text) and the guides in `docs/guidelines.md`.
 4. No experimental switches (Andrei, 2026-11-25): decided behaviour goes straight into its natural place in the

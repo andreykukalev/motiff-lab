@@ -11,7 +11,8 @@
 // CI (.github/workflows/ci.yml) passes --ci, the log of its own build (--dotnet-log) and the pull request's base
 // (--base), and the result goes to the job summary. Checks: config, dotnet, csharp, eslint, swiftlint, jscpd,
 // suppressions (an inline or configured way to hide a violation from the others is itself a violation),
-// dependencies (which module may use which: tools/quality/dependencies.mjs).
+// dependencies (which module may use which: tools/quality/dependencies.mjs), types (a type's size and state over all
+// the files it is written in: tools/quality/types.mjs).
 // In soft mode the command reports and exits 0; in blocking mode it exits 1 on a violation not in the baseline,
 // a baselined file or function that got worse, a baseline entry no longer needed, an entry without a reason, or a check that could not run.
 import { spawnSync } from 'node:child_process';
@@ -35,6 +36,7 @@ import {
   CORE, IPAD_FOLDERS, IPAD_PAGES, IPAD_PROJECT, SCRIPTS, bundledFolders, coreNamespaceViolations, coreViolations,
   ipadFolderViolations, ipadPageViolations, scriptFolderViolations,
 } from './dependencies.mjs';
+import { csharpTypes, swiftTypes, typeViolations } from './types.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SHARED = join(ROOT, 'src', 'shared');
@@ -46,7 +48,7 @@ const SWIFTLINT_IMAGE =
 const BASELINE_NOTE =
   'Known violations of the code-quality thresholds (governance/quality/README.md). Only shrinks: fixing code '
   + 'removes its entry; a new entry needs a reason in "why" and an explanation in the pull request.';
-const CHECKS = ['config', 'dotnet', 'csharp', 'eslint', 'swiftlint', 'jscpd', 'suppressions', 'dependencies'];
+const CHECKS = ['config', 'dotnet', 'csharp', 'eslint', 'swiftlint', 'jscpd', 'suppressions', 'dependencies', 'types'];
 
 const settings = JSON.parse(readFileSync(SETTINGS_PATH, 'utf8'));
 const limits = settings.thresholds;
@@ -160,7 +162,6 @@ only_rules:
   - cyclomatic_complexity
   - function_body_length
   - file_length
-  - type_body_length
   - nesting
 included:
   - App
@@ -174,9 +175,6 @@ function_body_length:
   warning: ${limits.functionLines}
   error: ${never}
 file_length:
-  warning: ${limits.fileLines}
-  error: ${never}
-type_body_length:
   warning: ${limits.fileLines}
   error: ${never}
 nesting:
@@ -416,6 +414,18 @@ function dependenciesCheck() {
   ];
 }
 
+/**
+ * A type's code lines and stored state over every file it is written in (tools/quality/types.mjs): the product's
+ * Swift and C#; the tests are held to the file and function limits only.
+ */
+function typesCheck() {
+  const read = (file) => readFileSync(join(ROOT, file), 'utf8');
+  return [
+    ...typeViolations(swiftTypes(gitFiles(`${IPAD_FOLDERS}/*.swift`), read), limits),
+    ...typeViolations(csharpTypes(gitFiles('src/*.cs'), read), limits),
+  ];
+}
+
 const RUNNERS = {
   dotnet: dotnetCheck,
   csharp: csharpCheck,
@@ -424,6 +434,7 @@ const RUNNERS = {
   jscpd: jscpdCheck,
   suppressions: suppressionsCheck,
   dependencies: dependenciesCheck,
+  types: typesCheck,
 };
 
 // ---- Report -------------------------------------------------------------------------------------------------
