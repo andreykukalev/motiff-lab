@@ -14,11 +14,19 @@ hold's times (`repeat-delay`, `repeat-interval`, `repeat-fast-after`, `repeat-in
 place's fill at 0.12 (`color.band`), the strip at rest and open (`size.strip-rest` 32, `size.strip` 96), the cue (`size.cue`,
 `shadow.cue`, `typography.label-cue`), the library card's and the speed popover's styles and `color.dark.surface-selected`. Rules revisions 53 and 54
 (2026-12-22) add the answers to the implementation («Ответы агенту реализации») and «Работа музыканта как опора»
-(rule 19), and the icon `mtag`; the tokens did not change.
+(rule 19), and the icon `mtag`; the tokens did not change. Rules revision 103 and the tokens of 2026-12-22, 13:42Z
+(the kit's page 1797946914-2e46; revisions 55–101 included) add the assistant at full strength (rule 20), the fact's
+basis tag and the «не хватает» line (rule 19), own finger digits and the page number, with `typography.page-number`,
+`hand-place-long`, `basis-tag`, `lacking`, `hand-digit`, `answer-lead`, `answer-head`, `source-tag`, `size.basis-tag`,
+`color.question-bubble` and `color.source-reading` with their dark values (`color.dark.question-bubble`,
+`color.dark.source-reading`). `typography.answer-head` names `font.family.serif`, which the kit does not hold, so the
+generator leaves that one style out until the kit names its family (`writtenStyles`, `tools/polka/build.mjs`). The same
+page adds `behavior.ru.md`, the interface behaviour moved out of the brief; the icons did not change.
 
 | File | What it is |
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
+| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, dated; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
 | `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds, steps and times. Units are iOS points |
 | `icons/` | 81 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 

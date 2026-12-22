@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKENS, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName } from "../../tools/polka/build.mjs";
+import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKENS, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName, writtenStyles } from "../../tools/polka/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root)).toString();
@@ -178,7 +178,12 @@ test("a behaviour number is an Int only where it is declared a count, whatever i
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {
     const tokens = readJson(TOKENS);
     const faces = readJson(FACES).faces;
-    for (const [name, style] of Object.entries(tokens.typography).filter(([name]) => !name.startsWith("$"))) {
+    const written = writtenStyles(tokens);
+    const all = Object.keys(tokens.typography).filter((name) => !name.startsWith("$"));
+    // 22.12: `answer-head` names `font.family.serif`, which the kit does not hold; nothing else may be left out.
+    assert.deepEqual(all.filter((name) => !written.some(([own]) => own === name)), ["answer-head"]);
+    assert.doesNotMatch(read(SWIFT_TOKENS) + read(CSS), /answerHead|answer-head/);
+    for (const [name, style] of written) {
         const family = style.$value.fontFamily.replace(/^\{font\.family\.|\}$/g, "");
         assert.ok(faces.some((face) => face.family === family && face.weight === style.$value.fontWeight), `${name}: ${family} ${style.$value.fontWeight}`);
     }
@@ -251,4 +256,25 @@ test("the light shelf, the place's fill and the cue of revision 52 are the kit's
     assert.match(light, /--polka-color-band: rgba\(227,\s*182,\s*91,\s*0\.12\);/);
     assert.match(light, /--polka-size-strip: 96px;/);
     assert.match(light, /--polka-size-cue-border-color: var\(--polka-color-playhead\);/);
+});
+
+// The kit of 22 December (tokens of 13:03Z with rules revision 101, and revision 103's two dark values): the assistant's
+// question bubble and «Прочтение» with their dark pairs, its answer's and source tags' styles, the fact's basis tag, the
+// «не хватает» line, the page number, own finger digits and an own long name in hand.
+test("the tokens of 22 December, revision 103, are the kit's tokens, the assistant's two colours with their dark values", () => {
+    const swift = read(SWIFT_TOKENS);
+    const [light, dark] = read(CSS).split(':root[data-polka-theme="dark"]');
+    assert.match(swift, /static let questionBubble = PolkaColorPair\(light: PolkaRGBA\(0xE7E2D6\), dark: PolkaRGBA\(0x403A30\)\)/);
+    assert.match(swift, /static let sourceReading = PolkaColorPair\(light: PolkaRGBA\(0x8A6420\), dark: PolkaRGBA\(0xE3B65B\)\)/);
+    assert.match(swift, /static let handDigit = PolkaTextStyle\(family: \.hand, weight: 600, size: 21,/);
+    assert.match(swift, /static let handPlaceLong = PolkaTextStyle\(family: \.hand, weight: 600, size: 20, lineHeight: 0\.85,/);
+    assert.match(swift, /static let pageNumber = PolkaTextStyle\(family: \.ui, weight: 400, size: 14,/);
+    assert.match(swift, /static let answerLead = PolkaTextStyle\(family: \.ui, weight: 600, size: 16, lineHeight: 1\.38,/);
+    assert.match(swift, /static let sourceTag = PolkaTextStyle\(family: \.ui, weight: 600, size: 13,/);
+    assert.match(swift, /static let basisTagHeight: CGFloat = 30\n {4}static let basisTagRadius: CGFloat = 15\n/);
+    assert.match(swift, /static let basisTagHit: CGFloat = 44\n/);
+    assert.match(light, /--polka-color-question-bubble: #E7E2D6;/);
+    assert.match(dark, /--polka-color-question-bubble: #403A30;/);
+    assert.match(light, /--polka-color-source-reading: #8A6420;/);
+    assert.match(dark, /--polka-color-source-reading: #E3B65B;/);
 });
