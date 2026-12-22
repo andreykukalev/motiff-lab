@@ -592,7 +592,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   «Оставить» a line says why (a draft keeps no marks yet; the piece's own notes; «Сохранить в этой тональности» first);
   the pad fixes fingers in the passage only · the plan's decision 5, the lead's 2026-12-04 · v1.10; `FingeringTests`
 - `E-fingering-11` · A guitar version chosen, or the key changed, with a suggestion open · it closes, the piano's notes
-  engraved without it · the guitar's fingers are the guitar's · v1.10 (`sendFingeringNow`)
+  engraved without it · the guitar's fingers are the guitar's · v1.10 (`ScoreFingering.sendNow`)
 - `E-fingering-12` · «Оставить» with the Pen off, whose Undo shows only with the Pen on · a toast «Аппликатура оставлена»
   with «Отменить» for a while (`SelectionModel.toastSeconds`), ✕ puts it away; «Отменить» takes the step back through
   the Pen's history while it is still its last step, and nothing once another came after it · as `UndoToast` elsewhere,
@@ -2710,9 +2710,14 @@ are pending; each is listed in the pull request.
   the tool stays · `FingeringTests`
 - `E-fingers-11` · A chord of more than five keys in a hand · its notes get no digit, and a grey line says so ·
   ADR 0039 · `FingeringFacadeTests`
-- `E-fingers-12` · Digits of a chord, or a digit and a reference note's name on one note · stacked outward from the
-  staff in the order of the notes, the name beyond the digits; none lies on a note of its bar · kit «Отметки в
-  нотах» · node `head-marks`
+- `E-fingers-12` · Digits of a chord, or a digit and a reference note's name on one note · the app's marks are
+  stacked outward from the staff in the order of the notes, the name beyond the digits; none lies on a note of its
+  bar · kit «Отметки в нотах» · node `head-marks`
+- `E-fingers-15` · The musician's own digit by a note with a close neighbour (sixteenths, a dot, an accidental, a chord)
+  · it stands 14 right of the notehead; with under 24 to the next note or sign it goes over the right hand's note and
+  under the left hand's, centred on the head, 6 from the head or the stem's end, whichever is farther from the staff;
+  a chord's digits are one column in the notes' order; the app's marks there go a row beyond it · kit «Свои пальцы»,
+  `typography.hand-digit` (22 Dec) · node `head-marks`
 - `E-fingers-13` · «Мои пометки» hides the musician's marks, or «Показывать свои» is off · their digits are hidden,
   not deleted; the tool still sets them · `MarksModelTests` (the layer), score.css by review
 - `E-fingers-14` · A turn of the iPad, «Вид страницы», «Ноты крупнее», a narrow window · the pages are laid out again

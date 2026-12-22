@@ -6,6 +6,7 @@
 // note's mark would tell the note. The notehead the fingers' tool waits a digit for is ringed here too (`showHeadPick`).
 import { type HeadMark, placeHeadMarks } from "../head-marks.js";
 import { overlayMark } from "../playheads.js";
+import { token } from "../../layout/tokens.js";
 import { state } from "./page-state.js";
 import { isClosed } from "./page-closed.js";
 
@@ -54,11 +55,13 @@ export function placeMarks(): void {
         document.body.append(ring);
     }
     const onsets = new Map(state.timeline?.spans.map((span) => [span.id, span.onset]));
-    for (const mark of placeHeadMarks(marks, geometry.notes, geometry.bars, (id) => onsets.get(id))) {
+    const measure = (name: string) => parseFloat(token(`polka-measure-hand-digit-${name}`));
+    const rule = { beside: measure("beside"), room: measure("room"), clear: measure("clear") };
+    for (const mark of placeHeadMarks(marks, geometry.notes, geometry.bars, (id) => onsets.get(id), rule)) {
         const element = overlayMark(`${MARK} ${mark.kind}`);
         element.textContent = mark.text;
         element.dataset.note = mark.id;
-        element.toggleAttribute("data-below", mark.below);
+        element.dataset.at = mark.at;
         element.toggleAttribute("data-differ", mark.differ === true);
         element.style.setProperty("--row", String(mark.row));
         element.style.left = `${mark.x}px`;

@@ -1,9 +1,10 @@
 // The marks that stand at noteheads over the engraved score (2.0 stage 3; kit rules, «Отметки в нотах» and «Работа
 // музыканта как опора», canvas B-22, B-92, B-93, O-01): the musician's own fingers, a fingering suggestion's digits and the
 // names of the reference notes. They are a layer over the notes, never part of the engraving, so they move no note and
-// cover no notehead: each stands clear of its bar's staff and notes, over the upper staff and under the lower, the marks
-// of the notes struck together stacked outward in the order of the notes, a name beyond the digits. Pure: where each mark
-// stands from the score's geometry (score-geometry.ts), and which notehead a touch beside one means.
+// cover no notehead. The musician's own digit stands beside its notehead, or beyond the note where the next note or sign
+// is near (`OwnDigitRule`); what the app writes stands clear of its bar's staff and notes, over the upper staff and under
+// the lower, the marks of the notes struck together stacked outward in the order of the notes, a name beyond the digits.
+// Pure: where each mark stands from the score's geometry (score-geometry.ts), and which notehead a touch beside one means.
 import type { Rect } from "./page-reader.js";
 
 /** Whose mark it is: the musician's own finger, the app's suggested finger, or the app's name of a reference note. */
@@ -18,12 +19,17 @@ export interface HeadMark {
     differ?: boolean;
 }
 
-/** An engraved notehead as the score's geometry has it (ScoreNote): its box, the index of its bar and its staff's number. */
+/**
+ * An engraved notehead as the score's geometry has it (ScoreNote): its box, the index of its bar, its staff's number, the
+ * free width right of it and the y of its stem's far end.
+ */
 export interface Head extends Rect {
     id: string;
     bar: number;
     staff: number;
     cx: number;
+    room: number;
+    stemEnd?: number;
 }
 
 /** A bar's staves as the score's geometry has them (ScoreBar). */
@@ -32,25 +38,71 @@ export interface HeadBar {
 }
 
 /**
- * A mark where it stands: `x` its middle, `y` the line it stands clear of (above it, or `below` it), `row` how many
- * marks of its group lie between it and that line.
+ * A mark where it stands. "above" and "below": `x` its middle, `y` the line it stands clear of, `row` how many marks of
+ * its group lie between it and that line. "beside": `x` its left edge, `y` the middle of its group's column, `row` how
+ * many lines its own middle is under that one (over it when negative).
  */
 export interface PlacedHeadMark extends HeadMark {
     x: number;
     y: number;
-    below: boolean;
+    at: "above" | "below" | "beside";
     row: number;
 }
 
 /**
- * Where each of `marks` stands among the engraved `heads` of the `bars`; a mark whose note is not engraved now is left
- * out. A mark stands over its staff, or under it on the last staff of several (the left hand's), a staff space clear of
- * the staff's lines and of every notehead of its bar on that staff, so no mark lies on a note, a stem or a beam of its
- * bar. The marks of the notes struck together (`onsetOf`) stack outward over the note nearest them: the digits in the
- * order of the notes (over the staff the top note's digit is the highest, under it the bottom note's the lowest), then
- * the names.
+ * The kit's rule for the musician's own digit, in screen pixels (kit rules, the row «Свои пальцы»; `typography.hand-digit`
+ * in design/polka/tokens.json, 22 Dec 2026; the three measures `hand-digit-*`): it stands `beside` right of its notehead;
+ * with less than `room` to the next note or sign on the right it goes over the right hand's note and under the left
+ * hand's, `clear` of the notehead or of the stem's end, the farther from the staff.
  */
-export function placeHeadMarks(marks: readonly HeadMark[], heads: readonly Head[], bars: readonly HeadBar[], onsetOf: (id: string) => number | undefined): PlacedHeadMark[] {
+export interface OwnDigitRule {
+    beside: number;
+    room: number;
+    clear: number;
+}
+
+type Marked = { mark: HeadMark; head: Head };
+
+/**
+ * The own digits of the notes struck together on a staff, a column in the order of the notes (the top note's digit the
+ * highest): beside the notes, middle to middle, or, where one of them has no room on the right, beyond them (`below`
+ * for the left hand's staff), in the middle of the notehead nearest the digits.
+ */
+function placeOwn(digits: readonly Marked[], below: boolean, rule: OwnDigitRule): PlacedHeadMark[] {
+    if (digits.length === 0) {
+        return [];
+    }
+    const down = [...digits].sort((a, b) => a.head.top - b.head.top);
+    const heads = down.map(({ head }) => head);
+    if (heads.every((head) => head.room >= rule.room)) {
+        const x = Math.max(...heads.map((head) => head.right)) + rule.beside;
+        const y = (heads[0].top + heads[heads.length - 1].bottom) / 2;
+        return down.map(({ mark }, index) => ({ ...mark, x, y, at: "beside", row: index - (down.length - 1) / 2 }));
+    }
+    const outward = below ? down : down.reverse();
+    const nearest = below ? heads[heads.length - 1] : heads[0];
+    const y = below
+        ? Math.max(...heads.map((head) => Math.max(head.bottom, head.stemEnd ?? head.bottom))) + rule.clear
+        : Math.min(...heads.map((head) => Math.min(head.top, head.stemEnd ?? head.top))) - rule.clear;
+    return outward.map(({ mark }, row) => ({ ...mark, x: nearest.cx, y, at: below ? "below" : "above", row }));
+}
+
+/**
+ * Where each of `marks` stands among the engraved `heads` of the `bars`; a mark whose note is not engraved now is left
+ * out. The musician's own digits stand by their notes as `rule` says (`placeOwn`). What the app writes stands over its
+ * staff, or under it on the last staff of several (the left hand's), a staff space clear of the staff's lines and of
+ * every notehead of its bar on that staff, so no mark lies on a note, a stem or a beam of its bar, and a row beyond the
+ * own digits that stand on that side of the same notes. The marks of the notes struck together (`onsetOf`) stack outward over the note nearest
+ * them: the digits in the order of the notes (over the staff the top note's digit is the highest, under it the bottom
+ * note's the lowest), then the names.
+ */
+export function placeHeadMarks(
+    marks: readonly HeadMark[],
+    heads: readonly Head[],
+    bars: readonly HeadBar[],
+    onsetOf: (id: string) => number | undefined,
+    rule: OwnDigitRule,
+): PlacedHeadMark[] {
     if (marks.length === 0) {
         return [];
     }
@@ -62,7 +114,7 @@ export function placeHeadMarks(marks: readonly HeadMark[], heads: readonly Head[
         const had = reach.get(key);
         reach.set(key, { top: Math.min(had?.top ?? Infinity, head.top), bottom: Math.max(had?.bottom ?? -Infinity, head.bottom) });
     }
-    const groups = new Map<string, { mark: HeadMark; head: Head }[]>();
+    const groups = new Map<string, Marked[]>();
     for (const mark of marks) {
         const head = byId.get(mark.id);
         if (head !== undefined) {
@@ -80,14 +132,24 @@ export function placeHeadMarks(marks: readonly HeadMark[], heads: readonly Head[
             continue;
         }
         const below = staves.length > 1 && staves.every((one) => one.n <= staff.n);
-        const y = below ? Math.max(staff.bottom, notes.bottom) + staff.space : Math.min(staff.top, notes.top) - staff.space;
-        // Nearest the staff first: under it from the top note down, over it from the bottom note up; a name after the digits.
-        const outward = (head: Head) => (below ? head.top : -head.top);
-        const ordered = [...group].sort((a, b) => Number(a.mark.kind === "anchor") - Number(b.mark.kind === "anchor") || outward(a.head) - outward(b.head));
-        const x = ordered[0].head.cx;
-        ordered.forEach(({ mark }, row) => placed.push({ ...mark, x, y, below, row }));
+        const own = placeOwn(group.filter(({ mark }) => mark.kind === "own"), below, rule);
+        const clear = below ? Math.max(staff.bottom, notes.bottom) + staff.space : Math.min(staff.top, notes.top) - staff.space;
+        placed.push(...own, ...placeApp(group.filter(({ mark }) => mark.kind !== "own"), below, clear, own.filter((digit) => digit.at !== "beside")));
     }
     return placed;
+}
+
+/**
+ * What the app writes at the notes struck together on a staff, stacked outward from the line `clear` of the staff and
+ * the bar's notes, or from the own digits that stand `beyond` the same notes, past them.
+ */
+function placeApp(app: readonly Marked[], below: boolean, clear: number, beyond: readonly PlacedHeadMark[]): PlacedHeadMark[] {
+    const from = beyond.length === 0 ? clear : beyond[0].y;
+    const y = below ? Math.max(clear, from) : Math.min(clear, from);
+    // Nearest the staff first: under it from the top note down, over it from the bottom note up; a name after the digits.
+    const outward = (head: Head) => (below ? head.top : -head.top);
+    const ordered = [...app].sort((a, b) => Number(a.mark.kind === "anchor") - Number(b.mark.kind === "anchor") || outward(a.head) - outward(b.head));
+    return ordered.map(({ mark }, row) => ({ ...mark, x: ordered[0].head.cx, y, at: below ? "below" : "above", row: beyond.length + row }));
 }
 
 /**

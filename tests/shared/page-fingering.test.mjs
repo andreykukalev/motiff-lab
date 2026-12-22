@@ -22,7 +22,7 @@ const page = () => import("../../src/shared/wwwroot/js/score/ipad-page/page-fing
 
 /** The score's geometry with the noteheads `notes`, each 10 wide and 8 high at its left top corner, in one bar of one staff. */
 const geometryOf = (notes) => {
-    const heads = notes.map(([id, left, top]) => ({ id, bar: 0, staff: 1, left, top, right: left + 10, bottom: top + 8, cx: left + 5, cy: top + 4 }));
+    const heads = notes.map(([id, left, top]) => ({ id, bar: 0, staff: 1, left, top, right: left + 10, bottom: top + 8, cx: left + 5, cy: top + 4, room: 100 }));
     return { notes: heads, bars: [{ staves: [{ n: 1, top: 100, bottom: 140, space: 10 }] }], note: (id) => heads.find((head) => head.id === id) };
 };
 
@@ -40,7 +40,8 @@ const pageWith = (touch = "44px") => {
         querySelectorAll: () => [...marks],
         getElementById: (id) => ({ id }),
     };
-    globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => (name === "--h-touch" ? touch : "") });
+    const tokens = { "--h-touch": touch, "--polka-measure-hand-digit-beside": "14px", "--polka-measure-hand-digit-room": "24px", "--polka-measure-hand-digit-clear": "6px" };
+    globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => tokens[name] ?? "" });
     return marks;
 };
 
@@ -85,7 +86,8 @@ test("the digits are drawn over the notes: the musician's own and the suggested 
     const digits = marks.filter((mark) => mark.className.startsWith("head-mark"));
     assert.deepEqual(digits.map((mark) => [mark.className, mark.textContent, mark.dataset.note, mark.attributes.has("data-differ")]),
         [["head-mark own", "1", "n_1", false], ["head-mark suggested", "3", "n_2", true]], "a note not engraved now has no digit");
-    assert.deepEqual([digits[0].style.left, digits[0].style.top], ["105px", "90px"], "over its notehead, a staff space clear of the staff");
+    assert.deepEqual([digits[0].style.left, digits[0].style.top, digits[0].dataset.at], ["124px", "114px", "beside"], "the kit's 14 right of its notehead, level with it");
+    assert.deepEqual([digits[1].style.left, digits[1].style.top, digits[1].dataset.at], ["205px", "90px", "above"], "the app's over its notehead, a staff space clear of the staff");
     const ring = marks.find((mark) => mark.className === "head-pick");
     assert.deepEqual([ring.style.left, ring.style.top, ring.style.width, ring.style.height], ["200px", "120px", "10px", "8px"]);
     fingering({ notes: false });

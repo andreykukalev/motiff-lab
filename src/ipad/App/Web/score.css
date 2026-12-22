@@ -233,10 +233,12 @@ button.differ-mark::before {
 button.differ-mark.on::before { border-style: solid; background: var(--polka-color-pencil); }
 
 /* The marks at noteheads (stage 3; kit rules, «Отметки в нотах» and «Работа музыканта как опора», canvas B-22, B-92, B-93,
-   O-01; page-head-marks.ts): each stands clear of its bar's staff and notes, over the staff or `data-below` it, the marks
-   of the notes struck together a row apart (`--row`). The musician's own finger is their hand, with no frame; what the app
-   suggests (a finger, a reference note's name) is printed, in the app's colour and frame, broken where the suggestion's
-   ways give different fingers. They take no touch: a tap is the notehead's (page-fingering.ts). */
+   O-01; page-head-marks.ts, placed by head-marks.ts). What the app suggests (a finger, a reference note's name) is printed,
+   in the app's colour and frame, broken where the suggestion's ways give different fingers, clear of its bar's staff and
+   notes, over the staff or `data-at="below"` it, the marks of the notes struck together a row apart (`--row`). The
+   musician's own finger is their hand, `hand-digit` with no frame: `data-at="beside"` its notehead, from its left edge
+   with the column's middle at the notes' middle, else over or under the note, a line of its own apart. They take no touch:
+   a tap is the notehead's (page-fingering.ts). */
 .head-mark {
   --row-pitch: calc(var(--polka-space-2xl) + var(--polka-space-2xs));
   position: absolute;
@@ -245,8 +247,9 @@ button.differ-mark.on::before { border-style: solid; background: var(--polka-col
   white-space: nowrap;
   pointer-events: none;
 }
-.head-mark[data-below] { transform: translate(-50%, calc(var(--row, 0) * var(--row-pitch))); }
-.head-mark.own { color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); }
+.head-mark[data-at="below"] { transform: translate(-50%, calc(var(--row, 0) * var(--row-pitch))); }
+.head-mark[data-at="beside"] { transform: translate(0, calc(-50% + var(--row, 0) * var(--row-pitch))); }
+.head-mark.own { --row-pitch: 1lh; color: var(--polka-color-pencil); font: var(--polka-type-hand-digit); }
 .head-mark:is(.suggested, .anchor) {
   padding: var(--polka-space-2xs) var(--polka-space-xs);
   border: var(--polka-size-line-width) solid var(--polka-color-app);

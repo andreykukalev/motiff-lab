@@ -89,5 +89,8 @@
   "take-row": { "$type": "dimension", "$value": "62px", "$source": "canvas O-03: строка дубля высотой 62" },
   "take-name-column": { "$type": "dimension", "$value": "112px", "$source": "canvas O-03: колонка «когда и сколько» в строке дубля 112" },
   "take-wave-width": { "$type": "dimension", "$value": "104px", "$source": "canvas O-03: волна дубля 104×34, столбики через 4" },
-  "take-wave-height": { "$type": "dimension", "$value": "34px", "$source": "canvas O-03: волна дубля 104×34, столбики через 4" }
+  "take-wave-height": { "$type": "dimension", "$value": "34px", "$source": "canvas O-03: волна дубля 104×34, столбики через 4" },
+  "hand-digit-beside": { "$type": "dimension", "$value": "14px", "$source": "kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): цифра на 14 правее головки ноты" },
+  "hand-digit-room": { "$type": "dimension", "$value": "24px", "$source": "kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): если справа ближе 24 до соседней ноты или знака, цифра уходит над нотой или под ноту" },
+  "hand-digit-clear": { "$type": "dimension", "$value": "6px", "$source": "kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): на 6 от головки или конца штиля" }
 }

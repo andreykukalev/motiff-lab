@@ -75,7 +75,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-head-marks.ts` (2.0 stage 3; ADR 0039's note of 22 Dec 2026): the marks at noteheads as a layer over the
   pages, by named layer (`showHeadMarks`: "fingers", "anchors") and the ring round the note picked (`showHeadPick`);
   `placeMarks` places them from `state.geometry` (no engraving, no read of the SVG) by `../head-marks.ts`
-  (`placeHeadMarks`, `nearestHead`), from `layout` and as notes close (`page-closed.ts`). Test: `head-marks`.
+  (`placeHeadMarks` with the kit's `hand-digit-*` measures as its `OwnDigitRule`, `nearestHead`), from `layout` and as notes close (`page-closed.ts`). Test: `head-marks`.
 - `page-fingering.ts`: `fingering` (the musician's `own` digits and the `suggested` ones, `differ`, whether a
   notehead's tap names its note, the note `picked`); `fingerNoteAt` (the notehead within half a touch target), which
   `page-taps.ts` posts as `finger`, followed. A guitar version's fingers are still Verovio's (`g.fing`). Test:
