@@ -166,8 +166,7 @@ struct PolkaPieceScreen: View {
                 // The notices stand over the notes' foot, above the shelf and the strip.
                 .overlay {
                     if !sight, !covered {
-                        PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? PolkaPlacePanel.popoverReach : 0,
-                                          pencil: turnPencil)
+                        PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? PolkaPlacePanel.popoverReach : 0)
                     }
                 }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).

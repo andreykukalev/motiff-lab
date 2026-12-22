@@ -40,6 +40,11 @@ struct PhrasePlace: Equatable, Sendable {
         text.format(part ? "polkaPiece.part" : "polkaPiece.phrase", number)
     }
 
+    /// «Выбрать фразу 2», «Выбрать часть 3б»: the button that makes it the place, wherever it stands.
+    func chooseTitle(_ text: UIText) -> String {
+        text.format(part == nil ? "polkaPiece.choosePhrase" : "polkaPiece.choosePart", number)
+    }
+
     /// The shelf's name of it: its own name alone, as the musician wrote it («тема»; kit rev 53, canvas PS-02, C-01),
     /// else «Фраза 2», «Часть 3б». Its number stays in the strip and in what VoiceOver says (`spoken`).
     func title(_ text: UIText) -> String {

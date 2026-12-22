@@ -64,7 +64,7 @@ struct PolkaTakesPanel: View {
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
                             close: close, resize: resize) {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                // With no place there is nothing to record: the way to choose one stands where the card does (E-rule19-2).
+                // With no place there is nothing to record: the line that says so stands where the card does (E-rule19-2).
                 if selection.selection == nil, waits == nil { PolkaNoPlaceLine(session: session) } else { recordCard }
                 if let problem = takes.problem { problemLine(problem) }
                 if !takes.takes.isEmpty { list }

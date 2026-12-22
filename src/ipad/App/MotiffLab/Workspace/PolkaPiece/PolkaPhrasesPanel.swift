@@ -138,7 +138,7 @@ struct PolkaPhrasesPanel: View {
         VStack(spacing: 0) {
             Button(text["polkaPiece.phrases.choose"]) { session.phrases.choose(place) }
                 .buttonStyle(.polka(.normal, place: .panel))
-                .accessibilityLabel(text.format(place.part == nil ? "polkaPiece.choosePhrase" : "polkaPiece.choosePart", place.number))
+                .accessibilityLabel(place.chooseTitle(text))
                 .accessibilityIdentifier("ml-phrases-choose")
             Button { name(place) } label: {
                 HStack(spacing: PolkaSpace.xs) {

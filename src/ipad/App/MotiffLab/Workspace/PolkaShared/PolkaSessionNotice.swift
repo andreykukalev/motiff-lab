@@ -14,20 +14,20 @@ struct PolkaSessionNotice: Equatable {
         /// A suggestion's digits are the musician's own now («Оставить как свои»): «Вернуть», which takes that step
         /// back (`ScoreFingering.undoKept`).
         case undoKeptFingers
-        /// «Своих фраз нет» (brief 7.1 rule 19: what is missing, and the way to give it right there): «Поставить
-        /// границу», the pencil with its boundary tool.
-        case setBoundary
+        /// «Место не выбрано» while the cursor stands in one of the musician's own phrases: «Выбрать фразу N», which
+        /// makes the phrase of that `number` the place, in the words the screen gives (`title`). The one button that
+        /// notice has (kit rules 108; Andrei's answer 2 of 22.12).
+        case choosePhrase(number: Int, title: String)
 
-        /// The key of the words on its button.
-        var title: String {
+        /// The words on its button.
+        func title(_ text: UIText) -> String {
             switch self {
-            case .undoPhrases: "polkaPiece.pencil.undo"
-            case .putLabelBack, .undoKeptFingers: "polkaPiece.bringBack"
-            case .setBoundary: "polkaPiece.fingers.markPhrase"
+            case .undoPhrases: text["polkaPiece.pencil.undo"]
+            case .putLabelBack, .undoKeptFingers: text["polkaPiece.bringBack"]
+            case .choosePhrase(_, let title): title
             }
         }
     }
-
 
     var text: String
     var detail: String?
@@ -47,10 +47,18 @@ struct PolkaSessionNotice: Equatable {
     var offer: Offer?
     var id = UUID()
 
-    /// «Своих фраз нет», told by what needs the musician's own phrases where there are none (the shelf's arrows), with
-    /// «Поставить границу».
+    /// «Своих фраз нет», told by what needs the musician's own phrases where there are none (the shelf's arrows): the
+    /// words alone, no button (kit rules 108 name none for it; the rule of Andrei's answer 2 of 22.12).
     static func noOwnPhrases(_ text: UIText) -> PolkaSessionNotice {
-        PolkaSessionNotice(text: text["polkaPiece.noOwnPhrases"], offer: .setBoundary)
+        PolkaSessionNotice(text: text["polkaPiece.noOwnPhrases"])
+    }
+
+    /// «Место не выбрано», told by what is the place's where none is chosen (the shelf's «Повтор»), with «Выбрать
+    /// фразу N» only where the cursor stands in an own phrase, `phrase` (its number and its button's words): the app
+    /// puts in no stretch of its own (kit rules 108, «Стрелки на полке»; brief 4.3.14).
+    static func noPlace(_ text: UIText, phrase: (number: Int, title: String)?) -> PolkaSessionNotice {
+        PolkaSessionNotice(text: text["polkaPiece.strip.noPlace"],
+                           offer: phrase.map { Offer.choosePhrase(number: $0.number, title: $0.title) })
     }
 }
 

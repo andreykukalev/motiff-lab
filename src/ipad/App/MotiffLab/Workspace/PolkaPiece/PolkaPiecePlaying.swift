@@ -120,7 +120,7 @@ extension PolkaPieceSession {
 
     /// The own phrase after or before the place (the cursor, with no place) becomes the place, a new place as any other,
     /// so the cursor goes to its start and the notes go to it (`ScoreController.select`); with no own phrases the notice
-    /// says «Своих фраз нет» with «Поставить границу», at the last or the first one that it is so. Where the arrow goes is music-core's rule
+    /// says «Своих фраз нет», at the last or the first one that it is so. Where the arrow goes is music-core's rule
     /// (`phrases.neighbour`, Andrei's answer 2 of 21.12): by parts only while the place is a part. While the notes are
     /// hidden, or open after a try, the phrase arrives with its notes hidden (`PolkaHiddenNotes.carries`). Changes the
     /// place, or shows a notice.
@@ -142,6 +142,13 @@ extension PolkaPieceSession {
             await score.select(.span(next))
             tools.hiding.carries = false
         }
+    }
+
+    /// «Повтор» touched with no place (kit rules 108, «Стрелки на полке»; Andrei's answer 2 of 22.12): «Место не
+    /// выбрано», with «Выбрать фразу N» only where the cursor stands in an own phrase. Shows a notice.
+    func tellNoPlace() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        show(.noPlace(text, phrase: phrases.atCursor.map { (number: $0.unit.number, title: $0.chooseTitle(text)) }))
     }
 
     /// Why what needs the sound cannot act yet: it is loading, or it could not load.

@@ -7,15 +7,11 @@ import XCTest
 /// stretch, «Часть 2а» or «5–6»; the newest first in each group; a take keeps the stretch it was played at when the
 /// musician moves a phrase's boundary.
 final class PolkaTakeGroupsTests: XCTestCase {
-    private let russian = UIText(language: "ru")
+    /// A bar of four quarters, in ticks.
     private let bar = 1920
-
-    /// Bars of four quarters from bar 1, one beat told for each quarter.
-    private var beats: BarBeats {
-        BarBeats(marks: (1...12).flatMap { bar in
-            (1...4).map { BarBeats.Mark(at: Double((bar - 1) * 1920 + ($0 - 1) * 480), place: BarBeat(bar: bar, beat: $0)) }
-        })
-    }
+    private let russian = UIText.of("ru")
+    /// Twelve bars from bar 1, each told by its first beat.
+    private lazy var beats = BarBeats(marks: (1...12).map { BarBeats.Mark(at: Double(($0 - 1) * bar), place: BarBeat(bar: $0, beat: 1)) })
 
     /// Phrase 2 over the bars `first`–`last`, cut in the parts а and б after the bar `cut`.
     private func phrases(_ first: Int = 5, _ last: Int = 8, cut: Int = 6) throws -> PiecePhrases {

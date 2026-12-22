@@ -67,6 +67,12 @@ final class PolkaPiecePhrases: ObservableObject {
         return score.selectionModel.phrases?.place(selected: chosen)
     }
 
+    /// The own phrase the cursor stands in, whole: what «Выбрать фразу N» chooses where no place is chosen (kit rules
+    /// 108, «Стрелки на полке»; brief 4.3.14); nil where the cursor is in none.
+    var atCursor: PhrasePlace? {
+        score.selectionModel.phrases?.unit(at: player.tick).map { PhrasePlace(unit: $0) }
+    }
+
     /// What the open strip's right slot offers now. While the sound plays the cursor moves, so no boundary is
     /// offered at it (E-phrase-cue-3).
     var cue: PolkaPhraseCue? {

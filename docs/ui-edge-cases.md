@@ -2928,7 +2928,7 @@ B-106. Built by the plan's recommendations for questions 9 and 12 while Andrei's
 the pull request. Format: id · the case · what the app does · source · tests.
 
 - `E-chords-1` · «Аккорды по кругу» with no place chosen · the row of «Инструменты» cannot act and the panel's first
-  line says «Место не выбрано» with «Выбрать такт, где курсор» (rule 19, 22.12); the switch in its panel likewise · brief 4.4.15 (the chords of the place) · none (layout)
+  line says «Место не выбрано», with «Выбрать фразу N» while the cursor stands in an own phrase (rule 19, kit rules 108); the switch in its panel likewise · brief 4.4.15 (the chords of the place) · none (layout)
 - `E-chords-2` · A place where the app reads no chord it can name (one line alone, every chord unsure) · the switch
   is not shown and a grey line says «Аккорд не найден» (rule 19, 22.12; before: off, the reason VoiceOver's); the bars still say
   «тишина» or «без имени»; never a guessed chord · rule 13, music-core's `ChordRound` · `ChordRoundTests`,
@@ -3106,15 +3106,33 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   подряд»; «Внутри …» alone, at a place that is no own phrase or part by its bars, «Внутри 5–8» (VoiceOver: «Внутри
   места, такты 5–8») · kit rules 108 name only «Внутри фразы 2»: the same words with the place's name ·
   device check
-- `E-rule19-2` · «Записать себя» opened with no place · the line «Место не выбрано» with its button stands where the
-  record card does; the card comes with the place · kit «Недоступное»: an action that gives nothing is not shown ·
+- `E-rule19-2` · «Записать себя» opened with no place · the line «Место не выбрано» stands where the record card
+  does, with «Выбрать фразу N» under it only while the cursor stands in an own phrase; the card comes with the place ·
+  kit «Недоступное»: an action that gives nothing is not shown; kit rules 108, «Стрелки на полке» ·
   `PolkaMissingUITests` (the same line in «Инструменты»)
-- `E-rule19-3` · «Поставить границу» pressed on the notice «Своих фраз нет» · the notice goes and the pencil's boundary
-  tool is on, an open panel closed as by the pencil in the top bar · as the fingers' panel's «Поставить границу» ·
-  `PolkaNoticeTests.testTheNoticeOfNoOwnPhrasesOffersToSetABoundary`
+- `E-rule19-3` · «Повтор» touched with no place; an arrow touched with no own phrases · «Повтор» is dimmed, named
+  «Повтор места. Место не выбрано», and its touch shows the notice «Место не выбрано»; the notice's one button is
+  «Выбрать фразу N», only while the cursor stands in an own phrase (the phrase whole, also where it is divided), and
+  pressed it takes the notice away and chooses the phrase; in no own phrase, and for «Своих фраз нет», the words
+  alone: the app puts in no stretch of its own. No «Выбрать такт, где курсор» and no «Поставить границу» on a
+  notice; in a panel «Своих фраз нет» keeps «Поставить границу» under it (kit, «Чего не хватает») · kit rules 108,
+  Andrei's answer 2 of 22.12, brief 4.3.14 ·
+  `PolkaNoticeTests.testTheNoticesOfWhatIsMissingOfferOnlyTheMusiciansOwnPhrase`,
+  `PolkaMissingWordsTests.testRepeatWithNoPlaceIsNamedWithWhy`
 - `E-rule19-4` · «Сохранить выделенное как отрезок» waits for more than one thing (the sound, a piece opened to read,
   no segment) · the grey line over it says what the segment lacks only where that is why it waits; the sound and the
   piece stay VoiceOver's hint, as before · `PolkaRecordingSession.cannotSave`'s order ·
   `PolkaRecordingSavedTests.testASegmentIsSavedWithANameGivenAtOnceOrLaterAndIsThereOnTheNextOpening`
 - `E-rule19-5` · «Две фразы рядом» with one phrase, «Выбрать два места рядом» for a label on one place · not shown ·
   kit «Недоступное», rule 13 · device check
+- `E-rule19-7` · «Метки приёмов» with no label · «Меток нет» and under it «Открыть «К Элизе»», the piece opened last
+  on this iPad (the one «Продолжить» names), which opens it where it was left; a library where nothing was opened yet
+  has the words alone; no explanation and no call to put labels. The words are the kit's «не хватает» line with the
+  `nodata` sign, centred as the canvas draws them · kit rules 108, «Метки приёмов»; canvas T-06; Andrei's answer 4 of
+  22.12 · `PolkaMissingWordsTests.testTheEmptyLabelsSectionOffersOnlyThePieceOpenedLast`, device check
+- `E-rule19-8` · «Ваше место» of a card whose piece stopped at an own phrase or part · the musician's name of it in
+  their hand and the pencil's colour, the size a phrase's name has in the notes; without a name «Фраза 3», «Часть
+  2а» in the card's own face; a place that only lies inside a phrase, spans two, or a phrase longer than a place may
+  be (its place is its first bars) goes by its bars; a recording without notes keeps its time; VoiceOver says «Фраза
+  1, тема, такты 1–4» · kit rules 108, «Справа»; canvas L2-01, B-12; Andrei's answer 3 of 22.12 ·
+  `PolkaLibraryPlaceTests`, `ProjectCardFacadeTests`

@@ -4,7 +4,7 @@ import SwiftUI
 /// explains them in an (i); canvas B-64, B-104, B-105), laid by the screen over the notes' foot, above the strip (the
 /// open one too, `lift`), so the shelf's controls stay in reach: the notes zoomed by a pinch with the way back to
 /// their size (kit rules, «У каждого жеста есть видимая альтернатива кнопкой»), what the session tells (the digits
-/// just kept as the musician's among it, with the way back, and «Своих фраз нет» with «Поставить границу»), else
+/// just kept as the musician's among it, with the way back, and «Место не выбрано» with «Выбрать фразу N»), else
 /// that the sound is still loading (B-14), and, while the trace of the work shows, its strip (PolkaWorkTraceNotice).
 /// The page draws none of these, so none engraves the notes again.
 struct PolkaPieceNotices: View {
@@ -14,16 +14,13 @@ struct PolkaPieceNotices: View {
     @ObservedObject var told: PolkaTold
     /// How far from the left they start: past the place's popover while it is open, which would lie over them.
     let inset: CGFloat
-    /// The pencil taken with a tool (the screen's, PolkaPencil): «Поставить границу» of «Своих фраз нет».
-    let pencil: (PolkaPencilTool?) -> Void
     @StateObject private var zoom: PolkaZoomWatch
 
-    init(session: PolkaPieceSession, inset: CGFloat, pencil: @escaping (PolkaPencilTool?) -> Void) {
+    init(session: PolkaPieceSession, inset: CGFloat) {
         self.session = session
         strip = session.strip
         told = session.told
         self.inset = inset
-        self.pencil = pencil
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
     }
 
@@ -46,17 +43,17 @@ struct PolkaPieceNotices: View {
     }
 
     /// What a notice's own button does (`PolkaSessionNotice.Offer`): each the step of the part that owns it. The
-    /// pencil taken, its notice goes: the boundary tool's capsule stands in its place (E-rule19-3).
+    /// phrase chosen, its notice goes: the notice of the new place stands in its place (E-rule19-3).
     private func action(_ offer: PolkaSessionNotice.Offer) -> PolkaAction {
-        let title = text[offer.title]
+        let title = offer.title(text)
         switch offer {
         case .undoPhrases: return PolkaAction(title: title, perform: session.phrases.undoEdit)
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
         case .undoKeptFingers: return PolkaAction(title: title, perform: session.score.fingering.undoKept)
-        case .setBoundary:
+        case .choosePhrase(let number, _):
             return PolkaAction(title: title) {
                 told.close()
-                pencil(.boundary)
+                if let own = session.score.selectionModel.phrases?.place(phrase: number, part: nil) { session.phrases.choose(own) }
             }
         }
     }

@@ -36,13 +36,32 @@ final class PolkaMissingWordsTests: XCTestCase {
         }
     }
 
-    /// The action under a line names what it does, the same words wherever it stands: «Выбрать такт, где курсор»
-    /// under «Место не выбрано», «Поставить границу» under «Своих фраз нет» (the panels, the phrases' list, the notice).
+    /// The action under a line names what it does, the same words wherever it stands: «Поставить границу» under
+    /// «Своих фраз нет» in a panel (kit rules, «Чего не хватает»); under «Место не выбрано» only «Выбрать фразу N»,
+    /// the words the strip's button has (kit rules 108, «Стрелки на полке»).
     func testTheActionsUnderTheLinesAreNamedOnce() {
-        XCTAssertEqual(russian["polkaPiece.notes.chooseBar"], "Выбрать такт, где курсор")
-        XCTAssertEqual(english["polkaPiece.notes.chooseBar"], "Choose the bar with the playhead")
         XCTAssertEqual(russian["polkaPiece.fingers.markPhrase"], "Поставить границу")
         XCTAssertEqual(english["polkaPiece.fingers.markPhrase"], "Set a boundary")
+        XCTAssertEqual(russian.format("polkaPiece.choosePhrase", "2"), "Выбрать фразу 2")
+        XCTAssertEqual(english.format("polkaPiece.choosePhrase", "2"), "Choose phrase 2")
+    }
+
+    /// «Метки приёмов» with no label (kit rules 108; canvas T-06; Andrei's answer 4 of 22.12): «Меток нет» and the
+    /// button of the piece opened last, by its title; no line that explains labels or calls to put them.
+    func testTheEmptyLabelsSectionOffersOnlyThePieceOpenedLast() {
+        XCTAssertEqual(russian.format("polkaLibrary.labels.none.open", "К Элизе"), "Открыть «К Элизе»")
+        XCTAssertEqual(english.format("polkaLibrary.labels.none.open", "Für Elise"), "Open “Für Elise”")
+        XCTAssertEqual(russian["polkaLibrary.labels.none.open.hint"], "Открыть последнюю пьесу")
+        for text in [russian, english] {
+            XCTAssertEqual(text["polkaLibrary.labels.none.line"], "polkaLibrary.labels.none.line", "the explanation is gone")
+        }
+    }
+
+    /// «Повтор» with no place is named with why (kit rules 108: «Повтор места. Место не выбрано»).
+    func testRepeatWithNoPlaceIsNamedWithWhy() {
+        XCTAssertEqual(russian["polkaPiece.repeat.noPlace"], "Повтор места. Место не выбрано")
+        XCTAssertEqual(english["polkaPiece.repeat.noPlace"], "Repeat the place. No place chosen")
+        XCTAssertTrue(russian["polkaPiece.repeat.noPlace"].hasSuffix(russian["polkaPiece.strip.noPlace"]))
     }
 
     /// A row that is the place's takes its reason from the one place that words it; with a place it has none.

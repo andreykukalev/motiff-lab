@@ -5,8 +5,8 @@ import SwiftUI
 /// (Andrei's answer 6 of 17.12), which says what the piece is made of, and on its second line its tempo and how it was
 /// played. A tap on «Продолжить» or a card opens the piece where it was left (its resume point, read by the piece screen);
 /// the sound does not start by itself (brief 6.8.7). «Продолжить» says the bars and how they were played («такты 1–8 ·
-/// 70 % · повтор»). The phrase's name over the title, which the canvas shows in the hand face, is not kept with the resume
-/// point and is left out.
+/// 70 % · повтор»), or the own phrase or part the piece stopped at, by the musician's name of it in their hand («Ваше
+/// место», kit rules 108). The phrase's name over the title, which the canvas shows there too, is left out.
 struct PolkaLibraryRecent: View {
     let items: [ContinueItem]
     let layout: PolkaLibraryCardLayout
