@@ -99,10 +99,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the own phrase or part it is (`PolkaPieceSession.phrasePlace`: «Часть 3б», «Фраза 2», a named one by its name alone, «тема»), which opens
   the place's panel (a popover from it in landscape, not modal); the centre the same in every state: the arrows with
   Play, `PolkaShelfTransport`, «Повтор», the speed; on the right the chips of what is on in the panel, `leadBarShown`
-  and `handShown`, each opening it; `reserve`, the room the left group takes in any state),
+  and `handShown`, each opening it, then `PolkaPieceShelfTools`; `reserve`, the room the left group takes in any state),
   `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64 with no second line: «Такт до места» as a switch with
   its footnote in an (i), «Добавить такт N» with what the place becomes, the hands, «Назвать» only when the caller
-  gives it (`name`, for an own phrase or part: the screen's `Dialog.name`, the kit's `PolkaNameDialog`), «Снять место»; `popoverReach`, how far its popover
+  gives it (`name`, for an own phrase or part: the screen's `Dialog.name`, the kit's `PolkaNameDialog`), «Метроном» as a switch with «›» to its panel
+  (`metronomePanel`; it needs no place), «Снять место»; `popoverReach`, how far its popover
   reaches, for the notices beside it),
   `PolkaPhrasesPanel.swift` («Фразы», F-04, F-06, F-12, `Panel.phrases`, opened by the strip's last action:
   `PolkaPhraseMap`, the pure rules: `rows`, every phrase then its parts, never the unmarked rest; `marked` and `pair`,
@@ -134,6 +135,13 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPencilHint.swift` (B-01: «фразы ставят карандашом» with an arrow to the pencil and its ×, once for a piece with
   no phrases: `shows`, `PolkaPieceSession.offerPencilHint` and `pencilHint`, kept by `ViewStates.pencilHintSeen`;
   closed by × or `setPencil(true)`),
+  `PolkaPieceShelfTools.swift` (stage 3; brief 6.8.4 item 13, 7.1 rule 18: after the chips, the metronome's chip only
+  while it is on, `items(metronomeOn:)`, which opens its panel, and the quiet «Инструменты», always there; it alone
+  observes `Metronome.shared`), `PolkaToolsPanel.swift` (B-06: «Инструменты», a row for each tool that is built, now
+  the metronome's alone; the chosen place in its row under the header), `PolkaMetronomePanel.swift` (B-44: the tempo
+  in beats a minute with the switch, «Что щёлкает» as six choice rows with a picture of each one's bar, «Такты тишины»
+  with its two counts and the bars in turn; the choice is `Metronome.pattern`, the pictures are music-core's
+  `metronome.clicks` answers, read off the main thread after the panel's first frame),
   `PolkaPieceSpeed.swift` (the notes' `extra` of the shared `PolkaSpeedControl`: «Ввести свой», the ramp
   «Ускорять по кругу», the piece's tempo on one line in the note the meter counts, `pieceLine` with
   `TempoReading.countedText`, «Темп пьесы: ♩ = 72 · из нот», «𝅗𝅥» and halves in 2/2; it replaced the side panel «Скорость»), `PolkaOwnTempo.swift` («Свой темп»:

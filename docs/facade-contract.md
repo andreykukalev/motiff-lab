@@ -163,6 +163,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `library.plan` | piece0 |  |
 | `library.relink` | piece0 |  |
 | `marks` | piece | Showing, OpenFirst |
+| `metronome.clicks` | piece0 |  |
 | `notation` | piece | Showing, OpenFirst |
 | `note.add` | piece |  |
 | `note.change` | piece |  |
@@ -186,6 +187,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `pieces.save` | piece |  |
 | `places.compare` | piece | Showing |
 | `playback` | piece | Showing, OpenFirst |
+| `playback.clicks` | piece | Showing |
 | `playlists` | piece0 |  |
 | `playlists.add` | piece0 |  |
 | `playlists.create` | piece0 |  |
@@ -283,6 +285,8 @@ Added within 18 (version 2.0, «Лист на пюпитре» PR 7 «Метки
 - project.summary answers "labels" (as "state") when the piece has any.
 - The catalogue (no piece) is worked out from "pieces": [{"project" (the app's key of the piece), "labels" (its "state")}], in the library's order; nothing is stored. library.labels answers {"labels": [{"name", "places" (the number of places, the only count)}] (most places first, then by name), "recent" (the names, last used first)}. library.labels.search takes "typed" and answers {"found" (names containing it, those starting with it first; all, last used first, when it is blank), "create" (the cleaned name when no label has it, else null)}. library.labels.places takes "label" and "order" ("pieces", the library's order and each piece's bars, or "date", the latest first) and answers {"name", "places": [{"project", "onset", "end", "at"}]}. library.labels.next takes "label", "order" and "from" {"project", "onset", "end"} and answers {"next": {"project", "onset", "end", "at", "otherPiece"} or null}: the place after that one, none after the last; from a place that no longer has the label, by pieces, the first after where it stood.
 - library.labels.edit (no piece) takes {"files": [{"key", "file" (the project file's text), "restore" and "expected" for Undo}], "rename" {"from", "to"} or "delete" (a name), "language"} and answers {"files": [{"key", "file", "state", "previous"}]}, only the files it changed. All or nothing: a file that cannot be read is `badRequest`, one of a later build `readOnly`, and an Undo whose file no longer has the labels the step left `unavailable`; then no file is answered.
+
+Also within 18 (version 2.0, stage 3 «Инструменты и метроном»; brief 4.4.8 and 7.9, canvas B-44; `Playback/ClickPattern`, `ClickRequest`): the metronome's click pattern, two calls added, nothing saved. A request names the pattern: "what" ("beat", the default: every beat; "halves", "thirds", "quarters", the beat cut in parts; "first", only the bar's first beat; "between", only the «и» between the beats; anything else `badRequest`) and, for bars of silence, "clickBars" and "silentBars" (each 1 to 16, or neither sent; else `badRequest`). A place's level is a number: 0 silent, 1 a part of a beat, 2 a beat, 3 the bar's first beat. "cycle" says which bars click, in turn and round again (`[true]` with no silence); whoever sounds the clicks counts the bars from where the clicks start. metronome.clicks (`piece0`) takes "beats" (1 to 12, required) and answers a bar for the metronome clicking on its own: {"parts" (the places to a beat), "levels" (each place of the bar, evenly spaced), "cycle"}. playback.clicks (`piece`, `Showing`) answers the pattern over the bars the piece plays, for the engine clicking with the notes: {"at" (ticks, in order), "levels", "starts" (whether a full bar starts there; never in a pickup), "cycle"}; a bar is cut in the beat its meter counts, the dotted quarter in 6/8 and the other compound meters of eighths, and a pickup's places fall where its full bar's last ones do. playback's "beats" stay as they were (a selection snaps to them).
 
 ### 17
 

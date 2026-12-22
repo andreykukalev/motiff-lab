@@ -2,7 +2,7 @@ using MotiffLab.MusicCore.Playback;
 
 namespace MotiffLab.MusicCore.Facade;
 
-/// <summary>The tempo the player sets for the piece (version 0.5.4, #511 section 17, within contract 12, a call added).</summary>
+/// <summary>The tempo the player sets for the piece (version 0.5.4, #511 section 17, within contract 12, a call added), and the metronome's clicks over its bars.</summary>
 internal sealed partial class OpenPiece
 {
     /// <summary>
@@ -26,5 +26,12 @@ internal sealed partial class OpenPiece
         Selection.ForgetUnderstanding();
         PlaybackScore score = PlaybackScore.FromPiece(Piece);
         return Answer.Write(json => Answer.PlaybackTempoAnswer(json, score));
+    }
+
+    /// <summary>playback.clicks: the metronome's pattern over the bars the piece plays (<see cref="ClickRequest.Piece"/>).</summary>
+    private string Clicks(Request request)
+    {
+        PlaybackScore score = PlaybackScore.FromPiece(Piece);
+        return ClickRequest.Piece(request, score.Meter, score.End);
     }
 }

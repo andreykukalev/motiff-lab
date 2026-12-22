@@ -21,12 +21,14 @@ import SwiftUI
 /// (PolkaPieceLabelCompare), «К списку» the way back.
 struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel: a popover from the shelf's block in landscape, the panel from the
-    /// bottom in portrait), the phrases', or a Debug build's sample panel by its title (the speed is the shelf's popover,
-    /// PolkaSpeedControl).
+    /// bottom in portrait), the phrases', «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel,
+    /// B-44), or a Debug build's sample panel by its title (the speed is the shelf's popover, PolkaSpeedControl).
     enum Panel: Equatable {
         case place
         /// «Фразы», from the open strip (PolkaPhrasesPanel).
         case phrases
+        case tools
+        case metronome
         case sample(String)
     }
 
@@ -158,9 +160,11 @@ struct PolkaPieceScreen: View {
             PolkaPieceStrip(session: session, links: links, phrases: openPhrases)
         } shelf: { wide in
             PolkaPieceShelf(session: session, landscape: wide,
-                            placePanel: Binding(get: { panel == .place }, set: { panel = $0 ? .place : nil }),
+                            placePanel: Binding(get: { panel == .place }, set: { open in
+                                if open { panel = .place } else if panel == .place { panel = nil }
+                            }),
                             labelPicker: Binding(get: { labelPicker }, set: openLabelPicker),
-                            enterOwn: enterOwnTempo, name: askName, writeLabel: writeLabel)
+                            panel: $panel, enterOwn: enterOwnTempo, name: askName, writeLabel: writeLabel)
         } over: {
             dialogView
         }
@@ -303,7 +307,16 @@ struct PolkaPieceScreen: View {
         case .place:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.place.panel"], icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaPlacePanel(session: session, popover: false, name: askName)
+                PolkaPlacePanel(session: session, popover: false, name: askName) { self.panel = .metronome }
+            }
+        case .tools:
+            PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) {
+                panel = .metronome
+            }
+        case .metronome:
+            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, text: text,
+                                close: { panel = nil }, resize: { panelHeight = $0 }) {
+                PolkaMetronomePanel(text: text)
             }
         case .phrases:
             PolkaPhrasesPanelHost(session: session, selection: session.score.selectionModel, layout: layout, marked: $marked,

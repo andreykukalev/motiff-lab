@@ -4,7 +4,8 @@ import Foundation
 // web app's AudioWorklet engine it was ported from is archived with the web (docs/web-archive.md). It owns
 // musical time: it advances a canonical tick position frame by frame through the tempo map, so loops wrap on the exact
 // frame, tempo changes apply at the exact tick, and the main thread cannot delay a note. It renders an instrument's samples
-// (those sent last: notes sounding ring on, the next take them) and a synthesised metronome. The pedal is already in the
+// (those sent last: notes sounding ring on, the next take them) and the metronome's clicks where music-core's click
+// pattern has them (`ClickTrack`). The pedal is already in the
 // notes' lengths: music-core's playback score holds a note for as long as the pedal holds it.
 //
 // It has no AVFoundation dependency, so the tests run it directly; `Player` runs it inside an AVAudioSourceNode.
@@ -68,7 +69,8 @@ enum EngineMessage: Sendable {
     case loop(start: Double, end: Double, once: Bool = false)
     case loopOff
     case alternate([LoopPass])
-    case metronome(Bool)
+    /// The metronome clicking with the notes: the pattern's places over the piece's bars, or nil for none.
+    case metronome(ClickTrack?)
     case tracks(muted: Set<Int>, soloed: Set<Int>)
     case noteOn(pitch: Int, velocity: Int)
     case noteOff(pitch: Int)
@@ -89,7 +91,6 @@ final class PlaybackEngine {
 
     private static let attackFrames = 32.0
     private static let releaseSeconds = 0.12
-    private static let clickSeconds = 0.05
     private static let silence: Float = 1e-4
     private static let masterGain: Float = 0.55
     /// Rounding slack, in frames, so an event exactly on a frame is not pushed to the next one by float error.
@@ -115,11 +116,13 @@ final class PlaybackEngine {
     private var pass = -1
     /// The wraps round a loop so far (`PositionReport.laps`).
     private var laps = 0
-    private var metronome = false
+    private var clickTrack: ClickTrack?
     private var muted = Set<Int>()
     private var soloed = Set<Int>()
 
-    private var beatCursor = 0
+    private var clickCursor = 0
+    /// The full bars begun since Play, from 0, for the pattern's bars of clicks and of silence; a lap goes on counting.
+    private var clickBar = -1
 
     private var voices: [Voice] = []
     private var clicks: [Click] = []
@@ -190,8 +193,9 @@ final class PlaybackEngine {
             requestReport()
         case .alternate(let passes):
             alternate(passes)
-        case .metronome(let on):
-            metronome = on
+        case .metronome(let track):
+            clickTrack = track
+            clickCursor = track.map { firstAtOrAfter($0.at, position) } ?? 0
         case .tracks(let muted, let soloed):
             self.muted = muted
             self.soloed = soloed
@@ -280,8 +284,6 @@ final class PlaybackEngine {
         var next = Timeline(
             tempoTicks: message.tempos.map { $0.at },
             tempoUspq: message.tempos.map { $0.microsecondsPerQuarter },
-            beatTicks: message.beats.map { $0.at },
-            beatDown: message.beats.map { $0.downbeat },
             end: message.end
         )
         if next.tempoTicks.isEmpty {
@@ -334,6 +336,7 @@ final class PlaybackEngine {
             position = 0
         }
         relocate(chase: false)
+        clickBar = -1
         transportState = .playing
         for id in active {
             chase(id)
@@ -424,7 +427,7 @@ final class PlaybackEngine {
                 chase(id)
             }
         }
-        beatCursor = timeline.map { firstAtOrAfter($0.beatTicks, position) } ?? 0
+        clickCursor = clickTrack.map { firstAtOrAfter($0.at, position) } ?? 0
     }
 
     /// Strikes the notes of a source that began before the position and still sound, so a switch or seek is not silent.
@@ -454,7 +457,7 @@ final class PlaybackEngine {
         let limit = min(until, boundary)
 
         scheduleNotes(offset, perFrame, limit)
-        scheduleBeats(offset, perFrame, limit)
+        scheduleClicks(offset, perFrame, limit)
         scheduleReleases(offset, perFrame, until)
 
         if frames < toBoundary {
@@ -515,13 +518,15 @@ final class PlaybackEngine {
         }
     }
 
-    private func scheduleBeats(_ offset: Int, _ perFrame: Double, _ limit: Double) {
-        guard let timeline else { return }
-        while beatCursor < timeline.beatTicks.count && timeline.beatTicks[beatCursor] < limit {
-            let i = beatCursor
-            beatCursor += 1
-            if metronome {
-                startClick(offset + framesUntil(timeline.beatTicks[i], perFrame), accent: timeline.beatDown[i])
+    /// The pattern's places up to `limit`: each sounds by its level in a bar that clicks (`ClickCycle`).
+    private func scheduleClicks(_ offset: Int, _ perFrame: Double, _ limit: Double) {
+        guard let track = clickTrack else { return }
+        while clickCursor < track.at.count && track.at[clickCursor] < limit {
+            let i = clickCursor
+            clickCursor += 1
+            if track.starts[i] { clickBar += 1 }
+            if ClickCycle.sounds(track.cycle, bar: clickBar), let tone = ClickSound.tone(track.levels[i]) {
+                clicks.append(Click(startAt: offset + framesUntil(track.at[i], perFrame), age: 0, frequency: tone.frequency, gain: tone.gain))
             }
         }
     }
@@ -578,10 +583,6 @@ final class PlaybackEngine {
         }
     }
 
-    private func startClick(_ frame: Int, accent: Bool) {
-        clicks.append(Click(startAt: frame, age: 0, frequency: accent ? 1760 : 1320, gain: accent ? 0.5 : 0.3))
-    }
-
     private func renderVoices(_ out: UnsafeMutablePointer<Float>, _ frames: Int) {
         let release = releaseFactor
         var kept = 0
@@ -628,8 +629,8 @@ final class PlaybackEngine {
     }
 
     private func renderClicks(_ out: UnsafeMutablePointer<Float>, _ frames: Int) {
-        let length = Int((Self.clickSeconds * sampleRate).rounded())
-        let decay = 1 / (0.012 * sampleRate)
+        let length = Int((ClickSound.seconds * sampleRate).rounded())
+        let decay = 1 / (ClickSound.decaySeconds * sampleRate)
         var kept = 0
         for c in clicks.indices {
             var click = clicks[c]
@@ -672,8 +673,6 @@ final class PlaybackEngine {
     private struct Timeline {
         var tempoTicks: [Double]
         var tempoUspq: [Double]
-        var beatTicks: [Double]
-        var beatDown: [Bool]
         var end: Double
     }
 

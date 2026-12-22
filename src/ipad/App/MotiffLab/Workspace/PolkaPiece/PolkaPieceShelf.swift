@@ -7,10 +7,11 @@ import SwiftUI
 /// On the left the place's block, only while a place is chosen, with the cross that takes it off; a touch of the block
 /// opens the place's panel (PolkaPlacePanel), a popover from the block in landscape and the screen's panel from the
 /// bottom in portrait (`placePanel`, the screen's). «Такт до места» and the hand that sounds live in that panel and show
-/// on the shelf only while they are on, as chips on the right that open it. While the sound loads (B-14) what needs it
-/// cannot act and says why; with no place Play plays the piece from the cursor. Right after the place's block, the
-/// kit's 20 from its cross, «Метка» (PolkaPieceLabelButton; kit «Метки приёмов», canvas T-01), only while a place is
-/// chosen. The metronome, the instruments and «Спросить» are later stages'.
+/// on the shelf only while they are on, as chips on the right that open it; after them the metronome's chip while it
+/// is on and «Инструменты» (PolkaPieceShelfTools). While the sound loads (B-14) what needs it cannot act and says why;
+/// with no place Play plays the piece from the cursor. Right after the place's block, the kit's 20 from its cross,
+/// «Метка» (PolkaPieceLabelButton; kit «Метки приёмов», canvas T-01), only while a place is chosen. «Спросить» is a
+/// later stage's.
 struct PolkaPieceShelf: View {
     /// The most the left group takes: the block at its least, its cross and «Метка» (PolkaShelfLayout).
     static let reserve = 2 * PolkaSize.reach + PolkaMeasure.shelfIconButtonWidth + PolkaPieceLabelButton.width
@@ -21,6 +22,8 @@ struct PolkaPieceShelf: View {
     let landscape: Bool
     /// Whether the place's panel is open.
     @Binding var placePanel: Bool
+    /// The screen's open panel, for what opens «Инструменты» and the metronome's panel.
+    @Binding var panel: PolkaPieceScreen.Panel?
     /// Opens «Свой темп» from the speed's popover.
     let enterOwn: () -> Void
     /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
@@ -32,13 +35,15 @@ struct PolkaPieceShelf: View {
     @State private var speedOpen = false
 
     init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, labelPicker: Binding<Bool>,
-         enterOwn: @escaping () -> Void, name: @escaping (PhrasePlace) -> Void, writeLabel: @escaping () -> Void) {
+         panel: Binding<PolkaPieceScreen.Panel?>, enterOwn: @escaping () -> Void, name: @escaping (PhrasePlace) -> Void,
+         writeLabel: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
         self.landscape = landscape
         _placePanel = placePanel
         _labelPicker = labelPicker
+        _panel = panel
         self.enterOwn = enterOwn
         self.name = name
         self.writeLabel = writeLabel
@@ -58,6 +63,7 @@ struct PolkaPieceShelf: View {
             tempoControl
         } trailing: {
             chips
+            PolkaPieceShelfTools(text: text, panel: $panel)
         }
         // «Снять место» is the way back to the clean sheet: the place's panel and «Метка приёма» go with the place.
         .onChange(of: selection.selection == nil) { _, none in
@@ -86,7 +92,7 @@ struct PolkaPieceShelf: View {
         .frame(minHeight: PolkaSize.reach)
         .polkaPopover(isPresented: Binding(get: { placePanel && landscape }, set: { placePanel = $0 }), arrowEdge: .bottom,
                       modal: false) {
-            PolkaPlacePanel(session: session, popover: true, name: name)
+            PolkaPlacePanel(session: session, popover: true, name: name) { panel = .metronome }
         }
     }
 
