@@ -64,10 +64,14 @@ struct PolkaPlacePanel: View {
         let lead = selection.selection.flatMap { PolkaPieceSession.leadBar(before: $0.firstBar, in: session.player.barBeats) }
         let why = waits ?? (lead == nil ? text["polkaPiece.leadBar.atStart"] : nil)
         let title = text["polkaPiece.leadBar"]
-        return PolkaPlacePanelRow(icon: .ctx, title: title, note: text["polkaPiece.leadBar.note"], enabled: why == nil) {
+        let note = text["polkaPiece.leadBar.note"]
+        // The (i)'s footnote is VoiceOver's in the switch's hint, after what the switch does now (kit 21.12: «текст по
+        // касанию и для VoiceOver»).
+        let does = why ?? lead.map { text.format("polkaPiece.leadBar.hint", session.fromBar($0)) }
+        return PolkaPlacePanelRow(icon: .ctx, title: title, note: note, enabled: why == nil) {
             PolkaSwitch(isOn: Binding(get: { session.leadBar && lead != nil }, set: { on in
                 if on != session.leadBar { session.toggleLeadBar() }
-            }), name: title, hint: why ?? lead.map { text.format("polkaPiece.leadBar.hint", session.fromBar($0)) })
+            }), name: title, hint: [does, note].compactMap { $0 }.joined(separator: ". "))
                 .fixedSize()
                 .overlay {
                     Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth)
