@@ -42,7 +42,7 @@ struct PolkaPieceNotices: View {
     /// The way back of a notice that is not a place's: «Отменить» of an edit of the phrases, «Вернуть» of a label
     /// taken off a place.
     private func offer(_ shown: PolkaSessionNotice) -> PolkaAction? {
-        if shown.undoesPhrases { return PolkaAction(title: text["polkaPiece.pencil.undo"], perform: session.undoPhraseEdit) }
+        if shown.undoesPhrases { return PolkaAction(title: text["polkaPiece.pencil.undo"], perform: session.phrases.undoEdit) }
         if shown.undoesLabel { return PolkaAction(title: text["polkaPiece.bringBack"], perform: session.labels.putBack) }
         return nil
     }

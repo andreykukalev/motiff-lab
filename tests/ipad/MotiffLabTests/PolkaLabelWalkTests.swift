@@ -43,7 +43,7 @@ final class PolkaLabelWalkTests: XCTestCase {
         await session.player.load(piece: piece.id)
         session.wire()
         await session.score.selectionModel.loadPhrases(of: piece.id)
-        session.remembersPlaces = true
+        session.phrases.pieceOpened(in: try XCTUnwrap(UserDefaults(suiteName: "PolkaLabelWalkTests")))
         let units = try XCTUnwrap(session.score.selectionModel.phrases?.units)
         XCTAssertEqual(units.count, 3, "the kit's three phrases")
         return (session, units)
@@ -84,7 +84,7 @@ final class PolkaLabelWalkTests: XCTestCase {
 
         await session.labels.arrive(at: walk(to: units[1]))
         XCTAssertNotNil(session.labels.heldWalk, "the walk holds the place it came to")
-        XCTAssertEqual(session.phrasePlace?.unit.number, 2, "which is an own phrase")
+        XCTAssertEqual(session.phrases.place?.unit.number, 2, "which is an own phrase")
         XCTAssertTrue(session.strip.isOpen, "the strip opens with the walk's ways on")
         // What would keep the phrase is a task of its own: given its time, then the phrases read again.
         try await Task.sleep(for: .milliseconds(300))
@@ -117,7 +117,7 @@ final class PolkaLabelWalkTests: XCTestCase {
 
         let own = PhrasePlace(unit: units[2])
         session.choose(own)
-        try await eventually("the phrase chosen is the place") { session.phrasePlace == own }
+        try await eventually("the phrase chosen is the place") { session.phrases.place == own }
         XCTAssertNil(session.labels.heldWalk, "a place the musician makes is theirs")
         XCTAssertFalse(session.labels.walkBringsBack)
         try await eventually("the phrase to go on from is kept again") {
@@ -132,14 +132,14 @@ final class PolkaLabelWalkTests: XCTestCase {
         let (session, units) = try await opened()
         let before = PhrasePlace(unit: units[0])
         session.choose(before)
-        try await eventually("the musician's own place") { session.phrasePlace == before }
+        try await eventually("the musician's own place") { session.phrases.place == before }
         XCTAssertFalse(session.labels.walkBringsBack, "no walk yet")
 
         await session.labels.arrive(at: walk(to: units[1]))
         XCTAssertTrue(session.labels.walkBringsBack, "«Вернуть прежнее» stands in the strip while the walk holds the place")
         session.closeNotice()
         session.labels.bringBackFromWalk()
-        try await eventually("the place before the walk is back, the notice gone or not") { session.phrasePlace == before }
+        try await eventually("the place before the walk is back, the notice gone or not") { session.phrases.place == before }
         XCTAssertNil(session.labels.heldWalk)
         XCTAssertFalse(session.labels.walkBringsBack)
     }
