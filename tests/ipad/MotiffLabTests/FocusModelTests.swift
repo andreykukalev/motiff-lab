@@ -90,6 +90,7 @@ final class FocusModelTests: XCTestCase {
     }
 
     func testTheCardIsTheUnitSelectedAndSaysWhereItIs() async throws {
+        KitPiece.markPhrases(of: piece)
         await selection.loadPhrases(of: piece)
         let units = try XCTUnwrap(selection.phrases?.units)
         XCTAssertGreaterThan(units.count, 1)

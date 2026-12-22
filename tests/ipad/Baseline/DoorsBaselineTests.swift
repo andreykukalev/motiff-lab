@@ -23,7 +23,7 @@ final class DoorsBaselineTests: XCTestCase {
     }
 
     /// SEL-06: «Дальше» goes on by the bars the selection touches: bars 9–10 offer the next two, 11–12, and the two with
-    /// them, 9–12; at the piece's end both stand dimmed and say why; a found phrase selected exactly goes on by phrases.
+    /// them, 9–12; at the piece's end both stand dimmed and say why; a phrase selected exactly goes on by phrases.
     /// «С фразы N» is the phrase the music stands in, else the first.
     func testSEL06NextGoesOnByTheSelectionsOwnLength() throws {
         let bars9to10 = ScoreSelection(onset: 15_360, end: 19_200, firstBar: 9, lastBar: 10)
@@ -35,10 +35,7 @@ final class DoorsBaselineTests: XCTestCase {
         XCTAssertEqual(atEnd.steps.map(\.target), [nil, nil], "the piece's end: dimmed")
         XCTAssertTrue(atEnd.atEnd)
 
-        let phrases = try XCTUnwrap(PiecePhrases(answer: """
-            {"units": [{"number": 1, "firstBar": 1, "lastBar": 4, "onset": 0, "end": 7680},
-                       {"number": 2, "firstBar": 5, "lastBar": 8, "onset": 7680, "end": 15360}], "anchors": [], "unmatched": 0}
-            """))
+        let phrases = try XCTUnwrap(PiecePhrases(answer: KitPiece.phrasesAnswer(ends: [7680, 15_360])))
         let phrase1 = ScoreSelection(onset: 0, end: 7680, firstBar: 1, lastBar: 4)
         let byPhrase = SelectionNext.steps(selection: phrase1, lastBar: 32, phrases: phrases)
         XCTAssertEqual(byPhrase.steps.map(\.move), [.toPhrase(2), .withPhrase(2)])

@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Performance;
@@ -122,12 +121,9 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
     /// <summary><paramref name="made"/> with its work placed one by one by <paramref name="follow"/>, and what that moved.</summary>
     private static FollowedWork Followed(Project made, Following follow)
     {
-        Project followed = (made with
+        Project followed = made with
         {
-            Phrases = follow.Edits(made.Phrases, Told.Phrase),
-            ShortPhrases = follow.Edits(made.ShortPhrases, Told.None),
-            Sentences = follow.Edits(made.Sentences, Told.None),
-            MintedAnchors = [.. made.Anchors.Select(anchor => anchor with { Span = follow.Span(anchor.Span, Told.None) })],
+            Phrases = follow.Phrases(made.Phrases),
             Bookmarks = [.. made.Bookmarks.Select(follow.Placed)],
             ResumePoints = [.. made.ResumePoints.Select(point => point with
             {
@@ -141,13 +137,13 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
             Check = made.Check is { } check ? follow.Checks(check) : null,
             // Version 22 (0040): the places of the path by their bars, as the bookmarks; two that land on one span are one.
             PathPlaces = PathMemory.Ordered(made.PathPlaces.Select(place => place with { Span = follow.Span(place.Span, Told.None) })),
-        }).WithAnchorsMerged();
+        };
         return new FollowedWork(followed, follow.Moved(Told.Bookmark), follow.Moved(Told.Phrase), follow.Moved(Told.Idea), follow.Near, [.. follow.NearBars]);
     }
 
     /// <summary>Whether the project keeps work in its working notes' ticks or bars that would follow them.</summary>
     private static bool Placed(Project project) =>
-        !project.Phrases.IsEmpty || !project.ShortPhrases.IsEmpty || !project.Sentences.IsEmpty || project.Anchors.Count > 0 || project.Bookmarks.Count > 0
+        !project.Phrases.IsEmpty || project.Bookmarks.Count > 0
         || project.ResumePoints.Any(static point => point.At != Tick.Zero || point.Passage is not null)
         || project.Observations.Any(static observation => observation.Variation is null) || project.Performances.Count > 0 || project.PathPlaces.Count > 0;
 
@@ -226,9 +222,17 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
             Fingering = [.. marks.Fingering.Select(fingering => new Fingering(Note(fingering.NoteId), fingering.Finger))],
         };
 
-        /// <summary>The edits with each boundary placed, set and taken away as before (a tick both set and taken away is set).</summary>
-        public PhraseEdits Edits(PhraseEdits edits, Told told) =>
-            PhraseEdits.None.Removing([.. edits.Removed.Select(tick => At(tick, told))]).Adding([.. edits.Added.Select(tick => At(tick, told))]);
+        /// <summary>
+        /// The musician's phrases with every boundary, name and the phrase remembered placed (<see cref="OwnPhrases.Placed"/>);
+        /// only the phrases' boundaries are told. A boundary is placed as the start of the phrase after it, and the last one,
+        /// which no phrase starts at, as the end of its phrase.
+        /// </summary>
+        public OwnPhrases Phrases(OwnPhrases phrases)
+        {
+            Tick last = phrases.Ends.Count > 0 ? phrases.Ends.Max() : Tick.Zero;
+            Dictionary<Tick, Tick> ends = phrases.Ends.ToDictionary(static end => end, end => At(end, Told.Phrase, end: end == last));
+            return phrases.Placed(tick => ends.TryGetValue(tick, out Tick placed) ? placed : At(tick, Told.None));
+        }
 
         /// <summary>
         /// The bookmark at its place, and with a title that is still, or ends with ", " and, the bars title of its place, in
@@ -278,9 +282,9 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         /// <summary>The bar of the new working notes where an earlier bar's start is placed.</summary>
         public int Bar(int number) => number < was.FirstBarNumber ? number : meter.BarAt(At(was.GetBar(number).Span.Onset, Told.None)).Number;
 
-        public Tick At(Tick at, Told told)
+        public Tick At(Tick at, Told told, bool end = false)
         {
-            (Tick placed, bool matched) = place(at, false);
+            (Tick placed, bool matched) = place(at, end);
             Count(told, placed, placed != at, matched);
             return placed;
         }

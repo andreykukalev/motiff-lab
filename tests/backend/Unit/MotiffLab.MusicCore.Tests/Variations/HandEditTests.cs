@@ -13,15 +13,7 @@ public class HandEditTests
 
     private static readonly HashSet<KeepProperty> s_keep = [KeepProperty.Pitches, KeepProperty.PitchOrder, KeepProperty.Rhythm];
 
-    private static Note Note(string id, int pitch, long onset, long duration, int track = 0) => new()
-    {
-        Id = id,
-        Pitch = new Pitch(pitch),
-        Span = new TickSpan(new Tick(onset), duration),
-        Velocity = 80,
-        Track = track,
-        Attribution = Attribution.Imported,
-    };
+    private static Note Note(string id, int pitch, long onset, long duration, int track = 0) => ImportedNote.Of(id, pitch, onset, duration, track);
 
     private static Note[] Motif() =>
     [

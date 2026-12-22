@@ -1,7 +1,6 @@
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Assistant;
 
 namespace MotiffLab.MusicCore.Facade;

@@ -21,38 +21,8 @@ internal static class MergeCheck
         return side.All(field => check.Node(field.Key, field.Value, kept[field.Key], before?[field.Key]));
     }
 
-    /// <summary>
-    /// Whether the merged file read back as a project (<paramref name="read"/>, written again) still holds all of
-    /// <paramref name="merged"/>. Two anchors on one span become one as a file is read and what named the other names the
-    /// one kept, so an anchor's id is not compared: an idea or a resume point that had one still has one.
-    /// </summary>
-    public static bool ReadBack(JsonObject merged, JsonObject read)
-    {
-        HashSet<string> anchored = Unanchored(merged, out JsonObject was);
-        HashSet<string> still = Unanchored(read, out JsonObject now);
-        return anchored.IsSubsetOf(still) && Holds(was, now, null, []);
-    }
-
-    /// <summary>A copy of the file without the anchors and the ids of the ideas and resume points that named one.</summary>
-    private static HashSet<string> Unanchored(JsonObject file, out JsonObject copy)
-    {
-        copy = file.DeepClone().AsObject();
-        HashSet<string> anchored = new(StringComparer.Ordinal);
-        if (copy["workspace"]?["phrases"] is JsonObject phrases)
-        {
-            phrases.Remove("anchors");
-        }
-
-        foreach (string list in new[] { "observations", "resumePoints" })
-        {
-            foreach (JsonObject entry in (copy["workspace"]?[list] as JsonArray ?? []).OfType<JsonObject>().Where(static entry => entry.Remove("anchor")))
-            {
-                anchored.Add($"{list}:{MergeRules.Key(entry, "id")}");
-            }
-        }
-
-        return anchored;
-    }
+    /// <summary>Whether the merged file read back as a project (<paramref name="read"/>, written again) still holds all of <paramref name="merged"/>.</summary>
+    public static bool ReadBack(JsonObject merged, JsonObject read) => Holds(merged, read, null, []);
 
     private sealed class Check(bool hasBase, IReadOnlyList<MergeConflict> excused)
     {

@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade.Sessions;
@@ -31,15 +30,29 @@ internal sealed partial class OpenPiece
 {
     private OpenPiece(Project project, ImportedPiece piece, IReadOnlyList<Note> notes, Words words, IdSource ids)
     {
-        Project = project;
+        _project = project;
         Piece = piece;
         Notes = notes;
         Words = words;
         Ids = ids;
-        ReadStructure(project.PhraseLevels);
+        ReadStructure();
     }
 
-    public Project Project { get; private set; }
+    /// <summary>
+    /// The project. The musician's phrases are its own (<see cref="Project.Phrases"/>), so whatever replaces it (an edit of
+    /// the phrases, a merge, work that followed other notes), setting it reads the structure over the phrases it has.
+    /// </summary>
+    public Project Project
+    {
+        get => _project;
+        private set
+        {
+            _project = value;
+            Structure = Structure.With(value.Phrases);
+        }
+    }
+
+    private Project _project;
 
     /// <summary>Where the ids of what is made in the piece come from: the facade's (<see cref="MusicCoreFacade(IdSource)"/>).</summary>
     public IdSource Ids { get; }
@@ -52,21 +65,11 @@ internal sealed partial class OpenPiece
     public Words Words { get; private set; }
 
     /// <summary>
-    /// The structure of the piece (#347): the phrase levels, the sections of the form and the landmarks beside them, read
-    /// once; the brackets (<c>phrases</c>), the Contents (<c>dna</c>'s form) and Structure bookmarks all read it.
+    /// The structure of the piece (#347, 0043): the musician's own phrases (the project's) and what is read over them, the
+    /// closes, the sections of the form and the motifs, read once; <c>phrases</c>, the Contents (<c>dna</c>'s form) and
+    /// Structure bookmarks all read it.
     /// </summary>
     public PieceStructure Structure { get; private set; }
-
-    /// <summary>The piece in three levels (0018, section 3) with the player's edits at each.</summary>
-    public PhraseLevels Levels => Structure.Levels;
-
-    /// <summary>
-    /// The level the phrases answer shows: the phrases (the phrases spec: the iPad shows phrases and the sections of the
-    /// form, no level).
-    /// </summary>
-    public PhraseLevel Level { get; } = PhraseLevel.Phrase;
-
-    public PhraseMap Phrases => Levels.Phrases;
 
     /// <summary>The selection and what is understood about it, the variation chain and the working motif (<see cref="SelectionSession"/>).</summary>
     internal SelectionSession Selection { get; } = new();
@@ -275,10 +278,10 @@ internal sealed partial class OpenPiece
         }
     }
 
-    /// <summary>The structure read again from the notes as they are now, in the language set, with the player's <paramref name="edits"/> (by default those kept).</summary>
+    /// <summary>The structure read again from the notes as they are now, in the language set, over the project's phrases.</summary>
     [MemberNotNull(nameof(Structure))]
-    private void ReadStructure(LevelEdits? edits = null) =>
-        Structure = PieceStructure.Of(Notes, Piece.Meter, PhraseLevels.Suggest(Notes, Piece.Meter, Piece.MusicXml?.PhraseMarks ?? PhraseMarks.None, Piece.End, KeySignature.InForce(Piece.Keys, Tick.Zero), Words, edits ?? Levels.Edits), Words);
+    private void ReadStructure() =>
+        Structure = PieceStructure.Of(Notes, Piece.Meter, Project.Phrases, Piece.End, KeySignature.InForce(Piece.Keys, Tick.Zero), Words);
 
     private string Language(Request request)
     {
@@ -581,7 +584,7 @@ internal sealed partial class OpenPiece
     {
         DateTimeOffset? now = request.SentNow();
         (IReadOnlyList<SavedMotif> motifs, IReadOnlyList<SavedVariation> variations) = Selection.Saved(State, layerOff: Corrections.Layer == EditsLayer.Off);
-        Project = Project.WithPhraseLevels(Levels.Edits) with
+        Project = Project with
         {
             Motifs = motifs,
             Variations = variations,

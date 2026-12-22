@@ -24,7 +24,6 @@ internal static partial class NearestFacts
         (WholeWords(@"обзор\w*", "целом", "overview", "overall", "summary"), ["summary"]),
         (WholeWords("форм(?:а|ы|у|ой|е)", "част(?:ь|и|ью|ей|ям|ях|ями)", @"раздел\w*", @"структур\w*", @"построен\w*", @"повтор\w*", @"возвращ\w*", @"реприз\w*", "forms?", "sections?", "parts?", "structure", @"repeat\w*", @"return\w*", "reprise"), ["form", "structure"]),
         (WholeWords(@"фраз\w*", @"дыхани\w*", "phrases?", @"breath\w*"), ["phrase"]),
-        (WholeWords(@"предложени\w*", @"период\w*", "sentences?", "periods?"), ["sentence"]),
         (WholeWords(@"аккорд\w*", @"гармони\w*", @"ступен\w*", "chords?", @"harmon\w*", "degrees?"), ["chords", "chord", "harmony"]),
         (WholeWords(@"каденци\w*", @"каданс\w*", @"заверш\w*", "cadences?", "closes?"), ["cadence"]),
         (WholeWords(@"плотн\w*", @"трудн\w*", @"сложн\w*", @"кульминаци\w*", "dense", "densest", "busy", "busiest", "hard", "hardest", @"difficult\w*", "tricky", "climax"), ["density"]),

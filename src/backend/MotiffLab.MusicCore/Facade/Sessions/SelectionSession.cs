@@ -1,5 +1,4 @@
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Experiments;
 using MotiffLab.MusicCore.Import;
@@ -242,28 +241,26 @@ internal sealed class SelectionSession
 
         ImportedPiece imported = piece.Piece;
         IReadOnlyList<Note> notes = piece.Notes;
-        PhraseMap phrases = piece.Structure.Levels.Phrases;
+        IReadOnlyList<PhraseSpan> phrases = piece.Structure.Phrases;
         NoteDoubt doubt = piece.Doubt();
         KeySignature? key = KeySignature.InForce(imported.Keys, selection.Span.Onset);
-        MotifAnalysis read = MotifAnalyzer.Analyze(notes, imported.Meter, selection, key, imported.MusicXml?.AccentMarks, phrases.Boundaries, piece.Words);
+        MotifAnalysis read = MotifAnalyzer.Analyze(notes, imported.Meter, selection, key, imported.MusicXml?.AccentMarks, phrases, piece.Words);
         HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(notes, imported.Meter, selection, read.Key?.Key, piece.Words), selection);
         MotifAnalysis motif = doubt.On(read, selection);
-        StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(notes, imported.Meter, selection, phrases.Boundaries, piece.Words), selection);
+        StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(notes, imported.Meter, selection, phrases, piece.Words), selection);
         IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(notes, imported.Meter, selection, harmony, read.Key?.Key, piece.Structure.Sections, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
         IReadOnlyList<MotifFact> character = doubt.On([.. MotifAnalyzer.AnalyzeCharacter(notes, imported.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);
         _understoodFor = (piece.Project.Check, notes);
         return _understood = new InvitationContext(notes, imported.Meter, selection, motif, structure, character, piece.Words) { Harmony = harmony };
     }
 
-    /// <summary>understand: what was understood, with the sentence map's facts about the phrase or the sentence the selection is (none for another range).</summary>
+    /// <summary>understand: what was understood, with how the phrase ends when the selection is one of the musician's phrases (nothing for another range).</summary>
     public SelectionUnderstanding Understand(SessionPiece piece)
     {
         InvitationContext context = Understood(piece);
         MotifSelection selection = Required();
-        PhraseLevels levels = piece.Structure.Levels;
-        IReadOnlyList<MotifFact> facts = levels.Phrases.Matching(selection.Span) is { } phrase ? levels.Sentences.Facts(phrase)
-            : levels.Sentences.Matching(selection.Span) is { } sentence ? levels.Sentences.Facts(sentence)
-            : [];
+        PieceStructure structure = piece.Structure;
+        IReadOnlyList<MotifFact> facts = structure.Phrases.FirstOrDefault(phrase => phrase.Span == selection.Span) is { } phrase ? [structure.Closes.Fact(phrase)] : [];
         return new SelectionUnderstanding(context, piece.Doubt().On(facts, selection));
     }
 

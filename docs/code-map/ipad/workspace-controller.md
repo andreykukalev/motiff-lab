@@ -1,17 +1,14 @@
 # Code map: iPad `Workspace/`, the score's controller
 
-- `ScorePhraseMarks.swift` (v1.2 i-2, the phrases spec): `ScoreController`'s part of the phrases' marks: `phraseMarks`
+- `ScorePhraseMarks.swift` (v1.2 i-2; the musician's own phrases since 0043): `ScoreController`'s part of the phrases' marks: `phraseMarks`
   (what the page's `phraseMarks` draws, with the labels VoiceOver reads, and "worked", a quiet dot where a place of the
   path memory meets the phrase, read through `workedPlaces`, v1.16; none on a view only shown,
   `OpenPiece.shownOnly`: a draft's view, other Notes), `pickPhrase` and `pickSection` (a tap on a number
-  or a letter: the phrase's or the section's selectable span as a new selection, a replace with «Вернуть»), `pickMotif`
-  (a motif's comma on the card in focus, v1.2 i-3c: its span the same way, which Expand loops).
-- `ScorePhraseEdits.swift` (v1.2 i-3a): a mark held (`phraseHeld` → `phraseMenu`) or dragged (`phraseMoved` →
-  `phrases.edit` move), «Убрать границу», «Вернуть найденную», each with Undo/Redo through `SelectionModel`;
-  `setBarBeats` (the drag's caption). v1.2 i-3b: «Выделить фразу», «Начать фразу здесь» (`startPhrase`), the reset
-  (`resetPhrases`), «Вся фраза» (`selectWholePhrase`), `takePhraseOffer` (a selection step). The 2.0 cutover deleted
-  their menu, toast and card; phrases come back with their stage.
-  v1.6 i-18: `reattachPhrases`, Insights' «Привязать заново» (#318), its count in the phrases' toast.
+  or a letter: the phrase's or the section's selectable span as a new selection, a replace with «Вернуть»).
+- `ScorePhraseEdits.swift`: the musician's phrases edited through `SelectionModel` (`phrases.edit`): a mark dragged
+  (`movePhrase`), `startPhrase` («Начать фразу здесь»), `removeBoundary`, `selectPhrase`, `selectWholePhrase` («Вся
+  фраза»), `stepPhraseEdit` (Undo and Redo of an edit), `drawPhraseMarks`, `setBarBeats` (the drag's caption). The signs,
+  the strip and the pencil that call them come with the phrases' stage of «Полка» (PR 5); until then only the tests do.
 - `ScorePractice.swift` (v1.2 i-4): `playSelection`, the selection just made played looped (Цикл on) or once, which
   `loopPlace` and the assistant's practice action use; `practiseSuggestion` (the chip of `practice.suggest`: bars, tempo, hand).
 - `ScoreColouring.swift` (v0.10 d-5, finding 31): `ScoreController`'s part of the pen's colour bars (`PenScore`'s

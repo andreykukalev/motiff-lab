@@ -1,6 +1,6 @@
 # The facade contract
 
-**Status (2026-12-04, v1.10 key-core):** contract 17 (`MusicCoreFacade.Contract`, the `version` call). The calls and their
+**Status (2026-12-22, version 2.0 «Свои фразы», decision record 0043):** contract 18 (`MusicCoreFacade.Contract`, the `version` call). The calls and their
 flags below are written from the call registry (`CallRegistry`) by `FacadeCallsContractTests` and checked by it, as is
 `tests/contracts/facade-calls.json`; the history is kept by hand. A call is only added (decision 3): a change of what a
 call answers, or of the calls, adds its line to the history under the current number.
@@ -173,7 +173,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `performances` | piece | OpenFirst |
 | `phrases` | piece | Showing, OpenFirst |
 | `phrases.edit` | piece |  |
-| `phrases.reattach` | piece |  |
+| `phrases.neighbour` | piece | Showing |
 | `piece` | piece | Showing, OpenFirst |
 | `pieces.find` | piece |  |
 | `pieces.save` | piece |  |
@@ -253,6 +253,17 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 <!-- End of the calls. -->
 
 ## History
+
+### 18
+
+18 replaces the phrases the app found with the musician's own (version 2.0, «Лист на пюпитре» PR 4, decision record [0043](architecture/adr/0043-own-phrases.md), project file 25; `OpenPiece.Phrases`, `Answer.Phrases`, `Pieces/OwnPhrases`). Nothing finds phrases: a piece opens with none.
+
+- phrases and phrases.edit answer {"phrases": [{"number", "name" (the musician's, or null), "onset", "end", "firstBar", "lastBar", "bar", "beat" (where it starts), "selectable": {"onset", "end"}, "parts": [{"index" (from 0), "letter" (а, б… or a, b… by the language), "name", "onset", "end", "firstBar", "lastBar", "bar", "beat", "selectable"}]}], "remembered": {"onset", "end", "phrase", "part" (its index, or null)} or null (the phrase or part stopped at), "state": {"ends", "cuts", "names": [{"at", "name"}], "partNames", "remembered"} (what the project keeps), "sections": the form over the phrases, each also with "phrase" (the number of its first phrase), "bar" and "beat"}. Gone from the answer: "units", "level", "why", "found", "close", "own", "motifs", "edits", "changed", "step", "anchors", "unmatched".
+- phrases.edit takes one of: "start" (a tick: a boundary there, at the first note from it; the phrase before ends and the next starts), "split" (a tick inside a phrase: a part's boundary), "remove" (a tick: the boundary or the part's boundary there), "move" {"from", "to"} (a name and the place stopped at go with it), "name" {"at", "part" (true for a part), "name" (empty takes it away)}, "remember" (a tick: the phrase or part there is the one to go on from), or "restore" (a "state" or "previous" an answer gave) with "expected" (the "state" the step left; when the phrases have changed since, refused `unavailable`): Undo and Redo. It adds "previous", the state before the edit. A boundary outside the piece, and an edit the phrases cannot take (no boundary at "remove" or "from", a "split" outside every phrase), are refused `badRequest`.
+- phrases.neighbour (`Showing`) is added: {"place": {"onset", "end"} (the chosen place, optional), "cursor", "after"} answers {"place": {"onset", "end"} or null}, where a shelf arrow goes (brief 4.3.12): the neighbouring phrase counted from the place's start or, with none, from the cursor; by parts only while the place is a part.
+- phrases.reattach is removed with the phrase anchors; it answers unknownCall. idea.keep, ideas and resume.* no longer answer "anchor".
+- understand answers "phrase" (the fact `phrase.close.N`, how it ends, when the selection is one of the musician's phrases; else empty) in place of "sentence". The facts `structure.phrases` and `melody.phrases` cite the musician's boundaries and are left out with none. dna's form, closes, ideas and motifs are read over the musician's phrases and are empty with none; assistant.digest lists the musician's phrases in place of the found phrases and sentences.
+- project answers "projectFile" 25.
 
 ### 17
 

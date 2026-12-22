@@ -5,9 +5,11 @@ import XCTest
 /// is `size.panel-portrait` (482, P-02); high leaves one system of notes, the one with the place, above it; «Выше или
 /// ниже» goes between the two, and the choice, not a height, is what a turn of the iPad keeps.
 final class PolkaPanelLayoutTests: XCTestCase {
-    /// Portrait on the canvas's iPad: the screen less the top bar, the strip and the two-row shelf.
+    /// Portrait on the canvas's iPad: the screen less the top bar, the thin strip and the shelf as it is built there, the
+    /// sides in a row over the centre's (PolkaShelfLayout; PolkaShelfTests: `reach` and `play`, 140).
     private let room = CGSize(width: PolkaSize.screenPortrait.width,
-                              height: PolkaSize.screenPortrait.height - PolkaSize.topbar - PolkaSize.stripRest - PolkaSize.shelfPortrait)
+                              height: PolkaSize.screenPortrait.height - PolkaSize.topbar - PolkaSize.stripRest
+                                  - PolkaSize.reach - PolkaSize.play)
 
     private func layout(_ chosen: PolkaPanelHeight, line: CGFloat? = nil) -> PolkaPiecePanelLayout {
         PolkaPiecePanelLayout(room: room, landscape: false, chosen: chosen, line: line)

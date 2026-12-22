@@ -25,8 +25,11 @@ public partial class ProjectFileGoldenTests
     /// <summary>The future file made while version 23 was today's: the version 23 file with version 24, a "minReader" of 18 and the changes of <see cref="Future18"/>.</summary>
     private const string Future23 = "v24-future.motiff.json";
 
-    /// <summary>The future file of today: the version 24 file with version 25 and a "minReader" of 18, the changes of <see cref="Future18"/>.</summary>
-    private const string Future = "v25-future.motiff.json";
+    /// <summary>The future file made while version 24 was today's: the version 24 file with version 25, a "minReader" of 18 and the changes of <see cref="Future18"/>.</summary>
+    private const string Future24 = "v25-future.motiff.json";
+
+    /// <summary>The future file of today: the version 25 file with version 26 and a "minReader" of 25, the changes of <see cref="Future18"/>.</summary>
+    private const string Future = "v26-future.motiff.json";
 
     /// <summary>
     /// The future file made while version 18 was today's (#314, #315): the version 18 file with version 19 and "minReader"
@@ -62,16 +65,34 @@ public partial class ProjectFileGoldenTests
     public void The_future_file_of_version_23_is_the_version_23_file_with_version_24_unknown_fields_an_unknown_setting_and_an_unknown_operation() =>
         Assert.True(JsonNode.DeepEquals(Futured(Node(File(Worked23)), 24), Node(File(Future23))), "the future file of version 23 is the version 23 file with exactly these changes");
 
-    /// <summary>Today's future file: the version 24 file with version 25, "minReader" 18 and the same changes.</summary>
+    /// <summary>The future file made while version 24 was today's: the version 24 file with version 25, "minReader" 18 and the same changes.</summary>
     [Fact]
-    public void The_future_file_is_the_version_24_file_with_version_25_unknown_fields_an_unknown_setting_and_an_unknown_operation() =>
-        Assert.True(JsonNode.DeepEquals(Futured(Node(File(Worked)), 25), Node(File(Future))), "the future file is the version 24 file with exactly these changes");
+    public void The_future_file_of_version_24_is_the_version_24_file_with_version_25_unknown_fields_an_unknown_setting_and_an_unknown_operation() =>
+        Assert.True(JsonNode.DeepEquals(Futured(Node(File(Worked24)), 25), Node(File(Future24))), "the future file of version 24 is the version 24 file with exactly these changes");
 
-    /// <summary>The changes <see cref="Future18"/>, <see cref="Future19"/>, <see cref="Future20"/>, <see cref="Future21"/>, <see cref="Future22"/>, <see cref="Future23"/> and <see cref="Future"/> make to the file of the version before theirs.</summary>
+    /// <summary>
+    /// The future file of version 24 guessed a version 25 that kept the phrases of version 24; version 25 replaced them
+    /// with the musician's own (decision record 0043), so the file has this version in a shape no build wrote and is damaged.
+    /// </summary>
+    [Fact]
+    public void The_future_file_of_version_24_has_this_version_with_the_phrases_of_version_24_and_is_damaged()
+    {
+        ProjectFileException refused = Assert.Throws<ProjectFileException>(() => ProjectFile.Read(File(Future24)));
+
+        Assert.StartsWith("This project file is damaged", refused.Message);
+    }
+
+    /// <summary>Today's future file: the version 25 file with version 26, "minReader" 25 and the same changes.</summary>
+    [Fact]
+    public void The_future_file_is_the_version_25_file_with_version_26_unknown_fields_an_unknown_setting_and_an_unknown_operation() =>
+        Assert.True(JsonNode.DeepEquals(Futured(Node(File(Worked)), 26), Node(File(Future))), "the future file is the version 25 file with exactly these changes");
+
+    /// <summary>The changes <see cref="Future18"/>, <see cref="Future19"/>, <see cref="Future20"/>, <see cref="Future21"/>, <see cref="Future22"/>, <see cref="Future23"/>, <see cref="Future24"/> and <see cref="Future"/> make to the file of the version before theirs.</summary>
     internal static JsonObject Futured(JsonObject file, int version)
     {
         file["version"] = version;
-        file["minReader"] = 18;
+        // A file later than version 25 keeps the phrases of version 25, which no reader before it reads (decision record 0043).
+        file["minReader"] = version > 25 ? 25 : 18;
         file["future"] = new JsonObject { ["note"] = "A field a later version adds." };
         JsonObject work = file["workspace"]!.AsObject();
         work["future"] = 1;
@@ -98,7 +119,7 @@ public partial class ProjectFileGoldenTests
         OpenedProject opened = OpenedProject.Open(project);
 
         Assert.True(project.IsReadOnly);
-        Assert.Equal(new NewerFile(25, 18), project.Newer);
+        Assert.Equal(new NewerFile(26, ProjectFile.MinReader), project.Newer);
         Assert.True(JsonNode.DeepEquals(Node(File(Future)), Node(ProjectFile.Write(project))), "the future file is written back whole");
         Assert.True(ProjectFile.Read(ProjectFile.Write(project)).IsReadOnly);
         ProjectFileException refused = Assert.Throws<ProjectFileException>(() => ProjectFile.Save(project));
@@ -113,9 +134,9 @@ public partial class ProjectFileGoldenTests
 
     /// <summary>A file whose "minReader" is above this build, or of a later version without one, is refused before any other field is read (#315 criterion 4).</summary>
     [Theory]
-    [InlineData(25, 25)]
-    [InlineData(25, null)]
-    [InlineData(24, 25)]
+    [InlineData(26, 26)]
+    [InlineData(26, null)]
+    [InlineData(25, 26)]
     public void A_file_this_build_may_not_read_is_refused_as_saved_by_a_newer_version(int version, int? minReader)
     {
         JsonObject file = Node(File(Future));
@@ -162,8 +183,7 @@ public partial class ProjectFileGoldenTests
     {
         JsonObject file = Node(File(Future17));
         JsonObject worked = Node(File(Worked17));
-        file["version"] = ProjectFile.Version;
-        file["minReader"] = ProjectFile.MinReader;
+        file = AsThisVersion(file);
         foreach (object[] row in RefusedValues)
         {
             if (Parent(worked, (string)row[1], out string known)[known] is JsonNode value)

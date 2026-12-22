@@ -15,12 +15,17 @@ public class MarksSessionTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 26, 9, 30, 0, TimeSpan.Zero);
 
-    private static SessionPiece Example(Words words) => OpenPiece.Import(
-        "p_session",
-        "FurElise.musicxml",
-        File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml")),
-        words,
-        new DateTimeOffset(2026, 11, 26, 8, 0, 0, TimeSpan.Zero), IdSource.Numbered).State;
+    /// <summary>Für Elise in the phrases a musician set in it (decision record 0043): nothing finds any.</summary>
+    private static SessionPiece Example(Words words)
+    {
+        SessionPiece piece = OpenPiece.Import(
+            "p_session",
+            "FurElise.musicxml",
+            File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml")),
+            words,
+            new DateTimeOffset(2026, 11, 26, 8, 0, 0, TimeSpan.Zero), IdSource.Numbered).State;
+        return piece with { Project = piece.Project with { Phrases = Analysis.Phrased.FurElise }, Structure = piece.Structure.With(Analysis.Phrased.FurElise) };
+    }
 
     private static string Refused(Func<Project> change) => Assert.Throws<FacadeException>(() => change()).Code;
 

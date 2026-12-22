@@ -58,7 +58,7 @@ struct PolkaRecordingFlags: View {
             .frame(minWidth: PolkaSize.touchMin)
             .frame(height: Self.rise)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper))
+        .buttonStyle(PolkaPressStyle())
         // On the paper, so the line of a name a lane higher goes behind this one, never through its letters.
         .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
         .polkaUnavailable(session.soundWaits)

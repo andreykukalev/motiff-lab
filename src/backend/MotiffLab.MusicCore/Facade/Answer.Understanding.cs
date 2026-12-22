@@ -150,18 +150,18 @@ internal static partial class Answer
 
     /// <summary>
     /// What was understood about the selection: the motif's analysis, the structure around it, its character and
-    /// its place among the sentences, each fact with its Try chips (0018, section 7), then the three strongest facts
+    /// how it ends when it is one of the musician's phrases ("phrase"), each fact with its Try chips (0018, section 7), then the three strongest facts
     /// for the Insights strip and the one to hear first (preparation item 9).
     /// </summary>
-    public static void Understanding(Utf8JsonWriter json, InvitationContext context, IReadOnlyList<MotifFact> sentence, Func<MotifFact, IReadOnlyList<TryChip>> chips)
+    public static void Understanding(Utf8JsonWriter json, InvitationContext context, IReadOnlyList<MotifFact> phrase, Func<MotifFact, IReadOnlyList<TryChip>> chips)
     {
         Words words = context.Words;
         UnderstoodMotif(json, context.Motif, chips, words);
         UnderstoodStructure(json, context.Structure, chips, words);
         Facts(json, "character", context.Character, chips, words);
         Harmony(json, context.Harmony, context.Motif.Key?.Key, chips, words);
-        Facts(json, "sentence", sentence, chips, words);
-        Ranking(json, [.. context.Motif.Facts, .. context.Structure.Facts, .. context.Character, .. context.Harmony.Facts, .. sentence], words);
+        Facts(json, "phrase", phrase, chips, words);
+        Ranking(json, [.. context.Motif.Facts, .. context.Structure.Facts, .. context.Character, .. context.Harmony.Facts, .. phrase], words);
     }
 
     /// <summary>"signs": [{"kind", "text", "where"}] in the order first drawn (v1.16, «Как читать эти знаки»).</summary>
@@ -229,15 +229,11 @@ internal static partial class Answer
         foreach (PhraseSpan phrase in structure.Phrases)
         {
             json.WriteStartObject();
+            json.WriteNumber("number", phrase.Number);
             json.WriteNumber("onset", phrase.Span.Onset.Value);
             json.WriteNumber("end", phrase.Span.End.Value);
             json.WriteNumber("firstBar", phrase.FirstBar);
             json.WriteNumber("lastBar", phrase.LastBar);
-            if (phrase.StartAttribution is { } start)
-            {
-                Attribution(json, start);
-            }
-
             json.WriteEndObject();
         }
 

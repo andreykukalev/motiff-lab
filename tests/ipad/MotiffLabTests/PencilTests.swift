@@ -236,6 +236,7 @@ final class PencilTests: XCTestCase {
         let timemap = try JSONSerialization.jsonObject(with: Data(piece.timemap.utf8))
         _ = try await call(view, "show", ["pages": piece.pages, "timemap": timemap, "dark": false])
 
+        KitPiece.markPhrases(of: piece.id)
         let shown = try XCTUnwrap(PiecePhrases(answer: MusicCore.call(piece: piece.id, "phrases")))
         let drawsPhrases = try await view.evaluateJavaScript("typeof window.motiff.phrases") as? String
         XCTAssertEqual(drawsPhrases, "undefined", "the page has no phrase brackets to draw")
@@ -268,6 +269,7 @@ final class PencilTests: XCTestCase {
         defer { _ = MusicCore.close(piece: piece.id) }
         let timemap = try JSONSerialization.jsonObject(with: Data(piece.timemap.utf8))
         _ = try await call(view, "show", ["pages": piece.pages, "timemap": timemap, "dark": false])
+        KitPiece.markPhrases(of: piece.id)
         let shown = try XCTUnwrap(PiecePhrases(answer: MusicCore.call(piece: piece.id, "phrases")))
         let second = try XCTUnwrap(shown.unit(2))
 
@@ -360,6 +362,7 @@ final class PencilTests: XCTestCase {
         defer { _ = MusicCore.close(piece: piece.id) }
         let timemap = try JSONSerialization.jsonObject(with: Data(piece.timemap.utf8))
         _ = try await call(view, "show", ["pages": piece.pages, "timemap": timemap, "dark": false])
+        KitPiece.markPhrases(of: piece.id)
         let second = try XCTUnwrap(PiecePhrases(answer: MusicCore.call(piece: piece.id, "phrases"))?.unit(2))
         _ = try XCTUnwrap(ScoreSelection(answer: MusicCore.call(piece: piece.id, "select", "{\"span\": {\"onset\": \(Int(second.selectableOnset)), \"end\": \(Int(second.selectableEnd))}}")))
         let understanding = try XCTUnwrap(Understanding(answer: MusicCore.call(piece: piece.id, "understand")))
@@ -392,7 +395,9 @@ final class PencilTests: XCTestCase {
         let timemap = try JSONSerialization.jsonObject(with: Data(piece.timemap.utf8))
         _ = try await call(view, "show", ["pages": piece.pages, "timemap": timemap, "dark": false])
 
-        // The form found in the piece, filed as Structure bookmarks: a bracket for each, titled at its left end.
+        // The form of the musician's phrases (decision record 0043), filed as Structure bookmarks: a bracket for each,
+        // titled at its left end.
+        KitPiece.markPhrases(of: piece.id)
         let shelf = try XCTUnwrap(BookmarkShelf(answer: MusicCore.call(piece: piece.id, "bookmark.form")))
         XCTAssertFalse(shelf.bookmarks.isEmpty)
         let items = shelf.bookmarks.map { bookmark in

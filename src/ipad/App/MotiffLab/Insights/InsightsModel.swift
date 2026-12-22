@@ -85,7 +85,7 @@ struct Fact: Identifiable, Equatable, Sendable {
 }
 
 /// What music-core understood about the selection (facade `understand`): every fact (the motif's, the structure's, the
-/// sentence's, the character's, the harmony's), those the stream leads with under Main, and the three strongest.
+/// phrase's close, the character's, the harmony's), those the stream leads with under Main, and the three strongest.
 struct Understanding: Equatable, Sendable {
     /// A sign the score draws in the selected bars (facade `understand` "signs", v1.16 «Как читать эти знаки»): its kind,
     /// music-core's one line and where it is first drawn.
@@ -123,7 +123,7 @@ struct Understanding: Equatable, Sendable {
         let motif = object["motif"] as? [String: Any]
         let structure = object["structure"] as? [String: Any]
         let harmony = object["harmony"] as? [String: Any]
-        facts = read(motif?["facts"]) + read(structure?["facts"]) + read(object["sentence"]) + read(object["character"]) + read(harmony?["facts"])
+        facts = read(motif?["facts"]) + read(structure?["facts"]) + read(object["phrase"]) + read(object["character"]) + read(harmony?["facts"])
         main = object["main"] as? [String] ?? []
         strongest = object["strongest"] as? [String] ?? []
         inStream = object["inStream"] as? [String] ?? []
@@ -164,7 +164,6 @@ struct KeptIdea: Identifiable, Equatable, Sendable {
     var end: Double
     var firstBar: Int
     var lastBar: Int
-    var anchor: String?
 
     init(_ idea: IdeasAnswer.Idea) {
         id = idea.id
@@ -173,14 +172,5 @@ struct KeptIdea: Identifiable, Equatable, Sendable {
         end = idea.phrase.span.end
         firstBar = idea.phrase.bars.first
         lastBar = idea.phrase.bars.last
-        anchor = idea.anchor
-    }
-
-    /// An idea as the stream shows it: on the phrase of its anchor, or, attached to no phrase now, by its own bars.
-    struct Shown: Identifiable, Equatable {
-        var idea: KeptIdea
-        var phrase: PhraseUnit?
-
-        var id: String { idea.id }
     }
 }

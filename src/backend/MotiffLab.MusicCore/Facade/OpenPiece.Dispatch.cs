@@ -14,9 +14,9 @@ internal sealed partial class OpenPiece
         [
             new("piece", static (piece, _) => Answer.Write(json => Answer.Piece(json, piece.Piece, piece.Notes, withNotes: true, piece.Words)), CallFlags.Showing | CallFlags.OpenFirst),
             new("language", static (piece, request) => piece.Language(request), CallFlags.Showing),
-            new("phrases", static (piece, request) => Answer.Write(json => piece.PhrasesAnswer(json, LevelOf(request) ?? piece.Level)), CallFlags.Showing | CallFlags.OpenFirst),
+            new("phrases", static (piece, _) => Answer.Write(piece.PhrasesAnswer), CallFlags.Showing | CallFlags.OpenFirst),
             new("phrases.edit", static (piece, request) => piece.EditPhrases(request)),
-            new("phrases.reattach", static (piece, _) => piece.ReattachPhrases()),
+            new("phrases.neighbour", static (piece, request) => piece.PhraseNeighbour(request), CallFlags.Showing),
             new("notation", static (piece, request) => piece.Notation(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("guitar.view", static (piece, request) => piece.GuitarView(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("playback", static (piece, request) => piece.Playback(request), CallFlags.Showing | CallFlags.OpenFirst),

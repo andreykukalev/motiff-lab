@@ -27,7 +27,7 @@ namespace MotiffLab.MusicCore.Facade;
 public sealed partial class MusicCoreFacade
 {
     /// <summary>The facade contract's number, in the version call; what each number added or removed: docs/facade-contract.md.</summary>
-    public const int Contract = 17;
+    public const int Contract = 18;
 
     private readonly Dictionary<int, OpenPiece> _pieces = [];
     private readonly IdSource _ids;

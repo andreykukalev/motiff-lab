@@ -47,8 +47,6 @@
     <None Include="Performance\Golden\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- The assistant's digest of a real piece in both languages (Assistant/FactsDigestTests.cs). -->
     <None Include="Assistant\Golden\*.txt" CopyToOutputDirectory="PreserveNewest" />
-    <!-- Every edit of the three phrase levels on real pieces (Analysis/Phrasing/PhraseEditsGoldenTests.cs). -->
-    <None Include="Analysis\Phrasing\Golden\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- The phrases, form and Piece DNA golden the iPad tests assert under NativeAOT too, and the kit's piece it is made from. -->
     <None Include="..\..\..\ipad\MotiffLabTests\Golden\*.json" Link="Golden\Analysis\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\contracts\elise.musicxml" Link="Golden\Analysis\elise.musicxml" CopyToOutputDirectory="PreserveNewest" />

@@ -103,13 +103,10 @@ extension PolkaPieceSession {
     // MARK: - The neighbouring own phrases
 
     /// The musician's own phrases, each as the span that selects it, which the shelf's arrows go between (brief 4.3.12,
-    /// 7.23; Andrei's answer 2 of 21.12): the one source of them, which the phrases' stage rewires. None in stage 1.
+    /// 7.23): as music-core answers them (decision record 0043); none until the musician sets some.
     var ownPhrases: [Range<Double>] {
-        (score.selectionModel.phrases?.units ?? []).filter(\.own).map { $0.selectableOnset..<$0.selectableEnd }
+        (score.selectionModel.phrases?.units ?? []).map { $0.selectableOnset..<$0.selectableEnd }
     }
-
-    /// The parts of the own phrases, as `ownPhrases` gives the phrases: none before the phrases' stage brings them.
-    var ownParts: [Range<Double>] { [] }
 
     /// «Следующая фраза»: the next own phrase becomes the place; at the last one a notice says so.
     func nextPlace() {
@@ -123,31 +120,24 @@ extension PolkaPieceSession {
 
     /// The own phrase after or before the place (the cursor, with no place) becomes the place, a new place as any other,
     /// so the cursor goes to its start and the notes go to it (`ScoreController.select`); with no own phrases the notice
-    /// says «Своих фраз нет», at the last or the first one that it is so. Changes the place, or shows a notice.
+    /// says «Своих фраз нет», at the last or the first one that it is so. Where the arrow goes is music-core's rule
+    /// (`phrases.neighbour`, Andrei's answer 2 of 21.12): by parts only while the place is a part. Changes the place, or
+    /// shows a notice.
     private func chooseNeighbour(after: Bool) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        let phrases = ownPhrases
-        guard !phrases.isEmpty else {
+        guard !ownPhrases.isEmpty, let piece = score.piece else {
             show(PolkaSessionNotice(text: text["polkaPiece.noOwnPhrases"]))
             return
         }
         let place = score.selectionModel.selection.map { $0.onset..<$0.end }
-        guard let next = Self.neighbour(of: place, cursor: player.tick, phrases: phrases, parts: ownParts, after: after) else {
-            show(PolkaSessionNotice(text: text[after ? "polkaPiece.lastPhrase" : "polkaPiece.firstPhrase"]))
-            return
+        let cursor = player.tick
+        Task {
+            guard let next = await score.selectionModel.neighbour(in: piece.id, of: place, cursor: cursor, after: after) else {
+                show(PolkaSessionNotice(text: text[after ? "polkaPiece.lastPhrase" : "polkaPiece.firstPhrase"]))
+                return
+            }
+            await score.select(.span(next))
         }
-        Task { await score.select(.span(next)) }
-    }
-
-    /// Where an arrow goes (Andrei's answer 2 of 21.12): to the neighbouring own phrase, counted from the place's start,
-    /// or from the cursor with no place; between the phrases' parts only while the place is one of them, else between
-    /// whole phrases. nil where there is none on that side.
-    nonisolated static func neighbour(of place: Range<Double>?, cursor: Double, phrases: [Range<Double>],
-                                      parts: [Range<Double>], after: Bool) -> Range<Double>? {
-        let onPart = place.map { parts.contains($0) && !phrases.contains($0) } ?? false
-        let stops = (onPart ? parts : phrases).sorted { $0.lowerBound < $1.lowerBound }
-        let from = place?.lowerBound ?? cursor
-        return after ? stops.first { $0.lowerBound > from } : stops.last { $0.lowerBound < from }
     }
 
     /// Why what needs the sound cannot act yet: it is loading, or it could not load.

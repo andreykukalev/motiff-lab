@@ -100,21 +100,22 @@ public partial class FacadeAnswersContractTests
             ("performance.takeAll", """{"id":"perf_1"}"""),
             ("performance.restore", """{"id":"perf_1","bars":[5]}"""),
         ],
-        // The phrase marks (the phrases spec, version 1.2): the marks with nothing changed; the start of phrase 2 dragged a
-        // little before its note (snapped to the nearest note, the player's own with the found boundary it replaced) and put
-        // back by Undo ("restore" with the edits before, "expected" the edits the move left, a level left out having none);
-        // a start set inside phrase 3, phrase 4's start taken away and phrase 2's moved again; «Вернуть найденную» on it;
-        // then «Вернуть найденные границы» over the player's two.
+        // The musician's own phrases (decision record 0043, contract 18): the piece with none; two boundaries set, the
+        // second phrase divided, the phrase and its second part named, the first boundary dragged a little before its note
+        // (snapped to the nearest), the place stopped at, where the arrow back goes from the part, and the part's boundary
+        // taken away.
         ["phrases.marks"] =
         [
             ("phrases", null),
+            ("phrases.edit", """{"start":2880}"""),
+            ("phrases.edit", """{"start":5760}"""),
+            ("phrases.edit", """{"split":4320}"""),
+            ("phrases.edit", """{"name":{"at":2880,"name":"Ответ"}}"""),
+            ("phrases.edit", """{"name":{"at":4320,"part":true,"name":"повтор"}}"""),
             ("phrases.edit", """{"move":{"from":2880,"to":2500}}"""),
-            ("phrases.edit", """{"restore":{"short":{"added":[],"removed":[]},"phrase":{"added":[],"removed":[]},"sentence":{"added":[],"removed":[]}},"expected":{"phrase":{"added":[2520],"removed":[2880]}}}"""),
-            ("phrases.edit", """{"start":7680}"""),
-            ("phrases.edit", """{"remove":10560}"""),
-            ("phrases.edit", """{"move":{"from":2880,"to":2400}}"""),
-            ("phrases.edit", """{"putBack":2400}"""),
-            ("phrases.edit", """{"resetAll":true}"""),
+            ("phrases.edit", """{"remember":4800}"""),
+            ("phrases.neighbour", """{"place":{"onset":4320,"end":5760},"cursor":0,"after":false}"""),
+            ("phrases.edit", """{"remove":4320}"""),
         ],
         // Drafts (0034, version 1.1; the iPad's step 5): the «В черновик» sheet with no draft yet, «Добавить» making a new
         // one (answered as the sources, the draft in the group and in the switch), the sheet again with the same music

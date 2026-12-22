@@ -85,7 +85,7 @@ struct PolkaPieceMore: View {
                     }
                 }
             }
-            item(text["polkaPiece.sightReading"], detail: text["polkaPiece.sightReading.detail"], sign: .canvas(.sightReading)) {
+            item(text["polkaPiece.sightReading"], sign: .canvas(.sightReading)) {
                 session.startSightReading()
             }
             if let details { item(text["polkaLibrary.details"], sign: .icon(.info), action: details) }
@@ -112,11 +112,11 @@ struct PolkaPieceMore: View {
         pageViews.settings.shown(landscape: landscape).onScreenPages(largerNotes.shown != nil).aheadComes
     }
 
-    /// A row that closes «Ещё» and opens what it names, under its rule.
+    /// A row that closes «Ещё» and opens what it names, under its rule: its name alone, no second line (B-102 of 21.12).
     @ViewBuilder
-    private func item(_ title: String, detail: String? = nil, sign: PolkaMoreItem.Sign, action: @escaping () -> Void) -> some View {
+    private func item(_ title: String, sign: PolkaMoreItem.Sign, action: @escaping () -> Void) -> some View {
         PolkaRule()
-        PolkaMoreItem(title: title, detail: detail, sign: sign, close: close, action: action)
+        PolkaMoreItem(title: title, sign: sign, close: close, action: action)
     }
 
     /// A row of «Как читать»: its name in the first column, its choice in the second, at the row's end.

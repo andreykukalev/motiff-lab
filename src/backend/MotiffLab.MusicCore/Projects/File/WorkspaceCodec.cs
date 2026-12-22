@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
 
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Settings;
@@ -13,6 +12,7 @@ using static MotiffLab.MusicCore.Projects.File.JsonRead;
 using static MotiffLab.MusicCore.Projects.File.Legacy.EarlierFile;
 using static MotiffLab.MusicCore.Projects.File.MarksCodec;
 using static MotiffLab.MusicCore.Projects.File.MetadataCodec;
+using static MotiffLab.MusicCore.Projects.File.PhrasesCodec;
 using static MotiffLab.MusicCore.Projects.File.ProvenanceCodec;
 using static MotiffLab.MusicCore.Projects.File.SpanCodec;
 using static MotiffLab.MusicCore.Projects.File.UnknownEntities;
@@ -23,7 +23,7 @@ namespace MotiffLab.MusicCore.Projects.File;
 /// <summary>
 /// The workspace of version 16 (decision record 0030): the working notes' id and everything the player made on them, in
 /// their ticks. A file of an earlier version keeps the same fields at its top level, so one reader takes both. Beside
-/// the codecs of its parts, it holds the ideas, the phrase boundaries, the piece's settings and hidden views, its place
+/// the codecs of its parts, it holds the ideas, the piece's settings and hidden views, its place
 /// in its collection ("partOf", version 0.4), whether the corrections are off ("editsOff"), the player's tempo ("tempo",
 /// version 0.5) and the «Ноты крупнее» step ("largerNotes", version 19). "partOf" and "editsOff" are optional within
 /// version 15: earlier builds open the file, with the corrections on, and drop them when they write it again ("partOf"
@@ -42,7 +42,7 @@ internal static class WorkspaceCodec
     /// <summary>The path memory's places (version 22, decision record 0040), and the list a place a later build wrote is kept in as unknown.</summary>
     internal const string PathList = "path";
 
-    /// <summary>The fields of an idea this build reads; a file's others are kept (version 18).</summary>
+    /// <summary>The fields of an idea this build reads; a file's others are kept (version 18). "anchor" is the phrase anchor of versions 18 to 24, read no more (<see cref="Legacy.PhrasesBefore25"/>).</summary>
     private static readonly HashSet<string> s_observationFields = new(StringComparer.Ordinal)
     {
         "id", "name", "factId", "note", "createdAt", "phrase", "anchor", "experiment", "variation", "notes", "provenance",
@@ -227,11 +227,6 @@ internal static class WorkspaceCodec
         json.WriteStartObject("phrase");
         WriteRange(json, observation.Phrase.Span, observation.Phrase.Filter);
         json.WriteEndObject();
-        if (observation.Anchor is { } anchor)
-        {
-            json.WriteString("anchor", anchor);
-        }
-
         if (observation is { ExperimentId: { } experiment, Alternative: { } alternative })
         {
             json.WriteStartObject("experiment");
@@ -264,67 +259,6 @@ internal static class WorkspaceCodec
         json.WriteEndObject();
     }
 
-    private static void WritePhrases(Utf8JsonWriter json, Project project)
-    {
-        json.WriteStartObject("phrases");
-        JsonWrite.Numbers(json, "added", project.Phrases.Added.Select(static tick => tick.Value));
-        JsonWrite.Numbers(json, "removed", project.Phrases.Removed.Select(static tick => tick.Value));
-        json.WriteStartObject("short");
-        JsonWrite.Numbers(json, "added", project.ShortPhrases.Added.Select(static tick => tick.Value));
-        JsonWrite.Numbers(json, "removed", project.ShortPhrases.Removed.Select(static tick => tick.Value));
-        json.WriteEndObject();
-        json.WriteStartObject("sentences");
-        JsonWrite.Numbers(json, "added", project.Sentences.Added.Select(static tick => tick.Value));
-        JsonWrite.Numbers(json, "removed", project.Sentences.Removed.Select(static tick => tick.Value));
-        json.WriteEndObject();
-        WriteAnchors(json, project.Anchors);
-        json.WriteEndObject();
-    }
-
-    /// <summary>"anchors" (version 18, #318): each phrase anchor something is attached to, {id, onset, duration}; left out while there is none.</summary>
-    private static void WriteAnchors(Utf8JsonWriter json, IReadOnlyList<PhraseAnchor> anchors)
-    {
-        if (anchors.Count == 0)
-        {
-            return;
-        }
-
-        json.WriteStartArray("anchors");
-        foreach (PhraseAnchor anchor in anchors)
-        {
-            json.WriteStartObject();
-            json.WriteString("id", anchor.Id);
-            WriteSpan(json, anchor.Span);
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-    }
-
-    /// <summary>
-    /// The project with the phrase anchors of a file of version 18, an idea or a resume point naming one the file does not
-    /// keep attached to none (<see cref="Project.WithKnownAnchors"/>), and two on one span made one, the smaller id kept.
-    /// </summary>
-    private static Project WithAnchorsIn(this Project project, JsonElement work, int version) =>
-        (version >= 18 ? project with { MintedAnchors = ReadAnchors(Property(work, "phrases", JsonValueKind.Object)) } : project).WithKnownAnchors().WithAnchorsMerged();
-
-    /// <summary>The phrase anchors (version 18); none when "anchors" is absent. Two with one id, or a span that is no span, is damage.</summary>
-    private static List<PhraseAnchor> ReadAnchors(JsonElement phrases)
-    {
-        if (!phrases.TryGetProperty("anchors", out JsonElement list))
-        {
-            return [];
-        }
-
-        List<PhraseAnchor> anchors = [.. Elements(list, "phrase anchors").Select(anchor =>
-        {
-            Expect(anchor, JsonValueKind.Object, "phrase anchors");
-            string id = Text(anchor, "id");
-            return !string.IsNullOrWhiteSpace(id) ? new PhraseAnchor(id, ReadSpan(anchor, "phrase anchor")) : throw Damaged("phrase anchors");
-        })];
-        return anchors.Select(static anchor => anchor.Id).Distinct(StringComparer.Ordinal).Count() == anchors.Count ? anchors : throw Damaged("phrase anchors");
-    }
-
     /// <summary>
     /// The player's work as <paramref name="work"/> holds it: the top level of a file before version 16, the workspace of a
     /// version 16 file. The project has the identity given and no notes yet; the caller adds them.
@@ -353,9 +287,6 @@ internal static class WorkspaceCodec
             : (BookmarkCategory.BuiltIn, []);
         return new Project(Text(root, "id"), Text(root, "fileName"), [], JsonRead.Time(root, "createdAt"), JsonRead.Time(root, "lastOpened"), motifs, variations)
         {
-            Phrases = version >= 5 ? ReadPhrases(Property(work, "phrases", JsonValueKind.Object)) : PhraseEdits.None,
-            ShortPhrases = version >= 12 ? ReadPhraseLevel(Property(work, "phrases", JsonValueKind.Object), "short") : PhraseEdits.None,
-            Sentences = version >= 12 ? ReadPhraseLevel(Property(work, "phrases", JsonValueKind.Object), "sentences") : PhraseEdits.None,
             Observations = observations,
             ResumePoints = resumePoints,
             Marks = version >= 12 ? ReadMarks(Property(work, "marks", JsonValueKind.Object), unknowns) : Marks.Empty,
@@ -367,7 +298,7 @@ internal static class WorkspaceCodec
             Metadata = ReadMetadata(work),
             HiddenViews = version >= 16 && work.TryGetProperty("hiddenViews", out JsonElement hidden) ? DistinctTexts(hidden, "hiddenViews") : [],
             PathPlaces = ReadPath(work, version, unknowns),
-        }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithAnchorsIn(work, version);
+        }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version);
     }
 
     private static Observation ReadObservation(JsonElement observation, int version)
@@ -394,7 +325,6 @@ internal static class WorkspaceCodec
             return Observation.Create(id, new SavedPassage(phrase, phraseFilter), variation, name, note, createdAt, experiment) with
             {
                 FactId = factId,
-                Anchor = observation.TryGetProperty("anchor", out _) ? Text(observation, "anchor") : null,
                 Notes = version >= 16 && variation is not null && observation.TryGetProperty("notes", out _) ? Text(observation, "notes") : null,
                 Provenance = version >= 16 && observation.TryGetProperty("provenance", out JsonElement provenance) ? ReadProvenance(provenance) : null,
             };
@@ -404,23 +334,6 @@ internal static class WorkspaceCodec
             throw Damaged("observation");
         }
     }
-
-    private static PhraseEdits ReadPhrases(JsonElement phrases)
-    {
-        Tick[] Ticks(string name)
-        {
-            Tick[] ticks = [.. Property(phrases, name, JsonValueKind.Array)
-                .EnumerateArray()
-                .Select(tick => tick.ValueKind == JsonValueKind.Number && tick.TryGetInt64(out long value) && value > 0 ? new Tick(value) : throw Damaged("phrase boundaries"))];
-            return ticks.Distinct().Order().SequenceEqual(ticks) ? ticks : throw Damaged("phrase boundaries");
-        }
-
-        return new PhraseEdits(Ticks("added"), Ticks("removed"));
-    }
-
-    /// <summary>The edits of the Short or the Sentence level inside "phrases" (0018; written since the engine package, read as none when absent).</summary>
-    private static PhraseEdits ReadPhraseLevel(JsonElement phrases, string name) =>
-        phrases.TryGetProperty(name, out JsonElement level) && level.ValueKind == JsonValueKind.Object ? ReadPhrases(level) : PhraseEdits.None;
 
     /// <summary>
     /// The piece's overrides. In a file of this layout a setting this build does not have, or a value of one it does not

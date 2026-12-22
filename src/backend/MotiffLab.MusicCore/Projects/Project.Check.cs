@@ -47,7 +47,7 @@ public sealed partial record Project
     /// Whether the player put on the score what is kept by its place in the bars, but corrections and checked bars: taken bars,
     /// phrase changes, marks, bookmarks, motifs, variations, observations, or what this build cannot read.
     /// </summary>
-    private bool PlacedInBars => Bookmarks.Count > 0 || TakenBars.Any() || !Phrases.IsEmpty || !ShortPhrases.IsEmpty || !Sentences.IsEmpty
+    private bool PlacedInBars => Bookmarks.Count > 0 || TakenBars.Any() || !Phrases.IsEmpty
         || !Marks.IsEmpty || Motifs.Count > 0 || Variations.Count > 0 || Observations.Count > 0
         || Unknown.Count > 0 || Marks.Unknown.Count > 0;
 
@@ -74,7 +74,7 @@ public sealed partial record Project
         {
             Transcription = origin,
             Check = [],
-            ResumePoints = [.. ResumePoints.Select(point => point with { At = Tick.Zero, Passage = null, Focused = false, Loop = false, Anchor = null })],
+            ResumePoints = [.. ResumePoints.Select(point => point with { At = Tick.Zero, Passage = null, Focused = false, Loop = false })],
         };
         ImportedPiece piece = OpenedProject.Open(changed).Piece;
         return changed with { Check = CheckFlag.FromTranscription(origin, Source, piece) };

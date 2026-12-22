@@ -2,7 +2,8 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The phrases on the score as 1.2 built them (docs/ux-baseline.md, PHR-01, PHR-02 and PHR-04 to PHR-07; the phrases
+/// The phrases on the score as 1.2 built them and as they are since they are the musician's own (decision record 0043:
+/// nothing finds any, so each test sets them first) (docs/ux-baseline.md, PHR-01, PHR-02 and PHR-05 to PHR-07; the phrases
 /// spec, decisions of 2026-11-19 and 2026-11-20, the plan of 1.2, item 1): a tap on a phrase's number or a section's
 /// letter, a mark held and dragged, the selection's «Ещё…» on the shelf with «Фраза 2 · такты 4–8», «Вся фраза» and
 /// «Начать фразу здесь» (the selection menu's until 1.11), «Вид»'s «Фразы» row (ⓘ's until 1.11), and the card
@@ -21,7 +22,8 @@ final class PhrasesBaselineTests: XCTestCase {
         opened = []
     }
 
-    /// The kit's piece on the score's controller, its phrases read as the screen reads them.
+    /// The kit's piece on the score's controller, in the phrases a musician set (`KitPiece.markPhrases`), read as the
+    /// screen reads them.
     private func score() async throws -> ScoreController {
         let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
@@ -29,6 +31,7 @@ final class PhrasesBaselineTests: XCTestCase {
         let score = ScoreController()
         score.scorePage = RecordingScorePage()
         score.show(piece, dark: false)
+        KitPiece.markPhrases(of: piece.id)
         await score.selectionModel.loadPhrases(of: piece.id)
         return score
     }
@@ -54,13 +57,13 @@ final class PhrasesBaselineTests: XCTestCase {
     func testPHR01ANumberOrALetterTappedSelectsItsPhraseOrSection() async throws {
         let score = try await score()
         let phrases = try XCTUnwrap(score.selectionModel.phrases)
-        XCTAssertGreaterThan(phrases.units.count, 2)
+        XCTAssertEqual(phrases.units.count, KitPiece.phraseEnds.count, "the musician's phrases, no other")
         let numbers = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
         XCTAssertEqual(numbers.compactMap { $0["number"] as? Int }, phrases.units.map(\.number), "a number at each phrase's start")
         XCTAssertEqual(numbers.compactMap { $0["tick"] as? Double }, phrases.units.map(\.onset), "at its start note")
         let letters = try XCTUnwrap(score.phraseMarks["sections"] as? [[String: Any]])
         XCTAssertEqual(letters.compactMap { $0["letter"] as? String }, phrases.sections.map(\.label), "a letter at each section's start")
-        XCTAssertEqual(russian.format("phrases.markLabel", "2", "4", "3", "после каденции"), "Фраза 2, с такта 4, доля 3, начинается после каденции")
+        XCTAssertEqual(russian.format("phrases.markLabel", "2", "4", "3"), "Фраза 2, с такта 4, доля 3")
 
         let first = try phrase(1, score)
         let second = try phrase(2, score)
@@ -79,31 +82,11 @@ final class PhrasesBaselineTests: XCTestCase {
 
     // MARK: - PHR-02: a mark held, its menu, and dragged
 
-    // MARK: - PHR-04: a motif's comma in focus
-
-    /// PHR-04: in focus each phrase's motifs are music-core's, named for VoiceOver; a tap on a motif's comma selects the
-    /// motif in place of the selection there was, which Expand then loops as any selection.
-    func testPHR04AMotifsCommaTappedSelectsTheMotif() async throws {
-        let score = try await score()
-        let unit = try XCTUnwrap(score.selectionModel.phrases?.units.first { $0.motifs.count > 1 }, "a phrase with motifs")
-        let numbers = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
-        let mark = try XCTUnwrap(numbers.first { $0["number"] as? Int == unit.number })
-        let motifs = try XCTUnwrap(mark["motifs"] as? [[String: Any]])
-        XCTAssertEqual(motifs.compactMap { $0["tick"] as? Double }, unit.motifs.map(\.onset), "a small comma at each motif's start")
-        XCTAssertEqual(russian.format("phrases.motifLabel", "2", "3", "такты 5–6"), "Мотив 2 фразы 3, такты 5–6")
-        score.pickPhrase(unit.number)
-        try await settle("the phrase selected first") { isSelected(unit.selectableOnset, unit.selectableEnd, score) }
-        let motif = unit.motifs[1]
-        score.pickMotif(2, of: unit.number)
-        try await settle("a tap on the second motif's comma selects it") { isSelected(motif.onset, motif.end, score) }
-        XCTAssertEqual(score.selectionModel.toast?.replaced, true, "in place of the selection there was")
-    }
-
     // MARK: - PHR-05: the selection's «Ещё…» on the shelf
 
     /// PHR-05: a selection that is a phrase exactly is named by it, its bars in words («Фраза 2 · такты 4–8», v1.11); one
     /// inside a phrase is offered «Вся фраза · такты …», which takes it out to the phrase; «Ещё…»'s «Начать фразу здесь»,
-    /// where no phrase starts, starts one at the selection's first note, the player's own, and leaves the selection as it
+    /// where no phrase starts, starts one at the selection's first note and leaves the selection as it
     /// is.
     func testPHR05TheSelectionMenuNamesTakesOutToAndStartsAPhrase() async throws {
         let score = try await score()
@@ -123,9 +106,10 @@ final class PhrasesBaselineTests: XCTestCase {
         XCTAssertFalse(phrases.units.contains { $0.onset == selected.onset }, "no phrase starts here: More offers it")
         score.startPhrase()
         try await settle("a phrase starts here") { score.selectionModel.phrases?.units.count == phrases.units.count + 1 }
-        let started = try XCTUnwrap(score.selectionModel.phrases?.units.first { $0.own }, "the player's own boundary")
+        let started = try XCTUnwrap(score.selectionModel.phrases?.unit(3), "the phrase the boundary starts")
         XCTAssertGreaterThanOrEqual(started.onset, selected.onset, "at the selection's first note")
         XCTAssertLessThan(started.onset, second.end)
+        XCTAssertEqual(started.end, second.end, "phrase 2 divided in two, the next phrases after them")
         XCTAssertEqual(score.selectionModel.selection, selected, "the selection as it was")
     }
 

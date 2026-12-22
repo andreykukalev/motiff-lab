@@ -1,7 +1,6 @@
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Facade;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Pieces;
@@ -10,12 +9,15 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Tests.Analysis;
 
 /// <summary>
-/// One source of structure (#347; decision record 0027, section 5): the phrase brackets, the Contents and Piece DNA read
-/// the same <see cref="PieceStructure"/>, so the sections of the form, their letters and their bars are the same wherever
-/// they are shown.
+/// One source of structure (#347; decision record 0027, section 5): the phrases, the Contents and Piece DNA read the
+/// same <see cref="PieceStructure"/>, so the sections of the form, their letters and their bars are the same wherever
+/// they are shown. The phrases are the musician's own (decision record 0043): each test sets them.
 /// </summary>
 public class PieceStructureTests
 {
+    /// <summary>Four bars of 4/4, or more of a shorter bar: the stretch the tests of the facade mark as a phrase.</summary>
+    private const long FourBars = 4 * 4 * CanonicalTime.TicksPerQuarter;
+
     /// <summary>Für Elise and the two golden projects of version 12.</summary>
     public static TheoryData<string> Pieces => new()
     {
@@ -23,19 +25,6 @@ public class PieceStructureTests
         Path.Combine("Golden", "v12-paterlini-all-my-joy.motiff.json"),
         Path.Combine("Golden", "v12-einaudi-santiago.motiff.json"),
     };
-
-    /// <summary>
-    /// Where each phrase of Für Elise starts, by hand, as bar and sixteenth in the bar numbers of the file (bar 0 is the
-    /// pickup; the endings and the repeat each count a bar). The phrases the ear hears: the opening's antecedent and
-    /// consequent; the second ending, the answering phrase and the link back; the return; the F major episode; its C major
-    /// figure played twice; the E–D♯ link; the second refrain; the episode over the A pedal, antecedent and consequent;
-    /// the dominant chord, the arpeggios and the chromatic descent; the last refrain.
-    /// </summary>
-    private static readonly (int Bar, int Sixteenth)[] s_furEliseStarts =
-    [
-        (0, 0), (4, 4), (9, 0), (15, 4), (19, 4), (24, 0), (32, 0), (36, 0), (39, 4), (43, 4), (47, 0),
-        (53, 4), (57, 4), (61, 0), (69, 0), (78, 0), (84, 0), (87, 4), (91, 0), (97, 4), (101, 4),
-    ];
 
     [Theory]
     [MemberData(nameof(Pieces))]
@@ -45,6 +34,8 @@ public class PieceStructureTests
         JsonElement opened = Parse(facade.Open(Path.GetFileName(path), File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, path)), """{"language":"en","id":"p_structure"}"""));
         Assert.False(opened.TryGetProperty("error", out _), opened.GetRawText());
         int piece = opened.GetProperty("piece").GetInt32();
+        Assert.Empty(Sections(Parse(facade.Call(piece, "dna", null))));
+        Assert.True(Tests.Facade.FacadePhrases.MarkEvery(facade, piece, FourBars) > 1);
 
         // The map's form lane, the sections the iPad Contents lists.
         (string Label, double Onset, double End, int FirstBar, int LastBar)[] form = Sections(Parse(facade.Call(piece, "dna", null)));
@@ -69,6 +60,8 @@ public class PieceStructureTests
     {
         var facade = new MusicCoreFacade();
         int piece = Parse(facade.Open(Path.GetFileName(path), File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, path)), """{"language":"en","id":"p_structure"}""")).GetProperty("piece").GetInt32();
+        Tests.Facade.FacadePhrases.MarkEvery(facade, piece, FourBars);
+        Assert.NotEmpty(Parse(facade.Call(piece, "dna", null)).GetProperty("form").GetProperty("sections").EnumerateArray());
 
         foreach (JsonElement section in Parse(facade.Call(piece, "dna", null)).GetProperty("form").GetProperty("sections").EnumerateArray())
         {
@@ -133,9 +126,9 @@ public class PieceStructureTests
 
         // The web Contents lists structure.Sections; the map shows the same list, not one of its own.
         Assert.Same(structure.Sections, dna.Form);
-        Assert.Equal(structure.Closes, structure.Levels.Sentences.Closes);
         Assert.Same(structure.Motifs, structure.Motifs);
-        Assert.Same(structure, structure.With(structure.Levels));
+        Assert.Same(structure, structure.With(Phrased.Own([.. Phrased.FurElise.Ends.Select(end => end.Value)])));
+        Assert.NotSame(structure, structure.With(Phrased.Own(2880)));
     }
 
     [Fact]
@@ -153,22 +146,39 @@ public class PieceStructureTests
     }
 
     [Fact]
-    public void The_phrases_of_fur_elise_start_where_the_ear_hears_them_start()
-    {
-        ImportedPiece piece = FurElise();
-        PhraseMap phrases = Structure(piece).Levels.Phrases;
-
-        Tick[] expected = [.. s_furEliseStarts.Select(start => new Tick(piece.Meter.GetBar(start.Bar).Span.Onset.Value + (start.Sixteenth * (CanonicalTime.TicksPerQuarter / 4))))];
-        Assert.Equal(expected, phrases.Phrases.Select(phrase => phrase.Start?.At ?? piece.Meter.GetBar(0).Span.Onset));
-    }
-
-    [Fact]
     public void Every_phrase_of_fur_elise_says_how_it_ends()
     {
         // Phrase 14 ends on a note outside the scale over E in the bass: a half close with no degree to name.
-        PhraseLevels levels = Structure(FurElise()).Levels;
+        PieceStructure structure = Structure(FurElise());
 
-        Assert.All(levels.Phrases.Phrases, phrase => Assert.Contains(levels.Sentences.Facts(phrase), fact => fact.Id == $"sentence.close.{phrase.Number}" && fact.Text.Length > 0));
+        Assert.Equal(21, structure.Phrases.Count);
+        Assert.All(structure.Phrases, phrase =>
+        {
+            MotifFact fact = structure.Closes.Fact(phrase);
+            Assert.Equal($"phrase.close.{phrase.Number}", fact.Id);
+            Assert.NotEmpty(fact.Text);
+            Assert.NotEqual(FactCertainty.Detected, fact.Certainty);
+        });
+        Assert.Equal(
+            "Half Full None Half None Half None None Half Half None Half Half Half Full None Half Half None Half Full",
+            string.Join(' ', structure.Closes.Closes.Select(close => close.Kind)));
+        Assert.Equal("Phrase 14 ends on G♯2, outside the scale, over the dominant in the bass: a half close.", structure.Closes.Fact(structure.Phrases[13]).Text);
+    }
+
+    /// <summary>Rule 4 of the brief's 7.1 (decision record 0043): with no phrases of the musician's nothing is read in their place, and phrases past the piece's end are not its phrases.</summary>
+    [Fact]
+    public void Without_the_musicians_phrases_the_structure_has_no_phrases_closes_sections_or_motifs()
+    {
+        ImportedPiece piece = FurElise();
+        PieceStructure none = PieceStructure.Of(piece.Notes, piece.Meter, OwnPhrases.None, piece.End);
+        PieceStructure past = PieceStructure.Of(piece.Notes, piece.Meter, Phrased.Own(2880, piece.End.Value + 1), piece.End);
+
+        Assert.Empty(none.Phrases);
+        Assert.Empty(none.Closes.Closes);
+        Assert.Empty(none.Sections);
+        Assert.Empty(none.Motifs);
+        Assert.Empty(PieceDna.Build(piece.Notes, piece.Meter, piece.Keys, piece.End, selection: null, structure: null, default, none).Cadences);
+        Assert.Equal([1], past.Phrases.Select(phrase => phrase.Number));
     }
 
     [Fact]
@@ -178,7 +188,7 @@ public class PieceStructureTests
         PieceStructure first = Structure(piece);
         PieceStructure second = Structure(piece);
 
-        Assert.Equal(first.Levels.Phrases.Phrases.Select(phrase => phrase.Span), second.Levels.Phrases.Phrases.Select(phrase => phrase.Span));
+        Assert.Equal(first.Phrases, second.Phrases);
         Assert.Equal(first.Sections, second.Sections, SectionComparer.Instance);
         Assert.Equal(first.Motifs.Select(idea => idea.Span), second.Motifs.Select(idea => idea.Span));
     }
@@ -195,8 +205,7 @@ public class PieceStructureTests
         return (bar.Number, (int)((at.Value - bar.Span.Onset.Value) / (CanonicalTime.TicksPerQuarter / 4)));
     }
 
-    private static PieceStructure Structure(ImportedPiece piece) =>
-        PieceStructure.Of(piece.Notes, piece.Meter, PhraseLevels.Suggest(piece.Notes, piece.Meter, piece.MusicXml?.PhraseMarks ?? PhraseMarks.None, piece.End, KeySignature.InForce(piece.Keys, Tick.Zero), default, null));
+    private static PieceStructure Structure(ImportedPiece piece) => Phrased.Structure(piece);
 
     private static JsonElement Parse(string answer) => JsonDocument.Parse(answer).RootElement.Clone();
 

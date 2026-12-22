@@ -15,7 +15,7 @@ struct PolkaMoreButton<Content: View>: View {
         } label: {
             PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper))
+        .buttonStyle(PolkaPressStyle())
         .accessibilityLabel(name)
         .help(name)
         .polkaPopover(isPresented: $open) {
@@ -36,7 +36,7 @@ struct PolkaMoreHeading: View {
     }
 }
 
-/// A row of «Ещё» that closes it and opens what it names, an arrow at its end (B-102), on the notes' screen and the
+/// A row of «Ещё» that closes it and opens what it names, its name alone and an arrow at its end (B-102), on the notes' screen and the
 /// recording's; in «Ещё» with its sign in a round `surface-3` tile at its start (B-102; answer 5 of 18.12), a kit icon
 /// or, where the kit has none, the canvas's sign.
 struct PolkaMoreItem: View {
@@ -47,7 +47,6 @@ struct PolkaMoreItem: View {
     }
 
     let title: String
-    var detail: String?
     var sign: Sign?
     let close: () -> Void
     let action: () -> Void
@@ -59,7 +58,7 @@ struct PolkaMoreItem: View {
         } label: {
             HStack(spacing: PolkaSpace.md) {
                 if let sign { tile(sign) }
-                PolkaTitleAndDetail(title: title, detail: detail)
+                Text(title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
                     .accessibilityHidden(true)
@@ -67,7 +66,7 @@ struct PolkaMoreItem: View {
             .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
             .padding(.horizontal, PolkaSpace.sm)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
     }
 
     private func tile(_ sign: Sign) -> some View {

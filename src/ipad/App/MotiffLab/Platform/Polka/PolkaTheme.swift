@@ -1,7 +1,7 @@
 import SwiftUI
 
-// The theme the kit «Полка» draws in and the two surfaces its controls stand on. What decides a colour by place or
-// state is here once, so the components never pick a colour of their own.
+// The theme the kit «Полка» draws in. Every control stands on paper, the light shelf included (kit rules, «Лист на
+// пюпитре»): what decides a colour by state is here once, so the components never pick a colour of their own.
 
 /// The theme the musician picks (brief 4.15.2: light, dark or as the device), as the device by default (kit rules,
 /// «Тёмная тема»). Where the choice is kept belongs to the settings' screen; this only names it and maps it to SwiftUI.
@@ -16,30 +16,6 @@ enum PolkaAppearance: String, CaseIterable, Sendable {
         case .dark: .dark
         }
     }
-}
-
-/// Where a control stands: on paper (the notes, panels, cards, the library) or on the dark shelf at the bottom.
-/// Kit rules, «Общие правила состояний»: pressed is `surface-2` on paper and `ledge-2` on the shelf; selected on the
-/// shelf is brass with a bar, on paper an ink frame on `surface-selected`.
-enum PolkaSurface: Sendable {
-    case paper, shelf
-
-    /// Text and icons.
-    var ink: Color { self == .paper ? PolkaColor.ink : PolkaColor.onLedge }
-    /// Secondary text: captions, the bars of a place.
-    var muted: Color { self == .paper ? PolkaColor.textMuted : PolkaColor.onLedgeMuted }
-    /// A pressed control's fill.
-    var pressed: Color { self == .paper ? PolkaColor.surface2 : PolkaColor.ledge2 }
-    /// The fill of a group that stands out of its surface: the tempo's field and the segments (tokens.json, `ledge-2`:
-    /// «поле темпа, сегменты»).
-    var raised: Color { self == .paper ? PolkaColor.paper : PolkaColor.ledge2 }
-    /// A pressed control inside a raised group, which already has the plain pressed fill on the shelf: there the tempo's
-    /// − and + take `state.stepper-pressed` (kit rules, «Нажатие и включение»), and the group's other parts the same.
-    var pressedRaised: Color { self == .paper ? PolkaColor.surface2 : PolkaColor.stateStepperPressed }
-    /// The chosen segment's fill and its text (kit: on the shelf `on-ledge` with `ledge` text; canvas B-96, B-102: on
-    /// paper `ink` with `paper` text).
-    var chosenFill: Color { self == .paper ? PolkaColor.ink : PolkaColor.onLedge }
-    var chosenInk: Color { self == .paper ? PolkaColor.paper : PolkaColor.ledge }
 }
 
 /// What a control shows of its state: pressed (from its button), enabled and keyboard focus (from the environment).
@@ -67,18 +43,16 @@ struct PolkaStateReader<Content: View>: View {
     }
 }
 
-/// A plain control's press on its surface (an icon button: close, ±, a neighbour): its fill when pressed, its focus ring.
+/// A plain control's press (an icon button: close, ±, a neighbour): `surface-2` while pressed (kit rules, «Общие правила
+/// состояний»), `nodata` when it cannot act, its focus ring.
 struct PolkaPressStyle: ButtonStyle {
-    let surface: PolkaSurface
     var cornerRadius = PolkaRadius.sm
-    var raised = false
 
     func makeBody(configuration: Configuration) -> some View {
         PolkaStateReader(pressed: configuration.isPressed) { state in
             configuration.label
-                .foregroundStyle(state.enabled ? surface.ink : PolkaColor.nodata)
-                .background(state.pressed ? (raised ? surface.pressedRaised : surface.pressed) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: cornerRadius))
+                .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
+                .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: RoundedRectangle(cornerRadius: cornerRadius))
                 .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
                 .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
         }

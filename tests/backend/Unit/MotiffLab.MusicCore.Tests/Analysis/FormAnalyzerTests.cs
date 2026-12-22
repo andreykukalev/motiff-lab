@@ -1,5 +1,4 @@
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
@@ -7,9 +6,9 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Tests.Analysis;
 
 /// <summary>
-/// The sections of the form on pieces built here (#365): a return of the opening starts a section, even inside a sentence,
-/// and the music between two returns keeps its own sentences; where the opening never comes back, the sentences stay the
-/// sections. Für Elise's rondo is in <see cref="PieceStructureTests"/>.
+/// The sections of the form on pieces built here (#365): a return of the opening starts a section, even inside a run
+/// of phrases up to a full close, and the music between two returns keeps its own runs; where the opening never comes
+/// back, the runs stay the sections. Every phrase is the musician's own. Für Elise's rondo is in <see cref="PieceStructureTests"/>.
 /// </summary>
 public class FormAnalyzerTests
 {
@@ -46,16 +45,16 @@ public class FormAnalyzerTests
     [Fact]
     public void A_return_of_the_opening_inside_a_sentence_starts_a_section_a_b_a_c_a()
     {
-        // b and c close on a half close, so each runs on into the a after it: the sentences are a, b a and c a.
-        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_b, s_a, s_c, s_a);
-        Assert.Equal([(1, 4), (5, 12), (13, 20)], sentences.Sentences.Select(sentence => (sentence.FirstBar, sentence.LastBar)));
+        // b and c close on a half close, so each runs on into the a after it: the runs are a, b a and c a.
+        (Note[] notes, PhraseCloses closes) = Piece(s_a, s_b, s_a, s_c, s_a);
+        Assert.Equal([CloseKind.Full, CloseKind.Half, CloseKind.Full, CloseKind.Half, CloseKind.Full], closes.Closes.Select(close => close.Kind));
 
-        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, closes);
 
         Assert.Equal(["A", "B", "A", "C", "A"], form.Select(section => section.Label));
         Assert.Equal([(1, 4), (5, 8), (9, 12), (13, 16), (17, 20)], form.Select(section => (section.FirstBar, section.LastBar)));
         Assert.Equal(["section_3", "section_5"], form[0].SharesWith);
-        Assert.Equal(form.Select(section => section.Span.Onset), sentences.Sentences.SelectMany(sentence => sentence.Phrases).Select(phrase => phrase.Span.Onset));
+        Assert.Equal(form.Select(section => section.Span.Onset), closes.Closes.Select(close => close.Phrase.Span.Onset));
     }
 
     [Fact]
@@ -63,10 +62,10 @@ public class FormAnalyzerTests
     {
         // d, e and f between the opening and its return each close on the tonic: three sentences, three sections (f reads
         // as one sentence with the return it runs into, yet closes, so it does not lead back into it).
-        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_d, s_e, s_f, s_a);
-        Assert.All(sentences.Closes.Skip(1).Take(3), close => Assert.Equal(CloseKind.Full, close.Kind));
+        (Note[] notes, PhraseCloses closes) = Piece(s_a, s_d, s_e, s_f, s_a);
+        Assert.All(closes.Closes.Skip(1).Take(3), close => Assert.Equal(CloseKind.Full, close.Kind));
 
-        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, closes);
 
         Assert.Equal([("A", 1, 4), ("B", 5, 8), ("C", 9, 12), ("D", 13, 16), ("A", 17, 20)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
     }
@@ -75,10 +74,9 @@ public class FormAnalyzerTests
     public void The_last_sentence_of_an_episode_that_does_not_close_is_its_lead_in()
     {
         // d closes on the tonic, b on a half close that runs on into the return: b leads back, so d b is one episode.
-        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_d, s_b, s_a);
-        Assert.Equal([(1, 4), (5, 8), (9, 16)], sentences.Sentences.Select(sentence => (sentence.FirstBar, sentence.LastBar)));
+        (Note[] notes, PhraseCloses closes) = Piece(s_a, s_d, s_b, s_a);
 
-        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, closes);
 
         Assert.Equal([("A", 1, 4), ("B", 5, 12), ("A", 13, 16)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
     }
@@ -87,9 +85,9 @@ public class FormAnalyzerTests
     public void A_sonata_rondo_reads_a_b_a_c_a_b_prime_a()
     {
         // The first episode comes back a fifth lower after the second: the same letter with a prime, the refrain without.
-        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_b, s_a, s_c, s_a, s_bLower, s_a);
+        (Note[] notes, PhraseCloses closes) = Piece(s_a, s_b, s_a, s_c, s_a, s_bLower, s_a);
 
-        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, closes);
 
         Assert.Equal(["A", "B", "A", "C", "A", "B′", "A"], form.Select(section => section.Label));
         Assert.Equal([(1, 4), (5, 8), (9, 12), (13, 16), (17, 20), (21, 24), (25, 28)], form.Select(section => (section.FirstBar, section.LastBar)));
@@ -100,9 +98,9 @@ public class FormAnalyzerTests
     public void An_episode_that_follows_every_refrain_stays_a_section_of_its_own()
     {
         // a b a b a: b comes back after the refrain each time, yet it is not part of it.
-        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_b, s_a, s_b, s_a);
+        (Note[] notes, PhraseCloses closes) = Piece(s_a, s_b, s_a, s_b, s_a);
 
-        Assert.Equal(["A", "B", "A", "B", "A"], FormAnalyzer.Sections(notes, MeterMap.Default, sentences).Select(section => section.Label));
+        Assert.Equal(["A", "B", "A", "B", "A"], FormAnalyzer.Sections(notes, MeterMap.Default, closes).Select(section => section.Label));
     }
 
     [Fact]
@@ -110,9 +108,9 @@ public class FormAnalyzerTests
     {
         // The changed a comes back twice: the second time it repeats the first changed a exactly, yet half its bars are
         // still new against the first A, so it keeps its prime.
-        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_b, s_aChanged, s_c, s_aChanged);
+        (Note[] notes, PhraseCloses closes) = Piece(s_a, s_b, s_aChanged, s_c, s_aChanged);
 
-        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, closes);
 
         Assert.Equal([("A", 1, 4), ("B", 5, 8), ("A′", 9, 12), ("C", 13, 16), ("A″", 17, 20)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
     }
@@ -122,23 +120,23 @@ public class FormAnalyzerTests
     {
         // (a a b) three times, then a: each return of a a is a refrain of its own, not one refrain twice as long; the last
         // brings back only its first a, which is no change.
-        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_a, s_b, s_a, s_a, s_b, s_a, s_a, s_b, s_a);
+        (Note[] notes, PhraseCloses closes) = Piece(s_a, s_a, s_b, s_a, s_a, s_b, s_a, s_a, s_b, s_a);
 
-        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, closes);
 
         Assert.Equal(["A", "B", "A", "B", "A", "B", "A"], form.Select(section => section.Label));
         Assert.Equal([(1, 8), (9, 12), (13, 20)], form.Take(3).Select(section => (section.FirstBar, section.LastBar)));
     }
 
     [Fact]
-    public void Where_the_opening_never_comes_back_the_sentences_are_the_sections()
+    public void Where_the_opening_never_comes_back_the_runs_of_phrases_to_a_full_close_are_the_sections()
     {
-        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_b, s_c);
+        // b closes on a half close and runs on into c: the runs are a and b c.
+        (Note[] notes, PhraseCloses closes) = Piece(s_a, s_b, s_c);
 
-        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, closes);
 
-        Assert.Equal(sentences.Sentences.Select(sentence => sentence.Span), form.Select(section => section.Span));
-        Assert.Equal(["A", "B"], form.Select(section => section.Label));
+        Assert.Equal([("A", 1, 4), ("B", 5, 12)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
     }
 
     /// <summary>
@@ -148,10 +146,9 @@ public class FormAnalyzerTests
     [Fact]
     public void A_second_half_that_starts_as_the_first_did_makes_two_halves()
     {
-        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_b, s_secondHalf);
-        Assert.Equal([(1, 4), (5, 8), (9, 16)], sentences.Sentences.SelectMany(sentence => sentence.Phrases).Select(phrase => (phrase.FirstBar, phrase.LastBar)));
+        (Note[] notes, PhraseCloses closes) = Piece(s_a, s_b, s_secondHalf);
 
-        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, closes);
 
         Assert.Equal([("A", 1, 8), ("A′", 9, 16)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
     }
@@ -160,10 +157,9 @@ public class FormAnalyzerTests
     [Fact]
     public void A_short_last_part_is_the_tail_of_the_section_before()
     {
-        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_d, s_tail);
-        Assert.Equal([(1, 4), (5, 8), (9, 10)], sentences.Sentences.Select(sentence => (sentence.FirstBar, sentence.LastBar)));
+        (Note[] notes, PhraseCloses closes) = Piece(s_a, s_d, s_tail);
 
-        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, closes);
 
         Assert.Equal([("A", 1, 4), ("B", 5, 10)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
     }
@@ -175,11 +171,10 @@ public class FormAnalyzerTests
     [Fact]
     public void One_sentence_whose_phrases_bring_nothing_back_is_one_section()
     {
-        (Note[] notes, SentenceMap sentences) = Piece(s_b, s_c, s_d);
-        Assert.Equal([(1, 12)], sentences.Sentences.Select(sentence => (sentence.FirstBar, sentence.LastBar)));
-        Assert.Equal(3, sentences.Sentences[0].Phrases.Count);
+        (Note[] notes, PhraseCloses closes) = Piece(s_b, s_c, s_d);
+        Assert.Equal(3, closes.Closes.Count);
 
-        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, closes);
 
         Assert.Equal([("A", 1, 12)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
     }
@@ -187,27 +182,35 @@ public class FormAnalyzerTests
     [Fact]
     public void A_piece_of_one_phrase_is_one_section_and_no_notes_none()
     {
-        (Note[] notes, SentenceMap sentences) = Piece(s_a);
+        (Note[] notes, PhraseCloses closes) = Piece(s_a);
 
-        Assert.Equal([("A", 1, 4)], FormAnalyzer.Sections(notes, MeterMap.Default, sentences).Select(section => (section.Label, section.FirstBar, section.LastBar)));
-        Assert.Empty(FormAnalyzer.Sections([], MeterMap.Default, sentences));
+        Assert.Equal([("A", 1, 4)], FormAnalyzer.Sections(notes, MeterMap.Default, closes).Select(section => (section.Label, section.FirstBar, section.LastBar)));
+        Assert.Empty(FormAnalyzer.Sections([], MeterMap.Default, closes));
     }
 
-    /// <summary>The rondo a b a c a d a, for the cards of its ideas.</summary>
-    internal static (Note[] Notes, PhraseLevels Levels) Rondo() => Built(s_a, s_b, s_a, s_c, s_a, s_d, s_a);
+    /// <summary>The rondo a b a c a d a with each of its phrases the musician's, for the cards of its ideas.</summary>
+    internal static (Note[] Notes, OwnPhrases Phrases, Tick End) Rondo() => Built(s_a, s_b, s_a, s_c, s_a, s_d, s_a);
 
-    /// <summary>The phrases one after another, four bars each from bar 1, and the sentences the piece is read in.</summary>
-    private static (Note[] Notes, SentenceMap Sentences) Piece(params int[][] phrases)
+    [Fact]
+    public void With_no_phrases_of_the_musicians_there_are_no_sections()
     {
-        (Note[] notes, PhraseLevels levels) = Built(phrases);
-        return (notes, levels.Sentences);
+        (Note[] notes, _, Tick end) = Built(s_a, s_b, s_a);
+
+        Assert.Empty(PieceStructure.Of(notes, MeterMap.Default, OwnPhrases.None, end).Sections);
+    }
+
+    /// <summary>The phrases one after another, four bars each from bar 1, each the musician's, and how each ends.</summary>
+    private static (Note[] Notes, PhraseCloses Closes) Piece(params int[][] phrases)
+    {
+        (Note[] notes, OwnPhrases own, Tick end) = Built(phrases);
+        return (notes, PhraseCloses.Read(PhraseSpan.Of(own, MeterMap.Default, end), notes, null));
     }
 
     /// <summary>
     /// The phrases one after another from bar 1, each a crotchet a note and its last a minim, each from the bar after the
-    /// one before ends (four bars for the thirteen notes of a, b and c), and the levels the piece is read in.
+    /// one before ends (four bars for the thirteen notes of a, b and c), set as the musician's phrases, and the piece's end.
     /// </summary>
-    private static (Note[] Notes, PhraseLevels Levels) Built(params int[][] phrases)
+    private static (Note[] Notes, OwnPhrases Phrases, Tick End) Built(params int[][] phrases)
     {
         // Each phrase starts on the bar line after the one before: its notes and the minim's second beat, in whole bars.
         int[] starts = [.. phrases.Select((_, number) => phrases[..number].Sum(phrase => (phrase.Length + 4) / 4 * 4))];
@@ -222,6 +225,6 @@ public class FormAnalyzerTests
                 Attribution = Attribution.Imported,
             })];
         Tick end = new((starts[^1] + ((phrases[^1].Length + 4) / 4 * 4)) * Quarter);
-        return (notes, PhraseLevels.Suggest(notes, MeterMap.Default, PhraseMarks.None, end, null));
+        return (notes, OwnPhrases.Of([.. starts.Skip(1).Select(start => new Tick(start * Quarter)), end], [], [], [], null), end);
     }
 }

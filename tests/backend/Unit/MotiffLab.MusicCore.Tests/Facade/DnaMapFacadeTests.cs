@@ -19,6 +19,7 @@ public class DnaMapFacadeTests
         var facade = new MusicCoreFacade();
         JsonElement opened = Json(facade.Open(FurElise, File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Experiments", "Fixtures", FurElise)), null));
         Assert.False(opened.TryGetProperty("error", out JsonElement error), error.ToString());
+        FacadePhrases.Mark(facade, opened.GetProperty("piece").GetInt32(), Analysis.Phrased.FurEliseOpening);
         return facade;
     }
 

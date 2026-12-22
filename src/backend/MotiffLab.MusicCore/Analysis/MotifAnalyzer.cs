@@ -111,8 +111,8 @@ internal static partial class MotifAnalyzer
     /// <param name="signature">The key signature in force where the selection starts, or null when the file has none.</param>
     /// <param name="accents">The accents the file writes, or null when the format cannot mark accents (MIDI), which leaves out the accent fact.</param>
     /// <param name="phrases">
-    /// The phrase boundaries of the notes the motif was picked from, found in the source and set by
-    /// the player (<see cref="Phrasing.PhraseBoundaryFinder"/>), or null to leave out the phrase fact.
+    /// The musician's phrases (<see cref="PhraseSpan.Of"/>); null or none leaves out the phrase fact, for no phrase
+    /// is found in their place.
     /// </param>
     /// <param name="words">The language of the facts' text, bases and place labels; English by default.</param>
     public static MotifAnalysis Analyze(
@@ -121,7 +121,7 @@ internal static partial class MotifAnalyzer
         MotifSelection selection,
         Pieces.KeySignature? signature,
         IEnumerable<Pieces.AccentMark>? accents = null,
-        IEnumerable<Phrasing.PhraseBoundary>? phrases = null,
+        IReadOnlyList<PhraseSpan>? phrases = null,
         Words words = default)
     {
         ArgumentNullException.ThrowIfNull(notes);

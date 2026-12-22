@@ -43,47 +43,42 @@ struct SelectionAnswer: Decodable, Sendable {
     }
 }
 
-/// The phrases of the piece (`Answer.Phrases`): `phrases`, `phrases.edit` and `phrases.reattach`. The units are read as
-/// before they were typed: every field but "units", "anchors" and "unmatched" with the default it had, and a unit without
-/// its number, onset or end left out.
+/// The musician's own phrases (`Answer.Phrases`, contract 18, decision record 0043): `phrases` and `phrases.edit`. A piece
+/// has none until the musician sets them: nothing finds any.
 struct PhrasesAnswer: Decodable, Sendable {
-    struct Unit: Decodable, Sendable {
-        let number: Int?
+    /// A phrase: its number from 1, the musician's name for it (null for none), where it lies (its ticks, its bars, the
+    /// bar and beat it starts at, the span a tap selects) and its parts, none while it is not divided.
+    struct Phrase: Decodable, Sendable {
+        let number: Int
         let name: String?
-        let firstBar: Int?
-        let lastBar: Int?
-        let onset: Double?
-        let end: Double?
-        let selectable: SpanAnswer?
-        let start: Start?
-        let motifs: [Motif]?
-    }
-
-    /// A motif of a phrase (the phrases spec, decision 2), drawn in focus as a small comma that a tap selects: where it
-    /// starts and ends, and its bars.
-    struct Motif: Decodable, Equatable, Sendable {
         let onset: Double
         let end: Double
         let firstBar: Int
         let lastBar: Int
-    }
-
-    /// A phrase's start, its mark (the phrases spec, decision 1): how it was found ("imported", "inferred"; "userEdited",
-    /// "userConfirmed" for the player's own), the bar and beat of its start note, «Почему здесь» in the player's
-    /// language (the Russian completes «начинается …»), and for a found start the player moved, where it was found.
-    struct Start: Decodable, Sendable {
-        let provenance: String?
-        let bar: Int?
-        let beat: Int?
-        let why: String?
-        let found: Found?
-    }
-
-    /// Where a start the player moved was found: its tick, bar and beat.
-    struct Found: Decodable, Equatable, Sendable {
-        let at: Double
         let bar: Int
         let beat: Int
+        let selectable: SpanAnswer
+        let parts: [Part]
+    }
+
+    /// A part of a divided phrase («3а», «3б»): its place in the phrase from 0, its letter in the player's language, its
+    /// name (null for none) and where it lies.
+    struct Part: Decodable, Sendable {
+        let index: Int
+        let letter: String
+        let name: String?
+        let onset: Double
+        let end: Double
+        let selectable: SpanAnswer
+    }
+
+    /// The phrase or part the musician stopped at («Продолжить с фразы N»): its span, its phrase's number and the part's
+    /// place in it, null for a phrase whole.
+    struct Remembered: Decodable, Equatable, Sendable {
+        let onset: Double
+        let end: Double
+        let phrase: Int
+        let part: Int?
     }
 
     /// A section of the form (`Answer.FormSection`, A, B, A′…): its letter, where it is, the sections it shares its music
@@ -103,76 +98,38 @@ struct PhrasesAnswer: Decodable, Sendable {
         let lastBar: Int
     }
 
-    /// A phrase an edit changed (`phrases.edit` "changed"): as it was, numbered as it was, and the phrase now that covers
-    /// most of it, each with the span a tap selects.
-    struct Change: Decodable, Equatable, Sendable {
-        let before: Changed
-        let after: Changed
-    }
-
-    struct Changed: Decodable, Equatable, Sendable {
-        let number: Int
-        let onset: Double
-        let end: Double
-        let selectable: SpanAnswer?
-
-        /// The span a tap on it selects, [onset, end].
-        var span: [Double] { [selectable?.onset ?? onset, selectable?.end ?? end] }
-    }
-
-    /// A phrase anchor something is attached to (#318, `Answer.Anchors`): its id, the span it was minted on, and the number
-    /// of the phrase it is now, null when the notes or their analysis changed so that it is no phrase any more.
-    struct Anchor: Decodable, Equatable, Sendable {
-        let id: String
-        let onset: Double
-        let end: Double
-        let phrase: Int?
-
-        private enum CodingKeys: String, CodingKey { case id, onset, end, phrase }
-
-        init(from decoder: Decoder) throws {
-            let fields = try decoder.container(keyedBy: CodingKeys.self)
-            id = try fields.decode(String.self, forKey: .id)
-            onset = try fields.decode(Double.self, forKey: .onset)
-            end = try fields.decode(Double.self, forKey: .end)
-            phrase = try fields.decodeNullable(Int.self, forKey: .phrase)
-        }
-    }
-
-    let units: [Unit]
-    let sections: [Section]?
-    /// The player's edits of the boundaries now, and (from `phrases.edit`) as they were before the edit: one step of Undo.
-    let edits: PhraseLevelEdits?
-    let previous: PhraseLevelEdits?
-    /// How many boundaries are the player's own («Ваших границ: N»), and (from `phrases.edit`) the phrases the edit changed.
-    let own: Int?
-    let changed: [Change]?
-    /// The phrase anchors (#318, within contract 16), and how many of them match no phrase now («Привязать заново»).
-    let anchors: [Anchor]
-    let unmatched: Int
-    /// From `phrases.edit`: the step's number in this opening, which its Undo and Redo send back ("restore" with "step"),
-    /// null for a step music-core no longer keeps. From `phrases.reattach`: how many anchors were attached again.
-    let step: Int?
-    let reattached: Int?
+    let phrases: [Phrase]
+    let remembered: Remembered?
+    /// What the project keeps of the phrases now, and (from `phrases.edit`) before the edit: one step of Undo.
+    let state: PhraseState
+    let previous: PhraseState?
+    let sections: [Section]
 }
 
-/// The player's edits of the boundaries as music-core answers them ("edits", "previous"): each level's starts added and
-/// removed, in ticks, sent back as they are to undo or redo a step (`phrases.edit` "restore" and "expected"; a level left
-/// out has none).
-struct PhraseLevelEdits: Codable, Equatable, Sendable {
-    struct Edits: Codable, Equatable, Sendable {
-        var added: [Int]
-        var removed: [Int]
+/// What the project keeps of the musician's phrases, as music-core answers it ("state", "previous"): the ticks the phrases
+/// end at, the ticks their parts are divided at, the names by the tick each phrase or part starts at, and the tick of the
+/// place stopped at. Sent back as it is to undo or redo a step (`phrases.edit` "restore" and "expected").
+struct PhraseState: Codable, Equatable, Sendable {
+    struct Name: Codable, Equatable, Sendable {
+        var at: Int
+        var name: String
     }
 
-    var short: Edits?
-    var phrase: Edits?
-    var sentence: Edits?
+    var ends: [Int]
+    var cuts: [Int]
+    var names: [Name]
+    var partNames: [Name]
+    var remembered: Int?
 
-    /// The edits as JSON, for a request.
+    /// The state as JSON, for a request.
     var json: String {
         (try? JSONEncoder().encode(self)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
     }
+}
+
+/// Where a shelf arrow goes (`phrases.neighbour`): the neighbouring phrase or part, null where there is none.
+struct PhraseNeighbourAnswer: Decodable, Sendable {
+    let place: SpanAnswer?
 }
 
 /// The playback score (`Answer.Playback`: `playback`, the reference's sounds): notes with

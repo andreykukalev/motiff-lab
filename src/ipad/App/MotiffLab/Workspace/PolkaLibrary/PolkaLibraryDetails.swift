@@ -286,7 +286,7 @@ struct PolkaLibraryTagsField: View {
             .padding(.horizontal, PolkaSpace.sm)
             .frame(minHeight: PolkaSize.touchMin)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.sm))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
         .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
         .accessibilityLabel(text.format("polkaLibrary.details.removeTag", tag))
     }
@@ -343,7 +343,7 @@ struct PolkaLibrarySuggestions: View {
                         .frame(minHeight: PolkaSize.touchMin)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: 0))
+                    .buttonStyle(PolkaPressStyle(cornerRadius: 0))
                     .overlay(alignment: .bottom) { if row.id != rows.last?.id { PolkaRule() } }
                 }
             }

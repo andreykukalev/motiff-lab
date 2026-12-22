@@ -25,7 +25,7 @@ internal sealed record MergedProject(Project Project, IReadOnlyList<MergeConflic
 /// <summary>
 /// The three-way merge of two copies of one project against the copy both last agreed on (0026 S5, S8, S9, #322), per
 /// entity rather than per file, by <see cref="MergeRules"/>: ideas, bookmarks and their categories, resume points, motifs
-/// and variations, the marks on the score and on a PDF's pages, phrase boundaries and anchors, settings, the scan's marks
+/// and variations, the marks on the score and on a PDF's pages, the musician's phrases and their parts, settings, the scan's marks
 /// «что не так», the path memory's places (<see cref="PathMemory.Merged"/>), and, through <see cref="SourcesMerge"/>, Notes, corrections, versions compared and drafts. An entity changed
 /// on one side only takes that side; added on either side, it comes in; removed on one side and unchanged on the other, it
 /// goes; changed on both differently, the copy that won keeps its own and the merge records a <see cref="MergeConflict"/>.
@@ -41,8 +41,6 @@ internal static class ProjectMerge
     private static readonly (string List, string Field, string Named)[] s_references =
     [
         ("workspace.variations", "motifId", "workspace.motifs"),
-        ("workspace.observations", "anchor", "workspace.phrases.anchors"),
-        ("workspace.resumePoints", "anchor", "workspace.phrases.anchors"),
         ("workspace.bookmarks.items", "category", "workspace.bookmarks.categories"),
     ];
 

@@ -15,15 +15,7 @@ public class HarmonyAnalyzerTests
 
     private static readonly MusicalKey s_cMajor = new(0, KeyMode.Major);
 
-    private static Note N(string id, int pitch, long onset, long duration, int track = 0) => new()
-    {
-        Id = id,
-        Pitch = new Pitch(pitch),
-        Span = new TickSpan(new Tick(onset), duration),
-        Velocity = 80,
-        Track = track,
-        Attribution = Attribution.Imported,
-    };
+    private static Note N(string id, int pitch, long onset, long duration, int track = 0) => ImportedNote.Of(id, pitch, onset, duration, track);
 
     /// <summary>C – F/C – G7/B – C in whole-bar block chords under a melody: a plain cadence.</summary>
     public static Note[] Cadence() =>

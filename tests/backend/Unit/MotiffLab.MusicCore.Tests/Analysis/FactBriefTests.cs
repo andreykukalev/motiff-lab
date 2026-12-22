@@ -1,5 +1,4 @@
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Motifs;
@@ -21,10 +20,9 @@ public class FactBriefTests
         ImportedPiece piece = Piece("fur-elise-original.musicxml");
         MotifSelection selection = MotifSelector.Select(piece.Notes, piece.Meter, MotifSelector.Bars(piece.Meter, 0, 4, piece.End), SelectionFilter.All);
         KeySignature? key = KeySignature.InForce(piece.Keys, selection.Span.Onset);
-        IReadOnlyList<PhraseBoundary> phrases = PhraseBoundaryFinder.Find(piece.Notes, piece.Meter, PhraseMarks.None);
         List<MotifFact> all =
         [
-            .. MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, accents: [], phrases, words).Facts,
+            .. MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, accents: [], null, words).Facts,
             .. MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece), words),
             .. HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, new MusicalKey(0, KeyMode.Minor), words).Facts,
         ];

@@ -133,7 +133,7 @@ struct PolkaPlacePanel: View {
                 if let value { Text(value).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted) }
             }
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaUnavailable(unavailable, hint: hint)
         .accessibilityLabel(title)
         .accessibilityValue(value ?? "")
@@ -156,24 +156,12 @@ private struct PolkaPlacePanelRow<Control: View>: View {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(icon, size: PolkaMeasure.iconLarge).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
                 PolkaTitleAndDetail(title: title, detail: nil, enabled: enabled).accessibilityHidden(true)
-                if let note {
-                    Button { noteShown.toggle() } label: {
-                        PolkaIcon(.info).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                    }
-                    .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaSize.touchMin / 2))
-                    .help(note)
-                    .accessibilityHidden(true)
-                }
+                if let note { PolkaInfoButton(detail: note, shown: $noteShown) }
                 Spacer(minLength: PolkaSpace.md)
                 control()
             }
             .frame(minHeight: PolkaSize.reach)
-            if noteShown, let note {
-                Text(note).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, PolkaSpace.md)
-                    .accessibilityHidden(true)
-            }
+            if noteShown, let note { PolkaInfoText(detail: note).padding(.bottom, PolkaSpace.md) }
         }
         .padding(.horizontal, PolkaSpace.sm)
     }

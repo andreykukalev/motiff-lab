@@ -25,7 +25,7 @@ struct PolkaSearchField: View {
                     PolkaIcon(.x, size: PolkaMeasure.iconSmall)
                         .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
                 }
-                .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.sm))
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
                 .accessibilityLabel(text["polkaLibrary.search.clear"])
                 .help(text["polkaLibrary.search.clear"])
             }

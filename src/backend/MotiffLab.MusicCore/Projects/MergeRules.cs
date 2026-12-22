@@ -20,7 +20,9 @@ internal static class MergeRules
         ["workspace.resumePoints"] = ById,
         ["workspace.bookmarks.items"] = ById,
         ["workspace.bookmarks.categories"] = ById,
-        ["workspace.phrases.anchors"] = ById,
+        // Version 25 (0043): a phrase's or a part's name by the tick it starts at.
+        ["workspace.phrases.names"] = static entry => Key(entry, "at"),
+        ["workspace.phrases.partNames"] = static entry => Key(entry, "at"),
         ["workspace.marks.ink"] = ById,
         ["workspace.marks.notes"] = ById,
         ["workspace.marks.highlights"] = ById,
@@ -42,17 +44,16 @@ internal static class MergeRules
         ["originals.segments"] = ById,
     };
 
-    /// <summary>The lists merged value by value: the phrase boundaries set and taken away at each level, the views hidden.</summary>
+    /// <summary>The lists merged value by value: the boundaries of the musician's phrases and of their parts (version 25, 0043), the views hidden.</summary>
     private static readonly HashSet<string> s_sets = new(StringComparer.Ordinal)
     {
-        "workspace.phrases.added", "workspace.phrases.removed", "workspace.phrases.short.added", "workspace.phrases.short.removed",
-        "workspace.phrases.sentences.added", "workspace.phrases.sentences.removed", "workspace.hiddenViews",
+        "workspace.phrases.ends", "workspace.phrases.cuts", "workspace.hiddenViews",
     };
 
     /// <summary>The objects merged field by field; a field of one merges as a whole value unless a rule above names it.</summary>
     private static readonly HashSet<string> s_objects = new(StringComparer.Ordinal)
     {
-        "workspace", "workspace.phrases", "workspace.phrases.short", "workspace.phrases.sentences", "workspace.marks", "workspace.bookmarks",
+        "workspace", "workspace.phrases", "workspace.marks", "workspace.bookmarks",
         "workspace.settings", "notes.scan", "originals.marks",
         // Version 24 (0042): a recording's sound, each setting written only when it is not as recorded, so two devices that
         // changed different ones keep both; the same one changed differently is a conflict the copy saved last wins.

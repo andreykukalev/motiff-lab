@@ -4,7 +4,8 @@ import SwiftUI
 /// recording's shelf: the saved segments and the marks in one list, in the order of the recording. A touch of a
 /// segment makes it the loop and plays it; of a mark, puts the sound at its point. Each row has a button that opens
 /// «Переименовать» and «Удалить», which VoiceOver has as the row's actions too. Nothing kept yet, a piece opened to
-/// read and a list that could not be read each say so. The list and its order are music-core's (`RecordingWorkKeeper`).
+/// read and a list that could not be read each say so; what a touch of a row does is the footnote of the panel's row
+/// of what is kept (`PolkaRecordingSegmentsPanelHost`). The list and its order are music-core's (`RecordingWorkKeeper`).
 struct PolkaRecordingSegmentsPanel: View {
     @ObservedObject var session: PolkaRecordingSession
 
@@ -17,7 +18,6 @@ struct PolkaRecordingSegmentsPanel: View {
             if entries.isEmpty {
                 if session.settings.work != nil { note(text["polkaRecording.saved.empty"]).accessibilityIdentifier("ml-segments-empty") }
             } else {
-                note(intro(marks: entries.contains(where: \.isMark)))
                 VStack(spacing: PolkaSpace.xs) {
                     ForEach(entries) { entry in
                         PolkaRecordingEntryRow(session: session, entry: entry)
@@ -25,11 +25,6 @@ struct PolkaRecordingSegmentsPanel: View {
                 }
             }
         }
-    }
-
-    /// B-148's sentence, and what a touch of a mark does while there is one.
-    private func intro(marks: Bool) -> String {
-        marks ? text["polkaRecording.saved.intro"] + " " + text["polkaRecording.saved.intro.marks"] : text["polkaRecording.saved.intro"]
     }
 
     private func note(_ words: String) -> some View {
@@ -57,7 +52,7 @@ struct PolkaRecordingEntryRow: View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         HStack(spacing: PolkaSpace.xs) {
             Button { session.open(entry) } label: { face }
-                .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
                 .polkaUnavailable(session.soundWaits)
                 .accessibilityLabel(session.touchWords(of: entry))
                 .polkaSelected(chosen)
@@ -107,7 +102,7 @@ struct PolkaRecordingEntryRow: View {
         Button { menuOpen = true } label: {
             PolkaIcon(.more).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper))
+        .buttonStyle(PolkaPressStyle())
         .accessibilityLabel(text.format("polkaRecording.saved.more.\(kind)", session.called(entry)))
         .polkaPopover(isPresented: $menuOpen) {
             VStack(alignment: .leading, spacing: 0) {
@@ -127,8 +122,9 @@ struct PolkaRecordingEntryRow: View {
     }
 }
 
-/// «Отрезки записи» in the panel's place: its icon, the row that counts what is kept (B-148: «о записи», «4 отрезка»,
-/// and the marks beside them), and at its foot «Сохранить выделенное как отрезок», which waits for a segment with both
+/// «Отрезки записи» in the panel's place: its icon, the row that counts what is kept (B-148: «4 отрезка», and the marks
+/// beside them; no «о записи», and B-148's sentence of what a touch does folded into the row's (i), kit rules of
+/// 21.12), and at its foot «Сохранить выделенное как отрезок», which waits for a segment with both
 /// ends that is not saved yet and says what it waits for.
 struct PolkaRecordingSegmentsPanelHost: View {
     @ObservedObject var session: PolkaRecordingSession
@@ -159,12 +155,15 @@ struct PolkaRecordingSegmentsPanelHost: View {
         }
     }
 
-    /// How many segments and marks are kept; no row while there are none.
+    /// How many segments and marks are kept, with what a touch of one does (and of a mark, while there is one) as the
+    /// row's footnote; no row while there are none.
     private var kept: PolkaPanelPlace? {
         guard let work = session.settings.work, !work.segments.isEmpty else { return nil }
         let text = session.text
-        return PolkaPanelPlace(about: text["polkaRecording.sound.about"], name: text.count("polkaRecording.saved.count", work.segmentCount),
-                               handwritten: false, bars: work.markCount > 0 ? text.count("polkaRecording.saved.marks", work.markCount) : "")
+        let marks = work.markCount > 0
+        return PolkaPanelPlace(name: text.count("polkaRecording.saved.count", work.segmentCount), handwritten: false,
+                               bars: marks ? text.count("polkaRecording.saved.marks", work.markCount) : "",
+                               note: text["polkaRecording.saved.intro"] + (marks ? " " + text["polkaRecording.saved.intro.marks"] : ""))
     }
 }
 

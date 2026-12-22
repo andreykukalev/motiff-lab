@@ -29,10 +29,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `whatSounds`/`sounding`, the place with the bar before it, handed to the model as its selection; the place unchanged),
   «Добавить такт N» (`growth`, `addBar`, a press at a time, `addingBar`; `tellAdded`: one bar at the place's end, refused
   at the piece's end and at `ScoreSelection.mostBars`, told with «Убрать такт N»), the shelf's arrows
-  (`ownPhrases`, the one source of the own phrases, which the phrases' stage rewires, and `ownParts`; `nextPlace` and
-  `previousPlace` choose the neighbour, `neighbour(of:cursor:phrases:parts:after:)`, the pure rule of Andrei's answer 2
-  of 21.12: from the place or, with none, the cursor; by parts only while a part is the place; a notice with no own
-  phrases or at the last or first one), `soundWaits`, the ramp (`TempoSetting`, `Player.startRamp`), and their notices (the ramp's
+  (`ownPhrases`, the musician's phrases as music-core answers them, 0043; `nextPlace` and `previousPlace` ask
+  music-core for the neighbour, `SelectionModel.neighbour`, `phrases.neighbour`, the rule of Andrei's answer 2 of 21.12:
+  from the place or, with none, the cursor; by parts only while a part is the place; a notice with no own phrases or at
+  the last or first one), `soundWaits`, the ramp (`TempoSetting`, `Player.startRamp`), and their notices (the ramp's
   steps and its stop, the visit resumed, B-105).
 - `PolkaPieceReading.swift`: the reading: the pinch's zoom (KVO on the web view's `zoomScale`) and «Обычный размер»,
   «Вернуться к курсору» (`returnToPlay`), the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
@@ -63,7 +63,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaMaterialsList`), «Что делает касание»; one grid, so the choices share a column, a
   rule over every row, in the shared `PolkaMoreButton`), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
   dialog over the screen, the shared `PolkaDialog`, listing `PolkaTouch`, the touches that act in this stage,
-  each with B-70's sign (`PolkaSign`) and its words; Space plays and stops, `ScoreController.playPressed`; a later stage adds its cases, and the stylus' modes theirs),
+  each with B-70's sign (`PolkaSign`) and its words, the name over them in a narrow window (E-pupitr-rest-4); Space plays and stops, `ScoreController.playPressed`; a later stage adds its cases, and the stylus' modes theirs),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions and the pages
   in view as their value, the bars in
   view, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
@@ -111,7 +111,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 ## The contract others may rely on
 
 - One layout: a screen of a piece is `PolkaPieceFrame` with its slots filled, never a second copy of the layout.
-  `PolkaSessionNotice` is the notice of either screen (`announce(thenExpireOver:)` posts it to VoiceOver and starts the wait of the kit's time).
+  `PolkaSessionNotice` is the notice of either screen (`PolkaNoticeWait` posts it to VoiceOver and waits the kit's time, not while its (i) is open, E-pupitr-rest-1).
 - The screen draws, the session decides: a later lane adds its shelf items to `PolkaPieceShelf`, its top bar controls
   beside «Ещё» (`PolkaPieceHeader`), its rows to `PolkaPieceMore` and its panel (the screen's `Panel`) without a second
   owner of the place, the sound or the pages.

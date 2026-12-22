@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Motifs;
@@ -20,7 +19,7 @@ public partial class RussianFactTests
     private static List<MotifFact> Facts(ImportedPiece piece, MotifSelection selection, Words words)
     {
         KeySignature? key = KeySignature.InForce(piece.Keys, selection.Span.Onset);
-        IReadOnlyList<PhraseBoundary> phrases = PhraseBoundaryFinder.Find(piece.Notes, piece.Meter, PhraseMarks.None);
+        IReadOnlyList<PhraseSpan> phrases = PhraseSpan.Of(Phrased.In(piece), piece.Meter, piece.End);
         return
         [
             .. MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, accents: [], phrases, words).Facts,

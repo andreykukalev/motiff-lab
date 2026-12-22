@@ -41,7 +41,8 @@ final class PolkaPieceSession: ObservableObject {
     var following: Set<AnyCancellable> = []
     /// Whether `wire` ran.
     var wired: Bool { !following.isEmpty }
-    private var noticeEnds: Task<Void, Never>?
+    /// How long the notice stays; the screen tells it when the notice's (i) is opened or closed.
+    let noticeWait = PolkaNoticeWait()
     /// «Вернуть» after a new place: the cursor it puts back with the place before, as the next change of the place
     /// arrives (`playRangeChanged`).
     private var returning: Double?
@@ -281,8 +282,7 @@ final class PolkaPieceSession: ObservableObject {
     /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
     func show(_ shown: PolkaSessionNotice) {
         notice = shown
-        noticeEnds?.cancel()
-        noticeEnds = shown.announce { [weak self] in
+        noticeWait.begin(shown) { [weak self] in
             if self?.notice?.id == shown.id { self?.notice = nil }
         }
     }

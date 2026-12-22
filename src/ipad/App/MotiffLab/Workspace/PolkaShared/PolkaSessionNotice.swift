@@ -17,18 +17,42 @@ struct PolkaSessionNotice: Equatable {
     var id = UUID()
 }
 
-extension PolkaSessionNotice {
-    /// Posts the notice to VoiceOver as a piece screen shows it, the notes' or the recording's, and starts the wait of
-    /// the kit's time for it, after which `over` is called for the screen to take it off. Returns that wait, nil when
-    /// the notice stays until it is closed (`PolkaNotice.shownFor`).
-    @MainActor
-    func announce(thenExpireOver over: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
-        UIAccessibility.post(notification: .announcement, argument: [text, detail].compactMap { $0 }.joined(separator: ". "))
-        guard let seconds = PolkaNotice.shownFor else { return nil }
-        return Task {
+/// How long a piece screen's notice stays, the notes' or the recording's: posted to VoiceOver as it is shown, it goes
+/// after the kit's time (`PolkaNotice.shownFor`: never while VoiceOver or Switch Control runs), but not while its (i)
+/// is open: the wait stops for as long as the explanation is read and starts anew when the (i) is closed
+/// (E-pupitr-rest-1, as the library's E-pupitr-lib-1). A new notice takes the place of the one before and its wait.
+@MainActor
+final class PolkaNoticeWait {
+    private var shown: (id: UUID, over: @MainActor () -> Void)?
+    private var ends: Task<Void, Never>?
+
+    /// Whether the notice shown is on its way out; false while its (i) is open, with no notice, and for VoiceOver.
+    var runs: Bool { ends != nil }
+
+    /// Announces `notice` and starts its wait, after which `over` is called for the screen to take it off.
+    func begin(_ notice: PolkaSessionNotice, over: @escaping @MainActor () -> Void) {
+        UIAccessibility.post(notification: .announcement, argument: [notice.text, notice.detail].compactMap { $0 }.joined(separator: ". "))
+        shown = (notice.id, over)
+        restart()
+    }
+
+    /// The (i) of the notice `id` opened (`read`) or closed: the wait stops, or starts from its beginning.
+    func setRead(_ read: Bool, of id: UUID) {
+        guard shown?.id == id else { return }
+        ends?.cancel()
+        ends = nil
+        if !read { restart() }
+    }
+
+    private func restart() {
+        ends?.cancel()
+        ends = nil
+        guard let shown, let seconds = PolkaNotice.shownFor else { return }
+        ends = Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
-            over()
+            self?.ends = nil
+            shown.over()
         }
     }
 }
