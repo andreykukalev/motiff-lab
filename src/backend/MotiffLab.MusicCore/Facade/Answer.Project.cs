@@ -94,6 +94,13 @@ internal static partial class Answer
             JsonWrite.Numbers(json, "documentPages", pages.Starts.Select(static start => start.Value));
         }
 
+        Latest(json, project);
+        json.WriteEndObject();
+    }
+
+    /// <summary>"latest": the resume point worked from last, or null.</summary>
+    private static void Latest(Utf8JsonWriter json, Project project)
+    {
         if (project.RecentResumePoints.FirstOrDefault() is { } latest)
         {
             json.WriteStartObject("latest");
@@ -111,8 +118,6 @@ internal static partial class Answer
         {
             json.WriteNull("latest");
         }
-
-        json.WriteEndObject();
     }
 
     public static void Marks(Utf8JsonWriter json, Marks marks, MeterMap meter)

@@ -121,29 +121,7 @@ internal static class PlaceLabels
     {
         ArgumentNullException.ThrowIfNull(mine);
         ArgumentNullException.ThrowIfNull(theirs);
-        Dictionary<(TickSpan, string), PlaceLabel> ours = Index(mine);
-        Dictionary<(TickSpan, string), PlaceLabel> other = Index(theirs);
-        Dictionary<(TickSpan, string), PlaceLabel> was = Index(before ?? []);
-        List<PlaceLabel> merged = [];
-        foreach ((TickSpan, string) key in ours.Keys.Union(other.Keys))
-        {
-            PlaceLabel? one = ours.GetValueOrDefault(key);
-            PlaceLabel? two = other.GetValueOrDefault(key);
-            PlaceLabel? old = was.GetValueOrDefault(key);
-            PlaceLabel? kept = (one, two) switch
-            {
-                ({ } a, { } b) => United(a, b),
-                ({ } a, null) => a.Equals(old) ? null : a,
-                (null, { } b) => b.Equals(old) ? null : b,
-                _ => null,
-            };
-            if (kept is not null)
-            {
-                merged.Add(kept);
-            }
-        }
-
-        return Ordered(merged);
+        return Ordered(ThreeWay.Merged(Index(mine), Index(theirs), Index(before ?? []), static (a, b, _) => United(a, b)));
     }
 
     /// <summary>Two records of one label on one place as one: <paramref name="one"/>'s spelling, put when the earlier was.</summary>

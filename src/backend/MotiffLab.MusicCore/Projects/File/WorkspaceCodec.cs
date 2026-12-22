@@ -214,18 +214,21 @@ internal static class WorkspaceCodec
     /// blank name is damage. Two entries of one place and name (in any letter case, ё as е), as a merge of two copies can
     /// leave, read as one (<see cref="PlaceLabels.Ordered"/>).
     /// </summary>
-    private static IReadOnlyList<PlaceLabel> ReadLabels(JsonElement work, int version)
+    private static Project WithLabelsIn(this Project project, JsonElement work, int version)
     {
         if (version < 16 || !work.TryGetProperty(LabelsList, out JsonElement list))
         {
-            return [];
+            return project;
         }
 
-        return PlaceLabels.Ordered(Elements(list, LabelsList).Select(static label =>
+        return project with
         {
-            string name = Text(Expected(label, LabelsList), "name");
-            return PlaceLabels.Clean(name) is not null ? new PlaceLabel(ReadSpan(label, "label"), name, JsonRead.Time(label, "at")) : throw Damaged(LabelsList);
-        }));
+            Labels = PlaceLabels.Ordered(Elements(list, LabelsList).Select(static label =>
+            {
+                string name = Text(Expected(label, LabelsList), "name");
+                return PlaceLabels.Clean(name) is not null ? new PlaceLabel(ReadSpan(label, "label"), name, JsonRead.Time(label, "at")) : throw Damaged(LabelsList);
+            })),
+        };
     }
 
     /// <summary>"partOf": {"original", "pages": [first, last]} or {"original", "ms": [from, to]}; left out for a piece of its own.</summary>
@@ -345,8 +348,7 @@ internal static class WorkspaceCodec
             Metadata = ReadMetadata(work),
             HiddenViews = version >= 16 && work.TryGetProperty("hiddenViews", out JsonElement hidden) ? DistinctTexts(hidden, "hiddenViews") : [],
             PathPlaces = ReadPath(work, version, unknowns),
-            Labels = ReadLabels(work, version),
-        }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version);
+        }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version).WithLabelsIn(work, version);
     }
 
     private static Observation ReadObservation(JsonElement observation, int version)
