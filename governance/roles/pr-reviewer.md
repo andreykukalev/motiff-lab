@@ -30,8 +30,13 @@ What the tests and the quality checks cannot see (`CLAUDE.md`, «Writing code»)
 1. Layering: the change extends or replaces what is there; no second model of something that has one (selection,
    time, structure, playback state), no new layer beside an old one that still runs. Replaced code is deleted in the
    same pull request.
-2. Responsibility: logic in the right layer (analysis in Music Core, not in the UI; UI not in Music Core); a function
-   or type does one thing; a file the change makes bigger is split when the change gives a natural seam.
+2. Responsibility (`CLAUDE.md`, «Writing code» 12): logic in the right layer (analysis in Music Core, not in the UI;
+   UI not in Music Core); each function and each type the diff adds or grows does one thing its name says. Blocking: a
+   new responsibility added to an existing type instead of a type of its own, above all by a new extension or partial
+   file on a type that already has others, or new state in a composition root (`ScoreController`, a screen's
+   session); code squeezed to stay under a limit (lines joined, comments or names cut); one more branch in a central
+   `switch` where the existing protocol or table takes a new type; a type that reaches another module through a big
+   concrete type where a port or protocol exists.
 3. Side effects: shared state, events and timers the change touches; what else reads them; behaviour Andrei approved
    earlier still holds: look up the entries of the area in `docs/ux-baseline.md` against the pull request's «UX baseline»
    line. A pull request that changes or removes a journey of the walk (`tests/ipad/MotiffLabScreens/`) that an entry's

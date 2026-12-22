@@ -3,7 +3,9 @@
   "thresholds": {
     "functionComplexity": 15,
     "functionLines": 80,
-    "fileLines": 600,
+    "fileLines": 400,
+    "typeLines": 400,
+    "typeState": 15,
     "nesting": 4,
     "duplicateLines": 10
   },
