@@ -34,11 +34,11 @@ final class PolkaHiddenNotes: ObservableObject {
     private var following: Set<AnyCancellable> = []
     private var telling: Task<Void, Never>?
 
-    init(score: ScoreController, text: UIText, memory: TryFirstMemory = TryFirstMemory()) {
+    init(score: ScoreController, text: UIText, memory: TryFirstMemory? = nil) {
         self.score = score
         self.text = text
         closed = score.closedNotes
-        self.memory = memory
+        self.memory = memory ?? TryFirstMemory()
     }
 
     /// What follows the place, sight-reading and the closed notes themselves. Once, from the session's `wire`.
