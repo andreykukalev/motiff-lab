@@ -136,6 +136,26 @@ internal sealed partial record FingeringSuggestion
     /// <summary>The hand's moves to another position: a key out of reach, or the same finger on another key.</summary>
     private static FingerEvent[] Shifts(IReadOnlyList<FingerEvent> events) => [.. events.Where(static paid => paid.Rule is FingerRule.Shift or FingerRule.SameFinger)];
 
+    /// <summary>
+    /// The notes where a strategy's digit is written (2.0, brief 4.10.22: «цифры стоят только в опорных точках», the rest
+    /// the musician finds): where each hand starts in the passage, and the notes of every position shift, passing of the
+    /// thumb, crossing over it and stretch beyond comfortable the way takes.
+    /// </summary>
+    public static IReadOnlySet<string> KeyPoints(StrategyFingering strategy)
+    {
+        ArgumentNullException.ThrowIfNull(strategy);
+        var points = new HashSet<string>(StringComparer.Ordinal);
+        foreach (HandFingering hand in strategy.Hands)
+        {
+            points.UnionWith(hand.Steps.Count > 0 ? hand.Steps[0].NoteIds : []);
+            points.UnionWith(hand.Events
+                .Where(static paid => paid.Rule is FingerRule.Shift or FingerRule.SameFinger or FingerRule.ThumbUnder or FingerRule.CrossOver or FingerRule.WidePassing or FingerRule.Stretch)
+                .SelectMany(static paid => paid.NoteIds));
+        }
+
+        return points;
+    }
+
     /// <summary>The widest stretch beyond comfortable the way takes, the first of the widest; null for none.</summary>
     private static FingerEvent? Widest(IReadOnlyList<FingerEvent> events) =>
         events.Where(static paid => paid.Rule == FingerRule.Stretch).OrderByDescending(static paid => paid.Size).FirstOrDefault();

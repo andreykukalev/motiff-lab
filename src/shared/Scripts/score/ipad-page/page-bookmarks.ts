@@ -1,7 +1,7 @@
 // The player's bookmarks on the iPad's score page (0018 section 5): brackets in their category's ink above the top staff,
 // titled in italic at the left end and stacked where they overlap, as the web app's score view drew them; a tap gives the
 // bookmark to Swift (page-taps.ts).
-import { bookmarkLevels } from "../score-geometry.js";
+import { bookmarkLevels } from "../bookmark-levels.js";
 import type { PageBookmark, PageCommands } from "../page-contract.js";
 import { state } from "./page-state.js";
 import { selection } from "./page-selection.js";

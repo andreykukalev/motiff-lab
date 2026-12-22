@@ -3,7 +3,8 @@ import SwiftUI
 /// The notes' notices (kit rules, «Весь холст в виде «Лист на пюпитре»»: light strips of paper, two to four words, what
 /// explains them in an (i); canvas B-64, B-104, B-105), laid by the screen over the notes' foot, above the strip (the
 /// open one too, `lift`), so the shelf's controls stay in reach: the notes zoomed by a pinch with the way back to
-/// their size (kit rules, «У каждого жеста есть видимая альтернатива кнопкой»), and what the session tells, else that the
+/// their size (kit rules, «У каждого жеста есть видимая альтернатива кнопкой»), the digits just kept as the musician's
+/// with the way back (PolkaFingersKeptNotice), and what the session tells, else that the
 /// sound is still loading (B-14). The page draws none of these, so none engraves the notes again.
 struct PolkaPieceNotices: View {
     @ObservedObject var session: PolkaPieceSession
@@ -30,14 +31,22 @@ struct PolkaPieceNotices: View {
                 PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed), detail: text["polkaPiece.zoomed.more"],
                             action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
             }
+            PolkaFingersKeptNotice(score: session.score, text: text)
             if let shown = told.notice {
-                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack,
-                               offer: shown.undoesPhrases ? PolkaAction(title: text["polkaPiece.pencil.undo"], perform: session.phrases.undoEdit) : nil,
+                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, offer: offer(shown),
                                read: told.setRead)
             } else if !session.ready, !session.soundFailed {
                 PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
             }
         }
+    }
+
+    /// The way back of a notice that is not a place's: «Отменить» of an edit of the phrases, «Вернуть» of a label
+    /// taken off a place.
+    private func offer(_ shown: PolkaSessionNotice) -> PolkaAction? {
+        if shown.undoesPhrases { return PolkaAction(title: text["polkaPiece.pencil.undo"], perform: session.phrases.undoEdit) }
+        if shown.undoesLabel { return PolkaAction(title: text["polkaPiece.bringBack"], perform: session.labels.putBack) }
+        return nil
     }
 }
 

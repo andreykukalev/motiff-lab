@@ -592,7 +592,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   «Оставить» a line says why (a draft keeps no marks yet; the piece's own notes; «Сохранить в этой тональности» first);
   the pad fixes fingers in the passage only · the plan's decision 5, the lead's 2026-12-04 · v1.10; `FingeringTests`
 - `E-fingering-11` · A guitar version chosen, or the key changed, with a suggestion open · it closes, the piano's notes
-  engraved without it · the guitar's fingers are the guitar's · v1.10 (`sendFingeringNow`)
+  engraved without it · the guitar's fingers are the guitar's · v1.10 (`ScoreFingering.sendNow`)
 - `E-fingering-12` · «Оставить» with the Pen off, whose Undo shows only with the Pen on · a toast «Аппликатура оставлена»
   with «Отменить» for a while (`SelectionModel.toastSeconds`), ✕ puts it away; «Отменить» takes the step back through
   the Pen's history while it is still its last step, and nothing once another came after it · as `UndoToast` elsewhere,
@@ -2726,6 +2726,169 @@ Format: id · the case · what the app does · source · tests.
   the captions' change writes «0.3–4»; never «0–4» · Andrei's answer 5 and section 3 of 22.12 · `PolkaPhraseCueTests`
 - `E-place-name-2` · An own name is longer than 11 characters · two lines in `hand-place-long`, and past two lines
   it is cut · kit rules of 22.12, «Новые токены» · `PolkaPhraseCueTests` (`long`)
+
+## Labels of приёмы
+
+- `E-label-1` · A place has three or more labels · its sign shows the first two by a dot and counts the rest,
+  «перелёт левой · сексты +1»; VoiceOver says them all · kit «Метки приёмов» («лишние: +1») ·
+  `PolkaLabelRulesTests.testASignShowsTwoNamesAndCountsTheRest`
+- `E-label-2` · A printed mark or a phrase's number stands where a label's sign would · the sign moves right past it
+  within its system; with no room left in the system it stays at its place rather than leave it · kit «Метки
+  приёмов» (never on printed marks or phrase numbers) · `label-signs.test.mjs`
+- `E-label-3` · Sight-reading, a view only shown (a version, a draft) · no label signs; they come back with the
+  working notes. The layer «фразы» off does not hide them: a label is not a phrase · as the phrases' signs · read in
+  the code (`score.css`, `LabelSignsModel.draw`)
+- `E-label-4` · «Найти или написать свою метку» is touched in the popover · the popover closes and a dialog with the
+  field opens: the keyboard would cover a field in a popover over the shelf · E-speed-5 · read in the code
+  (`PolkaPieceScreen.writeLabel`)
+- `E-label-5` · A name longer than 40 characters is typed, or one that differs from a label only by letter case or ё
+  · the field stops at 40; the label there is found first and «Создать «…»» is not offered for it · brief 4.11.10
+  (ё = е, any case), music-core's search · `PolkaLabelRulesTests.testANameIsCutAtTheLimit`, `LabelsFacadeTests` (core)
+- `E-label-6` · No place is chosen · the shelf has no «Метка»; an open «Метка приёма» closes as the place is taken
+  off · brief 4.11.10 · read in the code (`PolkaPieceShelf`)
+- `E-label-7` · A sign is touched · its place becomes the screen's place, as a phrase's number chooses its phrase,
+  and the menu opens beside the sign, at its left where the right has no room, never cut by the notes' edge; a second
+  touch of the sign, a touch beside it, another place or a turn of the page closes it · canvas T-02 ·
+  `PolkaLabelRulesTests.testTheMenuStandsBesideItsSignInsideTheRoom`
+- `E-label-8` · «Снять метку с этого места» · the label goes and the notice «Метка снята» offers «Вернуть»; if the
+  piece's labels changed since, music-core refuses the step and its words are the notice. A chip turned off in
+  «Метка приёма» tells nothing: the chip itself is the way back · kit «Метки приёмов» · `LabelsFacadeTests` (core),
+  read in the code (`PolkaPieceLabelsModel.putBack`)
+- `E-label-9` · The library has no labels yet · «Метки приёмов» says so in one line and how a label is put; no list,
+  no buttons · empty state · read in the code (`PolkaLibraryLabels`)
+- `E-label-10` · A labelled place's piece has no bars known, or its notes do not open beside the screen · the row
+  keeps its date and opens the piece; it shows no bars and no notes · degrade without blocking · read in the code
+  (`PolkaLibraryLabelPlaces.row`)
+- `E-label-11` · A label is renamed onto the name of another label · the screen asks first («станут одной»);
+  a plain rename does not ask; deleting asks. Each is told with «Вернуть»; a step that cannot be taken back (the
+  files changed since) says so and changes nothing · brief 4.11.10, decision record 0044 · `LabelFilesTests`,
+  `PolkaLabelRulesTests.testALabelsEditIsToldWithItsWayBack`
+- `E-label-12` · Walking a label, the musician makes another place · the walk no longer holds: the strip offers what
+  the phrases offer again, and the piece keeps its places as always. Back on the walk's place (the notice's
+  «Вернуть»), the walk's ways on return · kit «Идти по метке» · `PolkaLabelRulesTests.testAWalkHoldsOnlyItsOwnPlace`
+- `E-label-13` · A piece is opened from a label, or left while on the label's place · the place it was left at
+  before and the phrase to go on from stay as they were; the label's place is a new place with «Вернуть прежнее» to
+  the one before, in the notice and, while the walk holds the place, in the open strip before «Следующее место с
+  меткой» · brief 4.11.11, kit «Метки приёмов» · `PolkaLabelWalkTests`
+- `E-label-14` · The last place of a label · no «Следующее место с меткой»; «К списку» stays. No «N из M» anywhere ·
+  kit «Идти по метке» · `LabelsFacadeTests` (core)
+- `E-label-15` · The next place is in another piece that does not open · the piece on the screen stays and a notice
+  says why, in the words the library uses · degrade without blocking · read in the code (`PolkaLibraryRoot.openPlace`)
+- `E-label-16` · «Выбрать два места рядом» with a third row touched · it is not ticked, and says «Два места уже
+  отмечены»; with one place alone the button cannot act («Нужны два места с этой меткой») · canvas T-05 ·
+  `PolkaLabelRulesTests.testNoMoreThanTwoPlacesAreTicked`
+- `E-label-17` · Two places side by side, the other in another piece · its notes show once that piece is read beside
+  the screen; a touch of it opens its piece with the same two, it chosen. Nothing says how the two are alike, and the
+  chosen one plays from the shelf · canvas T-05 · read in the code (`PolkaPieceLabelCompare`)
+- `E-label-18` · VoiceOver on a page with labelled places · each place in view is a button of its own beside the
+  phrases' elements («Метка: сексты, такты 10–13»): its touch chooses the place and opens the sign's menu, its named
+  actions are «Все места «…»» and «Снять метку» for each label; several places starting in one bar stand side by
+  side · every gesture has a button, kit «Метки приёмов» ·
+  `PolkaLabelRulesTests.testALabelledPlaceIsAnElementWithItsMenusActions`,
+  `PolkaLabelWalkTests.testALabelledPlacesElementOpensItsSignsMenuAndChoosesThePlace`
+- `E-label-19` · A label's sign starts where a phrase's number or a part's letter is, or beside another label's
+  sign · its 44 pt target moves right with the sign until it covers no other target, within its system; with no
+  room left it stays at its place · every touch target at least 44 pt · `label-signs.test.mjs`
+
+## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
+
+Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54), «Весь холст в виде «Лист на
+пюпитре»»; canvas B-08, B-41, B-42, B-43, B-45. Format: id · the case · what the app does · source · tests.
+
+- `E-large-1` · «Полосы на клавиатуре», «Ритм без высоты», «Ритм двух рук», «Счёт над нотами» with no place chosen ·
+  the row or the switch is off and says «Сначала выберите место» (VoiceOver's hint too); «Ритм» itself and the
+  metronome open without a place · kit rules, «Недоступное» · none (layout)
+- `E-large-2` · The place taken away («Снять место») while «Крупно» is open, the rhythm alone sounds or the count is
+  written · «Крупно» closes (brief 4.4.10), the rhythm alone and the count turn off: they are the place's, and the
+  piece never plays whole as its rhythm unasked · brief 4.4.10, 4.4.12 («ритм выбранного места») · none (device check)
+- `E-large-3` · Another place chosen (the shelf's phrase arrows) while «Крупно», the lanes or the count show · they
+  show the new place at once; an answer of music-core that comes for the place before is dropped · brief 4.3.12
+  («переход нужен и внутри крупного показа места») · none (device check)
+- `E-large-4` · The hands of the notes were worked out by the app · the lanes' legend says so in the app's colour
+  («Руки определило приложение…»), for the keyboard and for the two hands alike · brief 7.1 rule 13 · none (layout)
+- `E-large-5` · A finding of «Ритм места» pressed to sound while the place plays or repeats · the finding's whole
+  bars sound once as their rhythm alone and stop at their end; pressed again, they stop; then the place, its repeat
+  and the piece's own sound are as they were, and Play plays the place · as the circle's scale (`Player.hearAlone`);
+  brief 4.6.9 · `PolkaRhythmTests.testAFindingSoundsItsWholeBars`
+- `E-large-6` · A place with no repeated figure and no syncopation · «Разобрать» and its row are not in «Ритм»; no
+  «Синкоп здесь нет», no count of findings · brief 4.6.9 («если сказать нечего, приложение молчит»), 7.1 rule 19 ·
+  `PlaceRhythmTests` (music-core)
+- `E-large-7` · A tap on the two hands' strip beside the bars (the hands' names, the room under the rows) · nothing;
+  inside a bar the sound's cursor goes to that tick · a miss does nothing · `roll-rhythm.test.mjs`
+- `E-large-8` · «Счёт над нотами» while sight-reading or in «Крупно» · the count is not drawn there (the pages' layer;
+  the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
+  `page-count.test.mjs`
+
+## «Помощь в чтении» and the fingers, of 2.0 «Полка» (stage 3 PR 4 of 22 December)
+
+Brief 4.5.7–4.5.9, 4.10.22, 4.10.23, 7.1 rules 17–19; kit rules, «Отметки в нотах» and «Работа музыканта как опора»;
+canvas B-22, B-107, B-92, O-01, B-93. Built by the plan's recommendations for questions 10–13 while Andrei's answers
+are pending; each is listed in the pull request.
+
+- `E-reading-1` · «Помощь в чтении» with no place chosen · its switch and rows cannot act and say what to do («Сначала
+  выберите место…»); «Свои цифры пальцев» needs no place · rule 19's missing context · none (layout)
+- `E-reading-2` · The place changes while «Подписи опорных нот» is on · the names are read for the new place (an answer
+  for the old one is left) and drawn there; the place cleared, they go and the switch stays on for the next place ·
+  brief 4.5.8 · none (`ReadingHelpModel.answered`, by review)
+- `E-reading-3` · A reference note is closed («Спрятать ноты») or on a page not engraved now · no name is drawn for it:
+  a name would tell the note; it comes back when the note shows · brief 4.9.1 · none (`page-head-marks.ts`, by review)
+- `E-reading-4` · A sign whose explanation is chosen has no element of its own on the page (a grace note, a tablature)
+  or Verovio drew it elsewhere · nothing is framed; the row still says where it stands · brief 4.5.7 · node
+  `sign-frames`
+- `E-reading-5` · A sign every line starts with (a clef, the key signature in force) · framed on the line of the
+  place's start · B-107 · node `sign-frames`
+- `E-reading-6` · The signs' panel closes, or the place changes with it open · no frame stays in the notes; the list is
+  read again for the new place · `ScoreReading.swift` (by review)
+- `E-reading-7` · Sight-reading (B-27) with names, a suggestion or a frame on the page · only the musician's own digits
+  stay: what the app writes is hidden there · B-27 «only the pages and the musician's own marks» · none (score.css, by review)
+- `E-fingers-1` · The place has digits of the musician's own · the first card shows them in their hand with «Ваши цифры
+  не тронуты»; no suggested digit is drawn at those notes, and they are the suggestion's fixed conditions · brief
+  4.10.22, O-01 · `FingeringTests`, `FingeringFacadeTests`
+- `E-fingers-2` · The place has none of the musician's digits · no card and no word about digits · rule 19 (no
+  «unlock by doing») · `FingeringTests`
+- `E-fingers-3` · The musician has marked no phrases · «По фразам» is not among the ways; a grey line says «Своих фраз
+  нет», with «Поставить границу» under it once the pencil's boundary tool is on the screen · plan question 11 ·
+  `FingeringFacadeTests`
+- `E-fingers-4` · The suggested digits · printed, in the app's frame, only at the way's points (where a hand starts,
+  shifts, passes the thumb, crosses over, stretches) and at a pinned finger; broken frame where the ways differ ·
+  brief 4.10.22 · `FingeringFacadeTests`, `FingeringTests`, node `page-fingering`
+- `E-fingers-5` · A draft, notes only shown over the piece, or another key · the suggestion is shown; «Оставить как
+  свои» cannot act and says why; the tool's digits cannot be set there and say why; in another key the musician's own
+  digits are not drawn · ADR 0039 decision 9, plan decision 5 · `FingeringTests`
+- `E-fingers-6` · «Оставить как свои» where every digit shown is already the musician's · it cannot act and says so ·
+  `FingeringTests`
+- `E-fingers-7` · «Оставить как свои» · the digits shown become the musician's in one step; a notice over the notes
+  says «Цифры теперь ваши» with «Вернуть» for the notice's time, which is the Pen's Undo of that step while it is the
+  last · kit «Уведомление» · `PenModelTests`, `FingeringTests`
+- `E-fingers-8` · A tap beside a notehead while the tool or pinning is on · the notehead within half a touch target
+  (the nearest of several) is picked and ringed; farther, the tap is the music's (the cursor); a closed note and a
+  tablature's are never picked · kit «Зоны касания» (44 pt) · node `head-marks`, `page-fingering`
+- `E-fingers-9` · A digit before a note is picked · 1–5 and «Убрать цифру» cannot act and say «Сначала коснитесь
+  ноты»; «Убрать цифру» on a note without a digit says so · kit «Недоступное» · by review
+- `E-fingers-10` · The panel closes, the place changes, or the notes change with a suggestion shown · the suggested
+  digits go (the place changed with the panel open: asked again for the new place); pinning goes with the suggestion,
+  the tool stays · `FingeringTests`
+- `E-fingers-11` · A chord of more than five keys in a hand · its notes get no digit, and a grey line says so ·
+  ADR 0039 · `FingeringFacadeTests`
+- `E-fingers-12` · Digits of a chord, or a digit and a reference note's name on one note · the app's marks are
+  stacked outward from the staff in the order of the notes, the name beyond the digits; none lies on a note of its
+  bar · kit «Отметки в нотах» · node `head-marks`
+- `E-fingers-15` · The musician's own digit by a note with a close neighbour (sixteenths, a dot, an accidental, a chord)
+  · it stands 14 right of the notehead; with under 24 to the next note or sign it goes over the right hand's note and
+  under the left hand's, centred on the head, 6 from the head or the stem's end, whichever is farther from the staff;
+  a chord's digits are one column in the notes' order; the app's marks there go a row beyond it · kit «Свои пальцы»,
+  `typography.hand-digit` (22 Dec) · node `head-marks`
+- `E-fingers-16` · The pencil's two tools, the phrases' boundary and «пальцы» · one is on at a time: the boundary tool
+  takes every tap on the sheet, so taking the fingers' tool puts it away and the other way round; «Готово» of the
+  capsule or of the row puts the pencil away; «Свои цифры пальцев» of «Помощь в чтении» and «Поставить границу» of
+  «Подсказка пальцев» take the pencil with that tool; a finger being pinned in a suggestion is not the pencil's and
+  shows no capsule · canvas B-17, B-93 · `FingeringTests.testThePencilHasOneToolOnAtATime`
+- `E-fingers-13` · «Мои пометки» hides the musician's marks, or «Показывать свои» is off · their digits are hidden,
+  not deleted; the tool still sets them · `MarksModelTests` (the layer), score.css by review
+- `E-fingers-14` · A turn of the iPad, «Вид страницы», «Ноты крупнее», a narrow window · the pages are laid out again
+  and every digit, name, ring and frame is placed again from the new geometry; the row of the tool folds onto two
+  lines · node `page-fingering` (placed from geometry), by review
+
 ## Hidden notes and takes of oneself, of 2.0 «Полка» («Лист на пюпитре», stage 3 PR 3 of 22 December)
 
 Brief 4.9.1–4.9.6, 6.8.8, 7.1 rules 17–19; kit rules, «Память (O-04)» and «Самозапись (O-03)»; canvas B-09, O-04,
@@ -2761,6 +2924,13 @@ listed in the pull request.
   parts' strokes stand above) · `page-differs.test.mjs`, `ClosedNotesTests`
 - `E-hidden-10` · A view shown over the piece (other notes, a draft's view) · the notes can be hidden; «Показать
   ноты» writes no step into the path memory there · as `shownOnly` everywhere · none (device check)
+- `E-hidden-11` · «Счёт над нотами» is on while the place's notes are hidden · the count goes with the notes and is
+  back as they show («Показать ноты», the end); a count turned on meanwhile waits the same way · brief 4.9.1 (with
+  the notes goes all that is tied to them) · `page-count.test.mjs`, `page-closed.test.mjs`
+- `E-hidden-12` · The lanes of «Крупно» while notes are hidden · the roll hides no notes yet, so the lanes and hidden
+  notes never show together: the lanes opened end the hiding, said as in E-hidden-2, and «Спрятать ноты» pressed in
+  the lanes turns «Крупно» to the notes large first; «Ноты крупно» keeps the notes hidden in its card · brief 4.9.1
+  (hidden in the keyboard's view too; ends with a change of the view) · none (device check)
 - `E-takes-1` · «Записать себя» with no place · the row of «Инструменты» cannot act and says what to do; a place
   cleared while the panel is open leaves the record button unable, with the same words beside it · brief 4.9.6 (a
   take belongs to the place it was begun at) · none (layout)

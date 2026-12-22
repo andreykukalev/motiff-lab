@@ -71,8 +71,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, PS-01 and Andrei's answer 7 of
   21.12: the way back, the title and «Ещё»; the notes are the main source, so no source is named here; the pencil's
   button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» in the title's room
-  (the top bar's `middle`; the word gives way first in a narrow window) with the phrase-boundary tool alone, Undo and
-  «Готово», B-17, `PolkaPiecePhrases.setPencil`, the lens read from `PhraseSignsModel.tool`; sight-reading puts the pencil away, `startSightReading`),
+  (the top bar's `middle`; the word gives way first in a narrow window) with the phrase-boundary tool and the fingers' tool (B-93), Undo and
+  «Готово», B-17; `PolkaPencil.swift`: `PolkaPencilTool` and `PolkaPencil`, which of the two tools has the notes, one at a
+  time (`take`, `tool(boundary:taking:)`; no state of its own: `PhraseSignsModel.tool` through `PolkaPiecePhrases.setPencil`,
+  `FingeringModel.taking` through `ScoreFingering.take`); sight-reading puts the boundary tool away, `startSightReading`),
+  `PolkaPiecePanels.swift` (the open `Panel` as its view; the screen owns which panel is open and its height),
   `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the
@@ -129,6 +132,25 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceCompare.swift` (F-07: the two marked places in the shared `PolkaPlacesCompare` over the notes' place,
   the screen's `compared`; `header`, the top bar with «К нотам», the one way back, and the plate «Фразы 2 и 5 рядом»;
   Play of a place is `PolkaPiecePhrases.listen`: it becomes the place and plays),
+  `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
+  holds as `labels` and serves through `PolkaLabelsHost` (`show`, `closeNotice`, `bars`, `bringPlaceBack(cursor:)`),
+  the one owner of the piece's labelled `places`, the `walk` and its `next`, the sign's `menu`: `read` as the piece
+  opens, `toggle`, `takeOff` told «Метка снята» with «Вернуть» (`putBack`), every change one `labels.edit` that
+  draws the signs again (`LabelSignsModel.show`) and tells the catalogue; `signTapped` chooses the sign's place and
+  opens its menu, `menuFollows` closes it when the place changes or the pages move; `arrive(at:)`, the place of a
+  label as a new place with the repeat on, `heldWalk`, the walk while the place is its own: then the session keeps
+  neither the phrase to go on from (`playRangeChanged`) nor the resume point (`PolkaPieceLife.leavingNow`);
+  `walkBringsBack` and `bringBackFromWalk`, the open strip's «Вернуть прежнее» during a walk, through the session's
+  `bringPlaceBack(cursor:)` the notice uses too; `walkOn`; tests `PolkaLabelRulesTests.swift`, and on a wired
+  session `PolkaLabelWalkTests.swift`),
+  `PolkaPieceLabelElements.swift` (the signs for VoiceOver: a button per labelled place in view over the bar it
+  starts in, beside the phrases' elements of `PolkaPieceNotes`; `spoken` places them, `actions` are the menu's own
+  «Все места «…»» and «Снять метку»; its touch is `signTapped`),
+  `PolkaPieceLabelViews.swift` (`PolkaPieceLabelButton`, the shelf's «Метка» after the place's block with its popover
+  `PolkaLabelPicker`; `PolkaPieceLabelWriting`, the screen's `Dialog.label`; `PolkaPieceLabelMenu`, the sign's menu
+  beside it, `origin`: «Все места «…»», «Ещё метка этому месту», «Снять метку с этого места»),
+  `PolkaPieceLabelCompare.swift` (T-05: two places of a label in the shared `PolkaPlacesCompare`, the screen's `pair`;
+  the other piece's bars through `LabelNotes`; `header` with «К списку»),
   `PolkaPencilHint.swift` (B-01, kit of 22.12: «фразы ставят карандашом» with an arrow to the pencil and its ×, at most
   once for a piece with no phrases, `ViewStates.pencilHintSeen`, and never again in any piece after its × or the
   musician's first own boundary, the device's `ViewStates.pencilHintOver`: `shows`, `PolkaPiecePhrases.offerPencilHint`,
@@ -145,15 +167,43 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Спрятать снова»; `PolkaBrassButtonStyle`; VoiceOver's «сыграл иначе» on a bar, `PolkaDiffersBar`),
   `PolkaPieceShelfTools.swift` (the shelf's right after the chips: the hidden notes' part, the metronome's chip only
   while it is on, `items(metronomeOn:)`, and the quiet icon «Инструменты»; it alone observes the hiding and
-  `Metronome.shared`), `PolkaToolsPanel.swift` (B-06: the rows built so far, the metronome's, «Спрятать ноты» with the
-  hidden hand under it and «Записать себя»; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
-  phrase, «10–13» for any other; `wireTools`), `PolkaTakes.swift` (brief 4.9.6, O-03: the takes of the chosen place, by its start: the
+  `Metronome.shared`), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its
+  signs and fingers, «Свои цифры пальцев», «Как отличить»; `PolkaSignsPanel`, B-107; `PolkaReadingRow`, `PolkaAppMark`,
+  `PolkaMissingLine`), `PolkaFingeringPanel.swift` (B-92, O-01 «Подсказка пальцев»: the musician's
+  digits untouched, the ways, what the way costs, «Закрепить свой палец», «Как подобрано», «Убрать» and «Оставить как
+  свои»; `PolkaFingersKeptNotice` among the notes' notices), `PolkaFingersRow.swift` (B-93: the pencil's tool
+  «пальцы» as the row in the strip's place, `PolkaPieceFoot`; `PolkaFingerDigits`, 1–5 and «Убрать цифру», in the row
+  and under «Закрепить свой палец»; the models: [workspace-fingering](workspace-fingering.md)),
+  `PolkaToolsPanel.swift` (B-06: the rows built so far, «Полосы на клавиатуре», which opens «Крупно» with the lanes and waits for a place, «Ритм», the metronome's, «Спрятать ноты» with the
+  hidden hand under it, «Записать себя» and «Помощь в чтении»; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
+  phrase, «10–13» for any other), `PolkaPieceTools.swift` (stage 3's tools of the open piece, the session's `tools`: it makes `rhythm`,
+  `findings`, `hiding` and `takes`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
+  hidden notes end as the lanes come) and ends the hiding and a take when another view covers the notes
+  (`endForCover`); the session holds no tool's state), `PolkaTakes.swift` (brief 4.9.6, O-03: the takes of the chosen place, by its start: the
   record button over `TakeRecorder`, kept by `TakesStore` on this iPad only, heard with a `RecordingPlayer` a take,
   a take begun while the metronome clicks keeps its `TakeClick` and, with `hearClick` on, sounds it again (`TakeClicks`),
   `play`, `playNewAndPrevious`, `compare` (the take, then the place's notes), `remove`, `leave`; `when`, a row's
   «Сегодня, 00:41»; one sound at a time with the notes' player) and `PolkaTakesPanel.swift` (its panel: the record
   card, the rows with their waves, «Ещё о записи», the footnote),
-  `PolkaMetronomePanel.swift` (B-44: the tempo
+  `PolkaRhythmModel.swift` (stage 3 PR 2; brief 4.4.9 to 4.4.14, 4.6.9: the one owner of what the musician chose of
+  «Крупно», the lanes and the place's rhythm, `PolkaPieceTools.rhythm`: `open` reads `FocusModel.focused`, `large` notes or
+  lanes, `lanes` keyboard or the two hands, `alone` reads `PlayerSound.rhythm`, `counting`; it holds
+  the roll's one `RollController`, made with the session and loaded by `prepare()` once the piece is open, so «Полосы»
+  never waits for a web view, and its `RollRhythmStrip`; `enter`, `enterLanes`, `leave`, `soundAlone`, `count`; a place
+  taken away turns the rhythm alone and the count off; `rhythm.hands` and `rhythm.count` are read off the main
+  thread; `PolkaLargeWords` is the card's words),
+  `PolkaRhythmFindings.swift` (brief 4.6.9, B-45: the one owner of how the place's rhythm is made,
+  `PolkaPieceTools.findings`: `facts`, music-core's `rhythm.place` read off the main thread by `read`, and `hearing`;
+  `showInNotes` and `hear`, a finding's whole bars, `wholeBars`, once as their rhythm alone through
+  `Player.hearAlone`, the place's loop put back by `endHearing`),
+  `PolkaLargeViews.swift` (B-08, B-42: `PolkaLargeHeader`, the top bar of «Крупно» in the usual one's place, «К нотам»,
+  the plate «Крупно», the place's bars and «Ноты крупно | Полосы»; `PolkaLanesOver`, the roll over the notes while the
+  lanes show, with the legend in words and «Что показывают полосы» at its foot),
+  `PolkaRhythmPanel.swift` (B-41, B-43: «Ритм» under «Услышать», «Увидеть», «Считать», «Разобрать»; the last only
+  where `rhythm.place` has a finding; `PolkaPanelHeading`, a section's name before a rule, the metronome's panel uses
+  it too), `PolkaRhythmFacts.swift` (B-45: «Ритм места», the repeated figures and the syncopations, each a row that
+  shows it in the notes and a round Play that sounds its bars as their rhythm alone; nothing where there is nothing
+  to say), `PolkaMetronomePanel.swift` (B-44: the tempo
   in beats a minute with the switch, «Что щёлкает» as six choice rows with a picture of each one's bar, «Такты тишины»
   with its two counts and the bars in turn; the choice is `Metronome.pattern`, the pictures are music-core's
   `metronome.clicks` answers, read off the main thread after the panel's first frame),

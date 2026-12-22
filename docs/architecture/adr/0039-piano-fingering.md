@@ -46,6 +46,21 @@ Status: proposed (version 1.10, item fingering-core), 2026-12-04. Andrei's go of
 9. **Drafts.** In 1.10 a draft shows a suggestion only, with no «Оставить»: a draft keeps no marks without a project
    format change (lead, 2026-12-04).
 
+## Note of 22 December 2026 (version 2.0, stage 3 «Помощь в чтении и пальцы»)
+
+Decision 8 is replaced for the piano: the digits are no longer part of the notation. `notation` writes no `<fing>` for
+the musician's own fingers and ignores "suggestedFingers"; the page draws both as a layer over the engraved notes
+(`Scripts/score/head-marks.ts`, `ipad-page/page-head-marks.ts`), placed from the score's geometry it already read, so
+a finger set, taken away, pinned or suggested never engraves the notes again and the main thread only draws
+(`docs/performance.md`; the stage 3 plan's risk «цифры пальцев слоем»). The musician's own digits are drawn in their
+hand (`hand-mark`, `pencil`), the app's printed in its frame (`app-label`, `app`): anything inferred stays marked as
+such. A suggested digit is written only at the way's points (`fingers[].key`: where a hand starts, shifts, passes the
+thumb, crosses over or stretches; brief 4.10.22), never over one of the musician's own, which the suggestion keeps as
+fixed conditions as before (decision 4). The way «phrases» is worked out only where the musician has marked phrases
+of their own ("ownPhrases"). The saved data is unchanged: the marks' "fingering" and the project file's version. A
+guitar version's left-hand fingers are still the notation's (0038 section 9). In another key the musician's own digits
+are not drawn, as before.
+
 ## Later
 
 Keeping fingers in a draft (a format change); tempo and articulation beyond repeated keys; hand anatomy (finger lengths); glissando, crossed hands and redistributing

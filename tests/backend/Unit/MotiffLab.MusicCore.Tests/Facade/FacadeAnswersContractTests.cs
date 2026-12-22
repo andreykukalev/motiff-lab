@@ -67,7 +67,7 @@ public partial class FacadeAnswersContractTests
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public static TheoryData<string> Files => [.. s_files.Keys, .. s_draftFiles.Keys];
+    public static TheoryData<string> Files => [.. s_files.Keys, .. s_draftFiles.Keys, .. s_filesWithoutPiece.Keys];
 
     [Theory]
     [MemberData(nameof(Files))]
@@ -99,7 +99,7 @@ public partial class FacadeAnswersContractTests
         int piece = Number(opened);
 
         var answers = new JsonArray();
-        foreach ((string call, string? request) in s_files.TryGetValue(name, out (string Call, string? Request)[]? calls) ? calls : s_draftFiles[name])
+        foreach ((string call, string? request) in s_files.GetValueOrDefault(name) ?? s_draftFiles.GetValueOrDefault(name) ?? s_filesWithoutPiece[name])
         {
             JsonNode answer = JsonNode.Parse(call == "open" ? opened : facade.Call(s_withoutPiece.Contains(call) ? 0 : piece, call, WithBytes(request)))!;
             Assert.False(answer.AsObject().ContainsKey("error"), $"{call} {request}: {answer.ToJsonString()}");

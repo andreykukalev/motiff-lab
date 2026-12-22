@@ -13,6 +13,7 @@ import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contract.js";
 import { type SignSizes, placeSign, splitTargets, targetOver } from "../phrase-signs.js";
+import { placeLabels } from "./page-labels.js";
 import { state } from "./page-state.js";
 import { button, moveTo, sign } from "./page-phrase-elements.js";
 import { endAnchor, printedOn, sizes, startAnchor, systemBottom } from "./page-phrase-places.js";
@@ -66,16 +67,36 @@ export function phraseSplit({ tick }: Parameters<PageCommands["phraseSplit"]>[0]
 /**
  * Draws the signs again where the phrases are now, and once more when the fonts they are set in have loaded: a font
  * starts loading when a sign first uses it, and the signs' widths place them. That drawing waits for no fonts again.
+ * The labels' signs keep clear of these (page-labels.ts), so they are placed again after each drawing.
  */
 export function placePhrases(): void {
-    draw();
+    const drawBoth = (): void => {
+        draw();
+        placeLabels();
+    };
+    drawBoth();
     if (document.fonts.status === "loading" && !awaitingFonts) {
         awaitingFonts = true;
         void document.fonts.ready.then(() => {
-            draw();
+            drawBoth();
             awaitingFonts = false;
         });
     }
+}
+
+/** The touch targets of the phrases' numbers and letters now, in the document's pixels: a label's target keeps off them. */
+export function phraseTargetBoxes(): Rect[] {
+    return boxesOf("body > button.phrase-mark");
+}
+
+/** Where the phrases' numbers, names and letters lie now, in the document's pixels: what a label's sign moves past. */
+export function phraseSignBoxes(): Rect[] {
+    return boxesOf("body > .phrase-sign:is(.number, .name, .letter)");
+}
+
+function boxesOf(selector: string): Rect[] {
+    return [...document.querySelectorAll(selector)].map((element) => element.getBoundingClientRect())
+        .map((box) => ({ left: box.left + window.scrollX, top: box.top + window.scrollY, right: box.right + window.scrollX, bottom: box.bottom + window.scrollY }));
 }
 
 function clear(): void {

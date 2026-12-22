@@ -88,6 +88,14 @@ export interface PagePlayheads {
 }
 
 /** The bar before the place while it sounds: its stretch and the words under it («такт до места»). */
+/** A mark of the count over the notes: the tick it stands at, what it says, and whether it is a beat's number, the
+ * half between two beats or a smaller part. */
+export interface PageCountMark {
+    at: number;
+    text: string;
+    kind: "beat" | "half" | "part";
+}
+
 export interface PageLeadBar extends TickRange {
     label: string;
 }
@@ -159,6 +167,17 @@ export interface PagePhraseMark {
     name?: string;
     label: string;
     parts?: PagePhrasePart[];
+}
+
+/**
+ * A place that carries labels of приёмы (kit «Полка», «Метки приёмов»): where it starts and ends (ticks), the words its
+ * sign shows («перелёт левой · сексты +1») and what a screen reader says of it.
+ */
+export interface PageLabelMark {
+    onset: number;
+    end: number;
+    text: string;
+    label: string;
 }
 
 /** A part of a phrase: its place in the phrase (from 0), its letter, where it starts and what a screen reader says. */
@@ -241,6 +260,8 @@ export interface PageCommands {
     phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; pickupBeat?: number; boundary?: string }): number;
     /** Where «Разделить здесь» would set a part's boundary, dashed; no tick takes the line away. */
     phraseSplit(given: { tick?: number | null }): boolean;
+    /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
+    labelMarks(given: { labels?: PageLabelMark[] }): number;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
     layers(given: { hidden?: string[]; slate?: boolean }): string[];
     playing(position: { tick: number; playing: boolean; follow?: boolean; auto?: boolean }): number | null;
@@ -259,18 +280,33 @@ export interface PageCommands {
     /** The guitar view (0038, v1.9 и-1): its chord legend, the count of its chord names and those uncertain (page-guitar.ts);
      * in a guitar draft (и-4) the notes the player put on another string, `moved`. */
     guitar(chosen: { on: boolean; legend?: ChordLegend | null; chords?: number; uncertain?: number[]; moved?: string[] }): void;
-    /** Piano fingering (v1.10, ADR 0039; page-fingering.ts): whether a tap on a notehead names its note (a suggestion open, the
-     * Pen on), and the notes whose digits the suggestion's ways give differently, `differ`. */
-    fingering(shown: { notes: boolean; differ?: string[] }): void;
+    /** Piano fingering (ADR 0039, 2.0 stage 3; page-fingering.ts), drawn over the notes: whether a tap on a notehead names
+     * its note (the fingers' tool on, a finger being pinned), the musician's `own` digits and the `suggested` ones by note,
+     * the notes whose digits the suggestion's ways give differently, `differ`, and the note `picked` for a digit. */
+    fingering(shown: { notes: boolean; own?: NoteText[]; suggested?: NoteText[]; differ?: string[]; picked?: string | null }): void;
     /** The player's ink hidden, not deleted, while the notes shown are not the written ones (v1.10: a guitar version, the
      * piece in another key), as the strokes lie over the written notes (page-ink-hidden.ts). */
     inkHidden(chosen: { on: boolean }): void;
     /** Closed notes (v1.18 «Сначала сам», page-closed.ts): the piece's notes `notes` hidden in the stretch [start, end), none
      * for nothing closed; `label` is what a screen reader says of their bars. Answers how many engraved notes hide. */
     closed(chosen: { notes?: string[]; start?: number; end?: number; label?: string }): number;
+    /** «Счёт над нотами» (brief 4.4.14, page-count.ts): the place's count as music-core gives it (`rhythm.count`), each mark
+     * over the top staff at its tick; none takes it away. Answers how many marks it placed. */
+    count(shown: { marks?: PageCountMark[] }): number;
     /** «Сыграл иначе» (2.0 stage 3, page-differs.ts): the bars of the place open after a try, each with whether the musician
      * marked it, none for no marks; `word` is what a marked bar shows («иначе»). Answers how many marks are drawn. */
     differs(given: { bars?: PageDifferBar[]; word?: string }): number;
+    /** «Подписи опорных нот» (2.0 stage 3, page-reading.ts): the reference notes' names, each at its note; none for none. */
+    anchors(shown: { names?: NoteText[] }): void;
+    /** «Знаки в тактах» (2.0 stage 3, page-reading.ts): the sign of `kind` (music-core's, `understand`) in the bar at `tick`
+     * framed and brought into view; no kind for none. Answers whether it was found on the pages. */
+    signFrame(sign: { kind?: string | null; tick?: number | null }): boolean;
+}
+
+/** A short text at a note: a finger's digit, a reference note's name. */
+export interface NoteText {
+    id: string;
+    text: string;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */
@@ -301,6 +337,8 @@ export interface PageEvents {
     phraseMark: number;
     /** A part's letter tapped: its phrase's number and the part's place in it, from 0. */
     partMark: { phrase: number; part: number };
+    /** The sign of a place's labels tapped: the place (ticks), with where the sign is, its right edge too (`MarkPlace`). */
+    labelMark: MarkPlace & { onset: number; end: number; right: number };
     /** A tap of the pencil's boundary tool: a boundary to set at a tick, or the one there to take away. */
     phraseBoundary: BoundaryTap;
     /** A boundary dragged with the pencil's tool and let go: the tick it stood at and the tick it goes to. */
@@ -316,7 +354,7 @@ export interface PageEvents {
     tabNote: string;
     /** A guitar version's chord name tapped: its place among the answer's chords, with where it is (`MarkPlace`). */
     chordName: number;
-    /** A digit of the fingering tapped, or a notehead while the page takes them (v1.10): the note's id, with where it is (`MarkPlace`). */
+    /** A notehead tapped while the page takes them (`fingering`): the note's id, with where it is (`MarkPlace`). */
     finger: string;
     /** The mark whose card Swift shows (a `performanceBar`, `tabNote` or `chordName`) moved: where it is now, in the web view's points (r-1). */
     markMoved: MarkPlace;

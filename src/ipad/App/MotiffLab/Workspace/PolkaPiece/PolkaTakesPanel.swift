@@ -19,7 +19,7 @@ struct PolkaTakesPanel: View {
          resize: @escaping (PolkaPanelHeight) -> Void) {
         self.session = session
         selection = session.score.selectionModel
-        takes = session.takes
+        takes = session.tools.takes
         self.layout = layout
         self.close = close
         self.resize = resize

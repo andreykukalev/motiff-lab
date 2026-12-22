@@ -37,6 +37,7 @@
     "performance",
     "phraseMarks",
     "phraseSplit",
+    "labelMarks",
     "layers",
     "playing",
     "returnToPlayhead",
@@ -51,7 +52,10 @@
     "fingering",
     "inkHidden",
     "closed",
-    "differs"
+    "count",
+    "differs",
+    "anchors",
+    "signFrame"
   ],
   "events": [
     "pages",
@@ -71,6 +75,7 @@
     "performanceBar",
     "phraseMark",
     "partMark",
+    "labelMark",
     "phraseBoundary",
     "phraseMoved",
     "place",

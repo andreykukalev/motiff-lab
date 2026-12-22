@@ -82,6 +82,11 @@ final class RollPageContractTests: XCTestCase {
         XCTAssertEqual(frame, ["zoom": 1.5, "rowScale": 1, "scroll": 960, "pitchTop": 84])
         await page.passage(720..<2160)
         await page.tuplets([["start": 0, "end": 480]])
+        let hands = RhythmHandsAnswer(
+            bars: [.init(number: 1, onset: 0, end: 720)], beats: [0, 240, 480], right: [RhythmSpan(onset: 0, end: 240)],
+            left: [RhythmSpan(onset: 0, end: 720)], together: [0], inferred: false
+        )
+        await page.rhythm(hands, labels: ["right": "right", "left": "left", "aria": "The rhythm of bar 1 in two lines"])
 
         XCTAssertEqual(record.calls.map(\.name).sorted(), RollCommand.allCases.map(\.rawValue).sorted(), "each function once")
         for call in record.calls {

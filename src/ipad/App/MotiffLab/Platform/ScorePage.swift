@@ -13,8 +13,9 @@ import WebKit
 enum PageCommand: String, CaseIterable {
     case show, layout, anchor, erase, eraseAlong, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
-    case firstTickOn, placeAt, lineAt, reveal, notes, checks, performance, phraseMarks, phraseSplit, layers, playing, returnToPlayhead
-    case mode, playheads, writing, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, differs
+    case firstTickOn, placeAt, lineAt, reveal, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
+    case mode, playheads, writing, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, count, differs
+    case anchors, signFrame
 }
 
 /// Calls the page's functions. `run` waits for the answer; `post` does not (the playhead, many times a second).
@@ -107,7 +108,7 @@ enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
         case pages, menu, chosen, cleared, picked, zoomSelection, tuplets, bar, bookmark
-        case noteMarker, handles, playheadAway, checkFlag, differBar, performanceBar, phraseMark, partMark, phraseBoundary, phraseMoved
+        case noteMarker, handles, playheadAway, checkFlag, differBar, performanceBar, phraseMark, partMark, labelMark, phraseBoundary, phraseMoved
         case place, heads, drag, blank
         case leave, cardLayout, coloured, tabNote, chordName, finger, markMoved, markAway, ahead
     }
@@ -141,6 +142,9 @@ enum PageEvent {
     case phraseMark(Int)
     /// A part's letter tapped on the score («Части фразы»): its phrase's number and the part's place in it, from 0.
     case partMark(phrase: Int, part: Int)
+    /// The sign of a place's labels of приёмы tapped (kit «Полка», «Метки приёмов»): the place, in ticks, and where the
+    /// sign is, in the web view's points.
+    case labelMark(Range<Double>, at: CGRect)
     /// A tap of the pencil's boundary tool (canvas B-17): a boundary to set at a tick, or (`remove`) the one there to
     /// take away.
     case phraseBoundary(at: Double, remove: Bool)
@@ -252,6 +256,11 @@ enum PageEvent {
         case .partMark:
             guard let fields = value as? [String: Any], let phrase = number(fields["phrase"]), let part = number(fields["part"]) else { return nil }
             return .partMark(phrase: Int(phrase), part: Int(part))
+        case .labelMark:
+            guard let fields = value as? [String: Any], let onset = number(fields["onset"]), let end = number(fields["end"]), end > onset,
+                  let left = number(fields["left"]), let top = number(fields["top"]), let right = number(fields["right"]),
+                  let bottom = number(fields["bottom"]) else { return nil }
+            return .labelMark(onset..<end, at: CGRect(x: left, y: top, width: right - left, height: bottom - top))
         case .phraseBoundary:
             let fields = value as? [String: Any]
             if let at = number(fields?["set"]) { return .phraseBoundary(at: at, remove: false) }

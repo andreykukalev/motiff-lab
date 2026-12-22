@@ -130,7 +130,7 @@ struct PolkaPhrasesPanel: View {
                     .foregroundStyle(PolkaColor.textMuted).monospacedDigit().lineLimit(1)
                 if let piece = session.score.piece {
                     PolkaExcerptStart(images: session.phrases.excerpts, key: PolkaExcerptImages.Key(
-                        piece: piece.id, notes: session.score.notesEngravings, bars: PolkaExcerptImages.Key.start(of: bars),
+                        piece: piece.id, notes: session.score.renders.engravings, bars: PolkaExcerptImages.Key.start(of: bars),
                         semitones: session.score.keyModel.shown, dark: dark))
                 }
             }

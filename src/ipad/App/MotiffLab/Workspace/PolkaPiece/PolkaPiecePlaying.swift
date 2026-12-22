@@ -138,9 +138,9 @@ extension PolkaPieceSession {
                 return
             }
             // The neighbouring own phrase arrives with its notes hidden while the notes are (brief 4.9.5).
-            hiding.carries = hiding.closed.span != nil
+            tools.hiding.carries = tools.hiding.closed.span != nil
             await score.select(.span(next))
-            hiding.carries = false
+            tools.hiding.carries = false
         }
     }
 
@@ -184,13 +184,18 @@ extension PolkaPieceSession {
 
     /// The notice of a resumed visit (B-105): what came back, and that the sound waits for Play.
     func tellResumed(_ place: ResumePlace) {
-        var parts: [String] = []
-        if let chosen = score.selectionModel.selection { parts.append(bars(chosen.firstBar, chosen.lastBar)) }
-        parts.append(text.percent(place.tempoPercent))
+        var parts = [text.percent(place.tempoPercent)]
         if place.hands != .both, player.handsHeld.canSeparate {
             parts.append(text[place.hands == .left ? "polkaPiece.resumed.left" : "polkaPiece.resumed.right"])
         }
         if place.loop, score.selectionModel.selection != nil { parts.append(text["polkaPiece.resumed.repeat"]) }
-        show(PolkaSessionNotice(text: text["polkaPiece.resumed"], detail: text.format("polkaPiece.resumed.more", parts.joined(separator: ", "))))
+        // The place in numerals, and in words for VoiceOver (kit, «Такты числами»).
+        let chosen = score.selectionModel.selection
+        func more(_ bars: (Int, Int) -> String) -> String {
+            let listed = (chosen.map { [bars($0.firstBar, $0.lastBar)] } ?? []) + parts
+            return text.format("polkaPiece.resumed.more", listed.joined(separator: ", "))
+        }
+        show(PolkaSessionNotice(text: text["polkaPiece.resumed"], detail: more(placeWords.bars),
+                                spoken: [text["polkaPiece.resumed"], more(placeWords.spoken)].joined(separator: ". ")))
     }
 }

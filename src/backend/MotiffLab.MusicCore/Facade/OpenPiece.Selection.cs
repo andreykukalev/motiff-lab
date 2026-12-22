@@ -96,12 +96,12 @@ internal sealed partial class OpenPiece
         SelectionUnderstanding understood = Selection.Understand(State);
         MotifSelection selection = understood.Context.Selection;
         KeyView view = InKey(request);
-        IReadOnlyList<DrawnSign> signs = Signs(request, view, selection);
+        IReadOnlyList<DrawnSign> signs = Signs(view, selection);
         (MotifFact? returns, IReadOnlyList<MotifFact> tryFirst) = SelectionHarmony.Read(State, view, selection, request.Text("naming"));
         return Answer.Write(json =>
         {
             Answer.Understanding(json, understood.Context, understood.PhraseFacts, understood.Chips);
-            Answer.Signs(json, signs);
+            ReadingRequest.Signs(json, signs, Piece.Meter);
             Answer.Returns(json, returns, Words);
             Answer.Facts(json, "tryFirst", tryFirst, words: Words);
         });

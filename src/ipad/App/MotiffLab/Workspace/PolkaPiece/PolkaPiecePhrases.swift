@@ -56,9 +56,9 @@ final class PolkaPiecePhrases: ObservableObject {
 
     /// The piece has opened (the session's `appeared`): a place that is an own phrase is remembered from now, and the
     /// pencil's first-open line is offered. Once.
-    func pieceOpened() {
+    func pieceOpened(in defaults: UserDefaults = .standard) {
         remembersPlaces = true
-        offerPencilHint()
+        offerPencilHint(in: defaults)
     }
 
     /// The own phrase or part the place is exactly; nil for any other place, or none.

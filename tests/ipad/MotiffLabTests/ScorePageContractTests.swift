@@ -125,6 +125,16 @@ final class ScorePageContractTests: XCTestCase {
         XCTAssertTrue(PageEvent.events(in: ["partMark": ["phrase": 3]]).isEmpty, "a part needs its place")
     }
 
+    /// The sign of a place's labels tapped (kit «Полка», «Метки приёмов») names its place and where the sign is.
+    func testALabelMarkNamesItsPlaceAndWhereItsSignIs() {
+        let fields: [String: Any] = ["onset": 1920, "end": 3840, "left": 40, "top": 100, "right": 180, "bottom": 144]
+        guard case let .labelMark(place, sign)? = PageEvent.events(in: ["labelMark": fields]).first else { return XCTFail("a label's sign") }
+        XCTAssertEqual(place, 1920..<3840)
+        XCTAssertEqual(sign, CGRect(x: 40, y: 100, width: 140, height: 44))
+        XCTAssertTrue(PageEvent.events(in: ["labelMark": ["onset": 1920, "end": 3840]]).isEmpty, "a sign needs its box")
+        XCTAssertTrue(PageEvent.events(in: ["labelMark": fields.merging(["end": 1920]) { $1 }]).isEmpty, "a place has a length")
+    }
+
     /// The pencil's boundary tool (canvas B-17): a tap sets a boundary or takes away the one there; a boundary dragged
     /// and let go tells where it stood and where it goes.
     func testTheBoundaryToolSetsRemovesAndMoves() {

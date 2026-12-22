@@ -12,6 +12,8 @@ import SwiftUI
 /// the dark page), in the middle with it; the notes' screen tells there that the place's notes are hidden (`plate`).
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
+    /// The title for VoiceOver where it writes bars in numerals («5–8» is said «такты 5–8»); nil: the title as shown.
+    var titleSpoken: String?
     var badge: String?
     /// A state of the notes told before the title, light (canvas B-09, O-04: «Ноты спрятаны», «Фраза 3 спрятана»):
     /// `ink` on a `surface-3` plate, in the middle with the title.
@@ -46,6 +48,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
                         .accessibilityIdentifier("ml-notes-plate")
                 }
                 Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                    .accessibilityLabel(titleSpoken ?? title)
                     .accessibilityAddTraits(.isHeader)
             }
             .padding(.horizontal, PolkaSpace.sm)
