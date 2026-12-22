@@ -26,9 +26,9 @@
       "firstBar": 0,
       "lastBar": 4,
       "bars": "bars 0–4",
-      "name": "Start of section A",
-      "nameInLine": "start of section A",
-      "short": "start of A"
+      "name": "Bars 0–4",
+      "nameInLine": "bars 0–4",
+      "short": "bars 0–4"
      }
     ],
     "latest": 0,
@@ -59,9 +59,9 @@
       "firstBar": 0,
       "lastBar": 4,
       "bars": "bars 0–4",
-      "name": "Start of section A",
-      "nameInLine": "start of section A",
-      "short": "start of A"
+      "name": "Bars 0–4",
+      "nameInLine": "bars 0–4",
+      "short": "bars 0–4"
      },
      {
       "onset": 2880,
@@ -75,9 +75,9 @@
       "firstBar": 4,
       "lastBar": 9,
       "bars": "bars 4–9",
-      "name": "Middle of section A",
-      "nameInLine": "middle of section A",
-      "short": "middle of A"
+      "name": "Bars 4–9",
+      "nameInLine": "bars 4–9",
+      "short": "bars 4–9"
      }
     ],
     "latest": 1,
@@ -103,9 +103,9 @@
       "firstBar": 0,
       "lastBar": 4,
       "bars": "bars 0–4",
-      "name": "Start of section A",
-      "nameInLine": "start of section A",
-      "short": "start of A"
+      "name": "Bars 0–4",
+      "nameInLine": "bars 0–4",
+      "short": "bars 0–4"
      },
      {
       "onset": 2880,
@@ -119,9 +119,9 @@
       "firstBar": 4,
       "lastBar": 9,
       "bars": "bars 4–9",
-      "name": "Middle of section A",
-      "nameInLine": "middle of section A",
-      "short": "middle of A"
+      "name": "Bars 4–9",
+      "nameInLine": "bars 4–9",
+      "short": "bars 4–9"
      }
     ],
     "latest": 1,

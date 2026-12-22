@@ -47,8 +47,8 @@ public class TryChipsTests
     {
         Assert.Equal(["v1.dotted", "v1.syncopate", "v1.halfTime", "v7.air", "v6.simplify"], TryChips.For("rhythm.durations").Select(chip => chip.Id));
         Assert.Equal(["v4.up", "v4.down", "v11.passing", "v14.ornament", "v6.simplify"], TryChips.For("melody.line").Select(chip => chip.Id));
-        Assert.Equal(["v12.pedal", "v15.reharmonise"], TryChips.Table.Single(row => row.FactKind == "sentence.close").ChipIds);
-        Assert.Equal(["v12.pedal", "v15.reharmonise"], TryChips.For("sentence.close.3").Select(chip => chip.Id));
+        Assert.Equal(["v12.pedal", "v15.reharmonise"], TryChips.Table.Single(row => row.FactKind == "phrase.close").ChipIds);
+        Assert.Equal(["v12.pedal", "v15.reharmonise"], TryChips.For("phrase.close.3").Select(chip => chip.Id));
         Assert.Empty(TryChips.For("key.unknown"));
         Assert.Equal("sentence.close", TryChips.KindOf("sentence.close.3"));
         Assert.Equal("melody.intervals", TryChips.KindOf("melody.intervals"));

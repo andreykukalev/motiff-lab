@@ -13,7 +13,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class RecordingPieceFormatTests
 {
-    private const string Golden = "v24-recording.motiff.json";
+    private const string Golden = "v25-recording.motiff.json";
 
     private static readonly DateTimeOffset s_now = new(2026, 11, 19, 23, 30, 0, TimeSpan.Zero);
 
@@ -42,7 +42,7 @@ public class RecordingPieceFormatTests
     [Fact]
     public void The_file_written_is_the_golden_of_version_17_and_reads_back_as_the_same_piece()
     {
-        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Recording()), ["v17-recording.motiff.json", "v18-recording.motiff.json", "v19-recording.motiff.json", "v20-recording.motiff.json", "v21-recording.motiff.json", "v22-recording.motiff.json", "v23-recording.motiff.json"]);
+        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Recording()), ["v17-recording.motiff.json", "v18-recording.motiff.json", "v19-recording.motiff.json", "v20-recording.motiff.json", "v21-recording.motiff.json", "v22-recording.motiff.json", "v23-recording.motiff.json", "v24-recording.motiff.json"]);
 
         Project read = ProjectFile.Read(GoldenFiles.Kept(Golden));
         Assert.True(read.IsOnlyRecording);
@@ -54,8 +54,7 @@ public class RecordingPieceFormatTests
     [Fact]
     public void The_same_piece_in_a_version_16_file_is_damaged()
     {
-        JsonObject file = JsonNode.Parse(GoldenFiles.Kept(Golden))!.AsObject();
-        file["version"] = 16;
+        JsonObject file = GoldenFiles.AsVersion(JsonNode.Parse(GoldenFiles.Kept(Golden))!.AsObject(), 16);
 
         ProjectFileException refused = Assert.Throws<ProjectFileException>(() => ProjectFile.Read(Encoding.UTF8.GetBytes(file.ToJsonString())));
 

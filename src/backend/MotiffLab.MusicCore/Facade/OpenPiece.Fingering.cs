@@ -45,7 +45,7 @@ internal sealed partial class OpenPiece
         HandSize size = request.Enum<HandSize>("handSize") ?? HandSize.Medium;
         KeyView view = InKey(request);
         Note[] notes = [.. view.Notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)];
-        Tick[] phrases = [.. Phrases.Phrases.Select(static phrase => phrase.Span.Onset)];
+        Tick[] phrases = [.. Structure.Phrases.Select(static phrase => phrase.Span.Onset)];
         FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, Own(request, notes, view.Semitones == 0), size, phrases, PlaybackScore.FromPiece(Piece).Tempos, strategies, Tonic(view), hand, view.Notes);
         return Answer.Write(json => FingeringAnswer.Write(json, suggestion, notes, hand, Piece.Meter, Words));
     }

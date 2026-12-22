@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Pieces;
@@ -221,7 +220,7 @@ public sealed partial record PieceDna(
         List<(DnaChord Chord, ChordSpan Span)> read = HarmonyLane(notes, meter, keyLane, firstBar, lastBar, first, last);
         IReadOnlyList<DnaChord> harmony = [.. read.Select(pair => pair.Chord)];
         IReadOnlyList<DnaBarLevel> dynamics = DynamicsLane(notes, meter);
-        IReadOnlyList<DnaCadence> cadences = piece is null ? [] : CadenceLane(piece.Closes, meter, harmony, form, words);
+        IReadOnlyList<DnaCadence> cadences = piece is null ? [] : CadenceLane(piece.Closes.Closes, meter, harmony, form, words);
         IReadOnlyList<DnaBarLevel> density = DensityLane(notes, meter, firstBar, lastBar);
         IReadOnlyList<DnaRange> register = RegisterLane(notes, meter);
         return new PieceDna(
@@ -270,7 +269,7 @@ public sealed partial record PieceDna(
             // Without a selection the ideas are the piece's own motifs; a selection takes the places it is heard in.
             ideas.AddRange(ideas.Count == 0
                 ? piece.MotifsIn(words)
-                : IdeaFinder.Find(notes, meter, piece.Levels.Sentences, form, words, ideas[0].Occurrences, firstId: 2));
+                : IdeaFinder.Find(notes, meter, piece.Phrases, form, words, ideas[0].Occurrences, firstId: 2));
         }
 
         return ideas;

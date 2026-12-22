@@ -12,7 +12,7 @@ through the facade; the API references it.
   interval's letters, each section by its own semitones, an extra octave kept off the letter; `KeyChange`).
 - `Pieces`: the piece as imported: `ImportedPiece` (`ImportedTrack`, `TrackHands`,
   `StartChoice`, `SourceFormat`), what each reader returns (`MidiImport`, `MusicXmlImport` and their records,
-  `ImportReport`), `KeySignature`, the written marks (`PhraseMarks`, `SlurMark`, `AccentMark`), the bars of a recording
+  `ImportReport`), `KeySignature`, the written marks (`SlurMark`, `AccentMark`), the musician's own phrases, the only phrases a piece has (0043: `OwnPhrases`, its boundaries, parts, names and the place stopped at, `Phrases`, `PlaceAt`, `Matching`, `Neighbour`, the shelf arrows' rule; the edits in `OwnPhrases.Edits.cs`, `StartAt`, `Split`, `Remove`, `Move`, `Named`, `Remember`, `Placed`), the bars of a recording
   (`BarGrid`, `GridMeter`, `GridReference` and `GridBarNumber`: a grid taken from the piece's Notes, 0037; found and applied in `Import.Transcription`), `PageMap`, `Transcribed`, the player's
   `PieceMetadata` (`TitleOf`), `Bookmark` and `OriginalKind` (`OriginalKinds.FileKind`), where Notes came from
   (`NotesProvenance`, `ProvenanceSource`; `UnknownField` keeps a later build's field).
@@ -23,21 +23,18 @@ through the facade; the API references it.
   `.Writing`: how each note is written, `WrittenNotes`, `Spaces`);
   `ScoreBuilder` joins them with `ScoreNotes` (ties), `ScoreMarks` (rests, slurs, texts…) and `MusicXmlTimeline`.
 - `Analysis`: facts (`MotifFact`, `FactRanking`; `PlacedFact`, the guitar's and the fingering's), harmony, keys, Piece DNA (its form: `FormAnalyzer`, the returns of
-  the opening or the sentences, #365; its metre lane `PieceDna.Meter.cs`; the chords a piece or section is built on,
+  the opening over the musician's phrases, runs of phrases that end on a full close, #365, 0043; how each phrase ends, `PhraseCloses`, the fact `phrase.close.N`; its metre lane `PieceDna.Meter.cs`; the chords a piece or section is built on,
   `MainChords`, the one rule the map's «Знакомство» and the assistant's digest read, v1.15; where a hand jumps, `HandLeaps`, the work strip's jumps, over `StaffHands`, within the felt beat, `FeltPulse` (also the score's note values and beams); the peak, `PieceDna.Peak.cs`, from the register, density and dynamics lanes alone; the work strip «Полоса работы», `WorkPlaces` (fast runs, a hand's travel and the jumps joined into places, the main ones numbered) and `PieceWork` (the verdict and every word of the strip, the memo's line), on the map as `PieceDna.Work`, measured by `SelectionSession.Dna` at the usual tempo, repeats not counted for notes heard); a place named by its role in the form, `FormPlaces` (the one rule: start, middle, end of a section by quarters, a passage across two, a phrase's end by its number; read by the work places, the closes `PieceDna.Cadences.cs` and the memo); the harmony's moves, `ChordProgressions` (successions of 2–4 clear chords, by their triads, heard again by section, what each section stands on, at most 3 for the piece; `dna` `harmony.progressions`, `sections[].stands`), the circle of fifths, `Transposition` (#351, v1.10: the one rule of moving notes,
   keys and spelling, `Of`, `By`, `Moved`, `Spelling`, `WrittenIn` (notes heard with no key written in the key worked out as moved), read by the view in another key and a draft's `transpose` step); an analyser's measuring apart from its fact sentences
-  (W1.8, c-12b): `StructureAnalyzer` (recurrences, phrase spans, new material, into `Measures`) and
-  `StructureAnalyzer.Facts` (the sentences from `Measures` alone, no notes or meter); `SentenceMap.Grouping` (the rules
-  as data, `GroupReason`, chosen by `After`) and `SentenceMap.Facts` (`GroupBasis` words them); `HarmonyAnalyzer`: the chord model and finder in `Harmony.cs` (its beats, and a bar of one figure played twice and how it is read, `ReadFigure`, in `Harmony.Windows`) with
+  (W1.8, c-12b): `StructureAnalyzer` (recurrences, the musician's phrases as `PhraseSpan`s, new material, into `Measures`) and
+  `StructureAnalyzer.Facts` (the sentences from `Measures` alone, no notes or meter); `HarmonyAnalyzer`: the chord model and finder in `Harmony.cs` (its beats, and a bar of one figure played twice and how it is read, `ReadFigure`, in `Harmony.Windows`) with
   `Measure` (into `Measures`: steps and cadence, bass moves and pedal, spreads, changes and shared notes), the motion's
   rules in `Harmony.Motion` (`Numeral`, `FunctionOf`, `RootedIn`, `CadenceOf`, `Steps`), the sentences in `Harmony.Facts` (also
   `From`, `InversionName`, `FunctionName`); `MusicalIdeas` (each idea measured into `ThemeFound`, `ContrastFound`,
   `SequenceFound`) and `MusicalIdeas.Facts` (the names, titles and lines); `MotifAnalyzer` by lens: `MotifAnalyzer` (`Analyze`, `Chosen`, `ReadKey`, the note values and grids),
   `.Melody` and `.Rhythm` (each fact measured into its own record; `Syncopations` as data), `.Character` (`AnalyzeCharacter`)
   and `.Texture` (`TextureMeasure`), their sentences in `.Melody.Facts`, `.Rhythm.Facts` and `.Character.Facts`, and in
-  `.Facts` the key fact, `WithHand` and `Place`; `.Phrasing`: the phrase levels, one edit algebra
-  (`PhraseEdits`, `LevelEditor`; D13); the marks' edits in `PhraseMap` (`Move`, `PutBack`, `Replaced`, `OwnCount`) and
-  `PhraseLevels` (`NoteAt`, `NoteFrom`, `WhyHere`).
+  `.Facts` the key fact, `WithHand` and `Place`. Nothing finds phrases (0043: `Analysis/Phrasing` is deleted): `PieceStructure` reads the closes, the form and the motifs over `OwnPhrases` and has none without them.
 - «Как сыграть» (v1.16, lane howto, plan items 1–3): `Analysis/HandFigures` (what each hand plays bar by bar, `FigureKind`, the chords as a move over `HarmonyAnalyzer.HeldLongest` and `ChordProgressions.Triad`, a sequence by `StructureAnalyzer.FindRecurrences`; fact `character.figures`), `Analysis/PieceWork.Selection` (the selection's places of work by the strip's rules, named by `FormPlaces`; fact `character.work`, which replaced `character.leaps`), both from `PlayingFacts.Analyze` (read by `SelectionSession.Understood` and the assistant's `RangeReading`); `WorkPlaces` counts `Dense` chords and `CrossRhythm` too, its places and runs joined by the jumps' one rule, `HandLeaps.Joined`; a broken chord, in a hand's figure and in the texture fact alike, is `MotifAnalyzer.MostlyByLeaps`; `Notation/DrawnSigns` (the signs the MEI draws in the selected bars) with its words in `Notation/SignCatalogue`, asked by `Facade/OpenPiece.Signs` for understand's "signs"; a place's bars in `FactPlace.Bars`.
 - «Где ещё звучит эта гармония» (v1.17, lane harmony, plan items 1, 4в, 4г): `Analysis/HarmonyReturns` (the selection's move by the one chain rule, `ChordProgressions.Chains`, matched by step and function in the whole piece's chains, places named by `FormPlaces`; fact `harmony.returns`) over `PieceDna.HarmonyOf` (`PieceDna.Harmony.cs`: the key and harmony lanes alone), asked by `Facade/SelectionHarmony` (`Read`, since v1.18 with «Сам»'s hints) for understand's "returns" in the key shown (`Answer.Returns`, a fact's shape by `Answer.Fact`); a move's steps built once, `ChordProgressions.StepsOf` (a secondary dominant and its chord as «D к iv», `HarmonyAnalyzer.IsSecondaryDominant`); `HandFigures`' `FigureKind.Waltz` (a bass note, then the chord twice, by `Bar` in three or compound time).
 - «Сначала сам» (v1.18, lane self): `Analysis/LineContour` (where the top line goes, its moves and peak; fact `tryFirst.contour`, its basis `MotifAnalyzer.LineBasis`) and `Analysis/TryFirstHints` (`Of`: the ladder's hints music-core can answer, in order; `FirstNotes` per hand by `SelectionFilter.ForHand`, `Key` from the key lane of `PieceDna.HarmonyOf`, `Chords` by `ChordProgressions.Chains` said by `HarmonyReturns.Said`), asked by `Facade/SelectionHarmony` (`Read`) for understand's "tryFirst" in the key shown, the harmony map read once for it and "returns" (its own class to keep these types out of `OpenPiece`'s coupling); the hint «Ритм», `Notation/RhythmLine` (a hand's notes struck together one stroke on a one-line staff per hand, `Clef.Rhythm`, written by `NotationGenerator.Generate`'s `rhythm`), answered by `Facade/TryFirstRhythm` for `tryFirst.rhythm`.
@@ -77,7 +74,7 @@ through the facade; the API references it.
   by `tab-` ids), told by `guitar.positions`.
 - `Projects`: `Project`, a file per part (`Project.Originals`, `.Bookmarks`, `.ResumePoints`, `.Performances`,
   `.Assembly`, `.Check`, `.Settings`, `.Observations`, `.Sources`, `.Linked`, `.Recording`: a recording only, `.Drafts`),
-  records apart (`ProjectSummary`, `SavedMotif`, …); new entity ids from the caller's `IdSource` (`Random` on the iPad, `Numbered` in tests, #317) and a numbered project id re-keyed by `ProjectIds.Rekeyed` (kept in `Project.FormerIds`); the phrase anchors `ph_` (#318: `PhraseAnchor`, `Project.Anchors`, `ProjectAnchors`: an idea and a resume point in phrase focus attached on keeping, carried by the player's boundary edits, `AnchorsFollowed`, told when they no longer match and attached again, `Reattached`; put back by a phrases step's Undo and Redo from the `AnchorState` the open piece keeps per step, `OpenPiece.Phrases`; ids by `IdSource.Hashed`); `OriginalOperations`, `NotesOperations` (`MakeWorking`: the work in
+  records apart (`ProjectSummary`, `SavedMotif`, …); new entity ids from the caller's `IdSource` (`Random` on the iPad, `Numbered` in tests, #317) and a numbered project id re-keyed by `ProjectIds.Rekeyed` (kept in `Project.FormerIds`); the musician's phrases in the file (`File/PhrasesCodec`, version 25) and the phrasing of an earlier file read into them with what it held kept for a way back (`File/Legacy/PhrasesBefore25`, 0043); `OriginalOperations`, `NotesOperations` (`MakeWorking`: the work in
   ticks follows the music by bars, `FollowedWork` over `ReadingMatch`, v1.5 c-11b); originals
   (`PieceOriginals`, also the provenance the data shows), parts, `ProjectSync` (its `Resolve` merges two copies per
   entity by `ProjectMerge` over the file's JSON, with `SourcesMerge` for Notes, corrections, versions and drafts, and records
@@ -133,8 +130,8 @@ through the facade; the API references it.
   check.mark and check.unmark in `ReadingMarkRequest` (with check's "marks");
   `Request` reads a call's JSON; `Answer*` write the answers by hand (NativeAOT), a file per feature (`Answer.cs` the shared
   shapes; `.Piece`, `.Understanding`, `.KeyCircle`, `.Dna` (the form's sections; the map itself is `DnaAnswer`, its own class since v1.15 to keep the map's types out of `Answer`'s coupling), `.Variation`, `.Notation`, `.Playback` (play; the roll in `RollAnswer`), …), a
-  stroke, filter or key signature through `ProjectFile`; phrases: `OpenPiece.Phrases`,
-  `Answer.Phrases` (the marks); the guitar version: `guitar.view` in `OpenPiece.Guitar`, `GuitarAnswer`; the guitar draft: `DraftGuitarRequest`
+  stroke, filter or key signature through `ProjectFile`; the musician's phrases: `OpenPiece.Phrases` (`phrases`, `phrases.edit` with its Undo by `restore`, `phrases.neighbour`),
+  `Answer.Phrases`; the guitar version: `guitar.view` in `OpenPiece.Guitar`, `GuitarAnswer`; the guitar draft: `DraftGuitarRequest`
   (`drafts.newGuitar`, `drafts.guitar`, `drafts.guitarString`); the drafts list of the sources: `DraftsAnswer`; drafts:
   `Draft*Request` (`DraftRecordingRequest`: «Найти на записи», and since v1.5 a new draft's passage, `FindNew`, `WithStretch`; `DraftLengthRequest`; `DraftCarryRequest`), `MusicCoreFacade.Drafts` (v1.2 collage: another piece's `file`, `DraftRequest.AddTo`; assistant:
   `DraftAssistantRequest`), `ShownView`.
@@ -184,8 +181,7 @@ Mac); `check.py` calls a published library. The app's side: `Platform/MusicCore.
 No two namespaces use each other, even round a loop, by `using`, code or `cref` (a comment names a higher one's
 type as text). Bottom up: `Time`, `Events`, `Motifs`, `Pieces`, `Import`, `Playback`, rules (`Analysis`,
 `Notation`…), `Fingers` (layer of `Notation`), `Experiments`, `Assembly` and `Guitar` (which writes through `Notation` and takes `Fingers.CheapestPath`), `Projects`, `Assistant`, `Facade`; kept by `dependencies` (`CORE_LAYERS`), which counts a sub-namespace
-as its parent, missing that `Analysis` and `.Phrasing` use each other (`MotifFact`, `ReadKey`; `MotifAnalyzer`,
-`FormAnalyzer`, `PieceDna`).
+as its parent.
 The root's classes (`Words`, `JsonWrite`) are called by their name, never through `using static`, which the check
 reads as a namespace.
 
@@ -208,7 +204,7 @@ test takes an internal enum by its name (`nameof`, parsed in the test), since xU
 
 - No other project, web, cloud or AI package; no floating point for time.
 - Every note keeps its provenance and confidence; what is inferred says so. Variations are pure: same input and seed,
-  same notes and diff. A phrase edit keeps the player's boundaries as saved and never moves the selection or a bookmark.
+  same notes and diff. A phrase edit never moves the selection or a bookmark; no analysis sets or finds a phrase (0043).
 - A session's state is written only by the session's own methods; its adapter reads the request and writes the answer.
 - A call is a registry entry in its feature's list, never a name compared elsewhere; a new one goes into
   `facade-calls.json` and `docs/facade-contract.md` (written again as above, its history line by hand); a change to the project file or to an answer the app reads is Andrei's

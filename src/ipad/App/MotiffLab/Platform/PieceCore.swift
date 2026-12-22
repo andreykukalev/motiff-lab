@@ -64,7 +64,7 @@ struct PieceCore: Sendable {
         await typed("roll", request)
     }
 
-    /// `ideas`: the ideas kept with the project, each with the phrase anchor it is attached to (#318).
+    /// `ideas`: the ideas kept with the project.
     func ideas(isolation: isolated (any Actor)? = #isolation) async -> Answer<IdeasAnswer> {
         await typed("ideas", nil)
     }

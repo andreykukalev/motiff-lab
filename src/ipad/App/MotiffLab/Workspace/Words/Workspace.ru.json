@@ -1,6 +1,5 @@
 {
-  "phrases.markLabel": "Фраза {0}, с такта {1}, доля {2}, начинается {3}",
-  "phrases.motifLabel": "Мотив {0} фразы {1}, {2}",
+  "phrases.markLabel": "Фраза {0}, с такта {1}, доля {2}",
   "phrases.sectionLabel": "Раздел {0}, {1}",
   "phrases.dragCaption": "такт {0} · доля {1}",
   "selection.handleStart": "Начало выделения: перетащите к тактовой черте или сдвиньте на такт стрелками",

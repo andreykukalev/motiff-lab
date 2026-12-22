@@ -56,11 +56,11 @@ final class CloudSyncTests: XCTestCase {
         return file
     }
 
-    /// The file as a later build writes it (version 25, readable from 18, with a field this build does not know): kept
-    /// here read-only (project file 18; this build writes 24).
+    /// The file as a later build writes it (version 26, readable from 25, with a field this build does not know): kept
+    /// here read-only (project file 18; this build writes 25).
     func laterBuild(_ file: String) throws -> String {
         try edited(file) { object in
-            object["version"] = 25
+            object["version"] = 26
             object["future"] = 1
         }
     }
@@ -382,7 +382,7 @@ final class CloudSyncTests: XCTestCase {
             "workspace.observations": .ideas, "workspace.variations": .motifs, "workspace.drafts": .drafts,
             "workspace.resumePoints": .resumePoints, "workspace.bookmarks.items": .bookmarks,
             "originals.marks.bookmarks": .bookmarks, "originals.marks.ink": .marks, "originals.marks": .marks,
-            "workspace.marks.fingering": .marks, "notes.marks": .marks, "workspace.phrases.anchors": .phrases,
+            "workspace.marks.fingering": .marks, "notes.marks": .marks, "workspace.phrases.ends": .phrases,
             "notes": .notes, "notes.edits": .notes, "notes.scan.marks": .notes, "notes.name": .notes,
             "workspace.metadata": .details, "workspace.settings": .details, "workspace.future": .other,
             "originals.future": .other,

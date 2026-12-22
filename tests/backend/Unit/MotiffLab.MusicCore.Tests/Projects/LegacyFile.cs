@@ -54,6 +54,12 @@ internal static class LegacyFile
             Copy(work, flat, name);
         }
 
+        if (JsonNode.DeepEquals(flat["phrases"], JsonNode.Parse(GoldenFiles.NoPhrases)))
+        {
+            // Version 25 took the found phrases away (decision record 0043); the earlier versions wrote the changes to them.
+            flat["phrases"] = JsonNode.Parse(GoldenFiles.NoPhraseEdits);
+        }
+
         flat["check"] = base_?["check"]?.DeepClone();
         flat["performances"] = new JsonArray([.. notes.Where(entry => entry != base_).Select(Performance)]);
         Copy(work, flat, "assembly");

@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Time;
@@ -43,11 +42,11 @@ internal static partial class MotifAnalyzer
     /// </summary>
     private sealed record OverMeasure(int Melody, int Struck, int Held, IReadOnlyList<(Note Note, Note[] Doubled)> Shared);
 
-    /// <summary>The phrase boundaries after the motif's first onset up to its last, the one at its first onset, and whether any cited is a reading of the notes.</summary>
-    private sealed record PhraseMeasure(PhraseBoundary[] Inside, PhraseBoundary? AtStart, bool Inferred);
+    /// <summary>The boundaries of the musician's phrases after the motif's first onset up to its last, and whether a phrase starts at its first onset.</summary>
+    private sealed record PhraseMeasure(Tick[] Inside, bool AtStart);
 
     /// <summary>The melody facts in display order, each measured and then written.</summary>
-    private static List<MotifFact> MelodyFacts(Note[] chosen, LineMeasure line, KeyReading key, MeterMap meter, IEnumerable<PhraseBoundary>? phrases, Words w)
+    private static List<MotifFact> MelodyFacts(Note[] chosen, LineMeasure line, KeyReading key, MeterMap meter, IReadOnlyList<PhraseSpan>? phrases, Words w)
     {
         var facts = new List<MotifFact> { LineFact(line, key.Key, w) };
         if (line.Intervals.Length > 0)
@@ -69,7 +68,7 @@ internal static partial class MotifAnalyzer
             facts.Add(SoundingWithFact(MeasureOver(line.Texture), key.Key, w));
         }
 
-        if (phrases is not null)
+        if (phrases is { Count: > 0 })
         {
             facts.Add(PhraseFact(MeasurePhrases(chosen, phrases), chosen, meter, w));
         }
@@ -198,14 +197,11 @@ internal static partial class MotifAnalyzer
         return new OverMeasure(texture.Melody.Count, struck, held, shared);
     }
 
-    private static PhraseMeasure MeasurePhrases(Note[] notes, IEnumerable<PhraseBoundary> phrases)
+    private static PhraseMeasure MeasurePhrases(Note[] notes, IReadOnlyList<PhraseSpan> phrases)
     {
         Tick first = notes[0].Span.Onset;
         Tick last = notes.Max(note => note.Span.Onset);
-        PhraseBoundary[] all = [.. phrases.OrderBy(boundary => boundary.At)];
-        PhraseBoundary[] inside = [.. all.Where(boundary => boundary.At > first && boundary.At <= last)];
-        PhraseBoundary? atStart = all.FirstOrDefault(boundary => boundary.At == first);
-        PhraseBoundary[] cited = atStart is null ? inside : [atStart, .. inside];
-        return new PhraseMeasure(inside, atStart, cited.Any(boundary => boundary.Attribution.Provenance is Provenance.Inferred or Provenance.Detected));
+        Tick[] boundaries = [.. phrases.Select(phrase => phrase.Span.Onset), phrases[^1].Span.End];
+        return new PhraseMeasure([.. boundaries.Where(at => at > first && at <= last)], phrases.Any(phrase => phrase.Span.Onset == first));
     }
 }

@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Performance;
@@ -37,8 +36,7 @@ public class FollowedWorkTests
     {
         Project project = Bookmarked(Piece("E4 F4 G4 A4 | B4 C5 D5 E5", "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5"), Bars(2, 2)) with
         {
-            Phrases = PhraseEdits.None.Adding([new Tick(Bar + 480)]).Removing([new Tick(Bar)]),
-            ShortPhrases = PhraseEdits.None.Adding([new Tick(960)]),
+            Phrases = OwnPhrases.Of([new Tick(Bar + 480), new Tick(2 * Bar)], [new Tick(960)], [new PhraseName(new Tick(Bar + 480), "Ответ")], [], new Tick(Bar + 480)),
             ResumePoints = [ResumePoint.Start("r_0001", s_now).Touch(new SavedPassage(Bars(2, 2), SelectionFilter.All), s_now)],
             Observations = [Observation.Create("o_0001", new SavedPassage(Bars(1, 1), SelectionFilter.All), null, "Idea", "Lighter here", s_now)],
         };
@@ -46,8 +44,7 @@ public class FollowedWorkTests
         Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
 
         Assert.Equal(Bars(3, 3), Assert.Single(swapped.Bookmarks).Span);
-        Assert.Equal(PhraseEdits.None.Adding([new Tick(2 * Bar + 480)]).Removing([new Tick(2 * Bar)]), swapped.Phrases);
-        Assert.Equal([new Tick(Bar + 960)], swapped.ShortPhrases.Added);
+        Assert.Equal(OwnPhrases.Of([new Tick(2 * Bar + 480), new Tick(3 * Bar)], [new Tick(Bar + 960)], [new PhraseName(new Tick(2 * Bar + 480), "Ответ")], [], new Tick(2 * Bar + 480)), swapped.Phrases);
         ResumePoint point = Assert.Single(swapped.ResumePoints);
         Assert.Equal((new Tick(2 * Bar), Bars(3, 3)), (point.At, point.Passage!.Span));
         Assert.Equal(Bars(2, 2), Assert.Single(swapped.Observations).Phrase.Span);
@@ -57,7 +54,7 @@ public class FollowedWorkTests
 
         Project back = swapped.MakeWorking("n_1", out _);
         Assert.Equal(project.Bookmarks, back.Bookmarks);
-        Assert.Equal((project.Phrases, project.ShortPhrases), (back.Phrases, back.ShortPhrases));
+        Assert.Equal(project.Phrases, back.Phrases);
         Assert.Equal(project.ResumePoints, back.ResumePoints);
     }
 
@@ -84,44 +81,6 @@ public class FollowedWorkTests
         Assert.Equal([Bars(1, 1), Bars(2, 2)], places.Select(static each => each.Span));
         Assert.Equal([PathDoor.Listen, PathDoor.Understand], places[1].Doors);
         Assert.Equal(PathDoor.Understand, places[1].Last);
-    }
-
-    [Fact]
-    public void A_phrase_anchor_moves_with_its_bars_and_keeps_its_id_when_nothing_else_would_follow()
-    {
-        PhraseAnchor anchor = PhraseAnchor.Mint(Bars(2, 2), []);
-        Project project = Piece("E4 F4 G4 A4 | B4 C5 D5 E5", "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5") with
-        {
-            MintedAnchors = [anchor],
-            ResumePoints = [ResumePoint.Start("r_0001", s_now) with { Anchor = anchor.Id }],
-        };
-
-        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
-
-        Assert.NotNull(followed);
-        Assert.Equal([anchor with { Span = Bars(3, 3) }], swapped.Anchors);
-        Assert.Equal([anchor], swapped.MakeWorking("n_1", out _).Anchors);
-    }
-
-    [Fact]
-    public void Two_phrase_anchors_placed_on_one_span_become_one_the_smaller_id_with_what_was_on_both()
-    {
-        PhraseAnchor second = PhraseAnchor.Mint(Bars(2, 2), []), third = PhraseAnchor.Mint(Bars(3, 3), []);
-        string smaller = string.CompareOrdinal(second.Id, third.Id) < 0 ? second.Id : third.Id;
-        Project project = Piece("E4 F4 G4 A4 | B4 C5 D5 E5 | F5 G5 A5 B5", "E4 F4 G4 A4 | F5 G5 A5 B5") with
-        {
-            MintedAnchors = [second, third],
-            Observations =
-            [
-                Observation.Create("o_0001", new SavedPassage(Bars(2, 2), SelectionFilter.All), null, "Idea", "Here", s_now) with { Anchor = second.Id },
-                Observation.Create("o_0002", new SavedPassage(Bars(3, 3), SelectionFilter.All), null, "Idea", "There", s_now) with { Anchor = third.Id },
-            ],
-        };
-
-        Project swapped = project.MakeWorking("n_2", out _);
-
-        Assert.Equal([new PhraseAnchor(smaller, Bars(2, 2))], swapped.Anchors);
-        Assert.All(swapped.Observations, observation => Assert.Equal(smaller, observation.Anchor));
     }
 
     [Fact]

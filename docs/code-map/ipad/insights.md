@@ -94,14 +94,13 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `ScorePageLayout` (the rings); `Understanding` by `FacadeTests` and `PencilTests`.
   - `InsightsController.swift`: the stream's state and rules (below), its music-core calls (`understand`, `circle`,
     `try` then `playback` of `inPlace`, `idea.keep`, `variation.clear`, `ideas`), and the callbacks `ScoreWorkspace.wire()`
-    hands in (`placeChosen`, `variationReady`, `variationLeft`, `scaleReady`, `scaleStop`; `ideaKept`: phrases read again).
+    hands in (`placeChosen`, `variationReady`, `variationLeft`, `scaleReady`, `scaleStop`).
     Since v1.9 и-3 the guitar version's facts (`guitar`, `showGuitar`, told by the workspace from `GuitarViewModel`):
     the «Гитара» lens (`Fact.guitarLens`, `Fact(placed:lens:)`), offered by `lenses`, listed by `guitarShown`; since
     v1.10 a fingering suggestion's facts the same way (`fingering`, `showFingering`, `Fact.fingeringLens`,
     `fingeringShown`, the stream's «Как подобрана аппликатура», `placedGroup`); under its
     facts the trials (v1.9 и-4), a view the workspace hands in (`InsightsStream.trials`, `Workspace/GuitarTrials.swift`).
-  - `InsightsStream.swift`: the stream («Границы фраз изменились» with «Привязать заново» while anchors match no phrase,
-    the ideas on the selection's phrases, the chips in a row that scrolls to the sheet's edges, the chosen one in view,
+  - `InsightsStream.swift`: the stream (the ideas on the selection, the chips in a row that scrolls to the sheet's edges, the chosen one in view,
     `filterRow`, E-insights-9; a step's refusal, Main, «Как сделана гитарная версия», Details by lens; the sheet hands
     in its `margins`); `FactRow.swift`: a
     fact's row with `TryRow` and `TrialRow`; `KeyCircleCard.swift`: the circle in a row.
@@ -142,10 +141,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 
 `InsightsController`: what music-core understood and for which selection, the guitar version's facts (E-guitar-21), the lens filtered to (`filter`), the lenses
 opened under Details (`fold`), Evidence, the fact or place chosen, the open Try rows, the trial and the way being made,
-the circle and its row, the ideas kept (`ideas`: read by `load`, each Keep, and `loadIdeas` on the workspace's
-`phraseAnchorsChanged`, sheet open or not; none on a view only shown, `keepsIdeas`), and whether the scale sounds (`hearingAloneChanged`, the player's, which the workspace follows).
+the circle and its row, the ideas kept (`ideas`: read by `load` and each Keep; none on a view only shown, `keepsIdeas`), and whether the scale sounds (`hearingAloneChanged`, the player's, which the workspace follows).
 Each is written only by its methods; the views read the rules (`mainShown`, `detailsShown`, `opens`,
-`trialFilteredOut`, `shows`, `opensCircle`, `ideasShown`: an idea on the phrase of its anchor, else by its bars, E-insights-6). Rules not to break: a variation belongs to the passage it was tried on
+`trialFilteredOut`, `shows`, `opensCircle`; an idea lies by its own bars, the phrase anchors are gone, 0043). Rules not to break: a variation belongs to the passage it was tried on
 (`load` and `leave` count a `generation`; a way still being made when it moves on is left, sheet open or not,
 E-insights-2); one Try (`starting`) and one Keep (`keeping`, E-insights-3) at a time; a step's refusal shows over the
 facts until the next step (E-insights-1); another selection drops the facts shown before it is read (E-insights-8);
@@ -159,7 +157,7 @@ recorded yet.
 UX baseline: `INS-01`, `PHR-08`; the protected harness reads `workspace.insights.chosen` and calls
 `factChosen(InsightsController.Choice?)` (`tests/ipad/Baseline/WorkspaceSession.swift`), so both names stay. Quality
 ratchet: `InsightsController.swift`'s two Playback edges (the piece with the variation in place for the player); none for
-size since i-12 nor Piece DNA's since d-1. Tests: `InsightsControllerTests` (the stream's rules, E-insights-1 to 3 and 8), `PhraseAnchorsTests` (i-18),
+size since i-12 nor Piece DNA's since d-1. Tests: `InsightsControllerTests` (the stream's rules, E-insights-1 to 3 and 8),
 `FacadeTests.testInsightsListMusicCoresFactsByLens`,
 `FacadeTests.testPieceDnaReadsTheFormKeyHarmonyDensityAndTheIdeasFound` (`DnaMap`), `DnaPlayingTests`,
 `DnaBookmarksTests`, `DnaPlayheadTests` (`fraction`, `tick(at:)`), `GuitarInsightsTests` (the «Гитара» group),

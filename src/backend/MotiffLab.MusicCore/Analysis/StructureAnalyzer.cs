@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Time;
@@ -14,20 +13,9 @@ public sealed record Recurrence(TickSpan Span, int FirstBar, int LastBar, int Tr
     public bool IsExact => Transposition == 0;
 }
 
-/// <summary>A phrase: from one boundary, or the first note, to the next boundary, or the end of the last note.</summary>
-/// <param name="Start">The boundary the phrase starts at, with what it rests on; null for the first phrase, which starts with the first note.</param>
-public sealed record PhraseSpan(TickSpan Span, int FirstBar, int LastBar, PhraseBoundary? Start)
-{
-    /// <summary>Bars the phrase touches, counting a bar it starts or ends inside.</summary>
-    public int BarCount => LastBar - FirstBar + 1;
-
-    /// <summary>Who or what placed the boundary the phrase starts at; null for the first phrase.</summary>
-    public Attribution? StartAttribution => Start?.Attribution;
-}
-
 /// <summary>Where the motif recurs, how the piece is phrased, and which bars bring new material.</summary>
 /// <param name="Recurrences">In time order; the motif itself is not listed.</param>
-/// <param name="Phrases">In time order, covering the notes the motif was picked from.</param>
+/// <param name="Phrases">The musician's phrases, in time order; empty while they have set none.</param>
 /// <param name="NewMaterialBars">Bars with notes that do not repeat an earlier bar, exactly or transposed.</param>
 /// <param name="Facts">The facts, all in the structure lens: recurrences, phrases, new material.</param>
 public sealed record StructureAnalysis(
@@ -38,7 +26,7 @@ public sealed record StructureAnalysis(
 
 /// <summary>
 /// Repetition and phrasing around a motif (S1-A4): where the motif recurs in the piece, exactly or
-/// transposed; the phrase spans and their lengths; and which bars are new material. No AI: every
+/// transposed; the musician's phrases and their lengths; and which bars are new material. No AI: every
 /// fact is measured from the notes and the phrase boundaries.
 /// </summary>
 /// <remarks>
@@ -64,12 +52,9 @@ internal static partial class StructureAnalyzer
     public const int MinNotesForRecurrence = 3;
 
     /// <param name="notes">The notes of the piece.</param>
-    /// <param name="phrases">
-    /// The phrase boundaries of the notes that pass the selection's filter, from
-    /// <see cref="PhraseBoundaryFinder"/>, including any the player set.
-    /// </param>
+    /// <param name="phrases">The musician's phrases (<see cref="PhraseSpan.Of"/>); with none, the phrase fact is left out, for none are found.</param>
     /// <param name="words">The language of the facts' text, bases and place labels; English by default.</param>
-    public static StructureAnalysis Analyze(IEnumerable<Note> notes, MeterMap meter, MotifSelection selection, IEnumerable<PhraseBoundary> phrases, Words words = default)
+    public static StructureAnalysis Analyze(IEnumerable<Note> notes, MeterMap meter, MotifSelection selection, IReadOnlyList<PhraseSpan> phrases, Words words = default)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
@@ -88,19 +73,18 @@ internal static partial class StructureAnalyzer
         Note[] scopeLine = Line(scope);
         Note[] motifLine = Line(motif);
         IReadOnlyList<Recurrence> recurrences = motifLine.Length < MinNotesForRecurrence ? [] : FindRecurrences(scopeLine, motifLine, meter);
-        IReadOnlyList<PhraseSpan> spans = PhraseSpans(scope, phrases, meter);
         IReadOnlyList<int> newBars = NewMaterial(scopeLine, meter);
         var measures = new Measures(
             recurrences,
             motifLine.Length,
             motifLine[0].Span.Onset,
-            spans,
+            phrases,
             newBars,
             scopeLine.Select(note => meter.BarAt(note.Span.Onset).Number).Distinct().Count(),
             NewMaterialRuns(newBars, scopeLine, meter),
             scope.GroupBy(note => note.Span.Onset).Any(group => group.Count() > 1),
             selection.HandInferred);
-        return new StructureAnalysis(recurrences, spans, newBars, Facts(measures, words));
+        return new StructureAnalysis(recurrences, phrases, newBars, Facts(measures, words));
     }
 
     /// <summary>
@@ -165,38 +149,6 @@ internal static partial class StructureAnalyzer
         }
 
         return found;
-    }
-
-    private static List<PhraseSpan> PhraseSpans(Note[] scope, IEnumerable<PhraseBoundary> phrases, MeterMap meter)
-    {
-        if (scope.Length == 0)
-        {
-            return [];
-        }
-
-        Tick first = scope.Min(note => note.Span.Onset);
-        Tick end = scope.Max(note => note.Span.End);
-        PhraseBoundary[] boundaries = [.. phrases
-            .Where(boundary => boundary.At > first && boundary.At < end)
-            .GroupBy(boundary => boundary.At)
-            .Select(group => group.First())
-            .OrderBy(boundary => boundary.At)];
-
-        var spans = new List<PhraseSpan>();
-        Tick start = first;
-        PhraseBoundary? startBoundary = null;
-        foreach (PhraseBoundary? boundary in boundaries.Append<PhraseBoundary?>(null))
-        {
-            Tick stop = boundary?.At ?? end;
-            spans.Add(new PhraseSpan(TickSpan.FromBounds(start, stop), meter.BarAt(start).Number, meter.BarAt(new Tick(stop.Value - 1)).Number, startBoundary));
-            if (boundary is not null)
-            {
-                start = boundary.At;
-                startBoundary = boundary;
-            }
-        }
-
-        return spans;
     }
 
     private static List<int> NewMaterial(Note[] line, MeterMap meter)

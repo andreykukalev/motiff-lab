@@ -1,6 +1,6 @@
 # Golden project files
 
-What today's reader and writer (`src/backend/MotiffLab.MusicCore/Projects/ProjectFile.cs` and `Projects/File/`, project file version 24) do with
+What today's reader and writer (`src/backend/MotiffLab.MusicCore/Projects/ProjectFile.cs` and `Projects/File/`, project file version 25) do with
 files of earlier, current and later versions (task #293; basis rules S6 and S7 and pre-build checks 1 and 2 of the
 project-continuity council, 2026-11-08), with the tolerant reader for enum values (#313). The tests are
 `ProjectFileGoldenTests.cs` and `AnalysisParityTests.cs` in this folder.
@@ -45,9 +45,12 @@ project-continuity council, 2026-11-08), with the tolerant reader for enum value
 | `v23-worked.motiff.json`, `v23-edits-meters`, `v23-photos-parts`, `v23-linked-pdf`, `v23-folder-notes`, `v23-originals`, `v23-originals-online`, `v23-pdf-online`, `v23-sources`, `v23-variants`, `v23-recording`, `v23-drafts`, `v23-rekeyed`, `v23-anchors`, `v23-frame`, `v23-guitar` (`.motiff.json`) | 23 | What versions 1.18 and 1.19 made of the `v22-` file of the same name (and of the earlier ones, where there are): the version raised to 23 and nothing else; none of them has a recording's segments or sound (see `v24-recording-work`). Inputs since version 24. |
 | `v23-path.motiff.json` | 23 | Written by version 1.18 (`Projects/PathFormatTests.cs`, decision record 0040 as amended for «Сам»): `v22-path.motiff.json` with version 23 and the door «Сам» (`tryFirst`) passed last on its first 7/8 bars. It fixes the encoding byte for byte; an input since version 24. See "Version 1.17 reads version 1.18's files". |
 | `v24-future.motiff.json` | 24 | Made while version 23 was today's: `v23-worked.motiff.json` with version 24, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that. Now that version 24 is today's, it opens to be saved, every unknown kept and written back whole. |
-| `v24-worked.motiff.json`, `v24-edits-meters`, `v24-photos-parts`, `v24-linked-pdf`, `v24-folder-notes`, `v24-originals`, `v24-originals-online`, `v24-pdf-online`, `v24-sources`, `v24-variants`, `v24-recording`, `v24-drafts`, `v24-rekeyed`, `v24-anchors`, `v24-frame`, `v24-guitar`, `v24-path` (`.motiff.json`) | 24 | What today's writer makes of the `v23-` file of the same name (and of the earlier ones, where there are): the version raised to 24 and nothing else. |
+| `v24-worked.motiff.json` (was: what the writer of version 24 made), `v24-edits-meters`, `v24-photos-parts`, `v24-linked-pdf`, `v24-folder-notes`, `v24-originals`, `v24-originals-online`, `v24-pdf-online`, `v24-sources`, `v24-variants`, `v24-recording`, `v24-drafts`, `v24-rekeyed`, `v24-anchors`, `v24-frame`, `v24-guitar`, `v24-path` (`.motiff.json`) | 24 | What the writer of version 24 made of the `v23-` file of the same name: the version raised to 24 and nothing else. Inputs since version 25. |
 | `v24-recording-work.motiff.json` | 24 | Written by version 2.0 (`Projects/RecordingWorkFormatTests.cs`, decision record 0042): a piece that is only its recordings, the first with two saved segments, a mark at a point and a changed sound (`segments`, `sound`, the last fields of its entry in `originals`), a second whose length is not known, with a mark far into it and a fine tuning, and a third removed, its segment and sound on its tombstone after `removed`. It fixes the encoding byte for byte. See "Version 1.19 reads version 2.0's files". |
-| `v25-future.motiff.json` | 25 | Today's future file: `v24-worked.motiff.json` with version 25, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that; it opens read-only and is written back whole. |
+| `v25-future.motiff.json` | 25 | Made while version 24 was today's: `v24-worked.motiff.json` with version 25, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that. It pictured a version 25 that kept the phrases of version 24; version 25 replaced them with the musician's own (decision record 0043), so it has today's version in a shape no build wrote and is refused as damaged. |
+| `v25-worked.motiff.json`, `v25-edits-meters`, `v25-photos-parts`, `v25-linked-pdf`, `v25-folder-notes`, `v25-originals`, `v25-originals-online`, `v25-pdf-online`, `v25-sources`, `v25-variants`, `v25-recording`, `v25-recording-work`, `v25-drafts`, `v25-rekeyed`, `v25-anchors`, `v25-frame`, `v25-guitar`, `v25-path` (`.motiff.json`) | 25 | What today's writer makes of the `v24-` file of the same name: version 25, `minReader` 25, and the phrases read as the musician's own (0043): the boundaries they set become `phrases.ends`, the found ones and the anchors are gone, and what the file held is kept in `phrases.before25` where it held an edit or an anchor (`v25-anchors`). |
+| `v25-phrases.motiff.json` | 25 | Written by version 2.0 (`Projects/OwnPhrasesFormatTests.cs`, decision record 0043): a piece with the musician's phrases, a divided phrase, names of a phrase and a part and the place stopped at. It fixes the encoding byte for byte. |
+| `v26-future.motiff.json` | 26 | Today's future file: `v25-worked.motiff.json` with version 26, `minReader` 25 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that; it opens read-only and is written back whole. |
 | `v1-worked.playlists.json` | playlists 1 | Not a project file: the playlists file of version 1.7 ([docs/playlists-file.md](../../../../../docs/playlists-file.md)), as today's writer makes three playlists, two with pieces and one empty (`Projects/Playlists/PlaylistsFileTests.cs`). |
 | `v2-future.playlists.json` | playlists 2 | The same with version 2 (`minReader` 1) and unknown fields at the top and in a playlist. A test checks that it is exactly that; it opens read-only and is written back whole. |
 
@@ -80,14 +83,14 @@ kinds of piece; the Einaudi file holds a transcription.
 
 ## What the tests record
 
-- **Version 12**: both files read, open (the motif still matches its notes) and are written as version 24; laid out at
+- **Version 12**: both files read, open (the motif still matches its notes) and are written as version 25; laid out at
   the top level again, only the version, an empty `performances` and the originals' descriptions differ.
-- **Version 15**: the file reads and is written as `v24-worked.motiff.json`, which laid out at the top level again is
-  the version 15 file. **Versions 16 to 23**: `v16-worked.motiff.json` to `v23-worked.motiff.json` read and are written as the version 24
-  file, with only the version, `minReader` and the phrase level changed, and no path. **Version 24**: that file reads, opens (3 motifs, 11
+- **Version 15**: the file reads and is written as `v25-worked.motiff.json`, which laid out at the top level again is
+  the version 15 file. **Versions 16 to 23**: `v16-worked.motiff.json` to `v24-worked.motiff.json` read and are written as the version 25
+  file, with only the version, `minReader`, the phrase level and the phrases changed (the musician's own, 0043), and no path. **Version 25**: that file reads, opens (3 motifs, 11
   variations) and is written back unchanged.
-- **The future file opens read-only** (#315, flipping council fact V3): `v25-future.motiff.json` keeps every unknown field,
-  setting and operation, is written back whole and is never saved. A file whose `minReader` is above 24, or of version 25
+- **The future file opens read-only** (#315, flipping council fact V3): `v26-future.motiff.json` keeps every unknown field,
+  setting and operation, is written back whole and is never saved. A file whose `minReader` is above 25, or of version 26
   without one, is refused before any field is read: "This project was saved by a newer version of Motiff Lab."
 - **One unknown enum value** in a version 16 to 24 file (#313, flipping council fact V3): for 21 of the 24 enum types the file
   opens, the entity holding the value is kept as unknown and the file is written back unchanged. For PerformanceSource,
@@ -100,7 +103,7 @@ kinds of piece; the Einaudi file holds a transcription.
 - **An unknown field** in a version 17 file is kept at the top level, in the workspace, in a Notes, an original and a
   provenance, and written back; one inside a known entity (a motif) is still lost (0026 S6). One in a version 15 file
   is lost, as before.
-- **Phrases, sentences, form and Piece DNA**: the facade's answers for the old design kit's piece (`tests/contracts/elise.musicxml`)
+- **The musician's phrases, form and Piece DNA** (two boundaries set first, as nothing finds phrases, 0043): the facade's answers for the old design kit's piece (`tests/contracts/elise.musicxml`)
   and the example piece of both apps (`src/shared/Playback/FurElise.musicxml`), in English and Russian, equal
   the golden in `tests/ipad/MotiffLabTests/Golden`. The iPad tests (`AnalysisParityTests.swift`) assert the same golden
   from music-core built with NativeAOT.
@@ -190,8 +193,8 @@ cannot lose them: the minimum reader is not raised.
 ## Changing a golden
 
 The input files (`v12-*.motiff.json` without `.written`, every `v15-*.motiff.json` and `v16-*.motiff.json`,
-every `v17-*.motiff.json`, `v18-*.motiff.json` and `v19-*.motiff.json`, every `v20-*.motiff.json` and `v21-*.motiff.json`, every `v22-*.motiff.json` and `v23-*.motiff.json`, `v24-future.motiff.json`, `v25-future.motiff.json`) are never rewritten: they are what the builds of their time wrote, or the future as it was
+every `v17-*.motiff.json`, `v18-*.motiff.json` and `v19-*.motiff.json`, every `v20-*.motiff.json` and `v21-*.motiff.json`, every `v22-*.motiff.json`, `v23-*.motiff.json` and `v24-*.motiff.json`, `v25-future.motiff.json`, `v26-future.motiff.json`) are never rewritten: they are what the builds of their time wrote, or the future as it was
 pictured then. When the format changes on purpose, run the tests with `MOTIFF_UPDATE_SNAPSHOTS=1` to write the
-`*.written.motiff.json` files, the `v24-*` goldens and the analysis goldens again, and review the difference; when the
-writer moves past version 24, the `v24-` files become inputs and the writer's answers get files of their own, as the
-`v23-` files did when it moved to version 24.
+`*.written.motiff.json` files, the `v25-*` goldens and the analysis goldens again, and review the difference; when the
+writer moves past version 25, the `v25-` files become inputs and the writer's answers get files of their own, as the
+`v24-` files did when it moved to version 25.

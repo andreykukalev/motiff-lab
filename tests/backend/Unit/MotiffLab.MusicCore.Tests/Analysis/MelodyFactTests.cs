@@ -1,5 +1,4 @@
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import.MusicXml;
 using MotiffLab.MusicCore.Motifs;
@@ -44,7 +43,7 @@ public class MelodyFactTests
     private static Note[] OdeToJoy() =>
         [.. new[] { 64, 64, 65, 67, 67, 65, 64, 62 }.Select((pitch, i) => Note($"o{i + 1}", pitch, i * Quarter, Quarter))];
 
-    private static MotifAnalysis Analyze(Note[] notes, MeterMap meter, long from, long to, KeySignature? signature, IEnumerable<PhraseBoundary>? phrases = null) =>
+    private static MotifAnalysis Analyze(Note[] notes, MeterMap meter, long from, long to, KeySignature? signature, IReadOnlyList<PhraseSpan>? phrases = null) =>
         MotifAnalyzer.Analyze(notes, meter, MotifSelector.Select(notes, meter, TickSpan.FromBounds(new Tick(from), new Tick(to)), SelectionFilter.All), signature, phrases: phrases);
 
     private static MotifFact Fact(MotifAnalysis analysis, string id) => Assert.Single(analysis.Facts, fact => fact.Id == id);
@@ -120,71 +119,57 @@ public class MelodyFactTests
         Assert.EndsWith("The most common interval is a perfect 5th: 15 of 15 intervals.", text);
     }
 
+    /// <summary>Decision record 0043: the boundaries are those of the musician's phrases, told as they are.</summary>
     [Fact]
-    public void Phrase_boundaries_inside_the_motif_are_listed_with_their_evidence()
+    public void The_boundaries_of_the_musicians_phrases_inside_the_motif_are_listed()
     {
         Note[] notes = [.. Enumerable.Range(0, 8).Select(i => Note($"p{i}", 60 + i, i * Quarter, Quarter))];
-        PhraseBoundary[] found =
-        [
-            new(new Tick(2 * Quarter), [PhraseEvidence.Slur], Attribution.Imported),
-            new(new Tick(4 * Quarter), [PhraseEvidence.Rest], Attribution.Inferred(PhraseBoundaryFinder.RestConfidence)),
-        ];
+        IReadOnlyList<PhraseSpan> phrases = Phrased.Spans(MeterMap.Default, 2 * Quarter, 4 * Quarter, 8 * Quarter);
 
-        MotifFact firstBar = Fact(Analyze(notes, MeterMap.Default, 0, 4 * Quarter, s_cMajor, found), "melody.phrases");
-        MotifFact twoBars = Fact(Analyze(notes, MeterMap.Default, 0, 8 * Quarter, s_cMajor, found), "melody.phrases");
-        MotifFact fromTheSlur = Fact(Analyze(notes, MeterMap.Default, 2 * Quarter, 4 * Quarter, s_cMajor, found), "melody.phrases");
+        MotifFact secondBar = Fact(Analyze(notes, MeterMap.Default, 5 * Quarter, 8 * Quarter, s_cMajor, phrases), "melody.phrases");
+        MotifFact twoBars = Fact(Analyze(notes, MeterMap.Default, Quarter, 8 * Quarter, s_cMajor, phrases), "melody.phrases");
+        MotifFact fromAPhrase = Fact(Analyze(notes, MeterMap.Default, 2 * Quarter, 4 * Quarter, s_cMajor, phrases), "melody.phrases");
+        MotifFact russian = Fact(
+            MotifAnalyzer.Analyze(notes, MeterMap.Default, MotifSelector.Select(notes, MeterMap.Default, TickSpan.FromBounds(new Tick(2 * Quarter), new Tick(6 * Quarter)), SelectionFilter.All), s_cMajor, phrases: phrases, words: Words.Russian),
+            "melody.phrases");
 
-        Assert.Equal("1 phrase boundary inside the motif: at bar 1 beat 3, from a slur.", firstBar.Text);
-        Assert.Equal(FactCertainty.Detected, firstBar.Certainty);
-        Assert.Equal("2 phrase boundaries inside the motif: at bar 1 beat 3, from a slur; at bar 2 beat 1, from a rest of a beat or more.", twoBars.Text);
-        Assert.Equal(FactCertainty.Inferred, twoBars.Certainty);
-        Assert.Equal("No phrase boundary falls inside the motif. It starts where a phrase starts (from a slur).", fromTheSlur.Text);
+        Assert.Equal("No phrase boundary falls inside the motif.", secondBar.Text);
+        Assert.Null(secondBar.Brief);
+        Assert.Equal("2 phrase boundaries inside the motif: at bar 1 beat 3; at bar 2 beat 1.", twoBars.Text);
+        Assert.Equal("2 phrase boundaries inside the motif.", twoBars.Brief);
+        Assert.Equal(FactCertainty.Detected, twoBars.Certainty);
+        Assert.Equal("The boundaries are those of the phrases the player set; none is found from the notes.", twoBars.Basis);
+        Assert.Equal("No phrase boundary falls inside the motif. It starts where a phrase starts.", fromAPhrase.Text);
         Assert.Equal(["phrase boundary, bar 1 beat 3: p2", "phrase boundary, bar 2 beat 1: p4"], Places(twoBars));
-        Assert.Equal(["phrase start: p2"], Places(fromTheSlur));
+        Assert.Equal(["phrase start: p2"], Places(fromAPhrase));
+        Assert.Equal("1 граница фразы внутри мотива: такт 2 доля 1. Мотив начинается там же, где фраза.", russian.Text);
     }
 
     [Fact]
-    public void Boundaries_the_player_set_are_certain_and_say_so()
+    public void The_end_of_the_last_phrase_is_a_boundary_inside_a_motif_that_runs_past_it()
     {
         Note[] notes = [.. Enumerable.Range(0, 8).Select(i => Note($"p{i}", 60 + i, i * Quarter, Quarter))];
-        PhraseBoundary[] found = [new(new Tick(4 * Quarter), [PhraseEvidence.Rest], Attribution.Inferred(PhraseBoundaryFinder.RestConfidence))];
 
-        IReadOnlyList<PhraseBoundary> phrases = PhraseBoundaryFinder.WithPlayerBoundaries(found, new PhraseEdits([new Tick(4 * Quarter), new Tick(6 * Quarter)], []), static _ => true);
-        MotifFact fact = Fact(Analyze(notes, MeterMap.Default, 0, 8 * Quarter, s_cMajor, phrases), "melody.phrases");
+        MotifFact fact = Fact(Analyze(notes, MeterMap.Default, 0, 8 * Quarter, s_cMajor, Phrased.Spans(MeterMap.Default, 4 * Quarter)), "melody.phrases");
 
-        Assert.Equal(
-            "2 phrase boundaries inside the motif: at bar 2 beat 1, from a rest of a beat or more, confirmed by the player; at bar 2 beat 3, set by the player.",
-            fact.Text);
-        Assert.Equal(FactCertainty.Detected, fact.Certainty);
+        Assert.Equal("1 phrase boundary inside the motif: at bar 2 beat 1. It starts where a phrase starts.", fact.Text);
     }
 
+    /// <summary>Rule 4 of the brief's 7.1: phrases are only the musician's, so with none there is no phrase fact and nothing is found in their place.</summary>
     [Fact]
-    public void Without_phrase_information_there_is_no_phrase_fact_and_an_empty_list_says_none()
+    public void Without_phrases_of_the_musicians_there_is_no_phrase_fact()
     {
         Note[] notes = OdeToJoy();
 
         Assert.DoesNotContain(Analyze(notes, MeterMap.Default, 0, 8 * Quarter, s_cMajor).Facts, fact => fact.Id == "melody.phrases");
-        Assert.Equal("No phrase boundary falls inside the motif.", Fact(Analyze(notes, MeterMap.Default, 0, 8 * Quarter, s_cMajor, []), "melody.phrases").Text);
-    }
-
-    [Fact]
-    public void Phrase_marks_from_a_musicxml_file_reach_the_motif()
-    {
-        MusicXmlImport import = MusicXmlImporter.Import(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "phrases-repeats.musicxml")));
-        IReadOnlyList<PhraseBoundary> phrases = PhraseBoundaryFinder.Find(import.Notes, import.Meter, import.PhraseMarks);
-        MotifSelection selection = MotifSelector.Select(import.Notes, import.Meter, TickSpan.FromBounds(new Tick(1920), new Tick(5760)), SelectionFilter.All);
-
-        MotifFact fact = Fact(MotifAnalyzer.Analyze(import.Notes, import.Meter, selection, null, phrases: phrases), "melody.phrases");
-
-        Assert.Equal("1 phrase boundary inside the motif: at bar 3 beat 2, from a slur and a rest of a beat or more.", fact.Text);
-        Assert.Equal(FactCertainty.Detected, fact.Certainty);
+        Assert.DoesNotContain(Analyze(notes, MeterMap.Default, 0, 8 * Quarter, s_cMajor, []).Facts, fact => fact.Id == "melody.phrases");
     }
 
     [Fact]
     public void Melody_facts_are_deterministic_and_ids_stay_unique()
     {
         Note[] notes = OdeToJoy();
-        PhraseBoundary[] phrases = [new(new Tick(4 * Quarter), [PhraseEvidence.Slur], Attribution.Imported)];
+        IReadOnlyList<PhraseSpan> phrases = Phrased.Spans(MeterMap.Default, 4 * Quarter, 8 * Quarter);
 
         MotifAnalysis first = Analyze(notes, MeterMap.Default, 0, 8 * Quarter, s_cMajor, phrases);
         MotifAnalysis second = Analyze([.. notes.Reverse()], MeterMap.Default, 0, 8 * Quarter, s_cMajor, phrases);

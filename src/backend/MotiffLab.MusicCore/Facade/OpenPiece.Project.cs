@@ -141,7 +141,6 @@ internal sealed partial class OpenPiece
                 hands,
                 request.Bool("loop") ?? point.Loop,
                 now);
-            (Project, point) = Project.Attached(point, Phrases);
             Project = id is null ? Project.AddResumePoint(point) : Project.ChangeResumePoint(id, _ => point);
         }
         catch (Exception exception) when (exception is ArgumentException or KeyNotFoundException)
@@ -159,7 +158,7 @@ internal sealed partial class OpenPiece
 
     /// <summary>
     /// Keeps the variation heard now, with the fact that offered it ("factId"), as an idea about the selection (0018,
-    /// section 7), attached to the anchor of its phrase (#318); with "note" and no variation, keeps the note alone. The name
+    /// section 7): with "note" and no variation, keeps the note alone. The name
     /// defaults to the steps' operations.
     /// </summary>
     private string KeepIdea(Request request)
@@ -177,17 +176,15 @@ internal sealed partial class OpenPiece
         string? factId = request.Text("factId");
         return Ideas(project =>
         {
-            (Project attached, Observation idea) = project.Attached(
-                Observation.Create(
-                    project.NextObservationId(Ids),
-                    SavedPassage.Of(selection),
-                    chain is null ? null : KeptVariation.Create(chain, selection.Filter),
-                    name,
-                    note,
-                    request.Now()) with
-                { FactId = factId },
-                Phrases);
-            return attached.Keep(idea);
+            Observation idea = Observation.Create(
+                project.NextObservationId(Ids),
+                SavedPassage.Of(selection),
+                chain is null ? null : KeptVariation.Create(chain, selection.Filter),
+                name,
+                note,
+                request.Now()) with
+            { FactId = factId };
+            return project.Keep(idea);
         });
     }
 

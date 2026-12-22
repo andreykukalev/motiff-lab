@@ -2,11 +2,11 @@ using System.Text;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Tests.Analysis;
 using MotiffLab.MusicCore.Time;
 
 using static MotiffLab.MusicCore.Tests.Assistant.AssistantScores;
@@ -127,9 +127,8 @@ public class FactsDigestTests
         Assert.Equal("Такт 32, самый плотный: 7 нот на долю", Text("density.32"));
         Assert.Equal(FactsDigest.MaxDenseBars, ids.Count(id => id.StartsWith("density.", StringComparison.Ordinal)));
         Assert.Equal("новый материал: такты 24–33", Text("new.24"));
-        Assert.Equal(piece.Structure.Levels.Phrases.Phrases.Count, ids.Count(id => id.StartsWith("phrase.", StringComparison.Ordinal)));
+        Assert.Equal(21, ids.Count(id => id.StartsWith("phrase.", StringComparison.Ordinal)));
         Assert.Equal("Фраза 2, такты 4–8, начало: такт 4, доля 3", Text("phrase.2"));
-        Assert.Equal("Предложение 1, такты 0–8: фразы 1–2", Text("sentence.1"));
         Assert.Equal("Аккорды части A (такты 0–23), тактов у каждого: Am (i) 10, E (V) 7, C (III) 1, G (VII) 1", Text("chords.section_1"));
         Assert.All(
             items.EnumerateArray().Where(item => item.GetProperty("kind").GetString() is not ("summary" or "range" or "tempo")),
@@ -162,22 +161,22 @@ public class FactsDigestTests
         Assert.InRange(session.Request(language, AssistantContext.OfRange(piece, 1, 32)).ToJson().Length, 1, TurnRequest.MaxBytes);
     }
 
+    /// <summary>Decision record 0043: the digest tells the musician's phrases, numbered as the score numbers them; with none it tells none, and nothing read over them.</summary>
     [Fact]
-    public void The_phrases_are_numbered_as_the_score_and_never_tell_which_boundary_the_player_set()
+    public void The_digest_tells_the_musicians_phrases_and_none_when_there_are_none()
     {
         ImportedPiece imported = FurElise();
-        PhraseLevels levels = Open(imported).Structure.Levels;
-        Tick start = imported.Notes.Where(note => imported.Meter.BarAt(note.Span.Onset).Number == 12).Min(note => note.Span.Onset);
-        PhraseLevels edited = levels.With(LevelEdits.None.With(PhraseLevel.Phrase, levels.Phrases.StartAt(start)));
-        var piece = new AssistantPiece(imported, imported.Notes, [], Words.English, PieceStructure.Of(imported.Notes, imported.Meter, edited));
+        JsonElement[] Items(AssistantPiece piece, params string[] kinds) =>
+            [.. Json(Written(FactsDigest.OfPiece(piece))).GetProperty("items").EnumerateArray().Where(item => kinds.Contains(item.GetProperty("kind").GetString()))];
 
-        JsonElement[] phrasing = [.. Json(Written(FactsDigest.OfPiece(piece))).GetProperty("items").EnumerateArray().Where(item => item.GetProperty("kind").GetString() is "phrase" or "sentence")];
-        JsonElement[] phrases = [.. phrasing.Where(item => item.GetProperty("kind").GetString() == "phrase")];
+        JsonElement[] phrases = Items(Open(imported), "phrase");
+        JsonElement[] none = Items(new AssistantPiece(imported, imported.Notes, [], Words.English), "phrase", "form", "cadence", "sentence");
 
-        Assert.Equal(levels.Phrases.Phrases.Count + 1, edited.Phrases.Phrases.Count);
-        Assert.Equal(edited.Phrases.Phrases.Select(phrase => (phrase.FirstBar, phrase.LastBar)), phrases.Select(item => (item.GetProperty("bars").GetProperty("from").GetInt32(), item.GetProperty("bars").GetProperty("to").GetInt32())));
-        Assert.Equal("inferred", phrases.Single(item => item.GetProperty("bars").GetProperty("from").GetInt32() == 12).GetProperty("certainty").GetString());
-        Assert.All(phrasing, item => Assert.Contains(item.GetProperty("certainty").GetString(), new[] { "detected", "inferred" }));
+        Assert.Equal(
+            Phrased.Structure(imported).Phrases.Select(phrase => (phrase.FirstBar, phrase.LastBar)),
+            phrases.Select(item => (item.GetProperty("bars").GetProperty("from").GetInt32(), item.GetProperty("bars").GetProperty("to").GetInt32())));
+        Assert.All(phrases, item => Assert.Equal("detected", item.GetProperty("certainty").GetString()));
+        Assert.Empty(none);
     }
 
     [Fact]

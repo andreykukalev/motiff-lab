@@ -100,7 +100,7 @@ internal sealed partial class OpenPiece
         (MotifFact? returns, IReadOnlyList<MotifFact> tryFirst) = SelectionHarmony.Read(State, view, selection, request.Text("naming"));
         return Answer.Write(json =>
         {
-            Answer.Understanding(json, understood.Context, understood.SentenceFacts, understood.Chips);
+            Answer.Understanding(json, understood.Context, understood.PhraseFacts, understood.Chips);
             Answer.Signs(json, signs);
             Answer.Returns(json, returns, Words);
             Answer.Facts(json, "tryFirst", tryFirst, words: Words);

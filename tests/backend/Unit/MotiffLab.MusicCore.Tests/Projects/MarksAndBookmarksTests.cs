@@ -136,19 +136,6 @@ public class MarksAndBookmarksTests
     }
 
     [Fact]
-    public void An_idea_belongs_to_the_phrase_its_passage_starts_in()
-    {
-        ImportedPiece piece = Piece();
-        var idea = Observation.Create("o_0001", new SavedPassage(Bars(piece, 1, 2), SelectionFilter.All), null, "Idea", "A note", s_now);
-
-        Assert.Equal(Bars(piece, 0, 1), idea.Home([Bars(piece, 0, 1), Bars(piece, 2, 3)]));
-        Assert.Equal(Bars(piece, 0, 3), idea.Home([Bars(piece, 0, 3)]));
-        Assert.Equal(Bars(piece, 2, 3), idea.Home([Bars(piece, 2, 3)]));
-        Assert.Null(idea.Home([Bars(piece, 3, 3)]));
-        Assert.True(idea.IsAbout(Bars(piece, 2, 3)));
-    }
-
-    [Fact]
     public void Check_reasons_are_said_in_both_languages()
     {
         foreach (CheckReason reason in Enum.GetValues<CheckReason>())

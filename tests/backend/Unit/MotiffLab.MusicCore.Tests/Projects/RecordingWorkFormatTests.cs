@@ -14,7 +14,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class RecordingWorkFormatTests
 {
-    private const string Golden = "v24-recording-work.motiff.json";
+    private const string Golden = "v25-recording-work.motiff.json";
 
     private const string Second = "src_rec_2";
 
@@ -60,7 +60,7 @@ public class RecordingWorkFormatTests
     [Fact]
     public void The_file_written_is_the_golden_and_reads_back_as_the_same_segments_and_sound()
     {
-        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Worked()));
+        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Worked()), ["v24-recording-work.motiff.json"]);
 
         Project read = ProjectFile.Read(GoldenFiles.Kept(Golden));
         Assert.True(read.IsOnlyRecording);
@@ -99,7 +99,7 @@ public class RecordingWorkFormatTests
     }
 
     [Fact]
-    public void A_file_of_version_23_has_none_and_is_written_with_only_its_version_raised()
+    public void A_file_of_version_23_has_none_and_is_written_with_only_its_version_and_phrases_changed()
     {
         byte[] earlier = GoldenFiles.Kept("v23-recording.motiff.json");
 
@@ -107,9 +107,8 @@ public class RecordingWorkFormatTests
 
         Assert.Empty(read.Sources.Recordings);
         Assert.True(read.RecordingOf(PieceOriginal.RecordingId).IsEmpty);
-        JsonObject expected = JsonNode.Parse(earlier)!.AsObject();
-        expected["version"] = ProjectFile.Version;
-        Assert.True(JsonNode.DeepEquals(expected, Written(read)), "the version 23 file is written back with only its version raised");
+        JsonObject expected = GoldenFiles.AsThisVersion(JsonNode.Parse(earlier)!.AsObject());
+        Assert.True(JsonNode.DeepEquals(expected, Written(read)), "the version 23 file is written back with only its version and its phrases changed");
     }
 
     [Theory]

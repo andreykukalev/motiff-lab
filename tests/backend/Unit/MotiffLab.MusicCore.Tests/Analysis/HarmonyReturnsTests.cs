@@ -98,6 +98,7 @@ public class HarmonyReturnsTests
         var facade = new MusicCoreFacade();
         string path = Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml");
         int piece = JsonNode.Parse(facade.Open("FurElise.musicxml", File.ReadAllBytes(path), """{"language":"ru"}"""))!["piece"]!.GetValue<int>();
+        Facade.FacadePhrases.Mark(facade, piece, Phrased.FurElise);
         facade.Call(piece, "select", """{"bars":{"first":2,"last":6}}""");
 
         JsonNode returns = JsonNode.Parse(facade.Call(piece, "understand", null))!["returns"]!;

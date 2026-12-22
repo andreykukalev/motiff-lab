@@ -76,11 +76,6 @@ public sealed record MusicXmlImport(
     /// <summary>The time voices skip without a sign (a <c>&lt;forward&gt;</c> that names its voice), in time order.</summary>
     public IReadOnlyList<MusicXmlSpace> Spaces { get; init; } = [];
 
-    /// <summary>The slurs and repeat signs as phrase evidence for <c>PhraseBoundaryFinder</c>.</summary>
-    public PhraseMarks PhraseMarks => new(
-        [.. Slurs.Select(static slur => new SlurMark(slur.Track, slur.Start, slur.Stop))],
-        [.. Repeats.Select(static repeat => repeat.At).Distinct()]);
-
     /// <summary>The accents written on the notes, by shared-model note id, for <c>MotifAnalyzer</c> (S1-A1).</summary>
     public IReadOnlyList<AccentMark> AccentMarks =>
         [.. SourceNotes.Zip(Notes)

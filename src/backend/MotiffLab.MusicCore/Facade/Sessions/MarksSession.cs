@@ -15,9 +15,9 @@ namespace MotiffLab.MusicCore.Facade.Sessions;
 /// </summary>
 internal static class MarksSession
 {
-    /// <summary>The span of the phrase <paramref name="number"/>; refused when the piece has none so.</summary>
+    /// <summary>The span of the musician's phrase <paramref name="number"/>; refused when the piece has none so.</summary>
     public static TickSpan Phrase(SessionPiece piece, int number) =>
-        (piece.Structure.Levels.Phrases.Phrases.FirstOrDefault(phrase => phrase.Number == number) ?? throw FacadeException.BadRequest($"There is no phrase {number}.")).Span;
+        (piece.Structure.Phrases.FirstOrDefault(phrase => phrase.Number == number) ?? throw FacadeException.BadRequest($"There is no phrase {number}.")).Span;
 
     /// <summary>The span of the bars <paramref name="first"/> to <paramref name="last"/>; refused when the piece has no such bars.</summary>
     public static TickSpan Bars(SessionPiece piece, int first, int last)
@@ -120,7 +120,7 @@ internal static class MarksSession
 
     /// <summary>Whether a bookmark over <paramref name="span"/> is from a phrase: the player named one, or a phrase spans the same bars.</summary>
     private static bool FromPhrase(SessionPiece piece, TickSpan span, bool phraseNamed) =>
-        phraseNamed || piece.Structure.Levels.Phrases.Phrases.Any(phrase => phrase.Span == span);
+        phraseNamed || piece.Structure.Phrases.Any(phrase => phrase.Span == span);
 
     private static Project Marked(SessionPiece piece, Func<Marks, Marks> change) => Changed(() => piece.Project.ChangeMarks(change));
 

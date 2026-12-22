@@ -1,5 +1,4 @@
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Motifs;
@@ -23,7 +22,7 @@ public sealed class AssistantPiece
     /// <param name="notes">The notes as the player sees them: the imported notes with the corrections applied.</param>
     /// <param name="check">The piece's Check flags, open and resolved.</param>
     /// <param name="words">The language of everything the tools write.</param>
-    /// <param name="structure">The piece's phrases and form as the app reads them; worked out from the notes when null.</param>
+    /// <param name="structure">The musician's phrases and the form read over them; with null the piece has no phrases, for none are found.</param>
     public AssistantPiece(ImportedPiece piece, IReadOnlyList<Note> notes, IReadOnlyList<CheckFlag> check, Words words = default, PieceStructure? structure = null)
     {
         Piece = piece ?? throw new ArgumentNullException(nameof(piece));
@@ -65,12 +64,8 @@ public sealed class AssistantPiece
     /// <summary>Every note's address (<see cref="NoteAddress"/>).</summary>
     public NoteAddressBook Addresses => _addresses ??= NoteAddressBook.Of(Notes, Meter);
 
-    /// <summary>The phrase levels and the form, read once.</summary>
-    public PieceStructure Structure => _structure ??= PieceStructure.Of(
-        Notes,
-        Meter,
-        PhraseLevels.Suggest(Notes, Meter, Piece.MusicXml?.PhraseMarks ?? PhraseMarks.None, Piece.End, KeySignature.InForce(Piece.Keys, Tick.Zero), Words, LevelEdits.None),
-        Words);
+    /// <summary>The musician's phrases and the form read over them, read once.</summary>
+    public PieceStructure Structure => _structure ??= PieceStructure.Of(Notes, Meter, OwnPhrases.None, Piece.End, KeySignature.InForce(Piece.Keys, Tick.Zero), Words);
 
     /// <summary>The recognised notes still to check: those in bars with an open Check flag about the notes (#352).</summary>
     public NoteDoubt Doubt => NoteDoubt.Of(Notes, Meter, CheckFlag.DoubtfulBars(Check), Words);
@@ -137,7 +132,7 @@ public sealed record RangeReading(MotifSelection Selection, MotifAnalysis Motif,
         NoteDoubt doubt = piece.Doubt;
         ImportedPiece imported = piece.Piece;
         KeySignature? key = KeySignature.InForce(imported.Keys, selection.Span.Onset);
-        IReadOnlyList<PhraseBoundary> phrases = piece.Structure.Levels.Phrases.Boundaries;
+        IReadOnlyList<PhraseSpan> phrases = piece.Structure.Phrases;
         MotifAnalysis read = MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, imported.MusicXml?.AccentMarks, phrases, piece.Words);
         HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, read.Key?.Key, piece.Words), selection);
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, phrases, piece.Words), selection);

@@ -14,22 +14,14 @@ final class SelectionModel: ObservableObject {
         var id = UUID()
     }
 
-    /// An edit of the phrases as their history keeps it: the edits it went from or to, and the number music-core answered
-    /// for it ("step"), which its Undo and Redo send back so the phrase anchors come back exactly as they were (#318); nil
-    /// for a step music-core no longer keeps, whose anchors then follow the edits.
-    struct PhraseStep: Equatable {
-        var edits: PhraseLevelEdits
-        var number: Int?
-    }
-
     /// How long a clear or a replace stays the latest (Andrei, 2026-11-14), in seconds.
     static let toastSeconds = 6.0
 
-    /// The piece's phrases, whose starts are marked on the score (the phrases spec, decision 1).
+    /// The musician's own phrases of the piece, whose starts are marked on the score (decision record 0043).
     @Published private(set) var phrases: PiecePhrases?
-    /// The edits of the phrases' boundaries, each one step of their own Undo and Redo (the phrases spec, v1.2 i-3a): from
-    /// the edits before it (`previous`) to those it left (`edits`), with its number (`step`), while the screen is open.
-    @Published private(set) var phraseSteps = SelectionHistory<PhraseStep>()
+    /// The edits of the phrases, each one step of their own Undo and Redo: from the state before it (`previous`) to the
+    /// one it left (`state`), while the screen is open.
+    @Published private(set) var phraseSteps = SelectionHistory<PhraseState>()
     /// The passage selected on the score: a bar tapped, or bars chosen by a long press and a drag.
     @Published private(set) var selection: ScoreSelection?
     /// The selection's Undo and Redo (#511 11, SelectionHistory), kept for the piece beside the screen (SelectionHistories).
@@ -42,8 +34,6 @@ final class SelectionModel: ObservableObject {
     private(set) var changed: SelectionHistory<SelectionSpan>.Step.Kind?
     /// The piece as its selection's history knows it (SelectionHistories.key).
     private var historyKey: String?
-    /// «Привязать заново» is on its way to music-core: a second tap meanwhile does nothing (E-insights-4).
-    private var reattaching = false
 
     /// The selection as music-core answered it (a select, a clear), or none.
     func answered(_ selection: ScoreSelection?) {
@@ -67,34 +57,33 @@ final class SelectionModel: ObservableObject {
         return true
     }
 
-    /// The piece's phrases, as music-core finds them and the player set them.
+    /// The piece's phrases, as the musician set them (none until they do).
     func loadPhrases(of piece: Int32) async {
         let answer = await MusicCore.run { PieceCore(piece: piece).send(.phrases) }
         phrases = PiecePhrases(answer: answer)
     }
 
-    /// An edit of the phrases' boundaries (`phrases.edit`: a mark moved, which music-core snaps to the nearest note, a
-    /// boundary removed or put back where it was found): the phrases as they are now and one step of their history (none
-    /// for an edit that left the edits as they were). The selection stays as it is (the phrases spec: nothing about phrase
-    /// marks changes it). Returns false when music-core refused it.
+    /// An edit of the phrases (`phrases.edit`: a boundary set, moved, which music-core snaps to the nearest note, or taken
+    /// away, a phrase divided or named, the place stopped at): the phrases as they are now and one step of their history
+    /// (none for an edit that left them as they were). The selection stays as it is (nothing about the phrases changes
+    /// it). Returns false when music-core refused it.
     func editPhrases(in piece: Int32, _ request: String) async -> Bool {
         let answer = await MusicCore.run { PieceCore(piece: piece).send(.phrasesEdit, request) }
         guard let edited = PiecePhrases(answer: answer) else { return false }
         phrases = edited
-        let before = edited.previous.map { PhraseStep(edits: $0, number: edited.step) }
-        _ = edited.edits.flatMap { phraseSteps.record(from: before, to: PhraseStep(edits: $0, number: edited.step)) }
+        if let previous = edited.previous, previous != edited.state {
+            _ = phraseSteps.record(from: previous, to: edited.state)
+        }
         return true
     }
 
-    /// Undo (`redo` false) or Redo of an edit of the phrases: music-core puts back the edits the step went from (or to),
-    /// once those it left are the edits in force; otherwise the step goes from the history (c-2's `restore` and
-    /// `expected`). With the step's number (c-14d's "step") the phrase anchors come back as the step found or left them.
+    /// Undo (`redo` false) or Redo of an edit of the phrases: music-core puts back the state the step went from (or to),
+    /// once the one it left is the state in force; otherwise the step goes from the history (`restore` and `expected`).
     /// The selection stays as it is. Returns false when music-core refused it or there was no step.
     func stepPhrases(in piece: Int32, redo: Bool) async -> Bool {
         guard let step = redo ? phraseSteps.redo() : phraseSteps.undo(), let from = redo ? step.before : step.after,
               let to = redo ? step.after : step.before else { return false }
-        let number = from.number.map { ", \"step\": \($0)" } ?? ""
-        let request = "{\"restore\": \(to.edits.json), \"expected\": \(from.edits.json)\(number)}"
+        let request = "{\"restore\": \(to.json), \"expected\": \(from.json)}"
         let answer = await MusicCore.run { PieceCore(piece: piece).send(.phrasesEdit, request) }
         guard let restored = PiecePhrases(answer: answer) else {
             phraseSteps.dropLast(undone: !redo)
@@ -104,19 +93,16 @@ final class SelectionModel: ObservableObject {
         return true
     }
 
-    /// «Привязать заново» (#318, `phrases.reattach`): every phrase anchor that matches no phrase since the notes or their
-    /// analysis changed attached again, with what is attached to it, to the phrase that holds its start, else that it
-    /// overlaps most; the phrases as they are then (no Undo: no boundary moves). Returns how many were, nil when refused
-    /// or while one is on its way. Nothing about the selection changes.
-    func reattachPhrases(in piece: Int32) async -> Int? {
-        // E-insights-4: a second tap while the first is on its way attaches nothing more.
-        guard !reattaching else { return nil }
-        reattaching = true
-        defer { reattaching = false }
-        let answer = await MusicCore.run { PieceCore(piece: piece).send(.phrasesReattach) }
-        guard let reattached = PiecePhrases(answer: answer) else { return nil }
-        phrases = reattached
-        return reattached.reattached ?? 0
+    /// Where a shelf arrow goes (`phrases.neighbour`, brief 4.3.12): the neighbouring phrase, counted from the place's
+    /// start or, with none, from the cursor; by parts only while the place is a part. nil where there is none on that
+    /// side, with no phrases, or when music-core refused the call.
+    func neighbour(in piece: Int32, of place: Range<Double>?, cursor: Double, after: Bool) async -> Range<Double>? {
+        let chosen = place.map { "\"place\": {\"onset\": \(Int($0.lowerBound)), \"end\": \(Int($0.upperBound))}, " } ?? ""
+        let request = "{\(chosen)\"cursor\": \(Int(cursor)), \"after\": \(after)}"
+        let answer = await MusicCore.run { PieceCore(piece: piece).send(.phrasesNeighbour, request) }
+        guard let found = FacadeAnswer.decode(PhraseNeighbourAnswer.self, answer, of: "phrases.neighbour")?.place,
+              let onset = found.onset, let end = found.end, onset < end else { return nil }
+        return onset..<end
     }
 
     /// Another piece shown: its selection's history, as it was kept beside the screen.

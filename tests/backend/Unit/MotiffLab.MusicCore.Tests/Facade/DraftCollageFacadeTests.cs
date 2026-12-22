@@ -103,7 +103,7 @@ public class DraftCollageFacadeTests
     [Fact]
     public void The_other_pieces_drafts_are_listed_from_its_file_which_stays_at_version_16_until_one_is_written()
     {
-        string sixteen = FileOfA().Replace($"\"version\": {ProjectFile.Version}", "\"version\": 16", StringComparison.Ordinal);
+        string sixteen = Projects.GoldenFiles.AsVersion(System.Text.Json.Nodes.JsonNode.Parse(FileOfA())!.AsObject(), 16).ToJsonString();
         Assert.Equal(16, Json(sixteen).GetProperty("version").GetInt32());
         MusicCoreFacade facade = OpenedB();
 

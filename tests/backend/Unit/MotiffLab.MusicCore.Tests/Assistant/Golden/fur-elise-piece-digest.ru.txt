@@ -21,30 +21,26 @@ new.61 | newMaterial | inferred | новый материал: такты 61–6
 new.74 | newMaterial | inferred | новый материал: такты 74–79 | 74–79
 new.82 | newMaterial | inferred | новый материал: такт 82 | 82–82
 phrase.1 | phrase | detected | Фраза 1, такты 0–4, начало: такт 0, доля 3 | 0–4
-phrase.2 | phrase | inferred | Фраза 2, такты 4–8, начало: такт 4, доля 3 | 4–8
+phrase.2 | phrase | detected | Фраза 2, такты 4–8, начало: такт 4, доля 3 | 4–8
 phrase.3 | phrase | detected | Фраза 3, такты 9–15, начало: такт 9, доля 1 | 9–15
-phrase.4 | phrase | inferred | Фраза 4, такты 15–19, начало: такт 15, доля 3 | 15–19
-phrase.5 | phrase | inferred | Фраза 5, такты 19–23, начало: такт 19, доля 3 | 19–23
+phrase.4 | phrase | detected | Фраза 4, такты 15–19, начало: такт 15, доля 3 | 15–19
+phrase.5 | phrase | detected | Фраза 5, такты 19–23, начало: такт 19, доля 3 | 19–23
 phrase.6 | phrase | detected | Фраза 6, такты 24–31, начало: такт 24, доля 1 | 24–31
-phrase.7 | phrase | inferred | Фраза 7, такты 32–35, начало: такт 32, доля 1 | 32–35
-phrase.8 | phrase | inferred | Фраза 8, такты 36–39, начало: такт 36, доля 1 | 36–39
-phrase.9 | phrase | inferred | Фраза 9, такты 39–43, начало: такт 39, доля 3 | 39–43
-phrase.10 | phrase | inferred | Фраза 10, такты 43–46, начало: такт 43, доля 3 | 43–46
-phrase.11 | phrase | inferred | Фраза 11, такты 47–53, начало: такт 47, доля 1 | 47–53
-phrase.12 | phrase | inferred | Фраза 12, такты 53–57, начало: такт 53, доля 3 | 53–57
-phrase.13 | phrase | inferred | Фраза 13, такты 57–60, начало: такт 57, доля 3 | 57–60
-phrase.14 | phrase | inferred | Фраза 14, такты 61–68, начало: такт 61, доля 1 | 61–68
-phrase.15 | phrase | inferred | Фраза 15, такты 69–77, начало: такт 69, доля 1 | 69–77
-phrase.16 | phrase | inferred | Фраза 16, такты 78–83, начало: такт 78, доля 1 | 78–83
-phrase.17 | phrase | inferred | Фраза 17, такты 84–87, начало: такт 84, доля 1 | 84–87
-phrase.18 | phrase | inferred | Фраза 18, такты 87–90, начало: такт 87, доля 3 | 87–90
-phrase.19 | phrase | inferred | Фраза 19, такты 91–97, начало: такт 91, доля 1 | 91–97
-phrase.20 | phrase | inferred | Фраза 20, такты 97–101, начало: такт 97, доля 3 | 97–101
-phrase.21 | phrase | inferred | Фраза 21, такты 101–105, начало: такт 101, доля 3 | 101–105
-sentence.1 | sentence | inferred | Предложение 1, такты 0–8: фразы 1–2 | 0–8
-sentence.2 | sentence | inferred | Предложение 2, такты 9–23: фразы 3–5 | 9–23
-sentence.3 | sentence | inferred | Предложение 3, такты 24–77: фразы 6–15 | 24–77
-sentence.4 | sentence | inferred | Предложение 4, такты 78–105: фразы 16–21 | 78–105
+phrase.7 | phrase | detected | Фраза 7, такты 32–35, начало: такт 32, доля 1 | 32–35
+phrase.8 | phrase | detected | Фраза 8, такты 36–39, начало: такт 36, доля 1 | 36–39
+phrase.9 | phrase | detected | Фраза 9, такты 39–43, начало: такт 39, доля 3 | 39–43
+phrase.10 | phrase | detected | Фраза 10, такты 43–46, начало: такт 43, доля 3 | 43–46
+phrase.11 | phrase | detected | Фраза 11, такты 47–53, начало: такт 47, доля 1 | 47–53
+phrase.12 | phrase | detected | Фраза 12, такты 53–57, начало: такт 53, доля 3 | 53–57
+phrase.13 | phrase | detected | Фраза 13, такты 57–60, начало: такт 57, доля 3 | 57–60
+phrase.14 | phrase | detected | Фраза 14, такты 61–68, начало: такт 61, доля 1 | 61–68
+phrase.15 | phrase | detected | Фраза 15, такты 69–77, начало: такт 69, доля 1 | 69–77
+phrase.16 | phrase | detected | Фраза 16, такты 78–83, начало: такт 78, доля 1 | 78–83
+phrase.17 | phrase | detected | Фраза 17, такты 84–87, начало: такт 84, доля 1 | 84–87
+phrase.18 | phrase | detected | Фраза 18, такты 87–90, начало: такт 87, доля 3 | 87–90
+phrase.19 | phrase | detected | Фраза 19, такты 91–97, начало: такт 91, доля 1 | 91–97
+phrase.20 | phrase | detected | Фраза 20, такты 97–101, начало: такт 97, доля 3 | 97–101
+phrase.21 | phrase | detected | Фраза 21, такты 101–105, начало: такт 101, доля 3 | 101–105
 chords.section_1 | chords | inferred | Аккорды части A (такты 0–23), тактов у каждого: Am (i) 10, E (V) 7, C (III) 1, G (VII) 1 | 0–23
 chords.section_2 | chords | inferred | Аккорды части B (такты 24–39), тактов у каждого: F (VI) 2, C (III) 2, Cmaj7 (IIImaj7) 2, Am (i) 1, Fmaj7/C (VImaj7) 1, Fmaj7 (VImaj7) 1 и ещё 4 | 24–39
 chords.section_3 | chords | inferred | Аккорды части A (такты 39–60), тактов у каждого: Am (i) 8, E (V) 7, C (III) 1, G (VII) 1 | 39–60

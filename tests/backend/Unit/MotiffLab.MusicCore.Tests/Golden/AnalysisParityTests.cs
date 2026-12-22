@@ -8,8 +8,8 @@ using MotiffLab.MusicCore.Facade;
 namespace MotiffLab.MusicCore.Tests.Golden;
 
 /// <summary>
-/// The phrases at their three levels, the form and the Piece DNA of the two pieces both apps carry, as the facade answers
-/// them on Linux (task #293; basis rule S7 and pre-build check 2 of the project-continuity council). The golden lives
+/// The musician's phrases as two boundaries set them, the form over them and the Piece DNA of the two pieces both apps
+/// carry, as the facade answers them on Linux (task #293; basis rule S7 and pre-build check 2 of the project-continuity council). The golden lives
 /// with the iPad tests (tests/ipad/MotiffLabTests/Golden), whose AnalysisParityTests.swift asserts the same answers from
 /// music-core built with NativeAOT; this test asserts it here, for the build the web app runs. Run the tests with
 /// MOTIFF_UPDATE_SNAPSHOTS=1 to write it again after a deliberate change in the analysis.
@@ -18,12 +18,12 @@ public class AnalysisParityTests
 {
     private const string UpdateVariable = "MOTIFF_UPDATE_SNAPSHOTS";
 
-    /// <summary>The calls, in each language, whose answers the golden keeps; "phrases" with a level does not change the piece.</summary>
+    /// <summary>The calls, in each language and in this order, whose answers the golden keeps: the first two phrases set as a musician sets them (decision record 0043), then read.</summary>
     private static readonly (string Call, string? Request)[] s_calls =
     [
-        ("phrases", """{"level":"short"}"""),
-        ("phrases", """{"level":"phrase"}"""),
-        ("phrases", """{"level":"sentence"}"""),
+        ("phrases.edit", """{"start":2880}"""),
+        ("phrases.edit", """{"start":5760}"""),
+        ("phrases", null),
         ("dna", null),
     ];
 

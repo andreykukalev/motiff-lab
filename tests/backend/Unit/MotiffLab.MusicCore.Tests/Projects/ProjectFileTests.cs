@@ -1,7 +1,6 @@
 using System.Text;
 
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Motifs;
@@ -157,8 +156,8 @@ public class ProjectFileTests
     [Theory]
     [InlineData("not json", "not valid JSON")]
     [InlineData("{\"format\":\"something-else\"}", "not a Motiff Lab project file")]
-    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":25}", "newer version")]
-    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":24,\"minReader\":25}", "newer version")]
+    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":26}", "newer version")]
+    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":25,\"minReader\":26}", "newer version")]
     [InlineData("{\"format\":\"motiff-lab-project\",\"version\":1,\"source\":\"!!\"}", "source")]
     public void Unreadable_files_get_a_plain_reason(string json, string reason)
     {
@@ -287,68 +286,6 @@ public class ProjectFileTests
         Assert.DoesNotContain("\"after\"", json);
         Assert.Equal(piece.Notes.Count - 1, opened.Notes.Count);
         Assert.DoesNotContain(opened.Notes, note => note.Id == piece.Notes[2].Id);
-    }
-
-    [Fact]
-    public void The_players_phrase_boundaries_round_trip()
-    {
-        Project project = Worked() with { Phrases = new PhraseEdits([new Tick(960), new Tick(1920)], [new Tick(4320)]) };
-
-        Project read = ProjectFile.Read(ProjectFile.Write(project));
-
-        Assert.Equal(project.Phrases, read.Phrases);
-        Assert.Equal(ProjectFile.Write(project), ProjectFile.Write(read));
-    }
-
-    [Fact]
-    public void The_edits_of_the_short_and_the_sentence_levels_round_trip_and_are_none_when_absent()
-    {
-        Project project = Worked() with
-        {
-            Phrases = new PhraseEdits([new Tick(1920)], []),
-            ShortPhrases = new PhraseEdits([new Tick(960)], [new Tick(2880)]),
-            Sentences = new PhraseEdits([], [new Tick(1920)]),
-        };
-
-        Project read = ProjectFile.Read(ProjectFile.Write(project));
-
-        Assert.Equal(project.PhraseLevels, read.PhraseLevels);
-        Assert.Equal(ProjectFile.Write(project), ProjectFile.Write(read));
-
-        string json = LegacyFile.AsVersion(ProjectFile.Write(project), 15);
-        int shortAt = json.IndexOf(",\n    \"short\"", StringComparison.Ordinal);
-        int marksAt = json.IndexOf("\n  },\n  \"marks\"", StringComparison.Ordinal);
-        string without = json[..shortAt] + json[marksAt..];
-        Project older = ProjectFile.Read(Encoding.UTF8.GetBytes(without));
-        Assert.Equal(project.Phrases, older.Phrases);
-        Assert.True(older.ShortPhrases.IsEmpty);
-        Assert.True(older.Sentences.IsEmpty);
-    }
-
-    [Fact]
-    public void A_version_4_file_opens_with_the_suggested_phrases()
-    {
-        string json = LegacyFile.AsVersion(ProjectFile.Write(Worked()), 4);
-        json = json[..json.IndexOf(",\n  \"phrases\"", StringComparison.Ordinal)] + "\n}";
-        Assert.DoesNotContain("phrases", json);
-
-        Assert.True(ProjectFile.Read(Encoding.UTF8.GetBytes(json)).Phrases.IsEmpty);
-    }
-
-    [Theory]
-    [InlineData("\"added\": [-5]")]
-    [InlineData("\"added\": [960, 960]")]
-    [InlineData("\"added\": [1920, 960]")]
-    [InlineData("\"added\": \"960\"")]
-    public void Damaged_phrase_boundaries_are_rejected(string damaged)
-    {
-        string json = Encoding.UTF8.GetString(ProjectFile.Write(Worked() with { Phrases = new PhraseEdits([new Tick(960)], []) }));
-        string broken = System.Text.RegularExpressions.Regex.Replace(json, "\"added\": \\[[^\\]]*\\]", damaged);
-        Assert.NotEqual(json, broken);
-
-        var exception = Assert.Throws<ProjectFileException>(() => ProjectFile.Read(Encoding.UTF8.GetBytes(broken)));
-
-        Assert.Contains("damaged", exception.Message);
     }
 
     [Fact]

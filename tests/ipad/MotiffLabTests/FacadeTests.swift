@@ -36,20 +36,20 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(opened["language"] as? String, "ru")
     }
 
-    func testPhrasesAnswerTheUnitsOfThePhrases() throws {
+    func testAPieceHasNoPhrasesUntilTheMusicianSetsThem() throws {
         let phrases = try call("phrases")
-        XCTAssertNil(phrases["level"], "contract 17: the level shown is not answered")
-        XCTAssertNil(phrases["levels"], "contract 17: the levels are not listed")
-        let units = try XCTUnwrap(phrases["units"] as? [[String: Any]])
-        XCTAssertFalse(units.isEmpty)
-        XCTAssertTrue(units.allSatisfy { $0["level"] as? String == "phrase" })
+        XCTAssertEqual((phrases["phrases"] as? [Any])?.count, 0, "contract 18: nothing finds phrases")
+        XCTAssertNil(phrases["units"], "contract 18: no found units")
+        let edited = try call("phrases.edit", #"{"start": 2880}"#)
+        XCTAssertEqual((edited["phrases"] as? [[String: Any]])?.map { $0["number"] as? Int }, [1])
     }
 
     func testThePhrasesAndTheSelectionAreReadFromMusicCore() throws {
+        KitPiece.markPhrases(of: piece)
         let shown = try XCTUnwrap(PiecePhrases(answer: MusicCore.call(piece: piece, "phrases")))
         let first = try XCTUnwrap(shown.units.first)
-        XCTAssertEqual(first.number, 1, "the first unit starts the piece")
-        XCTAssertEqual(first.name, "фраза", "a unit is named in the piece's language")
+        XCTAssertEqual(first.number, 1, "the first phrase starts the piece")
+        XCTAssertEqual(first.name, "", "named only by the musician")
         XCTAssertLessThan(first.onset, first.end)
 
         let request = "{\"span\": {\"onset\": \(Int(first.selectableOnset)), \"end\": \(Int(first.selectableEnd))}}"
@@ -61,6 +61,7 @@ final class FacadeTests: XCTestCase {
 
     /// v0.6.4 (#614 item 4): the iPad's span is a passage of time; with no notes in it, it is still the selection.
     func testAPassageWithNoNotesIsSelectedAsTheIPadAsks() throws {
+        KitPiece.markPhrases(of: piece)
         let shown = try XCTUnwrap(PiecePhrases(answer: MusicCore.call(piece: piece, "phrases")))
         let first = try XCTUnwrap(shown.units.first)
         // Ten ticks just after a note starts, where no other note starts.
@@ -141,7 +142,9 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(changed.bookmarks.first?.category, "practise")
         XCTAssertEqual(changed.bookmarks.first?.title, "Тема")
 
-        // The form music-core found, filed as Structure bookmarks once, named in the piece's language.
+        // The form of the musician's phrases (decision record 0043), filed as Structure bookmarks once, named in the
+        // piece's language.
+        KitPiece.markPhrases(of: piece)
         let filed = try XCTUnwrap(BookmarkShelf(answer: MusicCore.call(piece: piece, "bookmark.form")))
         XCTAssertGreaterThan(filed.bookmarks.count, 1)
         XCTAssertTrue(filed.bookmarks.dropFirst().allSatisfy { $0.category == BookmarkShelf.structure })
@@ -154,7 +157,9 @@ final class FacadeTests: XCTestCase {
     }
 
     func testPieceDnaReadsTheFormKeyHarmonyDensityAndTheIdeasFound() throws {
-        // Piece DNA filled from the engine (testing item 22): the form lettered by what it shares, the lanes by bar, the ideas found.
+        // Piece DNA filled from the engine (testing item 22): the form lettered by what it shares, the lanes by bar, the ideas
+        // found; the form and the ideas only in the musician's phrases (decision record 0043).
+        KitPiece.markPhrases(of: piece)
         let map = try XCTUnwrap(DnaMap(answer: MusicCore.call(piece: piece, "dna")))
         XCTAssertGreaterThan(map.lastBar, map.firstBar)
         XCTAssertEqual(map.barStarts.count, map.lastBar - map.firstBar + 2)

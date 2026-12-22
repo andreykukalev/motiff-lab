@@ -22,6 +22,11 @@ public class PathFacadeTests
         var facade = new MusicCoreFacade();
         JsonElement opened = Json(facade.Open(fileName, data, """{"language": "ru"}"""));
         Assert.False(opened.TryGetProperty("error", out JsonElement error), error.ToString());
+        if (fileName == FurElise)
+        {
+            FacadePhrases.Mark(facade, opened.GetProperty("piece").GetInt32(), Analysis.Phrased.FurEliseOpening);
+        }
+
         return facade;
     }
 

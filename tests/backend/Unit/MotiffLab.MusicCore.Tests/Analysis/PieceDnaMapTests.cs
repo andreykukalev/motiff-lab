@@ -1,5 +1,4 @@
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Motifs;
@@ -24,8 +23,7 @@ public class PieceDnaMapTests
 
     internal static ImportedPiece OdeToJoy() => Piece("Experiments", "Fixtures", "ode-to-joy.musicxml");
 
-    internal static PieceStructure Structure(ImportedPiece piece, Words words = default) =>
-        PieceStructure.Of(piece.Notes, piece.Meter, PhraseLevels.Suggest(piece.Notes, piece.Meter, piece.MusicXml?.PhraseMarks ?? PhraseMarks.None, piece.End, KeySignature.InForce(piece.Keys, Tick.Zero), words, null), words);
+    internal static PieceStructure Structure(ImportedPiece piece, Words words = default) => Phrased.Structure(piece, words);
 
     private static PieceDna Dna(ImportedPiece piece, Words words = default) =>
         PieceDna.Build(piece.Notes, piece.Meter, piece.Keys, piece.End, selection: null, structure: null, words, Structure(piece, words));
@@ -122,7 +120,7 @@ public class PieceDnaMapTests
                 Attribution = MusicCore.Events.Attribution.Imported,
             })];
         Tick end = new(50 * quarter);
-        PieceStructure piece = PieceStructure.Of(notes, MeterMap.Default, PhraseLevels.Suggest(notes, MeterMap.Default, PhraseMarks.None, end, null));
+        PieceStructure piece = PieceStructure.Of(notes, MeterMap.Default, Phrased.Own(end.Value), end);
 
         DnaIdea? transposed = PieceDna.Build(notes, MeterMap.Default, [], end, selection: null, structure: null, default, piece).Ideas
             .FirstOrDefault(idea => idea.Occurrences.Any(occurrence => occurrence.Kind == OccurrenceKind.Transposed));

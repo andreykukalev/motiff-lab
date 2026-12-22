@@ -57,7 +57,8 @@ def main() -> int:
 
     started = time.perf_counter()
     phrases = call("phrases")
-    check("phrases", list(phrases.get("edits", {})) == ["short", "phrase", "sentence"] and bool(phrases.get("units")), phrases, started)
+    # The musician's own phrases (contract 18): a piece opens with none, and what the project keeps of them is answered.
+    check("phrases", phrases.get("phrases") == [] and list(phrases.get("state", {})) == ["ends", "cuts", "names", "partNames", "remembered"], phrases, started)
     started = time.perf_counter()
     selected = call("select", '{"bars": {"first": 1, "last": 2}}')
     check("select", "selection" in selected, selected, started)

@@ -15,7 +15,7 @@ internal static partial class StructureAnalyzer
     /// <summary>A list in a fact names at most this many places, then says how many more there are.</summary>
     private const int MaxListed = 6;
 
-    /// <summary>The facts, in this order: the recurrences; the phrases, when the searched notes have any; the new material, when a bar has notes.</summary>
+    /// <summary>The facts, in this order: the recurrences; the phrases, when the musician has set any; the new material, when a bar has notes.</summary>
     private static List<MotifFact> Facts(Measures measures, Words w)
     {
         bool inferred = measures.Chords || measures.HandInferred;
@@ -121,59 +121,28 @@ internal static partial class StructureAnalyzer
         return w.T($"The motif is heard {more}", $"Мотив звучит {more}") + pitch;
     }
 
+    /// <summary>The musician's phrases with their bars, and the phrase the motif starts in, when it starts in one.</summary>
     private static MotifFact PhraseFact(IReadOnlyList<PhraseSpan> spans, Tick motifStart, Words w)
     {
         string basis = w.T(
-            "Phrases run between the boundaries that slurs, rests of a beat or more, repeat signs or the player mark; a bar a phrase starts or ends inside counts for that phrase.",
-            "Фразы идут между границами, которые отмечают лиги, паузы в долю и больше, знаки повторения или исполнитель; такт, внутри которого фраза начинается или кончается, относится к этой фразе.");
-        if (spans.Count == 1)
-        {
-            return new MotifFact(
-                "structure.phrases",
-                FactLens.Structure,
-                FactCertainty.Detected,
-                w.T(
-                    $"No phrase boundary is marked, so the notes read as one span, {w.Bars(spans[0].FirstBar, spans[0].LastBar)}.",
-                    $"Границы фраз не отмечены, поэтому ноты читаются одним отрезком: {w.Bars(spans[0].FirstBar, spans[0].LastBar)}."),
-                basis + w.T(" Where nothing marks a boundary, none is invented.", " Где границу ничто не отмечает, она не придумывается."))
-            {
-                Places = [new FactPlace(w.Bars(spans[0].FirstBar, spans[0].LastBar), spans[0].Span, [])],
-            };
-        }
-
-        int containing = spans.Select((span, index) => (span, index)).Last(entry => entry.span.Span.Onset <= motifStart).index;
+            "The phrases are the ones the player set; none is found from the notes. A bar a phrase starts or ends inside counts for that phrase.",
+            "Фразы — те, что отметил исполнитель; по нотам они не ищутся. Такт, внутри которого фраза начинается или кончается, относится к этой фразе.");
+        PhraseSpan? containing = spans.FirstOrDefault(span => span.Span.Contains(motifStart));
         string barCounts = w.Joined(spans.Select(span => span.BarCount.ToString(CultureInfo.InvariantCulture)).ToList());
-        string text = w.IsRussian
-            ? $"{w.Count(spans.Count, "", "", "фраза", "фразы", "фраз")}: {w.Listed(spans.Select(span => w.Bars(span.FirstBar, span.LastBar)).ToList(), MaxListed, ", ", " ")} "
-                + $"({barCounts} {Words.RussianForm(spans[^1].BarCount, "такт", "такта", "тактов")}). "
-                + $"Мотив начинается во фразе {containing + 1}."
-            : $"{Words.EnglishCount(spans.Count, "phrase", "phrases")}: {w.Listed(spans.Select(span => w.Bars(span.FirstBar, span.LastBar)).ToList(), MaxListed, ", ", " ")} "
-                + $"({barCounts} bars). "
-                + $"The motif starts in phrase {containing + 1}.";
-        // What the inferred boundaries rest on, each kind once: a rest, or a passage that returns (S1-I5).
-        string[] readFrom = [.. spans
-            .Select(span => span.Start)
-            .Where(start => start?.Attribution.Provenance is Provenance.Inferred or Provenance.Detected)
-            .SelectMany(start => start!.Evidence)
-            .Distinct()
-            .Order()
-            .Select(mark => MotifAnalyzer.EvidenceName(mark, w))];
-        MotifFact fact = readFrom.Length > 0
-            ? new MotifFact("structure.phrases", FactLens.Structure, FactCertainty.Inferred, text, basis + w.T(
-                $" Some boundaries are a reading of the notes, not a mark in the score: each of them rests only on {w.Joined(readFrom, or: true)}.",
-                $" Некоторые границы — прочтение нот, а не знак в нотах: каждая из них стоит только по {w.Joined(readFrom, or: true)}."))
-            : new MotifFact("structure.phrases", FactLens.Structure, FactCertainty.Detected, text, basis);
+        string count = w.IsRussian ? w.Count(spans.Count, "", "", "фраза", "фразы", "фраз") : Words.EnglishCount(spans.Count, "phrase", "phrases");
+        string text = $"{count}: {w.Listed(spans.Select(span => w.Bars(span.FirstBar, span.LastBar)).ToList(), MaxListed, ", ", " ")} "
+            + (w.IsRussian ? $"({barCounts} {Words.RussianForm(spans[^1].BarCount, "такт", "такта", "тактов")})." : $"({barCounts} bars).");
+        string starts = containing is null
+            ? w.T("the motif starts outside them", "мотив начинается вне их")
+            : w.T($"the motif starts in phrase {containing.Number}", $"мотив начинается во фразе {containing.Number}");
 
         // Every phrase is a place, a stretch of time from its boundary to the next.
-        return fact with
+        return new MotifFact("structure.phrases", FactLens.Structure, FactCertainty.Detected, $"{text} {char.ToUpper(starts[0], CultureInfo.InvariantCulture)}{starts[1..]}.", basis)
         {
-            Brief = w.IsRussian
-                ? $"{w.Count(spans.Count, "", "", "фраза", "фразы", "фраз")}; мотив начинается во фразе {containing + 1}."
-                : $"{Words.EnglishCount(spans.Count, "phrase", "phrases")}; the motif starts in phrase {containing + 1}.",
-            Places = [.. spans.Select((span, i) => new FactPlace($"{w.T("phrase", "фраза")} {i + 1}, {w.Bars(span.FirstBar, span.LastBar)}", span.Span, []))],
+            Brief = $"{count}; {starts}.",
+            Places = [.. spans.Select(span => new FactPlace($"{w.T("phrase", "фраза")} {span.Number}, {w.Bars(span.FirstBar, span.LastBar)}", span.Span, []))],
         };
     }
-
     private static MotifFact NewMaterialFact(Measures measures, bool inferred, string lineBasis, Words w)
     {
         IReadOnlyList<int> newBars = measures.NewBars;

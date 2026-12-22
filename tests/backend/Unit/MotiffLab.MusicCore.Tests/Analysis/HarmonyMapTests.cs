@@ -1,7 +1,6 @@
 using System.Text.Json.Nodes;
 
 using MotiffLab.MusicCore.Analysis;
-using MotiffLab.MusicCore.Analysis.Phrasing;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade;
 using MotiffLab.MusicCore.Time;
@@ -481,6 +480,7 @@ public class HarmonyMapTests
         var facade = new MusicCoreFacade();
         string path = Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml");
         JsonNode opened = JsonNode.Parse(facade.Open("FurElise.musicxml", File.ReadAllBytes(path), $$"""{"language":"{{language}}"}"""))!;
+        Facade.FacadePhrases.Mark(facade, opened["piece"]!.GetValue<int>(), Phrased.FurElise);
         return JsonNode.Parse(facade.Call(opened["piece"]!.GetValue<int>(), "dna", "{}"))!["harmonyMap"]!.AsObject();
     }
 }

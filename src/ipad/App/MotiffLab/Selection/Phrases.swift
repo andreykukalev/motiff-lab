@@ -1,40 +1,25 @@
 import Foundation
 
-/// The phrases of a piece (facade `phrases`, the phrases spec, v1.2): the unit of work. Each start is marked on the score
-/// (ScorePhraseMarks.swift); focus steps by them, and a selection that is one exactly is named by it.
+/// The musician's own phrases of a piece (facade `phrases`, decision record 0043): the unit of work. A piece has none
+/// until the musician sets them. Each start is marked on the score (ScorePhraseMarks.swift); focus steps by them, and a
+/// selection that is one exactly is named by it.
 struct PiecePhrases: Equatable, Sendable {
     var units: [PhraseUnit]
-    /// The sections of the form, A, B, A′…, each with its letter at its start on the score.
+    /// The sections of the form read over the phrases, A, B, A′…, each with its letter at its start on the score.
     var sections: [FormSection]
-    /// The player's edits of the boundaries now, and before the edit that answered them: one step of their Undo.
-    var edits: PhraseLevelEdits?
-    var previous: PhraseLevelEdits?
-    /// How many boundaries are the player's own: the reset's warning «Ваших границ: N» (the phrases spec, «Player's
-    /// boundaries» 2).
-    var own: Int
-    /// The phrases the edit that answered them changed, as they were and the phrase now that covers most of each.
-    var changed: [PhrasesAnswer.Change]
-    /// The phrase anchors ideas and resume points are attached to (#318), each with the number of the phrase it is now, and
-    /// how many match no phrase since the notes or their analysis changed (the Insights line «Границы фраз изменились»).
-    var anchors: [PhrasesAnswer.Anchor]
-    var unmatched: Int
-    /// The number of the step of the edit that answered them, which its Undo and Redo send back (nil for none), and how
-    /// many anchors `phrases.reattach` attached again.
-    var step: Int?
-    var reattached: Int?
+    /// What the project keeps of the phrases now, and before the edit that answered them: one step of their Undo.
+    var state: PhraseState
+    var previous: PhraseState?
+    /// The phrase or part the musician stopped at («Продолжить с фразы N»); nil for none.
+    var remembered: PhrasesAnswer.Remembered?
 
     /// The phrases music-core answers (`PhrasesAnswer`, `Answer.Phrases`).
     init(_ answer: PhrasesAnswer) {
-        units = answer.units.compactMap(PhraseUnit.init)
-        sections = (answer.sections ?? []).map(FormSection.init)
-        edits = answer.edits
+        units = answer.phrases.map(PhraseUnit.init)
+        sections = answer.sections.map(FormSection.init)
+        state = answer.state
         previous = answer.previous
-        own = answer.own ?? 0
-        changed = answer.changed ?? []
-        anchors = answer.anchors
-        unmatched = answer.unmatched
-        step = answer.step
-        reattached = answer.reattached
+        remembered = answer.remembered
     }
 
     /// The phrases in a facade answer's text (`phrases`, `phrases.edit`), for the calls not yet made through `PieceCore`; nil
@@ -55,11 +40,6 @@ struct PiecePhrases: Equatable, Sendable {
         return units.first { $0.selectableOnset == selection.onset && $0.selectableEnd == selection.end }
     }
 
-    /// The phrase the anchor `id` is now (#318: its number from "anchors"); nil for no anchor, or one that matches no phrase.
-    func unit(anchor id: String?) -> PhraseUnit? {
-        anchors.first { $0.id == id }?.phrase.flatMap { unit($0) }
-    }
-
     /// The phrase that holds this tick.
     func unit(at tick: Double) -> PhraseUnit? {
         units.first { $0.onset <= tick && tick < $0.end }
@@ -73,19 +53,25 @@ struct PiecePhrases: Equatable, Sendable {
         }
         return holding
     }
-
-    /// The change of the phrase a selection was exactly before the edit that answered these phrases, whose new boundaries the
-    /// card «Выделить её по новым границам?» offers (the phrases spec, «Player's boundaries» 4); nil when the selection was
-    /// no phrase, or its phrase did not change.
-    func change(selected selection: ScoreSelection?) -> PhrasesAnswer.Change? {
-        guard let selection else { return nil }
-        return changed.first { $0.before.span == [selection.onset, selection.end] }
-    }
 }
 
-/// One phrase: its number, the bars and ticks it covers, the span a tap selects, and how its start was found.
+/// One phrase of the musician's: its number, their name for it, the bars and ticks it covers, the span a tap selects, the
+/// bar and beat it starts at, and its parts.
 struct PhraseUnit: Equatable, Sendable {
+    /// A part of a divided phrase («3а», «3б»): its place in the phrase from 0, its letter, its name ("" for none), its
+    /// ticks and the span a tap selects.
+    struct Part: Equatable, Sendable {
+        var index: Int
+        var letter: String
+        var name: String
+        var onset: Double
+        var end: Double
+        var selectableOnset: Double
+        var selectableEnd: Double
+    }
+
     var number: Int
+    /// The musician's name for it; "" for none.
     var name: String
     var firstBar: Int
     var lastBar: Int
@@ -93,37 +79,28 @@ struct PhraseUnit: Equatable, Sendable {
     var end: Double
     var selectableOnset: Double
     var selectableEnd: Double
-    /// Whether its start is the player's own (moved, set or confirmed: "userEdited", "userConfirmed"), drawn in amber;
-    /// else it was found ("imported", "inferred").
-    var own: Bool
-    /// The bar and beat of its start note, as music-core counts them.
+    /// The bar and beat of its start, as music-core counts them.
     var startBar: Int
     var startBeat: Int
-    /// «Почему здесь»: how its start was found, in the player's language, completing «начинается …».
-    var why: String
-    /// For a found start the player moved: where it was found, its tick (the faint comma there), bar and beat
-    /// («Вернуть найденную · 4.3»); nil for any other start.
-    var found: PhrasesAnswer.Found?
-    /// Its motifs in time order, from music-core (decision 2): small commas on the card in focus, a tap selects one.
-    var motifs: [PhrasesAnswer.Motif]
+    /// Its parts in time order; none while it is not divided.
+    var parts: [Part]
 
-    /// A unit music-core answers; nil without its number, onset or end.
-    init?(_ unit: PhrasesAnswer.Unit) {
-        guard let number = unit.number, let onset = unit.onset, let end = unit.end else { return nil }
-        self.number = number
-        name = unit.name ?? ""
-        firstBar = unit.firstBar ?? 0
-        lastBar = unit.lastBar ?? 0
-        self.onset = onset
-        self.end = end
-        selectableOnset = unit.selectable?.onset ?? onset
-        selectableEnd = unit.selectable?.end ?? end
-        own = unit.start?.provenance.map { ["userEdited", "userConfirmed"].contains($0) } ?? false
-        startBar = unit.start?.bar ?? firstBar
-        startBeat = unit.start?.beat ?? 1
-        why = unit.start?.why ?? ""
-        found = unit.start?.found
-        motifs = unit.motifs ?? []
+    /// A phrase music-core answers.
+    init(_ phrase: PhrasesAnswer.Phrase) {
+        number = phrase.number
+        name = phrase.name ?? ""
+        firstBar = phrase.firstBar
+        lastBar = phrase.lastBar
+        onset = phrase.onset
+        end = phrase.end
+        selectableOnset = phrase.selectable.onset ?? phrase.onset
+        selectableEnd = phrase.selectable.end ?? phrase.end
+        startBar = phrase.bar
+        startBeat = phrase.beat
+        parts = phrase.parts.map { part in
+            Part(index: part.index, letter: part.letter, name: part.name ?? "", onset: part.onset, end: part.end,
+                 selectableOnset: part.selectable.onset ?? part.onset, selectableEnd: part.selectable.end ?? part.end)
+        }
     }
 }
 

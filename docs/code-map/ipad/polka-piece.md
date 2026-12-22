@@ -29,10 +29,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `whatSounds`/`sounding`, the place with the bar before it, handed to the model as its selection; the place unchanged),
   «Добавить такт N» (`growth`, `addBar`, a press at a time, `addingBar`; `tellAdded`: one bar at the place's end, refused
   at the piece's end and at `ScoreSelection.mostBars`, told with «Убрать такт N»), the shelf's arrows
-  (`ownPhrases`, the one source of the own phrases, which the phrases' stage rewires, and `ownParts`; `nextPlace` and
-  `previousPlace` choose the neighbour, `neighbour(of:cursor:phrases:parts:after:)`, the pure rule of Andrei's answer 2
-  of 21.12: from the place or, with none, the cursor; by parts only while a part is the place; a notice with no own
-  phrases or at the last or first one), `soundWaits`, the ramp (`TempoSetting`, `Player.startRamp`), and their notices (the ramp's
+  (`ownPhrases`, the musician's phrases as music-core answers them, 0043; `nextPlace` and `previousPlace` ask
+  music-core for the neighbour, `SelectionModel.neighbour`, `phrases.neighbour`, the rule of Andrei's answer 2 of 21.12:
+  from the place or, with none, the cursor; by parts only while a part is the place; a notice with no own phrases or at
+  the last or first one), `soundWaits`, the ramp (`TempoSetting`, `Player.startRamp`), and their notices (the ramp's
   steps and its stop, the visit resumed, B-105).
 - `PolkaPieceReading.swift`: the reading: the pinch's zoom (KVO on the web view's `zoomScale`) and «Обычный размер»,
   «Вернуться к курсору» (`returnToPlay`), the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
