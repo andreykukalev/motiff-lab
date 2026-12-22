@@ -40,7 +40,7 @@ struct PolkaPencilCapsule: View {
                 .overlay { if selected { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.capsuleToolBorder) } }
                 .frame(minHeight: PolkaSize.touchMin)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.sm))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
         .accessibilityLabel(title)
         .accessibilityHint(hint)
         .help(hint.isEmpty ? title : hint)

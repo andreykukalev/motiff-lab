@@ -41,7 +41,7 @@ struct PolkaPieceHeader: View {
             Button { pencil(!lens) } label: {
                 PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
             }
-            .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             .accessibilityLabel(text["polkaPiece.pencil.open"])
             .accessibilityIdentifier("ml-pencil")
             .help(text["polkaPiece.pencil.open"])
