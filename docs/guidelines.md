@@ -18,5 +18,6 @@ What every change follows. The official guides below are the reference; this fil
 ## Project rules
 
 The project's own rules, the ones a linter cannot check (reuse before adding, the smallest diff, one model per
-concept, the right layer, what a duplicate is, side effects, tests, deletion, the cleanup pass), are in `CLAUDE.md`,
+concept, the right layer, what a duplicate is, side effects, tests, deletion, the cleanup pass, small types with one
+responsibility after SOLID), are in `CLAUDE.md`,
 «Writing code», so that every agent has them in its context. They are the pull request reviewer's checklist.

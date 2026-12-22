@@ -6,7 +6,6 @@ only_rules:
   - cyclomatic_complexity
   - function_body_length
   - file_length
-  - type_body_length
   - nesting
 included:
   - App
@@ -20,10 +19,7 @@ function_body_length:
   warning: 80
   error: 1000000
 file_length:
-  warning: 600
-  error: 1000000
-type_body_length:
-  warning: 600
+  warning: 400
   error: 1000000
 nesting:
   type_level:

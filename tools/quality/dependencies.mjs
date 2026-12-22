@@ -503,7 +503,7 @@ export function swiftCode(text, { strings = true } = {}) {
 }
 
 /** The brace depth before each position of the code. */
-function braceDepths(code) {
+export function braceDepths(code) {
   const depths = new Int32Array(code.length + 1);
   let depth = 0;
   for (let i = 0; i < code.length; i++) {
