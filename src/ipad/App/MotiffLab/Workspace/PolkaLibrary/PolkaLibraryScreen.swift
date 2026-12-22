@@ -27,6 +27,8 @@ struct PolkaLibraryScreen: View {
     @State private var details: LibraryEntry?
     @State private var sectionsOpen = false
     @State private var notice: PolkaLibraryNotice?
+    /// The notice's (i) is open: it stays until the (i) is closed or the next notice comes (E-pupitr-lib-1).
+    @State private var noticeRead = false
     @State private var asking: PolkaLibraryAsking?
     /// The screen wider than high, measured under the keyboard too: the keyboard takes the list's room, and a portrait
     /// library whose search is typed must not turn into the landscape one.
@@ -67,7 +69,7 @@ struct PolkaLibraryScreen: View {
         .onChange(of: library.failure) { _, failure in
             guard case .deleteFailed(let title) = failure else { return }
             library.showProblem(nil)
-            tell(text.format("polkaLibrary.delete.failed", title))
+            tell(.notDeleted(title))
         }
         .onAppear {
             PolkaSpeed.untilDrawn(PolkaSpeed.libraryFirstFrame)
@@ -187,10 +189,13 @@ struct PolkaLibraryScreen: View {
 
     @ViewBuilder private var noticeView: some View {
         if let notice {
-            PolkaNotice(text: notice.text)
-                .padding(PolkaSpace.lg)
-                .frame(maxWidth: PolkaMeasure.dialogWidth)
-                .id(notice.id)
+            PolkaNotice(text: notice.text, detail: notice.detail) { read in
+                noticeRead = read
+                if !read { expire(notice) }
+            }
+            .padding(PolkaSpace.lg)
+            .frame(maxWidth: PolkaMeasure.dialogWidth)
+            .id(notice.id)
         }
     }
 
@@ -199,7 +204,7 @@ struct PolkaLibraryScreen: View {
     /// A piece opened on its screen where it was left; one with neither notes nor a recording, or one that did not
     /// open, is told.
     private func open(_ entry: LibraryEntry) {
-        guard PolkaLibraryRoot.mayOpen(library.summaries[entry.url]) else { return tell(text.format("polkaLibrary.noNotes", entry.title)) }
+        guard PolkaLibraryRoot.mayOpen(library.summaries[entry.url]) else { return tell(.noNotes(entry.title)) }
         PolkaSpeed.beginOpening()
         Task {
             library.showProblem(nil)
@@ -222,11 +227,10 @@ struct PolkaLibraryScreen: View {
     private func settled(_ title: String) {
         if let piece = library.piece, !PolkaLibraryRoot.opens(piece) {
             library.piece = nil
-            tell(text.format("polkaLibrary.noNotes", title))
+            tell(.noNotes(title))
         } else if let problem = library.failure {
-            let (what, todo) = PolkaNotAddedDialog.words(PolkaNotAdded.reason(problem, nil), text)
             library.showProblem(nil)
-            tell(what + " " + todo)
+            tell(.notOpened(PolkaNotAdded.reason(problem, nil)))
         }
     }
 
@@ -235,25 +239,27 @@ struct PolkaLibraryScreen: View {
         case .success(let urls):
             Task { await adding.add(urls, as: way, to: library) }
         case .failure:
-            tell(text["polkaLibrary.notPicked"])
+            tell(.notPicked)
         }
     }
 
-    /// A notice over the list for the kit's time, or until the next while VoiceOver runs, and said aloud.
-    private func tell(_ words: String) {
-        let shown = PolkaLibraryNotice(text: words)
+    /// A notice over the list for the kit's time, or until the next while VoiceOver runs, and said aloud with what
+    /// its (i) holds.
+    private func tell(_ what: PolkaLibraryNotice.What) {
+        let shown = PolkaLibraryNotice(what, text)
         notice = shown
-        UIAccessibility.post(notification: .announcement, argument: words)
+        noticeRead = false
+        UIAccessibility.post(notification: .announcement,
+                             argument: [shown.text, shown.detail].compactMap { $0 }.joined(separator: ". "))
+        expire(shown)
+    }
+
+    /// Takes the notice off after the kit's time, unless another has come or its (i) is being read (E-pupitr-lib-1).
+    private func expire(_ shown: PolkaLibraryNotice) {
         guard let seconds = PolkaNotice.shownFor else { return }
         Task {
             try? await Task.sleep(for: .seconds(seconds))
-            if notice?.id == shown.id { notice = nil }
+            if notice?.id == shown.id && !noticeRead { notice = nil }
         }
     }
-}
-
-/// A notice of the library, each its own.
-struct PolkaLibraryNotice: Equatable {
-    let text: String
-    let id = UUID()
 }

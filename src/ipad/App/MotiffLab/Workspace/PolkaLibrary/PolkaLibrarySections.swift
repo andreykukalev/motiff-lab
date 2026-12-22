@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The library's column of sections (kit rules, «Области»: 304 wide; canvas B-12, B-58, B-99): «Библиотека» with «Добавить
 /// пьесу», then «Недавние» and «Все пьесы», the playlists and the tags, each with its count. The section shown is marked
-/// as the canvas draws it, a row of `ink` with `paper` on it (dark in the light theme, light in the dark one, where a
-/// `ledge` row was lost on the column), and read as selected. Under the playlists «Новый плейлист»
+/// as anything chosen is in «Лист на пюпитре» (kit, «Весь холст…»; canvas L2-01, B-99 of 21.12): a row filled `band` in
+/// an `edge` frame, its words still `ink`, and read as selected. Under the playlists «Новый плейлист»
 /// (B-99); of the tags the four most used (`LibraryShelf.columnTags`; brief 7.22, item 5) and under them «Все теги · 14:
 /// переименовать, слить» (B-58), then the saved selections («Подборки», each
 /// deleted from its context menu) and «Не пьесы»: «Справка», «Играть поверх» and, at the foot, «Настройки», which open
@@ -125,7 +125,8 @@ struct PolkaLibrarySections: View {
     }
 
     private func row(_ icon: PolkaIconName, _ title: String, count: Int?, chosen: Bool, _ show: @escaping () -> Void) -> some View {
-        Button {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        return Button {
             show()
             self.chosen()
         } label: {
@@ -135,13 +136,14 @@ struct PolkaLibrarySections: View {
                 Spacer(minLength: PolkaSpace.sm)
                 if let count {
                     Text(String(count)).polkaText(PolkaType.small).monospacedDigit()
-                        .foregroundStyle(chosen ? PolkaColor.paper : PolkaColor.textMuted)
+                        .foregroundStyle(PolkaColor.textMuted)
                 }
             }
-            .foregroundStyle(chosen ? PolkaColor.paper : PolkaColor.ink)
+            .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
-            .background(chosen ? PolkaColor.ink : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+            .background(chosen ? PolkaColor.band : Color.clear, in: shape)
+            .overlay { shape.strokeBorder(chosen ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.placeEdge) }
         }
         .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
         .polkaSelected(chosen)
@@ -182,5 +184,6 @@ struct PolkaLibraryAddButton: View {
         }
         .buttonStyle(PolkaPressStyle(surface: .shelf, cornerRadius: PolkaRadius.md))
         .accessibilityLabel(text["polkaLibrary.add"])
+        .help(text["polkaLibrary.add"])
     }
 }
