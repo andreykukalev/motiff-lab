@@ -18,7 +18,7 @@
 
 **Version 24 (2026-12-16, [0042](architecture/adr/0042-recording-segments-and-sound.md), the brief of version 2.0, 4.13.10; version 2.0):** keeps the layout of version 16 and adds, to a recording's entry of `originals`, the segments and marks the musician saved on it (`segments`) and how it sounds (`sound`: speed, a pause between laps, pitch), "A recording's segments and sound". A file of version 23 or earlier has neither and opens as before. `minReader` stays 18: a build of 1.6 to 1.19 opens a file of version 24 read-only, keeping both as unknown fields of the entry, written back as they came (checked with the music-core of 1.19, `Golden/README.md`). Builds since version 2.0 write version 24.
 
-**Version 25 (2026-12-22, [0043](architecture/adr/0043-own-phrases.md), the brief of version 2.0, 4.3 and rule 4 of 7.1; version 2.0):** keeps the layout of version 16 and replaces `workspace.phrases`: it holds the musician's own phrases and their parts ("Phrases"), not changes to phrases the app found, which are gone with the phrase anchors. A file of version 24 or earlier is converted ("From version 24 (and earlier) to 25") and what it held is kept in `phrases.before25`. `minReader` is 25: `phrases` means something else now, so a build of 1.6 to 1.19 refuses a file of version 25 as one of a later version. Builds since version 2.0 write version 25.
+**Version 25 (2026-12-22, [0043](architecture/adr/0043-own-phrases.md), the brief of version 2.0, 4.3 and rule 4 of 7.1; version 2.0):** keeps the layout of version 16 and replaces `workspace.phrases`: it holds the musician's own phrases and their parts ("Phrases"), not changes to phrases the app found, which are gone with the phrase anchors. A file of version 24 or earlier is converted ("From version 24 (and earlier) to 25") and what it held is kept in `phrases.before25`. `minReader` is 25: `phrases` means something else now, so a build of 1.6 to 1.23 refuses a file of version 25 as one of a later version ("Older builds"). Amended in place on 2026-12-22, before any build or tag wrote version 25 (Andrei's answers of 22 December on PR 4): `phrases.toEnd` tells a last phrase that runs to the piece's end from a piece unmarked after the last boundary, and the iPad keeps a copy of each earlier file before 2.0 first saves it ("The copy of a file from before 2.0"). Builds since version 2.0 write version 25.
 
 The project file is what a player keeps of a piece. Since version 16 ([0030](architecture/adr/0030-originals-notes-piece.md), version 0.6) it is laid out in three layers: the piece's **originals** (files as they are, never changed), the **notes** made from them (each with its provenance, corrections and Check flags) and the **workspace** (which notes are the working notes, and everything the player made on them). It is written and read by `MotiffLab.MusicCore.Projects.ProjectFile`, by hand, so the same project gives the same bytes. The web app saves it in IndexedDB and, when the player turns saving online on, sends it to the API ([0014](architecture/adr/0014-hosted-scan-server.md)); the iPad app reads and writes the same file through the facade. A file of any earlier version opens and is converted on reading; the rules are at the end ("Opening an older file").
 
@@ -356,6 +356,7 @@ The only phrases a piece has are the ones the musician set ([0043](architecture/
 ```jsonc
 "phrases": {
   "ends": [2880, 5760],                              // the phrase boundaries, ticks after the piece's start, in time order
+  "toEnd": true,                                     // only when the last of "ends" is the piece's end: the last phrase runs to the end
   "cuts": [4320],                                    // the boundaries of parts inside the phrases («2а», «2б»)
   "names": [ { "at": 2880, "name": "Ответ" } ],      // a phrase's name, by the tick the phrase starts at
   "partNames": [ { "at": 4320, "name": "повтор" } ], // a part's name, by the tick the part starts at
@@ -363,9 +364,11 @@ The only phrases a piece has are the ones the musician set ([0043](architecture/
   "before25": { … } }                                // optional: what a file before version 25 held, see the migration
 ```
 
-- The first phrase starts with the piece; each of `ends` ends a phrase and starts the next when another follows. After the last one nothing is marked. Numbers («фраза 3») and letters («3а») are counted, never kept.
+- The first phrase starts with the piece, pickup and all; each of `ends` ends a phrase and starts the next when another follows, so there are no gaps. Numbers («фраза 3») and letters («3а») are counted, never kept.
+- **The end of the piece** (brief 4.3.11, 4.3.18; Andrei's answer 2 of 2026-12-22). After the last of `ends` the piece is **unmarked**: that rest is no phrase, has no number, is not in the phrase map, and no arrow goes into it. The musician closes the last phrase with a boundary at the piece's end; the file then says `"toEnd": true`, and the last of `ends` is the piece's end as it was then. Without `toEnd` (it is written only when true) the piece is unmarked from the last boundary on. An open piece reads the phrases against its own end (`OwnPhrases.In`): with `toEnd` the last phrase ends where the piece ends now, also when the notes were read again or a page was put in since; a last boundary that lies at the piece's end counts as `toEnd`; and `toEnd` with a piece that ends at or before the boundary before the last is dropped. Taking the last boundary away or moving it off the end clears `toEnd`.
 - A cut divides the phrase it lies strictly inside. A cut or a name that no phrase holds (two devices' edits merged) is kept as it came and read as nothing; the next edit on a device drops it.
-- Merge: `ends` and `cuts` value by value, `names` and `partNames` entry by entry by `at`, `remembered` and `before25` as whole values.
+- Merge: `ends` and `cuts` value by value, `names` and `partNames` entry by entry by `at`, `toEnd`, `remembered` and `before25` as whole values.
+- Damage: `toEnd` that is neither `true` nor `false`.
 
 ### A variant of a phrase («Что если», version 0.6)
 
@@ -624,6 +627,7 @@ The phrases are converted (`Projects/File/Legacy/PhrasesBefore25`, 0043); an ear
 - A boundary the musician set or moved at the phrase level (`phrases.added`; a boundary moved was one in `removed` and one in `added`) and a phrase boundary they ended a sentence at (`phrases.sentences.added`) become `ends`.
 - A cut they set at the short level (`phrases.short.added`) before the last of those boundaries, and not one of them, becomes a part's boundary in `cuts`.
 - The boundaries the app found are gone, and with them `removed` at every level and `phrases.anchors`; an idea and a resume point lose `anchor` and keep their own passage.
+- **The end of the piece:** in those versions the last found phrase ran to the piece's end by itself, and the musician could set no boundary there, so the last boundary they set does not close the piece: after it the piece is unmarked (no `toEnd`). Only a boundary of theirs that lies at the piece's end itself keeps the last phrase closed, read so when the piece opens.
 - **The way back:** when the old `phrases` held an edit or an anchor, it is kept as it was in `phrases.before25`: `{ "phrases": { the old object }, "anchored": { "observations": { "o_0001": "ph_…" }, "resumePoints": { "r_0001": "ph_…" } } }`. Nothing reads it; it is written back on every save, so a tool can restore the file of 1.x from it. A file with no edit and no anchor gets none.
 
 Written again, the file has version 25 and `minReader` 25 (`Golden/v25-*`; `v25-anchors` has `before25`). The future file made while version 24 was today's (`Golden/v25-future.motiff.json`, version 25 with the phrases of version 24) is a shape no build wrote and is refused as damaged.
@@ -700,9 +704,23 @@ The rules for the versions before 15, in addition to the earlier ones kept in `P
 
 Pencil marks saved on the device before version 12 (the `motiff-lab-pencil` IndexedDB database, [0015](architecture/adr/0015-ipad-app.md)) are taken into the project the first time its score is shown and then forgotten on the device.
 
+### The copy of a file from before 2.0
+
+A file of version 25 opens in no build of 1.x, so the iPad keeps each earlier file as it was before 2.0 can save it (Andrei's answer 3 of 2026-12-22; `Before20Copies` in `src/ipad/App/MotiffLab/Platform`). Each project file in the projects folder whose `version`, read from the file's head, is below 25 is copied, byte for byte and under its own name, to the folder `Before 2.0` of that folder (`Documents/Before 2.0`, or `Documents/Test/Before 2.0` for the Test environment). It is done each time the library lists the folder, which at launch comes before a piece opens or a sync pass runs, and again at the start of every sync pass.
+
+- **Once:** a file that has a copy of its name is never copied again, and the copy is never written, moved or deleted by the app, whatever happens to the file later.
+- **Beside the files, in the Files app:** the musician, or a rollback, can take a copy back by hand (move it to the projects folder with a build of 1.x installed). The library lists only the project files of the folder itself, so the copies are no pieces; the sync never reads or sends them; they are in the iPad's backups as the project files are.
+- **Not covered:** a copy another device saved online with 1.x and this iPad fetches is written here as version 25 at once (the original stays on the device that made it, which keeps its own copy when it is updated); a file whose copy cannot be made (no room) is still saved by 2.0.
+- `phrases.before25` inside the file ("From version 24 (and earlier) to 25") keeps only the old phrasing; this copy is the whole file.
+
 ### Older builds
 
-A build of 1.6 to 1.19 refuses a version 25 file as one of a later version (`minReader` 25, 0043): it would otherwise show phrases it found over a file whose `phrases` are the musician's own.
+A build of 1.6 to 1.23 refuses a version 25 file as one of a later version (`minReader` 25, 0043): it would otherwise show phrases it found over a file whose `phrases` are the musician's own. It never changes or replaces such a file, on the device or online (checked on 2026-12-22 against the tag `v1.23`, the last build of 1.x, and its music-core run on a version 25 file with `toEnd`):
+
+- **Reading:** `ProjectFile.Read` throws on `minReader` above its own version before it reads any other field, and every call that takes a project file reads it first (`project.summary`, `project.drafts`, `project.metadata`, `project.online`, `project.pulled`, `project.resolve` with the file as "here", "online" or "base", `project.join`, `open`): each answered an error and no file. The iPad of 1.x writes a project file only from such an answer or from an open piece (`project.save`), so it has nothing to write.
+- **The library:** a file whose summary cannot be read is not opened, and nothing deletes it but the musician's own Delete, which then cannot delete the online copy either (the piece's id is not known).
+- **The sync** (`CloudSync` of 1.x): a version 25 file here is skipped by the pass; a version 25 copy online is fetched and then refused, so the file of 1.x here stays as it is, on every pass, and a piece changed on both sides is not merged. A file of 1.x goes online only with the ETag that iPad last saw (`If-Match`), or as a new piece, and the API answers 412 where the copy online changed or exists, so it never writes over a version 25 copy. The API reads only the envelope and stores the bytes as sent.
+- **What the musician sees on 1.x:** such a piece does not open («Обновите приложение»), and changes made there to its 1.x file stay on that iPad until it is updated; then 2.0 merges them. After going back to 1.x on an iPad whose pieces 2.0 already saved, a piece whose online copy is still 1.x's is fetched again as a second file beside the version 25 one.
 
 A build of 1.6 to 1.19 opens a version 24 file read-only, as `minReader` 18 lets it: it shows and plays the piece, keeps a recording's `segments` and `sound` as unknown fields of the recording's entry (and of its tombstone), writes them back where they stood and never saves the file (checked with 1.19's music-core on `Golden/v24-recording-work.motiff.json`: the file written back is the same, byte for byte). Neither is read as the marks on a PDF's pages, which is why they are not named `marks`. So an older build never loses them; `minReader` is not raised.
 

@@ -30,7 +30,7 @@ internal sealed partial class OpenPiece
 {
     private OpenPiece(Project project, ImportedPiece piece, IReadOnlyList<Note> notes, Words words, IdSource ids)
     {
-        _project = project;
+        _project = project with { Phrases = project.Phrases.In(piece.End) };
         Piece = piece;
         Notes = notes;
         Words = words;
@@ -39,16 +39,17 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>
-    /// The project. The musician's phrases are its own (<see cref="Project.Phrases"/>), so whatever replaces it (an edit of
-    /// the phrases, a merge, work that followed other notes), setting it reads the structure over the phrases it has.
+    /// The project. The musician's phrases are its own (<see cref="Project.Phrases"/>), so whatever replaces it (an edit, a
+    /// merge, work that followed other notes), setting it reads the structure over them as they stand in this piece.
     /// </summary>
     public Project Project
     {
         get => _project;
         private set
         {
-            _project = value;
-            Structure = Structure.With(value.Phrases);
+            OwnPhrases phrases = value.Phrases.In(Piece.End);
+            _project = phrases.Equals(value.Phrases) ? value : value with { Phrases = phrases };
+            Structure = Structure.With(phrases);
         }
     }
 
@@ -222,8 +223,11 @@ internal sealed partial class OpenPiece
     private static FacadeException Damaged(ProjectFileException exception, Words words) =>
         new("import", exception.Text(words)) { Data = { ["reason"] = "damaged" } };
 
-    /// <summary>What the assistant's tools read of the piece (<see cref="AssistantRequest.Calls"/>, corrections.acceptDraft).</summary>
-    internal AssistantPiece Assistant => new(Piece, Notes, Project.Check ?? [], Words, Structure);
+    /// <summary>
+    /// What the assistant's tools read of the piece (<see cref="AssistantRequest.Calls"/>, corrections.acceptDraft): never the
+    /// musician's phrases or what is read over them, until the consent names them (decision record 0043, section 5).
+    /// </summary>
+    internal AssistantPiece Assistant => new(Piece, Notes, Project.Check ?? [], Words);
 
     public void Summary(Utf8JsonWriter json)
     {
