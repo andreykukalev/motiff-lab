@@ -6,8 +6,9 @@ import SwiftUI
 /// an `edge` frame, its words still `ink`, and read as selected. Under the playlists «Новый плейлист»
 /// (B-99); «Места» with «Метки приёмов» (T-03), apart from the tags; of the tags the three most used (`LibraryShelf.columnTags`; brief 7.22, item 5) and under them «Все теги · 14:
 /// переименовать, слить» (B-58), then the saved selections («Подборки», each
-/// deleted from its context menu) and «Не пьесы»: «Мои наблюдения» (B-155), and «Справка», «Играть поверх» and, at the
-/// foot, «Настройки», which open screens of later stages and do nothing yet. In portrait the same column opens from «Разделы» (P-05).
+/// deleted from its context menu) and «Не пьесы»: «Мои наблюдения» (B-155), and «Справка» and «Играть поверх», which
+/// open screens of later stages and do nothing yet; at the foot «Настройки» (PolkaSettings, B-97). In portrait the same
+/// column opens from «Разделы» (P-05).
 struct PolkaLibrarySections: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
@@ -59,7 +60,7 @@ struct PolkaLibrarySections: View {
             .padding(.vertical, PolkaSpace.sm)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            row(.gear, text["polkaLibrary.settings"], count: nil, chosen: false) {}
+            row(.gear, text["polkaLibrary.settings"], count: nil, chosen: false) { ask(.settings) }
                 .padding(.horizontal, PolkaSpace.md)
                 .padding(.vertical, PolkaSpace.sm)
                 .background(PolkaColor.surface2)
@@ -140,11 +141,26 @@ struct PolkaLibrarySections: View {
     }
 
     private func row(_ icon: PolkaIconName, _ title: String, count: Int?, chosen: Bool, _ show: @escaping () -> Void) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        return Button {
+        PolkaSectionRow(icon: icon, title: title, count: count, chosen: chosen) {
             show()
             self.chosen()
-        } label: {
+        }
+        .accessibilityLabel(count.map { text.format("polkaLibrary.section.spoken", title, String($0)) } ?? title)
+    }
+}
+
+/// A row of a column of sections (the library's, the settings'): its icon, its name and how many it holds; the one shown
+/// filled `band` in an `edge` frame, its words still `ink`, and read as selected (kit, «Весь холст…»; L2-01, B-97).
+struct PolkaSectionRow: View {
+    let icon: PolkaIconName
+    let title: String
+    var count: Int?
+    let chosen: Bool
+    let show: () -> Void
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        Button(action: show) {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(icon)
                 Text(title).polkaText(PolkaType.labelSm).lineLimit(1)
@@ -162,7 +178,6 @@ struct PolkaLibrarySections: View {
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaSelected(chosen)
-        .accessibilityLabel(count.map { text.format("polkaLibrary.section.spoken", title, String($0)) } ?? title)
     }
 }
 

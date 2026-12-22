@@ -10,6 +10,18 @@ import Foundation
 /// (`copyTitle`).
 @MainActor
 final class LibrarySync: ObservableObject {
+    /// What the last listing of the player's projects online came to.
+    enum Kept: Equatable, Sendable {
+        /// Not asked yet, or signed out.
+        case unknown
+        /// Offline, or the API did not answer.
+        case unreachable
+        /// So many are saved online, as listed then.
+        case pieces(Int, listed: Date)
+    }
+
+    /// How many projects are saved online (Settings, canvas B-97).
+    @Published private(set) var kept = Kept.unknown
     /// The projects saved online that are not on this iPad (#335); none while signed out or offline.
     @Published private(set) var online: [OnlineProject] = []
     /// A pass is under way: another waits for the next ask.
@@ -33,6 +45,7 @@ final class LibrarySync: ObservableObject {
     func refresh(_ account: Account, _ library: LibraryModel, syncOn: Bool) async {
         guard account.player != nil else {
             online = []
+            kept = .unknown
             return
         }
         if syncOn && !syncing {
@@ -59,9 +72,11 @@ final class LibrarySync: ObservableObject {
         // Everything was cleared from another device (`TestReset`; the pass above then sent nothing): Test's library here
         // goes too, and the library reads itself again (`account.libraryCleared`).
         if let stamp = listing?.resetDue, TestLibrary.applyReset(account, stamp: stamp) {
+            kept = .unknown
             library.showProblem(.clearedElsewhere)
             return
         }
+        kept = listing.map { Kept.pieces($0.projects.count, listed: Date()) } ?? .unreachable
         let listed = listing?.projects ?? []
         // A piece deleted here whose online copy is still to go is not offered to get back (E-sync-2).
         online = CloudSync.offered(listed, here: Set(library.summaries.values.compactMap(\.id)), recordsURL: account.environment.syncRecordsURL)
@@ -95,6 +110,14 @@ final class LibrarySync: ObservableObject {
         }
     }
 
+    /// Every piece saved online that is not here kept here («Загрузить сохранённые онлайн», B-99; «Скачать», B-97, B-161),
+    /// then the library read again and the pieces online listed again: `online` is what did not come.
+    func getAllHere(_ account: Account, _ library: LibraryModel, syncOn: Bool) async {
+        for project in online { _ = await account.online.keep(project) }
+        await library.reload()
+        await refresh(account, library, syncOn: syncOn)
+    }
+
     /// The conflicts' lines hidden by the player (E-sync-4).
     func hideConflicts() {
         conflicts = []
@@ -103,6 +126,7 @@ final class LibrarySync: ObservableObject {
     /// Another environment, or the Test library cleared: nothing of the one before is carried over.
     func forget() {
         online = []
+        kept = .unknown
         overQuota = 0
         conflicts = []
     }

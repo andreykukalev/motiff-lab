@@ -2,9 +2,7 @@ import SwiftUI
 
 /// A dialog of «Полка», on every screen (kit rules, «Области»: in the middle, corners `radius.2xl`, `scrim` under it, the `dialog`
 /// shadow; canvas B-26, B-61, B-70, B-139): a `paper` card with its title in `title-panel` and its close or its text button at the
-/// header's end over a `line` rule, its content inside the kit's 20, and its footer. In portrait it narrows to the
-/// screen's width with the kit's margins (plan, «Книжная ориентация»). A touch on the scrim closes it, as the canvas's
-/// dimmed library under it suggests; VoiceOver reads it as modal and its escape closes it.
+/// header's end over a `line` rule, its content inside the kit's 20, and its footer, on `PolkaDialogCard`.
 struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
     let title: String
     let width: CGFloat
@@ -16,12 +14,7 @@ struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
     @State private var insideHeight: CGFloat?
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xxl)
-        ZStack {
-            PolkaColor.scrim
-                .ignoresSafeArea()
-                .onTapGesture(perform: close)
-                .accessibilityHidden(true)
+        PolkaDialogCard(width: width, close: close) {
             VStack(spacing: 0) {
                 HStack(spacing: PolkaSpace.md) {
                     Text(title).polkaText(PolkaType.titlePanel).foregroundStyle(PolkaColor.ink).lineLimit(1)
@@ -43,14 +36,6 @@ struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
                 .scrollBounceBehavior(.basedOnSize)
                 footer
             }
-            .frame(maxWidth: width)
-            .background(PolkaColor.paper, in: shape)
-            .clipShape(shape)
-            .polkaShadow(PolkaShadow.dialog)
-            .padding(PolkaSpace.xl)
-            .accessibilityElement(children: .contain)
-            .accessibilityAddTraits(.isModal)
-            .accessibilityAction(.escape, close)
         }
     }
 
@@ -58,6 +43,35 @@ struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(PolkaSpace.xl)
+    }
+}
+
+/// The card a dialog and the settings' sheet (B-97) stand on: `paper` with corners `radius.2xl` and the `dialog` shadow, in
+/// the middle over the `scrim`. In portrait it narrows to the screen's width with the kit's margins (plan, «Книжная
+/// ориентация»). A touch on the scrim closes it, as the canvas's dimmed library under it suggests; VoiceOver reads it as
+/// modal and its escape closes it.
+struct PolkaDialogCard<Content: View>: View {
+    let width: CGFloat
+    let close: () -> Void
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xxl)
+        ZStack {
+            PolkaColor.scrim
+                .ignoresSafeArea()
+                .onTapGesture(perform: close)
+                .accessibilityHidden(true)
+            content
+                .frame(maxWidth: width)
+                .background(PolkaColor.paper, in: shape)
+                .clipShape(shape)
+                .polkaShadow(PolkaShadow.dialog)
+                .padding(PolkaSpace.xl)
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(.isModal)
+                .accessibilityAction(.escape, close)
+        }
     }
 }
 
