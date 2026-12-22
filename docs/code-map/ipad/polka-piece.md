@@ -18,7 +18,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   place changed (`placeChange` of `SelectionModel.changed`), a new place is told with «Вернуть прежнее»
   (`tellNewPlace`, `newPlaceDetail`, the notice's (i): from the bar before while «Такт до места» sounds it), which brings back the place
   and the cursor where it stood (`bringBack`, `Notice.cursor`), a place cleared too; a notice whose way back would take
-  back another place goes as the place changes (`Notice.made`); the notice over the shelf (`show`), «Такт до места»'s
+  back another place goes as the place changes (`Notice.made`); the notice over the shelf (`show`, kept by `told`, the shared `PolkaTold`, which the notices' view observes), «Такт до места»'s
   switch (`leadBar`, `toggleLeadBar`, beside its one writer), the bar moves that stand for the gestures (`moveEdge`,
   `moveSound`, `chooseSoundBar`, `chooseBar`: a new place as a double tap makes it, `turn`), the probe's ` tick= loop=
   playing= sounds=` (`ScreensProbe.sound`, Debug), the
@@ -49,6 +49,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPieceReading.swift`: the reading: the pinch's zoom (KVO on the web view's `zoomScale`) and «Обычный размер»,
   «Вернуться к курсору» (`returnToPlay`), the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
+- `PolkaPieceResume.swift`: `PolkaPieceResume`, the resume point of a visit as music-core keeps it, the one owner of
+  which point the visit keeps: `read` (`resume`), `now`, `keep` (`resume.save`); the session holds it as `resumePoint`.
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens; the resume point and the
   project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`), the file then told to the
   root, which has the library's card of it read again (`PolkaLibraryFacts.want`); the resume notice;
