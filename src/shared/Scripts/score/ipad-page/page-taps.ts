@@ -15,7 +15,7 @@ import { places, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
 import { grabs, press } from "./page-playheads.js";
 import { cardGrabs, cardTapped } from "./page-card.js";
-import { phraseToolTap } from "./page-phrases.js";
+import { phraseToolTap } from "./page-phrase-tool.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
 import { edgeTapped } from "./page-turning.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";

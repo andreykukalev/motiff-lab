@@ -24,8 +24,8 @@ internal static partial class Answer
             json.WriteStartObject();
             json.WriteNumber("onset", place.Key.Onset.Value);
             json.WriteNumber("end", place.Key.End.Value);
-            Number(json, "firstBar", meter?.BarAt(place.Key.Onset).Number);
-            Number(json, "lastBar", meter?.BarAt(new Tick(place.Key.End.Value - 1)).Number);
+            OptionalNumber(json, "firstBar", meter?.BarAt(place.Key.Onset).Number);
+            OptionalNumber(json, "lastBar", meter?.BarAt(new Tick(place.Key.End.Value - 1)).Number);
             json.WriteString("name", phrases.Matching(place.Key) is { } own ? own.Part is { } part ? part.Name : own.Phrase.Name : null);
             json.WriteStartArray("labels");
             foreach (PlaceLabel label in place.OrderBy(static label => label.At))

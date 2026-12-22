@@ -84,16 +84,10 @@ struct PolkaToolsPanel: View {
 }
 
 extension PolkaPieceSession {
-    /// The chosen place as the shelf's block (`titled`) or a panel's row names it (`PlaceName`, the one rule).
-    func placeWords(_ chosen: ScoreSelection, titled: Bool) -> PlaceName {
-        PlaceName.of(score.selectionModel.phrases?.place(selected: chosen.onset..<chosen.end),
-                     bars: chosen.firstBar...max(chosen.lastBar, chosen.firstBar), titled: titled, text)
-    }
-
     /// The chosen place as a panel's row names it (canvas O-03, B-06, T-01): the musician's own phrase or part in their
     /// hand, «Фраза 2», «Часть 2б», with its bars; any other place by its bars alone, said to VoiceOver in words.
     func panelPlace(_ chosen: ScoreSelection) -> PolkaPanelPlace {
-        let words = placeWords(chosen, titled: false)
+        let words = phrases.words(of: chosen, titled: false)
         return PolkaPanelPlace(name: words.name, handwritten: words.own, bars: words.bars,
                                spoken: words.own ? nil : bars(chosen.firstBar, chosen.lastBar))
     }

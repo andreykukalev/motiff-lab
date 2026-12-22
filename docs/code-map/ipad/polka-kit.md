@@ -11,7 +11,9 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   source; a `duration` is written in seconds, `strip-closes`, a `number` as an `Int`, `place-name-long`), `tools/polka/canvas-signs.json` (the signs the canvas draws that the icons lack, each with its source: B-70's
   gestures, B-102's «Игра с листа»; black, tinted as templates) and `tools/polka/faces.json` (the bundled faces); never
   edited by hand:
-  - `PolkaTokens.swift`: `PolkaPalette` (each colour and pressed or on state, `state…`, as a `PolkaColorPair`, light and
+  - The typed tokens, three files by what they are, so none outgrows the size a file may have (`SWIFT_TOKEN_FILES`):
+    `PolkaTokens.swift` the colours, `PolkaTypeTokens.swift` the families and the text styles, `PolkaSizeTokens.swift`
+    the spacing, radii, sizes, shadows, durations, opacities and behaviour. `PolkaPalette` (each colour and pressed or on state, `state…`, as a `PolkaColorPair`, light and
     dark, references followed, `byName`), `PolkaColor` (the same as SwiftUI colours, built once), `PolkaPen` and
     `PolkaMarker` (pairs: their dark page's values), `PolkaFill`, `PolkaFontFamily.faces`, `PolkaType`
     (the 35 text styles whose family the kit holds, `writtenStyles`, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as

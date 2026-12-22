@@ -38,6 +38,8 @@ struct PolkaPieceNotes: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var score: ScoreController
+    /// Observed for the pencil's boundary tool (`PhraseSignsModel.tool`): the boundaries are spoken while it is on.
+    @ObservedObject var signs: PhraseSignsModel
     let dark: Bool
     /// Whether VoiceOver has the notes' elements: not while another screen of the piece covers the notes.
     let spoken: Bool
@@ -48,6 +50,7 @@ struct PolkaPieceNotes: View {
         self.session = session
         selection = session.score.selectionModel
         score = session.score
+        signs = session.score.phraseSigns
         self.dark = dark
         self.spoken = spoken
     }
@@ -82,7 +85,7 @@ struct PolkaPieceNotes: View {
                 .accessibilityAction(named: text["pageView.previous"]) { session.turn(-1) }
                 .accessibilityAction(named: text["polkaPiece.notes.chooseBar"]) { session.chooseSoundBar() }
             ForEach(bars) { bar in spoken(bar) }
-            if score.phraseTool {
+            if signs.tool {
                 ForEach(spokenBoundaries) { boundary in spoken(boundary) }
                 if let rest = selection.phrases?.unmarked, let last = bar(holding: rest.upperBound - 1) { closing(at: rest.upperBound, of: last) }
             } else {
@@ -110,8 +113,8 @@ struct PolkaPieceNotes: View {
             .accessibilityAction(named: text["polkaPiece.bar.choose"]) { session.chooseBar(bar.number) }
             .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.player.apply(.place(bar.id)) }
             .modifier(PolkaDiffersBar(hiding: session.hiding, bar: bar.number, text: text))
-        if score.phraseTool, bar.id > 0 {
-            element.accessibilityAction(named: text["polkaPiece.pencil.boundary.here"]) { session.editBoundary(.set(bar.id)) }
+        if signs.tool, bar.id > 0 {
+            element.accessibilityAction(named: text["polkaPiece.pencil.boundary.here"]) { session.phrases.editBoundary(.set(bar.id)) }
         } else {
             element
         }
@@ -126,7 +129,7 @@ struct PolkaPieceNotes: View {
     /// The phrases in view, and the chosen phrase's parts beside its own element.
     private var spokenPhrases: [SpokenPhrase] {
         let units = selection.phrases?.units ?? []
-        let chosen = session.phrasePlace?.unit.number
+        let chosen = session.phrases.place?.unit.number
         let parts = units.filter { $0.number == chosen }.flatMap { unit in unit.parts.map { PhrasePlace(unit: unit, part: $0) } }
         let side = PolkaSize.touchMin
         return (units.map { PhrasePlace(unit: $0) } + parts).compactMap { place in
@@ -145,7 +148,7 @@ struct PolkaPieceNotes: View {
             .accessibilityElement()
             .accessibilityLabel(phrase.place.spoken(in: session.player.barBeats, text))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { session.choose(phrase.place) }
+            .accessibilityAction { session.phrases.choose(phrase.place) }
     }
 
     /// The boundaries in view while the pencil's tool is on: each phrase's end and each part's, at the right of the
@@ -174,7 +177,7 @@ struct PolkaPieceNotes: View {
             .accessibilityElement()
             .accessibilityLabel(text["polkaPiece.pencil.boundary.end"])
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { session.editBoundary(.set(end)) }
+            .accessibilityAction { session.phrases.editBoundary(.set(end)) }
     }
 
     /// A boundary: «Граница фразы после такта 8», taken away by its action, moved to the bar line before or after by
@@ -192,9 +195,9 @@ struct PolkaPieceNotes: View {
             .accessibilityHint(text["polkaPiece.pencil.boundary.hint"])
             .accessibilityAdjustableAction { direction in
                 let to = direction == .increment ? starts.first { $0 > boundary.id } : starts.last { $0 < boundary.id }
-                if let to { session.editBoundary(.move(from: boundary.id, to: to)) }
+                if let to { session.phrases.editBoundary(.move(from: boundary.id, to: to)) }
             }
-            .accessibilityAction(named: text["polkaPiece.pencil.boundary.remove"]) { session.editBoundary(.remove(boundary.id)) }
+            .accessibilityAction(named: text["polkaPiece.pencil.boundary.remove"]) { session.phrases.editBoundary(.remove(boundary.id)) }
     }
 
     /// An edge of the place over its handle (where the page reported it): its bar read, a swipe up or down moves it a bar

@@ -2670,10 +2670,10 @@ Format: id · the case · what the app does · source · tests.
   canvas F-08, F-10, F-11 · `PolkaPhraseCueTests`
 - `E-phrase-cue-3` · The sound plays, so the cursor moves · «Разделить здесь» is not offered until it stops: a
   boundary is never set at a moving point · follows the kit's rule that a boundary is set by the musician ·
-  `PolkaPieceSession.phraseCue`
+  `PolkaPiecePhrases.cue`
 - `E-phrase-open-1` · «С начала» beside «Продолжить с фразы N» · no place, the cursor and the notes at the piece's
   start, the strip closes; the remembered phrase stays until another phrase or part becomes the place · Andrei's
-  answer 6 of 21.12 · `PolkaPieceSession.fromStart`
+  answer 6 of 21.12 · `PolkaPiecePhrases.fromStart`
 - `E-phrase-open-2` · A piece opens with no remembered phrase, or with no phrases · the strip does not open by itself
   and offers nothing; open, the piece after the last boundary (all of it with no phrases) is the plain line, with no
   number and no words (Andrei, 22.12: the unmarked rest) · brief 4.3.18, the strip · `PolkaPhraseCueTests`
@@ -2706,7 +2706,7 @@ Format: id · the case · what the app does · source · tests.
   facts only · `PolkaPhraseCueTests` (`framed`)
 - `E-compare-4` · Play of the place that is not the screen's place · it becomes the place, a new place as any other
   (the notice with «Вернуть»), and plays; Play of the one that sounds pauses it; the shelf names what sounds · brief
-  4.3.18 («one place chosen and playing from the shelf») · read in the code (`PolkaPieceSession.listen`)
+  4.3.18 («one place chosen and playing from the shelf») · read in the code (`PolkaPiecePhrases.listen`)
 - `E-compare-5` · The notes cannot be engraved for an excerpt · its room stays empty; the row or the place keeps its
   words and buttons · degrade without blocking · `PolkaExcerptImagesTests` (a start), read in the code (`PolkaEngravedBars`)
 - `E-pencil-hint-1` · A piece with no phrases opens for the first time · «фразы ставят карандашом» under the pencil,

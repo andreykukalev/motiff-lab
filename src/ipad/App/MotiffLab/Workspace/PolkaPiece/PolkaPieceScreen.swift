@@ -134,9 +134,7 @@ struct PolkaPieceScreen: View {
                     }
                 }
                 .overlay {
-                    if session.pencilHint, !sight, !covered, compared == nil {
-                        PolkaPencilHint(text: text) { session.endPencilHint() }
-                    }
+                    if !sight, !covered, compared == nil { PolkaPencilHintOverNotes(phrases: session.phrases, text: text) }
                 }
                 // The high panel leaves the system with the place.
                 .modifier(PolkaPiecePlaceLineReader(session: session, active: !layout.landscape && open && panelHeight == .high,
@@ -192,7 +190,7 @@ struct PolkaPieceScreen: View {
             PolkaNameDialog(title: text.format(place.part == nil ? "polkaPiece.name.phrase" : "polkaPiece.name.part", place.number),
                             placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,
                             line: text["polkaPiece.name.line"], initial: place.name, mayBeEmpty: true,
-                            save: { session.name(place, $0) }, close: { dialog = nil })
+                            save: { session.phrases.name(place, $0) }, close: { dialog = nil })
         case nil:
             EmptyView()
         }
@@ -209,7 +207,7 @@ struct PolkaPieceScreen: View {
     /// to itself.
     private func openPhrases() {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-        session.setPencil(false)
+        session.phrases.setPencil(false)
         panel = .phrases
     }
 
@@ -223,7 +221,7 @@ struct PolkaPieceScreen: View {
     /// nothing but the capsule and the shelf stands round the notes.
     private func turnPencil(_ on: Bool) {
         if on { panel = nil }
-        session.setPencil(on)
+        session.phrases.setPencil(on)
     }
 
     private func enterOwnTempo() {

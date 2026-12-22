@@ -193,7 +193,7 @@ with the old interface (`Transcriber.Heard`, `PhotoReadings.Page.failed(message:
   their words; `DraftSheet` and `DraftElsewhereToast` go.
 - `Workspace/ScoreController`: the page port, the render, the page's events and the engraving stay; `text`, `Notice`
   (keys), `problem` (words; `notEngraved` is its one way in for an engraving), `phraseMenu`, `markHeight` and the
-  guitar go. Its parts `ScorePageLayout`, `ScorePhraseMarks`, `ScoreSelecting`, `ScorePhraseEdits`, `ScorePaging`: the
+  guitar go. Its parts `ScorePageLayout`, `ScoreSelecting`, `ScorePaging` and its phrases' signs `PhraseSignsModel`: the
   page calls stay; the labels from the root's `text` and `Typing` handed in, the selection menu's calls (`menuSize`,
   `moveMenu`, `menuShown`, `clearLeft`) go with the page contract's menu, `PhraseMarkMenu`, `PhraseEditToast`,
   `PhraseOfferCard` go. `ClosedNotes`: the class stays; its `ScoreWorkspace` part goes, its label is handed in.
@@ -239,7 +239,7 @@ file left `MIXED` and gave it a plan (above), and moved four `KEEP` files that s
 - `Roll/`: RollController, RollTools
 - `Selection/`: PlaceSelection, SelectionModel, SelectionTools
 - `Sources/`: DraftAnchors, DraftSeams, DraftSheet, DraftStructure, DraftTechniques, Originals, OriginalsController, SourceLayers, SourcesController, SourcesDrafts, SourcesFrame, SourcesHandover, SourcesModel, SourcesRecognising
-- `Workspace/`: ClosedNotes, DraftPlaceChanges, PageViewMenu, ScoreController, ScoreFingering, ScoreKey, ScoreMarkedReading, ScorePageLayout, ScorePaging, ScorePhraseEdits, ScorePhraseMarks, ScoreSelecting, ScoreUnreadPages
+- `Workspace/`: ClosedNotes, DraftPlaceChanges, PageViewMenu, ScoreController, ScoreFingering, ScoreKey, ScoreMarkedReading, ScorePageLayout, ScorePaging, PhraseBoundaryEdit, PhraseSignsModel, ScoreSelecting, ScoreUnreadPages
 
 ### UI (186)
 

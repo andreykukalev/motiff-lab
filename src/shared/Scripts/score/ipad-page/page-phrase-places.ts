@@ -1,0 +1,84 @@
+// Where the signs of the musician's phrases stand on the iPad's score page (page-phrases.ts, page-phrase-tool.ts): the
+// kit's measures, where something starts and ends on the pages, and what is printed round it. Reads the page only;
+// nothing here draws.
+import type { Rect } from "../page-reader.js";
+import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
+import type { SignAnchor, SignSizes } from "../phrase-signs.js";
+import { token } from "../../layout/tokens.js";
+import { state } from "./page-state.js";
+import { shown } from "./page-phrase-state.js";
+
+/**
+ * What is printed on a system that a number moves right of where it would lie on it: tempo, a volta's number, words,
+ * rehearsal marks, bar numbers, and the notes, slurs and ornaments that reach up there.
+ */
+const PRINTED = "g.tempo, g.dir, g.dynam, g.reh, g.harm, g.mNum, g.ending text, g.fermata, g.note, g.chord, g.rest, g.beam, g.ledgerLines, "
+    + "g.slur, g.tie, g.tuplet, g.octave, g.fing, g.artic, g.trill, g.mordent, g.turn";
+
+/** The signs' measures, the kit's tokens read from the page. */
+export function sizes(): SignSizes {
+    const measure = (name: string): number => Number.parseFloat(token(name)) || 0;
+    return {
+        numberRight: measure("polka-measure-phrase-number-right"), numberAbove: measure("polka-measure-phrase-number-above"),
+        commaLeft: measure("polka-measure-phrase-comma-left"), commaAbove: measure("polka-measure-phrase-comma-above"),
+        partLeft: measure("polka-measure-phrase-part-left"), partAbove: measure("polka-measure-phrase-part-above"),
+        gap: measure("polka-space-sm"), target: measure("h-touch"),
+    };
+}
+
+/** When the note `id` starts, by the page's timeline. */
+export function onsetOf(id: string): number | undefined {
+    return state.timeline?.onsetOf(id);
+}
+
+/** Where the notes that start at `tick` in `bar` begin across: their heads' left, else where that moment is in the bar. */
+export function noteLeft(geometry: ScoreGeometry, bar: ScoreBar, tick: number): number {
+    const index = geometry.bars.indexOf(bar);
+    const heads = geometry.notes.filter((note) => note.bar === index && onsetOf(note.id) === tick).map((note) => note.left);
+    return heads.length > 0 ? Math.min(...heads) : geometry.playhead(tick, onsetOf)?.x ?? bar.left;
+}
+
+function anchorIn(bar: ScoreBar, x: number): SignAnchor & { bar: ScoreBar } {
+    return { system: bar.system, x, staffTop: bar.staves[0]?.top ?? bar.top, limit: bar.right, bar };
+}
+
+/** Where something starts at `tick`: at its bar's left barline, or at its note inside the bar; null off the pages. */
+export function startAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & { bar: ScoreBar }) | null {
+    const bar = geometry.barAt(tick);
+    return bar === undefined ? null : anchorIn(bar, tick <= bar.tick ? bar.left : noteLeft(geometry, bar, tick));
+}
+
+/**
+ * Where a bar ends: the piece's last one at the piece's end, once the app has told it. The last bar on the pages is
+ * the piece's last only while no measure starts after it.
+ */
+export function endOf(bar: ScoreBar): number {
+    if (Number.isFinite(bar.end) || shown.pieceEnd === null || shown.pieceEnd <= bar.tick || state.timeline?.measureAfter(bar.tick) !== false) {
+        return bar.end;
+    }
+    return shown.pieceEnd;
+}
+
+/** Where something ends at `tick`, in the bar it closes: at that bar's right barline, or at the note inside it. */
+export function endAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & { bar: ScoreBar }) | null {
+    const bar = geometry.barAt(tick - 1);
+    return bar === undefined ? null : anchorIn(bar, tick >= endOf(bar) ? bar.right : noteLeft(geometry, bar, tick));
+}
+
+/** The boxes of what is printed on a bar's system, in the document's pixels, read once for each system drawn on. */
+export function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
+    let boxes = seen.get(bar.system);
+    if (boxes === undefined) {
+        const system = document.querySelector(`#pages [id="${CSS.escape(bar.id)}"]`)?.closest("g.system");
+        boxes = [...(system?.querySelectorAll(PRINTED) ?? [])].map((element) => element.getBoundingClientRect())
+            .filter((box) => box.width > 0 || box.height > 0)
+            .map((box) => ({ left: box.left + window.scrollX, top: box.top + window.scrollY, right: box.right + window.scrollX, bottom: box.bottom + window.scrollY }));
+        seen.set(bar.system, boxes);
+    }
+    return boxes;
+}
+
+/** Where the lowest staff of a bar's system ends. */
+export function systemBottom(bar: ScoreBar): number {
+    return bar.staves.length > 0 ? Math.max(...bar.staves.map((staff) => staff.bottom)) : bar.bottom;
+}

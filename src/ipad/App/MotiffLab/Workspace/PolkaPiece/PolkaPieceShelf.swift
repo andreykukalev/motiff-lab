@@ -68,9 +68,9 @@ struct PolkaPieceShelf: View {
         HStack(spacing: 0) {
             if let chosen = selection.selection {
                 let bars = session.bars(chosen.firstBar, chosen.lastBar)
-                let words = session.placeWords(chosen, titled: true)
+                let words = session.phrases.words(of: chosen, titled: true)
                 PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: words.bars) : .bars(name: words.name, bars: words.bars),
-                                spoken: text.format("polkaPiece.place.spoken", session.phrasePlace?.spoken(in: session.player.barBeats, text) ?? bars),
+                                spoken: text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: session.player.barBeats, text) ?? bars),
                                 clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                                 panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
                                 panelOpen: placePanel)

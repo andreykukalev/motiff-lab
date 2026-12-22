@@ -5,11 +5,17 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Facade;
 
-/// <summary>What a <c>notation</c> request asks, read from it: the score for reading, the top staff alone, the bars, the ossias.</summary>
-internal sealed partial class OpenPiece
+/// <summary>
+/// What a <c>notation</c> request asks, read from it: the score for reading, the top staff alone, the bars, the ossias.
+/// Reads the request alone; what the open piece answers to it is <see cref="OpenPiece"/>'s.
+/// </summary>
+internal static class NotationRequest
 {
+    /// <summary>The most ossias above one excerpt: two variations side by side for comparison (0018, section 4).</summary>
+    public const int MaxOssias = 2;
+
     /// <summary>«Для чтения» (version 0.5): the score for reading with the marks of the playing that matter, "reading": "marks".</summary>
-    private static bool ForReading(Request request) => request.Text("reading") switch
+    public static bool ForReading(Request request) => request.Text("reading") switch
     {
         null => false,
         "marks" => true,
@@ -17,25 +23,19 @@ internal sealed partial class OpenPiece
     };
 
     /// <summary>"staff": "top" writes the top staff of the piece alone (the start of a phrase in the phrase map, brief 4.3.18).</summary>
-    private static bool TopStaff(Request request) => request.Text("staff") switch
+    public static bool TopStaff(Request request) => request.Text("staff") switch
     {
         null => false,
         "top" => true,
         _ => throw FacadeException.BadRequest("\"staff\" is \"top\": the top staff alone."),
     };
 
-    /// <summary>The piece's own notes heard written grey on a frame from the Notes, in the comparison's colour of a likely artefact (0037, section 7); none without one.</summary>
-    private IReadOnlyList<string> GreyNotes => Piece.Bars?.Reference?.Overtones ?? [];
-
-    /// <summary>The bars a request names in "bars" {first, last}, or "bars": "selection" for the selection's; null for the whole piece.</summary>
-    private BarRange? ExcerptOf(Request request) => ExcerptOf(request, Piece.Meter, Piece.End, () => Selection.Required().Span);
-
     /// <summary>
     /// The bars a request names in "bars" {first, last} of music with <paramref name="meter"/> ending at
     /// <paramref name="end"/>, or "bars": "selection" for <paramref name="selection"/>'s (a bad request without one); null
     /// for the whole (also <c>drafts.guitar</c>).
     /// </summary>
-    internal static BarRange? ExcerptOf(Request request, MeterMap meter, Tick end, Func<TickSpan>? selection)
+    public static BarRange? ExcerptOf(Request request, MeterMap meter, Tick end, Func<TickSpan>? selection)
     {
         if (!request.Has("bars"))
         {
@@ -66,7 +66,7 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>What a request asks to engrave above the original: "ossia" as one source or a list of up to two.</summary>
-    private static IReadOnlyList<string> OssiaSources(Request request)
+    public static IReadOnlyList<string> OssiaSources(Request request)
     {
         if (!request.Has("ossia"))
         {

@@ -59,7 +59,7 @@ final class PhrasesBaselineTests: XCTestCase {
         let score = try await score()
         let phrases = try XCTUnwrap(score.selectionModel.phrases)
         XCTAssertEqual(phrases.units.count, KitPiece.phraseEnds.count, "the musician's phrases, no other")
-        let numbers = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
+        let numbers = try XCTUnwrap(score.phraseSigns.marks["phrases"] as? [[String: Any]])
         XCTAssertEqual(numbers.compactMap { $0["number"] as? Int }, phrases.units.map(\.number), "a number at each phrase's start")
         XCTAssertEqual(numbers.compactMap { $0["tick"] as? Double }, phrases.units.map(\.onset), "at its start note")
         XCTAssertEqual(numbers.compactMap { $0["end"] as? Double }, phrases.units.map(\.end), "a comma at its end")
@@ -67,17 +67,17 @@ final class PhrasesBaselineTests: XCTestCase {
 
         let first = try phrase(1, score)
         let second = try phrase(2, score)
-        score.pickPhrase(1)
+        score.phraseSigns.pickPhrase(1)
         try await settle("a tap on 1 selects phrase 1") { isSelected(first.selectableOnset, first.selectableEnd, score) }
-        score.pickPhrase(2)
+        score.phraseSigns.pickPhrase(2)
         try await settle("a tap on 2 selects phrase 2") { isSelected(second.selectableOnset, second.selectableEnd, score) }
         XCTAssertEqual(score.selectionModel.toast?.replaced, true, "in place of the selection there was, with «Вернуть»")
         XCTAssertEqual(phrases.unit(selected: score.selectionModel.selection)?.number, 2, "the selection is phrase 2: its number cobalt")
         let inside = second.onset + ((second.end - second.onset) / 2).rounded()
-        let divided = await score.editPhrases(facadeRequest(["split": Int(inside)]))
+        let divided = await score.phraseSigns.editPhrases(facadeRequest(["split": Int(inside)]))
         XCTAssertTrue(divided, "«Разделить здесь» divides phrase 2")
         let part = try XCTUnwrap(score.selectionModel.phrases?.unit(2)?.parts.last, "its second part")
-        score.pickPart(part.index, of: 2)
+        score.phraseSigns.pickPart(part.index, of: 2)
         try await settle("a tap on a letter selects its part") { isSelected(part.selectableOnset, part.selectableEnd, score) }
     }
 
@@ -96,7 +96,7 @@ final class PhrasesBaselineTests: XCTestCase {
         let phrases = try XCTUnwrap(score.selectionModel.phrases)
         XCTAssertNil(phrases.unit(selected: score.selectionModel.selection), "not the phrase exactly: not named by it")
         XCTAssertEqual(phrases.unit(enclosing: score.selectionModel.selection)?.number, 2, "«Вся фраза» is offered")
-        score.selectWholePhrase()
+        score.phraseSigns.selectWholePhrase()
         try await settle("«Вся фраза»") { isSelected(second.selectableOnset, second.selectableEnd, score) }
         XCTAssertEqual(phrases.unit(selected: score.selectionModel.selection)?.number, 2, "named «Фраза 2 · …»")
         XCTAssertNil(phrases.unit(enclosing: score.selectionModel.selection), "and «Вся фраза» is offered no more")
@@ -105,7 +105,7 @@ final class PhrasesBaselineTests: XCTestCase {
         await score.select(inside, inside + 240)
         let selected = try XCTUnwrap(score.selectionModel.selection)
         XCTAssertFalse(phrases.units.contains { $0.onset == selected.onset }, "no phrase starts here: More offers it")
-        score.startPhrase()
+        score.phraseSigns.startPhrase()
         try await settle("a phrase starts here") { score.selectionModel.phrases?.units.count == phrases.units.count + 1 }
         let started = try XCTUnwrap(score.selectionModel.phrases?.unit(3), "the phrase the boundary starts")
         XCTAssertGreaterThanOrEqual(started.onset, selected.onset, "at the selection's first note")

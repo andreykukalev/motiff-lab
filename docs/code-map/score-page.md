@@ -43,13 +43,17 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   selected phrase alone (`select`'s `phrase`, `showSelectedPhrase`), the parts' letters (`.part`, `.letter`); a sign
   shifts right of a printed mark, never over it (`phrase-signs.ts` `placeSign`, `clearOf`). Their 44 pt targets
   (`button.phrase-mark`, `data-phrase`, `data-part`; `page-taps.ts` posts `phraseMark`/`partMark`). With `tool` (the
-  pencil's boundary tool, B-17): a tap on the notes posts `phraseBoundary` at the nearest stop (`phraseToolTap`, a tap on
+  pencil's boundary tool, B-17, `page-phrase-tool.ts`, which draws the boundaries, `drawBoundaries`, and runs the tool): a tap on the notes posts `phraseBoundary` at the nearest stop (`phraseToolTap`, a tap on
   a boundary removes it), a boundary dragged posts `phraseMoved` with the caption of the two phrases it makes
   (`listenPhraseTool`); the piece's last barline is a stop too, where the app says the piece ends (`phraseMarks`' `end`;
   `endOf`, the last bar being the one no measure starts after, `ScoreTimeline.measureAfter`): a boundary there closes
   the last phrase (E-phrase-end-1); the place layer is off meanwhile. `phraseSplit` draws the dashed line where «Разделить здесь»
   would cut. Drawn again by `layout` and when the fonts load (`placePhrases`); hidden by the layer `phrases` and in
-  concert mode.
+  concert mode. One responsibility a module: `page-phrases.ts` takes the page's commands and draws the signs;
+  `page-phrase-state.ts` is what the page was last told (`shown`, written by `page-phrases.ts` alone; `phraseToolOn`);
+  `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`,
+  `systemBottom`; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`);
+  `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
 - `page-marks.ts`: margin notes and highlights (`notes`), Check flags (`checks`), `layers`, `tint`, highlight bands.
 - `page-versions.ts`: another version's or a draft's labels, numbers and seams (`performance`), tints, taken bars.
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,

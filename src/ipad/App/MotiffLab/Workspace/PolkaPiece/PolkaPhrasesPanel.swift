@@ -92,7 +92,7 @@ struct PolkaPhrasesPanel: View {
     }
 
     private func row(_ place: PhrasePlace) -> some View {
-        let chosen = session.phrasePlace == place
+        let chosen = session.phrases.place == place
         let isMarked = marked?.contains(place) == true
         return HStack(alignment: .center, spacing: PolkaSpace.xs) {
             Button { touch(place) } label: { face(place, marked: marked == nil ? nil : isMarked) }
@@ -129,7 +129,7 @@ struct PolkaPhrasesPanel: View {
                 Text(barsText(bars.lowerBound, bars.upperBound, text)).polkaText(PolkaType.caption)
                     .foregroundStyle(PolkaColor.textMuted).monospacedDigit().lineLimit(1)
                 if let piece = session.score.piece {
-                    PolkaExcerptStart(images: session.excerpts, key: PolkaExcerptImages.Key(
+                    PolkaExcerptStart(images: session.phrases.excerpts, key: PolkaExcerptImages.Key(
                         piece: piece.id, notes: session.score.notesEngravings, bars: PolkaExcerptImages.Key.start(of: bars),
                         semitones: session.score.keyModel.shown, dark: dark))
                 }
@@ -144,7 +144,7 @@ struct PolkaPhrasesPanel: View {
     /// «Выбрать» and «Назвать», each a touch target of its own (brief 4.3.18).
     private func buttons(_ place: PhrasePlace) -> some View {
         VStack(spacing: 0) {
-            Button(text["polkaPiece.phrases.choose"]) { session.choose(place) }
+            Button(text["polkaPiece.phrases.choose"]) { session.phrases.choose(place) }
                 .buttonStyle(.polka(.normal, place: .panel))
                 .accessibilityLabel(text.format(place.part == nil ? "polkaPiece.choosePhrase" : "polkaPiece.choosePart", place.number))
                 .accessibilityIdentifier("ml-phrases-choose")
@@ -169,7 +169,7 @@ struct PolkaPhrasesPanel: View {
         if let marked {
             self.marked = PolkaPhraseMap.marked(marked, touching: place)
         } else {
-            session.showInNotes(place)
+            session.phrases.showInNotes(place)
         }
     }
 }

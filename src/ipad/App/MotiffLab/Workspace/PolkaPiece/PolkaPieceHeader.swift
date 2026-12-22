@@ -12,7 +12,8 @@ struct PolkaPieceHeader: View {
     let session: PolkaPieceSession
     /// Observed for the plate: «Ноты спрятаны», «Фраза 3 спрятана», and for a moment «Ноты показаны».
     @ObservedObject var hiding: PolkaHiddenNotes
-    @ObservedObject var score: ScoreController
+    /// Observed for the pencil's lens (`PhraseSignsModel.tool`).
+    @ObservedObject var signs: PhraseSignsModel
     @ObservedObject var selection: SelectionModel
     let landscape: Bool
     let details: PolkaPieceDetails?
@@ -27,7 +28,7 @@ struct PolkaPieceHeader: View {
          touches: @escaping () -> Void, pencil: @escaping (Bool) -> Void, back: @escaping () -> Void) {
         self.session = session
         self.hiding = hiding
-        score = session.score
+        signs = session.score.phraseSigns
         selection = session.score.selectionModel
         self.landscape = landscape
         self.details = details
@@ -39,8 +40,8 @@ struct PolkaPieceHeader: View {
 
     var body: some View {
         let text = session.text
-        let lens = score.phraseTool
-        let capsule = PolkaPencilCapsule(text: text, canUndo: selection.phraseSteps.canUndo, undo: session.undoPhraseEdit) { pencil(false) }
+        let lens = signs.tool
+        let capsule = PolkaPencilCapsule(text: text, canUndo: selection.phraseSteps.canUndo, undo: session.phrases.undoEdit) { pencil(false) }
         PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, plate: hiding.plate,
                          middle: lens ? AnyView(capsule) : nil, back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             Button { pencil(!lens) } label: {

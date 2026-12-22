@@ -16,8 +16,7 @@ extension PolkaPieceSession {
         // The piece opened: with a phrase stopped at the strip is open, for «Продолжить с фразы N» and «С начала»
         // (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12; E-phrase-open-2: with nothing to go on from it stays thin).
         if score.selectionModel.phrases?.rememberedPlace != nil { strip.take(.pieceOpened) }
-        remembersPlaces = true
-        offerPencilHint()
+        phrases.pieceOpened()
     }
 
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
@@ -45,7 +44,7 @@ extension PolkaPieceSession {
     func coverNotes(_ covered: Bool) {
         if covered {
             stopSound()
-            score.phraseTool = false
+            score.phraseSigns.tool = false
             hiding.end()
             takes.leave()
         }
