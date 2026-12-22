@@ -3,7 +3,7 @@ import SwiftUI
 /// Two of the musician's phrases or parts side by side on the piece screen (canvas F-07; brief 4.3.18), in the shared
 /// view (PolkaPlacesCompare) over the notes' place: the notes' own view stays under it where it was, the strip and the
 /// shelf stay, and the top bar gives the one way back, «К нотам» (`PolkaPieceCompare.header`). Play of a place makes
-/// it the screen's place and plays it (`PolkaPieceSession.listen`), so the shelf names what sounds.
+/// it the screen's place and plays it (`PolkaPiecePhrases.listen`), so the shelf names what sounds.
 struct PolkaPieceCompare: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -24,9 +24,9 @@ struct PolkaPieceCompare: View {
         if let piece = session.score.piece {
             let semitones = session.score.keyModel.shown
             PolkaPlacesCompare(places: places.map { Self.shown($0, beats: beats, text: text, piece: piece.id, semitones: semitones) },
-                               chosen: places.firstIndex { $0 == session.phrasePlace }, playing: session.playing,
+                               chosen: places.firstIndex { $0 == session.phrases.place }, playing: session.playing,
                                unavailable: session.soundWaits, dark: dark, text: text,
-                               listen: { session.listen(places[$0]) })
+                               listen: { session.phrases.listen(places[$0]) })
         }
     }
 

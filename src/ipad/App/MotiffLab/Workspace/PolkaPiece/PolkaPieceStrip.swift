@@ -14,7 +14,7 @@ import SwiftUI
 /// lights the phrase under the finger, never the cursor or the place (E-strip-3). The line ends with the pages in
 /// view and «Фразы», which opens the phrases' panel (canvas C-07; PolkaPhrasesPanel). «Вся пьеса» comes with its stage.
 /// While a label is walked and the place is the walk's (kit «Метки приёмов», «Идти по метке»; canvas T-04;
-/// `PolkaPieceSession.labelWalk`), the line is the label by hand and the place's bars, «К списку» stands before it and
+/// `PolkaPieceLabelsModel.heldWalk`), the line is the label by hand and the place's bars, «К списку» stands before it and
 /// the right slot offers «Следующее место с меткой» with where it is, in place of what the phrases offer; no «N из M».
 struct PolkaPieceStrip: View {
     @ObservedObject var session: PolkaPieceSession
@@ -25,6 +25,8 @@ struct PolkaPieceStrip: View {
     @ObservedObject var opening: PolkaStripModel
     /// The walk along a label and the place after it.
     @ObservedObject var labels: PolkaPieceLabelsModel
+    /// Observed for what the strip offers of the phrases, which follows where it last jumped (`PolkaPiecePhrases.cue`).
+    @ObservedObject var ownPhrases: PolkaPiecePhrases
     @ObservedObject private var pageViews = PageViewModel.shared
     /// «Фразы»: opens the panel of the musician's phrases.
     let phrases: () -> Void
@@ -42,6 +44,7 @@ struct PolkaPieceStrip: View {
         selection = session.score.selectionModel
         score = session.score
         opening = session.strip
+        ownPhrases = session.phrases
     }
 
     private var text: UIText { session.text }
@@ -49,8 +52,8 @@ struct PolkaPieceStrip: View {
     var body: some View {
         let shown = words
         let pages = self.pages
-        let walk = links == nil ? nil : session.labelWalk
-        let offer = walk == nil ? session.phraseCue : nil
+        let walk = links == nil ? nil : session.labels.heldWalk
+        let offer = walk == nil ? ownPhrases.cue : nil
         PolkaStrip(model: session.strip, name: text["polkaPiece.strip"], value: shown.spoken(pages: pages?.words ?? ""),
                    hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"],
                    line: walk.map { PolkaStripLine(name: $0.label, place: shown.line.place) } ?? line(shown.line, offer),
@@ -65,7 +68,7 @@ struct PolkaPieceStrip: View {
             }
         }
         // «Разделить здесь» shows on the sheet where the part's boundary would stand, while the open strip offers it.
-        .onChange(of: opening.isOpen ? splitAt(offer) : nil) { _, tick in session.score.showPhraseSplit(at: tick) }
+        .onChange(of: opening.isOpen ? splitAt(offer) : nil) { _, tick in session.score.phraseSigns.showSplit(at: tick) }
     }
 
     private func splitAt(_ offer: PolkaPhraseCue?) -> Double? {
@@ -81,7 +84,7 @@ struct PolkaPieceStrip: View {
             return PolkaStripLine(name: stopped.hand(text), place: barsText(bars.lowerBound, bars.upperBound, text), cursor: text["polkaPiece.lastTime"])
         }
         var named = line
-        named.name = session.phrasePlace?.hand(text)
+        named.name = ownPhrases.place?.hand(text)
         return named
     }
 
@@ -89,17 +92,17 @@ struct PolkaPieceStrip: View {
     private func actions(_ offer: PolkaPhraseCue?) -> [PolkaStripAction] {
         switch offer {
         case .resume(let stopped)?:
-            return [PolkaStripAction(title: text.format("polkaPiece.continueFrom", stopped.number), symbol: .icon(.play), look: .main) { session.choose(stopped) },
-                    PolkaStripAction(title: text["polkaPiece.fromStart"], look: .quiet, perform: session.fromStart)]
+            return [PolkaStripAction(title: text.format("polkaPiece.continueFrom", stopped.number), symbol: .icon(.play), look: .main) { ownPhrases.choose(stopped) },
+                    PolkaStripAction(title: text["polkaPiece.fromStart"], look: .quiet, perform: ownPhrases.fromStart)]
         case .choose(let place)?:
             let title = text.format(place.part == nil ? "polkaPiece.choosePhrase" : "polkaPiece.choosePart", place.number)
             let bars = place.bars(in: player.barBeats)
             return [PolkaStripAction(title: title, spoken: text.format("polkaPiece.choose.spoken", title, barsText(bars.lowerBound, bars.upperBound, text)),
-                                     symbol: .icon(.phrase)) { session.choose(place) }]
+                                     symbol: .icon(.phrase)) { ownPhrases.choose(place) }]
         case let .split(place, tick)?:
             return [PolkaStripAction(title: text["polkaPiece.splitHere"],
                                      detail: PolkaPhraseCue.splitWords(place, at: tick, beats: player.barBeats, text: text),
-                                     symbol: .sign(.split)) { session.split(place, at: tick) }]
+                                     symbol: .sign(.split)) { ownPhrases.split(place, at: tick) }]
         case nil:
             return []
         }
@@ -116,15 +119,15 @@ struct PolkaPieceStrip: View {
     /// where it is («такты 27–30», another piece's title before its bars); no next after the label's last place.
     private func walkActions(_ walk: PolkaLabelWalk) -> [PolkaStripAction] {
         var actions: [PolkaStripAction] = []
-        if session.walkBringsBack {
+        if session.labels.walkBringsBack {
             actions.append(PolkaStripAction(title: text["polkaPiece.label.bringBack"], symbol: .icon(.undo), look: .quiet,
-                                            perform: session.bringBackFromWalk))
+                                            perform: session.labels.bringBackFromWalk))
         }
         if let links, let next = labels.next {
             let bars = next.bars.map { barsText($0.lowerBound, $0.upperBound, text) }
             let at = [next.otherPiece, bars].compactMap { $0 }.joined(separator: " · ")
             actions.append(PolkaStripAction(title: text["polkaPiece.label.next"], detail: at.isEmpty ? nil : at, symbol: .icon(.mtag)) {
-                session.walkOn(open: links.open)
+                session.labels.walkOn(open: links.open)
             })
         }
         return actions

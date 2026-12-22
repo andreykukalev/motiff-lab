@@ -143,9 +143,7 @@ struct PolkaPieceScreen: View {
                 .accessibilityHidden(sight || comparing)
                 .overlay { overNotes(sight: sight, covered: covered) }
                 .overlay {
-                    if session.pencilHint, !sight, !covered, !comparing {
-                        PolkaPencilHint(text: text) { session.endPencilHint() }
-                    }
+                    if !sight, !covered, !comparing { PolkaPencilHintOverNotes(phrases: session.phrases, text: text) }
                 }
                 // The high panel leaves the system with the place.
                 .modifier(PolkaPiecePlaceLineReader(session: session, active: !layout.landscape && open && panelHeight == .high,
@@ -221,7 +219,7 @@ struct PolkaPieceScreen: View {
             PolkaNameDialog(title: text.format(place.part == nil ? "polkaPiece.name.phrase" : "polkaPiece.name.part", place.number),
                             placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,
                             line: text["polkaPiece.name.line"], initial: place.name, mayBeEmpty: true,
-                            save: { session.name(place, $0) }, close: { dialog = nil })
+                            save: { session.phrases.name(place, $0) }, close: { dialog = nil })
         case .label:
             if let catalogue = links?.catalogue {
                 PolkaPieceLabelWriting(session: session, catalogue: catalogue) { dialog = nil }
@@ -258,7 +256,7 @@ struct PolkaPieceScreen: View {
         chosen.chosen = index
         guard links.catalogue.file(of: pair.places[index].project) == session.piece.file else { return links.open(.pair(chosen)) }
         self.pair = chosen
-        Task { await session.arrive(at: chosen.walk) }
+        Task { await session.labels.arrive(at: chosen.walk) }
     }
 
     /// «Открыть в пьесе» of a place of the pair: the notes show again at it, here or in its own piece.
@@ -267,14 +265,14 @@ struct PolkaPieceScreen: View {
         chosen.chosen = index
         guard links.catalogue.file(of: pair.places[index].project) == session.piece.file else { return links.open(.walk(chosen.walk)) }
         self.pair = nil
-        Task { await session.arrive(at: chosen.walk) }
+        Task { await session.labels.arrive(at: chosen.walk) }
     }
 
     /// «Фразы» in the open strip: its panel opens, in place of any other; the pencil's lens goes, which has the notes
     /// to itself.
     private func openPhrases() {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-        session.setPencil(false)
+        session.phrases.setPencil(false)
         panel = .phrases
     }
 
@@ -288,7 +286,7 @@ struct PolkaPieceScreen: View {
     /// nothing but the capsule and the shelf stands round the notes.
     private func turnPencil(_ on: Bool) {
         if on { panel = nil }
-        session.setPencil(on)
+        session.phrases.setPencil(on)
     }
 
     private func enterOwnTempo() {

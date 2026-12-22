@@ -3,20 +3,24 @@
 - `PhrasePlace.swift`: `PhrasePlace`, the musician's phrase or one of its parts as a place: its ticks, number («3б»),
   name, bars, the block's title (its name alone, «тема», else «Фраза 2», «Часть 3б») and what VoiceOver says; `PiecePhrases.place(selected:)`
   (a selection that is exactly a phrase or a part), `place(phrase:part:)`, `place(at:)`, `rememberedPlace`.
-- `ScoreLabelMarks.swift` (2.0 PR 8): `ScoreLabelMark` and `ScoreController.showLabelMarks`, `drawLabelMarks`: the
-  signs of the labelled places given to the page (`labelMarks`), drawn again after each layout (`ScoreRender`), none on
-  a view only shown; a sign's tap is told to the piece's screen (`labelTapped`, from `ScoreMarks.markTapped`, which
-  moved there from `ScoreController.swift`).
-- `ScorePhraseMarks.swift` (the musician's own phrases, 0043): `ScoreController`'s part of the phrases' signs:
-  `phraseMarks` (what the page's `phraseMarks` draws: each phrase's number, ticks, name, parts and the label VoiceOver
-  reads; `end`, where the piece ends, the boundary tool's last stop; with `phraseTool` the bars' starts and the boundary's words; none on a view only shown, `OpenPiece.shownOnly`),
-  `pickPhrase`, `pickPart` and `pick(_:)` (a tap on a number or a letter: the phrase or the part as the place, a replace
-  with «Вернуть»).
-- `ScorePhraseEdits.swift`: the musician's phrases edited through `SelectionModel` (`phrases.edit`):
-  `PhraseBoundaryEdit` (the tool's set, remove and move as requests), `editBoundary` (tells `boundaryEdited` what was
-  before), `startPhrase`, `selectWholePhrase`, `editPhrases` and `stepPhraseEdit` (Undo and Redo of an edit, both say
-  whether they did it), `drawPhraseMarks`, `showPhraseSplit(at:)`, `setBarBeats`. `phraseTool` on `ScoreController` is
-  the one owner of whether the boundary tool is on.
+- `LabelSignsModel.swift` (2.0 PR 8): `ScoreLabelMark` and `LabelSignsModel`, a type of its own that
+  `ScoreController` holds as `labelSigns` and serves through `LabelSignsScore` (the page, the piece): the signs of
+  the labelled places given to the page (`show`, `draw`, the page's `labelMarks`), drawn again after each layout
+  (`ScoreRender`), none on a view only shown; a sign's tap (`tapped(_:)`, the page's `labelMark`, handed on by
+  `ScoreController.markTapped`) is told to the piece's screen (`signTapped`).
+- `PhraseSignsModel.swift` (the musician's own phrases on the sheet, 0043): `PhraseSignsModel`, a type of its own that
+  `ScoreController` holds as `phraseSigns` and serves through `PhraseSignsScore` (the page, the piece, the selection
+  with the phrases, the words, `select`, `showSelection`); the phrases themselves stay `SelectionModel`'s. It owns
+  `tool` (whether the pencil's boundary tool is on, drawn again as it changes) and `barBeats` (`setBarBeats`); `marks`
+  (what the page's `phraseMarks` draws: each phrase's number, ticks, name, parts and the label VoiceOver reads; `end`,
+  where the piece ends, the boundary tool's last stop; with `tool` the bars' starts and the boundary's words; none on
+  a view only shown, `OpenPiece.shownOnly`), `draw`, `showSplit(at:)`; `tapped(_:)` (the page's `phraseMark`,
+  `partMark`, `phraseBoundary`, `phraseMoved`, handed on by `ScoreController.markTapped`), `pickPhrase`, `pickPart`
+  and `pick(_:)` (a tap on a number or a letter: the phrase or the part as the place, a replace with «Вернуть»),
+  `selectWholePhrase`; the edits through `SelectionModel` (`phrases.edit`): `editBoundary` (tells `boundaryEdited`
+  what was before), `startPhrase`, `editPhrases` and `stepPhraseEdit` (Undo and Redo of an edit, both say whether
+  they did it).
+- `PhraseBoundaryEdit.swift`: `PhraseBoundaryEdit`, the tool's set, remove and move as `phrases.edit` requests.
 - `ScorePractice.swift` (v1.2 i-4): `playSelection`, the selection just made played looped (Цикл on) or once, which
   `loopPlace` and the assistant's practice action use; `practiseSuggestion` (the chip of `practice.suggest`: bars, tempo, hand).
 - `ScoreColouring.swift` (v0.10 d-5, finding 31): `ScoreController`'s part of the pen's colour bars (`PenScore`'s

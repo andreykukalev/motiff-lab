@@ -21,37 +21,3 @@ extension ScoreController {
         await marksModel.changeMarks(piece, call, request, draws: draws)
     }
 }
-
-extension ScoreController {
-    /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a bar's «сыграл иначе» is set or taken off (ClosedNotes.swift), a version's or a
-    /// draft's marker opens its card, a phrase's number or a part's letter selects it, the pencil's boundary tool edits a boundary
-    /// (ScorePhraseMarks.swift), the sign of a place's labels is told to its screen (ScoreLabelMarks.swift), a digit of the fingering opens the pad.
-    func markTapped(_ event: PageEvent) {
-        switch event {
-        case .bookmark(let id):
-            marksModel.goToBookmark(id)
-        case .noteMarker(let id):
-            marksModel.openNote(id)
-        case .checkFlag(let bar):
-            checkModel.showCheckBar(bar)
-            checkPicked?(bar)
-        case .differBar(let bar):
-            toggleDiffers(bar)
-        case .phraseMark(let number):
-            pickPhrase(number)
-        case let .partMark(phrase, part):
-            pickPart(part, of: phrase)
-        case let .labelMark(place, at):
-            labelTapped?(place, at)
-        case let .phraseBoundary(at, remove):
-            editBoundary(remove ? .remove(at) : .set(at))
-        case let .phraseMoved(from, to):
-            editBoundary(.move(from: from, to: to))
-        case let .finger(id, left, bottom, _):
-            // A digit of the fingering or a notehead (v1.10): the 1–5 pad at it (ScoreFingering.swift).
-            pickFinger(id, at: CGPoint(x: left, y: bottom))
-        default:
-            pickMarker(event)
-        }
-    }
-}

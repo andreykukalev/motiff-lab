@@ -54,7 +54,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   VoiceOver, loaded again only when its page changes; live only for two places side by side), `PolkaEngravedBars` (a
   place engraved as it comes, across the width it has).
 - `PolkaExcerptImages.swift`: a list's starts in notes as pictures (docs/performance.md): `PolkaExcerptImages`, owned by
-  the screen's session (`PolkaPieceSession.excerpts`), engraves each `Key` (piece, notes' version, bars, key, theme)
+  the screen's session (`PolkaPiecePhrases.excerpts`), engraves each `Key` (piece, notes' version, bars, key, theme)
   once in `MusicCore.run`, one at a time, has the score's page draw it (`ScorePage` `excerptPicture`, the web view the
   screen already shows, called once it is ready; a web view of its own, called as its navigation ended, gave no picture on the iPad) and keeps the
   image; an older notes' version is forgotten, and a start the page did not draw is asked again. `PolkaExcerptStart` is the row's `Image`, cut at

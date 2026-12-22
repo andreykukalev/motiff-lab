@@ -82,8 +82,8 @@ final class PolkaLabelWalkTests: XCTestCase {
         await session.score.selectionModel.rememberPhrase(in: session.piece.id, at: units[0].onset)
         XCTAssertEqual(session.score.selectionModel.phrases?.rememberedPlace?.unit.number, 1)
 
-        await session.arrive(at: walk(to: units[1]))
-        XCTAssertNotNil(session.labelWalk, "the walk holds the place it came to")
+        await session.labels.arrive(at: walk(to: units[1]))
+        XCTAssertNotNil(session.labels.heldWalk, "the walk holds the place it came to")
         XCTAssertEqual(session.phrasePlace?.unit.number, 2, "which is an own phrase")
         XCTAssertTrue(session.strip.isOpen, "the strip opens with the walk's ways on")
         // What would keep the phrase is a task of its own: given its time, then the phrases read again.
@@ -102,8 +102,8 @@ final class PolkaLabelWalkTests: XCTestCase {
         let kept = await leftAt(id)
         XCTAssertEqual(kept, before)
 
-        await session.arrive(at: walk(to: units[1]))
-        XCTAssertNotNil(session.labelWalk)
+        await session.labels.arrive(at: walk(to: units[1]))
+        XCTAssertNotNil(session.labels.heldWalk)
         await leave(session)
         let after = await leftAt(id)
         XCTAssertEqual(after, before, "the piece opens next time where the musician worked on it themself")
@@ -112,14 +112,14 @@ final class PolkaLabelWalkTests: XCTestCase {
     func testAPlaceOfTheMusiciansOwnEndsTheWalkAndIsKeptAgain() async throws {
         let (session, units) = try await opened()
         let id = session.piece.id
-        await session.arrive(at: walk(to: units[1]))
-        XCTAssertNotNil(session.labelWalk)
+        await session.labels.arrive(at: walk(to: units[1]))
+        XCTAssertNotNil(session.labels.heldWalk)
 
         let own = PhrasePlace(unit: units[2])
         session.choose(own)
         try await eventually("the phrase chosen is the place") { session.phrasePlace == own }
-        XCTAssertNil(session.labelWalk, "a place the musician makes is theirs")
-        XCTAssertFalse(session.walkBringsBack)
+        XCTAssertNil(session.labels.heldWalk, "a place the musician makes is theirs")
+        XCTAssertFalse(session.labels.walkBringsBack)
         try await eventually("the phrase to go on from is kept again") {
             session.score.selectionModel.phrases?.rememberedPlace?.unit.number == 3
         }
@@ -133,26 +133,26 @@ final class PolkaLabelWalkTests: XCTestCase {
         let before = PhrasePlace(unit: units[0])
         session.choose(before)
         try await eventually("the musician's own place") { session.phrasePlace == before }
-        XCTAssertFalse(session.walkBringsBack, "no walk yet")
+        XCTAssertFalse(session.labels.walkBringsBack, "no walk yet")
 
-        await session.arrive(at: walk(to: units[1]))
-        XCTAssertTrue(session.walkBringsBack, "«Вернуть прежнее» stands in the strip while the walk holds the place")
+        await session.labels.arrive(at: walk(to: units[1]))
+        XCTAssertTrue(session.labels.walkBringsBack, "«Вернуть прежнее» stands in the strip while the walk holds the place")
         session.closeNotice()
-        session.bringBackFromWalk()
+        session.labels.bringBackFromWalk()
         try await eventually("the place before the walk is back, the notice gone or not") { session.phrasePlace == before }
-        XCTAssertNil(session.labelWalk)
-        XCTAssertFalse(session.walkBringsBack)
+        XCTAssertNil(session.labels.heldWalk)
+        XCTAssertFalse(session.labels.walkBringsBack)
     }
 
     func testALabelledPlacesElementOpensItsSignsMenuAndChoosesThePlace() async throws {
         let (session, units) = try await opened()
         let place = PhrasePlace(unit: units[1]).span
         let frame = CGRect(x: 288, y: 256, width: 44, height: 44)
-        session.labelTapped(place, at: frame)
+        session.labels.signTapped(place, at: frame)
         XCTAssertEqual(session.labels.menu, PolkaPieceLabelsModel.Menu(place: place, sign: frame), "the menu at the element")
-        try await eventually("the place is chosen") { session.placeTicks == place }
+        try await eventually("the place is chosen") { session.labels.placeTicks == place }
         XCTAssertNotNil(session.labels.menu, "and the menu stays for its place")
-        session.labelTapped(place, at: frame)
+        session.labels.signTapped(place, at: frame)
         XCTAssertNil(session.labels.menu, "touched again, the menu closes")
     }
 }

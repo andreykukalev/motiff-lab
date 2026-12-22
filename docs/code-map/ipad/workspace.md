@@ -21,7 +21,7 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
   `RecordingWaveRows`, `RecordingWaveZoom`, `RecordingSoundChoices`, `RecordingWorkKeeper`, `RecordingEntries`, `RecordingMarkPresses`
   and the walk's `RecordingSeed`.
 - Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreFocus`, `ScoreInput`,
-  `ScoreMarks`, `ScorePageLayout`, `ScorePhraseEdits`, `ScorePhraseMarks`, `ScorePlayheads`, `ScorePractice`,
+  `ScoreMarks`, `ScorePageLayout`, `PhraseSignsModel` (with `PhraseBoundaryEdit`), `LabelSignsModel`, `ScorePlayheads`, `ScorePractice`,
   `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
 - Drafts ([drafts](workspace-drafts.md)): `DraftVisitPieces`, `DraftPlaceChanges`, `ScoreDraftPlaces`.
 - Paging ([paging](workspace-paging.md), [half page ahead](workspace-paging-ahead.md)): `ScorePaging`, `ScoreConcert`;

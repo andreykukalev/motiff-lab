@@ -70,7 +70,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   targets, two that meet share the gap), `boundaryStops`, `nearestStop`, `stopIn` (the stop nearest an x across a bar; in the piece's last bar past the last
   note, the piece's end, where a boundary closes the last phrase), `boundaryTap` (set, or remove on a boundary),
   `boundaryDrop` (a boundary dragged, kept between its neighbours), `boundaryCaption` («1–4 · 5–8»). Drawn by
-  `ipad-page/page-phrases.ts`.
+  `ipad-page/page-phrases.ts` (the signs) and `ipad-page/page-phrase-tool.ts` (the boundaries).
 - `label-signs.ts` (2.0 PR 8, the labels of приёмы on the sheet): `placeLabel`, where a place's sign stands, with no
   DOM: right of the place's start above the staff, moved right past whatever is printed or written by hand there
   (`clearOf`) and until its target covers no other target (`targets`: the phrases' numbers and letters, the signs

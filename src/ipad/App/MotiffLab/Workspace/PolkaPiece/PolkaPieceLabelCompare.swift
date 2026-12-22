@@ -36,7 +36,7 @@ struct PolkaPieceLabelCompare: View {
         Group {
             // Both or neither: a place's row is its number in the pair.
             if places.count == pair.places.count {
-                PolkaPlacesCompare(places: places, chosen: pair.places.firstIndex { own($0) && $0.ticks == session.placeTicks },
+                PolkaPlacesCompare(places: places, chosen: pair.places.firstIndex { own($0) && $0.ticks == session.labels.placeTicks },
                                    playing: session.playing, unavailable: session.soundWaits, dark: dark, text: session.text,
                                    listen: { _ in }, choose: choose, open: open)
             } else {

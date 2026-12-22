@@ -8,7 +8,8 @@ import type { Rect } from "../page-reader.js";
 import type { PageCommands, PageLabelMark } from "../page-contract.js";
 import { type LabelSizes, placeLabel } from "../label-signs.js";
 import { token } from "../../layout/tokens.js";
-import { phraseSignBoxes, phraseTargetBoxes, printedOn, startAnchor } from "./page-phrases.js";
+import { printedOn, startAnchor } from "./page-phrase-places.js";
+import { phraseSignBoxes, phraseTargetBoxes } from "./page-phrases.js";
 import { state } from "./page-state.js";
 
 /** Everything this module draws on the page. */

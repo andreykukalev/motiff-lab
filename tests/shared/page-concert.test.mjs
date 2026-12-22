@@ -27,7 +27,9 @@ test("the pencil's boundary tool takes no tap in concert mode", async () => {
     globalThis.window = { webkit: { messageHandlers: { score: { postMessage: (message) => posted.push(message) } } } };
     try {
         const { concert } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-concert.js");
-        const { phraseMarks, phraseToolOn, phraseToolTap } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-phrases.js");
+        const { phraseMarks } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-phrases.js");
+        const { phraseToolOn } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-phrase-state.js");
+        const { phraseToolTap } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-phrase-tool.js");
         phraseMarks({ phrases: [], tool: true });
         assert.equal(phraseToolOn(), true);
         assert.equal(phraseToolTap({}, null, undefined), true, "the tool on: the tap is its own");

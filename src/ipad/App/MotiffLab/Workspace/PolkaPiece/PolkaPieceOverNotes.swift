@@ -40,7 +40,7 @@ struct PolkaPieceNotices: View {
     /// taken off a place.
     private func offer(_ shown: PolkaSessionNotice) -> PolkaAction? {
         if shown.undoesPhrases { return PolkaAction(title: text["polkaPiece.pencil.undo"], perform: session.undoPhraseEdit) }
-        if shown.undoesLabel { return PolkaAction(title: text["polkaPiece.bringBack"], perform: session.putLabelBack) }
+        if shown.undoesLabel { return PolkaAction(title: text["polkaPiece.bringBack"], perform: session.labels.putBack) }
         return nil
     }
 }

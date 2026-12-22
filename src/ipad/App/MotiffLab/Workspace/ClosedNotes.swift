@@ -245,7 +245,7 @@ extension ScoreController {
     private func differBars() -> [(bar: Int, tick: Double)] {
         guard closedNotes.opened, let place = selectionModel.selection, place.firstBar <= place.lastBar else { return [] }
         return (place.firstBar...place.lastBar).compactMap { bar in
-            barBeats.span(bars: bar...bar).map { (bar, $0.lowerBound) }
+            phraseSigns.barBeats.span(bars: bar...bar).map { (bar, $0.lowerBound) }
         }
     }
 

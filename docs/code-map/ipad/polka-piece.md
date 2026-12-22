@@ -25,6 +25,18 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   stretch in view for the strip, the strip's opening (`strip`, the shared `PolkaStripModel`: the session tells it of the
   piece opened with own phrases, a jump from the strip, `jump(to:)`, the cursor out of sight, Play and a place chosen), and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`;
   the shelf does not observe the player's position reports).
+- `PolkaCursorReturn.swift`: `PolkaCursorReturn`, a value the session holds: the cursor «Вернуть» puts back after a
+  new place (`bringBack(to:)`, `takeReturning`) and the last tap on the notes (`tapped`, `forgetTap`), which a double
+  tap's new place goes back before (`before`, the pure rule `cursorBefore`, `doubleTapAnswer`).
+- `PolkaPiecePhrases.swift`: `PolkaPiecePhrases`, the musician's phrases on the screen, a type of its own that the
+  session holds as `phrases` and serves through `PolkaPhrasesHost` (`playing`, `play`, `show`, `closeNotice`); the one
+  owner of where the strip last jumped (`jumpedTo`, `jumped(to:)`), the pencil's first-open line (`pencilHint`) and
+  the pictures of the phrases' starts (`excerpts`). `place` (the own phrase or part the place is), `cue` (what the
+  open strip offers, `PolkaPhraseCue`), `words(of:titled:)` (`PlaceName`), `choose`, `showInNotes`, `listen`,
+  `fromStart`, `rememberPlace` (once `pieceOpened`), `split`, `name`, `editBoundary`, `undoEdit`, each edit told with
+  «Отменить» (`wire` takes `PhraseSignsModel.boundaryEdited`), `setPencil`, `offerPencilHint`, `closePencilHint`,
+  `endPencilHint`. The phrases, their edits and their Undo stay `SelectionModel`'s through `ScoreController.phraseSigns`.
+- `PolkaPhraseCue.swift`: `PolkaPhraseCue`, the pure rule of what the open strip offers (`of`), `splitWords`, `partsLost`.
 - `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл), «Такт до места» (what sounds,
   `whatSounds`/`sounding`, the place with the bar before it, handed to the model as its selection; the place unchanged),
   «Добавить такт N» (`growth`, `addBar`, a press at a time, `addingBar`; `tellAdded`: one bar at the place's end, refused
@@ -58,7 +70,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   21.12: the way back, the title and «Ещё»; the notes are the main source, so no source is named here; the pencil's
   button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» in the title's room
   (the top bar's `middle`; the word gives way first in a narrow window) with the phrase-boundary tool alone, Undo and
-  «Готово», B-17, `PolkaPieceSession.setPencil`; sight-reading puts the pencil away, `startSightReading`),
+  «Готово», B-17, `PolkaPiecePhrases.setPencil`, the lens read from `PhraseSignsModel.tool`; sight-reading puts the pencil away, `startSightReading`),
   `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the
@@ -90,13 +102,13 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the place; the parts as pencil divisions in a cell, the cursor's cell outlined, after the last boundary the plain line alone (the unmarked rest: no number, no words); at its left
   the cue's actions (`PolkaStripAction`) from `PolkaPhraseCue`: «Продолжить с фразы N» and «С начала» as the piece
   opens with a remembered phrase, «Выбрать фразу N» after a jump or at the cursor, «Выбрать часть 3б», «Разделить
-  здесь» with what the two parts become and the dashed line on the notes (`showPhraseSplit`);
+  здесь» with what the two parts become and the dashed line on the notes (`PhraseSignsModel.showSplit`);
   VoiceOver «Карта пьесы и фраз», its value the bars on screen, the place, what sounds, the cursor's bar and the pages,
   a screen a step; the stretch in view is read as the pages move and once
   they are drawn, `ScoreController.$shown`), `PolkaStripWords.swift` (its words from the bars alone, pure:
   `PolkaStripWords`: the open strip's `line`, VoiceOver's value `spoken(pages:)`, the cursor before, inside or after what sounds), `PolkaPieceShelf.swift` (kit «Лист на пюпитре», PS-01, PS-02, P-01:
   the light shelf in the kit's `PolkaShelfRows`; on the left the place block only while a place is chosen, named by
-  the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8», a named one by its name alone, «тема»), any other place by its bars alone, «10–13» (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through `PolkaPieceSession.placeWords`), which opens
+  the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8», a named one by its name alone, «тема»), any other place by its bars alone, «10–13» (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through `PolkaPiecePhrases.words(of:titled:)`), which opens
   the place's panel (a popover from it in landscape, not modal); the centre the same in every state: the arrows with
   Play, `PolkaShelfTransport`, «Повтор», the speed; on the right the chips of what is on in the panel, `leadBarShown`
   and `handShown`, each opening it, then `PolkaPieceShelfTools`; `reserve`, the room the left group takes in any state),
@@ -114,19 +126,21 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Отмена»; `PolkaPhrasesPanelHost`, the kit's panel with «9 фраз · такты 1–39»),
   `PolkaPieceCompare.swift` (F-07: the two marked places in the shared `PolkaPlacesCompare` over the notes' place,
   the screen's `compared`; `header`, the top bar with «К нотам», the one way back, and the plate «Фразы 2 и 5 рядом»;
-  Play of a place is `PolkaPieceSession.listen`: it becomes the place and plays),
-  `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, written by the session alone: the
-  piece's labelled `places`, the `walk` and its `next`, the sign's `menu`; the session's part: `readLabels` as the
-  piece opens, `toggleLabel`, `takeLabelOff` told «Метка снята» with «Вернуть» (`putLabelBack`), every change one
-  `labels.edit` that draws the signs again and tells the catalogue; `labelTapped` chooses the sign's place and opens
-  its menu, `labelMenuFollows` closes it when the place changes or the pages move; `arrive(at:)`, the place of a
-  label as a new place with the repeat on, `labelWalk`, the walk while the place is its own: then `rememberPlace` and
-  the resume point, `PolkaPieceLife.leavingNow`, keep nothing; `walkBringsBack` and `bringBackFromWalk`, the open
-  strip's «Вернуть прежнее» during a walk, through the session's `bringPlaceBack(cursor:)` the notice uses too;
-  `walkOn`; tests `PolkaLabelRulesTests.swift`, and on a wired session `PolkaLabelWalkTests.swift`),
+  Play of a place is `PolkaPiecePhrases.listen`: it becomes the place and plays),
+  `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
+  holds as `labels` and serves through `PolkaLabelsHost` (`show`, `closeNotice`, `bars`, `bringPlaceBack(cursor:)`),
+  the one owner of the piece's labelled `places`, the `walk` and its `next`, the sign's `menu`: `read` as the piece
+  opens, `toggle`, `takeOff` told «Метка снята» with «Вернуть» (`putBack`), every change one `labels.edit` that
+  draws the signs again (`LabelSignsModel.show`) and tells the catalogue; `signTapped` chooses the sign's place and
+  opens its menu, `menuFollows` closes it when the place changes or the pages move; `arrive(at:)`, the place of a
+  label as a new place with the repeat on, `heldWalk`, the walk while the place is its own: then the session keeps
+  neither the phrase to go on from (`playRangeChanged`) nor the resume point (`PolkaPieceLife.leavingNow`);
+  `walkBringsBack` and `bringBackFromWalk`, the open strip's «Вернуть прежнее» during a walk, through the session's
+  `bringPlaceBack(cursor:)` the notice uses too; `walkOn`; tests `PolkaLabelRulesTests.swift`, and on a wired
+  session `PolkaLabelWalkTests.swift`),
   `PolkaPieceLabelElements.swift` (the signs for VoiceOver: a button per labelled place in view over the bar it
   starts in, beside the phrases' elements of `PolkaPieceNotes`; `spoken` places them, `actions` are the menu's own
-  «Все места «…»» and «Снять метку»; its touch is `labelTapped`),
+  «Все места «…»» and «Снять метку»; its touch is `signTapped`),
   `PolkaPieceLabelViews.swift` (`PolkaPieceLabelButton`, the shelf's «Метка» after the place's block with its popover
   `PolkaLabelPicker`; `PolkaPieceLabelWriting`, the screen's `Dialog.label`; `PolkaPieceLabelMenu`, the sign's menu
   beside it, `origin`: «Все места «…»», «Ещё метка этому месту», «Снять метку с этого места»),
@@ -134,8 +148,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the other piece's bars through `LabelNotes`; `header` with «К списку»),
   `PolkaPencilHint.swift` (B-01, kit of 22.12: «фразы ставят карандашом» with an arrow to the pencil and its ×, at most
   once for a piece with no phrases, `ViewStates.pencilHintSeen`, and never again in any piece after its × or the
-  musician's first own boundary, the device's `ViewStates.pencilHintOver`: `shows`, `PolkaPieceSession.offerPencilHint`,
-  `endPencilHint` (the ×, a boundary set, a piece opened with phrases) and `pencilHint`; `setPencil(true)` puts it away
+  musician's first own boundary, the device's `ViewStates.pencilHintOver`: `shows`, `PolkaPiecePhrases.offerPencilHint`,
+  `endPencilHint` (the ×, a boundary set, a piece opened with phrases) and `pencilHint`, which
+  `PolkaPencilHintOverNotes` observes; `setPencil(true)` puts it away
   for the piece only),
   `PolkaHiddenNotes.swift` (2.0 stage 3, brief 4.9.1–4.9.5, canvas B-09, O-04: «Спрятать ноты» over the kept
   `ClosedNotes`, the one owner of what is hidden: `hide`, `setHands`, the hints `offered` of those `TryFirst` knows,
@@ -201,5 +216,5 @@ None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume`, `turn`
 `tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPieceJoinTests.swift` (the lead bar and the added bar), `PolkaShelfTests.swift` (the shelf's rows, the arrows' rule, the chips, the handles' rule, the bookmark's words), `PolkaStripWordsTests.swift` (the strip's words),
 `PolkaPhraseCueTests.swift` (the phrases' names and offers, the rows of «Фразы», the two marked, the bars that differ, an excerpt's request and page, the pencil's first-open line),
 `PolkaHiddenNotesTests.swift` (the plate, the own phrase's name, the hints offered, the shelf's items), `TakesStoreTests.swift` (the takes kept and how a row says when),
-`PolkaPieceCursorTests.swift` (the one cursor), `PolkaStripOpeningTests.swift` (when the strip is open), `PolkaPieceLeavingTests.swift` (the card of the piece left), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
+`PolkaPieceCursorTests.swift` (the one cursor, `PolkaCursorReturn`), `PolkaStripOpeningTests.swift` (when the strip is open), `PolkaPieceLeavingTests.swift` (the card of the piece left), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
 (`InputRules.Gestures.kit`), `tests/shared/selection-places.test.mjs` and `selection-place-layer.test.mjs` (the `touch` rule).

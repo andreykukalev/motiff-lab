@@ -300,18 +300,18 @@ internal sealed partial class OpenPiece
     /// its own, with ossias above the original bar for bar (0018, section 4; preparation item 10). An ossia may be
     /// another version by its id, as the comparison layer over the whole piece or above an excerpt (0022, sections 4 and 5).
     /// "semitones" (version 1.10) writes all of it in another key (<see cref="InKey"/>), and "key" says which.
-    /// "staff": "top" writes the piece's top staff alone (<see cref="TopStaff"/>).
+    /// "staff": "top" writes the piece's top staff alone (<see cref="NotationRequest.TopStaff"/>).
     /// </summary>
     private string Notation(Request request)
     {
         string of = request.Text("of") ?? "piece";
         string title = request.Text("title") ?? Path.GetFileNameWithoutExtension(Piece.FileName);
         bool readable = request.Bool("readable") ?? true;
-        bool reading = ForReading(request);
+        bool reading = NotationRequest.ForReading(request);
         bool heard = Transcribed.IsHeard(Piece);
         KeyView view = InKey(request);
         BarRange? bars = ExcerptOf(request);
-        bool topStaff = TopStaff(request);
+        bool topStaff = NotationRequest.TopStaff(request);
         (NotationOssia[] ossias, PerformanceLayerNotes?[] layers) = Ossias(request, heard, readable, view);
         bool generated = heard || Project.ChangesNotes || bars is not null || ossias.Length > 0 || view.Spelling is not null || topStaff;
         GeneratedNotation notation;
@@ -349,16 +349,19 @@ internal sealed partial class OpenPiece
     private (NotationOssia[] Ossias, PerformanceLayerNotes?[] Layers) Ossias(Request request, bool heard, bool readable, KeyView view)
     {
         bool artefacts = request.Bool("artefacts") ?? false;
-        SavedPerformance?[] versions = [.. OssiaSources(request).Select(Project.FindPerformance)];
+        SavedPerformance?[] versions = [.. NotationRequest.OssiaSources(request).Select(Project.FindPerformance)];
         PerformanceLayerNotes?[] layers = [.. versions.Select(version => version is null ? null : PerformancesSession.Layer(State, Printed, version, artefacts))];
-        NotationOssia[] ossias = [.. OssiaSources(request).Select((source, index) => layers[index] is { } layer
+        NotationOssia[] ossias = [.. NotationRequest.OssiaSources(request).Select((source, index) => layers[index] is { } layer
             ? new NotationOssia(versions[index]!.Name, layer.Notes, AsHeard: true, Pedal: PerformancesSession.Pedal(versions[index]!), Recording: true)
             : Ossia(source, heard, readable))];
         return ([.. ossias.Select(ossia => ossia with { Notes = [.. view.Moved(ossia.Notes)] })], layers);
     }
 
-    /// <summary>The most ossias above one excerpt: two variations side by side for comparison (0018, section 4).</summary>
-    public const int MaxOssias = 2;
+    /// <summary>The piece's own notes heard written grey on a frame from the Notes, in the comparison's colour of a likely artefact (0037, section 7); none without one.</summary>
+    private IReadOnlyList<string> GreyNotes => Piece.Bars?.Reference?.Overtones ?? [];
+
+    /// <summary>The bars a request names in "bars" {first, last}, or "bars": "selection" for the selection's; null for the whole piece.</summary>
+    private BarRange? ExcerptOf(Request request) => NotationRequest.ExcerptOf(request, Piece.Meter, Piece.End, () => Selection.Required().Span);
 
     /// <summary>
     /// An ossia's notes and label: the variation heard now (only the passage it changed), the piece written as played

@@ -4,7 +4,7 @@ import XCTest
 
 /// The musician's phrases on the piece screen (kit rules, «Знак своей фразы» and «Части фразы»; canvas F-01…F-13;
 /// brief 4.3.9, 4.3.14, 4.3.19): how a phrase or a part is named (PhrasePlace), what the open strip offers about them
-/// (PolkaPhraseCue), what «Разделить здесь» says it makes, what the page is given to draw (ScorePhraseMarks), the
+/// (PolkaPhraseCue), what «Разделить здесь» says it makes, what the page is given to draw (PhraseSignsModel), the
 /// rows of «Фразы» and two of them side by side (PolkaPhraseMap, PolkaPlacesCompare), and the pencil's first-open line.
 @MainActor
 final class PolkaPhraseCueTests: XCTestCase {
@@ -157,11 +157,11 @@ final class PolkaPhraseCueTests: XCTestCase {
         defer { _ = MusicCore.close(piece: piece.id) }
         let session = PolkaPieceSession(piece: piece)
         session.score.scorePage = RecordingScorePage()
-        session.setPencil(true)
-        XCTAssertTrue(session.score.phraseTool)
+        session.phrases.setPencil(true)
+        XCTAssertTrue(session.score.phraseSigns.tool)
         session.startSightReading()
         defer { session.endSightReading() }
-        XCTAssertFalse(session.score.phraseTool, "the boundary tool is off in sight-reading")
+        XCTAssertFalse(session.score.phraseSigns.tool, "the boundary tool is off in sight-reading")
     }
 
     /// Brief 4.3.19: a phrase's boundary moved over parts takes their boundaries with it, and the notice says how many.
@@ -256,32 +256,32 @@ final class PolkaPhraseCueTests: XCTestCase {
 
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaPencilHintTests"))
         defer { defaults.removePersistentDomain(forName: "PolkaPencilHintTests") }
-        session.endPencilHint(in: defaults)
+        session.phrases.endPencilHint(in: defaults)
         XCTAssertTrue(ViewStates.pencilHintOver(in: defaults), "the × ends it for every piece")
-        XCTAssertFalse(session.pencilHint)
+        XCTAssertFalse(session.phrases.pencilHint)
 
-        // A boundary set with the pencil's tool, as the page tells it (`ScoreController.boundaryEdited`): the device's
+        // A boundary set with the pencil's tool, as the page tells it (`PhraseSignsModel.boundaryEdited`): the device's
         // own setting, put back as it was after the test.
         let standard = UserDefaults.standard
         let was = standard.object(forKey: ViewStates.pencilHintOverKey)
         defer { standard.set(was, forKey: ViewStates.pencilHintOverKey) }
         standard.removeObject(forKey: ViewStates.pencilHintOverKey)
-        session.score.boundaryEdited?(.move(from: 1920, to: 3840), nil)
-        session.score.boundaryEdited?(.remove(3840), nil)
+        session.score.phraseSigns.boundaryEdited?(.move(from: 1920, to: 3840), nil)
+        session.score.phraseSigns.boundaryEdited?(.remove(3840), nil)
         XCTAssertFalse(ViewStates.pencilHintOver(), "only a boundary set is the musician's first")
-        session.score.boundaryEdited?(.set(1920), nil)
+        session.score.phraseSigns.boundaryEdited?(.set(1920), nil)
         XCTAssertTrue(ViewStates.pencilHintOver(), "the first own boundary ends the line everywhere")
 
         // A piece that opens with own phrases: the musician has set boundaries, so the line is over on this iPad.
         let fresh = try XCTUnwrap(UserDefaults(suiteName: "PolkaPencilHintOpenTests"))
         defer { fresh.removePersistentDomain(forName: "PolkaPencilHintOpenTests") }
-        session.offerPencilHint(in: fresh)
+        session.phrases.offerPencilHint(in: fresh)
         XCTAssertFalse(ViewStates.pencilHintOver(in: fresh), "not before the phrases are read")
         KitPiece.markPhrases(of: piece.id)
         await session.score.selectionModel.loadPhrases(of: piece.id)
-        session.offerPencilHint(in: fresh)
+        session.phrases.offerPencilHint(in: fresh)
         XCTAssertTrue(ViewStates.pencilHintOver(in: fresh))
-        XCTAssertFalse(session.pencilHint)
+        XCTAssertFalse(session.phrases.pencilHint)
     }
 
     /// Andrei's answer 6 of 22.12: Undo brings a boundary back with the phrases' names, so the state a step keeps and
@@ -337,7 +337,7 @@ final class PolkaPhraseCueTests: XCTestCase {
 
     /// A dragged boundary's words name the bars: each bar's start once, with its printed number.
     func testEachBarStartsOnce() {
-        let starts = ScoreController.barStarts(beats)
+        let starts = PhraseSignsModel.barStarts(beats)
         XCTAssertEqual(starts.count, 12)
         XCTAssertEqual(starts.first?["at"] as? Double, 0)
         XCTAssertEqual(starts.last?["bar"] as? Int, 12)
@@ -355,41 +355,41 @@ final class PolkaPhraseCueTests: XCTestCase {
         KitPiece.markPhrases(of: piece.id)
         await score.selectionModel.loadPhrases(of: piece.id)
         let units = try XCTUnwrap(score.selectionModel.phrases?.units)
-        let marks = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
+        let marks = try XCTUnwrap(score.phraseSigns.marks["phrases"] as? [[String: Any]])
         XCTAssertEqual(marks.compactMap { $0["end"] as? Double }, units.map(\.end), "the comma stands at each phrase's end")
-        XCTAssertEqual(marks.first?["label"] as? String, PhrasePlace(unit: units[0]).spoken(in: score.barBeats, score.text))
-        XCTAssertNil(score.phraseMarks["tool"], "no boundary tool until the pencil is on")
-        score.phraseTool = true
-        XCTAssertEqual(score.phraseMarks["tool"] as? Bool, true)
-        XCTAssertNotNil(score.phraseMarks["boundary"])
+        XCTAssertEqual(marks.first?["label"] as? String, PhrasePlace(unit: units[0]).spoken(in: score.phraseSigns.barBeats, score.text))
+        XCTAssertNil(score.phraseSigns.marks["tool"], "no boundary tool until the pencil is on")
+        score.phraseSigns.tool = true
+        XCTAssertEqual(score.phraseSigns.marks["tool"] as? Bool, true)
+        XCTAssertNotNil(score.phraseSigns.marks["boundary"])
 
         // After the last boundary the piece is unmarked (Andrei, 22.12): the page is told where the piece ends, the
         // tool's last stop, and a boundary set there closes the last phrase, which Undo opens again.
         let rest = try XCTUnwrap(score.selectionModel.phrases?.unmarked, "as music-core answers it")
         XCTAssertEqual(rest.lowerBound, units.last?.end)
-        XCTAssertEqual(score.phraseMarks["end"] as? Double, rest.upperBound)
-        let closed = await score.editPhrases(PhraseBoundaryEdit.set(rest.upperBound).request)
+        XCTAssertEqual(score.phraseSigns.marks["end"] as? Double, rest.upperBound)
+        let closed = await score.phraseSigns.editPhrases(PhraseBoundaryEdit.set(rest.upperBound).request)
         XCTAssertTrue(closed)
         XCTAssertNil(score.selectionModel.phrases?.unmarked, "nothing is unmarked after a boundary at the piece's end")
         XCTAssertEqual(score.selectionModel.phrases?.units.last?.end, rest.upperBound)
-        XCTAssertEqual(score.phraseMarks["end"] as? Double, rest.upperBound, "the piece ends where the last phrase is closed")
-        let opened = await score.stepPhraseEdit(redo: false)
+        XCTAssertEqual(score.phraseSigns.marks["end"] as? Double, rest.upperBound, "the piece ends where the last phrase is closed")
+        let opened = await score.phraseSigns.stepPhraseEdit(redo: false)
         XCTAssertTrue(opened)
         XCTAssertEqual(score.selectionModel.phrases?.unmarked, rest)
 
         // «Разделить здесь», then Undo after the place stopped at was kept: the step is not refused for it.
         let second = units[1]
         let inside = second.onset + ((second.end - second.onset) / 2).rounded()
-        let divided = await score.editPhrases(facadeRequest(["split": Int(inside)]))
+        let divided = await score.phraseSigns.editPhrases(facadeRequest(["split": Int(inside)]))
         XCTAssertTrue(divided)
         let parts = try XCTUnwrap(score.selectionModel.phrases?.unit(2)?.parts)
         XCTAssertEqual(parts.count, 2, "the phrase has two parts")
-        let drawn = try XCTUnwrap((score.phraseMarks["phrases"] as? [[String: Any]])?[1]["parts"] as? [[String: Any]])
+        let drawn = try XCTUnwrap((score.phraseSigns.marks["phrases"] as? [[String: Any]])?[1]["parts"] as? [[String: Any]])
         XCTAssertEqual(drawn.compactMap { $0["tick"] as? Double }, parts.map(\.onset))
         await score.selectionModel.rememberPhrase(in: piece.id, at: second.onset)
         XCTAssertEqual(score.selectionModel.phrases?.rememberedPlace?.unit.number, 2)
         XCTAssertTrue(score.selectionModel.phraseSteps.canUndo)
-        let undone = await score.stepPhraseEdit(redo: false)
+        let undone = await score.phraseSigns.stepPhraseEdit(redo: false)
         XCTAssertTrue(undone, "the place stopped at is no step, and no reason to refuse one")
         XCTAssertEqual(score.selectionModel.phrases?.unit(2)?.parts.count, 0)
         XCTAssertEqual(score.selectionModel.phrases?.rememberedPlace?.unit.number, 2, "and Undo keeps it")

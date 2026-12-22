@@ -56,9 +56,9 @@ struct PolkaPieceLabelElements: View {
                 .offset(x: label.frame.minX, y: label.frame.minY)
                 .allowsHitTesting(false)
                 .accessibilityElement()
-                .accessibilityLabel(session.labelSpoken(label.place))
+                .accessibilityLabel(session.labels.spoken(label.place))
                 .accessibilityAddTraits(.isButton)
-                .accessibilityAction { session.labelTapped(label.place.ticks, at: label.frame) }
+                .accessibilityAction { session.labels.signTapped(label.place.ticks, at: label.frame) }
                 .accessibilityActions {
                     ForEach(Self.actions(label.place.names, lists: all != nil, session.text), id: \.title) { item in
                         Button(item.title) { perform(item.action, at: label.place.ticks) }
@@ -70,10 +70,10 @@ struct PolkaPieceLabelElements: View {
     private func perform(_ action: Action, at place: Range<Double>) {
         switch action {
         case .all(let name):
-            session.closeLabelMenu()
+            session.labels.closeMenu()
             all?(name)
         case .remove(let name):
-            session.takeLabelOff(name, from: place)
+            session.labels.takeOff(name, from: place)
         }
     }
 }

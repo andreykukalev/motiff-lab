@@ -25,7 +25,7 @@ struct PolkaPieceLabelButton: View {
 
     var body: some View {
         let text = session.text
-        let on = labels.places.names(at: session.placeTicks)
+        let on = labels.places.names(at: session.labels.placeTicks)
         PolkaShelfIconButton(icon: .mtag, title: text["polkaPiece.label"],
                              hint: text[on.isEmpty ? "polkaPiece.label.hint" : "polkaPiece.label.hint.on"], selected: open || !on.isEmpty,
                              iconSize: PolkaMeasure.iconShelfEdge) {
@@ -37,7 +37,7 @@ struct PolkaPieceLabelButton: View {
         .padding(.leading, PolkaSpace.xl)
         .polkaPopover(isPresented: $open, arrowEdge: .bottom) {
             PolkaLabelPicker(title: PolkaPieceLabelButton.title(session), on: on, recent: catalogue.listed.recent, text: text,
-                             toggle: session.toggleLabel, write: write)
+                             toggle: session.labels.toggle, write: write)
         }
     }
 
@@ -65,8 +65,8 @@ struct PolkaPieceLabelWriting: View {
     }
 
     var body: some View {
-        PolkaLabelWriting(title: PolkaPieceLabelButton.title(session), on: labels.places.names(at: session.placeTicks),
-                          text: session.text, search: catalogue.search, toggle: session.toggleLabel, close: close)
+        PolkaLabelWriting(title: PolkaPieceLabelButton.title(session), on: labels.places.names(at: session.labels.placeTicks),
+                          text: session.text, search: catalogue.search, toggle: session.labels.toggle, close: close)
     }
 }
 
@@ -99,7 +99,7 @@ struct PolkaPieceLabelMenu: View {
                 ZStack(alignment: .topLeading) {
                     Color.clear
                         .contentShape(Rectangle())
-                        .onTapGesture(perform: session.closeLabelMenu)
+                        .onTapGesture(perform: session.labels.closeMenu)
                         .accessibilityHidden(true)
                     plate(menu, names: place.names)
                         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
@@ -128,19 +128,19 @@ struct PolkaPieceLabelMenu: View {
             ForEach(names, id: \.self) { name in
                 row(.mtag, PolkaLabelWords.allPlaces(name, text),
                     detail: counts.first { $0.name == name }.map { text.count("polkaPiece.label.places", $0.places) }) {
-                    session.closeLabelMenu()
+                    session.labels.closeMenu()
                     all(name)
                 }
                 PolkaRule()
             }
             row(.plus, text["polkaPiece.label.another"]) {
-                session.closeLabelMenu()
+                session.labels.closeMenu()
                 another()
             }
             ForEach(names, id: \.self) { name in
                 PolkaRule()
                 row(.x, PolkaLabelWords.remove(name, among: names, text), danger: true) {
-                    session.takeLabelOff(name, from: menu.place)
+                    session.labels.takeOff(name, from: menu.place)
                 }
             }
         }
@@ -151,7 +151,7 @@ struct PolkaPieceLabelMenu: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text.format("polkaPiece.label.menu", names.joined(separator: ", ")))
         .accessibilityAddTraits(.isModal)
-        .accessibilityAction(.escape, session.closeLabelMenu)
+        .accessibilityAction(.escape, session.labels.closeMenu)
         .accessibilityIdentifier("ml-label-menu")
     }
 

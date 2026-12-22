@@ -90,7 +90,7 @@ the views that read it (`@Observable` tracks each property), and a panel's depen
 ### 5. Rules from now on
 
 - No new member on `ScoreController` except to compose: new behaviour goes to the model that owns its state.
-- A model, a port adapter and a view each stay within the quality thresholds (600 lines a file, 80 a function).
+- A model, a port adapter and a view each stay within the quality thresholds (400 lines a file and a type over all its files, 80 a function: `governance/quality/README.md`).
 - The code maps (`docs/code-map/ipad.md`, `score.md`, `roll.md`) name each model, what it owns and its port.
 
 ## How it is done

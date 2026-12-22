@@ -9,9 +9,10 @@ namespace MotiffLab.MusicCore.Facade;
 /// <summary>
 /// What the facade answers of the musician's own phrases (decision record 0043; contract 18): the phrases with their
 /// parts, the one remembered, what the project keeps of them (which an Undo sends back) and the sections of the form
-/// read over them.
+/// read over them. Its own class beside <see cref="Answer"/>, so the phrases' types stay out of that one, like
+/// <see cref="PathAnswer"/>.
 /// </summary>
-internal static partial class Answer
+internal static class OwnPhrasesAnswer
 {
     /// <summary>
     /// "phrases", each {number, name, parts, splitLetters} with its place (<see cref="PhrasePlace"/>), a part {index,
@@ -20,10 +21,10 @@ internal static partial class Answer
     /// or null; "unmarked", the rest of the piece after the last boundary ({onset, end, firstBar, lastBar}; the whole piece
     /// while there are no phrases), which is no phrase: no number, a plain line in the strip, not in the phrase map and no
     /// arrow goes into it (brief 4.3.11, 4.3.18), or null once the musician closed the last phrase at the piece's
-    /// <paramref name="end"/>; "state", what the project keeps (<see cref="PhraseState"/>); and "sections", where each
+    /// <paramref name="end"/>; "state", what the project keeps (<see cref="State"/>); and "sections", where each
     /// section of the form starts: the section as Piece DNA writes it, with the phrase and the bar and beat it starts at.
     /// </summary>
-    public static void Phrases(Utf8JsonWriter json, PieceStructure structure, Words words, MeterMap meter, Tick end)
+    public static void Write(Utf8JsonWriter json, PieceStructure structure, Words words, MeterMap meter, Tick end)
     {
         HashSet<int> within = [.. structure.Phrases.Select(static phrase => phrase.Number)];
         OwnPhrase[] phrases = [.. structure.Own.Phrases.Where(phrase => within.Contains(phrase.Number))];
@@ -57,7 +58,7 @@ internal static partial class Answer
             json.WriteNumber("onset", remembered.Span.Onset.Value);
             json.WriteNumber("end", remembered.Span.End.Value);
             json.WriteNumber("phrase", remembered.Phrase.Number);
-            Number(json, "part", remembered.Part?.Index);
+            Answer.OptionalNumber(json, "part", remembered.Part?.Index);
             json.WriteEndObject();
         }
         else
@@ -80,13 +81,13 @@ internal static partial class Answer
             json.WriteNull("unmarked");
         }
 
-        PhraseState(json, "state", structure.Own);
+        State(json, "state", structure.Own);
         json.WriteStartArray("sections");
         foreach (DnaSection section in structure.Sections)
         {
             json.WriteStartObject();
-            FormSection(json, section, meter);
-            Number(json, "phrase", structure.Phrases.FirstOrDefault(phrase => phrase.Span.Onset == section.Span.Onset)?.Number);
+            Answer.FormSection(json, section, meter);
+            Answer.OptionalNumber(json, "phrase", structure.Phrases.FirstOrDefault(phrase => phrase.Span.Onset == section.Span.Onset)?.Number);
             BarAndBeat(json, meter, section.Span.Onset);
             json.WriteEndObject();
         }
@@ -99,7 +100,7 @@ internal static partial class Answer
     /// it as "previous", and phrases.edit "restore" takes one back (Undo, Redo). The file's "toEnd" is not in it: on an
     /// open piece the last phrase is closed exactly when the last of "ends" is the piece's end ("unmarked" is then null).
     /// </summary>
-    public static void PhraseState(Utf8JsonWriter json, string name, OwnPhrases phrases)
+    public static void State(Utf8JsonWriter json, string name, OwnPhrases phrases)
     {
         json.WriteStartObject(name);
         JsonWrite.Numbers(json, "ends", phrases.Ends.Select(static tick => tick.Value));
@@ -118,7 +119,7 @@ internal static partial class Answer
             json.WriteEndArray();
         }
 
-        Number(json, "remembered", phrases.Remembered?.Value);
+        Answer.OptionalNumber(json, "remembered", phrases.Remembered?.Value);
         json.WriteEndObject();
     }
 
@@ -134,19 +135,7 @@ internal static partial class Answer
         json.WriteNumber("firstBar", firstBar);
         json.WriteNumber("lastBar", meter.BarAt(new Tick(span.End.Value - 1)).Number);
         BarAndBeat(json, meter, span.Onset);
-        Span(json, "selectable", FormAnalyzer.Selectable(span, firstBar, meter));
-    }
-
-    internal static void Number(Utf8JsonWriter json, string name, long? value)
-    {
-        if (value is long number)
-        {
-            json.WriteNumber(name, number);
-        }
-        else
-        {
-            json.WriteNull(name);
-        }
+        Answer.Span(json, "selectable", FormAnalyzer.Selectable(span, firstBar, meter));
     }
 
     /// <summary>The bar and beat a tick falls in, as <see cref="MeterMap.ToPosition"/> counts them, so an app writes bar.beat ("4.3").</summary>

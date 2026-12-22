@@ -119,15 +119,15 @@ final class PolkaPieceCursorTests: XCTestCase {
     /// and the cursor played on after it).
     func testTheWayBackOfADoubleTapsPlaceIsTheCursorBeforeItsFirstTap() {
         let now = ContinuousClock.now
-        let tap = PolkaPieceSession.TapMove(from: 2_640, beat: 8_160..<8_400, at: now)
+        let tap = PolkaCursorReturn.TapMove(from: 2_640, beat: 8_160..<8_400, at: now)
         let place = 7_920.0..<8_640.0
-        XCTAssertEqual(PolkaPieceSession.cursorBefore(place, standing: 8_355, tap: tap, now: now + .milliseconds(400)), 2_640,
+        XCTAssertEqual(PolkaCursorReturn.cursorBefore(place, standing: 8_355, tap: tap, now: now + .milliseconds(400)), 2_640,
                        "the tap began the double tap that made the place")
-        XCTAssertEqual(PolkaPieceSession.cursorBefore(place, standing: 8_355, tap: tap, now: now + .seconds(3)), 8_355,
+        XCTAssertEqual(PolkaCursorReturn.cursorBefore(place, standing: 8_355, tap: tap, now: now + .seconds(3)), 8_355,
                        "a tap long before is a tap of its own")
-        XCTAssertEqual(PolkaPieceSession.cursorBefore(4_800..<5_280, standing: 8_355, tap: tap, now: now), 8_355,
+        XCTAssertEqual(PolkaCursorReturn.cursorBefore(4_800..<5_280, standing: 8_355, tap: tap, now: now), 8_355,
                        "a place that does not hold the beat tapped was not made by that tap")
-        XCTAssertEqual(PolkaPieceSession.cursorBefore(place, standing: 8_355, tap: nil, now: now), 8_355, "no tap")
+        XCTAssertEqual(PolkaCursorReturn.cursorBefore(place, standing: 8_355, tap: nil, now: now), 8_355, "no tap")
     }
 
     func testAPlaceClearedIsToldWithTheWayBack() {

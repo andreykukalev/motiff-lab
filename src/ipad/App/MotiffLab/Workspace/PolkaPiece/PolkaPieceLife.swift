@@ -17,10 +17,9 @@ extension PolkaPieceSession {
         // The piece opened: with a phrase stopped at the strip is open, for «Продолжить с фразы N» and «С начала»
         // (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12; E-phrase-open-2: with nothing to go on from it stays thin).
         if score.selectionModel.phrases?.rememberedPlace != nil { strip.take(.pieceOpened) }
-        remembersPlaces = true
-        offerPencilHint()
-        await readLabels()
-        if let walk { await arrive(at: walk) }
+        phrases.pieceOpened()
+        await labels.read()
+        if let walk { await labels.arrive(at: walk) }
     }
 
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
@@ -48,7 +47,7 @@ extension PolkaPieceSession {
     func coverNotes(_ covered: Bool) {
         if covered {
             stopSound()
-            score.phraseTool = false
+            score.phraseSigns.tool = false
             hiding.end()
             takes.leave()
         }
@@ -93,7 +92,7 @@ extension PolkaPieceSession {
     /// Where the musician is now, to keep as the place the piece was left at; nil while the place is one a label's
     /// walk came to, which does not change where the piece was left (kit «Метки приёмов»; brief 4.11.11).
     private func leavingNow() -> ResumePlace.Now? {
-        labelWalk == nil ? resumeNow() : nil
+        labels.heldWalk == nil ? resumeNow() : nil
     }
 
     /// Where the musician is now, read before the player stops.

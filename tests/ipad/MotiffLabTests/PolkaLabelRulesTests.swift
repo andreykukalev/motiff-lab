@@ -64,12 +64,12 @@ final class PolkaLabelRulesTests: XCTestCase {
 
     /// A chip puts a label on the place with when (for the names last used) or takes it off: what `labels.edit` is asked.
     func testAChipAsksMusicCoreToPutOrTakeOffTheLabel() throws {
-        let put = PolkaPieceSession.labelOn("сексты", 1920..<3840, now: Date(timeIntervalSince1970: 0))
+        let put = PolkaPieceLabelsModel.labelOn("сексты", 1920..<3840, now: Date(timeIntervalSince1970: 0))
         let added = try XCTUnwrap(put["add"] as? [String: Any])
         XCTAssertEqual(added["name"] as? String, "сексты")
         XCTAssertEqual(added["place"] as? [String: Int], ["onset": 1920, "end": 3840])
         XCTAssertEqual(put["now"] as? String, "1970-01-01T00:00:00Z")
-        let taken = PolkaPieceSession.labelOff("сексты", 1920..<3840)
+        let taken = PolkaPieceLabelsModel.labelOff("сексты", 1920..<3840)
         let removed = try XCTUnwrap(taken["remove"] as? [String: Any])
         XCTAssertEqual(removed["name"] as? String, "сексты")
         XCTAssertEqual(removed["place"] as? [String: Int], ["onset": 1920, "end": 3840])

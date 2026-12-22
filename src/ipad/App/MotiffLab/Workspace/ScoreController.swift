@@ -14,7 +14,7 @@ import WebKit
 /// (ScoreSelecting, ScoreMarks, ScoreFocus, ScoreInput, ScorePageLayout, ScorePlayheads, ScoreVersions and the others the
 /// code map `workspace-controller.md` lists).
 @MainActor
-final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, SourcesScore, FocusScore, MarksScore {
+final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, SourcesScore, FocusScore, MarksScore, PhraseSignsScore, LabelSignsScore {
     enum Tool: Equatable {
         case pen(Ink)
         case highlighter
@@ -72,24 +72,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let anchorsModel = DraftAnchorsModel()
     /// The piece's beat lines (SelectionTools.swift): the one selection's grid; the bars/beats choice went in v0.6.4.
     var pieceBeatLines: [Double] = []
-    /// The piece's beats with their bar and beat (`setBarBeats`): the phrases' signs name their bars by them
-    /// (ScorePhraseMarks.swift).
-    var barBeats = BarBeats()
-    /// The pencil's boundary tool on (kit «Полка», canvas B-17): the page shows the phrases' boundaries to tap and drag,
-    /// and takes every tap on the notes for them. The piece screen's pencil turns it on and off; the signs are drawn
-    /// again as it changes.
-    @Published var phraseTool = false {
-        didSet {
-            if phraseTool != oldValue { Task { await drawPhraseMarks() } }
-        }
-    }
-    /// A boundary edited on the page with the pencil's tool (ScorePhraseEdits.swift `editBoundary`): the edit made and
-    /// the phrases before it, for the screen to tell.
-    var boundaryEdited: (@MainActor (PhraseBoundaryEdit, PiecePhrases?) -> Void)?
-    /// The labelled places' signs the page draws, set by the piece's screen (`showLabelMarks`, ScoreLabelMarks.swift), and
-    /// a sign's tap: its place and where the sign is in the web view.
-    var labelMarks: [ScoreLabelMark] = []
-    var labelTapped: (@MainActor (Range<Double>, CGRect) -> Void)?
+    /// The signs of the musician's own phrases on the sheet, the pencil's boundary tool and the phrases' edits there
+    /// (PhraseSignsModel.swift, through `PhraseSignsScore`).
+    let phraseSigns = PhraseSignsModel()
+    /// The signs of the labelled places on the sheet and a sign's tap (LabelSignsModel.swift, through `LabelSignsScore`).
+    let labelSigns = LabelSignsModel()
     /// The tuplet groups the page read, as blocks the selection's grid never splits (v0.6.4, PlaceSelection.swift): the roll takes them.
     var tupletsRead: (@MainActor ([[String: Double]]) -> Void)?
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
@@ -229,6 +216,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         sourcesModel.score = self
         focusModel.score = self
         marksModel.score = self
+        phraseSigns.score = self
+        labelSigns.score = self
         closedNotes.read = { [weak self] in await self?.readClosedNotes() ?? [] }
         webView.configuration.userContentController.add(MessageRelay(self), name: "score")
         webView.isOpaque = false
@@ -424,6 +413,28 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         if !moveCardAtMark(to: point) { Task { await scorePage.send(.markForgotten) } }
     }
 
+    /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
+    /// draft's marker opens its card, a sign of the musician's phrases selects or edits (`PhraseSignsModel.tapped`), the
+    /// sign of a place's labels is told to its screen (`LabelSignsModel.tapped`), a digit of the fingering opens the pad.
+    private func markTapped(_ event: PageEvent) {
+        switch event {
+        case .bookmark(let id):
+            marksModel.goToBookmark(id)
+        case .noteMarker(let id):
+            marksModel.openNote(id)
+        case .checkFlag(let bar):
+            checkModel.showCheckBar(bar)
+            checkPicked?(bar)
+        case .differBar(let bar):
+            toggleDiffers(bar)
+        case let .finger(id, left, bottom, _):
+            // A digit of the fingering or a notehead (v1.10): the 1–5 pad at it (ScoreFingering.swift).
+            pickFinger(id, at: CGPoint(x: left, y: bottom))
+        default:
+            if !phraseSigns.tapped(event), !labelSigns.tapped(event) { pickMarker(event) }
+        }
+    }
+
     /// The piece open in music-core, as the assistant at the selection asks about it; nil while none is.
     var pieceId: Int32? { piece?.id }
 
@@ -528,11 +539,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         }
     }
 
-    /// The piece's phrases read, their marks drawn (ScorePhraseMarks.swift; none on a view only shown), and the selection
+    /// The piece's phrases read, their marks drawn (PhraseSignsModel.swift; none on a view only shown), and the selection
     /// with the phrase it is.
     func loadPhrases(_ piece: OpenPiece) async {
         await selectionModel.loadPhrases(of: piece.id)
-        await drawPhraseMarks()
+        await phraseSigns.draw()
     }
 
     fileprivate func pageDidLoad() {

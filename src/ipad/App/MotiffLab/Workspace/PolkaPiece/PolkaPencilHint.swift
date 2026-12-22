@@ -4,7 +4,7 @@ import SwiftUI
 /// карандашом» in the musician's hand, with an arrow to the pencil in the top bar over it and its ×. It shows over the
 /// notes' top right corner under the pencil, at most once for a piece and only while the musician has no own boundary
 /// in any piece; after the first one, or after its ×, it never shows again in any piece (`ViewStates.pencilHintOver`).
-/// Taking the pencil puts it away for this piece (`PolkaPieceSession.offerPencilHint`, `endPencilHint`).
+/// Taking the pencil puts it away for this piece (`PolkaPiecePhrases.offerPencilHint`, `endPencilHint`).
 struct PolkaPencilHint: View {
     let text: UIText
     let close: () -> Void
@@ -42,6 +42,19 @@ struct PolkaPencilHint: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-pencil-hint")
+    }
+}
+
+/// The line over the notes while the piece's phrases show it (`PolkaPiecePhrases.pencilHint`, observed here); its ×
+/// ends it for every piece.
+struct PolkaPencilHintOverNotes: View {
+    @ObservedObject var phrases: PolkaPiecePhrases
+    let text: UIText
+
+    var body: some View {
+        if phrases.pencilHint {
+            PolkaPencilHint(text: text) { phrases.endPencilHint() }
+        }
     }
 }
 

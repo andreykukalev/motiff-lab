@@ -7,7 +7,7 @@ import Foundation
 extension ScoreController {
     /// Selects a passage through music-core, which keeps it within what a selection may hold; with `gesture`, as part of
     /// that gesture's step of the history; `replaces` for a new selection in place of the one there was (a phrase's
-    /// number or a section's letter tapped, ScorePhraseMarks.swift).
+    /// number or a section's letter tapped, PhraseSignsModel.swift).
     func select(_ start: Double, _ end: Double, gesture: String? = nil, step: Bool = true, replaces: Bool = false) async {
         await select(request: "{\"span\": {\"onset\": \(Int(start)), \"end\": \(Int(end))}}", gesture: gesture, step: step, replaces: replaces)
     }

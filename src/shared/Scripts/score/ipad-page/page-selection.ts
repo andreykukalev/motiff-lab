@@ -11,7 +11,8 @@ import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PageSelection } from "../page-contract.js";
 import { pointerRules, post, state } from "./page-state.js";
 import { bookmarksTop } from "./page-bookmarks.js";
-import { phraseToolOn, showSelectedPhrase } from "./page-phrases.js";
+import { phraseToolOn } from "./page-phrase-state.js";
+import { showSelectedPhrase } from "./page-phrases.js";
 import { tint } from "./page-marks.js";
 import { besideView } from "./page-turning.js";
 import { onAheadChanged } from "./page-ahead.js";
@@ -87,7 +88,7 @@ export function installSelection(): void {
     places = new PlaceLayer(document.body, {
         geometry: () => state.geometry,
         beats: selection.beats,
-        // The pencil's boundary tool takes the presses on the notes while it is on (page-phrases.ts).
+        // The pencil's boundary tool takes the presses on the notes while it is on (page-phrase-tool.ts).
         on: () => placesOn() && !phraseToolOn(),
         rule: (pointerType) => {
             // A mouse or a trackpad, which Swift names no rule for, selects at once, as the stylus does.
