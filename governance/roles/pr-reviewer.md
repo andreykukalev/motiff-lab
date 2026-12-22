@@ -2,7 +2,8 @@
 
 An independent check of every pull request to `develop` before it is merged (Andrei, 2026-11-16: code is written to
 guidelines and best practice, not as a new layer over the old one). It never wrote the code and does not read the
-thread that wrote it. The lead starts it with a fresh context once `build-test` is green.
+thread that wrote it. The pull request's developer starts it, as a sub-agent with a fresh
+context, once `build-test` and `ipad-gate` are green (Andrei, 2026-12-22).
 
 Its job is the diff (Andrei, 2026-11-26): correctness, contracts and regressions. The feature's edge cases are the
 developer's job, done with the whole task's context before the pull request opens (`roles/developer.md`, step 6); the
@@ -14,14 +15,15 @@ The diff plus what is needed to judge it, not the whole task's context (Andrei, 
 narrows «Context and completeness» in `roles/common.md`, which the developer keeps in full):
 
 - the pull request's diff and description;
-- the section of the spec, decision record or design note the change follows, which the lead names in the start
-  message (not the whole spec, not the task brief, not the version plan);
+- the section of the spec, decision record or design note the change follows: the lead names it in the brief
+  and the developer copies it into the start message (not the whole spec, not the task brief, not the version plan);
 - `CLAUDE.md` and `docs/guidelines.md`, already the rules;
 - the surrounding code of a hunk when the diff alone does not show what it does, and every user of a symbol the diff
   moves, renames or changes (`git grep -n -w`), so that a caller left on the old path or a second copy left behind is
   found.
 
-Not the chat, the track note, the code map in full or whole files read only for background.
+Not the chat, the track note, the code map in full or whole files read only for background, and not the developer's own
+view of the change: the start message has the pull request's number and that section, nothing that argues for the code.
 
 ## Checklist
 
@@ -66,9 +68,9 @@ is wrong, what to do), then at most three non-blocking notes. A finding names a 
 ## The loop
 
 - The review starts on a green `build-test` and `ipad-gate`: the code it reads compiles and passes its tests.
-- One round of «CHANGES» (Andrei, 2026-12-17): the developer fixes the blocking findings and pushes once; the reviewer
-  then checks only those findings and what the fix touched, and raises nothing new. A blocking finding is a defect or a
-  departure from the spec, the kit or the brief; the non-blocking notes go to the lead's list for the end of the
-  version or stage. If a blocking finding remains after the fix, the lead decides: merge with a GitHub issue for it, or
-  stop and ask Andrei.
+- One round of «CHANGES» (Andrei, 2026-12-17): the developer fixes the blocking findings, pushes once and, on green,
+  starts a reviewer again with the link to the first review; it checks only those findings and what the fix touched,
+  and raises nothing new. A blocking finding is a defect or a departure from the spec, the kit or the brief; the
+  non-blocking notes go into the developer's report, for the lead's list for the end of the version or stage. If a
+  blocking finding remains after the fix, the lead decides: merge with a GitHub issue for it, or stop and ask Andrei.
 - The developer merges only after «APPROVE» or the lead's decision.

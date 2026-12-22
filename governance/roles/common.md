@@ -4,9 +4,9 @@ Read `governance/README.md` (the process) first, then this file, then your role'
 
 ## Working
 
-- Do the work yourself. Split it or start another agent only when it truly needs it (team mode, a second Developer on
-  files that do not overlap, an `Explore` survey, below); never a thread or sub-agent for a
-  routine step.
+- Do the work yourself. Start another agent only for what the process names: the lead's Developers
+  (`roles/product-lead.md`, "Running the work"), the pull request's reviewer, team mode, an `Explore` survey (below);
+  never a thread or sub-agent for a routine step.
 - Act; do not ask Andrei to confirm intermediate steps. Ask only about the six decisions in `governance/README.md`, or
   when a request can be read in ways that lead to different products. Every question names the task in a few words,
   links the exact place, restates the question with your recommendation and says how to answer.
@@ -50,9 +50,9 @@ Andrei, 2026-11-26).
   Write what they found into the track note and the area's code map.
 - Keep a track note (the path your brief names, else `/mnt/project-files/product/notes/<branch>.md`, under 4 KB):
   goal, decisions with reasons, root causes found, the files and dependencies that matter, done and next, open
-  questions. Write it after you have studied the code, after each pull request and before any long step, so that a
-  compaction loses nothing you need. After a compaction read the note first, then read again what the next step
-  touches.
+  questions. Write it after you have studied the code, before any long step and before the pull request merges, so
+  that a compaction loses nothing you need and the track's next agent can start from it. After a compaction read the
+  note first, then read again what the next step touches.
 - Print the tail of build, test and CI output first, and the whole of a failing test's output.
 - A lead keeps the same kind of note in the version's state file.
 
@@ -84,9 +84,9 @@ Andrei, 2026-11-26).
   adds, moves or splits structure updates the map in the same pull request; the first agent in an area with no map
   writes it from what it studied, in its first pull request (before its first change, so the map
   is the survey).
-- A lead splits a version into tracks by code area, not by spec item: items that touch the same files go to one agent
-  in sequence (up to about three pull requests, the track note between them); parallel agents only on files that do
-  not overlap.
+- A lead splits a version into tracks by code area, not by spec item: tracks whose files do not overlap run in
+  parallel, items that touch the same files go one after another. Every pull request gets a new agent, also within a
+  track: it starts from its brief and the track note, not from the previous agent's grown context (Andrei, 2026-12-22).
 
 ## Branches, commits and pull requests
 
@@ -136,11 +136,12 @@ Andrei, 2026-11-26).
   `infra/github/mac-runner.sh` sets the variable again. Agents tell the lead; they never change it.
 - Andrei's Mac is the only machine for iPad runs, and there will be no other (Andrei, 2026-11-18). A longer queue
   makes nothing faster: every run that lands wakes an agent, which reads its whole context again, and every merge
-  makes the waiting pull requests build again on the new `develop`. So a lead runs at most two tracks whose pull
-  requests need the iPad run. The Mac compiles before the reviewer reads (Andrei, 2026-12-17; the cloud has no Xcode,
-  and a review of Swift that does not compile is read twice): the developer pushes as soon as the local checks pass,
-  the pull request's iPad run (about 5 minutes) shows what does not compile or fails, and the reviewer starts on a
-  green `build-test` and `ipad-gate`. Small follow-ups ride in the next real pull request, never one of their own.
+  makes the waiting pull requests build again on the new `develop`. So a lead runs at most three tracks at once
+  (Andrei, 2026-12-22); the Mac takes one run at a time. The Mac compiles before the reviewer reads (Andrei,
+  2026-12-17; the cloud has no Xcode, and a review of Swift that does not compile is read twice): the developer pushes
+  as soon as the local checks pass, the pull request's iPad run (about 5 minutes) shows what does not compile or
+  fails, and the developer starts the reviewer on a green `build-test` and `ipad-gate`. Small follow-ups ride in the
+  next real pull request, never one of their own.
 - The browser tests belong to the archived web and run only by hand.
 
 ## Never

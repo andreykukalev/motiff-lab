@@ -132,14 +132,17 @@ project instructions give.
 | Ideas partner | `roles/ideas-partner.md` | When Andrei brings an idea or asks |
 | Architect | `roles/architect.md` | A change touches Music Core, both apps or saved data |
 | UX designer | `roles/ux-designer.md` | Before any change the player sees; the review before each tag |
-| Developer | `roles/developer.md` | One per change |
+| Developer | `roles/developer.md` | One per pull request, in its own thread |
 | Pull request reviewer | `roles/pr-reviewer.md` | Every pull request to `develop`, on green `build-test` and `ipad-gate`; one round |
 | Version mechanics | `roles/product-lead.md` | Tag, note, thread |
 | Release reviewer | `roles/release-reviewer.md` | Before a release to `main` |
 
-One Developer by default; a second in parallel only when the tasks share no files and the limits allow. No threads or
-sub-agents for routine steps; `Explore` sub-agents for a survey of the code (`roles/common.md`, "Context and
-completeness").
+Two or three Developers in parallel are the norm when their tasks share no files (Andrei, 2026-12-22); more than three
+only fill the queue of the one Mac. Each works in its own project thread, a new one for every pull request, and takes
+that pull request to the merge itself, the review included. A Developer is never the lead's sub-agent: in a cloud
+thread an `Agent` call holds the caller until the sub-agent ends, and a sub-agent cannot start another one (checked
+2026-12-22), so the lead would hear nobody and the Developer could start no reviewer. No threads or sub-agents for
+routine steps; `Explore` sub-agents for a survey of the code (`roles/common.md`, "Context and completeness").
 
 ## Team mode
 
