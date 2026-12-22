@@ -70,7 +70,7 @@ struct PolkaCloseButton: View {
         Button(action: close) {
             PolkaIcon(.x, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaSize.touchMin / 2))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
         .accessibilityLabel(title)
         .help(title)
     }

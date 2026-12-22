@@ -135,7 +135,7 @@ struct PolkaLinkDialog: View {
                     } label: {
                         PolkaIcon(.x, size: PolkaMeasure.iconSmall).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
                     }
-                    .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.sm))
+                    .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
                     .accessibilityLabel(words.clear)
                 }
             }

@@ -151,7 +151,7 @@ struct PolkaPopoverTip: Shape {
 /// A notice (kit rules, «Весь холст в виде «Лист на пюпитре»», 21.12): a light strip of paper in a hairline frame,
 /// above the shelf, two to four words and its action («Вернуть», «Отменить») as a button with an outline; no dark plate
 /// over the notes. What explains the words (`detail`) is folded into an (i): a touch shows it under them, the pointer's
-/// hover names it and VoiceOver reads it with the words. The screen shows the notice for the kit's 4 s, or until it is
+/// hover names it and VoiceOver reads it with the words (PolkaInfoButton). The screen shows the notice for the kit's 4 s, or until it is
 /// closed while VoiceOver or Switch Control runs (`shownFor`), and announces it; `detailToggled` tells it that the (i)
 /// was opened or closed, for a screen that keeps the notice while its explanation is read.
 struct PolkaNotice: View {
@@ -167,27 +167,12 @@ struct PolkaNotice: View {
                 Text(text).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel([text, detail].compactMap { $0 }.joined(separator: ". "))
-                if let detail {
-                    Button {
-                        detailShown.toggle()
-                        detailToggled(detailShown)
-                    } label: {
-                        PolkaIcon(.info).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                    }
-                    .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaSize.touchMin / 2))
-                    .help(detail)
-                    .accessibilityHidden(true)
-                }
+                if let detail { PolkaInfoButton(detail: detail, shown: $detailShown) }
                 if let action {
                     Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
                 }
             }
-            if detailShown, let detail {
-                Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, PolkaSpace.sm)
-                    .accessibilityHidden(true)
-            }
+            if detailShown, let detail { PolkaInfoText(detail: detail).padding(.bottom, PolkaSpace.sm) }
         }
         .padding(.leading, PolkaSpace.md)
         .padding(.trailing, PolkaSpace.xs)
@@ -195,6 +180,7 @@ struct PolkaNotice: View {
         .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
         .accessibilityElement(children: .contain)
+        .onChange(of: detailShown) { _, shown in detailToggled(shown) }
     }
 
     /// How long a notice stays: the kit's 4 s, or nil (until it is closed) while VoiceOver or Switch Control runs (kit

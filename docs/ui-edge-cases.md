@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-22, «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2477,6 +2477,34 @@ Format: id · the case · what the app does · source · tests.
   ring of a place's end on the system above leaves the press to the ring; a Pencil tap on the head let go where it was
   taken is a tap at its point, as on the line · Andrei, 2026-12-18, answer 1 (brief 7.26: the cursor dragged by a finger
   or a stylus) · `playheads.test.mjs`, page scenario `score-sel-playhead-on-edge` steps 21–27
+
+## The remaining built screens in «Лист на пюпитре», of 2.0 «Полка» (PR 3b of 22 December)
+
+Kit rules (revision 52), «Весь холст в виде «Лист на пюпитре»»; canvas B-70, B-102, B-104, B-147, B-148, R-05.
+Format: id · the case · what the app does · source · tests.
+
+- `E-pupitr-rest-1` · A notice of the notes' or the recording's screen whose (i) is open when its time runs out, or a
+  new notice while one shows · the notice stays while its (i) is open and goes the kit's time after the (i) is closed;
+  a new notice takes its place and its wait, and the (i) of the one before no longer holds anything · the library's
+  E-pupitr-lib-1 (brief 6.5: what to do must stay to be read) ·
+  `PolkaNoticeTests.testANoticeStaysWhileItsInfoIsReadThenGoesAfterTheKitsTime` · PR 3b.
+- `E-pupitr-rest-2` · A footnote folded into an (i) in a panel (the row of what «Отрезки записи» keeps, the headings
+  of «Звук записи», a row of the place's panel) under VoiceOver, a pointer or a second touch · the (i) is no element
+  of VoiceOver's: the footnote is read with what it explains (the row's name, the heading's hint); a pointer's hover
+  names it; a second touch of the (i) hides the words; each (i) opens by itself, the others stay as they are · kit
+  «сноски свёрнуты в (i), текст по касанию и для VoiceOver» · PR 3b.
+- `E-pupitr-rest-3` · A file that cannot be the sound of a recording whose sound is not here · the notice says it in
+  two to four words («Звук не прочитался», «Файл защищён от копирования», «Не хватает места»); what happened with
+  the file's name and what will do instead, the intake's words, stand in its (i) and are read by VoiceOver with it ·
+  kit, two to four words; brief 6.5 · `PolkaNoticeTests.testASoundsRefusalIsAShortNoticeWithTheIntakesWordsInItsInfo`
+  · PR 3b.
+- `E-pupitr-rest-4` · «Что делает касание» in a narrow window (Split View, Slide Over: a compact width) · each
+  touch's name stands over what it does beside its sign, in place of the name's column 250 wide, which would leave
+  what it does a few letters a line · kit «Многозадачность» (nothing is cut or lost in a narrow window) · PR 3b.
+- `E-pupitr-rest-5` · The chosen segment in the dark theme, and in a group that cannot act · chosen is the paper's
+  fill in an `ink` outline in either theme (in the dark one a light outline on the paper «ночью»), never a dark fill;
+  a group that cannot act keeps the outline on its chosen segment and writes every title in `nodata` · kit «выбранный
+  сегмент белый с чернильным контуром» · PR 3b.
 
 ## The library and adding a piece in «Лист на пюпитре», of 2.0 «Полка» (PR 3a of 21 December)
 

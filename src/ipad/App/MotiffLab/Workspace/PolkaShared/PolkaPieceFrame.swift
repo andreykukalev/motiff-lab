@@ -132,10 +132,13 @@ struct PolkaPieceTold: View {
     let text: UIText
     let bringBack: () -> Void
     var offer: PolkaAction?
+    /// The notice's (i) opened or closed, for the session to keep the notice while it is read (PolkaNoticeWait).
+    let read: (_ read: Bool, _ id: UUID) -> Void
 
     var body: some View {
         PolkaNotice(text: notice.text, detail: notice.detail,
-                    action: notice.bringsBack ? PolkaAction(title: notice.backTitle ?? text["polkaPiece.bringBack"], perform: bringBack) : offer)
+                    action: notice.bringsBack ? PolkaAction(title: notice.backTitle ?? text["polkaPiece.bringBack"], perform: bringBack) : offer,
+                    detailToggled: { read($0, notice.id) })
             .id(notice.id)
     }
 }

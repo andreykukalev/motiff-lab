@@ -106,7 +106,7 @@ struct PolkaMaterialsButton: View {
                 .padding(.horizontal, PolkaSpace.sm)
                 .frame(minHeight: PolkaSize.touchMin)
             }
-            .buttonStyle(PolkaPressStyle(surface: .paper))
+            .buttonStyle(PolkaPressStyle())
             .accessibilityLabel(text.format("polkaPiece.materials.spoken", materials.shownName))
             .accessibilityInputLabels([materials.shownName])
             .accessibilityIdentifier("ml-materials")

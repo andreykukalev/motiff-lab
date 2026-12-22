@@ -22,7 +22,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             Button(action: back.perform) {
                 PolkaIcon(.left, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
             }
-            .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             .accessibilityLabel(back.title)
             .help(back.title)
             HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {

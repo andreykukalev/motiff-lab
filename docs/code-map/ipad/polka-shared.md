@@ -32,8 +32,8 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaSessionNotice.swift`: `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
   the way back and its name, the cursor and the place it takes back, or `undoesPhrases` for an edit of the phrases
   whose «Отменить» is the phrases' Undo; `PolkaPieceSession` and `PolkaRecordingSession`
-  each hold one, `PolkaPieceTold` draws it, and `announce(thenExpireOver:)` tells it to VoiceOver and times it out
-  (`PolkaNotice.shownFor`).
+  each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
+  (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
 - `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
   пюпитре», brief 6.8.4 item 13, Andrei's answer 6 of 21.12: `after(_:from:panelOpen:)`: a touch opens it until a touch
   beside it or `strip-closes` without one; opened by the app, the piece opened or a jump that left the cursor out of
@@ -85,7 +85,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaNotAddedDialog` («Добавлены не все файлы», B-139; `words`: what happened and what to do, which the intake's
   refusal says too).
 - `PolkaSoundRefusal.swift`: what a sound's file not taken is told (protected, no space, not read): the intake's
-  refusal (`PolkaIntakeWords.refusal`) and the recording's notice for a sound restored (`line`) alike.
+  refusal (`PolkaIntakeWords.refusal`) and the recording's notice for a sound restored alike (`notice`: two to four words, the intake's words in its (i)).
 
 ## The contract others may rely on
 

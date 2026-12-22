@@ -65,7 +65,8 @@ final class PolkaRecordingSession: ObservableObject {
     /// A finger held on the wave and moved draws a segment (PolkaRecordingSaved.swift); nil while none does.
     var drawing: Drawing?
     private var following: Set<AnyCancellable> = []
-    private var noticeEnds: Task<Void, Never>?
+    /// How long the notice stays; the screen tells it when the notice's (i) is opened or closed.
+    let noticeWait = PolkaNoticeWait()
     private var asked = false
     /// Where the place the musician stopped at is kept (`ViewStates.recordingPlace`); the tests give their own.
     private let defaults: UserDefaults
@@ -530,8 +531,7 @@ final class PolkaRecordingSession: ObservableObject {
     /// A notice over the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
     func show(_ shown: PolkaSessionNotice) {
         notice = shown
-        noticeEnds?.cancel()
-        noticeEnds = shown.announce { [weak self] in
+        noticeWait.begin(shown) { [weak self] in
             if self?.notice?.id == shown.id { self?.notice = nil }
         }
     }
