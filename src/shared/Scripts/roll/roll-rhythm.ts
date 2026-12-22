@@ -3,8 +3,11 @@
 // musician asks for the rhythm. Two lines, the right hand over the left, with the beats between them and a bridge where
 // the hands strike together; the place's bars run in rows, as many to a row as stay readable. It is the written notes
 // shown another way, no analysis: every stroke, beat and meeting comes from music-core (`rhythm.hands`), and this only
-// lays them out and draws them, with the sound's cursor where the player is. The layout (`rhythmRows`, `tickAt`) is
-// pure, so it is tested without a canvas. Colours and measures are the roll's palette (roll-palette.ts).
+// lays them out and draws them, with the sound's cursor where the player is. The strokes are laid out and drawn only
+// when the rhythm, the width or the theme changes; the cursor is an element of its own over them, so the sound moving
+// neither measures nor draws the canvas again (docs/performance.md: the main thread only draws), and the row the sound
+// is in is kept in view. The layout (`rhythmRows`, `tickAt`, `rowOfTick`, `scrollToRow`) is pure, so it is tested
+// without a canvas. Colours and measures are the roll's palette (roll-palette.ts).
 
 import { measures, palette, prepare, readPalette } from "./roll-palette.js";
 import { token } from "../layout/tokens.js";
@@ -95,22 +98,54 @@ export function tickAt(layout: RhythmLayout, x: number, y: number): number | und
     return Math.round(bar.onset + share * (bar.end - bar.onset));
 }
 
-/** The strip's view in the roll's page: a scroller with one canvas, shown in place of the roll while it has a rhythm. */
+/**
+ * The row that holds a tick, by its place in `rows`: the row of the bar the tick is in, so a row's first tick is its
+ * own and not the end of the row before; the place's last tick is the last row's. -1 when no bar of the strip does.
+ */
+export function rowOfTick(layout: RhythmLayout, tick: number): number {
+    const inside = layout.rows.findIndex((row) => row.bars.some((bar) => tick >= bar.onset && tick < bar.end));
+    return inside >= 0 ? inside : layout.rows.findIndex((row) => xOfTick(layout, row, tick) !== undefined);
+}
+
+/**
+ * Where the strip scrolls to so that a row is wholly seen (brief 4.4.13: the sound's position is seen on the strip
+ * while it plays): the row's top when any of it is outside the `viewHeight` seen from `scrollTop`; undefined when it is
+ * seen already, or the strip has no such row.
+ */
+export function scrollToRow(layout: RhythmLayout, index: number, scrollTop: number, viewHeight: number): number | undefined {
+    const row = layout.rows[index];
+    if (row === undefined || (row.top >= scrollTop && row.top + layout.rowHeight <= scrollTop + viewHeight)) {
+        return undefined;
+    }
+    return row.top;
+}
+
+/**
+ * The strip's view in the roll's page: a scroller with the strokes' canvas and the cursor over it, shown in place of
+ * the roll while it has a rhythm.
+ */
 export class RollRhythm {
     private readonly scroller = document.createElement("div");
+    private readonly sheet = document.createElement("div");
     private readonly canvas = document.createElement("canvas");
+    private readonly cursor = document.createElement("div");
     private data: HandsRhythm | null = null;
     private labels: RhythmLabels = { right: "", left: "", aria: "" };
     private layout: RhythmLayout | null = null;
     private tick = 0;
-    private drawnTick = Number.NaN;
+    /** The row the cursor stands in, so the strip scrolls only when the sound comes to another. */
+    private row = -1;
 
     /** `host` is where the strip stands; `seek` is told the tick a tap on the strip names. */
     constructor(private readonly host: HTMLElement, private readonly seek: (tick: number) => void) {
         this.scroller.className = "roll-rhythm";
         this.scroller.hidden = true;
+        this.sheet.className = "roll-rhythm-sheet";
+        this.cursor.className = "roll-rhythm-cursor";
+        this.cursor.hidden = true;
         this.canvas.setAttribute("role", "img");
-        this.scroller.append(this.canvas);
+        this.sheet.append(this.canvas, this.cursor);
+        this.scroller.append(this.sheet);
         host.append(this.scroller);
         this.canvas.addEventListener("click", (event) => this.tapped(event));
         new ResizeObserver(() => this.draw()).observe(this.scroller);
@@ -127,29 +162,32 @@ export class RollRhythm {
         this.labels = labels ?? this.labels;
         this.scroller.hidden = data === null;
         this.canvas.setAttribute("aria-label", this.labels.aria);
+        this.row = -1;
         this.draw();
     }
 
-    /** Where the player is: the cursor is drawn again only when it moved. */
+    /** Where the player is: the cursor alone moves, and the strip scrolls when the sound comes to another row. */
     position(tick: number): void {
-        this.tick = tick;
-        if (this.data !== null && tick !== this.drawnTick) {
-            this.draw();
+        if (tick === this.tick) {
+            return;
         }
+        this.tick = tick;
+        this.placeCursor();
     }
 
-    /** Draws the strip at the scroller's width; again when the theme or the size changed. */
+    /** Lays the strip out at the scroller's width and draws its strokes: when the rhythm, the size or the theme changed. */
     draw(): void {
         const data = this.data;
         const width = this.scroller.clientWidth;
         if (data === null || width <= 0) {
+            this.cursor.hidden = true;
             return;
         }
         readPalette(this.host);
         const text = (name: string): string => token(`polka-type-${name}`, this.host);
-        const context = prepare(this.canvas, width, 1);
-        context.font = text("caption");
-        const gutter = Math.ceil(Math.max(context.measureText(this.labels.right).width, context.measureText(this.labels.left).width)) + measures.fitMargin * 2;
+        const measuring = this.canvas.getContext("2d")!;
+        measuring.font = text("caption");
+        const gutter = Math.ceil(Math.max(measuring.measureText(this.labels.right).width, measuring.measureText(this.labels.left).width)) + measures.fitMargin * 2;
         const layout = rhythmRows(data.bars, width, measures.touch, gutter);
         this.layout = layout;
         const drawing = prepare(this.canvas, width, layout.height);
@@ -157,7 +195,33 @@ export class RollRhythm {
         for (const row of layout.rows) {
             this.drawRow(drawing, layout, row, data, { caption: text("caption"), number: text("label-sm") });
         }
-        this.drawnTick = this.tick;
+        this.placeCursor();
+    }
+
+    /**
+     * Moves the cursor to the tick: over the two lanes of the row that holds it, hidden where no bar does; when that is
+     * another row than before, the strip scrolls it into view.
+     */
+    private placeCursor(): void {
+        const layout = this.layout;
+        const index = layout === null || this.data === null ? -1 : rowOfTick(layout, this.tick);
+        this.cursor.hidden = index < 0;
+        if (layout === null || index < 0) {
+            this.row = -1;
+            return;
+        }
+        const row = layout.rows[index];
+        const reach = measures.knobRadius * 2;
+        const top = row.top + layout.lane - reach;
+        this.cursor.style.height = `${layout.lane * 2.5 + reach * 2}px`;
+        this.cursor.style.transform = `translate(${Math.round(xOfTick(layout, row, this.tick)!) - 1}px, ${top}px)`;
+        if (index !== this.row) {
+            this.row = index;
+            const to = scrollToRow(layout, index, this.scroller.scrollTop, this.scroller.clientHeight);
+            if (to !== undefined) {
+                this.scroller.scrollTop = to;
+            }
+        }
     }
 
     private drawRow(context: CanvasRenderingContext2D, layout: RhythmLayout, row: RhythmRow, data: HandsRhythm, fonts: { caption: string; number: string }): void {
@@ -225,15 +289,6 @@ export class RollRhythm {
         for (const meeting of data.together.filter(inRow)) {
             context.beginPath();
             context.roundRect(x(meeting)! + 1, top + lane - radius, radius, lower - top - lane + radius * 2, radius / 2);
-            context.fill();
-        }
-
-        const head = x(this.tick);
-        if (head !== undefined) {
-            context.fillStyle = palette.playhead;
-            context.fillRect(Math.round(head) - 1, top - radius * 2, 2, lower + lane + radius * 2 - (top - radius * 2));
-            context.beginPath();
-            context.arc(Math.round(head), top - radius * 2, radius, 0, Math.PI * 2);
             context.fill();
         }
     }

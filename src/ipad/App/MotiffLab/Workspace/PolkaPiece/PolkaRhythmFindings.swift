@@ -17,6 +17,8 @@ final class PolkaRhythmFindings: ObservableObject {
     private let player: Player
     /// The place `facts` was read for.
     private var factsOf: Range<Double>?
+    /// The finding whose sound music-core is being asked for (`hear`), by its start; nil while none is.
+    private var asking: Double?
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece, score: ScoreController, player: Player) {
@@ -39,7 +41,10 @@ final class PolkaRhythmFindings: ObservableObject {
     /// and with no place there is none.
     func read() async {
         let place = score.selectionModel.selection.map { $0.onset..<$0.end }
-        if place != factsOf { facts = nil }
+        if place != factsOf {
+            facts = nil
+            asking = nil
+        }
         factsOf = place
         guard place != nil else { return }
         let read = await PieceCore(piece: piece.id).rhythmPlace().value
@@ -62,15 +67,21 @@ final class PolkaRhythmFindings: ObservableObject {
             player.stopAlone()
             return
         }
+        // A second touch while music-core answers the first starts nothing again.
+        guard asking != span.onset else { return }
+        asking = span.onset
+        let place = factsOf
         let bars = Self.wholeBars(span.onset..<span.end, beats: player.barBeats)
         var alone = player.sound
         alone.guitar = nil
         alone.rhythm = true
         let request = alone.request
         Task {
-            guard let sound = await PieceCore(piece: piece.id).playback(request).value.map(PlaybackScore.init) else { return }
-            let notes = sound.notes.filter { bars.contains($0.onset) }
-            guard !notes.isEmpty else { return }
+            let sound = await PieceCore(piece: piece.id).playback(request).value.map(PlaybackScore.init)
+            // Another finding asked for, or another place chosen, while music-core answered: these bars do not sound.
+            guard asking == span.onset else { return }
+            asking = nil
+            guard place == factsOf, let notes = sound?.notes.filter({ bars.contains($0.onset) }), !notes.isEmpty else { return }
             hearing = span.onset
             player.hearAlone(notes, over: bars)
         }

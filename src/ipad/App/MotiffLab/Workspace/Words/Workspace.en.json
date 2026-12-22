@@ -216,6 +216,7 @@
   "polkaPiece.large.notes": "Notes, large",
   "polkaPiece.large.lanes": "Lanes",
   "polkaPiece.large.spoken": "Large: {0}",
+  "polkaPiece.large.repeats": "In «Large» the place always repeats",
   "polkaPiece.lanes": "Lanes on the keyboard",
   "polkaPiece.lanes.what": "What the lanes show",
   "polkaPiece.lanes.keyboard": "Notes on the keyboard",

@@ -19,3 +19,9 @@ body { margin: 0; background: var(--polka-color-paper); color: var(--polka-color
 .roll-rhythm { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: var(--polka-space-md); box-sizing: border-box; }
 .roll-rhythm[hidden] { display: none; }
 .roll-rhythm canvas { display: block; }
+/* The sound's cursor over the strokes, moved alone as the sound goes: a line with its knob at the top, in the one
+   playhead red. */
+.roll-rhythm-sheet { position: relative; }
+.roll-rhythm-cursor { position: absolute; left: 0; top: 0; width: 2px; background: var(--polka-color-playhead); pointer-events: none; will-change: transform; }
+.roll-rhythm-cursor[hidden] { display: none; }
+.roll-rhythm-cursor::before { content: ""; position: absolute; left: 50%; top: 0; width: calc(var(--polka-radius-xs) * 2); height: calc(var(--polka-radius-xs) * 2); border-radius: 50%; background: inherit; transform: translate(-50%, -50%); }
