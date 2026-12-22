@@ -25,7 +25,7 @@ not allow it (checked on `develop` `54d43223`):
 - **The reading tools reach past the place.** `notes.list` takes any bars, 32 at a time, up to 8 calls a question, so
   the model can ask for the notes of far more than the chosen place. The brief sends only that place's.
 - **There is no way in.** No 2.0 screen opens the assistant, and the consent's words went with the old interface. So
-  nothing is sent today, and new sending can start together with a new consent.
+  2.0 sends nothing today, and new sending can start together with a new consent.
 
 ## Decision
 
@@ -111,10 +111,10 @@ After the consent, for a question the musician asks and only then (brief 4.14.6)
 | the notes of the chosen place, at most 32 bars; for a question in a draft, the notes of that place's base and variant, at most 32 bars each | sound, the musician's takes included |
 | facts about the place and about the whole piece | drawings by hand: ink and highlighter strokes |
 | the musician's work on the piece: phrases and their parts with names, sections of the form, notes in words, labels, finger numbers, corrected chords | the notes of the rest of the piece |
-| the musician's own observations | another piece's material, title or conversations |
+| the musician's own observations | another piece's title, conversations or material, except a fragment the musician put in this piece's draft |
 | the question and the conversation | the account: the relay does not pass it to the model |
 
-- **The title is the one the library shows.** For a piece nobody named, that is its file's name without the extension.
+- **The title is the one the library shows.** For a piece nobody named, that is its file's name, tidied and without the extension.
   0028 kept the title and the file's name back; the title now goes, the file never.
 - **A question about the whole piece sends facts, not notes.** The reading tools refuse the notes of bars outside the
   place, in music-core, so the limit does not depend on the model's good behaviour.
@@ -250,11 +250,11 @@ only when its pull requests also bring, where they apply:
 
 1. the **part of the context** it creates, in its layer, covered by an item of the consent;
 2. the **actions** it makes possible, in their kind;
-3. their tests: the part in its three states, the action and its «Вернуть как было».
+3. their tests: the part given, empty and cut to its limit; the action and its «Вернуть как было».
 
 | Stage | Parts | Actions |
 | --- | --- | --- |
-| Built already, taken by A2 and A5 | place notes and doubt; facts of the place and the piece; phrases, parts, labels, finger numbers | choose, go, play, repeat, speed, hands, boundaries, labels |
+| Built already, taken by A2 and A5 | place notes and doubt; facts of the place and the piece; phrases, parts, labels, finger numbers | choose, go, play, repeat, speed, hands, two places side by side, boundaries, labels; the rest of the brief's list as its screens come |
 | 4 «Понять место и пьесу» | corrected chords, sections of the musician, facts of harmony and form | open the analysis |
 | 5 «Пометки и стилус» | notes in words, bookmarks (question 1) | set a bookmark |
 | 6 «Сделать своим» | the take in a draft | change notes, put in an accompaniment, after consent |
@@ -274,7 +274,9 @@ only when its pull requests also bring, where they apply:
   section 4, and names the model's provider and how long it keeps a request.
 - To delete as their steps land: `AnswerCheck.MaxLength`, the asks and the template; the prompts `mentor-v3`,
   `proposer-v3`, `place-assembler-v1`, `explainer-v1`, `seam-chooser-v1`; the roles; the draft's consent;
-  `practice.suggest`.
+  `practice.suggest`; the setting `assistant.answers` with its choice "offered", as the assistant never starts by itself.
+- Two entries of the UX baseline protect what goes: ASST-01 (the template shown in the model's place) and ASST-03 (the
+  consents of 1.x). The pull requests that change them (A2, A3) are merged by Andrei.
 
 ## Questions for Andrei
 
