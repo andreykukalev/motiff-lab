@@ -234,23 +234,29 @@ internal static partial class MotifAnalyzer
     }
 
     /// <summary>Bars wholly inside the selection with the same onsets from the bar line, in groups ordered by their first bar.</summary>
-    private static int[][] RepeatedBars(Hit[] hits, MeterMap meter, TickSpan span)
+    private static int[][] RepeatedBars(Hit[] hits, MeterMap meter, TickSpan span) =>
+        [.. BarRhythms(hits, meter, span).Where(group => group.Bars.Length > 1).Select(group => group.Bars)];
+
+    /// <summary>
+    /// The bars wholly inside the selection that hold an onset, grouped by their rhythm (the bar's length and where its
+    /// onsets fall from the bar line), a group of one too, ordered by their first bar.
+    /// </summary>
+    private static (int[] Bars, long Length, long[] Onsets)[] BarRhythms(Hit[] hits, MeterMap meter, TickSpan span)
     {
-        var bars = new List<(int Number, string Rhythm)>();
+        var bars = new List<(int Number, long Length, long[] Onsets)>();
         for (Bar bar = meter.BarAt(span.Onset); bar.Span.Onset < span.End; bar = meter.GetBar(bar.Number + 1))
         {
-            Hit[] inBar = [.. hits.Where(hit => hit.At >= bar.Span.Onset && hit.At < bar.Span.End)];
+            long[] inBar = [.. hits.Where(hit => hit.At >= bar.Span.Onset && hit.At < bar.Span.End).Select(hit => hit.At.Value - bar.Span.Onset.Value)];
             if (bar.Span.Onset >= span.Onset && bar.Span.End <= span.End && inBar.Length > 0)
             {
-                bars.Add((bar.Number, $"{bar.Span.Duration}:{string.Join(",", inBar.Select(hit => hit.At.Value - bar.Span.Onset.Value))}"));
+                bars.Add((bar.Number, bar.Span.Duration, inBar));
             }
         }
 
         return [.. bars
-            .GroupBy(bar => bar.Rhythm)
-            .Where(group => group.Count() > 1)
+            .GroupBy(bar => $"{bar.Length}:{string.Join(",", bar.Onsets)}")
             .OrderBy(group => group.First().Number)
-            .Select(group => group.Select(bar => bar.Number).ToArray())];
+            .Select(group => (group.Select(bar => bar.Number).ToArray(), group.First().Length, group.First().Onsets))];
     }
 
     /// <summary>

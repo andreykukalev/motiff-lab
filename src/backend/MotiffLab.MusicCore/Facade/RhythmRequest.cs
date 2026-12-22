@@ -1,0 +1,166 @@
+using System.Text.Json;
+
+using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Facade.Sessions;
+using MotiffLab.MusicCore.Motifs;
+using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Playback;
+using MotiffLab.MusicCore.Time;
+
+namespace MotiffLab.MusicCore.Facade;
+
+/// <summary>
+/// The rhythm of the selection for the tools of 2.0 stage 3 (brief 4.4.13, 4.4.14, 4.6.9; canvas B-42, B-43, B-45),
+/// three calls that only read: rhythm.count, the count over the notes (<see cref="BeatCount"/>); rhythm.hands, the two
+/// hands' rhythm as two lanes (the strokes <see cref="RhythmSound"/> sounds, so what is seen is what is heard);
+/// rhythm.place, how the place's rhythm is made (<see cref="MotifAnalyzer.RhythmOf"/>). Its own class keeps their types
+/// out of <see cref="OpenPiece"/>'s coupling.
+/// </summary>
+internal static class RhythmRequest
+{
+    /// <summary>{"marks": [{"at", "text", "kind": "beat" | "half" | "part"}]}.</summary>
+    public static string Count(SessionPiece state, MotifSelection selection)
+    {
+        IReadOnlyList<CountMark> marks = BeatCount.Of(MotifAnalyzer.Chosen(state.Notes, selection), state.Piece.Meter, selection.Span, state.Words);
+        return Answer.Write(json =>
+        {
+            json.WriteStartArray("marks");
+            foreach (CountMark mark in marks)
+            {
+                json.WriteStartObject();
+                json.WriteNumber("at", mark.At.Value);
+                json.WriteString("text", mark.Text);
+                json.WriteString("kind", mark.Kind switch { CountKind.Beat => "beat", CountKind.Half => "half", _ => "part" });
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+        });
+    }
+
+    /// <summary>
+    /// {"bars": [{"number", "onset", "end"}], "beats": [ticks], "right": [{"onset", "end"}], "left": the same,
+    /// "together": [ticks where both hands strike], "inferred": whether a hand of the notes was inferred}.
+    /// </summary>
+    public static string Hands(SessionPiece state, MotifSelection selection)
+    {
+        Note[] chosen = MotifAnalyzer.Chosen(state.Notes, selection);
+        IReadOnlyList<Note> strokes = RhythmSound.Of(chosen);
+        Note[] left = [.. strokes.Where(static stroke => stroke.Pitch.MidiNumber == RhythmSound.LeftPitch)];
+        Note[] right = [.. strokes.Where(static stroke => stroke.Pitch.MidiNumber == RhythmSound.RightPitch)];
+        var struck = left.Select(static stroke => stroke.Span.Onset).ToHashSet();
+        MeterMap meter = state.Piece.Meter;
+        return Answer.Write(json =>
+        {
+            json.WriteStartArray("bars");
+            for (Bar bar = meter.BarAt(selection.Span.Onset); bar.Span.Onset < selection.Span.End; bar = meter.GetBar(bar.Number + 1))
+            {
+                json.WriteStartObject();
+                json.WriteNumber("number", bar.Number);
+                json.WriteNumber("onset", bar.Span.Onset.Value);
+                json.WriteNumber("end", bar.Span.End.Value);
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+            json.WriteStartArray("beats");
+            foreach (CountedBeat beat in BeatCount.Beats(meter, selection.Span).Where(beat => beat.Start >= beat.Bar.Span.Onset.Value))
+            {
+                json.WriteNumberValue(beat.Start);
+            }
+
+            json.WriteEndArray();
+            Strokes(json, "right", right);
+            Strokes(json, "left", left);
+            json.WriteStartArray("together");
+            foreach (Note stroke in right.Where(stroke => struck.Contains(stroke.Span.Onset)))
+            {
+                json.WriteNumberValue(stroke.Span.Onset.Value);
+            }
+
+            json.WriteEndArray();
+            json.WriteBoolean("inferred", PlaybackHands.Of(chosen).Inferred);
+        });
+    }
+
+    /// <summary>
+    /// {"patterns": [{"bars": [numbers], "label", "places": [{"onset", "end"}], "figure"?, "spoken"?}], "syncopations":
+    /// [{"label", "onset", "end", "noteIds"}], "inferred": the rhythm is a reading (notes off the grid, or heard from a
+    /// recording)}. "patterns" is empty unless a pattern repeats.
+    /// </summary>
+    public static string Place(SessionPiece state, MotifSelection selection)
+    {
+        PlaceRhythm rhythm = MotifAnalyzer.RhythmOf(state.Notes, state.Piece.Meter, selection, state.Words);
+        return Answer.Write(json =>
+        {
+            json.WriteStartArray("patterns");
+            foreach (RhythmPattern pattern in rhythm.Patterns)
+            {
+                json.WriteStartObject();
+                json.WriteStartArray("bars");
+                foreach (int bar in pattern.Bars)
+                {
+                    json.WriteNumberValue(bar);
+                }
+
+                json.WriteEndArray();
+                json.WriteString("label", pattern.Label);
+                json.WriteStartArray("places");
+                foreach (TickSpan place in pattern.Places)
+                {
+                    Span(json, place);
+                }
+
+                json.WriteEndArray();
+                if (pattern.Figure is not null)
+                {
+                    json.WriteString("figure", pattern.Figure);
+                    json.WriteString("spoken", pattern.Spoken);
+                }
+
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+            json.WriteStartArray("syncopations");
+            foreach (FactPlace place in rhythm.Syncopations)
+            {
+                json.WriteStartObject();
+                json.WriteString("label", place.Label);
+                json.WriteNumber("onset", place.Span.Onset.Value);
+                json.WriteNumber("end", place.Span.End.Value);
+                json.WriteStartArray("noteIds");
+                foreach (string id in place.NoteIds)
+                {
+                    json.WriteStringValue(id);
+                }
+
+                json.WriteEndArray();
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+            json.WriteBoolean("inferred", rhythm.Inferred || Transcribed.IsHeard(state.Piece));
+        });
+    }
+
+    private static void Strokes(Utf8JsonWriter json, string name, Note[] strokes)
+    {
+        json.WriteStartArray(name);
+        foreach (Note stroke in strokes)
+        {
+            Span(json, stroke.Span);
+        }
+
+        json.WriteEndArray();
+    }
+
+    private static void Span(Utf8JsonWriter json, TickSpan span)
+    {
+        json.WriteStartObject();
+        json.WriteNumber("onset", span.Onset.Value);
+        json.WriteNumber("end", span.End.Value);
+        json.WriteEndObject();
+    }
+}
