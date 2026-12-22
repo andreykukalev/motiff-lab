@@ -116,7 +116,7 @@ final class PolkaLabelWalkTests: XCTestCase {
         XCTAssertNotNil(session.labels.heldWalk)
 
         let own = PhrasePlace(unit: units[2])
-        session.choose(own)
+        session.phrases.choose(own)
         try await eventually("the phrase chosen is the place") { session.phrases.place == own }
         XCTAssertNil(session.labels.heldWalk, "a place the musician makes is theirs")
         XCTAssertFalse(session.labels.walkBringsBack)
@@ -131,7 +131,7 @@ final class PolkaLabelWalkTests: XCTestCase {
     func testTheStripBringsBackThePlaceBeforeTheWalk() async throws {
         let (session, units) = try await opened()
         let before = PhrasePlace(unit: units[0])
-        session.choose(before)
+        session.phrases.choose(before)
         try await eventually("the musician's own place") { session.phrases.place == before }
         XCTAssertFalse(session.labels.walkBringsBack, "no walk yet")
 
