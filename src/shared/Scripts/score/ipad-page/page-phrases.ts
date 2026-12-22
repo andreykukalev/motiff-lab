@@ -6,14 +6,16 @@
 // each in a touch target of its own that the place layer leaves alone. While the pencil's boundary tool is on (`tool`)
 // the numbers take no tap: every boundary stands as a line with a ring at its foot, a tap sets a boundary at the nearest
 // barline or note or takes away the one there (`phraseBoundary`), and a boundary dragged by its line goes to another
-// one, the two phrases it would make written beside the finger (`phraseMoved`). «Разделить здесь» shows where the
-// part's boundary would stand as a dashed line (`phraseSplit`). Nothing here changes the selection or the phrases.
+// one, the two phrases it would make written beside the finger (`phraseMoved`). The piece's last barline is a stop too:
+// a boundary there closes the last phrase, and until one stands there the piece is unmarked after the last boundary
+// (brief 4.3.11, 4.3.18; Andrei's answer of 22.12). «Разделить здесь» shows where the part's boundary would stand as a
+// dashed line (`phraseSplit`). Nothing here changes the selection or the phrases.
 import type { Rect } from "../page-reader.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contract.js";
 import {
     type NumberedBar, type SignAnchor, type SignSizes,
-    boundaryCaption, boundaryDrop, boundaryStops, boundaryTap, nearestStop, placeSign, splitTargets, targetOver,
+    boundaryCaption, boundaryDrop, boundaryTap, placeSign, splitTargets, stopIn, targetOver,
 } from "../phrase-signs.js";
 import { HOLD_SLOP } from "../../selection/selection-gesture.js";
 import { token } from "../../layout/tokens.js";
@@ -38,6 +40,11 @@ let phrases: PagePhraseMark[] = [];
 let tool = false;
 /** The bars' starts with their printed numbers, for a dragged boundary's words; given while the tool is on. */
 let bars: NumberedBar[] = [];
+/**
+ * Where the piece ends, as music-core has it: the page's last bar ends there (the pages do not know it, so that bar's
+ * `end` is not finite), which makes its right barline a stop of the tool; null before the app has told it.
+ */
+let pieceEnd: number | null = null;
 /** What a screen reader says of a boundary's line. */
 let boundaryLabel = "";
 /** The phrase the selection is, or whose part it is (Swift's `select`): its parts' letters show; null for none. */
@@ -49,11 +56,12 @@ let awaitingFonts = false;
 
 /**
  * The musician's phrases, each { number, tick, end, name, label, parts }, drawn where they start and end; none draws
- * none. With `tool` the pencil's boundary tool is on, and `bars` and `boundary` are its words. Answers how many signs
- * take a tap.
+ * none. `end` is where the piece ends. With `tool` the pencil's boundary tool is on, and `bars` and `boundary` are its
+ * words. Answers how many signs take a tap.
  */
-export function phraseMarks({ phrases: given, tool: on, bars: numbered, boundary }: Parameters<PageCommands["phraseMarks"]>[0]): number {
+export function phraseMarks({ phrases: given, end, tool: on, bars: numbered, boundary }: Parameters<PageCommands["phraseMarks"]>[0]): number {
     phrases = [...(given ?? [])].sort((a, b) => a.tick - b.tick);
+    pieceEnd = end ?? null;
     tool = on === true;
     bars = numbered ?? [];
     boundaryLabel = boundary ?? "";
@@ -130,10 +138,21 @@ function startAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & { bar
     return bar === undefined ? null : anchorIn(bar, tick <= bar.tick ? bar.left : noteLeft(geometry, bar, tick));
 }
 
+/**
+ * Where a bar ends: the piece's last one at the piece's end, once the app has told it. The last bar on the pages is
+ * the piece's last only while no measure starts after it.
+ */
+function endOf(bar: ScoreBar): number {
+    if (Number.isFinite(bar.end) || pieceEnd === null || pieceEnd <= bar.tick || state.timeline?.measureAfter(bar.tick) !== false) {
+        return bar.end;
+    }
+    return pieceEnd;
+}
+
 /** Where something ends at `tick`, in the bar it closes: at that bar's right barline, or at the note inside it. */
 function endAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & { bar: ScoreBar }) | null {
     const bar = geometry.barAt(tick - 1);
-    return bar === undefined ? null : anchorIn(bar, tick >= bar.end ? bar.right : noteLeft(geometry, bar, tick));
+    return bar === undefined ? null : anchorIn(bar, tick >= endOf(bar) ? bar.right : noteLeft(geometry, bar, tick));
 }
 
 /** The boxes of what is printed on a bar's system, in the document's pixels, read once for each system drawn on. */
@@ -318,11 +337,13 @@ interface Boundary {
     last: boolean;
 }
 
-/** Every boundary: each phrase's end between the piece's start and its end, each part's between its phrase's ends. */
-function boundaries(geometry: ScoreGeometry): Boundary[] {
-    const pieceEnd = geometry.bars.at(-1)?.end ?? 0;
+/**
+ * Every boundary: each phrase's end between the piece's start and past its end (the last may stand at the end itself),
+ * each part's between its phrase's ends.
+ */
+function boundaries(): Boundary[] {
     const ends = phrases.map((phrase) => phrase.end);
-    const found: Boundary[] = ends.map((at, index) => ({ at, around: [0, ...ends, pieceEnd + 1], last: index === ends.length - 1 }));
+    const found: Boundary[] = ends.map((at, index) => ({ at, around: [0, ...ends, (pieceEnd ?? Infinity) + 1], last: index === ends.length - 1 }));
     for (const phrase of phrases) {
         const cuts = (phrase.parts ?? []).slice(1).map((part) => part.tick);
         found.push(...cuts.map((at) => ({ at, around: [phrase.tick, ...cuts, phrase.end], last: false })));
@@ -333,7 +354,7 @@ function boundaries(geometry: ScoreGeometry): Boundary[] {
 /** Each boundary as a line down its system with a ring at its foot (canvas B-17), a touch target wide. */
 function drawBoundaries(geometry: ScoreGeometry, measures: SignSizes): void {
     const ring = Number.parseFloat(token("polka-measure-phrase-boundary-ring")) || 0;
-    for (const boundary of boundaries(geometry)) {
+    for (const boundary of boundaries()) {
         const at = endAnchor(geometry, boundary.at);
         if (at === null) {
             continue;
@@ -344,10 +365,19 @@ function drawBoundaries(geometry: ScoreGeometry, measures: SignSizes): void {
     }
 }
 
-/** The stop of the boundary tool nearest a point: a barline or a note's start of the bar there; undefined off the bars. */
+/**
+ * The stop of the boundary tool nearest a point: a barline or a note's start of the bar there; undefined off the bars.
+ * In the piece's last bar its right barline is the piece's end: past the last note the boundary lands there and
+ * closes the last phrase.
+ */
 function stopAt(geometry: ScoreGeometry, x: number, y: number): number | undefined {
     const bar = geometry.barNear(x, y);
-    return bar === undefined ? undefined : nearestStop(boundaryStops(bar, geometry.onsets(bar, onsetOf)), geometry.tickAt(bar, x, onsetOf));
+    if (bar === undefined) {
+        return undefined;
+    }
+    // The bar's time as the playhead crosses it (ScoreGeometry.tickAt), to the barline where it ends.
+    const points = geometry.onsets(bar, onsetOf).map((tick) => ({ tick, x: geometry.playhead(tick, onsetOf)?.x ?? bar.left }));
+    return stopIn({ ...bar, end: endOf(bar) }, points, x);
 }
 
 /**
@@ -370,7 +400,7 @@ export function phraseToolTap(event: MouseEvent, target: Element | null, bar: Sc
     } else if (geometry !== null && bar !== undefined) {
         const point = documentPoint(event);
         const at = stopAt(geometry, point.x, point.y);
-        const asked = at === undefined ? null : boundaryTap(boundaries(geometry).map((boundary) => boundary.at), at);
+        const asked = at === undefined ? null : boundaryTap(boundaries().map((boundary) => boundary.at), at);
         if (asked !== null) {
             post({ phraseBoundary: asked });
         }
@@ -388,7 +418,7 @@ export function listenPhraseTool(): void {
     document.body.addEventListener("pointerdown", (event) => {
         const grip = event.target instanceof Element ? event.target.closest<HTMLElement>("button.phrase-boundary") : null;
         const geometry = state.geometry;
-        const boundary = grip === null || geometry === null ? undefined : boundaries(geometry).find((each) => String(each.at) === grip.dataset.at);
+        const boundary = grip === null || geometry === null ? undefined : boundaries().find((each) => String(each.at) === grip.dataset.at);
         if (!tool || boundary === undefined || (event.pointerType === "mouse" && event.button !== 0)) {
             return;
         }

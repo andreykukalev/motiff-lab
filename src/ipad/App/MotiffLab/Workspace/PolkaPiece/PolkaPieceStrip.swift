@@ -4,7 +4,9 @@ import SwiftUI
 /// shared PolkaStrip. Thin, the map alone: the piece as a `control-border` line to its end with a tick, the musician's
 /// own phrases as pencil segments with their numbers and their parts as thin divisions, the place as an `edge` line, the
 /// stretch in view and the one red cursor. Open, the same at the same x: the phrases as cells, the place's lit and the
-/// one with the cursor outlined in pencil, «фраз ещё нет» after the last, the stretch in view as a window; over them
+/// one with the cursor outlined in pencil, the stretch in view as a window; after the last boundary the piece is
+/// unmarked (`PiecePhrases.unmarked`), the plain line alone to the end, with no number and no words (Andrei's answer
+/// of 22.12; brief 4.3.18); over them
 /// the place's name and bars and the cursor's bar (or «Вернуться к курсору · такт N» in their place while the cursor
 /// is out of sight), the pages in view with the buttons that turn them, and what the phrases offer in the right slot
 /// (PolkaPhraseCue: «Выбрать фразу N», «Выбрать часть 3б», «Разделить здесь», «Продолжить с фразы N» with «С
@@ -167,13 +169,6 @@ struct PolkaPieceStrip: View {
                 divisions(unit, y: y, high: PolkaMeasure.stripCell, width: width, in: &context)
             }
             if let place, !phrases.contains(place) { cell(place, number: nil, look: .chosen, y: y, width: width, in: &context) }
-            // After what is marked: «фраз ещё нет», where the piece goes on unmarked and there is room for the words.
-            let marked = units.last?.end ?? 0
-            if marked < end {
-                let words = context.resolve(Text(text["polkaPiece.strip.noPhrasesYet"]).font(PolkaType.caption.fixedFont).foregroundStyle(PolkaColor.textMuted))
-                let from = x(marked, width) + PolkaSpace.sm
-                if from + words.measure(in: size).width <= width { context.draw(words, at: CGPoint(x: from, y: y), anchor: .leading) }
-            }
         } else {
             for (unit, phrase) in zip(units, phrases) {
                 let span = band(phrase, y: y, high: PolkaMeasure.stripPhraseLine, width: width)

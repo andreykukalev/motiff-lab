@@ -95,6 +95,16 @@ export class ScoreTimeline {
         return this.measures.get(id);
     }
 
+    /** Whether a measure starts after `tick`: false in the piece's last measure, and when the timemap had no measures. */
+    measureAfter(tick: number): boolean {
+        for (const onset of this.measures.values()) {
+            if (onset > tick) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Ids of the notes sounding at a tick: started at or before it and not yet ended. */
     soundingAt(tick: number): string[] {
         let low = 0;

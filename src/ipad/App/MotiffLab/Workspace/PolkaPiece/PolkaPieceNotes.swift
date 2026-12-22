@@ -8,7 +8,8 @@ import WebKit
 /// in view are elements of their own over their bars, each chosen or made the sound's start by its actions; the musician's
 /// phrases are buttons over the bar each starts in («Фраза 2, такты 5–8»), the chosen phrase's parts beside its own, which
 /// choose them as a tap on a number or a letter does; while the pencil's boundary tool is on, the boundaries stand in
-/// their place, each taken away by its action or moved a bar at a time, and a bar's action sets one before it; the place's two
+/// their place, each taken away by its action or moved a bar at a time, a bar's action sets one before it, and at the
+/// piece's last barline a button sets the one that closes the last phrase while the piece is unmarked there; the place's two
 /// edges stand over their handles, adjustable a bar at a time; the sound's cursor over its line is adjustable too. Under a recording
 /// of the piece (`spoken` false) none of these elements is built: the notes are not on the screen.
 struct PolkaPieceNotes: View {
@@ -83,6 +84,7 @@ struct PolkaPieceNotes: View {
             ForEach(bars) { bar in spoken(bar) }
             if score.phraseTool {
                 ForEach(spokenBoundaries) { boundary in spoken(boundary) }
+                if let rest = selection.phrases?.unmarked, let last = bar(holding: rest.upperBound - 1) { closing(at: rest.upperBound, of: last) }
             } else {
                 ForEach(spokenPhrases) { phrase in spoken(phrase) }
             }
@@ -159,10 +161,26 @@ struct PolkaPieceNotes: View {
         }
     }
 
+    /// «Поставить границу фразы в конце пьесы», at the last barline while the piece is unmarked after the last
+    /// boundary: what a tap of the tool past the last note does, the boundary that closes the last phrase (brief
+    /// 4.3.11; Andrei's answer of 22.12).
+    private func closing(at end: Double, of last: SpokenBar) -> some View {
+        let side = PolkaSize.touchMin
+        return Color.clear
+            .frame(width: side, height: max(last.frame.height, side))
+            .offset(x: last.frame.maxX - side / 2, y: last.frame.minY)
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(text["polkaPiece.pencil.boundary.end"])
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { session.editBoundary(.set(end)) }
+    }
+
     /// A boundary: «Граница фразы после такта 8», taken away by its action, moved to the bar line before or after by
-    /// a swipe up or down (what a drag does; music-core refuses a move past its neighbours).
+    /// a swipe up or down (what a drag does; music-core refuses a move past its neighbours), the last one also to the
+    /// piece's end past the last bar line.
     private func spoken(_ boundary: SpokenBoundary) -> some View {
-        let starts = session.player.barNumbers.map(\.start)
+        let starts = session.player.barNumbers.map(\.start) + [selection.phrases?.unmarked?.upperBound].compactMap { $0 }
         return Color.clear
             .frame(width: boundary.frame.width, height: boundary.frame.height)
             .offset(x: boundary.frame.minX, y: boundary.frame.minY)

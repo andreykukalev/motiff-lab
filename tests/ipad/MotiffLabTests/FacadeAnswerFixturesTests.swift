@@ -159,6 +159,7 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertEqual(read[0].sections, [])
         XCTAssertEqual(read[0].state, PhraseState(ends: [], cuts: [], names: [], partNames: [], remembered: nil))
         XCTAssertNil(read[0].previous, "no edit")
+        XCTAssertEqual(read[0].unmarked, 0..<75600, "with no phrases the whole piece is unmarked")
 
         let first = try XCTUnwrap(read[1].unit(1), "a boundary set: the phrase from the piece's start to it")
         XCTAssertEqual([first.onset, first.end], [0, 2880])
@@ -168,6 +169,8 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertEqual(read[1].state.ends, [2880], "the state it left: Undo's expected")
 
         XCTAssertEqual(read[2].units.map(\.number), [1, 2])
+        XCTAssertEqual(read[2].unmarked, 5760..<75600, "after the last boundary the rest is unmarked, no phrase")
+        XCTAssertEqual(read[2].pieceEnd, 75600)
         XCTAssertEqual(read[2].sections.map(\.label), ["A", "A′"], "the form over the musician's phrases")
         XCTAssertEqual(read[2].sections.first?.sharesWith, ["section_2"])
         XCTAssertEqual([read[2].sections[1].selectableOnset, read[2].sections[1].selectableEnd], [2880, 5760], "a tap selects all of it")

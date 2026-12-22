@@ -2623,5 +2623,10 @@ Format: id · the case · what the app does · source · tests.
   start, the strip closes; the remembered phrase stays until another phrase or part becomes the place · Andrei's
   answer 6 of 21.12 · `PolkaPieceSession.fromStart`
 - `E-phrase-open-2` · A piece opens with no remembered phrase, or with no phrases · the strip does not open by itself
-  and offers nothing; open, a piece without phrases says «фраз ещё нет» · brief, the strip ·
-  `PolkaPhraseCueTests`
+  and offers nothing; open, the piece after the last boundary (all of it with no phrases) is the plain line, with no
+  number and no words (Andrei, 22.12: the unmarked rest) · brief 4.3.18, the strip · `PolkaPhraseCueTests`
+- `E-phrase-end-1` · The pencil's tool is tapped in the piece's last bar past its last note · the boundary lands at
+  the last barline, the piece's end, and closes the last phrase: the nearest stop, as in every bar; a tap on it there
+  takes it away and the rest is unmarked again; VoiceOver has «Поставить границу фразы в конце пьесы» at that barline
+  while the rest is unmarked · Andrei's answer of 22.12 (brief 4.3.11), as the tool's other stops ·
+  `phrase-signs.test.mjs` (`stopIn`), `PolkaPhraseCueTests`

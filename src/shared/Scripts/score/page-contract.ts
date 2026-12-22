@@ -221,10 +221,11 @@ export interface PageCommands {
     notes(given: { notes?: PageNote[]; highlights?: PageHighlight[] }): number;
     checks(given: { flags?: PageCheck[] }): number;
     /**
-     * The musician's phrases drawn as pencil signs; with `tool` the pencil's boundary tool is on, `bars` (each bar's
-     * start with its printed number) and `boundary` (a boundary's label) are its words (page-phrases.ts).
+     * The musician's phrases drawn as pencil signs, and `end`, where the piece ends (the last barline, where a boundary
+     * closes the last phrase); with `tool` the pencil's boundary tool is on, `bars` (each bar's start with its printed
+     * number) and `boundary` (a boundary's label) are its words (page-phrases.ts).
      */
-    phraseMarks(given: { phrases?: PagePhraseMark[]; tool?: boolean; bars?: NumberedBar[]; boundary?: string }): number;
+    phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; boundary?: string }): number;
     /** Where «Разделить здесь» would set a part's boundary, dashed; no tick takes the line away. */
     phraseSplit(given: { tick?: number | null }): boolean;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;

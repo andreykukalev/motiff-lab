@@ -4,9 +4,10 @@
 // the chosen phrase (the first right after the number). Only pencil signs: no plate, frame or arc. A number never lies on
 // a printed mark: it moves right past it inside its bar. And the rule of the pencil's boundary tool (canvas B-17; brief
 // 4.3.11): a tap sets a boundary at the nearest barline or note of the bar tapped, or takes away the one that stands
-// there; a boundary dragged goes to another one. Kept free of the DOM, so Node tests the rules
+// there; a boundary dragged goes to another one; the piece's last barline is the stop that closes the last phrase. Kept free of the DOM, so Node tests the rules
 // (tests/shared/phrase-signs.test.mjs); the iPad's page draws by them (ipad-page/page-phrases.ts).
 import type { Rect } from "./page-reader.js";
+import { tickInBar } from "./score-geometry.js";
 
 /** The signs' measures, the kit's (`--polka-measure-phrase-*`), in pixels. */
 export interface SignSizes {
@@ -136,6 +137,15 @@ export function nearestStop(stops: readonly number[], tick: number): number | un
         }
     }
     return best;
+}
+
+/**
+ * The stop nearest `x` across a bar whose time runs through `points` (its onsets with their x, as the playhead crosses
+ * it). In the piece's last bar, which ends at the piece's end, a tap past the last note so lands at its right barline:
+ * the boundary there closes the last phrase (brief 4.3.11; Andrei's answer of 22.12).
+ */
+export function stopIn(bar: Rect & { tick: number; end: number }, points: readonly { tick: number; x: number }[], x: number): number | undefined {
+    return nearestStop(boundaryStops(bar, points.map((point) => point.tick)), tickInBar(bar, points, x));
 }
 
 /** What a tap of the boundary tool asks for: a boundary set at a tick, or the one that stands there taken away. */

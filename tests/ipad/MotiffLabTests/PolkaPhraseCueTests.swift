@@ -45,11 +45,12 @@ final class PolkaPhraseCueTests: XCTestCase {
 
     // MARK: - Names
 
-    /// The shelf names the place by the phrase or part it is; the strip writes it by hand; VoiceOver says its bars.
+    /// The shelf names the place by the phrase or part it is, a named one by its name alone (kit rev 53, canvas
+    /// PS-02); the strip writes it by hand; VoiceOver says its number, its name and its bars.
     func testAPhraseAndAPartAreNamedOnTheShelfInTheStripAndForVoiceOver() throws {
         let phrases = try phrases()
         let theme = try XCTUnwrap(phrases.place(selected: 0..<7680))
-        XCTAssertEqual(theme.title(russian), "Фраза 1 · тема")
+        XCTAssertEqual(theme.title(russian), "тема")
         XCTAssertEqual(theme.hand(russian), "тема")
         XCTAssertEqual(theme.spoken(in: beats, russian), "Фраза 1, тема, такты 1–4")
         let second = try XCTUnwrap(phrases.place(phrase: 2, part: nil))
@@ -183,6 +184,20 @@ final class PolkaPhraseCueTests: XCTestCase {
         score.phraseTool = true
         XCTAssertEqual(score.phraseMarks["tool"] as? Bool, true)
         XCTAssertNotNil(score.phraseMarks["boundary"])
+
+        // After the last boundary the piece is unmarked (Andrei, 22.12): the page is told where the piece ends, the
+        // tool's last stop, and a boundary set there closes the last phrase, which Undo opens again.
+        let rest = try XCTUnwrap(score.selectionModel.phrases?.unmarked, "as music-core answers it")
+        XCTAssertEqual(rest.lowerBound, units.last?.end)
+        XCTAssertEqual(score.phraseMarks["end"] as? Double, rest.upperBound)
+        let closed = await score.editPhrases(PhraseBoundaryEdit.set(rest.upperBound).request)
+        XCTAssertTrue(closed)
+        XCTAssertNil(score.selectionModel.phrases?.unmarked, "nothing is unmarked after a boundary at the piece's end")
+        XCTAssertEqual(score.selectionModel.phrases?.units.last?.end, rest.upperBound)
+        XCTAssertEqual(score.phraseMarks["end"] as? Double, rest.upperBound, "the piece ends where the last phrase is closed")
+        let opened = await score.stepPhraseEdit(redo: false)
+        XCTAssertTrue(opened)
+        XCTAssertEqual(score.selectionModel.phrases?.unmarked, rest)
 
         // «Разделить здесь», then Undo after the place stopped at was kept: the step is not refused for it.
         let second = units[1]

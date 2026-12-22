@@ -68,7 +68,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   each with B-70's sign (`PolkaSign`) and its words, the name over them in a narrow window (E-pupitr-rest-4); Space plays and stops, `ScoreController.playPressed`; a later stage adds its cases, and the stylus' modes theirs),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions and the pages
   in view as their value, the bars in
-  view, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
+  view, with the pencil's tool on the boundaries and, while the piece is unmarked after the last one
+  (`PiecePhrases.unmarked`), «Поставить границу фразы в конце пьесы» at the last barline, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
   observes the player and the line's place (the page's report, `ScoreController.headSpots`, and the notes' scroll while
   VoiceOver runs), its value the bar, adjustable a bar at a time),
   `PolkaPieceOverNotes.swift` (`PolkaPieceNotices`, the light notices over the notes' foot above the strip, B-64, lifted
@@ -85,7 +86,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   (the place's bars, the cursor's bar), the pages in view with the turn buttons while the pages turn, and «Вернуться к
   курсору · такт N» while the cursor is out of sight; a touch or a drag of the open track scrolls the notes
   (`jump(to:)`, to a phrase's start inside one), lights the phrase under the finger and moves neither the cursor nor
-  the place; the parts as pencil divisions in a cell, the cursor's cell outlined, «фраз ещё нет» with none; at its left
+  the place; the parts as pencil divisions in a cell, the cursor's cell outlined, after the last boundary the plain line alone (the unmarked rest: no number, no words); at its left
   the cue's actions (`PolkaStripAction`) from `PolkaPhraseCue`: «Продолжить с фразы N» and «С начала» as the piece
   opens with a remembered phrase, «Выбрать фразу N» after a jump or at the cursor, «Выбрать часть 3б», «Разделить
   здесь» with what the two parts become and the dashed line on the notes (`showPhraseSplit`);
@@ -94,7 +95,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   they are drawn, `ScoreController.$shown`), `PolkaStripWords.swift` (its words from the bars alone, pure:
   `PolkaStripWords`: the open strip's `line`, VoiceOver's value `spoken(pages:)`, the cursor before, inside or after what sounds), `PolkaPieceShelf.swift` (kit «Лист на пюпитре», PS-01, PS-02, P-01:
   the light shelf in the kit's `PolkaShelfRows`; on the left the place block only while a place is chosen, named by
-  the own phrase or part it is (`PolkaPieceSession.phrasePlace`: «Часть 3б», «Фраза 2 · тема»), which opens
+  the own phrase or part it is (`PolkaPieceSession.phrasePlace`: «Часть 3б», «Фраза 2», a named one by its name alone, «тема»), which opens
   the place's panel (a popover from it in landscape, not modal); the centre the same in every state: the arrows with
   Play, `PolkaShelfTransport`, «Повтор», the speed; on the right the chips of what is on in the panel, `leadBarShown`
   and `handShown`, each opening it; `reserve`, the room the left group takes in any state),

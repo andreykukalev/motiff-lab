@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-    boundaryCaption, boundaryDrop, boundaryStops, boundaryTap, clearOf, nearestStop, placeSign, splitTargets, targetOver,
+    boundaryCaption, boundaryDrop, boundaryStops, boundaryTap, clearOf, nearestStop, placeSign, splitTargets, stopIn, targetOver,
 } from "../../src/shared/wwwroot/js/score/phrase-signs.js";
 
 const sizes = { numberRight: 12, numberAbove: 50, commaLeft: 19, commaAbove: 27, partLeft: 7, partAbove: 24, gap: 8, target: 44 };
@@ -74,6 +74,20 @@ test("the nearest stop takes the tap, the earlier of two as near", () => {
     assert.equal(nearestStop([1920, 2400, 2880], 2500), 2400);
     assert.equal(nearestStop([1920, 2400], 2160), 1920);
     assert.equal(nearestStop([], 5), undefined);
+});
+
+// Andrei's answer of 22.12 (brief 4.3.11): the musician closes the last phrase with a boundary at the piece's end, so
+// the tool offers the last barline: past the last note a tap lands there.
+test("in the piece's last bar a tap past the last note lands at the piece's end", () => {
+    const last = { left: 100, right: 200, top: 0, bottom: 50, tick: 960, end: 1440 };
+    const notes = [{ tick: 960, x: 110 }, { tick: 1200, x: 150 }];
+    assert.equal(stopIn(last, notes, 190), 1440);
+    assert.equal(stopIn(last, notes, 160), 1200);
+    assert.equal(stopIn(last, notes, 104), 960);
+    // A bar of rests is crossed evenly, so its right half is the end's.
+    assert.equal(stopIn(last, [], 180), 1440);
+    // While the page does not know where the piece ends, the last bar has no right stop.
+    assert.equal(stopIn({ ...last, end: Infinity }, notes, 190), 1200);
 });
 
 test("a tap of the boundary tool sets a boundary, and takes away the one that stands there", () => {

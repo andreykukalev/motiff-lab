@@ -45,7 +45,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`button.phrase-mark`, `data-phrase`, `data-part`; `page-taps.ts` posts `phraseMark`/`partMark`). With `tool` (the
   pencil's boundary tool, B-17): a tap on the notes posts `phraseBoundary` at the nearest stop (`phraseToolTap`, a tap on
   a boundary removes it), a boundary dragged posts `phraseMoved` with the caption of the two phrases it makes
-  (`listenPhraseTool`); the place layer is off meanwhile. `phraseSplit` draws the dashed line where «Разделить здесь»
+  (`listenPhraseTool`); the piece's last barline is a stop too, where the app says the piece ends (`phraseMarks`' `end`;
+  `endOf`, the last bar being the one no measure starts after, `ScoreTimeline.measureAfter`): a boundary there closes
+  the last phrase (E-phrase-end-1); the place layer is off meanwhile. `phraseSplit` draws the dashed line where «Разделить здесь»
   would cut. Drawn again by `layout` and when the fonts load (`placePhrases`); hidden by the layer `phrases` and in
   concert mode.
 - `page-marks.ts`: margin notes and highlights (`notes`), Check flags (`checks`), `layers`, `tint`, highlight bands.

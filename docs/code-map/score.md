@@ -62,7 +62,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 - `phrase-signs.ts` (2.0, the phrases on the sheet): where a sign by hand stands and what the boundary tool does, with no
   DOM: `placeSign` and `clearOf` (right of a printed mark, never over it), `targetOver` and `splitTargets` (the 44 pt
-  targets, two that meet share the gap), `boundaryStops`, `nearestStop`, `boundaryTap` (set, or remove on a boundary),
+  targets, two that meet share the gap), `boundaryStops`, `nearestStop`, `stopIn` (the stop nearest an x across a bar; in the piece's last bar past the last
+  note, the piece's end, where a boundary closes the last phrase), `boundaryTap` (set, or remove on a boundary),
   `boundaryDrop` (a boundary dragged, kept between its neighbours), `boundaryCaption` («1–4 · 5–8»). Drawn by
   `ipad-page/page-phrases.ts`.
 

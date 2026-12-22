@@ -7,11 +7,13 @@ import Foundation
 /// whole phrase, a tap on a letter its part, each a new place in place of the one there was; the signs themselves never
 /// change the selection. They stand only on the piece's working notes, where they are edited: none on a draft's view or
 /// other Notes shown over the piece (`OpenPiece.shownOnly`). While the pencil's boundary tool is on (`phraseTool`) the
-/// page shows the boundaries to tap and drag instead (ScorePhraseEdits.swift).
+/// page shows the boundaries to tap and drag instead (ScorePhraseEdits.swift); the piece's end, which the page is told
+/// with the signs, is its last stop: a boundary there closes the last phrase.
 extension ScoreController {
     /// The signs for the page: each phrase's number, start, end and name with its label («Фраза 2, такты 5–8»), its
-    /// parts with their letters and labels; with the boundary tool on, `tool`, the bars' starts with their printed
-    /// numbers (a dragged boundary's words) and a boundary's label; none on a view only shown.
+    /// parts with their letters and labels; `end`, where the piece ends (`PiecePhrases.pieceEnd`); with the boundary
+    /// tool on, `tool`, the bars' starts with their printed numbers (a dragged boundary's words) and a boundary's
+    /// label; none on a view only shown.
     var phraseMarks: [String: Any] {
         let phrases = piece?.shownOnly == false ? selectionModel.phrases : nil
         let numbers = (phrases?.units ?? []).map { unit -> [String: Any] in
@@ -26,8 +28,10 @@ extension ScoreController {
             }
             return mark
         }
-        guard phraseTool else { return ["phrases": numbers] }
-        return ["phrases": numbers, "tool": true, "bars": Self.barStarts(barBeats), "boundary": text["polkaPiece.pencil.boundary"]]
+        var marks: [String: Any] = ["phrases": numbers]
+        if let end = phrases?.pieceEnd { marks["end"] = end }
+        guard phraseTool else { return marks }
+        return marks.merging(["tool": true, "bars": Self.barStarts(barBeats), "boundary": text["polkaPiece.pencil.boundary"]]) { $1 }
     }
 
     /// Each bar's start with its printed number, in time order: the first beat the piece's beats hold of each bar.

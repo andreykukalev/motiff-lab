@@ -1,11 +1,11 @@
 # Code map: iPad `Workspace/`, the score's controller
 
 - `PhrasePlace.swift`: `PhrasePlace`, the musician's phrase or one of its parts as a place: its ticks, number («3б»),
-  name, bars, the block's title («Фраза 2 · тема», «Часть 3б») and what VoiceOver says; `PiecePhrases.place(selected:)`
+  name, bars, the block's title (its name alone, «тема», else «Фраза 2», «Часть 3б») and what VoiceOver says; `PiecePhrases.place(selected:)`
   (a selection that is exactly a phrase or a part), `place(phrase:part:)`, `place(at:)`, `rememberedPlace`.
 - `ScorePhraseMarks.swift` (the musician's own phrases, 0043): `ScoreController`'s part of the phrases' signs:
   `phraseMarks` (what the page's `phraseMarks` draws: each phrase's number, ticks, name, parts and the label VoiceOver
-  reads; with `phraseTool` the bars' starts and the boundary's words; none on a view only shown, `OpenPiece.shownOnly`),
+  reads; `end`, where the piece ends, the boundary tool's last stop; with `phraseTool` the bars' starts and the boundary's words; none on a view only shown, `OpenPiece.shownOnly`),
   `pickPhrase`, `pickPart` and `pick(_:)` (a tap on a number or a letter: the phrase or the part as the place, a replace
   with «Вернуть»).
 - `ScorePhraseEdits.swift`: the musician's phrases edited through `SelectionModel` (`phrases.edit`):

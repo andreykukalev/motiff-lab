@@ -56,7 +56,7 @@ struct PolkaPieceShelf: View {
         }
     }
 
-    /// The place's block while a place is chosen, named by the own phrase or part it is («Фраза 2 · тема», «Часть
+    /// The place's block while a place is chosen, named by the own phrase or part it is («тема», «Фраза 2», «Часть
     /// 3б»), else by its bars' count; and where the place's popover opens from in landscape.
     private var place: some View {
         HStack(spacing: 0) {

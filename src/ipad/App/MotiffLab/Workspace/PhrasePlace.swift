@@ -1,7 +1,7 @@
 import Foundation
 
 /// One of the musician's own phrases whole, or one part of it (music-core's `OwnPlace`): what a number or a letter on
-/// the sheet selects, what the shelf names («Фраза 2 · тема», «Часть 3б»), what «Выбрать фразу», «Назвать» and
+/// the sheet selects, what the shelf names («тема», «Фраза 2», «Часть 3б»), what «Выбрать фразу», «Назвать» and
 /// «Продолжить с фразы N» name (kit «Полка», «Знак своей фразы» and «Части фразы»; brief 4.3.9, 4.3.19).
 struct PhrasePlace: Equatable, Sendable {
     var unit: PhraseUnit
@@ -34,9 +34,10 @@ struct PhrasePlace: Equatable, Sendable {
         text.format(part == nil ? "polkaPiece.phrase" : "polkaPiece.part", number)
     }
 
-    /// The shelf's name of it: «Фраза 2 · тема», «Часть 3б».
+    /// The shelf's name of it: its own name alone, as the musician wrote it («тема»; kit rev 53, canvas PS-02, C-01),
+    /// else «Фраза 2», «Часть 3б». Its number stays in the strip and in what VoiceOver says (`spoken`).
     func title(_ text: UIText) -> String {
-        name.isEmpty ? kind(text) : text.format("polkaPiece.phrase.named", kind(text), name)
+        name.isEmpty ? kind(text) : name
     }
 
     /// The open strip's name of it, as the musician's hand writes it: «фраза 5», «часть 3б», or its own name.

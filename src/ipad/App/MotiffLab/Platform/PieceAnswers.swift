@@ -100,6 +100,9 @@ struct PhrasesAnswer: Decodable, Sendable {
 
     let phrases: [Phrase]
     let remembered: Remembered?
+    /// The rest of the piece after the last boundary, which is no phrase (the whole piece with no phrases); null once
+    /// a boundary at the piece's end closes the last phrase.
+    let unmarked: Passage?
     /// What the project keeps of the phrases now, and (from `phrases.edit`) before the edit: one step of Undo.
     let state: PhraseState
     let previous: PhraseState?
