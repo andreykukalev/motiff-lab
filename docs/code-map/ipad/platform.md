@@ -87,7 +87,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   room between the strips (`frame`, written by `Strips`) and `picture`, what it shows, for «Продолжить» (spec
   library-on-call §3). `UIText.swift`:
   the shared words, then each folder's `<Folder>/Words/<Folder>.<language>.json`, merged (which key goes where:
-  `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `barsText`; `noScanServer` (v1.13, the
+  `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `barsText` (the one way bars are said: «такты 9–12», «затакт», from the pickup «с затакта по такт 4», `short` «с затакта по 4» for the place block; kit 22.12); `noScanServer` (v1.13, the
   words with no scan server, said by Import, Sources and Check).
   `InterfaceLanguage.swift`: a new choice saves the open piece, rebuilds the app under `.id(language)` and opens it again
   (a screen hands its piece over by `handsOver`, `Workspace/PieceScreen.swift`).

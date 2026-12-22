@@ -6,7 +6,9 @@ import XCTest
 /// centre's set stands in the middle and is the same whatever the sides hold; short of room the sides go in a row over
 /// it and its groups on to further rows, nothing leaves the shelf; the arrows go to the neighbouring own phrase (the
 /// saved segment, on a recording); «Такт до места» and the hand show on the shelf only while they are on; the place's
-/// handles show only while the place's panel is open; the recording's time mark is a «Закладка».
+/// handles show only while the place's panel is open; the recording's time mark is a «Закладка». Kit rules of 22.12
+/// («Ответы агенту реализации»; canvas R-07, B-01, PS-02…PS-04): two rows in portrait and in half the screen, the speed
+/// its number alone there; a dimmed arrow's name says why; a place from the pickup is «с затакта по такт N».
 final class PolkaShelfTests: XCTestCase {
     /// The centre of the notes' shelf: the arrows with Play, «Повтор», the speed.
     private let centre = [CGSize(width: 228, height: 76), CGSize(width: 64, height: 64), CGSize(width: 216, height: 64)]
@@ -61,7 +63,56 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertEqual(narrow.size, CGSize(width: 343, height: 268))
     }
 
+    /// R-07: the recording's centre (the arrows with Play, «Повтор», «Отсюда» and «Досюда», the speed) under the sides.
+    func testInHalfTheScreenTheSpeedIsItsNumberAloneAndTheShelfStaysTwoRows() {
+        let recording = [CGSize(width: 228, height: 76), CGSize(width: 64, height: 64), CGSize(width: 104, height: 60),
+                         CGSize(width: 216, height: 64)]
+        let narrow = Array(recording.dropLast()) + [CGSize(width: 88, height: 64)]
+        let sides = (leading: CGSize(width: 176, height: 64), trailing: CGSize(width: 216, height: 64))
+        func plan(_ width: CGFloat, narrow: [CGSize]?) -> PolkaShelfLayout.Plan {
+            PolkaShelfLayout.plan(width: width, reserve: 176, leading: sides.leading, trailing: sides.trailing, centre: recording,
+                                  narrow: narrow, gap: 12)
+        }
+        let twoRows = PolkaSize.reach + PolkaSize.play
+
+        let portrait = plan(802, narrow: narrow)
+        XCTAssertEqual(portrait.size.height, twoRows, "portrait, 834: the sides, then the centre in one row")
+        XCTAssertEqual(portrait.frames[5].width, 216, "with room for it the speed is «− N +»")
+
+        let half = plan(558, narrow: narrow)
+        XCTAssertEqual(half.size, CGSize(width: 558, height: twoRows), "half the screen, 590: two rows still")
+        XCTAssertEqual(half.frames[0], CGRect(x: 0, y: 0, width: 176, height: 64))
+        XCTAssertEqual(half.frames[1], CGRect(x: 342, y: 0, width: 216, height: 64), "the bookmark, «Отрезки», «Звук записи»")
+        XCTAssertEqual(half.frames[2], CGRect(x: 19, y: 64, width: 228, height: 76))
+        XCTAssertEqual(half.frames[3], CGRect(x: 259, y: 70, width: 64, height: 64))
+        XCTAssertEqual(half.frames[4], CGRect(x: 335, y: 72, width: 104, height: 60), "«Отсюда» and «Досюда», both, their size kept")
+        XCTAssertEqual(half.frames[5], CGRect(x: 451, y: 70, width: 88, height: 64), "the speed's number alone")
+        XCTAssertEqual(plan(558, narrow: nil).size.height, twoRows + PolkaSize.reach, "a centre with no lesser form takes a row more")
+
+        let third = plan(343, narrow: narrow)
+        XCTAssertEqual(third.frames[5].width, 216, "narrower than the centre at its least: its groups whole, on rows of their own")
+        XCTAssertEqual(third.frames.count, 6, "nothing leaves the shelf")
+
+        // The notes' shelf folds by the same rule.
+        let notes = PolkaShelfLayout.plan(width: 500, reserve: 180, leading: block, trailing: chips, centre: centre,
+                                          narrow: Array(centre.dropLast()) + [CGSize(width: 88, height: 64)], gap: 12)
+        XCTAssertEqual(notes.size.height, twoRows)
+        XCTAssertEqual(notes.frames[4], CGRect(x: 364, y: 70, width: 88, height: 64))
+    }
+
     // MARK: - The arrows
+
+    /// Kit rules of 22.12, B-01, B-02: a dimmed arrow's name says why; one that has where to go keeps its name.
+    func testADimmedArrowsNameSaysWhy() {
+        let russian = UIText(language: "ru")
+        let dimmed = PolkaShelfTransport.Arrow(title: russian["polkaPiece.previous"], hint: russian["polkaPiece.noOwnPhrases"],
+                                               dimmed: true) {}
+        XCTAssertEqual(dimmed.name, "Предыдущая фраза. Своих фраз нет")
+        XCTAssertEqual(PolkaShelfTransport.Arrow(title: russian["polkaPiece.next"]) {}.name, "Следующая фраза")
+        let segment = PolkaShelfTransport.Arrow(title: russian["polkaRecording.segment.next"],
+                                                hint: russian["polkaRecording.segment.none"], dimmed: true) {}
+        XCTAssertEqual(segment.name, "Следующий отрезок. Сохранённых отрезков нет")
+    }
 
     func testOnARecordingAnArrowGoesToTheNeighbouringSavedSegment() {
         let starts = [1_000, 4_000, 9_000]
@@ -119,5 +170,29 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertEqual(russian["polkaRecording.segment.next"], "Следующий отрезок")
         XCTAssertEqual(russian["polkaPiece.noOwnPhrases"], "Своих фраз нет")
         XCTAssertEqual(russian["polkaPiece.clear"], "Снять место")
+        XCTAssertEqual(russian["polkaRecording.mark.spoken"], "Закладка: поставить в точке курсора", "R-01…R-07")
+    }
+
+    /// Kit rules of 22.12; canvas PS-02…PS-04: one rule for a place from the pickup, in the block, the strip, the panel
+    /// and for VoiceOver.
+    func testAPlaceFromThePickupIsSaidFromThePickupToItsLastBar() {
+        let russian = UIText(language: "ru")
+        let english = UIText(language: "en")
+        XCTAssertEqual(barsText(0, 4, russian), "с затакта по такт 4")
+        XCTAssertEqual(barsText(0, 4, russian, short: true), "с затакта по 4", "the place block's second line")
+        XCTAssertEqual(barsText(0, 4, english), "from the pickup to bar 4")
+        XCTAssertEqual(barsText(0, 4, english, short: true), "from the pickup to 4")
+        XCTAssertEqual(barsText(0, 0, russian, short: true), "затакт")
+        XCTAssertEqual(barsText(5, 8, russian, short: true), barsText(5, 8, russian), "only the pickup's words have a short form")
+        XCTAssertEqual(russian.format("polkaPiece.addBar.hintFrom", barsText(0, 5, russian)), "Место станет с затакта по такт 5", "PS-04")
+        XCTAssertEqual(russian.format("polkaPiece.place.spoken", barsText(0, 4, russian)), "Выбрано: с затакта по такт 4")
+    }
+
+    /// Canvas of 22.12: «Ещё» names what it holds (129 boards); B-145: a segment with no end.
+    func testVoiceOversNamesOfMoreAndOfAnOpenSegment() {
+        let russian = UIText(language: "ru")
+        XCTAssertEqual(russian["polkaPiece.more"], "Ещё: о пьесе, источники нот, настройки")
+        XCTAssertEqual(russian.format("polkaRecording.open.spoken", "0:12,4"), "Выбрано: с 0:12,4, конец не задан")
+        XCTAssertEqual(UIText(language: "en").format("polkaRecording.open.spoken", "0:12.4"), "Chosen: from 0:12.4, the end is not set")
     }
 }

@@ -37,7 +37,7 @@ final class PolkaGalleryUITests: XCTestCase {
             XCTAssertTrue(walk.button(section).isSelected, "«\(section)» is read as chosen")
             walk.shot("polka-\(section)")
             if section == "Окна" {
-                try walk.press(walk.button("Ещё: пьеса и настройки"), "the popover's button")
+                try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "the popover's button")
                 walk.shot("polka-popover")
                 // Away from the popover, under the samples: a touch outside closes it, as the system's popover does.
                 walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()

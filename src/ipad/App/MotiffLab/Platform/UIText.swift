@@ -105,10 +105,11 @@ extension BarBeat {
 }
 
 /// "bars 9–12", or "bar 9" (moved from Marks in v1.6 i-18, as Insights names an idea's bars too); a pickup, bar 0 as
-/// music-core numbers it, is «затакт», and bars from it «затакт – такт 3» (v1.11 plan item 3).
-func barsText(_ first: Int, _ last: Int, _ text: UIText) -> String {
+/// music-core numbers it, is «затакт», and bars from it «с затакта по такт 3» (kit rules, «Ответы агенту реализации»
+/// of 22.12; canvas PS-02…PS-04), `short` «с затакта по 3», which the shelf's place block writes under its name.
+func barsText(_ first: Int, _ last: Int, _ text: UIText, short: Bool = false) -> String {
     if first == 0 {
-        return last == 0 ? text["bars.pickup"] : text.format("bars.fromPickup", String(last))
+        return last == 0 ? text["bars.pickup"] : text.format(short ? "bars.fromPickup.short" : "bars.fromPickup", String(last))
     }
     return first == last ? text.format("bars.one", String(first)) : text.format("bars.range", String(first), String(last))
 }

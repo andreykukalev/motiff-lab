@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The speed on either piece screen's shelf, the notes' tempo and the recording's speed alike (kit rules, «Скорость (и
-/// у нот, и у записи)»; brief 4.4.5, 4.13.10, 7.26; canvas R-05): «−, число, +» (PolkaTempo), whose − and + go to the
+/// у нот, и у записи)»; brief 4.4.5, 4.13.10, 7.26; canvas R-05): «−, число, +» (PolkaTempo; the number alone
+/// where the shelf has no room for − and +, canvas R-07), whose − and + go to the
 /// next value of 5 % (`behavior.speed-step`, `ClosedRange.stepped`: no steps of 1 %; a value between stays until then),
 /// faster the longer they are held (PolkaHold), and whose number opens the popover: «Скорость», the speed large with
 /// the beat it is heard at («♩ = 39», while the piece's tempo is known), the presets 50 … 110 % (`TempoReading.steps`,
@@ -36,19 +37,27 @@ struct PolkaSpeedControl<Extra: View>: View {
     }
 
     var body: some View {
-        let now = percent.wrappedValue
-        PolkaTempo(value: text.percent(now), caption: nil, name: text["polkaPiece.tempo.name"],
-                   slower: PolkaAction(title: text["polkaPiece.slower"]) { step(up: false) },
-                   faster: PolkaAction(title: text["polkaPiece.faster"]) { step(up: true) },
-                   canSlow: now > range.lowerBound, canSpeed: now < range.upperBound,
-                   open: PolkaAction(title: text["polkaPiece.speed.open"], perform: show), accelerates: true, shelf: true,
-                   spoken: spoken)
-            .polkaUnavailable(unavailable)
-            .polkaPopover(isPresented: open, arrowEdge: .bottom) {
-                PolkaSpeedPopover(percent: percent, text: text, range: range, reading: reading, hint: hint) {
-                    extra { open.wrappedValue = false }
-                }
+        // R-07: «− N +» where the shelf gives it the room, else the number alone (PolkaShelfLayout decides the room).
+        ViewThatFits(in: .horizontal) {
+            tempo(compact: false)
+            tempo(compact: true)
+        }
+        .polkaPopover(isPresented: open, arrowEdge: .bottom) {
+            PolkaSpeedPopover(percent: percent, text: text, range: range, reading: reading, hint: hint) {
+                extra { open.wrappedValue = false }
             }
+        }
+    }
+
+    private func tempo(compact: Bool) -> some View {
+        let now = percent.wrappedValue
+        return PolkaTempo(value: text.percent(now), caption: nil, name: text["polkaPiece.tempo.name"],
+                          slower: PolkaAction(title: text["polkaPiece.slower"]) { step(up: false) },
+                          faster: PolkaAction(title: text["polkaPiece.faster"]) { step(up: true) },
+                          canSlow: now > range.lowerBound, canSpeed: now < range.upperBound,
+                          open: PolkaAction(title: text["polkaPiece.speed.open"], perform: show), accelerates: true, shelf: true,
+                          compact: compact, spoken: spoken)
+            .polkaUnavailable(unavailable)
     }
 
     /// A step of − or + to the next value of the grid; none past the range's end.

@@ -61,8 +61,8 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.need(walk.element(id: "ml-wave"), "the wave")
         try walk.need(walk.element(id: "ml-shelf"), "the shelf")
         // The arrows go between the saved segments (Andrei's answer 4 of 21.12): there with none saved, and say so.
-        try walk.need(walk.button("Предыдущий отрезок"), "the arrow to the saved segment before")
-        try walk.need(walk.button("Следующий отрезок"), "the arrow to the next saved segment")
+        try walk.need(walk.button("Предыдущий отрезок. Сохранённых отрезков нет"), "the arrow to the saved segment before")
+        try walk.need(walk.button("Следующий отрезок. Сохранённых отрезков нет"), "the arrow to the next saved segment")
         let strip = try walk.need(walk.element(id: "ml-strip"), "the whole recording's strip, thin (R-01)")
         XCTAssertEqual(strip.label, "Вся запись")
         try walk.until("the wave drawn", timeout: 30) { $0.on("wave") && ($0.int("length") ?? 0) > 0 }
@@ -84,7 +84,7 @@ final class PolkaRecordingUITests: XCTestCase {
 
         try walk.press(walk.button("Отсюда"), "«Отсюда»")
         try walk.until("the segment's start set, its end open") { $0["sel"]?.hasSuffix("-open") == true && $0.on("playing") }
-        try walk.need(walk.said("конец ещё не задан"), "the place block of a segment with no end")
+        try walk.need(walk.said("конец не задан"), "the place block of a segment with no end")
         try walk.need(walk.said("Начало стоит на"), "the line that says what «Досюда» does")
         walk.shot("recording-from-here", settle: 0)
         walk.pause(1.5)
@@ -277,7 +277,7 @@ final class PolkaRecordingUITests: XCTestCase {
     /// (`ScoreController.focusPage`); the right arrow, a pedal's key, then turns no page of the notes. `switchViews`
     /// compares the notes' place once they are back.
     private func pageKeyUnderRecording(_ walk: Walk) throws {
-        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё» of the recording")
+        try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё» of the recording")
         try walk.press(walk.button("Сведения о пьесе"), "«Сведения о пьесе» in «Ещё»")
         try walk.need(walk.element("Название"), "the piece's details over the recording")
         let title = walk.app.textFields["Название"]

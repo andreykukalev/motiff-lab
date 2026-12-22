@@ -285,13 +285,13 @@ final class Walk {
         try press(line, "the piece's line in the library", timeout: 10)
         try need(element(id: "ml-notes"), "the notes", timeout: 30)
         try until("the notes drawn", timeout: 30) { $0.screen == "score" && $0.ready }
-        try need(button("Ещё: пьеса и настройки"), "«Ещё», where the piece's sources are", timeout: 10)
+        try need(button("Ещё: о пьесе, источники нот, настройки"), "«Ещё», where the piece's sources are", timeout: 10)
     }
 
     /// A recording of the piece chosen among its sources in the notes' «Ещё», until its screen is there with its sound
     /// ready.
     func chooseRecording() throws {
-        try press(button("Ещё: пьеса и настройки"), "«Ещё»")
+        try press(button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
         try press(element(id: "ml-materials-recording"), "the recording among the sources in «Ещё»")
         try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
     }
