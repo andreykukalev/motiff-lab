@@ -3110,4 +3110,3 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   `PolkaRecordingSavedTests.testASegmentIsSavedWithANameGivenAtOnceOrLaterAndIsThereOnTheNextOpening`
 - `E-rule19-5` · «Две фразы рядом» with one phrase, «Выбрать два места рядом» for a label on one place · not shown ·
   kit «Недоступное», rule 13 · device check
-

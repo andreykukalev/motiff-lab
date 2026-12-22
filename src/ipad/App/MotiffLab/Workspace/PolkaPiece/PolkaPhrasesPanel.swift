@@ -179,7 +179,8 @@ struct PolkaPhrasesFooter: View {
 
     var body: some View {
         let rows = PolkaPhraseMap.rows(phrases)
-        if rows.count > 1 {
+        // While two rows are being marked the foot stays, whatever happens to the phrases: «Отмена» is the way out.
+        if rows.count > 1 || marked != nil {
             Group {
                 if let marked {
                     marking(PolkaPhraseMap.pair(marked))
