@@ -16,6 +16,8 @@ struct PolkaSessionNotice: Equatable {
     var made: Range<Double>?
     /// The notice tells an edit of the musician's phrases: its way back is «Отменить», the phrases' own Undo.
     var undoesPhrases = false
+    /// The notice tells a label taken off a place («Метка снята»): its way back is «Вернуть», which puts the label back.
+    var undoesLabel = false
     var id = UUID()
 }
 

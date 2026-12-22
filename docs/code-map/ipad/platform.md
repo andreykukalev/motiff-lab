@@ -64,6 +64,13 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
   pauses; under the app's own tests, `silent`, nothing reaches the speakers), `Engraver` (the A4
   page's options `a4`, and `larger` for «Ноты крупнее», v1.7 e-6).
+- `LabelAnswers.swift` (2.0 PR 8): music-core's answers about the labels, typed, no words: `PieceLabelsAnswer`
+  (`labels`, `labels.edit`, `project.labels`: the labelled places with their bars, the phrase's name, the labels in
+  order, `draft`; `place(at:)`, `names(at:)` by exact span; `read(_:of:)` with the `state` and `previous`),
+  `LabelledPiece` (what the catalogue is worked out from), `LabelsAnswer`, `LabelSearchAnswer`, `LabelPlaceRef`,
+  `LabelPlacesAnswer`, `LabelNextAnswer`, `LabelOrder` (by pieces or by date). `PieceCoreCalls.swift` names the calls
+  (`labels`, `labelsEdit`; without a piece `libraryLabels`, `.search`, `.places`, `.next`, `projectLabels`).
+  `ScorePage.swift`: the command `labelMarks` and the event `labelMark(place, at: sign)`.
 - The library's playlists file (v1.7 p-4). `PlaylistsRecord.swift`: `PlaylistsRecord.of(folder)`, one per folder,
   `Playlists.json` beside the project files; its one writer (main actor): `move` (the pieces' old `metadata.playlists`,
   each piece once, by `.Playlists-moved.json` beside it: the library's reading, a copy the sync fetched, «Получить

@@ -129,6 +129,25 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceCompare.swift` (F-07: the two marked places in the shared `PolkaPlacesCompare` over the notes' place,
   the screen's `compared`; `header`, the top bar with «К нотам», the one way back, and the plate «Фразы 2 и 5 рядом»;
   Play of a place is `PolkaPiecePhrases.listen`: it becomes the place and plays),
+  `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
+  holds as `labels` and serves through `PolkaLabelsHost` (`show`, `closeNotice`, `bars`, `bringPlaceBack(cursor:)`),
+  the one owner of the piece's labelled `places`, the `walk` and its `next`, the sign's `menu`: `read` as the piece
+  opens, `toggle`, `takeOff` told «Метка снята» with «Вернуть» (`putBack`), every change one `labels.edit` that
+  draws the signs again (`LabelSignsModel.show`) and tells the catalogue; `signTapped` chooses the sign's place and
+  opens its menu, `menuFollows` closes it when the place changes or the pages move; `arrive(at:)`, the place of a
+  label as a new place with the repeat on, `heldWalk`, the walk while the place is its own: then the session keeps
+  neither the phrase to go on from (`playRangeChanged`) nor the resume point (`PolkaPieceLife.leavingNow`);
+  `walkBringsBack` and `bringBackFromWalk`, the open strip's «Вернуть прежнее» during a walk, through the session's
+  `bringPlaceBack(cursor:)` the notice uses too; `walkOn`; tests `PolkaLabelRulesTests.swift`, and on a wired
+  session `PolkaLabelWalkTests.swift`),
+  `PolkaPieceLabelElements.swift` (the signs for VoiceOver: a button per labelled place in view over the bar it
+  starts in, beside the phrases' elements of `PolkaPieceNotes`; `spoken` places them, `actions` are the menu's own
+  «Все места «…»» and «Снять метку»; its touch is `signTapped`),
+  `PolkaPieceLabelViews.swift` (`PolkaPieceLabelButton`, the shelf's «Метка» after the place's block with its popover
+  `PolkaLabelPicker`; `PolkaPieceLabelWriting`, the screen's `Dialog.label`; `PolkaPieceLabelMenu`, the sign's menu
+  beside it, `origin`: «Все места «…»», «Ещё метка этому месту», «Снять метку с этого места»),
+  `PolkaPieceLabelCompare.swift` (T-05: two places of a label in the shared `PolkaPlacesCompare`, the screen's `pair`;
+  the other piece's bars through `LabelNotes`; `header` with «К списку»),
   `PolkaPencilHint.swift` (B-01, kit of 22.12: «фразы ставят карандашом» with an arrow to the pencil and its ×, at most
   once for a piece with no phrases, `ViewStates.pencilHintSeen`, and never again in any piece after its × or the
   musician's first own boundary, the device's `ViewStates.pencilHintOver`: `shows`, `PolkaPiecePhrases.offerPencilHint`,

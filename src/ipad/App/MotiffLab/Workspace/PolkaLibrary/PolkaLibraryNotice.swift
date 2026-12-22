@@ -11,10 +11,15 @@ struct PolkaLibraryNotice: Equatable {
         case notDeleted(String), noNotes(String)
         /// Files gave nothing picked; a piece did not open, and why.
         case notPicked, notOpened(PolkaNotAdded.Reason)
+        /// A label renamed or deleted in every piece, with the step that takes it back; that step taken back; a
+        /// change of the labels that was not made, in music-core's or the disk's words.
+        case labelRenamed(LabelFiles.Step), labelDeleted(LabelFiles.Step), labelsBack, labelsKept(String)
     }
 
     let text: String
     var detail: String?
+    /// The step «Вернуть» takes back: a label renamed or deleted in every piece.
+    var undo: LabelFiles.Step?
     let id = UUID()
 
     @MainActor
@@ -39,6 +44,17 @@ struct PolkaLibraryNotice: Equatable {
             let (happened, todo) = PolkaNotAddedDialog.words(reason, text)
             self.text = text["polkaLibrary.told.notOpened"]
             detail = happened + " " + todo
+        case .labelRenamed(let step):
+            self.text = text["polkaLibrary.told.labelRenamed"]
+            undo = step
+        case .labelDeleted(let step):
+            self.text = text["polkaLibrary.told.labelDeleted"]
+            undo = step
+        case .labelsBack:
+            self.text = text["polkaLibrary.told.labelsBack"]
+        case .labelsKept(let why):
+            self.text = text["polkaLibrary.told.labelsKept"]
+            detail = why
         }
     }
 }

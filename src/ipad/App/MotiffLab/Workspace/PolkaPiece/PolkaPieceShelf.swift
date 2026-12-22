@@ -11,10 +11,11 @@ import SwiftUI
 /// hidden, their hints and «Показать ноты», the metronome's chip while it is on, and «Инструменты»
 /// (PolkaPieceShelfTools). While «Ритм без высоты» is on the block says «звучит только ритм» (B-41, PolkaRhythmModel).
 /// While the sound loads (B-14) what needs it cannot act and says why; with no place Play plays the piece from the
-/// cursor. «Спросить» is a later stage's.
+/// cursor. Right after the place's block, the kit's 20 from its cross, «Метка» (PolkaPieceLabelButton; kit «Метки
+/// приёмов», canvas T-01), only while a place is chosen. «Спросить» is a later stage's.
 struct PolkaPieceShelf: View {
-    /// The most the left group takes: the block at its least and its cross (PolkaShelfLayout).
-    static let reserve = 2 * PolkaSize.reach + PolkaMeasure.shelfIconButtonWidth
+    /// The most the left group takes: the block at its least, its cross and «Метка» (PolkaShelfLayout).
+    static let reserve = 2 * PolkaSize.reach + PolkaMeasure.shelfIconButtonWidth + PolkaPieceLabelButton.width
 
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -29,20 +30,26 @@ struct PolkaPieceShelf: View {
     let enterOwn: () -> Void
     /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
     let name: (PhrasePlace) -> Void
+    /// Whether «Метка приёма» is open, and «Найти или написать свою метку», which the screen's dialog takes.
+    @Binding var labelPicker: Bool
+    let writeLabel: () -> Void
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
-    init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, panel: Binding<PolkaPieceScreen.Panel?>,
-         enterOwn: @escaping () -> Void, name: @escaping (PhrasePlace) -> Void) {
+    init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, labelPicker: Binding<Bool>,
+         panel: Binding<PolkaPieceScreen.Panel?>, enterOwn: @escaping () -> Void, name: @escaping (PhrasePlace) -> Void,
+         writeLabel: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
         rhythm = session.tools.rhythm
         self.landscape = landscape
         _placePanel = placePanel
+        _labelPicker = labelPicker
         _panel = panel
         self.enterOwn = enterOwn
         self.name = name
+        self.writeLabel = writeLabel
     }
 
     private var text: UIText { session.text }
@@ -50,6 +57,9 @@ struct PolkaPieceShelf: View {
     var body: some View {
         PolkaShelfRows(reserve: Self.reserve) {
             place
+            if selection.selection != nil, let catalogue = session.labels.catalogue {
+                PolkaPieceLabelButton(session: session, catalogue: catalogue, open: $labelPicker, write: writeLabel)
+            }
         } centre: {
             transport
             repeatButton
@@ -58,9 +68,11 @@ struct PolkaPieceShelf: View {
             chips
             PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel)
         }
-        // «Снять место» is the way back to the clean sheet: the place's panel goes with the place.
+        // «Снять место» is the way back to the clean sheet: the place's panel and «Метка приёма» go with the place.
         .onChange(of: selection.selection == nil) { _, none in
-            if none { placePanel = false }
+            guard none else { return }
+            placePanel = false
+            labelPicker = false
         }
     }
 

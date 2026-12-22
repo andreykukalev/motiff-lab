@@ -2724,6 +2724,70 @@ Format: id · the case · what the app does · source · tests.
   the captions' change writes «0.3–4»; never «0–4» · Andrei's answer 5 and section 3 of 22.12 · `PolkaPhraseCueTests`
 - `E-place-name-2` · An own name is longer than 11 characters · two lines in `hand-place-long`, and past two lines
   it is cut · kit rules of 22.12, «Новые токены» · `PolkaPhraseCueTests` (`long`)
+
+## Labels of приёмы
+
+- `E-label-1` · A place has three or more labels · its sign shows the first two by a dot and counts the rest,
+  «перелёт левой · сексты +1»; VoiceOver says them all · kit «Метки приёмов» («лишние: +1») ·
+  `PolkaLabelRulesTests.testASignShowsTwoNamesAndCountsTheRest`
+- `E-label-2` · A printed mark or a phrase's number stands where a label's sign would · the sign moves right past it
+  within its system; with no room left in the system it stays at its place rather than leave it · kit «Метки
+  приёмов» (never on printed marks or phrase numbers) · `label-signs.test.mjs`
+- `E-label-3` · Sight-reading, a view only shown (a version, a draft) · no label signs; they come back with the
+  working notes. The layer «фразы» off does not hide them: a label is not a phrase · as the phrases' signs · read in
+  the code (`score.css`, `LabelSignsModel.draw`)
+- `E-label-4` · «Найти или написать свою метку» is touched in the popover · the popover closes and a dialog with the
+  field opens: the keyboard would cover a field in a popover over the shelf · E-speed-5 · read in the code
+  (`PolkaPieceScreen.writeLabel`)
+- `E-label-5` · A name longer than 40 characters is typed, or one that differs from a label only by letter case or ё
+  · the field stops at 40; the label there is found first and «Создать «…»» is not offered for it · brief 4.11.10
+  (ё = е, any case), music-core's search · `PolkaLabelRulesTests.testANameIsCutAtTheLimit`, `LabelsFacadeTests` (core)
+- `E-label-6` · No place is chosen · the shelf has no «Метка»; an open «Метка приёма» closes as the place is taken
+  off · brief 4.11.10 · read in the code (`PolkaPieceShelf`)
+- `E-label-7` · A sign is touched · its place becomes the screen's place, as a phrase's number chooses its phrase,
+  and the menu opens beside the sign, at its left where the right has no room, never cut by the notes' edge; a second
+  touch of the sign, a touch beside it, another place or a turn of the page closes it · canvas T-02 ·
+  `PolkaLabelRulesTests.testTheMenuStandsBesideItsSignInsideTheRoom`
+- `E-label-8` · «Снять метку с этого места» · the label goes and the notice «Метка снята» offers «Вернуть»; if the
+  piece's labels changed since, music-core refuses the step and its words are the notice. A chip turned off in
+  «Метка приёма» tells nothing: the chip itself is the way back · kit «Метки приёмов» · `LabelsFacadeTests` (core),
+  read in the code (`PolkaPieceLabelsModel.putBack`)
+- `E-label-9` · The library has no labels yet · «Метки приёмов» says so in one line and how a label is put; no list,
+  no buttons · empty state · read in the code (`PolkaLibraryLabels`)
+- `E-label-10` · A labelled place's piece has no bars known, or its notes do not open beside the screen · the row
+  keeps its date and opens the piece; it shows no bars and no notes · degrade without blocking · read in the code
+  (`PolkaLibraryLabelPlaces.row`)
+- `E-label-11` · A label is renamed onto the name of another label · the screen asks first («станут одной»);
+  a plain rename does not ask; deleting asks. Each is told with «Вернуть»; a step that cannot be taken back (the
+  files changed since) says so and changes nothing · brief 4.11.10, decision record 0044 · `LabelFilesTests`,
+  `PolkaLabelRulesTests.testALabelsEditIsToldWithItsWayBack`
+- `E-label-12` · Walking a label, the musician makes another place · the walk no longer holds: the strip offers what
+  the phrases offer again, and the piece keeps its places as always. Back on the walk's place (the notice's
+  «Вернуть»), the walk's ways on return · kit «Идти по метке» · `PolkaLabelRulesTests.testAWalkHoldsOnlyItsOwnPlace`
+- `E-label-13` · A piece is opened from a label, or left while on the label's place · the place it was left at
+  before and the phrase to go on from stay as they were; the label's place is a new place with «Вернуть прежнее» to
+  the one before, in the notice and, while the walk holds the place, in the open strip before «Следующее место с
+  меткой» · brief 4.11.11, kit «Метки приёмов» · `PolkaLabelWalkTests`
+- `E-label-14` · The last place of a label · no «Следующее место с меткой»; «К списку» stays. No «N из M» anywhere ·
+  kit «Идти по метке» · `LabelsFacadeTests` (core)
+- `E-label-15` · The next place is in another piece that does not open · the piece on the screen stays and a notice
+  says why, in the words the library uses · degrade without blocking · read in the code (`PolkaLibraryRoot.openPlace`)
+- `E-label-16` · «Выбрать два места рядом» with a third row touched · it is not ticked, and says «Два места уже
+  отмечены»; with one place alone the button cannot act («Нужны два места с этой меткой») · canvas T-05 ·
+  `PolkaLabelRulesTests.testNoMoreThanTwoPlacesAreTicked`
+- `E-label-17` · Two places side by side, the other in another piece · its notes show once that piece is read beside
+  the screen; a touch of it opens its piece with the same two, it chosen. Nothing says how the two are alike, and the
+  chosen one plays from the shelf · canvas T-05 · read in the code (`PolkaPieceLabelCompare`)
+- `E-label-18` · VoiceOver on a page with labelled places · each place in view is a button of its own beside the
+  phrases' elements («Метка: сексты, такты 10–13»): its touch chooses the place and opens the sign's menu, its named
+  actions are «Все места «…»» and «Снять метку» for each label; several places starting in one bar stand side by
+  side · every gesture has a button, kit «Метки приёмов» ·
+  `PolkaLabelRulesTests.testALabelledPlaceIsAnElementWithItsMenusActions`,
+  `PolkaLabelWalkTests.testALabelledPlacesElementOpensItsSignsMenuAndChoosesThePlace`
+- `E-label-19` · A label's sign starts where a phrase's number or a part's letter is, or beside another label's
+  sign · its 44 pt target moves right with the sign until it covers no other target, within its system; with no
+  room left it stays at its place · every touch target at least 44 pt · `label-signs.test.mjs`
+
 ## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
 
 Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54), «Весь холст в виде «Лист на

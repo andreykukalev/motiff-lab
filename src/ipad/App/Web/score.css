@@ -242,6 +242,12 @@ button.differ-mark.on::before { border-style: solid; background: var(--polka-col
 .phrase-sign.comma { width: var(--polka-measure-phrase-comma-width); height: var(--polka-measure-phrase-comma-height); }
 .phrase-sign.comma svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .phrase-sign.part { width: var(--polka-measure-phrase-part-width); height: var(--polka-measure-phrase-part-height); background: var(--polka-color-pencil); border-radius: var(--polka-measure-phrase-part-width); }
+/* The sign of a place's labels of приёмы (kit «Полка», «Метки приёмов»; canvas T-01, T-02; page-labels.ts): the kit's tag
+   and the musician's words by hand, in pencil, no frame and no fill; its touch target is a button of its own. */
+.label-sign { position: absolute; z-index: 1; display: inline-flex; align-items: center; gap: var(--polka-measure-label-sign-gap); color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); font-size: var(--polka-measure-label-sign); white-space: nowrap; pointer-events: none; }
+/* The kit's icon mtag before the words, in the sign's colour: the kit's own drawing (polka-tokens.css, generated from design/polka/icons). */
+.label-sign::before { content: ""; flex: none; width: var(--polka-measure-label-sign-icon); height: var(--polka-measure-label-sign-icon); background: currentColor; -webkit-mask: var(--polka-icon-mtag) center / contain no-repeat; mask: var(--polka-icon-mtag) center / contain no-repeat; }
+button.label-mark { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 button.phrase-mark { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 /* «Разделить здесь»: where the part's boundary would stand, dashed; and a dragged boundary's new place with the two
    phrases it would make by hand on a strip of paper, «1–4 · 5–8», with no × (canvas B-17; kit rules of 22.12). */
@@ -296,5 +302,5 @@ body.hide-phrases :is(.phrase-sign, button.phrase-mark, button.phrase-boundary, 
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. */
-body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark) { display: none; }
+body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark) { display: none; }
 body[data-concert] .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }
