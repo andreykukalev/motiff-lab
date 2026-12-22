@@ -148,7 +148,7 @@ extension PolkaRecordingSession {
 
     // MARK: - Removing, with the way back
 
-    /// A saved segment or a mark removed from «Отрезки»: told with «Вернуть прежнее» (kit rules, «Уведомление»), so
+    /// A saved segment or a mark removed from «Отрезки»: told with «Вернуть» (kit rules, «Уведомление»), so
     /// nothing is asked first. A removed segment that is in the loop stays the segment there.
     func remove(_ entry: Entry) {
         Task { await drop(entry) }
@@ -177,8 +177,8 @@ extension PolkaRecordingSession {
 
     /// music-core kept nothing of what was asked: said, with what to do.
     private func tellNotKept() {
-        if let keepsNothing { return show(PolkaSessionNotice(text: keepsNothing)) }
-        show(PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"], detail: text["polkaRecording.saved.told.failed.more"]))
+        show(PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"],
+                                detail: keepsNothing ?? text["polkaRecording.saved.told.failed.more"]))
     }
 
     // MARK: - The words of an entry

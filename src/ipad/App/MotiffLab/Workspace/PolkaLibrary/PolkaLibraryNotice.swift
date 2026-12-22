@@ -1,0 +1,44 @@
+import Foundation
+
+/// A notice of the library, each its own (kit, «Весь холст в виде «Лист на пюпитре»»: two to four words, what explains
+/// them folded into the notice's (i)): what it says, by what happened. The words alone; the screen shows and times it.
+struct PolkaLibraryNotice: Equatable {
+    /// What the library tells.
+    enum What: Equatable {
+        /// The tags of some pieces, or the playlists, were not written.
+        case tags, playlists
+        /// The piece of this title would not be deleted, or has neither notes nor a recording to open.
+        case notDeleted(String), noNotes(String)
+        /// Files gave nothing picked; a piece did not open, and why.
+        case notPicked, notOpened(PolkaNotAdded.Reason)
+    }
+
+    let text: String
+    var detail: String?
+    let id = UUID()
+
+    @MainActor
+    init(_ what: What, _ text: UIText) {
+        switch what {
+        case .tags:
+            self.text = text["polkaLibrary.told.tags"]
+            detail = text["polkaLibrary.told.tags.more"]
+        case .playlists:
+            self.text = text["polkaLibrary.told.playlists"]
+            detail = text["polkaLibrary.told.again"]
+        case .notDeleted(let title):
+            self.text = text["polkaLibrary.told.notDeleted"]
+            detail = text.format("polkaLibrary.delete.failed", title)
+        case .noNotes(let title):
+            self.text = text["polkaLibrary.told.noNotes"]
+            detail = text.format("polkaLibrary.noNotes", title)
+        case .notPicked:
+            self.text = text["polkaLibrary.told.notPicked"]
+            detail = text["polkaLibrary.told.again"]
+        case .notOpened(let reason):
+            let (happened, todo) = PolkaNotAddedDialog.words(reason, text)
+            self.text = text["polkaLibrary.told.notOpened"]
+            detail = happened + " " + todo
+        }
+    }
+}

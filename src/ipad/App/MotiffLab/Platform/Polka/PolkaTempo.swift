@@ -25,6 +25,9 @@ struct PolkaTempo: View {
     var shelf = false
     /// What VoiceOver reads as the value where it is more than the number shown (the ramp's «75 % → 100»).
     var spoken: String?
+    /// The shelf's number's one width, grown with the text size as its `speed-value` words are, so a larger text never
+    /// cuts «150 %» (CLAUDE.md: Dynamic Type) and the centre still keeps one width whatever the number reads.
+    @ScaledMetric(relativeTo: .body) private var valueWidth = PolkaMeasure.shelfSpeedValueWidth
 
     /// It stands on paper, the light shelf included.
     private var surface: PolkaSurface { .paper }
@@ -88,7 +91,7 @@ struct PolkaTempo: View {
         VStack(spacing: PolkaSpace.xs) {
             Text(value).polkaText(shelf ? PolkaType.speedValue : PolkaType.tempo).monospacedDigit()
                 .lineLimit(1)
-                .frame(width: shelf ? PolkaMeasure.shelfSpeedValueWidth : nil)
+                .frame(width: shelf ? valueWidth : nil)
             if let caption {
                 Text(caption).polkaText(PolkaType.small).foregroundStyle(surface.muted)
                     .lineLimit(wide ? 1 : nil)
@@ -114,6 +117,7 @@ struct PolkaTempo: View {
             }
         }
         .disabled(!enabled)
+        .help(action.title)
         .accessibilityLabel(action.title)
     }
 }

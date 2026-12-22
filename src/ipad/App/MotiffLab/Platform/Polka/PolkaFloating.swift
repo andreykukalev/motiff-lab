@@ -152,11 +152,13 @@ struct PolkaPopoverTip: Shape {
 /// above the shelf, two to four words and its action («Вернуть», «Отменить») as a button with an outline; no dark plate
 /// over the notes. What explains the words (`detail`) is folded into an (i): a touch shows it under them, the pointer's
 /// hover names it and VoiceOver reads it with the words. The screen shows the notice for the kit's 4 s, or until it is
-/// closed while VoiceOver or Switch Control runs (`shownFor`), and announces it.
+/// closed while VoiceOver or Switch Control runs (`shownFor`), and announces it; `detailToggled` tells it that the (i)
+/// was opened or closed, for a screen that keeps the notice while its explanation is read.
 struct PolkaNotice: View {
     let text: String
     var detail: String?
     var action: PolkaAction?
+    var detailToggled: (Bool) -> Void = { _ in }
     @State private var detailShown = false
 
     var body: some View {
@@ -166,7 +168,10 @@ struct PolkaNotice: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel([text, detail].compactMap { $0 }.joined(separator: ". "))
                 if let detail {
-                    Button { detailShown.toggle() } label: {
+                    Button {
+                        detailShown.toggle()
+                        detailToggled(detailShown)
+                    } label: {
                         PolkaIcon(.info).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
                     }
                     .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaSize.touchMin / 2))
