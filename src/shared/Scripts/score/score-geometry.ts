@@ -36,6 +36,9 @@ export interface ScoreNote extends Rect {
     staff: number;
     cx: number;
     cy: number;
+    /** The free width right of the notehead, and the y of its stem's far end if it has a stem (PageNote), on screen. */
+    room: number;
+    stemEnd?: number;
 }
 
 /** A system placed on screen. */
@@ -80,26 +83,6 @@ export const BRACKET_LIFT = 14;
 
 /** A band reaches this far above and below the staves, in screen pixels. */
 export const BAND_PADDING = 8;
-
-/**
- * The levels of overlapping bookmarks, from 0 under the others: each takes the lowest level free where it starts. The web
- * app's score view and the iPad's score page stack the bookmarks' brackets by them.
- */
-export function bookmarkLevels(bookmarks: readonly { start: number; end: number }[]): number[] {
-    const order = bookmarks.map((bookmark, index) => ({ ...bookmark, index })).sort((a, b) => a.start - b.start || b.end - a.end);
-    const ends: number[] = [];
-    const levels = new Array<number>(bookmarks.length).fill(0);
-    for (const bookmark of order) {
-        let level = ends.findIndex((end) => end <= bookmark.start);
-        if (level < 0) {
-            level = ends.length;
-            ends.push(0);
-        }
-        ends[level] = bookmark.end;
-        levels[bookmark.index] = level;
-    }
-    return levels;
-}
 
 /** The x of a tick in a bar, from its onsets and their x (see ScoreGeometry.playhead). */
 export function placeInBar(bar: Rect & { tick: number; end: number }, points: readonly { tick: number; x: number }[], tick: number): number {
@@ -225,7 +208,8 @@ export class ScoreGeometry {
             for (const note of page.notes) {
                 const bar = barIndex.get(note.bar);
                 if (bar !== undefined) {
-                    notes.push({ id: note.id, page: page.number, bar, staff: note.staff, cx: at.left + note.cx * at.scale, cy: at.top + note.cy * at.scale, ...place(note, at) });
+                    const stemEnd = note.stemEnd === undefined ? undefined : at.top + note.stemEnd * at.scale;
+                    notes.push({ id: note.id, page: page.number, bar, staff: note.staff, cx: at.left + note.cx * at.scale, cy: at.top + note.cy * at.scale, room: note.room * at.scale, stemEnd, ...place(note, at) });
                 }
             }
         });

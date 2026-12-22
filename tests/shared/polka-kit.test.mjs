@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKENS, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName } from "../../tools/polka/build.mjs";
+import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TEXT_TOKENS, SWIFT_TOKENS, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName } from "../../tools/polka/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root)).toString();
@@ -133,7 +133,7 @@ test("the strip, the cursor and the sight-reading slider of 17 December are the 
     assert.match(swift, /static let exitSlider = CGSize\(width: 216, height: 44\)\n {4}static let exitSliderHandle: CGFloat = 36\n {4}static let exitSliderTop: CGFloat = 24\n/);
     assert.match(swift, /enum PolkaOpacity \{\n.*\n {4}static let exitSliderRest: Double = 0\.85\n\}/);
     assert.match(swift, /enum PolkaBehavior \{\n.*\n {4}static let exitSliderThreshold: Double = 0\.85\n/);
-    assert.match(swift, /static let shelfSub = PolkaTextStyle\(family: \.ui, weight: 400, size: 12,/);
+    assert.match(read(SWIFT_TEXT_TOKENS), /static let shelfSub = PolkaTextStyle\(family: \.ui, weight: 400, size: 12,/);
     assert.match(light, /--polka-color-playhead: #D2381C;/);
     assert.match(dark, /--polka-color-playhead: #FF8A70;/);
     assert.match(light, /--polka-size-exit-slider-handle: 36px;\n {2}--polka-size-exit-slider-top: 24px;/);
@@ -155,8 +155,8 @@ test("the speed's hold, step, popover, slider and styles are the kit's tokens, n
     assert.match(swift, /static let speedPopover: CGFloat = 430\n/);
     assert.match(swift, /static let sliderTrack: CGFloat = 6\n {4}static let sliderThumb: CGFloat = 28\n {4}static let sliderTick: CGFloat = 5\n/);
     assert.match(swift, /static let sliderTickMajor: CGFloat = 10\n {4}static let sliderTickWidth: CGFloat = 1\.5\n {4}static let sliderHeight: CGFloat = 60\n/);
-    assert.match(swift, /static let speedValue = PolkaTextStyle\(family: \.ui, weight: 700, size: 26,/);
-    assert.match(swift, /static let preset = PolkaTextStyle\(family: \.ui, weight: 600, size: 14\.5,/);
+    assert.match(read(SWIFT_TEXT_TOKENS), /static let speedValue = PolkaTextStyle\(family: \.ui, weight: 700, size: 26,/);
+    assert.match(read(SWIFT_TEXT_TOKENS), /static let preset = PolkaTextStyle\(family: \.ui, weight: 600, size: 14\.5,/);
     assert.match(css, /--polka-size-slider-tick-major: 10px;/);
     assert.match(css, /--polka-type-preset: 600 14\.5px\/1 var\(--polka-font-ui\);/);
     const measures = readJson(MEASURES);
@@ -205,7 +205,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaTextTokens.swift", "PolkaMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];

@@ -54,7 +54,7 @@ struct PolkaFingersRow: View {
         }
         Spacer(minLength: 0)
         PolkaInfoButton(detail: text["polkaPiece.fingers.row.hint"], shown: $hintShown)
-        Button(text["polkaPiece.fingers.row.done"]) { score.takeFingers(nil) }
+        Button(text["polkaPiece.fingers.row.done"]) { score.fingering.take(nil) }
             .buttonStyle(.polka(.text, place: .panel))
             .accessibilityLabel(text["polkaPiece.fingers.row.done.spoken"])
             .accessibilityHint(text["polkaPiece.fingers.row.hint"])
@@ -71,14 +71,14 @@ struct PolkaFingerDigits: View {
     let text: UIText
 
     init(score: ScoreController, text: UIText) {
-        fingering = score.fingering
+        fingering = score.fingering.model
         self.score = score
         self.text = text
     }
 
     /// Why a digit cannot be chosen: here the musician's fingers cannot be set, or no note is picked.
     private var waits: String? {
-        if fingering.taking == .tool, let why = score.fingeringKeeping.why { return text[why] }
+        if fingering.taking == .tool, let why = score.fingering.keeping.why { return text[why] }
         return fingering.picked == nil ? text["polkaPiece.fingers.row.pickFirst"] : nil
     }
 
@@ -99,7 +99,7 @@ struct PolkaFingerDigits: View {
         HStack(spacing: PolkaSpace.sm) {
             ForEach(Array(FingeringModel.fingers), id: \.self) { finger in
                 let chosen = fingering.picked?.finger == finger
-                Button(String(finger)) { score.chooseFinger(finger) }
+                Button(String(finger)) { score.fingering.choose(finger: finger) }
                     .buttonStyle(.polka(chosen ? .main : .normal, place: .panel))
                     .polkaSelected(chosen)
                     .polkaUnavailable(waits)
@@ -111,7 +111,7 @@ struct PolkaFingerDigits: View {
     }
 
     private var remove: some View {
-        Button { score.chooseFinger(nil) } label: {
+        Button { score.fingering.choose(finger: nil) } label: {
             HStack(spacing: PolkaSpace.xs) {
                 PolkaIcon(.x, size: PolkaMeasure.iconSmall).accessibilityHidden(true)
                 Text(text["polkaPiece.fingers.row.remove"]).lineLimit(1)
@@ -131,7 +131,7 @@ struct PolkaPieceFoot: View {
 
     init(session: PolkaPieceSession) {
         self.session = session
-        fingering = session.score.fingering
+        fingering = session.score.fingering.model
     }
 
     var body: some View {

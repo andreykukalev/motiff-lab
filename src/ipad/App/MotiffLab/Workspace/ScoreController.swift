@@ -104,10 +104,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     @Published private(set) var pages = PagesInView()
     /// «Ноты крупнее»: the piece's step and the layouts it gives for the screen (ScoreLargerNotes.swift).
     let largerNotes = LargerNotesModel()
-    /// Piano fingering: the suggestion, the fingers' tool and the note picked for a digit (ScoreFingering.swift).
-    let fingering = FingeringModel()
-    /// «Помощь в чтении»: the reference notes' names and the signs explained (ScoreReading.swift).
-    let reading = ReadingHelpModel()
+    /// Piano fingering on the score: the suggestion, the fingers' tool and the note picked for a digit (ScoreFingering.swift).
+    let fingering = ScoreFingering()
+    /// «Помощь в чтении» on the score: the reference notes' names and the signs explained (ScoreReading.swift).
+    let reading = ScoreReading()
     /// Closed notes (v1.18 «Сначала сам», ClosedNotes.swift): which of the selection's notes are closed and what a hint put back.
     let closedNotes = ClosedNotes()
     /// «Тональность»: the key the piece's notes show and sound in (ScoreKey.swift, v1.10).
@@ -216,6 +216,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         sourcesModel.score = self
         focusModel.score = self
         marksModel.score = self
+        fingering.score = self
+        reading.follow(self)
         closedNotes.read = { [weak self] in await self?.readClosedNotes() ?? [] }
         webView.configuration.userContentController.add(MessageRelay(self), name: "score")
         webView.isOpaque = false
@@ -290,8 +292,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             webView.alpha = Landing.holdsTheNotes(piece.landing) ? 0 : 1
             selectionModel.open(piece)
             largerNotes.open()
-            fingering.open()
-            reading.open()
+            fingering.model.open()
+            reading.model.open()
             keyModel.open(piece.shownOnly ? nil : piece.own?.id)
             Task { await readKey() }
             rendered = false
@@ -434,7 +436,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             pickSection(id)
         case let .finger(id, _, _, _):
             // A notehead while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
-            pickFinger(id)
+            fingering.pick(note: id)
         default:
             pickMarker(event)
         }
@@ -472,7 +474,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     func notesDidChange() async {
         focusModel.forgetVersionNotes()
         // A suggestion was for the notes as they were: their ids may have changed (E-fingering-6).
-        _ = fingering.close()
+        _ = fingering.model.close()
         notesChanged?()
         await engraveScore()
     }

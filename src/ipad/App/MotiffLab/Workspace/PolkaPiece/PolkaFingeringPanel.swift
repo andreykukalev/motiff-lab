@@ -26,7 +26,7 @@ struct PolkaFingeringPanel: View {
          resize: @escaping (PolkaPanelHeight) -> Void, markPhrase: (() -> Void)?) {
         self.session = session
         selection = session.score.selectionModel
-        fingering = session.score.fingering
+        fingering = session.score.fingering.model
         self.layout = layout
         self.close = close
         self.resize = resize
@@ -39,7 +39,7 @@ struct PolkaFingeringPanel: View {
     /// Why «Оставить как свои» cannot act: here the suggestion is only shown, or every digit shown is the musician's.
     private var keepWaits: String? {
         if let why = fingering.passage?.keeping.why { return text[why] }
-        return fingering.keep(own: score.ownFingersShown) == nil ? text["polkaPiece.fingers.keep.nothing"] : nil
+        return fingering.keep(own: score.fingering.ownShown) == nil ? text["polkaPiece.fingers.keep.nothing"] : nil
     }
 
     var body: some View {
@@ -59,9 +59,9 @@ struct PolkaFingeringPanel: View {
         } footer: {
             if fingering.suggestion != nil { footer }
         }
-        // The place's fingers change with the musician's own marks too: asked again by the controller (`chooseFinger`).
-        .task(id: place.map { [$0.onset, $0.end] }) { score.suggestFingering() }
-        .onDisappear { score.closeFingering() }
+        // The place's fingers change with the musician's own marks too: asked again by the controller (`ScoreFingering.choose(finger:)`).
+        .task(id: place.map { [$0.onset, $0.end] }) { score.fingering.suggest() }
+        .onDisappear { score.fingering.close() }
     }
 
     @ViewBuilder private func content(_ suggestion: FingeringModel.Suggestion) -> some View {
@@ -70,7 +70,7 @@ struct PolkaFingeringPanel: View {
         VStack(spacing: PolkaSpace.xs) {
             ForEach(suggestion.answer.strategies, id: \.strategy) { way in
                 PolkaChoiceRow(title: wayName(way), detail: way.summary, chosen: suggestion.way?.strategy == way.strategy) {
-                    score.chooseFingering(way.strategy)
+                    score.fingering.choose(way: way.strategy)
                 }
             }
         }
@@ -92,7 +92,7 @@ struct PolkaFingeringPanel: View {
         PolkaCard {
             VStack(alignment: .leading, spacing: 0) {
                 PolkaToggle(title: text["polkaPiece.fingers.pin"], detail: text["polkaPiece.fingers.pin.detail"],
-                            isOn: Binding(get: { fingering.taking == .pinning }, set: { score.takeFingers($0 ? .pinning : nil) }))
+                            isOn: Binding(get: { fingering.taking == .pinning }, set: { score.fingering.take($0 ? .pinning : nil) }))
                     .accessibilityIdentifier("ml-fingers-pin")
                 if fingering.taking == .pinning {
                     PolkaFingerDigits(score: score, text: text).padding(.bottom, PolkaSpace.md)
@@ -157,7 +157,7 @@ struct PolkaFingeringPanel: View {
     private var footer: some View {
         HStack(spacing: PolkaSpace.sm) {
             Button(text["polkaPiece.fingers.remove"]) {
-                score.closeFingering()
+                score.fingering.close()
                 close()
             }
             .buttonStyle(.polka(.normal, place: .panel))
@@ -165,7 +165,7 @@ struct PolkaFingeringPanel: View {
             .help(text["polkaPiece.fingers.remove.hint"])
             .accessibilityIdentifier("ml-fingers-remove")
             Button(text["polkaPiece.fingers.keep"]) {
-                score.keepFingering()
+                score.fingering.keep()
                 close()
             }
             .buttonStyle(.polka(.main, place: .panel))
@@ -189,7 +189,7 @@ struct PolkaFingersKeptNotice: View {
     let text: UIText
 
     init(score: ScoreController, text: UIText) {
-        fingering = score.fingering
+        fingering = score.fingering.model
         self.score = score
         self.text = text
     }
@@ -197,7 +197,7 @@ struct PolkaFingersKeptNotice: View {
     var body: some View {
         if fingering.kept != nil {
             PolkaNotice(text: text["polkaPiece.fingers.kept"],
-                        action: PolkaAction(title: text["polkaPiece.bringBack"], perform: score.undoKeptFingering))
+                        action: PolkaAction(title: text["polkaPiece.bringBack"], perform: score.fingering.undoKept))
         }
     }
 }

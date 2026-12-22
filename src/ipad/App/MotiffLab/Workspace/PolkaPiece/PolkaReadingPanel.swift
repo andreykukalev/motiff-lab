@@ -21,7 +21,7 @@ struct PolkaReadingPanel: View {
          resize: @escaping (PolkaPanelHeight) -> Void, open: @escaping (PolkaPieceScreen.Panel) -> Void) {
         self.session = session
         selection = session.score.selectionModel
-        reading = session.score.reading
+        reading = session.score.reading.model
         self.layout = layout
         self.close = close
         self.resize = resize
@@ -44,7 +44,7 @@ struct PolkaReadingPanel: View {
                 PolkaCard {
                     VStack(alignment: .leading, spacing: 0) {
                         PolkaToggle(title: text["polkaPiece.reading.anchors"], detail: text["polkaPiece.reading.anchors.detail"],
-                                    isOn: Binding(get: { reading.anchorsOn }, set: { session.score.showAnchors($0) }),
+                                    isOn: Binding(get: { reading.anchorsOn }, set: { session.score.reading.showAnchors($0) }),
                                     unavailable: waits)
                             .accessibilityIdentifier("ml-reading-anchors")
                         PolkaRule(colour: PolkaColor.hair)
@@ -59,7 +59,7 @@ struct PolkaReadingPanel: View {
                         .accessibilityIdentifier("ml-reading-fingers")
                         PolkaRule(colour: PolkaColor.hair)
                         PolkaReadingRow(title: text["polkaPiece.fingers.tool"], detail: text["polkaPiece.fingers.tool.detail"], waits: nil) {
-                            session.score.takeFingers(.tool)
+                            session.score.fingering.take(.tool)
                             close()
                         }
                         .accessibilityIdentifier("ml-reading-own-fingers")
@@ -157,7 +157,7 @@ struct PolkaSignsPanel: View {
          resize: @escaping (PolkaPanelHeight) -> Void) {
         self.session = session
         selection = session.score.selectionModel
-        reading = session.score.reading
+        reading = session.score.reading.model
         self.layout = layout
         self.close = close
         self.resize = resize
@@ -175,14 +175,14 @@ struct PolkaSignsPanel: View {
                 } else if let signs = reading.signs {
                     if signs.isEmpty { PolkaMissingLine(words: text["polkaPiece.signs.none"]) }
                     ForEach(Array(signs.enumerated()), id: \.offset) { index, sign in
-                        row(sign, chosen: reading.chosenSign == index) { session.score.chooseSign(index) }
+                        row(sign, chosen: reading.chosenSign == index) { session.score.reading.chooseSign(index) }
                     }
                 }
             }
             .accessibilityIdentifier("ml-signs-panel")
         }
-        .task(id: place.map { [$0.onset, $0.end] }) { await session.score.readSigns() }
-        .onDisappear { session.score.closeSigns() }
+        .task(id: place.map { [$0.onset, $0.end] }) { await session.score.reading.readSigns() }
+        .onDisappear { session.score.reading.closeSigns() }
     }
 
     private func row(_ sign: Understanding.Sign, chosen: Bool, action: @escaping () -> Void) -> some View {
@@ -202,13 +202,5 @@ struct PolkaSignsPanel: View {
         .polkaSelected(chosen)
         .accessibilityHint(text["polkaPiece.signs.row.hint"])
         .help(text["polkaPiece.signs.row.hint"])
-    }
-}
-
-extension PolkaPieceSession {
-    /// «Помощь в чтении» wired to the piece. Once, from `wire`: the reference notes' names and the signs follow the place.
-    func wireReadingHelp() {
-        score.selectionModel.$selection.map { $0.map { [$0.onset, $0.end] } }.removeDuplicates().dropFirst()
-            .sink { [weak self] _ in self?.score.readingFollowsPlace() }.store(in: &following)
     }
 }

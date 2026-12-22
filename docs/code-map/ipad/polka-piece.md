@@ -108,7 +108,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   while it is on, `items(metronomeOn:)`, and the quiet icon «Инструменты»; it alone observes the hiding and
   `Metronome.shared`), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its
   signs and fingers, «Свои цифры пальцев», «Как отличить»; `PolkaSignsPanel`, B-107; `PolkaReadingRow`, `PolkaAppMark`,
-  `PolkaMissingLine`; `wireReadingHelp`), `PolkaFingeringPanel.swift` (B-92, O-01 «Подсказка пальцев»: the musician's
+  `PolkaMissingLine`), `PolkaFingeringPanel.swift` (B-92, O-01 «Подсказка пальцев»: the musician's
   digits untouched, the ways, what the way costs, «Закрепить свой палец», «Как подобрано», «Убрать» and «Оставить как
   свои»; `PolkaFingersKeptNotice` among the notes' notices), `PolkaFingersRow.swift` (B-93: the pencil's tool
   «пальцы» as the row in the strip's place, `PolkaPieceFoot`; `PolkaFingerDigits`, 1–5 and «Убрать цифру», in the row

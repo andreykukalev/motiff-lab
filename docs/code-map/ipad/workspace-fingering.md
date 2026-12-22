@@ -13,22 +13,26 @@ and E-reading-* (the 1.10 card's E-fingering-1 to 20 went with the old interface
   with `key`, facts; `differ`, `unfingered`, `basis`, `handsNote`, `ownPhrases`), `FingerPick`, `HandSize` (kept on
   this iPad, `motiff.hand`, «средняя» by default; no settings row). `PieceCore.fingeringSuggest`, `.readingAnchors`;
   `PieceCore.Call.fingeringSet`, `.fingeringRemove`, `.understand`.
-- `ScoreFingering.swift`: `FingeringModel` (the controller's `fingering`), the one owner of: the `passage` asked for
+- `Platform/ReadingAnchorsAnswer.swift`: `ReadingAnchorsAnswer` (`reading.anchors`).
+- `FingeringModel.swift`: `FingeringModel`, the one owner of: the `passage` asked for
   (span, notes, `Keeping`, semitones), the `suggestion` (answer, way chosen, fingers `fixed` = pinned), what takes a
   notehead's tap (`taking`: `.tool`, `.pinning`), the note `picked` for a digit, `asking`, `kept`. Pure rules:
   `request`, `ask`/`answered` (an older call left), `choose` (a way; a digit: `DigitChoice.askAgain` while pinning,
   `.own(FingerChange)` with the tool), `shown` (the suggested digits drawn: the way's `key` points and pinned fingers,
   never where the musician's own show), `ownInPassage` (O-01's line), `differ`, `keep`, `close`, `take`, `pick`,
-  `showKept`/`closeKept`. The controller's part: `suggestFingering` (the chosen place), `chooseFingering`,
-  `keepFingering`, `undoKeptFingering` (`PenModel.undo(fingers:)`), `closeFingering`, `takeFingers`, `pickFinger`,
-  `chooseFinger`, `changeFingers` (`PenScore`: `fingering.remove`s then one `fingering.set`, the page told, the file
-  saved; nothing engraved), `sendFingeringNow` (after each render and each change: `own`, `suggested`, `differ`,
-  `notes`, `picked`), `fingeringKeeping`, `ownFingersShown` (none in another key).
-- `ScoreReading.swift`: `ReadingAnchorsAnswer`; `ReadingHelpModel` (the controller's `reading`): `anchorsOn`, the
-  `anchors` drawn, the `signs` of the place (`Understanding.Sign`, with `tick`) and `chosenSign`; nothing saved. The
-  controller's part: `showAnchors`, `sendReadingNow` (after each render, the switch and the place: `reading.anchors`
-  on the core's thread, then the page's `anchors`), `readingFollowsPlace`, `readSigns` (`understand`), `chooseSign`
-  (the page's `signFrame`), `closeSigns`.
+  `showKept`/`closeKept`.
+- `ScoreFingering.swift`: `ScoreFingering` (the controller's `fingering`, a type of its own that holds the `model` and
+  the score, weakly): `suggest` (the chosen place), `choose(way:)`, `keep`, `undoKept` (`PenModel.undo(fingers:)`),
+  `close`, `take`, `pick(note:)`, `choose(finger:)`, `sendNow` (after each render and each change: `own`, `suggested`,
+  `differ`, `notes`, `picked`), `keeping`, `ownShown` (none in another key). The musician's own fingers stay the
+  marks': `ScoreController.ownFingers` and `changeFingers` (`ScoreMarks.swift`, `PenScore`: `fingering.remove`s then
+  one `fingering.set`, the page told, the file saved; nothing engraved).
+- `ReadingHelpModel.swift`: `ReadingHelpModel`: `anchorsOn`, the `anchors` drawn, the `signs` of the place
+  (`Understanding.Sign`, with `tick`) and `chosenSign`; nothing saved.
+- `ScoreReading.swift`: `ScoreReading` (the controller's `reading`, a type of its own that holds the `model`):
+  `follow` (holds the score and follows its chosen place: the names read for the new one, no sign framed),
+  `showAnchors`, `sendNow` (after each render, the switch and the place: `reading.anchors` on the core's thread, then
+  the page's `anchors`), `readSigns` (`understand`), `chooseSign` (the page's `signFrame`), `closeSigns`.
 - Elsewhere: `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.setFingers`
   (`Ink/InkGeometry.swift`, `InkStep.fingers`: the Pen's Undo and Redo); `MarksModel.fingeringHidden` and
   `fingeringShown` (the page's layer "fingering": the musician's digits). `Engraver.engrave`, `OpenPiece` and

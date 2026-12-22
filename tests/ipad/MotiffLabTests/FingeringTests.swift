@@ -237,7 +237,7 @@ final class FingeringTests: XCTestCase {
         let answer = try elise()
         let value = try XCTUnwrap(answer.value)
         let score = ScoreController()
-        let model = score.fingering
+        let model = score.fingering.model
         XCTAssertTrue(model.answered(answer, to: model.ask(for: passage(value))))
         let page = RecordingScorePage()
         var sent: [[String: Any]] = []
@@ -248,7 +248,7 @@ final class FingeringTests: XCTestCase {
         score.shown = true
         model.take(.pinning)
         let point = try XCTUnwrap(value.strategies[0].fingers.first(where: \.key))
-        await score.sendFingeringNow()
+        await score.fingering.sendNow()
         let first = try XCTUnwrap(sent.last)
         XCTAssertEqual(first["notes"] as? Bool, true)
         XCTAssertEqual((first["own"] as? [[String: Any]])?.count, 0)
@@ -256,12 +256,12 @@ final class FingeringTests: XCTestCase {
         XCTAssertEqual(suggested.first?["id"] as? String, point.noteId)
         XCTAssertEqual(suggested.first?["text"] as? String, String(point.finger))
         XCTAssertTrue(first["picked"] is NSNull)
-        score.closeFingering()
-        await score.sendFingeringNow()
+        score.fingering.close()
+        await score.fingering.sendNow()
         let last = try XCTUnwrap(sent.last)
         XCTAssertEqual(last["notes"] as? Bool, false, "pinning went with the suggestion")
         XCTAssertEqual((last["suggested"] as? [[String: Any]])?.count, 0)
-        XCTAssertNil(score.fingering.passage)
+        XCTAssertNil(model.passage)
     }
 
     func testThePlayersFingeringIsReadFromTheMarks() {

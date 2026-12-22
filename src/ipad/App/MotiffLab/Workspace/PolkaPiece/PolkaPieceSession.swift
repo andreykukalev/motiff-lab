@@ -106,7 +106,6 @@ final class PolkaPieceSession: ObservableObject {
         wirePlaying()
         wireReading()
         wireTools()
-        wireReadingHelp()
     }
 
     // MARK: - The sound

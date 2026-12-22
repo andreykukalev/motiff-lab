@@ -164,32 +164,6 @@ internal static partial class Answer
         Ranking(json, [.. context.Motif.Facts, .. context.Structure.Facts, .. context.Character, .. context.Harmony.Facts, .. phrase], words);
     }
 
-    /// <summary>
-    /// "signs": [{"kind", "text", "where", "bar"? and "tick"? (the bar it is first drawn in and where that bar starts, for
-    /// the page to show it there; none for one every line starts with)}] in the order first drawn (v1.16, «Как читать эти
-    /// знаки»; 2.0 «Знаки в тактах», canvas B-107).
-    /// </summary>
-    public static void Signs(Utf8JsonWriter json, IReadOnlyList<DrawnSign> signs, MeterMap meter)
-    {
-        json.WriteStartArray("signs");
-        foreach (DrawnSign sign in signs)
-        {
-            json.WriteStartObject();
-            json.WriteString("kind", sign.Kind);
-            json.WriteString("text", sign.Text);
-            json.WriteString("where", sign.Where);
-            if (sign.Bar is { } bar)
-            {
-                json.WriteNumber("bar", bar);
-                json.WriteNumber("tick", meter.GetBar(bar).Span.Onset.Value);
-            }
-
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-    }
-
     private static void UnderstoodMotif(Utf8JsonWriter json, MotifAnalysis motif, Func<MotifFact, IReadOnlyList<TryChip>> chips, Words words)
     {
         json.WriteStartObject("motif");

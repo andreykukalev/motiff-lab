@@ -13,12 +13,13 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   edited by hand:
   - `PolkaTokens.swift`: `PolkaPalette` (each colour and pressed or on state, `state…`, as a `PolkaColorPair`, light and
     dark, references followed, `byName`), `PolkaColor` (the same as SwiftUI colours, built once), `PolkaPen` and
-    `PolkaMarker` (pairs: their dark page's values), `PolkaFill`, `PolkaFontFamily.faces`, `PolkaType`
-    (the 28 text styles, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as
+    `PolkaMarker` (pairs: their dark page's values), `PolkaFill`, `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as
     `exitSliderHandle`, each a dimension of its own, and all the parts of one without both, `slider` → `sliderTrack` …
     `sliderHeight`), `PolkaShadow`, `PolkaMotion` (seconds), `PolkaOpacity`, `PolkaBehavior` (a fraction, the
     sight-reading slider's threshold; a count, declared by name in the generator's `WHOLE_BEHAVIOURS`, as an `Int`, the speed's step; a duration in seconds, the hold's
     times).
+  - `PolkaTextTokens.swift`: `PolkaFontFamily.faces` and `PolkaType` (the text styles, `all`), apart so that no
+    generated file outgrows a file's size.
   - `PolkaMeasures.swift`: `PolkaMeasure`, what the kit's rules or the canvas give that is no token yet
     (`tools/polka/kit-measures.json`), a file of its own so neither outgrows the size a file may have.
   - `PolkaIconName.swift`: the 81 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,

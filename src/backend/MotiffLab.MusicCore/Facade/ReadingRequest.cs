@@ -1,15 +1,19 @@
+using System.Text.Json;
+
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
+using MotiffLab.MusicCore.Notation;
 using MotiffLab.MusicCore.Playback;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Facade;
 
 /// <summary>
-/// «Подписи опорных нот» (2.0 stage 3, brief 4.5.9; canvas B-22): reading.anchors, the reference notes of a place with
-/// the name the app writes by each (<see cref="ReadingAnchors"/>), read only. Its own class keeps its types out of
-/// <see cref="OpenPiece"/>'s coupling.
+/// «Помощь в чтении» as the facade answers it (2.0 stage 3; canvas B-22, B-107), read only: reading.anchors, the reference
+/// notes of a place with the name the app writes by each (<see cref="ReadingAnchors"/>, brief 4.5.9), and understand's
+/// "signs" with the bar each stands in (brief 4.5.7). Its own class keeps its types out of <see cref="OpenPiece"/>'s
+/// coupling and its answers out of <see cref="Answer"/>.
 /// </summary>
 internal static class ReadingRequest
 {
@@ -45,5 +49,31 @@ internal static class ReadingRequest
             json.WriteEndArray();
             json.WriteBoolean("handsInferred", anchors.Any(static anchor => StaffHands.IsInferred(anchor.Note)));
         });
+    }
+
+    /// <summary>
+    /// "signs": [{"kind", "text", "where", "bar"? and "tick"? (the bar it is first drawn in and where that bar starts, for
+    /// the page to show it there; none for one every line starts with)}] in the order first drawn (v1.16, «Как читать эти
+    /// знаки»; 2.0 «Знаки в тактах», canvas B-107).
+    /// </summary>
+    public static void Signs(Utf8JsonWriter json, IReadOnlyList<DrawnSign> signs, MeterMap meter)
+    {
+        json.WriteStartArray("signs");
+        foreach (DrawnSign sign in signs)
+        {
+            json.WriteStartObject();
+            json.WriteString("kind", sign.Kind);
+            json.WriteString("text", sign.Text);
+            json.WriteString("where", sign.Where);
+            if (sign.Bar is { } bar)
+            {
+                json.WriteNumber("bar", bar);
+                json.WriteNumber("tick", meter.GetBar(bar).Span.Onset.Value);
+            }
+
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
     }
 }
