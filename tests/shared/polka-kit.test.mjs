@@ -29,9 +29,9 @@ test("the generated files are what tools/polka/build.mjs makes of design/polka (
     assert.deepEqual(catalogue, Object.keys(files).filter((path) => path.startsWith(`${CATALOGUE}/`)).sort(), "a file in the catalogue the kit has not got");
 });
 
-test("every one of the kit's 80 icons is a vector image set under its namespace, without the drawing's metadata", () => {
+test("every one of the kit's 81 icons is a vector image set under its namespace, without the drawing's metadata", () => {
     const icons = readIcons();
-    assert.equal(Object.keys(icons).length, 80);
+    assert.equal(Object.keys(icons).length, 81);
     const namespace = JSON.parse(read(`${CATALOGUE}/${NAMESPACE}/Contents.json`));
     assert.equal(namespace.properties["provides-namespace"], true);
     for (const name of Object.keys(icons)) {

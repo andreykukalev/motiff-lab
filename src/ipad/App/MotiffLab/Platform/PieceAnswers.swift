@@ -556,3 +556,21 @@ extension KeyedDecodingContainer {
         return try decodeNil(forKey: key) ? nil : decode(type, forKey: key)
     }
 }
+
+/// `metronome.clicks` (piece 0): a bar of the metronome's click pattern for the metronome clicking on its own: the
+/// places to a beat, each place's level in order (0 silent, 1 a part of a beat, 2 a beat, 3 the bar's first beat) and
+/// which bars click in turn.
+struct ClickBarAnswer: Decodable, Sendable, Equatable {
+    let parts: Int
+    let levels: [Int]
+    let cycle: [Bool]
+}
+
+/// `playback.clicks`: the pattern over the bars the piece plays, for the engine clicking with the notes: each place's
+/// tick, its level and whether a full bar starts there, one for one in time order, and which bars click in turn.
+struct ClicksAnswer: Decodable, Sendable, Equatable {
+    let at: [Double]
+    let levels: [Int]
+    let starts: [Bool]
+    let cycle: [Bool]
+}

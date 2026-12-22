@@ -6,8 +6,9 @@ import SwiftUI
 /// the same in every state and stands in the middle whatever the sides hold (brief 6.8.4 item 13), and the screen's own
 /// on the right (`trailing`). Each view of `centre` is one group of the set, never broken. Where the three do not fit
 /// one row (portrait, a narrow window), the sides stand in a row over the centre, and the centre's groups go on to
-/// further rows (PolkaShelfLayout): nothing goes into «Ещё». `reserve` is the most the left group takes in any state,
-/// so the rows are the same whatever is chosen.
+/// further rows (PolkaShelfLayout): nothing goes into «Ещё». Where the centre would need a second row of its own, a
+/// group that has a lesser form takes it first (the speed as its number alone, canvas R-07). `reserve` is the most the
+/// left group takes in any state, so the rows are the same whatever is chosen.
 struct PolkaShelfRows<Leading: View, Centre: View, Trailing: View>: View {
     let reserve: CGFloat
     let leading: () -> Leading
@@ -40,8 +41,11 @@ struct PolkaShelfRows<Leading: View, Centre: View, Trailing: View>: View {
 /// Where the shelf's groups stand (PolkaShelfRows): the first view is the left group, the second the right one, the
 /// rest the centre's groups in order. One row of `size.shelf` while the centre fits in the middle between two sides of
 /// one width; else the sides in a row of their own (the right group under the left one where they do not fit side by
-/// side) and under them the centre's groups, as many to a row as fit, each row in the middle. The left group is given
-/// no more than the room beside the centre, so it gives way and the centre never moves.
+/// side) and under them the centre's groups, as many to a row as fit, each row in the middle; where they do not fit
+/// one row as they are and do at their least widths, they stand in that one row at their least (kit rules, «Ответы
+/// агенту реализации» of 22.12, canvas R-07: the recording's shelf in portrait and in half the screen is two rows, in
+/// half the screen the speed is its number alone; no target is made smaller). The left group is given no more than the
+/// room beside the centre, so it gives way and the centre never moves.
 struct PolkaShelfLayout: Layout {
     var reserve: CGFloat = 0
 
@@ -65,17 +69,20 @@ struct PolkaShelfLayout: Layout {
 
     private func plan(width: CGFloat?, subviews: Subviews) -> Plan {
         guard subviews.count >= 2 else { return Plan(size: .zero, frames: []) }
-        let least = subviews[0].sizeThatFits(ProposedViewSize(width: 0, height: nil)).width
+        let narrowest = ProposedViewSize(width: 0, height: nil)
+        let least = subviews[0].sizeThatFits(narrowest).width
+        let centre = subviews.dropFirst(2)
         return Self.plan(width: width ?? .infinity, reserve: max(reserve, least),
                          leading: subviews[0].sizeThatFits(.unspecified), trailing: subviews[1].sizeThatFits(.unspecified),
-                         centre: subviews.dropFirst(2).map { $0.sizeThatFits(.unspecified) })
+                         centre: centre.map { $0.sizeThatFits(.unspecified) }, narrow: centre.map { $0.sizeThatFits(narrowest) })
     }
 
     /// The plan for a shelf `width` wide: `reserve` is the least room the left group needs in any state, `leading` and
-    /// `trailing` the sides as they would be with all the room, `centre` the centre's groups.
+    /// `trailing` the sides as they would be with all the room, `centre` the centre's groups and `narrow` the same
+    /// groups at their least widths (nil: they have no lesser form).
     static func plan(width: CGFloat, reserve: CGFloat, leading: CGSize, trailing: CGSize, centre: [CGSize],
-                     gap: CGFloat = PolkaSpace.md) -> Plan {
-        let centreWidth = centre.reduce(0) { $0 + $1.width } + gap * CGFloat(max(centre.count - 1, 0))
+                     narrow: [CGSize]? = nil, gap: CGFloat = PolkaSpace.md) -> Plan {
+        let centreWidth = span(of: centre, gap: gap)
         let side = max(reserve, trailing.width)
         guard 2 * (side + gap) + centreWidth > width else {
             let full = width.isFinite ? width : 2 * (max(side, leading.width) + gap) + centreWidth
@@ -86,7 +93,14 @@ struct PolkaShelfLayout: Layout {
             frames += row(centre, in: full, top: 0, height: height, gap: gap)
             return Plan(size: CGSize(width: full, height: height), frames: frames)
         }
-        return folded(width: width, reserve: reserve, leading: leading, trailing: trailing, centre: centre, gap: gap)
+        // R-07: one row of the centre under the sides, with the speed as its number alone, before a row more.
+        let fitting = narrow.flatMap { centreWidth > width && span(of: $0, gap: gap) <= width ? $0 : nil }
+        return folded(width: width, reserve: reserve, leading: leading, trailing: trailing, centre: fitting ?? centre, gap: gap)
+    }
+
+    /// How wide `groups` are side by side.
+    private static func span(of groups: [CGSize], gap: CGFloat) -> CGFloat {
+        groups.reduce(0) { $0 + $1.width } + gap * CGFloat(max(groups.count - 1, 0))
     }
 
     /// The sides over the centre: the sides' row (two rows where they do not fit side by side), then the centre's rows.
@@ -123,8 +137,7 @@ struct PolkaShelfLayout: Layout {
 
     /// Groups side by side in the middle of `width`, each in the middle of the row's `height`.
     private static func row(_ groups: [CGSize], in width: CGFloat, top: CGFloat, height: CGFloat, gap: CGFloat) -> [CGRect] {
-        let used = groups.reduce(0) { $0 + $1.width } + gap * CGFloat(max(groups.count - 1, 0))
-        var x = max((width - used) / 2, 0)
+        var x = max((width - span(of: groups, gap: gap)) / 2, 0)
         return groups.map { group in
             defer { x += group.width + gap }
             return CGRect(x: x, y: top + (height - group.height) / 2, width: group.width, height: group.height)
@@ -238,8 +251,8 @@ struct PolkaPlayStyle: ButtonStyle {
 
 /// The first group of the shelf's centre (kit rules, «Лист на пюпитре»: «фраза назад», звук и остановка, «фраза
 /// вперёд»): an arrow, Play and an arrow, the same on the notes' shelf (the neighbouring own phrases) and the
-/// recording's (the saved segments). An arrow is always there: with nothing to go to it is `dimmed` and its press says
-/// so.
+/// recording's (the saved segments). An arrow is always there: with nothing to go to it is `dimmed`, and its name and
+/// its press say so.
 struct PolkaShelfTransport: View {
     struct Arrow {
         let title: String
@@ -247,6 +260,12 @@ struct PolkaShelfTransport: View {
         var dimmed = false
         var unavailable: String?
         let perform: () -> Void
+
+        /// Its name for VoiceOver and a pointer: dimmed, the name itself says why, «Предыдущая фраза. Своих фраз нет»
+        /// (kit rules, «Ответы агенту реализации» of 22.12; canvas B-01, B-02), on the notes and on a recording alike.
+        var name: String {
+            dimmed && !hint.isEmpty ? "\(title). \(hint)" : title
+        }
     }
 
     let previous: Arrow
@@ -266,7 +285,7 @@ struct PolkaShelfTransport: View {
     }
 
     private func arrow(_ icon: PolkaIconName, _ arrow: Arrow) -> some View {
-        PolkaShelfIconButton(icon: icon, title: arrow.title, hint: arrow.hint, dimmed: arrow.dimmed,
+        PolkaShelfIconButton(icon: icon, title: arrow.name, hint: arrow.dimmed ? "" : arrow.hint, dimmed: arrow.dimmed,
                              unavailable: arrow.unavailable, action: arrow.perform)
     }
 }

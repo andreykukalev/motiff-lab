@@ -6,7 +6,8 @@ import SwiftUI
 /// place starts the piece, E-leadbar-1); «Добавить такт N» with what the place becomes as its value (brief 4.3.13; it
 /// cannot act at the piece's end or at the longest place, E-addbar-1, E-addbar-2); which hand sounds, where the piece's
 /// notes hold the hands apart; «Назвать», only for a place that is the musician's own phrase or part (`name`, Andrei's
-/// answer 8 of 21.12), which asks its name in the kit's dialog; and «Снять место». The metronome's row comes with its stage.
+/// answer 8 of 21.12), which asks its name in the kit's dialog; the metronome, a switch and «›» to its panel (B-44; the
+/// stage 3 plan's question 1), which needs no place; and «Снять место».
 /// What is on here shows on the shelf as a chip while it is on (PolkaPieceShelf). In landscape it is a popover from the
 /// block, in portrait the kit's panel from the bottom (PolkaPieceScreen); while it is open the place's edges in the
 /// notes show their handles (`ScoreController.placeHandles`).
@@ -21,13 +22,17 @@ struct PolkaPlacePanel: View {
     let popover: Bool
     /// «Назвать»: asks the name of the own phrase or part the place is.
     var name: ((PhrasePlace) -> Void)?
+    /// Opens the metronome's panel (B-44) from its row.
+    let metronomePanel: () -> Void
+    @ObservedObject private var metronome = Metronome.shared
     @Environment(\.polkaPopoverWidth) private var room
 
-    init(session: PolkaPieceSession, popover: Bool, name: ((PhrasePlace) -> Void)? = nil) {
+    init(session: PolkaPieceSession, popover: Bool, name: ((PhrasePlace) -> Void)? = nil, metronomePanel: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         self.popover = popover
         self.name = name
+        self.metronomePanel = metronomePanel
     }
 
     private var text: UIText { session.text }
@@ -46,6 +51,8 @@ struct PolkaPlacePanel: View {
                 PolkaRule(colour: PolkaColor.hair)
                 handsRow
             }
+            PolkaRule(colour: PolkaColor.hair)
+            metronomeRow
             if let name, let own = selection.selection.flatMap({ selection.phrases?.place(selected: $0.onset..<$0.end) }) {
                 PolkaRule(colour: PolkaColor.hair)
                 button(.pencil, text["polkaPiece.name"], value: own.name.isEmpty ? nil : own.name) { name(own) }
@@ -73,10 +80,7 @@ struct PolkaPlacePanel: View {
                 if on != session.leadBar { session.toggleLeadBar() }
             }), name: title, hint: [does, note].compactMap { $0 }.joined(separator: ". "))
                 .fixedSize()
-                .overlay {
-                    Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth)
-                        .allowsHitTesting(false)
-                }
+                .polkaSwitchFrame()
                 .disabled(why != nil)
         }
     }
@@ -106,7 +110,7 @@ struct PolkaPlacePanel: View {
     }
 
     /// What the place becomes, for VoiceOver (Andrei's answer 5 of 17.12): «место станет тактами 5–9», from a pickup
-    /// «место станет: затакт – такт 9».
+    /// «место станет с затакта по такт 9» (PS-04).
     private func addedHint(_ first: Int, _ last: Int) -> String {
         first == 0 ? text.format("polkaPiece.addBar.hintFrom", session.bars(first, last))
             : text.format("polkaPiece.addBar.hint", String(first), String(last))
@@ -122,6 +126,28 @@ struct PolkaPlacePanel: View {
             ], selection: Binding(get: { session.hands }, set: { session.player.hands = $0 }))
             .fixedSize()
             .polkaUnavailable(session.soundWaits)
+        }
+    }
+
+    /// The metronome (brief 4.4.8; PS-04): its switch starts and stops it at once, with or without a place and while
+    /// the sound still loads (it clicks on its own); «›» opens its panel (B-44).
+    private var metronomeRow: some View {
+        let title = text["polkaPiece.metronome"]
+        return PolkaPlacePanelRow(icon: .metro, title: title) {
+            HStack(spacing: 0) {
+                PolkaSwitch(isOn: Binding(get: { metronome.running }, set: { on in
+                    if on != metronome.running { metronome.toggle() }
+                }), name: title, hint: nil)
+                    .fixedSize()
+                    .polkaSwitchFrame()
+                Button(action: metronomePanel) {
+                    PolkaIcon(.right, size: PolkaMeasure.iconSmall)
+                        .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+                }
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
+                .help(text["polkaPiece.metronome.open"])
+                .accessibilityLabel(text["polkaPiece.metronome.open"])
+            }
         }
     }
 

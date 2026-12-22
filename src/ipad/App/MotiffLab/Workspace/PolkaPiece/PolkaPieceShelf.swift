@@ -7,9 +7,9 @@ import SwiftUI
 /// On the left the place's block, only while a place is chosen, with the cross that takes it off; a touch of the block
 /// opens the place's panel (PolkaPlacePanel), a popover from the block in landscape and the screen's panel from the
 /// bottom in portrait (`placePanel`, the screen's). «Такт до места» and the hand that sounds live in that panel and show
-/// on the shelf only while they are on, as chips on the right that open it. While the sound loads (B-14) what needs it
-/// cannot act and says why; with no place Play plays the piece from the cursor. The metronome, the instruments and
-/// «Спросить» are later stages'.
+/// on the shelf only while they are on, as chips on the right that open it; after them the metronome's chip while it
+/// is on and «Инструменты» (PolkaPieceShelfTools). While the sound loads (B-14) what needs it cannot act and says why;
+/// with no place Play plays the piece from the cursor. «Спросить» is a later stage's.
 struct PolkaPieceShelf: View {
     /// The most the left group takes: the block at its least and its cross (PolkaShelfLayout).
     static let reserve = 2 * PolkaSize.reach + PolkaMeasure.shelfIconButtonWidth
@@ -20,6 +20,8 @@ struct PolkaPieceShelf: View {
     let landscape: Bool
     /// Whether the place's panel is open.
     @Binding var placePanel: Bool
+    /// The screen's open panel, for what opens «Инструменты» and the metronome's panel.
+    @Binding var panel: PolkaPieceScreen.Panel?
     /// Opens «Свой темп» from the speed's popover.
     let enterOwn: () -> Void
     /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
@@ -27,13 +29,14 @@ struct PolkaPieceShelf: View {
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
-    init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, enterOwn: @escaping () -> Void,
-         name: @escaping (PhrasePlace) -> Void) {
+    init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, panel: Binding<PolkaPieceScreen.Panel?>,
+         enterOwn: @escaping () -> Void, name: @escaping (PhrasePlace) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
         self.landscape = landscape
         _placePanel = placePanel
+        _panel = panel
         self.enterOwn = enterOwn
         self.name = name
     }
@@ -49,6 +52,7 @@ struct PolkaPieceShelf: View {
             tempoControl
         } trailing: {
             chips
+            PolkaPieceShelfTools(text: text, panel: $panel)
         }
         // «Снять место» is the way back to the clean sheet: the place's panel goes with the place.
         .onChange(of: selection.selection == nil) { _, none in
@@ -62,9 +66,10 @@ struct PolkaPieceShelf: View {
         HStack(spacing: 0) {
             if let chosen = selection.selection {
                 let bars = session.bars(chosen.firstBar, chosen.lastBar)
+                let short = barsText(chosen.firstBar, chosen.lastBar, text, short: true)
                 let own = selection.phrases?.place(selected: chosen.onset..<chosen.end)
-                PolkaPlaceBlock(place: own.map { PolkaPlaceBlock.Place.phrase(name: $0.title(text), bars: bars) }
-                                    ?? .bars(name: text.count("polkaPiece.barCount", chosen.lastBar - chosen.firstBar + 1), bars: bars),
+                PolkaPlaceBlock(place: own.map { PolkaPlaceBlock.Place.phrase(name: $0.title(text), bars: short) }
+                                    ?? .bars(name: text.count("polkaPiece.barCount", chosen.lastBar - chosen.firstBar + 1), bars: short),
                                 spoken: text.format("polkaPiece.place.spoken", own?.spoken(in: session.player.barBeats, text) ?? bars),
                                 clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                                 panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
@@ -74,7 +79,7 @@ struct PolkaPieceShelf: View {
         .frame(minHeight: PolkaSize.reach)
         .polkaPopover(isPresented: Binding(get: { placePanel && landscape }, set: { placePanel = $0 }), arrowEdge: .bottom,
                       modal: false) {
-            PolkaPlacePanel(session: session, popover: true, name: name)
+            PolkaPlacePanel(session: session, popover: true, name: name) { panel = .metronome }
         }
     }
 

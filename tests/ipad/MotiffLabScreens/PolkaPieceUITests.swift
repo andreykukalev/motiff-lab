@@ -65,8 +65,9 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор» once the sound has loaded", timeout: 30)
         XCTAssertFalse(walk.element("Такт до места").exists, "the place's switches live in its panel, not on the shelf")
         // The arrows are always on the shelf (Andrei's answer 2 of 21.12): with no own phrases a press says so.
-        try walk.need(walk.button("Предыдущая фраза"), "the arrow to the phrase before")
-        try walk.press(walk.button("Следующая фраза"), "the arrow to the next phrase, with no own phrases")
+        // Dimmed, the arrow's name says why (kit rules of 22.12, B-01).
+        try walk.need(walk.button("Предыдущая фраза. Своих фраз нет"), "the arrow to the phrase before")
+        try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
         try walk.need(walk.said("Своих фраз нет"), "the notice of the arrow")
         walk.shot(name)
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.45 : 0.6)
@@ -82,7 +83,7 @@ final class PolkaPieceUITests: XCTestCase {
         try strip(walk, name)
         try speed(walk, name)
         try ownTempo(walk, name)
-        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
+        try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
         try walk.need(walk.button("Лентой"), "«Листать: лентой»")
         try halfPageSwitch(walk)
         walk.shot(name + "-more")
@@ -318,7 +319,7 @@ final class PolkaPieceUITests: XCTestCase {
     /// «Что делает касание» from «Ещё» (brief 4.2.15, the owner's answer 10 of 7.22; B-70): the dialog over the piece
     /// with the touches that act now, each line one element, closed by «Закрыть».
     private func touchGuide(_ walk: Walk, _ name: String) throws {
-        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
+        try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
         try walk.press(walk.button("Что делает касание"), "«Что делает касание» in «Ещё»")
         let line = try walk.need(walk.said("Двойное касание такта"), "the double tap's line")
         XCTAssertTrue(line.label.contains("Выбран этот такт."), "a line is one element: its name and what it does")
@@ -366,7 +367,7 @@ final class PolkaPieceUITests: XCTestCase {
     }
 
     private func openDetails(_ walk: Walk) throws {
-        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
+        try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
         try walk.press(walk.button("Сведения о пьесе"), "«Сведения о пьесе» in «Ещё»")
         try walk.need(walk.element("Название"), "the piece's details over its screen")
     }
@@ -382,7 +383,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
         try walk.need(walk.element("Карта пьесы и фраз"), "the whole-piece strip")
         XCTAssertFalse(walk.element(id: "ml-place").exists, "a clean shelf with no place: no place block (PS-01)")
-        try walk.need(walk.button("Следующая фраза"), "the shelf's arrows, there in every state")
+        try walk.need(walk.button(beginning: "Следующая фраза"), "the shelf's arrows, there in every state")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
         // Andrei's answer 7 of 21.12: the key, metre and tempo left the top bar for «Сведения о пьесе» (`details`).
         XCTAssertFalse(walk.said("ля минор · 3/8").exists, "the top bar has the way back, the title and «Ещё» alone (PS-01, P-01)")

@@ -43,7 +43,7 @@ through the facade; the API references it.
   explanation's measures, `DiffMeasures` and `CopyMove`, with their sentences and `Length` in `VariationFacts.Explanation`; their opening sentences in `OperationTemplates`:
   `.Rhythm`, `.Melody`, `.Texture`, `.ByHand`), `Experiments` (`ExperimentCatalogue`, `TryChips`: the facts' chips, and `PlayNow`, the map's «Сыграть сразу», with
   `RunningOn` over a section not selected yet, read by `SelectionSession.PlayNow` for dna's "playNow").
-- `Notation`, `Playback`: the notes as written and heard (the roll's data `PianoRollData`, with `VoiceNames`: upper and lower
+- `Notation`, `Playback`: the notes as written and heard (`Playback/ClickPattern`: the metronome's one click-pattern rule, brief 4.4.8: what of the bar clicks, `ClickWhat`, each place's `ClickLevel`, bars of clicks and of silence, a bar of it, `Bar`, and its places over a piece's bars from the bars' origins, `Clicks`, the beat a dotted quarter where the meter counts in them; on the facade `Facade/ClickRequest` answers `metronome.clicks` for the metronome's own clock and `playback.clicks` for the engine's click with the notes, so the two never differ; the roll's data `PianoRollData`, with `VoiceNames`: upper and lower
   voice where the file says which, v1.5 #330); `Performance`: versions compared (`PerformanceComparison`:
   `NoteMatcher`, `DifferenceClassifier`, `BarComparison`) and kept (`SavedPerformance`, `PerformanceSource`); the player's
   corrections carried to a new reading of the same pages (`ReadingCarry`, «Как напечатано» step 2: the two readings matched

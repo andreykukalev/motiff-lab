@@ -6,13 +6,15 @@ import SwiftUI
 /// end is open, its length and ends as far as it has grown, «5,4 с», «0:41,6–0:47,0», R-06; then «13,4 с»,
 /// «0:12,4–0:25,8», with the cross that takes the segment off). The centre's set is the notes' with the segment's edges
 /// in it: the saved segment before, Play and the saved segment after (the arrows are dimmed with no saved segments and
-/// say so, Andrei's answer 4 of 21.12), «Отсюда» and «Досюда» as icons, «Досюда» lit while the end is open (R-06),
-/// «Повтор» (which waits for a segment with both ends) and the speed with the pitch kept (PolkaSpeedControl: − and + by
-/// 5 %, the number opens the presets and the slider; brief 4.13.10, 7.26). On the right «Отрезки», which opens «Отрезки
-/// записи» and is lit while it is open (B-148), «Звук записи» (B-147) and the bookmark, which puts one where the sound is
-/// (Andrei's answers 1 of 16 December and 5 of 21.12; kit rules, «Платформа и экран»: nothing goes into «Ещё»). What
-/// needs the sound cannot act and says why while the sound is being opened, is not on this iPad or could not be read;
-/// the bookmark also when the piece keeps nothing new (opened to read).
+/// say so, Andrei's answer 4 of 21.12), «Повтор» (which waits for a segment with both ends), «Отсюда» and «Досюда» as
+/// icons, «Досюда» lit while the end is open (R-06; the order is the kit's of 22.12 and R-01's), and the speed with the
+/// pitch kept (PolkaSpeedControl: − and + by 5 %, the number opens the presets and the slider; brief 4.13.10, 7.26). On
+/// the right, in the canvas's order of 22.12 (R-01…R-07), the bookmark, which puts one where the cursor is, «Отрезки»,
+/// which opens «Отрезки записи» and is lit while it is open (B-148), and «Звук записи» (B-147) (Andrei's answers 1 of
+/// 16 December and 5 of 21.12; kit rules, «Платформа и экран»: nothing goes into «Ещё»). In portrait and in half the
+/// screen the shelf is two rows, the speed its number alone where «− N +» would make a third (R-07, PolkaShelfLayout).
+/// What needs the sound cannot act and says why while the sound is being opened, is not on this iPad or could not be
+/// read; the bookmark also when the piece keeps nothing new (opened to read).
 struct PolkaRecordingShelf: View {
     @ObservedObject var session: PolkaRecordingSession
     @ObservedObject var tempo: TempoSetting
@@ -37,13 +39,13 @@ struct PolkaRecordingShelf: View {
             place
         } centre: {
             transport
-            edgeButtons
             repeatButton
+            edgeButtons
             tempoControl
         } trailing: {
+            markButton
             segmentsButton
             soundButton
-            markButton
         }
     }
 

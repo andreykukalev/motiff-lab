@@ -15,10 +15,12 @@ import SwiftUI
 /// they were, their panel open as it was (the screen's state).
 struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel: a popover from the shelf's block in landscape, the panel from the
-    /// bottom in portrait), or a Debug build's sample panel by its title (the speed is the shelf's popover,
-    /// PolkaSpeedControl).
+    /// bottom in portrait), «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel, B-44), or a
+    /// Debug build's sample panel by its title (the speed is the shelf's popover, PolkaSpeedControl).
     enum Panel: Equatable {
         case place
+        case tools
+        case metronome
         case sample(String)
     }
 
@@ -126,8 +128,10 @@ struct PolkaPieceScreen: View {
             PolkaPieceStrip(session: session)
         } shelf: { wide in
             PolkaPieceShelf(session: session, landscape: wide,
-                            placePanel: Binding(get: { panel == .place }, set: { panel = $0 ? .place : nil }),
-                            enterOwn: enterOwnTempo, name: askName)
+                            placePanel: Binding(get: { panel == .place }, set: { open in
+                                if open { panel = .place } else if panel == .place { panel = nil }
+                            }),
+                            panel: $panel, enterOwn: enterOwnTempo, name: askName)
         } over: {
             dialogView
         }
@@ -198,7 +202,16 @@ struct PolkaPieceScreen: View {
         case .place:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.place.panel"], icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaPlacePanel(session: session, popover: false, name: askName)
+                PolkaPlacePanel(session: session, popover: false, name: askName) { self.panel = .metronome }
+            }
+        case .tools:
+            PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) {
+                panel = .metronome
+            }
+        case .metronome:
+            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, text: text,
+                                close: { panel = nil }, resize: { panelHeight = $0 }) {
+                PolkaMetronomePanel(text: text)
             }
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,

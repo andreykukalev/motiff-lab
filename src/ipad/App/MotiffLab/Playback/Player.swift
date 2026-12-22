@@ -29,9 +29,9 @@ final class Player: ObservableObject {
         get { tempo.percent }
         set { tempo.percent = newValue }
     }
-    /// The engine's clicks on the piece's beats while it plays: on while the metronome (`Metronome.shared`) runs, which
-    /// keeps its own clicks silent then (#521 section 15).
-    @Published var metronome = false { didSet { send(.metronome(metronome)) } }
+    /// The engine's clicks while the piece plays, where the metronome's pattern has them over its bars: the metronome's
+    /// (`Metronome.shared`) to set while it runs, nil while it does not; its own clicks are silent then (#521 section 15).
+    var clicks: ClickTrack? { didSet { send(.metronome(clicks)) } }
 
     init() {
         ProbeCounts.shared.add("player")
@@ -72,7 +72,7 @@ final class Player: ObservableObject {
     /// The beat lines of the piece in ticks, from music-core's playback score: what a selection by beats snaps to (#349).
     private(set) var beatLines: [Double] = []
     /// The piece played, for hearing one hand alone.
-    private var piece: Int32?
+    private(set) var piece: Int32?
     /// The piece's project id, by which the metronome keeps its tempo on the device, and the first bar's time signature
     /// numerator.
     private(set) var pieceKey: String?

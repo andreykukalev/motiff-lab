@@ -156,6 +156,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `library.plan` | piece0 |  |
 | `library.relink` | piece0 |  |
 | `marks` | piece | Showing, OpenFirst |
+| `metronome.clicks` | piece0 |  |
 | `notation` | piece | Showing, OpenFirst |
 | `note.add` | piece |  |
 | `note.change` | piece |  |
@@ -178,6 +179,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `pieces.find` | piece |  |
 | `pieces.save` | piece |  |
 | `playback` | piece | Showing, OpenFirst |
+| `playback.clicks` | piece | Showing |
 | `playlists` | piece0 |  |
 | `playlists.add` | piece0 |  |
 | `playlists.create` | piece0 |  |
@@ -264,6 +266,8 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 - phrases.reattach is removed with the phrase anchors; it answers unknownCall. idea.keep, ideas and resume.* no longer answer "anchor".
 - understand answers "phrase" (the fact `phrase.close.N`, how it ends, when the selection is one of the musician's phrases; else empty) in place of "sentence". The facts `structure.phrases` and `melody.phrases` cite the musician's boundaries and are left out with none. dna's form, closes, ideas and motifs are read over the musician's phrases and are empty with none; The assistant is given nothing of the musician's phrases (0043, section 5; Andrei's answer 4 of 2026-12-22): assistant.digest and assistant.context answer the same with phrases set as without, with no "phrase" items and no form or close read over them.
 - project answers "projectFile" 25.
+
+Also within 18 (version 2.0, stage 3 «Инструменты и метроном»; brief 4.4.8 and 7.9, canvas B-44; `Playback/ClickPattern`, `ClickRequest`): the metronome's click pattern, two calls added, nothing saved. A request names the pattern: "what" ("beat", the default: every beat; "halves", "thirds", "quarters", the beat cut in parts; "first", only the bar's first beat; "between", only the «и» between the beats; anything else `badRequest`) and, for bars of silence, "clickBars" and "silentBars" (each 1 to 16, or neither sent; else `badRequest`). A place's level is a number: 0 silent, 1 a part of a beat, 2 a beat, 3 the bar's first beat. "cycle" says which bars click, in turn and round again (`[true]` with no silence); whoever sounds the clicks counts the bars from where the clicks start. metronome.clicks (`piece0`) takes "beats" (1 to 12, required) and answers a bar for the metronome clicking on its own: {"parts" (the places to a beat), "levels" (each place of the bar, evenly spaced), "cycle"}. playback.clicks (`piece`, `Showing`) answers the pattern over the bars the piece plays, for the engine clicking with the notes: {"at" (ticks, in order), "levels", "starts" (whether a full bar starts there; never in a pickup), "cycle"}; a bar is cut in the beat its meter counts, the dotted quarter in 6/8 and the other compound meters of eighths, and a pickup's places fall where its full bar's last ones do. playback's "beats" stay as they were (a selection snaps to them).
 
 ### 17
 

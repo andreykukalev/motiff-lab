@@ -93,6 +93,17 @@ struct PolkaSwitch: UIViewRepresentable {
     }
 }
 
+extension View {
+    /// The `control-border` frame round a switch in a panel's row (kit rules, «Лист на пюпитре»: «переключатели с
+    /// рамкой control-border»; canvas PS-04, B-44), so the switch reads as one while it is off on paper.
+    func polkaSwitchFrame() -> some View {
+        overlay {
+            Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
 /// A row's title in `label` and its caption in `caption` under it, `nodata` both when the row cannot act.
 struct PolkaTitleAndDetail: View {
     let title: String
