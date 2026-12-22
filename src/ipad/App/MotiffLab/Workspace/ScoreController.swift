@@ -432,7 +432,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             pickPhrase(number)
         case .sectionMark(let id):
             pickSection(id)
-        case let .finger(id, left, bottom, _):
+        case let .finger(id, _, _, _):
             // A notehead while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
             pickFinger(id)
         default:

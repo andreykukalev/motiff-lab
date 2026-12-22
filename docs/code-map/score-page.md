@@ -72,10 +72,17 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
-- `page-fingering.ts` (v1.10, ADR 0039): `fingering` (whether a notehead's tap names its note, for the pad; the digits
-  where the suggestion's ways differ, `fing-differ`); `fingerAt` (a digit, `fing-` and the note's id) and `fingerNoteAt`,
-  which `page-taps.ts` posts as `finger`, followed. The digits themselves are Verovio's (`g.fing`, `.suggested`). Test:
+- `page-head-marks.ts` (2.0 stage 3; ADR 0039's note of 22 Dec 2026): the marks at noteheads as a layer over the
+  pages, by named layer (`showHeadMarks`: "fingers", "anchors") and the ring round the note picked (`showHeadPick`);
+  `placeMarks` places them from `state.geometry` (no engraving, no read of the SVG) by `../head-marks.ts`
+  (`placeHeadMarks`, `nearestHead`), from `layout` and as notes close (`page-closed.ts`). Test: `head-marks`.
+- `page-fingering.ts`: `fingering` (the musician's `own` digits and the `suggested` ones, `differ`, whether a
+  notehead's tap names its note, the note `picked`); `fingerNoteAt` (the notehead within half a touch target), which
+  `page-taps.ts` posts as `finger`, followed. A guitar version's fingers are still Verovio's (`g.fing`). Test:
   `page-fingering`.
+- `page-reading.ts` (2.0 stage 3, B-22, B-107): `anchors` (the reference notes' names, a layer of the head marks) and
+  `signFrame` (a frame round the sign of a kind in a bar, found by `../sign-frames.ts`: the kind's Verovio class and
+  SMuFL glyph; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). Test: `sign-frames`.
 - `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch, the bars'
   label), drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
   (`engravedPages`, `card.pages`), again by `show` and `showCard`;

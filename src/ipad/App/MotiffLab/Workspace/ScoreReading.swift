@@ -1,19 +1,5 @@
 import SwiftUI
 
-/// `reading.anchors` (facade contract 18, 2.0 stage 3): the reference notes of a passage, each with its name as the
-/// staff writes it and why it is one ("first", "leap", "ledger"). Inferred: the app's choice of notes, never the notes'.
-struct ReadingAnchorsAnswer: Decodable, Equatable, Sendable {
-    struct Anchor: Decodable, Equatable, Sendable {
-        let noteId: String
-        let name: String
-        let hand: String
-        let reasons: [String]
-    }
-
-    let anchors: [Anchor]
-    let handsInferred: Bool
-}
-
 /// «Помощь в чтении» (2.0 stage 3; brief 4.5.7 and 4.5.8; canvas B-22, B-107): whether the reference notes' names show
 /// for the chosen place, and the signs of its bars with the one whose explanation is chosen. Which notes and which
 /// signs is music-core's (`reading.anchors`, `understand`); the page draws the names at the notes and a frame round the

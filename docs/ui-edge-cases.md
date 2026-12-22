@@ -2659,6 +2659,66 @@ Format: id · the case · what the app does · source · tests.
   shown for a piece without notes or before its card is read · Andrei's answer 7 of 21.12 ·
   `PolkaLibraryRulesTests.testTheDetailsSayTheKeyMetreAndTempoAsTheCardDoes`, `PolkaPieceUITests.details`
 
+## «Помощь в чтении» and the fingers, of 2.0 «Полка» (stage 3 PR 4 of 22 December)
+
+Brief 4.5.7–4.5.9, 4.10.22, 4.10.23, 7.1 rules 17–19; kit rules, «Отметки в нотах» and «Работа музыканта как опора»;
+canvas B-22, B-107, B-92, O-01, B-93. Built by the plan's recommendations for questions 10–13 while Andrei's answers
+are pending; each is listed in the pull request.
+
+- `E-reading-1` · «Помощь в чтении» with no place chosen · its switch and rows cannot act and say what to do («Сначала
+  выберите место…»); «Свои цифры пальцев» needs no place · rule 19's missing context · none (layout)
+- `E-reading-2` · The place changes while «Подписи опорных нот» is on · the names are read for the new place (an answer
+  for the old one is left) and drawn there; the place cleared, they go and the switch stays on for the next place ·
+  brief 4.5.8 · none (`ReadingHelpModel.answered`, by review)
+- `E-reading-3` · A reference note is closed («Спрятать ноты») or on a page not engraved now · no name is drawn for it:
+  a name would tell the note; it comes back when the note shows · brief 4.9.1 · none (`page-head-marks.ts`, by review)
+- `E-reading-4` · A sign whose explanation is chosen has no element of its own on the page (a grace note, a tablature)
+  or Verovio drew it elsewhere · nothing is framed; the row still says where it stands · brief 4.5.7 · node
+  `sign-frames`
+- `E-reading-5` · A sign every line starts with (a clef, the key signature in force) · framed on the line of the
+  place's start · B-107 · node `sign-frames`
+- `E-reading-6` · The signs' panel closes, or the place changes with it open · no frame stays in the notes; the list is
+  read again for the new place · `ScoreReading.swift` (by review)
+- `E-reading-7` · Sight-reading (B-27) with names, a suggestion or a frame on the page · only the musician's own digits
+  stay: what the app writes is hidden there · B-27 «only the pages and the musician's own marks» · none (score.css, by review)
+- `E-fingers-1` · The place has digits of the musician's own · the first card shows them in their hand with «Ваши цифры
+  не тронуты»; no suggested digit is drawn at those notes, and they are the suggestion's fixed conditions · brief
+  4.10.22, O-01 · `FingeringTests`, `FingeringFacadeTests`
+- `E-fingers-2` · The place has none of the musician's digits · no card and no word about digits · rule 19 (no
+  «unlock by doing») · `FingeringTests`
+- `E-fingers-3` · The musician has marked no phrases · «По фразам» is not among the ways; a grey line says «Своих фраз
+  нет», with «Поставить границу» under it once the pencil's boundary tool is on the screen · plan question 11 ·
+  `FingeringFacadeTests`
+- `E-fingers-4` · The suggested digits · printed, in the app's frame, only at the way's points (where a hand starts,
+  shifts, passes the thumb, crosses over, stretches) and at a pinned finger; broken frame where the ways differ ·
+  brief 4.10.22 · `FingeringFacadeTests`, `FingeringTests`, node `page-fingering`
+- `E-fingers-5` · A draft, notes only shown over the piece, or another key · the suggestion is shown; «Оставить как
+  свои» cannot act and says why; the tool's digits cannot be set there and say why; in another key the musician's own
+  digits are not drawn · ADR 0039 decision 9, plan decision 5 · `FingeringTests`
+- `E-fingers-6` · «Оставить как свои» where every digit shown is already the musician's · it cannot act and says so ·
+  `FingeringTests`
+- `E-fingers-7` · «Оставить как свои» · the digits shown become the musician's in one step; a notice over the notes
+  says «Цифры теперь ваши» with «Вернуть» for the notice's time, which is the Pen's Undo of that step while it is the
+  last · kit «Уведомление» · `PenModelTests`, `FingeringTests`
+- `E-fingers-8` · A tap beside a notehead while the tool or pinning is on · the notehead within half a touch target
+  (the nearest of several) is picked and ringed; farther, the tap is the music's (the cursor); a closed note and a
+  tablature's are never picked · kit «Зоны касания» (44 pt) · node `head-marks`, `page-fingering`
+- `E-fingers-9` · A digit before a note is picked · 1–5 and «Убрать цифру» cannot act and say «Сначала коснитесь
+  ноты»; «Убрать цифру» on a note without a digit says so · kit «Недоступное» · by review
+- `E-fingers-10` · The panel closes, the place changes, or the notes change with a suggestion shown · the suggested
+  digits go (the place changed with the panel open: asked again for the new place); pinning goes with the suggestion,
+  the tool stays · `FingeringTests`
+- `E-fingers-11` · A chord of more than five keys in a hand · its notes get no digit, and a grey line says so ·
+  ADR 0039 · `FingeringFacadeTests`
+- `E-fingers-12` · Digits of a chord, or a digit and a reference note's name on one note · stacked outward from the
+  staff in the order of the notes, the name beyond the digits; none lies on a note of its bar · kit «Отметки в
+  нотах» · node `head-marks`
+- `E-fingers-13` · «Мои пометки» hides the musician's marks, or «Показывать свои» is off · their digits are hidden,
+  not deleted; the tool still sets them · `MarksModelTests` (the layer), score.css by review
+- `E-fingers-14` · A turn of the iPad, «Вид страницы», «Ноты крупнее», a narrow window · the pages are laid out again
+  and every digit, name, ring and frame is placed again from the new geometry; the row of the tool folds onto two
+  lines · node `page-fingering` (placed from geometry), by review
+
 ## Hidden notes and takes of oneself, of 2.0 «Полка» («Лист на пюпитре», stage 3 PR 3 of 22 December)
 
 Brief 4.9.1–4.9.6, 6.8.8, 7.1 rules 17–19; kit rules, «Память (O-04)» and «Самозапись (O-03)»; canvas B-09, O-04,
