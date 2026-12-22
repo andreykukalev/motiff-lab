@@ -242,6 +242,14 @@
   --polka-measure-strip-wave-step: 3px;
   --polka-measure-strip-wave-bar: 1.4px;
   --polka-measure-strip-closes: 3000ms;
+  --polka-measure-icon-shelf-quiet: 24px;
+  --polka-measure-take-record-button: 60px;
+  --polka-measure-take-record-ring: 3px;
+  --polka-measure-take-record-dot: 26px;
+  --polka-measure-take-row: 62px;
+  --polka-measure-take-name-column: 112px;
+  --polka-measure-take-wave-width: 104px;
+  --polka-measure-take-wave-height: 34px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);

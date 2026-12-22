@@ -10,8 +10,13 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 `CycleControl`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`,
-`PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `Tempo`, `TempoControl`,
+`PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `TakeRecorder`, `Tempo`, `TempoControl`,
 `TempoRamp` (`.swift`).
+
+- `TakeRecorder.swift` (2.0 stage 3, brief 4.9.6): the microphone for a take of oneself, `start` (asks for the
+  microphone the first time, turns the audio session to recording, an `AVAudioRecorder` into a temporary m4a) and
+  `stop` (the file and its length; the session back to playback and `EngineKeeper.soundReturned`, as `Dictation`
+  does). No view, no words, nothing kept: `PolkaTakes` ([polka-piece](polka-piece.md)) keeps the file in `TakesStore`.
 
 - The recording picked up by ear (2.0 stage 2; brief 4.13.10, B-145 to B-147), no view and no words.
   `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `AVAudioUnitTimePitch` → mixer, the unit

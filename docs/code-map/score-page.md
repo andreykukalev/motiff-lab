@@ -81,6 +81,11 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`engravedPages`, `card.pages`), again by `show` and `showCard`;
   `isClosed`, which `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`drawRings`: none ringed) read. Tests:
   `closed-notes`, `page-closed`.
+- `page-differs.ts` (2.0 stage 3, brief 4.9.4): `differs` (the place's bars while its notes are open after a try,
+  each with whether the musician marked it «сыграл иначе», and the word a marked one shows), drawn by `drawDiffers`
+  from `layout` as a button under each bar's middle, below its ink, never over the notes; `tapOnDiffer`, which
+  `page-taps.ts` posts as `differBar`; none in focus and in concert mode. Swift's `ClosedNotes` owns the marks. Test:
+  `page-differs`.
 - `page-ink-hidden.ts`: `inkHidden` (v1.10: `data-ink-hidden` hides the pen's strokes, not deleted, while the notes shown
   are not the written ones, a guitar version or another key; Swift's `ScoreController.penRefusal`). Test: `page-ink-hidden`.
 - `page-guitar.ts`: `guitar` (the guitar view, v1.9 и-1, ADR 0038): `data-guitar` (`Web/score.css` hides the marks written

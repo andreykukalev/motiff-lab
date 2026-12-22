@@ -24,6 +24,7 @@ extension PolkaPieceSession {
     func disappeared(saved: @escaping @MainActor (URL) -> Void) {
         let now = resumeNow()
         Metronome.shared.stop()
+        takes.leave()
         player.shutdown()
         let id = piece.id
         let file = piece.file
@@ -35,16 +36,21 @@ extension PolkaPieceSession {
     }
 
     /// A recording of the piece covers the notes, or they show again (the screen, by what the piece's materials show):
-    /// covered, the notes' sound stops, one sound at a time, and the page gives the keyboard's keys up
+    /// covered, the notes' sound stops, one sound at a time, hidden notes show again (brief 4.9.1), a take stops, and
+    /// the page gives the keyboard's keys up
     /// (`ScoreController.covered`, written here alone); shown again, the page takes the keys back and nothing sounds
     /// by itself.
     func coverNotes(_ covered: Bool) {
-        if covered { stopSound() }
+        if covered {
+            stopSound()
+            hiding.end()
+            takes.leave()
+        }
         score.covered = covered
     }
 
     /// The notes' sound stops where it is; the place, the tempo and the repeat stay.
-    private func stopSound() {
+    func stopSound() {
         if player.state != .stopped { player.apply(.press) }
     }
 
@@ -52,6 +58,7 @@ extension PolkaPieceSession {
     /// setting «Only draw with Apple Pencil» may have changed.
     func scenePhaseChanged(_ phase: ScenePhase) {
         if phase == .active { score.applyInput() }
+        if phase == .background { takes.leave() }
         guard phase == .background, let file = piece.file else { return }
         let id = piece.id
         let now = resumeNow()

@@ -255,7 +255,8 @@ final class LibraryModel: ObservableObject {
 
     /// Deletes a piece's project file and takes its line off the shelf: the one way a piece is deleted. A file that could
     /// not be removed keeps its line, and the library says why (one already gone is taken off as deleted; E-library-5).
-    /// A piece no file here holds any more goes from every playlist (`playlists.forget`); its pieces stay on the others.
+    /// A piece no file here holds any more goes from every playlist (`playlists.forget`); its pieces stay on the others,
+    /// and its takes go from this iPad (`TakesStore.removeAll`).
     func delete(_ url: URL) async {
         do {
             try remove(url)
@@ -271,7 +272,11 @@ final class LibraryModel: ObservableObject {
         summaries[url] = nil
         forgetRecent([url.lastPathComponent])
         shelve()
-        guard let id, !summaries.values.contains(where: { $0.id == id }), playlistNames[id] != nil else { return }
+        guard let id, !summaries.values.contains(where: { $0.id == id }) else { return }
+        // The musician's takes of a piece no file here holds any more go with it (brief 4.9.6: kept on this iPad only).
+        let takes = TakesStore.standard
+        Task.detached(priority: .utility) { takes.removeAll(of: id) }
+        guard playlistNames[id] != nil else { return }
         let forgotten = await playlistsRecord.edit(.playlistsForget, ["pieces": [id]])
         _ = edited(forgotten)
     }

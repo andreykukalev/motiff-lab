@@ -1,0 +1,88 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// The musician's takes (2.0 stage 3, `Platform/TakesStore.swift`, `Workspace/PolkaPiece/PolkaTakes.swift`; brief 4.9.6;
+/// canvas O-03): kept on this iPad by piece and by the place's start, the newest first, deleted one at a time or with
+/// their piece; and how a take's row says when it was recorded.
+final class TakesStoreTests: XCTestCase {
+    private var root: URL!
+    private var store: TakesStore!
+
+    override func setUpWithError() throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("TakesStoreTests-\(UUID().uuidString)", isDirectory: true)
+        store = TakesStore(root: root)
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    /// A sound file as the recorder leaves one in the temporary folder.
+    private func recorded() throws -> URL {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("m4a")
+        try Data([1, 2, 3]).write(to: file)
+        return file
+    }
+
+    private func date(_ text: String) throws -> Date {
+        try XCTUnwrap(ISO8601DateFormatter().date(from: text))
+    }
+
+    func testATakeIsKeptWithItsSoundAtItsPlaceAndReadNewestFirst() throws {
+        let earlier = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 12_000, recorded: date("2026-12-19T22:10:00Z")))
+        let later = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 11_000, recorded: date("2026-12-22T00:41:00Z")))
+        let elsewhere = try XCTUnwrap(store.add(recorded(), to: "elise", place: 2400..<4800, milliseconds: 9000, recorded: date("2026-12-21T10:00:00Z")))
+        XCTAssertEqual(store.takes(of: "elise", at: 960).map(\.id), [later.id, earlier.id], "the newest first (O-03)")
+        XCTAssertEqual(store.takes(of: "elise", at: 2400), [elsewhere])
+        XCTAssertEqual(store.takes(of: "elise", at: 0), [], "another place has none")
+        XCTAssertEqual(store.takes(of: "other", at: 960), [], "another piece has none")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.sound(of: later, in: "elise").path), "the sound moved beside the list")
+        XCTAssertEqual(later.milliseconds, 11_000)
+    }
+
+    func testATakeShowsAtAnyPlaceThatStartsWhereItsOwnDid() throws {
+        let take = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 5000))
+        XCTAssertEqual(store.takes(of: "elise", at: 960), [take], "the place grown by a bar still has it")
+    }
+
+    func testDeletingATakeRemovesItsSoundAndLeavesTheOthers() throws {
+        let one = try XCTUnwrap(store.add(recorded(), to: "elise", place: 0..<960, milliseconds: 1000, recorded: date("2026-12-20T10:00:00Z")))
+        let two = try XCTUnwrap(store.add(recorded(), to: "elise", place: 0..<960, milliseconds: 2000, recorded: date("2026-12-21T10:00:00Z")))
+        store.remove(one, from: "elise")
+        XCTAssertEqual(store.takes(of: "elise"), [two])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.sound(of: one, in: "elise").path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.sound(of: two, in: "elise").path))
+    }
+
+    func testADeletedPiecesTakesAllGoAndOtherPiecesStay() throws {
+        _ = try XCTUnwrap(store.add(recorded(), to: "elise", place: 0..<960, milliseconds: 1000))
+        let kept = try XCTUnwrap(store.add(recorded(), to: "minuet", place: 0..<960, milliseconds: 1000))
+        store.removeAll(of: "elise")
+        XCTAssertEqual(store.takes(of: "elise"), [])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.folder(of: "elise").path))
+        XCTAssertEqual(store.takes(of: "minuet"), [kept])
+    }
+
+    func testASoundThatIsNotThereKeepsNoTake() {
+        let missing = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).m4a")
+        XCTAssertNil(store.add(missing, to: "elise", place: 0..<960, milliseconds: 1000))
+        XCTAssertEqual(store.takes(of: "elise"), [])
+    }
+
+    func testAPlaceIsKeptInWholeTicks() {
+        let place = ScoreSelection(onset: 959.6, end: 2400.2, firstBar: 2, lastBar: 3)
+        XCTAssertEqual(PolkaTakes.ticks(of: place), 960..<2400)
+    }
+
+    func testARowSaysTodayYesterdayOrTheDayWithTheTime() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        let now = try date("2026-12-22T09:00:00Z")
+        let russian = UIText(language: "ru")
+        XCTAssertEqual(PolkaTakes.when(try date("2026-12-22T00:41:00Z"), now: now, calendar: calendar, russian), "Сегодня, 00:41")
+        XCTAssertEqual(PolkaTakes.when(try date("2026-12-21T21:15:00Z"), now: now, calendar: calendar, russian), "Вчера, 21:15")
+        XCTAssertEqual(PolkaTakes.when(try date("2026-12-19T22:10:00Z"), now: now, calendar: calendar, russian), "19 дек., 22:10")
+        XCTAssertEqual(PolkaTakes.when(try date("2026-12-22T00:41:00Z"), now: now, calendar: calendar, UIText(language: "en")), "Today, 00:41")
+    }
+}

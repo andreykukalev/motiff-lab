@@ -95,6 +95,22 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   its footnote in an (i), «Добавить такт N» with what the place becomes, the hands, «Назвать» only when the caller
   gives it (`name`, for an own phrase or part: the phrases' stage), «Снять место»; `popoverReach`, how far its popover
   reaches, for the notices beside it),
+  `PolkaHiddenNotes.swift` (2.0 stage 3, brief 4.9.1–4.9.5, canvas B-09, O-04: «Спрятать ноты» over the kept
+  `ClosedNotes`, the one owner of what is hidden: `hide`, `setHands`, the hints `offered` of those `TryFirst` knows,
+  read from `understand` and kept taken per place by `TryFirstMemory`, `take`, `show` (the path memory's step
+  `tryFirst`), `hideAgain`, `toggleDiffers`; it ends with any other change of the place, sight-reading and a covered
+  screen, `end`, said by the top bar's `plate` for the kit's notice time and to VoiceOver; only the shelf's arrow
+  takes it along, `carries`, set by `chooseNeighbour`), `PolkaHiddenShelf.swift` (what stands on the shelf's right
+  while hidden, `items`: «Подсказки» with its popover `PolkaHiddenHints`, the brass «Показать ноты», after a try
+  «Спрятать снова»; `PolkaBrassButtonStyle`; VoiceOver's «сыграл иначе» on a bar, `PolkaDiffersBar`),
+  `PolkaPieceShelfTools.swift` (the shelf's right after the chips: the hidden notes' part and the quiet icon
+  «Инструменты»), `PolkaToolsPanel.swift` (B-06: the rows built so far, «Спрятать ноты» with the hidden hand under it
+  and «Записать себя»; the session's `panelPlace` and `placeName`, how a panel names the place, «Фраза 2» for an own
+  phrase; `wireTools`), `PolkaTakes.swift` (brief 4.9.6, O-03: the takes of the chosen place, by its start: the
+  record button over `TakeRecorder`, kept by `TakesStore` on this iPad only, heard with a `RecordingPlayer` a take,
+  `play`, `playNewAndPrevious`, `compare` (the take, then the place's notes), `remove`, `leave`; `when`, a row's
+  «Сегодня, 00:41»; one sound at a time with the notes' player) and `PolkaTakesPanel.swift` (its panel: the record
+  card, the rows with their waves, «Ещё о записи», the footnote),
   `PolkaPieceSpeed.swift` (the notes' `extra` of the shared `PolkaSpeedControl`: «Ввести свой», the ramp
   «Ускорять по кругу», the piece's tempo on one line in the note the meter counts, `pieceLine` with
   `TempoReading.countedText`, «Темп пьесы: ♩ = 72 · из нот», «𝅗𝅥» and halves in 2/2; it replaced the side panel «Скорость»), `PolkaOwnTempo.swift` («Свой темп»:
@@ -102,7 +118,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPiecePlaceLine.swift` (the bars and systems from the
   page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top).
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place's block),
-  `ml-place-panel`, `ml-strip` (the strip's track; its value begins with the stretch in view), `ml-panel`, `ml-page` (the pages in view,
+  `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-hide`, `ml-tools-show`, `ml-tools-hide-again`,
+  `ml-tools-hidden-hands` and `ml-tools-takes`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,
+  `ml-hidden-again`, `ml-notes-plate`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-strip` (the strip's track; its value begins with the stretch in view), `ml-panel`, `ml-page` (the pages in view,
   in the open strip only; the notes' value says them always), the sources' rows `ml-materials-notes`
   and `ml-materials-recording` (in «Ещё» here; in the picker `ml-materials` of the recording's top bar).
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/score.html`
@@ -133,5 +151,6 @@ the ramp `TempoSetting`'s. The place, the sound's position and the pages stay th
 None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume`, `turn` and `half-page` in
 `tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it. Speed: `SpeedUITests.swift`. Tests:
 `tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPieceJoinTests.swift` (the lead bar and the added bar), `PolkaShelfTests.swift` (the shelf's rows, the arrows' rule, the chips, the handles' rule, the bookmark's words), `PolkaStripWordsTests.swift` (the strip's words),
+`PolkaHiddenNotesTests.swift` (the plate, the own phrase's name, the hints offered, the shelf's items), `TakesStoreTests.swift` (the takes kept and how a row says when),
 `PolkaPieceCursorTests.swift` (the one cursor), `PolkaStripOpeningTests.swift` (when the strip is open), `PolkaPieceLeavingTests.swift` (the card of the piece left), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
 (`InputRules.Gestures.kit`), `tests/shared/selection-places.test.mjs` and `selection-place-layer.test.mjs` (the `touch` rule).

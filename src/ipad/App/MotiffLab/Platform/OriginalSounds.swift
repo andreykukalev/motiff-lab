@@ -9,9 +9,13 @@ import Foundation
 /// the switch («Исполнение»).
 enum OriginalSounds {
     /// This environment's own place: each environment has its own library.
-    static var root: URL {
+    static var root: URL { kept("OriginalSounds") }
+
+    /// This environment's folder of one kind of sound kept on this iPad only, in Application Support (not in Documents,
+    /// so the Files app does not show it): the originals' sounds here, the musician's takes (`TakesStore`).
+    static func kept(_ kind: String) -> URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("OriginalSounds", isDirectory: true)
+            .appendingPathComponent(kind, isDirectory: true)
             .appendingPathComponent(EnvironmentSetup.current().rawValue, isDirectory: true)
     }
 

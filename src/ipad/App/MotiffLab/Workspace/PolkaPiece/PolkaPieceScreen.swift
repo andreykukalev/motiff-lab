@@ -15,10 +15,12 @@ import SwiftUI
 /// they were, their panel open as it was (the screen's state).
 struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel: a popover from the shelf's block in landscape, the panel from the
-    /// bottom in portrait), or a Debug build's sample panel by its title (the speed is the shelf's popover,
-    /// PolkaSpeedControl).
+    /// bottom in portrait), «Инструменты» (PolkaToolsPanel, B-06), the takes' (PolkaTakesPanel, O-03), or a Debug
+    /// build's sample panel by its title (the speed is the shelf's popover, PolkaSpeedControl).
     enum Panel: Equatable {
         case place
+        case tools
+        case takes
         case sample(String)
     }
 
@@ -101,7 +103,7 @@ struct PolkaPieceScreen: View {
         let sight = pageViews.concert
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelHeight: panelHeight, line: placeLine,
                                hasStrip: true, turned: turned) { wide in
-            PolkaPieceHeader(session: session, landscape: wide, details: details, materials: materials,
+            PolkaPieceHeader(session: session, hiding: session.hiding, landscape: wide, details: details, materials: materials,
                              touches: openTouchGuide, back: back)
         } content: { layout, open in
             PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered)
@@ -124,8 +126,10 @@ struct PolkaPieceScreen: View {
             PolkaPieceStrip(session: session)
         } shelf: { wide in
             PolkaPieceShelf(session: session, landscape: wide,
-                            placePanel: Binding(get: { panel == .place }, set: { panel = $0 ? .place : nil }),
-                            enterOwn: enterOwnTempo)
+                            placePanel: Binding(get: { panel == .place }, set: { open in
+                                if open { panel = .place } else if panel == .place { panel = nil }
+                            }),
+                            panel: $panel, enterOwn: enterOwnTempo)
         } over: {
             dialogView
         }
@@ -140,6 +144,8 @@ struct PolkaPieceScreen: View {
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
         // shows no strip, closes it too, so it is thin when the screen is back.
         .onChange(of: panel != nil || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
+        // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.
+        .onChange(of: panel == .takes) { _, open in if !open { session.takes.leave() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
@@ -180,6 +186,13 @@ struct PolkaPieceScreen: View {
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
                 PolkaPlacePanel(session: session, popover: false)
             }
+        case .tools:
+            PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) {
+                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                panel = .takes
+            }
+        case .takes:
+            PolkaTakesPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {

@@ -1,0 +1,271 @@
+import Combine
+import SwiftUI
+
+/// «Записать себя» on the piece screen (2.0 stage 3; brief 4.9.6; kit rules, «Самозапись (O-03)»; canvas O-03, B-20):
+/// the musician's takes of the chosen place, each recorded with the iPad's microphone (`TakeRecorder`), kept on this
+/// iPad only (`TakesStore`) and heard again with the recording's own player (`RecordingPlayer`, a take played once).
+/// A take belongs to the place it was begun at and shows at every place that starts there; the new one and the one
+/// before it are heard one after the other; a take can be compared with the notes' sound (the take, then the place).
+/// One sound at a time: a take stops the notes' sound, the notes' Play stops a take. Nothing is rated, counted or
+/// compared by the app, and nothing here writes the piece's file.
+/// Not here: the views (PolkaTakesPanel.swift), the microphone, the files.
+@MainActor
+final class PolkaTakes: ObservableObject {
+    /// Why a take was not recorded, kept or heard, for the panel to word with the way on.
+    enum Problem: Equatable {
+        /// The microphone is not allowed: «Открыть Настройки».
+        case denied
+        /// The recording did not start, or nothing was recorded.
+        case failed
+        /// The take could not be kept on this iPad.
+        case notKept
+        /// A take's sound cannot be read.
+        case unreadable
+    }
+
+    /// The takes of the chosen place, the newest first.
+    @Published private(set) var takes: [Take] = []
+    /// When the take being recorded began; nil while none is.
+    @Published private(set) var recordingSince: Date?
+    /// The take that sounds now, by its id.
+    @Published private(set) var playing: String?
+    @Published private(set) var problem: Problem?
+    /// Each take's wave, by its id, as it is read.
+    @Published private(set) var waves: [String: RecordingWave] = [:]
+    /// Stops the notes' sound, and plays the chosen place from its start: the session's.
+    var stopNotes: () -> Void = {}
+    var playPlace: () -> Void = {}
+
+    private let store: TakesStore
+    private let recorder = TakeRecorder()
+    /// The piece's key in the store; nil for a view shown over the piece, which keeps no takes.
+    private(set) var piece: String?
+    /// The chosen place in whole ticks, and the place the take being recorded was begun at.
+    private var place: Range<Int>?
+    private var recordedPlace: Range<Int>?
+    private var starting = false
+    private var player: RecordingPlayer?
+    private var heard: AnyCancellable?
+    /// The takes still to sound after the one that does, and whether the place's notes sound after them.
+    private var queue: [Take] = []
+    private var thenNotes = false
+    private var following: Set<AnyCancellable> = []
+
+    init(store: TakesStore = .standard) {
+        self.store = store
+    }
+
+    /// What follows the place. Once, from the session's `wire`.
+    func wire(piece: OpenPiece, score: ScoreController) {
+        self.piece = TryFirstMemory.project(of: piece)
+        score.selectionModel.$selection.removeDuplicates()
+            .sink { [weak self] chosen in self?.placeChanged(to: chosen.map { Self.ticks(of: $0) }) }.store(in: &following)
+    }
+
+    /// A place's start and end in whole ticks, as a take keeps them.
+    nonisolated static func ticks(of place: ScoreSelection) -> Range<Int> {
+        let start = Int(place.onset.rounded())
+        return start..<max(start, Int(place.end.rounded()))
+    }
+
+    // MARK: - What the panel reads
+
+    var recording: Bool { recordingSince != nil }
+
+    /// The two takes «Новый и прежний подряд» plays, the newest first; nil with fewer than two.
+    var newAndPrevious: [Take]? {
+        takes.count > 1 ? Array(takes.prefix(2)) : nil
+    }
+
+    /// When a take was recorded, as its row names it: «Сегодня, 00:41», «Вчера, 21:15», «19 дек., 22:10».
+    nonisolated static func when(_ date: Date, now: Date = Date(), calendar: Calendar = .current, _ text: UIText) -> String {
+        let locale = Locale(identifier: text.language == "ru" ? "ru_RU" : "en_GB")
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.setLocalizedDateFormatFromTemplate("HHmm")
+        let time = formatter.string(from: date)
+        if calendar.isDate(date, inSameDayAs: now) { return text.format("polkaPiece.takes.today", time) }
+        if let dayBefore = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: dayBefore) {
+            return text.format("polkaPiece.takes.yesterday", time)
+        }
+        formatter.setLocalizedDateFormatFromTemplate("dMMM")
+        return text.format("polkaPiece.takes.when", formatter.string(from: date), time)
+    }
+
+    // MARK: - Recording
+
+    /// The record button: starts a take of the chosen place, or stops and keeps the one being recorded. The first time
+    /// the iPad asks for the microphone. Stops every sound of the app while it records.
+    func toggleRecording() {
+        if recording {
+            finish()
+        } else {
+            Task { await start() }
+        }
+    }
+
+    private func start() async {
+        guard !starting, piece != nil, let place else { return }
+        starting = true
+        defer { starting = false }
+        stopPlaying()
+        stopNotes()
+        problem = nil
+        if let refused = await recorder.start() {
+            problem = refused == .denied ? .denied : .failed
+            return
+        }
+        recordedPlace = place
+        recordingSince = Date()
+    }
+
+    /// Stops the take and keeps it at the place it was begun at. Writes the take's file and the piece's list of takes.
+    private func finish() {
+        let recorded = recorder.stop()
+        let began = recordingSince
+        recordingSince = nil
+        guard let recorded, let piece, let at = recordedPlace else {
+            if began != nil { problem = .failed }
+            return
+        }
+        let store = store
+        Task {
+            let kept = await Task.detached(priority: .userInitiated) {
+                store.add(recorded.file, to: piece, place: at, milliseconds: recorded.milliseconds, recorded: began ?? Date())
+            }.value
+            if kept == nil { problem = .notKept }
+            await read()
+        }
+    }
+
+    // MARK: - Listening
+
+    /// A take's Play: it sounds once from its start; pressed on the take that sounds, it stops.
+    func play(_ take: Take) {
+        if playing == take.id { return stopPlaying() }
+        sound([take], thenNotes: false)
+    }
+
+    /// «Новый и прежний подряд»: the newest take, then the one before it.
+    func playNewAndPrevious() {
+        guard let both = newAndPrevious else { return }
+        sound(both, thenNotes: false)
+    }
+
+    /// «Сравнить со звуком нот»: the take once, then the place's notes.
+    func compare(_ take: Take) {
+        sound([take], thenNotes: true)
+    }
+
+    /// Whatever take sounds stops, and nothing follows it.
+    func stopPlaying() {
+        queue = []
+        thenNotes = false
+        silence()
+        playing = nil
+    }
+
+    private func sound(_ takes: [Take], thenNotes: Bool) {
+        guard !recording else { return }
+        stopPlaying()
+        stopNotes()
+        problem = nil
+        queue = takes
+        self.thenNotes = thenNotes
+        soundNext()
+    }
+
+    /// The next take of the queue sounds once; after the last one, the place's notes when they were asked for.
+    private func soundNext() {
+        silence()
+        guard let piece, !queue.isEmpty else {
+            playing = nil
+            if thenNotes {
+                thenNotes = false
+                playPlace()
+            }
+            return
+        }
+        let take = queue.removeFirst()
+        let player = RecordingPlayer()
+        self.player = player
+        playing = take.id
+        let file = store.sound(of: take, in: piece)
+        Task {
+            await player.load(file)
+            guard self.player === player else { return }
+            guard player.ready else {
+                stopPlaying()
+                problem = .unreadable
+                return
+            }
+            heard = player.$state.drop(while: { $0 != .playing }).filter { $0 == .stopped }.first()
+                .receive(on: DispatchQueue.main).sink { [weak self] _ in self?.soundNext() }
+            player.playOnce(RecordingSegment(start: 0, end: player.length))
+        }
+    }
+
+    private func silence() {
+        heard = nil
+        player?.shutdown()
+        player = nil
+    }
+
+    // MARK: - Deleting, and what ends it
+
+    /// «Удалить»: the take's sound and its line go from this iPad. Deletes the take's file.
+    func remove(_ take: Take) {
+        guard let piece else { return }
+        if playing == take.id { stopPlaying() }
+        let store = store
+        Task {
+            await Task.detached(priority: .userInitiated) { store.remove(take, from: piece) }.value
+            await read()
+        }
+    }
+
+    /// The notes' sound began: a take that sounds stops (one sound at a time).
+    func notesPlay() {
+        if playing != nil { stopPlaying() }
+    }
+
+    /// The screen goes, the app leaves it or another view covers the notes: a take being recorded is kept as it is,
+    /// and nothing sounds on.
+    func leave() {
+        stopPlaying()
+        if recording { finish() }
+    }
+
+    func closeProblem() {
+        problem = nil
+    }
+
+    /// The place changed: its takes are read; a take that sounds stops, a take being recorded goes on, the earlier
+    /// place's.
+    private func placeChanged(to place: Range<Int>?) {
+        guard place != self.place else { return }
+        self.place = place
+        stopPlaying()
+        takes = []
+        Task { await read() }
+    }
+
+    /// The takes of the chosen place, read off the main thread, and the waves of those not read yet.
+    private func read() async {
+        guard let piece, let place else {
+            takes = []
+            return
+        }
+        let store = store
+        let found = await Task.detached(priority: .userInitiated) { store.takes(of: piece, at: place.lowerBound) }.value
+        guard place == self.place else { return }
+        takes = found
+        waves = waves.filter { wave in found.contains { $0.id == wave.key } }
+        for take in found where waves[take.id] == nil {
+            guard let wave = await RecordingWave.read(store.sound(of: take, in: piece)) else { continue }
+            waves[take.id] = wave
+        }
+    }
+}

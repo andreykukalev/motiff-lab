@@ -115,5 +115,88 @@ final class ClosedNotesTests: XCTestCase {
         XCTAssertEqual(ClosedNotes.Note.all(in: roll).map(\.onset), [0, 240, 480])
     }
 
+    // MARK: - «Фраза вперёд» and «сыграл иначе» (2.0 stage 3)
+
+    /// Bars 4–5, the next own phrase: the right hand's n9.
+    private let next = ScoreSelection(onset: 2880, end: 4800, firstBar: 4, lastBar: 5, noteIds: ["n9"])
+
+    func testMoveClosesTheNextPhraseAtOnceWithTheSameHandsAndNoSecondRead() async {
+        let (notes, told) = await closed(.right)
+        var reads = 0
+        let read = read
+        notes.read = {
+            reads += 1
+            return read
+        }
+        notes.show(.hand(right: false))
+        let before = told()
+        notes.move(to: next)
+        XCTAssertEqual(notes.span, 2880..<4800)
+        XCTAssertEqual(notes.hands, .right, "the same hands (brief 4.9.5)")
+        XCTAssertEqual(notes.hidden, ["n9"], "with its hand at once: the piece's notes were read as the first phrase closed")
+        XCTAssertEqual(notes.shown, [], "the hints drawn stay behind")
+        XCTAssertEqual(told(), before + 1, "told once")
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertEqual(reads, 0)
+    }
+
+    func testMoveFromNotesOpenAfterATryHidesTheNextPhrase() async {
+        let (notes, _) = await closed()
+        notes.open()
+        notes.move(to: next)
+        XCTAssertFalse(notes.opened)
+        XCTAssertEqual(notes.hidden, ["n9"])
+    }
+
+    func testMoveDoesNothingWhileNothingIsClosed() {
+        let notes = ClosedNotes()
+        notes.move(to: next)
+        XCTAssertNil(notes.span)
+    }
+
+    func testABarIsMarkedPlayedDifferentlyOnlyWhileTheNotesAreOpenAfterATry() async {
+        let (notes, told) = await closed()
+        notes.toggleDiffers(2, in: 2...3)
+        XCTAssertEqual(notes.differs, [], "hidden: nothing to compare with yet")
+        notes.open()
+        let before = told()
+        notes.toggleDiffers(2, in: 2...3)
+        notes.toggleDiffers(3, in: 2...3)
+        notes.toggleDiffers(7, in: 2...3)
+        XCTAssertEqual(notes.differs, [2, 3], "only the place's bars")
+        XCTAssertEqual(told(), before + 2)
+        notes.toggleDiffers(2, in: 2...3)
+        XCTAssertEqual(notes.differs, [3], "a second touch takes the mark off")
+    }
+
+    func testTheMarksGoWithTheNextTryAndWithTheEnd() async {
+        let (notes, _) = await closed()
+        notes.open()
+        notes.toggleDiffers(2, in: 2...3)
+        notes.close(selection, hands: .both)
+        XCTAssertEqual(notes.differs, [], "«Спрятать снова» (brief 6.8.8)")
+        notes.open()
+        notes.toggleDiffers(3, in: 2...3)
+        notes.end()
+        XCTAssertEqual(notes.differs, [])
+    }
+
+    func testThePageIsSentThePlacesBarsOnlyWhileTheNotesAreOpenAfterATry() async throws {
+        let (notes, _) = await closed()
+        let bars: [(bar: Int, tick: Double)] = [(2, 960), (3, 1920)]
+        let spoken: (Int, Bool) -> String = { bar, on in "\(bar) \(on)" }
+        XCTAssertEqual((notes.differsArgument(bars: bars, word: "иначе", spoken: spoken)["bars"] as? [[String: Any]])?.count, 0,
+                       "hidden: no marks")
+        notes.open()
+        notes.toggleDiffers(3, in: 2...3)
+        let argument = notes.differsArgument(bars: bars, word: "иначе", spoken: spoken)
+        let sent = try XCTUnwrap(argument["bars"] as? [[String: Any]])
+        XCTAssertEqual(sent.map { $0["bar"] as? Int }, [2, 3])
+        XCTAssertEqual(sent.map { $0["on"] as? Bool }, [false, true])
+        XCTAssertEqual(sent.map { $0["tick"] as? Double }, [960, 1920])
+        XCTAssertEqual(sent.map { $0["label"] as? String }, ["2 false", "3 true"])
+        XCTAssertEqual(argument["word"] as? String, "иначе")
+    }
+
     // MARK: - What opens them on the screen
 }
