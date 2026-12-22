@@ -530,11 +530,9 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>
-    /// What plays: the piece, the variation heard, the variation in place, another version, the guitar version (0038,
-    /// "of": "guitar", see <see cref="GuitarNotes"/>) or the piece's rhythm without pitch (2.0 stage 3, "of": "rhythm",
-    /// <see cref="RhythmSound"/>), with "hands" ("right" or "left", #328 within contract 12) only that
-    /// hand's notes, as the web app plays a hand alone; "semitones" (version 1.10) whatever plays in another key
-    /// (<see cref="InKey"/>). The answer says which hands the piece's notes carry and whether any was inferred ("hands").
+    /// What plays: the piece, the variation heard or in place, another version, the guitar version (0038, <see cref="GuitarNotes"/>)
+    /// or the rhythm without pitch (<see cref="RhythmSound"/>); "hands" ("right" or "left", #328) only that hand's notes;
+    /// "semitones" (1.10) in another key (<see cref="InKey"/>). The answer says which hands the notes carry, and if inferred.
     /// </summary>
     private string Playback(Request request)
     {
