@@ -48,9 +48,7 @@ enum PolkaPhraseCue: Equatable {
         let letters = Array(text["polkaPiece.part.letters"])
         func part(_ at: Int, _ bars: (first: BarBeat, last: BarBeat)) -> String {
             let letter = at < letters.count ? String(letters[at]) : String(at + 1)
-            let span = bars.first.bar == bars.last.bar ? String(bars.first.bar)
-                : text.format("polkaPiece.split.bars", String(bars.first.bar), String(bars.last.bar))
-            return text.format("polkaPiece.split.part", String(place.unit.number) + letter, span)
+            return text.format("polkaPiece.split.part", String(place.unit.number) + letter, barsText(bars.first.bar, bars.last.bar, text, short: true))
         }
         return text.format("polkaPiece.split.becomes", part(index, first), part(index + 1, second))
     }

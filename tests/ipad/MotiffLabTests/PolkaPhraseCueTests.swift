@@ -138,6 +138,23 @@ final class PolkaPhraseCueTests: XCTestCase {
         XCTAssertEqual(PolkaPhraseCue.splitWords(second, at: tick(bar: 8), beats: beats, text: russian), "станет 2б 7 и 2в 8")
         XCTAssertNil(PolkaPhraseCue.splitWords(first, at: 0, beats: beats, text: russian), "nothing before its start")
         XCTAssertNil(PolkaPhraseCue.splitWords(first, at: tick(bar: 3), beats: BarBeats(), text: russian))
+        // The bars are said the app's one way (`barsText`), short after the part's name; a pickup keeps its words.
+        XCTAssertEqual(barsText(20, 21, russian, short: true), "20–21")
+        XCTAssertEqual(barsText(0, 3, russian, short: true), "затакт – такт 3", "never «0–3»")
+    }
+
+    /// Sight-reading shows no boundaries, so the pencil is put away as it starts: no touch there sets or takes one.
+    func testSightReadingPutsThePencilAway() async throws {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let session = PolkaPieceSession(piece: piece)
+        session.score.scorePage = RecordingScorePage()
+        session.setPencil(true)
+        XCTAssertTrue(session.score.phraseTool)
+        session.startSightReading()
+        defer { session.endSightReading() }
+        XCTAssertFalse(session.score.phraseTool, "the boundary tool is off in sight-reading")
     }
 
     /// Brief 4.3.19: a phrase's boundary moved over parts takes their boundaries with it, and the notice says how many.

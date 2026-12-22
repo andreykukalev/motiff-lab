@@ -56,8 +56,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
 - `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, PS-01 and Andrei's answer 7 of
   21.12: the way back, the title and «Ещё»; the notes are the main source, so no source is named here; the pencil's
-  button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» over the title
-  with the phrase-boundary tool alone, Undo and «Готово», B-17, `PolkaPieceSession.setPencil`),
+  button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» in the title's room
+  (the top bar's `middle`; the word gives way first in a narrow window) with the phrase-boundary tool alone, Undo and
+  «Готово», B-17, `PolkaPieceSession.setPencil`; sight-reading puts the pencil away, `startSightReading`),
   `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the

@@ -96,7 +96,6 @@
   "polkaPiece.splitHere": "Split here",
   "polkaPiece.split.becomes": "becomes {0} and {1}",
   "polkaPiece.split.part": "{0} {1}",
-  "polkaPiece.split.bars": "{0}–{1}",
   "polkaPiece.split.done": "Phrase {0} split",
   "polkaPiece.name": "Name",
   "polkaPiece.name.phrase": "Name of phrase {0}",

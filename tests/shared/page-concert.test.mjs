@@ -15,3 +15,31 @@ test("the page is told concert mode on and off", async () => {
     assert.ok(!attributes.has("data-concert"));
     delete globalThis.document;
 });
+
+test("the pencil's boundary tool takes no tap in concert mode", async () => {
+    const attributes = new Set();
+    const posted = [];
+    globalThis.document = {
+        body: { toggleAttribute: (name, on) => (on ? attributes.add(name) : attributes.delete(name)), hasAttribute: (name) => attributes.has(name) },
+        querySelectorAll: () => [],
+        fonts: { status: "loaded" },
+    };
+    globalThis.window = { webkit: { messageHandlers: { score: { postMessage: (message) => posted.push(message) } } } };
+    try {
+        const { concert } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-concert.js");
+        const { phraseMarks, phraseToolOn, phraseToolTap } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-phrases.js");
+        phraseMarks({ phrases: [], tool: true });
+        assert.equal(phraseToolOn(), true);
+        assert.equal(phraseToolTap({}, null, undefined), true, "the tool on: the tap is its own");
+        concert({ on: true });
+        assert.equal(phraseToolOn(), false, "the boundaries are not shown, so the place layer is not held back for them");
+        assert.equal(phraseToolTap({}, null, undefined), false, "the tap is the page's: an edge tap still turns the page");
+        concert({ on: false });
+        assert.equal(phraseToolTap({}, null, undefined), true);
+        assert.deepEqual(posted, [], "no boundary was asked for");
+        phraseMarks({ phrases: [] });
+    } finally {
+        delete globalThis.document;
+        delete globalThis.window;
+    }
+});

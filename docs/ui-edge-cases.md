@@ -2630,3 +2630,7 @@ Format: id · the case · what the app does · source · tests.
   takes it away and the rest is unmarked again; VoiceOver has «Поставить границу фразы в конце пьесы» at that barline
   while the rest is unmarked · Andrei's answer of 22.12 (brief 4.3.11), as the tool's other stops ·
   `phrase-signs.test.mjs` (`stopIn`), `PolkaPhraseCueTests`
+- `E-phrase-sight-1` · «Игра с листа» starts while the pencil is on · the pencil is put away (sight-reading shows no
+  boundaries, so no touch there may set or take one); the page takes no tap or drag for the tool in concert mode
+  either; back from sight-reading the pencil stays away until it is taken again · review of #1072 (MUST 1), as
+  covering the notes with a recording does (`coverNotes`) · `PolkaPhraseCueTests`, `page-concert.test.mjs`

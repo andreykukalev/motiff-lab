@@ -98,7 +98,6 @@
   "polkaPiece.splitHere": "Разделить здесь",
   "polkaPiece.split.becomes": "станет {0} и {1}",
   "polkaPiece.split.part": "{0} {1}",
-  "polkaPiece.split.bars": "{0}–{1}",
   "polkaPiece.split.done": "Фраза {0} разделена",
   "polkaPiece.name": "Назвать",
   "polkaPiece.name.phrase": "Имя фразы {0}",
