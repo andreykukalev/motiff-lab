@@ -16,6 +16,8 @@ final class PolkaPieceSession: ObservableObject {
     let text = UIText.current
     /// The whole-piece strip, thin or open (PolkaStripModel): told here what closes it and what keeps it open.
     let strip = PolkaStripModel()
+    /// The piece's labels of приёмы, the walk along a label and a sign's menu (PolkaPieceLabels.swift).
+    let labels: PolkaPieceLabelsModel
     @Published private(set) var notice: PolkaSessionNotice?
     /// The piece's stretch in view, in ticks, and the piece's end, for the strip; nil before the pages are drawn.
     @Published private(set) var inView: Range<Double>?
@@ -58,9 +60,10 @@ final class PolkaPieceSession: ObservableObject {
     private var lastTap: TapMove?
     private var turning: OSSignpostIntervalState?
 
-    init(piece: OpenPiece) {
+    init(piece: OpenPiece, catalogue: LabelCatalogue? = nil) {
         ProbeCounts.shared.mark("screen")
         self.piece = piece
+        labels = PolkaPieceLabelsModel(catalogue: catalogue)
         score = ScoreController(mode: .select, gestures: .kit)
         player = Player()
         #if DEBUG
@@ -105,6 +108,7 @@ final class PolkaPieceSession: ObservableObject {
         wirePlaying()
         wireReading()
         wirePhrases()
+        wireLabels()
     }
 
     // MARK: - The sound
@@ -181,6 +185,7 @@ final class PolkaPieceSession: ObservableObject {
             tellNewPlace(place, cursor: Self.cursorBefore(place.onset..<place.end, standing: before, tap: lastTap, now: .now))
         }
         if change != .kept { lastTap = nil }
+        labelMenuFollows(pagesMoved: false)
         rememberPlace()
     }
 
@@ -315,6 +320,7 @@ final class PolkaPieceSession: ObservableObject {
             PolkaSpeed.end(PolkaSpeed.pageTurn, turning)
             self.turning = nil
         }
+        labelMenuFollows(pagesMoved: true)
         Task { [weak self] in await self?.readView() }
     }
 

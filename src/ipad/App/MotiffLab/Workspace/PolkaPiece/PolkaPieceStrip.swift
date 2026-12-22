@@ -13,6 +13,9 @@ import SwiftUI
 /// начала»). A touch or a drag on the open track scrolls the notes there, to a phrase's start inside a phrase, and
 /// lights the phrase under the finger, never the cursor or the place (E-strip-3). The line ends with the pages in
 /// view and «Фразы», which opens the phrases' panel (canvas C-07; PolkaPhrasesPanel). «Вся пьеса» comes with its stage.
+/// While a label is walked and the place is the walk's (kit «Метки приёмов», «Идти по метке»; canvas T-04;
+/// `PolkaPieceSession.labelWalk`), the line is the label by hand and the place's bars, «К списку» stands before it and
+/// the right slot offers «Следующее место с меткой» with where it is, in place of what the phrases offer; no «N из M».
 struct PolkaPieceStrip: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var player: Player
@@ -20,15 +23,21 @@ struct PolkaPieceStrip: View {
     @ObservedObject var score: ScoreController
     /// Why the strip is open: what it offers follows it (PolkaPhraseCue).
     @ObservedObject var opening: PolkaStripModel
+    /// The walk along a label and the place after it.
+    @ObservedObject var labels: PolkaPieceLabelsModel
     @ObservedObject private var pageViews = PageViewModel.shared
     /// «Фразы»: opens the panel of the musician's phrases.
     let phrases: () -> Void
+    /// The ways out of the piece a label's walk gives: its list, a place of another piece; nil with no library behind.
+    let links: PolkaLabelLinks?
     /// The phrase under the finger while it drags along the open track, by its number; nil while none is touched.
     @State private var touched: Int?
 
-    init(session: PolkaPieceSession, phrases: @escaping () -> Void) {
+    init(session: PolkaPieceSession, links: PolkaLabelLinks? = nil, phrases: @escaping () -> Void) {
         self.session = session
         self.phrases = phrases
+        self.links = links
+        labels = session.labels
         player = session.player
         selection = session.score.selectionModel
         score = session.score
@@ -40,10 +49,12 @@ struct PolkaPieceStrip: View {
     var body: some View {
         let shown = words
         let pages = self.pages
-        let offer = session.phraseCue
+        let walk = links == nil ? nil : session.labelWalk
+        let offer = walk == nil ? session.phraseCue : nil
         PolkaStrip(model: session.strip, name: text["polkaPiece.strip"], value: shown.spoken(pages: pages?.words ?? ""),
-                   hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"], line: line(shown.line, offer),
-                   pages: pages, cue: cue, actions: actions(offer),
+                   hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"],
+                   line: walk.map { PolkaStripLine(name: $0.label, place: shown.line.place) } ?? line(shown.line, offer),
+                   leading: walk.map(toList), pages: pages, cue: cue, actions: walk.map(walkActions) ?? actions(offer),
                    last: PolkaStripAction(title: text["polkaPiece.phrases"], symbol: .sign(.phrases), look: .quiet, perform: phrases), step: { later in session.turn(later ? 1 : -1) }) { open in
             GeometryReader { proxy in
                 Canvas { context, size in draw(in: &context, size: size, open: open) }
@@ -92,6 +103,23 @@ struct PolkaPieceStrip: View {
         case nil:
             return []
         }
+    }
+
+    /// «К списку» of a label's walk: the library's list of the label's places.
+    private func toList(_ walk: PolkaLabelWalk) -> PolkaStripAction {
+        PolkaStripAction(title: text["polkaPiece.label.toList"], spoken: text.format("polkaPiece.label.toList.spoken", walk.label),
+                         symbol: .icon(.left), look: .quiet) { links?.list(walk.label) }
+    }
+
+    /// «Следующее место с меткой» with where it is («такты 27–30», another piece's title before its bars); nothing
+    /// after the label's last place.
+    private func walkActions(_ walk: PolkaLabelWalk) -> [PolkaStripAction] {
+        guard let links, let next = labels.next else { return [] }
+        let bars = next.bars.map { barsText($0.lowerBound, $0.upperBound, text) }
+        let at = [next.otherPiece, bars].compactMap { $0 }.joined(separator: " · ")
+        return [PolkaStripAction(title: text["polkaPiece.label.next"], detail: at.isEmpty ? nil : at, symbol: .icon(.mtag)) {
+            session.walkOn(open: links.open)
+        }]
     }
 
     /// The words of the strip from the models as they stand: the place (`SelectionModel`), what sounds, the cursor and

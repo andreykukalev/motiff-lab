@@ -86,6 +86,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// A boundary edited on the page with the pencil's tool (ScorePhraseEdits.swift `editBoundary`): the edit made and
     /// the phrases before it, for the screen to tell.
     var boundaryEdited: (@MainActor (PhraseBoundaryEdit, PiecePhrases?) -> Void)?
+    /// The labelled places' signs the page draws, set by the piece's screen (`showLabelMarks`, ScoreLabelMarks.swift), and
+    /// a sign's tap: its place and where the sign is in the web view.
+    var labelMarks: [ScoreLabelMark] = []
+    var labelTapped: (@MainActor (Range<Double>, CGRect) -> Void)?
     /// The tuplet groups the page read, as blocks the selection's grid never splits (v0.6.4, PlaceSelection.swift): the roll takes them.
     var tupletsRead: (@MainActor ([[String: Double]]) -> Void)?
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
@@ -382,7 +386,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .bookmark, .noteMarker, .checkFlag, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .phraseBoundary, .phraseMoved, .finger:
+        case .bookmark, .noteMarker, .checkFlag, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .phraseBoundary, .phraseMoved, .finger:
             markTapped(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
@@ -418,34 +422,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         // No card shows at a mark any more (closed by its own cover, which the page never hears): the page stops following
         // it, else it would tell each frame of a scroll (r-1).
         if !moveCardAtMark(to: point) { Task { await scorePage.send(.markForgotten) } }
-    }
-
-    /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
-    /// draft's marker opens its card, a phrase's number or a part's letter selects it, the pencil's boundary tool edits a boundary
-    /// (ScorePhraseMarks.swift), a digit of the fingering opens the pad.
-    private func markTapped(_ event: PageEvent) {
-        switch event {
-        case .bookmark(let id):
-            marksModel.goToBookmark(id)
-        case .noteMarker(let id):
-            marksModel.openNote(id)
-        case .checkFlag(let bar):
-            checkModel.showCheckBar(bar)
-            checkPicked?(bar)
-        case .phraseMark(let number):
-            pickPhrase(number)
-        case let .partMark(phrase, part):
-            pickPart(part, of: phrase)
-        case let .phraseBoundary(at, remove):
-            editBoundary(remove ? .remove(at) : .set(at))
-        case let .phraseMoved(from, to):
-            editBoundary(.move(from: from, to: to))
-        case let .finger(id, left, bottom, _):
-            // A digit of the fingering or a notehead (v1.10): the 1–5 pad at it (ScoreFingering.swift).
-            pickFinger(id, at: CGPoint(x: left, y: bottom))
-        default:
-            pickMarker(event)
-        }
     }
 
     /// The piece open in music-core, as the assistant at the selection asks about it; nil while none is.

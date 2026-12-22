@@ -211,6 +211,11 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 .phrase-sign.comma { width: var(--polka-measure-phrase-comma-width); height: var(--polka-measure-phrase-comma-height); }
 .phrase-sign.comma svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .phrase-sign.part { width: var(--polka-measure-phrase-part-width); height: var(--polka-measure-phrase-part-height); background: var(--polka-color-pencil); border-radius: var(--polka-measure-phrase-part-width); }
+/* The sign of a place's labels of приёмы (kit «Полка», «Метки приёмов»; canvas T-01, T-02; page-labels.ts): the kit's tag
+   and the musician's words by hand, in pencil, no frame and no fill; its touch target is a button of its own. */
+.label-sign { position: absolute; z-index: 1; display: inline-flex; align-items: center; gap: var(--polka-measure-label-sign-gap); color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); font-size: var(--polka-measure-label-sign); white-space: nowrap; pointer-events: none; }
+.label-sign svg { flex: none; width: var(--polka-measure-label-sign-icon); height: var(--polka-measure-label-sign-icon); }
+button.label-mark { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 button.phrase-mark { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 /* «Разделить здесь»: where the part's boundary would stand, dashed; and a dragged boundary's new place with its words. */
 .phrase-split { position: absolute; z-index: 1; width: 0; border-left: var(--polka-measure-phrase-split-line) dashed var(--polka-color-pencil); pointer-events: none; }
@@ -230,5 +235,5 @@ body.hide-phrases :is(.phrase-sign, button.phrase-mark, button.phrase-boundary, 
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. */
-body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .phrase-sign, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption) { display: none; }
+body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption) { display: none; }
 body[data-concert] .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

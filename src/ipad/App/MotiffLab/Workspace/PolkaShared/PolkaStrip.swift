@@ -84,6 +84,8 @@ struct PolkaStrip<Track: View>: View {
     /// VoiceOver's action that closes the open strip.
     let close: String
     let line: PolkaStripLine
+    /// The action that stands before the line («К списку» while a label is walked, canvas T-04).
+    var leading: PolkaStripAction?
     var pages: PolkaStripPages?
     var cue: PolkaStripCue?
     var actions: [PolkaStripAction] = []
@@ -149,10 +151,11 @@ struct PolkaStrip<Track: View>: View {
 
     // MARK: - The line over the track
 
-    /// The line at the left, or the way back to the cursor in its place (canvas F-03); the pages and the actions at the
-    /// right, a touch target high.
+    /// The line at the left (after `leading`, where there is one), or the way back to the cursor in its place (canvas
+    /// F-03); the pages and the actions at the right, a touch target high.
     private var row: some View {
         HStack(spacing: PolkaSpace.md) {
+            if let leading { button(leading) }
             if let cue {
                 capsule(cue)
             } else {

@@ -5,9 +5,10 @@ import SwiftUI
 /// sound loaded and the musician back where they stopped as it opens; the resume point and the project file written as
 /// the app leaves the screen and as it goes. Music-core runs off the main thread (`MusicCore.run`).
 extension PolkaPieceSession {
-    /// The callbacks, the sound and the model, then back where the musician stopped. The screen's `.task`; once, though
+    /// The callbacks, the sound and the model, then back where the musician stopped, then, for a piece opened from a
+    /// label, the label's place (`walk`), as a new place over the one it was left at. The screen's `.task`; once, though
     /// SwiftUI runs it again when the screen comes back into view.
-    func appeared() async {
+    func appeared(at walk: PolkaLabelWalk? = nil) async {
         guard !wired else { return }
         wire()
         await player.load(piece: piece.id, key: piece.own?.id)
@@ -18,19 +19,21 @@ extension PolkaPieceSession {
         if score.selectionModel.phrases?.rememberedPlace != nil { strip.take(.pieceOpened) }
         remembersPlaces = true
         offerPencilHint()
+        await readLabels()
+        if let walk { await arrive(at: walk) }
     }
 
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
     /// deleted from its details while on the screen, `ProjectFiles.discard`), then `saved` is told the file. The library's
     /// cards are on the screen before the file is written, so it reads the piece's card again then (B1 of the 1.22 check).
     func disappeared(saved: @escaping @MainActor (URL) -> Void) {
-        let now = resumeNow()
+        let now = leavingNow()
         Metronome.shared.stop()
         player.shutdown()
         let id = piece.id
         let file = piece.file
         Task {
-            await keepResume(now)
+            if let now { await keepResume(now) }
             guard let file, (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
             saved(file)
         }
@@ -59,9 +62,9 @@ extension PolkaPieceSession {
         if phase == .active { score.applyInput() }
         guard phase == .background, let file = piece.file else { return }
         let id = piece.id
-        let now = resumeNow()
+        let now = leavingNow()
         BackgroundTime.run { [self] in
-            await keepResume(now)
+            if let now { await keepResume(now) }
             try? await ProjectFiles.save(piece: id, to: file)
         }
     }
@@ -80,6 +83,12 @@ extension PolkaPieceSession {
         // The place arrived has turned the repeat on (the model's T9); a place left playing once gets it off again.
         if player.selection != nil, player.cycle != place.loop { player.apply(.cycle) }
         tellResumed(place)
+    }
+
+    /// Where the musician is now, to keep as the place the piece was left at; nil while the place is one a label's
+    /// walk came to, which does not change where the piece was left (kit «Метки приёмов»; brief 4.11.11).
+    private func leavingNow() -> ResumePlace.Now? {
+        labelWalk == nil ? resumeNow() : nil
     }
 
     /// Where the musician is now, read before the player stops.

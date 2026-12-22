@@ -43,6 +43,8 @@ struct PolkaLibraryRoot: View {
     @StateObject private var adding = PolkaLibraryAdding()
     /// The pieces' key, meter, tempo and where they stopped, read as their lines show (kept while a piece is open).
     @StateObject private var facts = PolkaLibraryFacts(language: AppLanguage.current)
+    /// The labels of приёмы across the library, for the library's «Метки приёмов» and every piece's screen.
+    @StateObject private var labels: LabelCatalogue
     /// What comes from outside (a recording's file shared or opened with the app, a video's sound): its dialogs
     /// stand over whichever screen is on, and the piece it was added to opens on the recording.
     @ObservedObject private var intake = PolkaIntake.shared
@@ -52,6 +54,15 @@ struct PolkaLibraryRoot: View {
     @State private var pieceAsking: PieceAsking?
     /// What the library tells over the piece screen: its piece would not be deleted.
     @State private var pieceTold: PolkaSessionNotice?
+    /// The piece being opened from a label and how (at a place walked along, or two places side by side), handed to
+    /// its screen as it is made; nil once the piece is left, and for a piece opened any other way.
+    @State private var arriving: LabelArriving?
+
+    /// A piece opened from a label: its file and how it is opened.
+    private struct LabelArriving: Equatable {
+        let file: URL
+        let arrival: PolkaLabelArrival
+    }
 
     init() {
         #if DEBUG
@@ -67,6 +78,7 @@ struct PolkaLibraryRoot: View {
                                    pieceLeft: { PageViewModel.shared.pieceClosed() })
         _library = StateObject(wrappedValue: library)
         _browser = StateObject(wrappedValue: PolkaLibraryBrowser(library: library))
+        _labels = StateObject(wrappedValue: LabelCatalogue(library: library))
     }
 
     var body: some View {
@@ -80,9 +92,9 @@ struct PolkaLibraryRoot: View {
                         PolkaRecordingScreen(piece: piece, details: details(of: piece)) { library.piece = nil }
                             .id(piece.id)
                     } else {
-                        PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece),
+                        PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece), links: links(of: piece),
                                          landing: intake.landing.flatMap { $0.file == piece.file ? $0.original : nil },
-                                         landed: intake.landed, saved: { url in Task { await facts.want(url) } }) { library.piece = nil }
+                                         landed: intake.landed, saved: saved) { library.piece = nil }
                             .id(piece.id)
                             // Its card read as it opens, so «Сведения о пьесе» has its key, metre and tempo, a
                             // piece whose line the library never showed too.
@@ -91,7 +103,11 @@ struct PolkaLibraryRoot: View {
                     pieceDialogs(piece).environmentObject(facts)
                 }
             } else {
-                PolkaLibraryScreen(library: library, adding: adding, browser: browser, signedIn: account.player != nil,
+                PolkaLibraryScreen(library: library, adding: adding, browser: browser, labels: labels,
+                                   arrive: { arrival in
+                                       arriving = labels.file(of: arrival.walk.place.project).map { LabelArriving(file: $0, arrival: arrival) }
+                                   },
+                                   signedIn: account.player != nil,
                                    online: sync.online.count, getOnline: getOnline,
                                    delete: { sync.deleteHereAndOnline($0, account, library, syncOn: syncOn) })
                     .environmentObject(facts)
@@ -104,10 +120,16 @@ struct PolkaLibraryRoot: View {
         .onChange(of: library.piece?.file) { left, _ in
             pieceAsking = nil
             pieceTold = nil
+            // A piece opened from a label is that piece alone: left, or another opened in its place, it is no longer.
+            if arriving?.file != library.piece?.file { arriving = nil }
             // A recording that was to be shown on a piece no longer on the screen is not shown on the next.
             if let landing = intake.landing, landing.file != library.piece?.file { intake.landed() }
             guard left != nil else { return }
             Task { await library.reload(); await refreshOnline() }
+        }
+        // An opening from a label that did not bring its piece to the screen is over: the piece opens as any other next time.
+        .onChange(of: library.opening) { _, opening in
+            if !opening, arriving?.file != library.piece?.file { arriving = nil }
         }
         .onChange(of: account.player) { _, _ in Task { await refreshOnline() } }
         .onChange(of: phase) { _, now in if now == .active { Task { await refreshOnline() } } }
@@ -184,6 +206,46 @@ struct PolkaLibraryRoot: View {
             } else {
                 library.piece = nil
             }
+        }
+    }
+
+    // MARK: - The labels of the piece on the screen
+
+    /// A piece's file was written as its screen went: its card is read again, and a piece whose labels changed on the
+    /// screen counts in the catalogue as its file keeps it, once the library has read the file.
+    private func saved(_ file: URL) {
+        Task {
+            await facts.want(file)
+            guard labels.edited[file] != nil else { return }
+            await library.reload()
+            await labels.saved(file)
+        }
+    }
+
+    /// What the piece's screen has of the labels: the catalogue, how the piece was opened from a label, «Все места
+    /// «…»» and «К списку» (the library's list of the label, the piece left) and a place of another piece.
+    private func links(of piece: OpenPiece) -> PolkaLabelLinks {
+        PolkaLabelLinks(catalogue: labels, arrival: arriving.flatMap { $0.file == piece.file ? $0.arrival : nil },
+                        list: { label in
+                            browser.showLabels(label)
+                            library.piece = nil
+                        }, open: openPlace)
+    }
+
+    /// A place of another piece opened from the piece on the screen («Следующее место с меткой», a place beside
+    /// another): that piece opens in its place, at the label's place. A piece that does not open leaves this one on
+    /// the screen, which says so.
+    private func openPlace(_ arrival: PolkaLabelArrival) {
+        guard let file = labels.file(of: arrival.walk.place.project) else { return }
+        arriving = LabelArriving(file: file, arrival: arrival)
+        PolkaSpeed.beginOpening()
+        Task {
+            library.showProblem(nil)
+            await library.openProject(file)
+            guard library.piece?.file != file, let problem = library.failure else { return }
+            library.showProblem(nil)
+            let told = PolkaLibraryNotice(.notOpened(PolkaNotAdded.reason(problem, nil)), UIText.of(library.language))
+            pieceTold = PolkaSessionNotice(text: told.text, detail: told.detail)
         }
     }
 

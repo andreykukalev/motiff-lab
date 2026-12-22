@@ -93,7 +93,7 @@ interface PlaceDrag {
 }
 
 /** What is pressed for its own sake, never a place of the selection: a phrase's mark, a margin note, a bookmark, a version's label, a Check flag. */
-const OWN_TARGETS = ".phrase-mark, .marker, .bmb, .perf-marker, .check-flag";
+const OWN_TARGETS = ".phrase-mark, .label-mark, .marker, .bmb, .perf-marker, .check-flag";
 
 export class PlaceLayer {
     private drag: PlaceDrag | null = null;

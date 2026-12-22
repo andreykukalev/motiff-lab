@@ -19,6 +19,7 @@ import {
 } from "../phrase-signs.js";
 import { HOLD_SLOP } from "../../selection/selection-gesture.js";
 import { token } from "../../layout/tokens.js";
+import { placeLabels } from "./page-labels.js";
 import { documentPoint, post, state } from "./page-state.js";
 
 /**
@@ -95,16 +96,27 @@ export function phraseSplit({ tick }: Parameters<PageCommands["phraseSplit"]>[0]
 /**
  * Draws the signs again where the phrases are now, and once more when the fonts they are set in have loaded: a font
  * starts loading when a sign first uses it, and the signs' widths place them. That drawing waits for no fonts again.
+ * The labels' signs keep clear of these (page-labels.ts), so they are placed again after each drawing.
  */
 export function placePhrases(): void {
-    draw();
+    const drawBoth = (): void => {
+        draw();
+        placeLabels();
+    };
+    drawBoth();
     if (document.fonts.status === "loading" && !awaitingFonts) {
         awaitingFonts = true;
         void document.fonts.ready.then(() => {
-            draw();
+            drawBoth();
             awaitingFonts = false;
         });
     }
+}
+
+/** Where the phrases' numbers, names and letters lie now, in the document's pixels: what a label's sign moves past. */
+export function phraseSignBoxes(): Rect[] {
+    return [...document.querySelectorAll("body > .phrase-sign:is(.number, .name, .letter)")].map((element) => element.getBoundingClientRect())
+        .map((box) => ({ left: box.left + window.scrollX, top: box.top + window.scrollY, right: box.right + window.scrollX, bottom: box.bottom + window.scrollY }));
 }
 
 function sizes(): SignSizes {
@@ -133,7 +145,7 @@ function anchorIn(bar: ScoreBar, x: number): SignAnchor & { bar: ScoreBar } {
 }
 
 /** Where something starts at `tick`: at its bar's left barline, or at its note inside the bar; null off the pages. */
-function startAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & { bar: ScoreBar }) | null {
+export function startAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & { bar: ScoreBar }) | null {
     const bar = geometry.barAt(tick);
     return bar === undefined ? null : anchorIn(bar, tick <= bar.tick ? bar.left : noteLeft(geometry, bar, tick));
 }
@@ -156,7 +168,7 @@ function endAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & { bar: 
 }
 
 /** The boxes of what is printed on a bar's system, in the document's pixels, read once for each system drawn on. */
-function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
+export function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
     let boxes = seen.get(bar.system);
     if (boxes === undefined) {
         const system = document.querySelector(`#pages [id="${CSS.escape(bar.id)}"]`)?.closest("g.system");

@@ -127,9 +127,10 @@ extension PolkaPieceSession {
 
     /// The place is an own phrase or part: kept as the one to go on from next time («Продолжить с фразы N», brief
     /// 4.3.14), once the piece has opened (so the place the resume point brings back does not replace it before it
-    /// is offered). No step of the phrases' Undo. Changes the phrases' remembered place.
+    /// is offered), and not a place a label's walk came to (kit «Метки приёмов»: the walk does not change the phrase
+    /// to go on from). No step of the phrases' Undo. Changes the phrases' remembered place.
     func rememberPlace() {
-        guard remembersPlaces, let piece = score.piece, let place = phrasePlace,
+        guard remembersPlaces, labelWalk == nil, let piece = score.piece, let place = phrasePlace,
               score.selectionModel.phrases?.rememberedPlace != place else { return }
         Task { await score.selectionModel.rememberPhrase(in: piece.id, at: place.ticks.lowerBound) }
     }

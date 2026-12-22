@@ -267,6 +267,16 @@
   --polka-measure-phrase-row-buttons: 92px;
   --polka-measure-phrase-row-notes: 155px;
   --polka-measure-phrase-part-stripe: 3px;
+  --polka-measure-label-sign: 21px;
+  --polka-measure-label-sign-icon: 15px;
+  --polka-measure-label-sign-gap: 6px;
+  --polka-measure-label-sign-above: 58px;
+  --polka-measure-label-popover-width: 470px;
+  --polka-measure-label-chip-text: 20px;
+  --polka-measure-label-menu-width: 340px;
+  --polka-measure-label-menu-row: 52px;
+  --polka-measure-label-column-width: 250px;
+  --polka-measure-label-title: 30px;
   --polka-measure-strip-closes: 3000ms;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);

@@ -120,14 +120,23 @@ function tapOnChordName(target: Element | null): boolean {
 }
 
 /**
- * A tap on a mark over the bars names it to Swift: a Check flag, a version's label, a margin note, a bookmark, or a phrase's
- * number or a part's letter, which Swift selects.
+ * A tap on a mark over the bars names it to Swift: a Check flag, a version's label, a margin note, a bookmark, a phrase's
+ * number or a part's letter, which Swift selects, or the sign of a place's labels, whose menu Swift opens.
  */
 function tapOnMark(target: Element | null): boolean {
     const phrase = target?.closest<HTMLElement>(".phrase-mark");
     if (phrase) {
         const number = Number(phrase.dataset.phrase);
         post(phrase.dataset.part === undefined ? { phraseMark: number } : { partMark: { phrase: number, part: Number(phrase.dataset.part) } });
+        return true;
+    }
+    const label = target?.closest<HTMLElement>(".label-mark");
+    if (label) {
+        // Its menu opens beside the sign (Swift lays it there), so the sign's width goes with its place.
+        const box = label.getBoundingClientRect();
+        const place = windowPoint(box);
+        const right = place.left + box.width * (window.visualViewport?.scale ?? 1);
+        post({ labelMark: { onset: Number(label.dataset.onset), end: Number(label.dataset.end), ...place, right } });
         return true;
     }
     const flag = target?.closest<HTMLElement>(".check-flag");

@@ -14,7 +14,11 @@ import SwiftUI
 /// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the recording's screen away and the notes are where
 /// they were, their panel open as it was (the screen's state). «Фразы» (PolkaPhrasesPanel) opens from the open strip; two
 /// of its rows marked stand side by side over the notes' place (PolkaPieceCompare), with «К нотам» in the top bar the one
-/// way back; the pencil's first-open line (PolkaPencilHint, B-01) stands under the pencil once for a piece.
+/// way back; the pencil's first-open line (PolkaPencilHint, B-01) stands under the pencil once for a piece. The labels
+/// of приёмы (kit «Метки приёмов»; canvas T-01, T-02, T-04, T-05): «Метка приёма» is the shelf's popover and «Найти
+/// или написать свою метку» a dialog here; a sign's menu stands over the notes (PolkaPieceLabelMenu); a piece opened
+/// from a label arrives at its place (`links`), and two of a label's places stand side by side as two phrases do
+/// (PolkaPieceLabelCompare), «К списку» the way back.
 struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel: a popover from the shelf's block in landscape, the panel from the
     /// bottom in portrait), the phrases', or a Debug build's sample panel by its title (the speed is the shelf's popover,
@@ -27,17 +31,20 @@ struct PolkaPieceScreen: View {
     }
 
     /// The dialog over the whole screen: «Что делает касание», «Свой темп» for the piece's tempo as read, or the
-    /// name of an own phrase or part asked («Назвать»).
+    /// name of an own phrase or part asked («Назвать»), or «Найти или написать свою метку» for the chosen place.
     enum Dialog {
         case touches
         case ownTempo(TempoReading)
         case name(PhrasePlace)
+        case label
     }
 
     @StateObject private var session: PolkaPieceSession
     @StateObject private var materials: PolkaPieceMaterials
     @ObservedObject private var pageViews = PageViewModel.shared
     let details: PolkaPieceDetails?
+    /// The labels across the library and the ways out of the piece they give; nil with no library behind the screen.
+    let links: PolkaLabelLinks?
     /// A recording just added to the piece from outside (PolkaIntake), which the screen shows once the piece's
     /// materials are read with it; `landed` then says that it is shown.
     let landing: String?
@@ -58,18 +65,25 @@ struct PolkaPieceScreen: View {
     @State private var marked: [PhrasePlace]?
     /// The two phrases or parts shown side by side over the notes (PolkaPieceCompare); nil while the notes show.
     @State private var compared: [PhrasePlace]?
+    /// «Метка приёма» of the chosen place is open (the shelf's popover).
+    @State private var labelPicker = false
+    /// The two places of a label shown side by side over the notes (PolkaPieceLabelCompare); nil while the notes show.
+    @State private var pair: PolkaLabelPair?
     @State private var landscape: Bool?
     /// The piece's materials have been read once, as the notes landed.
     @State private var materialsRead = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
 
-    init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, landing: String? = nil,
-         landed: @escaping () -> Void = {}, saved: @escaping @MainActor (URL) -> Void, back: @escaping () -> Void) {
-        _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece))
+    init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, links: PolkaLabelLinks? = nil,
+         landing: String? = nil, landed: @escaping () -> Void = {}, saved: @escaping @MainActor (URL) -> Void,
+         back: @escaping () -> Void) {
+        _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece, catalogue: links?.catalogue))
         _materials = StateObject(wrappedValue: PolkaPieceMaterials(piece: piece))
         _panel = State(initialValue: panel.map(Panel.sample))
+        if case .pair(let pair)? = links?.arrival { _pair = State(initialValue: pair) }
         self.details = details
+        self.links = links
         self.landing = landing
         self.landed = landed
         self.saved = saved
@@ -113,24 +127,18 @@ struct PolkaPieceScreen: View {
                                hasStrip: true, turned: turned) { wide in
             if let compared {
                 PolkaPieceCompare.header(compared, piece: details?.title ?? session.piece.title, text: text) { self.compared = nil }
+            } else if let pair {
+                PolkaPieceLabelCompare.header(pair, text: text) { links?.list(pair.label) }
             } else {
                 PolkaPieceHeader(session: session, landscape: wide, details: details, materials: materials,
                                  touches: openTouchGuide, pencil: turnPencil, back: back)
             }
         } content: { layout, open in
-            PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered && compared == nil)
-                .accessibilityHidden(sight || compared != nil)
+            PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered && !comparing)
+                .accessibilityHidden(sight || comparing)
+                .overlay { overNotes(sight: sight, covered: covered) }
                 .overlay {
-                    if sight {
-                        PolkaSightReading(session: session)
-                    } else if let compared, !covered {
-                        PolkaPieceCompare(session: session, places: compared, dark: colorScheme == .dark)
-                    } else if !covered {
-                        PolkaPieceOverNotes(session: session)
-                    }
-                }
-                .overlay {
-                    if session.pencilHint, !sight, !covered, compared == nil {
+                    if session.pencilHint, !sight, !covered, !comparing {
                         PolkaPencilHint(text: text, close: session.closePencilHint)
                     }
                 }
@@ -146,15 +154,16 @@ struct PolkaPieceScreen: View {
         } panel: { layout in
             if let panel = framePanel { panelView(panel, layout: layout) }
         } strip: {
-            PolkaPieceStrip(session: session, phrases: openPhrases)
+            PolkaPieceStrip(session: session, links: links, phrases: openPhrases)
         } shelf: { wide in
             PolkaPieceShelf(session: session, landscape: wide,
                             placePanel: Binding(get: { panel == .place }, set: { panel = $0 ? .place : nil }),
-                            enterOwn: enterOwnTempo, name: askName)
+                            labelPicker: Binding(get: { labelPicker }, set: openLabelPicker),
+                            enterOwn: enterOwnTempo, name: askName, writeLabel: writeLabel)
         } over: {
             dialogView
         }
-        .task { await session.appeared() }
+        .task { await session.appeared(at: links?.arrival?.walk) }
         .onDisappear { session.disappeared(saved: saved) }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
@@ -164,13 +173,32 @@ struct PolkaPieceScreen: View {
         .onChange(of: panel == .place, initial: true) { _, open in session.score.placeHandles = open }
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
         // shows no strip, closes it too, so it is thin when the screen is back.
-        .onChange(of: panel != nil || compared != nil || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
+        .onChange(of: panel != nil || comparing || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
         // Marking two rows of «Фразы» ends with its panel.
         .onChange(of: panel) { _, open in if open != .phrases { marked = nil } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
             showPageView()
+        }
+    }
+
+    /// Two places stand side by side over the notes: two phrases, or two places of a label.
+    private var comparing: Bool { compared != nil || pair != nil }
+
+    /// What stands over the notes: sight-reading's cover, two places side by side, else the halves' names and the
+    /// menu of a labelled place's sign.
+    @ViewBuilder private func overNotes(sight: Bool, covered: Bool) -> some View {
+        if sight {
+            PolkaSightReading(session: session)
+        } else if let compared, !covered {
+            PolkaPieceCompare(session: session, places: compared, dark: colorScheme == .dark)
+        } else if let pair, let links, !covered {
+            PolkaPieceLabelCompare(session: session, pair: pair, catalogue: links.catalogue, dark: colorScheme == .dark,
+                                   choose: { choosePaired($0, of: pair, links) }, open: { openPaired($0, of: pair, links) })
+        } else if !covered {
+            PolkaPieceOverNotes(session: session)
+            PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { openLabelPicker(true) })
         }
     }
 
@@ -185,6 +213,10 @@ struct PolkaPieceScreen: View {
                             placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,
                             line: text["polkaPiece.name.line"], initial: place.name, mayBeEmpty: true,
                             save: { session.name(place, $0) }, close: { dialog = nil })
+        case .label:
+            if let catalogue = links?.catalogue {
+                PolkaPieceLabelWriting(session: session, catalogue: catalogue) { dialog = nil }
+            }
         case nil:
             EmptyView()
         }
@@ -195,6 +227,38 @@ struct PolkaPieceScreen: View {
     private func askName(_ place: PhrasePlace) {
         if panel == .place { panel = nil }
         dialog = .name(place)
+    }
+
+    /// «Метка» on the shelf, or «Ещё метка этому месту»: «Метка приёма» opens over the shelf, in place of the
+    /// place's panel there (one popover at a time), or closes.
+    private func openLabelPicker(_ open: Bool) {
+        if open, panel == .place { panel = nil }
+        labelPicker = open
+    }
+
+    /// «Найти или написать свою метку»: the dialog with the field, in place of the popover (E-speed-5).
+    private func writeLabel() {
+        labelPicker = false
+        dialog = .label
+    }
+
+    /// A place of the pair touched: in this piece it becomes the screen's place, as a place a label's walk comes to;
+    /// a place of another piece opens that piece with the same two side by side.
+    private func choosePaired(_ index: Int, of pair: PolkaLabelPair, _ links: PolkaLabelLinks) {
+        var chosen = pair
+        chosen.chosen = index
+        guard links.catalogue.file(of: pair.places[index].project) == session.piece.file else { return links.open(.pair(chosen)) }
+        self.pair = chosen
+        Task { await session.arrive(at: chosen.walk) }
+    }
+
+    /// «Открыть в пьесе» of a place of the pair: the notes show again at it, here or in its own piece.
+    private func openPaired(_ index: Int, of pair: PolkaLabelPair, _ links: PolkaLabelLinks) {
+        var chosen = pair
+        chosen.chosen = index
+        guard links.catalogue.file(of: pair.places[index].project) == session.piece.file else { return links.open(.walk(chosen.walk)) }
+        self.pair = nil
+        Task { await session.arrive(at: chosen.walk) }
     }
 
     /// «Фразы» in the open strip: its panel opens, in place of any other; the pencil's lens goes, which has the notes

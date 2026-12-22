@@ -22,18 +22,20 @@ struct PolkaPieceCompare: View {
         let text = session.text
         let beats = session.player.barBeats
         if let piece = session.score.piece {
-            PolkaPlacesCompare(piece: piece.id, places: places.map { Self.shown($0, beats: beats, text: text) },
+            let semitones = session.score.keyModel.shown
+            PolkaPlacesCompare(places: places.map { Self.shown($0, beats: beats, text: text, piece: piece.id, semitones: semitones) },
                                chosen: places.firstIndex { $0 == session.phrasePlace }, playing: session.playing,
-                               unavailable: session.soundWaits, semitones: session.score.keyModel.shown, dark: dark, text: text) { index in
-                session.listen(places[index])
-            }
+                               unavailable: session.soundWaits, dark: dark, text: text,
+                               listen: { session.listen(places[$0]) })
         }
     }
 
     /// A phrase or part as the shared view shows it: its number by hand, what it is, its ticks and bars, and its Play's name.
-    static func shown(_ place: PhrasePlace, beats: BarBeats, text: UIText) -> PolkaComparedPlace {
-        PolkaComparedPlace(number: place.number, title: place.title(text), ticks: place.ticks, bars: place.bars(in: beats),
-                           listen: text.format(place.part == nil ? "polkaPiece.compare.listen.phrase" : "polkaPiece.compare.listen.part", place.number))
+    /// `piece` is the piece its notes are engraved from, `semitones` the key the screen shows it in.
+    static func shown(_ place: PhrasePlace, beats: BarBeats, text: UIText, piece: Int32? = nil, semitones: Int = 0) -> PolkaComparedPlace {
+        PolkaComparedPlace(piece: piece, number: place.number, title: place.title(text), ticks: place.ticks, bars: place.bars(in: beats),
+                           listen: text.format(place.part == nil ? "polkaPiece.compare.listen.phrase" : "polkaPiece.compare.listen.part", place.number),
+                           semitones: semitones)
     }
 
     /// «Фразы 2 и 5 рядом», or «Места 2 и 3б рядом» where one is a part: the top bar's plate.
