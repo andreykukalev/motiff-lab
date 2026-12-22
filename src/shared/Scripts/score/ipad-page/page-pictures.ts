@@ -1,8 +1,8 @@
 // Engraved notes drawn as pictures by the iPad's score page, the one web view that is on the screen for as long as a
 // piece is open: a page for the Contents' Pages tab (page-navigation.ts `outline`) and the start of a place for a row of
 // a list (`excerptPicture`; PolkaExcerptImages). Verovio's SVG is drawn on a canvas as an image of its own, in the
-// page's ink. A second web view kept off the screen is not used for it: WebKit on the iPad answered nothing there
-// (#1076, iPad runs of 22 December).
+// page's ink. Whoever calls waits until the page offers the function (the score page's «ready»), never for the end of
+// the navigation: on the iPad that comes before a module has run (#1076 and #1077, iPad runs of 22 December).
 import type { PageCommands } from "../page-contract.js";
 
 /**
