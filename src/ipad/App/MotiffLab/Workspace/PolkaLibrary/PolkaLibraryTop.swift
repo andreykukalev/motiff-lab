@@ -128,13 +128,16 @@ enum PolkaLibraryFoundWords {
 /// The section's title in `display` and its count beside it.
 struct PolkaLibraryTitle: View {
     let title: String
-    let count: Int
+    /// How many it holds; nil for a section that shows no number («Метки приёмов»).
+    let count: Int?
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
             Text(title).polkaText(PolkaType.display).foregroundStyle(PolkaColor.ink).lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
-            Text(String(count)).polkaText(PolkaType.label).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
+            if let count {
+                Text(String(count)).polkaText(PolkaType.label).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -144,7 +147,7 @@ struct PolkaLibraryTitle: View {
 /// and «Добавить пьесу» at the end, over a `line` rule.
 struct PolkaLibraryPortraitBar: View {
     let title: String
-    let count: Int
+    let count: Int?
     let text: UIText
     let sections: () -> Void
     let add: () -> Void

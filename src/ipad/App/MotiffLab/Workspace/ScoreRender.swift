@@ -94,6 +94,7 @@ extension ScoreController {
             await marksModel.draw(marks)
             ProbeCounts.shared.mark("marks")
             await loadPhrases(piece)
+            await labelSigns.draw()
             await marksModel.drawBookmarks()
             await checkModel.load(in: piece.id)
             await marksModel.loadSettings(of: piece.id)

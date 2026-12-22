@@ -52,12 +52,12 @@ final class PolkaExcerptImagesTests: XCTestCase {
         throw URLError(.resourceUnavailable)
     }
 
-    private func key(bars: ClosedRange<Int> = 1...2, notes: Int = 0) -> PolkaExcerptImages.Key {
-        PolkaExcerptImages.Key(piece: 7, notes: notes, bars: bars, semitones: 0, dark: false)
+    private func key(bars: ClosedRange<Int> = 1...2, notes: Int = 0, dark: Bool = false) -> PolkaExcerptImages.Key {
+        PolkaExcerptImages.Key(piece: 7, notes: notes, bars: bars, semitones: 0, dark: dark)
     }
 
-    /// The alpha of the pixel at a point of `image`, from 0 to 255.
-    private func alpha(of image: UIImage, at point: CGPoint) throws -> UInt8 {
+    /// The alpha of the pixel at a point of `image`, from 0 to 255; with `byte` 0, its red (under its alpha).
+    private func alpha(of image: UIImage, at point: CGPoint, byte: Int = 3) throws -> UInt8 {
         let cgImage = try XCTUnwrap(image.cgImage)
         let context = try XCTUnwrap(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
                                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
@@ -65,7 +65,7 @@ final class PolkaExcerptImagesTests: XCTestCase {
         // Core Graphics counts from the bottom: the image is drawn so that `point` from its top left lands on the pixel.
         context.draw(cgImage, in: CGRect(x: -point.x * scale, y: -(CGFloat(cgImage.height) - point.y * scale - 1),
                                          width: CGFloat(cgImage.width), height: CGFloat(cgImage.height)))
-        return try XCTUnwrap(context.data).load(fromByteOffset: 3, as: UInt8.self)
+        return try XCTUnwrap(context.data).load(fromByteOffset: byte, as: UInt8.self)
     }
 
     func testAStartIsEngravedAndDrawnOnceAndKeptAsAPictureWithNothingUnderTheNotes() async throws {
@@ -97,6 +97,32 @@ final class PolkaExcerptImagesTests: XCTestCase {
         XCTAssertEqual(image.size.height, 20, accuracy: 1)
         XCTAssertGreaterThan(try alpha(of: image, at: CGPoint(x: 8, y: 10)), 200, "the notes' ink")
         XCTAssertEqual(try alpha(of: image, at: CGPoint(x: 32, y: 10)), 0, "nothing under the notes: the row shows through")
+    }
+
+    /// Where no score is on the screen (the library's list of a label's places) the pictures' own page draws, standing
+    /// in the screen, in the theme it was loaded in; a start asked before it has loaded waits for it.
+    func testThePicturesPageDrawsAStartInItsThemesInk() async throws {
+        let pictures = PolkaPicturesPage { PolkaExcerptImages(page: $0) { _ in half } }
+        let holder = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        pictures.view.frame = holder.bounds
+        holder.addSubview(pictures.view)
+        holder.isHidden = false
+        window = holder
+        let key = key(dark: true)
+        // Asked before the page is loaded: the call waits for the page to say it is ready.
+        Task { _ = await pictures.images.image(key) }
+        pictures.load(dark: true)
+        // The first web view of a run can take a while on a CI runner, as WebKit starts its processes.
+        var offered = "no page"
+        for _ in 0..<300 where pictures.images.kept(key) == nil {
+            offered = (try? await pictures.view.evaluateJavaScript("typeof window.motiff?.excerptPicture")) as? String ?? "no page"
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        let image = try XCTUnwrap(pictures.images.kept(key), "the pictures' page drew the excerpt (its excerptPicture: \(offered), ready: \(pictures.loaded))")
+        XCTAssertEqual(image.size.width, 40, accuracy: 1)
+        XCTAssertGreaterThan(try alpha(of: image, at: CGPoint(x: 8, y: 10)), 200, "the notes' ink")
+        XCTAssertGreaterThan(try alpha(of: image, at: CGPoint(x: 8, y: 10), byte: 0), 200, "the dark theme's ink is light")
+        XCTAssertEqual(try alpha(of: image, at: CGPoint(x: 32, y: 10)), 0, "nothing under the notes")
     }
 
     func testAPlacesStartIsItsFirstTwoBars() {

@@ -72,8 +72,21 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   for are the shared `PolkaDialog`, `PolkaDialogButtons` and `PolkaNameDialog` ([polka-shared](polka-shared.md)).
 - `PolkaLibraryAsking.swift`: `PolkaLibraryAsking` (what the screen asks) and its dialog, which acts on the answer.
   `PolkaLibraryChoosing.swift`: the choosing bar, «Поставить тег» and «Добавить в плейлист» for the pieces ticked.
-  `PolkaLibraryTagsDialog.swift`: «Все теги» (rename, merge, delete). `PolkaLibraryTagEdits.swift`:
+  `PolkaLibraryTagsDialog.swift`: «Все теги» (rename, merge, delete). It wraps
+  `PolkaLibraryNamesDialog`, the library's names of one kind renamed and deleted in one place (the labels' too). `PolkaLibraryTagEdits.swift`:
   `PolkaLibraryTagEdit`, the tags of several pieces put on, renamed or taken off, written by `PieceDetailsFile.save`.
+- «Метки приёмов» (2.0 PR 8; canvas T-03; brief 4.11.10, 4.11.11, 6.8.2 item 10): `PolkaLibrarySections` has «Места»
+  apart from the tags with «Метки приёмов», no number; `PolkaLibraryBrowser.Section.labels`, `label`, `labelOrder`,
+  `showLabels`. `PolkaLibraryLabels.swift`: the labels by hand with their places' count (a column; a row where
+  narrow), `shown`, and «Переименовать, удалить». `PolkaLibraryLabelPlaces.swift`: the label's places under their
+  pieces (`groups`), «По пьесам» / «По дате», «Идти по метке с первого места», «Выбрать два места рядом» (`ticking`,
+  «Показать рядом»); a row: the phrase's name in pencil, bars, when marked, «Черновик» only with a draft, the start
+  in notes (`PolkaExcerptStart`, a picture drawn and kept by the view's `PolkaPicturesPage`, which stands behind the list, over `LabelNotes`); a touch opens the piece at the place (`PolkaLabelArrival`, which
+  the root hands to the piece's screen: `PolkaLibraryRoot.arriving`, `links(of:)`, `openPlace`).
+  `PolkaLibraryLabelsDialog.swift`: `PolkaLibraryLabelAsking` and its dialogs (deleting asks; a rename onto another
+  label's name asks, the two become one), `PolkaLibraryLabelEdit.apply` / `undo` (`LabelFiles`, then the library read
+  again); told by `PolkaLibraryNotice` `.labelRenamed` / `.labelDeleted` with «Вернуть» (`undo`). Tests:
+  `PolkaLabelRulesTests.swift`.
 - The accessibility ids the walk and the speed tests find: `ml-library-sections` (the column), `ml-library-list`
   (the pieces' list).
 - The words: `polkaLibrary.*` in `Workspace/Words/Workspace.{en,ru}.json`.

@@ -14,7 +14,7 @@ import WebKit
 /// (ScoreSelecting, ScoreMarks, ScoreFocus, ScoreInput, ScorePageLayout, ScorePlayheads, ScoreVersions and the others the
 /// code map `workspace-controller.md` lists).
 @MainActor
-final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, SourcesScore, FocusScore, MarksScore, PhraseSignsScore {
+final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, SourcesScore, FocusScore, MarksScore, PhraseSignsScore, LabelSignsScore {
     enum Tool: Equatable {
         case pen(Ink)
         case highlighter
@@ -75,6 +75,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// The signs of the musician's own phrases on the sheet, the pencil's boundary tool and the phrases' edits there
     /// (PhraseSignsModel.swift, through `PhraseSignsScore`).
     let phraseSigns = PhraseSignsModel()
+    /// The signs of the labelled places on the sheet and a sign's tap (LabelSignsModel.swift, through `LabelSignsScore`).
+    let labelSigns = LabelSignsModel()
     /// The tuplet groups the page read, as blocks the selection's grid never splits (v0.6.4, PlaceSelection.swift): the roll takes them.
     var tupletsRead: (@MainActor ([[String: Double]]) -> Void)?
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
@@ -215,6 +217,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         focusModel.score = self
         marksModel.score = self
         phraseSigns.score = self
+        labelSigns.score = self
         closedNotes.read = { [weak self] in await self?.readClosedNotes() ?? [] }
         webView.configuration.userContentController.add(MessageRelay(self), name: "score")
         webView.isOpaque = false
@@ -372,7 +375,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .phraseBoundary, .phraseMoved, .finger:
+        case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .phraseBoundary, .phraseMoved, .finger:
             markTapped(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
@@ -411,8 +414,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
-    /// draft's marker opens its card, a sign of the musician's phrases selects or edits (`PhraseSignsModel.tapped`), a digit
-    /// of the fingering opens the pad.
+    /// draft's marker opens its card, a sign of the musician's phrases selects or edits (`PhraseSignsModel.tapped`), the
+    /// sign of a place's labels is told to its screen (`LabelSignsModel.tapped`), a digit of the fingering opens the pad.
     private func markTapped(_ event: PageEvent) {
         switch event {
         case .bookmark(let id):
@@ -428,7 +431,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             // A digit of the fingering or a notehead (v1.10): the 1–5 pad at it (ScoreFingering.swift).
             pickFinger(id, at: CGPoint(x: left, y: bottom))
         default:
-            if !phraseSigns.tapped(event) { pickMarker(event) }
+            if !phraseSigns.tapped(event), !labelSigns.tapped(event) { pickMarker(event) }
         }
     }
 

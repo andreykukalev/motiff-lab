@@ -7,7 +7,8 @@ import WebKit
 /// ручки и такты отдельные элементы») the notes are one element, «Ноты», its value the pages in view, whose actions do what the gestures do; the bars
 /// in view are elements of their own over their bars, each chosen or made the sound's start by its actions; the musician's
 /// phrases are buttons over the bar each starts in («Фраза 2, такты 5–8»), the chosen phrase's parts beside its own, which
-/// choose them as a tap on a number or a letter does; while the pencil's boundary tool is on, the boundaries stand in
+/// choose them as a tap on a number or a letter does; the labelled places are buttons beside them, with their menu's
+/// actions (PolkaPieceLabelElements); while the pencil's boundary tool is on, the boundaries stand in
 /// their place, each taken away by its action or moved a bar at a time, a bar's action sets one before it, and at the
 /// piece's last barline a button sets the one that closes the last phrase while the piece is unmarked there; the place's two
 /// edges stand over their handles, adjustable a bar at a time; the sound's cursor over its line is adjustable too. Under a recording
@@ -43,16 +44,19 @@ struct PolkaPieceNotes: View {
     let dark: Bool
     /// Whether VoiceOver has the notes' elements: not while another screen of the piece covers the notes.
     let spoken: Bool
+    /// «Все места «…»» of a labelled place's element: the library's list of the label's places; nil with no way there.
+    let allLabelPlaces: ((String) -> Void)?
     @State private var bars: [SpokenBar] = []
     @State private var voiceOver = UIAccessibility.isVoiceOverRunning
 
-    init(session: PolkaPieceSession, dark: Bool, spoken: Bool) {
+    init(session: PolkaPieceSession, dark: Bool, spoken: Bool, allLabelPlaces: ((String) -> Void)? = nil) {
         self.session = session
         selection = session.score.selectionModel
         score = session.score
         signs = session.score.phraseSigns
         self.dark = dark
         self.spoken = spoken
+        self.allLabelPlaces = allLabelPlaces
     }
 
     private var text: UIText { session.text }
@@ -90,6 +94,7 @@ struct PolkaPieceNotes: View {
                 if let rest = selection.phrases?.unmarked, let last = bar(holding: rest.upperBound - 1) { closing(at: rest.upperBound, of: last) }
             } else {
                 ForEach(spokenPhrases) { phrase in spoken(phrase) }
+                PolkaPieceLabelElements(session: session, labels: session.labels, bar: bar(holding:), all: allLabelPlaces)
             }
             if let place = selection.selection {
                 edge(text["polkaPiece.start"], bar: place.firstBar, start: true, at: handles.first)

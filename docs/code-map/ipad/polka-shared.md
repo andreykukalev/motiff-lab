@@ -60,10 +60,27 @@ screen that had it first; a part every app could use and that knows nothing of a
   screen already shows, called once it is ready; a web view of its own, called as its navigation ended, gave no picture on the iPad) and keeps the
   image; an older notes' version is forgotten, and a start the page did not draw is asked again. `PolkaExcerptStart` is the row's `Image`, cut at
   `phrase-row-notes`. Rule: a row never makes a web view or engraves.
+- `PolkaPicturesPage.swift`: the page that draws those pictures where no score is on the screen (the library's list of
+  a label's places): a small web view of `Web/pictures.html` (`pictures.js`: the score page's `excerptPicture` alone,
+  `?dark` for the dark theme), its `images`, and `PolkaPicturesPageView`, which stands in the screen showing nothing.
+  A call waits for the page to say «ready» (message handler `pictures`), never for WebKit's end of the navigation.
 - `PolkaPlacesCompare.swift`: two places side by side (F-07, B-21; later T-05): `PolkaComparedPlace` (plain values, so
   any screen can fill it), `PlacesCompareAnswer.read` (`places.compare`), `other`, `alone` and `framed` (which bars of
   each place differ, pure), `PolkaPlacesCompare` (each place's hand number, name, bars, Play of `compare-play`, notes
   with the differing bars framed and named under them; the card of music-core's count, no reading of why).
+  2.0 PR 8, T-05: a place carries its own `piece` (nil while it opens), `detail`, `open` and `semitones`; with
+  `choose` given the places are a label's (`labelled`): each under its piece's title with «Открыть в пьесе», its notes
+  in a card a touch chooses, the chosen one lit and «звучит», no Play of their own and no fact.
+- `PolkaLabels.swift` (2.0 PR 8, «Метки приёмов»): the rules the screens share, pure: `PolkaLabelWords` (`nameLimit`
+  40, `limited`, `sign`: two names by a dot then «+N», `day`: «14 дек.»), `PolkaLabelWalk` (the label, the order, the
+  place stood at; `holds`), `PolkaLabelPair` (T-05's two places and the chosen one), `PolkaLabelArrival` (how a piece
+  is opened from a label), `PolkaLabelLinks` (what the root gives a piece's screen: the catalogue, the arrival, the
+  list of a label, a place of another piece).
+- `PolkaLabelPicker.swift` (T-01): `PolkaLabelChip` (a name by hand; on the place, checked), `PolkaLabelPicker` (the
+  popover «Метка приёма»: the place's labels, then the names last used, `offered`, at most `recentShown`; the field
+  opens the dialog), `PolkaLabelWriting` (the dialog with the field: what music-core's search finds first, then
+  «Создать «…»»; Return puts or creates). `PolkaStrip` takes `leading`, the action before its line («К списку»);
+  `PolkaSessionNotice.undoesLabel`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way back as an icon with its name for VoiceOver and a
   pointer, the title, which alone is cut when long (whole for VoiceOver and a pointer), between it and the controls, with
   `badge` for the recording's «Запись»; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the

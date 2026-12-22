@@ -1,8 +1,8 @@
 import Combine
 import SwiftUI
 
-/// What the library of «Полка» shows now (brief 4.1.2–4.1.6, 6.8.2; canvas B-12, B-58–B-60, B-143, P-05): the section
-/// chosen in its column («Недавние», or the pieces, all or narrowed to a tag or a playlist), the list made for the
+/// What the library of «Полка» shows now (brief 4.1.2–4.1.6, 6.8.2; canvas B-12, B-58–B-60, B-143, P-05, T-03): the section
+/// chosen in its column («Недавние», the pieces, all or narrowed to a tag or a playlist, or «Метки приёмов»), the list made for the
 /// library's query, and the groups folded. The query itself (search, filters, order) is the library's model's
 /// (`LibraryModel.query`), the one owner; this only writes it as a section is chosen. The list is made off the main
 /// thread for each change of the query or the pieces, the one before cancelled, and timed per key
@@ -14,6 +14,8 @@ import SwiftUI
 final class PolkaLibraryBrowser: ObservableObject {
     enum Section: Equatable {
         case recent, pieces
+        /// «Метки приёмов» of «Места»: the labels and the places of the one chosen (PolkaLibraryLabels).
+        case labels
     }
 
     /// The cards whole («Подробно», L2-01) or one row of 64 each («Кратко», L2-06).
@@ -26,6 +28,9 @@ final class PolkaLibraryBrowser: ObservableObject {
 
     /// The section chosen; «Недавние» at first, which shows the pieces instead while none has been opened.
     @Published var section = Section.recent
+    /// The label chosen in «Метки приёмов» and the order its places are listed in; nil shows the first label.
+    @Published var label: String?
+    @Published var labelOrder = LabelOrder.pieces
     @Published private(set) var list = PolkaLibraryList.empty
     /// The groups folded by the musician (brief 6.8.2, item 5), by their ids; every group shows unfolded at first.
     @Published var folded: Set<String> = []
@@ -90,6 +95,16 @@ final class PolkaLibraryBrowser: ObservableObject {
         chosen = nil
     }
 
+    /// Whether «Метки приёмов» shows.
+    var labelsShown: Bool { section == .labels }
+
+    /// «Метки приёмов», with `label` chosen in it where one is given («Все места «…»», «К списку»).
+    func showLabels(_ label: String? = nil) {
+        section = .labels
+        chosen = nil
+        if let label { self.label = label }
+    }
+
     /// «Все пьесы»: the search and filters cleared, the order kept.
     func showAll() {
         section = .pieces
@@ -120,14 +135,14 @@ final class PolkaLibraryBrowser: ObservableObject {
     /// The section's one filter, when the pieces are narrowed to a tag or a playlist alone (the column marks it).
     var onlyTag: String? {
         let query = library.query
-        guard !recentShown, shownSelection == nil, query.search.isEmpty, query.composer == nil, query.playlist == nil,
+        guard !recentShown, !labelsShown, shownSelection == nil, query.search.isEmpty, query.composer == nil, query.playlist == nil,
               !query.withoutNotes else { return nil }
         return query.tag
     }
 
     var onlyPlaylist: String? {
         let query = library.query
-        guard !recentShown, shownSelection == nil, query.search.isEmpty, query.composer == nil, query.tag == nil,
+        guard !recentShown, !labelsShown, shownSelection == nil, query.search.isEmpty, query.composer == nil, query.tag == nil,
               !query.withoutNotes else { return nil }
         return query.playlist
     }
@@ -165,7 +180,7 @@ final class PolkaLibraryBrowser: ObservableObject {
 
     /// The saved selection whose search and filters are the library's now (the column marks it, the title names it).
     var shownSelection: PolkaLibrarySelection? {
-        guard !recentShown else { return nil }
+        guard !recentShown, !labelsShown else { return nil }
         return selections.first { $0.lists(library.query) }
     }
 
