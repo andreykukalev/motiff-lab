@@ -84,6 +84,34 @@ public class OwnPhrasesFormatTests
         Assert.False(ProjectFile.Read(With("toEnd", "false")).Phrases.ToEnd);
     }
 
+    /// <summary>
+    /// "toEnd" merges as one value beside the boundaries: a last phrase closed on one device is closed after the merge,
+    /// whichever copy won, and one opened again on a device since the copy both agreed on is open.
+    /// </summary>
+    [Fact]
+    public void A_last_phrase_closed_on_one_device_is_closed_after_the_merge_and_opened_again_it_is_open()
+    {
+        static Project With(Project project, Func<OwnPhrases, OwnPhrases> change) => project with { Phrases = change(project.Phrases) };
+        static Project Merged(Project winner, Project loser, Project @base) => Assert.IsType<MergedProject>(ProjectMerge.Merged(winner, loser, @base)).Project;
+        var end = new Tick(7680);
+        Project @base = With(Worked(), static phrases => phrases.StartAt(new Tick(1920)));
+        Project closed = With(@base, phrases => phrases.StartAt(end).In(end));
+        Project divided = With(@base, static phrases => phrases.Split(new Tick(960)));
+
+        Project merged = Merged(closed, divided, @base);
+        Assert.True(merged.Phrases.ToEnd);
+        Assert.Equal([1920, 7680], merged.Phrases.Ends.Select(static tick => tick.Value));
+        Assert.Equal([960], merged.Phrases.Cuts.Select(static tick => tick.Value));
+        Assert.True(Merged(divided, closed, @base).Phrases.ToEnd);
+
+        Project opened = With(merged, phrases => phrases.Remove(end));
+        Project named = With(merged, static phrases => phrases.Named(Tick.Zero, part: false, "Вопрос"));
+        OwnPhrases after = Merged(named, opened, merged).Phrases;
+        Assert.False(after.ToEnd);
+        Assert.Equal([1920], after.Ends.Select(static tick => tick.Value));
+        Assert.Equal("Вопрос", after.Phrases[0].Name);
+    }
+
     [Fact]
     public void A_piece_with_no_phrases_writes_the_four_empty_lists_and_no_place_or_copy()
     {

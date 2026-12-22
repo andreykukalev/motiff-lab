@@ -17,12 +17,13 @@ internal sealed partial class OpenPiece
 
     /// <summary>
     /// phrases.edit: one change of the phrases, one step for Undo. "start" (a tick: a boundary set at the first note from
-    /// it, the piece's end past the last, which closes the last phrase: nothing is unmarked after it), "split" (a tick: «Разделить здесь», the phrase there divided into parts at the
-    /// first note from it), "remove" (the tick of a boundary of a phrase or of a part), "move" {from, to} (a boundary to
-    /// the note nearest "to"), "name" {at, part, name} (the phrase, or with "part" true the part, that starts at "at";
-    /// a null or blank name takes it away), "remember" (a tick: the phrase or part there is the one to go on from) or
-    /// "restore" (a "state" or "previous" an answer gave, with "expected", the "state" the step being undone or redone left;
-    /// refused when the phrases have changed since). The answer is the phrases with "previous", the state before the edit.
+    /// it, the piece's end past the last, which closes the last phrase: nothing is unmarked after it), "split" (a tick:
+    /// «Разделить здесь», the phrase there divided into parts at the first note from it), "remove" (the tick of a boundary
+    /// of a phrase or of a part), "move" {from, to} (a boundary to the note nearest "to"), "name" {at, part, name} (the
+    /// phrase, or with "part" true the part, that starts at "at"; a null or blank name takes it away), "remember" (a tick:
+    /// the phrase or part there is the one to go on from) or "restore" (a "state" or "previous" an answer gave, with
+    /// "expected", the "state" the step being undone or redone left; refused when the phrases have changed since). The
+    /// answer is the phrases with "previous", the state before the edit.
     /// </summary>
     private string EditPhrases(Request request)
     {

@@ -270,8 +270,9 @@ public class OwnPhrasesTests
         // An unmarked rest stays unmarked whatever the piece's end, and grows or shrinks with it.
         OwnPhrases open = Marked();
         Assert.Same(open, open.In(At(20)));
-        // A piece that ends before the boundary before the last cannot hold the mark.
+        // A piece that ends before the boundary before the last cannot hold the mark; one with no notes yet keeps it.
         Assert.False(closed.In(At(10)).ToEnd);
+        Assert.Same(closed, closed.In(Tick.Zero));
     }
 
     [Fact]

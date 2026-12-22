@@ -39,9 +39,8 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>
-    /// The project. The musician's phrases are its own (<see cref="Project.Phrases"/>), so whatever replaces it (an edit of
-    /// the phrases, a merge, work that followed other notes), setting it reads the structure over the phrases it has, as
-    /// they stand in this piece (<see cref="OwnPhrases.In"/>: a last phrase closed at the piece's end ends where it is now).
+    /// The project. The musician's phrases are its own (<see cref="Project.Phrases"/>), so whatever replaces it (an edit, a
+    /// merge, work that followed other notes), setting it reads the structure over them as they stand in this piece.
     /// </summary>
     public Project Project
     {
@@ -225,9 +224,8 @@ internal sealed partial class OpenPiece
         new("import", exception.Text(words)) { Data = { ["reason"] = "damaged" } };
 
     /// <summary>
-    /// What the assistant's tools read of the piece (<see cref="AssistantRequest.Calls"/>, corrections.acceptDraft): never
-    /// the musician's phrases, nor the form and the closes read over them. They go to the assistant only once the consent
-    /// names them, numbers and bars alone (decision record 0043, section 5; brief 4.14.6; Andrei's answer 4 of 22.12).
+    /// What the assistant's tools read of the piece (<see cref="AssistantRequest.Calls"/>, corrections.acceptDraft): never the
+    /// musician's phrases or what is read over them, until the consent names them (decision record 0043, section 5).
     /// </summary>
     internal AssistantPiece Assistant => new(Piece, Notes, Project.Check ?? [], Words);
 

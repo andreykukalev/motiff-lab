@@ -175,32 +175,6 @@ public class ProjectMergeTests
     }
 
     /// <summary>
-    /// Whether the last phrase is closed at the piece's end ("toEnd", Andrei's answer 2 of 22.12) merges as one value with
-    /// the boundaries: closed on one device it is closed on both, and opened again on one it is open on both.
-    /// </summary>
-    [Fact]
-    public void A_last_phrase_closed_on_one_device_is_closed_after_the_merge_and_opened_again_it_is_open()
-    {
-        var end = new Tick(7680);
-        Project @base = WithPhrases(Piece(), static phrases => phrases.StartAt(new Tick(1920)));
-        Project closed = WithPhrases(@base, phrases => phrases.StartAt(end).In(end));
-        Project divided = WithPhrases(@base, static phrases => phrases.Split(new Tick(960)));
-
-        Project merged = Merge(closed, divided, @base).Project;
-        Assert.True(merged.Phrases.ToEnd);
-        Assert.Equal([1920, 7680], merged.Phrases.Ends.Select(static tick => tick.Value));
-        Assert.Equal([960], merged.Phrases.Cuts.Select(static tick => tick.Value));
-        Assert.True(Merge(divided, closed, @base).Project.Phrases.ToEnd);
-
-        Project opened = WithPhrases(merged, phrases => phrases.Remove(end));
-        Project named = WithPhrases(merged, static phrases => phrases.Named(Tick.Zero, part: false, "Вопрос"));
-        OwnPhrases after = Merge(named, opened, merged).Project.Phrases;
-        Assert.False(after.ToEnd);
-        Assert.Equal([1920], after.Ends.Select(static tick => tick.Value));
-        Assert.Equal("Вопрос", after.Phrases[0].Name);
-    }
-
-    /// <summary>
     /// Decision record 0043: sync carries the musician's phrases whole. Two devices that changed other things keep both: a
     /// phrase divided on one and another named on the other, a boundary moved on one and the phrase to go on from set on
     /// the other; one name changed on both is a conflict the copy that won keeps.

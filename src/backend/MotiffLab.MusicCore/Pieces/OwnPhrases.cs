@@ -115,7 +115,8 @@ public sealed partial record OwnPhrases
     /// </summary>
     public OwnPhrases In(Tick end)
     {
-        if (Ends.Count == 0)
+        // A piece with no notes has no end to read the phrases against: they stay as they were kept.
+        if (Ends.Count == 0 || end <= Tick.Zero)
         {
             return this;
         }
