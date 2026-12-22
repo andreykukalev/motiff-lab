@@ -67,6 +67,12 @@ final class PolkaPiecePhrases: ObservableObject {
         return score.selectionModel.phrases?.place(selected: chosen)
     }
 
+    /// The own phrase the cursor stands in, whole: what «Выбрать фразу N» chooses where no place is chosen (kit rules
+    /// 108, «Стрелки на полке»; brief 4.3.14); nil where the cursor is in none.
+    var atCursor: PhrasePlace? {
+        score.selectionModel.phrases?.whole(at: player.tick)
+    }
+
     /// What the open strip's right slot offers now. While the sound plays the cursor moves, so no boundary is
     /// offered at it (E-phrase-cue-3).
     var cue: PolkaPhraseCue? {
@@ -194,7 +200,7 @@ final class PolkaPiecePhrases: ObservableObject {
     /// boundaries the edit took with it (`edited`, the boundary edited itself, is none of them).
     private func tellEdited(_ words: String, before: PiecePhrases?, edited: Int?) {
         let lost = PolkaPhraseCue.partsLost(before: before?.state.cuts ?? [], after: score.selectionModel.phrases?.state.cuts ?? [], edited: edited)
-        host?.show(PolkaSessionNotice(text: words, detail: lost > 0 ? text.format("polkaPiece.partsGone", String(lost)) : nil, undoesPhrases: true))
+        host?.show(PolkaSessionNotice(text: words, detail: lost > 0 ? text.format("polkaPiece.partsGone", String(lost)) : nil, offer: .undoPhrases))
     }
 
     // MARK: - The pencil

@@ -200,24 +200,31 @@ internal static partial class MotifAnalyzer
 
     /// <summary>Each syncopation as a place, named where it is, with the notes that sound past the beat or the bar line; shared with the syncopation share (S1-A5).</summary>
     private static List<FactPlace> SyncopationPlaces(List<Syncopation> syncopations, Words w) =>
-        [.. syncopations.Select(syncopation => FactPlace.Of(SyncopationLabel(syncopation, w), syncopation.Notes))];
+        [.. syncopations.Select(syncopation => FactPlace.Of(SyncopationLabel(syncopation, Place(syncopation.At, w), BarText.Spoken(w)), syncopation.Notes))];
 
-    /// <summary>The syncopations of the chosen notes as places, for how a place's rhythm is made (<see cref="PlaceRhythm"/>).</summary>
-    internal static List<FactPlace> SyncopationPlaces(Note[] chosen, MeterMap meter, Words w) =>
-        SyncopationPlaces(Syncopations(chosen, Hits(chosen.GroupBy(note => note.Span.Onset)), meter), w);
-
-    /// <summary>"bar 2 after beat 1, held into beat 2", "bar 2 after beat 3, held across the bar line", "bar 2 beat 3, held across the bar line".</summary>
-    private static string SyncopationLabel(Syncopation syncopation, Words w)
+    /// <summary>
+    /// The syncopations of the chosen notes as places, for how a place's rhythm is made (<see cref="PlaceRhythm"/>): each
+    /// named as a screen of version 2.0 writes it («после 2.1, до 2.2»), with the same in words for a screen reader.
+    /// </summary>
+    internal static List<(FactPlace Place, string Spoken)> SyncopationPlaces(Note[] chosen, MeterMap meter, Words w)
     {
-        MetricPosition at = syncopation.At;
-        if (at.BeatOffset == 0)
-        {
-            return w.T($"bar {at.Bar} beat {at.Beat}, held across the bar line", $"такт {at.Bar} доля {at.Beat}, через тактовую черту");
-        }
+        static string Label(Syncopation syncopation, BarText bars) => SyncopationLabel(syncopation, bars.At(syncopation.At), bars);
+        BarText screen = BarText.OnScreen(w, meter);
+        BarText spoken = BarText.Spoken(w);
+        return [.. Syncopations(chosen, Hits(chosen.GroupBy(note => note.Span.Onset)), meter)
+            .Select(syncopation => (FactPlace.Of(Label(syncopation, screen), syncopation.Notes), Label(syncopation, spoken)))];
+    }
 
-        return syncopation.AcrossBar
-            ? w.T($"bar {at.Bar} after beat {at.Beat}, held across the bar line", $"такт {at.Bar} после доли {at.Beat}, через тактовую черту")
-            : w.T($"bar {at.Bar} after beat {at.Beat}, held into beat {at.Beat + 1}", $"такт {at.Bar} после доли {at.Beat}, до доли {at.Beat + 1}");
+    /// <summary>
+    /// Where the syncopation is (<paramref name="at"/>, as the text that shows it names a position) and what it is held
+    /// over: "bar 2 after beat 1, held into beat 2", "bar 2 beat 3, held across the bar line"; on the screen "after 2.1, held into 2.2".
+    /// </summary>
+    private static string SyncopationLabel(Syncopation syncopation, string at, BarText bars)
+    {
+        MetricPosition from = syncopation.At;
+        return from.BeatOffset == 0 || syncopation.AcrossBar
+            ? $"{at}{bars.Words.T(", held across the bar line", ", через тактовую черту")}"
+            : $"{at}{bars.Words.T(", held into ", ", до ")}{bars.Beat(from.Bar, from.Beat + 1)}";
     }
 
     private static MotifFact AccentFact(List<(Note Note, AccentKind Kind)> accented, int noteCount, MeterMap meter, MusicalKey key, Words w)

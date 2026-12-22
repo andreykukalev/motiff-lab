@@ -70,11 +70,13 @@ struct PlaybackAnswer: Decodable, Sendable {
         let beat: Int?
     }
 
+    /// A bar; "firstBeat" (within contract 12), the beat its start lies in, is read with none when missing, as a beat's.
     struct Bar: Decodable, Sendable {
         let number: Int
         let onset: Double
         let beatTicks: Double
         let beatsPerBar: Double
+        let firstBeat: Int?
     }
 
     /// "hands": each read as false when missing.

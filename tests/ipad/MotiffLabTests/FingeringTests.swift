@@ -56,6 +56,11 @@ final class FingeringTests: XCTestCase {
         XCTAssertNil(answer.handsNote, "Für Elise writes its hands")
         XCTAssertFalse(answer.differ.isEmpty)
         XCTAssertTrue(answer.strategies.flatMap(\.facts).allSatisfy { $0.id.hasPrefix("fingering.") && !$0.places.isEmpty })
+        // Kit «Такты числами»: what the panel shows names a bar in numerals, what VoiceOver says in words.
+        XCTAssertEqual(answer.strategies.map(\.summary), ["2 position shifts (in 3.), a stretch of a minor 3rd (in 2.).", "3 position shifts (in 2–3)."])
+        XCTAssertEqual(answer.strategies.map(\.summarySpoken),
+                       ["2 position shifts (in bar 3), a stretch of a minor 3rd (in bar 2).", "3 position shifts (in bars 2–3)."])
+        XCTAssertTrue(answer.strategies.flatMap(\.facts).allSatisfy { !$0.text.contains("bar") && $0.spoken?.contains("bar") == true })
     }
 
     /// The request names the selection's span, the hand this iPad keeps («Средняя» until chosen), the fingers fixed in

@@ -39,7 +39,7 @@ extension PolkaRecordingSession {
     /// segment in the loop is a saved one already.
     var cannotSave: String? {
         if let waits = soundWaits ?? keepsNothing { return waits }
-        if wholeSegment == nil { return text["polkaRecording.repeat.needsSegment"] }
+        if let lacks = PolkaSegmentLacks.words(player.segment, text) { return lacks }
         return current == nil ? nil : text["polkaRecording.saved.isSaved"]
     }
 

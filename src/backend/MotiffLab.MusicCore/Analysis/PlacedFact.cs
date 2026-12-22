@@ -6,4 +6,8 @@ namespace MotiffLab.MusicCore.Analysis;
 /// </summary>
 /// <param name="Id">Stable for the kind of fact, "guitar.capo", "fingering.passings".</param>
 /// <param name="Text">What was done, in a sentence: only what the engine computed and the view shows.</param>
-internal sealed record PlacedFact(string Id, string Text, IReadOnlyList<FactPlace> Places);
+internal sealed record PlacedFact(string Id, string Text, IReadOnlyList<FactPlace> Places)
+{
+    /// <summary>The text for a screen reader, where <see cref="Text"/> writes a bar as a screen of version 2.0 does (<see cref="BarText"/>); null where the text is said as it is.</summary>
+    public string? Spoken { get; init; }
+}

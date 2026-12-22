@@ -115,7 +115,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.score.focusPage() }.store(in: &following)
         score.fingering.kept = { [weak self] in
-            self.map { $0.show(PolkaSessionNotice(text: $0.text["polkaPiece.fingers.kept"], undoesFingers: true)) }
+            self.map { $0.show(PolkaSessionNotice(text: $0.text["polkaPiece.fingers.kept"], offer: .undoKeptFingers)) }
         }
         wirePlaying()
         wireReading()

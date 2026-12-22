@@ -31,12 +31,12 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   filters.
 - `PolkaLibrarySelections.swift`: `PolkaLibrarySelection` (a search and filters by name) and `PolkaLibrarySelections`
   (kept in `UserDefaults` on the iPad; `saving`: one of the same name takes the new ones).
-- `PolkaLibraryFacts.swift`: `PolkaPieceCard` (key, whether inferred, meter, tempo, where the musician stopped, as
-  `project.card` answers) and `PolkaLibraryFacts`, the cards read as lines come into view, off the main thread, kept
+- `PolkaLibraryFacts.swift`: `PolkaPieceCard` (key, whether inferred, meter, tempo, where the musician stopped and the own phrase or part that
+  place is exactly, `Phrase`, as `project.card` answers) and `PolkaLibraryFacts`, the cards read as lines come into view, off the main thread, kept
   while the file's date and size are the same, read again for the piece left once its screen has written its file (a
   file asked for during its read is read once more); the starters' read once from their own files.
   `PolkaLibraryCardFacts.swift`: `PolkaLibraryFactsWords` (the card in words: «ля минор · 3/8», an assumed key as
-  «≈ ля минор» and said «предположительно», «Ваше место» as `Place`: «такты 1–8», a PDF's page, a recording's «3:12 записи» (`ViewStates.recordingPlace`), «ещё не открывали» or «—», «70 % · повтор»; `music`, the key, metre and tempo on one line for «Сведения о пьесе»), `PolkaLibraryMarked` (the words searched for on `band`).
+  «≈ ля минор» and said «предположительно», «Ваше место» as `Place`: an own phrase's or part's name in the musician's hand (`placeText`, kit rules 108) or «Фраза 3», «Часть 2а», any other place «1–8», a PDF's page, a recording's «3:12 записи» (`ViewStates.recordingPlace`), «ещё не открывали» or «—», «70 % · повтор»; `music`, the key, metre and tempo on one line for «Сведения о пьесе»), `PolkaLibraryMarked` (the words searched for on `band`).
 - `PolkaLibraryScreen.swift`: both orientations (the column beside the list, or over it from «Разделы»; the shape is
   measured under the keyboard too, so typing the search never changes it), what the list
   shows (first launch, «Недавние», the pieces, nothing found), the dialogs, opening (a piece without notes is told), the
@@ -54,7 +54,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   letter on ink, empty ones `nodata`; adjustable for VoiceOver), `PolkaLibraryCard.swift` (a piece's card, kit
   block 1: `PolkaLibraryCardLayout` wide, narrow or brief; `PolkaLibraryCardFrame`, the white card with its one button
   and a side, shared by the starters; materials and tags, `LibrarySource.onCard`, `polkaIcon`; «Ваше место»; «⋯»,
-  `PolkaLibraryMoreButton`), `PolkaLibraryRecent.swift` («Продолжить», the recent cards with tempo and how it was
+  `PolkaLibraryMoreButton`), `PolkaLibraryRecent.swift` («Продолжить»: the own phrase beside the title, the bars at the end,
+  `PolkaLibraryFactsWords.continuing`; the recent cards with tempo and how it was
   played), `PolkaLibraryEmpty.swift` (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries
   as cards with «+ Добавить», the first launch's ways).
 - `PolkaLibraryAdd.swift`: `PolkaLibraryWay` (notes, PDF, photos of pages, recording, and the sound of a video, which
@@ -78,7 +79,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 - «Метки приёмов» (2.0 PR 8; canvas T-03; brief 4.11.10, 4.11.11, 6.8.2 item 10): `PolkaLibrarySections` has «Места»
   apart from the tags with «Метки приёмов», no number; `PolkaLibraryBrowser.Section.labels`, `label`, `labelOrder`,
   `showLabels`. `PolkaLibraryLabels.swift`: the labels by hand with their places' count (a column; a row where
-  narrow), `shown`, and «Переименовать, удалить». `PolkaLibraryLabelPlaces.swift`: the label's places under their
+  narrow), `shown`, and «Переименовать, удалить»; with no label «Меток нет» (`PolkaMissingLine`, centred) and `last`, «Открыть «К Элизе»» of the piece opened last (`LibraryModel.continuing`), nothing else (canvas T-06, kit rules 108). `PolkaLibraryLabelPlaces.swift`: the label's places under their
   pieces (`groups`), «По пьесам» / «По дате», «Идти по метке с первого места», «Выбрать два места рядом» (`ticking`,
   «Показать рядом»); a row: the phrase's name in pencil, bars, when marked, «Черновик» only with a draft, the start
   in notes (`PolkaExcerptStart`, a picture drawn and kept by the view's `PolkaPicturesPage`, which stands behind the list, over `LabelNotes`); a touch opens the piece at the place (`PolkaLabelArrival`, which
@@ -113,6 +114,7 @@ None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume` and `li
 201 pieces. Tests: `tests/ipad/MotiffLabTests/PolkaLibraryListTests.swift` (the search's rules, the groups, 201 pieces
 within a key, groups from 20 pieces, the index and its current letter), `PolkaLibraryRulesTests.swift` (marks,
 «Найдено по …», the card and its words, «Ваше место», material words, the look kept, selections, tag edits, the notices' words),
+`PolkaLibraryPlaceTests.swift` («Ваше место» at an own phrase or part, from `tests/contracts/facade-answers/project.card.json`),
 `tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/ProjectCardFacadeTests.cs` (`project.card`),
 `tests/ipad/MotiffLabScreens/PolkaLibraryUITests.swift` (the pictures, «Кратко», details through «⋯»), `PolkaPieceUITests.swift`
 (Für Elise opened from the first-launch page).

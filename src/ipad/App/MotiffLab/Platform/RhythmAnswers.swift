@@ -67,8 +67,11 @@ struct RhythmPlaceAnswer: Decodable, Sendable, Equatable {
         let spoken: String?
     }
 
+    /// A syncopation: where it is as the screen writes it («после 2.1, до 2.2») and as VoiceOver says it (`spoken`,
+    /// «такт 2, после доли 1, до доли 2»), both music-core's.
     struct Syncopation: Decodable, Sendable, Equatable {
         let label: String
+        let spoken: String
         let onset: Double
         let end: Double
         let noteIds: [String]

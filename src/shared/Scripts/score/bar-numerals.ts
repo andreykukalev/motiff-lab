@@ -3,7 +3,7 @@
 // the page itself writes (a dragged boundary's, phrase-signs.ts); what Swift writes it sends as text. Pure.
 
 /**
- * A stretch of bars: «5–8», one bar «8.», from a pickup (bar 0) «0.3–4» with the beat the pickup starts on, counted as
+ * A stretch of bars: «5–8», one bar «8.», from a pickup (bar 0) «0.3–4» with the beat the pickup starts in, counted as
  * in its full bar; the pickup alone «0.», and «0–4» where that beat is not known.
  */
 export function barsSpan(first: number, last: number, pickupBeat: number | null): string {

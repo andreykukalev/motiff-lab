@@ -112,7 +112,7 @@ struct PolkaHiddenHints: View {
                     }
                 }
                 if let words {
-                    Text(words).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+                    Text(words.shown).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.leading, PolkaMeasure.iconSmall + PolkaSpace.md)
@@ -124,7 +124,7 @@ struct PolkaHiddenHints: View {
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(title)
-        .accessibilityValue([taken ? text["polkaPiece.hidden.hint.taken"] : "", words ?? ""].filter { !$0.isEmpty }.joined(separator: ". "))
+        .accessibilityValue([taken ? text["polkaPiece.hidden.hint.taken"] : "", words?.spoken ?? ""].filter { !$0.isEmpty }.joined(separator: ". "))
         .accessibilityIdentifier("ml-hidden-hint-\(hint.rawValue)")
     }
 }

@@ -1,9 +1,18 @@
 // How the page writes a bar address (kit «Полка», «Такты числами»; Andrei, 22.12): Scripts/score/bar-numerals.ts, the
-// page's copy of Swift's `barsSpan` (tests/ipad/MotiffLabTests/BarCaptionsTests.swift holds the same cases).
+// page's copy of Swift's `barsSpan`, by the table of cases tests/contracts/bar-text.json that BarCaptionsTests.swift and
+// music-core's BarTextTests.cs check too.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { barsSpan } from "../../src/shared/wwwroot/js/score/bar-numerals.js";
+
+test("every span of the shared table is written as the app and music-core write it", () => {
+    const table = JSON.parse(readFileSync(new URL("../contracts/bar-text.json", import.meta.url), "utf8"));
+    for (const { first, last, pickupBeat, screen } of table.spans) {
+        assert.equal(barsSpan(first, last, pickupBeat), screen);
+    }
+});
 
 test("a bar is its number with a point, a stretch has none", () => {
     assert.equal(barsSpan(8, 8, null), "8.");

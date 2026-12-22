@@ -17,12 +17,15 @@ struct PolkaWorkTraceNotice: View {
 }
 
 /// «Здесь вы работали» (canvas B-106): the card of the stretch touched while the trace shows, at the notes' lower
-/// right, above the strip (`lift`): where, what was done there a line each, when last, and «Выбрать это место». No
+/// right, above the strip (`lift`): where (an own phrase or part by its name in the musician's hand, its bars beside
+/// it; `WorkTrace.name`), what was done there a line each, when last, and «Выбрать это место». No
 /// count and no state of the place (brief 7.1 rule 19), and no next step advised (brief 4.3.17). A touch of the notes
 /// outside every stretch closes it, as its cross does; VoiceOver's escape too.
 struct PolkaWorkTraceCard: View {
     @ObservedObject var trace: PolkaWorkTrace
     @ObservedObject var strip: PolkaStripModel
+    /// Observed for the musician's phrases, which name a stretch that is one of them.
+    @ObservedObject var selection: SelectionModel
     /// The beat the piece's pickup starts on, for a stretch from the pickup («0.3–4»).
     let pickupBeat: Int?
     let text: UIText
@@ -39,13 +42,21 @@ struct PolkaWorkTraceCard: View {
 
     private func card(_ place: WorkTracePlace) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
+        let name = WorkTrace.name(place, phrases: selection.phrases, pickupBeat: pickupBeat, text)
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             HStack(alignment: .top, spacing: PolkaSpace.sm) {
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                     Text(text["polkaPiece.trace.here"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
                         .accessibilityAddTraits(.isHeader)
-                    Text(barsSpan(place.firstBar, place.lastBar, pickupBeat: pickupBeat)).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink)
-                        .accessibilityLabel(barsText(place.firstBar, place.lastBar, text))
+                    HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
+                        Text(name.name).polkaText(name.own ? PolkaType.handPlace : PolkaType.titleItem)
+                            .foregroundStyle(name.own ? PolkaColor.pencil : PolkaColor.ink).lineLimit(1)
+                        if !name.bars.isEmpty {
+                            Text(name.bars).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(WorkTrace.spokenName(place, phrases: selection.phrases, text))
                 }
                 Spacer(minLength: 0)
                 PolkaShelfIconButton(icon: .x, title: text["polkaPiece.trace.close"],
@@ -76,6 +87,8 @@ struct PolkaWorkTraceCard: View {
 struct PolkaToolsBar: ViewModifier {
     @ObservedObject var chords: PolkaChordRound
     @ObservedObject var trace: PolkaWorkTrace
+    /// The musician's phrases, which name a stretch that is one of them.
+    let phrases: PiecePhrases?
     /// The bar's printed number and the tick it starts at.
     let bar: Int
     let tick: Double
@@ -83,7 +96,7 @@ struct PolkaToolsBar: ViewModifier {
 
     func body(content: Content) -> some View {
         let worked = trace.place(at: tick)
-        let said = [chords.spoken(bar: bar), worked.map { Self.spoken($0, text) }].compactMap { $0 }.joined(separator: ". ")
+        let said = [chords.spoken(bar: bar), worked.map { Self.spoken($0, phrases: phrases, text) }].compactMap { $0 }.joined(separator: ". ")
         if let worked {
             content
                 .accessibilityValue(said)
@@ -94,9 +107,10 @@ struct PolkaToolsBar: ViewModifier {
     }
 
     /// A stretch worked at as VoiceOver reads it on its bars: «Здесь вы работали, такты 17–22: прослушали целиком,
-    /// последний раз вчера».
-    nonisolated static func spoken(_ place: WorkTracePlace, now: Date = Date(), calendar: Calendar = .current, _ text: UIText) -> String {
-        text.format("polkaPiece.trace.spoken", barsText(place.firstBar, place.lastBar, text),
+    /// последний раз вчера»; an own phrase by its name, «Здесь вы работали, Фраза 2, такты 5–8: …».
+    nonisolated static func spoken(_ place: WorkTracePlace, phrases: PiecePhrases?, now: Date = Date(), calendar: Calendar = .current,
+                                   _ text: UIText) -> String {
+        text.format("polkaPiece.trace.spoken", WorkTrace.spokenName(place, phrases: phrases, text),
                     WorkTrace.lines(place, now: now, calendar: calendar, text).joined(separator: ", "))
     }
 }

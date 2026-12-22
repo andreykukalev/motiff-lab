@@ -127,7 +127,7 @@ extension PolkaPieceSession {
     private func chooseNeighbour(after: Bool) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         guard !ownPhrases.isEmpty, let piece = score.piece else {
-            show(PolkaSessionNotice(text: text["polkaPiece.noOwnPhrases"]))
+            show(.noOwnPhrases(text))
             return
         }
         let place = score.selectionModel.selection.map { $0.onset..<$0.end }
@@ -142,6 +142,13 @@ extension PolkaPieceSession {
             await score.select(.span(next))
             tools.hiding.carries = false
         }
+    }
+
+    /// «Повтор» touched with no place (kit rules 108, «Стрелки на полке»; Andrei's answer 2 of 22.12): «Место не
+    /// выбрано», with «Выбрать фразу N» only where the cursor stands in an own phrase. Shows a notice.
+    func tellNoPlace() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        show(.noPlace(text, phrase: phrases.atCursor.map { (number: $0.unit.number, title: $0.chooseTitle(text)) }))
     }
 
     /// Why what needs the sound cannot act yet: it is loading, or it could not load.

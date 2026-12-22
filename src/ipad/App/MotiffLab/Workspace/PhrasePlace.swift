@@ -31,7 +31,18 @@ struct PhrasePlace: Equatable, Sendable {
 
     /// «Фраза 2», «Часть 3б»: what it is, without its name.
     func kind(_ text: UIText) -> String {
-        text.format(part == nil ? "polkaPiece.phrase" : "polkaPiece.part", number)
+        Self.kind(number: number, part: part != nil, text)
+    }
+
+    /// «Фраза 2» of the phrase `number`, «Часть 3б» of a part's «3б»: the one wording, for a place the app holds whole
+    /// and for one it only knows by its number (the library's «Ваше место»).
+    static func kind(number: String, part: Bool, _ text: UIText) -> String {
+        text.format(part ? "polkaPiece.part" : "polkaPiece.phrase", number)
+    }
+
+    /// «Выбрать фразу 2», «Выбрать часть 3б»: the button that makes it the place, wherever it stands.
+    func chooseTitle(_ text: UIText) -> String {
+        text.format(part == nil ? "polkaPiece.choosePhrase" : "polkaPiece.choosePart", number)
     }
 
     /// The shelf's name of it: its own name alone, as the musician wrote it («тема»; kit rev 53, canvas PS-02, C-01),
@@ -99,6 +110,11 @@ extension PiecePhrases {
     func place(at tick: Double) -> PhrasePlace? {
         guard let unit = unit(at: tick) else { return nil }
         return PhrasePlace(unit: unit, part: unit.parts.first { $0.onset <= tick && tick < $0.end })
+    }
+
+    /// The phrase that holds `tick`, whole also where it is divided; nil where nothing is marked.
+    func whole(at tick: Double) -> PhrasePlace? {
+        unit(at: tick).map { PhrasePlace(unit: $0) }
     }
 
     /// The phrase or part the musician stopped at («Продолжить с фразы N»), as the phrases are now; nil for none.

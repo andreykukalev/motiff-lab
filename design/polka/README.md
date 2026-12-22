@@ -21,11 +21,16 @@ basis tag and the «не хватает» line (rule 19), own finger digits and 
 `color.question-bubble` and `color.source-reading` with their dark values (`color.dark.question-bubble`,
 `color.dark.source-reading`). `typography.answer-head` names `font.family.serif`, which the kit does not hold, so the
 generator leaves that one style out until the kit names its family (`writtenStyles`, `tools/polka/build.mjs`). The same
-page adds `behavior.ru.md`, the interface behaviour moved out of the brief; the icons did not change. Rules revision 114
-(2026-12-22, 22:26Z; revisions 104–113 included) add the answers on the assistant («Ответы разработчику об ассистенте»:
-one list of the consent and what is «новое» in it, places named in the question, «Приложение этого не определило», the
-source under a short answer, all conversations kept, the account's pages and «ИИ» early), more places for recordings of
-oneself, the library card's «⋯» and the shelf's arrows; no token, icon or behaviour changed.
+page adds `behavior.ru.md`, the interface behaviour moved out of the brief; the icons did not change. Rules revision 108
+(2026-12-22, Andrei's answers of 21:54Z on rule 19; revisions 104–107 included) changes four rules and the canvas's
+count (226 screens): a place's takes by containment with «Внутри фразы 2» («Записи себя»), «Повтор» with no place and
+its notice «Место не выбрано» with «Выбрать фразу N» alone («Стрелки на полке»), «Ваше место» by an own phrase's or
+part's name in the musician's hand («Библиотека: карточка пьесы»), and the labels' empty section (T-06); the tokens,
+`behavior.ru.md` and the icons did not change (the tokens page is still 1797946914-2e46).
+Rules revision 114 (2026-12-22, 22:26Z; revisions 109–113 included) adds Andrei's answers on the assistant
+(«Ответы разработчику об ассистенте»: one list of the consent and what is «новое» in it, places named in the question,
+«Приложение этого не определило», the source under a short answer, all conversations kept, the account's pages and «ИИ»
+early; 235 screens); no token, icon or behaviour changed.
 
 | File | What it is |
 | --- | --- |
