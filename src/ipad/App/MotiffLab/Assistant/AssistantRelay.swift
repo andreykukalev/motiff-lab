@@ -72,8 +72,9 @@ struct AssistantRelay {
     /// A request to the API at a path with the player's token; nil when nobody is signed in, and then nothing is sent.
     let request: (String) async -> URLRequest?
 
-    /// How long a turn may take: the model's answer, after a cold start of the API.
-    static let answerWithin: TimeInterval = 60
+    /// How long a turn may take: the model's answer (the API gives it two minutes, `Assistant:TimeoutSeconds`), after a cold
+    /// start of the API.
+    static let answerWithin: TimeInterval = 150
 
     func status() async -> (AssistantStatus?, RelayProblem?) {
         guard let request = await self.request("assistant/status") else { return (nil, .notSignedIn) }

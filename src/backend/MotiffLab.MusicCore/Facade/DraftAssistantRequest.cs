@@ -27,13 +27,13 @@ internal static class DraftAssistantRequest
     }
 
     /// <summary>
-    /// drafts.call {"tool", "parameters", "role"?, "now"?}: the tool's answer as assistant.call gives it, run on the place (its
+    /// drafts.call {"tool", "parameters", "now"?}: the tool's answer as assistant.call gives it, run on the place (its
     /// base for a piece's reading tools); a draft's tool proposes as one entry of "drafts" (<see cref="DraftProposal.Write"/>).
     /// </summary>
     public static string Call(OpenPiece owner, Request request) => AssistantRequest.Answered(request, ScopeOf(owner, request).Base);
 
     /// <summary>
-    /// drafts.accept {"tool", "parameters", "role"?, "now"}: «Принять» — the same call made again on the draft as it is now
+    /// drafts.accept {"tool", "parameters", "now"}: «Принять» — the same call made again on the draft as it is now
     /// and what it proposes kept: its steps, marked as the assistant's, or a bridge place and its base. Answers the sources
     /// with "draft", "place", "steps" (the numbers of the steps it added), "structure" and, for a bridge, "base"; a bad request
     /// when the call no longer proposes anything (the draft changed under it). Undone by drafts.undo, as one.

@@ -6,8 +6,8 @@ import Foundation
 /// player's consent to exactly what is sent (`AssistantConsent`), only when the API says a model
 /// is on for the account, and only to the Motiff Lab API with the signed-in player's token: music-core's context of the
 /// question (`assistant.context`, ADR 0045), read anew for each, with the conversation. The model's tool calls
-/// run here in music-core (`assistant.call`); its answer cites the facts, shown in the engine's words. The same questions
-/// are asked at the selection, one at a time (17.2, 17.4), and the drafts the tools made («Помощник правит ноты») wait
+/// run here in music-core (`assistant.call`); its answer comes checked, as parts with their sources (`AssistantAnswer`).
+/// The same questions are asked at the selection, one at a time (17.2, 17.4), and the drafts the tools made («Помощник правит ноты») wait
 /// for the player's Accept or Cancel (17.3).
 @MainActor
 final class AssistantController: ObservableObject {
@@ -151,12 +151,12 @@ final class AssistantController: ObservableObject {
             pendingIn = nil
             phase = .idle
         }
-        let chat = current ?? AssistantChat(id: UUID().uuidString, started: Date(), updated: Date(), role: ask.role)
+        let chat = current ?? Self.newChat()
         // E-assistant-1: the question belongs to its conversation, a new one named from now on, before it is kept.
         currentId = chat.id
         pendingIn = chat.id
         let asked = screens
-        let (exchange, answered, _) = await self.exchange(question, in: chat, about: ask)
+        let (exchange, answered) = await self.exchange(question, in: chat, about: ask)
         // Asked on a screen that has gone (a draft's view opened again): its piece's number is closed, so it is dropped, and
         // a new conversation it named is none.
         guard screens == asked else {
@@ -185,38 +185,32 @@ final class AssistantController: ObservableObject {
         return failed.question
     }
 
-    /// The exchange a question makes: its answer with the facts it cites and the drafts its tool calls made, or why there
-    /// is none; with the conversation that answered it and the answer's text, citations as [[id]].
-    private func exchange(_ question: String, in chat: AssistantChat, about ask: AssistantAsk) async -> (AssistantExchange, AssistantChat?, String) {
+    /// The exchange a question makes: its answer and the drafts its tool calls made, or why there is none; with the
+    /// conversation that answered it.
+    private func exchange(_ question: String, in chat: AssistantChat, about ask: AssistantAsk) async -> (AssistantExchange, AssistantChat?) {
         var exchange = AssistantExchange(id: UUID().uuidString, question: question, scope: ask.scope)
         phase = .sending
         let outcome = await answer(question, in: chat, about: ask)
         phase = .idle
         switch outcome {
-        case let .answered(answered, text, fallback, reason, extras, context):
+        case let .answered(answered, answer):
             standing = nil
-            exchange.answer = AssistantChat.pieces(of: text, context: context, results: answered.resultsInQuestion)
-            exchange.fallback = fallback
-            exchange.reason = reason
-            exchange.asks = extras.asks.isEmpty ? nil : extras.asks
-            exchange.actions = extras.actions.isEmpty ? nil : extras.actions
-            let drafts = AssistantDraftOffer.offers(in: answered)
+            exchange.reply = answer
+            let drafts = AssistantDraftOffer.offers(in: answered, compared: answer.compared)
             exchange.drafts = drafts.isEmpty ? nil : drafts
-            let practice = AssistantPracticeOffer.offers(in: answered)
-            exchange.practice = practice.isEmpty ? nil : practice
             let proposals = AssistantPlaceProposal.offers(in: answered)
             exchange.proposals = proposals.isEmpty ? nil : proposals
-            return (exchange, answered, text)
+            return (exchange, answered)
         case let .unanswered(note):
             exchange.note = note
             if AssistantRecovery.stopsAsking(note) { standing = note }
-            return (exchange, nil, "")
+            return (exchange, nil)
         }
     }
 
     /// The assistant at the selection opens over it, empty (#582 item 17.2).
-    func openHere(on selection: ScoreSelection, role: String) {
-        here = AssistantHere(selection: selection, role: role)
+    func openHere(on selection: ScoreSelection) {
+        here = AssistantHere(selection: selection)
     }
 
     func closeHere() {
@@ -230,41 +224,39 @@ final class AssistantController: ObservableObject {
 
     /// A question at the selection: one at a time, with no conversation before it; its answer replaces the last one.
     func askHere(_ question: String, about ask: AssistantAsk) async {
-        guard !busy, let open = here else { return }
+        guard !busy, here != nil else { return }
         here?.asking = question
         defer { here?.asking = nil }
-        let asked = await askOnce(question, role: open.role, about: ask)
+        let asked = await askOnce(question, about: ask)
         guard here != nil else { return }
         here?.exchange = asked.exchange
-        here?.answer = asked.text
+        here?.answered = asked.answered
     }
 
-    /// One question with no conversation before it, in `role` (at the selection): its exchange and the answer's text.
-    private func askOnce(_ question: String, role: String, about ask: AssistantAsk) async -> (exchange: AssistantExchange, text: String) {
+    /// One question with no conversation before it (at the selection): its exchange and the conversation that answered it.
+    private func askOnce(_ question: String, about ask: AssistantAsk) async -> (exchange: AssistantExchange, answered: AssistantChat?) {
         busy = true
         defer {
             busy = false
             phase = .idle
         }
-        let chat = AssistantChat(id: UUID().uuidString, started: Date(), updated: Date(), role: role)
-        let (exchange, _, text) = await self.exchange(question, in: chat, about: ask)
-        return (exchange, text)
+        return await exchange(question, in: Self.newChat(), about: ask)
     }
 
     // MARK: - In a draft's place (v1.2, ADR 0034 section 6, the plan's answer 7; a conversation since v1.4, answer 8)
 
-    /// «С ассистентом · Pro» on a place of the draft: the assistant opens there, empty, in `role` (the place assembler's
-    /// unless said); whatever was open in another place goes.
-    func openInDraft(_ place: AssistantDraftPlace, role: String = AssistantDraftPlace.role) {
+    /// «С ассистентом · Pro» on a place of the draft: the assistant opens there, empty; whatever was open in another place
+    /// goes.
+    func openInDraft(_ place: AssistantDraftPlace) {
         guard inDraft?.place != place else { return }
-        inDraft = AssistantInDraft(place: place, chat: Self.chat(role))
+        inDraft = AssistantInDraft(place: place, chat: Self.newChat())
     }
 
-    /// A new conversation in the place the assistant is open on, in `role` (a role chosen, or «Новый разговор»): the one
-    /// before goes, as it is never kept. Nothing while a question is on its way.
-    func startInDraft(role: String) {
+    /// A new conversation in the place the assistant is open on («Новый разговор»): the one before goes, as it is never
+    /// kept. Nothing while a question is on its way.
+    func startInDraft() {
         guard !busy, inDraft?.asking == nil, inDraft != nil else { return }
-        inDraft?.chat = Self.chat(role)
+        inDraft?.chat = Self.newChat()
     }
 
     func closeInDraft() {
@@ -279,8 +271,8 @@ final class AssistantController: ObservableObject {
         inDraft = nil
     }
 
-    /// A question about the place the assistant is open on (`ask.place`), in its conversation's role, with the questions
-    /// before it; its answer, with the steps it proposes, joins the conversation. One at a time.
+    /// A question about the place the assistant is open on (`ask.place`), with the questions before it; its answer, with the
+    /// steps it proposes, joins the conversation. One at a time.
     func askInDraft(_ question: String, about ask: AssistantAsk) async {
         guard !busy, let open = inDraft, open.asking == nil else { return }
         busy = true
@@ -290,14 +282,14 @@ final class AssistantController: ObservableObject {
             phase = .idle
             if inDraft?.chat.id == open.chat.id { inDraft?.asking = nil }
         }
-        let (exchange, answered, _) = await self.exchange(question, in: open.chat, about: ask)
+        let (exchange, answered) = await self.exchange(question, in: open.chat, about: ask)
         // Closed, opened on another place or started anew meanwhile: the answer is not that conversation's.
         guard inDraft?.place == open.place, inDraft?.chat.id == open.chat.id else { return }
         inDraft?.chat.join(exchange, answered: answered)
     }
 
-    private static func chat(_ role: String) -> AssistantChat {
-        AssistantChat(id: UUID().uuidString, started: Date(), updated: Date(), role: role)
+    private static func newChat() -> AssistantChat {
+        AssistantChat(id: UUID().uuidString, started: Date(), updated: Date())
     }
 
     /// «Принять» on a step proposed in the place: `take` keeps it (the screen's step on the draft, music-core's
@@ -344,7 +336,7 @@ final class AssistantController: ObservableObject {
     func continueHere() {
         guard let asked = here, let exchange = asked.exchange else { return }
         open(wholePiece: false, selection: asked.selection)
-        start(exchange, answer: asked.answer, role: asked.role)
+        start(exchange, answered: asked.answered)
         here = nil
     }
 
@@ -395,11 +387,8 @@ final class AssistantController: ObservableObject {
 
     /// A new conversation of the full assistant that starts with a question and answer of the assistant at the selection
     /// («Продолжить в чате»), as asked and answered there, so the next question there has them.
-    func start(_ exchange: AssistantExchange, answer text: String, role: String) {
-        var chat = AssistantChat(id: UUID().uuidString, started: Date(), updated: Date(), role: role)
-        if !text.isEmpty {
-            chat = chat.asking(exchange.question, about: exchange.scope).answered(text)
-        }
+    func start(_ exchange: AssistantExchange, answered: AssistantChat?) {
+        var chat = answered ?? Self.newChat()
         var added = exchange
         added.added = true
         // As on the web, the question and the checked answer move, not the tool calls or the drafts.
@@ -418,7 +407,7 @@ final class AssistantController: ObservableObject {
     }
 
     enum Answer {
-        case answered(AssistantChat, text: String, fallback: Bool, reason: String?, extras: AnswerExtras, context: JSONValue)
+        case answered(AssistantChat, AssistantAnswer)
         case unanswered(String)
     }
 
@@ -435,7 +424,6 @@ final class AssistantController: ObservableObject {
             return .unanswered(await Self.contextRefused(piece: ask.piece, asked: asked, place: place))
         }
         let piece = ask.piece
-        let role = chat.role
         let turns = AssistantTurns(
             consent: agreed,
             send: { [weak self] body in
@@ -446,23 +434,22 @@ final class AssistantController: ObservableObject {
             },
             run: { [weak self] call in
                 self?.step(.lookingUp)
-                return await Self.run(call, role: role, asked: asked, place: place, piece: piece)
+                return await Self.run(call, asked: asked, place: place, piece: piece)
             }
         )
         switch await turns.ask(question, about: ask.scope, in: chat, context: context, language: ask.language) {
-        case let .answered(answered, text, fallback, reason, extras):
-            return .answered(answered, text: text, fallback: fallback, reason: reason, extras: extras, context: context)
+        case let .answered(answered, answer):
+            return .answered(answered, answer)
         case let .unanswered(note):
             // Too large for one turn (its size, or the API's 413): in a draft no fewer bars can be selected.
             return .unanswered(place != nil && note == "mentor.tooLarge" ? "mentor.placeTooLarge" : note)
         }
     }
 
-    /// A tool call run on the iPad in music-core, with the turn's role, which music-core checks it against as the relay
-    /// does before it runs it: on the piece (`assistant.call`), reading as far as the question `asked` does, or in a draft's
-    /// `place` on that place (`drafts.call`); what the tool answered, or a refusal the model reads.
-    static func run(_ call: AssistantToolCall, role: String, asked: [String: JSONValue], place: AssistantDraftPlace?, piece: Int32) async -> JSONValue {
-        let fields: [String: JSONValue] = ["tool": .string(call.name), "parameters": call.arguments, "role": .string(role)]
+    /// A tool call run on the iPad in music-core: on the piece (`assistant.call`), reading as far as the question `asked`
+    /// does, or in a draft's `place` on that place (`drafts.call`); what the tool answered, or a refusal the model reads.
+    static func run(_ call: AssistantToolCall, asked: [String: JSONValue], place: AssistantDraftPlace?, piece: Int32) async -> JSONValue {
+        let fields: [String: JSONValue] = ["tool": .string(call.name), "parameters": call.arguments]
         let request = JSONValue.object(fields.merging(place?.fields ?? asked) { $1 }).text
         let name: PieceCore.Call = place == nil ? .assistantCall : .draftsCall
         let answer = await MusicCore.run { PieceCore(piece: piece).send(name, request) }
@@ -495,27 +482,24 @@ final class AssistantController: ObservableObject {
     }
 }
 
-/// The assistant at the selection (#582 items 17.2 and 17.4): the passage it was opened on, the role its question takes,
-/// and its one exchange with the answer's text, which «Продолжить в чате» moves into a conversation of the full assistant.
+/// The assistant at the selection (#582 items 17.2 and 17.4): the passage it was opened on and its one exchange with the
+/// conversation that answered it, which «Продолжить в чате» moves into a conversation of the full assistant.
 struct AssistantHere: Equatable {
     var selection: ScoreSelection
-    var role: String
     var exchange: AssistantExchange?
-    var answer = ""
+    var answered: AssistantChat?
     /// The question on its way, shown until its answer replaces the last one.
     var asking: String?
 }
 
 /// What a question is asked about: the piece open in music-core, the selection (nil for none), whether the whole piece is
-/// asked about, the scope in words, the language, the role and the relay.
+/// asked about, the scope in words, the language and the relay.
 struct AssistantAsk {
     var piece: Int32
     var selection: ScoreSelection?
     var wholePiece: Bool
     var scope: String
     var language: String
-    /// "mentor", or "proposer" with «Помощник правит ноты» on.
-    var role: String
     var relay: AssistantRelay
     /// The draft's place it is asked about (v1.2); nil for the piece.
     var place: AssistantDraftPlace?

@@ -53,6 +53,7 @@ enum AssistantRecovery: Equatable, Sendable {
         switch note {
         case "mentor.signIn": .signIn
         case "mentor.unreachable", "mentor.notConfigured", "padAssistant.serverError": .retry
+        case let note where note.hasPrefix("mentor.reason."): .retry
         default: .nothing
         }
     }

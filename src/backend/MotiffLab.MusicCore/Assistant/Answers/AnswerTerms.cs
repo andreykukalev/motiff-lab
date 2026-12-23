@@ -1,6 +1,8 @@
 using System.Text.Json;
 
-namespace MotiffLab.MusicCore.Assistant.Conversation;
+using MotiffLab.MusicCore.Assistant.Context;
+
+namespace MotiffLab.MusicCore.Assistant.Answers;
 
 /// <summary>Where a term of <see cref="AnswerTerms"/> leads in the app: the Reference's tab, the piece map, or nowhere but its line.</summary>
 public enum TermOpens
@@ -32,23 +34,10 @@ public sealed record AnswerTerm(string Id, string English, string Russian, strin
     public string Line(Words words) => words.T(LineEnglish, LineRussian);
 
     /// <summary>
-    /// Whether <paramref name="label"/> names this term, in either language and in any grammatical case: as many words as
-    /// the name, each starting as the name's word does (<see cref="Stem"/>): «квинтового круга» names «квинтовый круг»,
-    /// «тонику» names «тоника», «тональность» does not.
+    /// Whether <paramref name="label"/> names this term, in either language and in any grammatical case
+    /// (<see cref="WordForms"/>): «квинтового круга» names «квинтовый круг», «тонику» names «тоника», «тональность» does not.
     /// </summary>
-    public bool IsNamedBy(string label)
-    {
-        string[] words = Tokens(label);
-        return Matches(words, Tokens(English)) || Matches(words, Tokens(Russian));
-    }
-
-    /// <summary>A word's letters that its cases keep: all but the last two of a long word, all but the last of a short one, a word of three whole.</summary>
-    private static string Stem(string word) => word.Length >= 6 ? word[..^2] : word.Length >= 4 ? word[..^1] : word;
-
-    private static bool Matches(string[] label, string[] name) =>
-        label.Length == name.Length && label.Zip(name).All(static pair => pair.First.StartsWith(Stem(pair.Second), StringComparison.Ordinal));
-
-    private static string[] Tokens(string text) => (text ?? "").ToLowerInvariant().Replace('ё', 'е').Split([' ', '-', ' '], StringSplitOptions.RemoveEmptyEntries);
+    public bool IsNamedBy(string label) => WordForms.Is(label, English) || WordForms.Is(label, Russian);
 }
 
 /// <summary>
@@ -163,10 +152,10 @@ public static class AnswerTerms
         json.WriteEndArray();
     }
 
-    /// <summary>The ids of the terms <paramref name="context"/> lists: those an answer to it may link.</summary>
-    public static IReadOnlySet<string> Offered(JsonElement context) =>
+    /// <summary>The terms <paramref name="context"/> lists, by id: those an answer to it may link.</summary>
+    internal static IReadOnlyDictionary<string, JsonElement> Offered(JsonElement context) =>
         context.ValueKind == JsonValueKind.Object && context.TryGetProperty("terms", out JsonElement terms) && terms.ValueKind == JsonValueKind.Array
-            ? terms.EnumerateArray().Where(static term => term.ValueKind == JsonValueKind.Object && term.TryGetProperty("id", out JsonElement id) && id.ValueKind == JsonValueKind.String)
-                .Select(static term => term.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal)
-            : new HashSet<string>(StringComparer.Ordinal);
+            ? terms.EnumerateArray().Where(static term => ContextFacts.Id(term) is { } id && Find(id) is not null)
+                .DistinctBy(static term => ContextFacts.Id(term)!).ToDictionary(static term => ContextFacts.Id(term)!, StringComparer.Ordinal)
+            : new Dictionary<string, JsonElement>(StringComparer.Ordinal);
 }

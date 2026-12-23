@@ -19,7 +19,7 @@ final class AssistantActionsTests: XCTestCase {
 
     private func answered() -> AssistantChat {
         let call = AssistantToolCall(id: "t1", name: "notes.remove", arguments: .object(["address": .string("3.R.2")]))
-        return AssistantChat(id: "c1", started: Date(timeIntervalSince1970: 0), updated: Date(timeIntervalSince1970: 0), role: "proposer")
+        return AssistantChat(id: "c1", started: Date(timeIntervalSince1970: 0), updated: Date(timeIntervalSince1970: 0))
             .asking("Take out the repeated note")
             .called([call])
             .resulted([AssistantToolOutcome(id: "t1", name: "notes.remove", content: draftsResult)])
@@ -49,8 +49,10 @@ final class AssistantActionsTests: XCTestCase {
         XCTAssertEqual(draft.acceptRequest, .object([
             "bar": .int(3), "tool": .string("notes.remove"), "parameters": .object(["address": .string("3.R.2")]), "index": .int(1),
         ]))
-        let mentor = AssistantChat(id: "c2", started: Date(), updated: Date(), role: "mentor").asking("Why?").answered("Because")
+        let mentor = AssistantChat(id: "c2", started: Date(), updated: Date()).asking("Why?").answered("Because")
         XCTAssertEqual(AssistantDraftOffer.offers(in: mentor), [], "no tool call, no draft")
+        let compared = AssistantAnswer.Draft(call: "t1", index: 1)
+        XCTAssertEqual(AssistantDraftOffer.offers(in: answered(), compared: [compared]), [], "one the answer only compares is not offered")
     }
 
     /// «Продолжить в чате» carries the question and answer as asked and answered in the new conversation (the one way on
@@ -59,17 +61,20 @@ final class AssistantActionsTests: XCTestCase {
         let (assistant, folder) = controller()
         defer { try? FileManager.default.removeItem(at: folder) }
         var exchange = AssistantExchange(id: "e1", question: "What is in bar 3?", scope: "This selection · bar 3")
-        exchange.answer = [AnswerPiece(text: "Four notes")]
-        assistant.start(exchange, answer: "Four notes [[key]]", role: "mentor")
+        exchange.earlier = "Four notes"
+        let asked = AssistantChat(id: "c9", started: Date(), updated: Date()).asking("What is in bar 3?").answered("Four notes [[key]]")
+        assistant.start(exchange, answered: asked)
         let chat = assistant.current
         XCTAssertEqual(chat?.history.map(\.kind), [.question, .answer], "the next question there has it")
         XCTAssertEqual(chat?.exchanges.first?.added, true)
-        assistant.start(exchange, answer: "Again", role: "mentor")
+        var again = asked
+        again.id = "c10"
+        assistant.start(exchange, answered: again)
         XCTAssertEqual(assistant.current?.history.count, 2)
         XCTAssertEqual(assistant.chats.count, 2, "each a new conversation, never into the one open")
         var drafted = exchange
         drafted.drafts = AssistantDraftOffer.offers(in: answered())
-        assistant.start(drafted, answer: "A draft", role: "proposer")
+        assistant.start(drafted, answered: answered())
         XCTAssertNil(assistant.current?.exchanges.last?.drafts, "as on the web, the question and answer move, not the drafts")
     }
 
@@ -79,7 +84,7 @@ final class AssistantActionsTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
         let assistant = AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
         assistant.load(piece: "p1")
-        assistant.start(AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3"), answer: "Because", role: "mentor")
+        assistant.start(AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3"), answered: nil)
         XCTAssertEqual(AssistantStore(files: ConversationFiles(folder: folder)).chats(of: "p1").count, 1, "kept on the iPad by piece (version 0.6.3: no switch)")
         let again = AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
         again.load(piece: "p1")
@@ -91,9 +96,8 @@ final class AssistantActionsTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: folder) }
         let bar3 = ScoreSelection(onset: 3840, end: 5760, firstBar: 3, lastBar: 3)
         let bar4 = ScoreSelection(onset: 5760, end: 7680, firstBar: 4, lastBar: 4)
-        assistant.openHere(on: bar3, role: "proposer")
+        assistant.openHere(on: bar3)
         XCTAssertEqual(assistant.here?.selection, bar3)
-        XCTAssertEqual(assistant.here?.role, "proposer")
         XCTAssertNil(assistant.here?.exchange, "it opens empty, with no conversation before it")
         assistant.follow(bar4)
         XCTAssertEqual(assistant.here?.selection, bar4)

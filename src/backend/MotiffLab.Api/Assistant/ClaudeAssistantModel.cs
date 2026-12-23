@@ -10,23 +10,20 @@ using MotiffLab.MusicCore.Assistant.Conversation;
 
 namespace MotiffLab.Api.Assistant;
 
-/// <summary>How the adapter asks Claude: the name for the logs, the model or deployment, the effort, and whether a declined request is retried on the provider's fallback model.</summary>
-internal sealed record ClaudeSettings(string Name, string Model, Effort Effort, bool Fallbacks);
+/// <summary>How the adapter asks Claude: the name for the logs, the model or deployment, the effort, the longest reply in tokens (thinking included), and whether a declined request is retried on the provider's fallback model.</summary>
+internal sealed record ClaudeSettings(string Name, string Model, Effort Effort, int MaxTokens, bool Fallbacks);
 
 /// <summary>
 /// The assistant's model on Claude, through the official Anthropic SDK (0028 section 4), the same for the Claude API and for
 /// Claude on Microsoft Foundry: only the client differs (<see cref="AssistantModels"/>). One turn is one Messages request:
-/// the role's instructions as the system prompt and its tools, both cached (they are the same for every turn of a role and
-/// language); the question's context and the history as messages, tool calls as tool_use and their results as tool_result.
-/// Thinking is left to the model (adaptive) and effort is a setting. A declined request (stop reason "refusal") or one cut off
-/// by the token limit answers no text, so the relay shows the engine's template, never the model's refusal. It logs only the
+/// the instructions as the system prompt and the tools, both cached (they are the same for every turn over the piece, or in
+/// a draft, in a language); the question's context and the history as messages, tool calls as tool_use and their results as tool_result.
+/// Thinking is left to the model (adaptive) and effort is a setting. A declined request (stop reason "refusal"), one cut off
+/// by the token limit or one whose tool calls broke their schema answers why instead of a text, never the model's refusal. It logs only the
 /// stop reason and the error's type, never the turn's content, and stores nothing.
 /// </summary>
 internal sealed class ClaudeAssistantModel(AnthropicClient client, ClaudeSettings settings, ILogger logger) : IAssistantModel
 {
-    /// <summary>The longest reply in tokens, thinking included: an answer is at most 2000 characters, the rest is room to think.</summary>
-    public const int MaxTokens = 16000;
-
     public string Name => settings.Name;
 
     public async Task<ModelReply> NextAsync(ModelTurn turn, CancellationToken cancel)
@@ -57,10 +54,10 @@ internal static class ClaudeRequest
         var request = new MessageCreateParams
         {
             Model = settings.Model,
-            MaxTokens = ClaudeAssistantModel.MaxTokens,
+            MaxTokens = settings.MaxTokens,
             System = new List<BetaTextBlockParam> { new() { Text = turn.Instructions, CacheControl = new BetaCacheControlEphemeral() } },
             Tools = [.. Tools(turn.Tools, names)],
-            ToolChoice = new BetaToolChoiceAuto(),
+            ToolChoice = turn.MayCallTools ? new BetaToolChoiceAuto() : new BetaToolChoiceNone(),
             Messages = Messages(turn, names),
             OutputConfig = new BetaOutputConfig { Effort = settings.Effort },
             CacheControl = new BetaCacheControlEphemeral(),
@@ -70,7 +67,7 @@ internal static class ClaudeRequest
         return settings.Fallbacks ? request with { Betas = [AnthropicBeta.ServerSideFallback2026_07_01], Fallbacks = new Default() } : request;
     }
 
-    /// <summary>The role's tools, strict, named as Claude allows (<see cref="ToolNames"/>).</summary>
+    /// <summary>The tools, strict, named as Claude allows (<see cref="ToolNames"/>).</summary>
     private static IEnumerable<BetaToolUnion> Tools(JsonElement catalogue, ToolNames names) =>
         ToolNames.Entries(catalogue).Select(tool => (BetaToolUnion)new BetaTool
         {
@@ -174,10 +171,10 @@ internal static class ClaudeReply
         ArgumentNullException.ThrowIfNull(message);
         (int input, int output) = Tokens(message.Usage);
         string stop = message.StopReason?.Raw() ?? "";
-        if (stop is "refusal" or "max_tokens")
+        if (NoAnswer(stop) is { } reason)
         {
             logger.LogWarning("The model gave no usable answer: stop reason {Stop}.", stop);
-            return new ModelReply([], null, input, output);
+            return new ModelReply([], null, input, output) { NoAnswer = reason };
         }
 
         var calls = new List<ToolCall>();
@@ -196,6 +193,15 @@ internal static class ClaudeReply
 
         return calls.Count > 0 ? new ModelReply(calls, null, input, output) : new ModelReply([], text.ToString(), input, output);
     }
+
+    /// <summary>Why a reply that stopped this way is not to be used; null when it is.</summary>
+    private static UnansweredReason? NoAnswer(string stop) => stop switch
+    {
+        "refusal" => UnansweredReason.Declined,
+        "max_tokens" or "model_context_window_exceeded" => UnansweredReason.CutOff,
+        "schema_enforcement_failed" => UnansweredReason.ModelError,
+        _ => null,
+    };
 
     /// <summary>The input tokens with those written to and read from the cache, and the output tokens.</summary>
     private static (int Input, int Output) Tokens(BetaUsage usage)

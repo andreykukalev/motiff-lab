@@ -189,6 +189,16 @@
      },
      "title": "Für Elise",
      "composer": "Ludwig van Beethoven",
+     "bars": {
+      "from": 1,
+      "to": 4,
+      "beats": [
+       {
+        "fromBar": 1,
+        "beats": 3
+       }
+      ]
+     },
      "layers": {
       "notes": [
        {
@@ -781,7 +791,7 @@
           "kind": "density",
           "certainty": "detected",
           "text": "Bar 32, the densest: 7 notes per beat",
-          "shows": "bar 32",
+          "shows": "32.",
           "bars": {
            "from": 32,
            "to": 32
@@ -792,7 +802,7 @@
           "kind": "density",
           "certainty": "detected",
           "text": "Bar 34, among the 5 densest: 6.7 notes per beat",
-          "shows": "bar 34",
+          "shows": "34.",
           "bars": {
            "from": 34,
            "to": 34
@@ -803,7 +813,7 @@
           "kind": "density",
           "certainty": "detected",
           "text": "Bar 33, among the 5 densest: 6.3 notes per beat",
-          "shows": "bar 33",
+          "shows": "33.",
           "bars": {
            "from": 33,
            "to": 33
@@ -814,7 +824,7 @@
           "kind": "density",
           "certainty": "detected",
           "text": "Bar 35, among the 5 densest: 6.3 notes per beat",
-          "shows": "bar 35",
+          "shows": "35.",
           "bars": {
            "from": 35,
            "to": 35
@@ -825,7 +835,7 @@
           "kind": "density",
           "certainty": "detected",
           "text": "Bar 24, among the 5 densest: 6 notes per beat",
-          "shows": "bar 24",
+          "shows": "24.",
           "bars": {
            "from": 24,
            "to": 24
@@ -836,7 +846,7 @@
           "kind": "newMaterial",
           "certainty": "inferred",
           "text": "new material in bars 0–4",
-          "shows": "bars 0–4",
+          "shows": "0.3–4",
           "bars": {
            "from": 0,
            "to": 4
@@ -847,7 +857,7 @@
           "kind": "newMaterial",
           "certainty": "inferred",
           "text": "new material in bars 7–15",
-          "shows": "bars 7–15",
+          "shows": "7–15",
           "bars": {
            "from": 7,
            "to": 15
@@ -858,7 +868,7 @@
           "kind": "newMaterial",
           "certainty": "inferred",
           "text": "new material in bars 24–33",
-          "shows": "bars 24–33",
+          "shows": "24–33",
           "bars": {
            "from": 24,
            "to": 33
@@ -869,7 +879,7 @@
           "kind": "newMaterial",
           "certainty": "inferred",
           "text": "new material in bars 36–37",
-          "shows": "bars 36–37",
+          "shows": "36–37",
           "bars": {
            "from": 36,
            "to": 37
@@ -880,7 +890,7 @@
           "kind": "newMaterial",
           "certainty": "inferred",
           "text": "new material in bars 61–68",
-          "shows": "bars 61–68",
+          "shows": "61–68",
           "bars": {
            "from": 61,
            "to": 68
@@ -891,7 +901,7 @@
           "kind": "newMaterial",
           "certainty": "inferred",
           "text": "new material in bars 74–79",
-          "shows": "bars 74–79",
+          "shows": "74–79",
           "bars": {
            "from": 74,
            "to": 79
@@ -902,7 +912,7 @@
           "kind": "newMaterial",
           "certainty": "inferred",
           "text": "new material in bar 82",
-          "shows": "bar 82",
+          "shows": "82.",
           "bars": {
            "from": 82,
            "to": 82
@@ -1122,8 +1132,7 @@
    "request": {
     "draft": "d_0001",
     "place": "pl_0001",
-    "tool": "place.techniques",
-    "role": "placeAssembler"
+    "tool": "place.techniques"
    },
    "answer": {
     "tool": "place.techniques",
@@ -1168,7 +1177,6 @@
      ],
      "bar": null
     },
-    "role": "placeAssembler",
     "now": "2026-11-20T10:10:00Z"
    },
    "answer": {
@@ -1351,7 +1359,6 @@
      ],
      "bar": null
     },
-    "role": "placeAssembler",
     "now": "2026-11-20T10:10:00Z"
    },
    "answer": {

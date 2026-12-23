@@ -9,7 +9,7 @@ internal static class ContextFacts
     public static IEnumerable<JsonElement> Of(JsonElement context) =>
         context.ValueKind == JsonValueKind.Object && context.TryGetProperty("layers", out JsonElement layers) && layers.ValueKind == JsonValueKind.Object
         && layers.TryGetProperty(ContextParts.Id(ContextLayer.App), out JsonElement parts) && parts.ValueKind == JsonValueKind.Array
-            ? parts.EnumerateArray().SelectMany(static part => part.TryGetProperty("items", out JsonElement items) && items.ValueKind == JsonValueKind.Array ? (IEnumerable<JsonElement>)items.EnumerateArray() : [])
+            ? parts.EnumerateArray().SelectMany(static part => part.ValueKind == JsonValueKind.Object && part.TryGetProperty("items", out JsonElement items) && items.ValueKind == JsonValueKind.Array ? (IEnumerable<JsonElement>)items.EnumerateArray() : [])
                 .Where(static item => Id(item) is not null)
             : [];
 

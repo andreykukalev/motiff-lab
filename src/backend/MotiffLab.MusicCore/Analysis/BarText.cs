@@ -8,8 +8,9 @@ namespace MotiffLab.MusicCore.Analysis;
 /// with the beat the pickup starts in, several «1., 3., 5–8», after «в» «в 1. и 3.», a position «6.2». For a screen reader
 /// the word («такт 8», «такты 5–8», «такт 6, доля 2», «с затакта по такт 4»), since a synthesiser reads «6.2» as a
 /// fraction. A sentence is built once with each and answered as its text and its spoken text. The app writes its own
-/// texts by BarBeat.swift; one table of cases (tests/contracts/bar-text.json) holds both to the same. Every other
-/// sentence, the assistant's facts among them, names its bars by <see cref="Words"/> (<c>Words.Bars</c>), not here.
+/// texts by BarBeat.swift; one table of cases (tests/contracts/bar-text.json) holds both to the same. So does an answer of
+/// the assistant, whose places and names of facts the screen shows. Every other sentence, the assistant's facts among
+/// them, names its bars by <see cref="Words"/> (<c>Words.Bars</c>), not here.
 /// </summary>
 /// <param name="Words">The language of the sentence, and the words of a spoken address.</param>
 /// <param name="Numerals">Whether the address is written for the screen.</param>
@@ -68,11 +69,15 @@ internal readonly record struct BarText(Words Words, bool Numerals, int? PickupB
         return sentence.EndsWith('.') ? sentence : sentence + ".";
     }
 
-    /// <summary>The runs of bars on the screen, each «8.», «5–8» or, from the pickup, «0.3–4».</summary>
+    /// <summary>A bar or a run of them on the screen: «8.», «5–8» or, from the pickup, «0.3–4».</summary>
+    public string Run(int first, int last) =>
+        first == last ? $"{first}." : $"{(first == 0 && PickupBeat is { } beat ? $"0.{beat}" : $"{first}")}–{last}";
+
+    /// <summary>The runs of bars on the screen, each as <see cref="Run"/> writes it.</summary>
     private string[] Runs(int[] bars)
     {
-        string pickup = PickupBeat is { } beat ? $"0.{beat}" : "0";
-        return [.. Words.Runs(bars).Select(run => run.First == run.Last ? $"{run.First}." : $"{(run.First == 0 ? pickup : $"{run.First}")}–{run.Last}")];
+        BarText text = this;
+        return [.. Words.Runs(bars).Select(run => text.Run(run.First, run.Last))];
     }
 
     /// <summary>

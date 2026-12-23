@@ -1462,6 +1462,15 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-7** · A piece's file of conversations that cannot be decoded (damaged, a later build's) · set aside beside it
   before the next conversation is kept, and goes only with the piece; a file that cannot be read now (the iPad is locked)
   is not written over, and the conversation stays in memory until its next answer. v2.0 A2 (`AssistantTests`).
+- **E-assistant-8** · The model marks its answer badly (no source, a source nobody knows, a broken table or link) · the
+  text stays whole and only the mark goes: a part without a source is «Прочтение», a broken link its words. v2.0 A3
+  (`AnswerCheckTests`).
+- **E-assistant-9** · An answer broken off at the model's limit · not shown as an answer, since its end is missing: the app
+  says so and keeps the question. v2.0 A3 (`AssistantAnswerTests`).
+- **E-assistant-10** · A part names one bar · «Сыграть» plays it with the bar before it, so it is heard in its place; a
+  place longer than eight bars gets no button. v2.0 A3 (`AnswerCheckTests`).
+- **E-assistant-11** · An answer about a draft's place · its bars are counted from the place's first and lead nowhere in
+  the piece: no «Сыграть». v2.0 A3 (`AnswerCheckTests`).
 
 ## Assistant links (2026-12-09)
 
@@ -1469,7 +1478,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   place with bars, a section, a phrase) or a term the context listed whose words name it; a fact with nothing to open is
   in the secondary ink, a term not listed or not named by its words plain text · the proposal's option А · (`AnswerLinksTests`)
 - `E-links-2` · The model names what it cites as well ("Am [[chord.5.1]]") · said once: the words before the link lose the
-  name when they end with it as a word of their own · (`AnswerLinksTests`)
+  name when they end with it as a word of their own · since v2.0 A3 in music-core (`AnswerCheckTests`)
 - `E-links-3` · A link tapped · its card opens right after the sentence or line that holds the word, the rest of the
   answer under it (SwiftUI text cannot place a view at a word inside a paragraph); tapped again or ✕, it closes; another
   link replaces it. A place's or a chord's bars are ringed on the page and brought into view, the selection and playback
@@ -1477,11 +1486,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   one without a ring, or the conversation closed), and the places of a fact chosen in Insights, the rings' owner, are
   ringed again · Andrei's answers 1 and 3 · (`AnswerLinksTests`)
 - `E-links-4` · A draft's assistant · links and cards work, the chord heard; the ways on the score, the Reference and
-  the map are not offered there, only the questions to ask next · lead decision
-- `E-links-5` · An answer kept from before, or an API without the links · shown as before: no "asks" or "actions", no
-  link where the stored piece has none; the citation's line in the secondary ink · (`AnswerLinksTests`)
-- `E-links-6` · «Послушать» on bars that cannot be selected (another view, bars gone) · nothing changes, as the practice
-  action · (`ScorePractice`)
+  the map are not offered there · lead decision
+- `E-links-5` · An answer kept from 1.x · opens as its words, with no links or parts (`AssistantTests`)
+- `E-links-6` · «Сыграть» on bars that cannot be selected (another view, bars gone) · nothing changes · (`ScorePractice`)
 
 ## Words
 

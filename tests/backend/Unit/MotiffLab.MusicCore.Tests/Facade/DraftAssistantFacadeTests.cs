@@ -19,7 +19,7 @@ public class DraftAssistantFacadeTests
 {
     private const string Place = """ "draft": "d_0001", "place": "pl_0001" """;
 
-    private const string Take = """ "tool": "place.take", "parameters": {"techniques": [1], "bar": null}, "role": "placeAssembler", "now": "2026-11-20T10:10:00Z" """;
+    private const string Take = """ "tool": "place.take", "parameters": {"techniques": [1], "bar": null}, "now": "2026-11-20T10:10:00Z" """;
 
     /// <summary>The example open in Russian with bars 1–4 as a draft's place and bars 5–8 as its variant: one sure приём, a simplification in bar 4.</summary>
     private static MusicCoreFacade Drafted()
@@ -54,11 +54,11 @@ public class DraftAssistantFacadeTests
     public void The_context_is_one_a_turn_sends()
     {
         JsonElement context = Call(Drafted(), "drafts.context", $$"""{{{Place}}}""").GetProperty("context");
-        var request = new TurnRequest(AssistantRole.PlaceAssembler, "ru", context, [TurnEntry.Question("Собери место ① как на записи без импровизации")]);
+        var request = new TurnRequest("ru", context, [TurnEntry.Question("Собери место ① как на записи без импровизации")]);
 
         Assert.NotNull(TurnRequest.Read(JsonDocument.Parse(request.ToJson()).RootElement, out string? refusal));
         Assert.Null(refusal);
-        Assert.Contains("technique.1", request.KnownIds);
+        Assert.True(OfferedTools.InDraft(context));
     }
 
     [Fact]
@@ -108,9 +108,9 @@ public class DraftAssistantFacadeTests
     }
 
     [Fact]
-    public void A_role_without_the_tool_is_refused_as_the_relay_refuses_it()
+    public void A_tool_of_the_piece_is_not_run_in_a_draft()
     {
-        JsonElement answer = Call(Drafted(), "drafts.call", $$"""{{{Place}}, "tool": "place.take", "parameters": {"techniques": [1], "bar": null}, "role": "explainer"}""");
+        JsonElement answer = Call(Drafted(), "drafts.call", $$"""{{{Place}}, "tool": "notes.edit", "parameters": {} }""");
 
         Assert.False(answer.GetProperty("ok").GetBoolean());
     }
@@ -123,7 +123,7 @@ public class DraftAssistantFacadeTests
         Call(facade, "drafts.add", """{"bars": {"first": 1, "last": 4}, "now": "2026-11-20T10:00:00Z"}""");
         Call(facade, "drafts.add", """{"bars": {"first": 5, "last": 8}, "draft": "d_0001", "drop": "place", "now": "2026-11-20T10:05:00Z"}""");
         Call(facade, "drafts.transpose", """{"draft": "d_0001", "place": "pl_0002", "semitones": 2, "now": "2026-11-20T10:10:00Z"}""");
-        const string Second = """ "draft": "d_0001", "place": "pl_0002", "role": "seamChooser", "now": "2026-11-20T10:15:00Z" """;
+        const string Second = """ "draft": "d_0001", "place": "pl_0002", "now": "2026-11-20T10:15:00Z" """;
 
         JsonElement candidates = Call(facade, "drafts.call", $$"""{{{Second}}, "tool": "place.bridges"}""").GetProperty("result").GetProperty("candidates");
         JsonElement accepted = Call(facade, "drafts.accept", $$"""{{{Second}}, "tool": "place.bridge", "parameters": {"kind": "bassWalk"} }""");

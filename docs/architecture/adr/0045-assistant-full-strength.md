@@ -205,6 +205,8 @@ is no length limit but a safety ceiling, no praise, no task and no next question
 - Two sentences are the app's own words, and the model only marks where they stand: that it is here for music, for a
   question off the subject, and «Композитор не указан» with the action beside it.
 
+The answer's format, field by field, with an example for each board: [`assistant-answer.md`](../../assistant-answer.md).
+
 ### 7. The musician's own observations
 
 A list common to all pieces, kept by the musician without AI, sign-in or network. The assistant reads it as the

@@ -82,19 +82,6 @@ public class FactsDigestTests
     }
 
     [Fact]
-    public void Only_ids_the_digest_lists_may_be_cited()
-    {
-        AssistantPiece piece = Open(FurElise());
-        JsonElement context = AssistantContext.OfRange(piece, 1, 4);
-        IReadOnlySet<string> known = AnswerCheck.Known(context, []);
-        string listed = Ids(FactsDigest.OfRange(piece, 1, 4))[0];
-
-        Assert.Null(AnswerCheck.Check($"It opens on [[{listed}]].", known, context, Words.English).Reason);
-        Assert.Equal(AnswerCheck.UnknownFact, AnswerCheck.Check($"It opens on [[{listed}]] and [[melody.invented]].", known, context, Words.English).Reason);
-        Assert.Equal(AnswerCheck.UnknownFact, AnswerCheck.Check("It moves to [[chord.99.1]].", known, context, Words.English).Reason);
-    }
-
-    [Fact]
     public void The_piece_digest_lists_keys_form_closes_and_open_flags()
     {
         AssistantPiece piece = Open(FurElise(), [new CheckFlag(5, CheckSource.Scan, CheckReason.GraceNotes, false), new CheckFlag(6, CheckSource.Scan, CheckReason.StavesDiffer, true)], Words.Russian);
@@ -155,8 +142,8 @@ public class FactsDigestTests
         // A question on the longest passage that also reads the piece's digest still fits one turn.
         AssistantPiece piece = Open(FurElise(), words: Words.For(language));
         ToolCall call = new("c1", "piece.describe", Json("{}"));
-        AssistantSession session = AssistantSession.Start(AssistantRole.Proposer).Ask("Как учить?").Called([call]);
-        session = session.Resulted(TurnRunner.Run(piece, AssistantRole.Proposer, [call], 0));
+        AssistantSession session = AssistantSession.Start().Ask("Как учить?").Called([call]);
+        session = session.Resulted(TurnRunner.Run(piece, [call], 0));
         Assert.InRange(session.Request(language, AssistantContext.OfRange(piece, 1, 32)).ToJson().Length, 1, TurnRequest.MaxBytes);
     }
 

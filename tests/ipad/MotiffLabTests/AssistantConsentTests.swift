@@ -139,7 +139,7 @@ final class AssistantConsentTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-consent-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = AssistantStore(files: ConversationFiles(folder: folder))
-        var chat = AssistantChat(id: "c1", started: Date(timeIntervalSince1970: 0), updated: Date(timeIntervalSince1970: 0), role: "mentor")
+        var chat = AssistantChat(id: "c1", started: Date(timeIntervalSince1970: 0), updated: Date(timeIntervalSince1970: 0))
         chat.exchanges = [AssistantExchange(id: "e1", question: "Почему?", scope: "piece")]
         store.keep([chat], of: "p1")
         let consent = AssistantConsent(defaults: try settings())

@@ -11,30 +11,22 @@ final class AssistantTests: XCTestCase {
                {"id": "bars.3", "kind": "check", "text": "Bar 3 is to check", "bars": {"from": 3, "to": 3}}]}}
     """#)!
 
-    private func chat(role: String = "mentor") -> AssistantChat {
-        AssistantChat(id: "c1", started: Date(timeIntervalSince1970: 0), updated: Date(timeIntervalSince1970: 0), role: role)
+    private func chat() -> AssistantChat {
+        AssistantChat(id: "c1", started: Date(timeIntervalSince1970: 0), updated: Date(timeIntervalSince1970: 0))
     }
 
-    func testJSONKeepsIntegersAndFindsFactsAnywhere() {
+    /// An answer of one paragraph.
+    private func answer(_ words: String) -> AssistantAnswer {
+        AssistantAnswer(lead: [AssistantAnswer.Inline(text: words)], more: [], sources: [.reading], missing: [], parts: [], facts: [], terms: [])
+    }
+
+    func testJSONKeepsIntegers() {
         let value = JSONValue.parse(#"{"onset": 1920, "ratio": 0.5, "on": true, "list": [1, "a", null]}"#)!
         XCTAssertEqual(value["onset"], .int(1920))
         XCTAssertEqual(value["ratio"], .double(0.5))
         XCTAssertEqual(value["on"], .bool(true))
         XCTAssertEqual(JSONValue.parse(value.text), value)
         XCTAssertTrue(value.text.contains("\"onset\":1920"), "an integer stays an integer for music-core")
-        XCTAssertEqual(context.fact("bars.3")?.text, "Bar 3 is to check")
-        XCTAssertEqual(context.fact("bars.3")?.bars, 3...3)
-        XCTAssertNil(context.fact("nothing"))
-    }
-
-    func testAnAnswerShowsEachCitedFactInTheEnginesWords() {
-        let pieces = AssistantChat.pieces(of: "It is in [[key]], and [[gone]] see [[bars.3]].", context: context, results: [])
-        XCTAssertEqual(pieces.map(\.text), ["It is in ", "A minor", ", and ", " see ", "Bar 3 is to check", "."])
-        XCTAssertEqual(pieces.compactMap(\.cites), ["key", "bars.3"], "an id the turn did not give is left out")
-        let fromTool = AssistantChat.pieces(of: "[[n1]]", context: context, results: [
-            AssistantToolOutcome(id: "t1", name: "notes.read", content: .object(["items": .array([.object(["id": .string("n1"), "text": .string("Four notes")])])])),
-        ])
-        XCTAssertEqual(fromTool, [AnswerPiece(text: "Four notes", cites: "n1")])
     }
 
     func testTheTurnIsFormatTwoAndLeavesOutTheOldestExchangesBeyondForty() {
@@ -44,7 +36,6 @@ final class AssistantTests: XCTestCase {
         let turn = long.request(language: "ru", context: context, consent: AssistantAgreement(version: "2.0"))
         XCTAssertEqual(turn["version"], .int(2))
         XCTAssertEqual(turn["consent"], .object(["version": .string("2.0"), "provider": .null]), "the consent it goes under")
-        XCTAssertEqual(turn["role"], .string("mentor"))
         XCTAssertEqual(turn["language"], .string("ru"))
         XCTAssertEqual(turn["context"], context)
         let history = turn["history"]?.items ?? []
@@ -74,7 +65,7 @@ final class AssistantTests: XCTestCase {
     /// left out while the turn is larger than it may be; only a question whose own context is too large is refused.
     func testTheTurnLeavesOutTheOldestExchangesBeyondItsSize() {
         let long = String(repeating: "x", count: AssistantChat.maxBytes / 4)
-        var talk = chat(role: "explainer")
+        var talk = chat()
         for index in 0..<6 { talk = talk.asking("Q\(index)").answered(long) }
         talk = talk.asking("Last")
         let turn = talk.request(language: "en", context: context, consent: AssistantAgreement(version: "2.0"))
@@ -89,7 +80,7 @@ final class AssistantTests: XCTestCase {
 
     func testTheRepliesAndProblemsAreTheWebAppsOnes() {
         XCTAssertEqual(AssistantReply(.object(["kind": .string("notConfigured")])), .notConfigured)
-        XCTAssertEqual(AssistantReply(JSONValue.parse(#"{"kind": "answer", "text": "x [[key]]", "fallback": true}"#)!), .answer(text: "x [[key]]", fallback: true))
+        XCTAssertEqual(AssistantReply(JSONValue.parse(#"{"kind": "unanswered", "reason": "timeout"}"#)!), .unanswered(reason: "timeout"))
         let called = AssistantReply(JSONValue.parse(#"{"kind": "toolCalls", "entry": {"kind": "toolCalls", "calls": [{"id": "1", "name": "notes.read", "arguments": {"from": 3, "to": 4}}]}}"#)!)
         XCTAssertEqual(called, .toolCalls([AssistantToolCall(id: "1", name: "notes.read", arguments: .object(["from": .int(3), "to": .int(4)]))]))
         XCTAssertNil(AssistantReply(.object(["kind": .string("other")])))
@@ -107,64 +98,36 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(AssistantStatus(configured: true, allowed: true, pro: true, left: 0).note, "mentor.dailyCap")
     }
 
-    /// Assistant option A item 4 (v1.2): a template answer says in words why the model's was not shown, from the API's
-    /// additive "reason"; a reason this iPad does not know says it in general, and an answer with none (one kept from
-    /// before, or an API without the field) says nothing more than before.
-    func testAFallbackSaysWhyInWordsInBothLanguages() async throws {
-        let reply = AssistantReply(JSONValue.parse(#"{"kind": "answer", "text": "x [[key]]", "fallback": true, "reason": "noCitation"}"#)!)
-        XCTAssertEqual(reply, .answer(text: "x [[key]]", fallback: true, reason: "noCitation"))
-        let shown = AssistantReply(JSONValue.parse(#"{"kind": "answer", "text": "x [[key]]", "fallback": false, "reason": "noCitation"}"#)!)
-        XCTAssertEqual(shown, .answer(text: "x [[key]]", fallback: false), "a reason counts only with the template")
-
-        let turns = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _ in (.answer(text: "A minor [[key]]", fallback: true, reason: "timeout"), nil) }, run: { _ in .null })
-        let outcome = await turns.ask("Why?", in: chat(), context: context, language: "en")
-        guard case let .answered(_, _, fallback, reason, _) = outcome else { return XCTFail("no answer") }
-        XCTAssertTrue(fallback)
-        XCTAssertEqual(reason, "timeout")
-
-        var exchange = AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3")
-        exchange.fallback = true
-        XCTAssertNil(exchange.reasonKey, "no reason named: nothing more is said")
-        let reasons = ["empty", "tooLong", "noCitation", "unknownFact", "timeout", "modelError", "toolNotAllowed", "badArguments", "tooManyCalls"]
-        var keys: [String] = []
-        for named in reasons + ["somethingNew"] {
-            exchange.reason = named
-            keys.append(try XCTUnwrap(exchange.reasonKey))
+    /// No answer says why in words, and the conversation stays as it was; a reason this iPad does not know, in general ones.
+    func testAQuestionWithNoAnswerSaysWhyInBothLanguages() async throws {
+        let reasons = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError"]
+        var notes: [String] = []
+        for reason in reasons + ["somethingNew"] {
+            let turns = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _ in (.unanswered(reason: reason), nil) }, run: { _ in .null })
+            let outcome = await turns.ask("Why?", in: chat(), context: context, language: "en")
+            guard case let .unanswered(note) = outcome else { return XCTFail("no answer, no words in its place") }
+            notes.append(note)
         }
-        XCTAssertEqual(Set(keys).count, reasons.count + 1, "each reason its own words")
-        XCTAssertEqual(keys.last, "mentor.reason.other", "an unknown reason in general words")
+        XCTAssertEqual(Set(notes).count, reasons.count + 1, "each reason its own words")
+        XCTAssertEqual(notes.last, "mentor.reason.other", "an unknown reason in general words")
+        XCTAssertEqual(AssistantReply.note(unanswered: nil), "mentor.reason.other")
         for language in ["en", "ru"] {
             let text = UIText(language: language)
-            for key in keys { XCTAssertNotEqual(text[key], key, "\(key) in \(language)") }
+            for note in notes { XCTAssertNotEqual(text[note], note, "\(note) in \(language)") }
         }
-        XCTAssertEqual(UIText(language: "ru")["mentor.reason.noCitation"], "Почему: ответ модели не ссылался ни на один факт приложения.")
-        exchange.fallback = false
-        XCTAssertNil(exchange.reasonKey, "the model's answer shown needs no reason")
     }
 
-    /// Assistant option A item 6 (v1.2): a `practice.suggest` result is a button in the engine's words with its bars, hand,
-    /// tempo and loop; a refused call, or another tool's result, is none.
-    func testAPracticeSuggestionIsAButtonFromItsResult() {
-        let suggested = JSONValue.parse(#"""
-        {"tool": "practice.suggest", "kind": "suggestAction", "ok": true,
-         "result": {"action": {"bars": {"from": 3, "to": 4}, "hand": "left", "tempo": 60, "loop": true},
-                    "label": "Зациклить такты 3–4 в темпе 60 % · левая рука"}}
-        """#)!
-        let refused = JSONValue.parse(#"{"tool": "practice.suggest", "kind": "suggestAction", "ok": false, "refusal": "В пьесе такты с 0 по 105."}"#)!
-        let read = JSONValue.parse(#"{"tool": "notes.list", "kind": "read", "ok": true, "result": {"notes": []}}"#)!
-        let calls = [
-            AssistantToolCall(id: "c1", name: "practice.suggest", arguments: .object([:])),
-            AssistantToolCall(id: "c2", name: "practice.suggest", arguments: .object([:])),
-            AssistantToolCall(id: "c3", name: "notes.list", arguments: .object([:])),
-        ]
-        let answered = chat(role: "proposer").asking("How do I practise bars 3–4?").called(calls).resulted([
-            AssistantToolOutcome(id: "c1", name: "practice.suggest", content: suggested),
-            AssistantToolOutcome(id: "c2", name: "practice.suggest", content: refused),
-            AssistantToolOutcome(id: "c3", name: "notes.list", content: read),
-        ]).answered("Slowly [[key]]")
-        let offers = AssistantPracticeOffer.offers(in: answered)
-        XCTAssertEqual(offers, [AssistantPracticeOffer(first: 3, last: 4, hand: "left", tempo: 60, loop: true, label: "Зациклить такты 3–4 в темпе 60 % · левая рука")])
-        XCTAssertTrue(AssistantDraftOffer.offers(in: answered).isEmpty, "a suggestion is no draft")
+    /// Andrei, 2026-12-22, answer 6: a conversation kept by 1.x stays, its answer in the words it showed.
+    func testAnAnswerKeptByAnEarlierVersionIsReadAsItsWords() throws {
+        let kept = #"""
+        {"id": "e1", "question": "Q", "scope": "S", "fallback": true, "reason": "timeout", "added": false, "asks": ["Why?"],
+         "answer": [{"text": "It is in "}, {"text": "A minor, bars 1–8", "cites": "key", "link": {"kind": "key", "title": "A minor"}}]}
+        """#
+        let exchange = try JSONDecoder().decode(AssistantExchange.self, from: Data(kept.utf8))
+        XCTAssertEqual(exchange.earlier, "It is in A minor")
+        XCTAssertNil(exchange.reply)
+        let again = try JSONDecoder().decode(AssistantExchange.self, from: JSONEncoder().encode(exchange))
+        XCTAssertEqual(again, exchange, "kept again in this version's shape")
     }
 
     func testAQuestionRunsTheModelsCallsOnTheDeviceUntilTheAnswer() async {
@@ -178,7 +141,7 @@ final class AssistantTests: XCTestCase {
                 if turn["history"]?.items.last?["kind"] == .string("question") {
                     return (.toolCalls([AssistantToolCall(id: "c1", name: "notes.read", arguments: .object(["from": .int(3), "to": .int(3)]))]), nil)
                 }
-                return (.answer(text: "Four notes in [[key]].", fallback: false), nil)
+                return (.answer(text: "Four notes in [[key]].", self.answer("Four notes")), nil)
             },
             run: { call in
                 ran.append(call.name)
@@ -189,9 +152,9 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(ran, ["notes.read"])
         XCTAssertEqual(sent.count, 2)
         XCTAssertEqual(sent[1]["history"]?.items.map { $0["kind"]?.string }, ["question", "toolCalls", "toolResults"])
-        guard case let .answered(answered, text, fallback, _, _) = outcome else { return XCTFail("no answer") }
-        XCTAssertEqual(text, "Four notes in [[key]].")
-        XCTAssertFalse(fallback)
+        guard case let .answered(answered, shown) = outcome else { return XCTFail("no answer") }
+        XCTAssertEqual(shown, answer("Four notes"))
+        XCTAssertEqual(answered.history.last?.text, "Four notes in [[key]].", "the next question sends it with its links")
         XCTAssertEqual(answered.history.map(\.kind), [.question, .toolCalls, .toolResults, .answer])
         XCTAssertEqual(answered.resultsInQuestion.map(\.id), ["c1"])
     }
@@ -211,7 +174,7 @@ final class AssistantTests: XCTestCase {
             consent: AssistantAgreement(version: "2.0"),
             send: { body in
                 let turn = JSONValue.parse(body)!
-                if (turn["history"]?.items.count ?? 0) > 1 { return (.answer(text: "Done [[key]]", fallback: false), nil) }
+                if (turn["history"]?.items.count ?? 0) > 1 { return (.answer(text: "Done [[key]]", self.answer("Done")), nil) }
                 let calls = (1...10).map { AssistantToolCall(id: "c\($0)", name: "notes.read", arguments: .object([:])) }
                 return (.toolCalls(calls), nil)
             },
@@ -222,7 +185,7 @@ final class AssistantTests: XCTestCase {
         )
         let outcome = await turns.ask("All of it", in: chat(), context: context, language: "ru")
         XCTAssertEqual(ran, AssistantChat.mostToolCalls)
-        guard case let .answered(answered, _, _, _, _) = outcome else { return XCTFail("no answer") }
+        guard case let .answered(answered, _) = outcome else { return XCTFail("no answer") }
         let refusals = answered.resultsInQuestion.filter { $0.content["ok"] == .bool(false) }
         XCTAssertEqual(refusals.count, 2)
         XCTAssertTrue(refusals[0].content["refusal"]?.string?.hasPrefix("На один вопрос") ?? false)
@@ -245,7 +208,7 @@ final class AssistantTests: XCTestCase {
         var newer = older
         newer.id = "c2"
         newer.updated = Date(timeIntervalSince1970: 10)
-        let empty = AssistantChat(id: "c3", started: Date(), updated: Date(), role: "mentor")
+        let empty = AssistantChat(id: "c3", started: Date(), updated: Date())
         store.keep([older, newer, empty], of: "piece/1 é")
         XCTAssertEqual(store.chats(of: "piece/1 é").map(\.id), ["c2", "c1"], "newest first, an empty one not kept")
         XCTAssertEqual(store.chats(of: "p1"), [], "another piece has its own")

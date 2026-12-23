@@ -26,28 +26,8 @@ public sealed class ClaudeAssistantModelTests
          "stop_reason": "end_turn", "stop_sequence": null, "usage": {"input_tokens": 12, "output_tokens": 7}}
         """;
 
-    private const string RefusalReply = """
-        {"id": "msg_3", "type": "message", "role": "assistant", "model": "claude-opus-5-5",
-         "content": [{"type": "text", "text": "I can't help with that."}],
-         "stop_reason": "refusal", "stop_sequence": null,
-         "stop_details": {"type": "refusal", "category": "cyber", "explanation": null},
-         "usage": {"input_tokens": 12, "output_tokens": 3}}
-        """;
-
-    private static IAssistantModel Anthropic(FakeProvider provider, string? effort = null) =>
-        ModelTurns.Model(new() { ["Assistant:Provider"] = "anthropic", ["Assistant:Key"] = "test-key", ["Assistant:Effort"] = effort }, provider)!;
-
-    [Fact]
-    public async Task Every_tool_of_the_proposer_goes_to_the_provider_as_a_strict_tool()
-    {
-        var provider = new FakeProvider(TextReply);
-        await Anthropic(provider).NextAsync(ModelTurns.ProposerTurn(), CancellationToken.None);
-
-        JsonElement[] tools = [.. provider.Body.GetProperty("tools").EnumerateArray()];
-        Assert.Equal(AssistantRoles.ToolsOf(AssistantRole.Proposer).Select(static tool => tool.Name.Replace('.', '_')), tools.Select(static tool => tool.GetProperty("name").GetString()));
-        Assert.All(tools, static tool => Assert.True(tool.GetProperty("strict").GetBoolean()));
-        Assert.All(tools, static tool => Assert.False(tool.GetProperty("input_schema").GetProperty("additionalProperties").GetBoolean()));
-    }
+    private static IAssistantModel Anthropic(FakeProvider provider, string? maxTokens = null) =>
+        ModelTurns.Model(new() { ["Assistant:Provider"] = "anthropic", ["Assistant:Key"] = "test-key", ["Assistant:MaxTokens"] = maxTokens }, provider)!;
 
     [Fact]
     public async Task On_the_Claude_API_a_turn_is_one_cached_strict_request_with_the_history_as_messages()
@@ -66,16 +46,17 @@ public sealed class ClaudeAssistantModelTests
         Assert.Equal("default", body.GetProperty("fallbacks").GetString());
         Assert.Equal("medium", body.GetProperty("output_config").GetProperty("effort").GetString());
         Assert.Equal("auto", body.GetProperty("tool_choice").GetProperty("type").GetString());
+        Assert.Equal(AssistantOptions.DefaultMaxTokens, body.GetProperty("max_tokens").GetInt32());
         Assert.False(body.TryGetProperty("thinking", out _));
         Assert.False(body.TryGetProperty("temperature", out _));
         Assert.Equal("ephemeral", body.GetProperty("cache_control").GetProperty("type").GetString());
 
         JsonElement system = body.GetProperty("system")[0];
-        Assert.Equal("You are the mentor.", system.GetProperty("text").GetString());
+        Assert.Equal("You are the assistant.", system.GetProperty("text").GetString());
         Assert.Equal("ephemeral", system.GetProperty("cache_control").GetProperty("type").GetString());
 
         JsonElement[] tools = [.. body.GetProperty("tools").EnumerateArray()];
-        Assert.Equal(AssistantRoles.ToolsOf(AssistantRole.Mentor).Select(static tool => tool.Name.Replace('.', '_')), tools.Select(static tool => tool.GetProperty("name").GetString()));
+        Assert.Equal(OfferedTools.Of(inDraft: false).Select(static tool => tool.Name.Replace('.', '_')), tools.Select(static tool => tool.GetProperty("name").GetString()));
         Assert.All(tools, static tool => Assert.True(tool.GetProperty("strict").GetBoolean()));
         JsonElement chords = tools.Single(static tool => tool.GetProperty("name").GetString() == "harmony_chords").GetProperty("input_schema");
         Assert.False(chords.GetProperty("additionalProperties").GetBoolean());
@@ -116,16 +97,37 @@ public sealed class ClaudeAssistantModelTests
     }
 
     [Fact]
-    public async Task Claudes_answer_comes_back_as_its_text_and_a_refusal_as_no_text()
+    public async Task Claudes_answer_comes_back_as_its_text()
     {
         ModelReply answer = await Anthropic(new FakeProvider(TextReply)).NextAsync(ModelTurns.Turn(), CancellationToken.None);
         Assert.Empty(answer.Calls);
         Assert.Equal("Bar 6 is A minor [[chord.6.1]].", answer.Text);
         Assert.Equal((12, 7), (answer.InputTokens, answer.OutputTokens));
+        Assert.Null(answer.NoAnswer);
+    }
 
-        ModelReply refused = await Anthropic(new FakeProvider(RefusalReply)).NextAsync(ModelTurns.Turn(), CancellationToken.None);
-        Assert.Empty(refused.Calls);
-        Assert.Null(refused.Text);
+    [Theory]
+    [InlineData("refusal", UnansweredReason.Declined)]
+    [InlineData("max_tokens", UnansweredReason.CutOff)]
+    [InlineData("model_context_window_exceeded", UnansweredReason.CutOff)]
+    [InlineData("schema_enforcement_failed", UnansweredReason.ModelError)]
+    public async Task An_answer_that_did_not_end_by_itself_is_given_as_the_reason_and_never_as_a_text(string stop, UnansweredReason reason)
+    {
+        ModelReply none = await Anthropic(new FakeProvider(TextReply.Replace("end_turn", stop, StringComparison.Ordinal))).NextAsync(ModelTurns.Turn(), CancellationToken.None);
+
+        Assert.Equal((reason, (string?)null, 0), (none.NoAnswer, none.Text, none.Calls.Count));
+        Assert.Equal((12, 7), (none.InputTokens, none.OutputTokens));
+    }
+
+    [Fact]
+    public async Task Past_the_tool_calls_a_question_may_take_the_model_is_asked_to_answer_and_the_longest_answer_is_a_setting()
+    {
+        var provider = new FakeProvider(TextReply);
+        await Anthropic(provider, maxTokens: "9000").NextAsync(ModelTurns.Turn() with { MayCallTools = false }, CancellationToken.None);
+
+        Assert.Equal("none", provider.Body.GetProperty("tool_choice").GetProperty("type").GetString());
+        Assert.NotEmpty(provider.Body.GetProperty("tools").EnumerateArray());
+        Assert.Equal(9000, provider.Body.GetProperty("max_tokens").GetInt32());
     }
 
     [Fact]
@@ -155,7 +157,7 @@ public sealed class ClaudeAssistantModelTests
     }
 
     [Fact]
-    public async Task A_provider_error_is_a_failed_request_the_relay_answers_with_the_template()
+    public async Task A_provider_error_is_a_failed_request_the_relay_answers_with_no_answer()
     {
         var provider = new FakeProvider("""{"type": "error", "error": {"type": "invalid_request_error", "message": "Bad."}}""", HttpStatusCode.BadRequest);
         await Assert.ThrowsAsync<HttpRequestException>(() => Anthropic(provider).NextAsync(ModelTurns.Turn(), CancellationToken.None));
