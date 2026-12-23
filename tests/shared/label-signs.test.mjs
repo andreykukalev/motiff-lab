@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 import { placeLabel } from "../../src/shared/wwwroot/js/score/label-signs.js";
 
-const sizes = { right: 12, above: 58, icon: 15, gap: 8, target: 44 };
+const sizes = { right: 12, above: 58, numberAbove: 50, icon: 15, gap: 8, target: 44 };
 // A place whose first bar is as long as its system.
 const anchor = { x: 100, staffTop: 300, bar: 600, limit: 600 };
 
@@ -60,17 +60,17 @@ test("a title in the row above sends the sign over the title, and never off the 
 
 test("a sign whose words have no room is cut short, then to its icon, and never lies on a phrase's number or name", () => {
     const name = { left: 112, top: 250, right: 400, bottom: 278 };
-    const above = (left) => ({ left, top: 0, right: 600, bottom: 228 });
+    const above = (left) => ({ left, top: 0, right: 600, bottom: 236 });
     const bar = { ...anchor, bar: 200 };
     const short = placeLabel(bar, 120, 24, [name, above(170)], sizes);
     assert.deepEqual([short.left, short.top, short.width], [112, 218, 44], "as short as a touch target");
     const icon = placeLabel(bar, 120, 24, [name, above(130)], sizes);
     assert.deepEqual([icon.left, icon.width], [112, 15], "the icon alone");
-    assert.deepEqual([icon.top + (24 - 15) / 2, icon.top + (24 + 15) / 2], [227, 242], "right over the numbers' touch targets");
-    assert.ok(icon.target.top <= 227 && icon.target.bottom >= 242, "the icon stands inside its own target");
+    assert.deepEqual([icon.top + (24 - 15) / 2, icon.top + (24 + 15) / 2], [235, 250], "right over the numbers and their touch targets");
+    assert.ok(icon.target.top <= 235 && icon.target.bottom === 250, "the icon stands inside its own target");
     const none = placeLabel(bar, 120, 24, [name, above(100)], sizes);
     assert.deepEqual([none.left, none.top, none.width], [icon.left, icon.top, 15], "with no clear room at all it stays over the start");
-    assert.equal(none.target.bottom, 242);
+    assert.equal(none.target.bottom, 250);
     assert.equal(none.target.right - none.target.left, 44);
     const second = placeLabel(bar, 120, 24, [name, above(100)], sizes, [none.target]);
     assert.ok(second.target.left >= none.target.right, "another label at the same start stands beside it");

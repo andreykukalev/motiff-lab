@@ -402,7 +402,7 @@
   "polkaPiece.touches.doubleTapBar": "Double-tap a bar",
   "polkaPiece.touches.doubleTapBarDoes": "That bar is chosen.",
   "polkaPiece.touches.holdAndDrag": "Hold a finger and drag",
-  "polkaPiece.touches.holdAndDragDoes": "A stretch is chosen, from bar to bar, both hands.",
+  "polkaPiece.touches.holdAndDragDoes": "A stretch is chosen from the first note under the finger to the last, both hands.",
   "polkaPiece.touches.dragHandle": "Drag the ring at a place's end",
   "polkaPiece.touches.dragHandleDoes": "The edge moves and stops on a sixteenth.",
   "polkaPiece.touches.swipe": "Swipe with one finger",

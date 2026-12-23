@@ -2923,8 +2923,8 @@ Format: id · the case · what the app does · source · tests.
   `PolkaLabelRulesTests.testASignShowsTwoNamesAndCountsTheRest`
 - `E-label-2` · A printed mark, the title, or a phrase's number or name stands where a label's sign would · the sign
   moves right past it while it starts in the place's first bar; else it stands a row higher over the same start, or
-  two or three over the title; else it is cut short with «…», then to its icon alone, right over the numbers' touch
-  targets, icons of one start side by side; its words are in its menu and VoiceOver says them. The icon alone is common
+  two or three over the title; else it is cut short with «…», then to its icon alone, right over the numbers and
+  their touch targets, icons of one start side by side; its words are in its menu and VoiceOver says them. The icon alone is common
   where systems stand close (two pages side by side, a whole page in landscape) and for a place that starts at the very
   end of a system. Between close systems it may lie on a low note of the system above, never on a number or a name:
   there the systems should stand further apart (#1189). Words that would run past the system's end are cut there · kit «Метки приёмов» (never on printed marks or phrase

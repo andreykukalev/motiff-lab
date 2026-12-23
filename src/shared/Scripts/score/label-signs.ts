@@ -13,6 +13,8 @@ export interface LabelSizes {
     /** The sign's left from the place's start, and its top above the staff's top line. */
     right: number;
     above: number;
+    /** The top of a phrase's number above the staff's top line. */
+    numberAbove: number;
     /** The icon's side, the least of the sign. */
     icon: number;
     /** The room it keeps from what it moves past. */
@@ -47,7 +49,7 @@ const ROWS_ABOVE = 3;
  * system and on the one above), and until its target lies on none of the touch targets there (`targets`: the phrases'
  * numbers and letters and the signs placed before it), while it still starts in the place's first bar. With no such
  * room it rises a row at a time, never off the page; then the same with its words cut as short as a touch target; then
- * its icon stands alone right over the numbers' touch targets, in the first bar's clear room or, with none, over what is
+ * its icon stands alone right over the row of the phrases' numbers and their touch targets, in the first bar's clear room or, with none, over what is
  * printed at the start, right of the icons before it: a phrase's number and name stay readable. Words that would run past the system's end are cut there. The
  * target is a touch target high and at least as wide: centred on the ink, in a row above ending where the numbers'
  * targets begin.
@@ -68,8 +70,9 @@ export function placeLabel(anchor: LabelAnchor, words: number, height: number, t
             }
         }
     }
-    const icon = { left: home, top: top - sizes.icon, right: home + sizes.icon, bottom: top };
-    const middle = top - sizes.target / 2;
+    const numbers = anchor.staffTop - sizes.numberAbove;
+    const icon = { left: home, top: numbers - sizes.icon, right: home + sizes.icon, bottom: numbers };
+    const middle = numbers - sizes.target / 2;
     const placed = clear(sizes.icon, icon.top, sizes.icon, middle)
         ?? inRow(icon, middle, anchor.limit - sizes.icon, [], targets, sizes)
         ?? { left: home, width: sizes.icon, target: targetOver(home, sizes.icon, middle, sizes.target) };

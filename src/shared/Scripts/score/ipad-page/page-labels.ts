@@ -34,7 +34,7 @@ function sizes(): LabelSizes {
     const measure = (name: string): number => Number.parseFloat(token(name)) || 0;
     return {
         right: measure("polka-measure-phrase-number-right"), above: measure("polka-measure-label-sign-above"),
-        icon: measure("polka-measure-label-sign-icon"),
+        numberAbove: measure("polka-measure-phrase-number-above"), icon: measure("polka-measure-label-sign-icon"),
         gap: measure("polka-space-sm"), target: measure("h-touch"),
     };
 }

@@ -51,7 +51,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`span.phrase-sign.number`, `.name`), a breath comma at each phrase's end (`.comma`), a part's short stroke and, on the
   selected phrase alone (`select`'s `phrase`, `showSelectedPhrase`), the parts' letters (`.part`, `.letter`); a sign
   shifts right of a printed mark, never over it (`phrase-signs.ts` `placeSign`, `clearOf`), and a name is cut before
-  the next printed mark (the title too), the next sign or the system's end (`signEnds`). Their 44 pt targets
+  the next printed mark (the title too), the next sign or the system's end (`signEnds`); a tempo mark
+  counts as high as its words (`tempoBoxes`). Their 44 pt targets
   (`button.phrase-mark`, `data-phrase`, `data-part`; `page-taps.ts` posts `phraseMark`/`partMark`). With `tool` (the
   pencil's boundary tool, B-17, `page-phrase-tool.ts`, which draws the boundaries, `drawBoundaries`, and runs the tool): a tap on the notes posts `phraseBoundary` at the nearest stop (`phraseToolTap`, a tap on
   a boundary removes it), a boundary dragged posts `phraseMoved` with the caption of the two phrases it makes

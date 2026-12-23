@@ -36,7 +36,7 @@ export interface SignAnchor {
     limit: number;
 }
 
-/** A sign's words as drawn: how wide each is, and how high its tallest is. */
+/** A sign's words as drawn: how wide each is, how high its number is, the tallest, and its name, centred beside it. */
 export interface SignInk {
     number: number;
     /** The first part's letter, 0 while the phrase is not the chosen one or is not divided. */
@@ -44,6 +44,7 @@ export interface SignInk {
     /** The name, 0 for none. */
     name: number;
     height: number;
+    nameHeight: number;
 }
 
 /** A phrase's sign at its start, placed: the left of each word it has, and their common top. */
@@ -70,20 +71,20 @@ export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Re
     const head = ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0);
     const top = anchor.staffTop - sizes.numberAbove;
     const home = anchor.x + sizes.numberRight;
-    const inRow = printed.filter((mark) => mark.bottom > top && mark.top < top + ink.height);
-    const place = (left: number, width: number, limit: number): number | null =>
-        clearOf({ left, top, right: left + width, bottom: top + ink.height }, inRow, sizes.gap, limit);
+    const nameTop = top + (ink.height - ink.nameHeight) / 2;
+    const inRow = printed.filter((mark) => mark.bottom > nameTop && mark.top < nameTop + ink.nameHeight);
+    const headAt = (from: number): number | null =>
+        clearOf({ left: from, top, right: from + head, bottom: top + ink.height }, printed, sizes.gap, Math.min(anchor.limit, end));
     const nameRoom = (nameAt: number): { nameAt: number; room: number; past: number } => {
         const next = inRow.filter((mark) => mark.right > nameAt).sort((a, b) => a.left - b.left)[0];
         return { nameAt, room: Math.min(ink.name, end - nameAt, (next?.left ?? Infinity) - sizes.gap - nameAt), past: (next?.right ?? Infinity) + sizes.gap };
     };
-    const inBar = Math.min(anchor.limit, end);
     const afterHead = head + sizes.gap;
-    let left = place(home, head, inBar) ?? home;
+    let left = headAt(home) ?? home;
     let name = nameRoom(left + afterHead);
     // Each place of the number starts past one more printed mark, so the places are no more than the marks.
     for (let tried = name; ink.name > 0 && name.room < ink.name;) {
-        const further = place(tried.past, head, inBar);
+        const further = headAt(tried.past);
         if (further === null) {
             break;
         }
@@ -93,7 +94,8 @@ export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Re
     // A name with less room than it is high would show no letter before its «…».
     const least = Math.min(ink.name, ink.height);
     if (ink.name > 0 && name.room < least) {
-        name = nameRoom(place(name.nameAt, least, end) ?? end);
+        const box = { left: name.nameAt, top: nameTop, right: name.nameAt + least, bottom: nameTop + ink.nameHeight };
+        name = nameRoom(clearOf(box, inRow, sizes.gap, end) ?? end);
     }
     const nameWidth = ink.name > 0 && name.room >= least ? name.room : 0;
     return {

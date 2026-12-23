@@ -177,6 +177,11 @@ function drawEnds(geometry: ScoreGeometry, phrase: PagePhraseMark, measures: Sig
     }
 }
 
+/** The middle of a target that starts at the top of its sign: the row over it is a label's icon's (label-signs.ts). */
+function targetMiddle(top: number, measures: SignSizes): number {
+    return top + measures.target / 2;
+}
+
 /** The numbers' and the letters' touch targets, close ones sharing the room between them. */
 function drawTargets(targets: Target[]): void {
     splitTargets(targets);
@@ -200,22 +205,23 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
     const letter = first === undefined ? null : sign("letter", first.letter);
     const name = phrase.name ? sign("name", phrase.name) : null;
     return [() => {
-        const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight };
-        const high = { letter: letter?.offsetHeight ?? 0, name: name?.offsetHeight ?? 0 };
+        const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight, nameHeight: name?.offsetHeight ?? 0 };
+        const letterHeight = letter?.offsetHeight ?? 0;
         const placed = placeSign(start, ink, printedOn(start.bar, printed), measures, ends(start));
         const middle = placed.top + ink.height / 2;
+        const press = targetMiddle(placed.top, measures);
         return () => {
             moveTo(number, placed.number, placed.top);
             // The number's target takes its name too, as on the canvas.
             const wide = letter === null ? placed.right - placed.number : ink.number;
-            targets.push({ rect: targetOver(placed.number, wide, middle, measures.target), system: start.system, label: phrase.label, phrase: phrase.number });
+            targets.push({ rect: targetOver(placed.number, wide, press, measures.target), system: start.system, label: phrase.label, phrase: phrase.number });
             if (letter !== null && first !== undefined) {
                 const left = placed.letter ?? placed.number;
-                moveTo(letter, left, middle - high.letter / 2);
-                targets.push({ rect: targetOver(left, ink.letter, middle, measures.target), system: start.system, label: first.label, phrase: phrase.number, part: first.index });
+                moveTo(letter, left, middle - letterHeight / 2);
+                targets.push({ rect: targetOver(left, ink.letter, press, measures.target), system: start.system, label: first.label, phrase: phrase.number, part: first.index });
             }
             if (name !== null && placed.name !== null) {
-                moveTo(name, placed.name, middle - high.name / 2);
+                moveTo(name, placed.name, middle - ink.nameHeight / 2);
                 if (placed.nameWidth < ink.name) {
                     cutTo(name, placed.nameWidth);
                 }
@@ -237,11 +243,11 @@ function makeLetters(geometry: ScoreGeometry, phrase: PagePhraseMark, parts: Pag
         }
         const letter = sign("letter", part.letter);
         made.push(() => {
-            const ink = { number: letter.offsetWidth, letter: 0, name: 0, height: letter.offsetHeight };
+            const ink = { number: letter.offsetWidth, letter: 0, name: 0, height: letter.offsetHeight, nameHeight: 0 };
             const placed = placeSign(at, ink, printedOn(at.bar, printed), measures);
             return () => {
                 moveTo(letter, placed.number, placed.top);
-                targets.push({ rect: targetOver(placed.number, ink.number, placed.top + ink.height / 2, measures.target), system: at.system, label: part.label, phrase: phrase.number, part: part.index });
+                targets.push({ rect: targetOver(placed.number, ink.number, targetMiddle(placed.top, measures), measures.target), system: at.system, label: part.label, phrase: phrase.number, part: part.index });
             };
         });
     }
