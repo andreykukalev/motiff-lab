@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 using MotiffLab.Api.Assistant;
 using MotiffLab.MusicCore.Assistant.Conversation;
@@ -103,5 +104,18 @@ public sealed class AssistantDraftTests(AssistantApiTests.WithModel api) : IClas
         Assert.True(turn.Length < TurnRequest.MaxBytes * 3 / 4, $"{turn.Length} bytes");
         string text = Encoding.UTF8.GetString(turn);
         Assert.DoesNotContain("musicxml", text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>A part or a tool the instructions name wrongly is one the model looks for in vain.</summary>
+    [Fact]
+    public void Every_part_and_tool_the_instructions_name_exists()
+    {
+        IEnumerable<string> parts = PlaceContext().GetProperty("layers").EnumerateObject().SelectMany(static layer => layer.Value.EnumerateArray()).Select(static part => part.GetProperty("part").GetString()!);
+        HashSet<string> known = [.. parts, .. OfferedTools.Of(inDraft: false).Concat(OfferedTools.Of(inDraft: true)).Select(static tool => tool.Name)];
+
+        string[] named = [.. Regex.Matches(Regex.Replace(AssistantPrompts.For("en"), @"\[\[.*?\]\]", ""), @"\b[a-z]+\.[a-z]+\b").Select(static match => match.Value).Distinct()];
+
+        Assert.Contains("question.notes", named);
+        Assert.All(named, name => Assert.Contains(name, known));
     }
 }
