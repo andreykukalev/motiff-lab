@@ -26,7 +26,7 @@ internal static partial class DnaAnswer
         DnaMeters(json, dna);
         DnaForm(json, dna, meter);
         DnaIdeas(json, dna);
-        DnaKeys(json, dna, words);
+        DnaKeysAnswer.Write(json, dna, words);
         json.WriteStartObject("newMaterial");
         json.WriteString("status", JsonWrite.Name(dna.NewMaterialStatus));
         JsonWrite.Numbers(json, "bars", dna.NewMaterialBars);
@@ -102,27 +102,6 @@ internal static partial class DnaAnswer
         json.WriteEndObject();
     }
 
-    private static void DnaKeys(Utf8JsonWriter json, PieceDna dna, Words words)
-    {
-        json.WriteStartObject("keys");
-        json.WriteString("status", JsonWrite.Name(dna.KeysStatus));
-        json.WriteStartArray("spans");
-        foreach (DnaKey key in dna.Keys)
-        {
-            json.WriteStartObject();
-            Answer.MusicalKey(json, "key", key.Key);
-            json.WriteString("label", key.Key.NameIn(words));
-            json.WriteBoolean("modeInferred", key.ModeInferred);
-            json.WriteBoolean("keyInferred", key.KeyInferred);
-            Answer.Doubt(json, key.Doubt);
-            Answer.Passage(json, "passage", key.Span, key.FirstBar, key.LastBar);
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-        json.WriteEndObject();
-    }
-
     private static void DnaHarmony(Utf8JsonWriter json, PieceDna dna, Words words)
     {
         PieceProgressions progressions = ChordProgressions.Of(dna, words);
@@ -137,6 +116,7 @@ internal static partial class DnaAnswer
             json.WriteBoolean("clear", chord.Clear);
             json.WriteString("degree", chord.Degree);
             json.WriteString("function", JsonWrite.Name(chord.Function));
+            DnaKeysAnswer.Own(json, chord.Own is not null);
             Answer.Doubt(json, chord.Doubt);
             json.WriteEndObject();
         }

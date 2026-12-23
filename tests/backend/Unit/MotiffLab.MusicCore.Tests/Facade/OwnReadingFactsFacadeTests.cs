@@ -1,0 +1,175 @@
+using System.Text.Json;
+
+using MotiffLab.MusicCore.Facade;
+
+using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
+using static MotiffLab.MusicCore.Tests.Facade.OwnReadingFacadeTests;
+
+namespace MotiffLab.MusicCore.Tests.Facade;
+
+/// <summary>
+/// The facts standing on what the musician said (rule 19, brief 4.6.4 and 4.7.8; decision record 0046, section 5; canvas O-05
+/// to O-07): read with their chords, key and sections, each naming what of theirs it stands on, and the app's own reading
+/// back word for word once theirs is taken away.
+/// </summary>
+public class OwnReadingFactsFacadeTests
+{
+    private readonly MusicCoreFacade _facade = Elise("ru");
+
+    private void Edit(params string[] requests)
+    {
+        foreach (string request in requests)
+        {
+            Call(_facade, "ownReading.edit", request);
+        }
+    }
+
+    private JsonElement Understood(int first, int last)
+    {
+        Call(_facade, "select", $$"""{"bars": {"first": {{first}}, "last": {{last}} } }""");
+        return Call(_facade, "understand");
+    }
+
+    private JsonElement Novelty() => Call(_facade, "dna").GetProperty("newBySections");
+
+    /// <summary>The fact of <paramref name="id"/>, wherever the answer holds it.</summary>
+    private static JsonElement Fact(JsonElement answer, string id) => answer.ValueKind switch
+    {
+        JsonValueKind.Object when answer.TryGetProperty("id", out JsonElement each) && each.ValueEquals(id) && answer.TryGetProperty("lens", out _) => answer,
+        JsonValueKind.Object => answer.EnumerateObject().Select(field => Fact(field.Value, id)).FirstOrDefault(static found => found.ValueKind == JsonValueKind.Object),
+        JsonValueKind.Array => answer.EnumerateArray().Select(item => Fact(item, id)).FirstOrDefault(static found => found.ValueKind == JsonValueKind.Object),
+        _ => default,
+    };
+
+    private static string[] Supports(JsonElement fact, string text = "text") =>
+        fact.TryGetProperty("supports", out JsonElement supports) ? [.. supports.EnumerateArray().Select(support => support.GetProperty(text).GetString()!)] : [];
+
+    private static (string?, string)[] Told(JsonElement novelty) =>
+        [.. novelty.GetProperty("sections").EnumerateArray().Select(static section => (section.GetProperty("name").GetString(), section.GetProperty("text").GetString()!))];
+
+    [Fact]
+    public void The_move_of_the_chords_goes_through_the_musicians_own_and_names_it()
+    {
+        // The app is not sure of 13., two notes of it, so its reading of the move stops before it.
+        Assert.Equal("Один аккорд: Am · T.", Fact(Understood(12, 14), "tryFirst.chords").GetProperty("text").GetString());
+
+        Edit(Set("E", "major", 13));
+
+        JsonElement understood = Understood(12, 14);
+        JsonElement chords = Fact(understood, "tryFirst.chords"), returns = Fact(understood, "harmony.returns");
+        Assert.Equal("Am → E · T → D.", chords.GetProperty("text").GetString());
+        Assert.StartsWith("Am → E · T → D звучит ещё", returns.GetProperty("text").GetString(), StringComparison.Ordinal);
+        Assert.All([chords, returns, Fact(understood, "harmony.motion"), Fact(understood, "harmony.chords")], static fact =>
+        {
+            Assert.Equal(["ваш аккорд, 13."], Supports(fact));
+            Assert.Equal(["ваш аккорд, такт 13"], Supports(fact, "spoken"));
+        });
+        Assert.Equal(Bars(13, 13), (chords.GetProperty("supports")[0].GetProperty("onset").GetInt64(), chords.GetProperty("supports")[0].GetProperty("end").GetInt64()));
+        // The bass is read from the notes alone.
+        Assert.Empty(Supports(Fact(understood, "harmony.bass")));
+    }
+
+    [Fact]
+    public void The_chord_of_a_bar_the_musician_set_is_the_one_the_map_shows_and_is_marked_theirs()
+    {
+        Edit(Set("E", "minor", 13));
+
+        JsonElement[] bars = [.. Call(_facade, "dna").GetProperty("harmony").GetProperty("bars").EnumerateArray()];
+        JsonElement own = Assert.Single(bars, static bar => bar.TryGetProperty("own", out _));
+        Assert.Equal((13, "Em", true), (own.GetProperty("bar").GetInt32(), own.GetProperty("symbol").GetString()!, own.GetProperty("clear").GetBoolean()));
+    }
+
+    [Fact]
+    public void Degrees_are_counted_from_the_musicians_key_and_marked_theirs()
+    {
+        JsonElement app = Understood(1, 2);
+        Assert.Empty(Supports(Fact(app, "melody.degrees")));
+
+        Edit("""{"key": {"fifths": 0, "mode": "major"}}""");
+
+        JsonElement understood = Understood(1, 2);
+        Assert.Contains("до мажор", Fact(understood, "melody.degrees").GetProperty("text").GetString(), StringComparison.Ordinal);
+        Assert.Equal("Тональность: до мажор.", Fact(understood, "key").GetProperty("text").GetString());
+        Assert.Equal("detected", Fact(understood, "key").GetProperty("certainty").GetString());
+        Assert.All(["key", "melody.degrees", "tryFirst.key"], id => Assert.Equal(["ваша тональность"], Supports(Fact(understood, id))));
+        JsonElement span = Assert.Single(Call(_facade, "dna").GetProperty("keys").GetProperty("spans").EnumerateArray());
+        Assert.Equal(("до мажор", true), (span.GetProperty("label").GetString(), span.GetProperty("own").GetBoolean()));
+    }
+
+    [Fact]
+    public void A_key_from_a_place_on_leaves_what_is_before_it_to_the_app()
+    {
+        Edit($$"""{"key": {"from": {{Bars(24, 24).Onset}}, "fifths": -1, "mode": "major"} }""");
+
+        Assert.Equal([("ля минор", 0, 23, false), ("фа мажор", 24, 105, true)], Call(_facade, "dna").GetProperty("keys").GetProperty("spans").EnumerateArray().Select(static span => (
+            span.GetProperty("label").GetString()!,
+            span.GetProperty("passage").GetProperty("firstBar").GetInt32(),
+            span.GetProperty("passage").GetProperty("lastBar").GetInt32(),
+            span.TryGetProperty("own", out _))));
+        Assert.Empty(Supports(Fact(Understood(1, 2), "key")));
+        Assert.Equal(["ваша тональность"], Supports(Fact(Understood(24, 26), "key")));
+    }
+
+    [Fact]
+    public void Everything_the_musician_said_taken_away_leaves_the_apps_reading_word_for_word()
+    {
+        string understood = Understood(9, 15).GetRawText(), map = Call(_facade, "dna").GetRawText();
+
+        Edit(Set("E", "major", 13), """{"key": {"fifths": 1, "mode": "minor"}}""", Section(1, 23, "Тема"), Section(24, 39, null));
+        Assert.NotEqual(understood, Understood(9, 15).GetRawText());
+        Assert.NotEqual(map, Call(_facade, "dna").GetRawText());
+
+        Edit($$"""{"clearChord": {{Place(13, 13)}} }""", """{"clearKey": {}}""", $$"""{"removeSection": {{Bars(1, 1).Onset}} }""", $$"""{"removeSection": {{Bars(24, 24).Onset}} }""");
+        Assert.Equal(understood, Understood(9, 15).GetRawText());
+        Assert.Equal(map, Call(_facade, "dna").GetRawText());
+    }
+
+    [Fact]
+    public void What_is_new_is_counted_by_the_musicians_sections_under_their_names()
+    {
+        // O-06, its numbers.
+        Edit(Section(1, 23, "Тема"), Section(24, 39, "светлая середина"), Section(40, 61, "Тема"), Section(62, 84, "буря"), Section(85, 105, "Тема"));
+
+        JsonElement novelty = Novelty();
+        Assert.Equal("Новое только в двух.", novelty.GetProperty("headline").GetString());
+        Assert.Equal(["ваши разделы"], Supports(novelty));
+        Assert.Equal([("Тема", "начало пьесы"), ("светлая середина", "все новые"), ("Тема", "повтор начала"), ("буря", "новые, 22 из 23"), ("Тема", "повтор начала")], Told(novelty));
+    }
+
+    [Fact]
+    public void With_fewer_than_two_sections_nothing_is_compared()
+    {
+        Assert.False(Call(_facade, "dna").TryGetProperty("newBySections", out _));
+        Edit(Section(24, 39, "Середина"));
+        Assert.False(Call(_facade, "dna").TryGetProperty("newBySections", out _));
+    }
+
+    [Fact]
+    public void A_repeat_of_a_section_without_a_name_is_told_by_its_bars_and_one_of_music_outside_the_sections_as_heard_before()
+    {
+        // 40–61 comes back to 1–23, which no section holds; 85–105 to 40–61.
+        Edit(Section(40, 61, null), Section(85, 105, null));
+
+        JsonElement novelty = Novelty();
+        Assert.Equal("Нового нет: всё уже звучало раньше.", novelty.GetProperty("headline").GetString());
+        Assert.Equal([(null, "уже звучало раньше"), (null, "повтор: 40–61")], Told(novelty));
+        Assert.Equal("повтор: такты 40–61", novelty.GetProperty("sections")[1].GetProperty("spoken").GetString());
+    }
+
+    [Fact]
+    public void The_tempo_the_musician_set_is_named_as_theirs()
+    {
+        Assert.Empty(Supports(Fact(Understood(1, 4), "character.tempo")));
+        Call(_facade, "tempo.set", """{"perMinute": 60}""");
+        Assert.Equal(["ваш темп"], Supports(Fact(Understood(1, 4), "character.tempo")));
+    }
+
+    [Fact]
+    public void The_library_names_the_musicians_key()
+    {
+        Edit("""{"key": {"fifths": 0, "mode": "major"}}""");
+
+        JsonElement card = Json(new MusicCoreFacade().Call(0, "project.card", JsonSerializer.Serialize(new { file = _facade.Call(1, "project.save"), language = "ru" }))).GetProperty("card");
+        Assert.Equal(("до мажор", false), (card.GetProperty("key").GetProperty("name").GetString(), card.GetProperty("key").GetProperty("inferred").GetBoolean()));
+    }
+}

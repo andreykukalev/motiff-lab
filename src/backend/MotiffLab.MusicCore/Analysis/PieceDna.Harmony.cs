@@ -9,9 +9,10 @@ public sealed partial record PieceDna
 {
     /// <summary>
     /// The map with its key and harmony lanes alone, as <see cref="Build"/> reads them (a chord a bar, spelt in the bar's key),
-    /// the form given and the bar starts; the other lanes not yet. Pure.
+    /// the form given and the bar starts; the other lanes not yet. The musician's own chords and keys stand in the place of
+    /// what the app reads there (<paramref name="own"/>, moved with the notes where another key is shown). Pure.
     /// </summary>
-    internal static PieceDna HarmonyOf(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick end, IReadOnlyList<DnaSection> form)
+    internal static PieceDna HarmonyOf(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick end, IReadOnlyList<DnaSection> form, OwnReading? own = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
@@ -23,8 +24,8 @@ public sealed partial record PieceDna
         }
 
         (Tick first, Tick last, int firstBar, int lastBar) = Bounds(notes, meter, end);
-        IReadOnlyList<DnaKey> keyLane = KeyLane(notes, meter, keys, first, last);
-        IReadOnlyList<DnaChord> harmony = [.. HarmonyLane(notes, meter, keyLane, firstBar, lastBar, first, last).Select(static pair => pair.Chord)];
+        IReadOnlyList<DnaKey> keyLane = KeyLane.Of(notes, meter, keys, first, last, own);
+        IReadOnlyList<DnaChord> harmony = [.. HarmonyLane(notes, meter, keyLane, firstBar, lastBar, first, last, own).Select(static pair => pair.Chord)];
         return new PieceDna(
             firstBar,
             lastBar,

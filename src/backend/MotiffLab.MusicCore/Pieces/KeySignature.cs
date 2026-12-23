@@ -8,6 +8,9 @@ namespace MotiffLab.MusicCore.Pieces;
 /// <param name="Mode">The mode when the file states it; null when it gives only the sharps or flats.</param>
 public sealed record KeySignature(Tick At, int Fifths, KeyMode? Mode)
 {
+    /// <summary>The musician named the key (decision record 0046); the file states it otherwise.</summary>
+    internal bool Own { get; init; }
+
     /// <summary>The signature as a score writes it, with seven sharps or flats at most.</summary>
     internal KeyChange Written => new(At, Math.Clamp(Fifths, -7, 7));
 

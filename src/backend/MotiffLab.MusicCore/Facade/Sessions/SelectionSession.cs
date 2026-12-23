@@ -243,15 +243,20 @@ internal sealed class SelectionSession
         IReadOnlyList<Note> notes = piece.Notes;
         IReadOnlyList<PhraseSpan> phrases = piece.Structure.Phrases;
         NoteDoubt doubt = piece.Doubt();
-        KeySignature? key = KeySignature.InForce(imported.Keys, selection.Span.Onset);
+        OwnReading own = piece.Project.OwnReading;
+        KeySignature? key = own.SignatureAt(selection.Span.Onset, imported.Keys);
         MotifAnalysis read = MotifAnalyzer.Analyze(notes, imported.Meter, selection, key, imported.MusicXml?.AccentMarks, phrases, piece.Words);
-        HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(notes, imported.Meter, selection, read.Key?.Key, piece.Words), selection);
+        HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(notes, imported.Meter, selection, read.Key?.Key, piece.Words, own), selection);
         MotifAnalysis motif = doubt.On(read, selection);
+        OwnSupports supports = piece.Supports();
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(notes, imported.Meter, selection, phrases, piece.Words), selection);
         IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(notes, imported.Meter, selection, harmony, read.Key?.Key, piece.Structure.Sections, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
         IReadOnlyList<MotifFact> character = doubt.On([.. MotifAnalyzer.AnalyzeCharacter(notes, imported.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);
         _understoodFor = (piece.Project.Check, notes);
-        return _understood = new InvitationContext(notes, imported.Meter, selection, motif, structure, character, piece.Words) { Harmony = harmony };
+        return _understood = new InvitationContext(notes, imported.Meter, selection, motif with { Facts = supports.On(motif.Facts, selection.Span) }, structure, supports.On(character, selection.Span), piece.Words)
+        {
+            Harmony = harmony with { Facts = supports.On(harmony.Facts, selection.Span) },
+        };
     }
 
     /// <summary>understand: what was understood, with how the phrase ends when the selection is one of the musician's phrases (nothing for another range).</summary>
@@ -280,7 +285,7 @@ internal sealed class SelectionSession
     public PieceDna Dna(SessionPiece piece, bool musicalIdeas)
     {
         ImportedPiece imported = piece.Piece;
-        PieceDna dna = PieceDna.Build(piece.Notes, imported.Meter, imported.Keys, imported.End, NotedSelection, NotedSelection is null ? null : Understood(piece).Structure, piece.Words, piece.Structure, musicalIdeas);
+        PieceDna dna = PieceDna.Build(piece.Notes, imported.Meter, imported.Keys, imported.End, NotedSelection, NotedSelection is null ? null : Understood(piece).Structure, piece.Words, piece.Structure, musicalIdeas, piece.Project.OwnReading);
         PieceWork? work = TempoProfile.OfPiece(imported) is { } tempo
             ? PieceWork.Of(dna, piece.Notes, imported.Meter, tempo.Usual, Transcribed.IsHeard(imported), piece.Words)
             : null;
@@ -308,7 +313,7 @@ internal sealed class SelectionSession
             return (section, []);
         }
 
-        KeyReading? key = MotifAnalyzer.Analyze(piece.Notes, imported.Meter, selection, KeySignature.InForce(imported.Keys, selection.Span.Onset)).Key;
+        KeyReading? key = MotifAnalyzer.Analyze(piece.Notes, imported.Meter, selection, piece.Project.OwnReading.SignatureAt(selection.Span.Onset, imported.Keys)).Key;
         return (section, TryChips.RunningOn(selection, piece.Notes, imported.Meter, key, piece.Words));
     }
 

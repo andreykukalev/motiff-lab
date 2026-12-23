@@ -47,24 +47,35 @@ internal static class OwnPlaces
         return kept;
     }
 
+    /// <summary>The bars of <paramref name="places"/>, in order.</summary>
+    public static int[] Bars(MeterMap meter, params IEnumerable<TickSpan> places) =>
+        [.. places.SelectMany(place => Enumerable.Range(meter.BarAt(place.Onset).Number, LastBar(meter, place) - meter.BarAt(place.Onset).Number + 1))];
+
+    /// <summary>The bar <paramref name="place"/> ends in.</summary>
+    public static int LastBar(MeterMap meter, TickSpan place) => meter.BarAt(new Tick(place.End.Value - 1)).Number;
+
     /// <summary>What is left of <paramref name="place"/> once <paramref name="span"/> is another's: the whole of it, one part, two or none.</summary>
     public static IEnumerable<T> Outside<T>(T place, TickSpan span)
-        where T : class, IOwnPlace<T>
+        where T : class, IOwnPlace<T> =>
+        Outside(place.Span, span).Select(left => left == place.Span ? place : place.On(left));
+
+    /// <summary>What is left of <paramref name="place"/> outside <paramref name="span"/>, in time order.</summary>
+    public static IEnumerable<TickSpan> Outside(TickSpan place, TickSpan span)
     {
-        if (!place.Span.Overlaps(span))
+        if (!place.Overlaps(span))
         {
             yield return place;
             yield break;
         }
 
-        if (place.Span.Onset < span.Onset)
+        if (place.Onset < span.Onset)
         {
-            yield return place.On(TickSpan.FromBounds(place.Span.Onset, span.Onset));
+            yield return TickSpan.FromBounds(place.Onset, span.Onset);
         }
 
-        if (place.Span.End > span.End)
+        if (place.End > span.End)
         {
-            yield return place.On(TickSpan.FromBounds(span.End, place.Span.End));
+            yield return TickSpan.FromBounds(span.End, place.End);
         }
     }
 }

@@ -92,17 +92,14 @@ internal static class OwnReadingAnswer
     private static string Said(GivenWay place, SessionPiece state, int semitones, BarText text)
     {
         Words words = state.Words;
-        string where = text.In(Bars(state.Piece.Meter, [place.Span]), 3);
+        string where = text.In(OwnPlaces.Bars(state.Piece.Meter, place.Span), 3);
         string what = place.Chord is { } chord ? words.T($"The chord {chord.Moved(semitones).Symbol}", $"Аккорд {chord.Moved(semitones).Symbol}")
             : place.Name is { } name ? words.T($"The section “{name}”", $"Раздел «{name}»")
             : words.T("The section", "Раздел");
         return BarText.Ended(place.Left.Count == 0
             ? words.T($"{what} {where} is replaced by the new one", $"{what} {where} заменён новым")
-            : words.T($"{what} gave way to the new one and stays {text.In(Bars(state.Piece.Meter, place.Left), 3)}", $"{what} уступил место новому и остался {text.In(Bars(state.Piece.Meter, place.Left), 3)}"));
+            : words.T($"{what} gave way to the new one and stays {text.In(OwnPlaces.Bars(state.Piece.Meter, place.Left), 3)}", $"{what} уступил место новому и остался {text.In(OwnPlaces.Bars(state.Piece.Meter, place.Left), 3)}"));
     }
-
-    private static int[] Bars(MeterMap meter, IEnumerable<TickSpan> places) =>
-        [.. places.SelectMany(place => Enumerable.Range(meter.BarAt(place.Onset).Number, LastBar(meter, place) - meter.BarAt(place.Onset).Number + 1))];
 
     /// <summary>"step", "alter", "type", "symbol" ("E", the same in both languages) and "name", the chord in words («ми, мажорное трезвучие»).</summary>
     public static void Chord(Utf8JsonWriter json, OwnChord chord, Words words)
@@ -117,7 +114,7 @@ internal static class OwnReadingAnswer
     {
         Span(json, place);
         json.WriteNumber("firstBar", meter.BarAt(place.Onset).Number);
-        json.WriteNumber("lastBar", LastBar(meter, place));
+        json.WriteNumber("lastBar", OwnPlaces.LastBar(meter, place));
     }
 
     private static void Root(Utf8JsonWriter json, OwnChord chord)
@@ -144,7 +141,7 @@ internal static class OwnReadingAnswer
         json.WriteEndArray();
     }
 
-    private static void List<T>(Utf8JsonWriter json, string name, IEnumerable<T> items, Action<T> write)
+    internal static void List<T>(Utf8JsonWriter json, string name, IEnumerable<T> items, Action<T> write)
     {
         json.WriteStartArray(name);
         foreach (T item in items)
@@ -163,7 +160,6 @@ internal static class OwnReadingAnswer
         json.WriteNumber("end", span.End.Value);
     }
 
-    private static int LastBar(MeterMap meter, TickSpan place) => meter.BarAt(new Tick(place.End.Value - 1)).Number;
 
     private static string Time(DateTimeOffset at) => at.ToString("O", CultureInfo.InvariantCulture);
 }

@@ -29,7 +29,7 @@ public sealed partial class FactsDigest
     {
         ArgumentNullException.ThrowIfNull(piece);
         Words w = piece.Words;
-        PieceDna dna = piece.Doubt.On(PieceDna.Build(piece.Notes, piece.Meter, piece.Piece.Keys, piece.Piece.End, null, null, w, piece.Structure));
+        PieceDna dna = piece.Doubt.On(PieceDna.Build(piece.Notes, piece.Meter, piece.Piece.Keys, piece.Piece.End, null, null, w, piece.Structure, own: piece.OwnReading));
         var shown = BarText.OnScreen(w, piece.Meter);
         var ids = new HashSet<string>(StringComparer.Ordinal);
         List<DigestItem> items = [.. MapItems(dna, ids, w), .. TempoItems(piece, ids), .. Lines(piece.Notes, ids, w, "piece."), .. DenseItems(dna.Density, ids, shown)];

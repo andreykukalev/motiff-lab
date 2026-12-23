@@ -11,7 +11,10 @@ internal sealed record OwnChord(TickSpan Span, SpelledName Root, ChordQuality Qu
     public ChordLabel Chord => new(Root.PitchClass, Quality);
 
     /// <summary>The symbol with the root as the musician wrote it, whatever the key: "E", "B♭m".</summary>
-    public string Symbol => $"{Root.Letter}{ChordReference.Suffix(Chord.Type)}";
+    public string Symbol => SymbolOf(Chord);
+
+    /// <summary>The symbol of the plainer chord a move names it by (<see cref="ChordProgressions.Triad"/>), on the same letter.</summary>
+    public string SymbolOf(ChordLabel plainer) => $"{Root.Letter}{ChordReference.Suffix(plainer.Type)}";
 
     public OwnChord On(TickSpan span) => this with { Span = span };
 
@@ -77,6 +80,10 @@ internal sealed record OwnReading
 
     /// <summary>The key the musician named that holds at <paramref name="at"/>, or null.</summary>
     public OwnKey? KeyAt(Tick at) => Keys.LastOrDefault(key => key.From <= at);
+
+    /// <summary>The key of a place that starts at <paramref name="at"/> as the motif analysis takes one: the musician's where they named one, else the file's signature in force there.</summary>
+    public KeySignature? SignatureAt(Tick at, IEnumerable<KeySignature> keys) =>
+        KeyAt(at) is { } named ? new KeySignature(named.From, named.Key.Fifths, named.Key.Mode) { Own = true } : KeySignature.InForce(keys, at);
 
     /// <summary>The section of the musician's that holds <paramref name="at"/>, or null.</summary>
     public OwnSection? SectionAt(Tick at) => Sections.FirstOrDefault(section => section.Span.Contains(at));
