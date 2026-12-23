@@ -79,6 +79,7 @@
     "phraseMark",
     "partMark",
     "labelMark",
+    "labelSpots",
     "phraseBoundary",
     "phraseMoved",
     "place",

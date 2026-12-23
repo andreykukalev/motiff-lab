@@ -44,7 +44,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `label-signs.ts` `placeLabel` clear of what is printed on its system and of the phrases' signs
   (`page-phrase-places.ts` `printedOn`, `startAnchor`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`). Its 44 pt target (`button.label-mark`, which the
   place layer leaves alone: `selection-place-layer.ts` `OWN_TARGETS`) posts `labelMark` with the place and the sign's
-  box in the web view's points (`page-taps.ts`). Placed again after the phrases' signs each time they are drawn
+  box in the web view's points (`page-taps.ts`). Each drawing posts `labelSpots`, the targets in the document's pixels, for VoiceOver's elements. Placed again after the phrases' signs each time they are drawn
   (`placeLabels`); hidden in concert mode, not by the layer `phrases`. The words and the spoken name are Swift's.
 - `page-phrases.ts` (2.0 «Лист на пюпитре», the phrases on the sheet): the musician's phrases as signs by hand over the
   notes (`phraseMarks`), never engraved: a phrase's number right of its barline above the stave with its name beside

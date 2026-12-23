@@ -68,7 +68,7 @@ struct PolkaPieceNotes: View {
     private var text: UIText { session.text }
 
     /// Whether the elements over the sheet are wanted: VoiceOver runs or, in a Debug build, the walk asks for them.
-    private static var speaks: Bool {
+    static var speaks: Bool {
         #if DEBUG
         if ScreensHook.spoken { return true }
         #endif
@@ -108,7 +108,7 @@ struct PolkaPieceNotes: View {
                 if let rest = selection.phrases?.unmarked, let last = bar(holding: rest.upperBound - 1) { closing(at: rest.upperBound, of: last) }
             } else {
                 ForEach(spokenPhrases) { phrase in spoken(phrase) }
-                PolkaPieceLabelElements(session: session, labels: session.labels, bar: bar(holding:), all: allLabelPlaces)
+                PolkaPieceLabelElements(session: session, labels: session.labels, signs: score.labelSigns, all: allLabelPlaces)
             }
             if let place = selection.selection {
                 let address = session.address(of: place)

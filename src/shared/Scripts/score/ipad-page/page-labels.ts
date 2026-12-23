@@ -2,15 +2,16 @@
 // 4.11.10), drawn over the pages, never by engraving them again: above the start of each labelled place the kit's tag
 // icon and the musician's words by hand, in pencil (Scripts/score/label-signs.ts places them clear of what is printed
 // and of the phrases' signs, their targets clear of the phrases' targets). A tap on a sign names its place to Swift with where the sign is (page-taps.ts posts
-// `labelMark`), in a touch target of its own that the place layer leaves alone. The words («перелёт левой · сексты
+// `labelMark`), in a touch target of its own that the place layer leaves alone; and each drawing tells Swift where the
+// targets stand (`labelSpots`), so that VoiceOver's elements lie over the signs. The words («перелёт левой · сексты
 // +1») and what a screen reader says are Swift's. Nothing here changes the selection or the labels.
 import type { Rect } from "../page-reader.js";
-import type { PageCommands, PageLabelMark } from "../page-contract.js";
+import type { PageCommands, PageLabelMark, PageLabelSpot } from "../page-contract.js";
 import { type LabelSizes, placeLabel } from "../label-signs.js";
 import { token } from "../../layout/tokens.js";
 import { printedOn, startAnchor } from "./page-phrase-places.js";
 import { phraseSignBoxes, phraseTargetBoxes } from "./page-phrases.js";
-import { state } from "./page-state.js";
+import { post, state } from "./page-state.js";
 
 /** Everything this module draws on the page. */
 const DRAWN = "body > .label-sign, body > button.label-mark";
@@ -39,7 +40,7 @@ function sizes(): LabelSizes {
  * Draws the signs again where the places are now (the page laid out, the phrases' signs drawn again). In three passes,
  * so the page is laid out once for all the signs (docs/performance.md): every sign is made, then all are measured with
  * what is printed and written round them, then each is placed and gets its touch target. The kit's tag icon before
- * the words is the stylesheet's (Web/score.css, `--polka-icon-mtag`).
+ * the words is the stylesheet's (Web/score.css, `--polka-icon-mtag`). Posts where the signs' targets are.
  */
 export function placeLabels(): void {
     for (const old of document.querySelectorAll(DRAWN)) {
@@ -68,6 +69,7 @@ export function placeLabels(): void {
     const written = phraseSignBoxes();
     const targets = phraseTargetBoxes();
     const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, printed: printedOn(each.start.bar, printed) }));
+    const spots: PageLabelSpot[] = [];
     for (const { label, start, sign, width, height, printed: marks } of measured) {
         const system = geometry.bars.filter((bar) => bar.system === start.system);
         const limit = Math.max(start.limit, ...system.map((bar) => bar.right));
@@ -76,6 +78,7 @@ export function placeLabels(): void {
         sign.style.top = `${placed.top}px`;
         written.push({ left: placed.left, top: placed.top, right: placed.left + width, bottom: placed.top + height });
         targets.push(placed.target);
+        spots.push({ onset: label.onset, end: label.end, ...placed.target });
         const button = document.createElement("button");
         button.type = "button";
         button.className = "label-mark";
@@ -88,4 +91,5 @@ export function placeLabels(): void {
         button.style.height = `${placed.target.bottom - placed.target.top}px`;
         document.body.append(button);
     }
+    post({ labelSpots: spots });
 }
