@@ -40,6 +40,11 @@ stands in the way, the conversations, the consent and its card. The panel that d
   step proposed there. `AssistantNoteDrafts.swift`: Accept, Undo and Cancel of a draft of the notes. Both wait for stage
   6's screens.
 - `AssistantTurns.swift`: one question's turns, tool calls run by `assistant.call`, all under one agreement.
+- `AssistantActing.swift` (0045 section 5): `AssistantActing`, what the screen of the piece gives a question so that it can
+  act (`act`, then `told`, the app's line of what was done, kept as `AssistantExchange.done`); `AssistantActCall`, a tool's
+  answer that asks something of the app and what the model reads of it: done or not, never the app's state. No action runs
+  once the piece has closed; a question the app did something for leaves the field whatever came after it (E-assistant-17).
+  The piece's side is `PolkaAssistantActs` ([polka-piece](polka-piece.md)).
   `AssistantChat.swift`: `JSONValue`, the turn's format 2 (`request`: the consent, the context, the history with the
   tool calls of this question only, and `leftOut`, the oldest questions left out beyond `maxEntries` or `maxBytes`),
   `AssistantExchange` (a question with its answer or why there is none), `AssistantReply`.
@@ -79,5 +84,5 @@ there. `AssistantStore`: the conversations kept by piece.
 ## Baseline entries that protect it
 
 ASST-01 (no answer says why), ASST-03 (the consent). Tests: `AssistantDeskTests`, `AssistantConversationsTests`,
-`AssistantStatesTests`, `AssistantObservationTests`, `AssistantTests`, `AssistantAnswerTests`, `AssistantConsentTests`, `AssistantActionsTests`,
-`DraftAssistantTests`, `AnswerLinksTests`, over `AssistantFixture`. Quality ratchet: none.
+`AssistantStatesTests`, `AssistantTests`, `AssistantAnswerTests`, `AssistantConsentTests`, `AssistantActionsTests`,
+`DraftAssistantTests`, `AnswerLinksTests`, `AssistantActingTests`, `AssistantObservationTests`, over `AssistantFixture`. Quality ratchet: none.

@@ -1,0 +1,120 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// A question that asks the app to do something (ADR 0045, sections 2, 4 and 5): the piece does what music-core's tools
+/// answered, the model hears that it is done and nothing of the app's state, the app's line stays with the question, and
+/// nothing is done once the piece has closed.
+@MainActor
+final class AssistantActingTests: XCTestCase {
+    /// The piece's side: notes what it was asked, and does it unless told not to.
+    private final class Piece: AssistantActing {
+        var asked: [String] = []
+        var does = true
+
+        func act(_ tool: String, _ action: JSONValue, for question: String) async -> Bool {
+            asked.append(tool)
+            return does
+        }
+
+        func told(for question: String) -> SaidWords? {
+            asked.isEmpty ? nil : SaidWords(shown: "Звучит на 60 %.", spoken: "Звучит на 60 %.")
+        }
+    }
+
+    private let piece = Piece()
+    private var fixture: AssistantFixture?
+    private var opened: Int32?
+
+    override func setUp() async throws {
+        AssistantStub.answers = [:]
+        AssistantStub.turns = []
+    }
+
+    override func tearDown() async throws {
+        if let opened { MusicCore.close(piece: opened) }
+        fixture?.remove()
+        AssistantStub.answers = [:]
+        AssistantStub.turns = []
+    }
+
+    private func start() async throws -> (AssistantFixture, AssistantAsk) {
+        let made = await AssistantFixture.opened()
+        fixture = made
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let open = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        opened = open.id
+        return (made, AssistantAsk(piece: open.id, selection: nil, wholePiece: true, scope: "Вся пьеса", language: "ru",
+                                   relay: AssistantFixture.relay(), acts: piece))
+    }
+
+    private let slower = Data(#"""
+        {"kind": "toolCalls", "entry": {"kind": "toolCalls", "calls": [{"id": "c1", "name": "app.speed", "arguments": {"percent": 60, "change": null}}]}}
+        """#.utf8)
+    private let done = Data(#"""
+        {"kind": "answer", "text": "[[done]]", "answer": {"said": "done", "lead": [], "more": [], "sources": [], "missing": [], "parts": [], "facts": [], "terms": []}}
+        """#.utf8)
+
+    func testWhatWasDoneStaysWithTheQuestion() async throws {
+        let (fixture, ask) = try await start()
+        AssistantStub.answers = ["status": AssistantFixture.ready]
+        AssistantStub.turns = [slower, done]
+        fixture.desk.question.text = "Помедленнее"
+        await fixture.desk.send(about: ask)
+        XCTAssertEqual(piece.asked, ["app.speed"])
+        let exchange = try XCTUnwrap(fixture.conversations.current?.exchanges.first)
+        XCTAssertEqual(exchange.done?.shown, "Звучит на 60 %.")
+        XCTAssertEqual(exchange.reply?.isEmpty, true, "the app's line says everything")
+        let kept = await fixture.store.read("p1").list
+        XCTAssertEqual(kept.first?.exchanges.first?.done, exchange.done, "kept with the conversation")
+    }
+
+    /// The connection lost after the piece did it: the question leaves the field, or sent again it would do it twice.
+    func testAnAnswerLostAfterwardsDoesNotLeaveTheQuestionToBeSentAgain() async throws {
+        let (fixture, ask) = try await start()
+        AssistantStub.answers = ["status": AssistantFixture.ready]
+        AssistantStub.turns = [slower]
+        fixture.desk.question.text = "Помедленнее"
+        await fixture.desk.send(about: ask)
+        XCTAssertEqual(fixture.desk.question.text, "")
+        XCTAssertNil(fixture.desk.standing)
+        let exchange = try XCTUnwrap(fixture.conversations.current?.exchanges.first)
+        XCTAssertNotNil(exchange.done)
+        XCTAssertEqual(exchange.note, "mentor.offline")
+        XCTAssertEqual(fixture.conversations.current?.history.last, .answered("[[done]]"), "the next question knows it was done")
+    }
+
+    func testNothingIsDoneOnceThePieceHasClosed() async throws {
+        let (fixture, ask) = try await start()
+        AssistantStub.answers = ["status": AssistantFixture.ready]
+        AssistantStub.turns = [slower, done]
+        AssistantStub.holdTurn = true
+        fixture.desk.question.text = "Помедленнее"
+        let sending = Task { await fixture.desk.send(about: ask) }
+        await until { AssistantStub.inTurn }
+        fixture.desk.leave()
+        AssistantStub.holdTurn = false
+        AssistantStub.release.signal()
+        await sending.value
+        XCTAssertEqual(piece.asked, [])
+    }
+
+    // MARK: - What the model reads
+
+    private func call(_ answer: String) throws -> AssistantActCall {
+        try XCTUnwrap(AssistantActCall(try XCTUnwrap(JSONValue.parse(answer))))
+    }
+
+    func testTheModelReadsThatItIsDoneAndNotWhatTheAppWasToldToDo() throws {
+        let speed = try call(#"{"tool": "app.speed", "kind": "act", "ok": true, "action": {"change": -10}}"#)
+        XCTAssertEqual(speed.result(done: true, language: "ru"), JSONValue.parse(#"{"tool": "app.speed", "kind": "act", "ok": true}"#))
+        let refused = speed.result(done: false, language: "ru")
+        XCTAssertEqual(refused["ok"], .bool(false))
+        XCTAssertNil(refused["refusal"]?.string?.rangeOfCharacter(from: .decimalDigits), "never the speed there is")
+        let label = try call(#"{"tool": "mark.label", "kind": "mark", "ok": true, "action": {"name": "x"}}"#)
+        let context = try XCTUnwrap(JSONValue.parse(#"{"labels": [{"name": "x"}], "phrases": [], "notes": {}}"#))
+        XCTAssertEqual(label.result(done: true, context: context, language: "ru"),
+                       JSONValue.parse(#"{"tool": "mark.label", "kind": "mark", "ok": true, "labels": [{"name": "x"}]}"#), "the part it changed, as it is now")
+        XCTAssertNil(AssistantActCall(.object(["tool": .string("app.speed"), "kind": .string("act"), "ok": .bool(false), "refusal": .string("no")])))
+    }
+}

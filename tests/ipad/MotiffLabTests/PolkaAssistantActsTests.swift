@@ -1,0 +1,230 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// What the assistant does in the open piece by the musician's words (ADR 0045, section 5; canvas B-24e): each action goes
+/// from the model's call through music-core (`assistant.call`) to the piece's own models, is told in the app's words and
+/// goes back in one step, with the other actions of its question; something the musician changed since keeps all of it. On
+/// a session wired as the screen wires it, over the kit's piece with three phrases.
+@MainActor
+final class PolkaAssistantActsTests: XCTestCase {
+    private let beside = PolkaPlacesBeside()
+    private var opened: PolkaPieceSession?
+
+    override func tearDown() async throws {
+        if let opened {
+            opened.player.shutdown()
+            _ = MusicCore.close(piece: opened.piece.id)
+        }
+        opened = nil
+        try await super.tearDown()
+    }
+
+    private func open() async throws -> (session: PolkaPieceSession, units: [PhraseUnit]) {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        KitPiece.markPhrases(of: piece.id)
+        let session = PolkaPieceSession(piece: piece)
+        opened = session
+        session.score.scorePage = RecordingScorePage()
+        session.score.show(piece, dark: false)
+        await session.player.load(piece: piece.id)
+        session.wire()
+        await session.score.selectionModel.loadPhrases(of: piece.id)
+        await session.labels.read()
+        await until { session.soundWaits == nil }
+        session.tools.acts.session = session
+        session.tools.acts.beside = beside
+        let units = try XCTUnwrap(session.score.selectionModel.phrases?.units)
+        XCTAssertEqual(units.count, 3)
+        return (session, units)
+    }
+
+    /// The model's call `tool` for the question `words`, run in music-core and done in the piece; whether it was done.
+    @discardableResult
+    private func ask(_ session: PolkaPieceSession, _ tool: String, _ arguments: String = "{}", words: String = "?", question: String = "q1") async throws -> Bool {
+        let call = AssistantToolCall(id: "c", name: tool, arguments: try XCTUnwrap(JSONValue.parse(arguments), arguments))
+        let answer = await AssistantAsker.run(call, asked: ["wholePiece": .bool(true), "question": .string(words)], place: nil, piece: session.piece.id)
+        let act = try XCTUnwrap(AssistantActCall(answer), "\(tool): \(answer.text)")
+        return await session.tools.acts.act(act.tool, act.action, for: question)
+    }
+
+    private func phrase(_ number: Int) -> String { #"{"bars": null, "phrase": \#(number), "part": null}"# }
+    private func chosen(_ session: PolkaPieceSession) -> Range<Double>? { session.labels.placeTicks }
+
+    // MARK: - Several actions, one step back
+
+    /// «Повторяй Тему по кругу, только медленнее, процентов шестьдесят» (B-24e).
+    func testOneRequestSoundsAndGoesBackInOneStep() async throws {
+        let (session, units) = try await open()
+        let acts = session.tools.acts
+        for (tool, arguments) in [("app.choose", #"{"place": \#(phrase(2))}"#), ("app.speed", #"{"percent": 60, "change": null}"#),
+                                  ("app.repeat", #"{"on": true}"#), ("app.play", "{}")] {
+            let done = try await ask(session, tool, arguments)
+            XCTAssertTrue(done, tool)
+        }
+        XCTAssertEqual(chosen(session), PhrasePlace(unit: units[1]).span)
+        XCTAssertEqual(session.player.tempoPercent, 60)
+        XCTAssertTrue(session.player.cycle)
+        XCTAssertEqual(session.player.state, .playing)
+        let place = PolkaActPlace(name: PlaceName.of(PhrasePlace(unit: units[1]), bars: units[1].firstBar...units[1].lastBar, pickupBeat: nil, titled: true, session.text),
+                                  spokenBars: session.placeWords.spoken(units[1].firstBar, units[1].lastBar))
+        XCTAssertEqual(acts.told(for: "q1"), PolkaActWords(text: session.text).line([.setSpeed(60)], sounding: .init(place: place, repeats: true)))
+        XCTAssertEqual(acts.backs["q1"], .offered)
+
+        await acts.takeBack("q1")
+        XCTAssertEqual(acts.backs["q1"], .done)
+        await until { session.player.state == .stopped }
+        XCTAssertEqual(session.player.state, .stopped)
+        XCTAssertNil(chosen(session), "no place was chosen before")
+        XCTAssertEqual(session.player.tempoPercent, 100)
+    }
+
+    func testThePlaceBeforeComesBackHoweverManyWereChosen() async throws {
+        let (session, units) = try await open()
+        await session.score.select(units[0].selectableOnset, units[0].selectableEnd, replaces: true)
+        try await ask(session, "app.choose", #"{"place": \#(phrase(2))}"#)
+        try await ask(session, "app.choose", #"{"place": {"bars": {"from": 5, "to": 6}, "phrase": null, "part": null}}"#)
+        XCTAssertEqual(session.score.selectionModel.selection?.firstBar, 5)
+        XCTAssertEqual(session.score.selectionModel.selection?.lastBar, 6)
+        _ = session.tools.acts.told(for: "q1")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(session.tools.acts.backs["q1"], .done)
+        XCTAssertEqual(chosen(session), PhrasePlace(unit: units[0]).span)
+    }
+
+    /// The musician's own change of the same thing since: nothing of the request goes back, and it says so.
+    func testAChangeOfTheMusiciansOwnKeepsAllOfIt() async throws {
+        let (session, units) = try await open()
+        try await ask(session, "app.choose", #"{"place": \#(phrase(1))}"#)
+        try await ask(session, "app.speed", #"{"percent": 60, "change": null}"#)
+        _ = session.tools.acts.told(for: "q1")
+        session.player.tempoPercent = 80
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(session.tools.acts.backs["q1"], .refused)
+        XCTAssertEqual(session.player.tempoPercent, 80)
+        XCTAssertEqual(chosen(session), PhrasePlace(unit: units[0]).span, "nor does the place, which stood untouched")
+    }
+
+    // MARK: - Each action
+
+    func testTheSpeedStepsFromWhatItIsAndStopsAtItsEnds() async throws {
+        let (session, _) = try await open()
+        session.player.tempoPercent = 90
+        let slower = try await ask(session, "app.speed", #"{"percent": null, "change": -10}"#)
+        XCTAssertTrue(slower)
+        XCTAssertEqual(session.player.tempoPercent, 80)
+        session.player.tempoPercent = 145
+        let faster = try await ask(session, "app.speed", #"{"percent": null, "change": 20}"#, question: "q2")
+        XCTAssertTrue(faster, "as far as it goes")
+        XCTAssertEqual(session.player.tempoPercent, 150)
+        let more = try await ask(session, "app.speed", #"{"percent": null, "change": 20}"#, question: "q3")
+        XCTAssertFalse(more)
+        XCTAssertEqual(session.tools.acts.told(for: "q3")?.shown, "Скорость осталась 150 %: быстрее нельзя.")
+        XCTAssertNil(session.tools.acts.backs["q3"], "nothing changed, nothing to take back")
+    }
+
+    func testTheRepeatNeedsAPlace() async throws {
+        let (session, _) = try await open()
+        let without = try await ask(session, "app.repeat", #"{"on": true}"#)
+        XCTAssertFalse(without)
+        XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Повтор остался как был: место не выбрано.")
+        try await ask(session, "app.choose", #"{"place": \#(phrase(1))}"#, question: "q2")
+        try await ask(session, "app.repeat", #"{"on": false}"#, question: "q3")
+        XCTAssertFalse(session.player.cycle)
+        _ = session.tools.acts.told(for: "q3")
+        await session.tools.acts.takeBack("q3")
+        XCTAssertTrue(session.player.cycle)
+        XCTAssertNotNil(chosen(session), "the place is another question's")
+    }
+
+    func testOneHandIsHeardAndBothAgain() async throws {
+        let (session, _) = try await open()
+        XCTAssertTrue(session.player.handsHeld.canSeparate, "the kit's piece has two staves")
+        try await ask(session, "app.hands", #"{"hand": "right"}"#)
+        XCTAssertEqual(session.player.sound.hands, .right)
+        XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Звучание: правая рука.")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(session.player.sound.hands, .both)
+    }
+
+    func testStoppingWhatIsSilentSaysSo() async throws {
+        let (session, _) = try await open()
+        let stopped = try await ask(session, "app.stop")
+        XCTAssertFalse(stopped)
+        XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Останавливать нечего: ничего не звучит.")
+    }
+
+    func testTwoPhrasesStandSideBySideInThePiecesOrder() async throws {
+        let (session, units) = try await open()
+        let places = [PhrasePlace(unit: units[0]), PhrasePlace(unit: units[2])]
+        try await ask(session, "app.sideBySide", #"{"one": \#(phrase(3)), "other": \#(phrase(1))}"#)
+        XCTAssertEqual(beside.shown, .phrases(places))
+        XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Фразы 1 и 3 рядом.")
+        try await ask(session, "app.goTo", #"{"place": \#(phrase(2))}"#, question: "q2")
+        XCTAssertNil(beside.shown, "the notes show again, to be shown a place in")
+        XCTAssertNil(chosen(session), "and the place is not chosen")
+        _ = session.tools.acts.told(for: "q2")
+        await session.tools.acts.takeBack("q2")
+        XCTAssertEqual(beside.shown, .phrases(places))
+    }
+
+    func testTheCursorGoesToAPlaceAndBack() async throws {
+        let (session, units) = try await open()
+        try await ask(session, "app.goTo", #"{"place": \#(phrase(3))}"#)
+        XCTAssertEqual(session.player.tick, units[2].onset, accuracy: 1)
+        _ = session.tools.acts.told(for: "q1")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(session.tools.acts.backs["q1"], .done)
+        await until { session.player.tick < 1 }
+        XCTAssertEqual(session.player.tick, 0, accuracy: 1)
+    }
+
+    func testALabelIsPutOnThePlaceNamedAndTakenBack() async throws {
+        let (session, units) = try await open()
+        let span = PhrasePlace(unit: units[1]).span
+        try await ask(session, "mark.label", #"{"place": \#(phrase(2)), "name": "сексты"}"#, words: "Поставь метку «сексты» на фразу 2")
+        XCTAssertEqual(session.labels.places.names(at: span), ["сексты"])
+        XCTAssertNil(chosen(session), "the chosen place stays as it was")
+        _ = session.tools.acts.told(for: "q1")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(session.tools.acts.backs["q1"], .done)
+        XCTAssertEqual(session.labels.places.names(at: span), [])
+    }
+
+    func testABoundaryIsSetWhereItWasNamedAndTakenBack() async throws {
+        let (session, units) = try await open()
+        let model = session.score.selectionModel
+        let before = model.phrases?.state.ends
+        let bar = units[2].lastBar + 3
+        try await ask(session, "mark.boundary", #"{"bar": \#(bar), "beat": null, "side": "before"}"#, words: "Поставь границу фразы перед тактом \(bar)")
+        XCTAssertEqual(model.phrases?.units.count, 4)
+        XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Граница фразы: \(bar).")
+        XCTAssertEqual(session.tools.acts.told(for: "q1")?.spoken, "Граница фразы: такт \(bar).")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(session.tools.acts.backs["q1"], .done)
+        XCTAssertEqual(model.phrases?.state.ends, before)
+    }
+
+    // MARK: - When nothing may happen
+
+    func testUnderARecordingNothingHappens() async throws {
+        let (session, _) = try await open()
+        session.coverNotes(true)
+        let done = try await ask(session, "app.choose", #"{"place": \#(phrase(1))}"#)
+        XCTAssertFalse(done)
+        XCTAssertNil(chosen(session))
+        XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Ничего не изменилось: открыта запись, а не ноты.")
+    }
+
+    /// Every tool of music-core that asks something of the app is one the app does, and nothing else is.
+    func testTheAppDoesEachActionOfTheCatalogueAndNoOther() async throws {
+        let (session, _) = try await open()
+        let id = session.piece.id
+        let answer = await MusicCore.run { MusicCore.call(piece: id, "assistant.tools", "{}") }
+        let tools = try XCTUnwrap(JSONValue.parse(answer)?["tools"]?.items)
+        let acting = tools.filter { ["act", "mark"].contains($0["kind"]?.string) }.compactMap { $0["name"]?.string }
+        XCTAssertEqual(Set(acting), Set(PolkaAssistantActs.all.keys))
+        XCTAssertFalse(acting.contains { name in ["delete", "remove", "send", "share", "buy", "consent"].contains { name.lowercased().contains($0) } })
+    }
+}

@@ -2,8 +2,8 @@ import XCTest
 
 @testable import MotiffLab
 
-/// An assistant of one piece for the tests: its conversations and the musician's observations in a folder of its own, its consent over settings of its
-/// own, and a pretend API (`AssistantStub`).
+/// An assistant of one piece for the tests: its conversations and the musician's observations in a folder of its own, its
+/// consent over settings of its own, and a pretend API (`AssistantStub`).
 @MainActor
 struct AssistantFixture {
     static let ready = (200, Data(#"{"configured": true, "allowed": true, "pro": true, "left": 5}"#.utf8))

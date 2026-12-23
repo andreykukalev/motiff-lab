@@ -4,7 +4,8 @@ import Foundation
 /// (`AssistantDraftTalk`), in this order (brief 4.14.6): the account's standing (signed in, open for it, Pro, the day's
 /// questions), the consent, music-core's context of the question (`assistant.context`, ADR 0045) read anew for it, then
 /// the turns. Nothing is sent before all of them say yes. The model's tool calls run here in music-core
-/// (`assistant.call`); it keeps no state and joins nothing to a conversation.
+/// (`assistant.call`), and what they ask of the app is done by the piece (`AssistantAsk.acts`); it keeps no state and joins
+/// nothing to a conversation.
 @MainActor
 struct AssistantAsker {
     let consent: AssistantConsent
@@ -16,12 +17,15 @@ struct AssistantAsker {
     var observations: @MainActor () -> ObservationsRecord = ObservationsRecord.ofThisLibrary
 
     /// The exchange a question makes in `chat`, by `id`: its answer and the drafts its tool calls made, or why there is
-    /// none (`note`); with the answer's text as the next question sends it.
+    /// none (`note`), and what the app did for it (`done`); with the answer's text as the next question sends it. A question
+    /// the app did something for is answered by that, whatever came after: asked again, it would do it twice.
     func exchange(_ question: String, id: String = UUID().uuidString, in chat: AssistantChat, about ask: AssistantAsk) async -> (exchange: AssistantExchange, answer: String?) {
         var exchange = AssistantExchange(id: id, question: question, scope: ask.scope)
         step(.sending)
         defer { step(.idle) }
-        switch await answer(question, in: chat, about: ask) {
+        let outcome = await answer(question, id: id, in: chat, about: ask)
+        exchange.done = ask.acts?.told(for: id)
+        switch outcome {
         case let .answered(answered, reply):
             exchange.reply = reply
             let drafts = AssistantDraftOffer.offers(in: answered, compared: reply.compared)
@@ -35,7 +39,7 @@ struct AssistantAsker {
             return (exchange, answered.history.last?.text)
         case let .unanswered(note):
             exchange.note = note
-            return (exchange, nil)
+            return (exchange, exchange.done == nil ? nil : AssistantAnswer.doneText)
         }
     }
 
@@ -44,15 +48,18 @@ struct AssistantAsker {
         case unanswered(String)
     }
 
-    private func answer(_ question: String, in chat: AssistantChat, about ask: AssistantAsk) async -> Answer {
+    private func answer(_ question: String, id: String, in chat: AssistantChat, about ask: AssistantAsk) async -> Answer {
         let (status, problem) = await ask.relay.status()
         if let note = AssistantStanding.note(status: status, problem: problem) { return .unanswered(note) }
         guard let agreed = await consent.covering() else { return .unanswered(RelayProblem.consent.note) }
         let place = ask.place
         let asked = ask.fields(question)
-        guard let context = await context(piece: ask.piece, asked: asked, place: place) else {
+        guard let context = await self.context(piece: ask.piece, asked: asked, place: place) else {
             return .unanswered(await Self.contextRefused(piece: ask.piece, asked: asked, place: place))
         }
+        // Only the device reads the question before this one: a mark's place may be named there.
+        let before = chat.history.last { $0.kind == .question }?.text
+        let calling = before.map { asked.merging(["before": .string($0)]) { $1 } } ?? asked
         let turns = AssistantTurns(
             consent: agreed,
             send: { body in
@@ -65,7 +72,12 @@ struct AssistantAsker {
             run: { call in
                 guard isOpen() else { return .null }
                 step(.lookingUp)
-                return await Self.run(call, asked: asked, place: place, piece: ask.piece)
+                let answered = await Self.run(call, asked: calling, place: place, piece: ask.piece)
+                guard let act = AssistantActCall(answered) else { return answered }
+                guard isOpen(), let acts = ask.acts else { return act.result(done: false, language: ask.language) }
+                let done = await acts.act(act.tool, act.action, for: id)
+                let now = done && act.changes != nil ? await self.context(piece: ask.piece, asked: asked, place: place) : nil
+                return act.result(done: done, context: now, language: ask.language)
             }
         )
         switch await turns.ask(question, about: ask.scope, in: chat, context: context, language: ask.language) {
@@ -127,6 +139,8 @@ struct AssistantAsk {
     var relay: AssistantRelay
     /// The draft's place it is asked about (v1.2); nil for the piece.
     var place: AssistantDraftPlace?
+    /// What does in the piece what a question asks of the app; nil where nothing does (a draft's place).
+    var acts: AssistantActing?
 
     /// What `question` is asked about, as `assistant.context` and `assistant.call` take it: the selection or the whole piece,
     /// and its words, which may name other places.

@@ -13,7 +13,7 @@ struct AssistantAnswer: Codable, Equatable, Sendable {
     enum Said: String, Codable, Equatable, Sendable {
         /// «Я здесь только для музыки и этой пьесы.»
         case offSubject
-        /// What was asked is done, or stands on a card for the musician: the app says it, not the model.
+        /// What was asked is done, in the app's own line (`AssistantExchange.done`), or stands on a card for the musician.
         case done
     }
 
@@ -93,6 +93,14 @@ struct AssistantAnswer: Codable, Equatable, Sendable {
     var facts: [JSONValue]
     /// The glossary terms it links.
     var terms: [JSONValue]
+
+    /// An answer that only says that the app did what was asked, as the conversation's history keeps it.
+    static let doneText = "[[done]]"
+
+    /// Nothing in it to draw: the app's line of what it did says everything.
+    var isEmpty: Bool {
+        said != .offSubject && lead.isEmpty && more.isEmpty && missing.isEmpty && parts.isEmpty
+    }
 
     /// What a tap on the words opens: the fact's chord, key or place, or the term's line; nil for plain words, a place
     /// (its bars are in the words) and a fact with nothing to open.

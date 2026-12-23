@@ -17,7 +17,7 @@ struct PolkaAssistantObservationCard: View {
                     if let problem = cards.problems[offer.id] { PolkaProblemLine(line: text[problem]) }
                     VStack(spacing: 0) {
                         PolkaRule()
-                        PolkaAssistantActionButton(title: text["polkaPiece.assistant.remember.takeBack"], icon: .loop) {
+                        PolkaAssistantActionButton(title: text["polkaPiece.assistant.back"], icon: .undo) {
                             Task { await cards.takeBack(offer.id) }
                         }
                         .disabled(cards.busy.contains(offer.id))
