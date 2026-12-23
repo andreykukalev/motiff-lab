@@ -56,7 +56,9 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   `input`, went in v1.6 r-3 (the lead's decision 33): every press on the notes is the place layer's.
 - `selection-place-layer.ts` (v0.6.2 S2): `PlaceLayer` takes the presses while `placesOn()` (`page-selection.ts`:
   `input.places` and Select), shows the gesture through `SelectionLayer.showPlaced`, posts `chosen`, `picked`,
-  `cleared`, `zoomSelection`; autoscroll in `view()`; prevents the stylus' touches while on; `handleAt` (only an edge's
+  `cleared`, `zoomSelection`; autoscroll in `view()`; `selection-place-touches.ts` (`PlaceTouches`) keeps from
+  WebKit the stylus' touches while on and a finger's on an edge, and the layer hands a tap of such a touch, which brings no
+  click, to the page (`PlaceHost.tapped`: a click at its point); `handleAt` (only an edge's
   ring, a touch target round its centre under the foot, `edgeRings` of the draw file, beats a playhead's, 0.9: `onEdgeHandle`); a span let
   go is read as the selection until `settle()`. Its edges and
   overlays (`.sel-edge`, ghost, addition, targets, `.sel-trace`) are drawn by `selection-place-draw.ts` (W3.14).

@@ -119,6 +119,7 @@ function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid,
         picked: (id, how) => said.push({ picked: id, how }),
         cleared: () => said.push({ cleared: true }),
         zoom: () => said.push({ zoom: true }),
+        tapped: (event) => said.push({ tapped: event.clientX }),
         view: view === undefined ? undefined : () => view,
         grid: grid === undefined ? undefined : () => grid,
         edges,
@@ -352,6 +353,44 @@ test("while the rule is on the stylus' touches never move the page; a finger's d
     off.root.listeners.touchstart(navigate);
     off.root.listeners.touchmove(navigate);
     assert.equal(navigate.defaultPrevented, false, "in Navigate the stylus scrolls");
+});
+
+// #1117: a tap on the first note of the place lands in the reach of its edge.
+test("under the kit's touch a tap on an edge, its ring too, is the page's tap; only a move takes the edge", () => {
+    const at = (type, x, y) => ({ ...touch(type), changedTouches: [{ touchType: type === "stylus" ? type : undefined, clientX: x, clientY: y }] });
+    const press = (points, type = "direct") => {
+        const { root, layer, said } = page({ rule: () => "touch" });
+        const event = ([x, y]) => ({ pointerId: 1, pointerType: type === "stylus" ? "pen" : "touch", isPrimary: true, button: 0, clientX: x, clientY: y, target: null, timeStamp: 100 });
+        const start = at(type, ...points[0]);
+        start.preventDefault = () => (start.defaultPrevented = true);
+        root.listeners.pointerdown(event(points[0]));
+        root.listeners.touchstart(start);
+        points.slice(1).forEach((point) => root.listeners.pointermove(event(point)));
+        root.listeners.pointerup(event(points.at(-1)));
+        return { kept: start.defaultPrevented, tapped: said.filter((step) => step.tapped !== undefined).length, chosen: said.find((step) => step.chosen)?.chosen, swallows: layer.swallowsClick() };
+    };
+    const tap = { kept: true, tapped: 1, chosen: undefined, swallows: true };
+    assert.deepEqual(press([[305, 140]]), tap, "the start edge, inside the place");
+    assert.deepEqual(press([[290, 140]]), tap, "the start edge, from the bar beside it");
+    assert.deepEqual(press([[495, 140]]), tap, "the end edge");
+    assert.deepEqual(press([[500, 335]]), tap, "the end's ring, below the reach of its line");
+    assert.deepEqual(press([[305, 140], [309, 142]]), tap, "a finger that trembles still taps");
+    assert.deepEqual(press([[400, 140]], "stylus"), tap, "the stylus, whose touch is always kept");
+    assert.deepEqual(press([[400, 140]]), { kept: false, tapped: 0, chosen: undefined, swallows: false }, "inside, the browser's own click brings the tap");
+    const moved = press([[495, 140], [700, 140]]);
+    assert.deepEqual([moved.tapped, moved.chosen], [0, { start: BAR, end: 3 * BAR }], "led on, the edge moves");
+});
+
+test("a double tap on an edge chooses the bar, and its second tap is not the page's", () => {
+    const { root, said } = page({ rule: () => "touch" });
+    for (const timeStamp of [100, 300]) {
+        const event = { pointerId: 1, pointerType: "touch", isPrimary: true, button: 0, clientX: 305, clientY: 140, target: null, timeStamp };
+        root.listeners.pointerdown(event);
+        root.listeners.touchstart({ ...touch("direct"), changedTouches: [{ clientX: 305, clientY: 140 }] });
+        root.listeners.pointerup(event);
+    }
+    assert.equal(said.filter((step) => step.tapped !== undefined).length, 1);
+    assert.deepEqual(said.find((step) => step.chosen)?.chosen, { start: BAR, end: 2 * BAR });
 });
 
 test("the click after a stylus' tap is swallowed whenever it comes, until the next press", async () => {
