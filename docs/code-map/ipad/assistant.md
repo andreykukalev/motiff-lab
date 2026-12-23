@@ -1,9 +1,9 @@
 # Code map: iPad `Assistant/`
 
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Assistant`. The decision behind it:
-[0045](../../architecture/adr/0045-assistant-full-strength.md). Its screens went with the old interface at the 2.0
-cutover (0041), so this is the kept layer; its only views are the consent's, and no 2.0 screen asks the
-assistant until its panel (step A4).
+[0045](../../architecture/adr/0045-assistant-full-strength.md). The assistant without its panel: what is asked, what
+stands in the way, the conversations, the consent and its card. The panel that draws it is
+`Workspace/PolkaPiece/PolkaAssistant*` ([polka-piece](polka-piece.md)).
 
 ## Files
 
@@ -16,34 +16,45 @@ assistant until its panel (step A4).
 - `AssistantConsentStatus.swift`: how the consent stands as the page «ИИ» says it (never, given, withdrawn, outdated),
   its words, pure. `AssistantConsentViews.swift`: the list's look, shared by that page
   (`Workspace/PolkaLibrary/PolkaAssistantPage.swift`) and the card of the first question, `AssistantConsentCard` (B-24d),
-  which goes into the panel's content with `AssistantConsentButtons` as its footer; no screen shows the card until the
-  panel (A4). The app's one `AssistantConsent` is `PolkaLibraryRoot`'s, in the environment of every screen: the panel's
-  controller must be given that one, or a consent withdrawn in «Настройки» would not reach it.
-- `AssistantController.swift`: what the assistant looks at (`scope`: `choose`; `pickShowingBars` also scrolls the score to
-  the selected bars), `phase`, `standing` (`check`: `/assistant/status`), the piece's conversations, `open`, `ask`
-  (consent → status → `assistant.context` for this question → turns; the question on its way shows only under its own
-  conversation, `pendingShown`, E-assistant-1), `forget` (Try again), `start`, the assistant at the selection (`here`)
-  and in a draft's place (`inDraft`). `AssistantAsk`: what a question is asked about; `fields` says it to music-core with
-  the question's words, which may name other places. It is not extended: A4 takes its parts into types of their own.
+  which goes into the panel's content with `AssistantConsentButtons` as its footer. The app's one `AssistantConsent` is
+  `PolkaLibraryRoot`'s, given to the piece's assistant by `PolkaAssistantLinks`.
+- `AssistantController.swift`: the assistant of one open piece: makes `conversations` and `desk` over the consent, no
+  state of its own. A new concern is a type it makes, never a member of it (0045 section 9).
+- `AssistantDesk.swift`: `AssistantDesk`, the panel's question on its way: `scope` (`choose`), `asked` (`askedHere` under
+  its own conversation only, E-assistant-1), `phase`, `standing` (why there is no answer now), `hasPro`; `opened` and
+  `check` (`/assistant/status`; a gate is said only once a question is sent, E-assistant-12), `send`, `agree`, `notNow`,
+  `takeBack`, `leave` (the piece closes, E-assistant-13). `AssistantQuestion`: the field's words, up to 1000, which leave
+  it only when they are answered.
+- `AssistantConversations.swift`: the piece's conversations and the one open: `load`, `startNew`, `open`, `join`,
+  `arrived` (an answer after its piece closed), `rename`, `delete` and `putBack`, `decide` on a draft, `unread` (the file
+  is there and not read). Each change is made
+  to the list and to the file alike.
+- `AssistantAsker.swift`: `AssistantAsker`, one question taken to its answer in the order of brief 4.14.6 (status, consent,
+  `assistant.context`, turns), for the desk and a draft's place alike; `AssistantAsk`, what a question is asked about, said
+  to music-core by `fields` with the question's words, which may name other places.
+- `AssistantDraftTalk.swift`: the assistant in a draft's place, its conversation never kept, and `accept` or `refuse` of a
+  step proposed there. `AssistantNoteDrafts.swift`: Accept, Undo and Cancel of a draft of the notes. Both wait for stage
+  6's screens.
 - `AssistantTurns.swift`: one question's turns, tool calls run by `assistant.call`, all under one agreement.
   `AssistantChat.swift`: `JSONValue`, the turn's format 2 (`request`: the consent, the context, the history with the
   tool calls of this question only, and `leftOut`, the oldest questions left out beyond `maxEntries` or `maxBytes`),
-  the reply's kinds and why a question has no answer. `AssistantRelay.swift`: `/assistant/status`, `/assistant/turn`.
-- `AssistantStore.swift`: the conversations by piece, all of them, in `ConversationFiles` ([platform](platform.md)); each kept
-  beside the others off the main thread, in order; a damaged file set aside, never written over (E-assistant-7).
-- `AssistantStates.swift`: `AssistantScope` (the core's AskScope), `AssistantPhase` (no streaming), `AssistantStanding`,
-  `AssistantRecovery`.
-- `AssistantAnswer.swift` (v2.0 A3): the answer as the app draws it ([assistant-answer.md](../../assistant-answer.md)): the
-  point, parts with their sources, tables, links and actions; music-core checks and shapes it, nothing here reads markup.
-- `AnswerLinks.swift` (2026-12-09): `AnswerLink`, what a linked fact or term opens: a chord, a key, a place, a term.
+  `AssistantExchange` (a question with its answer or why there is none), `AssistantReply`.
+  `AssistantAnswer.swift`: the answer as it is drawn ([assistant-answer](../../assistant-answer.md)). `AssistantRelay.swift`: `/assistant/status`, `/assistant/turn`.
+- `AssistantStore.swift`: the conversations by piece, all of them, in `ConversationFiles` ([platform](platform.md)); `change`
+  edits what is kept by then, off the main thread, in order; a damaged file set aside, never written over (E-assistant-7).
+- `AssistantStates.swift`: `AssistantScope` (the core's AskScope), `AssistantPhase` (no streaming), `AssistantStanding`
+  (the note of what the API says, and the `line` under it), `AssistantRecovery` (what to do about a note; `isGate`).
+- `AnswerLinks.swift` (2026-12-09): `AnswerLink`, what a cited fact or a term opens (a chord, a key, a place, a term), by
+  `AssistantAnswer.link(of:)`; the panel shows a term's line and a fact's bars, the chord's and the key's cards wait.
 - `AssistantDraftPlace.swift` (ADR 0034 section 6): `AssistantDraftPlace` (a draft's place; `AssistantAsk.place` sends
   `drafts.context` and runs tools by `drafts.call`), `AssistantInDraft` (the place's conversation),
   `AssistantPlaceProposal` (a step proposed, never applied; a too-dense turn says `mentor.placeTooLarge`, a context
   refused `placeTooLong` or `placeUnread`).
-- `AssistantDrafts.swift`: the drafts a question's tools made, Accept by `corrections.acceptDraft`
-  (`CheckModel.acceptAssistantDraft`).
-- `Dictation.swift`: `DictationFlow`, `Dictation` (SFSpeech on the device only), used by the library's «Мои наблюдения»
-  (`PolkaLibraryObservationDialog`); it expects `DictationFlow.musicWords`.
+- `AssistantDrafts.swift`: `AssistantDraftOffer`, a draft a question's tools made, taken by `corrections.acceptDraft`
+  (`CheckModel.acceptAssistantDraft`); `AssistantComparedDraft`, one the answer only compares with the notes, heard by
+  `playback` "of": "draft".
+- `Dictation.swift`: `DictationFlow`, `Dictation` (SFSpeech on the device only), behind the shared `PolkaDictateButton`
+  ([polka-shared](polka-shared.md)); it expects `DictationFlow.musicWords`.
 - `Words/Assistant.{en,ru}.json`: `mentor.*`, `padAssistant.*`; the consent's texts are `padAssistant.consent.*` (canvas
   B-24d, B-98, B-160), named in this folder alone, by the three files above.
 
@@ -55,11 +66,13 @@ assistant until its panel (step A4).
 
 ## The state it owns
 
-`AssistantConsent`: the agreement and the list. `AssistantController`: `scope`, `phase`, `standing`, `inDraft` with the
-question typed there and not sent (`unsentInDraft`, r-1), the piece's conversations, the question on its way (`pending`,
-in `pendingIn`). `AssistantStore`: the conversations kept by piece.
+`AssistantConsent`: the agreement and the list. `AssistantDesk`: the scope, the question on its way, what stands in the way,
+whether the account has Pro; `AssistantQuestion`: the words in the field. `AssistantConversations`: the piece's
+conversations, the one open and the one deleted last. `AssistantDraftTalk`: the place, its conversation and what is typed
+there. `AssistantStore`: the conversations kept by piece.
 
 ## Baseline entries that protect it
 
-ASST-01 (a question without an answer says why and stays), ASST-03 (the consent). Tests: `AssistantConsentTests`, `AssistantTests`,
-`AssistantStatesTests`, `AssistantAnswerTests`, `AssistantActionsTests`, `DraftAssistantTests`, `AnswerLinksTests`. Quality ratchet: none.
+ASST-01 (no answer says why), ASST-03 (the consent). Tests: `AssistantDeskTests`, `AssistantConversationsTests`,
+`AssistantStatesTests`, `AssistantTests`, `AssistantAnswerTests`, `AssistantConsentTests`, `AssistantActionsTests`,
+`DraftAssistantTests`, `AnswerLinksTests`, over `AssistantFixture`. Quality ratchet: none.

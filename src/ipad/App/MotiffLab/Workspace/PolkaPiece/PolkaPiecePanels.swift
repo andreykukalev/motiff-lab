@@ -20,6 +20,10 @@ struct PolkaPiecePanels: View {
     let pencil: (PolkaPencilTool?) -> Void
     /// «Показать рядом» of two marked rows.
     let compare: ([PhrasePlace]) -> Void
+    let assistant: PolkaAssistantLinks?
+    let details: PolkaPieceDetails?
+    /// «Переименовать» of a conversation with the assistant: the screen asks its name.
+    let rename: (AssistantChat) -> Void
 
     private var text: UIText { session.text }
 
@@ -54,8 +58,8 @@ struct PolkaPiecePanels: View {
         case .rhythmFacts:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.rhythm.facts.title"], icon: .rhythm, place: place, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaRhythmFacts(findings: session.tools.findings, selection: selection, soundWaits: session.soundWaits,
-                                 pickupBeat: session.player.barBeats.pickupBeat, text: text)
+                PolkaRhythmFacts(findings: session.tools.findings, alone: session.tools.findings.alone, selection: selection,
+                                 soundWaits: session.soundWaits, pickupBeat: session.player.barBeats.pickupBeat, text: text)
             }
         case .takes:
             PolkaTakesPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
@@ -75,6 +79,9 @@ struct PolkaPiecePanels: View {
             // «Поставить границу», where the place is no own phrase: the pencil with its boundary tool.
             PolkaFingeringPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 },
                                 markPhrase: { pencil(.boundary) })
+        case .assistant:
+            PolkaAssistantPanel(session: session, layout: layout, account: { assistant?.account($0) }, details: details?.open, rename: rename,
+                                close: { panel = nil }, resize: { panelHeight = $0 })
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {

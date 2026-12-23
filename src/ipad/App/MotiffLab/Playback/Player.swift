@@ -186,7 +186,7 @@ final class Player: ObservableObject {
         loop = range
         // Notes heard alone (the circle's scale) give way to the piece, or the variation, as any other loop comes.
         if hearingAlone {
-            hearingAlone = false
+            alone = nil
             send(.activeSources([hearing == .variation ? Self.variationSource : Self.pieceSource]))
             send(.removeSource(Self.aloneSource))
         }
@@ -243,6 +243,11 @@ final class Player: ObservableObject {
         cycle = decided.state.loop
         leadIn = decided.state.leadIn
         tempo.endRamp(unlessLooping: PlaybackModel.engineLoop(decided.state))
+        if hearingAlone, decided.steps.contains(where: { $0 != .pause }) {
+            // The musician's step takes the player: notes heard alone give way, and the piece plays on from there.
+            alone = AloneSound(before: nil)
+            applyLoop(PlaybackModel.engineLoop(decided.state))
+        }
         perform(decided.steps)
         return decided.state
     }
@@ -322,7 +327,7 @@ final class Player: ObservableObject {
     func hear(_ next: Hearing, over range: Range<Double>) {
         guard next == .original || hasVariation else { return }
         if hearingAlone {
-            hearingAlone = false
+            alone = nil
             send(.removeSource(Self.aloneSource))
         }
         hearing = next
@@ -345,17 +350,17 @@ final class Player: ObservableObject {
     private static let variationSource = "variation"
     private static let aloneSource = "alone"
 
-    /// Whether notes outside the piece are heard on their own, as the circle of fifths' scale.
-    /// Whether notes play alone (the circle's scale), until they end or the player stops them.
-    @Published private(set) var hearingAlone = false
+    /// Notes heard in place of the piece's own, until they end or the player stops them; nil while none are.
+    @Published private(set) var alone: AloneSound?
+    var hearingAlone: Bool { alone != nil }
 
-    /// Hears notes on their own in place of the piece (the circle's Hear the scale), looping where they sound and playing
-    /// from their start; the next loop, or none, brings the piece back.
-    func hearAlone(_ notes: [PlaybackNote], over range: Range<Double>) {
+    /// Hears notes on their own in place of the piece, once from their start; the next loop, or none, brings the piece's
+    /// own back. `before` is how the piece stood, for who puts it back (PolkaHeardAlone).
+    func hearAlone(_ notes: [PlaybackNote], over range: Range<Double>, before: PlaybackModel.State?) {
         setLoop(nil)
         send(.source(id: Self.aloneSource, notes: notes))
         send(.activeSources([Self.aloneSource]))
-        hearingAlone = true
+        alone = AloneSound(before: before)
         // Testing (2026-11-06): the scale went round with no way to stop it. It plays once and stops at its end.
         send(.loop(start: range.lowerBound, end: range.upperBound, once: true))
         send(.seek(range.lowerBound))

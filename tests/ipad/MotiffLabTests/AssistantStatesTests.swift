@@ -2,154 +2,66 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The real assistant on the iPad (version 0.6.3, the lead's decision 3): every Ask reaches the model through the API, with
-/// no switch; what a question looks at follows the selection (the bug "the assistant does not see the selected bars");
-/// the states while a question is on its way; and why a question got no answer, with what to do: sign in, or try again.
+/// What stands between a question and its answer (brief 4.14.6), as the API's answers become the states the panel says,
+/// each with what to do about it; what a question looks at; and the turns a question makes.
 @MainActor
 final class AssistantStatesTests: XCTestCase {
-    private let bar3 = ScoreSelection(onset: 3840, end: 5760, firstBar: 3, lastBar: 3)
-    private let bar4 = ScoreSelection(onset: 5760, end: 7680, firstBar: 4, lastBar: 4)
-
-    private func controller(consent: Bool = true) async -> (AssistantController, URL) {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
-        let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
-        let assistant = AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
-        assistant.load(piece: "p1")
-        await assistant.consent.refresh()
-        if consent { await assistant.consent.agree() }
-        return (assistant, folder)
-    }
-
-    /// Nobody signed in: the relay has no token, so nothing is sent.
-    private let signedOut = AssistantRelay(session: .shared, request: { _ in nil })
-
-    /// A relay to a pretend API whose answers each test sets (`AssistantStub.answers`, by the path's last part).
-    private func stubbed() -> AssistantRelay {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [AssistantStub.self]
-        return AssistantRelay(session: URLSession(configuration: configuration), request: { path in
-            URLRequest(url: URL(string: "https://api.example.test/\(path)")!)
-        })
-    }
-
-    private func ask(_ relay: AssistantRelay, selection: ScoreSelection? = nil) -> AssistantAsk {
-        AssistantAsk(piece: 0, selection: selection, wholePiece: selection == nil, scope: "Bar 3", language: "en", relay: relay)
-    }
-
-    /// Andrei, 2026-11-18: picking the selected bars in the panel scrolls the score to them (the page's `reveal`, the one
-    /// way the app brings a passage into view); the whole piece moves nothing, and nor does the panel opening on them.
-    func testPickingTheSelectedBarsBringsThemIntoView() async {
-        let (assistant, folder) = await controller()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let score = ScoreController()
-        let page = RecordingScorePage()
-        var revealed: [Double] = []
-        page.called = { command, argument in
-            if command == .reveal, let start = (argument as? [String: Any])?["start"] as? Double { revealed.append(start) }
-        }
-        score.scorePage = page
-        assistant.load(piece: "p1", score: score)
-        assistant.open(wholePiece: false, selection: bar3)
-        XCTAssertEqual(revealed, [], "the panel opening on the selection does not scroll")
-        await assistant.pickShowingBars(wholePiece: true, selection: bar3)
-        XCTAssertTrue(assistant.scope.isWholePiece(bar3))
-        XCTAssertEqual(revealed, [], "the whole piece does not scroll")
-        await assistant.pickShowingBars(wholePiece: false, selection: bar3)
-        XCTAssertFalse(assistant.scope.isWholePiece(bar3))
-        XCTAssertEqual(revealed, [bar3.onset], "the selected bars come into view")
-    }
-
     func testEachProblemSaysWhatToDo() {
         XCTAssertEqual(AssistantRecovery.of("mentor.signIn"), .signIn)
-        XCTAssertEqual(AssistantRecovery.shown("mentor.signIn"), "padAssistant.signIn")
-        for retried in ["mentor.unreachable", "padAssistant.serverError", "mentor.notConfigured", "mentor.reason.timeout"] {
+        XCTAssertEqual(AssistantRecovery.of("mentor.pro"), .pro)
+        XCTAssertEqual(AssistantRecovery.of("mentor.noConsent"), .consent)
+        for looked in ["mentor.offline", "mentor.unreachable", "mentor.notConfigured"] {
+            XCTAssertEqual(AssistantRecovery.of(looked), .checkAgain, looked)
+        }
+        for retried in ["padAssistant.serverError", "mentor.reason.timeout", "mentor.reason.other"] {
             XCTAssertEqual(AssistantRecovery.of(retried), .retry, retried)
         }
-        for said in ["mentor.pro", "mentor.notAllowed", "mentor.dailyCap", "mentor.tooLarge", "mentor.tooManyBars", "mentor.refused"] {
+        for said in ["mentor.notAllowed", "mentor.dailyCap", "mentor.tooLarge", "mentor.tooManyBars", "mentor.refused", "mentor.outdated", "mentor.reason.declined"] {
             XCTAssertEqual(AssistantRecovery.of(said), .nothing, said)
-            XCTAssertEqual(AssistantRecovery.shown(said), said)
         }
-        XCTAssertTrue(AssistantRecovery.isPro("mentor.pro"))
-        XCTAssertFalse(AssistantRecovery.isPro("mentor.signIn"))
-        XCTAssertTrue(AssistantRecovery.stopsAsking("mentor.signIn"))
-        XCTAssertTrue(AssistantRecovery.stopsAsking("mentor.pro"))
-        XCTAssertFalse(AssistantRecovery.stopsAsking("mentor.unreachable"), "asking again is how a lost connection is tried again")
-        XCTAssertFalse(AssistantRecovery.stopsAsking("padAssistant.serverError"))
-        XCTAssertFalse(AssistantRecovery.stopsAsking(nil))
-        XCTAssertEqual(RelayProblem.server.note, "padAssistant.serverError")
+        for gate in ["mentor.signIn", "mentor.pro", "mentor.noConsent"] { XCTAssertTrue(AssistantRecovery.isGate(gate), gate) }
+        XCTAssertFalse(AssistantRecovery.isGate("mentor.offline"))
+        XCTAssertFalse(AssistantRecovery.isGate(nil))
+        XCTAssertTrue(AssistantRecovery.isAboutPlace("mentor.tooManyBars"))
+        XCTAssertFalse(AssistantRecovery.isAboutPlace("mentor.dailyCap"))
     }
 
     func testEveryStateAndProblemIsSaidInBothLanguages() {
-        let problems: [RelayProblem] = [.notSignedIn, .unreachable, .notAllowed, .pro, .consent, .tooLarge, .dailyCap, .refused, .server]
-        let notes = problems.map(\.note) + ["mentor.notConfigured", "mentor.tooManyBars", "mentor.noNotes"]
-        let keys = notes.map(AssistantRecovery.shown) + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key)
+        let problems: [RelayProblem] = [.notSignedIn, .offline, .unreachable, .notAllowed, .pro, .consent, .tooLarge, .dailyCap, .refused, .server, .closed]
+        let reasons = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", nil].map { AssistantReply.note(unanswered: $0) }
+        let notes = problems.map(\.note) + reasons + ["mentor.notConfigured", "mentor.tooManyBars", "mentor.noNotes", "mentor.outdated"]
+        let lines = notes.flatMap { [AssistantStanding.line($0, question: true), AssistantStanding.line($0, question: false)] }.compactMap { $0 }
+        let keys = notes + lines + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key)
         XCTAssertNil(AssistantPhase.idle.key)
         for language in ["en", "ru"] {
             let text = UIText(language: language)
-            for key in keys {
-                XCTAssertNotEqual(text[key], key, "\(key) in \(language)")
-            }
+            for key in keys { XCTAssertNotEqual(text[key], key, "\(key) in \(language)") }
         }
-        XCTAssertTrue(UIText(language: "ru")["padAssistant.signIn"].hasPrefix("Войдите, чтобы говорить с ассистентом"))
     }
 
-    func testSignedOutTheAssistantSaysSignInAndSendsNothing() async {
-        AssistantStub.answers = [:]
-        let (assistant, folder) = await controller()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        await assistant.check(signedOut)
-        XCTAssertEqual(assistant.standing, "mentor.signIn")
-        XCTAssertFalse(assistant.checking)
-        await assistant.ask("Why?", about: ask(signedOut))
-        XCTAssertEqual(assistant.current?.exchanges.last?.note, "mentor.signIn")
-        XCTAssertNil(assistant.pending, "the question on its way joined the conversation")
-        XCTAssertEqual(assistant.phase, .idle)
-        XCTAssertFalse(assistant.busy)
-        XCTAssertEqual(assistant.current?.history, [], "a question with no answer is not in what the next turn sends")
+    /// Under the words of a state: whether the question went, once; the model's own reasons say it themselves.
+    func testAStateSaysWhetherTheQuestionWent() {
+        XCTAssertEqual(AssistantStanding.line("mentor.dailyCap", question: true), "padAssistant.consent.waits")
+        XCTAssertEqual(AssistantStanding.line("padAssistant.serverError", question: true), "padAssistant.kept")
+        XCTAssertNil(AssistantStanding.line("mentor.reason.timeout", question: true))
+        XCTAssertNil(AssistantStanding.line("mentor.dailyCap", question: false), "no question is written")
+        XCTAssertEqual(AssistantStanding.line("mentor.offline", question: false), "padAssistant.offline.line")
     }
 
-    /// E-assistant-1: a new conversation, or another one, opened while a question is on its way does not show that question,
-    /// and its answer, which joins the conversation it was asked in, does not pull the panel back there.
-    func testAQuestionOnItsWayStaysWithItsConversation() async throws {
-        AssistantStub.answers = [:]
-        let (assistant, folder) = await controller()
-        defer { try? FileManager.default.removeItem(at: folder) }
-
-        let asking = Task { await assistant.ask("Why?", about: ask(stubbed())) }
-        _ = await assistant.$pending.values.first { $0 != nil }
-        XCTAssertEqual(assistant.pendingShown, "Why?", "under the conversation it was asked in")
-        let asked = try XCTUnwrap(assistant.currentId, "the new conversation is named from its first question")
-        assistant.startNew()
-        XCTAssertNil(assistant.pendingShown, "a new conversation does not show it")
-        await asking.value
-        XCTAssertNil(assistant.currentId, "the player stays in the new conversation")
-        XCTAssertEqual(assistant.chats.first { $0.id == asked }?.exchanges.last?.question, "Why?", "the question joined its own")
-        assistant.choose(asked)
-        XCTAssertNil(assistant.pendingShown)
-    }
-
-    func testWithoutConsentNothingIsAskedOfTheAPI() async {
-        let (assistant, folder) = await controller(consent: false)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        AssistantStub.answers = ["status": (200, Data(#"{"configured": true, "allowed": true, "pro": true, "left": 5}"#.utf8))]
-        await assistant.ask("Why?", about: ask(stubbed()))
-        XCTAssertEqual(assistant.current?.exchanges.last?.note, "mentor.noConsent")
-        XCTAssertEqual(AssistantStub.asked, [], "not even the status")
-    }
-
-    func testTryAgainTakesTheUnansweredQuestionOutToAskItAgain() async {
-        let (assistant, folder) = await controller()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        await assistant.ask("Why?", about: ask(signedOut))
-        guard let failed = assistant.current?.exchanges.last else { return XCTFail("the question with no answer is shown") }
-        XCTAssertEqual(assistant.forget(failed), "Why?")
-        XCTAssertEqual(assistant.current?.exchanges ?? [], [], "it goes, to come back with its answer")
-        XCTAssertNil(assistant.forget(failed), "only once")
-        XCTAssertNil(assistant.forget(AssistantExchange(id: "e9", question: "Answered", scope: "Bar 3")), "an answered one stays")
+    /// What a question looks at: the bars just selected, unless the whole piece was chosen while that very place stood.
+    func testTheScopeFollowsTheSelection() {
+        let bar3 = ScoreSelection(onset: 3840, end: 5760, firstBar: 3, lastBar: 3)
+        let bar4 = ScoreSelection(onset: 5760, end: 7680, firstBar: 4, lastBar: 4)
+        XCTAssertFalse(AssistantScope.selection.isWholePiece(bar3))
+        XCTAssertTrue(AssistantScope.selection.isWholePiece(nil), "nothing is chosen")
+        let whole = AssistantScope.choose(wholePiece: true, selection: bar3)
+        XCTAssertTrue(whole.isWholePiece(bar3))
+        XCTAssertFalse(whole.isWholePiece(bar4), "a place chosen since is what the question is about")
+        XCTAssertFalse(AssistantScope.choose(wholePiece: false, selection: bar3).isWholePiece(bar3))
     }
 
     func testTheAPIsAnswersBecomeTheStatesThePanelShows() async {
-        let relay = stubbed()
+        let relay = AssistantFixture.relay()
         AssistantStub.answers = ["status": (200, Data(#"{"configured": true, "allowed": true, "pro": false, "left": 5}"#.utf8))]
         let (status, problem) = await relay.status()
         XCTAssertEqual(AssistantStanding.note(status: status, problem: problem), "mentor.pro", "the Pro gate as the API says it")
@@ -161,7 +73,7 @@ final class AssistantStatesTests: XCTestCase {
         XCTAssertEqual(AssistantStanding.note(status: expired.0, problem: expired.1), "mentor.signIn")
         AssistantStub.answers = [:]
         let offline = await relay.status()
-        XCTAssertEqual(AssistantStanding.note(status: offline.0, problem: offline.1), "mentor.unreachable", "no connection")
+        XCTAssertEqual(AssistantStanding.note(status: offline.0, problem: offline.1), "mentor.offline", "no connection")
 
         AssistantStub.answers = ["turn": (503, Data("Service Unavailable".utf8))]
         let failed = await relay.turn(Data("{}".utf8))
@@ -195,49 +107,4 @@ final class AssistantStatesTests: XCTestCase {
         XCTAssertEqual(sent?["context"], context, "the question's context goes with every turn")
         XCTAssertEqual(answered.history.map(\.kind), [.question, .answer, .question, .answer])
     }
-}
-
-/// A pretend API for the relay: answers by the request path's last part ("status", "turn"); no answer is a lost connection.
-final class AssistantStub: URLProtocol {
-    /// Set at the start of each test, which forgets what was asked before.
-    static var answers: [String: (Int, Data)] = [:] {
-        didSet { asked = [] }
-    }
-    static var asked: [String] = []
-    /// A checked answer as the API sends it.
-    static let answer = #"""
-        {"kind": "answer", "text": "A minor [[key]]", "answer": {"lead": [{"text": "A minor"}], "more": [], "sources": ["reading"],
-         "missing": [], "parts": [], "facts": [], "terms": []}}
-        """#
-    /// Turns answered one after another before `answers["turn"]`, each 200: a question's tool calls, then its answer.
-    static var turns: [Data] = []
-    /// While true, a turn waits (`inTurn`) until `release` lets it go: a question kept on its way.
-    static var holdTurn = false
-    static var inTurn = false
-    static let release = DispatchSemaphore(value: 0)
-
-    override class func canInit(with request: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-
-    override func startLoading() {
-        let path = request.url?.lastPathComponent ?? ""
-        if path == "turn", Self.holdTurn {
-            Self.inTurn = true
-            Self.release.wait()
-            Self.inTurn = false
-        }
-        Self.asked.append(path)
-        let queued: (Int, Data)? = path == "turn" && !Self.turns.isEmpty ? (200, Self.turns.removeFirst()) : nil
-        guard let (status, body) = queued ?? Self.answers[path], let url = request.url,
-              let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
-        else {
-            client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
-            return
-        }
-        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: body)
-        client?.urlProtocolDidFinishLoading(self)
-    }
-
-    override func stopLoading() {}
 }

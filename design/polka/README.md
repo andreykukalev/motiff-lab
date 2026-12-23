@@ -19,8 +19,8 @@ place's fill at 0.12 (`color.band`), the strip at rest and open (`size.strip-res
 basis tag and the «не хватает» line (rule 19), own finger digits and the page number, with `typography.page-number`,
 `hand-place-long`, `basis-tag`, `lacking`, `hand-digit`, `answer-lead`, `answer-head`, `source-tag`, `size.basis-tag`,
 `color.question-bubble` and `color.source-reading` with their dark values (`color.dark.question-bubble`,
-`color.dark.source-reading`). `typography.answer-head` names `font.family.serif`, which the kit does not hold, so the
-generator leaves that one style out until the kit names its family (`writtenStyles`, `tools/polka/build.mjs`). The same
+`color.dark.source-reading`). `typography.answer-head` names `font.family.serif`, which the kit does not hold; the
+generator reads it as the titles' family, which B-24 draws it in, until the kit names one (`tools/polka/build.mjs`). The same
 page adds `behavior.ru.md`, the interface behaviour moved out of the brief; the icons did not change. Rules revision 108
 (2026-12-22, Andrei's answers of 21:54Z on rule 19; revisions 104–107 included) changes four rules and the canvas's
 count (226 screens): a place's takes by containment with «Внутри фразы 2» («Записи себя»), «Повтор» with no place and

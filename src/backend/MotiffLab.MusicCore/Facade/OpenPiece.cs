@@ -487,8 +487,9 @@ internal sealed partial class OpenPiece
             "version" => view.Moved(PerformancesSession.Layer(State, Printed, Performance(request), artefacts: false).Notes),
             "guitar" => GuitarNotes(request, view),
             "rhythm" => RhythmSound.Of(view.Notes),
+            "draft" => view.Moved(InPlace(AssistantRequest.Draft(request, Assistant).Variation)),
             "chords" => ChordRound.Strokes(ChordRoundRequest.Bars(State, view, request)),
-            _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\", \"guitar\", \"rhythm\" or \"chords\"."),
+            _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\", \"guitar\", \"rhythm\", \"chords\" or \"draft\"."),
         };
         return PlaybackRequest.Write(request, Piece, hand is { } alone ? notes!.Where(SelectionFilter.ForHand(alone).Matches) : notes, PlaybackHands.Of(Notes));
     }

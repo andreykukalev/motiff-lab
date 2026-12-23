@@ -49,11 +49,13 @@ struct PolkaMoreItem: View {
 
     let title: String
     var sign: Sign?
+    /// It takes something away («Удалить разговор», B-132): its words and sign in `danger`.
+    var danger = false
     let close: () -> Void
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
 
-    private var ink: Color { enabled ? PolkaColor.ink : PolkaColor.nodata }
+    private var ink: Color { !enabled ? PolkaColor.nodata : danger ? PolkaColor.danger : PolkaColor.ink }
 
     var body: some View {
         Button {

@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKEN_FILES, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName, writtenStyles } from "../../tools/polka/build.mjs";
+import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKEN_FILES, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName, familyOf } from "../../tools/polka/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root)).toString();
@@ -178,13 +178,8 @@ test("a behaviour number is an Int only where it is declared a count, whatever i
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {
     const tokens = readJson(TOKENS);
     const faces = readJson(FACES).faces;
-    const written = writtenStyles(tokens);
-    const all = Object.keys(tokens.typography).filter((name) => !name.startsWith("$"));
-    // 22.12: `answer-head` names `font.family.serif`, which the kit does not hold; nothing else may be left out.
-    assert.deepEqual(all.filter((name) => !written.some(([own]) => own === name)), ["answer-head"]);
-    assert.doesNotMatch(SWIFT_TOKEN_FILES.map(read).join("") + read(CSS), /answerHead|answer-head/);
-    for (const [name, style] of written) {
-        const family = style.$value.fontFamily.replace(/^\{font\.family\.|\}$/g, "");
+    for (const [name, style] of Object.entries(tokens.typography).filter(([name]) => !name.startsWith("$"))) {
+        const family = familyOf(style);
         assert.ok(faces.some((face) => face.family === family && face.weight === style.$value.fontWeight), `${name}: ${family} ${style.$value.fontWeight}`);
     }
     const bundled = readdirSync(new URL(`${FONTS}/`, root));

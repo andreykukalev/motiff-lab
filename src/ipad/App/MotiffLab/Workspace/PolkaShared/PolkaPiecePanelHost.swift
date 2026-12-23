@@ -59,15 +59,16 @@ struct PolkaPiecePanelLayout: Equatable {
 
 /// A panel in its place, with what portrait adds: the grab handle on its top edge and «Выше или ниже» in its header.
 /// Its first frame is marked (`PolkaSpeed.panelFirstFrame`, begun where it was asked for). `footer` holds the buttons
-/// at its foot, which stay in view while its content scrolls («Звук записи», B-147).
-struct PolkaPiecePanelHost<Content: View, Footer: View>: View {
+/// at its foot, which stay in view while its content scrolls («Звук записи», B-147); `row` is what stands under the
+/// header: the place the panel is about, or a row of the panel's own (the assistant's).
+struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     let layout: PolkaPiecePanelLayout
     let title: String
     /// The title for VoiceOver where it writes bars in numerals («Знаки в 1–8»); nil: the title.
     var titleSpoken: String?
     let icon: PolkaIconName?
-    /// The place the panel is about, in its row under the header.
-    var place: PolkaPanelPlace?
+    var brassIcon = false
+    let row: Row
     let text: UIText
     let close: () -> Void
     let resize: (PolkaPanelHeight) -> Void
@@ -76,7 +77,7 @@ struct PolkaPiecePanelHost<Content: View, Footer: View>: View {
     @State private var dragFrom: CGFloat?
 
     var body: some View {
-        PolkaPanel(title: title, titleSpoken: titleSpoken, icon: icon, place: place, edge: layout.landscape ? .leading : .top,
+        PolkaPanel(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon, row: row, edge: layout.landscape ? .leading : .top,
                    close: PolkaAction(title: text["polkaPiece.closePanel"], perform: close)) {
             if !layout.landscape { higherOrLower }
         } content: {
@@ -116,8 +117,18 @@ struct PolkaPiecePanelHost<Content: View, Footer: View>: View {
     }
 }
 
-extension PolkaPiecePanelHost where Footer == EmptyView {
-    /// A panel with nothing at its foot.
+extension PolkaPiecePanelHost where Row == PolkaPanelPlaceRow? {
+    /// A panel about a `place`, in its row under the header; nil for a panel about none, which has no row.
+    init(layout: PolkaPiecePanelLayout, title: String, titleSpoken: String? = nil, icon: PolkaIconName?, place: PolkaPanelPlace? = nil,
+         text: UIText, close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void,
+         @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+        self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, row: place.map { PolkaPanelPlaceRow(place: $0) },
+                  text: text, close: close, resize: resize, content: content, footer: footer)
+    }
+}
+
+extension PolkaPiecePanelHost where Row == PolkaPanelPlaceRow?, Footer == EmptyView {
+    /// The same with nothing at its foot.
     init(layout: PolkaPiecePanelLayout, title: String, titleSpoken: String? = nil, icon: PolkaIconName?, place: PolkaPanelPlace? = nil,
          text: UIText, close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void, @ViewBuilder content: () -> Content) {
         self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, place: place, text: text, close: close, resize: resize,
