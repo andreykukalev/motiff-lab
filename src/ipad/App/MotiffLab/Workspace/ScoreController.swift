@@ -368,7 +368,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
             ProbeCounts.shared.mark("p\(first)-\(last)")
         case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger:
-            markTapped(event)
+            markEvent(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
         case let .place(start, end):
@@ -405,10 +405,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         if !moveCardAtMark(to: point) { Task { await scorePage.send(.markForgotten) } }
     }
 
-    /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
+    /// What a mark on the score says: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
     /// draft's marker opens its card, a sign of the musician's phrases selects or edits (`PhraseSignsModel.tapped`), the
     /// sign of a place's labels, tapped or drawn anew, is its model's (`LabelSignsModel.took`), a digit of the fingering opens the pad.
-    private func markTapped(_ event: PageEvent) {
+    private func markEvent(_ event: PageEvent) {
         switch event {
         case .bookmark(let id):
             marksModel.goToBookmark(id)
