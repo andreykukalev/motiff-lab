@@ -34,9 +34,9 @@ public sealed record SessionDraft(string Id, string Tool, JsonElement Arguments,
 /// far with the player's decision on each. The server keeps nothing between turns, so this is the only record; the
 /// device may keep it in memory or write it beside the piece (<see cref="Write"/>, <see cref="Read"/>). Immutable.
 /// </summary>
-public sealed record AssistantSession(AssistantRole Role, IReadOnlyList<TurnEntry> History, IReadOnlyList<SessionDraft> Drafts)
+public sealed record AssistantSession(IReadOnlyList<TurnEntry> History, IReadOnlyList<SessionDraft> Drafts)
 {
-    public static AssistantSession Start(AssistantRole role) => new(role, [], []);
+    public static AssistantSession Start() => new([], []);
 
     /// <summary>Whether a question is still being answered: the server or the device has the next step.</summary>
     public bool Waiting => History.Count > 0 && History[^1].Kind != TurnEntryKind.Answer;
@@ -48,7 +48,7 @@ public sealed record AssistantSession(AssistantRole Role, IReadOnlyList<TurnEntr
     public int ToolCallsInQuestion => TurnRequest.CallsSinceQuestion(History);
 
     /// <summary>The tool results the device sent since the last question: with the context, where its answer's citations are found.</summary>
-    public IReadOnlyList<ToolOutcome> ResultsInQuestion => [.. History.Skip(TurnRequest.LastQuestion(History)).SelectMany(static entry => entry.Results)];
+    public IReadOnlyList<ToolOutcome> ResultsInQuestion => TurnRequest.ResultsSinceQuestion(History);
 
     /// <summary>The questions and answers, in order, for the conversation's view.</summary>
     public IEnumerable<TurnEntry> Exchanges => History.Where(static entry => entry.Kind is TurnEntryKind.Question or TurnEntryKind.Answer);
@@ -97,7 +97,7 @@ public sealed record AssistantSession(AssistantRole Role, IReadOnlyList<TurnEntr
         this with { Drafts = [.. Drafts.Select(draft => draft.Id == draftId ? draft with { State = state } : draft)] };
 
     /// <summary>
-    /// The next turn: the role, the language, the context and the history, earlier questions as their words and answers
+    /// The next turn: the language, the context and the history, earlier questions as their words and answers
     /// alone, the oldest left out (and counted) when there are more than <see cref="TurnRequest.MaxEntries"/> entries.
     /// </summary>
     public TurnRequest Request(string language, JsonElement context)
@@ -111,14 +111,13 @@ public sealed record AssistantSession(AssistantRole Role, IReadOnlyList<TurnEntr
             left++;
         }
 
-        return new TurnRequest(Role, language, context, history) { LeftOut = left };
+        return new TurnRequest(language, context, history) { LeftOut = left };
     }
 
     public void Write(Utf8JsonWriter json)
     {
         ArgumentNullException.ThrowIfNull(json);
         json.WriteStartObject();
-        json.WriteString("role", AssistantRoles.Id(Role));
         json.WriteStartArray("history");
         foreach (TurnEntry entry in History)
         {

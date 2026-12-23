@@ -11,8 +11,8 @@ namespace MotiffLab.MusicCore.Assistant;
 /// <summary>
 /// The facts digest (the AI companion study, section 4.4; CLAUDE.md: AI output cites fact IDs from the digest): a short,
 /// deterministic listing of what music-core found in a range or in the whole piece, each item with an id, how sure it is
-/// and where it is (as note addresses, never internal ids). A model's answer may cite only the ids it writes
-/// (<see cref="Conversation.AnswerCheck"/> refuses an answer that cites another); everything else it says is
+/// and where it is (as note addresses, never internal ids). A model's answer links facts only by the ids it
+/// writes (<see cref="Answers.AnswerCheck"/>); everything else it says is
 /// interpretation. The digest repeats what the analysers found and adds nothing: no notes, no timing beyond bars and
 /// places, no analysis of its own.
 /// </summary>
@@ -74,6 +74,17 @@ public sealed partial class FactsDigest
         items.AddRange(Lines(reading.NotesOf(piece.Notes), ids, w));
         items.AddRange(TempoItems(piece, ids, TickSpan.FromBounds(piece.Meter.GetBar(from).Span.Onset, piece.Meter.GetBar(to).Span.End)));
         return new FactsDigest("selection", from, to, hand, items, header);
+    }
+
+    /// <summary>
+    /// The digest with its range before every id ("23-26.melody.range", "1-4.R.melody.range"): the same fact is told
+    /// differently of other bars or of one hand, so a digest read beside the question's own never repeats its ids.
+    /// </summary>
+    internal FactsDigest NamedByRange()
+    {
+        string line = Hand is { } hand ? hand == Events.Hand.Right ? "R." : "L." : "";
+        string range = string.Create(CultureInfo.InvariantCulture, $"{FirstBar}-{LastBar}.{line}");
+        return new FactsDigest(Scope, FirstBar, LastBar, Hand, [.. Items.Select(item => item with { Id = range + item.Id })], Header);
     }
 
     /// <summary>Writes the digest as one JSON object: scope, bars, the header fields, the items by kind and "ids".</summary>
@@ -198,8 +209,8 @@ internal sealed record DigestItem(string Id, string Kind, string Certainty, stri
     public string? Label { get; init; }
 
     /// <summary>
-    /// The words an answer shows where it cites the item, as a link (the Assistant links proposal, 2026-12-09): "Am", "ля
-    /// минор", "фраза 2"; null for a fact told in a sentence, which the answer tells in its own words.
+    /// The words an answer shows where it links the item: "Am", "ля минор", "часть A", its bars as the screen writes them
+    /// (<see cref="BarText"/>); null for a fact told in a sentence, which the answer tells in its own words.
     /// </summary>
     public string? Shows { get; init; }
 

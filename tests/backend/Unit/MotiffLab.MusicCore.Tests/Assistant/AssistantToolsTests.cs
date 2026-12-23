@@ -39,7 +39,7 @@ public class AssistantToolsTests
         Assert.Contains("harmony.chords", names);
         Assert.Contains("check.flags", names);
         Assert.Contains("notes.edit", names);
-        Assert.Equal([ToolKind.Read, ToolKind.ProposeDraft, ToolKind.Check, ToolKind.SuggestAction], AssistantTools.All.Select(tool => tool.Kind).Distinct().Order());
+        Assert.Equal([ToolKind.Read, ToolKind.ProposeDraft, ToolKind.Check], AssistantTools.All.Select(tool => tool.Kind).Distinct().Order());
         Assert.All(AssistantTools.All.Where(tool => tool.Name.StartsWith("variation.", StringComparison.Ordinal)), tool => Assert.Equal(ToolKind.ProposeDraft, tool.Kind));
     }
 
@@ -70,7 +70,6 @@ public class AssistantToolsTests
     [InlineData("variation.ornament", "\"hand\": \"both\", \"scope\": \"bass\", \"keep\": [], \"seed\": 0, \"kind\": \"trill\"", "\"scope\" must be one of all, melody")]
     [InlineData("variation.voicing", "\"hand\": \"both\", \"scope\": \"all\", \"keep\": [\"pitches\", \"pitches\"], \"seed\": 0, \"kind\": \"open\"", "names an item twice")]
     [InlineData("notes.edit", "\"edits\": [{\"kind\": \"change\", \"address\": \"1.R.1\", \"bar\": null, \"hand\": null, \"start\": null, \"length\": null, \"pitch\": 120, \"velocity\": null}]", "\"edits[0].pitch\" must be a whole number from 21 to 108")]
-    [InlineData("practice.suggest", "\"hand\": \"both\", \"tempo\": 10, \"loop\": true", "\"tempo\" must be a whole number from 25 to 150")]
     public void A_parameter_out_of_range_is_refused_with_its_reason(string tool, string parameters, string reason)
     {
         AssistantPiece piece = Open(FurElise());
@@ -201,12 +200,10 @@ public class AssistantToolsTests
 
         JsonElement notes = Answer(piece, "notes.list", """{"bars": {"from": 1, "to": 2}, "hand": "right"}""").GetProperty("result").GetProperty("notes");
         JsonElement chords = Answer(piece, "harmony.chords", """{"bars": {"from": 1, "to": 8}}""").GetProperty("result").GetProperty("chords");
-        JsonElement practice = Answer(piece, "practice.suggest", """{"bars": {"from": 3, "to": 4}, "hand": "left", "tempo": 60, "loop": true}""").GetProperty("result");
 
         Assert.Equal("1.R.1", notes[0].GetProperty("address").GetString());
         Assert.All(notes.EnumerateArray(), note => Assert.EndsWith(".R." + note.GetProperty("address").GetString()!.Split('.')[2], note.GetProperty("address").GetString()!, StringComparison.Ordinal));
         Assert.NotEqual(0, chords.GetArrayLength());
         Assert.All(chords.EnumerateArray(), chord => Assert.All(chord.GetProperty("notes").EnumerateArray(), note => Assert.Matches(NoteAddress.Pattern, note.GetString()!)));
-        Assert.Equal("Зациклить такты 3–4 в темпе 60 % · левая рука", practice.GetProperty("label").GetString());
     }
 }

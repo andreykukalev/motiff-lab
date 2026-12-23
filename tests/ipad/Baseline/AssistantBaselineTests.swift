@@ -3,10 +3,9 @@ import XCTest
 @testable import MotiffLab
 
 /// The assistant of 1.2, option A, on the iPad (docs/ux-baseline.md, ASST-01 to ASST-03; the plan of 1.2, item 3 and
-/// answer 6, approved 2026-11-20 11:26 UTC; ADR 0028): why a template answer stands in the model's place, said in
-/// words; the engine's practice action as a button that loops its bars at its tempo; the consent asked once more
-/// because its list grew; and since 1.5 a question not sent kept by the closed panel (ASST-04). Taken through the
-/// assistant's own types and controller, and the score's workspace for the button, over the real music-core; no
+/// answer 6, approved 2026-11-20 11:26 UTC; ADR 0028 and 0045): why there is no answer, said in words; the consent asked
+/// once more because its list grew; and since 1.5 a question not sent kept by the closed panel (ASST-04). Taken through the
+/// assistant's own types and controller, over the real music-core; no
 /// network: the answers are written here as the API sends them. The panel's look is the device's.
 @MainActor
 final class AssistantBaselineTests: XCTestCase {
@@ -28,21 +27,16 @@ final class AssistantBaselineTests: XCTestCase {
         return AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
     }
 
-    /// ASST-01: a template answer in the model's place says why under «Факты приложения · ответ не удалось проверить», in
-    /// words, from the reason the API adds; a reason this iPad does not know is said in general words; the model's own
-    /// answer shown says no reason.
-    func testASST01ATemplateAnswerSaysWhyInWords() throws {
-        let sent = try XCTUnwrap(JSONValue.parse(#"{"kind": "answer", "text": "Ля минор [[key]]", "fallback": true, "reason": "timeout"}"#))
-        XCTAssertEqual(AssistantReply(sent), .answer(text: "Ля минор [[key]]", fallback: true, reason: "timeout"), "the API's reason is read")
-        var exchange = AssistantExchange(id: "baseline", question: "Почему ля минор?", scope: "Такт 3")
-        exchange.fallback = true
-        exchange.reason = "timeout"
-        XCTAssertEqual(exchange.reasonKey.map { russian[$0] }, "Почему: модель не ответила вовремя.", "why, in words")
-        exchange.reason = "aReasonOfLater"
-        XCTAssertEqual(exchange.reasonKey, "mentor.reason.other", "an unknown reason, in general words")
-        XCTAssertNotEqual(russian["mentor.reason.other"], "mentor.reason.other")
-        exchange.fallback = false
-        XCTAssertNil(exchange.reasonKey, "the model's answer shown: no reason")
+    /// ASST-01: an answer is the model's, checked, never a template in its place; where there is none the app says so and why,
+    /// in words, and keeps the question; a reason this iPad does not know is said in general words.
+    func testASST01NoAnswerSaysWhyInWordsAndKeepsTheQuestion() throws {
+        let sent = try XCTUnwrap(JSONValue.parse(#"{"kind": "unanswered", "reason": "timeout"}"#))
+        XCTAssertEqual(AssistantReply(sent), .unanswered(reason: "timeout"), "the API's reason is read")
+        XCTAssertEqual(russian[AssistantReply.note(unanswered: "timeout")], "Модель не ответила вовремя. Вопрос остался, спросите ещё раз.")
+        let later = AssistantReply.note(unanswered: "aReasonOfLater")
+        XCTAssertEqual(later, "mentor.reason.other", "an unknown reason, in general words")
+        XCTAssertNotEqual(russian[later], later)
+        XCTAssertEqual(AssistantRecovery.of(later), .retry, "the question is there to ask again")
     }
 
     /// ASST-03: one consent for the piece and its drafts lists what a question sends (2.0's list); a player who agreed to a

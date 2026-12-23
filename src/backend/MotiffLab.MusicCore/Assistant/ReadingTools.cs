@@ -27,9 +27,9 @@ internal static class ReadingTools
         yield return new AssistantTool(
             "facts.get",
             ToolKind.Read,
-            "The facts digest of a range: meter and key, the strongest facts music-core found with their certainty and places (note addresses), the chords, the Check flags and each hand's range. Cite only the ids it lists.",
+            "The facts digest of a range: meter and key, the strongest facts music-core found with their certainty and places (note addresses), the chords, the Check flags and each hand's range. Link only the ids it lists, as written: each starts with the bars and the hand it was read in.",
             range,
-            static (piece, parameters) => Ranged(piece, parameters, notes: true, (from, to) => ToolResult.Read(json => FactsDigest.OfRange(piece, from, to, HandOf(parameters)).Write(json))));
+            static (piece, parameters) => Ranged(piece, parameters, notes: true, (from, to) => ToolResult.Read(json => FactsDigest.OfRange(piece, from, to, HandOf(parameters)).NamedByRange().Write(json))));
         yield return new AssistantTool(
             "notes.list",
             ToolKind.Read,
@@ -39,7 +39,7 @@ internal static class ReadingTools
         yield return new AssistantTool(
             "harmony.chords",
             ToolKind.Read,
-            "The chords music-core reads in a range, in time order, with their place, confidence (0-100), alternatives and the notes (addresses) they rest on. Chords are inferred, never imported.",
+            "The chords music-core reads in a range, in time order, with their place, confidence (0-100), alternatives and the notes (addresses) they rest on. Chords are inferred, never imported. They have no ids: to link one, read its bars with facts.get.",
             bars,
             static (piece, parameters) => Ranged(piece, parameters, notes: false, (from, to) => ToolResult.Read(json => WriteChords(json, piece, piece.Read(from, to)))));
         yield return new AssistantTool(

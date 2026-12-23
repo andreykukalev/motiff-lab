@@ -1,0 +1,157 @@
+# The assistant's answer: what the model writes and what the app reads
+
+Status: living. The contract of decision record [0045](architecture/adr/0045-assistant-full-strength.md), section 6,
+between the model, music-core, the API and the iPad. One full example for each board of the answer (B-24, B-24b, B-24c,
+B-24f, B-24g, B-24i, B-24j) is in [`tests/contracts/assistant-answers.json`](../tests/contracts/assistant-answers.json):
+music-core's test builds every reply there from the model's text, the iPad's test reads every one.
+
+The model writes a light markup; music-core reads it, checks it and answers the shape below. The app draws the shape and
+never reads the markup.
+
+## The reply
+
+`POST /api/assistant/turn` answers one of four kinds. `toolCalls` and `error` stay as they are (the facade's
+`assistant.answerCalls`; a refusal with its code).
+
+```jsonc
+{
+  "kind": "answer",
+  "text": "…",              // the checked answer as markup: the app keeps it as history and sends it back, never shows it
+  "answer": {
+    "said": "offSubject",   // only for a question off the subject: the app says its own sentence, everything else is empty
+    "lead": [ inline, … ],  // the point, one paragraph
+    "more": [ block, … ],   // further paragraphs of an answer without parts, or before its first part; mostly empty
+    "sources": [ "notes", "knowledge" ], // on a line under the opening; filled for an answer without parts, in this order
+    "missing": [ "composer" ],           // the app's line «Композитор не указан» with its action, after the opening
+    "parts": [ part, … ],
+    "facts": [ … ],         // the context's own items (id, kind, certainty, text, shows?, chord?, key?, bars?, places?) the answer links
+    "terms": [ … ]          // the glossary terms it links (id, name, line, opens)
+  }
+}
+```
+
+```jsonc
+{
+  "kind": "unanswered",     // there is no answer: the app says so in its own words and keeps the question
+  "reason": "declined"
+}
+```
+
+| Reason | What happened |
+| --- | --- |
+| `declined` | the model, or its provider's filter, refused |
+| `cutOff` | the answer broke off at the most the model may write; what was written is not shown as an answer |
+| `empty` | the model wrote nothing |
+| `toolLimit` | the model only asked for tools, past the 8 a question may take |
+| `timeout` | the model did not answer in the turn's time |
+| `modelError` | the model's provider failed |
+
+The reply comes whole: nothing of an answer is shown before it is checked. Showing it as it is written needs a second
+method beside `IAssistantModel.NextAsync`; the shape stays, a part at a time.
+
+Every list is always there, empty or not; `said` and `undetermined` are left out when there is nothing to say. A reader
+ignores a field it does not know, and a block or an action of a kind it does not know.
+
+### A part
+
+```jsonc
+{
+  "heading": "Аккорд в 8.",     // plain text
+  "source": "reading",          // "notes" «Из нот», "reading" «Прочтение», "knowledge" «Общие знания»
+  "undetermined": "chord",      // only with "reading": the muted line «Приложение этого не определило» under the part;
+                                // "key", "chord", "cadence", "return" or "rhythm"
+  "blocks": [ block, … ],       // empty when the heading says it all, or for a comparison alone
+  "actions": [ action, … ]      // in order; none is common
+}
+```
+
+### A block
+
+| Kind | Fields |
+| --- | --- |
+| `text` | `inlines`: one paragraph |
+| `table` | `columns`: the head, plain texts, the first one empty when the first column names the rows; `rows`: a list of rows, each a list of cells as long as `columns`, each cell a list of inlines (empty for an empty cell) |
+
+### An inline
+
+`{ "text": "…" }`, with at most one link beside the text:
+
+| Field | The text is | A tap |
+| --- | --- | --- |
+| `fact` | the words of an app's fact: a chord's name, or the model's own words for a fact with no name | what `facts` holds under this id |
+| `term` | a glossary term | the card of `terms` with this id |
+| `bars` | a place in numerals by the kit: «8.», «2–4», «0.3–1», «6.2» | shows it in the notes |
+
+`bars` is `{ "from": 0, "to": 1 }`, the bars as numbered in the notes with a pickup as 0, and `beats` beside them
+(`{ "from": 3 }`, `"to"`) when the answer names a beat. For VoiceOver the app says the place itself from these numbers,
+since a synthesiser reads «6.2» as a fraction. Spaces and punctuation around a link are in the neighbouring texts, so the
+inlines are joined as they are.
+
+### An action
+
+| Kind | Fields | Does |
+| --- | --- | --- |
+| `play` | `label` «Сыграть 7–8», `bars` | plays the bars from the notes, at most eight |
+| `compare` | `label` «Сыграть оба варианта», `bars`, `draft` | plays the bars as written, then as the draft has them |
+
+`draft` is `{ "call": "…", "index": 0 }`: the entry `index` of `drafts` in the result of the tool call with this id, among
+the calls the app ran for this question. A draft that a comparison plays is not offered for acceptance.
+
+The labels are written in the language of the app's words. The other sentences that are the app's own («Я здесь только
+для музыки и этой пьесы.», «Композитор не указан», «Приложение этого не определило», the names of the sources) come as
+ids: their words are the app's.
+
+## What the model writes
+
+Text with blank lines between paragraphs. Every mark is optional, and one that is badly written costs its mark, never the
+text.
+
+| Written | Read as |
+| --- | --- |
+| the first paragraph | the lead; an answer that opens with a heading and one paragraph under it at most has the heading as its lead («Ответ» and «Коротко», which say nothing, are left out) |
+| `## Heading {notes}` | a part and its source: `notes`, `reading` or `knowledge`; the Russian names are read too. The `#` stand apart from the words: `D#` and `#5` are notes. A heading with nothing under it is a part without blocks |
+| `{knowledge}`, `{notes, reading}` on a line of its own, before any part | the sources of an answer without parts |
+| several marks in one part, or before the first one, in one line or in many | all of them: the opening names each, a part takes the one that claims least; a mark under a heading with no words belongs to the part above |
+| `{knowledge}` inside a paragraph or a table | a mark too, taken off the text |
+| `{до, ми, соль}`, `(ноты)` at the end of a sentence | words. Only a heading or a line of its own takes a mark in other brackets, or drops one that nobody knows (`{facts}`) |
+| `{plain}` on a line of its own | an answer that states nothing of the music (a question back, a place that is too long): no source |
+| `[[chord.3.1]]`, `[[structure.recurrences\|ещё два раза]]` | a link to a fact by its id: shown as the app names it (`shows`), or with the model's own words after the bar when it has no name |
+| `[[term.cadence\|каденцией]]` | a link to a glossary term |
+| `[[bars:8]]`, `[[bars:2-4]]`, `[[bars:0.3-1]]`, `[[bars:6.2]]` | a place, also in a heading; `[[2-4]]` is read too |
+| `\| … \| … \|` lines | a table |
+| `[[undetermined:chord]]` on a line of its own in a part | the part states what the app did not determine |
+| `[[compare]]` on a line of its own in a part | the draft the model made last, to be heard against the notes |
+| `[[noComposer]]` on a line of its own | the composer is needed and not known |
+| `[[offSubject]]` at the start of a line | the question is not about music or this piece |
+
+## The check
+
+The check is one piece of code for the server and the device. It never replaces an answer and never shortens one. What it
+passes is written as markup again (`text`), each fact with its words (`[[chord.3.1|E]]`), so the model reads in the next
+turn what the musician saw.
+
+A fact is linked by the id it was told under. The context's ids are its own; `facts.get` puts the bars and the hand it
+read before each id (`23-26.melody.range`, `1-4.R.melody.range`), since the same fact is told differently of another
+place. A tool may tell a fact of the context again under its id; an id told with two different texts links nothing.
+
+Numerals follow the kit's «Такты числами»: a single bar carries a dot, «8.», and a sentence that ends on it has
+no second one.
+
+| Written | Shown |
+| --- | --- |
+| a part `notes` that links no fact of this question's context or tool results | the part, marked `reading` |
+| a part marked twice, `notes` and `knowledge` | the part, marked `knowledge` |
+| a part or a short answer with no source, or one nobody knows | marked `reading` |
+| a link to an unknown fact or term | its words as plain text; an id with no words of its own is left out |
+| a chord, a key or a bar linked with words that say something else | the app's name for it |
+| a place outside the piece | its numerals as plain text, without a link |
+| a beat the bar does not have | the place without the beat |
+| `undetermined` in a part not marked `reading`, of another kind, or where the app did determine it | nothing |
+| `noComposer` when the piece has a composer | nothing |
+| `compare` without a draft made for this question | nothing |
+| `offSubject` beside an answer | nothing; the answer stays. Beside one plain sentence, which is the model saying the same, the app's sentence stands instead |
+
+The actions are music-core's own: under a part, the first place it links (in its heading or its text) of at most eight
+bars, a longer one passed over, or the run of chords it links when it names no place; a single bar is played with the one
+before it; a place that an earlier part already plays is not offered twice. In a draft's place none is offered: its bars
+are counted from the place's own first bar and are not the piece's.

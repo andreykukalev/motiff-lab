@@ -138,9 +138,7 @@ internal sealed partial class OpenPiece
     /// </summary>
     private string AcceptDraft(Request request)
     {
-        JsonElement parameters = request.Element("parameters") ?? throw FacadeException.BadRequest("Send \"parameters\", the tool's.");
-        var call = new SessionDraft("d1", request.Required("tool"), parameters, request.Int("index") ?? 0, DraftState.Proposed);
-        AssistantDraft draft = CorrectionsSession.Acceptable(State, call.Make(Assistant));
+        AssistantDraft draft = CorrectionsSession.Acceptable(State, AssistantRequest.Draft(request, Assistant));
         Bar bar = CorrectionBar(request);
         return Corrected(bar, Corrections.Accept(State, draft));
     }

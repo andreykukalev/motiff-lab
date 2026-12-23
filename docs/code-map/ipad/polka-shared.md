@@ -96,7 +96,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   where the screen has one, the action right under them. Never a second look beside it: a new «missing» state uses it.
   Words: `PolkaMissingWordsTests.swift`.
 - `PolkaPiecePanelHost.swift`: `PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
-  normal, high, dragged; the grab handle and «Выше или ниже»; an optional `footer` that stays under the scrolled
+  normal, high, dragged; the grab handle and «Выше или ниже»; `row`, the line under the header (the place's by default);
+  an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи».
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
   recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor
@@ -121,6 +122,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   asked for: a new playlist, a selection saved, a recording's segment or mark; `initial`, `mayBeEmpty`).
 - `PolkaField.swift`: `PolkaSearchField` (the library's search and the intake's list of pieces) and `View.polkaField`,
   a field's frame (`paper`, `control-border`, `ink` while typed in, `danger` when refused, at least 44 high).
+- `PolkaDictation.swift`: `PolkaDictateButton` and `PolkaDictationLine`, a field's words dictated on the device
+  (`Assistant/Dictation`), in «Мои наблюдения» and the assistant's field. `PolkaProMark.swift`: the small «Pro».
 - `PolkaNotAdded.swift`: `PolkaNotAdded` (the files picked and those that made no piece: `Reason`, `File`; `reason`
   from a recording's failure or from the library's problem with a file, a PDF's password read here) and
   `PolkaNotAddedDialog` («Добавлены не все файлы», B-139; `words`: what happened and what to do, which the intake's

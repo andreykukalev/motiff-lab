@@ -231,14 +231,13 @@ function families(font, faces) {
     ];
 }
 
-const familyOf = (token) => /^\{font\.family\.(\w+)\}$/.exec(token.$value.fontFamily)[1];
+/** The family `answer-head` names (22.12) is not in `font.family`: B-24 draws it in the titles' face, so it is that one. */
+const FAMILY_NAMED = { serif: "title" };
 
-/**
- * The text styles the kit can be written from: a style that names a family `font.family` does not hold has no face, so
- * it is left out of the Swift and the CSS until the kit names one (22.12: `answer-head` asks for `font.family.serif`).
- */
-export function writtenStyles(tokens) {
-    return entries(tokens.typography).filter(([, token]) => familyOf(token) in tokens.font.family);
+/** The family of `font.family` a text style is set in. */
+export function familyOf(token) {
+    const named = /^\{font\.family\.(\w+)\}$/.exec(token.$value.fontFamily)[1];
+    return FAMILY_NAMED[named] ?? named;
 }
 
 function textStyles(styles) {
@@ -326,7 +325,7 @@ export function swiftTokens(tokens) {
 export function swiftTypeTokens(tokens, faces) {
     return swiftTokenFile("the families and the text styles (the colours are in PolkaTokens.swift)", [
         swiftEnum("PolkaFontFamily", "The four families (`font.family`), each with its role.", families(tokens.font, faces)),
-        swiftEnum("PolkaType", "The text styles (`typography`).", textStyles(writtenStyles(tokens))),
+        swiftEnum("PolkaType", "The text styles (`typography`).", textStyles(entries(tokens.typography))),
     ]);
 }
 
@@ -487,7 +486,7 @@ export function css(tokens, measures, faces, icons = {}) {
         ...cssColours(tokens, c),
         ...[...COLOUR_GROUPS, "fill"].flatMap((group) => cssColours(tokens, c[group], [group])),
         ...entries(tokens.font.family).map(([name, t]) => `  ${cssName("font", name)}: ${t.$value.map(quote).join(", ")};`),
-        ...writtenStyles(tokens).map(([name, t]) =>
+        ...entries(tokens.typography).map(([name, t]) =>
             `  ${cssName("type", name)}: ${t.$value.fontWeight} ${t.$value.fontSize}/${t.$value.lineHeight ?? 1} var(${cssName("font", familyOf(t))});`),
         ...["space", "radius"].flatMap((group) => entries(tokens[group]).map(([name, t]) => `  ${cssName(group, name)}: ${t.$value};`)),
         ...cssSizes(tokens.size),

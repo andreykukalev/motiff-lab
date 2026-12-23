@@ -129,6 +129,28 @@ public class AssistantFacadeTests
         Assert.Equal(before, Call(facade, "corrections.undo", """{"bar": 1}""").GetProperty("notes").GetArrayLength());
     }
 
+    /// <summary>«Сыграть оба варианта» of an answer: the notes with the draft in place sound, and nothing is applied.</summary>
+    [Fact]
+    public void Playback_of_a_draft_sounds_the_notes_with_it_in_place_and_applies_nothing()
+    {
+        MusicCoreFacade facade = Opened();
+        const string Draft = """
+            "of": "draft", "tool": "notes.edit", "parameters": {"bars": {"from": 1, "to": 1}, "edits": [{"kind": "remove", "address": "1.R.1", "bar": null, "hand": null, "start": null, "length": null, "pitch": null, "velocity": null}]}
+            """;
+        string[] Heard(string request) => [.. Call(facade, "playback", request).GetProperty("notes").EnumerateArray().Select(static note => note.GetRawText())];
+        string piece = facade.Call(1, "piece");
+        string[] written = Heard("{}");
+
+        string[] drafted = Heard($$"""{{{Draft}}, "index": 0}""");
+
+        Assert.Equal(written.Length - 1, drafted.Length);
+        Assert.Empty(drafted.Except(written));
+        Assert.Equal(piece, facade.Call(1, "piece"));
+        // A draft its call does not make, and a call without its parameters.
+        Assert.Equal("unavailable", Error(facade, "playback", $$"""{{{Draft}}, "index": 1}"""));
+        Assert.Equal("badRequest", Error(facade, "playback", """{"of": "draft", "tool": "notes.edit"}"""));
+    }
+
     [Fact]
     public void Undo_draft_takes_the_whole_draft_back_while_nothing_came_after_it()
     {
@@ -147,28 +169,11 @@ public class AssistantFacadeTests
     }
 
     [Fact]
-    public void A_call_with_its_role_is_refused_as_the_relay_refuses_it()
-    {
-        MusicCoreFacade facade = Opened();
-        const string Parameters = """
-            {"bars": {"from": 1, "to": 1}, "edits": [{"kind": "remove", "address": "1.R.1", "bar": null, "hand": null, "start": null, "length": null, "pitch": null, "velocity": null}]}
-            """;
-
-        JsonElement mentor = Call(facade, "assistant.call", $$"""{"tool": "notes.edit", "parameters": {{Parameters}}, "role": "mentor", "selection": {"onset": 240, "end": 960} }""");
-        JsonElement proposer = Call(facade, "assistant.call", $$"""{"tool": "notes.edit", "parameters": {{Parameters}}, "role": "proposer", "selection": {"onset": 240, "end": 960} }""");
-
-        Assert.False(mentor.GetProperty("ok").GetBoolean());
-        Assert.False(mentor.TryGetProperty("drafts", out _));
-        Assert.True(proposer.GetProperty("ok").GetBoolean(), proposer.ToString());
-        Assert.Equal("badRequest", Error(facade, "assistant.call", """{"tool": "notes.edit", "parameters": {}, "role": "other"}"""));
-    }
-
-    [Fact]
-    public void A_call_with_its_role_reads_as_far_as_its_question_and_the_musicians_own_reads_anywhere()
+    public void A_call_with_its_question_reads_as_far_as_its_question_and_the_musicians_own_reads_anywhere()
     {
         MusicCoreFacade facade = Opened();
         const string Read = "\"tool\": \"notes.list\", \"parameters\": {\"bars\": {\"from\": 5, \"to\": 6}, \"hand\": \"both\"}";
-        const string Asked = "\"role\": \"mentor\", \"selection\": {\"onset\": 240, \"end\": 960}";
+        const string Asked = "\"selection\": {\"onset\": 240, \"end\": 960}";
 
         Assert.False(Call(facade, "assistant.call", $"{{{Read}, {Asked}}}").GetProperty("ok").GetBoolean());
         Assert.True(Call(facade, "assistant.call", $"{{{Read}, {Asked}, \"question\": \"And bars 5–6?\"}}").GetProperty("ok").GetBoolean());

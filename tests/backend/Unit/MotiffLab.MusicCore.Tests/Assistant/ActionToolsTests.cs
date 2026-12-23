@@ -1,5 +1,4 @@
 using MotiffLab.MusicCore.Assistant;
-using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Time;
 
@@ -52,22 +51,23 @@ public class ActionToolsTests
     }
 
     [Fact]
-    public void A_call_out_of_range_or_of_a_tool_the_role_lacks_is_refused_before_it_runs()
+    public void A_call_out_of_range_or_of_a_tool_not_offered_is_answered_with_the_reason()
     {
-        var inRange = new ToolCall("c1", "notes.join", Join("1.R.2"));
-        Assert.Null(AssistantRoles.CallRefusal(AssistantRole.Proposer, inRange, Words.English));
-        Assert.Contains("no tool", AssistantRoles.CallRefusal(AssistantRole.Mentor, inRange, Words.English), StringComparison.Ordinal);
-        var outOfRange = new ToolCall("c2", "repair.candidates", Json("""{"bar": 100000, "reason": "barTooLong"}"""));
-        Assert.Contains("\"bar\" must be a whole number from 0 to 9999", AssistantRoles.CallRefusal(AssistantRole.Proposer, outOfRange, Words.English), StringComparison.Ordinal);
+        ToolCall[] calls = [new("c1", "repair.candidates", Json("""{"bar": 100000, "reason": "barTooLong"}""")), new("c2", "place.take", Json("{}")), new("c3", "no.such", Json("{}"))];
+
+        string[] refusals = [.. TurnRunner.Run(Piece(), calls, 0).Select(static outcome => outcome.Content.GetProperty("refusal").GetString()!)];
+
+        Assert.Contains("\"bar\" must be a whole number from 0 to 9999", refusals[0], StringComparison.Ordinal);
+        Assert.Equal(["There is no tool \"place.take\" for this question.", "There is no tool \"no.such\" for this question."], refusals[1..]);
     }
 
     [Fact]
     public void The_device_makes_the_draft_again_from_the_call_and_not_once_the_notes_changed()
     {
         AssistantPiece piece = Piece();
-        AssistantSession session = AssistantSession.Start(AssistantRole.Proposer).Ask("Tie the two Cs.");
+        AssistantSession session = AssistantSession.Start().Ask("Tie the two Cs.");
         ToolCall call = new("c1", "notes.join", Join("1.R.2"));
-        session = session.Called([call]).Resulted(TurnRunner.Run(piece, AssistantRole.Proposer, [call], 0));
+        session = session.Called([call]).Resulted(TurnRunner.Run(piece, [call], 0));
 
         SessionDraft kept = Assert.Single(session.Drafts);
         AssistantDraft made = kept.Make(piece)!;
@@ -77,48 +77,5 @@ public class ActionToolsTests
         string[] gone = [piece.Addresses.Resolve("1.R.3", Words.English, out _)!.Id, piece.Addresses.Resolve("2.R.1", Words.English, out _)!.Id];
         AssistantPiece changed = new(piece.Piece, [.. piece.Notes.Where(note => !gone.Contains(note.Id))], []);
         Assert.Null(kept.Make(changed));
-    }
-
-    [Fact]
-    public void An_answer_about_a_draft_may_cite_no_fact_but_never_an_unknown_one()
-    {
-        System.Text.Json.JsonElement context = Contexts.ContextOf("""{"id": "x.1", "text": "A fact"}""");
-        var known = new HashSet<string>(["x.1"], StringComparer.Ordinal);
-        Assert.True(AnswerCheck.Check("I tied the two Cs.", known, context, Words.English).FellBack);
-        Assert.False(AnswerCheck.Check("I tied the two Cs.", known, context, Words.English, drafted: true).FellBack);
-        Assert.True(AnswerCheck.Check("I tied them [[made.up]].", known, context, Words.English, drafted: true).FellBack);
-
-        AssistantPiece piece = Piece();
-        ToolCall call = new("c1", "notes.join", Join("1.R.2"));
-        TurnRequest request = AssistantSession.Start(AssistantRole.Proposer).Ask("Tie the two Cs.").Called([call]).Resulted(TurnRunner.Run(piece, AssistantRole.Proposer, [call], 0)).Request("en", context);
-        Assert.True(request.Drafted);
-        Assert.False(AssistantSession.Start(AssistantRole.Proposer).Ask("Why?").Request("en", context).Drafted);
-    }
-
-    [Fact]
-    public void The_proposer_suggests_a_practice_loop_in_range_that_only_the_player_takes()
-    {
-        AssistantPiece piece = Open(FurElise(), words: Words.Russian);
-        static System.Text.Json.JsonElement Loop(int from, int to, int tempo) => Json($$"""{"bars": {"from": {{from}}, "to": {{to}}}, "hand": "right", "tempo": {{tempo}}, "loop": true}""");
-        Assert.True(AssistantRoles.Allows(AssistantRole.Proposer, "practice.suggest"));
-        Assert.False(AssistantRoles.Allows(AssistantRole.Mentor, "practice.suggest"));
-        Assert.Contains("\"tempo\" must be a whole number from 25 to 150", AssistantRoles.CallRefusal(AssistantRole.Proposer, new ToolCall("c0", "practice.suggest", Loop(5, 8, 151)), Words.English), StringComparison.Ordinal);
-
-        ToolCall call = new("c1", "practice.suggest", Loop(32, 35, 60));
-        AssistantSession session = AssistantSession.Start(AssistantRole.Proposer).Ask("Как учить такты 32–35?").Called([call]);
-        IReadOnlyList<ToolOutcome> results = TurnRunner.Run(piece, AssistantRole.Proposer, [call, new ToolCall("c2", "practice.suggest", Loop(100, 120, 60)), new ToolCall("c3", "practice.suggest", Loop(1, 40, 60))], 0);
-
-        // A proposal: an action and its button's words; no draft, nothing applied, and the session keeps no draft of it.
-        System.Text.Json.JsonElement offered = results[0].Content;
-        Assert.Equal("suggestAction", offered.GetProperty("kind").GetString());
-        Assert.False(offered.TryGetProperty("drafts", out _));
-        Assert.Equal("Зациклить такты 32–35 в темпе 60 % · правая рука", offered.GetProperty("result").GetProperty("label").GetString());
-        Assert.Equal(60, offered.GetProperty("result").GetProperty("action").GetProperty("tempo").GetInt32());
-        Assert.Empty(session.Resulted([results[0]]).Drafts);
-        Assert.False(session.Resulted([results[0]]).Request("ru", AssistantContext.OfPiece(piece)).Drafted);
-
-        // Bars the piece has not, or more than a range holds, are refused with the reason.
-        Assert.Equal("В пьесе такты с 0 по 105.", results[1].Content.GetProperty("refusal").GetString());
-        Assert.Equal("Диапазон — не больше 32 тактов.", results[2].Content.GetProperty("refusal").GetString());
     }
 }

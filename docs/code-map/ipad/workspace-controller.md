@@ -22,7 +22,7 @@
   they did it).
 - `PhraseBoundaryEdit.swift`: `PhraseBoundaryEdit`, the tool's set, remove and move as `phrases.edit` requests.
 - `ScorePractice.swift` (v1.2 i-4): `playSelection`, the selection just made played looped (Цикл on) or once, which
-  `loopPlace` and the assistant's practice action use; `practiseSuggestion` (the chip of `practice.suggest`: bars, tempo, hand).
+  `loopPlace` uses.
 - `ScoreColouring.swift` (v0.10 d-5, finding 31): `ScoreController`'s part of the pen's colour bars (`PenScore`'s
   `colouringChanged`, `colourBars`, `uncolourBars`, `recolour`): the change `Marks/HighlightPaint` works out, sent to
   music-core as `highlight.remove` (ids found by value) and `highlight.add`, drawn at its last call and answered to the

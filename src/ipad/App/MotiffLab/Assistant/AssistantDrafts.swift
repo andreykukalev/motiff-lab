@@ -48,9 +48,12 @@ struct AssistantDraftOffer: Codable, Equatable, Sendable, Identifiable {
     private var bars: [Int] { edits.flatMap { [$0.before?.bar, $0.after?.bar].compactMap { $0 } } }
 
     /// The drafts the question's tool calls made, in the order the calls came, each with the call it was made by, as
-    /// music-core's AssistantSession.Resulted keeps them; a draft that changes nothing is left out.
-    static func offers(in chat: AssistantChat) -> [AssistantDraftOffer] {
-        chat.proposedInQuestion.compactMap { offer($0.draft, call: $0.call, index: $0.index) }
+    /// music-core's AssistantSession.Resulted keeps them; a draft that changes nothing, or that the answer only compares
+    /// with the notes (`compared`), is left out.
+    static func offers(in chat: AssistantChat, compared: [AssistantAnswer.Draft] = []) -> [AssistantDraftOffer] {
+        chat.proposedInQuestion.compactMap { made in
+            compared.contains(AssistantAnswer.Draft(call: made.call.id, index: made.index)) ? nil : offer(made.draft, call: made.call, index: made.index)
+        }
     }
 
     static func offer(_ draft: JSONValue, call: AssistantToolCall, index: Int) -> AssistantDraftOffer? {
@@ -74,5 +77,28 @@ struct AssistantDraftOffer: Codable, Equatable, Sendable, Identifiable {
     var acceptRequest: JSONValue? {
         guard let bar = firstBar else { return nil }
         return .object(["bar": .int(bar), "tool": .string(tool), "parameters": parameters, "index": .int(index)])
+    }
+}
+
+/// A draft an answer only compares with the notes («Сыграть оба варианта», `AssistantAnswer.Action.compare`): the call that
+/// made it, from which music-core makes it again to be heard (`playback` "of": "draft"). Kept with the exchange, since the
+/// conversation's history keeps no tool calls.
+struct AssistantComparedDraft: Codable, Equatable, Sendable {
+    var draft: AssistantAnswer.Draft
+    var tool: String
+    var parameters: JSONValue
+
+    /// The drafts `reply` compares, among those the question's calls made.
+    static func of(_ reply: AssistantAnswer, in chat: AssistantChat) -> [AssistantComparedDraft] {
+        let compared = reply.compared
+        return chat.proposedInQuestion.compactMap { made in
+            let draft = AssistantAnswer.Draft(call: made.call.id, index: made.index)
+            return compared.contains(draft) ? AssistantComparedDraft(draft: draft, tool: made.call.name, parameters: made.call.arguments) : nil
+        }
+    }
+
+    /// `playback` of the notes with the draft in place, moved by `semitones` as the piece sounds now.
+    func playback(semitones: Int) -> String {
+        facadeRequest(KeyChoice.fields(["of": "draft", "tool": tool, "parameters": parameters.foundation, "index": draft.index], moved: semitones))
     }
 }

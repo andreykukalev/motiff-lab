@@ -275,12 +275,6 @@ enum PolkaMeasure {
     static let profilePhoto: CGFloat = 52
     /// canvas B-157…B-159: поля и кнопка формы входа 400 шириной
     static let formWidth: CGFloat = 400
-    /// canvas B-157…B-159: поле формы входа 50 высотой
-    static let formField: CGFloat = 50
-    /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata 16 слева от строки «не хватает»
-    static let lackingSign: CGFloat = 16
-    /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata слева через 7
-    static let lackingGap: CGFloat = 7
     /// canvas B-08, B-31, B-42: полосы левой руки тёмной латунью (kit rules, «Полосы на клавиатуре»: левая латунью; brass на белом только 1.9:1)
     static let laneLeft = Color(polka: PolkaRGBA(0xB5832A))
     /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка левой руки на клавише, тёмная латунь
@@ -305,4 +299,28 @@ enum PolkaMeasure {
     static let keyboardHeight: CGFloat = 92
     /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка цветом руки у нижнего края клавиши 6
     static let keyDash: CGFloat = 6
+    /// canvas B-157…B-159: поле формы входа 50 высотой
+    static let formField: CGFloat = 50
+    /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata 16 слева от строки «не хватает»
+    static let lackingSign: CGFloat = 16
+    /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata слева через 7
+    static let lackingGap: CGFloat = 7
+    /// canvas B-24: угол вопроса музыканта снизу справа 4, остальные radius.lg
+    static let questionBubbleTail: CGFloat = 4
+    /// canvas B-24, B-04: поле вопроса внизу панели, не ниже 52
+    static let assistantField: CGFloat = 52
+    /// canvas B-24, B-04: круглая кнопка отправки 40, касание 44
+    static let assistantSend: CGFloat = 40
+    /// canvas B-24, B-04: строка действия под частью ответа и «Что входит в Pro», не ниже 46
+    static let assistantRow: CGFloat = 46
+    /// canvas B-24, B-04: круг значка 28 в начале строки действия
+    static let assistantDisc: CGFloat = 28
+    /// canvas B-24: значок у подписи источника 15
+    static let sourceIcon: CGFloat = 15
+    /// canvas B-132: строка разговора, не ниже 60
+    static let conversationRow: CGFloat = 60
+    /// canvas B-132: меню разговора 230 шириной
+    static let conversationMenu: CGFloat = 230
+    /// canvas B-24b: первый столбец сравнения 66
+    static let answerTableNames: CGFloat = 66
 }

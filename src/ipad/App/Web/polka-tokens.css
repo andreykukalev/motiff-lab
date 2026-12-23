@@ -105,6 +105,7 @@
   --polka-type-lacking: 600 14px/1.2 var(--polka-font-ui);
   --polka-type-hand-digit: 600 21px/1 var(--polka-font-hand);
   --polka-type-answer-lead: 600 16px/1.38 var(--polka-font-ui);
+  --polka-type-answer-head: 700 17px/1.15 var(--polka-font-title);
   --polka-type-source-tag: 600 13px/1 var(--polka-font-ui);
   --polka-space-2xs: 2px;
   --polka-space-xs: 4px;
@@ -311,9 +312,6 @@
   --polka-measure-settings-sections: 290px;
   --polka-measure-profile-photo: 52px;
   --polka-measure-form-width: 400px;
-  --polka-measure-form-field: 50px;
-  --polka-measure-lacking-sign: 16px;
-  --polka-measure-lacking-gap: 7px;
   --polka-measure-lane-left: #B5832A;
   --polka-measure-lane-left-key: #8A6420;
   --polka-measure-lane-sixteenth: 20px;
@@ -326,6 +324,18 @@
   --polka-measure-lane-notes-share: 0.34;
   --polka-measure-keyboard-height: 92px;
   --polka-measure-key-dash: 6px;
+  --polka-measure-form-field: 50px;
+  --polka-measure-lacking-sign: 16px;
+  --polka-measure-lacking-gap: 7px;
+  --polka-measure-question-bubble-tail: 4px;
+  --polka-measure-assistant-field: 52px;
+  --polka-measure-assistant-send: 40px;
+  --polka-measure-assistant-row: 46px;
+  --polka-measure-assistant-disc: 28px;
+  --polka-measure-source-icon: 15px;
+  --polka-measure-conversation-row: 60px;
+  --polka-measure-conversation-menu: 230px;
+  --polka-measure-answer-table-names: 66px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);

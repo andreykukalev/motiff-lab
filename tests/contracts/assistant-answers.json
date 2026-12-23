@@ -1,0 +1,2685 @@
+{
+ "about": "The assistant's answers as data (docs/assistant-answer.md): what the model wrote, the question's context as a turn sends it with only the parts an answer is checked against, the results of the tools run for it, and the reply the app reads. Music-core's test (AssistantAnswersContractTests) builds each reply from the rest; the iPad's test reads each reply.",
+ "language": "ru",
+ "cases": [
+  {
+   "id": "whatIsThis",
+   "board": "B-24",
+   "question": "Слушай, в начале мелодия всё время топчется на ми и ре-диезе, а внизу почти ничего не меняется. Это какой-то приём? Типично для Бетховена?",
+   "context": {
+    "version": 3,
+    "question": {
+     "about": "piece"
+    },
+    "title": "К Элизе",
+    "composer": "Людвиг ван Бетховен",
+    "bars": {
+     "from": 0,
+     "to": 105,
+     "pickup": 3,
+     "beats": [
+      {
+       "fromBar": 0,
+       "beats": 3
+      }
+     ]
+    },
+    "layers": {
+     "notes": [],
+     "app": [
+      {
+       "part": "piece.facts",
+       "about": "",
+       "state": "given",
+       "items": [
+        {
+         "id": "chord.2.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 2, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 2,
+          "to": 2
+         },
+         "places": [
+          {
+           "label": "такт 2, доля 1",
+           "notes": [
+            "2.L.1",
+            "2.R.1",
+            "2.L.2",
+            "2.L.3",
+            "2.R.2",
+            "2.R.3",
+            "2.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.3.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 3, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 3,
+          "to": 3
+         },
+         "places": [
+          {
+           "label": "такт 3, доля 1",
+           "notes": [
+            "3.L.1",
+            "3.R.1",
+            "3.L.2",
+            "3.L.3",
+            "3.R.2",
+            "3.R.3",
+            "3.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.4.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 4, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 4,
+          "to": 4
+         },
+         "places": [
+          {
+           "label": "такт 4, доля 1",
+           "notes": [
+            "4.L.1",
+            "4.R.1",
+            "4.L.2",
+            "4.L.3",
+            "4.R.2"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.6.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 6, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 6,
+          "to": 6
+         },
+         "places": [
+          {
+           "label": "такт 6, доля 1",
+           "notes": [
+            "6.L.1",
+            "6.R.1",
+            "6.L.2",
+            "6.L.3",
+            "6.R.2",
+            "6.R.3",
+            "6.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.7.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 7, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 7,
+          "to": 7
+         },
+         "places": [
+          {
+           "label": "такт 7, доля 1",
+           "notes": [
+            "7.L.1",
+            "7.R.1",
+            "7.L.2",
+            "7.L.3",
+            "7.R.2"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "musician": []
+    },
+    "terms": []
+   },
+   "results": [],
+   "model": "Да, это приём: мелодия качается вокруг ми на соседнем звуке снизу, ре-диезе, а под ней всего два аккорда. Для фортепианной музыки времени Бетховена это обычное средство.\n\n## Что звучит {notes}\nВ [[bars:1-8]] приложение нашло ход [[chord.2.1]] → [[chord.3.1]] → [[chord.4.1]], дважды: [[bars:2-4]] и [[bars:6-8]]. Других аккордов здесь нет.\n\n## Почему так звучит {reading}\nМи есть в обоих аккордах: в [[chord.2.1]] это верхний звук, в [[chord.3.1]] основной. Поэтому мелодия может стоять на ми, пока бас меняется.\n\nРе-диез в [[bars:0.3-1]] не новый аккорд, а соседний звук снизу, украшение. Он на полутон ниже ми и тянет обратно к нему.",
+   "reply": {
+    "kind": "answer",
+    "text": "Да, это приём: мелодия качается вокруг ми на соседнем звуке снизу, ре-диезе, а под ней всего два аккорда. Для фортепианной музыки времени Бетховена это обычное средство.\n\n## Что звучит {notes}\nВ [[bars:1-8]] приложение нашло ход [[chord.2.1|Am]] → [[chord.3.1|E]] → [[chord.4.1|Am]], дважды: [[bars:2-4]] и [[bars:6-8]]. Других аккордов здесь нет.\n\n## Почему так звучит {reading}\nМи есть в обоих аккордах: в [[chord.2.1|Am]] это верхний звук, в [[chord.3.1|E]] основной. Поэтому мелодия может стоять на ми, пока бас меняется.\n\nРе-диез в [[bars:0.3-1]] не новый аккорд, а соседний звук снизу, украшение. Он на полутон ниже ми и тянет обратно к нему.",
+    "answer": {
+     "lead": [
+      {
+       "text": "Да, это приём: мелодия качается вокруг ми на соседнем звуке снизу, ре-диезе, а под ней всего два аккорда. Для фортепианной музыки времени Бетховена это обычное средство."
+      }
+     ],
+     "more": [],
+     "sources": [],
+     "missing": [],
+     "parts": [
+      {
+       "heading": "Что звучит",
+       "source": "notes",
+       "blocks": [
+        {
+         "kind": "text",
+         "inlines": [
+          {
+           "text": "В "
+          },
+          {
+           "text": "1–8",
+           "bars": {
+            "from": 1,
+            "to": 8
+           }
+          },
+          {
+           "text": " приложение нашло ход "
+          },
+          {
+           "text": "Am",
+           "fact": "chord.2.1"
+          },
+          {
+           "text": " → "
+          },
+          {
+           "text": "E",
+           "fact": "chord.3.1"
+          },
+          {
+           "text": " → "
+          },
+          {
+           "text": "Am",
+           "fact": "chord.4.1"
+          },
+          {
+           "text": ", дважды: "
+          },
+          {
+           "text": "2–4",
+           "bars": {
+            "from": 2,
+            "to": 4
+           }
+          },
+          {
+           "text": " и "
+          },
+          {
+           "text": "6–8",
+           "bars": {
+            "from": 6,
+            "to": 8
+           }
+          },
+          {
+           "text": ". Других аккордов здесь нет."
+          }
+         ]
+        }
+       ],
+       "actions": [
+        {
+         "kind": "play",
+         "label": "Сыграть 1–8",
+         "bars": {
+          "from": 1,
+          "to": 8
+         }
+        }
+       ]
+      },
+      {
+       "heading": "Почему так звучит",
+       "source": "reading",
+       "blocks": [
+        {
+         "kind": "text",
+         "inlines": [
+          {
+           "text": "Ми есть в обоих аккордах: в "
+          },
+          {
+           "text": "Am",
+           "fact": "chord.2.1"
+          },
+          {
+           "text": " это верхний звук, в "
+          },
+          {
+           "text": "E",
+           "fact": "chord.3.1"
+          },
+          {
+           "text": " основной. Поэтому мелодия может стоять на ми, пока бас меняется."
+          }
+         ]
+        },
+        {
+         "kind": "text",
+         "inlines": [
+          {
+           "text": "Ре-диез в "
+          },
+          {
+           "text": "0.3–1",
+           "bars": {
+            "from": 0,
+            "to": 1,
+            "beats": {
+             "from": 3
+            }
+           }
+          },
+          {
+           "text": " не новый аккорд, а соседний звук снизу, украшение. Он на полутон ниже ми и тянет обратно к нему."
+          }
+         ]
+        }
+       ],
+       "actions": [
+        {
+         "kind": "play",
+         "label": "Сыграть 0.3–1",
+         "bars": {
+          "from": 0,
+          "to": 1
+         }
+        }
+       ]
+      }
+     ],
+     "facts": [
+      {
+       "id": "chord.2.1",
+       "kind": "chord",
+       "certainty": "inferred",
+       "text": "Am, такт 2, доля 1",
+       "shows": "Am",
+       "chord": {
+        "step": 5,
+        "alter": 0,
+        "type": "minor",
+        "key": {
+         "fifths": 0,
+         "mode": "minor"
+        },
+        "numeral": "i",
+        "function": "tonic",
+        "functionName": "тоника"
+       },
+       "bars": {
+        "from": 2,
+        "to": 2
+       },
+       "places": [
+        {
+         "label": "такт 2, доля 1",
+         "notes": [
+          "2.L.1",
+          "2.R.1",
+          "2.L.2",
+          "2.L.3",
+          "2.R.2",
+          "2.R.3",
+          "2.R.4"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "chord.3.1",
+       "kind": "chord",
+       "certainty": "inferred",
+       "text": "E, такт 3, доля 1",
+       "shows": "E",
+       "chord": {
+        "step": 2,
+        "alter": 0,
+        "type": "major",
+        "key": {
+         "fifths": 0,
+         "mode": "minor"
+        },
+        "numeral": "V",
+        "function": "dominant",
+        "functionName": "доминанта"
+       },
+       "bars": {
+        "from": 3,
+        "to": 3
+       },
+       "places": [
+        {
+         "label": "такт 3, доля 1",
+         "notes": [
+          "3.L.1",
+          "3.R.1",
+          "3.L.2",
+          "3.L.3",
+          "3.R.2",
+          "3.R.3",
+          "3.R.4"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "chord.4.1",
+       "kind": "chord",
+       "certainty": "inferred",
+       "text": "Am, такт 4, доля 1",
+       "shows": "Am",
+       "chord": {
+        "step": 5,
+        "alter": 0,
+        "type": "minor",
+        "key": {
+         "fifths": 0,
+         "mode": "minor"
+        },
+        "numeral": "i",
+        "function": "tonic",
+        "functionName": "тоника"
+       },
+       "bars": {
+        "from": 4,
+        "to": 4
+       },
+       "places": [
+        {
+         "label": "такт 4, доля 1",
+         "notes": [
+          "4.L.1",
+          "4.R.1",
+          "4.L.2",
+          "4.L.3",
+          "4.R.2"
+         ]
+        }
+       ]
+      }
+     ],
+     "terms": []
+    }
+   }
+  },
+  {
+   "id": "compared",
+   "board": "B-24b",
+   "question": "А если бы там был просто ре, что изменится? И как это вообще у Бетховена?",
+   "context": {
+    "version": 3,
+    "question": {
+     "about": "piece"
+    },
+    "title": "К Элизе",
+    "composer": "Людвиг ван Бетховен",
+    "bars": {
+     "from": 0,
+     "to": 105,
+     "pickup": 3,
+     "beats": [
+      {
+       "fromBar": 0,
+       "beats": 3
+      }
+     ]
+    },
+    "layers": {
+     "notes": [],
+     "app": [
+      {
+       "part": "piece.facts",
+       "about": "",
+       "state": "given",
+       "items": [
+        {
+         "id": "chord.2.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 2, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 2,
+          "to": 2
+         },
+         "places": [
+          {
+           "label": "такт 2, доля 1",
+           "notes": [
+            "2.L.1",
+            "2.R.1",
+            "2.L.2",
+            "2.L.3",
+            "2.R.2",
+            "2.R.3",
+            "2.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.3.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 3, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 3,
+          "to": 3
+         },
+         "places": [
+          {
+           "label": "такт 3, доля 1",
+           "notes": [
+            "3.L.1",
+            "3.R.1",
+            "3.L.2",
+            "3.L.3",
+            "3.R.2",
+            "3.R.3",
+            "3.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.4.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 4, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 4,
+          "to": 4
+         },
+         "places": [
+          {
+           "label": "такт 4, доля 1",
+           "notes": [
+            "4.L.1",
+            "4.R.1",
+            "4.L.2",
+            "4.L.3",
+            "4.R.2"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.6.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 6, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 6,
+          "to": 6
+         },
+         "places": [
+          {
+           "label": "такт 6, доля 1",
+           "notes": [
+            "6.L.1",
+            "6.R.1",
+            "6.L.2",
+            "6.L.3",
+            "6.R.2",
+            "6.R.3",
+            "6.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.7.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 7, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 7,
+          "to": 7
+         },
+         "places": [
+          {
+           "label": "такт 7, доля 1",
+           "notes": [
+            "7.L.1",
+            "7.R.1",
+            "7.L.2",
+            "7.L.3",
+            "7.R.2"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "musician": []
+    },
+    "terms": []
+   },
+   "results": [
+    {
+     "id": "call-1",
+     "name": "notes.edit",
+     "content": {
+      "tool": "notes.edit",
+      "kind": "proposeDraft",
+      "ok": true,
+      "drafts": [
+       {
+        "tool": "notes.edit",
+        "applied": false,
+        "explanation": "В тактах 0–1 ре-диез становится ре.",
+        "edits": [
+         {
+          "kind": "change",
+          "address": "0.R.2",
+          "before": {
+           "pitch": "D♯5",
+           "bar": 0,
+           "at": "5/16",
+           "length": "1/16",
+           "velocity": 80
+          },
+          "after": {
+           "pitch": "D5",
+           "bar": 0,
+           "at": "5/16",
+           "length": "1/16",
+           "velocity": 80
+          }
+         },
+         {
+          "kind": "change",
+          "address": "1.R.2",
+          "before": {
+           "pitch": "D♯5",
+           "bar": 1,
+           "at": "1/16",
+           "length": "1/16",
+           "velocity": 80
+          },
+          "after": {
+           "pitch": "D5",
+           "bar": 1,
+           "at": "1/16",
+           "length": "1/16",
+           "velocity": 80
+          }
+         }
+        ],
+        "keep": {},
+        "flags": []
+       }
+      ]
+     }
+    }
+   ],
+   "model": "Пропало бы напряжение: ре-диез в полутоне от ми и тянет назад, а ре в целом тоне и звучит спокойно.\n\n## Если бы был ре {reading}\n| | Как написано | Если бы ре |\n| --- | --- | --- |\n| Ход | ми – ре♯ – ми | ми – ре – ми |\n| Шаг | полутон | целый тон |\n| Слышно | тянет назад, держит в напряжении | спокойно, без тяги |\n\n[[compare]]\n\n## У Бетховена и вообще {knowledge}\nКачание на полутоне вокруг одного звука часто встречается в фортепианной музыке того времени: оно держит слух в ожидании, не меняя гармонии.\n\nСама пьеса построена как рондо: начальная тема возвращается после каждого эпизода. Кому именно Бетховен её посвятил, спорят до сих пор.",
+   "reply": {
+    "kind": "answer",
+    "text": "Пропало бы напряжение: ре-диез в полутоне от ми и тянет назад, а ре в целом тоне и звучит спокойно.\n\n## Если бы был ре {reading}\n| | Как написано | Если бы ре |\n| --- | --- | --- |\n| Ход | ми – ре♯ – ми | ми – ре – ми |\n| Шаг | полутон | целый тон |\n| Слышно | тянет назад, держит в напряжении | спокойно, без тяги |\n\n[[compare]]\n\n## У Бетховена и вообще {knowledge}\nКачание на полутоне вокруг одного звука часто встречается в фортепианной музыке того времени: оно держит слух в ожидании, не меняя гармонии.\n\nСама пьеса построена как рондо: начальная тема возвращается после каждого эпизода. Кому именно Бетховен её посвятил, спорят до сих пор.",
+    "answer": {
+     "lead": [
+      {
+       "text": "Пропало бы напряжение: ре-диез в полутоне от ми и тянет назад, а ре в целом тоне и звучит спокойно."
+      }
+     ],
+     "more": [],
+     "sources": [],
+     "missing": [],
+     "parts": [
+      {
+       "heading": "Если бы был ре",
+       "source": "reading",
+       "blocks": [
+        {
+         "kind": "table",
+         "columns": [
+          "",
+          "Как написано",
+          "Если бы ре"
+         ],
+         "rows": [
+          [
+           [
+            {
+             "text": "Ход"
+            }
+           ],
+           [
+            {
+             "text": "ми – ре♯ – ми"
+            }
+           ],
+           [
+            {
+             "text": "ми – ре – ми"
+            }
+           ]
+          ],
+          [
+           [
+            {
+             "text": "Шаг"
+            }
+           ],
+           [
+            {
+             "text": "полутон"
+            }
+           ],
+           [
+            {
+             "text": "целый тон"
+            }
+           ]
+          ],
+          [
+           [
+            {
+             "text": "Слышно"
+            }
+           ],
+           [
+            {
+             "text": "тянет назад, держит в напряжении"
+            }
+           ],
+           [
+            {
+             "text": "спокойно, без тяги"
+            }
+           ]
+          ]
+         ]
+        }
+       ],
+       "actions": [
+        {
+         "kind": "compare",
+         "label": "Сыграть оба варианта",
+         "bars": {
+          "from": 0,
+          "to": 1
+         },
+         "draft": {
+          "call": "call-1",
+          "index": 0
+         }
+        }
+       ]
+      },
+      {
+       "heading": "У Бетховена и вообще",
+       "source": "knowledge",
+       "blocks": [
+        {
+         "kind": "text",
+         "inlines": [
+          {
+           "text": "Качание на полутоне вокруг одного звука часто встречается в фортепианной музыке того времени: оно держит слух в ожидании, не меняя гармонии."
+          }
+         ]
+        },
+        {
+         "kind": "text",
+         "inlines": [
+          {
+           "text": "Сама пьеса построена как рондо: начальная тема возвращается после каждого эпизода. Кому именно Бетховен её посвятил, спорят до сих пор."
+          }
+         ]
+        }
+       ],
+       "actions": []
+      }
+     ],
+     "facts": [],
+     "terms": []
+    }
+   }
+  },
+  {
+   "id": "noComposer",
+   "board": "B-24c",
+   "question": "Это типично для композитора, так кружить вокруг одной ноты?",
+   "context": {
+    "version": 3,
+    "question": {
+     "about": "piece"
+    },
+    "title": "К Элизе",
+    "composer": null,
+    "bars": {
+     "from": 0,
+     "to": 105,
+     "pickup": 3,
+     "beats": [
+      {
+       "fromBar": 0,
+       "beats": 3
+      }
+     ]
+    },
+    "layers": {
+     "notes": [],
+     "app": [
+      {
+       "part": "piece.facts",
+       "about": "",
+       "state": "given",
+       "items": [
+        {
+         "id": "chord.2.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 2, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 2,
+          "to": 2
+         },
+         "places": [
+          {
+           "label": "такт 2, доля 1",
+           "notes": [
+            "2.L.1",
+            "2.R.1",
+            "2.L.2",
+            "2.L.3",
+            "2.R.2",
+            "2.R.3",
+            "2.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.3.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 3, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 3,
+          "to": 3
+         },
+         "places": [
+          {
+           "label": "такт 3, доля 1",
+           "notes": [
+            "3.L.1",
+            "3.R.1",
+            "3.L.2",
+            "3.L.3",
+            "3.R.2",
+            "3.R.3",
+            "3.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.4.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 4, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 4,
+          "to": 4
+         },
+         "places": [
+          {
+           "label": "такт 4, доля 1",
+           "notes": [
+            "4.L.1",
+            "4.R.1",
+            "4.L.2",
+            "4.L.3",
+            "4.R.2"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.6.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 6, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 6,
+          "to": 6
+         },
+         "places": [
+          {
+           "label": "такт 6, доля 1",
+           "notes": [
+            "6.L.1",
+            "6.R.1",
+            "6.L.2",
+            "6.L.3",
+            "6.R.2",
+            "6.R.3",
+            "6.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.7.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 7, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 7,
+          "to": 7
+         },
+         "places": [
+          {
+           "label": "такт 7, доля 1",
+           "notes": [
+            "7.L.1",
+            "7.R.1",
+            "7.L.2",
+            "7.L.3",
+            "7.R.2"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "musician": []
+    },
+    "terms": []
+   },
+   "results": [],
+   "model": "Приём по нотам виден, а сравнить с композитором не могу.\n\n[[noComposer]]\n\n## Как это звучит {reading}\nМелодия кружит вокруг ми, а ре-диез на полутон ниже каждый раз тянет её обратно. Под этим только [[chord.2.1]] и [[chord.3.1]], поэтому слух ждёт, хотя гармония почти стоит.\n\n## По стилю {reading}\nПо фактуре и гармонии это похоже на фортепианную музыку конца XVIII или начала XIX века. Это прочтение по нотам, а не сведения о пьесе.",
+   "reply": {
+    "kind": "answer",
+    "text": "Приём по нотам виден, а сравнить с композитором не могу.\n\n[[noComposer]]\n\n## Как это звучит {reading}\nМелодия кружит вокруг ми, а ре-диез на полутон ниже каждый раз тянет её обратно. Под этим только [[chord.2.1|Am]] и [[chord.3.1|E]], поэтому слух ждёт, хотя гармония почти стоит.\n\n## По стилю {reading}\nПо фактуре и гармонии это похоже на фортепианную музыку конца XVIII или начала XIX века. Это прочтение по нотам, а не сведения о пьесе.",
+    "answer": {
+     "lead": [
+      {
+       "text": "Приём по нотам виден, а сравнить с композитором не могу."
+      }
+     ],
+     "more": [],
+     "sources": [],
+     "missing": [
+      "composer"
+     ],
+     "parts": [
+      {
+       "heading": "Как это звучит",
+       "source": "reading",
+       "blocks": [
+        {
+         "kind": "text",
+         "inlines": [
+          {
+           "text": "Мелодия кружит вокруг ми, а ре-диез на полутон ниже каждый раз тянет её обратно. Под этим только "
+          },
+          {
+           "text": "Am",
+           "fact": "chord.2.1"
+          },
+          {
+           "text": " и "
+          },
+          {
+           "text": "E",
+           "fact": "chord.3.1"
+          },
+          {
+           "text": ", поэтому слух ждёт, хотя гармония почти стоит."
+          }
+         ]
+        }
+       ],
+       "actions": [
+        {
+         "kind": "play",
+         "label": "Сыграть 2–3",
+         "bars": {
+          "from": 2,
+          "to": 3
+         }
+        }
+       ]
+      },
+      {
+       "heading": "По стилю",
+       "source": "reading",
+       "blocks": [
+        {
+         "kind": "text",
+         "inlines": [
+          {
+           "text": "По фактуре и гармонии это похоже на фортепианную музыку конца XVIII или начала XIX века. Это прочтение по нотам, а не сведения о пьесе."
+          }
+         ]
+        }
+       ],
+       "actions": []
+      }
+     ],
+     "facts": [
+      {
+       "id": "chord.2.1",
+       "kind": "chord",
+       "certainty": "inferred",
+       "text": "Am, такт 2, доля 1",
+       "shows": "Am",
+       "chord": {
+        "step": 5,
+        "alter": 0,
+        "type": "minor",
+        "key": {
+         "fifths": 0,
+         "mode": "minor"
+        },
+        "numeral": "i",
+        "function": "tonic",
+        "functionName": "тоника"
+       },
+       "bars": {
+        "from": 2,
+        "to": 2
+       },
+       "places": [
+        {
+         "label": "такт 2, доля 1",
+         "notes": [
+          "2.L.1",
+          "2.R.1",
+          "2.L.2",
+          "2.L.3",
+          "2.R.2",
+          "2.R.3",
+          "2.R.4"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "chord.3.1",
+       "kind": "chord",
+       "certainty": "inferred",
+       "text": "E, такт 3, доля 1",
+       "shows": "E",
+       "chord": {
+        "step": 2,
+        "alter": 0,
+        "type": "major",
+        "key": {
+         "fifths": 0,
+         "mode": "minor"
+        },
+        "numeral": "V",
+        "function": "dominant",
+        "functionName": "доминанта"
+       },
+       "bars": {
+        "from": 3,
+        "to": 3
+       },
+       "places": [
+        {
+         "label": "такт 3, доля 1",
+         "notes": [
+          "3.L.1",
+          "3.R.1",
+          "3.L.2",
+          "3.L.3",
+          "3.R.2",
+          "3.R.3",
+          "3.R.4"
+         ]
+        }
+       ]
+      }
+     ],
+     "terms": []
+    }
+   }
+  },
+  {
+   "id": "seenOtherwise",
+   "board": "B-24f",
+   "question": "Почему фраза 2 у меня звучит рвано?",
+   "context": {
+    "version": 3,
+    "question": {
+     "about": "piece"
+    },
+    "title": "К Элизе",
+    "composer": "Людвиг ван Бетховен",
+    "bars": {
+     "from": 0,
+     "to": 105,
+     "pickup": 3,
+     "beats": [
+      {
+       "fromBar": 0,
+       "beats": 3
+      }
+     ]
+    },
+    "layers": {
+     "notes": [],
+     "app": [
+      {
+       "part": "piece.facts",
+       "about": "",
+       "state": "given",
+       "items": [
+        {
+         "id": "chord.2.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 2, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 2,
+          "to": 2
+         },
+         "places": [
+          {
+           "label": "такт 2, доля 1",
+           "notes": [
+            "2.L.1",
+            "2.R.1",
+            "2.L.2",
+            "2.L.3",
+            "2.R.2",
+            "2.R.3",
+            "2.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.3.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 3, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 3,
+          "to": 3
+         },
+         "places": [
+          {
+           "label": "такт 3, доля 1",
+           "notes": [
+            "3.L.1",
+            "3.R.1",
+            "3.L.2",
+            "3.L.3",
+            "3.R.2",
+            "3.R.3",
+            "3.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.4.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 4, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 4,
+          "to": 4
+         },
+         "places": [
+          {
+           "label": "такт 4, доля 1",
+           "notes": [
+            "4.L.1",
+            "4.R.1",
+            "4.L.2",
+            "4.L.3",
+            "4.R.2"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.6.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 6, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 6,
+          "to": 6
+         },
+         "places": [
+          {
+           "label": "такт 6, доля 1",
+           "notes": [
+            "6.L.1",
+            "6.R.1",
+            "6.L.2",
+            "6.L.3",
+            "6.R.2",
+            "6.R.3",
+            "6.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.7.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 7, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 7,
+          "to": 7
+         },
+         "places": [
+          {
+           "label": "такт 7, доля 1",
+           "notes": [
+            "7.L.1",
+            "7.R.1",
+            "7.L.2",
+            "7.L.3",
+            "7.R.2"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "musician": []
+    },
+    "terms": []
+   },
+   "results": [],
+   "model": "Скорее всего, из-за начала: ваша фраза 2 начинается в [[bars:3]], посреди хода, а не с его начала. Я слышу деление здесь иначе.\n\n## Как слышу я {reading}\nХод идёт от [[chord.2.1]] через [[chord.3.1]] и останавливается только на [[chord.4.1]]. Поэтому я делю [[bars:0.3-4]] и [[bars:5-8]]: вторая половина повторяет первую.\n\n## С нотами не спорит {reading}\nВаша граница не ошибка: фразу можно слышать и короче. Тогда новое дыхание приходится на середину хода, это и слышно как рвано.",
+   "reply": {
+    "kind": "answer",
+    "text": "Скорее всего, из-за начала: ваша фраза 2 начинается в [[bars:3]], посреди хода, а не с его начала. Я слышу деление здесь иначе.\n\n## Как слышу я {reading}\nХод идёт от [[chord.2.1|Am]] через [[chord.3.1|E]] и останавливается только на [[chord.4.1|Am]]. Поэтому я делю [[bars:0.3-4]] и [[bars:5-8]]: вторая половина повторяет первую.\n\n## С нотами не спорит {reading}\nВаша граница не ошибка: фразу можно слышать и короче. Тогда новое дыхание приходится на середину хода, это и слышно как рвано.",
+    "answer": {
+     "lead": [
+      {
+       "text": "Скорее всего, из-за начала: ваша фраза 2 начинается в "
+      },
+      {
+       "text": "3.",
+       "bars": {
+        "from": 3,
+        "to": 3
+       }
+      },
+      {
+       "text": ", посреди хода, а не с его начала. Я слышу деление здесь иначе."
+      }
+     ],
+     "more": [],
+     "sources": [],
+     "missing": [],
+     "parts": [
+      {
+       "heading": "Как слышу я",
+       "source": "reading",
+       "blocks": [
+        {
+         "kind": "text",
+         "inlines": [
+          {
+           "text": "Ход идёт от "
+          },
+          {
+           "text": "Am",
+           "fact": "chord.2.1"
+          },
+          {
+           "text": " через "
+          },
+          {
+           "text": "E",
+           "fact": "chord.3.1"
+          },
+          {
+           "text": " и останавливается только на "
+          },
+          {
+           "text": "Am",
+           "fact": "chord.4.1"
+          },
+          {
+           "text": ". Поэтому я делю "
+          },
+          {
+           "text": "0.3–4",
+           "bars": {
+            "from": 0,
+            "to": 4,
+            "beats": {
+             "from": 3
+            }
+           }
+          },
+          {
+           "text": " и "
+          },
+          {
+           "text": "5–8",
+           "bars": {
+            "from": 5,
+            "to": 8
+           }
+          },
+          {
+           "text": ": вторая половина повторяет первую."
+          }
+         ]
+        }
+       ],
+       "actions": [
+        {
+         "kind": "play",
+         "label": "Сыграть 0.3–4",
+         "bars": {
+          "from": 0,
+          "to": 4
+         }
+        }
+       ]
+      },
+      {
+       "heading": "С нотами не спорит",
+       "source": "reading",
+       "blocks": [
+        {
+         "kind": "text",
+         "inlines": [
+          {
+           "text": "Ваша граница не ошибка: фразу можно слышать и короче. Тогда новое дыхание приходится на середину хода, это и слышно как рвано."
+          }
+         ]
+        }
+       ],
+       "actions": []
+      }
+     ],
+     "facts": [
+      {
+       "id": "chord.2.1",
+       "kind": "chord",
+       "certainty": "inferred",
+       "text": "Am, такт 2, доля 1",
+       "shows": "Am",
+       "chord": {
+        "step": 5,
+        "alter": 0,
+        "type": "minor",
+        "key": {
+         "fifths": 0,
+         "mode": "minor"
+        },
+        "numeral": "i",
+        "function": "tonic",
+        "functionName": "тоника"
+       },
+       "bars": {
+        "from": 2,
+        "to": 2
+       },
+       "places": [
+        {
+         "label": "такт 2, доля 1",
+         "notes": [
+          "2.L.1",
+          "2.R.1",
+          "2.L.2",
+          "2.L.3",
+          "2.R.2",
+          "2.R.3",
+          "2.R.4"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "chord.3.1",
+       "kind": "chord",
+       "certainty": "inferred",
+       "text": "E, такт 3, доля 1",
+       "shows": "E",
+       "chord": {
+        "step": 2,
+        "alter": 0,
+        "type": "major",
+        "key": {
+         "fifths": 0,
+         "mode": "minor"
+        },
+        "numeral": "V",
+        "function": "dominant",
+        "functionName": "доминанта"
+       },
+       "bars": {
+        "from": 3,
+        "to": 3
+       },
+       "places": [
+        {
+         "label": "такт 3, доля 1",
+         "notes": [
+          "3.L.1",
+          "3.R.1",
+          "3.L.2",
+          "3.L.3",
+          "3.R.2",
+          "3.R.3",
+          "3.R.4"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "chord.4.1",
+       "kind": "chord",
+       "certainty": "inferred",
+       "text": "Am, такт 4, доля 1",
+       "shows": "Am",
+       "chord": {
+        "step": 5,
+        "alter": 0,
+        "type": "minor",
+        "key": {
+         "fifths": 0,
+         "mode": "minor"
+        },
+        "numeral": "i",
+        "function": "tonic",
+        "functionName": "тоника"
+       },
+       "bars": {
+        "from": 4,
+        "to": 4
+       },
+       "places": [
+        {
+         "label": "такт 4, доля 1",
+         "notes": [
+          "4.L.1",
+          "4.R.1",
+          "4.L.2",
+          "4.L.3",
+          "4.R.2"
+         ]
+        }
+       ]
+      }
+     ],
+     "terms": []
+    }
+   }
+  },
+  {
+   "id": "offSubject",
+   "board": "B-24g",
+   "question": "Кстати, какой пирог испечь к выходным?",
+   "context": {
+    "version": 3,
+    "question": {
+     "about": "piece"
+    },
+    "title": "К Элизе",
+    "composer": "Людвиг ван Бетховен",
+    "bars": {
+     "from": 0,
+     "to": 105,
+     "pickup": 3,
+     "beats": [
+      {
+       "fromBar": 0,
+       "beats": 3
+      }
+     ]
+    },
+    "layers": {
+     "notes": [],
+     "app": [
+      {
+       "part": "piece.facts",
+       "about": "",
+       "state": "given",
+       "items": [
+        {
+         "id": "chord.2.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 2, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 2,
+          "to": 2
+         },
+         "places": [
+          {
+           "label": "такт 2, доля 1",
+           "notes": [
+            "2.L.1",
+            "2.R.1",
+            "2.L.2",
+            "2.L.3",
+            "2.R.2",
+            "2.R.3",
+            "2.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.3.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 3, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 3,
+          "to": 3
+         },
+         "places": [
+          {
+           "label": "такт 3, доля 1",
+           "notes": [
+            "3.L.1",
+            "3.R.1",
+            "3.L.2",
+            "3.L.3",
+            "3.R.2",
+            "3.R.3",
+            "3.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.4.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 4, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 4,
+          "to": 4
+         },
+         "places": [
+          {
+           "label": "такт 4, доля 1",
+           "notes": [
+            "4.L.1",
+            "4.R.1",
+            "4.L.2",
+            "4.L.3",
+            "4.R.2"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.6.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 6, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 6,
+          "to": 6
+         },
+         "places": [
+          {
+           "label": "такт 6, доля 1",
+           "notes": [
+            "6.L.1",
+            "6.R.1",
+            "6.L.2",
+            "6.L.3",
+            "6.R.2",
+            "6.R.3",
+            "6.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.7.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 7, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 7,
+          "to": 7
+         },
+         "places": [
+          {
+           "label": "такт 7, доля 1",
+           "notes": [
+            "7.L.1",
+            "7.R.1",
+            "7.L.2",
+            "7.L.3",
+            "7.R.2"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "musician": []
+    },
+    "terms": []
+   },
+   "results": [],
+   "model": "[[offSubject]]",
+   "reply": {
+    "kind": "answer",
+    "text": "[[offSubject]]",
+    "answer": {
+     "said": "offSubject",
+     "lead": [],
+     "more": [],
+     "sources": [],
+     "missing": [],
+     "parts": [],
+     "facts": [],
+     "terms": []
+    }
+   }
+  },
+  {
+   "id": "undetermined",
+   "board": "B-24i",
+   "question": "Почему восьмой без имени? Это ведь ля минор?",
+   "context": {
+    "version": 3,
+    "question": {
+     "about": "piece"
+    },
+    "title": "К Элизе",
+    "composer": "Людвиг ван Бетховен",
+    "bars": {
+     "from": 0,
+     "to": 105,
+     "pickup": 3,
+     "beats": [
+      {
+       "fromBar": 0,
+       "beats": 3
+      }
+     ]
+    },
+    "layers": {
+     "notes": [],
+     "app": [
+      {
+       "part": "piece.facts",
+       "about": "",
+       "state": "given",
+       "items": [
+        {
+         "id": "chord.2.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 2, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 2,
+          "to": 2
+         },
+         "places": [
+          {
+           "label": "такт 2, доля 1",
+           "notes": [
+            "2.L.1",
+            "2.R.1",
+            "2.L.2",
+            "2.L.3",
+            "2.R.2",
+            "2.R.3",
+            "2.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.3.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 3, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 3,
+          "to": 3
+         },
+         "places": [
+          {
+           "label": "такт 3, доля 1",
+           "notes": [
+            "3.L.1",
+            "3.R.1",
+            "3.L.2",
+            "3.L.3",
+            "3.R.2",
+            "3.R.3",
+            "3.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.4.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 4, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 4,
+          "to": 4
+         },
+         "places": [
+          {
+           "label": "такт 4, доля 1",
+           "notes": [
+            "4.L.1",
+            "4.R.1",
+            "4.L.2",
+            "4.L.3",
+            "4.R.2"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.6.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 6, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 6,
+          "to": 6
+         },
+         "places": [
+          {
+           "label": "такт 6, доля 1",
+           "notes": [
+            "6.L.1",
+            "6.R.1",
+            "6.L.2",
+            "6.L.3",
+            "6.R.2",
+            "6.R.3",
+            "6.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.7.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 7, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 7,
+          "to": 7
+         },
+         "places": [
+          {
+           "label": "такт 7, доля 1",
+           "notes": [
+            "7.L.1",
+            "7.R.1",
+            "7.L.2",
+            "7.L.3",
+            "7.R.2"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "musician": []
+    },
+    "terms": []
+   },
+   "results": [],
+   "model": "Слышится ля минор, но в самих нотах он не дописан: в [[bars:8]] нет терции.\n\n## Аккорд в [[bars:8]] {reading}\nЗдесь звучат только ля и ми. Нет ни до, с которым аккорд был бы минорным, ни до-диеза, с которым он был бы мажорным. Я читаю его как ля минор: под той же левой рукой в [[bars:2]], [[bars:4]] и [[bars:6]] стоит [[chord.2.1]], и слух сам добавляет ноту до.\n\n[[undetermined:chord]]",
+   "reply": {
+    "kind": "answer",
+    "text": "Слышится ля минор, но в самих нотах он не дописан: в [[bars:8]] нет терции.\n\n## Аккорд в [[bars:8]] {reading}\nЗдесь звучат только ля и ми. Нет ни до, с которым аккорд был бы минорным, ни до-диеза, с которым он был бы мажорным. Я читаю его как ля минор: под той же левой рукой в [[bars:2]], [[bars:4]] и [[bars:6]] стоит [[chord.2.1|Am]], и слух сам добавляет ноту до.\n\n[[undetermined:chord]]",
+    "answer": {
+     "lead": [
+      {
+       "text": "Слышится ля минор, но в самих нотах он не дописан: в "
+      },
+      {
+       "text": "8.",
+       "bars": {
+        "from": 8,
+        "to": 8
+       }
+      },
+      {
+       "text": " нет терции."
+      }
+     ],
+     "more": [],
+     "sources": [],
+     "missing": [],
+     "parts": [
+      {
+       "heading": "Аккорд в 8.",
+       "source": "reading",
+       "undetermined": "chord",
+       "blocks": [
+        {
+         "kind": "text",
+         "inlines": [
+          {
+           "text": "Здесь звучат только ля и ми. Нет ни до, с которым аккорд был бы минорным, ни до-диеза, с которым он был бы мажорным. Я читаю его как ля минор: под той же левой рукой в "
+          },
+          {
+           "text": "2.",
+           "bars": {
+            "from": 2,
+            "to": 2
+           }
+          },
+          {
+           "text": ", "
+          },
+          {
+           "text": "4.",
+           "bars": {
+            "from": 4,
+            "to": 4
+           }
+          },
+          {
+           "text": " и "
+          },
+          {
+           "text": "6.",
+           "bars": {
+            "from": 6,
+            "to": 6
+           }
+          },
+          {
+           "text": " стоит "
+          },
+          {
+           "text": "Am",
+           "fact": "chord.2.1"
+          },
+          {
+           "text": ", и слух сам добавляет ноту до."
+          }
+         ]
+        }
+       ],
+       "actions": [
+        {
+         "kind": "play",
+         "label": "Сыграть 7–8",
+         "bars": {
+          "from": 7,
+          "to": 8
+         }
+        }
+       ]
+      }
+     ],
+     "facts": [
+      {
+       "id": "chord.2.1",
+       "kind": "chord",
+       "certainty": "inferred",
+       "text": "Am, такт 2, доля 1",
+       "shows": "Am",
+       "chord": {
+        "step": 5,
+        "alter": 0,
+        "type": "minor",
+        "key": {
+         "fifths": 0,
+         "mode": "minor"
+        },
+        "numeral": "i",
+        "function": "tonic",
+        "functionName": "тоника"
+       },
+       "bars": {
+        "from": 2,
+        "to": 2
+       },
+       "places": [
+        {
+         "label": "такт 2, доля 1",
+         "notes": [
+          "2.L.1",
+          "2.R.1",
+          "2.L.2",
+          "2.L.3",
+          "2.R.2",
+          "2.R.3",
+          "2.R.4"
+         ]
+        }
+       ]
+      }
+     ],
+     "terms": []
+    }
+   }
+  },
+  {
+   "id": "oneParagraph",
+   "board": "B-24j",
+   "question": "Что значит Poco moto?",
+   "context": {
+    "version": 3,
+    "question": {
+     "about": "piece"
+    },
+    "title": "К Элизе",
+    "composer": "Людвиг ван Бетховен",
+    "bars": {
+     "from": 0,
+     "to": 105,
+     "pickup": 3,
+     "beats": [
+      {
+       "fromBar": 0,
+       "beats": 3
+      }
+     ]
+    },
+    "layers": {
+     "notes": [],
+     "app": [
+      {
+       "part": "piece.facts",
+       "about": "",
+       "state": "given",
+       "items": [
+        {
+         "id": "chord.2.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 2, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 2,
+          "to": 2
+         },
+         "places": [
+          {
+           "label": "такт 2, доля 1",
+           "notes": [
+            "2.L.1",
+            "2.R.1",
+            "2.L.2",
+            "2.L.3",
+            "2.R.2",
+            "2.R.3",
+            "2.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.3.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 3, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 3,
+          "to": 3
+         },
+         "places": [
+          {
+           "label": "такт 3, доля 1",
+           "notes": [
+            "3.L.1",
+            "3.R.1",
+            "3.L.2",
+            "3.L.3",
+            "3.R.2",
+            "3.R.3",
+            "3.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.4.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 4, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 4,
+          "to": 4
+         },
+         "places": [
+          {
+           "label": "такт 4, доля 1",
+           "notes": [
+            "4.L.1",
+            "4.R.1",
+            "4.L.2",
+            "4.L.3",
+            "4.R.2"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.6.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "Am, такт 6, доля 1",
+         "shows": "Am",
+         "chord": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "i",
+          "function": "tonic",
+          "functionName": "тоника"
+         },
+         "bars": {
+          "from": 6,
+          "to": 6
+         },
+         "places": [
+          {
+           "label": "такт 6, доля 1",
+           "notes": [
+            "6.L.1",
+            "6.R.1",
+            "6.L.2",
+            "6.L.3",
+            "6.R.2",
+            "6.R.3",
+            "6.R.4"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "chord.7.1",
+         "kind": "chord",
+         "certainty": "inferred",
+         "text": "E, такт 7, доля 1",
+         "shows": "E",
+         "chord": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "numeral": "V",
+          "function": "dominant",
+          "functionName": "доминанта"
+         },
+         "bars": {
+          "from": 7,
+          "to": 7
+         },
+         "places": [
+          {
+           "label": "такт 7, доля 1",
+           "notes": [
+            "7.L.1",
+            "7.R.1",
+            "7.L.2",
+            "7.L.3",
+            "7.R.2"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "musician": []
+    },
+    "terms": []
+   },
+   "results": [],
+   "model": "Буквально «немного движения»: темп спокойный, но идёт вперёд и не застывает.\n\n{knowledge}",
+   "reply": {
+    "kind": "answer",
+    "text": "Буквально «немного движения»: темп спокойный, но идёт вперёд и не застывает.\n\n{knowledge}",
+    "answer": {
+     "lead": [
+      {
+       "text": "Буквально «немного движения»: темп спокойный, но идёт вперёд и не застывает."
+      }
+     ],
+     "more": [],
+     "sources": [
+      "knowledge"
+     ],
+     "missing": [],
+     "parts": [],
+     "facts": [],
+     "terms": []
+    }
+   }
+  },
+  {
+   "id": "twoSources",
+   "board": "B-24j",
+   "question": "А тема потом вернётся?",
+   "context": {
+    "version": 3,
+    "question": {
+     "about": "piece"
+    },
+    "title": "К Элизе",
+    "composer": "Людвиг ван Бетховен",
+    "bars": {
+     "from": 0,
+     "to": 105,
+     "pickup": 3,
+     "beats": [
+      {
+       "fromBar": 0,
+       "beats": 3
+      }
+     ]
+    },
+    "layers": {
+     "notes": [],
+     "app": [
+      {
+       "part": "piece.facts",
+       "about": "",
+       "state": "given",
+       "items": [
+        {
+         "id": "structure.recurrences",
+         "kind": "structure",
+         "certainty": "inferred",
+         "text": "Мотив звучит ещё 2 раза, всегда на той же высоте.",
+         "places": [
+          {
+           "label": "в тактах 15–23 на той же высоте",
+           "notes": [
+            "15.R.3",
+            "15.R.4",
+            "16.R.1",
+            "16.R.2",
+            "16.R.3",
+            "16.R.4",
+            "16.R.5",
+            "16.R.6"
+           ],
+           "more": 39
+          },
+          {
+           "label": "в тактах 39–47 на той же высоте",
+           "notes": [
+            "39.R.5",
+            "39.R.6",
+            "40.R.1",
+            "40.R.2",
+            "40.R.3",
+            "40.R.4",
+            "40.R.5",
+            "40.R.6"
+           ],
+           "more": 39
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "musician": []
+    },
+    "terms": [
+     {
+      "id": "form",
+      "name": "форма",
+      "line": "Как пьеса сложена из частей: что возвращается и что новое.",
+      "opens": "map"
+     }
+    ]
+   },
+   "results": [],
+   "model": "Да, [[structure.recurrences|ещё два раза]], всегда на той же высоте. Пьеса, где тема возвращается после эпизодов, называется рондо; это её [[term.form|форма]].\n\n{notes, knowledge}",
+   "reply": {
+    "kind": "answer",
+    "text": "Да, [[structure.recurrences|ещё два раза]], всегда на той же высоте. Пьеса, где тема возвращается после эпизодов, называется рондо; это её [[term.form|форма]].\n\n{notes, knowledge}",
+    "answer": {
+     "lead": [
+      {
+       "text": "Да, "
+      },
+      {
+       "text": "ещё два раза",
+       "fact": "structure.recurrences"
+      },
+      {
+       "text": ", всегда на той же высоте. Пьеса, где тема возвращается после эпизодов, называется рондо; это её "
+      },
+      {
+       "text": "форма",
+       "term": "form"
+      },
+      {
+       "text": "."
+      }
+     ],
+     "more": [],
+     "sources": [
+      "notes",
+      "knowledge"
+     ],
+     "missing": [],
+     "parts": [],
+     "facts": [
+      {
+       "id": "structure.recurrences",
+       "kind": "structure",
+       "certainty": "inferred",
+       "text": "Мотив звучит ещё 2 раза, всегда на той же высоте.",
+       "places": [
+        {
+         "label": "в тактах 15–23 на той же высоте",
+         "notes": [
+          "15.R.3",
+          "15.R.4",
+          "16.R.1",
+          "16.R.2",
+          "16.R.3",
+          "16.R.4",
+          "16.R.5",
+          "16.R.6"
+         ],
+         "more": 39
+        },
+        {
+         "label": "в тактах 39–47 на той же высоте",
+         "notes": [
+          "39.R.5",
+          "39.R.6",
+          "40.R.1",
+          "40.R.2",
+          "40.R.3",
+          "40.R.4",
+          "40.R.5",
+          "40.R.6"
+         ],
+         "more": 39
+        }
+       ]
+      }
+     ],
+     "terms": [
+      {
+       "id": "form",
+       "name": "форма",
+       "line": "Как пьеса сложена из частей: что возвращается и что новое.",
+       "opens": "map"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

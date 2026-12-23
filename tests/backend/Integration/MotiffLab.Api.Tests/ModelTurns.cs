@@ -10,7 +10,7 @@ using MotiffLab.MusicCore.Assistant.Conversation;
 
 namespace MotiffLab.Api.Tests;
 
-/// <summary>What the model adapters' tests share: a mentor's turn with a refused tool call in its history, and the model the settings give.</summary>
+/// <summary>What the model adapters' tests share: a turn with a refused tool call in its history, and the model the settings give.</summary>
 internal static class ModelTurns
 {
     private static readonly JsonElement s_context = Json(Context("""{"id": "chord.6.1", "text": "Am, bar 6, beat 1"}"""));
@@ -19,7 +19,7 @@ internal static class ModelTurns
 
     /// <summary>A context whose app layer holds these facts (JSON objects) and nothing else.</summary>
     public static string Context(string facts) => $$"""
-        {"version": 3, "question": {"about": "piece"}, "title": null, "composer": null,
+        {"version": 3, "question": {"about": "piece"}, "title": null, "composer": null, "bars": {"from": 1, "to": 40, "beats": [{"fromBar": 1, "beats": 3}]},
          "layers": {"notes": [], "app": [{"part": "piece.facts", "about": "", "state": "given", "items": [{{facts}}] }], "musician": [] } }
         """;
 
@@ -27,11 +27,8 @@ internal static class ModelTurns
     public static JsonElement[] Part(JsonElement context, string name) =>
         [.. context.GetProperty("layers").EnumerateObject().SelectMany(static layer => layer.Value.EnumerateArray()).Single(part => part.GetProperty("part").GetString() == name).GetProperty("items").EnumerateArray()];
 
-    /// <summary>The mentor's turn: the question, a call of harmony.chords and its refused result.</summary>
-    public static ModelTurn Turn() => new("You are the mentor.", "en", Tools(AssistantRole.Mentor), s_context, History());
-
-    /// <summary>The proposer's turn: the same history, its tools those that make drafts too.</summary>
-    public static ModelTurn ProposerTurn() => new("You are the assistant.", "en", Tools(AssistantRole.Proposer), s_context, History());
+    /// <summary>A turn about the piece: the question, a call of harmony.chords and its refused result.</summary>
+    public static ModelTurn Turn() => new("You are the assistant.", "en", Tools(), s_context, History());
 
     /// <summary>The model the settings give, its provider's requests answered by <paramref name="provider"/>.</summary>
     public static IAssistantModel? Model(Dictionary<string, string?> settings, FakeProvider? provider = null) =>
@@ -44,13 +41,13 @@ internal static class ModelTurns
         TurnEntry.Resulted([new ToolOutcome("toolu_1", "harmony.chords", Json("""{"tool": "harmony.chords", "ok": false, "refusal": "No bar 6."}"""))]),
     ];
 
-    private static JsonElement Tools(AssistantRole role)
+    private static JsonElement Tools()
     {
         using var buffer = new MemoryStream();
         using (var json = new Utf8JsonWriter(buffer))
         {
             json.WriteStartObject();
-            AssistantRoles.WriteCatalogue(json, role);
+            OfferedTools.WriteCatalogue(json, inDraft: false);
             json.WriteEndObject();
         }
 

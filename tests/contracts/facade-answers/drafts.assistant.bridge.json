@@ -263,8 +263,7 @@
    "request": {
     "draft": "d_0001",
     "place": "pl_0002",
-    "tool": "place.bridges",
-    "role": "seamChooser"
+    "tool": "place.bridges"
    },
    "answer": {
     "tool": "place.bridges",
@@ -277,6 +276,8 @@
        "kind": "dominant",
        "label": "Dominant",
        "explanation": "F♯7 (V7) in B minor",
+       "certainty": "inferred",
+       "text": "Dominant: F♯7 (V7) in B minor",
        "base": true
       },
       {
@@ -284,6 +285,8 @@
        "kind": "commonChord",
        "label": "Through a common chord",
        "explanation": "Em (iv), a chord of both keys, then F♯7 (V7) in B minor",
+       "certainty": "inferred",
+       "text": "Through a common chord: Em (iv), a chord of both keys, then F♯7 (V7) in B minor",
        "base": false
       },
       {
@@ -291,6 +294,8 @@
        "kind": "bassWalk",
        "label": "Bass walk",
        "explanation": "The bass by step to the dominant: 3 notes, then F♯7 (V7) in B minor",
+       "certainty": "inferred",
+       "text": "Bass walk: The bass by step to the dominant: 3 notes, then F♯7 (V7) in B minor",
        "base": false
       }
      ],
@@ -313,7 +318,6 @@
     "parameters": {
      "kind": "bassWalk"
     },
-    "role": "seamChooser",
     "now": "2026-11-20T10:15:00Z"
    },
    "answer": {

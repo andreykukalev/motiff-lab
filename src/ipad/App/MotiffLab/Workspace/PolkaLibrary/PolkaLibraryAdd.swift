@@ -162,7 +162,7 @@ struct PolkaLibraryWayRow: View {
                 Spacer(minLength: PolkaSpace.sm)
                 if let pro {
                     Text(pro).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                    PolkaLibraryProMark()
+                    PolkaProMark()
                 }
                 PolkaIcon(.right, size: PolkaMeasure.iconSmall)
             }
@@ -172,20 +172,5 @@ struct PolkaLibraryWayRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
-    }
-}
-
-/// «Pro» beside what a way leads to (canvas B-26): `brass-text` in a frame of its colour, corners `radius.xs`.
-struct PolkaLibraryProMark: View {
-    var body: some View {
-        Text(verbatim: "Pro")
-            .polkaText(PolkaType.appLabel)
-            .foregroundStyle(PolkaColor.brassText)
-            .padding(.horizontal, PolkaSpace.xs)
-            .padding(.vertical, PolkaSpace.xxs)
-            .overlay {
-                RoundedRectangle(cornerRadius: PolkaRadius.xs)
-                    .strokeBorder(PolkaColor.brassText, lineWidth: PolkaMeasure.controlBorderWidth)
-            }
     }
 }

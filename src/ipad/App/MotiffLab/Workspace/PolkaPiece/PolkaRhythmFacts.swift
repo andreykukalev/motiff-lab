@@ -10,6 +10,7 @@ import SwiftUI
 /// panel's first frame does not wait for it.
 struct PolkaRhythmFacts: View {
     @ObservedObject var findings: PolkaRhythmFindings
+    @ObservedObject var alone: PolkaHeardAlone<Double>
     @ObservedObject var selection: SelectionModel
     /// Why the sound cannot act yet (it loads, or could not); nil when it can.
     let soundWaits: String?
@@ -78,7 +79,7 @@ struct PolkaRhythmFacts: View {
     /// bars as their rhythm alone, once (Stop while they sound). Both a finger's size; the Play says why while the sound
     /// cannot act.
     private func finding<Label: View>(_ span: RhythmSpan, spoken: String, @ViewBuilder label: () -> Label) -> some View {
-        let sounding = findings.hearing == span.onset
+        let sounding = alone.sounding == span.onset
         let hear = text[sounding ? "polkaPiece.rhythm.stop" : "polkaPiece.rhythm.hearIt"]
         return HStack(spacing: PolkaSpace.xs) {
             Button { findings.showInNotes(span.onset) } label: {

@@ -78,6 +78,11 @@ struct PolkaTextStyle: Equatable, Sendable {
         Font.custom(family.face(weight: weight), size: size, relativeTo: .body)
     }
 
+    /// The same style in the weight of a label, for a fact's name among words.
+    var strong: PolkaTextStyle {
+        PolkaTextStyle(family: family, weight: 600, size: size, lineHeight: lineHeight, trackingEm: trackingEm, uppercase: uppercase)
+    }
+
     /// The same size and leading in the music face, for a note's sign among words («♩ = 72», «𝅗𝅥 = 36»).
     var music: PolkaTextStyle {
         PolkaTextStyle(family: .music, weight: weight, size: size, lineHeight: lineHeight, trackingEm: trackingEm, uppercase: false)

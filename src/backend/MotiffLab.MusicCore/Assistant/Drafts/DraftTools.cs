@@ -160,6 +160,8 @@ internal static class DraftTools
             json.WriteStartObject();
             json.WriteString("id", BridgeId(DraftBridges.KindOf(variant)!.Value));
             WriteCandidate(json, variant, words);
+            json.WriteString("certainty", "inferred");
+            json.WriteString("text", Line(variant, words));
             json.WriteBoolean("base", variant.Id == place.Base);
             json.WriteEndObject();
         }
@@ -207,6 +209,13 @@ internal static class DraftTools
         json.WriteString("kind", ToolSchema.Camel(kind.ToString()));
         json.WriteString("label", DraftBridges.Label(kind, words));
         json.WriteString("explanation", DraftBridges.Explanation(variant, words));
+    }
+
+    /// <summary>«Доминанта: E7 → Am»: the candidate as an answer's link tells it.</summary>
+    private static string Line(DraftVariant variant, Words words)
+    {
+        string label = DraftBridges.Label(DraftBridges.KindOf(variant)!.Value, words);
+        return DraftBridges.Explanation(variant, words) is { } explanation ? $"{label}: {explanation}" : label;
     }
 
     private static string BridgeId(BridgeKind kind) => $"bridge.{ToolSchema.Camel(kind.ToString())}";

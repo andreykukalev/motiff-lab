@@ -40,6 +40,8 @@ struct PolkaPieceScreen: View {
         case reading
         case signs
         case fingering
+        /// «Ассистент» (PolkaAssistantPanel, B-24, B-04).
+        case assistant
         case sample(String)
     }
 
@@ -49,6 +51,8 @@ struct PolkaPieceScreen: View {
         case touches
         case ownTempo(TempoReading)
         case name(PhrasePlace)
+        /// A conversation with the assistant named («Переименовать», B-132).
+        case conversation(AssistantChat)
         case label
     }
 
@@ -58,6 +62,9 @@ struct PolkaPieceScreen: View {
     let details: PolkaPieceDetails?
     /// The labels across the library and the ways out of the piece they give; nil with no library behind the screen.
     let links: PolkaLabelLinks?
+    /// What the assistant's panel is given from outside the piece; nil: a consent of the piece's own and no way to the
+    /// account.
+    let assistant: PolkaAssistantLinks?
     /// A recording just added to the piece from outside (PolkaIntake), which the screen shows once the piece's
     /// materials are read with it; `landed` then says that it is shown.
     let landing: String?
@@ -89,14 +96,15 @@ struct PolkaPieceScreen: View {
     @Environment(\.colorScheme) private var colorScheme
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, links: PolkaLabelLinks? = nil,
-         landing: String? = nil, landed: @escaping () -> Void = {}, saved: @escaping @MainActor (URL) -> Void,
-         back: @escaping () -> Void) {
-        _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece, catalogue: links?.catalogue))
+         assistant: PolkaAssistantLinks? = nil, landing: String? = nil, landed: @escaping () -> Void = {},
+         saved: @escaping @MainActor (URL) -> Void, back: @escaping () -> Void) {
+        _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece, catalogue: links?.catalogue, consent: assistant?.consent))
         _materials = StateObject(wrappedValue: PolkaPieceMaterials(piece: piece))
         _panel = State(initialValue: panel.map(Panel.sample))
         if case .pair(let pair)? = links?.arrival { _pair = State(initialValue: pair) }
         self.details = details
         self.links = links
+        self.assistant = assistant
         self.landing = landing
         self.landed = landed
         self.saved = saved
@@ -180,7 +188,8 @@ struct PolkaPieceScreen: View {
             if let open = framePanel {
                 PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: open, layout: layout, panel: $panel,
                                  panelHeight: $panelHeight, marked: $marked, dark: colorScheme == .dark, name: askName,
-                                 pencil: turnPencil, compare: compare)
+                                 pencil: turnPencil, compare: compare, assistant: assistant, details: details,
+                                 rename: { dialog = .conversation($0) })
             }
         } strip: {
             PolkaPieceFoot(session: session, links: links, phrases: openPhrases)
@@ -247,6 +256,11 @@ struct PolkaPieceScreen: View {
                             placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,
                             line: text["polkaPiece.name.line"], initial: place.name, mayBeEmpty: true,
                             save: { session.phrases.name(place, $0) }, close: { dialog = nil })
+        case .conversation(let chat):
+            PolkaNameDialog(title: text["polkaPiece.assistant.chats.rename.title"], placeholder: text["polkaPiece.name.field"],
+                            action: text["polkaPiece.assistant.chats.rename"], text: text,
+                            line: text["polkaPiece.assistant.chats.rename.line"], initial: chat.name ?? "", mayBeEmpty: true,
+                            save: { session.tools.assistant.conversations.rename(chat.id, $0) }, close: { dialog = nil })
         case .label:
             if let catalogue = links?.catalogue {
                 PolkaPieceLabelWriting(session: session, catalogue: catalogue) { dialog = nil }
