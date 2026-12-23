@@ -30,12 +30,15 @@ enum MusicCore {
 
     /// Runs one call by name on an open piece, or on piece 0 for the calls that need none. The calls and where each is
     /// answered: docs/facade-contract.md (music-core's call registry), checked against tests/contracts/facade-calls.json.
+    /// A change it made to the piece's work is counted, and its file written after it (`PieceEdits`).
     static func call(piece: Int32, _ name: String, _ request: String? = nil) -> String {
-        withOptionalCString(request) { requestPointer in
+        let answer = withOptionalCString(request) { requestPointer in
             name.withCString { namePointer in
                 take(ml_call(piece, namePointer, requestPointer))
             }
         }
+        PieceEdits.shared.answered(name, on: piece, answer)
+        return answer
     }
 
     /// Forgets an open piece; false when it was not open.
@@ -47,8 +50,7 @@ enum MusicCore {
     /// Runs `work` on the core's thread after every call issued before it, and hands its result back. The call joins the
     /// core's queue in the caller's isolation (`isolation`, the caller's actor), before its first wait: calls issued one
     /// after another, each in a task of its own on the main actor (an edit, then Save), reach music-core in that order.
-    /// A helper that wraps `run` in an async function of its own takes the same parameter to keep that (`PieceCore`,
-    /// `ProjectFiles.save`).
+    /// A helper that wraps `run` in an async function of its own takes the same parameter to keep that (`PieceCore`).
     /// `work` never waits for another call: it would wait for itself.
     static func run<T: Sendable>(isolation: isolated (any Actor)? = #isolation, _ work: @escaping @Sendable () -> T) async -> T {
         await withCheckedContinuation { continuation in

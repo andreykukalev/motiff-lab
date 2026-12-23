@@ -63,8 +63,8 @@ struct HandsHeld: Equatable, Sendable {
 
 /// Where the player stopped in a piece (#327): the latest of the project's resume
 /// points, as music-core's `resume` lists them, most recent first. The web app saves the same points in the same project
-/// file, so a piece left on the web resumes here at its passage too. The point is kept with `resume.save` when the piece
-/// closes or the app goes to the background; the project file's format does not change.
+/// file, so a piece left on the web resumes here at its passage too. The point is kept with `resume.save` while the piece
+/// is open (`PolkaPieceResume`); the project file's format does not change.
 struct ResumePlace: Equatable, Sendable {
     var id: String
     /// Where the cursor stood, in ticks, inside the passage or outside it. A point saved before 1.25 holds the passage's
@@ -110,6 +110,10 @@ struct ResumePlace: Equatable, Sendable {
         var hands: PlayerHands?
         var loop: Bool
     }
+
+    /// How soon after a change of where the player is it is kept: with the notes silent, and while they sound.
+    static let settled = Duration.milliseconds(500)
+    static let whileSounding = Duration.seconds(5)
 
     /// The tempo a resume point can hold (music-core's `ResumePoint`): 25 to 150 percent.
     static let tempoRange = 25...150
