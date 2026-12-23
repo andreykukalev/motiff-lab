@@ -57,8 +57,6 @@ final class PolkaPieceAsLeft: ObservableObject {
     /// The engine has told the cursor where the piece was left: from then another cursor is the musician's.
     private var arrived = false
     private var back = Return.coming
-    /// By when the player has told where it is: three of its reports.
-    private static let told = Duration.milliseconds(100)
     private let score: ScoreController
     private let player: Player
     private let strip: PolkaStripModel
@@ -197,7 +195,7 @@ final class PolkaPieceAsLeft: ObservableObject {
         guard isAt(now.cursor) else { return }
         // A player already there tells no change, once what it had yet to tell of the place chosen is told.
         Task {
-            try? await Task.sleep(for: Self.told)
+            try? await Task.sleep(for: PositionReport.toldWithin)
             if left == now, isAt(now.cursor) { arrived = true }
         }
     }

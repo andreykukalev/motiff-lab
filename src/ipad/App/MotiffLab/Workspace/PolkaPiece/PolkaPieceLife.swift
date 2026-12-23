@@ -66,7 +66,7 @@ extension PolkaPieceSession {
     func playPlaceFromStart() {
         guard soundWaits == nil, player.state == .stopped, let sounds = whatSounds else { return }
         player.apply(.place(sounds.lowerBound))
-        play()
+        player.apply(.press, counted: false)
     }
 
     /// The app leaves the screen: the project file is written, so nothing waits for a Save button; back, the iPad's

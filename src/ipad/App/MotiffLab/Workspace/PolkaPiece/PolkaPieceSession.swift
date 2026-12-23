@@ -146,6 +146,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// Play or pause: the place, or the piece from the sound's position when nothing is chosen.
     func play() {
+        // Play shows Stop while a take is counted: a touch lets the count go, and nothing sounds or records.
+        if tools.takes.counting { return tools.takes.toggleRecording() }
         if player.state == .stopped {
             let state = PolkaSpeed.begin(PolkaSpeed.playSound)
             player.$state.first { $0 == .playing }.sink { _ in PolkaSpeed.end(PolkaSpeed.playSound, state) }.store(in: &following)

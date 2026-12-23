@@ -1,23 +1,24 @@
 import SwiftUI
 
-/// «Метроном» (canvas B-44; brief 4.4.8 as added on 14 December 2026, 7.9), opened from the metronome's row of the
-/// place's panel, from its chip on the shelf while it is on, and from «Инструменты»: the tempo in beats a minute with
-/// its switch; «Что щёлкает», one of six (every beat, the beat in two, three or four, only the first beat, only
-/// between the beats), each with a picture of its bar; and «Такты тишины», bars of clicks followed by bars of silence,
-/// both counted by the musician. Everything here is the musician's to set: until they change it the metronome clicks
-/// every beat. The choice is the metronome's (`Metronome.pattern`, kept for the piece on the device); where a pattern
-/// clicks, in sound and in the pictures alike, is music-core's rule (`metronome.clicks`). No row says how the
-/// musician did (brief 7.1 rule 17). A row's footnote is folded into its (i).
+/// «Метроном» (canvas B-44; brief 4.4.8), opened from the metronome's row of the place's panel, from its chip on the
+/// shelf while it is on, and from «Инструменты»: under its header the tempo with its switch (PolkaMetronomeTempoRow); the
+/// count before the music («Отсчёт»); «Что щёлкает», one of six (every beat, the beat in two, three or four, only the
+/// first beat, only between the beats), each with a picture of its bar; and under «Отпустить метроном» «Щелчок с
+/// перерывами», bars of clicks followed by bars of silence, both counted by the musician. Everything here is the
+/// musician's to set: until they change it the metronome clicks every beat. The choice is the metronome's
+/// (`Metronome.pattern`, kept for the piece on the device); where a pattern clicks, in sound and in the pictures alike, is
+/// music-core's rule (`metronome.clicks`). No row says how the musician did (brief 7.1 rule 17).
 struct PolkaMetronomePanel: View {
-    @ObservedObject private var metronome = Metronome.shared
+    /// The notes' tempo, whose bars «Отсчёт» counts by.
+    let tempo: TempoSetting
     let text: UIText
+    @ObservedObject private var metronome = Metronome.shared
     /// A bar of each pattern as music-core answers it, for the pictures; none until it has.
     @State private var pictures: [ClickPattern.What: ClickBar] = [:]
-    @State private var noteShown = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            tempoRow
+            PolkaCountInCard(tempo: tempo, text: text)
             PolkaPanelHeading(title: text["polkaPiece.metronome.what"])
             VStack(spacing: PolkaSpace.xs) {
                 ForEach(ClickPattern.What.allCases, id: \.self) { what in
@@ -29,66 +30,41 @@ struct PolkaMetronomePanel: View {
             silenceCard
         }
         .task(id: pictureBeats) { await readPictures() }
+        // A container of its own, else its id takes the place of the rows' (as PolkaToolsPanel).
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-metronome-panel")
     }
 
-    /// «− 72 + ударов в минуту» and the metronome's switch.
-    private var tempoRow: some View {
-        let name = text["polkaPiece.metronome.tempo"]
-        return HStack(spacing: PolkaSpace.md) {
-            PolkaTempo(value: String(metronome.bpm), caption: nil, name: name,
-                       slower: PolkaAction(title: text.format("polkaPiece.metronome.less", name)) { metronome.slower() },
-                       faster: PolkaAction(title: text.format("polkaPiece.metronome.more", name)) { metronome.faster() },
-                       canSlow: metronome.bpm > Metronome.minBpm, canSpeed: metronome.bpm < Metronome.maxBpm, accelerates: true)
-                .accessibilityHint(text["polkaPiece.metronome.perMinute"])
-            Text(text["polkaPiece.metronome.perMinute"]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
-            Spacer(minLength: 0)
-            PolkaSwitch(isOn: Binding(get: { metronome.running }, set: { on in
-                if on != metronome.running { metronome.toggle() }
-            }), name: text["polkaPiece.metronome"], hint: nil)
-                .fixedSize()
-                .polkaSwitchFrame()
-        }
-    }
-
-    /// «Такты тишины»: the switch, and while it is on the two counts with a picture of the bars in turn.
+    /// «Щелчок с перерывами»: the switch, and while it is on the two counts with a picture of the bars in turn.
     private var silenceCard: some View {
         let pattern = metronome.pattern
-        let title = text["polkaPiece.metronome.silence"]
-        let note = text["polkaPiece.metronome.silence.note"]
-        return PolkaCard {
-            VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                HStack(spacing: PolkaSpace.sm) {
-                    Text(title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).accessibilityHidden(true)
-                    PolkaInfoButton(detail: note, shown: $noteShown)
-                    Spacer(minLength: 0)
-                    PolkaSwitch(isOn: Binding(get: { pattern.silence }, set: { on in change { $0.silence = on } }),
-                                name: title, hint: note)
-                        .fixedSize()
-                        .polkaSwitchFrame()
-                }
-                if noteShown { PolkaInfoText(detail: note) }
+        return PolkaCard(row: true) {
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                PolkaToggle(title: text["polkaPiece.metronome.silence"], detail: text["polkaPiece.metronome.silence.note"],
+                            isOn: Binding(get: { pattern.silence }, set: { on in change { $0.silence = on } }), framed: true)
                 if pattern.silence {
                     HStack(spacing: PolkaSpace.sm) {
                         bars("polkaPiece.metronome.clickBars", pattern.clickBars) { $0.clickBars = $1 }
                         bars("polkaPiece.metronome.silentBars", pattern.silentBars) { $0.silentBars = $1 }
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                     PolkaClickCycle(clickBars: pattern.clickBars, silentBars: pattern.silentBars)
+                        .padding(.bottom, PolkaSpace.sm)
                 }
             }
         }
     }
 
-    /// «−, число, +» for a count of bars, a step of 1, each side off at its bound; one adjustable element for VoiceOver.
+    /// «щёлкает» or «молчит» over «−, число, +» for a count of bars, a step of 1, each side off at its bound; one
+    /// adjustable element for VoiceOver, which has the caption in its name.
     private func bars(_ key: String, _ now: Int, set: @escaping (inout ClickPattern, Int) -> Void) -> some View {
         let name = text[key]
-        return PolkaTempo(value: String(now), caption: text.count("\(key).unit", now), name: name,
-                          slower: PolkaAction(title: text.format("polkaPiece.metronome.less", name)) { change { set(&$0, now - 1) } },
-                          faster: PolkaAction(title: text.format("polkaPiece.metronome.more", name)) { change { set(&$0, now + 1) } },
-                          canSlow: now > ClickPattern.bars.lowerBound, canSpeed: now < ClickPattern.bars.upperBound, wide: true)
+        return VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            Text(text["\(key).caption"]).polkaText(PolkaType.small).foregroundStyle(PolkaColor.ink).accessibilityHidden(true)
+            PolkaTempo(value: String(now), caption: nil, name: name,
+                       slower: PolkaAction(title: text.format("polkaPiece.metronome.less", name)) { change { set(&$0, now - 1) } },
+                       faster: PolkaAction(title: text.format("polkaPiece.metronome.more", name)) { change { set(&$0, now + 1) } },
+                       canSlow: now > ClickPattern.bars.lowerBound, canSpeed: now < ClickPattern.bars.upperBound, wide: true)
+        }
     }
 
     private func change(_ edit: (inout ClickPattern) -> Void) {
@@ -108,6 +84,43 @@ struct PolkaMetronomePanel: View {
             guard !Task.isCancelled else { return }
             pictures[what] = answer.map { ClickBar($0) }
         }
+    }
+}
+
+/// «− 101 + ♪ в минуту» and the metronome's switch, on `paper` between the panel's header and its body (B-44): the beats
+/// are the meter's, at the speed the notes sound at, which the second line says («70 % темпа») until the musician gives
+/// the metronome a tempo of its own.
+struct PolkaMetronomeTempoRow: View {
+    let text: UIText
+    @ObservedObject private var metronome = Metronome.shared
+
+    var body: some View {
+        let name = text["polkaPiece.metronome.tempo"]
+        let follows = metronome.own == nil ? text.format("polkaPiece.metronome.follows", String(metronome.pace)) : nil
+        HStack(spacing: PolkaSpace.md) {
+            PolkaTempo(value: String(metronome.bpm), caption: nil, name: name,
+                       slower: PolkaAction(title: text.format("polkaPiece.metronome.less", name)) { metronome.slower() },
+                       faster: PolkaAction(title: text.format("polkaPiece.metronome.more", name)) { metronome.faster() },
+                       canSlow: metronome.bpm > Metronome.minBpm, canSpeed: metronome.bpm < Metronome.maxBpm, accelerates: true,
+                       spoken: [text.perMinute(metronome.bpm, metronome.note), follows].compactMap { $0 }.joined(separator: ", "))
+            VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
+                Text(PolkaTempoMark.line(text.format("polkaPiece.metronome.perMinute", metronome.note.sign), PolkaType.labelSm))
+                    .polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink)
+                if let follows { Text(follows).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            PolkaSwitch(isOn: Binding(get: { metronome.running }, set: { on in
+                if on != metronome.running { metronome.toggle() }
+            }), name: text["polkaPiece.metronome"], hint: nil)
+                .fixedSize()
+                .polkaSwitchFrame()
+        }
+        .padding(.horizontal, PolkaSpace.lg)
+        .padding(.vertical, PolkaSpace.sm)
+        .background(PolkaColor.paper)
+        .overlay(alignment: .bottom) { PolkaRule() }
     }
 }
 
