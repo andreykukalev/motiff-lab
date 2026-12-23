@@ -319,7 +319,7 @@ public sealed partial class MusicCoreFacade
     /// working notes until now stay beside them, so the piece is opened again on the new notes under the same number, the
     /// work kept in ticks following the music by bars (<see cref="FollowedWork"/>). Answers as <c>open</c> does, with
     /// "project" the file to save and, when there was work to follow, "followed": "moved" (how many bookmarks, phrase
-    /// boundaries and ideas moved with their bars), "near" (how many were in a bar with no match), "bars" (where those are
+    /// boundaries and ideas moved with their bars), "near" (how many were in a bar with no match, the musician's own reading counted too), "bars" (where those are
     /// now) and "text" (the toast's line, null when it says nothing).
     /// </summary>
     private string MakeWorking(int number, OpenPiece open, Request fields)

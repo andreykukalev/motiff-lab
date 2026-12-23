@@ -74,7 +74,10 @@ section 4), so its version stays.
 ## Consequences
 
 - When other Notes become the working ones the reading follows its bars, as bookmarks do (`FollowedWork`); a key at the
-  piece's start stays there.
+  piece's start stays there. A place in a bar the new notes have not is kept by the music before it and counted in the
+  toast. Unlike bookmarks these places never overlap, so there one whose music is in the new notes stays whole and the
+  other keeps the room left; with none left it goes, the toast says how many went, and its Undo brings the file back
+  (`FollowedReading`; open question 3).
 - In another key («Другая тональность») chords and keys are shown moved and kept as the piece has them.
 - Nothing of it goes to analytics.
 
@@ -83,3 +86,5 @@ section 4), so its version stays.
 1. An own meter for a MusicXML or MIDI file: not built; recommended to leave until a musician needs it.
 2. Chords beyond the ten kinds the app names (sus2, 6, add9) and a bass of its own (C/G): not offered; recommended to
    add them together with the app reading them.
+3. What has no room when other Notes become the working ones goes, told in the toast, and comes back only with its Undo;
+   recommended to keep so rather than show a chord over music it was not set on.

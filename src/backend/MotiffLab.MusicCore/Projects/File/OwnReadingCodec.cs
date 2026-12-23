@@ -14,8 +14,9 @@ namespace MotiffLab.MusicCore.Projects.File;
 /// <summary>
 /// "ownReading" of the workspace since version 26 (decision record 0046): {"chords": [{"onset", "duration", "step" (0 for C
 /// to 6 for B), "alter" (−1 to 1), "quality", "at"}], "keys": [{"from", "fifths", "mode"}], "sections": [{"onset",
-/// "duration", "name" (when they gave one)}]}, each list in time order; left out while the musician has set none of them.
-/// A chord or a key with a kind a later build added is kept whole as unknown, and so is a field this build does not read (0026 S6).
+/// "duration", "name" (when they gave one)}]}, each list in time order and left out when empty, the whole left out while the musician has set none of them.
+/// A chord or a key with a kind a later build added is kept whole as unknown, and so is a field of the object this build
+/// does not read (0026 S6); one inside a chord, a key or a section it reads is not.
 /// </summary>
 internal static class OwnReadingCodec
 {
@@ -44,7 +45,7 @@ internal static class OwnReadingCodec
         }
 
         json.WriteStartObject(Field);
-        WriteList(json, Chords, own.Chords, chords, chord =>
+        WriteFilled(json, Chords, own.Chords, chords, chord =>
         {
             json.WriteStartObject();
             SpanCodec.WriteSpan(json, chord.Span);
@@ -54,7 +55,7 @@ internal static class OwnReadingCodec
             json.WriteString("at", chord.At.ToString("O", CultureInfo.InvariantCulture));
             json.WriteEndObject();
         });
-        WriteList(json, Keys, own.Keys, keys, key =>
+        WriteFilled(json, Keys, own.Keys, keys, key =>
         {
             json.WriteStartObject();
             json.WriteNumber("from", key.From.Value);
@@ -62,7 +63,7 @@ internal static class OwnReadingCodec
             json.WriteString("mode", key.Key.Mode.ToString());
             json.WriteEndObject();
         });
-        WriteList(json, Sections, own.Sections, [], section =>
+        WriteFilled(json, Sections, own.Sections, [], section =>
         {
             json.WriteStartObject();
             SpanCodec.WriteSpan(json, section.Span);
@@ -75,6 +76,15 @@ internal static class OwnReadingCodec
         });
         WriteUnknownFields(json, fields);
         json.WriteEndObject();
+    }
+
+    /// <summary>The list, unless there is nothing in it.</summary>
+    private static void WriteFilled<T>(Utf8JsonWriter json, string name, IReadOnlyList<T> known, IReadOnlyList<UnknownEntity> unknown, Action<T> write)
+    {
+        if (known.Count > 0 || unknown.Count > 0)
+        {
+            WriteList(json, name, known, unknown, write);
+        }
     }
 
     /// <summary>
