@@ -1442,6 +1442,13 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-7** · A piece's file of conversations that cannot be decoded (damaged, a later build's) · set aside beside it
   before the next conversation is kept, and goes only with the piece; a file that cannot be read now (the iPad is locked)
   is not written over, and the conversation stays in memory until its next answer. v2.0 A2 (`AssistantTests`).
+- **E-assistant-8** · The panel opened signed out, without Pro or without the consent · it opens on its field; the gate
+  is said once a question is sent, and the question waits in the field. No network, a used-up day or a server's error is
+  said at once, as typing changes nothing there. v2.0 A4 (`AssistantDeskTests`).
+- **E-assistant-9** · The piece closed while an answer is on its way · the question is kept in its conversation with «Пьеса
+  закрылась раньше, чем пришёл ответ.»; the answer, if it still comes, takes its place there, and is dropped when the
+  question or its conversation is gone by then; no further turn goes and no tool runs. v2.0 A4 (`AssistantDeskTests`,
+  `AssistantConversationsTests`).
 
 ## Assistant links (2026-12-09)
 
