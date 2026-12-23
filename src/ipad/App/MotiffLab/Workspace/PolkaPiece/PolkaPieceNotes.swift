@@ -111,8 +111,9 @@ struct PolkaPieceNotes: View {
                 PolkaPieceLabelElements(session: session, labels: session.labels, bar: bar(holding:), all: allLabelPlaces)
             }
             if let place = selection.selection {
-                edge(text["polkaPiece.start"], bar: place.firstBar, start: true, at: handles.first)
-                edge(text["polkaPiece.end"], bar: place.lastBar, start: false, at: handles.count > 1 ? handles.last : nil)
+                let address = session.address(of: place)
+                edge(text["polkaPiece.start"], at: address.firstWords(text), start: true, over: handles.first)
+                edge(text["polkaPiece.end"], at: address.lastWords(text), start: false, over: handles.count > 1 ? handles.last : nil)
             }
             PolkaSoundCursorElement(session: session, player: session.player, score: score)
         }
@@ -221,9 +222,9 @@ struct PolkaPieceNotes: View {
             .accessibilityAction(named: text["polkaPiece.pencil.boundary.remove"]) { session.phrases.editBoundary(.remove(boundary.id)) }
     }
 
-    /// An edge of the place over its handle (where the page reported it): its bar read, a swipe up or down moves it a bar
+    /// An edge of the place over its handle (where the page reported it): its bar, and inside a bar its beat, read; a swipe up or down moves it a bar
     /// later or earlier, and the named actions do the same.
-    private func edge(_ name: String, bar: Int, start: Bool, at spot: CGPoint?) -> some View {
+    private func edge(_ name: String, at place: String, start: Bool, over spot: CGPoint?) -> some View {
         let side = spot == nil ? 0 : PolkaSize.touchMin
         return Color.clear
             .frame(width: side, height: side)
@@ -231,7 +232,7 @@ struct PolkaPieceNotes: View {
             .allowsHitTesting(false)
             .accessibilityElement()
             .accessibilityLabel(name)
-            .accessibilityValue(text.format("bars.one", String(bar)))
+            .accessibilityValue(place)
             .accessibilityHint(text["polkaPiece.start.hint"])
             .accessibilityAdjustableAction { direction in
                 session.moveEdge(start: start, by: direction == .increment ? 1 : -1)

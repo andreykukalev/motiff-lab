@@ -40,8 +40,7 @@ struct FocusPlace: Equatable {
         var count: Int
     }
 
-    var firstBar: Int
-    var lastBar: Int
+    var passage: ScoreSelection
     var phrase: Phrase?
 }
 
@@ -175,7 +174,7 @@ final class FocusModel: ObservableObject {
         let phrase = selection.phrases.flatMap { phrases in
             phrases.unit(selected: selected).map { FocusPlace.Phrase(name: $0.name, number: $0.number, count: phrases.units.count) }
         }
-        return FocusPlace(firstBar: selected.firstBar, lastBar: selected.lastBar, phrase: phrase)
+        return FocusPlace(passage: selected, phrase: phrase)
     }
 
     // MARK: - On the page (v1.6 i-10b, from ScoreController)

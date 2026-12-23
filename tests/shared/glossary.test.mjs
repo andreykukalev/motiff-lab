@@ -89,13 +89,13 @@ test("only the saving and assistant texts name Motiff Lab's server; scanning say
 
 /**
  * A bar's number is never written with the word «такт» on the screen (kit «Полка», «Такты числами»; Andrei, 22.12): the
- * screen writes «8.», «5–8», «6.2», the same in English, and Swift's `barsSpan` and `BarBeat.text` make them
+ * screen writes «8.», «5–8», «6.2», the same in English, and Swift's `BarSpan.text` and `BarBeat.text` make them
  * (BarCaptionsTests). The word with a number stays only in what VoiceOver says, listed here with where it is said.
  */
 const SPOKEN_BARS = new Map([
-    ["bars.one", "barsText, VoiceOver's words of a bar"],
-    ["bars.range", "barsText, VoiceOver's words of a stretch of bars"],
-    ["bars.fromPickup", "barsText, VoiceOver's words of a stretch from the pickup"],
+    ["bars.one", "BarSpan.words, VoiceOver's words of a bar"],
+    ["bars.range", "BarSpan.words, VoiceOver's words of a stretch of bars"],
+    ["bars.since", "BarSpan.words, VoiceOver's words of the bar a stretch starts in"],
     ["notes.at", "BarBeat.words, VoiceOver's words of a position"],
     ["polkaPiece.strip.cursor.spoken", "the strip's value for VoiceOver"],
     ["polkaPiece.barCount.one", "the strip's value and the place panel's hints for VoiceOver"],

@@ -24,7 +24,7 @@ struct PolkaActState {
     var place: PolkaActPlace? {
         score.selectionModel.selection.map { chosen in
             PolkaActPlace(name: session.phrases.words(of: chosen, titled: true),
-                          spokenBars: session.placeWords.spoken(chosen.firstBar, chosen.lastBar))
+                          spokenBars: session.address(of: chosen).words(session.text))
         }
     }
 
