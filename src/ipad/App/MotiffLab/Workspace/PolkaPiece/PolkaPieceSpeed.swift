@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What the notes add under the slider of the speed's popover (PolkaSpeedControl; brief 4.4.5, 4.4.6; canvas B-65): the
-/// repeat that speeds up with each lap (TempoRamp: its switch, the lap it is on, its four numbers), and the piece's tempo
+/// repeat that speeds up with each lap (TempoRamp: its switch, the lap it is on, its four numbers in PolkaRampNumbers), and the piece's tempo
 /// in the note the meter counts with where it comes from (`pieceLine`) and «Изменить», which asks for another
 /// (`changePiece`, PolkaPieceTempo). The ramp changes the player's tempo alone (TempoSetting).
 struct PolkaPieceSpeed: View {
@@ -37,58 +37,12 @@ struct PolkaPieceSpeed: View {
         }
     }
 
-    /// «Ускорять по кругу»: on over the place, with the lap and when the next step comes while it runs, and its numbers,
-    /// in one row where they fit, else in two, and at a large text one under another, so none is cut.
+    /// «Ускорять по кругу»: on over the place, with the lap and when the next step comes while it runs, and its numbers.
     @ViewBuilder private var ramp: some View {
         PolkaToggle(title: text["polkaPiece.ramp"], detail: Self.rampLine(tempo.ramp, text: text),
                     isOn: Binding(get: { tempo.ramp != nil }, set: { session.setRamp($0) }),
                     unavailable: PolkaNoPlaceLine.waits(selection.selection, text))
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: PolkaSpace.sm) {
-                bounds
-                pacing
-            }
-            Grid(horizontalSpacing: PolkaSpace.sm, verticalSpacing: PolkaSpace.sm) {
-                GridRow { bounds }
-                GridRow { pacing }
-            }
-            VStack(spacing: PolkaSpace.sm) {
-                bounds
-                pacing
-            }
-        }
-    }
-
-    @ViewBuilder private var bounds: some View {
-        number("polkaPiece.ramp.from", TempoRamp.fromChoices, \.from) { $0.starting(at: $1) }
-        number("polkaPiece.ramp.to", tempo.rampNumbers.toOffered, \.to) { numbers, to in
-            var next = numbers
-            next.to = to
-            return next
-        }
-    }
-
-    @ViewBuilder private var pacing: some View {
-        number("polkaPiece.ramp.step", TempoRamp.stepChoices, \.step, words: { text.format("polkaPiece.ramp.stepValue", String($0)) }) { numbers, step in
-            var next = numbers
-            next.step = step
-            return next
-        }
-        number("polkaPiece.ramp.every", TempoRamp.everyChoices, \.every, words: { text.count("polkaPiece.laps", $0) }) { numbers, every in
-            var next = numbers
-            next.every = every
-            return next
-        }
-    }
-
-    /// One of the ramp's numbers as a drop-down list; a choice changes the numbers kept on this iPad, at once while it runs.
-    private func number(_ caption: String, _ choices: [Int], _ value: KeyPath<TempoRamp, Int>,
-                        words: ((Int) -> String)? = nil, change: @escaping (TempoRamp, Int) -> TempoRamp) -> some View {
-        let say = words ?? text.percent
-        return PolkaDropdown(caption: text[caption], options: choices.map { PolkaOption(value: $0, title: say($0)) },
-                             selection: Binding(get: { tempo.rampNumbers[keyPath: value] },
-                                                set: { tempo.rampNumbers = change(tempo.rampNumbers, $0) }),
-                             fitsAll: true, tight: true)
+        PolkaRampNumbers(tempo: tempo, text: text)
     }
 
     /// Under the ramp's name: «сейчас круг 3, быстрее после 4-го» while it runs, «сейчас круг 13, скорость больше не

@@ -451,8 +451,9 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   its icon alone with the pace in its VoiceOver label; not in «Фокус» (no Цикл, PLAY-03), on the PDF or the recording
   view (no loop), in concert mode (no strips); on a draft's view as on the notes · v1.13 tempo-ramp
 - `E-ramp-10` · The ramp's four numbers in a popover too narrow for them (a large text, a narrow window) · each keeps its
-  caption on one line and its value whole, whichever is chosen, so the four are of one height; they stand in one row, else
-  two by two, else one under another · canvas B-65; CLAUDE.md (Dynamic Type) ·
+  caption on one line and its value whole, whichever is chosen, so the four are of one height; they stand in one row, each
+  as wide as its words and an equal share of the rest, else two by two («начать с» over «дойти до», «шаг» over «через»),
+  else one under another · canvas B-65; CLAUDE.md (Dynamic Type) ·
   `PolkaNarrowRowsTests.testTheRampsNumbersAreNeverCut`
 
 ## Concert mode
@@ -3538,7 +3539,7 @@ Format: id · the case · what the app does · source · tests.
   `testARowOfThePlacesPanelGrowsWithItsWords`, `testATakesRowGrowsWithItsWords`
 - `E-row-2` · «звучит только ритм» over the name in the place's block, 172 wide · the plate takes the chevron's column too
   and stands on one line; in a large text it takes two and grows to the first accessibility size only, as the shelf's
-  brass button · CLAUDE.md (Dynamic Type) · `testThePlateOverThePlacesNameHasTheRoomForItsWords`
+  brass button, and the shelf grows with it · CLAUDE.md (Dynamic Type) · `testThePlateOverThePlacesNameHasTheRoomForItsWords`
 - `E-row-3` · The system's switch wider than it tells its layout (iPadOS leaves out its alignment insets) · the frame goes
   round the switch as it draws itself, in any version · kit «переключатели с рамкой `control-border`» ·
   `testTheSwitchIsAsLargeAsItDrawsItself`

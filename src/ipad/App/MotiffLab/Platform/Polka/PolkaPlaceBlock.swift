@@ -112,8 +112,8 @@ struct PolkaPlaceBlock: View {
     }
 
     /// The state's plate: light, `paper` in an `edge` outline, its words in `ink` (the kit names no token of its own
-    /// for it: the nearest by name). On two lines in a large text, which grows no further than the shelf holds, as the
-    /// shelf's brass button.
+    /// for it: the nearest by name). On two lines in a large text, which grows as far as the shelf's brass button does; the
+    /// shelf is as high as its highest group.
     private func plate(_ words: String) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xs)
         return Text(words).polkaText(PolkaType.small).foregroundStyle(PolkaColor.ink)

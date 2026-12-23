@@ -8,7 +8,7 @@ import XCTest
 /// «Ускорять по кругу» (E-ramp-10).
 @MainActor
 final class PolkaNarrowRowsTests: XCTestCase {
-    private let sizes: [DynamicTypeSize] = [.large, .xxxLarge, .accessibility1, .accessibility5]
+    private let sizes: [DynamicTypeSize] = [.large, .xLarge, .xxxLarge, .accessibility1, .accessibility5]
     private let ru = UIText.of("ru")
 
     private func notice(_ text: String, _ detail: String?, _ action: String) -> PolkaNotice {
@@ -57,20 +57,27 @@ final class PolkaNarrowRowsTests: XCTestCase {
         XCTAssertGreaterThan(OfferedSize.of(row, width: room).height, PolkaMeasure.takeRow + PolkaSpace.sm)
     }
 
-    /// The plate's words stand on one line at the ordinary text size, so the block is no higher than without them.
+    /// The plate's words stand on one line at the ordinary text size, so the block is no higher than without them, and in
+    /// a large text they take a second line rather than be cut.
     func testThePlateOverThePlacesNameHasTheRoomForItsWords() {
         for language in ["ru", "en"] {
             let text = UIText.of(language)
             for state in [text["polkaPiece.rhythm.alone.chip"], text["polkaPiece.chords.chip"]] {
-                let block = PolkaPlaceBlock(place: .phrase(name: "Фраза 2", bars: "4.3–8"), spoken: "", clear: PolkaAction(title: "") {},
-                                            panel: PolkaAction(title: "") {}, state: state, width: PolkaPlaceBlock.notesWidth)
-                XCTAssertEqual(OfferedSize.of(block, width: nil).height, PolkaSize.reach, accuracy: 1, state)
+                XCTAssertEqual(OfferedSize.of(block(state), width: nil).height, PolkaSize.reach, accuracy: 1, state)
             }
+            XCTAssertGreaterThan(OfferedSize.of(block(text["polkaPiece.rhythm.alone.chip"]), width: nil, at: .xxxLarge).height,
+                                 OfferedSize.of(block("1"), width: nil, at: .xxxLarge).height + PolkaSpace.sm, language)
         }
     }
 
+    private func block(_ state: String) -> PolkaPlaceBlock {
+        PolkaPlaceBlock(place: .phrase(name: "Фраза 2", bars: "4.3–8"), spoken: "", clear: PolkaAction(title: "") {},
+                        panel: PolkaAction(title: "") {}, state: state, width: PolkaPlaceBlock.notesWidth)
+    }
+
     /// The four numbers keep their words whole and on their lines however little width each is offered, so they are of one
-    /// height; at the ordinary text size all four stand side by side in the speed's popover (B-65).
+    /// height; at the ordinary text size all four stand side by side in the speed's popover (B-65), and at every size they
+    /// stay inside it.
     func testTheRampsNumbersAreNeverCut() {
         for language in ["ru", "en"] {
             let text = UIText.of(language)
@@ -88,9 +95,10 @@ final class PolkaNarrowRowsTests: XCTestCase {
                     XCTAssertEqual(squeezed.width, whole.width, accuracy: 1, "\(face.caption) at \(size)")
                     XCTAssertEqual(squeezed.height, own[0].height, accuracy: 1, "\(face.caption) at \(size)")
                 }
-                guard size == .large else { continue }
                 let room = PolkaSize.speedPopover - 4 * PolkaSpace.sm
-                XCTAssertLessThanOrEqual(own.map(\.width).reduce(3 * PolkaSpace.sm, +), room, language)
+                let laid = OfferedSize.of(PolkaRampNumbers(tempo: TempoSetting(), text: text), width: room, at: size)
+                XCTAssertLessThanOrEqual(laid.width, room + 1, "\(language) at \(size)")
+                if size == .large { XCTAssertEqual(laid.height, own[0].height, accuracy: 1, language) }
             }
         }
     }

@@ -41,7 +41,8 @@ struct PolkaSegments<Value: Hashable>: View {
 
 /// Segments side by side, each as wide as its words with the kit's room beside them and the room left shared equally;
 /// short of room, each gives up the same share of its own, and a title gives up its side room before its words
-/// (`PolkaSegments`). As wide as it is offered, as `PolkaSegments` always was. Equal widths left «Две рядом» touching its
+/// (`PolkaSegments`). As wide as it is offered, as `PolkaSegments` always was. The ramp's numbers share their row the
+/// same way (`PolkaRampNumbers`). Equal widths left «Две рядом» touching its
 /// sides beside «Целиком» (S11 of the 1.22 screen check).
 struct PolkaSegmentsRow: Layout {
     let spacing: CGFloat
