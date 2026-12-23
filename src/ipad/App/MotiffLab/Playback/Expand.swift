@@ -2,7 +2,7 @@ import Foundation
 
 /// Expand as a focused practice view (#521 17, 19; #533 2, 3): the selection lifted over the page, as notes or as a roll,
 /// bound to the exact passage it was opened on. Only with a selection; nothing in it creates or changes the selection or
-/// the Loop, and no arrow steps to another phrase; the roll moves only within the passage (Scripts/roll/piano-roll.ts
+/// the Loop, and no arrow steps to another phrase; the lanes show only the passage (Scripts/roll/falling-notes.ts
 /// setPassage); Play plays the passage round and round, with no Loop to turn off; the playhead on the roll, and since v0.6.4
 /// (spec 8) the black playhead on the notes card as on the page, is taken and dragged inside the passage, the notes it
 /// passes sounding, and let go playback goes on from there. The way back is the

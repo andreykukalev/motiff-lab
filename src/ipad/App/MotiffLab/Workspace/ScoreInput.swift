@@ -43,7 +43,6 @@ extension ScoreController {
         let rules = InputRules(stylus: InkInput.stylusPreferred, tool: tool, colour: penModel.pen.colouring?.rawValue, gestures: gestures,
                                placeHandles: placeHandles)
         ink.apply(rules)
-        toolChanged?(mode, penModel.penOn)
         guard shown else { return }
         Task { await scorePage.send(.input, rules.page) }
     }
@@ -52,13 +51,12 @@ extension ScoreController {
     /// name the pen.
     var penOn: Bool { penModel.penOn }
 
-    /// The bar's Pen turned on or off (PenModel.penOn): who writes and scrolls, the roll's rules and the page follow.
+    /// The bar's Pen turned on or off (PenModel.penOn): who writes and scrolls and the page follow.
     func penTurned(_ on: Bool) {
         // Not on notes that are not the written ones, a guitar version or another key (ScoreKey.swift `penRefusal`):
         // turned off again at once, which comes back here.
         if penRefused(on) { return }
         applyInput()
-        penChanged?(on)
         if shown {
             Task {
                 await scorePage.send(.pen, on)

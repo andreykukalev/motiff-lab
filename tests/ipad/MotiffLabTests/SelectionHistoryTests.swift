@@ -105,10 +105,10 @@ final class SelectionHistoryTests: XCTestCase {
 
     func testUndoIsTheHistoryOfTheToolInForceAndNavigateHasNone() {
         // #521 9: each editing tool its own history; Navigate none, so ⌘Z there takes back no selection step.
-        XCTAssertEqual(StylusRules.undoOwner(penOn: true, mode: .select, rollEditing: false), .ink)
-        XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .select, rollEditing: false), .selection)
-        XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .navigate, rollEditing: false), .nothing)
-        XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .navigate, rollEditing: true), .noteEdits, "the roll in Edit notes")
+        XCTAssertEqual(StylusRules.undoOwner(penOn: true, mode: .select), .ink)
+        XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .select), .selection)
+        XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .navigate), .nothing)
+        XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .edit), .noteEdits)
     }
 
     func testThePensHistoryUndoesAndRedoesAndANewStrokeDropsRedo() {

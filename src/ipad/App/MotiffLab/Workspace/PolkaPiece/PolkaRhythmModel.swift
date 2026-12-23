@@ -4,8 +4,8 @@ import SwiftUI
 /// «Крупно», the lanes and the rhythm of the chosen place (2.0 stage 3; brief 4.4.9–4.4.14; canvas B-08, B-41, B-42,
 /// B-43): the place alone and large, as notes or as lanes on the keyboard, the lanes as the two hands' rhythm, the place
 /// sounding as its rhythm alone, and the count over its notes. It owns what the musician chose of these and tells the
-/// kept layer: «Крупно» is the focus model's (`FocusModel.focused`, which `open` only reads), the lanes are the roll's
-/// one web view, made with the piece's session so that it is loaded before it is asked for, the rhythm alone is the
+/// kept layer: «Крупно» is the focus model's (`FocusModel.focused`, which `open` only reads), the falling notes are
+/// PolkaLanesModel's (`falling`), which this tells the place to show, the rhythm alone is the
 /// player's (`PlayerSound.rhythm`, read as `alone`), and the count is drawn by the notes' page over the engraving. What
 /// the lanes and the count show is music-core's (`rhythm.hands`, `rhythm.count`), read off the main thread; how the
 /// place's rhythm is made is PolkaRhythmFindings'. All of it is the place's: with no place nothing here is on, and none
@@ -32,19 +32,15 @@ final class PolkaRhythmModel: ObservableObject {
     @Published private(set) var counting = false
     /// Whether the hands of the rhythm shown were worked out by the app, which the lanes then say.
     @Published private(set) var handsInferred = false
-    let roll: RollController
-    /// The two hands' rhythm in the roll's place, told to the roll's page again on each load.
+    /// The notes falling onto the keyboard.
+    let falling: PolkaLanesModel
+    /// The two hands' rhythm in the falling notes' place, told to their page again on each load.
     private let strip: RollRhythmStrip
-    /// The dark theme, as the screen tells it: the roll draws in it.
-    var dark = false {
-        didSet { if dark != oldValue, prepared { roll.show(piece, dark: dark) } }
-    }
 
     private let piece: OpenPiece
     private let score: ScoreController
     private let player: Player
     private let text: UIText
-    private var prepared = false
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece, score: ScoreController, player: Player, text: UIText) {
@@ -52,34 +48,19 @@ final class PolkaRhythmModel: ObservableObject {
         self.score = score
         self.player = player
         self.text = text
-        let roll = RollController()
-        self.roll = roll
-        strip = RollRhythmStrip(roll: roll)
+        falling = PolkaLanesModel(piece: piece, score: score, player: player)
+        strip = RollRhythmStrip(roll: falling.roll)
     }
 
-    /// Follows the focus, the place and the player, and takes what the musician does on the lanes: `moved` is told
-    /// after the sound's cursor was dragged there, for the notes' page to draw it. Once, with the session's own wiring.
+    /// Follows the focus, the place and the player; `moved` is told after the musician led the lanes
+    /// (`PolkaLanesModel.wire`). Once, with the session's own wiring.
     func wire(moved: @escaping @MainActor () -> Void) {
         score.focusModel.words = PolkaLargeWords(text: text)
         score.focusModel.$focused.removeDuplicates().sink { [weak self] focused in self?.focusChanged(focused) }.store(in: &following)
         score.focusModel.$playRange.map { $0?.range }.removeDuplicates().sink { [weak self] place in self?.placeChanged(place) }
             .store(in: &following)
         player.$sound.map(\.rhythm).removeDuplicates().assign(to: &$alone)
-        player.$tick.sink { [weak self] tick in self?.playerMoved(tick) }.store(in: &following)
-        player.$state.removeDuplicates().sink { [weak self] state in self?.tellPosition(playing: state == .playing) }
-            .store(in: &following)
-        roll.playheadMoved = { [weak self] tick, _ in _ = self?.player.apply(.place(tick)) }
-        roll.playheadGestured = { [weak self] gesture in
-            self?.player.handle(gesture)
-            moved()
-        }
-        roll.spacePressed = { [weak self] in _ = self?.player.apply(.press) }
-    }
-
-    /// The roll's notes loaded before the lanes are asked for, once the piece's own notes are on the screen.
-    func prepare() {
-        prepared = true
-        roll.show(piece, dark: dark)
+        falling.wire(moved: moved)
     }
 
     // MARK: - What the musician chooses
@@ -135,27 +116,14 @@ final class PolkaRhythmModel: ObservableObject {
         if open { showLarge(place) }
     }
 
-    private func playerMoved(_ tick: Double) {
-        guard open, large == .lanes else { return }
-        roll.position(tick, playing: player.state == .playing)
-    }
-
-    private func tellPosition(playing: Bool) {
-        guard open, large == .lanes else { return }
-        roll.position(player.tick, playing: playing)
-    }
-
-    /// «Крупно» as chosen now: the lanes over the card, bound to the place (`given` while its change is being told, when
+    /// «Крупно» as chosen now: the lanes under the card, of the place (`given` while its change is being told, when
     /// the focus model still holds the one before), or the card alone.
     private func showLarge(_ given: Range<Double>? = nil) {
         guard large == .lanes, let place = given ?? score.focusModel.playRange?.range else {
             hideLanes()
             return
         }
-        if !prepared { prepare() }
-        roll.bind(place)
-        roll.place = .focus
-        roll.position(player.tick, playing: player.state == .playing)
+        falling.show(place)
         let shown = lanes
         Task {
             var hands: RhythmHandsAnswer?
@@ -171,8 +139,7 @@ final class PolkaRhythmModel: ObservableObject {
     }
 
     private func hideLanes() {
-        roll.place = nil
-        roll.bind(nil)
+        falling.show(nil)
         strip.show(nil)
         handsInferred = false
     }

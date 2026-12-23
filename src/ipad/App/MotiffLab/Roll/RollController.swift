@@ -1,127 +1,43 @@
 import SwiftUI
 import WebKit
 
-/// The piano roll in the drawer (0018 section 4): the web app's own roll (Scripts/roll/piano-roll.ts) on canvas in a web
-/// view of its own (Web/roll.html), as the score is. music-core gives its data (`roll`: the notes and bars packed as the
-/// roll reads them, and their names spelled as the score spells them). Swift tells it where the player is and what is
-/// selected, and lights the places of the fact chosen in Insights; what the player does on it comes back here: bars dragged across or a bar number tapped select those bars,
-/// Escape clears the selection (a tap never does, #338), Space plays or pauses; the playhead dragged or nudged by a beat moves
-/// the player there, and a tap inside the loop or the selection plays from there (v0.2); with the note editor on (testing item
-/// 15), a note moved, added or taken out goes to music-core as a correction on the draft. Since v0.5.2 (#479 item 23) the
-/// roll is where notes are edited: its own modes, Navigate and Edit notes (RollMode, who edits is RollInput's), the zoom on
-/// each axis it reports and Swift draws (RollTools), and a drag across its bar numbers selecting by beats as the score does.
+/// The falling notes on the keyboard (brief 4.4.9; Scripts/roll/falling-notes.ts) on canvas in a web view of its own
+/// (Web/roll.html), as the score is, and in their place the two hands' rhythm (RollRhythmStrip). music-core gives the
+/// notes (`roll`). Swift tells the page where the player is, which stretch sounds and the reference notes' names; what the
+/// musician does on it comes back here: the lanes led under the line of the sound, a place tapped, a key pressed, Space,
+/// and how much is in view, which `zoom` keeps for the controls Swift draws. What it is told is kept and told again when
+/// the page loads, the first time or after iPadOS ended its process.
 @MainActor
 final class RollController: NSObject, ObservableObject {
-    /// The mode chosen on the roll's switch (#479 item 23); Edit notes holds while the note editor is open.
-    @Published var mode: RollMode = .navigate {
-        didSet {
-            guard mode != oldValue else { return }
-            sendEditor()
-        }
-    }
-    /// The bars and the octaves in view, as the roll last reported them; nil until it has.
+    /// What is in view, as the page last reported it; nil until it has.
     @Published private(set) var zoom: RollZoom?
-    /// The mode the roll is in: Edit notes only while the editor is open, and never in Expand.
-    var shownMode: RollMode { RollMode.shown(chosen: mode, editorOpen: editorState != nil, bound: passage != nil) }
-    /// The passage Expand shows (#521 19), which the roll is bound to while it is shown there; nil in the drawer.
-    private(set) var passage: Range<Double>?
-    /// Whether each note carries its name (the web app's Note names chip, the setting "roll.noteNames").
-    @Published var noteNames = true {
-        didSet {
-            if loaded { Task { await page.noteNames(noteNames) } }
-            if !DeviceSettings.shared.values.isEmpty { DeviceSettings.shared.set("roll.noteNames", noteNames ? "on" : "off") }
-        }
-    }
-    /// What the notes are coloured by: "hand", "track" or "voice".
-    @Published private(set) var colourBy = "hand"
-    /// Whether another colour scheme tells this piece's notes apart.
-    @Published private(set) var canChangeColour = false
-    /// Why the last load did not show the notes (music-core gave no roll, the page refused them); nil once a load has.
+    /// Why the last load did not show the notes (music-core gave none, the page refused them); nil once a load has.
     @Published private(set) var problem: String?
-    /// Whether the roll shows no notes because its load failed: it says so in its place (RollSurface), and opened again
-    /// it loads again. A load again that failed leaves the notes shown before.
-    var failed: Bool { problem != nil && !loaded }
-
-    /// A bar tapped or a stretch dragged on the roll's bar numbers or the selection's handles, with its gesture for the
-    /// selection's history (#511 11); `byBeats` says how a drag selects (by beats where the score does).
-    var picked: (@MainActor (RollPick, _ gesture: String?) -> Void)?
-    var byBeats: (@MainActor () -> Bool)?
-    var cleared: (@MainActor (_ gesture: String?) -> Void)?
-    /// A hold's clear cancelled; a pointer that cannot scroll moved off the selection before the hold (roll-strip-gesture.ts).
-    var gestureCancelled: (@MainActor (String) -> Void)?
-    var holdHinted: (@MainActor () -> Void)?
-    var spacePressed: (@MainActor () -> Void)?
-    /// The playhead moved on the roll: to a tick, and with `play` a tap that plays from there.
-    var playheadMoved: (@MainActor (_ tick: Double, _ play: Bool) -> Void)?
-    /// A lane's playhead taken, dragged or let go by its handle (#495 UX-08): the player runs the model (PlayheadDrag.swift).
-    var playheadGestured: (@MainActor (PlayheadGesture) -> Void)?
-    /// A note moved, added or taken out with the note editor on.
-    var noteEdited: (@MainActor (RollNoteEdit) -> Void)?
-    /// Selection by where you touch (#601): notes a box, a lasso or a tap picked in Select, with
-    /// how they change the selection and the gesture for its history.
-    var notesPicked: (@MainActor (RollNotesPick) -> Void)?
-    /// A span of time the place rule drew in Select (v0.6.4): the one selection, exactly as drawn on the grid.
-    var spanPicked: (@MainActor (RollSpan) -> Void)?
-    /// Picked notes dragged in Select: the first step opens the note editor's draft, and where they were let go is its edits.
-    var notesMoveBegan: (@MainActor () -> Void)?
-    var notesMoved: (@MainActor ([RollNoteEdit]) -> Void)?
-    /// How Select picks notes on the roll: «Рамка | Лассо» in its head (RollPickShape), kept on the device.
-    @Published var pickShape: RollPickShape = .saved() {
-        didSet {
-            guard pickShape != oldValue else { return }
-            pickShape.keep()
-            sendShape()
-        }
-    }
-
-    let webView: WKWebView
-    /// The page in the web view (Platform/RollPage.swift), the one way in and out; a scenario test puts a recording one here.
-    var page: RollPage
-    /// Where the roll is on screen, as the score screen has it (RollPlace.shown): the one place whose holder has the web view
-    /// (#495 BUG-01). Not published, so setting it renders nothing again; the new place's holder takes the web view at once.
-    var place: RollPlace? {
-        didSet {
-            if place != oldValue { RollHolder.placeChanged(self) }
-        }
-    }
-    private let text = UIText.current
-    private var pageReady = false
-    /// The page loaded again if iPadOS ends the web view's process (WebContentWatch).
-    private var contentWatch: WebContentWatch?
     /// Whether the page holds the piece's notes, each load anew; published for what tells the page again on a load
     /// (RollRhythmStrip).
     @Published private(set) var loaded = false
-    private var piece: OpenPiece?
-    /// The piece whose notes the roll shows: its notes loaded again keep the roll's zoom and view (#495 BUG-04).
-    private var shownPiece: Int32?
-    private var dark = false
-    private var shownSelection: RollShownSelection?
-    /// The tuplet blocks the score's page read (v0.6.4), which the roll's selection grid never splits.
-    private var shownTuplets: [[String: Double]] = []
-    private var shownHighlight: [RollLitPlace] = []
-    /// Where the player was last said to be (`position`): a load sends it again, so the roll's first load, which comes
-    /// after the screen told it, and a page loaded again draw the black playhead where the music is (v1.4 b-1).
-    private var shownPosition: (tick: Double, playing: Bool, label: String, looping: Bool)?
-    /// The lanes of version 0.5.2 (#479 item 25): one position, the loop strip and the whole piece; under the modes, not in focus.
-    private var lanesOn = false
-    /// The note editor as last shown: on or off, its tool and the note picked. Published, as `sendEditor` changes it whenever
-    /// `shownMode` changes: what reads that mode is told, the shelf's Undo of the note edits (`ShelfHistory`).
-    @Published private var editor = RollEditorShown()
-    /// The note editor's state as the score has it; nil while it is closed.
-    private var editorState: NoteEditorState?
-    /// Who edits and who moves the roll, as last told (RollInput).
-    private var input: [String: Any] = [:]
-    /// The bar's Pen (#511 4.1): while it is on, the Pencil changes no selection on the roll.
-    var penOn = false {
-        didSet { if penOn != oldValue { applyInput() } }
-    }
-    /// The bar's tool (RollInput.barTool, #543 2–4): only Select changes the selection on the roll, and in Navigate a long
-    /// press puts the playhead where it is held.
-    var barTool: InputRules.Tool = .navigate {
-        didSet { if barTool != oldValue { applyInput() } }
-    }
-    /// How the notes were named when the roll was loaded: "auto", "letters" or "syllables" (the setting "notes.naming").
-    private var naming = "auto"
+    /// Whether no notes show because their load failed: the lanes' place says so and offers to try again (`retry`).
+    var failed: Bool { problem != nil && !loaded }
+    /// The notes shown, for what sounds at a place (VoiceOver); nil before the first load.
+    private(set) var notes: RollAnswer?
+
+    /// What the musician does on the page.
+    var playheadMoved: (@MainActor (_ tick: Double) -> Void)?
+    var playheadGestured: (@MainActor (PlayheadGesture) -> Void)?
+    var keyPressed: (@MainActor (_ pitch: Int, _ down: Bool) -> Void)?
+    var spacePressed: (@MainActor () -> Void)?
+
+    let webView: WKWebView
+    /// The page in the web view (Platform/RollPage.swift), the one way in and out.
+    let page: RollPage
+    /// The page loaded again if iPadOS ends the web view's process (WebContentWatch).
+    private var contentWatch: WebContentWatch?
+    private var pageReady = false
+    /// What the page shows and is told again on a load.
+    private var shown = RollShown()
+    /// What the musician holds on the page: keys pressed, the lanes led.
+    private var keysHeld: Set<Int> = []
+    private var lanesHeld = false
 
     override init() {
         ProbeCounts.shared.add("roll")
@@ -140,294 +56,130 @@ final class RollController: NSObject, ObservableObject {
         webView.load(URLRequest(url: BundleSchemeHandler.url("Web/roll.html")))
     }
 
-    /// The web view's process ended: the roll is loaded again in full, the view kept, once its page is ready.
-    private func pageLost() {
+    /// The web view's process ended: what was held on its page is let go, as the page can no longer say so, and the notes
+    /// are loaded again once its page is ready (E-fall-5).
+    func pageLost() {
         pageReady = false
         loaded = false
+        for pitch in keysHeld { keyPressed?(pitch, false) }
+        keysHeld = []
+        if lanesHeld { playheadGestured?(.release) }
+        lanesHeld = false
     }
 
     deinit {
         ProbeCounts.shared.add("roll", -1)
     }
 
-    /// Shows a piece's notes; again when the appearance changes.
-    func show(_ piece: OpenPiece, dark: Bool) {
-        if self.piece?.id == piece.id && loaded {
-            if self.dark != dark {
-                self.dark = dark
-                Task { await page.theme(dark: dark) }
-            }
-            return
+    /// Shows a piece's notes `semitones` from the written ones (the key shown); the same notes again only take the
+    /// appearance.
+    func show(_ piece: Int32, semitones: Int, dark: Bool) {
+        let same = shown.piece == piece && shown.semitones == semitones
+        shown.piece = piece
+        shown.semitones = semitones
+        let turned = shown.dark != dark
+        shown.dark = dark
+        if !same || !loaded {
+            if pageReady { Task { await load() } }
+        } else if turned {
+            Task { await page.theme(dark: dark) }
         }
-        self.piece = piece
-        self.dark = dark
+    }
+
+    /// Loads the notes again after a load that failed.
+    func retry() {
         if pageReady { Task { await load() } }
     }
 
-    /// How many semitones from the written notes the roll shows the notes, and names them (the key shown, v1.10, as the
-    /// screen tells it): another loads them again, keeping the zoom, the view and the selection, as a note edited does.
-    var semitones = 0 {
-        didSet { if oldValue != semitones { notesChanged() } }
-    }
-
-    /// The notes closed (v1.18, `ClosedNotes.hiddenOnRoll`): the roll shows none of them, loaded again without them, its
-    /// zoom, view and selection kept, as for a note edited.
-    var hidden: Set<String> = [] {
-        didSet { if oldValue != hidden { notesChanged() } }
-    }
-
-    /// The piece's notes changed (bars of another version taken into the score or restored, 0022): the roll loads them again.
-    func notesChanged() {
+    /// Where the player is, and when it was there (CACurrentMediaTime), which the page needs to go on between two reports.
+    func position(_ place: RollPosition) {
+        shown.position = place
         guard loaded else { return }
-        Task { await load() }
+        Task { await page.position(place) }
     }
 
-    /// Where the player is: the roll marks the keys sounding and keeps the playhead in view. With the lanes, also the place as
-    /// bar.beat for the whole-piece strip and whether the selection loops (Цикл).
-    func position(_ tick: Double, playing: Bool, label: String = "", looping: Bool = false) {
-        shownPosition = (tick, playing, label, looping)
-        guard loaded else { return }
-        Task { await page.position(tick, playing: playing, label: label, looping: looping) }
-    }
-
-    /// The lanes of version 0.5.2 on or off (#479 item 25): on under the modes outside phrase focus.
-    func lanes(_ on: Bool) {
-        guard on != lanesOn else { return }
-        lanesOn = on
-        guard loaded else { return }
-        Task { await page.lanes(on) }
-    }
-
-    /// The selection, shaded with its notes lit, and the span that loops; nil for none.
-    func showSelection(_ selection: ScoreSelection?, loop: Range<Double>?) {
-        // Chosen by notes (#601, `picked`): the roll rings them, and a drag of one moves them.
-        let shown = RollShownSelection(selected: selection.map { .init(start: $0.onset, end: $0.end, ids: $0.noteIds, picked: $0.picked) }, loop: loop)
-        shownSelection = shown
-        guard loaded else { return }
-        Task { await page.selection(shown) }
-    }
-
-    /// The tuplet groups as blocks ({start, end} in ticks, the score's page read them, v0.6.4): the roll's selection grid
-    /// has no line inside one, as the score's has none.
-    func tuplets(_ spans: [[String: Double]]) {
-        shownTuplets = spans
-        guard loaded else { return }
-        Task { await page.tuplets(spans) }
-    }
-
-    /// Binds the roll to the passage Expand shows (#521 19), or lets it go (nil): bound, it lays the passage across itself,
-    /// moves only within it, changes no selection and edits no notes; let go, its zoom, its view and Edit notes are as they
-    /// were before (#521 17).
+    /// The stretch that sounds round and round, which falls onto the keys; nil for none.
     func bind(_ span: Range<Double>?) {
-        guard span != passage else { return }
-        passage = span
-        sendEditor()
+        guard span != shown.passage else { return }
+        shown.passage = span
         guard loaded else { return }
-        Task { await sendPassage() }
+        Task { await page.passage(span) }
     }
 
-    private func sendPassage() async {
-        await page.passage(passage)
-    }
-
-    /// The note editor open, with its tool and the note picked, or closed (nil), when the roll goes back to Navigate. A press
-    /// on the notes edits them in Edit notes only (#479 item 23).
-    func showEditor(_ state: NoteEditorState?) {
-        editorState = state
-        if state == nil { mode = .navigate }
-        sendEditor()
-    }
-
-    private func sendEditor() {
-        let shown = RollEditorShown(on: shownMode == .edit, tool: editorState?.tool ?? "move", picked: editorState?.picked)
-        // Published only when it changes: the score's screen observes the roll, and an unchanged editor redraws nothing.
-        if editor != shown {
-            editor = shown
-        }
-        applyInput()
+    /// The reference notes' names, written beside their lanes.
+    func name(_ anchors: [ReadingAnchorsAnswer.Anchor]) {
+        guard anchors != shown.anchors else { return }
+        shown.anchors = anchors
         guard loaded else { return }
-        Task { await page.edit(shown) }
+        Task { await page.names(anchors) }
     }
 
-    /// Who edits and who moves the roll (RollInput, #479 item 23): again when the mode changes and when the app comes back,
-    /// as the iPad's setting «Only draw with Apple Pencil» may have changed.
-    func applyInput() {
-        input = pageInput()
+    func step(_ step: RollZoomStep) {
         guard loaded else { return }
-        let data = input
-        Task { await page.input(data) }
-    }
-
-    /// What the roll is told of who does what (RollInput.page), with selection by where you touch (#601): whether a stylus
-    /// is used, so a finger beside it moves the roll (RollPlaceInput).
-    private func pageInput() -> [String: Any] {
-        RollPlaceInput(stylus: InkInput.stylusPreferred)
-            .added(to: RollInput(stylus: InkInput.stylusPreferred, mode: shownMode, penOn: penOn, tool: barTool).page)
-    }
-
-    private func sendShape() {
-        guard loaded else { return }
-        let by = pickShape.rawValue
-        Task { await page.shape(by) }
-    }
-
-    /// The zoom controls' steps (#479 item 23): the time or the pitch, +1 in and −1 out, Fit, or Zoom Out (#521 2.2).
-    enum ZoomAxis: String {
-        case time, pitch, fit, overview
-    }
-
-    func zoomStep(_ axis: ZoomAxis, _ direction: Int) {
-        guard loaded else { return }
-        Task { await page.zoom(axis.rawValue, direction) }
-    }
-
-    /// The places of the fact chosen in Insights, lit on the roll as on the score; none clears them.
-    func highlight(_ places: [Fact.Place]) {
-        shownHighlight = places.map { RollLitPlace(onset: $0.onset, end: $0.end, noteIds: $0.noteIds) }
-        guard loaded else { return }
-        let shown = shownHighlight
-        Task { await page.highlight(shown) }
-    }
-
-    /// The settings changed: the names and the colouring follow, and the roll is loaded again for another naming.
-    func settingsChanged() {
-        let settings = DeviceSettings.shared
-        let names = settings.isOn("roll.noteNames")
-        if noteNames != names { noteNames = names }
-        // Selection by where you touch turned on or off (#601).
-        applyInput()
-        guard loaded else { return }
-        if settings["notes.naming"] != naming {
-            Task { await load() }
-        } else if settings["roll.colour"] != colourBy {
-            Task {
-                let chosen = await page.colour(settings["roll.colour"])
-                if let chosen { colourBy = chosen }
-            }
-        }
-    }
-
-    /// The next colour scheme that tells the notes apart.
-    func nextColour() {
-        guard loaded else { return }
-        Task {
-            if let by = await page.nextColour() { colourBy = by }
-        }
+        Task { await page.zoom(step) }
     }
 
     fileprivate func pageDidLoad() {
         pageReady = true
         ProbeCounts.shared.mark("rollready")
-        if piece != nil { Task { await load() } }
+        Task { await load() }
     }
 
-    /// What the page posted (RollEvent.swift decodes it), in the order of `RollEvent.Kind`.
-    fileprivate func received(_ events: [RollEvent]) {
-        for event in events where !receivedSelection(event) {
-            receivedOther(event)
-        }
-    }
-
-    /// The selection on the roll: bars or a span chosen, notes picked (#601), cleared, a hold's clear cancelled and its hint;
-    /// false for another event.
-    private func receivedSelection(_ event: RollEvent) -> Bool {
-        switch event {
-        case .range(let range): picked?(RollPick(range, byBeats: byBeats?() ?? false), range.gesture)
-        case .cleared(let gesture): cleared?(gesture)
-        case .gestureCancelled(let gesture): gestureCancelled?(gesture)
-        case .holdHint: holdHinted?()
-        case .span(let span): spanPicked?(span)
-        case .notes(let picked): notesPicked?(picked)
-        default: return false
-        }
-        return true
-    }
-
-    /// The zoom reported, Space, the playhead, and notes edited or picked notes moved (the draft opens at the first step).
-    private func receivedOther(_ event: RollEvent) {
-        switch event {
-        case .zoom(let read): if read != zoom { zoom = read }
-        case .space: spacePressed?()
-        case .seek(let tick, let play): playheadMoved?(tick, play)
-        case .drag(let fields): if let gesture = PlayheadGesture(message: fields) { playheadGestured?(gesture) }
-        case .edit(let made): noteEdited?(made)
-        case .moveBegan: notesMoveBegan?()
-        case .moved(let edits): notesMoved?(edits)
-        default: break
+    /// What the page posted (RollEvent.swift decodes it).
+    func received(_ events: [RollEvent]) {
+        for event in events {
+            switch event {
+            case .zoom(let read): if read != zoom { zoom = read }
+            case .space: spacePressed?()
+            case .seek(let tick): playheadMoved?(tick)
+            case .drag(let fields):
+                guard let gesture = PlayheadGesture(message: fields) else { continue }
+                lanesHeld = gesture != .release
+                playheadGestured?(gesture)
+            case .key(let pitch, let down):
+                if down { keysHeld.insert(pitch) } else { keysHeld.remove(pitch) }
+                keyPressed?(pitch, down)
+            }
         }
     }
 
     private func load() async {
-        guard let piece else { return }
-        let id = piece.id
-        let settings = DeviceSettings.shared
-        naming = settings["notes.naming"]
-        if !settings.values.isEmpty, noteNames != settings.isOn("roll.noteNames") { noteNames = settings.isOn("roll.noteNames") }
-        let named: [String: Any] = naming == "letters" || naming == "syllables" ? ["naming": naming] : [:]
-        let fields = KeyChoice.fields(named, moved: semitones)
-        let asked = fields.isEmpty ? nil : facadeRequest(fields)
-        let answer = await PieceCore(piece: id).roll(asked)
-        guard let roll = answer.value?.without(hidden) else {
-            problem = answer.message ?? "music-core gave no piano roll."
+        let asked = shown
+        guard let piece = asked.piece else { return }
+        let fields = KeyChoice.fields(["naming": DeviceSettings.shared["notes.naming"]], moved: asked.semitones)
+        let answer = await PieceCore(piece: piece).roll(facadeRequest(fields))
+        // Other notes asked for while music-core answered: their own load shows them.
+        guard asked.piece == shown.piece, asked.semitones == shown.semitones else { return }
+        guard let roll = answer.value else {
+            problem = answer.message ?? "music-core gave no notes for the lanes."
             return
         }
-        // The same piece's notes again (a note edited, a version taken in, another naming) keep the zoom and the view (BUG-04); back from the PDF, the roll's first load takes the frame the player left (#511 10).
-        let frame = RollFrameHandoff.take(for: id) as? [String: Double]
         do {
-            let shown = try await page.load(
-                roll: roll, labels: Self.labels(text), noteNames: noteNames, dark: dark, colourBy: settings["roll.colour"], keep: shownPiece == id, frame: frame
-            )
-            colourBy = shown.colourBy
-            canChangeColour = shown.canChangeColour
+            try await page.load(roll, dark: shown.dark)
+            notes = roll
             problem = nil
             loaded = true
-            shownPiece = id
-            if lanesOn {
-                await page.lanes(true)
-            }
-            if let shownPosition {
-                await page.position(shownPosition.tick, playing: shownPosition.playing, label: shownPosition.label, looping: shownPosition.looping)
-            }
-            if !shownTuplets.isEmpty {
-                await page.tuplets(shownTuplets)
-            }
-            if let shownSelection {
-                await page.selection(shownSelection)
-            }
-            if !shownHighlight.isEmpty {
-                await page.highlight(shownHighlight)
-            }
-            if editor.on {
-                await page.edit(editor)
-            }
-            input = pageInput()
-            await page.input(input)
-            sendShape()
-            if passage != nil {
-                await sendPassage()
-            }
+            await tellAgain()
         } catch {
             problem = error.localizedDescription
         }
     }
 
-    /// The roll's zoom and view now (Web/roll.js `frame`), for the "Notes" view; nil before the roll first drew.
-    func frame() async -> [String: Double]? {
-        await page.frame()
+    private func tellAgain() async {
+        await page.names(shown.anchors)
+        await page.passage(shown.passage)
+        if let position = shown.position { await page.position(position) }
     }
+}
 
-    /// The roll's own words, from the web app's string files (`roll.js.*`), as the web app passes them.
-    static func labels(_ text: UIText) -> [String: String] {
-        let names = [
-            "track", "trackVoice", "trackVoiceNamed", "noVoice", "rightHand", "leftHand", "noHand", "rollAria", "scrollAria", "keysAria",
-            "legendVariation", "legendHighlight", "legendInferred", "legendCheck", "zoomGroup", "zoomIn", "zoomOut", "zoomLevel", "fit", "fitHint", "overview", "overviewHint",
-            "playhead", "playheadAt",
-        ]
-        var labels = Dictionary(uniqueKeysWithValues: names.map { ($0, text["roll.js.\($0)"]) })
-        // The iPad's roll is read by touch (#338): a screen reader hears how, not the web roll's mouse and keyboard.
-        labels["rollAria"] = text["roll.ipad.rollAria"]
-        return labels
-    }
+/// What the lanes show, kept by their controller for the page's next load.
+private struct RollShown {
+    var piece: Int32?
+    var semitones = 0
+    var dark = false
+    var passage: Range<Double>?
+    var anchors: [ReadingAnchorsAnswer.Anchor] = []
+    var position: RollPosition?
 }
 
 /// Passes the roll's messages on without the web view keeping the controller alive.

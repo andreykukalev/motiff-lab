@@ -43,9 +43,8 @@ final class ScoreReading {
             return await score.scorePage.send(.anchors, ["names": [[String: Any]]()])
         }
         let number = model.ask()
-        let fields: [String: Any] = ["span": ["onset": Int(place.onset), "end": Int(place.end)], "naming": DeviceSettings.shared["notes.naming"]]
-        let answer = await PieceCore(piece: piece.id).readingAnchors(facadeRequest(KeyChoice.fields(fields, moved: score.semitonesShown)))
-        guard score.piece?.id == piece.id, model.answered(answer.value?.anchors ?? [], to: number) else { return }
+        let anchors = await PieceCore(piece: piece.id).anchors(of: place.onset..<place.end, moved: score.semitonesShown)
+        guard score.piece?.id == piece.id, model.answered(anchors, to: number) else { return }
         await score.scorePage.send(.anchors, ["names": model.anchors.map { ["id": $0.noteId, "text": $0.name] }])
     }
 
@@ -73,5 +72,15 @@ final class ScoreReading {
     func closeSigns() {
         model.forgetSigns()
         Task { await score?.scorePage.send(.signFrame, [String: Any]()) }
+    }
+}
+
+extension PieceCore {
+    /// The reference notes of a stretch, named as the musician reads them, in the key shown (`semitones` from the written
+    /// one); none where music-core gave no answer.
+    @MainActor
+    func anchors(of span: Range<Double>, moved semitones: Int) async -> [ReadingAnchorsAnswer.Anchor] {
+        let fields: [String: Any] = ["span": ["onset": Int(span.lowerBound), "end": Int(span.upperBound)], "naming": DeviceSettings.shared["notes.naming"]]
+        return await readingAnchors(facadeRequest(KeyChoice.fields(fields, moved: semitones))).value?.anchors ?? []
     }
 }

@@ -141,20 +141,14 @@ final class Player: ObservableObject {
         send(state == .stopped ? .play : .pause)
     }
 
-    /// Back to the start, playing on if it was playing.
-    func rewind() {
-        send(.seek(0))
-    }
-
     /// Moves to a place in the piece without starting or stopping, as a place of a fact chosen in Insights asks.
     func seek(to tick: Double) {
         send(.seek(tick))
     }
 
-    /// Plays from a place in the piece: moves there, and starts if it was still.
-    func play(from tick: Double) {
-        send(.seek(tick))
-        if state == .stopped { send(.play) }
+    /// A key pressed on the lanes' keyboard sounds at once, over the music too, until it is let go (brief 4.4.9).
+    func press(_ pitch: Int, down: Bool) {
+        send(down ? .noteOn(pitch: pitch, velocity: 80) : .noteOff(pitch: pitch))
     }
 
     /// Where the playhead may go: inside the loop when one plays (before its end, so playing does not run past it), else

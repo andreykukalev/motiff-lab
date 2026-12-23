@@ -13,7 +13,7 @@ it at the 2.0 cutover) and the UI assessment of 2026-12-05 («Слишком м�
 | Concept | RU | EN | Never say | Note |
 |---|---|---|---|---|
 | The notes the app reads and plays, under the player's hands | ноты | notes, the score | партитура | «Ноты» in the view switch; the score is the selection surface |
-| The roll of notes as bars of time and pitch | ролл («Ролл» as a heading) | piano roll | пиано-ролл, фортепианный ролл; EN pianoroll | The kit's EN name; RU short, as the screens said it most. In the bottom shelf only (Andrei, 0.8 finding 7) |
+| The notes falling from above onto the keyboard | полосы («Полосы на клавиатуре» as a heading) | lanes («Lanes on the keyboard») | ролл, пиано-ролл; EN piano roll | Andrei, 2026-12-23: as in the videos of a piano with falling notes; there is no horizontal grid anywhere |
 | The line that shows where playback is | курсор («Курсор звука» for VoiceOver) | playhead | указатель, плейхед, курсор воспроизведения; EN cursor | Andrei and the kit «Полка» of 17.12 (C-01…C-08): one red cursor, «курсор»; before, «указатель», the most used RU word until then. The kit's EN «playhead». «Указатель букв» in the library is the letter index, not this |
 | The music the player marked out | выделение (выделить) | selection (select) | фрагмент | The music inside it is «отрывок» / "passage" |
 | A phrase, set only by the musician (0043) | фраза | phrase | | «Вся фраза» / "Whole phrase" |
@@ -22,7 +22,7 @@ it at the 2.0 cutover) and the UI assessment of 2026-12-05 («Слишком м�
 | Playing a passage again and again | Цикл | Loop | петля, повтор | |
 | One pass of the looped passage, from its start back to its start | круг («каждые 2 круга») | time round ("every 2 times round") | повтор (that names Цикл) | What the loop's tempo ramp counts (v1.13) |
 | The pace rising by itself as the loop goes round | Постепенно ускорять | Speed up gradually | разгон, тренажёр | In Цикл's menu, Цикл held (v1.13): «с 70 % до 100 %, +5 % каждые 2 круга» |
-| The passage large, alone on the screen | Фокус | Focus | Развернуть; EN Expand (as a button) | From the selection's actions and the roll's head; back with «К странице» or «Свернуть» |
+| The passage large, alone on the screen | Фокус | Focus | Развернуть; EN Expand (as a button) | From the selection's actions; back with «К странице» or «Свернуть» |
 | The player's own version of a piece | черновик | draft | | Not «версия», which is the guitar version or another version of the notes. A draft's «места», «варианты», «приёмы» are its own words (ADR 0034) |
 | Notes the app read from a PDF, photos or a recording | распознанные ноты; «Ноты распознаны со страниц», «… по записи» | recognised notes; "Notes recognised from pages", "… from a recording" | | Never shown as imported fact (`CLAUDE.md`); the library's quiet mark (v1.13) |
 | What the player wrote on the notes: ink, margin notes, highlights, fingers | ваши пометки | your marks | | The library's quiet mark; the drafts' is «Черновики» / "Drafts" (v1.13) |
@@ -71,7 +71,7 @@ it at the 2.0 cutover) and the UI assessment of 2026-12-05 («Слишком м�
 
 | Concept | RU | EN | Never say | Note |
 |---|---|---|---|---|
-| The modes of the score | Навигация, Выделение, Перо | Navigate, Select, Pen | | One mode button in the top bar; the roll has its own «Навигация | Правка нот» |
+| The modes of the score | Навигация, Выделение, Перо | Navigate, Select, Pen | | One mode button in the top bar |
 | The pen's tools | Карандаш, Маркер, Закрасить такты, Ластик | Pencil, Highlighter, Colour bars, Eraser | | |
 | The top bar's menu of how the page shows | Вид | View | | «Вид страницы» and the layers |
 | How the pages turn and how large they are | Вид страницы | Page view | | «По страницам» / «Лентой» |

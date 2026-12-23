@@ -3270,6 +3270,26 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   2а» beside the title in the caption's face; any other place at the end alone · canvas B-12, one rule with the cards ·
   `PolkaLibraryPlaceTests.testContinueHasThePhraseBesideTheTitleAndTheBarsAtTheEnd`
 
+## The falling notes, of 2.0 «Полка» («Полосы на клавиатуре»)
+
+Brief 4.4.9; kit revision 123, «Полосы на клавиатуре: ноты падают сверху на клавиши»; canvas B-08, B-08b.
+
+- `E-fall-1` · The sound is outside the place as the lanes open, or plays towards it · the lanes stand at the place's
+  start, as the cursor on the notes' card above them does, and go on as the sound comes in · «Курсор в нотах над полосами
+  всегда показывает тот же момент» · `fall-clock.test.mjs`
+- `E-fall-2` · A tap over the place's end, where the next time round already comes down · the sound goes to that note, and
+  the lanes on down to it, never back · «Направление не меняется» · `falling-notes.test.mjs`
+- `E-fall-3` · A note held into the place from before it, and one held past its end · the first is not shown, as it does
+  not sound; the second is cut at the end · the lanes show what is heard · `fall-scene.test.mjs`
+- `E-fall-4` · A reference note's name with a lane or the edge on both sides of its lane; a bar's number with no room over
+  the one below · left out rather than laid over something; far out only every second, fourth… bar has its number ·
+  `fall-scene.test.mjs`
+- `E-fall-5` · iPadOS ends the page's process · a key held is let go and the sound led goes on, the notes come back by
+  themselves, and the scale opens anew: the page alone keeps it, and it is a tap away in «Масштаб» · ROLL-01's one
+  exception · `RollLoadTests.testWhatIsHeldIsLetGoWhenThePageIsLost`
+- `E-fall-6` · The lanes could not be loaded · «Полосы не удалось показать.» with «Показать ещё раз» in their place; the
+  notes above stay · rule 13 · `RollLoadTests.testAFailedLoadSaysSoAndALoadThatShowsNotesTakesItAway`
+
 ## «Мои наблюдения», of 2.0 «Полка» (assistant step A6)
 
 Brief 4.14.9 and rule 20; decision record 0045, section 7; canvas B-155; kit «Ассистент в полную силу»; rule 19 for what is
@@ -3302,6 +3322,7 @@ missing.
   piece opens over the library · the dialog opens again with the words the next time the observations are shown, without
   listening; «Записать» and «Отмена» end that; words for an observation deleted meanwhile are a new one's · as
   E-observations-3 · `PolkaLibraryObservationsTests.testWordsLeftUnsavedAreThereAgainUntilSavedOrDropped`
+
 - `E-observations-9` · «Запомни это»: the panel or the piece closes with the card unanswered · nothing is written; the card
   is in its conversation as it was left, with the words corrected, whenever the conversation is opened again · nothing is
   written before «Записать» · `AssistantObservationTests.testNothingIsWrittenBeforeTheMusicianSaysSo`

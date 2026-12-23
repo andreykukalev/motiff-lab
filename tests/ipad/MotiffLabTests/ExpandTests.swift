@@ -80,14 +80,9 @@ final class ExpandTests: XCTestCase {
         XCTAssertEqual(moved.steps, [.scrub(from: 1920, to: 2400)])
     }
 
-    /// No Undo or Redo in Expand, and the roll in Navigate, edits waiting (#521 19.3).
-    func testNothingInExpandChangesTheSelectionOrEditsNotes() {
+    /// No Undo or Redo in Expand (#521 19.3).
+    func testNothingInExpandUndoes() {
         XCTAssertEqual(ExpandRules.undoOwner(focused: true, otherwise: .selection), .nothing)
         XCTAssertEqual(ExpandRules.undoOwner(focused: false, otherwise: .ink), .ink)
-        XCTAssertEqual(RollMode.shown(chosen: .edit, editorOpen: true, bound: true), .navigate, "Expand edits no notes")
-        XCTAssertEqual(RollMode.shown(chosen: .edit, editorOpen: true, bound: false), .edit, "back in the drawer, Edit notes as it was")
-        let input = RollInput(stylus: true, mode: RollMode.shown(chosen: .edit, editorOpen: true, bound: true))
-        XCTAssertFalse(input.edits(.stylus))
-        XCTAssertFalse(input.edits(.finger))
     }
 }

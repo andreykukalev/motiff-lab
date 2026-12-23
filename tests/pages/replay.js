@@ -9,8 +9,6 @@
     const FIRST_POINTER = 1000;
     const STEPS_PER_SEGMENT = 8;
     const DEFAULT_TOLERANCE = 1;
-    /** How far, in pixels, the roll's playhead control may stand from the reported tick's x: its left is rounded. */
-    const GRIP_SLACK = 2;
 
     const run = { scenario: null, fixture: null, posts: [], read: 0, seen: null, page: "score", pointer: FIRST_POINTER, felt: [], hold: null };
 
@@ -44,7 +42,7 @@
     }
 
     // ---- Pointer capture for pointers made here --------------------------------------------------------------------
-    // A pointer event made by a script has no pointer the browser knows, so setPointerCapture throws for it (piano-roll.ts
+    // A pointer event made by a script has no pointer the browser knows, so setPointerCapture throws for it (falling-notes.ts
     // calls it bare). For those pointers alone the capture is kept here, and their moves and lifting go to the element that
     // took them, as the browser would send them.
     const captured = new Map();
@@ -253,58 +251,13 @@
     }
 
     /**
-     * The roll's notes canvas and the x of a tick on it, from its zoom and the left edge of its view (`roll.frame()`) and
-     * where it draws its playhead's control: the room left of the notes (the gutter) is read once, the first time the
-     * playhead stands in view (as it does when a roll opens), and kept for the scenario. Read later it could be wrong: the
-     * control's value is the player's tick, but it is drawn where the line is, which shows a place let go until the player
-     * reports it (playhead-drag.ts, PlayheadDrag.heard).
-     */
-    function rollAxis() {
-        const notes = document.querySelector("#roll canvas.roll-notes").getBoundingClientRect();
-        const view = window.roll.frame();
-        const perTick = view.zoom / 480;
-        if (run.gutter === undefined) {
-            const head = document.querySelector("#roll .roll-playhead");
-            const box = head.getBoundingClientRect();
-            const at = box.left + box.width / 2 - notes.left;
-            // Out of view the control is held at the view's edge: then it says nothing of where ticks are.
-            if (Number(head.value) >= view.scroll && at < notes.width - 1) {
-                run.gutter = at - (Number(head.value) - view.scroll) * perTick;
-            }
-        }
-        if (run.gutter === undefined) {
-            throw new Error("The roll's playhead was never in view, so a tick has no place on it yet.");
-        }
-        return { notes, x: (tick) => notes.left + run.gutter + (tick - view.scroll) * perTick };
-    }
-
-    /**
-     * A point on the roll: a tick across it and `y` down its notes, from 0 to 1; or the playhead's handle in the strip
-     * (`grip`), the centre of its control, which the roll keeps over the handle (roll-playhead.ts PlayheadControl.place);
-     * window pixels.
+     * A point on the falling notes: `x` across them and `y` down from their top to the line of the sound, from 0 to 1, past
+     * 1 on the keys, moved by `dx` and `dy` pixels; window pixels.
      */
     function rollPoint(point) {
-        if ("grip" in point) {
-            return gripPoint();
-        }
-        const axis = rollAxis();
-        return { x: axis.x(point.tick), y: axis.notes.top + axis.notes.height * point.y };
-    }
-
-    /**
-     * The centre of the roll's playhead control, only where it stands at the tick the app last reported (`position`). After
-     * a drag the roll shows the place let go until the player reports it or 800 ms pass (playhead-drag.ts PlayheadDrag.heard):
-     * a grip read there races that timer, as the browser's own input presses a moment after the point is read. So a scenario
-     * sends the app's answer to a drag, and a grip read before it stops the scenario instead.
-     */
-    function gripPoint() {
-        const box = document.querySelector("#roll .roll-playhead").getBoundingClientRect();
-        const centre = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-        const reported = run.reported === undefined ? undefined : rollAxis().x(run.reported);
-        if (reported === undefined || Math.abs(centre.x - reported) > GRIP_SLACK) {
-            throw new Error(`The roll's playhead control is not where the app last reported it (${run.reported ?? "no position yet"}): send the app's answer to the drag before pressing its grip.`);
-        }
-        return centre;
+        const box = document.getElementById("lanes").getBoundingClientRect();
+        const keyboard = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--polka-measure-keyboard-height"));
+        return { x: box.left + box.width * point.x + (point.dx ?? 0), y: box.top + (box.height - keyboard) * point.y + (point.dy ?? 0) };
     }
 
     function points(step) {
@@ -471,12 +424,11 @@
     };
 
     const rollMarks = {
-        // The zoom and the view: pixels a quarter, the rows' scale, the left edge in ticks, the highest row.
-        frame: () => {
-            const kept = window.roll.frame();
-            return kept === null ? null : { zoom: Math.round(kept.zoom * 100) / 100, rowScale: Math.round(kept.rowScale * 100) / 100, scroll: round(kept.scroll), pitchTop: kept.pitchTop };
+        // How much is in view, as the page last told the app: the bars, to 0.01, and the octaves.
+        zoom: () => {
+            const told = run.posts.filter((message) => message.zoom !== undefined).at(-1)?.zoom;
+            return told === undefined ? null : { bars: Math.round(told.bars * 100) / 100, octaves: Math.round(told.octaves * 100) / 100 };
         },
-        playhead: () => Number(document.querySelector("#roll .roll-playhead")?.value),
     };
 
     function marks(names) {
@@ -582,21 +534,6 @@
         }
         run.returned = await ("with" in step ? page[step.call](filled(step.with)) : page[step.call]());
         await frame();
-        if (run.page === "roll") {
-            if (step.call === "position") {
-                run.reported = filled(step.with).tick;
-            }
-            noteGutter();
-        }
-    }
-
-    /** Reads the roll's gutter once its playhead is in view, for the points of a later step. */
-    function noteGutter() {
-        try {
-            rollAxis();
-        } catch {
-            // Not drawn yet, or the playhead not yet in view.
-        }
     }
 
     const label = (index) => `step ${index + 1}${run.scenario.steps[index].note ? ` (${run.scenario.steps[index].note})` : ""}`;
@@ -613,8 +550,6 @@
             run.page = scenario.page;
             run.posts = [];
             run.read = 0;
-            run.gutter = undefined;
-            run.reported = undefined;
             standIn();
             return scenario.steps.length;
         },

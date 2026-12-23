@@ -25,13 +25,6 @@ extension ScoreController {
         return ((before ?? []) + ids).filter { seen.insert($0).inserted }
     }
 
-    /// A span the roll's place rule drew (v0.6.4, `span` from Web/roll.js): selected exactly as drawn on the grid, notes in
-    /// it or none, both hands, and a replace says
-    /// «Выделение заменено · Вернуть».
-    func selectRollSpan(_ span: RollSpan) {
-        selectSpan(span.start, span.end, gesture: span.gesture, replaces: span.how == "replace")
-    }
-
     /// Selects a passage exactly as the page drew it on the sixteenth grid (v0.6.4, selection-grid.ts; SelectionSpan.request),
     /// on both hands: a selection takes its bars on every staff of the system (1.7.1, «Всегда оба стана»).
     func selectSpan(_ start: Double, _ end: Double, gesture: String? = nil, replaces: Bool = false) {
@@ -44,14 +37,6 @@ extension ScoreController {
 extension ScoreController {
     /// How far round the selection a double tap zooms to, in points.
     static var zoomMargin: CGFloat { PolkaSpace.xxl }
-
-    /// The tuplet blocks the page read ({start, end} in ticks), the ones with both ends.
-    nonisolated static func tuplets(_ groups: [[String: Any]]) -> [[String: Double]] {
-        groups.compactMap { group in
-            guard let start = (group["start"] as? NSNumber)?.doubleValue, let end = (group["end"] as? NSNumber)?.doubleValue, end > start else { return nil }
-            return ["start": start, "end": end]
-        }
-    }
 
     /// A passage the place rule chose (an edge moved, extended, drawn, a bar tapped or held): by beats, both hands; a new one in place of the selection is a replace (the toast «Выделение заменено · Вернуть»).
     func chosenByPlace(_ chosen: [String: Any], _ start: Double, _ end: Double) {
@@ -83,14 +68,5 @@ extension ScoreController {
         func number(_ key: String) -> CGFloat? { (box?[key] as? NSNumber).map { CGFloat($0.doubleValue) } }
         guard let left = number("left"), let top = number("top"), let right = number("right"), let bottom = number("bottom"), right > left, bottom > top else { return nil }
         return CGRect(x: left, y: top, width: right - left, height: bottom - top).insetBy(dx: -margin, dy: -margin)
-    }
-}
-
-extension RollController {
-    /// The roll's part of the one selection (v0.6.4): a span drawn there is the score's selection, exactly as drawn, and the
-    /// tuplets the score's page read are the roll's blocks too, so both views stop on the same grid.
-    func sharePlaces(with score: ScoreController) {
-        spanPicked = { [weak score] span in score?.selectRollSpan(span) }
-        score.tupletsRead = { [weak self] spans in self?.tuplets(spans) }
     }
 }

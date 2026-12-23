@@ -1,5 +1,5 @@
 // The rhythm of two hands as one strip (brief 4.4.13; canvas B-42; kit rules, «Весь холст в виде «Лист на пюпитре»»:
-// «ритм двух рук на бумаге: правая рука чернилами, левая латунью»): what the roll shows in place of its lanes when the
+// «ритм двух рук на бумаге: правая рука чернилами, левая латунью»): what stands in the falling notes' place when the
 // musician asks for the rhythm. Two lines, the right hand over the left, with the beats between them and a bridge where
 // the hands strike together; the place's bars run in rows, as many to a row as stay readable. It is the written notes
 // shown another way, no analysis: every stroke, beat and meeting comes from music-core (`rhythm.hands`), and this only
@@ -7,9 +7,10 @@
 // when the rhythm, the width or the theme changes; the cursor is an element of its own over them, so the sound moving
 // neither measures nor draws the canvas again (docs/performance.md: the main thread only draws), and the row the sound
 // is in is kept in view. The layout (`rhythmRows`, `tickAt`, `rowOfTick`, `scrollToRow`) is pure, so it is tested
-// without a canvas. Colours and measures are the roll's palette (roll-palette.ts).
+// without a canvas. Colours and measures are the page's palette (roll-palette.ts).
 
 import { measures, palette, prepare, readPalette } from "./roll-palette.js";
+import { scrollToShow } from "../layout/in-view.js";
 import { token } from "../layout/tokens.js";
 
 /** A stretch of time in ticks. */
@@ -114,15 +115,12 @@ export function rowOfTick(layout: RhythmLayout, tick: number): number {
  */
 export function scrollToRow(layout: RhythmLayout, index: number, scrollTop: number, viewHeight: number): number | undefined {
     const row = layout.rows[index];
-    if (row === undefined || (row.top >= scrollTop && row.top + layout.rowHeight <= scrollTop + viewHeight)) {
-        return undefined;
-    }
-    return row.top;
+    return row === undefined ? undefined : scrollToShow({ top: row.top, bottom: row.top + layout.rowHeight }, scrollTop, viewHeight);
 }
 
 /**
  * The strip's view in the roll's page: a scroller with the strokes' canvas and the cursor over it, shown in place of
- * the roll while it has a rhythm.
+ * the lanes while it has a rhythm.
  */
 export class RollRhythm {
     private readonly scroller = document.createElement("div");
@@ -235,7 +233,7 @@ export class RollRhythm {
         const inRow = (tick: number): boolean => tick >= row.bars[0].onset && tick < row.bars[row.bars.length - 1].end;
 
         context.textBaseline = "middle";
-        context.fillStyle = palette.charcoal;
+        context.fillStyle = palette.ground;
         for (const y of [top, lower]) {
             context.beginPath();
             context.roundRect(left - radius, y, right - left + radius * 2, lane, radius);
@@ -277,13 +275,13 @@ export class RollRhythm {
                 context.fill();
                 if (marked) {
                     // The left hand differs by more than its colour (WCAG 1.4.1): a line along each stroke.
-                    context.fillStyle = palette.patternInk;
+                    context.fillStyle = palette.leftMark;
                     context.fillRect(box.x + radius, box.y + box.h / 2, Math.max(box.w - radius * 2, 1), 1);
                 }
             }
         };
-        strokes(data.right, top, palette.lanes[0], false);
-        strokes(data.left, lower, palette.lanes[1], true);
+        strokes(data.right, top, palette.right, false);
+        strokes(data.left, lower, palette.left, true);
 
         context.fillStyle = palette.ink;
         for (const meeting of data.together.filter(inRow)) {

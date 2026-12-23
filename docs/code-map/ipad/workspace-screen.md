@@ -15,9 +15,9 @@ screen of today is [polka-piece](polka-piece.md), the library [polka-library](po
   once shown by file name (`motiff.pieceIntro.done`; the walk turns it on with `-ml-screens-intro`). No 2.0 screen
   shows it yet.
 - `ClosedNotes.swift` (v1.18 «Сначала сам»): the one owner of closed notes (`ScoreController.closedNotes`):
-  `close(selection, hands:)` (`PlayerHands`), `setHands`, `show(part)` (notes by id, a hand, the roll), `open`, `end`;
+  `close(selection, hands:)` (`PlayerHands`), `setHands`, `show(part)` (notes by id, a hand), `open`, `end`;
   the hands as music-core's `roll` gives them (`readClosedNotes`), so one hand closed is what the right hand's play
-  plays; `changed` tells the page's `closed` and the roll's `hidden`; `sendClosedNow` after each render. Never saved,
+  plays; `changed` tells the page's `closed`; `sendClosedNow` after each render. Never saved,
   never in undo. Since 2.0 stage 3: `move` (the shelf's arrow takes the closing to the neighbouring own phrase, the
   same hands, its notes' hands from the piece's notes read once, no frame of another hand), `differs` with
   `toggleDiffers` (the bars marked «сыграл иначе» while open after a try, gone with the next try) and what the page

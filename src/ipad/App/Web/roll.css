@@ -1,21 +1,12 @@
-/* The piano roll of «Крупно» (kit «Полка», canvas B-08, B-42): the canvases fill the room Swift gives the page; the roll
-   takes the height the scroller and the keyboard leave (data-fill). Every value is a token of polka-tokens.css. */
-/* The page never scrolls or zooms itself: a finger on the roll moves the roll (#338). */
+/* The falling notes of «Крупно» (kit «Полка», canvas B-08, B-42): three canvases, one over another, fill the room Swift
+   gives the page. Every value is a token of polka-tokens.css. */
+/* The page never scrolls or zooms itself: a finger leads the lanes. */
 html, body { height: 100%; overflow: hidden; }
 body { margin: 0; background: var(--polka-color-paper); color: var(--polka-color-ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.roll { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.roll canvas { display: block; border-radius: var(--polka-radius-xs); touch-action: none; }
-.roll .roll-scroll { width: 100%; margin: var(--polka-space-xs) 0; }
-.roll .roll-keys { margin-top: var(--polka-space-xs); }
-/* The legend is Swift's, over the roll (PolkaLanes, PolkaLargeViews.swift). */
-.roll .roll-legend { display: none; }
-/* Read by touch (#338), the drawer gives the notes all its height: a finger moves through the music, so the scroller goes,
-   and the keys sounding light down the left of the notes, so the keyboard goes too. */
-.roll .roll-scroll, .roll .roll-keys { display: none; }
-/* No floating zoom here: the roll reports the bars and the octaves in view and Swift draws the zoom on each axis over the
-   notes, «− 9 тактов +» with Fit and «+ 3 октавы −» over the keyboard column (v0.5.2, #479 item 23, RollTools.swift). */
+.roll { position: absolute; inset: 0; }
+.roll canvas { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
 .roll[hidden] { display: none; }
-/* The two hands' rhythm in the roll's place (roll-rhythm.ts): its rows scroll down when the place has more than fit. */
+/* The two hands' rhythm in the lanes' place (roll-rhythm.ts): its rows scroll down when the place has more than fit. */
 .roll-rhythm { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: var(--polka-space-md); box-sizing: border-box; }
 .roll-rhythm[hidden] { display: none; }
 .roll-rhythm canvas { display: block; }

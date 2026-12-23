@@ -17,13 +17,6 @@ export interface PlayheadPlaces {
     words?: string;
 }
 
-/** The places of the playback model's view (playback-model.ts, viewOf) a view draws; the roll reads it. */
-export interface ModelPlaces {
-    black: number;
-    blue: number | null;
-    playing: boolean;
-}
-
 /** The cursor's line, its class while it is held, and its words while it is held; the same cursor playing or paused (kit 17.12). */
 export const BLACK_CLASS = "ph-black";
 export const HELD_CLASS = "held";

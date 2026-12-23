@@ -1,7 +1,8 @@
 <!doctype html>
-<!-- The piano roll (Scripts/roll/piano-roll.ts, compiled into the app as roll/) on canvas, and in its place the two
-     hands' rhythm (roll-rhythm.ts). Swift fills it through window.roll (roll.js). «Крупно» of version 2.0 shows it
-     (PolkaLanes, PolkaLargeViews.swift); its colours and measures are the kit's tokens, read by roll-palette.ts. -->
+<!-- The falling notes on the keyboard (Scripts/roll/falling-notes.ts, compiled into the app as roll/) on canvas, and in
+     their place the two hands' rhythm (roll-rhythm.ts). Swift fills it through window.roll (roll.js). «Крупно» of version
+     2.0 shows it (PolkaLanes.swift); its colours and measures are the kit's tokens (roll-palette.ts).
+     To a screen reader it is a picture: the place of the sound and what sounds are Swift's own element over it. -->
 <html>
 <head>
   <meta charset="utf-8">
@@ -11,6 +12,6 @@
   <script type="module" src="roll.js"></script>
 </head>
 <body>
-  <div class="roll" id="roll" data-fill="true"></div>
+  <div class="roll" id="lanes" aria-hidden="true"></div>
 </body>
 </html>

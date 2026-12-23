@@ -178,7 +178,7 @@ with the old interface (`Transcriber.Heard`, `PhotoReadings.Page.failed(message:
 - `Reference/ReferenceChordsScales`, `Reference/ReferenceLookup`: `SoundingChoice`, `ReferenceSounding`,
   `ReferenceController`'s part, `ReferenceRoot`, `ReferenceLookup` stay; the views go.
 - `Roll/RollController`: the roll page's port stays; `text` and `labels(_:)` (the words sent to the page) handed in.
-  `Roll/RollTools`: `RollPlace` and `RollPick` stay; `RollDrawerHeight`, `RollZoom`'s words and the views go.
+  `Roll/RollTools` and `Roll/RollPlace` went with the horizontal grid (2026-12-23, the falling notes).
 - `Selection/SelectionModel`: the selection, its history, the phrases and their edits stay; `toast` and `toastKey`,
   `phraseToast`, `phraseOffer`, `holdHint`, `menuPlace` and `FacadeAnswer.problem` go with the old screen
   (`PhrasesBaselineTests` and `SelectionModelTests` read them on the model). `Selection/PlaceSelection`: the place rule
@@ -221,7 +221,6 @@ file left `MIXED` and gave it a plan (above), and moved four `KEEP` files that s
 - `Platform/`: AccessToken, AppLanguage, BackgroundTime, BarBeat, BundleSchemeHandler, CheckPageEntry, Connection, DeviceSettings, DraftAnswers, EngineKeeper, Engraver, FingeringAnswer, FormSection, GuitarAnswer, GuitarChoice, HighlightInk, IdeasAnswer, InterfaceLanguage, KeyArc, KeyChoice, MusicCore, OnlineFailure, OpenPiece, OriginalSounds, PageTurnInput, PageViewSettings, PathAnswer, PieceAnswers, PieceChoice, PieceCore, PieceCoreCalls, PlaylistsRecord, ProbeCounts, ProjectFiles, Recolouring, RecordingFrameAnswer, ReferenceStart, RollPage, ScanReview, ScorePage, ScreenPage, StarterPieces, VersionEntry, ViewStates, WebContentWatch
 - `Playback/`: EngineReport, Expand, FocusModel, Instrument, Metronome, PlacesInTurn, PlaybackEngine, PlaybackPosition, PlaybackScore, Player, PlayheadDrag, PositionTransport, Tempo, TempoRamp
 - `Reference/`: Reference, ReferenceExplorer, ReferenceNotation, ReferenceOpening
-- `Roll/`: RollPlace
 - `Selection/`: Phrases, SelectionHistory
 - `Sources/`: KeptCopies, OtherPieceDrafts, RecordingFrameChoice, Versions (and the old recording player, gone in stage 2, above)
 - `Workspace/`: DraftVisitPieces, LibrarySync, NotesPicture, PieceIntro, RecordingWave, ScoreColouring, ScoreConcert, ScoreDraftPlaces, ScoreFocus, ScoreInput, ScoreLargerNotes, ScoreMarks, ScorePlayheads, ScorePractice, ScoreRender, ScoreScreenViews, ScoreVersions, SelectionNext
@@ -236,7 +235,7 @@ file left `MIXED` and gave it a plan (above), and moved four `KEEP` files that s
 - `Pdf/`: PdfController, PdfPagesView, PdfPaging, PieceParts, PieceSplitter
 - `Playback/`: Practice
 - `Reference/`: ReferenceChordsScales, ReferenceLookup
-- `Roll/`: RollController, RollTools
+- `Roll/`: RollController
 - `Selection/`: PlaceSelection, SelectionModel, SelectionTools
 - `Sources/`: DraftAnchors, DraftSeams, DraftSheet, DraftStructure, DraftTechniques, Originals, OriginalsController, SourceLayers, SourcesController, SourcesDrafts, SourcesFrame, SourcesHandover, SourcesModel, SourcesRecognising
 - `Workspace/`: ClosedNotes, DraftPlaceChanges, PageViewMenu, ScoreController, ScoreFingering, ScoreKey, ScoreMarkedReading, ScorePageLayout, ScorePaging, PhraseBoundaryEdit, PhraseSignsModel, ScoreSelecting, ScoreUnreadPages

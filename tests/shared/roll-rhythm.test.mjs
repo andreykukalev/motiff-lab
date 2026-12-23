@@ -92,7 +92,7 @@ test("the strip draws the right hand in ink, the left in brass and the cursor ov
     assert.equal(canvas.getAttribute("aria-label"), "ритм двух рук");
     const fills = (colour) => canvas.log.filter((line) => line === `fillStyle="${colour}"`).length;
     assert.ok(fills("#16140f") >= 2, "the right hand and the meeting in ink");
-    assert.equal(fills("#e3b65b"), 1, "the left hand's one stroke in brass");
+    assert.equal(fills("#b5832a"), 1, "the left hand's one stroke in brass");
     assert.ok(canvas.log.some((line) => line.startsWith('fillText "правая"')) && canvas.log.some((line) => line.startsWith('fillText "левая"')));
     assert.equal(fills("#d2381c"), 0, "the cursor is no part of the strokes' canvas");
     assert.equal(cursor.hidden, false, "the cursor at the start");

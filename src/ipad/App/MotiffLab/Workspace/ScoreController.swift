@@ -36,12 +36,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             sendMode()
         }
     }
-    /// The Pen turned on or off: the roll's rules follow it (#511 4.1).
-    var penChanged: (@MainActor (Bool) -> Void)?
-    /// The bar's mode or the Pen changed: the roll reads presses by the same tool (#543 2, RollInput.barTool).
-    var toolChanged: (@MainActor (InteractionMode, Bool) -> Void)?
-    /// Whether the roll is in Edit notes: then Undo is the note edits' (#521 9).
-    var rollEditing: (@MainActor () -> Bool)?
     /// A tap on a beat under the modes, from its beat line to the next: a playhead goes there.
     var placeTapped: (@MainActor (Range<Double>) -> Void)?
     /// A playhead's handle taken, dragged or let go on the page (#495 UX-08): the player runs the model (PlayheadDrag.swift).
@@ -77,8 +71,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let phraseSigns = PhraseSignsModel()
     /// The signs of the labelled places on the sheet and a sign's tap (LabelSignsModel.swift, through `LabelSignsScore`).
     let labelSigns = LabelSignsModel()
-    /// The tuplet groups the page read, as blocks the selection's grid never splits (v0.6.4, PlaceSelection.swift): the roll takes them.
-    var tupletsRead: (@MainActor ([[String: Double]]) -> Void)?
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
     var zoomedFrom: (scale: CGFloat, offset: CGPoint)?
     /// The tool the Pencil's «switch to previous» left for Select, which its next one goes back to (StylusRules.selectTurn).
@@ -335,8 +327,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             selectNotes([id], gesture: picked["gesture"] as? String, replaces: Self.replaces(picked))
         case .zoomSelection(let box):
             zoomToSelection(box)
-        case .tuplets(let groups):
-            tupletsRead?(Self.tuplets(groups))
         case let .bar(start, end):
             // A tap in a bar selects it only when nothing is selected: the selection stays until Clear selection or
             // another choice (a long press and drag, a handle, the roll's bar numbers), so a stray tap cannot lose it (#338).

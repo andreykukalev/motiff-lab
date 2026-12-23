@@ -13,11 +13,10 @@ enum StylusRules {
     /// music, has none.
     enum UndoOwner: Equatable { case ink, selection, noteEdits, nothing }
 
-    /// The history of the tool in force: the Pen's ink while the Pen is on; the roll's note edits while the roll is in Edit
-    /// notes (the two never at once, RollInput.penOff); else the bar's mode: Select's selection, nothing in Navigate.
-    static func undoOwner(penOn: Bool, mode: InteractionMode, rollEditing: Bool) -> UndoOwner {
+    /// The history of the tool in force: the Pen's ink while the Pen is on; else the mode's: Select's selection, the note
+    /// edits in Edit notes, nothing in Navigate.
+    static func undoOwner(penOn: Bool, mode: InteractionMode) -> UndoOwner {
         if penOn { return .ink }
-        if rollEditing { return .noteEdits }
         switch mode {
         case .navigate: return .nothing
         case .select: return .selection
@@ -62,7 +61,7 @@ extension ScoreController {
 
     /// The history Undo and Redo act on now (#521 9): the tool's in force; none in Navigate, nor in Expand (#521 19.3).
     var undoOwner: StylusRules.UndoOwner {
-        ExpandRules.undoOwner(focused: focusModel.focused, otherwise: StylusRules.undoOwner(penOn: penModel.penOn, mode: mode, rollEditing: rollEditing?() ?? false))
+        ExpandRules.undoOwner(focused: focusModel.focused, otherwise: StylusRules.undoOwner(penOn: penModel.penOn, mode: mode))
     }
 
     /// ⌘Z and the shelf's Undo (v1.11, the lead's decision 4): Undo of the tool in force; nothing in Navigate.
@@ -110,13 +109,5 @@ extension ScoreController {
         SelectBy.forget()
         pieceBeatLines = lines
         beatLines = lines
-    }
-}
-
-extension RollController {
-    /// A mode chosen on the roll's switch, one tool at a time (#521 10): Edit notes turns the bar's Pen off first.
-    func chooseTool(_ mode: RollMode, score: ScoreController) {
-        if RollInput.penOff(choosing: mode) { score.penModel.penOn = false }
-        choose(mode, score: score)
     }
 }

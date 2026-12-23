@@ -56,8 +56,7 @@ export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["
     engraved = pages.map((svg, index) => readPage(svg, index + 1));
     markPageShape(document.body, host, engraved, screen === true);
     state.timeline = ScoreTimeline.fromTimemap(timemap);
-    // The tuplets as blocks for the selection's grid, here and on the roll (Swift passes them on, v0.6.4).
-    post({ tuplets: keepTuplets() });
+    keepTuplets();
     tintUnheard();
     // Closed notes stay closed on pages engraved again (a turn of the iPad, «Вид страницы»), with no frame of them shown.
     drawClosed();

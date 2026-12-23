@@ -1,35 +1,30 @@
-// A page just big enough for the piano roll (Scripts/roll/piano-roll.ts) to run in Node, for the audit's guard C6
-// (docs/REFACTORING_AUDIT.md): elements that keep their attributes, styles, children and listeners; canvases whose 2D
-// context writes every call and every property set down as a line; a clock and animation frames the test advances; the
-// design kit's tokens as fixed test values. Nothing here is the product's: it only lets a test drive PianoRoll as roll.js
-// does and read what it drew and posted.
+// A page just big enough for the roll's views (Scripts/roll/falling-notes.ts, roll-rhythm.ts) to run in Node: elements that
+// keep their attributes, styles, children and listeners; canvases whose 2D context writes every call and every property
+// set down as a line; a clock and animation frames the test advances; the design kit's tokens as fixed test values.
+// Nothing here is the product's: it only lets a test drive a view as roll.js does and read what it drew and posted.
 
 /** The tokens the roll reads, by name, as fixed test values. */
 const TOKENS = {
     "polka-color-paper": "#ffffff",
     "polka-color-surface-2": "#f4f2ec",
+    "polka-color-surface-3": "#34302a",
     "polka-color-ink": "#16140f",
-    "polka-color-text-2": "#3f3b34",
     "polka-color-text-muted": "#5a554b",
-    "polka-color-control-border": "#8c8676",
     "polka-color-line": "#d9d5ca",
     "polka-color-hair": "#e6e2d9",
+    "polka-color-border-soft": "#bdb5a5",
     "polka-color-brass": "#e3b65b",
-    "polka-color-on-brass": "#16140e",
     "polka-color-edge": "#a87820",
-    "polka-color-band": "rgba(227,182,91,0.12)",
+    "polka-color-on-ledge": "#fffdf8",
     "polka-color-playhead": "#d2381c",
-    "polka-color-pencil": "#555a63",
-    "polka-color-warn": "#9a5b00",
-    "polka-color-app": "#2b3fbf",
-    "polka-color-app-bg": "#eef0fc",
+    "polka-measure-lane-left": "#b5832a",
+    "polka-measure-lane-left-key": "#8a6420",
     "polka-size-touch-min": "44px",
     "polka-radius-xs": "4px",
     "polka-space-lg": "16px",
-    "polka-motion-panel": "220ms",
-    "polka-motion-popover": "160ms",
     "polka-type-caption": "400 13.5px/1.4 sans-serif",
     "polka-type-label-sm": "600 14px/1 sans-serif",
+    "polka-type-shelf-label": "600 13px/1 sans-serif",
 };
 
 /** A value as a line shows it: numbers exactly, strings quoted, a pattern or a canvas by its kind. */
@@ -241,8 +236,7 @@ class FakeCanvas extends FakeElement {
 }
 
 /**
- * Puts a fake page on the global object and returns it: the host the roll is made in (`width` by `height`, filling its
- * panel as roll.html's does, data-fill), the device's pixel ratio, a clock (`now`), and `frame(ms)`, which moves the clock
+ * Puts a fake page on the global object and returns it: the host the roll is made in (`width` by `height`), the device's pixel ratio, a clock (`now`), and `frame(ms)`, which moves the clock
  * on, runs the timers due by then (a hold, a span kept until its answer) in the order they fall due, then the frames asked
  * for.
  */
@@ -250,8 +244,6 @@ export function fakePage({ width = 480, height = 320, ratio = 2 } = {}) {
     const listeners = new Map();
     const body = new FakeElement("body");
     const host = new FakeElement("div");
-    host.setAttribute("data-fill", "true");
-    host.dataset.fill = "true";
     host.clientWidth = width;
     host.clientHeight = height;
     body.append(host);
@@ -299,7 +291,7 @@ export function fakePage({ width = 480, height = 320, ratio = 2 } = {}) {
     const clearTimer = (id) => {
         page.timers = page.timers.filter((timer) => timer.id !== id);
     };
-    // The roll's timers run on the page's clock, the window's and the global ones alike (playback/hold-place.ts calls the global).
+    // The roll's timers run on the page's clock, the window's and the global ones alike.
     globalThis.window = { devicePixelRatio: ratio, setTimeout: setTimer, clearTimeout: clearTimer };
     globalThis.setTimeout = setTimer;
     globalThis.clearTimeout = clearTimer;
@@ -318,14 +310,4 @@ export function fakePage({ width = 480, height = 320, ratio = 2 } = {}) {
     globalThis.Element = FakeElement;
     performance.now = () => page.now;
     return page;
-}
-
-/** A pointer event at a point on the roll, as the browser gives the roll's canvas one. */
-export function pointer(pointerId, pointerType, clientX, clientY, more = {}) {
-    return { pointerId, pointerType, clientX, clientY, shiftKey: false, ctrlKey: false, metaKey: false, preventDefault() {}, ...more };
-}
-
-/** The canvases the roll made in its host, by class: the notes ("roll-notes"), the keys ("roll-keys"), the whole piece ("roll-overview"). */
-export function canvases(host) {
-    return Object.fromEntries(host.children.filter((child) => child instanceof FakeCanvas).map((canvas) => [canvas.className, canvas]));
 }

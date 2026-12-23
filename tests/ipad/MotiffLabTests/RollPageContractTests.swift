@@ -3,7 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// The roll page's contract (decision record 0031, step 12; the v0.7 blueprint's B7): `RollPage` calls exactly the
-/// functions listed in tests/contracts/roll-page.json, each with the example's argument, reads the example answers, and
+/// functions listed in tests/contracts/roll-page.json, each with the example's argument, and
 /// `RollEvent` decodes every example message: the file tests/shared/roll-page-contract.test.mjs checks roll.js against.
 /// The file is read where it lies in the repository (`#filePath`).
 @MainActor
@@ -46,42 +46,21 @@ final class RollPageContractTests: XCTestCase {
     }
 
     /// Each typed method once, with the example's values: the calls are exactly the contract's functions, each with exactly
-    /// the example's argument, and the example answers read as the app reads them.
+    /// the example's argument.
     func testThePortCallsExactlyTheListedFunctionsWithTheirArguments() async throws {
-        let contract = try Self.contract()
-        let arguments = try XCTUnwrap(contract["arguments"] as? [String: Any])
-        let answers = try XCTUnwrap(contract["answers"] as? [String: Any])
+        let arguments = try XCTUnwrap(Self.contract()["arguments"] as? [String: Any])
         let record = record
         let page = RollPage { script, given in
             let name = String(script.dropFirst("return roll.".count).prefix { $0 != "(" })
             record.calls.append((name, script, given["argument"]))
-            return answers[name]
+            return nil
         }
-        let load = try XCTUnwrap(arguments["load"] as? [String: Any])
-        let roll = try JSONDecoder().decode(RollAnswer.self, from: JSONSerialization.data(withJSONObject: try XCTUnwrap(load["roll"])))
-        let shown = try await page.load(
-            roll: roll, labels: try XCTUnwrap(load["labels"] as? [String: String]), noteNames: true,
-            dark: false, colourBy: "hand", keep: false, frame: ["zoom": 1.5, "rowScale": 1, "scroll": 960, "pitchTop": 84]
-        )
-        XCTAssertEqual(shown, RollShown(["colourBy": "hand", "modes": ["hand", "track"]] as [String: Any]))
-        XCTAssertTrue(shown.canChangeColour, "two colourings tell the notes apart")
-        let next = await page.nextColour()
-        let chosen = await page.colour("track")
-        XCTAssertEqual([next, chosen], ["track", "track"])
+        try await page.load(Self.roll, dark: false)
         await page.theme(dark: true)
-        await page.position(960, playing: true, label: "2.1", looping: false)
-        await page.selection(RollShownSelection(selected: .init(start: 0, end: 1440, ids: ["n_0001", "n_0002"], picked: ["n_0002"]), loop: 0..<1440))
-        await page.noteNames(false)
-        await page.highlight([RollLitPlace(onset: 0, end: 720, noteIds: ["n_0001"])])
-        await page.edit(RollEditorShown(on: true, tool: "move", picked: "n_0001"))
-        await page.lanes(true)
-        await page.input(RollPlaceInput(stylus: true).added(to: RollInput(stylus: true, mode: .navigate, tool: .select).page))
-        await page.shape(RollPickShape.lasso.rawValue)
-        await page.zoom(RollController.ZoomAxis.time.rawValue, 1)
-        let frame = await page.frame()
-        XCTAssertEqual(frame, ["zoom": 1.5, "rowScale": 1, "scroll": 960, "pitchTop": 84])
+        await page.position(RollPosition(tick: 960, playing: true, at: 125))
         await page.passage(720..<2160)
-        await page.tuplets([["start": 0, "end": 480]])
+        await page.names([.init(noteId: "n_0001", name: "E5", hand: "right", reasons: [])])
+        await page.zoom(.timeOut)
         let hands = RhythmHandsAnswer(
             bars: [.init(number: 1, onset: 0, end: 720)], beats: [0, 240, 480], right: [RhythmSpan(onset: 0, end: 240)],
             left: [RhythmSpan(onset: 0, end: 720)], together: [0], inferred: false
@@ -90,10 +69,21 @@ final class RollPageContractTests: XCTestCase {
 
         XCTAssertEqual(record.calls.map(\.name).sorted(), RollCommand.allCases.map(\.rawValue).sorted(), "each function once")
         for call in record.calls {
-            XCTAssertEqual(call.script, call.argument == nil ? "return roll.\(call.name)()" : "return roll.\(call.name)(argument)")
+            XCTAssertEqual(call.script, "return roll.\(call.name)(argument)")
             XCTAssertEqual(Self.json(call.argument), Self.json(arguments[call.name]), "the argument of \(call.name)")
         }
         XCTAssertEqual(reported, [])
+    }
+
+    /// The contract's two notes, with the names music-core writes of every key (the middle C's is the keyboard's).
+    private static var roll: RollAnswer {
+        let keys = (0..<128).map { $0 == 60 ? "C4" : "" }
+        let names = RollAnswer.Names(notes: ["E5", "D♯5"], keyTicks: [0], rows: [keys], short: ["E", "D♯"], shortRows: [keys], octaves: [], voices: [])
+        return RollAnswer(ids: ["n_0001", "n_0002"], notes: [0, 240, 76, 0, 0, 0, 1, 240, 240, 75, 0, 0, 0, 1], bars: [0, 720, 0, 1], end: 720, names: names)
+    }
+
+    func testTheStepsOfTheScaleAreThePages() throws {
+        XCTAssertEqual(RollZoomStep.allCases.map(\.rawValue), try XCTUnwrap(Self.contract()["zoomSteps"] as? [String]))
     }
 
     func testEveryExampleMessageDecodesIntoItsKind() throws {
@@ -110,51 +100,34 @@ final class RollPageContractTests: XCTestCase {
     func testTheExampleMessagesCarryWhatTheAppReads() throws {
         let messages = try XCTUnwrap(Self.contract()["messages"] as? [[String: Any]])
         let events = messages.flatMap(RollEvent.events(in:))
-        guard case let .range(range)? = events.first(where: { Self.kind($0) == .range }) else { return XCTFail("a range") }
-        XCTAssertEqual(RollPick(range, byBeats: true), .beats(5760..<6720))
-        XCTAssertEqual(range.gesture, "g-1")
+        guard case let .zoom(zoom)? = events.first(where: { Self.kind($0) == .zoom }) else { return XCTFail("a scale") }
+        XCTAssertEqual(zoom.bars, 2.5)
+        XCTAssertEqual(RollZoomStep.allCases.filter { !zoom.can($0) }, [.timeOut, .higher])
         guard case let .drag(fields)? = events.first(where: { Self.kind($0) == .drag }) else { return XCTFail("a drag") }
-        XCTAssertEqual(PlayheadGesture(message: fields), .move(2400), "the playhead's drag is Playback's to read")
-        guard case let .moved(edits)? = events.first(where: { Self.kind($0) == .moved }) else { return XCTFail("notes moved") }
-        XCTAssertEqual(edits, [.change(id: "n_0001", onset: 600, pitch: 73, length: 480)])
-        guard case let .seek(tick, play)? = events.first(where: { Self.kind($0) == .seek }) else { return XCTFail("a seek") }
+        XCTAssertEqual(PlayheadGesture(message: fields), .move(2400), "the lanes led are Playback's to read")
+        guard case let .seek(tick)? = events.first(where: { Self.kind($0) == .seek }) else { return XCTFail("a seek") }
         XCTAssertEqual(tick, 1920)
-        XCTAssertTrue(play)
+        guard case let .key(pitch, down)? = events.first(where: { Self.kind($0) == .key }) else { return XCTFail("a key") }
+        XCTAssertEqual(pitch, 60)
+        XCTAssertTrue(down)
     }
 
-    /// What the page sends and the app leaves out stays quiet (as before the port); what it never sends is reported.
-    func testOnlyWhatThePageNeverSendsIsReported() {
-        XCTAssertTrue(RollEvent.events(in: ["notes": ["ids": [String]()]]).isEmpty, "no notes, no pick")
-        XCTAssertTrue(RollEvent.events(in: ["span": ["start": 600, "end": 600]]).isEmpty, "never an empty stretch")
-        XCTAssertTrue(RollEvent.events(in: ["moved": ["notes": [[String: Any]]()]]).isEmpty, "nothing moved")
-        XCTAssertTrue(RollEvent.events(in: ["drag": ["phase": "spin"]]).count == 1, "the phase is Playback's to read")
+    func testWhatThePageNeverSendsIsReported() {
+        XCTAssertEqual(RollEvent.events(in: ["drag": ["phase": "spin"]]).count, 1, "the phase is Playback's to read")
         XCTAssertEqual(reported, [])
         XCTAssertTrue(RollEvent.events(in: ["seek": 1920]).isEmpty)
+        XCTAssertTrue(RollEvent.events(in: ["key": ["pitch": 60]]).isEmpty)
         XCTAssertTrue(RollEvent.events(in: ["somethingNew": true]).isEmpty)
-        XCTAssertEqual(reported.count, 2, "\(reported)")
-        guard case .cleared(let gesture)? = RollEvent.events(in: ["clear": NSNull()]).first else { return XCTFail("a clear") }
-        XCTAssertNil(gesture, "a clear without its gesture still clears")
-        let shown = RollShown(nil)
-        XCTAssertEqual([shown.colourBy], ["hand"], "the colouring by hand when load answers nothing")
-        XCTAssertFalse(shown.canChangeColour)
         XCTAssertEqual(reported.count, 3, "\(reported)")
     }
 
     private static func kind(_ event: RollEvent) -> RollEvent.Kind {
         switch event {
-        case .range: .range
         case .zoom: .zoom
-        case .cleared: .clear
-        case .gestureCancelled: .gestureCancelled
-        case .holdHint: .holdHint
         case .space: .space
         case .seek: .seek
         case .drag: .drag
-        case .edit: .edit
-        case .span: .span
-        case .notes: .notes
-        case .moveBegan: .moveBegan
-        case .moved: .moved
+        case .key: .key
         }
     }
 }
