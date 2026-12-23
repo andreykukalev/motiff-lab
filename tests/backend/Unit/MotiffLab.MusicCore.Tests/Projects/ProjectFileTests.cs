@@ -153,6 +153,16 @@ public class ProjectFileTests
         Assert.Equal(0, Project.Create("p", "a.mid", [1], s_created).Summary.MotifCount);
     }
 
+    [Fact]
+    public void A_variation_by_an_operation_of_a_later_version_says_so_in_russian_never_that_the_file_is_damaged()
+    {
+        VariationChain chain = OpenedProject.Open(Worked()).Variations[0].Chain;
+
+        var exception = Assert.Throws<ProjectFileException>(() => OpenedProject.Propose(chain, Step(RhythmReshapeKind.HalfTime) with { Operation = "V99" }));
+
+        Assert.StartsWith("В этой пьесе есть вариация, сделанная приёмом, которого нет в этой версии Motiff Lab.", exception.Text(Words.Russian), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("not json", "not valid JSON")]
     [InlineData("{\"format\":\"something-else\"}", "not a Motiff Lab project file")]

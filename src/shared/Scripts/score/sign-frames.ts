@@ -90,19 +90,20 @@ export function showsSign(look: SignLook, drawn: SignDrawn): boolean {
 }
 
 /**
- * Whether what is drawn over whole bars (an ending's bracket, `sign`) is over `bar`: over the bar's end, a little before its
- * line, where the bracket's own end may stop short; a line's first bar starts with its clef, which no bracket is over.
+ * Whether what is drawn over whole bars (an ending's bracket, `sign`) is over `bar`: over any of it but its edges, where a
+ * neighbour's bracket may reach. Never by one point of the bar: a line's first bar starts with its clef, and a bracket stops
+ * before a repeat's dots, which in a short bar are a good part of it.
  */
 export function isOver(sign: Across, bar: Across): boolean {
-    const nearEnd = bar.right - (bar.right - bar.left) * NEAR_END;
-    return sign.left < nearEnd && nearEnd < sign.right;
+    const edge = (bar.right - bar.left) * BAR_EDGE;
+    return sign.left < bar.right - edge && bar.left + edge < sign.right;
 }
 
 /** From where to where something is drawn across. */
 type Across = { left: number; right: number };
 
-/** How far before a bar's end it is looked at, as a part of the bar. */
-const NEAR_END = 0.15;
+/** How much of a bar at each end is its edge, as a part of the bar. */
+const BAR_EDGE = 0.15;
 
 /** The way a hairpin drawn as two lines from one corner opens: its corner is the middle point; null for another shape. */
 function hairpinOpens(points: readonly number[]): "right" | "left" | null {

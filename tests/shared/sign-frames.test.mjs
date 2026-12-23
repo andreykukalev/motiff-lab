@@ -82,7 +82,9 @@ test("an ending is framed from any bar under its bracket, never from its neighbo
     assert.equal(isOver(bracket, { left: 0, right: 300 }), true, "a line's first bar, its clef before the bracket");
     assert.equal(isOver(bracket, { left: 300, right: 400 }), true, "in the middle");
     assert.equal(isOver(bracket, { left: 400, right: 497 }), true, "the last, the bracket's end a little short of the line");
+    assert.equal(isOver({ left: 0, right: 83 }, { left: 0, right: 100 }), true, "a short bar, the bracket stopped before the repeat's dots");
     assert.equal(isOver(bracket, { left: 497, right: 600 }), false, "the bar after");
+    assert.equal(isOver(bracket, { left: 488, right: 600 }), false, "the bar after, its box a little over the line");
     assert.equal(isOver({ left: 300, right: 490 }, { left: 0, right: 300 }), false, "the bar before");
 });
 
