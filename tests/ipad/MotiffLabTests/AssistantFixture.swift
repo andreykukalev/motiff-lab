@@ -45,6 +45,13 @@ struct AssistantFixture {
     }
 }
 
+extension AssistantStore {
+    /// Keeps these conversations of the piece beside its others, each in the place of the one it was.
+    func keep(_ chats: [AssistantChat], of piece: String) {
+        change(piece) { kept in kept = kept.filter { old in !chats.contains { $0.id == old.id } } + chats }
+    }
+}
+
 /// A pretend API for the relay: answers by the request path's last part ("status", "turn"); no answer is a lost connection.
 final class AssistantStub: URLProtocol {
     /// Set at the start of each test, which forgets what was asked before.

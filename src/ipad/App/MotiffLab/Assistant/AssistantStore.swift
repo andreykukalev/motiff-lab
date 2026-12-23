@@ -1,52 +1,72 @@
 import Foundation
 
 /// The full assistant's conversations, kept on this iPad by piece (brief 4.14.5; `ConversationFiles`), the newest first.
-/// All of them stay until the musician deletes them or their piece (Andrei, 2026-12-22: «Молча ничего не пропадает»).
+/// All of them stay until the musician deletes them or their piece (Andrei, 2026-12-22: «Молча ничего не пропадает»): a
+/// file that cannot be read is never written over, as with the library's own files (`LibraryFile`).
 struct AssistantStore: Sendable {
-    /// Read and written one after another, off the main thread, so a piece opened again reads what it wrote as it closed.
-    private static let line = DispatchQueue(label: "motiff.conversations", qos: .userInitiated)
-
     let files: ConversationFiles
 
     static var standard: AssistantStore { AssistantStore(files: .standard) }
 
-    /// The piece's conversations, newest first; none when there are none or the file cannot be read.
-    func chats(of piece: String) -> [AssistantChat] {
-        (try? kept(of: piece)) ?? []
+    /// What is here: no file, its conversations, a file that is there but cannot be read now (the iPad is locked), or one
+    /// whose contents are no conversations (damaged, or a later build's).
+    enum Here: Equatable {
+        case absent
+        case chats([AssistantChat])
+        case unreadable
+        case damaged
     }
 
-    /// The same, off the main thread, after what is still being written.
+    /// What is kept of the piece, after every write asked for before.
+    func here(of piece: String) -> Here {
+        ConversationFiles.queue.sync { kept(of: piece) }
+    }
+
+    /// The piece's conversations, newest first; none when there are none or the file cannot be read (`here` tells which).
+    func chats(of piece: String) -> [AssistantChat] {
+        here(of: piece).list
+    }
+
+    /// The same, off the main thread.
     func read(_ piece: String) async -> [AssistantChat] {
         await withCheckedContinuation { answer in
-            Self.line.async { answer.resume(returning: chats(of: piece)) }
+            ConversationFiles.queue.async { answer.resume(returning: kept(of: piece).list) }
         }
     }
 
-    /// Changes the piece's conversations as they are kept, off the main thread, in the order asked. A file that is there
-    /// and cannot be read (the iPad locked meanwhile) is left as it is: written over, its conversations would be lost.
+    /// Changes the piece's conversations as they are kept by then, off the main thread, in the order asked for; empty ones
+    /// are not kept. A damaged file is set aside first; over one that cannot be read now nothing is written.
     func change(_ piece: String, _ edit: @escaping @Sendable (inout [AssistantChat]) -> Void) {
-        Self.line.async {
-            guard var chats = try? kept(of: piece) else { return }
-            edit(&chats)
-            keep(chats, of: piece)
-        }
-    }
-
-    /// Keeps the piece's conversations, newest first; empty ones are not kept.
-    func keep(_ chats: [AssistantChat], of piece: String) {
-        let kept = Self.ordered(chats.filter { !$0.exchanges.isEmpty })
-        try? FileManager.default.createDirectory(at: files.folder, withIntermediateDirectories: true)
-        guard let data = try? JSONEncoder().encode(kept) else { return }
-        try? data.write(to: files.file(of: piece), options: [.atomic, .completeFileProtection])
+        ConversationFiles.queue.async { write(piece, edit) }
     }
 
     static func ordered(_ chats: [AssistantChat]) -> [AssistantChat] {
         chats.sorted { $0.updated > $1.updated }
     }
 
-    private func kept(of piece: String) throws -> [AssistantChat] {
+    private func kept(of piece: String) -> Here {
         let file = files.file(of: piece)
-        guard FileManager.default.fileExists(atPath: file.path) else { return [] }
-        return Self.ordered(try JSONDecoder().decode([AssistantChat].self, from: Data(contentsOf: file)))
+        guard FileManager.default.fileExists(atPath: file.path) else { return .absent }
+        guard let data = try? Data(contentsOf: file) else { return .unreadable }
+        guard let chats = try? JSONDecoder().decode([AssistantChat].self, from: data) else { return .damaged }
+        return .chats(Self.ordered(chats))
+    }
+
+    private func write(_ piece: String, _ edit: (inout [AssistantChat]) -> Void) {
+        let file = files.file(of: piece)
+        let here = kept(of: piece)
+        if here == .unreadable { return }
+        if here == .damaged, (try? FileManager.default.moveItem(at: file, to: files.newAside(of: piece))) == nil { return }
+        var chats = here.list
+        edit(&chats)
+        guard let data = try? JSONEncoder().encode(Self.ordered(chats.filter { !$0.exchanges.isEmpty })) else { return }
+        try? FileManager.default.createDirectory(at: files.folder, withIntermediateDirectories: true)
+        try? data.write(to: file, options: [.atomic, .completeFileProtection])
+    }
+}
+
+private extension AssistantStore.Here {
+    var list: [AssistantChat] {
+        if case .chats(let chats) = self { chats } else { [] }
     }
 }

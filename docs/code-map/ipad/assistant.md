@@ -29,7 +29,8 @@ assistant until its panel (step A4).
   `AssistantChat.swift`: `JSONValue`, the turn's format 2 (`request`: the consent, the context, the history with the
   tool calls of this question only, and `leftOut`, the oldest questions left out beyond `maxEntries` or `maxBytes`),
   cited facts, a fallback's `reason` and its words. `AssistantRelay.swift`: `/assistant/status`, `/assistant/turn`.
-- `AssistantStore.swift`: the conversations by piece, all of them, in `ConversationFiles` ([platform](platform.md)).
+- `AssistantStore.swift`: the conversations by piece, all of them, in `ConversationFiles` ([platform](platform.md)); each kept
+  beside the others off the main thread, in order; a damaged file set aside, never written over (E-assistant-7).
 - `AssistantStates.swift`: `AssistantScope` (the core's AskScope), `AssistantPhase` (no streaming), `AssistantStanding`,
   `AssistantRecovery`.
 - `AssistantPractice.swift`: `AssistantPracticeOffer`, a `practice.suggest` result (to go with A5).

@@ -120,7 +120,7 @@ final class AssistantDeskTests: XCTestCase {
         }
     }
 
-    /// E-assistant-7: with nothing asked yet, no gate stands in the panel; no network and a used-up day are said at once.
+    /// E-assistant-8: with nothing asked yet, no gate stands in the panel; no network and a used-up day are said at once.
     func testThePanelOpensOnItsFieldWhateverTheGates() async {
         let fixture = await make(consent: false)
         let desk = fixture.desk
@@ -216,7 +216,7 @@ final class AssistantDeskTests: XCTestCase {
         XCTAssertEqual(desk.question.text, "And then?")
     }
 
-    /// E-assistant-8: a piece closed while an answer is on its way keeps the question, and the answer takes its place.
+    /// E-assistant-9: a piece closed while an answer is on its way keeps the question, and the answer takes its place.
     func testAPieceClosedMeanwhileKeepsTheQuestionAndThenItsAnswer() async throws {
         let fixture = await make()
         let desk = fixture.desk

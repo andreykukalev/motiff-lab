@@ -228,7 +228,7 @@ internal sealed partial class OpenPiece
     /// this moment: a question's context is built from it anew each time. The musician's phrases go with the project, as
     /// theirs; nothing is read over them (decision record 0043, section 5).
     /// </summary>
-    internal AssistantPiece Assistant => new(Piece, Notes, Project.Check ?? [], Words) { Project = Project };
+    internal AssistantPiece Assistant => Corrections.ToAssistant(State);
 
     public void Summary(Utf8JsonWriter json)
     {

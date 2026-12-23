@@ -43,7 +43,7 @@ internal static partial class NearestFacts
     {
         Fact[] facts = [.. Facts(context)];
         string asked = question ?? "";
-        List<(int From, int To)> named = [.. QuestionPlaces.NamedBars(asked), .. NamedSections(asked, facts)];
+        List<(int From, int To)> named = [.. NumberedPlaces.Bars(asked), .. NamedSections(asked, facts)];
         bool narrowest = named.Count > 0;
         if (!narrowest && ContextFacts.Place(context) is { } selection)
         {

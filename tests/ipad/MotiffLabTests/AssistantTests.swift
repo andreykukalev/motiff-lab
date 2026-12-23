@@ -233,4 +233,59 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(store.chats(of: "p1"), [])
         XCTAssertEqual(store.chats(of: "p2").count, 1, "another piece's stay")
     }
+
+    private func asked(_ id: String, _ questions: String...) -> AssistantChat {
+        var one = chat()
+        one.id = id
+        one.exchanges = questions.map { AssistantExchange(id: $0, question: $0, scope: "Bar 3") }
+        return one
+    }
+
+    /// Each write is made over what is on the iPad, one after another, so no conversation is lost to another's.
+    func testAConversationKeptLeavesTheOthersAndTheLastOneWrittenStays() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AssistantStore(files: ConversationFiles(folder: folder))
+        store.keep([asked("c1", "Old?")], of: "p1")
+        store.keep([asked("c2", "First?")], of: "p1")
+        store.keep([asked("c2", "First?", "Second?")], of: "p1")
+        let kept = store.chats(of: "p1")
+        XCTAssertEqual(Set(kept.map(\.id)), ["c1", "c2"])
+        XCTAssertEqual(kept.first { $0.id == "c2" }?.exchanges.count, 2)
+        store.keep([asked("c1")], of: "p1")
+        XCTAssertEqual(store.chats(of: "p1").map(\.id), ["c2"], "one left with no question goes")
+    }
+
+    func testADamagedFileIsSetAsideNeverWrittenOverAndGoesWithItsPiece() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let store = AssistantStore(files: ConversationFiles(folder: folder))
+        let damaged = Data("[{\"id\": \"c0\"".utf8)
+        try damaged.write(to: store.files.file(of: "p1"))
+        XCTAssertEqual(store.here(of: "p1"), .damaged)
+        XCTAssertEqual(store.here(of: "p2"), .absent)
+
+        store.keep([asked("c1", "Why?")], of: "p1")
+
+        XCTAssertEqual(store.chats(of: "p1").map(\.id), ["c1"])
+        let aside = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter { $0.lastPathComponent != "p1.json" }
+        XCTAssertEqual(aside.count, 1)
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(aside.first)), damaged)
+        store.files.removeAll(of: "p1")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [])
+    }
+
+    func testNothingIsWrittenOverAFileThatCannotBeReadNow() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AssistantStore(files: ConversationFiles(folder: folder))
+        // A folder in the file's place is there and gives no data, as the file does while the iPad is locked.
+        try FileManager.default.createDirectory(at: store.files.file(of: "p1"), withIntermediateDirectories: true)
+
+        store.keep([asked("c1", "Why?")], of: "p1")
+
+        XCTAssertEqual(store.here(of: "p1"), .unreadable)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["p1.json"])
+    }
 }

@@ -79,7 +79,7 @@ final class AssistantConversations: ObservableObject {
 
     /// The answer to a question whose piece had closed: it takes the place of the question kept with no answer, and goes
     /// when that question is no longer there (taken back to the field meanwhile, or its conversation deleted).
-    func arrived(_ exchange: AssistantExchange, in chat: AssistantChat, answer: String) { // E-assistant-8
+    func arrived(_ exchange: AssistantExchange, in chat: AssistantChat, answer: String) { // E-assistant-9
         let now = Date()
         change { chats in
             guard var joined = chats.first(where: { $0.id == chat.id }), joined.exchanges.contains(where: { $0.id == exchange.id }) else { return }

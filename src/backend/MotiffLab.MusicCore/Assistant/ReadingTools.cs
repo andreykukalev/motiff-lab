@@ -29,7 +29,7 @@ internal static class ReadingTools
             ToolKind.Read,
             "The facts digest of a range: meter and key, the strongest facts music-core found with their certainty and places (note addresses), the chords, the Check flags and each hand's range. Cite only the ids it lists.",
             range,
-            static (piece, parameters) => Ranged(piece, parameters, notes: false, (from, to) => ToolResult.Read(json => FactsDigest.OfRange(piece, from, to, HandOf(parameters)).Write(json))));
+            static (piece, parameters) => Ranged(piece, parameters, notes: true, (from, to) => ToolResult.Read(json => FactsDigest.OfRange(piece, from, to, HandOf(parameters)).Write(json))));
         yield return new AssistantTool(
             "notes.list",
             ToolKind.Read,
