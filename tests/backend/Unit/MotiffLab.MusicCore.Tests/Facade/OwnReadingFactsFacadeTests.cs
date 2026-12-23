@@ -191,6 +191,27 @@ public class OwnReadingFactsFacadeTests
     }
 
     [Fact]
+    public void A_move_names_only_what_the_bars_it_goes_through_stand_on()
+    {
+        // The app is not sure of 13., so the move of 12–16 is the Am of 12., before their key and chord.
+        Edit($$"""{"key": {"from": {{Bars(15, 15).Onset}}, "fifths": 3, "mode": "major"} }""", Set("D", "minor", 16));
+
+        JsonElement chords = Fact(Understood(12, 16), "tryFirst.chords");
+        Assert.Equal("Один аккорд: Am · T.", chords.GetProperty("text").GetString());
+        Assert.Empty(Supports(chords));
+        Assert.All(["tryFirst.chords", "harmony.returns"], id => Assert.Empty(Supports(Fact(Understood(9, 15), id))));
+        Assert.Equal(["ваш аккорд, 16.", "ваша тональность"], Supports(Fact(Understood(16, 18), "tryFirst.chords")));
+    }
+
+    [Fact]
+    public void A_chord_is_written_on_the_musicians_letter_in_what_a_hand_plays_too()
+    {
+        Edit("""{"chord": {"places": [""" + Place(3, 3) + """], "step": 1, "alter": 1, "type": "major"}, "now": "2026-12-23T09:00:00Z"}""");
+
+        Assert.Contains("D♯", Fact(Understood(2, 4), "character.figures").GetProperty("text").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Every_fact_read_from_a_chord_of_the_musicians_names_it()
     {
         Edit(Set("F", "major", 3));
@@ -236,6 +257,23 @@ public class OwnReadingFactsFacadeTests
         });
         // What is measured on the notes themselves still is.
         Assert.True(Fact(theirs, "melody.range").TryGetProperty("doubt", out _));
+    }
+
+    [Fact]
+    public void Steps_counted_in_a_key_read_from_notes_still_to_check_keep_the_doubt_under_the_musicians_chord()
+    {
+        MusicCoreFacade heard = NoteDoubtFacadeTests.Heard("ru");
+        int bar = Call(heard, "check").GetProperty("flags")[0].GetProperty("bar").GetInt32();
+        JsonElement span = Call(heard, "select", $$"""{"bars": {"first": {{bar}}, "last": {{bar}} } }""").GetProperty("selection");
+        Call(heard, "ownReading.edit", $$"""{"chord": {"places": [{"onset": {{span.GetProperty("onset")}}, "end": {{span.GetProperty("end")}} }], "step": 5, "alter": 0, "type": "minor"}, "now": "2026-12-23T09:00:00Z"}""");
+
+        JsonElement understood = Call(heard, "understand");
+        Assert.All(["harmony.motion", "tryFirst.chords"], id => Assert.True(Fact(understood, id).TryGetProperty("doubt", out _), id));
+        Assert.False(Fact(understood, "harmony.chords").TryGetProperty("doubt", out _));
+
+        Call(heard, "ownReading.edit", """{"key": {"fifths": 0, "mode": "minor"}}""");
+        understood = Call(heard, "understand");
+        Assert.All(["harmony.motion", "tryFirst.chords"], id => Assert.False(Fact(understood, id).TryGetProperty("doubt", out _), id));
     }
 
     [Fact]

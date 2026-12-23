@@ -246,7 +246,7 @@ internal sealed class SelectionSession
         OwnReading own = piece.Project.OwnReading;
         KeySignature? key = own.SignatureAt(selection.Span.Onset, imported.Keys);
         MotifAnalysis read = MotifAnalyzer.Analyze(notes, imported.Meter, selection, key, imported.MusicXml?.AccentMarks, phrases, piece.Words);
-        HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(notes, imported.Meter, selection, read.Key?.Key, piece.Words, own), selection);
+        HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(notes, imported.Meter, selection, read.Key?.Key, piece.Words, own, read.Key is { FromNotes: true }), selection);
         MotifAnalysis motif = doubt.On(read, selection);
         OwnSupports supports = piece.Supports();
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(notes, imported.Meter, selection, phrases, piece.Words), selection);

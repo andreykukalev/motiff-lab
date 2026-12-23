@@ -58,10 +58,11 @@ internal static class HarmonyReturns
         string basis = w.T(
             "The selection's chords bar by bar as the piece map reads them: in each bar the chord held longest, by its triad; an unclear chord breaks the move. The same succession is looked for in the whole piece by step and function in the key of each place, so it is found in another key too.",
             "Аккорды выделения по тактам, как их читает карта пьесы: в каждом такте аккорд, звучащий дольше всех, по трезвучию; неуверенный аккорд прерывает ход. Тот же ход ищется во всей пьесе по ступеням и функциям в тональности каждого места, поэтому находится и в другой тональности.");
-        return new MotifFact(FactId, FactLens.Harmony, FactCertainty.Inferred, text, basis)
+        var fact = new MotifFact(FactId, FactLens.Harmony, FactCertainty.Inferred, text, basis)
         {
             Places = [.. found.Take(MostPlaces).Select(links => Place(map, notes, links, moves[0].Source.Key, span => own.NameOf(span) ?? reading?.NameOf(span), w))],
         };
+        return OwnInMove.On(fact, map, [.. found.Take(MostPlaces).Append([.. moves]).Select(static links => (links[0].FirstBar, links[^1].LastBar))]);
     }
 
     /// <summary>

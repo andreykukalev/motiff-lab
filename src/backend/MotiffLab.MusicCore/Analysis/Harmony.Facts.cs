@@ -54,7 +54,7 @@ internal static partial class HarmonyAnalyzer
     };
 
     /// <summary>The facts, in this order: the motion when the key is known, the chords, the bass when there is one, the rhythm, the voicing where a note sounds, and the shared notes when the chord changes.</summary>
-    private static List<MotifFact> Facts(Measures measures, MeterMap meter, MusicalKey? key, Words w)
+    private static List<MotifFact> Facts(Measures measures, MeterMap meter, MusicalKey? key, Words w, bool keyFromNotes)
     {
         MusicalKey spelling = key ?? MusicalKey.CMajor;
         var facts = new List<MotifFact>();
@@ -80,9 +80,10 @@ internal static partial class HarmonyAnalyzer
             facts.Add(SharedFact(measures.Changes, meter, spelling, w));
         }
 
-        // The bass and the voicing are measured on the notes; the rest take the musician's word under their chords.
+        // The bass and the voicing are measured on the notes, and so are the motion's steps in a key read from them; the
+        // rest take the musician's word under their chords.
         string[] named = [.. measures.Chords.Where(static chord => chord.Own is not null).SelectMany(static chord => chord.NoteIds)];
-        return named.Length == 0 ? facts : [.. facts.Select(fact => fact.Id is "harmony.bass" or "harmony.voicing" ? fact : fact with { Named = named })];
+        return named.Length == 0 ? facts : [.. facts.Select(fact => fact.Id is "harmony.bass" or "harmony.voicing" || (keyFromNotes && fact.Id == "harmony.motion") ? fact : fact with { Named = named })];
     }
 
     /// <summary>

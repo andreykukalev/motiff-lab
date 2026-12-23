@@ -9,14 +9,11 @@ namespace MotiffLab.MusicCore.Analysis;
 /// </summary>
 internal sealed class OwnSupports(OwnReading own, int? tempo, MeterMap meter, Words words)
 {
-    /// <summary>The facts read from every chord of their place; the bass line is the notes', and what a hand plays says itself which chords it names (<see cref="MotifFact.OwnChords"/>).</summary>
-    private static readonly HashSet<string> s_onChords = new(StringComparer.Ordinal) { "harmony.chords", "harmony.motion", "harmony.rhythm", "harmony.voicing", "harmony.shared", HarmonyReturns.FactId, TryFirstHints.ChordsId };
+    /// <summary>The facts read from every chord of their place; the bass line is the notes', and what a hand plays or a move of the lane says itself which chords it names (<see cref="MotifFact.OwnChords"/>).</summary>
+    private static readonly HashSet<string> s_onChords = new(StringComparer.Ordinal) { "harmony.chords", "harmony.motion", "harmony.rhythm", "harmony.voicing", "harmony.shared" };
 
     /// <summary>The facts that name the key of the place's start or count steps from it.</summary>
     private static readonly HashSet<string> s_onKey = new(StringComparer.Ordinal) { "key", "melody.degrees", "harmony.motion", TryFirstHints.KeyId };
-
-    /// <summary>The facts read from the piece's harmony lane, each bar's chord in the key at the bar's start.</summary>
-    private static readonly HashSet<string> s_onLane = new(StringComparer.Ordinal) { HarmonyReturns.FactId, TryFirstHints.ChordsId };
 
     private readonly BarText _shown = BarText.OnScreen(words, meter);
     private readonly BarText _spoken = BarText.Spoken(words);
@@ -33,7 +30,7 @@ internal sealed class OwnSupports(OwnReading own, int? tempo, MeterMap meter, Wo
         supports.AddRange(own.Chords
             .Where(chord => s_onChords.Contains(fact.Id) ? places.Any(chord.Span.Overlaps) : fact.OwnChords.Any(named => named.Span.Overlaps(chord.Span)))
             .Select(chord => Of(chord.Span)));
-        if (ReadsKey(fact, place, places))
+        if (ReadsKey(fact, place))
         {
             supports.Add(Key);
         }
@@ -46,11 +43,10 @@ internal sealed class OwnSupports(OwnReading own, int? tempo, MeterMap meter, Wo
         return supports.Count == 0 ? fact : fact with { Supports = supports };
     }
 
-    /// <summary>Whether the key a fact is read in is the musician's: that of the place's start, of each bar's of the lane, or of a phrase's end.</summary>
-    private bool ReadsKey(MotifFact fact, TickSpan place, TickSpan[] places) =>
+    /// <summary>Whether the key a fact is read in is the musician's: that of the place's start, of a phrase's end, or of the bars a move counts (<see cref="MotifFact.InOwnKey"/>).</summary>
+    private bool ReadsKey(MotifFact fact, TickSpan place) =>
         s_onKey.Contains(fact.Id) ? own.KeyAt(place.Onset) is not null
-        : s_onLane.Contains(fact.Id) ? places.SelectMany(each => OwnPlaces.Bars(meter, each)).Any(bar => own.KeyAt(meter.GetBar(bar).Span.Onset) is not null)
-        : fact.Id.StartsWith("phrase.close.", StringComparison.Ordinal) && own.KeyAt(new Tick(place.End.Value - 1)) is not null;
+        : fact.InOwnKey || (fact.Id.StartsWith("phrase.close.", StringComparison.Ordinal) && own.KeyAt(new Tick(place.End.Value - 1)) is not null);
 
     /// <summary>What a stop at <paramref name="tick"/> stands on: the musician's chord under it and the one named in its bar (<paramref name="named"/>), then their key.</summary>
     public IReadOnlyList<FactSupport> At(Tick tick, OwnChord? named) =>

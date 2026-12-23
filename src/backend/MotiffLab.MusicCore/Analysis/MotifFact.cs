@@ -121,8 +121,11 @@ public sealed record MotifFact(string Id, FactLens Lens, FactCertainty Certainty
     /// <summary>The notes under what the musician named, their key or their chords: the fact takes their word there, so no note still to check doubts it (<see cref="NoteDoubt"/>).</summary>
     internal IReadOnlyList<string> Named { get; init; } = [];
 
-    /// <summary>The musician's chords the fact names, where it names only some of those of its place (<see cref="HandFigures"/>).</summary>
+    /// <summary>The musician's chords the fact names, where it names only some of those of its place (<see cref="HandFigures"/>, <see cref="OwnInMove"/>).</summary>
     internal IReadOnlyList<OwnChord> OwnChords { get; init; } = [];
+
+    /// <summary>Steps the fact states are counted in a key the musician named, where only the fact knows which bars it counts (<see cref="OwnInMove"/>).</summary>
+    internal bool InOwnKey { get; init; }
 
     /// <summary>What the musician gave that the fact stands on, their chords first (<see cref="OwnSupports"/>, decision record 0046); empty for a fact read from the notes and the file alone.</summary>
     public IReadOnlyList<FactSupport> Supports { get; init; } = [];

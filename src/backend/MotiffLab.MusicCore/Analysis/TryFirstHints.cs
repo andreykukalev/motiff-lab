@@ -152,10 +152,12 @@ internal static class TryFirstHints
         string basis = w.T(
             "The selection's chords bar by bar as the piece map reads them: in each bar the chord held longest, by its triad; an unclear chord is left out.",
             "Аккорды выделения по тактам, как их читает карта пьесы: в каждом такте аккорд, звучащий дольше всех, по трезвучию; неуверенный аккорд не назван.");
-        OwnChord[] own = [.. map.Harmony.Where(chord => chord.Bar >= selection.FirstBar && chord.Bar <= selection.LastBar).Select(static chord => chord.Own).OfType<OwnChord>()];
-        return new MotifFact(ChordsId, FactLens.Harmony, FactCertainty.Inferred, text, basis)
+        (int, int)[] bars = [(moves[0].FirstBar, moves[^1].LastBar)];
+        OwnChord[] own = [.. OwnInMove.Certain(map, bars)];
+        var fact = new MotifFact(ChordsId, FactLens.Harmony, FactCertainty.Inferred, text, basis)
         {
             Named = [.. chosen.Where(note => own.Any(chord => chord.Span.Contains(note.Span.Onset))).Select(static note => note.Id)],
         };
+        return OwnInMove.On(fact, map, bars);
     }
 }

@@ -180,7 +180,7 @@ public sealed record RangeReading(MotifSelection Selection, MotifAnalysis Motif,
         KeySignature? key = piece.OwnReading.SignatureAt(selection.Span.Onset, imported.Keys);
         IReadOnlyList<PhraseSpan> phrases = piece.Structure.Phrases;
         MotifAnalysis read = MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, imported.MusicXml?.AccentMarks, phrases, piece.Words);
-        HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, read.Key?.Key, piece.Words, piece.OwnReading), selection);
+        HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, read.Key?.Key, piece.Words, piece.OwnReading, read.Key is { FromNotes: true }), selection);
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, phrases, piece.Words), selection);
         IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(piece.Notes, piece.Meter, selection, harmony, read.Key?.Key, piece.Structure.Own, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
         IReadOnlyList<MotifFact> character = doubt.On([.. MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);

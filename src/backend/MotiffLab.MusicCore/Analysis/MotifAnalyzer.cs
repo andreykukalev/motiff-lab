@@ -18,6 +18,9 @@ public sealed record KeyReading(MusicalKey Key, FactCertainty Certainty, Musical
 {
     /// <summary>The musician named the key (decision record 0046).</summary>
     internal bool Own { get; init; }
+
+    /// <summary>The key, or its mode, was read from the notes, not stated by the file or the musician.</summary>
+    internal bool FromNotes => Certainty != FactCertainty.Detected;
 }
 
 /// <summary>What the engine measured in a motif, as values and as plain facts.</summary>

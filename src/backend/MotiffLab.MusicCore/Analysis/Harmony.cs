@@ -253,7 +253,8 @@ internal static partial class HarmonyAnalyzer
     /// <summary>The chords and bass of a selection, with their facts; <see cref="HarmonyAnalysis.None"/> for a single line.</summary>
     /// <param name="key">The key the motif was read in, for spelling; C major when null.</param>
     /// <param name="own">The musician's own chords, in the place of those found there.</param>
-    internal static HarmonyAnalysis Analyze(IEnumerable<Note> notes, MeterMap meter, Motifs.MotifSelection selection, MusicalKey? key, Words words = default, OwnReading? own = null)
+    /// <param name="keyFromNotes">The key was read from the notes (<see cref="KeyReading.FromNotes"/>), and so were the steps counted in it.</param>
+    internal static HarmonyAnalysis Analyze(IEnumerable<Note> notes, MeterMap meter, Motifs.MotifSelection selection, MusicalKey? key, Words words = default, OwnReading? own = null, bool keyFromNotes = false)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
@@ -273,7 +274,7 @@ internal static partial class HarmonyAnalyzer
             return HarmonyAnalysis.None;
         }
 
-        return new HarmonyAnalysis(chords, texture.Bass, Facts(Measure(chords, chosen, texture.Bass, meter, selection.Span, key), meter, key, words));
+        return new HarmonyAnalysis(chords, texture.Bass, Facts(Measure(chords, chosen, texture.Bass, meter, selection.Span, key), meter, key, words, keyFromNotes));
     }
 
     /// <summary>What the facts are written from (<c>Harmony.Facts.cs</c>): the chords, the bass and what was measured on them.</summary>

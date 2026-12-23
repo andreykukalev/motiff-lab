@@ -22,7 +22,7 @@ internal static class FigureMove
             return ("", []);
         }
 
-        string[] named = [.. held.Select(chord => ChordProgressions.Triad(chord!.Chord).Symbol(key))];
+        string[] named = [.. held.Select(chord => Symbol(chord!, key))];
         string[] moves = [.. named.Where((symbol, i) => i == 0 || symbol != named[i - 1])];
         if (moves.Length > MostChords)
         {
@@ -33,5 +33,12 @@ internal static class FigureMove
         string text = moves.Length == 1 ? $" — {moves[0]}"
             : (eachBar ? w.T(", a chord a bar: ", ", по аккорду на такт: ") : ": ") + string.Join(" → ", moves);
         return (text, [.. held.Select(static chord => chord!.Own).OfType<OwnChord>()]);
+    }
+
+    /// <summary>The chord as a move names it, on the musician's letter where it is theirs.</summary>
+    private static string Symbol(ChordSpan chord, MusicalKey key)
+    {
+        ChordLabel plainer = ChordProgressions.Triad(chord.Chord);
+        return chord.Own?.SymbolOf(plainer) ?? plainer.Symbol(key);
     }
 }
