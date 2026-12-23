@@ -39,6 +39,38 @@ public class LegacyFontsTests
     }
 
     [Fact]
+    public void A_legacy_font_printed_on_a_mac_is_read_by_mac_romans_letters()
+    {
+        Assert.Equal(MusicGlyph.NoteheadBlack, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, 'œ', macRoman: true));
+        Assert.Equal(MusicGlyph.NoteheadHalf, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, '˙', macRoman: true));
+        Assert.Equal(MusicGlyph.RestQuarter, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, 'Œ', macRoman: true));
+        // Latin-1 has this letter too, so only the font's other letters tell which it is.
+        Assert.Equal(MusicGlyph.RestHalf, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, 'Ó', macRoman: true));
+        Assert.Equal(MusicGlyph.Other, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, 'Ó'));
+        Assert.True(LegacyCharacters.IsMacRoman('œ'));
+        Assert.False(LegacyCharacters.IsMacRoman('Ó'));
+    }
+
+    [Fact]
+    public void An_octave_sign_drawn_as_a_glyph_is_read_as_what_it_shows()
+    {
+        Assert.Equal("8", OctaveSigns.Of(MusicFonts.Family.LegacySpecial, 0xF0D2, macRoman: false));
+        Assert.Equal("va", OctaveSigns.Of(MusicFonts.Family.LegacySpecial, '”', macRoman: true));
+        Assert.Equal("8vb", OctaveSigns.Of(MusicFonts.Family.Smufl, 0xE51C, macRoman: false));
+        Assert.Null(OctaveSigns.Of(MusicFonts.Family.None, '8', macRoman: false));
+    }
+
+    [Fact]
+    public void Musicnotes_font_has_its_own_clefs_and_rests()
+    {
+        Assert.Equal(MusicFonts.Family.Doremi, MusicFonts.Of("DAAAAA+Doremi"));
+        Assert.Equal(MusicGlyph.ClefG, MusicFonts.ByCodePoint(MusicFonts.Family.Doremi, 'G'));
+        Assert.Equal(MusicGlyph.ClefF, MusicFonts.ByCodePoint(MusicFonts.Family.Doremi, 'F'));
+        Assert.Equal(MusicGlyph.Rest8th, MusicFonts.ByCodePoint(MusicFonts.Family.Doremi, 0xAB));
+        Assert.Equal(MusicGlyph.NoteheadBlack, MusicFonts.ByCodePoint(MusicFonts.Family.Doremi, 0xCF));
+    }
+
+    [Fact]
     public void A_legacy_glyph_ends_where_it_is_drawn_and_another_where_its_advance_ends()
     {
         // An Opus notehead: drawn 6.2 pt wide, advancing 7.6 pt.
@@ -56,7 +88,7 @@ public class LegacyFontsTests
         // Two whole notes on the middle line; the curve below them starts two spaces after the first head, past its dot.
         PlacedGlyph first = new(MusicGlyph.NoteheadWhole, 60, 108, 16, 66), second = new(MusicGlyph.NoteheadWhole, 120, 108, 16, 126);
         PlacedGlyph dot = new(MusicGlyph.AugmentationDot, 67.5, 106, 16, 68.7);
-        Curve tie = new(Left: 71.5, Right: 121, Top: 110, Bottom: 113);
+        Curve tie = new(Left: 71.5, Right: 121, Top: 110, Bottom: 113, Ends: 110);
 
         Assert.Equal(first, TiesOf(tie, first, second, dot).Back.GetValueOrDefault(second));
         // The same curve from an undotted note starts too far from it to be its tie.

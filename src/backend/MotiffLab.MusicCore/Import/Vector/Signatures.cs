@@ -10,7 +10,8 @@ internal static class Signatures
     /// <summary>
     /// A key signature printed from <paramref name="start"/> on: a run of accidentals a space or so apart, the first close to
     /// the start, in the order sharps or flats are written (F C G D A E B, or B E A D G C F), naturals cancelling the old key
-    /// before them. None of them touches a notehead, as a note's own accidental does. Null when no such run is there.
+    /// before them. None of them touches a notehead, as a note's own accidental does. A third or later sign a step off its
+    /// place still counts: Musicnotes prints the A flat of three flats on the B line. Null when no such run is there.
     /// </summary>
     /// <returns>The fifths of the key and the glyphs it was read from.</returns>
     public static (int Fifths, List<PlacedGlyph> Glyphs)? Key(IEnumerable<PlacedGlyph> accidentals, IReadOnlyList<PlacedGlyph> heads, VectorStaff staff, VectorClef clef, double start)
@@ -41,21 +42,22 @@ internal static class Signatures
         }
 
         List<PlacedGlyph> signs = [.. run.Skip(naturals.Count).TakeWhile(glyph => glyph.Glyph == kind)];
-
-        string order = signs[0].Glyph == MusicGlyph.AccidentalSharp ? SharpOrder : FlatOrder;
-        int matched = 0;
-        while (matched < signs.Count && matched < 7 && StepOf(signs[matched], staff, clef) == order[matched])
-        {
-            matched++;
-        }
-
+        string order = kind == MusicGlyph.AccidentalSharp ? SharpOrder : FlatOrder;
+        int matched = signs.Zip(order).TakeWhile((pair, index) => StepsOff(StepOf(pair.First, staff, clef), pair.Second) <= (index < 2 ? 0 : 1)).Count();
         if (matched == 0)
         {
             return null;
         }
 
-        int fifths = signs[0].Glyph == MusicGlyph.AccidentalSharp ? matched : -matched;
+        int fifths = kind == MusicGlyph.AccidentalSharp ? matched : -matched;
         return (fifths, [.. naturals, .. signs.Take(matched)]);
+    }
+
+    /// <summary>How many steps apart two step letters are, the shorter way round the octave.</summary>
+    private static int StepsOff(char step, char expected)
+    {
+        int apart = Math.Abs(StaffPitch.Diatonic(step, 0) - StaffPitch.Diatonic(expected, 0));
+        return Math.Min(apart, 7 - apart);
     }
 
     /// <summary>The step letter at a glyph's height under a clef.</summary>
