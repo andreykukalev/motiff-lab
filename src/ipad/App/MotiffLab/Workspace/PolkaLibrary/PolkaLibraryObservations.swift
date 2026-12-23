@@ -189,7 +189,8 @@ struct PolkaLibraryObservationsHost: ViewModifier {
             .overlay(alignment: .bottom) { PolkaLibraryObservationsNotice(model: model, told: model.told, text: text) }
             .overlay {
                 if let writing = model.writing {
-                    PolkaLibraryObservationDialog(writing: writing, text: text, save: model.save) { model.writing = nil }
+                    PolkaLibraryObservationDialog(writing: writing, unsaved: model.unsaved, text: text, keep: model.keep, save: model.save,
+                                                  close: model.close)
                 }
             }
     }

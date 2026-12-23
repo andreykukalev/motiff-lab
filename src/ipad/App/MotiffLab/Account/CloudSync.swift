@@ -1,43 +1,6 @@
 import CryptoKit
 import Foundation
 
-/// What this iPad knows of one project's online copy (version 0.2 sync), kept beside the projects and never in the project
-/// file: the ETag and save time of the online copy it last saw, the hash of the project file as it was then, whether
-/// the online copy was seen deleted or found no room in a free account, and whether the player deleted the piece here.
-struct SyncRecord: Codable, Equatable, Sendable {
-    var etag: String?
-    var savedAt: String?
-    var hash: String?
-    var deletedOnline = false
-    var overQuota = false
-    /// The player deleted the piece here (the library's Delete, v1.6 c-17b): the next pass deletes its online copy with the
-    /// ETag above, unless it changed online since (`project.sync` "deleteOnline"). Optional, so that the records an earlier
-    /// build wrote, without it, still read: a key missing for a plain field makes the whole file unreadable.
-    var deletedHere: Bool?
-
-    /// The iPad synced it before: it saw the online copy, or saw it deleted.
-    var known: Bool { etag != nil || deletedOnline }
-}
-
-/// The records, by project id, in one file in Application Support (not in Documents, so the Files app does not show it),
-/// one file for each server environment: sync.json for Main, sync-test.json for Test (`ServerEnvironment`).
-enum SyncRecords {
-    static var url: URL {
-        EnvironmentSetup.current().syncRecordsURL
-    }
-
-    static func load(from url: URL = url) -> [String: SyncRecord] {
-        guard let data = try? Data(contentsOf: url) else { return [:] }
-        // Records that cannot be read are no records: the next pass compares the two copies and keeps both.
-        return (try? JSONDecoder().decode([String: SyncRecord].self, from: data)) ?? [:]
-    }
-
-    static func save(_ records: [String: SyncRecord], to url: URL = url) {
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if let data = try? JSONEncoder().encode(records) { try? data.write(to: url, options: .atomic) }
-    }
-}
-
 /// The copy of each synced piece that this iPad and the online copy last agreed on (v1.6 c-17b, 0026 S5): the copy it sent
 /// last (`project.online`'s, without the PDF) or fetched last, the base `project.resolve` merges two changed copies
 /// against, so that what one side removed since goes and the marks on a PDF's pages merge mark by mark. One file per project
@@ -101,6 +64,8 @@ struct CloudSync {
     let online: OnlineProjects
     var folder: URL = ProjectFiles.folder
     var recordsURL: URL = SyncRecords.url
+    /// Who is signed in (`Account.accountId`), so what this iPad knows of another account's copies is not taken for theirs.
+    var account: String?
     /// The library's playlists file (p-4's record): after the pieces the pass syncs it too (`PlaylistsSync`, v1.7 p-3); none
     /// until the library gives one.
     var playlists: (any PlaylistsFileStore)?
@@ -151,7 +116,7 @@ struct CloudSync {
             guard let data = try? Data(contentsOf: entry.url), let summary = await PieceSummary.read(data), let id = summary.id, here[id] == nil else { continue }
             here[id] = Local(url: entry.url, hash: Self.hash(data), modified: entry.modified, readOnly: summary.readOnly)
         }
-        var records = SyncRecords.load(from: recordsURL)
+        var records = SyncRecords.told(to: account, listed: Set(listed.keys), from: recordsURL)
         var outcome = Outcome()
         for id in Set(here.keys).union(listed.keys).union(records.keys).sorted() {
             if let local = here[id], await inUse().contains(local.url.lastPathComponent) { continue }
@@ -171,10 +136,10 @@ struct CloudSync {
         for (id, mark) in SyncRecords.load(from: recordsURL) where mark.deletedHere == true && here[id] != nil {
             records[id]?.deletedHere = true
         }
-        SyncRecords.save(records, to: recordsURL)
+        SyncRecords.save(records.mapValues { $0.of(account) }, to: recordsURL)
         SyncBases.prune(keeping: Array(records.keys), records: recordsURL)
         if let playlists {
-            outcome.playlistsNewerOnline = await PlaylistsSync(online: online, store: playlists, recordsURL: recordsURL, folder: folder).run()
+            outcome.playlistsNewerOnline = await PlaylistsSync(online: online, store: playlists, recordsURL: recordsURL, folder: folder, account: account).run()
         }
         outcome.overQuota = records.filter { here[$0.key] != nil && $0.value.overQuota }.count
         return outcome
@@ -254,10 +219,13 @@ struct CloudSync {
     /// The hash of the project file here and the copy of it that goes online (`project.online`: without the PDF); nil for a
     /// piece that is only a PDF, or a later build's.
     private static func sent(_ local: Local) async -> (hash: String, copy: String)? {
-        guard let data = local.data, let file = String(data: data, encoding: .utf8),
-              let copy = await PieceCore.answer(.projectOnline, ["file": file])?["file"] as? String
-        else { return nil }
+        guard let data = local.data, let copy = await onlineCopy(of: data) else { return nil }
         return (hash(data), copy)
+    }
+
+    static func onlineCopy(of data: Data) async -> String? {
+        guard let file = String(data: data, encoding: .utf8) else { return nil }
+        return await PieceCore.answer(.projectOnline, ["file": file])?["file"] as? String
     }
 
     /// Sends the copy without the PDF; a piece that is only a PDF is not sent.

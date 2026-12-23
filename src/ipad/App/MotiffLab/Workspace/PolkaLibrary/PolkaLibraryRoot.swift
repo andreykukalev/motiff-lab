@@ -136,7 +136,7 @@ struct PolkaLibraryRoot: View {
         .onChange(of: library.opening) { _, opening in
             if !opening, arriving?.file != library.piece?.file { arriving = nil }
         }
-        .onChange(of: account.player) { _, _ in Task { await refreshOnline() } }
+        .onChange(of: [account.player, account.accountId]) { _, _ in Task { await refreshOnline() } }
         .onChange(of: phase) { _, now in if now == .active { Task { await refreshOnline() } } }
         .onChange(of: syncOn) { _, on in if on { Task { await refreshOnline() } } }
     }

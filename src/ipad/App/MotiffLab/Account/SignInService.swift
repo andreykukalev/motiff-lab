@@ -41,6 +41,15 @@ enum SignInProblem: String, Equatable, Sendable, CaseIterable {
     case badMail
     case offline
     /// The service did not answer, failed, or does not take the app's own forms yet (the tenant's setting,
-    /// infra/azure/ipad.ps1): nothing the player typed is at fault.
+    /// infra/azure/ipad.ps1), or refused what was typed for a reason it does not tell (MSAL's `generalError`).
     case unavailable
+    /// The same said of a code, and of a new password after its code was taken: some passwords the service bans come so.
+    case codeNotTaken, newPasswordNotTaken
+}
+
+extension SignInAnswer {
+    /// A refusal with no reason told, said as what it was that was not taken.
+    func unexplained(as problem: SignInProblem) -> SignInAnswer {
+        self == .refused(.unavailable) ? .refused(problem) : self
+    }
 }
