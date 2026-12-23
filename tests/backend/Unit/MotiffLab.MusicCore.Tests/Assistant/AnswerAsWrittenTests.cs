@@ -43,6 +43,8 @@ public class AnswerAsWrittenTests
         "## Ответ\nСлово.\n\n## [[chord.9.9]]\n",
         "## Ответ\nСлово.\n\n## [[chord.9.9]]\nЕщё слово.\n\n## Часть {knowledge}\nСлова.\n\n## [[a.b]] {notes}\nИ ещё.\n\n## Конец\nСлова.",
         "Точка.\n\n## [[a.b]]\n## [[c.d]]\n",
+        "## Прочтение\nЗдесь темно.\n\n## Общие знания\nТак писал Шопен.\n\n## Ещё\nСлова.",
+        "Точка.\n\n- Из нот\n- - пункт\n- # знак\n- > цитата\n\n## Раз\nСлова.\n\n- (ноты)\n\n## Два\nСлова.\n\n## Три\nСлова.",
         "Точка.\n\n## [[a.b]]\n## [[c.d]]\nСлова.\n\n{knowledge}\n\n## [[e.f]]\n\n##\n> цитата\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n## Конец\nСлова.",
     ];
 
@@ -57,7 +59,14 @@ public class AnswerAsWrittenTests
         foreach (JsonObject example in file["cases"]!.AsArray().OfType<JsonObject>())
         {
             ToolOutcome[] results = [.. example["results"]!.AsArray().Select(static result => new ToolOutcome(result!["id"]!.GetValue<string>(), result["name"]!.GetValue<string>(), JsonSerializer.SerializeToElement(result["content"])))];
-            Grows(example["model"]!.GetValue<string>(), JsonSerializer.SerializeToElement(example["context"]), results);
+            string model = example["model"]!.GetValue<string>();
+            JsonElement context = JsonSerializer.SerializeToElement(example["context"]);
+            Grows(model, context, results);
+
+            // Nothing of an answer like these waits for its end but the last part.
+            var answer = new AnswerAsWritten(context, [TurnEntry.Resulted(results)], Words.Russian);
+            int parts = answer.Add(model + "\n")?.Answer.Parts.Count ?? -1;
+            Assert.Equal(answer.Whole()!.Answer.Parts.Count - 1, parts);
         }
     }
 
@@ -78,6 +87,20 @@ public class AnswerAsWrittenTests
         Assert.Equal(("Темно из-за [Am → chord.2.1].", "Что здесь: Knowledge"), Said(answer.Add("ему\nТак")));
         Assert.Null(answer.Add(" слышно.\n\nИ ещё."));
         Assert.Equal(("Темно из-за [Am → chord.2.1].", "Что здесь: Knowledge, Почему: Reading"), Said(answer.Whole()));
+    }
+
+    [Fact]
+    public void What_would_not_read_back_the_same_after_a_tool_waits_for_the_whole_answer()
+    {
+        var answer = new AnswerAsWritten(s_context, [], Words.Russian);
+        Assert.Null(answer.Add("Точка.\n\n- Из нот\n\n## Раз\nСлова.\n\n## Два\n"));
+        Assert.Null(answer.Shown);
+        Assert.Equal(2, answer.Whole()!.Answer.Parts.Count);
+
+        // An opening shown without its parts does not say of itself that it states nothing of the music.
+        var opening = new AnswerAsWritten(s_context, [], Words.Russian);
+        opening.Add("Точка.\n\n## Раз\n");
+        Assert.Equal("Точка.", opening.Shown);
     }
 
     [Theory]

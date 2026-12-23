@@ -79,7 +79,8 @@ no last reply, and what was shown stays.
 A model may write part of its answer and then call a tool. The `toolCalls` entry then carries as `text` what this turn
 showed, and only that: a word that was never shown is left out, for the model too. The device sends the entry back as it
 came, so with several calls the model reads each piece once, beside the calls it came before. What was shown is checked
-against what the app had told by then, so nothing the tool tells changes it, and the answer goes on below it: what follows
+against what the app had told by then, so nothing the tool tells changes it (the rare words that would not read back the
+same, a paragraph that is only «Из нот», are not shown before the end), and the answer goes on below it: what follows
 before a next heading is a part whose `heading` is empty.
 
 A device that closes the connection stops the model's request too. Nothing is sent while the model thinks: a turn takes at
