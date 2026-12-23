@@ -111,11 +111,7 @@ struct PolkaLibraryObservations: View {
     /// The day an observation was written, «22 декабря», with its year once that is not this one; nil for a date that
     /// does not read (E-observations-7).
     static func day(_ at: String, language: String, now: Date = Date(), zone: TimeZone = .current) -> String? {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = zone
-        guard let date = VersionEntry.date(at) else { return nil }
-        let template = calendar.isDate(date, equalTo: now, toGranularity: .year) ? "dMMMM" : "dMMMMy"
-        return PolkaLabelWords.day(at, language: language, zone: zone, template: template)
+        VersionEntry.date(at).map { UIText.of(language).day($0, now: now, zone: zone) }
     }
 }
 

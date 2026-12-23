@@ -828,6 +828,7 @@
   "polkaSettings.account.emailSignedIn": "{0} · {1}",
   "polkaSettings.account.noName": "Учётная запись",
   "polkaSettings.account.signOut": "Выйти",
+  "polkaSettings.ai": "ИИ",
   "polkaSettings.back": "Назад",
   "polkaSettings.form.signIn": "Вход",
   "polkaSettings.form.create": "Новая учётная запись",

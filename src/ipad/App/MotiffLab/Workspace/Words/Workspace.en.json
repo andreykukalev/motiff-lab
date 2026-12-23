@@ -810,6 +810,7 @@
   "polkaSettings.account.emailSignedIn": "{0} · {1}",
   "polkaSettings.account.noName": "Account",
   "polkaSettings.account.signOut": "Sign out",
+  "polkaSettings.ai": "AI",
   "polkaSettings.back": "Back",
   "polkaSettings.form.signIn": "Sign in",
   "polkaSettings.form.create": "New account",

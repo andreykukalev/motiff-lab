@@ -2,7 +2,8 @@
 
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Assistant`. The decision behind it:
 [0045](../../architecture/adr/0045-assistant-full-strength.md). Its screens went with the old interface at the 2.0
-cutover (0041), so this is the kept layer without views: no 2.0 screen opens the assistant until step A4.
+cutover (0041), so this is the kept layer; its only views are the consent's, and no 2.0 screen asks the
+assistant until its panel (step A4).
 
 ## Files
 
@@ -12,6 +13,12 @@ cutover (0041), so this is the kept layer without views: no 2.0 screen opens the
   nil; `agree`, `withdraw`. `AssistantConsentList`: what the card and the page «ИИ» show, `added` («Новое»), `asBefore`
   («Как и раньше»), `goes` (with the company once chosen); every key of its words starts with `AssistantConsentList.words`.
   `AssistantAgreement`: the version, the company and the days, as each turn names it (`json`).
+- `AssistantConsentStatus.swift`: how the consent stands as the page «ИИ» says it (never, given, withdrawn, outdated),
+  its words, pure. `AssistantConsentViews.swift`: the list's look, shared by that page
+  (`Workspace/PolkaLibrary/PolkaAssistantPage.swift`) and the card of the first question, `AssistantConsentCard` (B-24d),
+  which goes into the panel's content with `AssistantConsentButtons` as its footer; no screen shows the card until the
+  panel (A4). The app's one `AssistantConsent` is `PolkaLibraryRoot`'s, in the environment of every screen: the panel's
+  controller must be given that one, or a consent withdrawn in «Настройки» would not reach it.
 - `AssistantController.swift`: what the assistant looks at (`scope`: `choose`; `pickShowingBars` also scrolls the score to
   the selected bars), `phase`, `standing` (`check`: `/assistant/status`), the piece's conversations, `open`, `ask`
   (consent → status → `assistant.context` for this question → turns; the question on its way shows only under its own
@@ -39,7 +46,7 @@ cutover (0041), so this is the kept layer without views: no 2.0 screen opens the
 - `Dictation.swift`: `DictationFlow`, `Dictation` (SFSpeech on the device only), used by the library's «Мои наблюдения»
   (`PolkaLibraryObservationDialog`); it expects `DictationFlow.musicWords`.
 - `Words/Assistant.{en,ru}.json`: `mentor.*`, `padAssistant.*`; the consent's texts are `padAssistant.consent.*` (canvas
-  B-24d, B-98, B-160), waiting for A4's card and page.
+  B-24d, B-98, B-160), named in this folder alone, by the three files above.
 
 ## The contract others may rely on
 

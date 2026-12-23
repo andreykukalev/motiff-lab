@@ -131,6 +131,7 @@
   "hand-digit-clear": { "$type": "dimension", "$value": "6px", "$source": "kit rules, «Свои пальцы», и описание typography.hand-digit (22.12): на 6 от головки или конца штиля" },
   "settings-width": { "$type": "dimension", "$value": "1000px", "$source": "canvas B-97, B-156: лист настроек 1000×766" },
   "settings-height": { "$type": "dimension", "$value": "766px", "$source": "canvas B-97, B-156: лист настроек 1000×766" },
+  "settings-card-least": { "$type": "dimension", "$value": "290px", "$source": "canvas B-98: две карточки листа рядом, по 323; уже 290 каждая они встают одна под другой (E-settings-ai-1)" },
   "settings-sections": { "$type": "dimension", "$value": "290px", "$source": "canvas B-97, B-156: столбец разделов настроек 290" },
   "profile-photo": { "$type": "dimension", "$value": "52px", "$source": "canvas B-97: круг фото или инициалов 52" },
   "form-width": { "$type": "dimension", "$value": "400px", "$source": "canvas B-157…B-159: поля и кнопка формы входа 400 шириной" },

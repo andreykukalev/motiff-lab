@@ -267,6 +267,8 @@ enum PolkaMeasure {
     static let settingsWidth: CGFloat = 1000
     /// canvas B-97, B-156: лист настроек 1000×766
     static let settingsHeight: CGFloat = 766
+    /// canvas B-98: две карточки листа рядом, по 323; уже 290 каждая они встают одна под другой (E-settings-ai-1)
+    static let settingsCardLeast: CGFloat = 290
     /// canvas B-97, B-156: столбец разделов настроек 290
     static let settingsSections: CGFloat = 290
     /// canvas B-97: круг фото или инициалов 52
