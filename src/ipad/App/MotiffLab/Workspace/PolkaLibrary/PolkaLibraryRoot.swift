@@ -9,9 +9,11 @@ import SwiftUI
 /// piece is left, on sign-in, back in the app and when saving online is turned on, as the kept sync asks. «Сведения о
 /// пьесе» of the piece on the screen (its «Ещё») is the library's dialog, shown here over the piece screen.
 struct PolkaLibraryRoot: View {
-    /// What the piece screen asks of the library over itself: its details (B-61), then the deleting they ask for.
+    /// What the piece screen asks of the library over itself: its details (B-61), then the deleting they ask for; and for
+    /// its assistant «Учётная запись и тариф», on the form to sign in or on what Pro has.
     private enum PieceAsking {
         case details, delete
+        case account(signingIn: Bool)
     }
 
     /// The sample panel over the piece screen for the pictures of its place (`-ml-polka-panel`, PolkaPieceUITests).
@@ -95,6 +97,7 @@ struct PolkaLibraryRoot: View {
                             .id(piece.id)
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece), links: links(of: piece),
+                                         assistant: PolkaAssistantLinks(consent: consent) { pieceAsking = .account(signingIn: $0) },
                                          landing: intake.landing.flatMap { $0.file == piece.file ? $0.original : nil },
                                          landed: intake.landed, saved: saved) { library.piece = nil }
                             .id(piece.id)
@@ -177,8 +180,11 @@ struct PolkaLibraryRoot: View {
     }
 
     @ViewBuilder private func pieceDialogs(_ piece: OpenPiece) -> some View {
-        if let asking = pieceAsking, let entry = entry(of: piece) {
-            let text = UIText.of(library.language)
+        let text = UIText.of(library.language)
+        if case .account(let signingIn)? = pieceAsking {
+            PolkaSettings(section: .account, signingIn: signingIn, library: library, text: text) { pieceAsking = nil }
+                .environmentObject(sync)
+        } else if let asking = pieceAsking, let entry = entry(of: piece) {
             switch asking {
             case .details:
                 PolkaLibraryDetails(entry: entry, library: library, text: text, open: piece.id,
@@ -186,6 +192,8 @@ struct PolkaLibraryRoot: View {
             case .delete:
                 PolkaLibraryAskingDialog(asking: .delete([entry.url]), library: library, browser: browser, text: text,
                                          delete: { deleteOpen(piece, $0) }, ask: { _ in pieceAsking = nil }, tell: { _ in })
+            case .account:
+                EmptyView()
             }
         }
     }

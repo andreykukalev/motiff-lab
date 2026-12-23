@@ -21,6 +21,7 @@ extension PolkaPieceSession {
         phrases.pieceOpened()
         await labels.read()
         if let walk { await labels.arrive(at: walk) }
+        await tools.assistant.conversations.load(piece: piece.own?.id)
     }
 
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
@@ -30,6 +31,7 @@ extension PolkaPieceSession {
         let now = leavingNow()
         Metronome.shared.stop()
         tools.takes.leave()
+        tools.assistant.desk.leave()
         player.shutdown()
         let id = piece.id
         let file = piece.file

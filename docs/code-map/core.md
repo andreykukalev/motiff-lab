@@ -109,7 +109,8 @@ through the facade; the API references it.
   the chain, the working motif; a save keeps the working motif's other variations, another passage is saved beside it,
   #821) owns its state, reads the piece through `SessionPiece` (`OpenPiece.State`), takes typed
   values and returns typed results, no request, JSON or clock; its JSON adapter is `OpenPiece.Selection` (`Calls.Selection`);
-  `CorrectionsSession` (the note editor's draft, the draft or variant accepted last, the corrections' layer; each
+  `CorrectionsSession` (the note editor's draft, the draft or variant accepted last, the corrections' layer; a
+  draft of the assistant's is made again by `AssistantRequest.Draft`, to accept or, by `playback` "of": "draft", to hear; each
   correction answers the edit log, which the open piece keeps) answers `BarCorrections` (`Answer.Corrections`), its
   adapter `OpenPiece.Corrections` (`Calls.Corrections`, every call's bar read before anything changes);
   `SourcesSession` (the drafts kept for drafts.undo; the PDF kept in the piece, the notes read from it, relink, the

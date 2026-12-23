@@ -53,7 +53,7 @@ final class PolkaTokensTests: XCTestCase {
     }
 
     func testEveryTextStyleHasAFaceTheAppRegisters() {
-        XCTAssertEqual(PolkaType.all.count, 35, "36 in the kit; `answer-head` names a family the kit lacks")
+        XCTAssertEqual(PolkaType.all.count, 36, "every text style of the kit")
         for (name, style) in PolkaType.all {
             let face = style.family.face(weight: style.weight)
             XCTAssertEqual(PolkaFontFamily.faces[style.family]?[style.weight], face, name)

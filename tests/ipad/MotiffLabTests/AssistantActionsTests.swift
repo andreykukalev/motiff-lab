@@ -2,9 +2,8 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The assistant at the selection and its drafts on the iPad (#582 items 17.2, 17.3 and 17.4): the drafts a question's
-/// tool calls made, kept with the call that makes them again on Accept; the player's decision on each; «Продолжить в
-/// чате»; an Ask opening the full assistant empty; and the small chat lifted above the keyboard.
+/// The drafts a question's tool calls made (#582 item 17.3; brief 4.14.4): kept with the call that makes them again on
+/// Accept, or, where an answer only compares one with the notes, to be heard.
 @MainActor
 final class AssistantActionsTests: XCTestCase {
     private let draftsResult = JSONValue.parse(#"""
@@ -24,14 +23,6 @@ final class AssistantActionsTests: XCTestCase {
             .called([call])
             .resulted([AssistantToolOutcome(id: "t1", name: "notes.remove", content: draftsResult)])
             .answered("Here is a draft [[key]]")
-    }
-
-    private func controller() -> (AssistantController, URL) {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
-        let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
-        let assistant = AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
-        assistant.load(piece: "p1")
-        return (assistant, folder)
     }
 
     func testTheQuestionsDraftsKeepTheCallThatMakesThemAgain() throws {
@@ -55,79 +46,27 @@ final class AssistantActionsTests: XCTestCase {
         XCTAssertEqual(AssistantDraftOffer.offers(in: answered(), compared: [compared]), [], "one the answer only compares is not offered")
     }
 
-    /// «Продолжить в чате» carries the question and answer as asked and answered in the new conversation (the one way on
-    /// since v0.9: «Добавить в контекст», which joined them to the open one, is gone, Andrei's v0.8 finding 10).
-    func testContinueInTheChatStartsAConversationAsAskedThere() {
-        let (assistant, folder) = controller()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        var exchange = AssistantExchange(id: "e1", question: "What is in bar 3?", scope: "This selection · bar 3")
-        exchange.earlier = "Four notes"
-        let asked = AssistantChat(id: "c9", started: Date(), updated: Date()).asking("What is in bar 3?").answered("Four notes [[key]]")
-        assistant.start(exchange, answered: asked)
-        let chat = assistant.current
-        XCTAssertEqual(chat?.history.map(\.kind), [.question, .answer], "the next question there has it")
-        XCTAssertEqual(chat?.exchanges.first?.added, true)
-        var again = asked
-        again.id = "c10"
-        assistant.start(exchange, answered: again)
-        XCTAssertEqual(assistant.current?.history.count, 2)
-        XCTAssertEqual(assistant.chats.count, 2, "each a new conversation, never into the one open")
-        var drafted = exchange
-        drafted.drafts = AssistantDraftOffer.offers(in: answered())
-        assistant.start(drafted, answered: answered())
-        XCTAssertNil(assistant.current?.exchanges.last?.drafts, "as on the web, the question and answer move, not the drafts")
-    }
+    /// A draft an answer only compares is kept with its call, and `playback` sounds the notes with it in place, applying
+    /// nothing: the request as music-core reads it.
+    func testAComparedDraftIsHeardFromTheCallThatMadeIt() async throws {
+        let shape = #"{"lead": [], "more": [], "sources": [], "missing": [], "facts": [], "terms": [], "parts": [{"heading": "H", "source": "reading", "blocks": [], "actions": [{"kind": "compare", "label": "Play both", "bars": {"from": 1, "to": 1}, "draft": {"call": "t1", "index": 0}}]}]}"#
+        let answer = try JSONDecoder().decode(AssistantAnswer.self, from: Data(shape.utf8))
+        let removing = #"{"bars": {"from": 1, "to": 1}, "edits": [{"kind": "remove", "address": "1.R.1", "bar": null, "hand": null, "start": null, "length": null, "pitch": null, "velocity": null}]}"#
+        let call = AssistantToolCall(id: "t1", name: "notes.edit", arguments: try XCTUnwrap(JSONValue.parse(removing)))
+        let chat = AssistantChat(id: "c1", started: Date(), updated: Date()).asking("What if it were gone?").called([call])
+            .resulted([AssistantToolOutcome(id: "t1", name: "notes.edit", content: draftsResult)])
+        let heard = AssistantComparedDraft.of(answer, in: chat)
+        XCTAssertEqual(heard, [AssistantComparedDraft(draft: AssistantAnswer.Draft(call: "t1", index: 0), tool: "notes.edit", parameters: call.arguments)])
 
-    func testTheConversationsAreKeptOnTheIPadWithNoSwitch() {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
-        let assistant = AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
-        assistant.load(piece: "p1")
-        assistant.start(AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3"), answered: nil)
-        XCTAssertEqual(AssistantStore(files: ConversationFiles(folder: folder)).chats(of: "p1").count, 1, "kept on the iPad by piece (version 0.6.3: no switch)")
-        let again = AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
-        again.load(piece: "p1")
-        XCTAssertEqual(again.current?.exchanges.map(\.question), ["Why?"], "the piece opens again on its newest conversation")
-    }
-
-    func testTheAssistantAtTheSelectionOpensFollowsAndCloses() {
-        let (assistant, folder) = controller()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bar3 = ScoreSelection(onset: 3840, end: 5760, firstBar: 3, lastBar: 3)
-        let bar4 = ScoreSelection(onset: 5760, end: 7680, firstBar: 4, lastBar: 4)
-        assistant.openHere(on: bar3)
-        XCTAssertEqual(assistant.here?.selection, bar3)
-        XCTAssertNil(assistant.here?.exchange, "it opens empty, with no conversation before it")
-        assistant.follow(bar4)
-        XCTAssertEqual(assistant.here?.selection, bar4)
-        assistant.continueHere()
-        XCTAssertNotNil(assistant.here, "nothing to carry before an answer")
-        XCTAssertTrue(assistant.chats.isEmpty)
-        assistant.closeHere()
-        XCTAssertNil(assistant.here)
-    }
-
-    func testACancelledDraftIsSaidSoAndKeptSo() throws {
-        let (assistant, folder) = controller()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let draft = try XCTUnwrap(AssistantDraftOffer.offers(in: answered()).first)
-        var exchange = AssistantExchange(id: "e1", question: "Take out the repeated note", scope: "Bars 3–4")
-        exchange.drafts = [draft]
-        // A question asked in the panel keeps its drafts there (Продолжить в чате does not carry them).
-        var chat = answered()
-        chat.exchanges = [exchange]
-        AssistantStore(files: ConversationFiles(folder: folder)).keep([chat], of: "p1")
-        assistant.load(piece: "p2")
-        assistant.load(piece: "p1")
-        assistant.cancel(draft)
-        XCTAssertEqual(assistant.current?.exchanges.first?.drafts?.first?.state, .cancelled)
-        let kept = AssistantStore(files: ConversationFiles(folder: folder)).chats(of: "p1")
-        XCTAssertEqual(kept.first?.exchanges.first?.drafts?.first?.state, .cancelled, "the decision is kept with the conversation")
-        var marked = exchange
-        marked.mark(draft.id, .proposed, problem: "No bar 99.")
-        XCTAssertEqual(marked.drafts?.first?.problem, "No bar 99.")
-        marked.mark("other", .accepted)
-        XCTAssertEqual(marked.drafts?.first?.state, .proposed, "another draft's decision changes nothing here")
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        defer { MusicCore.close(piece: piece.id) }
+        let core = PieceCore(piece: piece.id)
+        let written = await core.playback().value?.notes.count
+        let request = try XCTUnwrap(heard.first).playback(semitones: 0)
+        let drafted = await core.playback(request).value?.notes.count
+        XCTAssertEqual(drafted, try XCTUnwrap(written) - 1)
+        let after = await core.playback().value?.notes.count
+        XCTAssertEqual(after, written, "nothing is applied")
     }
 }

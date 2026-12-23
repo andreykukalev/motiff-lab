@@ -43,35 +43,35 @@ enum AssistantPhase: Equatable, Sendable {
     }
 }
 
-/// What the player can do about a question that got no answer (the lead's decision 3 of version 0.6.3): sign in, try
-/// again (no connection, the server's or the model's error), or nothing here (Pro, the account not on the list, the day's
-/// questions used, a passage too long, a question the assistant could not take).
+/// What the musician can do about a question with no answer (brief 4.14.6), by the note that says why: pass a gate (sign
+/// in, Pro, the consent), look again whether the network is back, send it again after a server's error or a model that
+/// gave none, or only read why (the account not on the list, the day's questions used, a passage too long, a question the
+/// model declined, an app too old).
 enum AssistantRecovery: Equatable, Sendable {
-    case signIn, retry, nothing
+    case signIn, pro, consent, checkAgain, retry, nothing
 
     static func of(_ note: String) -> AssistantRecovery {
         switch note {
         case "mentor.signIn": .signIn
-        case "mentor.unreachable", "mentor.notConfigured", "padAssistant.serverError": .retry
+        case "mentor.pro": .pro
+        case "mentor.noConsent": .consent
+        case "mentor.offline", "mentor.unreachable", "mentor.notConfigured": .checkAgain
+        case "padAssistant.serverError": .retry
+        case "mentor.reason.declined": .nothing
         case let note where note.hasPrefix("mentor.reason."): .retry
         default: .nothing
         }
     }
 
-    /// Whether the note stops a question being asked at all until something changes (signing in, the plan, tomorrow): the
-    /// field waits then. A connection or server problem never stops one, as asking again is how it is tried again.
-    static func stopsAsking(_ note: String?) -> Bool {
-        guard let note else { return false }
-        return ["mentor.signIn", "mentor.notAllowed", "mentor.pro", "mentor.dailyCap", "mentor.notConfigured"].contains(note)
+    /// Whether the note is one of the gates before an answer: signing in, Pro, the consent.
+    static func isGate(_ note: String?) -> Bool {
+        note.map { [.signIn, .pro, .consent].contains(of($0)) } ?? false
     }
 
-    /// The text key that says the note on the iPad: signing in in the assistant's own words, the rest as the web says it.
-    static func shown(_ note: String) -> String {
-        note == "mentor.signIn" ? "padAssistant.signIn" : note
+    /// Whether the note is about the place asked about, so another place may be asked about.
+    static func isAboutPlace(_ note: String?) -> Bool {
+        note.map { ["mentor.tooManyBars", "mentor.tooLarge", "mentor.noNotes"].contains($0) } ?? false
     }
-
-    /// Whether the note is the Pro gate, which is said in plum.
-    static func isPro(_ note: String) -> Bool { note == "mentor.pro" }
 }
 
 /// What the assistant may do for the signed-in player now, from the API's `/assistant/status` asked when it opens: nil
@@ -80,5 +80,14 @@ enum AssistantStanding {
     static func note(status: AssistantStatus?, problem: RelayProblem?) -> String? {
         guard let status else { return (problem ?? .unreachable).note }
         return status.note
+    }
+
+    /// What stands under the words of `note`, as a UI text key: that the question waits here, not sent or sent for
+    /// nothing; nil where the words of the note say it themselves (the model's reasons) and where none is written
+    /// (`question` false), but with no network what will be possible once it is back (canvas B-15).
+    static func line(_ note: String, question: Bool) -> String? {
+        guard question else { return note == RelayProblem.offline.note ? "padAssistant.offline.line" : nil }
+        if note.hasPrefix("mentor.reason.") { return nil }
+        return [RelayProblem.unreachable, .server, .refused].map(\.note).contains(note) ? "padAssistant.kept" : "padAssistant.consent.waits"
     }
 }

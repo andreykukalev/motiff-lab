@@ -1461,7 +1461,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   that file, and the warning does not name them; a line with zero is not shown. v2.0 A2 (`PolkaLibraryDeletionTests`).
 - **E-assistant-7** · A piece's file of conversations that cannot be decoded (damaged, a later build's) · set aside beside it
   before the next conversation is kept, and goes only with the piece; a file that cannot be read now (the iPad is locked)
-  is not written over, and the conversation stays in memory until its next answer. v2.0 A2 (`AssistantTests`).
+  is not written over, and the conversation stays in memory until its next answer or until the panel opens again. The
+  panel says that the earlier ones are not read. v2.0 A2, A4 (`AssistantTests`, `AssistantConversationsTests`).
 - **E-assistant-8** · The model marks its answer badly (no source, a source nobody knows, a broken table or link) · the
   text stays whole and only the mark goes: a part without a source is «Прочтение», a broken link its words. v2.0 A3
   (`AnswerCheckTests`).
@@ -1471,6 +1472,13 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   place longer than eight bars gets no button. v2.0 A3 (`AnswerCheckTests`).
 - **E-assistant-11** · An answer about a draft's place · its bars are counted from the place's first and lead nowhere in
   the piece: no «Сыграть». v2.0 A3 (`AnswerCheckTests`).
+- **E-assistant-12** · The panel opened signed out, without Pro or without the consent · it opens on its field; the gate
+  is said once a question is sent, and the question waits in the field. No network, a used-up day or a server's error is
+  said at once, as typing changes nothing there. v2.0 A4 (`AssistantDeskTests`).
+- **E-assistant-13** · The piece closed while an answer is on its way · the question is kept in its conversation with «Пьеса
+  закрылась раньше, чем пришёл ответ.»; the answer, if it still comes, takes its place there, and is dropped when the
+  question or its conversation is gone by then; no further turn goes and no tool runs. «Спросить ещё раз» after it came
+  shows it and takes nothing back. v2.0 A4 (`AssistantDeskTests`, `AssistantConversationsTests`).
 
 ## Assistant links (2026-12-09)
 
@@ -1479,16 +1487,15 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   in the secondary ink, a term not listed or not named by its words plain text · the proposal's option А · (`AnswerLinksTests`)
 - `E-links-2` · The model names what it cites as well ("Am [[chord.5.1]]") · said once: the words before the link lose the
   name when they end with it as a word of their own · since v2.0 A3 in music-core (`AnswerCheckTests`)
-- `E-links-3` · A link tapped · its card opens right after the sentence or line that holds the word, the rest of the
-  answer under it (SwiftUI text cannot place a view at a word inside a paragraph); tapped again or ✕, it closes; another
-  link replaces it. A place's or a chord's bars are ringed on the page and brought into view, the selection and playback
-  left as they are; a key's (most of the piece) and a term's are not. The ring goes with its card (closed, replaced by
-  one without a ring, or the conversation closed), and the places of a fact chosen in Insights, the rings' owner, are
-  ringed again · Andrei's answers 1 and 3 · (`AnswerLinksTests`)
+- `E-links-3` · A link touched · a place or a fact with bars is ringed on the page and brought into view, the chosen place
+  and the playback left as they are; the app's line of a term, or of a fact with no bars, opens under its paragraph
+  (SwiftUI text cannot place a view at a word) and closes at a second touch, another link's replacing it. The ring goes as
+  the assistant closes; rewritten for its 2.0 panel (canvas B-24) · v2.0 A4 (`PolkaAssistantTests`)
 - `E-links-4` · A draft's assistant · links and cards work, the chord heard; the ways on the score, the Reference and
   the map are not offered there · lead decision
 - `E-links-5` · An answer kept from 1.x · opens as its words, with no links or parts (`AssistantTests`)
-- `E-links-6` · «Сыграть» on bars that cannot be selected (another view, bars gone) · nothing changes · (`ScorePractice`)
+- `E-links-6` · «Сыграть» on bars that are gone, or that have no notes in one of a comparison's variants · nothing sounds; a
+  draft that no longer fits the notes is said in music-core's words · (`PolkaAssistantTests`)
 
 ## Words
 
@@ -2883,9 +2890,12 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-4` · The hands of the notes were worked out by the app · the lanes' legend says so in the app's colour
   («Руки определило приложение…»), for the keyboard and for the two hands alike · brief 7.1 rule 13 · none (layout)
 - `E-large-5` · A finding of «Ритм места» pressed to sound while the place plays or repeats · the finding's whole
-  bars sound once as their rhythm alone and stop at their end; pressed again, they stop; then the place, its repeat
-  and the piece's own sound are as they were, and Play plays the place · as the circle's scale (`Player.hearAlone`);
-  brief 4.6.9 · `PolkaRhythmTests.testAFindingSoundsItsWholeBars`
+  bars sound once as their rhythm alone and stop at their end; pressed again, they stop; then the place, its repeat,
+  the cursor and the piece's own sound are as they were, and Play plays the place; the same for an answer's «Сыграть 7–8»
+  anywhere in the piece (v2.0 A4). The musician who moves the cursor, the place or the repeat meanwhile ends them: the
+  piece plays on from there, and the cursor does not go back (brief 6.8.4, rule 5) · as the
+  circle's scale (`Player.hearAlone`); brief 4.6.9, 6.8.8 · `PolkaRhythmTests.testAFindingSoundsItsWholeBars`,
+  `PolkaHeardAloneTests`
 - `E-large-6` · A place with no repeated figure and no syncopation · «Разобрать» and its row are not in «Ритм»; no
   «Синкоп здесь нет», no count of findings · brief 4.6.9 («если сказать нечего, приложение молчит»), 7.1 rule 19 ·
   `PlaceRhythmTests` (music-core)

@@ -1,0 +1,94 @@
+import Foundation
+
+/// What the piece's screen gives its assistant's panel from outside the piece: the app's one consent, and «Учётная
+/// запись и тариф» shown over the piece, on the form to sign in (`signingIn`) or on what Pro has.
+struct PolkaAssistantLinks {
+    let consent: AssistantConsent
+    let account: (_ signingIn: Bool) -> Void
+}
+
+/// The open piece's assistant with the piece's own words and notes (brief 4.14; canvas B-24): what a question is asked
+/// about, as the panel says it and as music-core takes it, the way it is sent, the places an answer names shown in the
+/// notes, and a conversation deleted with its way back. It holds no state: the question and what stands in its way are
+/// `AssistantDesk`'s, the conversations `AssistantConversations`', both the piece's tools' (PolkaPieceTools).
+@MainActor
+struct PolkaPieceAssistant {
+    let session: PolkaPieceSession
+
+    init(_ session: PolkaPieceSession) {
+        self.session = session
+    }
+
+    private var assistant: AssistantController { session.tools.assistant }
+    private var selection: ScoreSelection? { session.score.selectionModel.selection }
+
+    /// The chosen place the next question is about; nil when it is about the whole piece.
+    var place: PolkaPanelPlace? {
+        guard let selection, !assistant.desk.scope.isWholePiece(selection) else { return nil }
+        return session.panelPlace(selection)
+    }
+
+    /// What the next question is about, as the panel's row says it.
+    var about: PolkaPanelPlace { place ?? Self.wholePiece(session.text) }
+
+    static func wholePiece(_ text: UIText) -> PolkaPanelPlace {
+        PolkaPanelPlace(name: text["polkaPiece.assistant.aboutPiece"], handwritten: false, bars: "", swatch: false)
+    }
+
+    /// The field's words while nothing is written in it: the place's own name, or that it is this place, or the piece;
+    /// `more` in a conversation begun.
+    func prompt(more: Bool) -> String {
+        let form = more ? ".more" : ""
+        guard let place else { return session.text["polkaPiece.assistant.field.piece" + form] }
+        return place.handwritten ? session.text.format("polkaPiece.assistant.field.named" + form, place.name)
+            : session.text["polkaPiece.assistant.field.place" + form]
+    }
+
+    /// Sends the question in the field, with time asked for its answer should the app leave the screen meanwhile.
+    func send(through relay: AssistantRelay) {
+        let ask = AssistantAsk(piece: session.piece.id, selection: selection, wholePiece: place == nil, scope: about.said,
+                               language: session.text.language, relay: relay)
+        let desk = assistant.desk
+        BackgroundTime.run { await desk.send(about: ask) }
+    }
+
+    /// A place an answer names, ringed in the notes and brought into view; the musician's own place stays.
+    func show(_ bars: ClosedRange<Int>) {
+        session.score.ring(bars: bars, beats: session.player.barBeats)
+    }
+
+    /// An answer's action `id`: the bars it names heard once as written, and then with `draft` in their place where it
+    /// compares the two; the chosen place stays. A draft that no longer fits the notes says so. Starts or stops the sound.
+    func hear(_ id: String, _ place: AssistantAnswer.Place, against draft: AssistantComparedDraft?) {
+        guard let bars = place.range, let span = session.player.barBeats.span(bars: bars) else { return }
+        let semitones = session.player.sound.semitones
+        let core = PieceCore(piece: session.piece.id)
+        session.tools.answersSound.press(id, over: span) { [weak session] in
+            guard let written = await core.playback(PlayerSound(semitones: semitones).request).value else { return [] }
+            guard let draft else { return [PlaybackScore(written).notes] }
+            let drafted = await core.playback(draft.playback(semitones: semitones))
+            guard let compared = drafted.value else {
+                if let refusal = drafted.message { session?.show(PolkaSessionNotice(text: refusal)) }
+                return []
+            }
+            return [PlaybackScore(written).notes, PlaybackScore(compared).notes]
+        }
+    }
+
+    /// The panel closed: nothing it ringed stays in the notes.
+    func clearShown() {
+        session.score.highlight([], scroll: false)
+    }
+
+    /// «Удалить разговор», told above the shelf with «Вернуть».
+    func delete(_ chat: AssistantChat) {
+        assistant.conversations.delete(chat.id)
+        session.show(PolkaSessionNotice(text: session.text["polkaPiece.assistant.chats.deleted"], offer: .putConversationBack))
+    }
+
+    /// «Вернуть» of a conversation deleted.
+    func putConversationBack() {
+        session.closeNotice()
+        assistant.conversations.putBack()
+    }
+}

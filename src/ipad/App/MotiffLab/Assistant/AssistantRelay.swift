@@ -31,9 +31,10 @@ struct AssistantStatus: Equatable, Sendable {
     }
 }
 
-/// Why the API did not answer, as the conversation says it (the web app's RelayProblem).
+/// Why the API did not answer, as the assistant says it. `offline`: the iPad has no network; `closed`: the piece closed
+/// before the answer, so no further turn goes.
 enum RelayProblem: String, Equatable, Sendable {
-    case notSignedIn, unreachable, notAllowed, pro, consent, tooLarge, dailyCap, refused, server
+    case notSignedIn, offline, unreachable, notAllowed, pro, consent, tooLarge, dailyCap, refused, server, closed
 
     /// The UI text key that says it; every one ends with what was (not) sent.
     var note: String {
@@ -45,7 +46,9 @@ enum RelayProblem: String, Equatable, Sendable {
         case .tooLarge: "mentor.tooLarge"
         case .dailyCap: "mentor.dailyCap"
         case .refused: "mentor.refused"
+        case .offline: "mentor.offline"
         case .unreachable: "mentor.unreachable"
+        case .closed: "mentor.closed"
         case .server: "padAssistant.serverError"
         }
     }
@@ -71,13 +74,15 @@ struct AssistantRelay {
     let session: URLSession
     /// A request to the API at a path with the player's token; nil when nobody is signed in, and then nothing is sent.
     let request: (String) async -> URLRequest?
+    /// Why there was no request: nobody is signed in, or the player is and their token could not be had now.
+    var noRequest: () async -> RelayProblem = { .notSignedIn }
 
     /// How long a turn may take: the model's answer (the API gives it two minutes, `Assistant:TimeoutSeconds`), after a cold
     /// start of the API.
     static let answerWithin: TimeInterval = 150
 
     func status() async -> (AssistantStatus?, RelayProblem?) {
-        guard let request = await self.request("assistant/status") else { return (nil, .notSignedIn) }
+        guard let request = await self.request("assistant/status") else { return (nil, await noRequest()) }
         let (answer, problem) = await send(request)
         guard let answer else { return (nil, problem) }
         return (AssistantStatus(answer), AssistantStatus(answer) == nil ? .server : nil)
@@ -85,7 +90,7 @@ struct AssistantRelay {
 
     /// The server's reply to the turn's body, or the problem with it.
     func turn(_ body: Data) async -> (AssistantReply?, RelayProblem?) {
-        guard var request = await self.request("assistant/turn") else { return (nil, .notSignedIn) }
+        guard var request = await self.request("assistant/turn") else { return (nil, await noRequest()) }
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = body
@@ -98,9 +103,13 @@ struct AssistantRelay {
     private func send(_ request: URLRequest) async -> (JSONValue?, RelayProblem?) {
         var request = request
         request.timeoutInterval = Self.answerWithin
-        guard let answered = try? await session.data(for: request), let status = (answered.1 as? HTTPURLResponse)?.statusCode else {
-            return (nil, .unreachable)
+        let answered: (Data, URLResponse)
+        do {
+            answered = try await session.data(for: request)
+        } catch {
+            return (nil, Connection.isOffline(error) ? .offline : .unreachable)
         }
+        guard let status = (answered.1 as? HTTPURLResponse)?.statusCode else { return (nil, .unreachable) }
         let body = answered.0
         guard (200..<300).contains(status) else { return (nil, RelayProblem.of(status: status, body: body)) }
         guard let answer = JSONValue.parse(body) else { return (nil, .server) }

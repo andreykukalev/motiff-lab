@@ -38,11 +38,11 @@ struct PolkaSearchField: View {
 
 extension View {
     /// A field of «Полка» (the search, B-61's title, composer and tags, a name, «Свой темп»): on `paper` in a `control-border` frame,
-    /// at least 44 high, its frame `ink` while it is typed in, as B-59 and B-61 draw it, and `danger` when what it holds was
+    /// at least 44 high or the `height` its board gives, its frame `ink` while it is typed in, as B-59 and B-61 draw it, and `danger` when what it holds was
     /// refused (B-157).
-    func polkaField(focused: Bool, refused: Bool = false) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        return frame(minHeight: PolkaSize.touchMin)
+    func polkaField(focused: Bool, refused: Bool = false, height: CGFloat = PolkaSize.touchMin, radius: CGFloat = PolkaRadius.md) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius)
+        return frame(minHeight: height)
             .background(PolkaColor.paper, in: shape)
             .overlay {
                 shape.strokeBorder(refused ? PolkaColor.danger : focused ? PolkaColor.ink : PolkaColor.controlBorder,
