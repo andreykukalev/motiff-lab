@@ -50,8 +50,8 @@ is written; everything heavy runs once, at the end.
    words. The lead drafts them, he reads and corrects them. They are the meaning of the milestone: no agent changes
    one without him, and a place where the meaning is unclear is a question to him, never a guess. The tester breaks
    each into detailed checks (`roles/tester.md`).
-4. **Candidate**, once the parts are in and he has read the tests: only fixes merge. Every check runs once on it, and
-   agents who did not write the code test it.
+4. **Candidate**, once the parts are in and he has read the tests: only its fixes and the tests of it merge. Every
+   check runs once on it, and agents who did not write the code test it.
 5. **Version**, once every acceptance test is passed or can only be tried on an iPad. The milestone is closed when
    Andrei has gone through all its tests on the iPad; after that it is touched only for its defects. What he finds
    becomes a test and stays checked from then on.
@@ -80,7 +80,8 @@ On GitHub (Andrei, 2026-12-23: every agent gets the same context, and he can loo
 - A **test version** is the accepted candidate of a milestone, tagged `v<major>.<minor>` by the `Version` workflow
   when a pull request changes the file `VERSION` (agents cannot push tags from a cloud thread). It has no
   date: it waits for its scope, and Andrei may take a part out so that the rest comes out sooner.
-- If the two previous versions have no feedback yet, no new version is cut; work goes on.
+- If the two previous versions have no feedback yet, no new version is cut and no candidate is frozen for one;
+  `develop` stays open and the next milestone's work goes on.
 - A **stable version** is the test version Andrei calls «в стабильную»: one independent review of everything since the
   last stable version (`roles/release-reviewer.md`), then `develop` is merged to `main` by a pull request Andrei merges,
   and the tag stays.
@@ -128,7 +129,8 @@ controls, and nobody designed the screen as a whole, so the interface got worse 
   question, never to an agent's taste. The UX designer's review of live screenshots before each tag stays, against the
   canvas and the kit, as does the speed check (`docs/performance.md`).
 - **Feature freeze** from 2026-12-11: no new features until the app's interface has been redesigned and rebuilt from
-  approved mockups. Versions in this period only rework what exists. Andrei lifts the freeze.
+  approved mockups. Versions in this period only rework what exists. Andrei lifts the freeze. A milestone whose scope he
+  agreed is his word for the features in it.
 
 ## Feedback
 

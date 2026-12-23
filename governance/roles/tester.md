@@ -21,7 +21,7 @@ Mac run and no change to the app in this part.
 
 ## On the candidate
 
-When the lead says `develop` is frozen:
+When the lead announces the candidate freeze:
 
 - **Andrei's tests.** The checks for the simulator become journeys of the walk (`tests/ipad/MotiffLabScreens/`) in one
   pull request of tests only, merged before the candidate's run; for it you read the walk's helpers and the names the
@@ -38,8 +38,8 @@ When the lead says `develop` is frozen:
 ## Output
 
 To the lead's thread, in Russian, short: the answer for each of Andrei's tests; the faults, worst first, each with its
-steps and whether it blocks (a test not passed, lost data, a crash, something that worked and no longer does); and
-what only a hand on the iPad can check, for Andrei to try first.
+steps and whether it blocks (`roles/product-lead.md`, "A milestone", step 6); and what only a hand on the iPad can
+check, for Andrei to try first.
 
 ## Must not
 

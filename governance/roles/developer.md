@@ -96,16 +96,20 @@ sees only the diff and the spec section (`roles/pr-reviewer.md`) and cannot find
    what `roles/pr-reviewer.md`, «Input», allows; fix its blocking findings (one round) and start it once more for the
    check of the fix. A red CI: reproduce it locally where it can be, fix, push once. Do not start the walk, the speed
    test or the screenshots for the pull request (`roles/common.md`, «CI and heavy checks»).
-9. Merge it yourself after «APPROVE» (or the lead's decision on a finding that stayed), on green and without a conflict
-   (in a cloud thread through the GitHub tools; on Andrei's computer the deny rules leave the merge to him). Do not
-   catch up with `develop` first (Andrei, 2026-12-23): only a conflict, or a change there that your work needs, is a
-   reason to merge it in, and then the checks run again. Before the merge look at the last runs of `Build and test` and
-   `iPad tests` on `develop`: while one is red, nothing merges except its fix; during a freeze, only fixes of the
-   candidate.
+9. Merge it yourself after «APPROVE» (or the lead's decision on a finding that stayed), on green and without a
+   conflict (in a cloud thread through the GitHub tools; on Andrei's computer the deny rules leave the merge to him).
+   Do not catch up with `develop` first (Andrei, 2026-12-23): only a conflict, or a change there that your work needs,
+   is a reason to merge it in, and then the checks run again. Before the merge look at the last finished run of `Build
+   and test` and of `iPad tests` that a push to `develop` started (`event=push`; a red nightly run stops nobody, the
+   lead sorts it): while one is red, nothing merges except what makes it green (step 10); while a candidate is tested,
+   only what `roles/product-lead.md`, "A milestone", step 4 lists.
 10. The merge ends when `develop` is green with it: set one reminder for about ten minutes later and look at both runs
-    of the merged code. Red is yours if yours was the last merge it tested: fix it within 15 minutes, or open a
-    pull request that reverts yours and take it in at once, then repair it in peace. A revert needs green checks and
-    no review. Then start the next step of the part from the new `develop`.
+    of the merged code, and one more if they have not finished. Red belongs to the author of the last merge the run
+    tested, whoever caused it: find the merge that broke it, then fix it within 15 minutes, or revert that merge (all
+    merges since the last green run, when you cannot tell which) and tell its author. A revert needs green checks and
+    no review. If nothing merged since the last green run can have caused it, run the failed job again, once: green
+    means a test that fails by chance, so write a GitHub issue with the output, tell the lead, and merging goes on;
+    red again is a real failure. Then start the next step of the part from the new `develop`.
 11. Report to the lead's thread once, after the part's last merge, in at most ten lines: the pull requests, what the
     player gets, what was decided without Andrei, the reviewer's non-blocking notes, questions for him, what is left
     and where the track note is. Not the course of the work, no logs, no diff. Then the thread ends; the next part is
@@ -124,7 +128,8 @@ once, which asks him for it, and start the review without waiting for the label.
 
 Andrei's acceptance tests (in the milestone's issues) say what the feature means. Where they or their
 sources leave the meaning unclear, or contradict each other, ask the lead at once and go on with the rest of the part:
-the answer is Andrei's, never your reading. A test he corrected after your code merged is your next small step.
+the answer is Andrei's, never your reading. A test he corrected after your code merged is your next small
+step; when your thread has ended, the lead starts a new developer for it.
 
 Stop and tell the lead when the task turns out to touch Music Core, both apps or saved data in a way the design did not
 foresee, when it failed twice (the lead steps the model up), or when a blocking finding stays after the review round.

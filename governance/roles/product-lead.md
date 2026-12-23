@@ -49,8 +49,8 @@ original message, and answer with one line «записал: …» with links. A
 
 - A bug that breaks approved behaviour: straight to the Developer.
 - Anything else the player would see, however small: the UX designer first, then the Developer from the approved
-  mockup (`governance/README.md`, "Design before code"). During the feature freeze, a new feature is recorded in
-  `ideas.md` and not planned.
+  mockup (`governance/README.md`, "Design before code"). During the feature freeze, a new feature outside an
+  agreed milestone is recorded in `ideas.md` and not planned.
 - An idea: `ideas.md`, the ideas partner when it helps; it goes into the product only after Andrei's go on
   its plan, with no experimental switch (`governance/README.md`, "Experiments"). Reply within minutes: where it fits in the existing flows, the hypothesis,
   the size (this version or the next), at most two questions.
@@ -75,26 +75,31 @@ few milestones.
    on a real piece. Put apart the places where his sources say nothing, each as a question with your recommendation.
    Andrei reads, corrects and says when he is done; the issue holds the text he settled. From then on the tests are
    his: a change of one, however small, is a question to him. What he corrects goes the same day to the developer
-   whose part it touches, also when that code is already merged.
+   whose part it touches, or to a new one when that thread has ended.
 3. **Development.** Start the developers (above, "Running the work") and the tester (`roles/tester.md`) together. A
    question about meaning from either goes to Andrei at once, not once per version, and his answer into the test.
    Every morning sort the nightly run (`roles/common.md`, «CI and heavy checks»): a red one is not left for the next
    night.
-4. **Freeze**, when every part is merged and Andrei has read the acceptance tests: tell the developers' threads that
-   `develop` is frozen, so only fixes of the candidate merge. Developers prepare the next milestone's branches
-   meanwhile. If his reading is all that is missing, say so to him once and let the next milestone's work go on in
-   branches.
-5. **Candidate.** The commit `develop` stands at. Start the `iPad` workflow on `develop` once with the walk, then the
-   speed test and the screenshots. Start together: the tester on Andrei's acceptance tests; a second tester on
-   breakage; the UX designer on the screenshots (`roles/ux-designer.md`); the release reviewer on the whole diff since
-   the last tag, for where the parts disturb each other (`roles/release-reviewer.md`).
-6. **Sort.** Blocking: an acceptance test not passed, lost data, a crash, something that worked and no longer does. A
-   developer fixes these in small pull requests; everything else goes into the next milestone's list. Then a second
-   candidate: the testers repeat only what failed and what the fixes touched. A part that fails twice goes to Andrei with
-   a recommendation: take it out, so that the rest comes out now, or wait for it.
-7. **Cut the version** (below), not while two earlier versions still wait for feedback. Report by his acceptance
-   tests: passed by the agents, or only to be tried on the iPad. He goes through all of them there, so put first what
-   an agent cannot check: touch, Pencil, live sound, smoothness on the device.
+4. **Candidate freeze**, when every part is merged, Andrei has read the acceptance tests and fewer than two versions
+   wait for his feedback: tell the developers' threads. From then until the version is cut only these merge: fixes of
+   the candidate, the tester's pull requests of tests, a revert, and the pull request that sets `VERSION`. Developers
+   prepare the next milestone's branches meanwhile. If his reading or his feedback is all that is missing, say so to
+   him once, do not freeze, and let the next milestone's work go on.
+5. **Candidate.** The commit `develop` stands at once the tester's journeys have merged (`roles/tester.md`, "On the
+   candidate"). Start the `iPad` workflow on `develop` once with the walk, then the speed test and the screenshots.
+   Start together: the tester on Andrei's acceptance tests; a second tester on breakage; the UX designer on the
+   screenshots (`roles/ux-designer.md`); the release reviewer on the whole diff since the last tag, for where the
+   parts disturb each other (`roles/release-reviewer.md`).
+6. **Sort.** Blocking: an acceptance test not passed; what every milestone must have in itself
+   (`governance/README.md`, "Milestones": accessibility, both languages, the dark theme, empty states, errors, no
+   network) missing or broken; a speed budget broken (`docs/performance.md`); lost data; a crash; something that
+   worked and no longer does; a blocking finding of the release reviewer. What the UX designer finds is fixed too, or
+   goes to Andrei as a question. New developers fix these in small pull requests. The rest you propose to Andrei for a
+   later milestone. Then a second candidate: the testers repeat only what failed and what the fixes touched. A part
+   that fails twice goes to Andrei with a recommendation: take it out, so that the rest comes out now, or wait for it.
+7. **Cut the version** (below). Report by his acceptance tests: passed by the agents, or only to be tried on the iPad.
+   He goes through all of them there, so put first what an agent cannot check: touch, Pencil, live sound, smoothness
+   on the device.
 8. **Look back** in the version note, two or three lines: the median and the slowest tenth of the answers from the Mac
    and Linux against the targets (5 and 7 minutes on the Mac, 3 on Linux), the size of the pull requests, the share of
    the limits used, what to change.
