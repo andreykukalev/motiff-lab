@@ -45,11 +45,11 @@ struct PolkaPieceScreen: View {
         case sample(String)
     }
 
-    /// The dialog over the whole screen: «Что делает касание», «Свой темп» for the piece's tempo as read, or the
+    /// The dialog over the whole screen: «Что делает касание», «Свой темп» or «Темп пьесы» for the tempo as read, or the
     /// name of an own phrase or part asked («Назвать»), or «Найти или написать свою метку» for the chosen place.
     enum Dialog {
         case touches
-        case ownTempo(TempoReading)
+        case tempo(PolkaTempoDialog.Asked, TempoReading)
         case name(PhrasePlace)
         /// A conversation with the assistant named («Переименовать», B-132).
         case conversation(AssistantChat)
@@ -147,7 +147,7 @@ struct PolkaPieceScreen: View {
                                hasStrip: true, turned: turned) { wide in
             // In «Крупно» its own bar stands here (B-08): «К нотам», the place and «Ноты крупно | Полосы».
             PolkaLargeHeader(rhythm: session.tools.rhythm, selection: session.score.selectionModel,
-                             pickupBeat: session.player.barBeats.pickupBeat, text: text) {
+                             beats: session.player.barBeats, counting: session.tools.counting, text: text) {
                 switch beside.shown {
                 case .phrases(let places):
                     PolkaPieceCompare.header(places, piece: details?.title ?? session.piece.title, text: text) { beside.shown = nil }
@@ -180,8 +180,7 @@ struct PolkaPieceScreen: View {
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
                 .overlay {
                     if !sight, !covered, !comparing {
-                        PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel,
-                                           pickupBeat: session.player.barBeats.pickupBeat, text: text)
+                        PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel, text: text)
                     }
                 }
         } panel: { layout in
@@ -199,7 +198,7 @@ struct PolkaPieceScreen: View {
                                 if open { panel = .place } else if panel == .place { panel = nil }
                             }),
                             labelPicker: Binding(get: { labelPicker }, set: openLabelPicker),
-                            panel: $panel, enterOwn: enterOwnTempo, name: askName, writeLabel: writeLabel)
+                            panel: $panel, askTempo: askTempo, name: askName, writeLabel: writeLabel)
         } over: {
             dialogView
         }
@@ -254,8 +253,8 @@ struct PolkaPieceScreen: View {
         switch dialog {
         case .touches:
             PolkaTouchGuide(text: text) { dialog = nil }
-        case .ownTempo(let reading):
-            PolkaOwnTempo(reading: reading, text: text, set: { session.player.tempo.percent = $0 }, close: { dialog = nil })
+        case .tempo(let asked, let reading):
+            PolkaTempoDialog(asked: asked, reading: reading, session: session) { dialog = nil }
         case .name(let place):
             PolkaNameDialog(title: text.format(place.part == nil ? "polkaPiece.name.phrase" : "polkaPiece.name.part", place.number),
                             placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,
@@ -337,8 +336,8 @@ struct PolkaPieceScreen: View {
         PolkaPencil(session).take(tool)
     }
 
-    private func enterOwnTempo() {
-        dialog = session.player.tempo.reading.map(Dialog.ownTempo)
+    private func askTempo(_ asked: PolkaTempoDialog.Asked) {
+        dialog = session.player.tempo.reading.map { .tempo(asked, $0) }
     }
 
     /// «Настройки» in «Ещё», over the piece as the assistant's account is; nil with no library behind the screen.

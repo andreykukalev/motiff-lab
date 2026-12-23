@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-23, own chords, key and sections E-own-1 to 3 and 8; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-23, own chords, key and sections E-own-1 to 3 and 8; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -385,13 +385,11 @@ shows it (`DoorPath`).
   shown over the piece keeps no memory, as a draft's; the guitar version and «Другая тональность» show the piece's own
   notes in its ticks, so they read and keep the piece's places, and a place worked on the guitar is the same place on the
   piano · one place, one span · v1.16 path
-- `E-path-7` · «Продолжить · …» · with nothing selected, «С фразы N» becomes «Продолжить · середина A» once the piece
-  remembers a place, the place passed last named as music-core names it (its bars where the piece has no form), and
-  selects it (E-path-5 for its doors); a piece with no phrases found has it too. The door shows the short place (the
-  shelf has little room); VoiceOver says the full one, «Продолжить · середина раздела A» (`nameInLine`), as the card's
-  line does (the lead's decision, 2026-12-08) · places are named only by music-core (`FormPlaces`) · v1.16 path
-  (`ShelfTests`, `DoorPathTests`)
-- `E-path-8` · The line on the library's «Продолжить» card · under the memo, «Середина раздела A: разбирали, как
+- `E-path-7` · «Продолжить · …» · with nothing selected, «С фразы N» becomes «Продолжить · такты 9–12» once the piece
+  remembers a place, the place passed last named as music-core names it (the musician's own name of its
+  phrase, else its bars), and selects it (E-path-5 for its doors); a piece with no phrases has it too · places are named
+  only by music-core (`OwnPhrases.NameOf`, `PathAnswer`) · v1.16 path, named so since v2.0 stage 4 (`PathFacadeTests`)
+- `E-path-8` · The line on the library's «Продолжить» card · under the memo, «Такты 9–12: разбирали, как
   сыграть. Дальше — понять», the place's full name, the last door as what was done there («послушали», «сделали своё»,
   «перешли дальше»), in each language, kept on this iPad as the piece closes; «…: перешли дальше.» alone when every door
   was passed;
@@ -428,7 +426,10 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
 - `E-ramp-4` · The loop no longer its passage: Цикл off, the selection changed (an edge moved too) or cleared, another
   passage looped (a motif heard from Insights, «Фокус» stepped to another phrase) · the ramp ends, the pace stays; a loop
   let go for a moment and given back (a lead-in's Play, PLAY-06) does not end it, and «Фокус» opened on the same
-  selection keeps it (its passage is the selection, PLAY-03) · the ramp belongs to the passage it counts · v1.13 tempo-ramp
+  selection keeps it (its passage is the selection, PLAY-03); «+1 перед местом» turned on or off leaves the place as it is, so
+  the ramp goes on over what sounds now, its times round kept; that it ended is said behind the (i) of the notice of the
+  place that ended it, which takes the place of its own notice at once, and to VoiceOver · the ramp belongs to the place it counts · v1.13 tempo-ramp,
+  `PolkaPieceCursorTests.testTheLeadBarLeavesTheRampGoing`, `testTheArrowsNoticeSaysTheRampStopped`
 - `E-ramp-5` · A step · on the wrap, so the next time round plays at the new pace (the engine changes its rate at once,
   the place stays, as any pace does); VoiceOver says «Скорость игры 75 %», at the target «…: цель достигнута»; the
   shelf's tempo and Цикл show it; at the target it holds and stays on until ended; reports missed between two reads lose
@@ -449,6 +450,11 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   reads «такты 9–12 · 75 %», held at the width of «888 %» so a step never resizes the shelf, and in the shortest shelf
   its icon alone with the pace in its VoiceOver label; not in «Фокус» (no Цикл, PLAY-03), on the PDF or the recording
   view (no loop), in concert mode (no strips); on a draft's view as on the notes · v1.13 tempo-ramp
+- `E-ramp-10` · The ramp's four numbers in a popover too narrow for them (a large text, a narrow window) · each keeps its
+  caption on one line and its value whole, whichever is chosen, so the four are of one height; they stand in one row, each
+  as wide as its words and an equal share of the rest, else two by two («начать с» over «дойти до», «шаг» over «через»),
+  else one under another · canvas B-65; CLAUDE.md (Dynamic Type) ·
+  `PolkaNarrowRowsTests.testTheRampsNumbersAreNeverCut`
 
 ## Concert mode
 
@@ -1358,10 +1364,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   `DnaPlaying.card`); the app shows only music-core's output (`docs/ui-conventions.md`) · v1.15 map-extras
   (`DnaIntroTests`, `PieceMemoLinesTests`, `ChordProgressionsTests`)
 - `E-map-13` · a place the map names (a place of work, a close, the opening, the bass and the motif of «Сыграть сразу»,
-  the memo's work line) on a piece music-core finds no form for · with a form: its role first («Середина раздела B»,
-  «Конец первой фразы A», «Тема», «Бас раздела A»), what happens there, its bars after it in the caption's size; without
-  one: the bars lead as before, never a role made up on the iPad · Andrei 2026-12-07 20:53Z (bare bars do not stick); one
-  rule in music-core (`FormPlaces`) · v1.15 map-extras (`FormPlacesTests`, `DnaIntroTests`)
+  the memo's work line) in a phrase the musician gave no name · with a name: it leads, then what happens there, its bars
+  after it; without one the bars lead, never a role in the app's form, whose letters only a view that asks for the app's
+  version says · one rule in music-core (`OwnPhrases.NameOf`) · v2.0 stage 4 (`PieceWorkTests`)
 - `E-memo-1` · the Contents opened before the piece's map is read, on a map music-core refuses, or on a piece it states
   nothing about (no key, metre, tempo, clear chords or form) · the memo is not shown until the map is read; a part
   music-core states nothing about is left out, never «неизвестно»; nothing at all: the memo is only its «Вся карта» · as the
@@ -2488,7 +2493,7 @@ Format: id · the case · what the app does · source · tests.
   notes and on a recording, whose speed moves from the first row to the second (the shelf keeps whether it is open,
   `PolkaSpeedControl.isOpen`) · kit rules, «Поворот … сохраняет открытую панель»; HIG, popovers · `ScreensUITests.turn`
 - `E-speed-5` · «Ввести свой» pressed in the popover · the popover closes and «Свой темп» opens over the screen, so
-  no popover stays under a dialog · as «Ещё»'s rows that open something (PolkaMoreItem) · `PolkaPieceUITests.ownTempo`
+  no popover stays under a dialog; «Изменить» opens «Темп пьесы» the same way · as «Ещё»'s rows that open something (PolkaMoreItem) · `PolkaPieceUITests.ownTempo`
 
 ## The shelf's bars, the overview strip and sight-reading's exit, of 2.0 «Полка» (lanes T, S, D of 17 December)
 
@@ -2502,7 +2507,7 @@ Format: id · the case · what the app does · source · tests.
   is the lead into bar 1 · `PolkaPieceJoinTests.testTheFirstBarHasNoLeadBar`
 - `E-leadbar-2` · «Такт до места» turned on or off, playing or paused, the cursor inside or outside the place · the
   place stays; what sounds gains or loses the bar before it, and the cursor follows as for an edge moved: it stays
-  where it is inside what sounds, else goes to its start, playing on; the switch stays as chosen when the place changes
+  where it is inside what sounds, else goes to its start, playing on, and a ramp goes on (E-ramp-4); the switch stays as chosen when the place changes
   and applies to the new place, off as the piece opens (Andrei's answer 4) · kit rules, «Правило состояния»: «Сдвиг
   края» · `PolkaPieceCursorTests.testTheLeadBarIsWhatThePlayerSounds`, `PolkaPieceUITests.leadBar` (the probe's
   `sounds`)
@@ -2510,8 +2515,8 @@ Format: id · the case · what the app does · source · tests.
   whole bar before the bar the place starts in · «такт до места» is a bar, as the strip and the notes draw it ·
   `PolkaPieceJoinTests.testAPlaceStartingInsideItsBarLeadsFromTheWholeBarBefore`
 - `E-leadbar-4` · A new place chosen with «Такт до места» on · the cursor goes to the start of what sounds, the bar
-  before the place, and the notice says so: «Место: такты 9–10, звучит с такта 8. Курсор в начале.» («…с затакта»
-  before bar 1), not «Курсор в его начале» · kit rules: a new place puts the cursor at the start of what sounds ·
+  before the place, and the notice says so: «Место: 9–10», «Звучит: 8–10. Курсор в начале.» (from the pickup «0.3–2»;
+  the edges of the place inside a bar as everywhere, E-edge-1), not «Курсор в его начале» · kit rules: a new place puts the cursor at the start of what sounds ·
   `PolkaPieceCursorTests.testTheLeadBarIsWhatThePlayerSounds`
 - `E-addbar-1` · «Добавить такт» on a place that ends at the piece's last bar · it cannot act, its title has no
   number, and it says why («Дальше пьеса кончается: место уже у её конца.») · kit rules, «Недоступное» ·
@@ -2528,6 +2533,10 @@ Format: id · the case · what the app does · source · tests.
   прежнее») is up · the notice goes: its way back is the last step's Undo, which would now take back that other change ·
   review of #1051 · `PolkaPieceCursorTests.testTheAddedBarsWayBackGoesOnceThePlaceIsAnother`,
   `PolkaPieceCursorTests.testANewPlacesWayBackGoesOnceAnEdgeMoves`
+- `E-addbar-5` · «+1 после места» on a place that ends inside the piece's last bar, «19.3–23.1» · it goes to the piece's
+  end, «Добавлен 23.»; there is no bar after it, and the rest of that bar is not in the place yet · Andrei, 23.12: «+1»
+  moves the end to the end of a bar and nothing else (PS-04) ·
+  `PolkaPieceJoinTests.testAPlaceInsideTheLastBarGoesToThePiecesEnd`
 - `E-strip-1` · The whole-piece strip with no place chosen · open, its line is the cursor's bar alone; the track has
   no place; VoiceOver's value says «Место не выбрано» and «Звучит пьеса от курсора» · kit rules, «Лист на пюпитре»
   («одна строка (имя места, такты, такт курсора)»); with none, Play plays the piece from the cursor (playback model T3) ·
@@ -2550,7 +2559,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-strip-5` · The cursor in a pickup, a place from the pickup · the line says «курсор 0.3 из 106» and «0.3–4»
   (amended by the captions' change of 22.12: numerals, kit «Такты числами»), VoiceOver's value «курсор: затакт, доля
   3…» and the place «с затакта по такт 3 · 4 такта» (the pickup counted as a bar, as the shelf counts it; the words
-  of kit 22.12, PS-03) · `barsSpan` and `barsText`, as everywhere ·
+  of kit 22.12, PS-03; a place that starts or ends inside a bar has no count, E-edge-2) · `BarSpan`, as everywhere ·
   `PolkaStripWordsTests.testTheOpenStripsLineIsThePlaceAndTheCursorsPositionInNumerals`
 - `E-sight-1` · Sight-reading's exit slider touched, tapped, slid part of the way, or slid and taken off the iPad's
   screen (a call, Control Centre) · a tap and a release short of 85 % of the track spring the handle back with the hint
@@ -2584,6 +2593,13 @@ Format: id · the case · what the app does · source · tests.
   target) the nearer across wins. The ring wins over the cursor's line there · kit rules (ring 18 in a zone 44); Andrei,
   2026-12-18, answer 2 · `selection-place-layer.test.mjs`, page scenarios `score-sel-handles`,
   `score-sel-playhead-on-edge` steps 28–30
+- `E-pagecursor-7` · A tap, with no move, on an edge of the place or its ring, the first note of the place among them
+  · an ordinary tap: the cursor goes to the beat under it, the place stays; two taps choose the bar; the edge moves
+  only once the finger has moved 6 pt (`DRAG_DISTANCE`). The same for the Pencil anywhere on the notes, whose touch
+  the page also keeps from the browser. Two fingers are no tap; a hand resting beside the Pencil takes nothing from
+  the Pencil's tap once the page has let the hand go; a mouse or a trackpad still selects by its own rule, and its
+  click on an edge does nothing · kit rules, «Курсор звука, место и что звучит» («Лёгкое касание: только курсор»); the
+  lead's decision, 2026-12-23 · `selection-place-layer.test.mjs`
 - `E-pagecursor-4` · The bar before the place at the end of the system above the place · drawn hatched over that bar
   with its dashed border open on its right, toward where the place goes on, as on one system; its words under its left
   end · C-04 (one system drawn), the same open side kept · `page-lead-bar.test.mjs`
@@ -2619,7 +2635,7 @@ canvas B-06, B-44, PS-04. Format: id · the case · what the app does · source 
   brief 4.4.8 («N тактов щёлкает, M молчит»), self-decided ·
   `PlaybackEngineTests.testBarsOfSilenceFollowBarsOfClicksAndWhatComesBeforeTheFirstBarClicks`,
   `testTheBarsOfSilenceGoOnCountingAsAPlaceRepeats`
-- `E-metro-5` · «Такты тишины» off · the two counts and the bars' picture are not shown; the counts stay as chosen (2
+- `E-metro-5` · «Щелчок с перерывами» off · the two counts and the bars' picture are not shown; the counts stay as chosen (2
   and 2 at first) and come back with the switch; each is from 1 to 16, − and + off at the bounds · self-decided (the
   canvas draws the on state) · `MetronomeTests.testAClickPatternIsKeptAfterTheTempoAndAValueKeptBeforeItClicksEveryBeat`,
   music-core `ClicksFacadeTests`
@@ -2632,9 +2648,9 @@ canvas B-06, B-44, PS-04. Format: id · the case · what the app does · source 
 - `E-metro-8` · A large text or a narrow panel in «Что щёлкает» · a row whose name and picture do not fit on one line
   shows the name alone, on as many lines as it needs; the picture is never VoiceOver's · CLAUDE.md (Dynamic Type) ·
   none (device check).
-- `E-metro-9` · − or + of the tempo stepped to the piece's own tempo · the metronome follows the piece again (no own
+- `E-metro-9` · − or + of the tempo stepped to the tempo the notes sound at · the metronome follows the speed again (no own
   tempo is kept); a step is a beat a minute, so the piece's tempo is always reachable ·
-  `MetronomeTests.testTheMetronomeFollowsThePieceTempoNotThePaceUntilThePlayerGivesItOne`
+  `MetronomeTests.testTheMetronomeCountsTheMetersBeatAtTheSpeedHeardUntilThePlayerGivesItATempo`
 
 ## The remaining built screens in «Лист на пюпитре», of 2.0 «Полка» (PR 3b of 22 December)
 
@@ -2724,8 +2740,9 @@ Format: id · the case · what the app does · source · tests.
   `PolkaShelfTests.testThePlacesHandlesShowOnlyWhileThePageIsToldSo`
 - `E-pupitr-9` · A notice while the place's popover is open (a bar added from it) · the notice stands beside the
   popover, not under it, so «Убрать такт N» stays in reach · — · `PolkaPieceUITests.addBar`
-- `E-pupitr-10` · The ramp running · the shelf's number shows the tempo alone, in one width; its target is in the
-  speed's popover and in VoiceOver's value («75 % → 100») · the set never moves (brief 6.8.4 item 13) · —
+- `E-pupitr-10` · The ramp running · the shelf's number keeps its one width with the target under it, «до 100»,
+  until the ramp comes to it; VoiceOver's value says «75 % → 100» · B-65 of 23.12; the set never moves (brief 6.8.4
+  item 13) · —
 - `E-pupitr-11` · A recording's arrow with nothing saved, at the last or first saved segment, or with a segment that is
   not saved · dimmed, it says «Сохранённых отрезков нет»; at an end «Это последний отрезок» or «Это первый отрезок»;
   from a segment not saved it counts by that segment's start, with no segment from where the sound is; a bookmark is
@@ -2782,7 +2799,8 @@ Format: id · the case · what the app does · source · tests.
 - `E-pupitr-strip-1` · A touch beside the open strip (the notes, the shelf, the top bar) · the strip closes and the
   touch still does what it does: the notes scroll, Play plays, a button acts; nothing is eaten · the kit's «касание мимо
   закрывает», and the speed rule (a second touch to scroll would be a wait) · `PolkaPieceUITests.strip`,
-  `PolkaStripOpeningTests.testATouchBesidePlayAChoiceOrAPanelCloseItHoweverItOpened`
+  `PolkaStripOpeningTests.testATouchBesideClosesItButAsThePieceOpened`; the strip a piece opened with stays
+  (`E-pupitr-strip-5`)
 - `E-pupitr-strip-2` · A side panel or the place's panel open · the strip is thin and a touch of it does not open it;
   a panel opened while it is open closes it · kit rules, «Весь холст…»: «при открытой боковой панели полоса остаётся
   тонкой» · `PolkaStripOpeningTests.testWithAPanelOpenItStaysThin`,
@@ -2795,9 +2813,17 @@ Format: id · the case · what the app does · source · tests.
   thin (open, it would cover the lowest system); the red line in it shows where the cursor is, and a touch opens it
   with «Вернуться к курсору · такт N» · Andrei's answer 6 of 21.12 ·
   `PolkaStripOpeningTests.testTheCursorLeavingTheScreenNeverOpensIt`
-- `E-pupitr-strip-5` · The piece opened · the strip opens by itself only when the piece has own phrases (what it
-  would offer, «Продолжить с фразы N», comes with the phrases' stage); then it stays until a choice, Play or a touch
-  beside it, never by time · brief 6.8.4 item 13 · `PolkaStripOpeningTests.testOpenedByTheAppItDoesNotCloseByTime`
+- `E-pupitr-strip-5` · The piece opened · the strip opens by itself where a place was left or the cursor is not at the
+  piece's start, and stays, whatever is scrolled or touched, until a place is chosen or Play; a panel opened meanwhile
+  makes it thin, and it is open again as the panel closes; VoiceOver's close closes it · Andrei's answer 5 of 23.12 ·
+  `PolkaStripOpeningTests.testATouchBesideClosesItButAsThePieceOpened`, `PolkaPieceAsLeftTests`
+- `E-pupitr-strip-8` · The open strip would cover the line with the cursor · the notes go up by whole systems until the
+  line stands above it, a system at the view's top; the last line of the piece too (room is made under the notes while the
+  strip is open); a scroll by hand afterwards is the musician's, and the notes are not taken back; never while the piece
+  plays or the cursor is held · Andrei's answer 5 of 23.12, canvas F-11 · `strip-foot.test.mjs`
+- `E-pupitr-strip-9` · The page turned by the button, a key or the pedal while the notes stand raised over the open strip ·
+  the first press turns the page, and the raised view does not count as a page taller than the screen · a press turns ·
+  none (device check)
 - `E-pupitr-strip-6` · An own phrase or the place narrower than a mark across the strip (a bar of a long piece) · it
   is drawn a mark wide, never a hair; neighbouring numbers may then touch · the map is to find a place by; the kit
   gives no least width · none (drawing)
@@ -2817,6 +2843,15 @@ Format: id · the case · what the app does · source · tests.
 
 ## Phrases on the sheet
 
+- `E-phrase-name-1` · A phrase's name is longer than its phrase, or than the room before a printed mark, the next number, a
+  part's letter, the title or the system's end · the number takes the place in its bar with the most room for the name,
+  and the name is cut there with «…»; with no room beside the number it stands past the printed mark, and it is left
+  out where no letter has room on the line (high notes all along it); the whole name stays in «Фразы», in the strip and for VoiceOver · decided without Andrei (the sources say nothing of it) ·
+  `phrase-signs.test.mjs`
+- `E-phrase-name-2` · The name has room only past its number's bar · it goes on over the next bars of its phrase; the
+  number itself never leaves its bar to clear a printed mark · kit «Знак своей фразы» · `phrase-signs.test.mjs`
+- `E-phrase-name-3` · The notes are laid out again while the signs are hidden (the layer «фразы» off, sight-reading) ·
+  the signs are placed again as they come back, so a name does not lie on its number · `page-concert.test.mjs`
 - `E-phrase-cue-1` · The cursor stands in a phrase that is not the place, or the place is a part of another phrase ·
   the open strip offers «Выбрать фразу N» for the cursor's phrase; nothing when that phrase is already the place ·
   kit «Знак своей фразы», canvas F-03 · `PolkaPhraseCueTests`
@@ -2827,11 +2862,27 @@ Format: id · the case · what the app does · source · tests.
 - `E-phrase-cue-3` · The sound plays, so the cursor moves · «Разделить здесь» is not offered until it stops: a
   boundary is never set at a moving point · follows the kit's rule that a boundary is set by the musician ·
   `PolkaPiecePhrases.cue`
-- `E-phrase-open-1` · «С начала» beside «Продолжить с фразы N» · no place, the cursor and the notes at the piece's
-  start, the strip closes; the remembered phrase stays until another phrase or part becomes the place · Andrei's
-  answer 6 of 21.12 · `PolkaPiecePhrases.fromStart`
-- `E-phrase-open-2` · A piece opens with no remembered phrase, or with no phrases · the strip does not open by itself
-  and offers nothing; open, the piece after the last boundary (all of it with no phrases) is the plain line, with no
+- `E-phrase-open-1` · «С начала пьесы» in the strip of a piece opened as it was left · no place, the cursor and the notes at
+  the piece's start, no sound, the speed and the hand as they were; the strip stays with «Вернуть прежнее», which brings
+  back the place, the repeat and the cursor with the notes at its line (not the exact scroll), until a place is chosen or
+  Play; no notice tells the place cleared · Andrei's answer 5 of 23.12 · `PolkaPieceAsLeftTests`
+- `E-phrase-open-3` · The piece opened as it was left, and the cursor moved or the place changed by the musician · the line
+  «Как вы оставили» goes and names what is now; «С начала пьесы» stays while a place is chosen or the cursor is not at
+  the start · the words are true only while it stands so · `PolkaPieceAsLeftTests`
+- `E-phrase-open-4` · The place left is no longer in the notes (a new version of the piece with fewer bars) · the piece opens
+  with no place, the cursor within the piece, and the notice «Прежнего места больше нет» · nothing is put in its place ·
+  `PolkaPieceAsLeftTests.testAPlaceTheNotesNoLongerHoldIsSaidToBeGone`
+- `E-phrase-open-5` · In the strip a piece opened with, a touch of its track took the cursor out of sight · it offers the
+  phrase the notes went to, as at any time, else «С начала пьесы» · F-03 · `PolkaStripOfferTests`
+- `E-phrase-open-6` · The piece left, or the app put away, before it is back where it was left, or with no sound to tell the
+  cursor · the point kept before stays, and with no sound its cursor and hand; a place chosen with no sound is kept with the cursor
+  at its start, where a new place puts it · where the musician stopped is never lost
+  to a piece that did not open whole · `PolkaPieceAsLeftTests`
+- `E-phrase-open-7` · VoiceOver runs as the app opens the strip, with a piece as it was left or «Место не выбрано» · its line
+  and its action are told once, the latter when the notes have answered what there is to choose · the notices they
+  replace were told · `PolkaStripOfferTests`
+- `E-phrase-open-2` · A piece opens at its start with no place (never played, or left so) · the strip does not open by itself;
+  open, the piece after the last boundary (all of it with no phrases) is the plain line, with no
   number and no words (Andrei, 22.12: the unmarked rest) · brief 4.3.18, the strip · `PolkaPhraseCueTests`
 - `E-phrase-end-1` · The pencil's tool is tapped in the piece's last bar past its last note · the boundary lands at
   the last barline, the piece's end, and closes the last phrase: the nearest stop, as in every bar; a tap on it there
@@ -2876,8 +2927,8 @@ Format: id · the case · what the app does · source · tests.
 - `E-pencil-hint-4` · A piece opens that already has own phrases (set before this rule, or on another iPad) · the
   musician has set boundaries, so the line is over for every piece on this iPad · kit rules of 22.12 («пока у
   музыканта нет ни одной своей границы ни в одной пьесе») · `PolkaPhraseCueTests`
-- `E-place-name-1` · A place that is no own phrase starts with the pickup · its block says «с затакта по 4» until
-  the captions' change writes «0.3–4»; never «0–4» · Andrei's answer 5 and section 3 of 22.12 · `PolkaPhraseCueTests`
+- `E-place-name-1` · A place that is no own phrase starts with the pickup · its block says «0.3–4», never «0–4» ·
+  Andrei's answer 5 and section 3 of 22.12 · `PolkaPhraseCueTests`
 - `E-place-name-2` · An own name is longer than 11 characters · two lines in `hand-place-long`, and past two lines
   it is cut · kit rules of 22.12, «Новые токены» · `PolkaPhraseCueTests` (`long`)
 
@@ -2886,9 +2937,19 @@ Format: id · the case · what the app does · source · tests.
 - `E-label-1` · A place has three or more labels · its sign shows the first two by a dot and counts the rest,
   «перелёт левой · сексты +1»; VoiceOver says them all · kit «Метки приёмов» («лишние: +1») ·
   `PolkaLabelRulesTests.testASignShowsTwoNamesAndCountsTheRest`
-- `E-label-2` · A printed mark or a phrase's number stands where a label's sign would · the sign moves right past it
-  within its system; with no room left in the system it stays at its place rather than leave it · kit «Метки
-  приёмов» (never on printed marks or phrase numbers) · `label-signs.test.mjs`
+- `E-label-2` · A printed mark, the title, or a phrase's number or name stands where a label's sign would · the sign
+  moves right past it while it starts in the place's first bar; else it stands a row higher over the same start, or
+  two or three over the title; else its icon stands alone, right over the numbers and their touch targets, icons of one
+  start side by side; its words are in its menu and VoiceOver says them. No sign rises over the foot of the staves of
+  the system above, into another place's notes (found on 1.25's screenshots: phrase 4 of «К Элизе» in landscape):
+  between close systems (two pages side by side, a whole page in landscape) the icon stands in the numbers' row, after
+  the phrase's number and name, never past the end of its own place; a name that fills the place gives way to the
+  icon: cut before it, or moved right after it where more of it shows (a bar's label at the start of a longer phrase),
+  gone only where not a letter of it has room, and is beside its number again without the label; a place that goes on after
+  the system may have it in the margin; where a place has no room for a number and an icon (less than a bar) it stands
+  under the number. A low note of the system above that hangs into the numbers' row may touch it, as it does a number
+  (#1189). Words that would run past the system's end are cut there, while a word or so shows · kit «Метки приёмов» (never on printed marks or phrase
+  numbers) · `label-signs.test.mjs`, `page-labels.test.mjs`
 - `E-label-3` · Sight-reading, a view only shown (a version, a draft) · no label signs; they come back with the
   working notes. The layer «фразы» off does not hide them: a label is not a phrase · as the phrases' signs · read in
   the code (`score.css`, `LabelSignsModel.draw`)
@@ -2941,8 +3002,11 @@ Format: id · the case · what the app does · source · tests.
   `PolkaLabelRulesTests.testALabelledPlaceIsAnElementWithItsMenusActions`,
   `PolkaLabelWalkTests.testALabelledPlacesElementOpensItsSignsMenuAndChoosesThePlace`
 - `E-label-19` · A label's sign starts where a phrase's number or a part's letter is, or beside another label's
-  sign · its 44 pt target moves right with the sign until it covers no other target, within its system; with no
-  room left it stays at its place · every touch target at least 44 pt · `label-signs.test.mjs`
+  sign · its 44 pt target moves right with the sign until it covers no other target, in the place's first bar;
+  with no room left the sign and its target stand higher, over them (E-label-2). Between close systems, where a place
+  of a bar or so has no room for two whole targets, the icon's meets the number's halfway, as two close phrases' do, and
+  «Метка» on the shelf stays the whole way to it · every touch target at least 44 pt, close ones shared ·
+  `label-signs.test.mjs`, `page-labels.test.mjs`
 
 ## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
 
@@ -2976,9 +3040,10 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
   the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
   `page-count.test.mjs`
 - `E-large-9` · «Повтор» in «Крупно», where the place always repeats (brief 4.4.10) · it goes on as «Крупно» opens
-  and is the musician's own again as it closes; the shelf's «Повтор» stands on there and says «В «Крупно» место
-  повторяется всегда» · a control whose action cannot work is unavailable and says why · review of #1080 ·
-  `PolkaRhythmTests.testTheLargePlaceRepeatsWhateverRepeatWas`
+  and is the musician's own again as it closes; the shelf's «Повтор» is lit there (canvas B-08b), and a touch of it
+  changes nothing and says «В «Крупно» место повторяется всегда» in a notice, as its VoiceOver hint does; a piece left, or the app put away, in «Крупно» keeps the musician's own, and opens
+  again in «Крупно» with the cursor where it was · what is on looks on; a control that cannot act says why · review of #1080 · `PolkaRhythmTests.testTheLargePlaceRepeatsWhateverRepeatWas`,
+  `PolkaPieceAsLeftTests.testLeftInLargeThePieceKeepsTheMusiciansOwnRepeat`
 - `E-large-10` · The round Play of a finding touched again while music-core still answers the first touch, or the
   place changed meanwhile · one start only; the bars of a place that is no longer chosen do not sound · a second tap
   during a running action is ignored · review of #1080
@@ -3233,11 +3298,12 @@ listed in the pull request.
 Kit «Полка», «Такты числами» (Andrei, 22.12 13:03Z section 3, and his answers 1 and 2 of 13:42Z); canvas PS-02…PS-04,
 C-03…C-07, F-04, F-07.
 
-- `E-captions-1` · A place from the pickup where the beat the pickup starts on is not known (the library's card, which
-  has the place's bars alone; a piece whose beats are not read yet) · the pickup is written as its bar, «0–4», never
+- `E-captions-1` · A place from the pickup where the beat the pickup starts on is not known (a place of a
+  label in a piece that is not on the screen, beside another place or next in the walk, which has its bars alone, also
+  where it starts or ends inside a bar; a piece whose beats are not read yet; the library's card, its list of a label's
+  places, and bookmarks and margin notes for VoiceOver have the address since 23.12) · the pickup is written as its bar, «0–4», never
   with a guessed beat; VoiceOver says «с затакта по такт 4» as before · rule 13 (nothing made up); the kit's «затакт
-  есть такт 0» · `BarCaptionsTests.testAStretchFromThePickupStartsAtItsBeat`,
-  `PolkaLibraryRulesTests.testSaysWhereThePieceOpensAndHowItWasPlayed`
+  есть такт 0» · `BarCaptionsTests.testAStretchFromThePickupStartsAtItsBeat`
 - `E-captions-2` · The pickup alone as a place or a part · «0.», the bar's number with a point as any one bar; the
   beat is written only where a stretch starts in the pickup · the kit's «такт: номер с точкой» ·
   `BarCaptionsTests.testAStretchFromThePickupStartsAtItsBeat`, `tests/shared/bar-numerals.test.mjs`
@@ -3252,9 +3318,44 @@ C-03…C-07, F-04, F-07.
   pointer hint · the kit: the word stays in VoiceOver's names, never on the screen or in hints ·
   `BarCaptionsTests.testAPlaceClearedAndABarAddedAreToldInNumerals`, device check (the hints)
 - `E-captions-5` · A pickup that starts between two beats (an eighth before 4/4, three eighths before 3/4) · it is
-  written with the beat it starts in, «0.4–4» and «0.2–4», as every position is, not with the first beat it holds, which
-  may be none; the cursor at the piece's start stands in bar 0 · the kit's «позиция внутри такта: такт.доля», the beats
-  counted as in the pickup's full bar · `BarCaptionsTests.testTheSharedCaseTableAnswersAsMusicCoreDoes`, `BarTextTests`
+  written with the beat it starts in and the part of it that has passed, «0.4½–4» and «0.2½–4» (amended 23.12: «0.4–4»
+  said a whole beat), not with the first beat it holds, which may be none; the cursor at the piece's start stands in bar 0,
+  «0.4» · behaviour, edges of a place («4.2½»), the beats counted as in the pickup's full bar · `BarCaptionsTests.testTheSharedCaseTableAnswersAsMusicCoreDoes`, `BarTextTests`
+
+## Edges inside a bar, of 2.0 «Полка» (23 December)
+
+Andrei, 23.12 09:03Z, item 4 («0.3–4.2», «4.3–8», «9–15.2»); brief 4.3, 4.11; `design/polka/behavior.ru.md` 4.3.13,
+4.3.14; canvas F-01…F-13, B-17, PS-04. The rule itself: `BarSpan` of the app and of music-core, one table of cases
+`tests/contracts/bar-text.json`.
+
+- `E-edge-1` · Where a place that ends inside a bar is said to end · on a beat's line, the last beat inside it: phrase 1 of
+  «К Элизе» ends before beat 3 of bar 4 and is «0.3–4.2», the next starts «4.3»; at the end of its bar or of the piece, the
+  bar alone, «8»; between two beats the position itself, so two neighbours are «0.3–4.2½» and «4.2½–8»; in one bar both
+  ends have their beats, «4.2–4.3», one beat «4.2», a whole bar «8.» · Andrei's own examples; between two beats, no source
+  says: the sign of behaviour's «4.2½» names a place in time, not a beat ·
+  `BarCaptionsTests.testTheSharedCaseTableAnswersAsMusicCoreDoes`, `BarTextTests`, `tests/shared/bar-numerals.test.mjs`
+- `E-edge-2` · VoiceOver's value of the strip for a place that starts or ends inside a bar · its address without a count of
+  bars («с затакта по такт 4, долю 2», no «5 тактов») · a count would say bars the place does not hold whole ·
+  `PolkaStripWordsTests.testAPlaceInsideABarHasItsBeatsAndNoCount`
+- `E-edge-3` · An edge off every part an address can name (a recording's notes) · the nearest part inside the beat, halves
+  to eighths, thirds and sixths; never the beat's own line, which it is not on; the time stays exact · as notation programs
+  show a position between grid lines · the table's "rounded" case
+- `E-edge-4` · «Начало раньше», «Конец позже» of the handles for VoiceOver and a pointer on a place that starts or ends
+  inside a bar · the edge goes to the start (the end) of the bar next to its own, as «+1 после места» does, in the
+  piece's first (last) bar to the piece's own start (end); the other edge stays where it is, inside its bar too (it went to its bar's line before) · 4.3.13's «начало не меняется» ·
+  `PolkaPieceJoinTests.testAHandlesButtonMovesItsEdgeByABar`, `testAHandlesButtonReachesThePiecesStartAndEnd`
+- `E-edge-5` · A question to the assistant that names a place inside a bar, «что в 4.3–8?» · the notes sent are of its whole
+  bars, 4 to 8, and a mark asked for there may stand at the beat named; a number with more points, a date, is no place ·
+  decision record 0045: the places a question names go by bars · `QuestionPlacesTests`, `NamedNumbersTests`
+- `E-edge-6` · A note begun before the place and still sounding at its start (a held bass, a tied note), while the place
+  repeats · it is struck at the start of every round, as at the first one, with a count, another speed and «+1 перед
+  местом» too; a note that ends where the place starts is struck in none · every round sounds the same (breakage report
+  of 23.12, item 2) · `PlaybackEngineTests.testEveryRoundStrikesTheNotesHeldOverThePlacesStart`,
+  `testNoRoundStrikesANoteThatEndsAtThePlacesStart`, `testALoopOverAPhraseWithAnUpbeatSoundsItOnceARound`
+- `E-edge-7` · A boundary of a phrase or a part inside a bar, named by VoiceOver while the pencil's tool is on · with the
+  beat it stands after, as a place that ends there is said (E-edge-1): «Граница фразы после такта 4, доли 2», at the bar's
+  end «после такта 4», after the pickup «после затакта» · one rule for every address ·
+  `BarCaptionsTests.testTheBarsAndTheBoundariesOnTheNotesAreSaidByTheirAddress`
 
 ## What is missing, of 2.0 «Полка» (rule 19, 22 December)
 
@@ -3276,14 +3377,18 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   kit «Недоступное»: an action that gives nothing is not shown; kit rules 108, «Стрелки на полке» ·
   `PolkaMissingUITests` (the same line in «Инструменты»)
 - `E-rule19-3` · «Повтор» touched with no place; an arrow touched with no own phrases · «Повтор» is dimmed, named
-  «Повтор места. Место не выбрано», and its touch shows the notice «Место не выбрано»; the notice's one button is
-  «Выбрать фразу N», only while the cursor stands in an own phrase (the phrase whole, also where it is divided), and
-  pressed it takes the notice away and chooses the phrase; in no own phrase, and for «Своих фраз нет», the words
-  alone: the app puts in no stretch of its own. No «Выбрать такт, где курсор» and no «Поставить границу» on a
+  «Повтор места. Место не выбрано», and its touch opens the strip with «Место не выбрано» and one button:
+  «Выбрать фразу N» while the cursor stands in an own phrase (the phrase whole, also where it is divided), else «Выбрать
+  строку N–M», the system with the cursor, its edges dashed in the notes; with a panel open, which keeps the strip thin,
+  a notice has the same button. For «Своих фраз нет» the words alone. No «Поставить границу» on a
   notice; in a panel «Своих фраз нет» keeps «Поставить границу» under it (kit, «Чего не хватает») · kit rules 108,
-  Andrei's answer 2 of 22.12, brief 4.3.14 ·
-  `PolkaNoticeTests.testTheNoticesOfWhatIsMissingOfferOnlyTheMusiciansOwnPhrase`,
+  Andrei's answers 2 of 22.12 and 6 of 23.12, canvas PS-07, brief 4.3.14 ·
+  `PolkaNoticeTests.testTheNoticesOfWhatIsMissingHaveTheStripsButtonOrNone`, `PolkaPieceAsLeftTests`,
   `PolkaMissingWordsTests.testRepeatWithNoPlaceIsNamedWithWhy`
+- `E-rule19-10` · «Выбрать строку N–M» while the notes' size or the iPad's side changes, or the cursor goes to another
+  line · the line is read again and its button and edges follow; a line longer than a place may be (32 bars) gives as many
+  bars as it may from the cursor's, no further than the line; a PDF with no notes read has no button, and the strip says
+  how to choose a place · Andrei's answer 6 of 23.12, `ScoreSelection.mostBars` · `PolkaStripOfferTests`
 - `E-rule19-4` · «Сохранить выделенное как отрезок» waits for more than one thing (the sound, a piece opened to read,
   no segment) · the grey line over it says what the segment lacks only where that is why it waits; the sound and the
   piece stay VoiceOver's hint, as before · `PolkaRecordingSession.cannotSave`'s order ·
@@ -3299,10 +3404,10 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   their hand and the pencil's colour, the size a phrase's name has in the notes; without a name «Фраза 3», «Часть
   2а» in the card's own face; a place that only lies inside a phrase, spans two, or a phrase longer than a place may
   be (its place is its first bars) goes by its bars; a recording without notes keeps its time; VoiceOver says «Фраза
-  1, тема, такты 1–4» · kit rules 108, «Справа»; canvas L2-01, B-12; Andrei's answer 3 of 22.12 ·
+  1, тема, с затакта по такт 4, долю 2» · kit rules 108, «Справа»; canvas L2-01, B-12; Andrei's answer 3 of 22.12 ·
   `PolkaLibraryPlaceTests`, `ProjectCardFacadeTests`
 - `E-rule19-9` · «Продолжить» of a piece that stopped at an own phrase or part · its name in the musician's hand beside
-  the title, its bars at the end with how they were played, «1–8 · 70 % · повтор»; without a name «Фраза 3», «Часть
+  the title, its address at the end with how it was played, «0.3–4.2 · 70 % · повтор»; without a name «Фраза 3», «Часть
   2а» beside the title in the caption's face; any other place at the end alone · canvas B-12, one rule with the cards ·
   `PolkaLibraryPlaceTests.testContinueHasThePhraseBesideTheTitleAndTheBarsAtTheEnd`
 
@@ -3380,6 +3485,95 @@ missing.
   `AssistantObservationTests.testAFileThatCannotBeReadStopsNoQuestion`
 - `E-observations-13` · «Запомни это» about something the assistant said · no card: it asks how the musician would put it ·
   an observation is the musician's own words · `ObservationOfferTests`
+
+## «Отсчёт», the metronome in the meter's beats and the piece's tempo, of 2.0 «Полка» (23 December)
+
+Brief 4.4.5, 4.4.8, 4.4.16, 4.9.6; kit rules (revision 136), «Семь правок»; canvas PS-04, PS-06, B-44, B-48, B-65, O-03.
+Format: id · the case · what the app does · source · tests.
+
+- `E-countin-1` · A start inside a bar, or in a pickup · a full bar is counted, then on up to the start's beat: from 4.3
+  in 3/8 «1 2 3 | 1 2», the music on 3; between two beats the count ends on the last beat before the start and the
+  music comes in at its own time after it · brief 4.4.16 · `CountInTests.testAStartInsideABarIsCountedOnToItsBeat`,
+  `testAnUpbeatIsCountedAsTheEndOfItsFullBar`
+- `E-countin-2` · The meter or the tempo changes in the piece · the count is in the meter and at the tempo the start's
+  own bar has, at the speed chosen; an accelerando has no part in it · «в размере и темпе того, что зазвучит» ·
+  `CountInTests.testOneFullBarInTheBeatEachMeterCounts`
+- `E-countin-3` · Play touched during the count · it goes and nothing sounds, the cursor on its first note; the next Play
+  counts from «1» · brief 4.4.16 · `CountInTests.testAPauseInTheMiddleOfTheCountLetsItGoAndNothingPlays`
+- `E-countin-4` · An arrow, a touch of the notes, the speed or the piece's tempo changed during the count · it begins
+  again for the new place or tempo · brief 4.4.16 · `CountInTests.testANewPlaceSpeedOrTempoStartsTheCountAgain`
+- `E-countin-5` · A call, the headphones gone, the app in the background during the count · it goes as the music would:
+  Play shows Play, the title is back, nothing starts by itself on the way back; before a take, nothing is recorded, with
+  the metronome on too, which stops as well · v1.4 a-1 ·
+  `PlayerInterruptionTests.testTheBackgroundLetsTheCountGoAndNothingPlaysAfter`,
+  `TakeRunTests.testTheAppGoneToTheBackgroundLetsTheCountGo`, `testTheHeadphonesGoneLetTheMetronomesCountGoToo`
+- `E-countin-6` · Sound that is not a start of the musician's by Play (the round of a repeat, a drag let go, a place heard
+  after a take in «Сравнить со звуком нот», one of the assistant's «Послушать») · no count · brief 4.4.16 («только с
+  остановки») · `CountInTests.testARepeatGoesRoundWithNoCount`
+- `E-countin-7` · A piece whose bars or tempo are not known (a recording's without a frame) · the switch is dimmed with
+  the reason in all three places and Play starts at once; the choice kept for every piece stays · brief 4.4.16 ·
+  `CountInTests.testPlayWithNoBarsKnownStartsAtOnce`
+- `E-countin-8` · The metronome on during the notes' count · it is silent until the music, whose clicks are its own: the
+  count's beats and the metronome's never sound at once · self-decided (one click at a time) ·
+  `CountInTests.testTheMusicComesInAsTheCountEndsAtEverySpeed`
+- `E-countin-9` · A take with the metronome at a tempo of its own · the count goes at the metronome's tempo, since that is
+  what will sound, and its bars go on from the first note; without the metronome at the notes' speed ·
+  `CountInClockTests.testTheMetronomesBarsGoOnFromTheMusicsPlaceInTheBar`
+- `E-countin-10` · The count too long for the title's room (12/8 from inside a bar, portrait) · the bar being counted
+  alone, then its sounding beat alone; nothing is cut or made smaller · layout · none (device check)
+- `E-countin-11` · The record button touched during its count · the count goes, nothing is recorded or listed; no place
+  any more, the same; another place, it counts to that one, and the take is that place's · as E-countin-3, 4 · none
+  (device check)
+- `E-countin-12` · The iPad stands still past the microphone's moment during a take's count · the take is let go rather
+  than shown as recorded with no sound in it · self-decided · none (device check)
+- `E-countin-13` · Another output connected during a take's count (a cable, a speaker) · the clicks' engine starts again and
+  the count goes on; one that stands still for a second in all is let go, so «Идёт отсчёт» never stays · self-decided ·
+  `TakeRunTests.testACountThatStandsStillIsNotWaitedForForever`
+- `E-metro-10` · The speed changed while the metronome follows it · its number follows at once, 72 quarters in 3/8 at
+  70 % «♪ = 101»; one given a tempo of its own keeps it · brief 4.4.8 ·
+  `MetronomeTests.testTheMetronomeCountsTheMetersBeatAtTheSpeedHeardUntilThePlayerGivesItATempo`
+- `E-metro-11` · «−, число, +» with a number of three digits, a large text or longer English words in a narrow panel ·
+  the number always shows whole: the words beside it wrap, and at the accessibility sizes of text stand under it (the
+  metronome's «♪ в минуту», «Размер нот» in «Ещё»); two groups side by side (the bars of «Щелчок с перерывами», the
+  pitch of «Звук записи») go one under the other; the four numbers of «Ускорять по кругу»: E-ramp-10 · CLAUDE.md (Dynamic
+  Type); as the settings' rows · `PolkaTempoTests`
+- `E-notice-1` · A notice whose words, (i) and action do not fit on one line (half the screen, a large text, «Назвать
+  закладку») · the action's words are never cut: the notice's words wrap, and where they would have less than about one
+  long word's width the action goes under them · kit «Многозадачность» (nothing is cut or lost in a narrow window) ·
+  `PolkaNarrowRowsTests.testANoticeInItsOwnWidthCutsNothing`, `testANoticeInANarrowWindowGrowsInHeight`
+- `E-row-1` · A row of the place's panel or of a take whose words take three lines («Отсчёт», «с метрономом») · the row
+  grows with them, the kit's `sm` over and under them · as the cards' rows ·
+  `testARowOfThePlacesPanelGrowsWithItsWords`, `testATakesRowGrowsWithItsWords`
+- `E-row-2` · «звучит только ритм» over the name in the place's block, 172 wide · the plate takes the chevron's column too
+  and stands on one line; in a large text it takes two and grows to the first accessibility size only, as the shelf's
+  brass button, and the shelf grows with it · CLAUDE.md (Dynamic Type) · `testThePlateOverThePlacesNameHasTheRoomForItsWords`
+- `E-row-3` · The system's switch wider than it tells its layout (iPadOS leaves out its alignment insets) · the frame goes
+  round the switch as it draws itself, in any version · kit «переключатели с рамкой `control-border`» ·
+  `testTheSwitchIsAsLargeAsItDrawsItself`
+- `E-speed-6` · «Темп пьесы» in a meter that counts a note shorter than a quarter (3/8) · the line says eighths and what the
+  notes say, «♪ = 144 · в нотах ♩ = 72»; the dialog asks in quarters, as music-core keeps whole quarters a minute; a
+  dotted quarter or a half is typed as counted · self-decided · `TempoTests`
+
+## An open piece saved as it is worked on, of 2.0 «Полка» (the breakage test of 1.25, 23 December)
+
+- `E-save-1` · A change of the piece (a boundary, a name, a finger, a stroke, a label, «Темп пьесы») and the app closed or
+  broken right after it · it is in the file: every change is written as it is made, whoever makes it, with no word and no
+  button; several in a row are one more write · iPad apps save as you work (Apple's guidelines, «Modality», «Files») ·
+  `PolkaPieceKeptAtOnceTests`, `PieceFileKeeperTests`
+- `E-save-2` · The app closed with no way to the background (a window left in view and closed from there) · where the
+  piece was left is in the file as of the last pause, or half a second after the place, the cursor, the speed, the
+  hand or «Повтор» changed; while the notes sound, of at most five seconds before · it opens as it was left (Andrei's
+  answer 5 of 23.12) · `PolkaPieceKeptAtOnceTests`
+- `E-save-3` · The app is no longer the active one, though in view (the app switcher, the notifications, another window) · where
+  the piece was left is kept, as when it goes to the background; the sound and a take go on · the same ·
+  `testAnAppNoLongerActiveKeepsWhereThePieceIs`
+- `E-save-4` · A piece just opened and not touched · nothing is written until something changes or it is left · the file
+  keeps its date · `PolkaPieceResume.follow`
+- `E-save-5` · The disk refuses a write · nothing is said: the change stays in the open piece and is written with the next
+  one, as the app is left or as the piece closes · as the save on leaving before ·
+  `testAWriteThatFailedIsMadeAgainAsTheAppIsLeft`
+- `E-save-6` · A piece deleted from its details while it is open, or opened read-only (a later version's file) · no change
+  writes its file · 0026; `testAPieceDeletedFromItsDetailsIsNotWrittenBack`, `testAReadOnlyPieceARefusalAndAReadingWriteNothing`
 
 ## The musician's own chords, key and sections, of 2.0 «Полка» (stage 4 PR 2, the engine)
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The signs of the labels of приёмы as VoiceOver has them (kit «Полка», «Метки приёмов»; canvas T-02; brief
 /// 4.11.10; review of #1077, MUST 1). The notes' picture is hidden from VoiceOver (PolkaPieceNotes), so each labelled
-/// place in view is a button of its own over the bar it starts in, in the row of the phrases' elements, named as its
+/// place in view is a button of its own over its sign, where the page drew it (`LabelSignsModel.spots`), named as the
 /// sign («Метка: сексты, такты 10–13»). Its touch chooses the place and opens the sign's menu at it, as a tap on the
 /// sign does; its named actions are the menu's own, for each label of the place: «Все места «…»» and «Снять метку с
 /// этого места». Built by PolkaPieceNotes among the notes' elements; it only reads the labels and asks the session.
@@ -20,24 +20,21 @@ struct PolkaPieceLabelElements: View {
         case remove(String)
     }
 
-    let session: PolkaPieceSession
-    @ObservedObject var labels: PolkaPieceLabelsModel
-    /// The bar in view that holds a tick; nil while it is out of view.
-    let bar: @MainActor (Double) -> PolkaPieceNotes.SpokenBar?
+    /// Observed for the sound's bars, which a place is named by (`ready`).
+    @ObservedObject var session: PolkaPieceSession
+    let labels: PolkaPieceLabelsModel
+    let signs: LabelSignsModel
     /// «Все места «…»»: the library's list of the label's places; nil where the screen has no way there.
     let all: ((String) -> Void)?
+    /// The elements as they lie now, while VoiceOver runs: laid again when the labels change, when the page draws their
+    /// signs anew, and when the notes scroll or zoom, which the page does not report again.
+    @State private var laid: [Spoken] = []
 
-    /// The labelled places in view, each over the bar it starts in (`bar`): a touch target `side` large, past the
-    /// two targets a phrase's number and a part's letter take there, and past the places before it in the same bar.
-    @MainActor
-    static func spoken(_ places: [PieceLabelsAnswer.Place], bar: @MainActor (Double) -> PolkaPieceNotes.SpokenBar?,
-                       side: CGFloat = PolkaSize.touchMin) -> [Spoken] {
-        var taken: [Double: Int] = [:]
-        return places.compactMap { place in
-            guard let bar = bar(place.ticks.lowerBound) else { return nil }
-            let before = taken[bar.id, default: 0]
-            taken[bar.id] = before + 1
-            let frame = CGRect(x: bar.frame.minX + CGFloat(2 + before) * side, y: bar.frame.minY - side, width: side, height: side)
+    /// The labelled places whose sign is in the notes' `room`, each over its sign (`spots`, in the document's pixels;
+    /// `inView` says where such an area is on the screen now). A place the page drew no sign for has no element.
+    static func spoken(_ places: [PieceLabelsAnswer.Place], spots: [LabelSpot], room: CGRect, inView: (CGRect) -> CGRect) -> [Spoken] {
+        places.compactMap { place in
+            guard let frame = spots.first(where: { $0.place == place.ticks }).map({ inView($0.target) }), frame.intersects(room) else { return nil }
             return Spoken(id: "\(place.onset)-\(place.end)", place: place, frame: frame)
         }
     }
@@ -50,30 +47,51 @@ struct PolkaPieceLabelElements: View {
     }
 
     var body: some View {
-        ForEach(Self.spoken(labels.places.places, bar: bar)) { label in
-            Color.clear
-                .frame(width: label.frame.width, height: label.frame.height)
-                .offset(x: label.frame.minX, y: label.frame.minY)
-                .allowsHitTesting(false)
-                .accessibilityElement()
-                .accessibilityLabel(session.labels.spoken(label.place))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { session.labels.signTapped(label.place.ticks, at: label.frame) }
-                .accessibilityActions {
-                    ForEach(Self.actions(label.place.names, lists: all != nil, session.text), id: \.title) { item in
-                        Button(item.title) { perform(item.action, at: label.place.ticks) }
-                    }
-                }
+        ZStack(alignment: .topLeading) {
+            ForEach(laid) { element($0) }
         }
+        // `$places` and `$spots` tell a new value before it is kept: laid from what they tell.
+        .onReceive(labels.$places) { lay($0.places, signs.spots) }
+        .onReceive(signs.$spots) { lay(labels.places.places, $0) }
+        .onReceive(session.score.webView.scrollView.publisher(for: \.contentOffset)) { _ in lay(labels.places.places, signs.spots) }
+        .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
+            lay(labels.places.places, signs.spots)
+        }
+    }
+
+    private func element(_ label: Spoken) -> some View {
+        Color.clear
+            .frame(width: label.frame.width, height: label.frame.height)
+            .offset(x: label.frame.minX, y: label.frame.minY)
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(labels.spoken(label.place))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { labels.signTapped(label.place.ticks, at: label.frame) }
+            .accessibilityActions {
+                ForEach(Self.actions(label.place.names, lists: all != nil, session.text), id: \.title) { item in
+                    Button(item.title) { perform(item.action, at: label.place.ticks) }
+                }
+            }
+    }
+
+    /// The elements over the signs where the scroll and the zoom have them now. Changes `laid`, only while VoiceOver
+    /// runs, so a scroll without it draws nothing more.
+    private func lay(_ places: [PieceLabelsAnswer.Place], _ spots: [LabelSpot]) {
+        guard PolkaPieceNotes.speaks else { return }
+        let score = session.score
+        let room = CGRect(origin: .zero, size: score.webView.bounds.size)
+        let now = Self.spoken(places, spots: spots, room: room, inView: { score.inView($0) })
+        if now != laid { laid = now }
     }
 
     private func perform(_ action: Action, at place: Range<Double>) {
         switch action {
         case .all(let name):
-            session.labels.closeMenu()
+            labels.closeMenu()
             all?(name)
         case .remove(let name):
-            session.labels.takeOff(name, from: place)
+            labels.takeOff(name, from: place)
         }
     }
 }

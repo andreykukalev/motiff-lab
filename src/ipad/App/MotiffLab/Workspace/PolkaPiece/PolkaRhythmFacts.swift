@@ -15,7 +15,7 @@ struct PolkaRhythmFacts: View {
     /// Why the sound cannot act yet (it loads, or could not); nil when it can.
     let soundWaits: String?
     /// The beat the piece's pickup starts on, for the bars a figure goes by (`barsList`); nil with no pickup.
-    let pickupBeat: Int?
+    let pickupBeat: BarBeat?
     let text: UIText
 
     var body: some View {

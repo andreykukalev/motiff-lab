@@ -17,8 +17,6 @@ final class RecordingWorkKeeper: ObservableObject {
     /// The calls to music-core, one after another, and how many were made.
     private var keeping: Task<Answered?, Never>?
     private var sent = 0
-    /// A setting changed since the piece's file was last written.
-    private var unsaved = false
 
     /// music-core's answer to a call, and the entries the list had when the call's turn came.
     private struct Answered: Sendable {
@@ -46,6 +44,7 @@ final class RecordingWorkKeeper: ObservableObject {
         self.piece = piece
         self.original = original
         self.player = player
+        PieceFileKeeper.shared.keep(piece)
     }
 
     /// A piece a later version of the app saved: the settings change what is heard and are not saved, and no segment
@@ -114,8 +113,7 @@ final class RecordingWorkKeeper: ObservableObject {
     }
 
     /// A change of the segments and marks asked of music-core, and its answer; none for a piece opened read-only.
-    /// What music-core kept is written to the piece's file at once: a segment saved is the musician's work, not a
-    /// setting to be written as the screen goes.
+    /// Ends once it is in the piece's file.
     private func change(_ ask: Ask) async -> Answered? {
         guard !readOnly, let answered = await self.ask(ask)?.value else { return nil }
         await save()
@@ -131,13 +129,11 @@ final class RecordingWorkKeeper: ObservableObject {
         }
     }
 
-    /// The piece's file written when anything kept changed since it was last written; never for a piece opened read-only,
-    /// which music-core refuses to save.
+    /// Everything changed so far is in the piece's file (`PieceFileKeeper`, which writes each change as it is made);
+    /// nothing for a piece opened read-only.
     func save() async {
         await kept()
-        guard unsaved, !readOnly, let file = piece.file else { return }
-        unsaved = false
-        try? await ProjectFiles.save(piece: piece.id, to: file)
+        await PieceFileKeeper.shared.settled(piece.id)
     }
 
     /// A call to music-core, after those made before it; the task ends with its answer, nil when the call failed.
@@ -189,7 +185,6 @@ final class RecordingWorkKeeper: ObservableObject {
             return
         }
         work = answer
-        unsaved = unsaved || ask.changes
         guard number == sent else { return }
         let kept = answer.sound
         if player.tempo.percent != kept.speedPercent { player.tempo.percent = kept.speedPercent }

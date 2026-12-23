@@ -7,7 +7,7 @@
    "request": null,
    "answer": {
     "status": "partial",
-    "summary": "A minor · busiest in bar 32",
+    "summary": "A minor · 4 full closes, 9 half closes · busiest in bar 32",
     "firstBar": 0,
     "lastBar": 105,
     "barStarts": [
@@ -133,8 +133,408 @@
      "sections": []
     },
     "ideas": {
-     "status": "ready",
-     "items": []
+     "status": "partial",
+     "items": [
+      {
+       "id": "idea_1",
+       "fromSelection": false,
+       "title": "Idea 1 · bars 0–1",
+       "name": "",
+       "summary": "Heard 11 times, always exactly.",
+       "passage": {
+        "onset": 0,
+        "end": 960,
+        "firstBar": 0,
+        "lastBar": 1
+       },
+       "noteIds": [
+        "n_0001",
+        "n_0002",
+        "n_0003",
+        "n_0004",
+        "n_0005",
+        "n_0006",
+        "n_0007",
+        "n_0008"
+       ],
+       "occurrences": [
+        {
+         "kind": "original",
+         "passage": {
+          "onset": 0,
+          "end": 960,
+          "firstBar": 0,
+          "lastBar": 1
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0001",
+          "n_0002",
+          "n_0003",
+          "n_0004",
+          "n_0005",
+          "n_0006",
+          "n_0007",
+          "n_0008"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 2880,
+          "end": 3840,
+          "firstBar": 4,
+          "lastBar": 5
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0028",
+          "n_0029",
+          "n_0030",
+          "n_0031",
+          "n_0032",
+          "n_0033",
+          "n_0034",
+          "n_0035"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 10560,
+          "end": 11520,
+          "firstBar": 15,
+          "lastBar": 16
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0099",
+          "n_0100",
+          "n_0101",
+          "n_0102",
+          "n_0103",
+          "n_0104",
+          "n_0105",
+          "n_0106"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 13440,
+          "end": 14400,
+          "firstBar": 19,
+          "lastBar": 20
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0126",
+          "n_0127",
+          "n_0128",
+          "n_0129",
+          "n_0130",
+          "n_0131",
+          "n_0132",
+          "n_0133"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 27840,
+          "end": 28800,
+          "firstBar": 39,
+          "lastBar": 40
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0354",
+          "n_0355",
+          "n_0356",
+          "n_0357",
+          "n_0358",
+          "n_0359",
+          "n_0360",
+          "n_0361"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 30720,
+          "end": 31680,
+          "firstBar": 43,
+          "lastBar": 44
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0381",
+          "n_0382",
+          "n_0383",
+          "n_0384",
+          "n_0385",
+          "n_0386",
+          "n_0387",
+          "n_0388"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 37920,
+          "end": 38880,
+          "firstBar": 53,
+          "lastBar": 54
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0448",
+          "n_0449",
+          "n_0450",
+          "n_0451",
+          "n_0452",
+          "n_0453",
+          "n_0454",
+          "n_0455"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 40800,
+          "end": 41760,
+          "firstBar": 57,
+          "lastBar": 58
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0475",
+          "n_0476",
+          "n_0477",
+          "n_0478",
+          "n_0479",
+          "n_0480",
+          "n_0481",
+          "n_0482"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 62400,
+          "end": 63360,
+          "firstBar": 87,
+          "lastBar": 88
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0784",
+          "n_0785",
+          "n_0786",
+          "n_0787",
+          "n_0788",
+          "n_0789",
+          "n_0790",
+          "n_0791"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 69600,
+          "end": 70560,
+          "firstBar": 97,
+          "lastBar": 98
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0851",
+          "n_0852",
+          "n_0853",
+          "n_0854",
+          "n_0855",
+          "n_0856",
+          "n_0857",
+          "n_0858"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 72480,
+          "end": 73440,
+          "firstBar": 101,
+          "lastBar": 102
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0878",
+          "n_0879",
+          "n_0880",
+          "n_0881",
+          "n_0882",
+          "n_0883",
+          "n_0884",
+          "n_0885"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "idea_2",
+       "fromSelection": false,
+       "title": "Idea 2 · bar 9",
+       "name": "",
+       "summary": "Heard 4 times, always exactly.",
+       "passage": {
+        "onset": 5760,
+        "end": 6480,
+        "firstBar": 9,
+        "lastBar": 9
+       },
+       "noteIds": [
+        "n_0055",
+        "n_0056",
+        "n_0057",
+        "n_0058",
+        "n_0059",
+        "n_0060"
+       ],
+       "occurrences": [
+        {
+         "kind": "original",
+         "passage": {
+          "onset": 5760,
+          "end": 6480,
+          "firstBar": 9,
+          "lastBar": 9
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0055",
+          "n_0056",
+          "n_0057",
+          "n_0058",
+          "n_0059",
+          "n_0060"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 15840,
+          "end": 16560,
+          "firstBar": 23,
+          "lastBar": 23
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0149",
+          "n_0150",
+          "n_0151",
+          "n_0152",
+          "n_0153",
+          "n_0154"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 33120,
+          "end": 33840,
+          "firstBar": 47,
+          "lastBar": 47
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0404",
+          "n_0405",
+          "n_0406",
+          "n_0407",
+          "n_0408",
+          "n_0409"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 64800,
+          "end": 65520,
+          "firstBar": 91,
+          "lastBar": 91
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0807",
+          "n_0808",
+          "n_0809",
+          "n_0810",
+          "n_0811",
+          "n_0812"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "idea_3",
+       "fromSelection": false,
+       "title": "Idea 3 · bar 62",
+       "name": "",
+       "summary": "Heard twice, always exactly.",
+       "passage": {
+        "onset": 43920,
+        "end": 44640,
+        "firstBar": 62,
+        "lastBar": 62
+       },
+       "noteIds": [
+        "n_0508",
+        "n_0509",
+        "n_0510",
+        "n_0511",
+        "n_0512",
+        "n_0513"
+       ],
+       "occurrences": [
+        {
+         "kind": "original",
+         "passage": {
+          "onset": 43920,
+          "end": 44640,
+          "firstBar": 62,
+          "lastBar": 62
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0508",
+          "n_0509",
+          "n_0510",
+          "n_0511",
+          "n_0512",
+          "n_0513"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 49680,
+          "end": 50400,
+          "firstBar": 70,
+          "lastBar": 70
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0614",
+          "n_0615",
+          "n_0616",
+          "n_0617",
+          "n_0618",
+          "n_0619"
+         ]
+        }
+       ]
+      }
+     ]
     },
     "keys": {
      "status": "partial",
@@ -251,7 +651,7 @@
       {
        "bar": 9,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -265,7 +665,7 @@
       {
        "bar": 11,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -335,7 +735,7 @@
       {
        "bar": 23,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -412,7 +812,7 @@
       {
        "bar": 34,
        "symbol": "C",
-       "clear": false,
+       "clear": true,
        "degree": "III",
        "function": "none"
       },
@@ -468,7 +868,7 @@
       {
        "bar": 47,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -482,7 +882,7 @@
       {
        "bar": 49,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -734,7 +1134,7 @@
       {
        "bar": 91,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -748,7 +1148,7 @@
       {
        "bar": 93,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -825,14 +1225,17 @@
         2,
         4,
         6,
+        9,
         12,
         17,
         19,
         21,
+        23,
         24,
         41,
         43,
         45,
+        47,
         50,
         55,
         57,
@@ -845,6 +1248,7 @@
         85,
         87,
         89,
+        91,
         94,
         99,
         101,
@@ -878,8 +1282,19 @@
        "bars": [
         10,
         32,
+        34,
         48,
         92
+       ]
+      },
+      {
+       "symbol": "G",
+       "degree": "VII",
+       "function": "none",
+       "bars": [
+        11,
+        49,
+        93
        ]
       },
       {
@@ -899,15 +1314,6 @@
        "bars": [
         25,
         29
-       ]
-      },
-      {
-       "symbol": "Am/E",
-       "degree": "i",
-       "function": "tonic",
-       "bars": [
-        30,
-        68
        ]
       }
      ],
@@ -932,7 +1338,7 @@
        ],
        "symbols": "Am → E → Am",
        "steps": "T → D → T",
-       "line": "The piece stands on Am → E → Am · T → D → T · 7 times",
+       "line": "The piece stands on Am → E → Am · T → D → T · 10 times",
        "sections": [],
        "passages": [
         {
@@ -948,10 +1354,22 @@
          "lastBar": 21
         },
         {
+         "onset": 12960,
+         "end": 17280,
+         "firstBar": 19,
+         "lastBar": 24
+        },
+        {
          "onset": 28800,
          "end": 32400,
          "firstBar": 41,
          "lastBar": 45
+        },
+        {
+         "onset": 30240,
+         "end": 33840,
+         "firstBar": 43,
+         "lastBar": 47
         },
         {
          "onset": 38880,
@@ -972,6 +1390,12 @@
          "lastBar": 89
         },
         {
+         "onset": 61920,
+         "end": 65520,
+         "firstBar": 87,
+         "lastBar": 91
+        },
+        {
          "onset": 70560,
          "end": 74160,
          "firstBar": 99,
@@ -982,38 +1406,188 @@
       {
        "chords": [
         {
-         "symbol": "A7",
-         "degree": "I7",
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
          "function": "none"
         },
         {
-         "symbol": "Dm",
-         "degree": "iv",
-         "function": "subdominant"
+         "symbol": "G",
+         "degree": "VII",
+         "function": "none"
+        },
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
         }
        ],
-       "symbols": "A7 → Dm",
-       "steps": "D of iv",
-       "line": "A7 → Dm · D of iv · twice",
+       "symbols": "Am → C → G → Am",
+       "steps": "i → III → VII → i",
+       "line": "Am → C → G → Am · i → III → VII → i · 3 times",
        "sections": [],
        "passages": [
         {
-         "onset": 43920,
-         "end": 45360,
-         "firstBar": 62,
-         "lastBar": 63
+         "onset": 5760,
+         "end": 8640,
+         "firstBar": 9,
+         "lastBar": 12
         },
         {
-         "onset": 49680,
-         "end": 51840,
-         "firstBar": 70,
-         "lastBar": 72
+         "onset": 33120,
+         "end": 36000,
+         "firstBar": 47,
+         "lastBar": 50
+        },
+        {
+         "onset": 64800,
+         "end": 67680,
+         "firstBar": 91,
+         "lastBar": 94
+        }
+       ]
+      },
+      {
+       "chords": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant"
+        },
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
+         "function": "none"
+        }
+       ],
+       "symbols": "Am → E → Am → C",
+       "steps": "i → V → i → III",
+       "line": "Am → E → Am → C · i → V → i → III · twice",
+       "sections": [],
+       "passages": [
+        {
+         "onset": 30240,
+         "end": 34560,
+         "firstBar": 43,
+         "lastBar": 48
+        },
+        {
+         "onset": 61920,
+         "end": 66240,
+         "firstBar": 87,
+         "lastBar": 92
         }
        ]
       }
      ],
      "sections": [],
-     "cadences": []
+     "cadences": [
+      {
+       "bar": 4,
+       "at": 2760,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 4 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 8,
+       "at": 5280,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 8. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      },
+      {
+       "bar": 15,
+       "at": 10080,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 15. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 19,
+       "at": 13320,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 19 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 43,
+       "at": 30600,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 43 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 53,
+       "at": 37440,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 53. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 57,
+       "at": 40680,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 57 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 61,
+       "at": 43200,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 61. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      },
+      {
+       "bar": 69,
+       "at": 48960,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 69. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      },
+      {
+       "bar": 87,
+       "at": 62280,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 87 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 97,
+       "at": 69120,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 97. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 101,
+       "at": 72360,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 101 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 105,
+       "at": 74880,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 105. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      }
+     ]
     },
     "circles": [
      {
@@ -2629,7 +3203,7 @@
         "firstBar": 0,
         "lastBar": 105
        },
-       "lead": "The piece moves between two chords, Am and E, and goes into C major 4 times.",
+       "lead": "The piece has 11 chords; home is A minor.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -2663,7 +3237,7 @@
          "function": "tonic",
          "zone": "home",
          "pull": null,
-         "bars": 30,
+         "bars": 34,
          "first": {
           "onset": 960,
           "end": 1680,
@@ -2743,7 +3317,7 @@
          "function": "none",
          "zone": "aside",
          "pull": null,
-         "bars": 5,
+         "bars": 6,
          "first": {
           "onset": 6480,
           "end": 7200,
@@ -2764,6 +3338,43 @@
         },
         {
          "id": "c4",
+         "symbol": "G",
+         "variants": [
+          "G"
+         ],
+         "voicings": [
+          [
+           55,
+           59,
+           62
+          ]
+         ],
+         "name": "G major",
+         "degree": "VII",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 3,
+         "first": {
+          "onset": 7200,
+          "end": 7920,
+          "firstBar": 11,
+          "lastBar": 11
+         },
+         "voicing": [
+          55,
+          59,
+          62
+         ],
+         "card": {
+          "step": 4,
+          "alter": 0,
+          "type": "major",
+          "role": "VII"
+         }
+        },
+        {
+         "id": "c5",
          "symbol": "F",
          "variants": [
           "F",
@@ -2814,7 +3425,7 @@
          }
         },
         {
-         "id": "c5",
+         "id": "c6",
          "symbol": "B♭",
          "variants": [
           "B♭",
@@ -2858,7 +3469,7 @@
          }
         },
         {
-         "id": "c6",
+         "id": "c7",
          "symbol": "A7",
          "variants": [
           "A7"
@@ -2897,7 +3508,7 @@
          }
         },
         {
-         "id": "c7",
+         "id": "c8",
          "symbol": "Dm",
          "variants": [
           "Dm/A",
@@ -2940,7 +3551,7 @@
          }
         },
         {
-         "id": "c8",
+         "id": "c9",
          "symbol": "D♯dim7",
          "variants": [
           "D♯dim7"
@@ -2979,7 +3590,7 @@
          }
         },
         {
-         "id": "c9",
+         "id": "c10",
          "symbol": "E♭",
          "variants": [
           "E♭/B♭"
@@ -3016,7 +3627,7 @@
          }
         },
         {
-         "id": "c10",
+         "id": "c11",
          "symbol": "G♯dim7",
          "variants": [
           "G♯dim7/B"
@@ -3065,53 +3676,53 @@
         {
          "from": "c2",
          "to": "c1",
-         "count": 7,
+         "count": 10,
          "move": "m1"
         },
         {
          "from": "c1",
+         "to": "c3",
+         "count": 4,
+         "move": "m2"
+        },
+        {
+         "from": "c3",
          "to": "c4",
-         "count": 1,
-         "move": null
+         "count": 3,
+         "move": "m2"
         },
         {
          "from": "c4",
+         "to": "c1",
+         "count": 3,
+         "move": "m2"
+        },
+        {
+         "from": "c1",
          "to": "c5",
          "count": 1,
          "move": null
         },
         {
          "from": "c5",
-         "to": "c4",
-         "count": 1,
-         "move": null
-        },
-        {
-         "from": "c4",
-         "to": "c1",
-         "count": 1,
-         "move": null
-        },
-        {
-         "from": "c1",
-         "to": "c3",
-         "count": 1,
-         "move": null
-        },
-        {
-         "from": "c2",
          "to": "c6",
          "count": 1,
          "move": null
         },
         {
          "from": "c6",
-         "to": "c7",
-         "count": 2,
-         "move": "m2"
+         "to": "c5",
+         "count": 1,
+         "move": null
         },
         {
-         "from": "c1",
+         "from": "c5",
+         "to": "c1",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c2",
          "to": "c7",
          "count": 1,
          "move": null
@@ -3119,41 +3730,53 @@
         {
          "from": "c7",
          "to": "c8",
+         "count": 2,
+         "move": "m3"
+        },
+        {
+         "from": "c1",
+         "to": "c8",
          "count": 1,
          "move": null
         },
         {
          "from": "c8",
-         "to": "c1",
-         "count": 1,
-         "move": null
-        },
-        {
-         "from": "c7",
-         "to": "c5",
-         "count": 1,
-         "move": null
-        },
-        {
-         "from": "c5",
          "to": "c9",
          "count": 1,
          "move": null
         },
         {
          "from": "c9",
-         "to": "c5",
+         "to": "c1",
          "count": 1,
          "move": null
         },
         {
-         "from": "c5",
+         "from": "c8",
+         "to": "c6",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c6",
          "to": "c10",
          "count": 1,
          "move": null
         },
         {
          "from": "c10",
+         "to": "c6",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c6",
+         "to": "c11",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c11",
          "to": "c1",
          "count": 1,
          "move": null
@@ -3189,7 +3812,7 @@
          ],
          "handWritten": false,
          "handWords": "E stays under the finger. C goes down to B, A goes down to G♯, and back again.",
-         "where": "Like this 7 times in the piece.",
+         "where": "Like this 10 times in the piece.",
          "passages": [
           {
            "onset": 960,
@@ -3204,10 +3827,22 @@
            "lastBar": 21
           },
           {
+           "onset": 12960,
+           "end": 17280,
+           "firstBar": 19,
+           "lastBar": 24
+          },
+          {
            "onset": 28800,
            "end": 32400,
            "firstBar": 41,
            "lastBar": 45
+          },
+          {
+           "onset": 30240,
+           "end": 33840,
+           "firstBar": 43,
+           "lastBar": 47
           },
           {
            "onset": 38880,
@@ -3228,6 +3863,12 @@
            "lastBar": 89
           },
           {
+           "onset": 61920,
+           "end": 65520,
+           "firstBar": 87,
+           "lastBar": 91
+          },
+          {
            "onset": 70560,
            "end": 74160,
            "firstBar": 99,
@@ -3238,11 +3879,69 @@
         },
         {
          "id": "m2",
+         "name": "Through the major and back",
+         "kind": "majorAndBack",
+         "chords": [
+          "c1",
+          "c3",
+          "c4",
+          "c1"
+         ],
+         "terms": "Am → C → G → Am · i → III → VII → i",
+         "hand": [
+          [
+           60,
+           64,
+           69
+          ],
+          [
+           60,
+           64,
+           67
+          ],
+          [
+           59,
+           62,
+           67
+          ],
+          [
+           60,
+           64,
+           69
+          ]
+         ],
+         "handWritten": false,
+         "handWords": "A goes down to G. Then C goes down to B, E goes down to D. Then B goes up to C, D goes up to E, G goes up to A.",
+         "where": "Like this 3 times in the piece.",
+         "passages": [
+          {
+           "onset": 5760,
+           "end": 8640,
+           "firstBar": 9,
+           "lastBar": 12
+          },
+          {
+           "onset": 33120,
+           "end": 36000,
+           "firstBar": 47,
+           "lastBar": 50
+          },
+          {
+           "onset": 64800,
+           "end": 67680,
+           "firstBar": 91,
+           "lastBar": 94
+          }
+         ],
+         "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title /></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"4\" meter.unit=\"4\" keysig=\"0\"><staffGrp><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" /></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-0-c\" dur=\"1\"><note xml:id=\"ref-0\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-1\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-2\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-3-c\" dur=\"1\"><note xml:id=\"ref-3\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-4\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-5\" pname=\"g\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"3\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-6-c\" dur=\"1\"><note xml:id=\"ref-6\" pname=\"b\" oct=\"3\" /><note xml:id=\"ref-7\" pname=\"d\" oct=\"4\" /><note xml:id=\"ref-8\" pname=\"g\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"4\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-9-c\" dur=\"1\"><note xml:id=\"ref-9\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-10\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-11\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>"
+        },
+        {
+         "id": "m3",
          "name": "A7 → Dm",
          "kind": "plain",
          "chords": [
-          "c6",
-          "c7"
+          "c7",
+          "c8"
          ],
          "terms": "A7 → Dm · D of iv",
          "hand": [
@@ -3307,7 +4006,7 @@
          "bar": 4,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 5,
@@ -3331,12 +4030,12 @@
          "bar": 8,
          "chord": null,
          "unsure": true,
-         "close": null
+         "close": "full"
         },
         {
          "bar": 9,
-         "chord": null,
-         "unsure": true,
+         "chord": "c1",
+         "unsure": false,
          "close": null
         },
         {
@@ -3347,8 +4046,8 @@
         },
         {
          "bar": 11,
-         "chord": null,
-         "unsure": true,
+         "chord": "c4",
+         "unsure": false,
          "close": null
         },
         {
@@ -3373,7 +4072,7 @@
          "bar": 15,
          "chord": null,
          "unsure": true,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 16,
@@ -3397,7 +4096,7 @@
          "bar": 19,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 20,
@@ -3419,8 +4118,8 @@
         },
         {
          "bar": 23,
-         "chord": null,
-         "unsure": true,
+         "chord": "c1",
+         "unsure": false,
          "close": null
         },
         {
@@ -3431,31 +4130,31 @@
         },
         {
          "bar": 25,
-         "chord": "c4",
-         "unsure": false,
-         "close": null
-        },
-        {
-         "bar": 26,
-         "chord": "c4",
-         "unsure": false,
-         "close": null
-        },
-        {
-         "bar": 27,
-         "chord": "c4",
-         "unsure": false,
-         "close": null
-        },
-        {
-         "bar": 28,
          "chord": "c5",
          "unsure": false,
          "close": null
         },
         {
+         "bar": 26,
+         "chord": "c5",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 27,
+         "chord": "c5",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 28,
+         "chord": "c6",
+         "unsure": false,
+         "close": null
+        },
+        {
          "bar": 29,
-         "chord": "c4",
+         "chord": "c5",
          "unsure": false,
          "close": null
         },
@@ -3485,8 +4184,8 @@
         },
         {
          "bar": 34,
-         "chord": null,
-         "unsure": true,
+         "chord": "c3",
+         "unsure": false,
          "close": null
         },
         {
@@ -3541,7 +4240,7 @@
          "bar": 43,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 44,
@@ -3563,8 +4262,8 @@
         },
         {
          "bar": 47,
-         "chord": null,
-         "unsure": true,
+         "chord": "c1",
+         "unsure": false,
          "close": null
         },
         {
@@ -3575,8 +4274,8 @@
         },
         {
          "bar": 49,
-         "chord": null,
-         "unsure": true,
+         "chord": "c4",
+         "unsure": false,
          "close": null
         },
         {
@@ -3601,7 +4300,7 @@
          "bar": 53,
          "chord": null,
          "unsure": true,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 54,
@@ -3625,7 +4324,7 @@
          "bar": 57,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 58,
@@ -3649,17 +4348,17 @@
          "bar": 61,
          "chord": null,
          "unsure": false,
-         "close": null
+         "close": "full"
         },
         {
          "bar": 62,
-         "chord": "c6",
+         "chord": "c7",
          "unsure": false,
          "close": null
         },
         {
          "bar": 63,
-         "chord": "c7",
+         "chord": "c8",
          "unsure": false,
          "close": null
         },
@@ -3677,13 +4376,13 @@
         },
         {
          "bar": 66,
-         "chord": "c7",
+         "chord": "c8",
          "unsure": false,
          "close": null
         },
         {
          "bar": 67,
-         "chord": "c8",
+         "chord": "c9",
          "unsure": false,
          "close": null
         },
@@ -3697,47 +4396,47 @@
          "bar": 69,
          "chord": null,
          "unsure": true,
-         "close": null
+         "close": "full"
         },
         {
          "bar": 70,
-         "chord": "c6",
+         "chord": "c7",
          "unsure": false,
          "close": null
         },
         {
          "bar": 71,
-         "chord": "c7",
+         "chord": "c8",
          "unsure": false,
          "close": null
         },
         {
          "bar": 72,
-         "chord": "c7",
+         "chord": "c8",
          "unsure": false,
          "close": null
         },
         {
          "bar": 73,
-         "chord": "c5",
+         "chord": "c6",
          "unsure": false,
          "close": null
         },
         {
          "bar": 74,
-         "chord": "c9",
+         "chord": "c10",
          "unsure": false,
          "close": null
         },
         {
          "bar": 75,
-         "chord": "c5",
+         "chord": "c6",
          "unsure": false,
          "close": null
         },
         {
          "bar": 76,
-         "chord": "c10",
+         "chord": "c11",
          "unsure": false,
          "close": null
         },
@@ -3805,7 +4504,7 @@
          "bar": 87,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 88,
@@ -3827,8 +4526,8 @@
         },
         {
          "bar": 91,
-         "chord": null,
-         "unsure": true,
+         "chord": "c1",
+         "unsure": false,
          "close": null
         },
         {
@@ -3839,8 +4538,8 @@
         },
         {
          "bar": 93,
-         "chord": null,
-         "unsure": true,
+         "chord": "c4",
+         "unsure": false,
          "close": null
         },
         {
@@ -3865,7 +4564,7 @@
          "bar": 97,
          "chord": null,
          "unsure": true,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 98,
@@ -3889,7 +4588,7 @@
          "bar": 101,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 102,
@@ -3913,7 +4612,7 @@
          "bar": 105,
          "chord": null,
          "unsure": false,
-         "close": null
+         "close": "full"
         }
        ],
        "descent": []
@@ -4684,11 +5383,45 @@
     "structure": {
      "recurrences": [
       {
+       "onset": 3120,
+       "end": 6000,
+       "firstBar": 5,
+       "lastBar": 9,
+       "transposition": 0,
+       "changes": 5,
+       "noteIds": [
+        "n_0030",
+        "n_0031",
+        "n_0032",
+        "n_0033",
+        "n_0034",
+        "n_0035",
+        "n_0037",
+        "n_0038",
+        "n_0039",
+        "n_0040",
+        "n_0041",
+        "n_0042",
+        "n_0044",
+        "n_0045",
+        "n_0046",
+        "n_0047",
+        "n_0048",
+        "n_0049",
+        "n_0051",
+        "n_0052",
+        "n_0053",
+        "n_0055",
+        "n_0056"
+       ]
+      },
+      {
        "onset": 10800,
        "end": 13680,
        "firstBar": 16,
        "lastBar": 19,
        "transposition": 0,
+       "changes": 0,
        "noteIds": [
         "n_0101",
         "n_0102",
@@ -4717,11 +5450,46 @@
        ]
       },
       {
+       "onset": 13680,
+       "end": 16560,
+       "firstBar": 20,
+       "lastBar": 23,
+       "transposition": 0,
+       "changes": 5,
+       "noteIds": [
+        "n_0128",
+        "n_0129",
+        "n_0130",
+        "n_0131",
+        "n_0132",
+        "n_0133",
+        "n_0135",
+        "n_0136",
+        "n_0137",
+        "n_0138",
+        "n_0139",
+        "n_0140",
+        "n_0142",
+        "n_0143",
+        "n_0144",
+        "n_0145",
+        "n_0146",
+        "n_0147",
+        "n_0149",
+        "n_0150",
+        "n_0151",
+        "n_0152",
+        "n_0153",
+        "n_0154"
+       ]
+      },
+      {
        "onset": 28080,
        "end": 30960,
        "firstBar": 40,
        "lastBar": 43,
        "transposition": 0,
+       "changes": 0,
        "noteIds": [
         "n_0356",
         "n_0357",
@@ -4750,11 +5518,46 @@
        ]
       },
       {
+       "onset": 30960,
+       "end": 33840,
+       "firstBar": 44,
+       "lastBar": 47,
+       "transposition": 0,
+       "changes": 5,
+       "noteIds": [
+        "n_0383",
+        "n_0384",
+        "n_0385",
+        "n_0386",
+        "n_0387",
+        "n_0388",
+        "n_0390",
+        "n_0391",
+        "n_0392",
+        "n_0393",
+        "n_0394",
+        "n_0395",
+        "n_0397",
+        "n_0398",
+        "n_0399",
+        "n_0400",
+        "n_0401",
+        "n_0402",
+        "n_0404",
+        "n_0405",
+        "n_0406",
+        "n_0407",
+        "n_0408",
+        "n_0409"
+       ]
+      },
+      {
        "onset": 38160,
        "end": 41040,
        "firstBar": 54,
        "lastBar": 57,
        "transposition": 0,
+       "changes": 0,
        "noteIds": [
         "n_0450",
         "n_0451",
@@ -4788,6 +5591,7 @@
        "firstBar": 84,
        "lastBar": 87,
        "transposition": 0,
+       "changes": 0,
        "noteIds": [
         "n_0759",
         "n_0760",
@@ -4816,11 +5620,46 @@
        ]
       },
       {
+       "onset": 62640,
+       "end": 65520,
+       "firstBar": 88,
+       "lastBar": 91,
+       "transposition": 0,
+       "changes": 5,
+       "noteIds": [
+        "n_0786",
+        "n_0787",
+        "n_0788",
+        "n_0789",
+        "n_0790",
+        "n_0791",
+        "n_0793",
+        "n_0794",
+        "n_0795",
+        "n_0796",
+        "n_0797",
+        "n_0798",
+        "n_0800",
+        "n_0801",
+        "n_0802",
+        "n_0803",
+        "n_0804",
+        "n_0805",
+        "n_0807",
+        "n_0808",
+        "n_0809",
+        "n_0810",
+        "n_0811",
+        "n_0812"
+       ]
+      },
+      {
        "onset": 69840,
        "end": 72720,
        "firstBar": 98,
        "lastBar": 101,
        "transposition": 0,
+       "changes": 0,
        "noteIds": [
         "n_0853",
         "n_0854",
@@ -4898,10 +5737,40 @@
        "id": "structure.recurrences",
        "lens": "structure",
        "certainty": "inferred",
-       "text": "The motif is heard 5 more times, always at the same pitch. It comes in bars 16–19, in bars 40–43, in bars 54–57, in bars 84–87 and in bars 98–101.",
-       "brief": "The motif is heard 5 more times, always at the same pitch.",
-       "basis": "Notes sound together, so lines are taken as the highest note at each onset. A recurrence has the same onsets from its first note and every pitch moved by the same amount; note lengths are not compared.",
+       "text": "The motif is heard 9 more times: 5 at the same pitch and 4 changed. It comes in bars 5–9 at the same pitch, changed, in bars 16–19 at the same pitch, in bars 20–23 at the same pitch, changed, in bars 40–43 at the same pitch, in bars 44–47 at the same pitch, changed, in bars 54–57 at the same pitch and 3 more times.",
+       "brief": "The motif is heard 9 more times: 5 at the same pitch and 4 changed.",
+       "basis": "Notes sound together, so lines are taken as the highest note at each onset. A recurrence has the same onsets from its first note and every pitch moved by the same amount; note lengths are not compared. A motif of 8 notes or more is also found changed, with three quarters of its notes kept.",
        "places": [
+        {
+         "label": "in bars 5–9 at the same pitch, changed",
+         "onset": 3120,
+         "end": 6000,
+         "noteIds": [
+          "n_0030",
+          "n_0031",
+          "n_0032",
+          "n_0033",
+          "n_0034",
+          "n_0035",
+          "n_0037",
+          "n_0038",
+          "n_0039",
+          "n_0040",
+          "n_0041",
+          "n_0042",
+          "n_0044",
+          "n_0045",
+          "n_0046",
+          "n_0047",
+          "n_0048",
+          "n_0049",
+          "n_0051",
+          "n_0052",
+          "n_0053",
+          "n_0055",
+          "n_0056"
+         ]
+        },
         {
          "label": "in bars 16–19 at the same pitch",
          "onset": 10800,
@@ -4934,6 +5803,37 @@
          ]
         },
         {
+         "label": "in bars 20–23 at the same pitch, changed",
+         "onset": 13680,
+         "end": 16560,
+         "noteIds": [
+          "n_0128",
+          "n_0129",
+          "n_0130",
+          "n_0131",
+          "n_0132",
+          "n_0133",
+          "n_0135",
+          "n_0136",
+          "n_0137",
+          "n_0138",
+          "n_0139",
+          "n_0140",
+          "n_0142",
+          "n_0143",
+          "n_0144",
+          "n_0145",
+          "n_0146",
+          "n_0147",
+          "n_0149",
+          "n_0150",
+          "n_0151",
+          "n_0152",
+          "n_0153",
+          "n_0154"
+         ]
+        },
+        {
          "label": "in bars 40–43 at the same pitch",
          "onset": 28080,
          "end": 30960,
@@ -4962,6 +5862,37 @@
           "n_0380",
           "n_0381",
           "n_0382"
+         ]
+        },
+        {
+         "label": "in bars 44–47 at the same pitch, changed",
+         "onset": 30960,
+         "end": 33840,
+         "noteIds": [
+          "n_0383",
+          "n_0384",
+          "n_0385",
+          "n_0386",
+          "n_0387",
+          "n_0388",
+          "n_0390",
+          "n_0391",
+          "n_0392",
+          "n_0393",
+          "n_0394",
+          "n_0395",
+          "n_0397",
+          "n_0398",
+          "n_0399",
+          "n_0400",
+          "n_0401",
+          "n_0402",
+          "n_0404",
+          "n_0405",
+          "n_0406",
+          "n_0407",
+          "n_0408",
+          "n_0409"
          ]
         },
         {
@@ -5024,6 +5955,37 @@
           "n_0783",
           "n_0784",
           "n_0785"
+         ]
+        },
+        {
+         "label": "in bars 88–91 at the same pitch, changed",
+         "onset": 62640,
+         "end": 65520,
+         "noteIds": [
+          "n_0786",
+          "n_0787",
+          "n_0788",
+          "n_0789",
+          "n_0790",
+          "n_0791",
+          "n_0793",
+          "n_0794",
+          "n_0795",
+          "n_0796",
+          "n_0797",
+          "n_0798",
+          "n_0800",
+          "n_0801",
+          "n_0802",
+          "n_0803",
+          "n_0804",
+          "n_0805",
+          "n_0807",
+          "n_0808",
+          "n_0809",
+          "n_0810",
+          "n_0811",
+          "n_0812"
          ]
         },
         {
@@ -5885,9 +6847,9 @@
        "id": "harmony.motion",
        "lens": "harmony",
        "certainty": "inferred",
-       "text": "Harmony: Am → E → Am, i → V → i (tonic → dominant → tonic). It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
-       "brief": "The harmony goes i → V → i. It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
-       "basis": "Inferred from the chords read from the notes, as steps of A minor: the first step is the tonic, the fourth and second the subdominant, the fifth and the leading note's chord the dominant; a chord with a note outside the key has no function. The last two chords name the cadence.",
+       "text": "Harmony: Am → E → Am, i → V → i (tonic → dominant → tonic). The dominant pulls to the tonic and resolves into it.",
+       "brief": "The harmony goes i → V → i. The dominant pulls to the tonic and resolves into it.",
+       "basis": "Inferred from the chords read from the notes, as steps of A minor: the first step is the tonic, the fourth and second the subdominant, the fifth and the leading note's chord the dominant; a chord with a note outside the key has no function. The last two chords say where the harmony goes.",
        "places": [
         {
          "label": "Am (i, tonic), from bar 2",
@@ -6983,7 +7945,7 @@
    },
    "answer": {
     "status": "partial",
-    "summary": "A minor · busiest in bar 32",
+    "summary": "A minor · 4 full closes, 9 half closes · busiest in bar 32",
     "firstBar": 0,
     "lastBar": 105,
     "barStarts": [
@@ -7116,7 +8078,7 @@
        "fromSelection": true,
        "title": "Your selection, bars 1–4",
        "name": "",
-       "summary": "Heard again 5 times: 5 exact.",
+       "summary": "Heard again 9 times: 5 exact and 4 changed.",
        "passage": {
         "onset": 240,
         "end": 3120,
@@ -7193,6 +8155,41 @@
          ]
         },
         {
+         "kind": "varied",
+         "passage": {
+          "onset": 3120,
+          "end": 6000,
+          "firstBar": 5,
+          "lastBar": 9
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0030",
+          "n_0031",
+          "n_0032",
+          "n_0033",
+          "n_0034",
+          "n_0035",
+          "n_0037",
+          "n_0038",
+          "n_0039",
+          "n_0040",
+          "n_0041",
+          "n_0042",
+          "n_0044",
+          "n_0045",
+          "n_0046",
+          "n_0047",
+          "n_0048",
+          "n_0049",
+          "n_0051",
+          "n_0052",
+          "n_0053",
+          "n_0055",
+          "n_0056"
+         ]
+        },
+        {
          "kind": "exact",
          "passage": {
           "onset": 10800,
@@ -7229,6 +8226,42 @@
          ]
         },
         {
+         "kind": "varied",
+         "passage": {
+          "onset": 13680,
+          "end": 16560,
+          "firstBar": 20,
+          "lastBar": 23
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0128",
+          "n_0129",
+          "n_0130",
+          "n_0131",
+          "n_0132",
+          "n_0133",
+          "n_0135",
+          "n_0136",
+          "n_0137",
+          "n_0138",
+          "n_0139",
+          "n_0140",
+          "n_0142",
+          "n_0143",
+          "n_0144",
+          "n_0145",
+          "n_0146",
+          "n_0147",
+          "n_0149",
+          "n_0150",
+          "n_0151",
+          "n_0152",
+          "n_0153",
+          "n_0154"
+         ]
+        },
+        {
          "kind": "exact",
          "passage": {
           "onset": 28080,
@@ -7262,6 +8295,42 @@
           "n_0380",
           "n_0381",
           "n_0382"
+         ]
+        },
+        {
+         "kind": "varied",
+         "passage": {
+          "onset": 30960,
+          "end": 33840,
+          "firstBar": 44,
+          "lastBar": 47
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0383",
+          "n_0384",
+          "n_0385",
+          "n_0386",
+          "n_0387",
+          "n_0388",
+          "n_0390",
+          "n_0391",
+          "n_0392",
+          "n_0393",
+          "n_0394",
+          "n_0395",
+          "n_0397",
+          "n_0398",
+          "n_0399",
+          "n_0400",
+          "n_0401",
+          "n_0402",
+          "n_0404",
+          "n_0405",
+          "n_0406",
+          "n_0407",
+          "n_0408",
+          "n_0409"
          ]
         },
         {
@@ -7334,6 +8403,42 @@
           "n_0783",
           "n_0784",
           "n_0785"
+         ]
+        },
+        {
+         "kind": "varied",
+         "passage": {
+          "onset": 62640,
+          "end": 65520,
+          "firstBar": 88,
+          "lastBar": 91
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0786",
+          "n_0787",
+          "n_0788",
+          "n_0789",
+          "n_0790",
+          "n_0791",
+          "n_0793",
+          "n_0794",
+          "n_0795",
+          "n_0796",
+          "n_0797",
+          "n_0798",
+          "n_0800",
+          "n_0801",
+          "n_0802",
+          "n_0803",
+          "n_0804",
+          "n_0805",
+          "n_0807",
+          "n_0808",
+          "n_0809",
+          "n_0810",
+          "n_0811",
+          "n_0812"
          ]
         },
         {
@@ -7491,7 +8596,7 @@
       {
        "bar": 9,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -7505,7 +8610,7 @@
       {
        "bar": 11,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -7575,7 +8680,7 @@
       {
        "bar": 23,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -7652,7 +8757,7 @@
       {
        "bar": 34,
        "symbol": "C",
-       "clear": false,
+       "clear": true,
        "degree": "III",
        "function": "none"
       },
@@ -7708,7 +8813,7 @@
       {
        "bar": 47,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -7722,7 +8827,7 @@
       {
        "bar": 49,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -7974,7 +9079,7 @@
       {
        "bar": 91,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -7988,7 +9093,7 @@
       {
        "bar": 93,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -8065,14 +9170,17 @@
         2,
         4,
         6,
+        9,
         12,
         17,
         19,
         21,
+        23,
         24,
         41,
         43,
         45,
+        47,
         50,
         55,
         57,
@@ -8085,6 +9193,7 @@
         85,
         87,
         89,
+        91,
         94,
         99,
         101,
@@ -8118,8 +9227,19 @@
        "bars": [
         10,
         32,
+        34,
         48,
         92
+       ]
+      },
+      {
+       "symbol": "G",
+       "degree": "VII",
+       "function": "none",
+       "bars": [
+        11,
+        49,
+        93
        ]
       },
       {
@@ -8139,15 +9259,6 @@
        "bars": [
         25,
         29
-       ]
-      },
-      {
-       "symbol": "Am/E",
-       "degree": "i",
-       "function": "tonic",
-       "bars": [
-        30,
-        68
        ]
       }
      ],
@@ -8172,7 +9283,7 @@
        ],
        "symbols": "Am → E → Am",
        "steps": "T → D → T",
-       "line": "The piece stands on Am → E → Am · T → D → T · 7 times",
+       "line": "The piece stands on Am → E → Am · T → D → T · 10 times",
        "sections": [],
        "passages": [
         {
@@ -8188,10 +9299,22 @@
          "lastBar": 21
         },
         {
+         "onset": 12960,
+         "end": 17280,
+         "firstBar": 19,
+         "lastBar": 24
+        },
+        {
          "onset": 28800,
          "end": 32400,
          "firstBar": 41,
          "lastBar": 45
+        },
+        {
+         "onset": 30240,
+         "end": 33840,
+         "firstBar": 43,
+         "lastBar": 47
         },
         {
          "onset": 38880,
@@ -8212,6 +9335,12 @@
          "lastBar": 89
         },
         {
+         "onset": 61920,
+         "end": 65520,
+         "firstBar": 87,
+         "lastBar": 91
+        },
+        {
          "onset": 70560,
          "end": 74160,
          "firstBar": 99,
@@ -8222,38 +9351,188 @@
       {
        "chords": [
         {
-         "symbol": "A7",
-         "degree": "I7",
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
          "function": "none"
         },
         {
-         "symbol": "Dm",
-         "degree": "iv",
-         "function": "subdominant"
+         "symbol": "G",
+         "degree": "VII",
+         "function": "none"
+        },
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
         }
        ],
-       "symbols": "A7 → Dm",
-       "steps": "D of iv",
-       "line": "A7 → Dm · D of iv · twice",
+       "symbols": "Am → C → G → Am",
+       "steps": "i → III → VII → i",
+       "line": "Am → C → G → Am · i → III → VII → i · 3 times",
        "sections": [],
        "passages": [
         {
-         "onset": 43920,
-         "end": 45360,
-         "firstBar": 62,
-         "lastBar": 63
+         "onset": 5760,
+         "end": 8640,
+         "firstBar": 9,
+         "lastBar": 12
         },
         {
-         "onset": 49680,
-         "end": 51840,
-         "firstBar": 70,
-         "lastBar": 72
+         "onset": 33120,
+         "end": 36000,
+         "firstBar": 47,
+         "lastBar": 50
+        },
+        {
+         "onset": 64800,
+         "end": 67680,
+         "firstBar": 91,
+         "lastBar": 94
+        }
+       ]
+      },
+      {
+       "chords": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant"
+        },
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
+         "function": "none"
+        }
+       ],
+       "symbols": "Am → E → Am → C",
+       "steps": "i → V → i → III",
+       "line": "Am → E → Am → C · i → V → i → III · twice",
+       "sections": [],
+       "passages": [
+        {
+         "onset": 30240,
+         "end": 34560,
+         "firstBar": 43,
+         "lastBar": 48
+        },
+        {
+         "onset": 61920,
+         "end": 66240,
+         "firstBar": 87,
+         "lastBar": 92
         }
        ]
       }
      ],
      "sections": [],
-     "cadences": []
+     "cadences": [
+      {
+       "bar": 4,
+       "at": 2760,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 4 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 8,
+       "at": 5280,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 8. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      },
+      {
+       "bar": 15,
+       "at": 10080,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 15. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 19,
+       "at": 13320,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 19 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 43,
+       "at": 30600,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 43 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 53,
+       "at": 37440,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 53. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 57,
+       "at": 40680,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 57 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 61,
+       "at": 43200,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 61. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      },
+      {
+       "bar": 69,
+       "at": 48960,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 69. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      },
+      {
+       "bar": 87,
+       "at": 62280,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 87 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 97,
+       "at": 69120,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 97. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 101,
+       "at": 72360,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 101 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 105,
+       "at": 74880,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 105. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      }
+     ]
     },
     "circles": [
      {
@@ -9869,7 +11148,7 @@
         "firstBar": 0,
         "lastBar": 105
        },
-       "lead": "The piece moves between two chords, Am and E, and goes into C major 4 times.",
+       "lead": "The piece has 11 chords; home is A minor.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -9903,7 +11182,7 @@
          "function": "tonic",
          "zone": "home",
          "pull": null,
-         "bars": 30,
+         "bars": 34,
          "first": {
           "onset": 960,
           "end": 1680,
@@ -9983,7 +11262,7 @@
          "function": "none",
          "zone": "aside",
          "pull": null,
-         "bars": 5,
+         "bars": 6,
          "first": {
           "onset": 6480,
           "end": 7200,
@@ -10004,6 +11283,43 @@
         },
         {
          "id": "c4",
+         "symbol": "G",
+         "variants": [
+          "G"
+         ],
+         "voicings": [
+          [
+           55,
+           59,
+           62
+          ]
+         ],
+         "name": "G major",
+         "degree": "VII",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 3,
+         "first": {
+          "onset": 7200,
+          "end": 7920,
+          "firstBar": 11,
+          "lastBar": 11
+         },
+         "voicing": [
+          55,
+          59,
+          62
+         ],
+         "card": {
+          "step": 4,
+          "alter": 0,
+          "type": "major",
+          "role": "VII"
+         }
+        },
+        {
+         "id": "c5",
          "symbol": "F",
          "variants": [
           "F",
@@ -10054,7 +11370,7 @@
          }
         },
         {
-         "id": "c5",
+         "id": "c6",
          "symbol": "B♭",
          "variants": [
           "B♭",
@@ -10098,7 +11414,7 @@
          }
         },
         {
-         "id": "c6",
+         "id": "c7",
          "symbol": "A7",
          "variants": [
           "A7"
@@ -10137,7 +11453,7 @@
          }
         },
         {
-         "id": "c7",
+         "id": "c8",
          "symbol": "Dm",
          "variants": [
           "Dm/A",
@@ -10180,7 +11496,7 @@
          }
         },
         {
-         "id": "c8",
+         "id": "c9",
          "symbol": "D♯dim7",
          "variants": [
           "D♯dim7"
@@ -10219,7 +11535,7 @@
          }
         },
         {
-         "id": "c9",
+         "id": "c10",
          "symbol": "E♭",
          "variants": [
           "E♭/B♭"
@@ -10256,7 +11572,7 @@
          }
         },
         {
-         "id": "c10",
+         "id": "c11",
          "symbol": "G♯dim7",
          "variants": [
           "G♯dim7/B"
@@ -10305,53 +11621,53 @@
         {
          "from": "c2",
          "to": "c1",
-         "count": 7,
+         "count": 10,
          "move": "m1"
         },
         {
          "from": "c1",
+         "to": "c3",
+         "count": 4,
+         "move": "m2"
+        },
+        {
+         "from": "c3",
          "to": "c4",
-         "count": 1,
-         "move": null
+         "count": 3,
+         "move": "m2"
         },
         {
          "from": "c4",
+         "to": "c1",
+         "count": 3,
+         "move": "m2"
+        },
+        {
+         "from": "c1",
          "to": "c5",
          "count": 1,
          "move": null
         },
         {
          "from": "c5",
-         "to": "c4",
-         "count": 1,
-         "move": null
-        },
-        {
-         "from": "c4",
-         "to": "c1",
-         "count": 1,
-         "move": null
-        },
-        {
-         "from": "c1",
-         "to": "c3",
-         "count": 1,
-         "move": null
-        },
-        {
-         "from": "c2",
          "to": "c6",
          "count": 1,
          "move": null
         },
         {
          "from": "c6",
-         "to": "c7",
-         "count": 2,
-         "move": "m2"
+         "to": "c5",
+         "count": 1,
+         "move": null
         },
         {
-         "from": "c1",
+         "from": "c5",
+         "to": "c1",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c2",
          "to": "c7",
          "count": 1,
          "move": null
@@ -10359,41 +11675,53 @@
         {
          "from": "c7",
          "to": "c8",
+         "count": 2,
+         "move": "m3"
+        },
+        {
+         "from": "c1",
+         "to": "c8",
          "count": 1,
          "move": null
         },
         {
          "from": "c8",
-         "to": "c1",
-         "count": 1,
-         "move": null
-        },
-        {
-         "from": "c7",
-         "to": "c5",
-         "count": 1,
-         "move": null
-        },
-        {
-         "from": "c5",
          "to": "c9",
          "count": 1,
          "move": null
         },
         {
          "from": "c9",
-         "to": "c5",
+         "to": "c1",
          "count": 1,
          "move": null
         },
         {
-         "from": "c5",
+         "from": "c8",
+         "to": "c6",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c6",
          "to": "c10",
          "count": 1,
          "move": null
         },
         {
          "from": "c10",
+         "to": "c6",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c6",
+         "to": "c11",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c11",
          "to": "c1",
          "count": 1,
          "move": null
@@ -10429,7 +11757,7 @@
          ],
          "handWritten": false,
          "handWords": "E stays under the finger. C goes down to B, A goes down to G♯, and back again.",
-         "where": "Like this 7 times in the piece.",
+         "where": "Like this 10 times in the piece.",
          "passages": [
           {
            "onset": 960,
@@ -10444,10 +11772,22 @@
            "lastBar": 21
           },
           {
+           "onset": 12960,
+           "end": 17280,
+           "firstBar": 19,
+           "lastBar": 24
+          },
+          {
            "onset": 28800,
            "end": 32400,
            "firstBar": 41,
            "lastBar": 45
+          },
+          {
+           "onset": 30240,
+           "end": 33840,
+           "firstBar": 43,
+           "lastBar": 47
           },
           {
            "onset": 38880,
@@ -10468,6 +11808,12 @@
            "lastBar": 89
           },
           {
+           "onset": 61920,
+           "end": 65520,
+           "firstBar": 87,
+           "lastBar": 91
+          },
+          {
            "onset": 70560,
            "end": 74160,
            "firstBar": 99,
@@ -10478,11 +11824,69 @@
         },
         {
          "id": "m2",
+         "name": "Through the major and back",
+         "kind": "majorAndBack",
+         "chords": [
+          "c1",
+          "c3",
+          "c4",
+          "c1"
+         ],
+         "terms": "Am → C → G → Am · i → III → VII → i",
+         "hand": [
+          [
+           60,
+           64,
+           69
+          ],
+          [
+           60,
+           64,
+           67
+          ],
+          [
+           59,
+           62,
+           67
+          ],
+          [
+           60,
+           64,
+           69
+          ]
+         ],
+         "handWritten": false,
+         "handWords": "A goes down to G. Then C goes down to B, E goes down to D. Then B goes up to C, D goes up to E, G goes up to A.",
+         "where": "Like this 3 times in the piece.",
+         "passages": [
+          {
+           "onset": 5760,
+           "end": 8640,
+           "firstBar": 9,
+           "lastBar": 12
+          },
+          {
+           "onset": 33120,
+           "end": 36000,
+           "firstBar": 47,
+           "lastBar": 50
+          },
+          {
+           "onset": 64800,
+           "end": 67680,
+           "firstBar": 91,
+           "lastBar": 94
+          }
+         ],
+         "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title /></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"4\" meter.unit=\"4\" keysig=\"0\"><staffGrp><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" /></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-0-c\" dur=\"1\"><note xml:id=\"ref-0\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-1\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-2\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-3-c\" dur=\"1\"><note xml:id=\"ref-3\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-4\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-5\" pname=\"g\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"3\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-6-c\" dur=\"1\"><note xml:id=\"ref-6\" pname=\"b\" oct=\"3\" /><note xml:id=\"ref-7\" pname=\"d\" oct=\"4\" /><note xml:id=\"ref-8\" pname=\"g\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"4\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-9-c\" dur=\"1\"><note xml:id=\"ref-9\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-10\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-11\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>"
+        },
+        {
+         "id": "m3",
          "name": "A7 → Dm",
          "kind": "plain",
          "chords": [
-          "c6",
-          "c7"
+          "c7",
+          "c8"
          ],
          "terms": "A7 → Dm · D of iv",
          "hand": [
@@ -10547,7 +11951,7 @@
          "bar": 4,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 5,
@@ -10571,12 +11975,12 @@
          "bar": 8,
          "chord": null,
          "unsure": true,
-         "close": null
+         "close": "full"
         },
         {
          "bar": 9,
-         "chord": null,
-         "unsure": true,
+         "chord": "c1",
+         "unsure": false,
          "close": null
         },
         {
@@ -10587,8 +11991,8 @@
         },
         {
          "bar": 11,
-         "chord": null,
-         "unsure": true,
+         "chord": "c4",
+         "unsure": false,
          "close": null
         },
         {
@@ -10613,7 +12017,7 @@
          "bar": 15,
          "chord": null,
          "unsure": true,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 16,
@@ -10637,7 +12041,7 @@
          "bar": 19,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 20,
@@ -10659,8 +12063,8 @@
         },
         {
          "bar": 23,
-         "chord": null,
-         "unsure": true,
+         "chord": "c1",
+         "unsure": false,
          "close": null
         },
         {
@@ -10671,31 +12075,31 @@
         },
         {
          "bar": 25,
-         "chord": "c4",
-         "unsure": false,
-         "close": null
-        },
-        {
-         "bar": 26,
-         "chord": "c4",
-         "unsure": false,
-         "close": null
-        },
-        {
-         "bar": 27,
-         "chord": "c4",
-         "unsure": false,
-         "close": null
-        },
-        {
-         "bar": 28,
          "chord": "c5",
          "unsure": false,
          "close": null
         },
         {
+         "bar": 26,
+         "chord": "c5",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 27,
+         "chord": "c5",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 28,
+         "chord": "c6",
+         "unsure": false,
+         "close": null
+        },
+        {
          "bar": 29,
-         "chord": "c4",
+         "chord": "c5",
          "unsure": false,
          "close": null
         },
@@ -10725,8 +12129,8 @@
         },
         {
          "bar": 34,
-         "chord": null,
-         "unsure": true,
+         "chord": "c3",
+         "unsure": false,
          "close": null
         },
         {
@@ -10781,7 +12185,7 @@
          "bar": 43,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 44,
@@ -10803,8 +12207,8 @@
         },
         {
          "bar": 47,
-         "chord": null,
-         "unsure": true,
+         "chord": "c1",
+         "unsure": false,
          "close": null
         },
         {
@@ -10815,8 +12219,8 @@
         },
         {
          "bar": 49,
-         "chord": null,
-         "unsure": true,
+         "chord": "c4",
+         "unsure": false,
          "close": null
         },
         {
@@ -10841,7 +12245,7 @@
          "bar": 53,
          "chord": null,
          "unsure": true,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 54,
@@ -10865,7 +12269,7 @@
          "bar": 57,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 58,
@@ -10889,17 +12293,17 @@
          "bar": 61,
          "chord": null,
          "unsure": false,
-         "close": null
+         "close": "full"
         },
         {
          "bar": 62,
-         "chord": "c6",
+         "chord": "c7",
          "unsure": false,
          "close": null
         },
         {
          "bar": 63,
-         "chord": "c7",
+         "chord": "c8",
          "unsure": false,
          "close": null
         },
@@ -10917,13 +12321,13 @@
         },
         {
          "bar": 66,
-         "chord": "c7",
+         "chord": "c8",
          "unsure": false,
          "close": null
         },
         {
          "bar": 67,
-         "chord": "c8",
+         "chord": "c9",
          "unsure": false,
          "close": null
         },
@@ -10937,47 +12341,47 @@
          "bar": 69,
          "chord": null,
          "unsure": true,
-         "close": null
+         "close": "full"
         },
         {
          "bar": 70,
-         "chord": "c6",
+         "chord": "c7",
          "unsure": false,
          "close": null
         },
         {
          "bar": 71,
-         "chord": "c7",
+         "chord": "c8",
          "unsure": false,
          "close": null
         },
         {
          "bar": 72,
-         "chord": "c7",
+         "chord": "c8",
          "unsure": false,
          "close": null
         },
         {
          "bar": 73,
-         "chord": "c5",
+         "chord": "c6",
          "unsure": false,
          "close": null
         },
         {
          "bar": 74,
-         "chord": "c9",
+         "chord": "c10",
          "unsure": false,
          "close": null
         },
         {
          "bar": 75,
-         "chord": "c5",
+         "chord": "c6",
          "unsure": false,
          "close": null
         },
         {
          "bar": 76,
-         "chord": "c10",
+         "chord": "c11",
          "unsure": false,
          "close": null
         },
@@ -11045,7 +12449,7 @@
          "bar": 87,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 88,
@@ -11067,8 +12471,8 @@
         },
         {
          "bar": 91,
-         "chord": null,
-         "unsure": true,
+         "chord": "c1",
+         "unsure": false,
          "close": null
         },
         {
@@ -11079,8 +12483,8 @@
         },
         {
          "bar": 93,
-         "chord": null,
-         "unsure": true,
+         "chord": "c4",
+         "unsure": false,
          "close": null
         },
         {
@@ -11105,7 +12509,7 @@
          "bar": 97,
          "chord": null,
          "unsure": true,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 98,
@@ -11129,7 +12533,7 @@
          "bar": 101,
          "chord": "c1",
          "unsure": false,
-         "close": null
+         "close": "half"
         },
         {
          "bar": 102,
@@ -11153,7 +12557,7 @@
          "bar": 105,
          "chord": null,
          "unsure": false,
-         "close": null
+         "close": "full"
         }
        ],
        "descent": []

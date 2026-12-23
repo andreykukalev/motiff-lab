@@ -11,6 +11,7 @@ import { state } from "./page-state.js";
 import { selection } from "./page-selection.js";
 import { type MarkFlag, placePerformance, placeTaken } from "./page-versions.js";
 import { standsFor } from "./page-guitar.js";
+import { placePhrases } from "./page-phrases.js";
 
 /** A margin note's marker sits this far right of the bar's top right corner and this far above it, as on the web. */
 export const NOTE_OFFSET_X = 4;
@@ -168,8 +169,13 @@ function placeMarkers(geometry: ScoreGeometry, onBar: Map<number, number>, flags
  */
 export function layers({ hidden, slate }: Parameters<PageCommands["layers"]>[0]): string[] {
     const names = hidden ?? [];
+    const phrasesHidden = document.body.classList.contains("hide-phrases");
     for (const layer of LAYERS) {
         document.body.classList.toggle(`hide-${layer}`, names.includes(layer));
+    }
+    // Hidden signs have no width to be placed by, and the labels' signs stand clear of those that show.
+    if (names.includes("phrases") !== phrasesHidden) {
+        placePhrases();
     }
     document.documentElement.toggleAttribute("data-page", false);
     if (slate) {

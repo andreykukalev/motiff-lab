@@ -91,7 +91,6 @@ struct PolkaAssistantChatRow: View {
         }
         .padding(.trailing, PolkaSpace.sm)
         .background(open ? PolkaColor.surfaceSelected : Color.clear)
-        .polkaOnSelected(open)
         .accessibilityIdentifier("ml-assistant-chat")
     }
 

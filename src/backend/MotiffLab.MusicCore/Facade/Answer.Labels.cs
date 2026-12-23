@@ -11,12 +11,13 @@ namespace MotiffLab.MusicCore.Facade;
 internal static partial class Answer
 {
     /// <summary>
-    /// "places": each place that carries a label, by where it starts: {"onset", "end", "firstBar", "lastBar" (null where
-    /// the piece's bars are not known), "name" (the musician's name of their phrase or part when the place is exactly one;
-    /// else null), "labels": [{"name", "at"}] in the order they were put, "draft" (whether the place has a draft: false
-    /// until the drafts stage says what that is)}; and "state", what the file keeps (<see cref="LabelState"/>).
+    /// "places": each place that carries a label, by where it starts: {"onset", "end", "firstBar", "lastBar", "address" and
+    /// "addressSpoken" (<see cref="PlaceAnswer.Address"/>; all four null where the piece's bars are not known), "name" (the
+    /// musician's name of their phrase or part when the place is exactly one; else null), "labels": [{"name", "at"}] in the
+    /// order they were put, "draft" (whether the place has a draft: false until the drafts stage says what that is)}; and
+    /// "state", what the file keeps (<see cref="LabelState"/>).
     /// </summary>
-    public static void Labels(Utf8JsonWriter json, IReadOnlyList<PlaceLabel> labels, OwnPhrases phrases, MeterMap? meter)
+    public static void Labels(Utf8JsonWriter json, IReadOnlyList<PlaceLabel> labels, OwnPhrases phrases, ImportedPiece? piece, Words words)
     {
         json.WriteStartArray("places");
         foreach (IGrouping<TickSpan, PlaceLabel> place in labels.GroupBy(static label => label.Span))
@@ -24,8 +25,9 @@ internal static partial class Answer
             json.WriteStartObject();
             json.WriteNumber("onset", place.Key.Onset.Value);
             json.WriteNumber("end", place.Key.End.Value);
-            OptionalNumber(json, "firstBar", meter?.BarAt(place.Key.Onset).Number);
-            OptionalNumber(json, "lastBar", meter?.BarAt(new Tick(place.Key.End.Value - 1)).Number);
+            OptionalNumber(json, "firstBar", piece?.Meter.BarAt(place.Key.Onset).Number);
+            OptionalNumber(json, "lastBar", piece?.Meter.BarAt(new Tick(place.Key.End.Value - 1)).Number);
+            PlaceAnswer.Address(json, place.Key, piece, words);
             json.WriteString("name", phrases.Matching(place.Key) is { } own ? own.Part is { } part ? part.Name : own.Phrase.Name : null);
             json.WriteStartArray("labels");
             foreach (PlaceLabel label in place.OrderBy(static label => label.At))

@@ -96,7 +96,7 @@ public class HarmonicMotionTests
         Assert.Equal("harmony.motion", motion.Id);
         Assert.Equal(FactLens.Harmony, motion.Lens);
         Assert.Equal(
-            "Harmony: C → F → G7 → C, I → IV → V7 → I (tonic → subdominant → dominant → tonic). It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
+            "Harmony: C → F → G7 → C, I → IV → V7 → I (tonic → subdominant → dominant → tonic). The dominant pulls to the tonic and resolves into it.",
             motion.Text);
         Assert.Equal(["C (I, tonic), from bar 1", "F (IV, subdominant), from bar 2", "G7 (V7, dominant), from bar 3", "C (I, tonic), from bar 4"], motion.Places.Select(place => place.Label));
         Assert.Contains("C major", motion.Basis, StringComparison.Ordinal);
@@ -110,19 +110,26 @@ public class HarmonicMotionTests
     }
 
     [Fact]
-    public void Fur_elise_moves_between_tonic_and_dominant_and_closes_on_the_tonic()
+    public void Fur_elise_moves_between_tonic_and_dominant_and_says_no_stop_of_its_own()
     {
         ImportedPiece piece = FurElise();
         MotifFact motion = HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, Bars(piece, 1, 8), s_aMinor).Facts.Single(fact => fact.Id == "harmony.motion");
         Assert.StartsWith("Harmony: Am → E → Am → E → Am, i → V → i → V → i (tonic → dominant → tonic → dominant → tonic).", motion.Text, StringComparison.Ordinal);
-        Assert.Contains("authentic cadence", motion.Text, StringComparison.Ordinal);
+        Assert.EndsWith("The dominant pulls to the tonic and resolves into it.", motion.Text, StringComparison.Ordinal);
         Assert.Equal(FactCertainty.Uncertain, motion.Certainty);
+
+        // Bars 2–4 end on the open stop of bar 4 and 2–3 on none (PieceStops): the motion says neither a rest nor a cadence.
+        foreach ((int first, int last) in new[] { (2, 3), (2, 4), (6, 7), (1, 8) })
+        {
+            MotifFact goes = HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, Bars(piece, first, last), s_aMinor).Facts.Single(fact => fact.Id == "harmony.motion");
+            Assert.DoesNotMatch("cadence|rest|stop|close", goes.Text + goes.Brief + goes.Basis);
+        }
 
         MotifFact half = HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, Bars(piece, 2, 3), s_aMinor, Words.Russian).Facts.Single(fact => fact.Id == "harmony.motion");
         Assert.Equal(
-            "Гармония: Am → E, i → V (тоника → доминанта). Отрывок останавливается на доминанте и остаётся открытым — половинный каданс: музыка ждёт ответа.",
+            "Гармония: Am → E, i → V (тоника → доминанта). Доминанта в конце тяготеет дальше, к тонике.",
             half.Text);
-        Assert.Equal("Гармония идёт i → V. Отрывок останавливается на доминанте и остаётся открытым — половинный каданс: музыка ждёт ответа.", half.Brief);
+        Assert.Equal("Гармония идёт i → V. Доминанта в конце тяготеет дальше, к тонике.", half.Brief);
     }
 
     /// <summary>

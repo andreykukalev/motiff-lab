@@ -117,6 +117,32 @@ public class ContextPartsTests
         Assert.Equal((20, "Трудный ход"), (Part(context, "bookmarks")[0].GetProperty("bars").GetProperty("from").GetInt32(), Part(context, "bookmarks")[0].GetProperty("text").GetString()));
     }
 
+    /// <summary>A place that starts or ends inside a bar goes with its address as the screen writes it, so the answer names it so (Andrei, 23.12.2026).</summary>
+    [Fact]
+    public void Places_that_start_or_end_inside_a_bar_go_with_their_address()
+    {
+        AssistantPiece worked = Worked();
+        Tick edge = worked.Meter.GetBar(4).Span.Onset.Offset(480);
+        TickSpan first = TickSpan.FromBounds(Tick.Zero, edge);
+        AssistantPiece piece = With(worked, project => project with
+        {
+            Phrases = OwnPhrases.Of([edge, worked.Meter.GetBar(8).Span.End], [], [], [], null),
+            Labels = [new PlaceLabel(first, "тихо", DateTimeOffset.UnixEpoch)],
+            OwnReading = OwnReading.None
+                .WithChord(new OwnChord(first, new SpelledName(5, 0), ChordQuality.Minor, DateTimeOffset.UnixEpoch))
+                .WithSection(new OwnSection(first, "Тема")),
+        });
+
+        JsonElement context = AssistantContext.OfQuestion(piece, first, AskScope.Selection)!.Value;
+
+        Assert.Equal("0.3–4.2", context.GetProperty("question").GetProperty("address").GetString());
+        Assert.Equal("""{"from":0,"to":4}""", context.GetProperty("question").GetProperty("bars").GetRawText());
+        JsonElement[] phrases = Part(context, "phrases");
+        Assert.Equal(["0.3–4.2", "4.3–8"], phrases.Take(2).Select(static phrase => phrase.GetProperty("address").GetString()));
+        Assert.All(["labels", "chords", "sections"], part => Assert.Equal("0.3–4.2", Assert.Single(Part(context, part)).GetProperty("address").GetString()));
+        Assert.False(Part(context, "bookmarks")[0].TryGetProperty("address", out _), "whole bars say themselves");
+    }
+
     [Fact]
     public void A_part_of_the_work_is_cut_to_what_lies_nearest_the_place_and_says_how_many_are_left()
     {

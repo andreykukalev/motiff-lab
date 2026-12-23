@@ -150,7 +150,7 @@ internal static class OwnReadingRequest
     /// ownReading.chord: what the sheet of a chord shows for "place" {onset, end}: {"notes": [{"pitchClass", "name"}] that sound
     /// there, from the lowest up; "app": the chord the app reads there ("E"), or null when it names none; "own": the
     /// musician's chord on the place (the first, where it holds several), or null; "same": the other places with exactly these notes (<see cref="SameNotes"/>),
-    /// each {onset, end, firstBar, lastBar, "app", "own" (the symbol of theirs there, or null)}, but those whose chord, theirs
+    /// each its place (<see cref="OwnReadingAnswer.Place"/>) with "app", "own" (the symbol of theirs there, or null), but those whose chord, theirs
     /// or else the app's, is this one already: an offer, which changes nothing
     /// until "chord" is sent with the places the musician tapped}.
     /// </summary>
@@ -159,7 +159,7 @@ internal static class OwnReadingRequest
         int semitones = view.Semitones;
         TickSpan place = Within(request.Object("place"), state.Piece.End);
         OwnReading own = state.Project.OwnReading;
-        PieceDna harmony = state.Doubt().On(PieceDna.HarmonyOf(state.Notes, state.Piece.Meter, state.Piece.Keys, state.Piece.End, []));
+        PieceDna harmony = state.Doubt().On(PieceDna.HarmonyOf(state.Notes, state.Piece.Meter, state.Piece.Keys, state.Piece.End));
         OwnChord? chord = OwnAt(place);
         TickSpan[] same = [.. SameNotes.Elsewhere(state.Notes, state.Piece.Meter, place, state.Piece.End)
             .Where(other => chord is null || Said(other) != chord.Chord)];
@@ -184,7 +184,7 @@ internal static class OwnReadingRequest
             else
             {
                 json.WriteStartObject("own");
-                OwnReadingAnswer.Place(json, chord.Span, state.Piece.Meter);
+                OwnReadingAnswer.Place(json, chord.Span, state);
                 OwnReadingAnswer.Chord(json, view.Moved(chord), state.Words);
                 json.WriteEndObject();
             }
@@ -193,7 +193,7 @@ internal static class OwnReadingRequest
             foreach (TickSpan other in same)
             {
                 json.WriteStartObject();
-                OwnReadingAnswer.Place(json, other, state.Piece.Meter);
+                OwnReadingAnswer.Place(json, other, state);
                 App(json, harmony, other);
                 json.WriteString("own", OwnAt(other) is { } theirs ? view.Moved(theirs).Symbol : null);
                 json.WriteEndObject();

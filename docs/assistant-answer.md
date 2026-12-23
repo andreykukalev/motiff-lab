@@ -115,10 +115,12 @@ most two minutes (`Assistant:TimeoutSeconds`), and Azure Container Apps closes a
 | --- | --- | --- |
 | `fact` | the words of an app's fact: a chord's name, or the model's own words for a fact with no name | what `facts` holds under this id |
 | `term` | a glossary term | the card of `terms` with this id |
-| `bars` | a place in numerals by the kit: «8.», «2–4», «0.3–1», «6.2» | shows it in the notes |
+| `bars` | a place in numerals by the kit: «8.», «2–4», «0.3–4.2», «4.3–8», «6.2», «4.2½–8» | shows it in the notes |
 
 `bars` is `{ "from": 0, "to": 1 }`, the bars as numbered in the notes with a pickup as 0, and `beats` beside them
-(`{ "from": 3 }`, `"to"`) when the answer names a beat. For VoiceOver the app says the place itself from these numbers,
+(`{ "from": 3 }`, `"to"`: the last beat inside the place) when the answer names a beat, `"fromPart"` and `"toPart"` with the
+sign of a beat's part («½») when an edge lies between two beats. The first beat of the first bar and the last one of the last
+bar are left out, as the numerals do. For VoiceOver the app says the place itself from these numbers,
 since a synthesiser reads «6.2» as a fraction. Spaces and punctuation around a link are in the neighbouring texts, so the
 inlines are joined as they are.
 
@@ -152,7 +154,7 @@ text.
 | `{plain}` on a line of its own | an answer that states nothing of the music (a question back, a place that is too long): no source |
 | `[[chord.3.1]]`, `[[structure.recurrences\|ещё два раза]]` | a link to a fact by its id: shown as the app names it (`shows`), or with the model's own words after the bar when it has no name |
 | `[[term.cadence\|каденцией]]` | a link to a glossary term |
-| `[[bars:8]]`, `[[bars:2-4]]`, `[[bars:0.3-1]]`, `[[bars:6.2]]` | a place, also in a heading; `[[2-4]]` is read too |
+| `[[bars:8]]`, `[[bars:2-4]]`, `[[bars:0.3-1]]`, `[[bars:4.3-8]]`, `[[bars:6.2]]` | a place, also in a heading; `[[2-4]]` is read too |
 | `\| … \| … \|` lines | a table |
 | `[[undetermined:chord]]` on a line of its own in a part | the part states what the app did not determine |
 | `[[compare]]` on a line of its own in a part | the draft the model made last, to be heard against the notes |

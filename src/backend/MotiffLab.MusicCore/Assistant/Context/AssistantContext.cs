@@ -94,7 +94,7 @@ public static class AssistantContext
     }
 
     /// <summary>
-    /// "question": {"about": "place", "draft" or "piece", "bars"?: the place's, "own"?: the musician's phrase or part it is
+    /// "question": {"about": "place", "draft" or "piece", "bars"?: the place's, "address"?: its own where it starts or ends inside a bar, "own"?: the musician's phrase or part it is
     /// exactly, "name"?: the name they gave it}, then "title" as the library shows it and "composer", null where none is given
     /// (<see cref="ConsentItem.Title"/>), and "bars" (<see cref="AnswerBars.Write"/>): the piece's, or a draft's base's.
     /// </summary>
@@ -105,6 +105,7 @@ public static class AssistantContext
         if (question.Place is { } place)
         {
             JsonBars.Write(json, place);
+            JsonBars.WriteAddress(json, question.Piece, question.Span!.Value);
         }
 
         if (question.Own is { } own)

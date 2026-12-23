@@ -41,28 +41,37 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
   (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
   `mtag` (the generated `--polka-icon-mtag` of `polka-tokens.css`, a mask in `score.css`) and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by
-  `label-signs.ts` `placeLabel` clear of what is printed on its system and of the phrases' signs
-  (`page-phrase-places.ts` `printedOn`, `startAnchor`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`). Its 44 pt target (`button.label-mark`, which the
+  `label-signs.ts` `placeLabel` clear of what is printed on its system and the one above, of the title and of the phrases' signs
+  (`page-phrase-places.ts` `printedOn`, `startAnchor`, `systemRight`; cut with `page-phrase-elements.ts` `cutTo`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`). Its 44 pt target (`button.label-mark`, which the
   place layer leaves alone: `selection-place-layer.ts` `OWN_TARGETS`) posts `labelMark` with the place and the sign's
-  box in the web view's points (`page-taps.ts`). Placed again after the phrases' signs each time they are drawn
+  box in the web view's points (`page-taps.ts`). Each drawing posts `labelSpots`, the targets in the document's pixels, for VoiceOver's elements. Placed again after the phrases' signs each time they are drawn
   (`placeLabels`); hidden in concert mode, not by the layer `phrases`. The words and the spoken name are Swift's.
 - `page-phrases.ts` (2.0 «Лист на пюпитре», the phrases on the sheet): the musician's phrases as signs by hand over the
   notes (`phraseMarks`), never engraved: a phrase's number right of its barline above the stave with its name beside
   (`span.phrase-sign.number`, `.name`), a breath comma at each phrase's end (`.comma`), a part's short stroke and, on the
   selected phrase alone (`select`'s `phrase`, `showSelectedPhrase`), the parts' letters (`.part`, `.letter`); a sign
-  shifts right of a printed mark, never over it (`phrase-signs.ts` `placeSign`, `clearOf`). Their 44 pt targets
+  shifts right of a printed mark, never over it (`phrase-signs.ts` `placeSign`, `clearOf`), and a name is cut before
+  the next printed mark (the title too), the next sign or the system's end (`signEnds`); a tempo mark
+  counts as high as its words (`tempoBoxes`). Their 44 pt targets
   (`button.phrase-mark`, `data-phrase`, `data-part`; `page-taps.ts` posts `phraseMark`/`partMark`). With `tool` (the
   pencil's boundary tool, B-17, `page-phrase-tool.ts`, which draws the boundaries, `drawBoundaries`, and runs the tool): a tap on the notes posts `phraseBoundary` at the nearest stop (`phraseToolTap`, a tap on
   a boundary removes it), a boundary dragged posts `phraseMoved` with the caption of the two phrases it makes
   (`listenPhraseTool`); the piece's last barline is a stop too, where the app says the piece ends (`phraseMarks`' `end`;
   `endOf`, the last bar being the one no measure starts after, `ScoreTimeline.measureAfter`): a boundary there closes
   the last phrase (E-phrase-end-1); the place layer is off meanwhile. `phraseSplit` draws the dashed line where «Разделить здесь»
-  would cut. Drawn again by `layout` and when the fonts load (`placePhrases`); hidden by the layer `phrases` and in
+  would cut. Drawn again by `layout`, when the fonts load and when they show again after being hidden (`placePhrases`, by `layers` and `concert`); hidden by the layer `phrases` and in
   concert mode. One responsibility a module: `page-phrases.ts` takes the page's commands and draws the signs;
   `page-phrase-state.ts` is what the page was last told (`shown`, written by `page-phrases.ts` alone; `phraseToolOn`);
-  `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`,
-  `systemBottom`; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`);
+  `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`, `headings`, `boxesOf`, `systemRight`,
+  `systemBottom`; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`, `cutTo`);
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
+- `page-place-offer.ts`: `placeOffer`, the system «Место не выбрано» offers to choose between two dashed brackets (PS-07),
+  drawn again by `layout` (`drawPlaceOffer`).
+- `page-foot.ts`: `stripFoot`, how far the open whole-piece strip rises over the notes' foot; the line with the cursor is
+  kept above it by a scroll of whole systems (F-11; the pure rule `../strip-foot.ts` `clearOfFoot`), with room made under
+  the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
+  (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and
+  as the strip closes (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.

@@ -112,7 +112,7 @@ final class FocusModelTests: XCTestCase {
         let passage = try await select(first.selectableOnset, first.selectableOnset + 10)
         XCTAssertEqual(focus.unit?.number, 1)
         XCTAssertEqual(passage.firstBar, passage.lastBar)
-        XCTAssertEqual(focus.place, FocusPlace(firstBar: passage.firstBar, lastBar: passage.firstBar, phrase: nil))
+        XCTAssertEqual(focus.place, FocusPlace(passage: passage, phrase: nil))
     }
 
     func testAVersionsNotesAreKeptUntilTheNotesChange() async throws {

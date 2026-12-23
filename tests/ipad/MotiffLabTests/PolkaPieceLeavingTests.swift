@@ -26,6 +26,7 @@ final class PolkaPieceLeavingTests: XCTestCase {
         let session = PolkaPieceSession(piece: piece)
         session.score.selectionModel.open(piece)
         session.wire()
+        await session.offers.asLeft.resume()
         let written = expectation(description: "the file written as the screen went")
         session.disappeared { file in
             XCTAssertEqual(file, url)

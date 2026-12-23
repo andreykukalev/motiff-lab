@@ -2,7 +2,7 @@
 
 Andrei, 2026-12-15: speed is close to the most important non-functional requirement of the app. A scroll that jerks or
 a window that takes a second to open drives the musician away (0041, decision 6). This file holds the budgets every
-screen of version 2.0 meets and how they are measured. A stage of the 2.0 plan is not tagged while a budget is broken.
+screen of version 2.0 meets and how they are measured. No version is tagged while a budget is broken.
 
 ## Budgets
 
@@ -32,4 +32,4 @@ On the iPad. In the workflow's simulator the same measurements guard against get
   the panel opens with it.
 - Each action in the table is marked with `os_signpost` intervals in the app. The iPad workflow runs speed tests on
   them and on scrolling (XCTest's signpost and hitch metrics) and compares with the budgets; the version note lists the
-  numbers. Before a stage's tag Andrei checks its main actions on his iPad.
+  numbers. Andrei feels the main actions on his iPad when he goes through the milestone's acceptance tests.

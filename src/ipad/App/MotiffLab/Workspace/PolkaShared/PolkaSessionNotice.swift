@@ -16,17 +16,17 @@ struct PolkaSessionNotice: Equatable {
         /// A suggestion's digits are the musician's own now («Оставить как свои»): «Вернуть», which takes that step
         /// back (`ScoreFingering.undoKept`).
         case undoKeptFingers
-        /// «Место не выбрано» while the cursor stands in one of the musician's own phrases: «Выбрать фразу N», which
-        /// makes the phrase of that `number` the place, in the words the screen gives (`title`). The one button that
-        /// notice has (kit rules 108; Andrei's answer 2 of 22.12).
-        case choosePhrase(number: Int, title: String)
+        /// «Место не выбрано» with what the cursor stands in, in the words the screen gives (`title`): «Выбрать фразу N»
+        /// or «Выбрать строку N–M», which makes these ticks the place. The one button that notice has (Andrei's answer 6
+        /// of 23.12).
+        case choosePlace(Range<Double>, title: String)
 
         /// The words on its button.
         func title(_ text: UIText) -> String {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
             case .putLabelBack, .putConversationBack, .undoKeptFingers: text["polkaPiece.bringBack"]
-            case .choosePhrase(_, let title): title
+            case .choosePlace(_, let title): title
             }
         }
     }
@@ -47,7 +47,19 @@ struct PolkaSessionNotice: Equatable {
     /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).
     var made: Range<Double>?
     var offer: Offer?
+    /// What it says must not be lost when a place's notice takes its place at once («Ускорение остановилось: 75 %»): that
+    /// one says it too, behind its (i) (`saying`).
+    var saidOn = false
     var id = UUID()
+
+    /// This notice with `other` said after its own explanation, for VoiceOver too.
+    func saying(_ other: String) -> PolkaSessionNotice {
+        func after(_ own: String) -> String { [own, other].map { $0.hasSuffix(".") ? $0 : $0 + "." }.joined(separator: " ") }
+        var said = self
+        said.detail = detail.map(after) ?? other
+        said.spoken = spoken.map(after)
+        return said
+    }
 
     /// «Своих фраз нет», told by what needs the musician's own phrases where there are none (the shelf's arrows): the
     /// words alone, no button (kit rules 108 name none for it; the rule of Andrei's answer 2 of 22.12).
@@ -55,12 +67,10 @@ struct PolkaSessionNotice: Equatable {
         PolkaSessionNotice(text: text["polkaPiece.noOwnPhrases"])
     }
 
-    /// «Место не выбрано», told by what is the place's where none is chosen (the shelf's «Повтор»), with «Выбрать
-    /// фразу N» only where the cursor stands in an own phrase, `phrase` (its number and its button's words): the app
-    /// puts in no stretch of its own (kit rules 108, «Стрелки на полке»; brief 4.3.14).
-    static func noPlace(_ text: UIText, phrase: (number: Int, title: String)?) -> PolkaSessionNotice {
-        PolkaSessionNotice(text: text["polkaPiece.strip.noPlace"],
-                           offer: phrase.map { Offer.choosePhrase(number: $0.number, title: $0.title) })
+    /// «Место не выбрано», told by the shelf's «Повтор» while a panel keeps the strip thin, with the button the strip
+    /// would have (`choose`: the ticks it makes the place and its words; nil: nothing to choose).
+    static func noPlace(_ text: UIText, choose: (ticks: Range<Double>, title: String)?) -> PolkaSessionNotice {
+        PolkaSessionNotice(text: text["polkaPiece.strip.noPlace"], offer: choose.map { .choosePlace($0.ticks, title: $0.title) })
     }
 }
 
@@ -112,7 +122,10 @@ final class PolkaTold: ObservableObject {
     private let wait = PolkaNoticeWait()
 
     /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
-    func show(_ shown: PolkaSessionNotice) {
+    /// A place's notice says on what the one it takes the place of had to say (`saidOn`).
+    func show(_ given: PolkaSessionNotice) {
+        let before = notice.flatMap { $0.saidOn && given.bringsBack ? $0.text : nil }
+        let shown = before.map(given.saying) ?? given
         notice = shown
         wait.begin(shown) { [weak self] in
             if self?.notice?.id == shown.id { self?.notice = nil }

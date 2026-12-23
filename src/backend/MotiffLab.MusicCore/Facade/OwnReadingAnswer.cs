@@ -13,7 +13,7 @@ namespace MotiffLab.MusicCore.Facade;
 internal static class OwnReadingAnswer
 {
     /// <summary>
-    /// "chords": each {"onset", "end", "firstBar", "lastBar"} with the chord (<see cref="Chord"/>) and "at"; "keys": each
+    /// "chords": each at its place (<see cref="Place"/>) with the chord (<see cref="Chord"/>) and "at"; "keys": each
     /// {"from", "bar", "whole" (it holds the whole piece), "fifths", "mode", "name"}, holding until the next; "sections": each
     /// place with its "name" or null; "meters": each {"bar", "value"} the musician said the page prints or gave for a
     /// recording's bars (kept with the scan and the recording, read here); "tempo": the one they set, or null; and "state",
@@ -25,7 +25,7 @@ internal static class OwnReadingAnswer
         MeterMap meter = state.Piece.Meter;
         List(json, "chords", own.Chords, chord =>
         {
-            Place(json, chord.Span, meter);
+            Place(json, chord.Span, state);
             Chord(json, chord, state.Words);
             json.WriteString("at", Time(chord.At));
         });
@@ -40,7 +40,7 @@ internal static class OwnReadingAnswer
         });
         List(json, "sections", own.Sections, section =>
         {
-            Place(json, section.Span, meter);
+            Place(json, section.Span, state);
             json.WriteString("name", section.Name);
         });
         Meters(json, state.Project, meter);
@@ -132,12 +132,13 @@ internal static class OwnReadingAnswer
         json.WriteString("name", $"{chord.Root.Said(words)}, {ChordReference.Name(chord.Chord.Type, words)}");
     }
 
-    /// <summary>"onset", "end", "firstBar" and "lastBar" of a place.</summary>
-    public static void Place(Utf8JsonWriter json, TickSpan place, MeterMap meter)
+    /// <summary>"onset", "end", "firstBar", "lastBar", "address" and "addressSpoken" (<see cref="PlaceAnswer.Address"/>) of a place.</summary>
+    public static void Place(Utf8JsonWriter json, TickSpan place, SessionPiece state)
     {
         Span(json, place);
-        json.WriteNumber("firstBar", meter.BarAt(place.Onset).Number);
-        json.WriteNumber("lastBar", LastBar(meter, place));
+        json.WriteNumber("firstBar", state.Piece.Meter.BarAt(place.Onset).Number);
+        json.WriteNumber("lastBar", LastBar(state.Piece.Meter, place));
+        PlaceAnswer.Address(json, place, state.Piece, state.Words);
     }
 
     private static void Root(Utf8JsonWriter json, OwnChord chord)

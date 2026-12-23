@@ -5,9 +5,10 @@ import SwiftUI
 /// «♩ = 72» for a recent piece; «нот пока нет» for a piece without notes (brief 4.1.2: the summary is only a piece with
 /// notes'); «Ваше место», where the piece opens: a place that is exactly one of the musician's own phrases or parts by
 /// their name of it, in their hand, or «Фраза 3», «Часть 2а» without one (kit rules 108, «Справа»; Andrei's answer 3 of
-/// 22.12; canvas L2-01, B-12), any other place «1–16», «33.» (kit, «Такты числами»; for VoiceOver «такты 1–16»,
-/// «такт 33»), «начало», a PDF's «страница 3», a recording's «3:12 записи», or that it was never opened. Only what music-core worked out (`PolkaPieceCard`) or the
-/// device keeps (the PDF's page, the place in a recording) is said; nothing is guessed.
+/// 22.12; canvas L2-01, B-12), any other place «1–16», «33.», «4.3–8» (kit, «Такты числами»; for VoiceOver «такты
+/// 1–16», «такт 33»), «начало», a PDF's «страница 3», a recording's «3:12 записи», or that it was never opened. Only
+/// what music-core worked out (`PolkaPieceCard`) or the device keeps (the PDF's page, the place in a recording) is
+/// said; nothing is guessed.
 enum PolkaLibraryFactsWords {
     static let separator = " · "
     /// The kit's sign of a key the app assumed («≈ ре минор»).
@@ -15,11 +16,11 @@ enum PolkaLibraryFactsWords {
 
     /// Where a piece opens, as far as the library knows it.
     enum Place: Equatable {
-        /// The bars of its resume point, written in numerals and said in words (`placeWords`).
-        case bars(Int, Int)
+        /// The address of its resume point, as music-core writes and says it.
+        case bars(SaidWords)
         /// The musician's own phrase or part its resume point is exactly: «Фраза 3» or «Часть 2а» (`kind`), their
-        /// name of it (nil for none) and its bars, which VoiceOver says after it.
-        case own(kind: String, name: String?, firstBar: Int, lastBar: Int)
+        /// name of it (nil for none) and its address, which VoiceOver says after it.
+        case own(kind: String, name: String?, address: SaidWords)
         /// Another place in words: the piece's start, a PDF's page, a recording's time.
         case at(String)
         /// Never worked from: «ещё не открывали».
@@ -43,7 +44,7 @@ enum PolkaLibraryFactsWords {
         guard let card else { return nil }
         var key = card.key
         if card.keyInferred { key = key.map { spoken ? text.format("polkaLibrary.key.inferred.spoken", $0) : approx + $0 } }
-        let tempo = card.tempo.map { TempoReading.mark(TempoReading.quarterNote, String($0)) }
+        let tempo = card.tempo.map { TempoReading.mark(CountedNote.quarter.sign, String($0)) }
         let parts = [key, card.meter, tempo].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: separator)
     }
@@ -64,19 +65,18 @@ enum PolkaLibraryFactsWords {
         guard entry.sources.contains(.notes), let card else { return .unknown }
         guard let stopped = card.stopped else { return .notOpened }
         if stopped.start { return .at(text["polkaLibrary.stopped.start"]) }
-        guard let phrase = stopped.phrase else { return .bars(stopped.firstBar, stopped.lastBar) }
+        guard let phrase = stopped.phrase else { return .bars(stopped.address) }
         return .own(kind: PhrasePlace.kind(number: phrase.number, part: phrase.part, text), name: phrase.name,
-                    firstBar: stopped.firstBar, lastBar: stopped.lastBar)
+                    address: stopped.address)
     }
 
     /// «Ваше место» as the card shows its value: the place, «—» or «ещё не открывали»; `spoken`, as VoiceOver says
-    /// it («Фраза 1, тема, такты 1–4», as the sheet's number is said). The card does not know the beat a pickup starts
-    /// on, so a place from one is «0–4» (E-captions-1).
+    /// it («Фраза 1, тема, такты 1–4», as the sheet's number is said).
     static func placeWords(_ place: Place, spoken: Bool = false, text: UIText) -> String {
         switch place {
-        case let .bars(first, last): spoken ? barsText(first, last, text) : barsSpan(first, last, pickupBeat: nil)
-        case let .own(kind, name, first, last):
-            spoken ? [kind, name, barsText(first, last, text)].compactMap { $0 }.joined(separator: ", ") : name ?? kind
+        case let .bars(address): spoken ? address.spoken : address.shown
+        case let .own(kind, name, address):
+            spoken ? [kind, name, address.spoken].compactMap { $0 }.joined(separator: ", ") : name ?? kind
         case .at(let words): words
         case .notOpened: text["polkaLibrary.place.notOpened"]
         case .unknown: text["polkaLibrary.stopped.none"]
@@ -88,7 +88,7 @@ enum PolkaLibraryFactsWords {
     /// карандаша»); anything else in `plain` and `colour`.
     static func placeText(_ place: Place, plain: PolkaTextStyle, colour: Color, text: UIText) -> Text {
         let words = Text(placeWords(place, text: text))
-        if case .own(_, _?, _, _) = place {
+        if case .own(_, _?, _) = place {
             return words.font(PolkaType.handMark.sized(PolkaMeasure.phraseName).font).foregroundStyle(PolkaColor.pencil)
         }
         return words.font(plain.font).foregroundStyle(colour)
@@ -97,8 +97,8 @@ enum PolkaLibraryFactsWords {
     /// How «Продолжить» shares out `place` (canvas B-12): an own phrase or part stands beside the title by its name, as
     /// on every card, with its bars at the end; any other place stands at the end alone.
     static func continuing(_ place: Place) -> (beside: Place?, end: Place) {
-        guard case let .own(_, _, first, last) = place else { return (nil, place) }
-        return (place, .bars(first, last))
+        guard case let .own(_, _, address) = place else { return (nil, place) }
+        return (place, .bars(address))
     }
 
     /// How it was played when the musician stopped («70 % · повтор», «левая рука»; canvas B-12's «Продолжить», and a

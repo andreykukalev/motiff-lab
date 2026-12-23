@@ -229,7 +229,7 @@ internal static partial class MusicalIdeas
     private static DnaIdea? Motif(Piece piece, List<DnaIdea> chosen, IReadOnlyList<IdeaOccurrence> taken)
     {
         IdeaOccurrence[] places = [.. taken, .. chosen.SelectMany(idea => idea.Occurrences)];
-        DnaIdea? found = IdeaFinder.Find(piece.Line, piece.Meter, piece.Phrases, piece.Sections, piece.W, places)
+        DnaIdea? found = IdeaFinder.Find(piece.Line, piece.Meter, [.. piece.Phrases.Select(static phrase => phrase.Span.Onset)], piece.Sections, piece.W, places)
             .FirstOrDefault(idea => !places.Any(place => Inside(idea.Span.Onset, place.Span))
                 && idea.NoteIds.Select(id => piece.Line.First(note => note.Id == id).Pitch.MidiNumber).Distinct().Count() > 1);
         if (found is null)
@@ -278,8 +278,9 @@ internal static partial class MusicalIdeas
         return new DnaIdea("", false, span, firstBar, lastBar, ids, occurrences, Title(text.Name, firstBar, lastBar, piece.W), text.Why) { Kind = kind, Name = text.Name };
     }
 
-    private static IdeaOccurrence Occurrence(Recurrence recurrence) => new(
-        recurrence.IsExact ? OccurrenceKind.Exact : OccurrenceKind.Transposed,
+    /// <summary>A recurrence as an idea's place: as it is, changed in some notes, or moved to another pitch.</summary>
+    internal static IdeaOccurrence Occurrence(Recurrence recurrence) => new(
+        recurrence.Changes > 0 ? OccurrenceKind.Varied : recurrence.IsExact ? OccurrenceKind.Exact : OccurrenceKind.Transposed,
         recurrence.Span,
         recurrence.FirstBar,
         recurrence.LastBar,

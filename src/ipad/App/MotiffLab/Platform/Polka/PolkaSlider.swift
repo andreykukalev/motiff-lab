@@ -14,6 +14,8 @@ struct PolkaSlider: View {
     var step = 1
     /// Every how many the long ticks and their numbers stand.
     let marks: Int
+    /// Where the value goes by itself (B-65: the ramp's end), in `brass` from the thumb on; nil or not above it: nothing.
+    var target: Int?
     let spoken: (Int) -> String
 
     var body: some View {
@@ -21,10 +23,13 @@ struct PolkaSlider: View {
             let thumb = PolkaSize.sliderThumb
             let run = max(proxy.size.width - thumb, 1)
             let at = run * Self.part(of: value, in: range)
+            let ahead = target.map { max(run * Self.part(of: $0, in: range) - at, 0) } ?? 0
             VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
                 ZStack(alignment: .leading) {
                     Capsule().fill(PolkaColor.hair).frame(height: PolkaSize.sliderTrack)
                         .padding(.horizontal, thumb / 2)
+                    Rectangle().fill(PolkaColor.brass).frame(width: ahead, height: PolkaSize.sliderTrack)
+                        .offset(x: thumb / 2 + at)
                     Capsule().fill(PolkaColor.ink).frame(width: at, height: PolkaSize.sliderTrack)
                         .offset(x: thumb / 2)
                     Circle().fill(PolkaColor.paper)

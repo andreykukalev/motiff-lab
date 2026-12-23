@@ -14,7 +14,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   while a piece is open (the notes', [polka-piece](polka-piece.md), or for a piece that is only its recording the recording's, [polka-recording](polka-recording.md)), the sync passes, «Загрузить сохранённые онлайн», the deleting
   here and online (`LibrarySync.deleteHereAndOnline`, one pass for several pieces), and «Сведения о пьесе» of the
   piece on the screen: the library's dialog over it (the details set on the open piece, `PieceDetailsFile.save(open:)`)
-  and its deleting (`deleteOpen`: the piece discarded first, `ProjectFiles.discard`, so no save writes its file back;
+  and its deleting (`deleteOpen`: the piece discarded first, `PieceFileKeeper.discard`, so no save writes its file back;
   its screen leaves once the file has gone, or says that it would not go); under `-ml-screens` it runs
   `ScreensHook.start()` first (the walk's reset and copies, [`../ipad.md`](../ipad.md)).
 - `PolkaLibraryList.swift`: `PolkaLibraryList`, pure: the pieces a query finds (`LibraryShelf.apply`, its search rules)
@@ -36,7 +36,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   while the file's date and size are the same, read again for the piece left once its screen has written its file (a
   file asked for during its read is read once more); the starters' read once from their own files.
   `PolkaLibraryCardFacts.swift`: `PolkaLibraryFactsWords` (the card in words: «ля минор · 3/8», an assumed key as
-  «≈ ля минор» and said «предположительно», «Ваше место» as `Place`: an own phrase's or part's name in the musician's hand (`placeText`, kit rules 108) or «Фраза 3», «Часть 2а», any other place «1–8», a PDF's page, a recording's «3:12 записи» (`ViewStates.recordingPlace`), «ещё не открывали» or «—», «70 % · повтор»; `music`, the key, metre and tempo on one line for «Сведения о пьесе»), `PolkaLibraryMarked` (the words searched for on `band`).
+  «≈ ля минор» and said «предположительно», «Ваше место» as `Place`: an own phrase's or part's name in the musician's hand (`placeText`, kit rules 108) or «Фраза 3», «Часть 2а», any other place by the address the card has, «1–8», «4.3–8», a PDF's page, a recording's «3:12 записи» (`ViewStates.recordingPlace`), «ещё не открывали» or «—», «70 % · повтор»; `music`, the key, metre and tempo on one line for «Сведения о пьесе»), `PolkaLibraryMarked` (the words searched for on `band`).
 - `PolkaLibraryScreen.swift`: both orientations (the column beside the list, or over it from «Разделы»; the shape is
   measured under the keyboard too, so typing the search never changes it), what the list
   shows (first launch, «Недавние», the pieces, nothing found), the dialogs, opening (a piece without notes is told), the
@@ -103,7 +103,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `showLabels`. `PolkaLibraryLabels.swift`: the labels by hand with their places' count (a column; a row where
   narrow), `shown`, and «Переименовать, удалить»; with no label «Меток нет» (`PolkaMissingLine`, centred) and `last`, «Открыть «К Элизе»» of the piece opened last (`LibraryModel.continuing`), nothing else (canvas T-06, kit rules 108). `PolkaLibraryLabelPlaces.swift`: the label's places under their
   pieces (`groups`), «По пьесам» / «По дате», «Идти по метке с первого места», «Выбрать два места рядом» (`ticking`,
-  «Показать рядом»); a row: the phrase's name in pencil, bars, when marked, «Черновик» only with a draft, the start
+  «Показать рядом»); a row: the phrase's name in pencil, address, when marked, «Черновик» only with a draft, the start
   in notes (`PolkaExcerptStart`, a picture drawn and kept by the view's `PolkaPicturesPage`, which stands behind the list, over `LabelNotes`); a touch opens the piece at the place (`PolkaLabelArrival`, which
   the root hands to the piece's screen: `PolkaLibraryRoot.arriving`, `links(of:)`, `openPlace`).
   `PolkaLibraryLabelsDialog.swift`: `PolkaLibraryLabelAsking` and its dialogs (deleting asks; a rename onto another
@@ -124,15 +124,16 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 
 The root: the library's model, the assistant's consent, the sync, the adding, the browser, the facts (kept while a piece is open). The browser:
 the section, the list, the groups folded, the saved selections (written to `UserDefaults`, key `motiff.polka.selections`)
-and the pieces ticked, «Подробно/Кратко» (key `motiff.polka.libraryLook`; both keys removed by `ScreensHook`'s reset).
+and the pieces ticked, «Подробно/Кратко» (key `motiff.polka.libraryLook`; both keys removed by the walk's reset, once a launch, with
+the assistant's consent, «Отсчёт» and «Мои наблюдения»: `PolkaLibraryRoot.forgotten`, Debug).
 The pieces' list: the group headers in view (`PolkaLibraryShownGroups`). The facts: the cards read. The screen: which dialog is open or what it asks, the way picked, the
 notice. The query stays
 `LibraryModel.query`; the piece open stays `LibraryModel.piece`.
 
 ## Baseline entries that protect it
 
-None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume` and `library-sections` in
-`tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it, `SpeedUITests.swift` times opening, searching and scrolling
+None in `docs/ux-baseline.md` yet; the stage-1 draft's journey `library-sections` in
+`tests/ipad/MotiffLabScreens/ScreensUITests.swift` and `PolkaOpeningUITests.swift` («Продолжить») walk it, `SpeedUITests.swift` times opening, searching and scrolling
 201 pieces. Tests: `tests/ipad/MotiffLabTests/PolkaLibraryListTests.swift` (the search's rules, the groups, 201 pieces
 within a key, groups from 20 pieces, the index and its current letter), `PolkaLibraryRulesTests.swift` (marks,
 «Найдено по …», the card and its words, «Ваше место», material words, the look kept, selections, tag edits, the notices' words),

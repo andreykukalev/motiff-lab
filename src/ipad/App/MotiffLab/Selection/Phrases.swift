@@ -10,8 +10,6 @@ struct PiecePhrases: Equatable, Sendable {
     /// What the project keeps of the phrases now, and before the edit that answered them: one step of their Undo.
     var state: PhraseState
     var previous: PhraseState?
-    /// The phrase or part the musician stopped at («Продолжить с фразы N»); nil for none.
-    var remembered: PhrasesAnswer.Remembered?
     /// The rest of the piece after the last boundary, as music-core answers it (brief 4.3.11, 4.3.18; Andrei's answer
     /// of 22.12): no phrase, so it has no number and no arrow goes into it; nil once the last phrase is closed at the
     /// piece's end.
@@ -23,7 +21,6 @@ struct PiecePhrases: Equatable, Sendable {
         sections = answer.sections.map(FormSection.init)
         state = answer.state
         previous = answer.previous
-        remembered = answer.remembered
         unmarked = answer.unmarked.map { $0.onset..<$0.end }
     }
 

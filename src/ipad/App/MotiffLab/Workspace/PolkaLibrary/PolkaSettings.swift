@@ -137,6 +137,7 @@ struct PolkaSettings: View {
                     Label { Text(text["polkaLibrary.sections"]) } icon: { PolkaIcon(.list, size: PolkaMeasure.iconMedium) }
                 }
                 .buttonStyle(.polka(.normal, place: .panel))
+                .accessibilityIdentifier("ml-settings-sections-open")
             }
         } content: {
             switch section {

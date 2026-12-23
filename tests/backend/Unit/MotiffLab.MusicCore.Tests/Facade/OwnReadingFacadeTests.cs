@@ -69,6 +69,18 @@ public class OwnReadingFacadeTests
     }
 
     [Fact]
+    public void A_place_inside_a_bar_goes_by_its_address()
+    {
+        long bar = Bars(4, 4).Onset;
+
+        JsonElement answer = Edit($$"""{"section": {"onset": {{bar + 240}}, "end": {{bar + Bar}}, "name": "Тема"} }""");
+
+        JsonElement section = Assert.Single(answer.GetProperty("sections").EnumerateArray());
+        Assert.Equal("4.2–4.3", section.GetProperty("address").GetString());
+        Assert.NotEqual("4.2–4.3", section.GetProperty("addressSpoken").GetString());
+    }
+
+    [Fact]
     public void In_other_notes_a_section_renamed_keeps_its_place_and_undo_puts_back_what_waits_there()
     {
         const int bar = 4 * 480;

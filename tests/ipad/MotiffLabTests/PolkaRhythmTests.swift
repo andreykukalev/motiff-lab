@@ -29,8 +29,8 @@ final class PolkaRhythmTests: XCTestCase {
     /// The card of «Крупно» names the place's bars for a screen reader, and its way back is «К нотам».
     func testTheLargeCardSaysItsBars() {
         let text = UIText.current
-        let words = PolkaLargeWords(text: text)
-        let label = words.cardLabel(FocusPlace(firstBar: 9, lastBar: 16, phrase: nil))
+        let words = PolkaLargeWords(text: text, beats: BarBeats())
+        let label = words.cardLabel(FocusPlace(passage: ScoreSelection(onset: 0, end: 480, firstBar: 9, lastBar: 16), phrase: nil))
         XCTAssertEqual(label, text.format("polkaPiece.large.spoken", barsText(9, 16, text)))
         XCTAssertTrue(label.contains("9"))
         XCTAssertEqual(words.back(to: .notes), text["polkaPiece.large.back"])

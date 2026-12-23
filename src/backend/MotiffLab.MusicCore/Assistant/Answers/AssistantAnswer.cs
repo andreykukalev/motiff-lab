@@ -24,7 +24,13 @@ public sealed record AnswerPlace(int From, int To)
     /// <summary>The beat it ends at; null when the answer names none.</summary>
     public int? ToBeat { get; init; }
 
-    /// <summary>"bars": {"from", "to", "beats"?: {"from"?, "to"?}}.</summary>
+    /// <summary>The sign of the part of <see cref="FromBeat"/> that has passed where it starts, «½» of «4.2½»; null on the beat.</summary>
+    public char? FromPart { get; init; }
+
+    /// <summary>The same of <see cref="ToBeat"/> where it ends.</summary>
+    public char? ToPart { get; init; }
+
+    /// <summary>"bars": {"from", "to", "beats"?: {"from"?, "fromPart"?, "to"?, "toPart"?}}.</summary>
     internal void Write(Utf8JsonWriter json)
     {
         json.WriteStartObject("bars");
@@ -33,20 +39,26 @@ public sealed record AnswerPlace(int From, int To)
         if (FromBeat is not null || ToBeat is not null)
         {
             json.WriteStartObject("beats");
-            if (FromBeat is { } from)
-            {
-                json.WriteNumber("from", from);
-            }
-
-            if (ToBeat is { } to)
-            {
-                json.WriteNumber("to", to);
-            }
+            Write(json, "from", FromBeat, FromPart);
+            Write(json, "to", ToBeat, ToPart);
 
             json.WriteEndObject();
         }
 
         json.WriteEndObject();
+    }
+
+    private static void Write(Utf8JsonWriter json, string name, int? beat, char? part)
+    {
+        if (beat is { } number)
+        {
+            json.WriteNumber(name, number);
+        }
+
+        if (part is { } sign)
+        {
+            json.WriteString($"{name}Part", $"{sign}");
+        }
     }
 }
 

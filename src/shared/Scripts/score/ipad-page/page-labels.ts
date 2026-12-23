@@ -1,16 +1,19 @@
 // The signs of the labels of приёмы on the iPad's score page (kit «Полка», «Метки приёмов»; canvas T-01, T-02; brief
 // 4.11.10), drawn over the pages, never by engraving them again: above the start of each labelled place the kit's tag
 // icon and the musician's words by hand, in pencil (Scripts/score/label-signs.ts places them clear of what is printed
-// and of the phrases' signs, their targets clear of the phrases' targets). A tap on a sign names its place to Swift with where the sign is (page-taps.ts posts
-// `labelMark`), in a touch target of its own that the place layer leaves alone. The words («перелёт левой · сексты
+// and of the phrases' signs, their targets clear of the phrases' targets). A tap on a sign names its place to Swift with
+// where the sign is (page-taps.ts posts `labelMark`), in a touch target of its own that the place layer leaves alone; and each drawing tells Swift where the
+// targets stand (`labelSpots`), so that VoiceOver's elements lie over the signs. The words («перелёт левой · сексты
 // +1») and what a screen reader says are Swift's. Nothing here changes the selection or the labels.
 import type { Rect } from "../page-reader.js";
-import type { PageCommands, PageLabelMark } from "../page-contract.js";
-import { type LabelSizes, placeLabel } from "../label-signs.js";
+import type { PageCommands, PageLabelMark, PageLabelSpot } from "../page-contract.js";
+import { type LabelAround, type LabelSizes, type PlacedLabel, meet, nameBeside, placeLabel, takesName } from "../label-signs.js";
+import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
-import { printedOn, startAnchor } from "./page-phrase-places.js";
-import { phraseSignBoxes, phraseTargetBoxes } from "./page-phrases.js";
-import { state } from "./page-state.js";
+import { endAnchor, printedOn, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
+import { cutTo, moveTo } from "./page-phrase-elements.js";
+import { moveName, phraseNames, phraseSignBoxes, phraseTargetBoxes, placePhrases } from "./page-phrases.js";
+import { post, state } from "./page-state.js";
 
 /** Everything this module draws on the page. */
 const DRAWN = "body > .label-sign, body > button.label-mark";
@@ -18,12 +21,12 @@ const DRAWN = "body > .label-sign, body > button.label-mark";
 let labels: PageLabelMark[] = [];
 
 /**
- * The labelled places, each { onset, end, text, label }, drawn where they start; none draws none. Answers how many
- * signs take a tap.
+ * The labelled places, each { onset, end, text, label }, drawn where they start; none draws none. The phrases' signs
+ * are drawn again too: a name moved for a label's icon is whole again without it. Answers how many signs take a tap.
  */
 export function labelMarks({ labels: given }: Parameters<PageCommands["labelMarks"]>[0]): number {
     labels = [...(given ?? [])].sort((a, b) => a.onset - b.onset);
-    placeLabels();
+    placePhrases();
     return document.querySelectorAll("body > button.label-mark").length;
 }
 
@@ -31,15 +34,54 @@ function sizes(): LabelSizes {
     const measure = (name: string): number => Number.parseFloat(token(name)) || 0;
     return {
         right: measure("polka-measure-phrase-number-right"), above: measure("polka-measure-label-sign-above"),
+        numberAbove: measure("polka-measure-phrase-number-above"), number: measure("polka-measure-phrase-number"), icon: measure("polka-measure-label-sign-icon"),
         gap: measure("polka-space-sm"), target: measure("h-touch"),
     };
+}
+
+/** What is printed on a bar's system and on the one above it, whose lowest notes hang where a sign in an upper row comes. */
+function aroundOn(geometry: ScoreGeometry, bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
+    const above = geometry.bars.find((other) => other.system === bar.system - 1);
+    return [...printedOn(bar, seen), ...(above === undefined ? [] : printedOn(above, seen))];
+}
+
+/** Where the staves of the system above a bar end, 0 with none over it: the page's top. */
+function ceilingOver(geometry: ScoreGeometry, bar: ScoreBar, staffTop: number): number {
+    const above = geometry.bars.filter((other) => other.system === bar.system - 1);
+    return Math.max(0, ...above.map(systemBottom).filter((bottom) => bottom <= staffTop));
+}
+
+/**
+ * How far a sign may stand for a place that starts on `system`: to where the sign of what follows its end starts, or,
+ * when it goes on after the system, into the page's margin by a touch target, as a number at the system's end does.
+ */
+function endOn(geometry: ScoreGeometry, system: number, end: number, measures: LabelSizes): number {
+    const anchor = endAnchor(geometry, end);
+    return anchor?.system === system ? anchor.x + measures.right : systemRight(geometry, system) + measures.target;
+}
+
+/** The names once those that reach under the icon `placed` gave way to it; their numbers' `targets` give up the same room. */
+function namesBeside(placed: PlacedLabel, names: ReturnType<typeof phraseNames>, around: Pick<LabelAround, "printed" | "written">, targets: Rect[], limit: number, measures: LabelSizes): ReturnType<typeof phraseNames> {
+    const reach = { ...placed.target, right: placed.left + placed.width };
+    return names.flatMap((each) => {
+        if (!meet(each.box, reach)) {
+            return [each];
+        }
+        const box = nameBeside(each.box, placed, around, limit, measures.gap);
+        const right = box !== null && box.left === each.box.left ? box.right : each.box.left;
+        for (const target of targets.filter((other) => takesName(other, each.box))) {
+            target.right = Math.min(target.right, Math.max(right, target.left + measures.target));
+        }
+        moveName(each, box, right, measures.target);
+        return box === null ? [] : [{ ...each, box }];
+    });
 }
 
 /**
  * Draws the signs again where the places are now (the page laid out, the phrases' signs drawn again). In three passes,
  * so the page is laid out once for all the signs (docs/performance.md): every sign is made, then all are measured with
  * what is printed and written round them, then each is placed and gets its touch target. The kit's tag icon before
- * the words is the stylesheet's (Web/score.css, `--polka-icon-mtag`).
+ * the words is the stylesheet's (Web/score.css, `--polka-icon-mtag`). Posts where the signs' targets are.
  */
 export function placeLabels(): void {
     for (const old of document.querySelectorAll(DRAWN)) {
@@ -57,7 +99,9 @@ export function placeLabels(): void {
         const sign = document.createElement("span");
         sign.className = "label-sign";
         sign.setAttribute("aria-hidden", "true");
-        sign.textContent = label.text;
+        const words = document.createElement("span");
+        words.textContent = label.text;
+        sign.append(words);
         document.body.append(sign);
         return [{ label, start, sign }];
     });
@@ -66,16 +110,28 @@ export function placeLabels(): void {
     // What a sign keeps clear of beside the printed marks: the phrases' signs and the signs placed before it; and
     // its target of the phrases' targets and of the targets before it.
     const written = phraseSignBoxes();
+    let names = phraseNames();
     const targets = phraseTargetBoxes();
-    const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, printed: printedOn(each.start.bar, printed) }));
-    for (const { label, start, sign, width, height, printed: marks } of measured) {
-        const system = geometry.bars.filter((bar) => bar.system === start.system);
-        const limit = Math.max(start.limit, ...system.map((bar) => bar.right));
-        const placed = placeLabel({ x: start.x, staffTop: start.staffTop, limit }, width, height, [...marks, ...written], measures, targets);
-        sign.style.left = `${placed.left}px`;
-        sign.style.top = `${placed.top}px`;
-        written.push({ left: placed.left, top: placed.top, right: placed.left + width, bottom: placed.top + height });
+    const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, marks: aroundOn(geometry, each.start.bar, printed) }));
+    const spots: PageLabelSpot[] = [];
+    for (const { label, start, sign, width, height, marks } of measured) {
+        const anchor = {
+            x: start.x, staffTop: start.staffTop, bar: start.limit, limit: systemRight(geometry, start.system),
+            end: endOn(geometry, start.system, label.end, measures), ceiling: ceilingOver(geometry, start.bar, start.staffTop),
+        };
+        const around = { printed: marks, written, names: names.map(({ box }) => box), targets };
+        const placed = placeLabel(anchor, width, height, around, measures);
+        if (placed.movesNames === true) {
+            // A name keeps clear of its own system's print alone, as where its phrase drew it.
+            names = namesBeside(placed, names, { written, printed: printedOn(start.bar, printed) }, targets, anchor.limit, measures);
+        }
+        moveTo(sign, placed.left, placed.top);
+        if (placed.width < width) {
+            cutTo(sign, placed.width);
+        }
+        written.push({ left: placed.left, top: placed.top, right: placed.left + placed.width, bottom: placed.top + height });
         targets.push(placed.target);
+        spots.push({ onset: label.onset, end: label.end, ...placed.target });
         const button = document.createElement("button");
         button.type = "button";
         button.className = "label-mark";
@@ -88,4 +144,5 @@ export function placeLabels(): void {
         button.style.height = `${placed.target.bottom - placed.target.top}px`;
         document.body.append(button);
     }
+    post({ labelSpots: spots });
 }

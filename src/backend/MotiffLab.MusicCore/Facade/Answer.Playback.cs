@@ -13,6 +13,8 @@ internal static partial class Answer
     /// the piece states it, before the player's tempo; "player": the player's tempo for the piece, or null (version 0.5.4).
     /// "beat": "quarter", or "dottedQuarter" in 6/8 and the other compound meters, the note the player reads and types the
     /// tempo in (<see cref="TempoBeats"/>); "perMinute" and "player" stay quarter notes, "beatsPerMinute" counts the beat.
+    /// "countTicks": the beat the count-in and the metronome count at the start, in ticks (brief 4.4.16: an eighth in 3/8,
+    /// <see cref="ClickPattern.BeatTicks"/>), the note the interface says a tempo in.
     /// </summary>
     public static void PlaybackTempoAnswer(Utf8JsonWriter json, PlaybackScore score)
     {
@@ -22,6 +24,7 @@ internal static partial class Answer
         json.WriteString("source", score.StartTempo.Source.Name());
         json.WriteString("beat", beat.Name());
         json.WriteNumber("beatsPerMinute", beat.PerMinute(score.StartTempo.MicrosecondsPerQuarter));
+        json.WriteNumber("countTicks", ClickPattern.BeatTicks(score.Meter.SignatureAt(Tick.Zero)));
         json.WriteStartObject("piece");
         json.WriteNumber("perMinute", score.PieceTempos[0].PerMinute);
         json.WriteString("source", score.PieceTempos[0].Source.Name());
@@ -48,6 +51,8 @@ internal static partial class Answer
     /// <remarks>
     /// Within contract 12 (version 0.5.4, #511 section 17, fields added) each tempo tells its "source" ("notated",
     /// "inferred", "assumed" or "player"), and "tempo" what the tempo control shows: see <see cref="PlaybackTempoAnswer"/>.
+    /// Each bar tells what a count-in before it counts (brief 4.4.16, fields added): its "origin", where the full bar would
+    /// start, before the "onset" of a pickup, and "countTicks", the beat the metronome counts in its meter.
     /// </remarks>
     public static void Playback(Utf8JsonWriter json, PlaybackScore score)
     {
@@ -112,6 +117,8 @@ internal static partial class Answer
             json.WriteNumber("beatsPerBar", bar.BeatsPerBar);
             json.WriteBoolean("pickup", bar.IsPickup);
             json.WriteNumber("firstBeat", score.Meter.ToPosition(bar.Span.Onset).Beat);
+            json.WriteNumber("origin", bar.Origin);
+            json.WriteNumber("countTicks", bar.CountTicks);
             json.WriteEndObject();
         }
 

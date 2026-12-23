@@ -120,7 +120,7 @@ internal static partial class Answer
         }
     }
 
-    public static void Marks(Utf8JsonWriter json, Marks marks, MeterMap meter)
+    public static void Marks(Utf8JsonWriter json, Marks marks, ImportedPiece piece, Words words)
     {
         json.WriteStartArray("ink");
         foreach (InkStroke stroke in marks.Ink)
@@ -128,7 +128,7 @@ internal static partial class Answer
             ProjectFile.WriteStroke(json, stroke, (writer, ink) =>
             {
                 writer.WriteNumber("bar", ink.Bar.Value);
-                writer.WriteNumber("barNumber", meter.BarAt(ink.Bar).Number);
+                writer.WriteNumber("barNumber", piece.Meter.BarAt(ink.Bar).Number);
             });
         }
 
@@ -139,7 +139,8 @@ internal static partial class Answer
         {
             json.WriteStartObject();
             json.WriteString("id", note.Id);
-            Place(json, note.Span, meter);
+            PlaceAnswer.Bars(json, note.Span, piece.Meter);
+            PlaceAnswer.Address(json, note.Span, piece, words);
             json.WriteString("text", note.Text);
             json.WriteString("createdAt", note.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
             json.WriteEndObject();
@@ -152,7 +153,7 @@ internal static partial class Answer
         {
             json.WriteStartObject();
             json.WriteString("id", highlight.Id);
-            Place(json, highlight.Span, meter);
+            PlaceAnswer.Bars(json, highlight.Span, piece.Meter);
             JsonWrite.Texts(json, "notes", highlight.NoteIds);
             json.WriteString("colour", JsonWrite.Name(highlight.Colour));
             json.WriteEndObject();
@@ -163,7 +164,7 @@ internal static partial class Answer
         ProjectFile.WriteFingering(json, marks.Fingering);
     }
 
-    public static void Bookmarks(Utf8JsonWriter json, Project project, MeterMap meter, Words words)
+    public static void Bookmarks(Utf8JsonWriter json, Project project, ImportedPiece piece, Words words)
     {
         json.WriteStartArray("categories");
         foreach (BookmarkCategory category in project.Categories)
@@ -186,7 +187,8 @@ internal static partial class Answer
             json.WriteString("id", bookmark.Id);
             json.WriteString("title", bookmark.Title);
             json.WriteString("category", bookmark.CategoryId);
-            Place(json, bookmark.Span, meter);
+            PlaceAnswer.Bars(json, bookmark.Span, piece.Meter);
+            PlaceAnswer.Address(json, bookmark.Span, piece, words);
             json.WriteBoolean("fromPhrase", bookmark.FromPhrase);
             json.WriteNumber("ideas", project.Observations.Count(idea => idea.IsAbout(bookmark.Span)));
             json.WriteString("createdAt", bookmark.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
@@ -217,7 +219,7 @@ internal static partial class Answer
         if (point.Passage is { } passage)
         {
             json.WriteStartObject("passage");
-            Place(json, passage.Span, meter);
+            PlaceAnswer.Bars(json, passage.Span, meter);
             Filter(json, "filter", passage.Filter);
             json.WriteEndObject();
         }
@@ -246,7 +248,7 @@ internal static partial class Answer
             json.WriteString("name", idea.Name);
             json.WriteString("note", idea.Note);
             json.WriteStartObject("phrase");
-            Place(json, idea.Phrase.Span, meter);
+            PlaceAnswer.Bars(json, idea.Phrase.Span, meter);
             Filter(json, "filter", idea.Phrase.Filter);
             json.WriteEndObject();
             if (idea is { ExperimentId: { } experiment, Alternative: { } alternative })
@@ -431,14 +433,4 @@ internal static partial class Answer
         Events.Provenance.Imported => "file",
         _ => "fileName",
     };
-
-    /// <summary>A span with the bars it covers, as the drawers list a mark: "span": {onset, end}, "bars": {first, last}.</summary>
-    private static void Place(Utf8JsonWriter json, TickSpan span, MeterMap meter)
-    {
-        Span(json, "span", span);
-        json.WriteStartObject("bars");
-        json.WriteNumber("first", meter.BarAt(span.Onset).Number);
-        json.WriteNumber("last", meter.BarAt(new Tick(span.End.Value - 1)).Number);
-        json.WriteEndObject();
-    }
 }
