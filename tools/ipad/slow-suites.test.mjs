@@ -27,6 +27,7 @@ test('a change in a suite\'s area, or of the suite itself, runs it', () => {
   const sound = ['InstrumentTests', 'PlaybackBaselineTests', 'PlayerInterruptionTests', 'RecordingPlayerTests'];
   assert.deepEqual(runs(`${app}/Playback/Player.swift`), sound);
   assert.deepEqual(runs(`${app}/Platform/EngineKeeper.swift`), sound);
+  assert.deepEqual(runs(`${app}/Reference/Reference.swift`), sound);
   assert.deepEqual(runs(`${app}/Ink/PenModel.swift`), ['PencilTests']);
   assert.deepEqual(runs(`${app}/Import/ScanJobs.swift`), ['ScanTests']);
   assert.deepEqual(runs(`${app}/Platform/MusicCore.swift`), ['MusicCoreOrderTests']);
@@ -36,8 +37,10 @@ test('a change in a suite\'s area, or of the suite itself, runs it', () => {
   assert.deepEqual(runs('tests/ipad/Baseline/PlaybackBaselineTests.swift'), ['PlaybackBaselineTests']);
 });
 
-test('the project, the workflow, this choice or no list of files at all skips nothing', () => {
-  for (const file of ['src/ipad/App/project.yml', '.github/workflows/ipad.yml', 'tools/ipad/slow-suites.mjs']) {
+test('what every suite is built from or shares, or no list of files at all, skips nothing', () => {
+  for (const file of ['src/ipad/App/project.yml', '.github/workflows/ipad.yml', 'tools/ipad/slow-suites.mjs', 'global.json',
+    'Directory.Build.props', 'src/ipad/Verovio/build.sh', 'src/ipad/Verovio/verovio-classic-locale.patch',
+    'tests/ipad/MotiffLabTests/Waiting.swift', 'tests/ipad/MotiffLabTests/KitPiece.swift', 'tests/contracts/elise.musicxml']) {
     assert.deepEqual(skipped([`${app}/Library/LibraryModel.swift`, file]), [], file);
   }
   assert.deepEqual(skipped([]), []);

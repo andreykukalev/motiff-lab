@@ -169,18 +169,19 @@ test('a label run fails on a build that failed, and passes one that passed', nee
   assert.equal(report({ conclusion: 'success', steps: steps(null) }).code, 0);
 });
 
-// build-test is the required check over the jobs `build`, `core` and `pages`: a job left out by what changed passes, any
-// other end of a job, or no answer from `changes`, fails.
-test('build-test passes only when changes succeeded and no job failed or was cancelled', needsTools, () => {
-  const jobs = (CHANGES, BUILD, CORE, PAGES) => run(JOBS, {}, { CHANGES, BUILD, CORE, PAGES }).code;
-  assert.equal(jobs('success', 'success', 'success', 'success'), 0);
-  assert.equal(jobs('success', 'success', 'success', 'skipped'), 0);
-  assert.equal(jobs('success', 'skipped', 'skipped', 'skipped'), 0);
-  for (const bad of ['failure', 'cancelled', '']) {
-    assert.equal(jobs('success', bad, 'success', 'success'), 1, `build ${bad}`);
-    assert.equal(jobs('success', 'success', bad, 'success'), 1, `core ${bad}`);
-    assert.equal(jobs('success', 'success', 'success', bad), 1, `pages ${bad}`);
-    assert.equal(jobs(bad, 'skipped', 'skipped', 'skipped'), 1, `changes ${bad}`);
+// build-test is the required check over the jobs `build`, `core` and `pages`: every job that `changes` asked for has to
+// have passed, so a failed, cancelled or wrongly skipped one, or no answer from `changes`, fails.
+test('build-test passes only when every job the change needs passed', needsTools, () => {
+  const jobs = (CHANGES, CODE, SCAN, BUILD, CORE, PAGES) => run(JOBS, {}, { CHANGES, CODE, SCAN, BUILD, CORE, PAGES }).code;
+  assert.equal(jobs('success', 'true', 'false', 'success', 'success', 'success'), 0, 'code');
+  assert.equal(jobs('success', 'true', 'true', 'success', 'success', 'success'), 0, 'code and the scan server');
+  assert.equal(jobs('success', 'false', 'true', 'success', 'skipped', 'skipped'), 0, 'the scan server alone');
+  assert.equal(jobs('success', 'false', 'false', 'skipped', 'skipped', 'skipped'), 0, 'documents');
+  for (const bad of ['failure', 'cancelled', 'skipped', '']) {
+    assert.equal(jobs('success', 'true', 'false', bad, 'success', 'success'), 1, `build ${bad}`);
+    assert.equal(jobs('success', 'true', 'false', 'success', bad, 'success'), 1, `core ${bad}`);
+    assert.equal(jobs('success', 'true', 'false', 'success', 'success', bad), 1, `pages ${bad}`);
+    assert.equal(jobs('success', 'false', 'true', bad, 'skipped', 'skipped'), 1, `scan server ${bad}`);
+    assert.equal(jobs(bad, '', '', 'skipped', 'skipped', 'skipped'), 1, `changes ${bad}`);
   }
-  assert.equal(jobs('skipped', 'skipped', 'skipped', 'skipped'), 1, 'no answer from changes');
 });

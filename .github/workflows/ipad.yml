@@ -216,7 +216,7 @@ jobs:
           dotnet publish src/ipad/Core -c Release -r osx-arm64 -o "$RUNNER_TEMP/core" -warnaserror | tail -1
           python3 src/ipad/Core/check.py "$RUNNER_TEMP/core/MotiffLabCore.dylib"
 
-      # Saved only once the check passed, so a broken core is never reused.
+      # A full run saves it only once the check passed; the fast run's build, unchecked, has a key of its own.
       - uses: actions/cache/save@v4
         if: steps.core.outputs.cache-hit != 'true'
         with:

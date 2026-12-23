@@ -6,7 +6,7 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const SOUND = /\/Playback\/|EngineKeeper|Recording|Sound|Takes|\/wwwroot\/audio\//;
+const SOUND = /\/Playback\/|\/Reference\/|EngineKeeper|Recording|Sound|Takes|\/wwwroot\/audio\//;
 const PAGES = /^src\/shared\/(?!wwwroot\/(i18n|audio)\/)|^src\/ipad\/App\/Web\/|ScorePage|RollPage|BundleSchemeHandler/;
 
 /** The slow suites and the files whose change runs each of them. */
@@ -21,12 +21,16 @@ export const SLOW_SUITES = {
   ScanTests: /Scan|Photo|\/Import\//,
 };
 
-/** What every suite is built or chosen by: a change here skips nothing. */
-const EVERYTHING = /^src\/ipad\/App\/(project\.yml$|Config\/)|^\.github\/workflows\/ipad\.yml$|^tools\/ipad\//;
+/** What every suite is built or chosen by, and the helpers the slow ones share: a change here skips nothing. */
+const EVERYTHING = [
+  /^(global\.json|Directory\.Build\.props|\.github\/workflows\/ipad\.yml)$/,
+  /^tools\/ipad\/|^src\/ipad\/Verovio\/|^src\/ipad\/App\/(project\.yml$|Config\/)/,
+  /^tests\/ipad\/MotiffLabTests\/(IntakeTestSupport|KitPiece|Silence|Waiting)\.swift$|^tests\/contracts\/elise\.musicxml$/,
+];
 
 /** The slow suites that the changed files leave for later. */
 export function skipped(files) {
-  if (files.length === 0 || files.some((file) => EVERYTHING.test(file))) return [];
+  if (files.length === 0 || files.some((file) => EVERYTHING.some((area) => area.test(file)))) return [];
   return Object.entries(SLOW_SUITES)
     .filter(([suite, area]) => !files.some((file) => area.test(file) || file.endsWith(`/${suite}.swift`)))
     .map(([suite]) => suite);

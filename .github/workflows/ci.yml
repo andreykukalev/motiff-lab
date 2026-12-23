@@ -54,6 +54,9 @@ jobs:
     if: github.event.pull_request.draft != true && github.event.action != 'labeled' && github.event.action != 'unlabeled'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read # the last green run of the branch
+      contents: read
     outputs:
       code: ${{ steps.changes.outputs.code }}
       scan: ${{ steps.changes.outputs.scan }}
@@ -61,15 +64,21 @@ jobs:
       - uses: actions/checkout@v4
 
       # Documentation-only changes skip the build and tests; archive/ (the archived web, docs/repository-structure.md)
-      # is not built here. Any doubt (a commit that cannot be fetched) runs everything.
+      # is not built here. Any doubt (a commit that cannot be fetched) runs everything. A push is compared with the last
+      # commit whose push run was green, not with the push before it: that one's run may be red, or cancelled by this one.
       - name: Find what changed
         id: changes
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           code=true
           scan=true
-          if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]] \
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            BASE_SHA="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&branch=$GITHUB_REF_NAME&status=success&per_page=1" \
+              --jq '.workflow_runs[0].head_sha // empty' || true)"
+          fi
+          if [[ -n "$BASE_SHA" ]] \
             && git fetch --depth=1 --no-tags origin "$BASE_SHA" 2>/dev/null; then
             changed="$(git diff --name-only "$BASE_SHA" HEAD)"
             echo "$changed"
@@ -335,19 +344,27 @@ jobs:
             exit 1
           fi
 
-      # The jobs above, for every run but a label's. A job left out by what changed is skipped, which is fine only when
-      # `changes` itself succeeded: a cancelled or failed job, or no answer from `changes`, fails the check.
+      # The jobs above, for every run but a label's: each one `changes` asked for has to have passed. A failed, cancelled
+      # or wrongly skipped job, or no answer from `changes`, fails the check.
       - name: Report the jobs of this run
         if: env.LABEL_ONLY != 'true'
         env:
           CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          SCAN: ${{ needs.changes.outputs.scan }}
           BUILD: ${{ needs.build.result }}
           CORE: ${{ needs.core.result }}
           PAGES: ${{ needs.pages.result }}
         run: |
-          echo "changes: $CHANGES, build: $BUILD, core: $CORE, pages: $PAGES"
-          if [[ "$CHANGES" != success || ! "$BUILD" =~ ^(success|skipped)$ || ! "$CORE" =~ ^(success|skipped)$ || ! "$PAGES" =~ ^(success|skipped)$ ]]; then
-            echo "::error::A job of this run did not pass (changes: $CHANGES, build: $BUILD, core: $CORE, pages: $PAGES)."
+          echo "changes: $CHANGES (code: $CODE, scan server: $SCAN), build: $BUILD, core: $CORE, pages: $PAGES"
+          case "$CHANGES $CODE $SCAN" in
+            "success true true"|"success true false") wanted="success success success" ;;
+            "success false true") wanted="success skipped skipped" ;;
+            "success false false") wanted="skipped skipped skipped" ;;
+            *) wanted="an answer from changes" ;;
+          esac
+          if [[ "$BUILD $CORE $PAGES" != "$wanted" ]]; then
+            echo "::error::A job of this run did not pass (build, core, pages: $BUILD, $CORE, $PAGES; wanted: $wanted)."
             exit 1
           fi
 
