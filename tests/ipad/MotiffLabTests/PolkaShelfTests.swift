@@ -146,9 +146,9 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertNil(PolkaPieceShelf.handShown(.left, apart: false), "the hands cannot be heard apart")
     }
 
-    func testTheMetronomeIsOnTheShelfOnlyWhileItIsOnAndInstrumentsAlways() {
-        XCTAssertEqual(PolkaPieceShelfTools.items(metronomeOn: false), [.tools], "off: in the place's panel and in «Инструменты»")
-        XCTAssertEqual(PolkaPieceShelfTools.items(metronomeOn: true), [.metronome, .tools])
+    func testTheMetronomeIsOnTheShelfOnlyWhileItIsOnTheOthersAlways() {
+        XCTAssertEqual(PolkaPieceShelfTools.items(metronomeOn: false), [.tools, .ask], "off: in the place's panel and in «Инструменты»")
+        XCTAssertEqual(PolkaPieceShelfTools.items(metronomeOn: true), [.metronome, .tools, .ask])
     }
 
     func testThePlacesHandlesShowOnlyWhileThePageIsToldSo() {

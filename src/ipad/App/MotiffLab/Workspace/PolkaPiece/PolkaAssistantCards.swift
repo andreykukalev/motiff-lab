@@ -123,7 +123,7 @@ struct PolkaAssistantObstacle: View {
             button("polkaPiece.assistant.whatPro", .info, .normal) { account(false) }
         case .checkAgain:
             button("polkaPiece.assistant.checkAgain", .loop, .normal, action: check).disabled(desk.checking)
-        case .sendAgain:
+        case .retry:
             button("polkaPiece.assistant.sendAgain", .loop, .normal) { question.mayGo ? send() : check() }.disabled(desk.checking)
         case .consent, .nothing:
             EmptyView()

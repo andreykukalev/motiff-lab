@@ -48,7 +48,7 @@ enum AssistantPhase: Equatable, Sendable {
 /// gave none, or only read why (the account not on the list, the day's questions used, a passage too long, a question the
 /// model declined, an app too old).
 enum AssistantRecovery: Equatable, Sendable {
-    case signIn, pro, consent, checkAgain, sendAgain, nothing
+    case signIn, pro, consent, checkAgain, retry, nothing
 
     static func of(_ note: String) -> AssistantRecovery {
         switch note {
@@ -56,9 +56,9 @@ enum AssistantRecovery: Equatable, Sendable {
         case "mentor.pro": .pro
         case "mentor.noConsent": .consent
         case "mentor.offline", "mentor.unreachable", "mentor.notConfigured": .checkAgain
-        case "padAssistant.serverError": .sendAgain
+        case "padAssistant.serverError": .retry
         case "mentor.reason.declined": .nothing
-        case let note where note.hasPrefix("mentor.reason."): .sendAgain
+        case let note where note.hasPrefix("mentor.reason."): .retry
         default: .nothing
         }
     }
@@ -83,11 +83,11 @@ enum AssistantStanding {
     }
 
     /// What stands under the words of `note`, as a UI text key: that the question waits here, not sent or sent for
-    /// nothing; nil where none is written (`question` false), but with no network what will be possible once it is back
-    /// (canvas B-15).
+    /// nothing; nil where the words of the note say it themselves (the model's reasons) and where none is written
+    /// (`question` false), but with no network what will be possible once it is back (canvas B-15).
     static func line(_ note: String, question: Bool) -> String? {
         guard question else { return note == RelayProblem.offline.note ? "padAssistant.offline.line" : nil }
-        let sent = [RelayProblem.unreachable, .server, .refused].map(\.note).contains(note) || note.hasPrefix("mentor.reason.")
-        return sent ? "padAssistant.kept" : "padAssistant.consent.waits"
+        if note.hasPrefix("mentor.reason.") { return nil }
+        return [RelayProblem.unreachable, .server, .refused].map(\.note).contains(note) ? "padAssistant.kept" : "padAssistant.consent.waits"
     }
 }
