@@ -23,41 +23,26 @@ internal static class OwnReadingAnswer
     {
         OwnReading own = state.Project.OwnReading.Moved(semitones);
         MeterMap meter = state.Piece.Meter;
-        json.WriteStartArray("chords");
-        foreach (OwnChord chord in own.Chords)
+        List(json, "chords", own.Chords, chord =>
         {
-            json.WriteStartObject();
             Place(json, chord.Span, meter);
             Chord(json, chord, state.Words);
             json.WriteString("at", Time(chord.At));
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-        json.WriteStartArray("keys");
-        foreach (OwnKey key in own.Keys)
+        });
+        List(json, "keys", own.Keys, key =>
         {
-            json.WriteStartObject();
             json.WriteNumber("from", key.From.Value);
             json.WriteNumber("bar", meter.BarAt(key.From).Number);
             json.WriteBoolean("whole", own.Keys.Count == 1 && key.From == Tick.Zero);
             json.WriteNumber("fifths", key.Key.Fifths);
             json.WriteString("mode", JsonWrite.Name(key.Key.Mode));
             json.WriteString("name", key.Key.NameIn(state.Words));
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-        json.WriteStartArray("sections");
-        foreach (OwnSection section in own.Sections)
+        });
+        List(json, "sections", own.Sections, section =>
         {
-            json.WriteStartObject();
             Place(json, section.Span, meter);
             json.WriteString("name", section.Name);
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
+        });
         Meters(json, state.Project, meter);
         Answer.OptionalNumber(json, "tempo", state.Project.PlayerTempo);
         State(json, "state", state.Project.OwnReading);
@@ -67,38 +52,23 @@ internal static class OwnReadingAnswer
     public static void State(Utf8JsonWriter json, string name, OwnReading own)
     {
         json.WriteStartObject(name);
-        json.WriteStartArray("chords");
-        foreach (OwnChord chord in own.Chords)
+        List(json, "chords", own.Chords, chord =>
         {
-            json.WriteStartObject();
             Span(json, chord.Span);
             Root(json, chord);
             json.WriteString("at", Time(chord.At));
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-        json.WriteStartArray("keys");
-        foreach (OwnKey key in own.Keys)
+        });
+        List(json, "keys", own.Keys, key =>
         {
-            json.WriteStartObject();
             json.WriteNumber("from", key.From.Value);
             json.WriteNumber("fifths", key.Key.Fifths);
             json.WriteString("mode", JsonWrite.Name(key.Key.Mode));
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-        json.WriteStartArray("sections");
-        foreach (OwnSection section in own.Sections)
+        });
+        List(json, "sections", own.Sections, section =>
         {
-            json.WriteStartObject();
             Span(json, section.Span);
             json.WriteString("name", section.Name);
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
+        });
         json.WriteEndObject();
     }
 
@@ -108,27 +78,14 @@ internal static class OwnReadingAnswer
     /// </summary>
     public static void GaveWay(Utf8JsonWriter json, SessionPiece state, IReadOnlyList<GivenWay> given, int semitones)
     {
-        json.WriteStartArray("gaveWay");
-        foreach (GivenWay place in given)
+        List(json, "gaveWay", given, place =>
         {
-            json.WriteStartObject();
             json.WriteString("kind", place.Chord is null ? "section" : "chord");
             Span(json, place.Span);
-            json.WriteStartArray("left");
-            foreach (TickSpan left in place.Left)
-            {
-                json.WriteStartObject();
-                Span(json, left);
-                json.WriteEndObject();
-            }
-
-            json.WriteEndArray();
+            List(json, "left", place.Left, left => Span(json, left));
             json.WriteString("text", Said(place, state, semitones, BarText.OnScreen(state.Words, state.Piece.Meter)));
             json.WriteString("spoken", Said(place, state, semitones, BarText.Spoken(state.Words)));
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
+        });
     }
 
     /// <summary>«Раздел «Тема» уступил место новому и остался в 1–22.», «Аккорд Am в 8. заменён новым.»</summary>
@@ -181,6 +138,19 @@ internal static class OwnReadingAnswer
             json.WriteStartObject();
             json.WriteNumber("bar", bar);
             json.WriteString("value", value);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+    }
+
+    private static void List<T>(Utf8JsonWriter json, string name, IEnumerable<T> items, Action<T> write)
+    {
+        json.WriteStartArray(name);
+        foreach (T item in items)
+        {
+            json.WriteStartObject();
+            write(item);
             json.WriteEndObject();
         }
 

@@ -110,12 +110,7 @@ internal static class ProjectMerge
     private static JsonObject Json(Project project)
     {
         JsonObject file = JsonNode.Parse(ProjectFile.Write(project))!.AsObject();
-        JsonObject workspace = file["workspace"]!.AsObject();
-        if (!workspace.ContainsKey(OwnReadingCodec.Field))
-        {
-            workspace[OwnReadingCodec.Field] = new JsonObject();
-        }
-
+        file["workspace"]![OwnReadingCodec.Field] ??= new JsonObject();
         HashSet<string> recordings = [.. project.Originals.Concat(project.Sources.Removed.Select(static removed => removed.Original))
             .Where(static original => original.Kind == OriginalKind.Audio).Select(static original => original.Id)];
         foreach (JsonObject original in (file["originals"] as JsonArray ?? []).OfType<JsonObject>())

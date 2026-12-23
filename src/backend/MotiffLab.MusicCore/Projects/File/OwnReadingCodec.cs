@@ -7,7 +7,6 @@ using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 using static MotiffLab.MusicCore.Projects.File.JsonRead;
-using static MotiffLab.MusicCore.Projects.File.SpanCodec;
 using static MotiffLab.MusicCore.Projects.File.UnknownEntities;
 
 namespace MotiffLab.MusicCore.Projects.File;
@@ -48,7 +47,7 @@ internal static class OwnReadingCodec
         WriteList(json, Chords, own.Chords, chords, chord =>
         {
             json.WriteStartObject();
-            WriteSpan(json, chord.Span);
+            SpanCodec.WriteSpan(json, chord.Span);
             json.WriteNumber("step", chord.Root.Step);
             json.WriteNumber("alter", chord.Root.Alter);
             json.WriteString("quality", chord.Quality.ToString());
@@ -66,7 +65,7 @@ internal static class OwnReadingCodec
         WriteList(json, Sections, own.Sections, [], section =>
         {
             json.WriteStartObject();
-            WriteSpan(json, section.Span);
+            SpanCodec.WriteSpan(json, section.Span);
             if (section.Name is { } name)
             {
                 json.WriteString("name", name);
@@ -102,7 +101,7 @@ internal static class OwnReadingCodec
 
     private static OwnChord ReadChord(JsonElement chord)
     {
-        TickSpan span = ReadSpan(Expected(chord, Field), "chord");
+        TickSpan span = SpanCodec.ReadSpan(Expected(chord, Field), "chord");
         var root = new SpelledName(Integer(chord, "step"), Integer(chord, "alter"));
         return root is { Step: >= 0 and <= 6, Alter: >= -1 and <= 1 } ? new OwnChord(span, root, Name<ChordQuality>(chord, "quality"), JsonRead.Time(chord, "at")) : throw Damaged(Field);
     }
@@ -116,7 +115,7 @@ internal static class OwnReadingCodec
 
     private static OwnSection ReadSection(JsonElement section)
     {
-        TickSpan span = ReadSpan(Expected(section, Field), "section");
+        TickSpan span = SpanCodec.ReadSpan(Expected(section, Field), "section");
         var read = new OwnSection(span, section.TryGetProperty("name", out _) ? Text(section, "name") : null);
         return read.Name is not null || !section.TryGetProperty("name", out _) ? read : throw Damaged(Field);
     }

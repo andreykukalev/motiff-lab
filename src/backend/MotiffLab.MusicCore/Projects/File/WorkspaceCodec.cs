@@ -302,8 +302,12 @@ internal static class WorkspaceCodec
             Metadata = ReadMetadata(work),
             HiddenViews = version >= 16 && work.TryGetProperty("hiddenViews", out JsonElement hidden) ? DistinctTexts(hidden, "hiddenViews") : [],
             PathPlaces = ReadPath(work, version, unknowns),
-        }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version).WithLabelsIn(work, version).WithOwnReadingIn(work, version, unknowns);
+        }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version).WithPlacesIn(work, version, unknowns);
     }
+
+    /// <summary>With what the musician said of places: the labels of приёмы, their chords, keys and sections.</summary>
+    private static Project WithPlacesIn(this Project project, JsonElement work, int version, Unknowns unknowns) =>
+        project.WithLabelsIn(work, version).WithOwnReadingIn(work, version, unknowns);
 
     private static Observation ReadObservation(JsonElement observation, int version)
     {
