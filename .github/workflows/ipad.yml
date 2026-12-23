@@ -272,6 +272,7 @@ jobs:
       # Andrei's Mac keeps a clean copy on its own disk, one per version of the packages, instead of downloading 448 MB on
       # every run (about 50 seconds of its queue). They are fetched into the working folder, whose path Xcode writes into
       # them, and the copy takes its name only once it is whole. `cp -c` clones: it takes no room and a second or two.
+      # A copy that lost its XCFramework (run 51436067026, cause unknown) is fetched again instead of failing every run.
       - name: Swift packages from the Mac's own disk
         if: runner.environment == 'self-hosted'
         run: |
@@ -279,12 +280,14 @@ jobs:
           kept="$RUNNER_TOOL_CACHE/motifflab-swift-packages"
           copy="$kept/$(sed -n '/^packages:/,/^[a-zA-Z]/p' src/ipad/App/project.yml | shasum -a 256 | cut -c1-16)"
           mkdir -p "$kept" src/ipad/build
-          if [[ -d "$copy" ]]; then
+          whole() { compgen -G "$1/artifacts/*/*/*.xcframework/Info.plist" > /dev/null; }
+          if whole "$copy"; then
             cp -Rcp "$copy" src/ipad/build/packages
           else
             xcodebuild -resolvePackageDependencies -project src/ipad/App/MotiffLab.xcodeproj -scheme MotiffLab \
               -clonedSourcePackagesDirPath src/ipad/build/packages | tail -5
-            rm -rf "$copy.new"
+            whole src/ipad/build/packages || { echo "::error::The Swift packages came without their XCFramework"; exit 1; }
+            rm -rf "$copy" "$copy.new"
             cp -Rcp src/ipad/build/packages "$copy.new"
             mv "$copy.new" "$copy"
           fi
