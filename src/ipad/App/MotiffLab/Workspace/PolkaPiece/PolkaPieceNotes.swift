@@ -68,7 +68,7 @@ struct PolkaPieceNotes: View {
     private var text: UIText { session.text }
 
     /// Whether the elements over the sheet are wanted: VoiceOver runs or, in a Debug build, the walk asks for them.
-    private static var speaks: Bool {
+    static var speaks: Bool {
         #if DEBUG
         if ScreensHook.spoken { return true }
         #endif

@@ -148,7 +148,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `bringPlaceBack(cursor:)` the notice uses too; `walkOn`; tests `PolkaLabelRulesTests.swift`, and on a wired
   session `PolkaLabelWalkTests.swift`),
   `PolkaPieceLabelElements.swift` (the signs for VoiceOver: a button per labelled place in view over its sign, where the
-  page drew it, `LabelSignsModel.spots`; `spoken` places them, `actions` are the menu's own
+  page drew it, `LabelSignsModel.spots`; `spoken` places them, laid again as the notes scroll, `actions` are the menu's own
   «Все места «…»» and «Снять метку»; its touch is `signTapped`),
   `PolkaPieceLabelViews.swift` (`PolkaPieceLabelButton`, the shelf's «Метка» after the place's block with its popover
   `PolkaLabelPicker`; `PolkaPieceLabelWriting`, the screen's `Dialog.label`; `PolkaPieceLabelMenu`, the sign's menu

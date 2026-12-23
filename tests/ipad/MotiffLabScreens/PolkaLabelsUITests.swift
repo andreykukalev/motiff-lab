@@ -52,14 +52,20 @@ final class PolkaLabelsUITests: XCTestCase {
         }
     }
 
-    /// The third phrase, which starts with a bar, gets the label; a touch of its sign opens the menu beside it. The touch
-    /// goes to VoiceOver's element of the sign, which lies where the page drew it.
+    /// The third phrase, which starts with a bar, gets the label; its sign goes with its page and comes back with it, and a
+    /// touch of the sign opens the menu beside it. The touch goes to VoiceOver's element of the sign, which lies where the
+    /// page drew it.
     private func sign(_ look: ScreensLook) throws {
         try WorkedPiece.journey("label-menu", look, of: self) { piece in
             let walk = piece.walk
             try piece.chooseThird()
             try write(piece, pictured: false)
-            try walk.press(walk.button(beginning: "Метка: \(Self.label)"), "the label's sign on the sheet")
+            let mark = walk.button(beginning: "Метка: \(Self.label)")
+            try walk.need(mark, "the label's sign on the sheet")
+            try walk.turnPage()
+            try walk.see("the sign gone with its page") { !mark.exists }
+            try walk.touchInStrip("Предыдущая страница")
+            try walk.press(mark, "the label's sign on the sheet again")
             try walk.need(walk.element(id: "ml-label-menu"), "the sign's menu")
             walk.shot("label-menu")
             try walk.press(walk.button("Снять метку с этого места"), "«Снять метку с этого места»")

@@ -20,11 +20,15 @@ struct PolkaPieceLabelElements: View {
         case remove(String)
     }
 
-    let session: PolkaPieceSession
-    @ObservedObject var labels: PolkaPieceLabelsModel
-    @ObservedObject var signs: LabelSignsModel
+    /// Observed for the sound's bars, which a place is named by (`ready`).
+    @ObservedObject var session: PolkaPieceSession
+    let labels: PolkaPieceLabelsModel
+    let signs: LabelSignsModel
     /// «Все места «…»»: the library's list of the label's places; nil where the screen has no way there.
     let all: ((String) -> Void)?
+    /// The elements as they lie now, while VoiceOver runs: laid again when the labels change, when the page draws their
+    /// signs anew, and when the notes scroll or zoom, which the page does not report again.
+    @State private var laid: [Spoken] = []
 
     /// The labelled places whose sign is in the notes' `room`, each over its sign (`spots`, in the document's pixels;
     /// `inView` says where such an area is on the screen now). A place the page drew no sign for has no element.
@@ -43,32 +47,51 @@ struct PolkaPieceLabelElements: View {
     }
 
     var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(laid) { element($0) }
+        }
+        // `$places` and `$spots` tell a new value before it is kept: laid from what they tell.
+        .onReceive(labels.$places) { lay($0.places, signs.spots) }
+        .onReceive(signs.$spots) { lay(labels.places.places, $0) }
+        .onReceive(session.score.webView.scrollView.publisher(for: \.contentOffset)) { _ in lay(labels.places.places, signs.spots) }
+        .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
+            lay(labels.places.places, signs.spots)
+        }
+    }
+
+    private func element(_ label: Spoken) -> some View {
+        Color.clear
+            .frame(width: label.frame.width, height: label.frame.height)
+            .offset(x: label.frame.minX, y: label.frame.minY)
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(labels.spoken(label.place))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { labels.signTapped(label.place.ticks, at: label.frame) }
+            .accessibilityActions {
+                ForEach(Self.actions(label.place.names, lists: all != nil, session.text), id: \.title) { item in
+                    Button(item.title) { perform(item.action, at: label.place.ticks) }
+                }
+            }
+    }
+
+    /// The elements over the signs where the scroll and the zoom have them now. Changes `laid`, only while VoiceOver
+    /// runs, so a scroll without it draws nothing more.
+    private func lay(_ places: [PieceLabelsAnswer.Place], _ spots: [LabelSpot]) {
+        guard PolkaPieceNotes.speaks else { return }
         let score = session.score
         let room = CGRect(origin: .zero, size: score.webView.bounds.size)
-        ForEach(Self.spoken(labels.places.places, spots: signs.spots, room: room, inView: { score.inView($0) })) { label in
-            Color.clear
-                .frame(width: label.frame.width, height: label.frame.height)
-                .offset(x: label.frame.minX, y: label.frame.minY)
-                .allowsHitTesting(false)
-                .accessibilityElement()
-                .accessibilityLabel(session.labels.spoken(label.place))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { session.labels.signTapped(label.place.ticks, at: label.frame) }
-                .accessibilityActions {
-                    ForEach(Self.actions(label.place.names, lists: all != nil, session.text), id: \.title) { item in
-                        Button(item.title) { perform(item.action, at: label.place.ticks) }
-                    }
-                }
-        }
+        let now = Self.spoken(places, spots: spots, room: room, inView: { score.inView($0) })
+        if now != laid { laid = now }
     }
 
     private func perform(_ action: Action, at place: Range<Double>) {
         switch action {
         case .all(let name):
-            session.labels.closeMenu()
+            labels.closeMenu()
             all?(name)
         case .remove(let name):
-            session.labels.takeOff(name, from: place)
+            labels.takeOff(name, from: place)
         }
     }
 }

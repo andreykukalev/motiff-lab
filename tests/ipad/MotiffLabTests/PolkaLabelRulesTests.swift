@@ -128,7 +128,8 @@ final class PolkaLabelRulesTests: XCTestCase {
     // MARK: - VoiceOver
 
     /// A labelled place in view is an element of its own over its sign, where the page drew it on the sheet and the
-    /// scroll and the zoom have it now; a place whose sign is out of view, or not drawn, has none. Its named actions are the menu's: «Все места «…»» where the list can open, and «Снять метку».
+    /// scroll and the zoom have it now; a place whose sign is out of view, or not drawn, has none. Its named actions are
+    /// the menu's: «Все места «…»» where the list can open, and «Снять метку».
     func testALabelledPlaceIsAnElementWithItsMenusActions() throws {
         func place(_ onset: Int, _ end: Int, _ names: [String]) -> String {
             let labels = names.map { #"{"name": "\#($0)", "at": "2026-12-14T09:00:00Z"}"# }.joined(separator: ", ")
@@ -150,6 +151,18 @@ final class PolkaLabelRulesTests: XCTestCase {
         XCTAssertEqual(several.map(\.action), [.all("сексты"), .all("трель"), .remove("сексты"), .remove("трель")])
         let one = PolkaPieceLabelElements.actions(["сексты"], lists: false, russian)
         XCTAssertEqual(one.map(\.title), ["Снять метку с этого места"], "with no way to the library's list, only what the screen can do")
+    }
+
+    /// The signs' model keeps where the page drew the signs last, for those elements.
+    @MainActor
+    func testTheSignsModelKeepsWhereThePageDrewThem() {
+        let signs = LabelSignsModel()
+        let spot = LabelSpot(place: 1920..<3840, target: CGRect(x: 300, y: 900, width: 90, height: 44))
+        XCTAssertTrue(signs.took(.labelSpots([spot])))
+        XCTAssertEqual(signs.spots, [spot])
+        XCTAssertTrue(signs.took(.labelSpots([])))
+        XCTAssertEqual(signs.spots, [], "the labels are gone, and their places with them")
+        XCTAssertFalse(signs.took(.blank), "another event is not the signs'")
     }
 
     // MARK: - Walking a label

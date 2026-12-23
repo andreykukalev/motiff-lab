@@ -45,15 +45,17 @@ final class LabelSignsModel: ObservableObject {
         Task { await draw() }
     }
 
-    /// The page drew the signs anew: where they are. Changes `spots` when they moved.
-    func drawn(_ spots: [LabelSpot]) {
-        if spots != self.spots { self.spots = spots }
-    }
-
-    /// A sign touched on the page (`labelMark`) is told to the screen. True for an event of the signs, false for any other.
-    func tapped(_ event: PageEvent) -> Bool {
-        guard case let .labelMark(place, at) = event else { return false }
-        signTapped?(place, at)
+    /// A sign touched on the page (`labelMark`) is told to the screen; signs drawn anew (`labelSpots`) change `spots` when
+    /// they moved. True for an event of the signs, false for any other.
+    func took(_ event: PageEvent) -> Bool {
+        switch event {
+        case let .labelMark(place, at):
+            signTapped?(place, at)
+        case .labelSpots(let drawn):
+            if drawn != spots { spots = drawn }
+        default:
+            return false
+        }
         return true
     }
 
