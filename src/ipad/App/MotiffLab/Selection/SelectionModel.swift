@@ -64,7 +64,7 @@ final class SelectionModel: ObservableObject {
     }
 
     /// An edit of the phrases (`phrases.edit`: a boundary set, moved, which music-core snaps to the nearest note, or taken
-    /// away, a phrase divided or named, the place stopped at): the phrases as they are now and one step of their history
+    /// away, a phrase divided or named): the phrases as they are now and one step of their history
     /// (none for an edit that left them as they were). The selection stays as it is (nothing about the phrases changes
     /// it). Returns false when music-core refused it.
     func editPhrases(in piece: Int32, _ request: String) async -> Bool {
@@ -77,23 +77,12 @@ final class SelectionModel: ObservableObject {
         return true
     }
 
-    /// The phrase or part at `tick` kept as the one to go on from («Продолжить с фразы N», `phrases.edit` "remember"):
-    /// what the musician stopped at is no edit of the phrases, so no step of their Undo. Changes `phrases`.
-    func rememberPhrase(in piece: Int32, at tick: Double) async {
-        let answer = await MusicCore.run { PieceCore(piece: piece).send(.phrasesEdit, "{\"remember\": \(Int(tick))}") }
-        if let kept = PiecePhrases(answer: answer) { phrases = kept }
-    }
-
     /// Undo (`redo` false) or Redo of an edit of the phrases: music-core puts back the state the step went from (or to),
     /// once the one it left is the state in force; otherwise the step goes from the history (`restore` and `expected`).
     /// The selection stays as it is. Returns false when music-core refused it or there was no step.
     func stepPhrases(in piece: Int32, redo: Bool) async -> Bool {
-        guard let step = redo ? phraseSteps.redo() : phraseSteps.undo(), var from = redo ? step.before : step.after,
-              var to = redo ? step.after : step.before else { return false }
-        // The place stopped at is no step (`rememberPhrase`): both states carry the one in force, so a step is not
-        // refused for it and does not take it back.
-        from.remembered = phrases?.state.remembered
-        to.remembered = from.remembered
+        guard let step = redo ? phraseSteps.redo() : phraseSteps.undo(), let from = redo ? step.before : step.after,
+              let to = redo ? step.after : step.before else { return false }
         let request = "{\"restore\": \(to.json), \"expected\": \(from.json)}"
         let answer = await MusicCore.run { PieceCore(piece: piece).send(.phrasesEdit, request) }
         guard let restored = PiecePhrases(answer: answer) else {

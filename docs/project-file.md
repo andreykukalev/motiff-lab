@@ -324,7 +324,7 @@ Where the player can come back to (prep item 3). One is made when a piece is ope
 ```jsonc
 "resumePoints": [
   { "id": "r_0001", "name": "Coda",         // name optional
-    "at": 7680,                              // the tick in view
+    "at": 7680,                              // the cursor's tick, in the passage or outside it (until 1.25 the passage's start, or the tick in view)
     "passage": { "onset": 7680, "duration": 3840, "filter": { "hand": "Right" } },   // the selection; absent for none
     "focused": false,                        // phrase focus on
     "overlays": ["PianoRoll", "Insights"],   // open panels: PianoRoll, Insights, Contents, Check

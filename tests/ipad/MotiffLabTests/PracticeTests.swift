@@ -25,7 +25,7 @@ final class PracticeTests: XCTestCase {
         let passage = try XCTUnwrap(ScoreSelection(answer: MusicCore.call(piece: piece, "select", #"{"bars": {"first": 5, "last": 8}}"#)))
         let range = passage.onset..<passage.end
         let request = ResumePlace.saveRequest(
-            id: nil, passage: range, at: 0, focused: true, tempoPercent: 75, hands: .left, loop: true, now: Date(timeIntervalSince1970: 1_800_000_000)
+            id: nil, passage: range, at: passage.onset + 480, focused: true, tempoPercent: 75, hands: .left, loop: true, now: Date(timeIntervalSince1970: 1_800_000_000)
         )
         let saved = try XCTUnwrap(facadeObject(MusicCore.call(piece: piece, "resume.save", request))?["saved"] as? [String: Any])
         XCTAssertNotNil(ResumePlace(point: saved))
@@ -35,7 +35,7 @@ final class PracticeTests: XCTestCase {
         defer { MusicCore.close(piece: reopened) }
         let place = try XCTUnwrap(ResumePlace(answer: MusicCore.call(piece: reopened, "resume")))
         XCTAssertEqual(place.passage, range)
-        XCTAssertEqual(place.at, passage.onset)
+        XCTAssertEqual(place.at, passage.onset + 480, "the cursor where it stood inside the place")
         XCTAssertTrue(place.focused)
         XCTAssertEqual(place.tempoPercent, 75)
         XCTAssertEqual(place.hands, .left)

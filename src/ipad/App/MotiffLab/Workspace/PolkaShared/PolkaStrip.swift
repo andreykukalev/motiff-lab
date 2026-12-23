@@ -3,9 +3,12 @@ import SwiftUI
 /// The open strip's one line (kit rules, «Лист на пюпитре»: «одна строка (имя места, такты, такт курсора)»): the
 /// place's name as the musician wrote it, what the place is, and where the cursor stands with the page in view.
 struct PolkaStripLine: Equatable {
+    /// What stands before the place: «Как вы оставили», as the piece opened (canvas F-08).
+    var caption: String?
     /// The place's name by hand; nil for a place without one.
     var name: String?
-    /// The place: «1–4», a recording's «0:12–0:25»; nil with none chosen.
+    /// The place: «1–4», a recording's «0:12–0:25», or «Место не выбрано» where that is asked (canvas PS-07); nil with
+    /// none chosen.
     var place: String?
     /// The cursor: «курсор 3.1 из 106».
     var cursor: String?
@@ -14,9 +17,16 @@ struct PolkaStripLine: Equatable {
     var placeSpoken: String?
     var cursorSpoken: String?
 
+    /// The line without its caption, where the caption has no room.
+    var uncaptioned: PolkaStripLine {
+        var line = self
+        line.caption = nil
+        return line
+    }
+
     /// The line whole, for VoiceOver.
     var spoken: String {
-        [name, placeSpoken ?? place, cursorSpoken ?? cursor].compactMap { $0 }.joined(separator: ", ")
+        [caption, name, placeSpoken ?? place, cursorSpoken ?? cursor].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
@@ -43,15 +53,13 @@ struct PolkaStripCue {
 }
 
 /// An action of the open strip's right slot (kit rules, «Знак своей фразы» and «Части фразы»; canvas F-01, F-08,
-/// F-11): «Выбрать фразу 2», «Разделить здесь» with what it makes under its name, «Продолжить с фразы 4» with «С
-/// начала» beside it. A button a touch target high, its sign of 20 before its words.
+/// F-11, PS-07): «Выбрать фразу 2», «Разделить здесь» with what it makes under its name, «С начала пьесы». A button a touch
+/// target high, its sign of 20 before its words.
 struct PolkaStripAction {
     enum Look {
         /// `paper` in a `control-border` frame.
         case outline
-        /// The one the strip opened for: `brass` in an `edge` frame.
-        case main
-        /// Words alone, beside the main one.
+        /// Words alone, beside the outlined one.
         case quiet
     }
 
@@ -78,9 +86,12 @@ struct PolkaStripAction {
 /// track with its marks larger, over it one line (or the way back to the cursor in its place), the pages in view and
 /// the actions of its right slot. It closes by a touch beside
 /// it (watched without being taken, so that touch still acts: the notes scroll, Play plays) or the kit's time without a
-/// touch (PolkaStripModel). The frame lays it over the content's foot (PolkaPieceFrame), so the content keeps its size.
+/// touch, but as the piece opened by a choice or Play alone (PolkaStripModel). The frame lays it over the content's foot
+/// (PolkaPieceFrame), so the content keeps its size.
 /// For VoiceOver the thin strip is one element that opens it; open, its line, its buttons and its track, which closes
-/// it by the escape. What the track draws and what a touch of it does are the screen's.
+/// it by the escape. `covers` is told how far the open strip rises over the content above its thin one, 0 for thin or
+/// gone, for the content to keep what matters out from under it. What the track draws and what a touch of it does are the
+/// screen's.
 struct PolkaStrip<Track: View>: View {
     @ObservedObject var model: PolkaStripModel
     /// VoiceOver's name of the strip, what it holds now, and what a touch of the thin one does.
@@ -99,6 +110,8 @@ struct PolkaStrip<Track: View>: View {
     var last: PolkaStripAction?
     /// VoiceOver's step along the piece: a screen later or earlier.
     var step: ((_ later: Bool) -> Void)?
+    /// The height the open strip covers over its thin one.
+    var covers: ((CGFloat) -> Void)?
     @ViewBuilder let track: (_ open: Bool) -> Track
     /// Where the strip is in the window, for the touches beside it.
     @State private var frame = CGRect.zero
@@ -116,6 +129,8 @@ struct PolkaStrip<Track: View>: View {
         .background(PolkaColor.paper)
         .overlay(alignment: .top) { if open { PolkaRule(colour: PolkaColor.hair) } }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
+        .onGeometryChange(for: CGFloat.self) { max($0.size.height - PolkaSize.stripRest, 0) } action: { covers?($0) }
+        .onDisappear { covers?(0) }
         .background {
             // E-pupitr-strip-1: a touch beside the open strip closes it and still does what it does.
             if open {
@@ -142,8 +157,8 @@ struct PolkaStrip<Track: View>: View {
             .accessibilityAdjustableAction { direction in step?(direction == .increment) }
         if open {
             element
-                .accessibilityAction(.escape) { model.take(.outside) }
-                .accessibilityAction(named: close) { model.take(.outside) }
+                .accessibilityAction(.escape) { model.take(.dismissed) }
+                .accessibilityAction(named: close) { model.take(.dismissed) }
         } else {
             element
                 .contentShape(PolkaStripReach())
@@ -170,7 +185,8 @@ struct PolkaStrip<Track: View>: View {
             } else {
                 ViewThatFits(in: .horizontal) {
                     words(line)
-                    words(PolkaStripLine(name: nil, place: nil, cursor: line.cursor ?? line.place))
+                    if line.caption != nil { words(line.uncaptioned) }
+                    words(PolkaStripLine(cursor: line.cursor ?? line.place))
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(line.spoken)
@@ -225,6 +241,9 @@ struct PolkaStrip<Track: View>: View {
 
     private func words(_ line: PolkaStripLine) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
+            if let caption = line.caption {
+                Text(caption).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
+            }
             if let name = line.name {
                 Text(name).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil)
             }
@@ -284,9 +303,8 @@ struct PolkaStrip<Track: View>: View {
     }
 }
 
-/// An action of the strip's right slot in each state: `paper` in a `control-border` frame, `brass` in an `edge` frame
-/// for the one the strip opened for, words alone for the quiet one beside it; pressed, `surface-2` (the main one keeps
-/// its `brass`, its frame says the press).
+/// An action of the strip's right slot in each state: `paper` in a `control-border` frame, or words alone for the quiet
+/// one beside it; pressed, `surface-2`.
 struct PolkaStripActionStyle: ButtonStyle {
     let look: PolkaStripAction.Look
 
@@ -294,28 +312,17 @@ struct PolkaStripActionStyle: ButtonStyle {
         PolkaStateReader(pressed: configuration.isPressed) { state in
             let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
             configuration.label
-                .foregroundStyle(state.enabled ? (look == .main ? PolkaColor.onBrass : PolkaColor.ink) : PolkaColor.nodata)
+                .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
                 .background(fill(state), in: shape)
-                .overlay { shape.strokeBorder(border(state), lineWidth: look == .main ? PolkaMeasure.stripActionMainBorder : PolkaMeasure.controlBorderWidth) }
+                .overlay { shape.strokeBorder(look == .outline ? PolkaColor.controlBorder : Color.clear, lineWidth: PolkaMeasure.controlBorderWidth) }
                 .contentShape(shape)
                 .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
         }
     }
 
     private func fill(_ state: PolkaControlState) -> Color {
-        switch look {
-        case .main: PolkaColor.brass
-        case .outline: state.pressed ? PolkaColor.surface2 : PolkaColor.paper
-        case .quiet: state.pressed ? PolkaColor.surface2 : Color.clear
-        }
-    }
-
-    private func border(_ state: PolkaControlState) -> Color {
-        switch look {
-        case .main: state.pressed ? PolkaColor.ink : PolkaColor.edge
-        case .outline: PolkaColor.controlBorder
-        case .quiet: Color.clear
-        }
+        if state.pressed { return PolkaColor.surface2 }
+        return look == .outline ? PolkaColor.paper : Color.clear
     }
 }
 

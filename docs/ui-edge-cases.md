@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-23, edges inside a bar E-edge-1 to 5, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-23, a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 5, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2784,7 +2784,8 @@ Format: id · the case · what the app does · source · tests.
 - `E-pupitr-strip-1` · A touch beside the open strip (the notes, the shelf, the top bar) · the strip closes and the
   touch still does what it does: the notes scroll, Play plays, a button acts; nothing is eaten · the kit's «касание мимо
   закрывает», and the speed rule (a second touch to scroll would be a wait) · `PolkaPieceUITests.strip`,
-  `PolkaStripOpeningTests.testATouchBesidePlayAChoiceOrAPanelCloseItHoweverItOpened`
+  `PolkaStripOpeningTests.testATouchBesideClosesItButAsThePieceOpened`; the strip a piece opened with stays
+  (`E-pupitr-strip-5`)
 - `E-pupitr-strip-2` · A side panel or the place's panel open · the strip is thin and a touch of it does not open it;
   a panel opened while it is open closes it · kit rules, «Весь холст…»: «при открытой боковой панели полоса остаётся
   тонкой» · `PolkaStripOpeningTests.testWithAPanelOpenItStaysThin`,
@@ -2797,9 +2798,17 @@ Format: id · the case · what the app does · source · tests.
   thin (open, it would cover the lowest system); the red line in it shows where the cursor is, and a touch opens it
   with «Вернуться к курсору · такт N» · Andrei's answer 6 of 21.12 ·
   `PolkaStripOpeningTests.testTheCursorLeavingTheScreenNeverOpensIt`
-- `E-pupitr-strip-5` · The piece opened · the strip opens by itself only when the piece has own phrases (what it
-  would offer, «Продолжить с фразы N», comes with the phrases' stage); then it stays until a choice, Play or a touch
-  beside it, never by time · brief 6.8.4 item 13 · `PolkaStripOpeningTests.testOpenedByTheAppItDoesNotCloseByTime`
+- `E-pupitr-strip-5` · The piece opened · the strip opens by itself where a place was left or the cursor is not at the
+  piece's start, and stays, whatever is scrolled or touched, until a place is chosen or Play; a panel opened meanwhile
+  makes it thin, and it is open again as the panel closes; VoiceOver's close closes it · Andrei's answer 5 of 23.12 ·
+  `PolkaStripOpeningTests.testATouchBesideClosesItButAsThePieceOpened`, `PolkaPieceAsLeftTests`
+- `E-pupitr-strip-8` · The open strip would cover the line with the cursor · the notes go up by whole systems until the
+  line stands above it, a system at the view's top; the last line of the piece too (room is made under the notes while the
+  strip is open); a scroll by hand afterwards is the musician's, and the notes are not taken back; never while the piece
+  plays or the cursor is held · Andrei's answer 5 of 23.12, canvas F-11 · `strip-foot.test.mjs`
+- `E-pupitr-strip-9` · The page turned by the button, a key or the pedal while the notes stand raised over the open strip ·
+  the first press turns the page, and the raised view does not count as a page taller than the screen · a press turns ·
+  none (device check)
 - `E-pupitr-strip-6` · An own phrase or the place narrower than a mark across the strip (a bar of a long piece) · it
   is drawn a mark wide, never a hair; neighbouring numbers may then touch · the map is to find a place by; the kit
   gives no least width · none (drawing)
@@ -2829,11 +2838,26 @@ Format: id · the case · what the app does · source · tests.
 - `E-phrase-cue-3` · The sound plays, so the cursor moves · «Разделить здесь» is not offered until it stops: a
   boundary is never set at a moving point · follows the kit's rule that a boundary is set by the musician ·
   `PolkaPiecePhrases.cue`
-- `E-phrase-open-1` · «С начала» beside «Продолжить с фразы N» · no place, the cursor and the notes at the piece's
-  start, the strip closes; the remembered phrase stays until another phrase or part becomes the place · Andrei's
-  answer 6 of 21.12 · `PolkaPiecePhrases.fromStart`
-- `E-phrase-open-2` · A piece opens with no remembered phrase, or with no phrases · the strip does not open by itself
-  and offers nothing; open, the piece after the last boundary (all of it with no phrases) is the plain line, with no
+- `E-phrase-open-1` · «С начала пьесы» in the strip of a piece opened as it was left · no place, the cursor and the notes at
+  the piece's start, no sound, the speed and the hand as they were; the strip stays with «Вернуть прежнее», which brings
+  back the place, the repeat and the cursor with the notes at its line (not the exact scroll), until a place is chosen or
+  Play; no notice tells the place cleared · Andrei's answer 5 of 23.12 · `PolkaPieceAsLeftTests`
+- `E-phrase-open-3` · The piece opened as it was left, and the cursor moved or the place changed by the musician · the line
+  «Как вы оставили» goes and names what is now; «С начала пьесы» stays while a place is chosen or the cursor is not at
+  the start · the words are true only while it stands so · `PolkaPieceAsLeftTests`
+- `E-phrase-open-4` · The place left is no longer in the notes (a new version of the piece with fewer bars) · the piece opens
+  with no place, the cursor within the piece, and the notice «Прежнего места больше нет» · nothing is put in its place ·
+  `PolkaPieceAsLeftTests.testAPlaceTheNotesNoLongerHoldIsSaidToBeGone`
+- `E-phrase-open-5` · In the strip a piece opened with, a touch of its track took the cursor out of sight · it offers the
+  phrase the notes went to, as at any time, else «С начала пьесы» · F-03 · `PolkaStripOfferTests`
+- `E-phrase-open-6` · The piece left, or the app put away, before it is back where it was left, or with no sound to tell the
+  cursor · the point kept before stays, and with no sound its cursor and hand · where the musician stopped is never lost
+  to a piece that did not open whole · `PolkaPieceAsLeftTests`
+- `E-phrase-open-7` · VoiceOver runs as the app opens the strip, with a piece as it was left or «Место не выбрано» · its line
+  and its action are told once, the latter when the notes have answered what there is to choose · the notices they
+  replace were told · `PolkaStripOfferTests`
+- `E-phrase-open-2` · A piece opens at its start with no place (never played, or left so) · the strip does not open by itself;
+  open, the piece after the last boundary (all of it with no phrases) is the plain line, with no
   number and no words (Andrei, 22.12: the unmarked rest) · brief 4.3.18, the strip · `PolkaPhraseCueTests`
 - `E-phrase-end-1` · The pencil's tool is tapped in the piece's last bar past its last note · the boundary lands at
   the last barline, the piece's end, and closes the last phrase: the nearest stop, as in every bar; a tap on it there
@@ -3305,14 +3329,18 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   kit «Недоступное»: an action that gives nothing is not shown; kit rules 108, «Стрелки на полке» ·
   `PolkaMissingUITests` (the same line in «Инструменты»)
 - `E-rule19-3` · «Повтор» touched with no place; an arrow touched with no own phrases · «Повтор» is dimmed, named
-  «Повтор места. Место не выбрано», and its touch shows the notice «Место не выбрано»; the notice's one button is
-  «Выбрать фразу N», only while the cursor stands in an own phrase (the phrase whole, also where it is divided), and
-  pressed it takes the notice away and chooses the phrase; in no own phrase, and for «Своих фраз нет», the words
-  alone: the app puts in no stretch of its own. No «Выбрать такт, где курсор» and no «Поставить границу» on a
+  «Повтор места. Место не выбрано», and its touch opens the strip with «Место не выбрано» and one button:
+  «Выбрать фразу N» while the cursor stands in an own phrase (the phrase whole, also where it is divided), else «Выбрать
+  строку N–M», the system with the cursor, its edges dashed in the notes; with a panel open, which keeps the strip thin,
+  a notice has the same button. For «Своих фраз нет» the words alone. No «Поставить границу» on a
   notice; in a panel «Своих фраз нет» keeps «Поставить границу» under it (kit, «Чего не хватает») · kit rules 108,
-  Andrei's answer 2 of 22.12, brief 4.3.14 ·
-  `PolkaNoticeTests.testTheNoticesOfWhatIsMissingOfferOnlyTheMusiciansOwnPhrase`,
+  Andrei's answers 2 of 22.12 and 6 of 23.12, canvas PS-07, brief 4.3.14 ·
+  `PolkaNoticeTests.testTheNoticesOfWhatIsMissingHaveTheStripsButtonOrNone`, `PolkaPieceAsLeftTests`,
   `PolkaMissingWordsTests.testRepeatWithNoPlaceIsNamedWithWhy`
+- `E-rule19-10` · «Выбрать строку N–M» while the notes' size or the iPad's side changes, or the cursor goes to another
+  line · the line is read again and its button and edges follow; a line longer than a place may be (32 bars) gives as many
+  bars as it may from the cursor's, no further than the line; a PDF with no notes read has no button, and the strip says
+  how to choose a place · Andrei's answer 6 of 23.12, `ScoreSelection.mostBars` · `PolkaStripOfferTests`
 - `E-rule19-4` · «Сохранить выделенное как отрезок» waits for more than one thing (the sound, a piece opened to read,
   no segment) · the grey line over it says what the segment lacks only where that is why it waits; the sound and the
   piece stay VoiceOver's hint, as before · `PolkaRecordingSession.cannotSave`'s order ·

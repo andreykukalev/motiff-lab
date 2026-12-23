@@ -18,7 +18,7 @@ protocol PolkaPhrasesHost: AnyObject {
 /// offers (PolkaPhraseCue) and does, «Назвать», the pencil's lens with its one tool and its first-open line, the
 /// pictures of the phrases' starts, and each edit told with its way back. The phrases, their edits and their Undo are
 /// SelectionModel's through the score's signs (PhraseSignsModel); this asks and tells, and owns only what the screen
-/// keeps about them: where the strip last jumped, the pencil's line and whether the piece has opened.
+/// keeps about them: where the strip last jumped and the pencil's line.
 @MainActor
 final class PolkaPiecePhrases: ObservableObject {
     /// The starts of the phrases in notes as pictures, for the rows of «Фразы» (PolkaExcerptImages): made once each,
@@ -29,9 +29,6 @@ final class PolkaPiecePhrases: ObservableObject {
     @Published private(set) var jumpedTo: Double?
     /// The first-open line of the pencil shows (canvas B-01; PolkaPencilHint): once for a piece, until closed.
     @Published private(set) var pencilHint = false
-    /// The piece has opened (`pieceOpened`): from now a place that is an own phrase is kept as the one to go on from
-    /// (`rememberPlace`).
-    private var remembersPlaces = false
     /// The session that plays and tells; set once by it.
     weak var host: PolkaPhrasesHost?
     private let piece: OpenPiece
@@ -54,13 +51,6 @@ final class PolkaPiecePhrases: ObservableObject {
         score.phraseSigns.boundaryEdited = { [weak self] edit, before in self?.tellBoundary(edit, before: before) }
     }
 
-    /// The piece has opened (the session's `appeared`): a place that is an own phrase is remembered from now, and the
-    /// pencil's first-open line is offered. Once.
-    func pieceOpened(in defaults: UserDefaults = .standard) {
-        remembersPlaces = true
-        offerPencilHint(in: defaults)
-    }
-
     /// The own phrase or part the place is exactly; nil for any other place, or none.
     var place: PhrasePlace? {
         let chosen = score.selectionModel.selection.map { $0.onset..<$0.end }
@@ -77,9 +67,18 @@ final class PolkaPiecePhrases: ObservableObject {
     /// offered at it (E-phrase-cue-3).
     var cue: PolkaPhraseCue? {
         let offer = PolkaPhraseCue.of(phrases: score.selectionModel.phrases, place: score.selectionModel.selection.map { $0.onset..<$0.end },
-                                      cursor: player.tick, opening: strip.opening, jumped: jumpedTo, beats: player.barBeats)
+                                      cursor: player.tick, jumped: jumpedAway, beats: player.barBeats)
         if host?.playing == true, case .split? = offer { return nil }
         return offer
+    }
+
+    /// Where a touch of the strip took the notes, while that has the cursor out of sight; nil otherwise.
+    var jumpedAway: Double? {
+        switch strip.opening {
+        case .held(.away)?: jumpedTo
+        case .held(.opening)?: score.playheadAway == nil ? nil : jumpedTo
+        default: nil
+        }
     }
 
     /// The chosen place as the shelf's block (`titled`) or a panel's row names it (`PlaceName`, the one rule).
@@ -91,12 +90,12 @@ final class PolkaPiecePhrases: ObservableObject {
     // MARK: - Choosing
 
     /// The notes went to `tick` by a touch of the open strip's track (the session's `jump`): kept for what the strip
-    /// offers there.
-    func jumped(to tick: Double) {
+    /// offers there; nil once the cursor shows again.
+    func jumped(to tick: Double?) {
         if jumpedTo != tick { jumpedTo = tick }
     }
 
-    /// «Выбрать фразу N», «Выбрать часть 3б», «Продолжить с фразы N», a number or a letter for VoiceOver: the phrase or
+    /// «Выбрать фразу N», «Выбрать часть 3б», a number or a letter for VoiceOver: the phrase or
     /// part becomes the place, a new place as any other. Changes the place.
     func choose(_ place: PhrasePlace) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
@@ -120,26 +119,6 @@ final class PolkaPiecePhrases: ObservableObject {
             await score.select(place.span.lowerBound, place.span.upperBound, replaces: true)
             if host?.playing == false { host?.play() }
         }
-    }
-
-    /// «С начала»: no place, the cursor and the notes at the piece's start (E-phrase-open-1). Changes the place and
-    /// the sound's position, scrolls the notes and closes the strip.
-    func fromStart() {
-        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        let start = player.barBeats.marks.first?.at ?? 0
-        if score.selectionModel.selection != nil { score.clearSelection() }
-        player.apply(.place(start))
-        strip.take(.chose)
-        Task { await score.reveal(start) }
-    }
-
-    /// The place is an own phrase or part: kept as the one to go on from next time («Продолжить с фразы N», brief
-    /// 4.3.14), once the piece has opened (so the place the resume point brings back does not replace it before it
-    /// is offered). No step of the phrases' Undo. Changes the phrases' remembered place.
-    func rememberPlace() {
-        guard remembersPlaces, let piece = score.piece, let place = self.place,
-              score.selectionModel.phrases?.rememberedPlace != place else { return }
-        Task { await score.selectionModel.rememberPhrase(in: piece.id, at: place.ticks.lowerBound) }
     }
 
     // MARK: - Editing

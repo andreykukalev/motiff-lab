@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The piece screen's life (docs/v20-kept-layer.md, «UI, deleted at the cutover, and what they leave behind»: the new
 /// screen re-homes the resume point and saving from the old screen's ScoreWorkspaceLife, which goes at the cutover): the
-/// sound loaded and the musician back where they stopped as it opens; the resume point (PolkaPieceResume) and the project file
-/// written as the app leaves the screen and as it goes. Music-core runs off the main thread (`MusicCore.run`).
+/// sound loaded and the musician back where they stopped as it opens (PolkaPieceAsLeft); the resume point
+/// (PolkaPieceResume) and the project file written as the app leaves the screen and as it goes. Music-core runs off the main thread (`MusicCore.run`).
 extension PolkaPieceSession {
     /// The callbacks, the sound and the model, then back where the musician stopped, then, for a piece opened from a
     /// label, the label's place (`walk`), as a new place over the one it was left at. The screen's `.task`; once, though
@@ -13,12 +13,12 @@ extension PolkaPieceSession {
         wire()
         await player.load(piece: piece.id, key: piece.own?.id)
         applyModel()
-        await resume()
+        await offers.asLeft.resume(landed: piece.landing != nil)
         tools.rhythm.falling.prepare()
-        // The piece opened: with a phrase stopped at the strip is open, for «Продолжить с фразы N» and «С начала»
-        // (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12; E-phrase-open-2: with nothing to go on from it stays thin).
-        if score.selectionModel.phrases?.rememberedPlace != nil { strip.take(.pieceOpened) }
-        phrases.pieceOpened()
+        // The piece stands as it was left: the strip says so (Andrei's answer 5 of 23.12; E-phrase-open-2: a piece at its
+        // start with no place has it thin). A label's walk opens it with its own ways on.
+        if walk == nil { offers.asLeft.opened() }
+        phrases.offerPencilHint()
         await labels.read()
         if let walk { await labels.arrive(at: walk) }
         await tools.assistant.conversations.load(piece: piece.own?.id)
@@ -36,7 +36,7 @@ extension PolkaPieceSession {
         let id = piece.id
         let file = piece.file
         Task {
-            if let now { await resumePoint.keep(now) }
+            if let now { await offers.asLeft.point.keep(now) }
             guard let file, (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
             saved(file)
         }
@@ -78,27 +78,15 @@ extension PolkaPieceSession {
         let id = piece.id
         let now = leavingNow()
         BackgroundTime.run { [self] in
-            if let now { await resumePoint.keep(now) }
+            if let now { await offers.asLeft.point.keep(now) }
             try? await ProjectFiles.save(piece: id, to: file)
         }
     }
 
-    /// Back where the musician stopped (#327): the project's latest resume point, with its place, tempo, hands and repeat,
-    /// in «Крупно» when it was left there (brief 4.3.15; `ScoreController.arrive`), and a notice that says so (B-105).
-    /// Nothing starts playing.
-    private func resume() async {
-        guard piece.landing == nil, let place = await resumePoint.read() else { return }
-        player.tempoPercent = place.tempoPercent
-        if player.handsHeld.canSeparate { player.sound.hands = place.hands }
-        await score.arrive(at: place)
-        // The place arrived has turned the repeat on (the model's T9); a place left playing once gets it off again.
-        if player.selection != nil, player.cycle != place.loop { player.apply(.cycle) }
-        tellResumed(place)
-    }
-
-    /// Where the musician is now, to keep as the place the piece was left at; nil while the place is one a label's
-    /// walk came to, which does not change where the piece was left (kit «Метки приёмов»; brief 4.11.11).
+    /// Where the musician is now, to keep as the place the piece was left at; nil while the piece still opens
+    /// (`PolkaPieceAsLeft.leaving`) and while the place is one a label's walk came to, which does not change where the piece
+    /// was left (kit «Метки приёмов»; brief 4.11.11).
     private func leavingNow() -> ResumePlace.Now? {
-        labels.heldWalk == nil ? resumePoint.now() : nil
+        labels.heldWalk == nil ? offers.asLeft.leaving : nil
     }
 }

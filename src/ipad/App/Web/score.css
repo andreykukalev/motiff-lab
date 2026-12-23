@@ -251,6 +251,10 @@ button.label-mark { position: absolute; z-index: 2; margin: 0; padding: 0; borde
 button.phrase-mark { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 /* «Разделить здесь»: where the part's boundary would stand, dashed; and a dragged boundary's new place with the two
    phrases it would make by hand on a strip of paper, «1–4 · 5–8», with no × (canvas B-17; kit rules of 22.12). */
+/* «Место не выбрано» (canvas PS-07; page-place-offer.ts): the edges of the system offered, pencil brackets, dashed. */
+.place-offer { position: absolute; z-index: 1; overflow: visible; fill: none; stroke: var(--polka-color-pencil); stroke-width: var(--polka-measure-place-offer-line); stroke-dasharray: var(--polka-measure-place-offer-dash) var(--polka-measure-place-offer-dash-gap); pointer-events: none; }
+/* The room under the notes while the open strip stands over their foot (page-foot.ts): the document reaches to it. */
+.foot-room { position: absolute; left: 0; width: var(--polka-size-line-width); height: var(--polka-size-line-width); visibility: hidden; pointer-events: none; }
 .phrase-split { position: absolute; z-index: 1; width: 0; border-left: var(--polka-measure-phrase-split-line) dashed var(--polka-color-pencil); pointer-events: none; }
 .phrase-caption { position: absolute; z-index: 3; box-sizing: border-box; height: var(--h-touch); padding: 0 var(--polka-space-md); border: var(--polka-size-line-width) solid var(--polka-color-hair); border-radius: var(--polka-radius-md); background: var(--polka-color-paper); color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); line-height: var(--h-touch); white-space: nowrap; pointer-events: none; }
 /* The pencil's boundary tool (canvas B-17): each boundary a pencil line down its system with a ring at its foot, in a
