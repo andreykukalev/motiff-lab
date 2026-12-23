@@ -8,8 +8,8 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Facade;
 
 /// <summary>
-/// The labels of приёмы on piece 0 (brief 4.11.10, 4.11.11, 6.8.2 item 10; decision record 0044): the labels of one
-/// project file (project.labels) and the library's catalogue, gathered from what the app read of every piece
+/// The labels of приёмы (brief 4.11.10, 4.11.11, 6.8.2 item 10; decision record 0044): on an open piece, whose project keeps
+/// them and only the musician changes them (<see cref="OnPiece"/>); and on piece 0, the labels of one project file (project.labels) and the library's catalogue, gathered from what the app read of every piece
 /// (library.labels and the calls under it). Nothing is kept beside the pieces: the app sends "pieces", [{"project",
 /// "labels": [{onset, end, name, at}] as each project's summary answers them}], in the library's order, and the answers
 /// name a piece by its "project". The app reads and writes the files.
@@ -25,6 +25,33 @@ internal static class LabelsRequest
         new("library.labels.next", static (_, fields) => Next(fields)),
         new("library.labels.edit", static (_, fields) => Everywhere(fields)),
     ];
+
+    /// <summary>The labels of the open piece (brief 4.11.10): an edit never changes the selection, the place the musician stopped at or the phrase to go on from.</summary>
+    public static readonly FacadeCall<OpenPiece>[] OnPiece =
+    [
+        new("labels", static (piece, _) => Answer.Write(json => Labels(json, piece)), CallFlags.OpenFirst),
+        new("labels.edit", static (piece, request) => Edit(piece, request)),
+    ];
+
+    /// <summary>The labels answer (<see cref="Answer.Labels"/>).</summary>
+    private static void Labels(Utf8JsonWriter json, OpenPiece piece) => Answer.Labels(json, piece.Project.Labels, piece.Structure.Own, piece.Piece.Meter);
+
+    /// <summary>
+    /// labels.edit: one change of the piece's labels, one step for Undo. "add" {"place": {onset, end}, "name"} with "now"
+    /// (the label put on the place; one the piece has in another spelling takes that spelling), "remove" {"place", "name"}
+    /// (taken off the place), or what <see cref="Edited"/> takes for the whole piece ("rename", "delete", "restore" with
+    /// "expected"). The answer is the labels with "previous", the state before the edit.
+    /// </summary>
+    private static string Edit(OpenPiece piece, Request request)
+    {
+        IReadOnlyList<PlaceLabel> before = piece.Project.Labels;
+        piece.Keep(piece.Project with { Labels = Edited(before, request, piece.Piece.End, piece.Words) });
+        return Answer.Write(json =>
+        {
+            Labels(json, piece);
+            Answer.LabelState(json, "previous", before);
+        });
+    }
 
     /// <summary>
     /// {"file": a project file's text} → the piece's labelled places with their bars (<see cref="Answer.Labels"/>), for a

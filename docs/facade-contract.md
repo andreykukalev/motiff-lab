@@ -1,6 +1,6 @@
 # The facade contract
 
-**Status (2026-12-22, version 2.0, assistant step A2, decision record 0045):** contract 18 (`MusicCoreFacade.Contract`, the `version` call). The calls and their
+**Status (2026-12-23, version 2.0, stage 4 PR 2, decision record 0046):** contract 18 (`MusicCoreFacade.Contract`, the `version` call). The calls and their
 flags below are written from the call registry (`CallRegistry`) by `FacadeCallsContractTests` and checked by it, as is
 `tests/contracts/facade-calls.json`; the history is kept by hand. A call is only added (decision 3): a change of what a
 call answers, or of the calls, adds its line to the history under the current number.
@@ -174,6 +174,9 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `observations.delete` | piece0 |  |
 | `observations.edit` | piece0 |  |
 | `observations.restore` | piece0 |  |
+| `ownReading` | piece | OpenFirst |
+| `ownReading.chord` | piece |  |
+| `ownReading.edit` | piece |  |
 | `parts.split` | piece0 |  |
 | `path` | piece | OpenFirst |
 | `path.step` | piece |  |
@@ -331,7 +334,12 @@ Also within 18 (version 2.0, assistant step A6 «Мои наблюдения»; 
 
 Also within 18 (version 2.0, assistant step A6 «Запомни это»; brief 4.14.9, decision record [0045](architecture/adr/0045-assistant-full-strength.md) section 7; `ObservationActions`, `ObservationsRequest.Told`), nothing saved: assistant.context and drafts.context take "observations"?, the observations' file as its text, and tell it in the musician's layer (part "observations": "items": [{"written" (its day, in UTC), "text"}], the latest first, "left" for those that did not fit); none, or a file that cannot be read, is "none" and refuses nothing. assistant.tools also lists observation.offer, of a new kind "offer" (shows the musician a card and changes nothing); assistant.call answers it with "action": {"text"}, the words for the card, and refuses it where the musician did not ask to remember anything or did not say those words. The device writes them by observations.add once the musician says so.
 
-Also within 18 (version 2.0, stage 4 PR 2; decision record [0046](architecture/adr/0046-own-reading.md)): project answers "projectFile" 26, as a file now keeps the musician's own chords, keys and sections (`project-file.md`); no call reads or sets them yet.
+Also within 18 (version 2.0, stage 4 PR 2; brief 4.6.4, 4.7.8 and 4.7.17, canvas O-05 and O-06, decision record [0046](architecture/adr/0046-own-reading.md); `OwnReadingRequest`, `OwnReadingAnswer`): the musician's own chords, keys and sections, three calls added; project answers "projectFile" 26. All three take "semitones": chords and keys are named in the key shown and kept in the piece's own.
+
+- ownReading (opening the notes first) answers {"chords": [{"onset", "end", "firstBar", "lastBar", "step", "alter", "type", "symbol", "name", "at"}], "keys": [{"from", "bar", "whole", "fifths", "mode", "name"}], "sections": [{"onset", "end", "firstBar", "lastBar", "name" (or null)}], "meters": [{"bar", "value"}] (those the musician said a scan's page prints or gave for a recording's bars, kept there), "tempo" (theirs, or null), "state" (what the project keeps)}.
+- ownReading.chord takes "place" {"onset", "end"} and answers what a chord's sheet shows: "notes" [{"pitchClass", "name"}], "app" (the chord the app names there, or null), "own" (the musician's, or null) and "same" (the other places with exactly these notes, each with its bars and "app", but those that say the chord already): an offer that changes nothing.
+- ownReading.edit takes one of: "chord" {"places": [{"onset", "end"}], "step" (0 to 6), "alter"? (−1 to 1), "type"} with "now", one step over every place sent; "clearChord" {"onset", "end"}; "key" {"from"? (the whole piece when left out), "fifths", "mode"}; "clearKey" {"from"?}; "section" {"onset", "end", "name"?, "was"? (the start of the section moved or renamed)}; "removeSection" (its start); or "restore" (a "state" or "previous") with "expected" (refused `unavailable` when it has changed since). It answers as ownReading with "gaveWay" ([{"kind", "onset", "end", "left", "text", "spoken"}], the older chords or sections the new one lies over) and "previous", for Undo.
+- assistant.context tells them in the musician's layer: the parts "sections" and "chords", and "key" in "named".
 
 ### 17
 
