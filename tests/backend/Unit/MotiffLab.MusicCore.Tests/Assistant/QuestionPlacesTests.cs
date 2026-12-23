@@ -55,6 +55,7 @@ public class QuestionPlacesTests
     [InlineData("What happens in measures 17 through 20?", "17-20")]
     [InlineData("How is it different from 17–20?", "17-20")]
     [InlineData("Compare 5–8 with 17–20", "5-8 17-20")]
+    [InlineData("Сравни 17\u201120 такты", "17-20")]
     [InlineData("Чем отличаются 5–8 и 17–20?", "5-8 17-20")]
     [InlineData("Сравни это место и 17–20", "17-20")]
     [InlineData("Чем это отличается от 17–20 тактов?", "17-20")]
@@ -106,6 +107,15 @@ public class QuestionPlacesTests
     [InlineData("Is it 4 bars long?")]
     [InlineData("")]
     public void What_is_no_place_of_the_piece_names_none(string question) => Assert.Equal("", Named(question));
+
+    /// <summary>A question may hold 1000 characters (<c>TurnRequest.MaxQuestion</c>): a list as long is read, never timed out.</summary>
+    [Theory]
+    [InlineData("1 и ")]
+    [InlineData("1-2 и ")]
+    [InlineData("5-й и ")]
+    [InlineData("с 5 по 8 ")]
+    public void A_long_list_of_numbers_with_no_word_names_no_place(string piece) =>
+        Assert.Equal("", Named(string.Concat(Enumerable.Repeat(piece, 1000 / piece.Length))));
 
     [Fact]
     public void The_places_named_count_apart_from_the_place_asked_about_and_more_than_32_bars_are_too_long()

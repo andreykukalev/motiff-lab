@@ -20,7 +20,7 @@ internal static partial class NumberedPlaces
     private const string Ordinal = @"(?:-(?:й|я|ю|е|м|го|му|ый|ой|ая|ую|ом|ым)|й|м|го|му|ом|th|st|nd|rd)(?!\w)";
 
     /// <summary>What ties the ends of a stretch.</summary>
-    private const string Tie = @"(?:\s*[-–—]\s*|\s+(?:to|through|thru|по|до)\s+)";
+    private const string Tie = @"(?:\s*[-\u2011–—]\s*|\s+(?:to|through|thru|по|до)\s+)";
 
     private const string Bar = @"(?:такт(?:а|у|е|ом|ы|ов|ам|ах|ами)?|bars?|measures?)\b";
 
@@ -212,11 +212,11 @@ internal static partial class NumberedPlaces
     [GeneratedRegex(@"\G\s*(?:(?:№|#|no\.|номер(?:а|ом|е)?\b|numbers?\b)\s*)?(?<since>(?:с|со|от|from)\s+)?(?<from>\d{1,4})(?:(?:" + Ordinal + ")?(?:(?<tie>" + Tie + @")(?<to>\d{1,4})(?:" + Ordinal + @")?)?|(?<letter>[а-яa-z])(?!\w))(?![\w/%]|:\d)", Options, 100)]
     private static partial Regex Item();
 
-    [GeneratedRegex(@"\G(?:\s*,\s*(?:(?:и|или|and|or)\s+)?|\s+(?:и|или|and|or|&)\s+|(?<=[а-яa-z])\s*[-–—]\s*)", Options, 100)]
+    [GeneratedRegex(@"\G(?:\s*,\s*(?:(?:и|или|and|or)\s+)?|\s+(?:и|или|and|or|&)\s+|(?<=[а-яa-z])\s*[-\u2011–—]\s*)", Options, 100)]
     private static partial Regex Separator();
 
     /// <summary>After a number: the end, a sign, or a word that cannot be what it counts (a preposition, a conjunction, a verb of comparing).</summary>
-    [GeneratedRegex(@"\G(?![\w%/:–—-])(?:\s*(?:$|[^\w\s%/№#])|\s+(?:и|или|а|но|с|со|от|до|из|в|во|на|по|к|ко|у|о|об|для|же|ли|не|это|как|что|чем|где|когда|если|при|перед|после|между|над|под|без|здесь|тут|там|тоже|также|\w+тся|звуч\w+|похож\w*|одинаков\w*|and|or|but|with|from|to|in|on|at|of|for|as|is|are|do|does|have|than|vs|here|there|differ\w*|sound\w*|relate\w*|compare\w*|similar|alike|the\s+same)\b)", Options, 100)]
+    [GeneratedRegex(@"\G(?![\w%/:\u2011–—-])(?:\s*(?:$|[^\w\s%/№#])|\s+(?:и|или|а|но|с|со|от|до|из|в|во|на|по|к|ко|у|о|об|для|же|ли|не|это|как|что|чем|где|когда|если|при|перед|после|между|над|под|без|здесь|тут|там|тоже|также|\w+тся|звуч\w+|похож\w*|одинаков\w*|and|or|but|with|from|to|in|on|at|of|for|as|is|are|do|does|have|than|vs|here|there|differ\w*|sound\w*|relate\w*|compare\w*|similar|alike|the\s+same)\b)", Options, 100)]
     private static partial Regex NothingElse();
 
     [GeneratedRegex(@"\G\s+(?:раз|доля|times?)\b", Options, 100)]
@@ -228,10 +228,10 @@ internal static partial class NumberedPlaces
     [GeneratedRegex(@"\G\s+(?:раз|тактов|долей|нот|четвертей|аккордов|ударов|голосов|times)\b", Options, 100)]
     private static partial Regex CountedMany();
 
-    [GeneratedRegex(@"(?<![\w.,:/–—-])(?<list>(?<since>(?:с|со|от|from)\s+)?\d{1,4}(?:" + Ordinal + ")?(?:(?:" + Tie + @"|\s+(?:и|или|and|or)\s+)\d{1,4}(?:" + Ordinal + @")?)*)\s+(?<word>" + Bar + ")", Options, 100)]
+    [GeneratedRegex(@"(?<![\w.,:/\u2011–—-])(?<list>(?>(?<since>(?:с|со|от|from)\s+)?\d{1,4}(?:" + Ordinal + ")?(?:(?:" + Tie + @"|\s+(?:и|или|and|or)\s+)\d{1,4}(?:" + Ordinal + @")?){0,31}))\s+(?<word>" + Bar + ")", Options, 100)]
     private static partial Regex BarsBefore();
 
-    [GeneratedRegex(@"(?<![\w.,:/–—-])(?<list>(?:(?:с|со|от|from)\s+)?\d{1,4}(?:" + Ordinal + ")?(?:(?:" + Tie + @"|\s+(?:и|или|and|or)\s+)\d{1,4}(?:" + Ordinal + @")?)*)\s+" + Phrase, Options, 100)]
+    [GeneratedRegex(@"(?<![\w.,:/\u2011–—-])(?<list>(?>(?:(?:с|со|от|from)\s+)?\d{1,4}(?:" + Ordinal + ")?(?:(?:" + Tie + @"|\s+(?:и|или|and|or)\s+)\d{1,4}(?:" + Ordinal + @")?){0,31}))\s+" + Phrase, Options, 100)]
     private static partial Regex PhrasesBefore();
 
     /// <summary>What may stand before a number of a bar: the start, a sign, a preposition, a conjunction or a comparing word, no noun the number may belong to.</summary>
@@ -245,10 +245,10 @@ internal static partial class NumberedPlaces
     [GeneratedRegex(@"\b(?:после|до|от|с|со|из|у|кроме|около|для|начал[ае]|кон(?:ец|ца|це))\s*$", Options, 100)]
     private static partial Regex Genitive();
 
-    [GeneratedRegex(@"(?<![\w.,:/–—-])\d{1,4}\s*[-–—]\s*\d{1,4}(?!\d)(?:(?:\s*,\s*|\s+(?:и|или|and|or|с|со|от|до|to|with|from|vs\.?|против|than|чем)\s+)\d{1,4}\s*[-–—]\s*\d{1,4}(?!\d))*", Options, 100)]
+    [GeneratedRegex(@"(?<![\w.,:/\u2011–—-])\d{1,4}\s*[-\u2011–—]\s*\d{1,4}(?!\d)(?:(?:\s*,\s*|\s+(?:и|или|and|or|с|со|от|до|to|with|from|vs\.?|против|than|чем)\s+)\d{1,4}\s*[-\u2011–—]\s*\d{1,4}(?!\d))*", Options, 100)]
     private static partial Regex StretchRun();
 
-    [GeneratedRegex(@"(?<from>\d{1,4})\s*[-–—]\s*(?<to>\d{1,4})(?<letter>)", Options, 100)]
+    [GeneratedRegex(@"(?<from>\d{1,4})\s*[-\u2011–—]\s*(?<to>\d{1,4})(?<letter>)", Options, 100)]
     private static partial Regex Stretch();
 
     /// <summary>What a bare stretch comes after: a comparing word with its preposition, a preposition alone, or «и» («это место и 17–20»).</summary>

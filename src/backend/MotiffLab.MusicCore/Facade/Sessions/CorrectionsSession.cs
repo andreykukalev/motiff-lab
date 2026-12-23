@@ -113,8 +113,12 @@ internal sealed class CorrectionsSession
         _ => piece.Project.Edits.Apply(piece.Piece.Notes),
     };
 
-    /// <summary>What became of each correction laid over the notes now; null while the layer is off.</summary>
-    public EditsApplied? InForce(SessionPiece piece) => Layer == EditsLayer.Off ? null : Layered(piece);
+    /// <summary>The piece as the assistant's calls read it, with its corrections as they are laid now: none while the layer is off.</summary>
+    public AssistantPiece ToAssistant(SessionPiece piece) => new(piece.Piece, piece.Notes, piece.Project.Check ?? [], piece.Words)
+    {
+        Project = piece.Project,
+        Edits = Layer == EditsLayer.Off ? null : Layered(piece),
+    };
 
     /// <summary>The corrections the project file keeps: those the note editor's draft began from while it is open (testing item 15).</summary>
     public NoteEditLog Kept(SessionPiece piece) => _draftFrom ?? piece.Project.Edits;
