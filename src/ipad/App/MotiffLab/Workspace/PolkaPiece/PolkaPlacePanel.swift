@@ -62,6 +62,8 @@ struct PolkaPlacePanel: View {
             }
         }
         .frame(width: popover ? min(PolkaSize.panelWidth, room ?? .infinity) : nil)
+        // A container of its own, else its id takes the place of the rows' (as PolkaToolsPanel).
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-place-panel")
     }
 

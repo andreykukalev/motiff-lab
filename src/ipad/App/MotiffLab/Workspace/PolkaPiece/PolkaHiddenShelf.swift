@@ -78,6 +78,8 @@ struct PolkaHiddenHints: View {
             if hints.isEmpty { line(hiding.understanding == nil ? "polkaPiece.hidden.hints.reading" : "polkaPiece.hidden.hints.none") }
         }
         .frame(width: min(PolkaSize.panelWidth, room ?? .infinity), alignment: .leading)
+        // A container of its own, else its id takes the place of the rows' (as PolkaToolsPanel).
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-hidden-hints-list")
     }
 
