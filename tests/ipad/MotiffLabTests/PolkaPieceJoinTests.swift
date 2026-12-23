@@ -73,6 +73,19 @@ final class PolkaPieceJoinTests: XCTestCase {
         XCTAssertNil(moved(start: false, by: 20), "the piece has no such bar")
     }
 
+    /// E-edge-4: in the piece's first and last bars the edge goes out to the piece's own start and end, and no further.
+    func testAHandlesButtonReachesThePiecesStartAndEnd() {
+        let beats = threeFour(1, 4)
+        func moved(_ from: Double, _ to: Double, start: Bool) -> String? {
+            let place = ScoreSelection(onset: from, end: to, firstBar: 1, lastBar: 4)
+            return PolkaPieceSession.moved(place, start: start, by: start ? -1 : 1, beats: beats).flatMap { beats.address(of: $0)?.text }
+        }
+        XCTAssertEqual(moved(480, 4_800, start: true), "1–4.1")
+        XCTAssertEqual(moved(480, 4_800, start: false), "1.2–4")
+        XCTAssertNil(moved(0, 5_760, start: true))
+        XCTAssertNil(moved(0, 5_760, start: false))
+    }
+
     /// «К Элизе»: an eighth before `bars` bars of 3/8.
     private func elise(bars: Int) -> BarBeats {
         BarBeats(marks: [BarBeats.Mark(at: 0, place: BarBeat(bar: 0, beat: 3))] + (0..<bars * 3).map {
