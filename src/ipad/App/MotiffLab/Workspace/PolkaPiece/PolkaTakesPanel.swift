@@ -269,8 +269,9 @@ private struct PolkaTakeCard: ViewModifier {
 
 /// A take's row (O-03): Play in a ring of 44, when it was recorded over how long it is (and «с метрономом» for a take
 /// recorded with it, B-48), its wave, and «Ещё». A take listed under «Внутри фразы 2» says its own stretch after its
-/// length («0:06 · 5–6», «0:06 · с метрономом · Часть 2а»).
-private struct PolkaTakeRow: View {
+/// length («0:06 · 5–6», «0:06 · с метрономом · Часть 2а»). More lines make the row higher, with the kit's `sm` over and
+/// under them.
+struct PolkaTakeRow: View {
     let take: Take
     /// The take's stretch where it is not the chosen place's: on the screen and for VoiceOver.
     let stretch: (shown: String, spoken: String)?
@@ -324,7 +325,7 @@ private struct PolkaTakeRow: View {
             Spacer(minLength: 0)
             more(when)
         }
-        .padding(.leading, PolkaSpace.sm)
+        .padding([.leading, .vertical], PolkaSpace.sm)
         .padding(.trailing, PolkaSpace.xs)
         .frame(minHeight: PolkaMeasure.takeRow)
         .modifier(PolkaTakeCard())

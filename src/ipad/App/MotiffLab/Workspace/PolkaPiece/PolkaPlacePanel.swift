@@ -201,6 +201,7 @@ struct PolkaPlacePanelRow<Control: View>: View {
                 Spacer(minLength: PolkaSpace.md)
                 control()
             }
+            .padding(.vertical, PolkaSpace.sm)
             .frame(minHeight: PolkaSize.reach)
             if noteShown, let note { PolkaInfoText(detail: note).padding(.bottom, PolkaSpace.md) }
         }
