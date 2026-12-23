@@ -149,6 +149,7 @@ final class SignInControllerTests: XCTestCase {
         XCTAssertEqual(service.asked.last, "create other@example.com")
         XCTAssertEqual(forms.form, .createCode)
         XCTAssertNil(forms.codeTaken, "the code of the other mail is still to be given")
+        XCTAssertEqual(forms.code, "")
         forms.code = "2"
         await forms.go()
         XCTAssertEqual(service.asked.suffix(2), ["code 2", "password weak"])

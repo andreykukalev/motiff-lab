@@ -161,7 +161,6 @@ final class SignInController: ObservableObject {
             }
         }
         guard asks == mine, problem == nil else { return }
-        code = ""
         sentAgain = true
     }
 
@@ -180,7 +179,8 @@ final class SignInController: ObservableObject {
         case .signedIn:
             close()
         case .code(let sentTo):
-            // This code is still to be given, whatever was taken before it.
+            // This code is still to be given, whatever was typed or taken before it.
+            code = ""
             codeTaken = nil
             flowLost = false
             self.sentTo = sentTo.isEmpty ? typedMail : sentTo
