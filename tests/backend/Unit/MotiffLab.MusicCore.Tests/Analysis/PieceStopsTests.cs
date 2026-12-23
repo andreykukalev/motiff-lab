@@ -112,7 +112,11 @@ public class PieceStopsTests
         Assert.Equal([(new Tick((3 * Bar) + 960), CloseKind.Full)], Stops(melody, []));
 
         // A held fifth may as well be the tonic chord's: no stop.
-        Assert.Empty(Stops([.. melody.Take(4), (67, Bar, 960), (65, Bar + 960, Quarter)], []));
+        (int, long, long)[] fifth = [.. melody.Take(4), (67, Bar, 960), (65, Bar + 960, Quarter)];
+        Assert.Empty(Stops(fifth, []));
+        // The musician's chord there says which it is.
+        Assert.Equal([(new Tick(Bar), CloseKind.Half)], Stops(fifth, [], OwnReading.None.WithChord(OwnReadingTests.Chord(Bar, Bar + 960, 'G'))));
+        Assert.Empty(Stops(fifth, [], OwnReading.None.WithChord(OwnReadingTests.Chord(Bar, Bar + 960, 'C'))));
     }
 
     [Theory]
@@ -146,11 +150,11 @@ public class PieceStopsTests
     private static string Said(PieceDna dna) => string.Join(' ', dna.Cadences.Select(static stop => $"{stop.Bar}{(stop.Kind == CloseKind.Half ? "h" : "")}"));
 
     /// <summary>The stops of a right and a left hand in C major, 4/4.</summary>
-    private static IEnumerable<(Tick, CloseKind)> Stops((int Pitch, long Onset, long Length)[] right, (int Pitch, long Onset, long Length)[] left)
+    private static IEnumerable<(Tick, CloseKind)> Stops((int Pitch, long Onset, long Length)[] right, (int Pitch, long Onset, long Length)[] left, OwnReading? own = null)
     {
         Note[] notes = [.. right.Select(static (note, i) => One($"r{i}", note, Hand.Right)), .. left.Select(static (note, i) => One($"l{i}", note, Hand.Left))];
         PieceDna dna = PieceDna.HarmonyOf(notes, MeterMap.Default, [new KeySignature(Tick.Zero, 0, KeyMode.Major)], notes.Max(static note => note.Span.End));
-        return [.. PieceStops.Read(notes, MeterMap.Default, dna.Keys).Select(static stop => (stop.Arrival.Span.Onset, stop.Kind))];
+        return [.. PieceStops.Read(notes, MeterMap.Default, dna.Keys, own).Select(static stop => (stop.Arrival.Span.Onset, stop.Kind))];
     }
 
     private static Note One(string id, (int Pitch, long Onset, long Length) note, Hand hand) => new()
