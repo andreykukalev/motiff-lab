@@ -69,8 +69,10 @@ struct PolkaAssistantAnswer: View {
         .padding(.top, PolkaSpace.xs)
     }
 
+    /// Empty for words that go on after a tool with no heading of their own.
     private func heading(_ part: AssistantAnswer.Part) -> some View {
         Text(part.heading).polkaText(PolkaType.answerHead).foregroundStyle(PolkaColor.ink).accessibilityAddTraits(.isHeader)
+            .accessibilityHidden(part.heading.isEmpty)
     }
 
     /// «Приложение этого не определило» (canvas B-24i).

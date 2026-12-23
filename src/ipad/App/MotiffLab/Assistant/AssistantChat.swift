@@ -128,7 +128,7 @@ struct AssistantEntry: Codable, Equatable, Sendable {
     static func question(_ text: String, about: String? = nil) -> AssistantEntry {
         AssistantEntry(kind: .question, text: text, about: about.map { String($0.prefix(longestAbout)) })
     }
-    /// `written`: what the model had told the musician before it asked for the tools, which its answer goes on from.
+    /// `written`: what of the answer that turn showed before the model asked for the tools; the answer goes on below it.
     static func called(_ calls: [AssistantToolCall], written: String? = nil) -> AssistantEntry { AssistantEntry(kind: .toolCalls, text: written, calls: calls) }
     static func resulted(_ results: [AssistantToolOutcome]) -> AssistantEntry { AssistantEntry(kind: .toolResults, results: results) }
     static func answered(_ text: String) -> AssistantEntry { AssistantEntry(kind: .answer, text: text) }
@@ -155,7 +155,7 @@ struct AssistantWritten: Equatable, Sendable {
 /// The server's reply to a turn (music-core's TurnReply; `AssistantAnswer`'s contract, "The reply"): tool calls to run
 /// here, what is ready of an answer still being written, the whole one, why there is none, or no model.
 enum AssistantReply: Equatable, Sendable {
-    /// `written`: what of the answer was shown before the model asked for the tools.
+    /// `written`: what of the answer this turn showed before the model asked for the tools; it goes back as it came.
     case toolCalls([AssistantToolCall], written: String? = nil)
     /// Everything that is ready so far; another reply follows.
     case answering(AssistantWritten)
