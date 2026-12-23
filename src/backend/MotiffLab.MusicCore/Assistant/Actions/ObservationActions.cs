@@ -64,6 +64,6 @@ internal static partial class ObservationActions
     /// The words that ask to keep something, over <see cref="MusicianSaid.Words"/>, which has only spaces between words. Read
     /// broadly: it stops a card where nobody spoke of keeping anything, and the model answers for whether they asked.
     /// </summary>
-    [GeneratedRegex(@"\b(?:(?:запомн|запомин|запиш|записа|записыва|сохран|занес|внес|наблюден|заметь|заметк|отмет|зафиксир|добав)\w*|не забуд\w*|remember|memori[sz]e|observations?|save|jot|(?:do not|don t) forget|(?:my|your|a|take|make) notes?|note (?:that|this|down)|(?:write|keep) (?:this|that|it)|(?:write|put|get|take)\b.{1,40}?\bdown|keep in mind)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
+    [GeneratedRegex(@"\b(?:(?:запомн|запомин|запиш|записа|записыва|сохран|занес|внес|наблюден|заметь|заметк|отмет|пометь|зафиксир|добавь|добавить)\w*|не забы?[тву]\w*|remember|memori[sz]e|observations?|save|jot|(?:do not|don t) forget|(?:my|your|take|make) notes?|(?:make|take|write|keep) a note|note (?:that|this|down)|write (?:this|that|it)|keep this|(?:write|put|get|take)\b.{1,40}?\bdown|keep in mind)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex Request();
 }

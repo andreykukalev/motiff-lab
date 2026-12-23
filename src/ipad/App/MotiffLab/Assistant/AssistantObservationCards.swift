@@ -13,10 +13,16 @@ final class AssistantObservationCards: ObservableObject {
         case notTakenBack
     }
 
+    /// A touch that did nothing: each its own, so the same problem met again is said again.
+    struct Failure: Identifiable {
+        let id = UUID()
+        let problem: Problem
+    }
+
     /// The cards whose touch is being carried out.
     @Published private(set) var busy: Set<String> = []
     /// Why the last touch of a card did nothing, by the card.
-    @Published private(set) var problems: [String: Problem] = [:]
+    @Published private(set) var failures: [String: Failure] = [:]
 
     private let conversations: AssistantConversations
     private let record: @MainActor () -> ObservationsRecord
@@ -49,7 +55,7 @@ final class AssistantObservationCards: ObservableObject {
     /// «Не надо»: nothing is written.
     func decline(_ words: String, on id: String) {
         guard !busy.contains(id), offered(id) != nil else { return }
-        problems[id] = nil
+        failures[id] = nil
         conversations.put(AssistantObservationOffer(id: id, text: words, state: .declined))
     }
 
@@ -80,9 +86,7 @@ final class AssistantObservationCards: ObservableObject {
         guard !busy.contains(id), var offer = conversations.observation(id) else { return }
         busy.insert(id)
         defer { busy.remove(id) }
-        // Gone while it is tried again, so the same problem is said again.
-        problems[id] = nil
-        problems[id] = await touch(&offer)
+        failures[id] = await touch(&offer).map(Failure.init)
         conversations.put(offer)
     }
 }

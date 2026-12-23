@@ -53,6 +53,9 @@ public class ObservationOfferTests
     [InlineData("Зафиксируй: бас стоит")]
     [InlineData("Добавь в мои заметки: бас стоит")]
     [InlineData("Не забудь: бас стоит")]
+    [InlineData("Не забывай: бас стоит")]
+    [InlineData("Не забыть: бас стоит")]
+    [InlineData("Пометь себе: бас стоит")]
     public void Any_words_that_ask_to_keep_it_are_a_request(string question) =>
         Assert.True(Offer(Asked(question), "Бас стоит.").GetProperty("ok").GetBoolean());
 
@@ -80,6 +83,9 @@ public class ObservationOfferTests
 
     [Theory]
     [InlineData("Почему здесь так напряжённо, если бас стоит?")]
+    [InlineData("Почему здесь аккорд с добавленной секстой, если бас стоит?")]
+    [InlineData("Why does a note repeat here while the bass stands?")]
+    [InlineData("How do I keep it quiet while the bass stands?")]
     [InlineData("Which note holds the tension while the bass stands?")]
     [InlineData("Does the melody get to the top note here while the bass stands?")]
     public void Nothing_is_offered_where_nobody_asked(string question) => Refused(Offer(Asked(question), "Бас стоит."), "ничего запомнить");

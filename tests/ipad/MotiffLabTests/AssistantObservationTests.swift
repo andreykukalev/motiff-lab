@@ -142,7 +142,11 @@ final class AssistantObservationTests: AssistantTestCase {
         try FileManager.default.createDirectory(at: fixture.folder, withIntermediateDirectories: true)
         try damaged.write(to: file)
         await cards.write("Бас стоит на ля.", on: offer.id)
-        XCTAssertEqual(cards.problems[offer.id], .notWritten)
+        XCTAssertEqual(cards.failures[offer.id]?.problem, .notWritten)
+        let first = cards.failures[offer.id]?.id
+        await cards.write("Бас стоит на ля.", on: offer.id)
+        XCTAssertNotNil(cards.failures[offer.id])
+        XCTAssertNotEqual(cards.failures[offer.id]?.id, first, "said again")
         XCTAssertEqual(now(offer.id, fixture), AssistantObservationOffer(id: offer.id, text: "Бас стоит на ля."))
         XCTAssertEqual(try Data(contentsOf: file), damaged)
         XCTAssertEqual(cards.busy, [])
@@ -157,14 +161,14 @@ final class AssistantObservationTests: AssistantTestCase {
         guard case .written(let id)? = now(offer.id, fixture)?.state else { return XCTFail("not written") }
         _ = await fixture.observations.edit(id, "Бас стоит, а мелодия нет.")
         await cards.takeBack(offer.id)
-        XCTAssertEqual(cards.problems[offer.id], .changedSince)
+        XCTAssertEqual(cards.failures[offer.id]?.problem, .changedSince)
         XCTAssertEqual(now(offer.id, fixture)?.state, .written(id: id))
         let there = await written(fixture)
         XCTAssertEqual(there, ["Бас стоит, а мелодия нет."])
 
         _ = await fixture.observations.delete(id)
         await cards.takeBack(offer.id)
-        XCTAssertNil(cards.problems[offer.id])
+        XCTAssertNil(cards.failures[offer.id])
         XCTAssertEqual(now(offer.id, fixture)?.state, .offered, "deleted there, there is nothing to take back")
     }
 
