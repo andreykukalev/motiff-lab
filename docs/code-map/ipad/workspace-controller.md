@@ -8,7 +8,7 @@
   the labelled places given to the page (`show`, `draw`, the page's `labelMarks`), drawn again after each layout
   (`ScoreRender`), none on a view only shown; where the page drew them (`spots`, the page's `labelSpots`) and a sign's
   tap (the page's `labelMark`) told to the piece's screen (`signTapped`), both taken by `took(_:)`, handed on by
-  `ScoreController.markTapped`.
+  `ScoreController.markEvent`.
 - `PhraseSignsModel.swift` (the musician's own phrases on the sheet, 0043): `PhraseSignsModel`, a type of its own that
   `ScoreController` holds as `phraseSigns` and serves through `PhraseSignsScore` (the page, the piece, the selection
   with the phrases, the words, `select`, `showSelection`); the phrases themselves stay `SelectionModel`'s. It owns
@@ -16,7 +16,7 @@
   (what the page's `phraseMarks` draws: each phrase's number, ticks, name, parts and the label VoiceOver reads; `end`,
   where the piece ends, the boundary tool's last stop; with `tool` the bars with their beats (`numberedBars`) and the boundary's words; none on
   a view only shown, `OpenPiece.shownOnly`), `draw`, `showSplit(at:)`; `tapped(_:)` (the page's `phraseMark`,
-  `partMark`, `phraseBoundary`, `phraseMoved`, handed on by `ScoreController.markTapped`), `pickPhrase`, `pickPart`
+  `partMark`, `phraseBoundary`, `phraseMoved`, handed on by `ScoreController.markEvent`), `pickPhrase`, `pickPart`
   and `pick(_:)` (a tap on a number or a letter: the phrase or the part as the place, a replace with «Вернуть»),
   `selectWholePhrase`; the edits through `SelectionModel` (`phrases.edit`): `editBoundary` (tells `boundaryEdited`
   what was before), `startPhrase`, `editPhrases` and `stepPhraseEdit` (Undo and Redo of an edit, both say whether
