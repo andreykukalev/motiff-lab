@@ -104,7 +104,7 @@ internal static class OwnReadingCodec
     {
         TickSpan span = ReadSpan(Expected(chord, Field), "chord");
         var root = new SpelledName(Integer(chord, "step"), Integer(chord, "alter"));
-        return KeyReference.Roots.Contains(root) ? new OwnChord(span, root, Name<ChordQuality>(chord, "quality"), JsonRead.Time(chord, "at")) : throw Damaged(Field);
+        return root is { Step: >= 0 and <= 6, Alter: >= -1 and <= 1 } ? new OwnChord(span, root, Name<ChordQuality>(chord, "quality"), JsonRead.Time(chord, "at")) : throw Damaged(Field);
     }
 
     private static OwnKey ReadKey(JsonElement key)

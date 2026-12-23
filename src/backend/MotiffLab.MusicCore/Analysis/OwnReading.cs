@@ -15,12 +15,23 @@ internal sealed record OwnChord(TickSpan Span, SpelledName Root, ChordQuality Qu
 
     public OwnChord On(TickSpan span) => this with { Span = span };
 
+    /// <summary>The chord once its notes move by <paramref name="semitones"/>, its letter as far as the notes' letters go; one that would take a double accidental is written on the plainer letter.</summary>
+    public OwnChord Moved(int semitones)
+    {
+        var root = SpelledName.On(Root.Step + Transposition.Letters(semitones, Transposition.Moved(0, semitones)), Root.PitchClass + semitones);
+        return this with { Root = Math.Abs(root.Alter) <= 1 ? root : KeyReference.Roots.First(plain => plain.PitchClass == root.PitchClass) };
+    }
+
     /// <summary>Whether the two say the same chord, whenever each was set.</summary>
     public bool Says(OwnChord other) => (Root, Quality) == (other.Root, other.Quality);
 }
 
 /// <summary>The key the musician says the piece is in from <paramref name="From"/> on, until the next key they named.</summary>
-internal sealed record OwnKey(Tick From, MusicalKey Key);
+internal sealed record OwnKey(Tick From, MusicalKey Key)
+{
+    /// <summary>The key once its notes move by <paramref name="semitones"/>, written as the page writes it (<see cref="Transposition.Moved(int, int)"/>).</summary>
+    public OwnKey Moved(int semitones) => this with { Key = new MusicalKey(Transposition.Moved(Key.Fifths, semitones), Key.Mode) };
+}
 
 /// <summary>A section of the form as the musician marked it, with the name they gave, if any; two may bear one name.</summary>
 internal sealed record OwnSection(TickSpan Span, string? Name) : IOwnPlace<OwnSection>
@@ -102,6 +113,13 @@ internal sealed record OwnReading
             Keys.Select(key => key.From == Tick.Zero ? key : key with { From = at(key.From) }),
             Sections.Select(section => section.On(span(section.Span))));
     }
+
+    /// <summary>The reading of the piece shown in another key, <paramref name="semitones"/> away; the piece keeps the one of its own key.</summary>
+    public OwnReading Moved(int semitones) => semitones == 0 ? this : this with
+    {
+        Chords = [.. Chords.Select(chord => chord.Moved(semitones))],
+        Keys = [.. Keys.Select(key => key.Moved(semitones))],
+    };
 
     public bool Equals(OwnReading? other) =>
         other is not null && Chords.SequenceEqual(other.Chords) && Keys.SequenceEqual(other.Keys) && Sections.SequenceEqual(other.Sections);

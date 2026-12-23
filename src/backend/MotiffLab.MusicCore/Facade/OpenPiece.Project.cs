@@ -74,6 +74,9 @@ internal sealed partial class OpenPiece
         return Answer.Write(answer);
     }
 
+    /// <summary>Puts <paramref name="project"/> in the place of the piece's, as a request with a class of its own changed it (<see cref="LabelsRequest"/>, <see cref="OwnReadingRequest"/>).</summary>
+    internal void Keep(Project project) => Project = project;
+
     /// <summary>The Check flags, a recording's uncertain lengths, a scan's pages as its page reports count them (version 0.4) and where they start (v1.5 i-7).</summary>
     private void CheckAnswer(Utf8JsonWriter json)
     {

@@ -47,7 +47,8 @@ internal static class OwnPlaces
         return kept;
     }
 
-    private static IEnumerable<T> Outside<T>(T place, TickSpan span)
+    /// <summary>What is left of <paramref name="place"/> once <paramref name="span"/> is another's: the whole of it, one part, two or none.</summary>
+    public static IEnumerable<T> Outside<T>(T place, TickSpan span)
         where T : class, IOwnPlace<T>
     {
         if (!place.Span.Overlaps(span))

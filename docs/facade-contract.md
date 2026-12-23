@@ -174,6 +174,9 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `observations.delete` | piece0 |  |
 | `observations.edit` | piece0 |  |
 | `observations.restore` | piece0 |  |
+| `ownReading` | piece | OpenFirst |
+| `ownReading.chord` | piece |  |
+| `ownReading.edit` | piece |  |
 | `parts.split` | piece0 |  |
 | `path` | piece | OpenFirst |
 | `path.step` | piece |  |
