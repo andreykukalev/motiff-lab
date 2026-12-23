@@ -7,6 +7,9 @@ import QuartzCore
 /// category plays with the silent switch on.
 @MainActor
 final class Player: ObservableObject {
+    /// The Reference plays its own short scores through one too.
+    typealias Renderer = EngineRenderer
+
     @Published private(set) var state = TransportState.stopped
     /// The tick being heard now, about 30 times a second while playing.
     @Published private(set) var tick = 0.0
@@ -24,6 +27,8 @@ final class Player: ObservableObject {
     /// The playback tempo and the piece's (#511 section 17): an object of its own, so that the pill's tempo control observes
     /// it alone and is not drawn again with every position report while playing; a change applies to the engine at once.
     let tempo = TempoSetting()
+    /// The count before the music while one goes (brief 4.4.16), an object of its own as the tempo is.
+    let counting = CountInBeats()
     /// The playback tempo, 25 % to 150 % of the piece's, as resume points keep it.
     var tempoPercent: Int {
         get { tempo.percent }
@@ -35,7 +40,11 @@ final class Player: ObservableObject {
 
     init() {
         ProbeCounts.shared.add("player")
-        tempo.changed = { [weak self] percent in self?.send(.rate(Double(percent) / 100)) }
+        tempo.changed = { [weak self] percent in
+            guard let self else { return }
+            self.send(.rate(Double(percent) / 100))
+            Metronome.shared.paceChanged(self)
+        }
     }
 
     deinit {
@@ -58,14 +67,18 @@ final class Player: ObservableObject {
     private(set) var sounding: Instrument?
     /// Which hands the piece's notes carry, and whether any was inferred, from music-core's playback score.
     @Published private(set) var handsHeld = HandsHeld()
-    /// The beat lines of the piece in ticks, from music-core's playback score: what a selection by beats snaps to (#349).
-    private(set) var beatLines: [Double] = []
+    /// The piece's tempos, beats and bars, from music-core's playback score; nil before it is read.
+    private var timeline: PlaybackTimeline?
+    /// The beat lines of the piece in ticks: what a selection by beats snaps to (#349).
+    var beatLines: [Double] { timeline?.beats.map(\.at) ?? [] }
     /// The piece played, for hearing one hand alone.
     private(set) var piece: Int32?
-    /// The piece's project id, by which the metronome keeps its tempo on the device, and the first bar's time signature
-    /// numerator.
+    /// The piece's project id, by which the metronome keeps its tempo on the device.
     private(set) var pieceKey: String?
-    private(set) var firstBarBeats: Int?
+    /// The beats the metronome counts in the first bar's meter: three in 3/8, two in 6/8.
+    var firstBarBeats: Int? {
+        timeline?.bars.first.map { Int($0.beatTicks * $0.beatsPerBar / $0.countTicks) }
+    }
 
     private let audio = AVAudioEngine()
     private var renderer: Renderer?
@@ -116,17 +129,12 @@ final class Player: ObservableObject {
             sounding = sound
             renderer.send(.timeline(score.timeline))
             renderer.send(.rate(Double(tempo.percent) / 100))
-            tempo.reading = score.tempo
-            barNumbers = score.barNumbers
-            beatLines = score.timeline.beats.map(\.at)
-            barBeats = score.barBeats
-            handsHeld = score.hands
+            read(score)
             self.piece = piece
             renderer.send(.source(id: "piece", notes: score.notes))
             renderer.send(.activeSources(["piece"]))
             ready = true
             pieceKey = key
-            firstBarBeats = score.timeline.bars.first.map { Int($0.beatsPerBar) }
             Metronome.shared.attach(self)
             startPolling()
             // Another instrument, or other notes, were chosen while the sound loaded: they sound from now on.
@@ -229,9 +237,10 @@ final class Player: ObservableObject {
 
     /// One event of the playback model: the engine gets its steps, and the selection and Цикл become what the model says;
     /// the position and the transport come back from the engine. A drag gives the state as it holds it (`from`). Returns the
-    /// state the model expects once the engine has the steps.
+    /// state the model expects once the engine has the steps. With «Отсчёт» on, a start by Play counts a bar first, any
+    /// other only when `counted` says so.
     @discardableResult
-    func apply(_ event: PlaybackModel.Event, from given: PlaybackModel.State? = nil) -> PlaybackModel.State {
+    func apply(_ event: PlaybackModel.Event, from given: PlaybackModel.State? = nil, counted: Bool? = nil) -> PlaybackModel.State {
         let decided = PlaybackModel.next(given ?? model, event)
         selection = decided.state.selection
         cycle = decided.state.loop
@@ -242,7 +251,7 @@ final class Player: ObservableObject {
             alone = AloneSound(before: nil)
             applyLoop(PlaybackModel.engineLoop(decided.state))
         }
-        perform(decided.steps)
+        perform(decided.steps, counted: (counted ?? (event == .press)) && counts)
         return decided.state
     }
 
@@ -263,14 +272,24 @@ final class Player: ObservableObject {
         }
     }
 
-    /// The model's steps to the engine; its loop goes through applyLoop, so `loop` says what the engine loops.
-    func perform(_ steps: [TransportStep]) {
+    /// Whether a start is counted: «Отсчёт» on, in a piece whose bars and tempo are known.
+    private var counts: Bool { CountInSwitch.shared.on && tempo.reading?.known == true }
+
+    /// The count a take from `tick` begins with, as the notes would there or at the metronome's `beatsPerMinute`; nil where
+    /// a start is not counted.
+    func count(to tick: Double, beatsPerMinute: Int?) -> CountInReport? {
+        counts ? timeline?.count(to: tick, rate: Double(tempo.percent) / 100, beatsPerMinute: beatsPerMinute) : nil
+    }
+
+    /// The model's steps to the engine; its loop goes through applyLoop, so `loop` says what the engine loops. With
+    /// `counted` a start counts a bar first.
+    func perform(_ steps: [TransportStep], counted: Bool = false) {
         for step in steps {
             switch step {
             case .pause:
                 send(.pause)
             case .play:
-                send(.play)
+                send(.start(counted: counted))
             case .seek(let at):
                 send(.seek(at))
             case .loop(let range):
@@ -373,14 +392,19 @@ final class Player: ObservableObject {
     func reload(piece: Int32) async {
         let answer = await PieceCore(piece: piece).playback(notesRequest)
         guard let score = answer.value.map(PlaybackScore.init) else { return }
-        tempo.reading = score.tempo
-        barNumbers = score.barNumbers
-        beatLines = score.timeline.beats.map(\.at)
-        barBeats = score.barBeats
-        handsHeld = score.hands
+        read(score)
         send(.timeline(score.timeline))
         send(.source(id: Self.pieceSource, notes: score.notes))
         Metronome.shared.pieceChanged(self)
+    }
+
+    /// Keeps what the views and the metronome read of the piece from music-core's `score`.
+    private func read(_ score: PlaybackScore) {
+        tempo.reading = score.tempo
+        barNumbers = score.barNumbers
+        timeline = score.timeline
+        barBeats = score.barBeats
+        handsHeld = score.hands
     }
 
     /// The piece's notes for the hands, or the guitar version's for the voices, in place of those that sounded (#328).
@@ -438,7 +462,7 @@ final class Player: ObservableObject {
     /// stopped it and never said it may start (an interruption need not end: another app's music the player left
     /// playing); while it cannot (a call goes on), Play is dropped, so the music never starts by itself when the call ends.
     private func send(_ message: EngineMessage) {
-        if case .play = message, let keeper {
+        if case .start = message, let keeper {
             keeper.restart()
             guard keeper.running else { return }
         }
@@ -465,7 +489,9 @@ final class Player: ObservableObject {
         guard let last, case .position(let position) = last.report else { return }
         tempo.stepRamp(wraps: position.laps, looping: loop)
         if state != position.state { show(position.state) }
-        let now = Self.heard(position, after: CACurrentMediaTime() - last.at - audio.outputNode.presentationLatency)
+        let since = CACurrentMediaTime() - last.at - audio.outputNode.presentationLatency
+        counting.show(position.countIn, after: since)
+        let now = Self.heard(position, after: since)
         if abs(now - tick) >= 1 {
             tick = now
         }
@@ -490,6 +516,7 @@ final class Player: ObservableObject {
         // The reports still waiting were rendered before it: none may show the music playing again.
         _ = renderer?.takeReports()
         last = nil
+        counting.show(nil)
         // A metronome clicking with the piece stops with it, before the pause lets it click on its own.
         Metronome.shared.stopWithSystemPause(of: self)
         if state != .stopped { show(.stopped) }
@@ -510,76 +537,6 @@ final class Player: ObservableObject {
             now = position.loopStart + (now - position.loopStart).truncatingRemainder(dividingBy: length)
         }
         return now
-    }
-
-    /// The engine on the audio thread: messages from the main thread wait in an inbox until the next block, and the
-    /// engine's reports wait in an outbox, each stamped with the time its frame was rendered.
-    final class Renderer: @unchecked Sendable {
-        struct Stamped: Sendable {
-            var report: EngineReport
-            var at: CFTimeInterval
-        }
-
-        let sampleRate: Double
-        private let engine: PlaybackEngine
-        private let lock = NSLock()
-        private var inbox: [EngineMessage] = []
-        private var outbox: [Stamped] = []
-        private var frame = 0
-
-        init(sampleRate: Double) {
-            self.sampleRate = sampleRate
-            engine = PlaybackEngine(sampleRate: sampleRate)
-        }
-
-        func send(_ message: EngineMessage) {
-            lock.lock()
-            inbox.append(message)
-            lock.unlock()
-        }
-
-        func takeReports() -> [Stamped] {
-            lock.lock()
-            defer { lock.unlock() }
-            let taken = outbox
-            outbox.removeAll(keepingCapacity: true)
-            return taken
-        }
-
-        /// On the audio thread: the messages since the last block, then the block itself.
-        func render(_ buffers: UnsafeMutableAudioBufferListPointer, frames: Int) {
-            lock.lock()
-            let messages = inbox
-            inbox.removeAll(keepingCapacity: true)
-            lock.unlock()
-
-            for message in messages {
-                engine.handle(message)
-            }
-            guard let left = buffers.first?.mData?.assumingMemoryBound(to: Float.self) else { return }
-            let right = buffers.count > 1 ? buffers[1].mData?.assumingMemoryBound(to: Float.self) : nil
-            let blockFrame = frame
-            engine.render(left, right, frames: frames, blockFrame: blockFrame)
-            frame += frames
-
-            let reports = engine.takeReports()
-            guard !reports.isEmpty else { return }
-            let now = CACurrentMediaTime()
-            let stamped = reports.map { report -> Stamped in
-                var at = now
-                if case .position(let position) = report, position.frame >= 0 {
-                    // The block is heard from now on; a report inside it is that many frames later.
-                    at += Double(position.frame - blockFrame) / sampleRate
-                }
-                return Stamped(report: report, at: at)
-            }
-            lock.lock()
-            outbox.append(contentsOf: stamped)
-            if outbox.count > 64 {
-                outbox.removeFirst(outbox.count - 64)
-            }
-            lock.unlock()
-        }
     }
 }
 

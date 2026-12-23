@@ -1,73 +1,58 @@
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
 
-/// <summary>A close of a phrase, a dot on the harmony lane: full on the tonic, half on the dominant, inferred.</summary>
+/// <summary>A place where the piece stops (<see cref="PieceStops"/>), a dot on the harmony lane: full at home, half on tension, inferred.</summary>
+/// <param name="At">Where the note the melody stops on starts, to the tick.</param>
 public sealed record DnaCadence(int Bar, Tick At, CloseKind Kind)
 {
     /// <summary>
-    /// What the close is, in words, said when it is tapped (testing item 30): "Bar 16 · G. A half close: the phrase's melody
-    /// stops on B, not on the tonic, and the music waits to go on. Then section A″."
+    /// What the stop is, in words, said when it is tapped (testing item 30): "Bar 4 · Am. A half close: the melody stops on
+    /// E4, not on the tonic, and the music waits to go on."
     /// </summary>
     public string Explanation { get; init; } = "";
 
-    /// <summary>
-    /// The close by its place in the form and its kind (v1.15), the bar said after it: "End of the first phrase of A: full
-    /// close"; «Конец первой фразы A: полный каданс»; the kind alone without a form.
-    /// </summary>
+    /// <summary>The stop's kind, after the name the musician gave the phrase or part it is in: "Theme: full close"; «Полный каданс».</summary>
     public string Title { get; init; } = "";
+
+    /// <summary>The notes it is read from, for the doubt of the ones still to check (<see cref="NoteDoubt"/>); not in the answer.</summary>
+    internal IReadOnlyList<string> NoteIds { get; init; } = [];
 }
 
-/// <summary>Piece DNA's closes (the dots of the harmony lane), each with what it is in words and where it stands in the form.</summary>
+/// <summary>Piece DNA's stops (the dots of the harmony lane), each with what it is in words.</summary>
 public sealed partial record PieceDna
 {
-    /// <summary>The phrases' full and half closes, at the last notes that close them, each with what it is in words.</summary>
-    private static List<DnaCadence> CadenceLane(IReadOnlyList<PhraseClose> closes, MeterMap meter, IReadOnlyList<DnaChord> harmony, IReadOnlyList<DnaSection> form, Words w)
-    {
-        TickSpan[] phrases = [.. closes.Select(static close => close.Phrase.Span)];
-        return [.. closes
-            .Where(close => close.Kind != CloseKind.None)
-            .Select(close => (Close: close, At: close.Place?.Span.Onset ?? new Tick(Math.Max(close.Phrase.Span.Onset.Value, close.Phrase.Span.End.Value - 1))))
-            .Select(close =>
+    /// <summary>The piece's stops, the same whatever phrases the musician set; those only name where a stop is.</summary>
+    private static DnaCadence[] CadenceLane(IReadOnlyList<PieceStop> stops, MeterMap meter, IReadOnlyList<DnaChord> harmony, OwnPhrases? own, Words w) =>
+        [.. stops.Select(stop =>
+        {
+            Tick at = stop.Arrival.Span.Onset;
+            int bar = meter.BarAt(at).Number;
+            string kind = stop.Kind == CloseKind.Full ? w.T("full close", "полный каданс") : w.T("half close", "половинный каданс");
+            return new DnaCadence(bar, at, stop.Kind)
             {
-                int bar = meter.BarAt(close.At).Number;
-                return new DnaCadence(bar, close.At, close.Close.Kind)
-                {
-                    Explanation = Explain(close.Close, bar, harmony, form, w),
-                    Title = TitleOf(close.Close, phrases, form, w),
-                };
-            })
-            .OrderBy(cadence => cadence.At)];
-    }
-
-    /// <summary>"End of the first phrase of A: full close"; «Конец раздела C, перед возвращением A: половинный каданс» (<see cref="FormPlaces.PhraseEnd"/>).</summary>
-    private static string TitleOf(PhraseClose close, TickSpan[] phrases, IReadOnlyList<DnaSection> form, Words w)
-    {
-        string kind = close.Kind == CloseKind.Full ? w.T("full close", "полный каданс") : w.T("half close", "половинный каданс");
-        string place = FormPlaces.PhraseEnd(form, phrases, close.Phrase.Span, w);
-        return place.Length == 0 ? Words.Capitalize(kind) : $"{place}: {kind}";
-    }
+                Explanation = Explain(stop, bar, harmony, w),
+                Title = own?.NameOf(new TickSpan(at, 1)) is { } name ? $"{name}: {kind}" : Words.Capitalize(kind),
+                NoteIds = stop.NoteIds,
+            };
+        })];
 
     /// <summary>
-    /// "Bar 16 · G. A half close: the phrase's melody stops on B, not on the tonic, and the music waits to go on. Then
-    /// section A″." Only what the close and the lanes state: the close is read from the melody, the chord from the lane.
+    /// "Bar 4 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on." Only what the stop
+    /// and the lane state: the note is the melody's, the chord the lane's, and no name where the lane is unsure of it.
     /// </summary>
-    private static string Explain(PhraseClose close, int bar, IReadOnlyList<DnaChord> harmony, IReadOnlyList<DnaSection> form, Words w)
+    private static string Explain(PieceStop stop, int bar, IReadOnlyList<DnaChord> harmony, Words w)
     {
-        string? chord = harmony.FirstOrDefault(chord => chord.Bar == bar)?.Symbol;
-        string place = w.T($"Bar {bar}", $"Такт {bar}") + (chord is null ? "." : $" · {chord}.");
-        string top = close.TopName is { } name ? w.T($" on {name}", $" на {name}") : "";
-        string tonic = close.TopName is { } note ? $" ({note})" : "";
-        string what = close.Kind == CloseKind.Full
+        string chord = harmony.FirstOrDefault(chord => chord.Bar == bar) is { Clear: true } named ? $" · {named.Symbol}" : "";
+        string top = stop.Key.Spell(stop.Arrival.Pitch.MidiNumber);
+        string what = stop.Kind == CloseKind.Full
             ? w.T(
-                $"A full close: the phrase's melody comes to the tonic{tonic}, and the music comes to rest.",
-                $"Полный каданс: мелодия фразы приходит к тонике{tonic}, музыка приходит к устою.")
+                $"A full close: the melody comes to the tonic ({top}), and the music comes to rest.",
+                $"Полный каданс: мелодия приходит к тонике ({top}), музыка приходит к устою.")
             : w.T(
-                $"A half close: the phrase's melody stops{top}, not on the tonic, and the music waits to go on.",
-                $"Половинный каданс: мелодия фразы останавливается{top}, не на тонике, музыка ждёт продолжения.");
-        string then = form.FirstOrDefault(section => section.FirstBar == bar + 1) is { } next
-            ? " " + w.T($"Then section {next.Label}.", $"Дальше раздел {next.Label}.")
-            : "";
-        return $"{place} {what}{then}";
+                $"A half close: the melody stops on {top}, not on the tonic, and the music waits to go on.",
+                $"Половинный каданс: мелодия останавливается на {top}, не на тонике, музыка ждёт продолжения.");
+        return w.T($"Bar {bar}", $"Такт {bar}") + $"{chord}. {what}";
     }
 }

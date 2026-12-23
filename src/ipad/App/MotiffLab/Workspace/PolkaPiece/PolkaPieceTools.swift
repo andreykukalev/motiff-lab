@@ -22,6 +22,8 @@ final class PolkaPieceTools {
     private let piece: OpenPiece
     private let score: ScoreController
     private let player: Player
+    /// The count before the notes and before a take, for the beats at the top (PolkaCountCover).
+    var counting: PolkaCounting { PolkaCounting(notes: player.counting, take: takes.run.beats) }
     /// «Повтор» held on while «Крупно» is open, and the musician's own to put back (PolkaLargeRepeat).
     private var largeRepeat = PolkaLargeRepeat()
     private var following: Set<AnyCancellable> = []
@@ -55,6 +57,7 @@ final class PolkaPieceTools {
         takes.wire(piece: piece, score: score)
         takes.stopNotes = stopNotes
         takes.playPlace = playPlace
+        takes.count = { [player] tick, beatsPerMinute in player.count(to: tick, beatsPerMinute: beatsPerMinute) }
         player.$state.removeDuplicates().filter { $0 == .playing }
             .sink { [weak self] _ in self?.takes.notesPlay() }.store(in: &following)
         // The lanes show the place's notes and the roll hides none yet: hidden notes end as the lanes come, and the top

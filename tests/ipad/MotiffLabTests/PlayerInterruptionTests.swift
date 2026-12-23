@@ -116,6 +116,39 @@ final class PlayerInterruptionTests: XCTestCase {
         XCTAssertEqual(kept, loop, "the loop kept")
     }
 
+    /// «Отсчёт» (brief 4.4.16): Play counts first, the playhead on its note; the app gone to the background lets the count go,
+    /// and the music does not come in after it. A start that is no press of Play is not counted.
+    func testTheBackgroundLetsTheCountGoAndNothingPlaysAfter() async throws {
+        let (player, piece) = try await playing(0.0..<7680.0)
+        let kept = CountInSwitch.shared.on
+        defer {
+            CountInSwitch.shared.on = kept
+            player.shutdown()
+            _ = MusicCore.close(piece: piece)
+        }
+        player.toggle()
+        await until { player.state == .stopped }
+        CountInSwitch.shared.on = true
+        player.apply(.press, counted: false)
+        await until { player.state == .playing && player.tick > 960 }
+        XCTAssertNil(player.counting.shown, "no count was asked for")
+        player.toggle()
+        await until { player.state == .stopped }
+
+        player.apply(.press)
+        await until { player.counting.shown?.sounding != nil }
+        let from = player.tick
+        XCTAssertEqual(player.state, .playing, "Play shows Stop while it counts")
+        XCTAssertNotNil(player.counting.shown)
+        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        await Task.yield()
+        XCTAssertNil(player.counting.shown, "the title is back at once")
+        XCTAssertEqual(player.state, .stopped)
+        try await Task.sleep(for: .milliseconds(1500))
+        XCTAssertEqual(player.state, .stopped, "and nothing comes in where the count would have ended")
+        XCTAssertEqual(player.tick, from, accuracy: 1)
+    }
+
     /// v1.4 a-1: a metronome clicking with the piece stops with a pause the system makes (here the headphones gone) rather
     /// than click on by itself from the speaker; a pause the player makes leaves it on, as before. Since v1.5 the
     /// metronome's own keeper stops it too, so this holds whichever keeper hears the system first; the order

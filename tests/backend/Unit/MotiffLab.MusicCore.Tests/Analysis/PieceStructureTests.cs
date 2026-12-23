@@ -126,7 +126,6 @@ public class PieceStructureTests
 
         // The web Contents lists structure.Sections; the map shows the same list, not one of its own.
         Assert.Same(structure.Sections, dna.Form);
-        Assert.Same(structure.Motifs, structure.Motifs);
         Assert.Same(structure, structure.With(Phrased.Own([.. Phrased.FurElise.Ends.Select(end => end.Value)])));
         Assert.NotSame(structure, structure.With(Phrased.Own(2880)));
     }
@@ -142,7 +141,6 @@ public class PieceStructureTests
 
         Assert.NotEmpty(dna.Ideas);
         Assert.All(dna.Ideas, idea => Assert.StartsWith("Идея", idea.Title, StringComparison.Ordinal));
-        Assert.Equal(english.Motifs.Select(idea => idea.Span), dna.Ideas.Select(idea => idea.Span));
     }
 
     [Fact]
@@ -152,9 +150,9 @@ public class PieceStructureTests
         PieceStructure structure = Structure(FurElise());
 
         Assert.Equal(21, structure.Phrases.Count);
-        Assert.All(structure.Phrases, phrase =>
+        Assert.All(structure.Phrases.Where(phrase => structure.Closes.Of(phrase.Number).Kind != CloseKind.None), phrase =>
         {
-            MotifFact fact = structure.Closes.Fact(phrase);
+            MotifFact fact = structure.Closes.Fact(phrase)!;
             Assert.Equal($"phrase.close.{phrase.Number}", fact.Id);
             Assert.NotEmpty(fact.Text);
             Assert.NotEqual(FactCertainty.Detected, fact.Certainty);
@@ -162,12 +160,13 @@ public class PieceStructureTests
         Assert.Equal(
             "Half Full None Half None Half None None Half Half None Half Half Half Full None Half Half None Half Full",
             string.Join(' ', structure.Closes.Closes.Select(close => close.Kind)));
-        Assert.Equal("Phrase 14 ends on G♯2, outside the scale, over the dominant in the bass: a half close.", structure.Closes.Fact(structure.Phrases[13]).Text);
+        Assert.Equal("Phrase 14 ends on G♯2, outside the scale, over the dominant in the bass: a half close.", structure.Closes.Fact(structure.Phrases[13])!.Text);
+        Assert.Null(structure.Closes.Fact(structure.Phrases[2]));
     }
 
     /// <summary>Rule 4 of the brief's 7.1 (decision record 0043): with no phrases of the musician's nothing is read in their place, and phrases past the piece's end are not its phrases.</summary>
     [Fact]
-    public void Without_the_musicians_phrases_the_structure_has_no_phrases_closes_sections_or_motifs()
+    public void Without_the_musicians_phrases_the_structure_has_no_phrases_closes_or_sections()
     {
         ImportedPiece piece = FurElise();
         PieceStructure none = PieceStructure.Of(piece.Notes, piece.Meter, OwnPhrases.None, piece.End);
@@ -176,8 +175,6 @@ public class PieceStructureTests
         Assert.Empty(none.Phrases);
         Assert.Empty(none.Closes.Closes);
         Assert.Empty(none.Sections);
-        Assert.Empty(none.Motifs);
-        Assert.Empty(PieceDna.Build(piece.Notes, piece.Meter, piece.Keys, piece.End, selection: null, structure: null, default, none).Cadences);
         Assert.Equal([1], past.Phrases.Select(phrase => phrase.Number));
     }
 
@@ -190,7 +187,6 @@ public class PieceStructureTests
 
         Assert.Equal(first.Phrases, second.Phrases);
         Assert.Equal(first.Sections, second.Sections, SectionComparer.Instance);
-        Assert.Equal(first.Motifs.Select(idea => idea.Span), second.Motifs.Select(idea => idea.Span));
     }
 
     private static ImportedPiece FurElise()

@@ -127,11 +127,11 @@ struct DnaMap: Sendable {
             var bars: String
             /// «правая бежит тридцать вторыми вверх и обратно, около 10 нот в секунду».
             var what: String
-            /// «середина B: правая, быстрые ноты · такты 31–37».
+            /// «такты 31–37 · правая, быстрые ноты».
             var short: String
             /// «Ноты в такте 5 ещё не проверены.» where it holds recognised notes still to check; nil otherwise.
             var doubt: String?
-            /// Where it sits in the form, «Середина раздела B» (also the doors lane's «Знакомство» line); empty without a form,
+            /// The name the musician gave the phrase it is in (also the doors lane's «Знакомство» line); empty without one,
             /// where `bars` names it.
             var place = ""
 

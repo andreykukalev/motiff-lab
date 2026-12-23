@@ -251,6 +251,10 @@ public class TempoSourceTests
         JsonElement tempo = Call(compound, "playback").GetProperty("tempo");
         Assert.Equal(("dottedQuarter", 90, 60, 60), (tempo.GetProperty("beat").GetString(), tempo.GetProperty("perMinute").GetInt32(), tempo.GetProperty("beatsPerMinute").GetInt32(), tempo.GetProperty("piece").GetProperty("beatsPerMinute").GetInt32()));
         Assert.Equal("quarter", Call(common, "playback").GetProperty("tempo").GetProperty("beat").GetString());
+        // The beat the count-in and the metronome count (brief 4.4.16), at the start and of each bar.
+        Assert.Equal(720, tempo.GetProperty("countTicks").GetInt32());
+        JsonElement bar = Call(compound, "playback").GetProperty("bars")[0];
+        Assert.Equal((0, 720), (bar.GetProperty("origin").GetInt32(), bar.GetProperty("countTicks").GetInt32()));
         Assert.Equal("dottedQuarter", Call(compound, "tempo.set", """{"perMinute": 92}""").GetProperty("tempo").GetProperty("beat").GetString());
     }
 }

@@ -1,20 +1,18 @@
 import SwiftUI
 
-/// What the notes add under the slider of the speed's popover (PolkaSpeedControl; brief 4.4.4–4.4.6; canvas B-65's
-/// rows under R-05's popover): «Ввести свой», which asks for the tempo to play at (`enterOwn`, PolkaOwnTempo), while
-/// the piece's tempo is known; the repeat that speeds up with each lap (TempoRamp: its switch, its four numbers, the
-/// lap it is on); and the piece's tempo with where it comes from, on one line in the note the meter counts
-/// (`pieceLine`). Only the player's tempo (TempoSetting) changes here; the piece's stays. The popover took the place of the side panel «Скорость» (lead's proposal of 17.12,
-/// question 2 to Andrei).
+/// What the notes add under the slider of the speed's popover (PolkaSpeedControl; brief 4.4.5, 4.4.6; canvas B-65): the
+/// repeat that speeds up with each lap (TempoRamp: its switch, the lap it is on, its four numbers), and the piece's tempo
+/// in the note the meter counts with where it comes from (`pieceLine`) and «Изменить», which asks for another
+/// (`changePiece`, PolkaPieceTempo). The ramp changes the player's tempo alone (TempoSetting).
 struct PolkaPieceSpeed: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var tempo: TempoSetting
     @ObservedObject var selection: SelectionModel
-    let enterOwn: () -> Void
+    let changePiece: () -> Void
 
-    init(session: PolkaPieceSession, enterOwn: @escaping () -> Void) {
+    init(session: PolkaPieceSession, changePiece: @escaping () -> Void) {
         self.session = session
-        self.enterOwn = enterOwn
+        self.changePiece = changePiece
         tempo = session.player.tempo
         selection = session.score.selectionModel
     }
@@ -23,50 +21,59 @@ struct PolkaPieceSpeed: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            if tempo.reading?.known == true {
-                Button(text["polkaPiece.speed.own"], action: enterOwn).buttonStyle(.polka(.normal, place: .panel))
-                    .accessibilityLabel(text["polkaPiece.speed.ownSpoken"])
-                // The rule parts «Ввести свой» from the ramp; without it the ramp follows the slider, no rule between.
-                PolkaRule()
-            }
+            PolkaRule()
             ramp
-            if let reading = tempo.reading, let line = Self.pieceLine(reading, text: text) {
+            if let reading = tempo.reading, reading.known {
                 PolkaRule()
-                pieceTempo(line)
+                HStack(spacing: PolkaSpace.md) {
+                    pieceTempo(reading)
+                    Spacer(minLength: 0)
+                    Button(text["polkaPiece.speed.change"], action: changePiece).buttonStyle(.polka(.normal, place: .panel))
+                        .fixedSize()
+                        .accessibilityLabel(text["polkaPiece.pieceTempo"])
+                        .accessibilityInputLabels([text["polkaPiece.speed.change"], text["polkaPiece.pieceTempo"]])
+                }
             }
         }
     }
 
-    /// «Ускорять по кругу»: on over the place, its numbers, and while it runs the lap and the tempo it is at.
+    /// «Ускорять по кругу»: on over the place, with the lap and when the next step comes while it runs, and its numbers,
+    /// in one row where they fit.
     @ViewBuilder private var ramp: some View {
-        PolkaToggle(title: text["polkaPiece.ramp"], detail: text["polkaPiece.ramp.detail"],
+        PolkaToggle(title: text["polkaPiece.ramp"], detail: Self.rampLine(tempo.ramp, text: text),
                     isOn: Binding(get: { tempo.ramp != nil }, set: { session.setRamp($0) }),
                     unavailable: PolkaNoPlaceLine.waits(selection.selection, text))
-        Grid(horizontalSpacing: PolkaSpace.sm, verticalSpacing: PolkaSpace.sm) {
-            GridRow {
-                number("polkaPiece.ramp.from", TempoRamp.fromChoices, \.from) { $0.starting(at: $1) }
-                number("polkaPiece.ramp.to", tempo.rampNumbers.toOffered, \.to) { numbers, to in
-                    var next = numbers
-                    next.to = to
-                    return next
-                }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: PolkaSpace.sm) {
+                bounds
+                pacing
             }
-            GridRow {
-                number("polkaPiece.ramp.step", TempoRamp.stepChoices, \.step, words: { text.format("polkaPiece.ramp.stepValue", String($0)) }) { numbers, step in
-                    var next = numbers
-                    next.step = step
-                    return next
-                }
-                number("polkaPiece.ramp.every", TempoRamp.everyChoices, \.every, words: { text.count("polkaPiece.laps", $0) }) { numbers, every in
-                    var next = numbers
-                    next.every = every
-                    return next
-                }
+            Grid(horizontalSpacing: PolkaSpace.sm, verticalSpacing: PolkaSpace.sm) {
+                GridRow { bounds }
+                GridRow { pacing }
             }
         }
-        if let run = tempo.ramp {
-            PolkaTitleAndDetail(title: text.format("polkaPiece.ramp.now", String(run.laps + 1), String(tempo.percent), String(run.ramp.target)),
-                                detail: text["polkaPiece.ramp.howToStop"])
+    }
+
+    @ViewBuilder private var bounds: some View {
+        number("polkaPiece.ramp.from", TempoRamp.fromChoices, \.from) { $0.starting(at: $1) }
+        number("polkaPiece.ramp.to", tempo.rampNumbers.toOffered, \.to) { numbers, to in
+            var next = numbers
+            next.to = to
+            return next
+        }
+    }
+
+    @ViewBuilder private var pacing: some View {
+        number("polkaPiece.ramp.step", TempoRamp.stepChoices, \.step, words: { text.format("polkaPiece.ramp.stepValue", String($0)) }) { numbers, step in
+            var next = numbers
+            next.step = step
+            return next
+        }
+        number("polkaPiece.ramp.every", TempoRamp.everyChoices, \.every, words: { text.count("polkaPiece.laps", $0) }) { numbers, every in
+            var next = numbers
+            next.every = every
+            return next
         }
     }
 
@@ -76,20 +83,41 @@ struct PolkaPieceSpeed: View {
         let say = words ?? text.percent
         return PolkaDropdown(caption: text[caption], options: choices.map { PolkaOption(value: $0, title: say($0)) },
                              selection: Binding(get: { tempo.rampNumbers[keyPath: value] },
-                                                set: { tempo.rampNumbers = change(tempo.rampNumbers, $0) }))
+                                                set: { tempo.rampNumbers = change(tempo.rampNumbers, $0) }),
+                             tight: true)
     }
 
-    /// The piece's tempo `line` with its note's sign in the music face, one line.
-    private func pieceTempo(_ line: String) -> some View {
-        Text(PolkaTempoMark.line(line, PolkaType.label)).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
+    /// Under the ramp's name: «сейчас круг 3, быстрее после 4-го» while it runs, «сейчас круг 13, скорость больше не
+    /// растёт» once it holds its target, and that it turns the repeat on while it is off.
+    static func rampLine(_ run: TempoRamp.Run?, text: UIText) -> String {
+        guard let run else { return text["polkaPiece.ramp.detail"] }
+        let lap = String(run.laps + 1)
+        guard let next = run.nextStep else { return text.format("polkaPiece.ramp.holds", lap) }
+        return text.format("polkaPiece.ramp.now", lap, String(next))
     }
 
-    /// The tempo 100 % plays at, on one line with the note it is counted in and where it comes from: «Темп пьесы: ♩ = 72
-    /// · из нот», «· ваш» for one the player set, «♩ ≈ 72 · по записи» for one a recording gave (Andrei, 18.12, answer
-    /// 2); nil while it is not known and for the default a piece without a tempo plays at.
-    static func pieceLine(_ reading: TempoReading, text: UIText) -> String? {
-        guard reading.known, reading.source != "default" else { return nil }
-        return text.format("polkaPiece.speed.piece", reading.countedText, text[sourceKey(reading.source)])
+    /// The piece's tempo: its line, and after it, muted, the notes' own mark or where the tempo comes from.
+    private func pieceTempo(_ reading: TempoReading) -> some View {
+        let line = Self.pieceLine(reading, text: text)
+        return (Text(PolkaTempoMark.line(line.tempo, PolkaType.label)).foregroundStyle(PolkaColor.ink)
+            + Text(PolkaTempoMark.line(" · " + line.from, PolkaType.label)).foregroundStyle(PolkaColor.textMuted))
+            .polkaText(PolkaType.label)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(Self.spokenPieceLine(reading, text: text))
+    }
+
+    /// The tempo 100 % plays at in the note the meter counts, and what it rests on: «Темп пьесы: ♪ = 144» with «в нотах
+    /// ♩ = 72» where the notes' mark is in longer notes, else «из нот», «ваш» for one the player set, «по записи» for one a
+    /// recording gave (Andrei, 18.12, answer 2), «в нотах не указан» for the default of a piece without a tempo.
+    static func pieceLine(_ reading: TempoReading, text: UIText) -> (tempo: String, from: String) {
+        (text.format("polkaPiece.speed.piece", reading.countedText),
+         reading.printedText.map { text.format("polkaPiece.speed.printed", $0) } ?? text[sourceKey(reading.source)])
+    }
+
+    /// The same for VoiceOver, which reads no note signs.
+    static func spokenPieceLine(_ reading: TempoReading, text: UIText) -> String {
+        [text.format("polkaPiece.speed.piece", text.perMinute(reading.heard(), reading.counted)), text[sourceKey(reading.source)]]
+            .joined(separator: ", ")
     }
 
     /// Where the tempo comes from, in words.
@@ -97,6 +125,7 @@ struct PolkaPieceSpeed: View {
         switch source {
         case "player": "polkaPiece.speed.fromPlayer"
         case "inferred": "polkaPiece.speed.inferred"
+        case "default": "polkaPiece.speed.byDefault"
         default: "polkaPiece.speed.fromNotes"
         }
     }

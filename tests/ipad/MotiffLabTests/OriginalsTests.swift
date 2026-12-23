@@ -205,7 +205,7 @@ final class OriginalsTests: XCTestCase {
         func playback(beatTicks: Int, beats: Int, tempo: String) throws -> PlaybackAnswer {
             let json = """
             {"end": 1920, "notes": [], "tempos": [], "beats": [],
-             "bars": [{"number": 1, "onset": 0, "beatTicks": \(beatTicks), "beatsPerBar": \(beats)}], \(tempo)}
+             "bars": [{"number": 1, "onset": 0, "beatTicks": \(beatTicks), "beatsPerBar": \(beats), "origin": 0, "countTicks": 480}], \(tempo)}
             """
             return try JSONDecoder().decode(PlaybackAnswer.self, from: Data(json.utf8))
         }

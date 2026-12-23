@@ -85,19 +85,19 @@
     {
       "why": "3/8 with an eighth: the pickup is beat 3",
       "meter": [3, 8], "pickupTicks": 240, "fromPickupToBar4": "0.3–4",
-      "bars": [{ "number": 0, "onset": 0, "beatTicks": 240, "beatsPerBar": 3, "firstBeat": 3 }, { "number": 1, "onset": 240, "beatTicks": 240, "beatsPerBar": 3, "firstBeat": 1 }],
+      "bars": [{ "number": 0, "onset": 0, "beatTicks": 240, "beatsPerBar": 3, "firstBeat": 3, "origin": -480, "countTicks": 240 }, { "number": 1, "onset": 240, "beatTicks": 240, "beatsPerBar": 3, "firstBeat": 1, "origin": 240, "countTicks": 240 }],
       "beats": [{ "at": 0, "downbeat": false, "bar": 0, "beat": 3 }, { "at": 240, "downbeat": true, "bar": 1, "beat": 1 }]
     },
     {
       "why": "4/4 with an eighth: no beat starts in the pickup, which is the second half of beat 4",
       "meter": [4, 4], "pickupTicks": 240, "fromPickupToBar4": "0.4½–4",
-      "bars": [{ "number": 0, "onset": 0, "beatTicks": 480, "beatsPerBar": 4, "firstBeat": 4 }, { "number": 1, "onset": 240, "beatTicks": 480, "beatsPerBar": 4, "firstBeat": 1 }],
+      "bars": [{ "number": 0, "onset": 0, "beatTicks": 480, "beatsPerBar": 4, "firstBeat": 4, "origin": -1680, "countTicks": 480 }, { "number": 1, "onset": 240, "beatTicks": 480, "beatsPerBar": 4, "firstBeat": 1, "origin": 240, "countTicks": 480 }],
       "beats": [{ "at": 240, "downbeat": true, "bar": 1, "beat": 1 }, { "at": 720, "downbeat": false, "bar": 1, "beat": 2 }]
     },
     {
       "why": "3/4 with three eighths: the pickup starts inside beat 2, before the first beat it holds",
       "meter": [3, 4], "pickupTicks": 720, "fromPickupToBar4": "0.2½–4",
-      "bars": [{ "number": 0, "onset": 0, "beatTicks": 480, "beatsPerBar": 3, "firstBeat": 2 }, { "number": 1, "onset": 720, "beatTicks": 480, "beatsPerBar": 3, "firstBeat": 1 }],
+      "bars": [{ "number": 0, "onset": 0, "beatTicks": 480, "beatsPerBar": 3, "firstBeat": 2, "origin": -720, "countTicks": 480 }, { "number": 1, "onset": 720, "beatTicks": 480, "beatsPerBar": 3, "firstBeat": 1, "origin": 720, "countTicks": 480 }],
       "beats": [{ "at": 240, "downbeat": false, "bar": 0, "beat": 3 }, { "at": 720, "downbeat": true, "bar": 1, "beat": 1 }]
     }
   ]

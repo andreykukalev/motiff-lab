@@ -71,12 +71,15 @@ struct PlaybackAnswer: Decodable, Sendable {
     }
 
     /// A bar; "firstBeat" (within contract 12), the beat its start lies in, is read with none when missing, as a beat's.
+    /// "origin", where its full bar would start, and "countTicks", the beat the metronome counts in it, are the count-in's.
     struct Bar: Decodable, Sendable {
         let number: Int
         let onset: Double
         let beatTicks: Double
         let beatsPerBar: Double
         let firstBeat: Int?
+        let origin: Double
+        let countTicks: Double
     }
 
     /// "hands": each read as false when missing.
@@ -86,12 +89,12 @@ struct PlaybackAnswer: Decodable, Sendable {
         let inferred: Bool?
     }
 
-    /// "tempo" (`Answer.PlaybackTempoAnswer`, v0.5.4): read as no tempo when its source or the piece's is missing.
+    /// "tempo" (`Answer.PlaybackTempoAnswer`, v0.5.4): read as no tempo when its source or the piece's is missing;
+    /// "countTicks" is the beat the metronome counts at the start.
     struct StartTempo: Decodable, Sendable {
         let perMinute: Double?
         let source: String?
-        let beat: String?
-        let beatsPerMinute: Int?
+        let countTicks: Double?
         let piece: PieceTempo?
         let player: Int?
     }

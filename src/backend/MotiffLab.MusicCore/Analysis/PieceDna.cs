@@ -30,7 +30,7 @@ public enum OccurrenceKind
     /// <summary>The same rhythm and intervals, starting on another note.</summary>
     Transposed,
 
-    /// <summary>Changed in some notes or rhythm but still the idea. Not detected yet.</summary>
+    /// <summary>Changed in some notes but still the idea (<see cref="Recurrence.Changes"/>); found for the selection only.</summary>
     Varied,
 
     /// <summary>The intervals turned upside down. Not detected yet.</summary>
@@ -122,8 +122,8 @@ public sealed record DnaRange(int Bar, int Low, int High);
 /// material. Each lane says how far the engine fills it, so the screen shows an empty state for a part not analysed yet
 /// and new analyses only fill the contract. Filled (testing item 22, read top to bottom in this order): the form from the
 /// piece's structure (<see cref="PieceStructure.Sections"/>), the same sections the Contents show; the key lane; the harmony lane, a chord per bar with the closes as dots; density
-/// in notes per beat; new material by bar; register and dynamics, folded; then the ideas, found from the openings of the
-/// sentences and phrases (<see cref="IdeaFinder"/>), after the player's selection when there is one.
+/// in notes per beat; new material by bar; register and dynamics, folded; then the ideas, found from the notes
+/// (<see cref="IdeaFinder"/>), after the player's selection when there is one.
 /// </summary>
 /// <param name="Form">The sections of the form strip; empty when the piece's structure is not given.</param>
 /// <param name="Ideas">The selection, then up to six ideas found in the piece; none when no opening is heard again.</param>
@@ -150,7 +150,7 @@ public sealed partial record PieceDna(
     /// <summary>The harmony lane: a chord per bar that holds one, in bar order.</summary>
     public IReadOnlyList<DnaChord> Harmony { get; init; } = [];
 
-    /// <summary>The full and half closes of the phrases, in time order.</summary>
+    /// <summary>Where the piece stops, at home or on tension, in time order (<see cref="PieceStops"/>).</summary>
     public IReadOnlyList<DnaCadence> Cadences { get; init; } = [];
 
     /// <summary>The circle of fifths of every section of the form, or every key stretch without a form; empty without chords.</summary>
@@ -193,8 +193,8 @@ public sealed partial record PieceDna(
     /// <param name="selection">The player's selection, which becomes the first idea; null for none.</param>
     /// <param name="structure">The structure analysis of that selection; null when there is no selection.</param>
     /// <param name="piece">
-    /// The structure of the piece (#347), for the form, the closes and the ideas found: the form is its sections as they
-    /// are, so the map and the Contents show one form; null leaves them out.
+    /// The structure over the musician's phrases (#347), for their names and the form, its sections as the Contents show
+    /// them; null leaves both out. The stops and the ideas found are the notes' own, the same with any phrases.
     /// </param>
     /// <param name="musicalIdeas">
     /// The ideas by what they are in the music (<see cref="MusicalIdeas"/>, #582 item 15, an experiment) in place of the
@@ -215,12 +215,13 @@ public sealed partial record PieceDna(
         IReadOnlyList<int> newBars = StructureAnalyzer.NewMaterialBars(notes, meter);
         IReadOnlyList<DnaSection> form = piece?.Sections ?? [];
 
-        List<DnaIdea> ideas = IdeasOf(notes, meter, selection, structure, words, piece, form, keyLane, musicalIdeas);
+        IReadOnlyList<PieceStop> stops = PieceStops.Read(notes, meter, keyLane);
+        List<DnaIdea> ideas = IdeasOf(notes, meter, selection, structure, words, piece, stops, keyLane, musicalIdeas);
 
         List<(DnaChord Chord, ChordSpan Span)> read = HarmonyLane(notes, meter, keyLane, firstBar, lastBar, first, last);
         IReadOnlyList<DnaChord> harmony = [.. read.Select(pair => pair.Chord)];
         IReadOnlyList<DnaBarLevel> dynamics = DynamicsLane(notes, meter);
-        IReadOnlyList<DnaCadence> cadences = piece is null ? [] : CadenceLane(piece.Closes.Closes, meter, harmony, form, words);
+        IReadOnlyList<DnaCadence> cadences = CadenceLane(stops, meter, harmony, piece?.Own, words);
         IReadOnlyList<DnaBarLevel> density = DensityLane(notes, meter, firstBar, lastBar);
         IReadOnlyList<DnaRange> register = RegisterLane(notes, meter);
         return new PieceDna(
@@ -228,7 +229,7 @@ public sealed partial record PieceDna(
             lastBar,
             form.Count > 0 ? DnaStatus.Partial : DnaStatus.NotYet,
             form,
-            ideas.Count > 0 ? DnaStatus.Partial : piece is null ? DnaStatus.NotYet : DnaStatus.Ready,
+            ideas.Count > 0 ? DnaStatus.Partial : DnaStatus.Ready,
             ideas,
             keyLane.Count > 0 ? DnaStatus.Partial : DnaStatus.NotYet,
             keyLane,
@@ -252,7 +253,7 @@ public sealed partial record PieceDna(
     }
 
     /// <summary>The selection as the first idea when there is one, then the ideas found in the piece, by its openings or by what they are.</summary>
-    private static List<DnaIdea> IdeasOf(IReadOnlyList<Note> notes, MeterMap meter, MotifSelection? selection, StructureAnalysis? structure, Words words, PieceStructure? piece, IReadOnlyList<DnaSection> form, IReadOnlyList<DnaKey> keyLane, bool musicalIdeas)
+    private static List<DnaIdea> IdeasOf(IReadOnlyList<Note> notes, MeterMap meter, MotifSelection? selection, StructureAnalysis? structure, Words words, PieceStructure? piece, IReadOnlyList<PieceStop> stops, IReadOnlyList<DnaKey> keyLane, bool musicalIdeas)
     {
         var ideas = new List<DnaIdea>();
         if (selection is { NoteIds.Count: > 0 } && structure is not null)
@@ -264,12 +265,11 @@ public sealed partial record PieceDna(
         {
             ideas.AddRange(MusicalIdeas.Find(notes, meter, piece, keyLane, words, ideas.FirstOrDefault()?.Occurrences, firstId: ideas.Count + 1));
         }
-        else if (piece is not null)
+        else
         {
-            // Without a selection the ideas are the piece's own motifs; a selection takes the places it is heard in.
-            ideas.AddRange(ideas.Count == 0
-                ? piece.MotifsIn(words)
-                : IdeaFinder.Find(notes, meter, piece.Phrases, form, words, ideas[0].Occurrences, firstId: 2));
+            // A selection takes the places it is heard in.
+            IReadOnlyList<Tick> starts = [notes.Min(static note => note.Span.Onset), .. stops.Select(static stop => stop.GoesOn).OfType<Tick>()];
+            ideas.AddRange(IdeaFinder.Find(notes, meter, starts, [], words, ideas.FirstOrDefault()?.Occurrences, firstId: ideas.Count + 1));
         }
 
         return ideas;
@@ -292,7 +292,7 @@ public sealed partial record PieceDna(
         for (int number = firstBar; number <= lastBar; number++)
         {
             TickSpan bar = meter.GetBar(number).Span;
-            if (HarmonyAnalyzer.HeldLongest(chords, bar) is not { } held)
+            if (BarChord.Of(chords, notes, bar) is not { } held)
             {
                 continue;
             }
@@ -341,7 +341,7 @@ public sealed partial record PieceDna(
     }
 
     /// <summary>"Form A A′ B A″ · A minor · 3 full closes, 2 half closes · busiest in bar 23": only what the lanes hold.</summary>
-    private static string SummaryOf(IReadOnlyList<DnaSection> form, IReadOnlyList<DnaKey> keys, IReadOnlyList<DnaCadence> cadences, IReadOnlyList<DnaBarLevel> density, Words w)
+    internal static string SummaryOf(IReadOnlyList<DnaSection> form, IReadOnlyList<DnaKey> keys, IReadOnlyList<DnaCadence> cadences, IReadOnlyList<DnaBarLevel> density, Words w)
     {
         var parts = new List<string>();
         if (form.Count > 0)
@@ -422,20 +422,15 @@ public sealed partial record PieceDna(
         int lastBar = meter.BarAt(motif.Max(note => note.Span.Onset)).Number;
 
         var occurrences = new List<IdeaOccurrence> { new(OccurrenceKind.Original, span, firstBar, lastBar, 0, [.. motif.Select(note => note.Id)]) };
-        occurrences.AddRange(structure.Recurrences.Select(recurrence => new IdeaOccurrence(
-            recurrence.IsExact ? OccurrenceKind.Exact : OccurrenceKind.Transposed,
-            recurrence.Span,
-            recurrence.FirstBar,
-            recurrence.LastBar,
-            recurrence.Transposition,
-            recurrence.NoteIds)));
+        occurrences.AddRange(structure.Recurrences.Select(MusicalIdeas.Occurrence));
         occurrences.Sort((a, b) => a.Span.Onset.CompareTo(b.Span.Onset));
 
         string bars = w.Bars(firstBar, lastBar);
         string title = w.T($"Your selection, {bars}", $"Ваше выделение, {bars}");
 
         int exact = structure.Recurrences.Count(recurrence => recurrence.IsExact);
-        int transposed = structure.Recurrences.Count - exact;
+        int changed = structure.Recurrences.Count(static recurrence => recurrence.Changes > 0);
+        int transposed = structure.Recurrences.Count - exact - changed;
         string summary = structure.Recurrences.Count == 0
             ? w.T("Not heard again with the same rhythm.", "Больше не звучит с тем же ритмом.")
             : w.T("Heard again ", "Звучит ещё ") + w.Times(structure.Recurrences.Count) + ": "
@@ -443,6 +438,7 @@ public sealed partial record PieceDna(
                 {
                     exact > 0 ? w.Count(exact, "exact", "exact", "точно", "точно", "точно") : null,
                     transposed > 0 ? w.Count(transposed, "transposed", "transposed", "в другой высоте", "в другой высоте", "в другой высоте") : null,
+                    changed > 0 ? w.Count(changed, "changed", "changed", "с изменениями", "с изменениями", "с изменениями") : null,
                 }.OfType<string>()]) + ".";
 
         return new DnaIdea("idea_1", true, span, firstBar, lastBar, [.. motif.Select(note => note.Id)], occurrences, title, summary);

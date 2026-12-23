@@ -10,7 +10,10 @@ namespace MotiffLab.MusicCore.Analysis;
 /// <param name="NoteIds">The line notes that make up the recurrence, in order.</param>
 public sealed record Recurrence(TickSpan Span, int FirstBar, int LastBar, int Transposition, IReadOnlyList<string> NoteIds)
 {
-    public bool IsExact => Transposition == 0;
+    /// <summary>How many notes of the motif are missing or other here, with the notes put in between: 0 for the motif as it is, at its pitch or another.</summary>
+    public int Changes { get; init; }
+
+    public bool IsExact => Transposition == 0 && Changes == 0;
 }
 
 /// <summary>Where the motif recurs, how the piece is phrased, and which bars bring new material.</summary>
@@ -35,7 +38,9 @@ public sealed record StructureAnalysis(
 /// compares melody lines: the highest note at each onset. A recurrence has the same onsets
 /// relative to its first note, with nothing starting in between, and every pitch moved by the same
 /// number of semitones. Note lengths are not compared, so a recurrence played shorter or longer
-/// still counts. Recurrences do not overlap the motif or each other.
+/// still counts. Recurrences do not overlap the motif or each other. Where a motif of <see cref="MinNotesForChanged"/>
+/// notes or more is not heard so, a place that keeps three quarters of its notes is a changed recurrence, the least
+/// changed first: Für Elise's theme with another ending.
 /// </para>
 /// <para>
 /// A bar repeats an earlier bar when its line has the same onsets from the bar line and the same
@@ -50,6 +55,9 @@ internal static partial class StructureAnalyzer
 {
     /// <summary>A line of fewer notes matches too much of any piece to be worth searching for.</summary>
     public const int MinNotesForRecurrence = 3;
+
+    /// <summary>A line of fewer notes is heard changed only where nothing ties the place to it.</summary>
+    public const int MinNotesForChanged = 8;
 
     /// <param name="notes">The notes of the piece.</param>
     /// <param name="phrases">The musician's phrases (<see cref="PhraseSpan.Of"/>); with none, the phrase fact is left out, for none are found.</param>
@@ -72,7 +80,7 @@ internal static partial class StructureAnalyzer
         Note[] scope = [.. all.Where(selection.Filter.Matches)];
         Note[] scopeLine = Line(scope);
         Note[] motifLine = Line(motif);
-        IReadOnlyList<Recurrence> recurrences = motifLine.Length < MinNotesForRecurrence ? [] : FindRecurrences(scopeLine, motifLine, meter);
+        IReadOnlyList<Recurrence> recurrences = motifLine.Length < MinNotesForRecurrence ? [] : WithChanged(FindRecurrences(scopeLine, motifLine, meter), scopeLine, motifLine, meter);
         IReadOnlyList<int> newBars = NewMaterial(scopeLine, meter);
         var measures = new Measures(
             recurrences,
@@ -105,51 +113,99 @@ internal static partial class StructureAnalyzer
             .OrderBy(group => group.Key)
             .Select(group => group.OrderByDescending(note => note.Pitch.MidiNumber).ThenBy(note => note.Id, StringComparer.Ordinal).First())];
 
+    /// <summary>The places the motif's line is heard as it is, at its pitch or another, in time order.</summary>
     internal static List<Recurrence> FindRecurrences(Note[] line, Note[] motif, MeterMap meter)
     {
-        Tick motifStart = motif[0].Span.Onset;
-        Tick motifLast = motif[^1].Span.Onset;
-        long[] offsets = [.. motif.Select(note => note.Span.Onset.Value - motifStart.Value)];
-
         var found = new List<Recurrence>();
         Tick? previousLast = null;
         for (int i = 0; i + motif.Length <= line.Length; i++)
         {
-            Tick start = line[i].Span.Onset;
-            int shift = line[i].Pitch.MidiNumber - motif[0].Pitch.MidiNumber;
-            bool matches = true;
-            for (int k = 1; k < motif.Length && matches; k++)
-            {
-                matches = line[i + k].Span.Onset.Value - start.Value == offsets[k]
-                    && line[i + k].Pitch.MidiNumber - motif[k].Pitch.MidiNumber == shift;
-            }
-
-            if (!matches)
+            if (HeardAt(line, i, motif, mostChanges: 0) is not { } heard)
             {
                 continue;
             }
-
-            Note[] notes = line[i..(i + motif.Length)];
-            Tick end = notes.Max(note => note.Span.End);
 
             // Onsets decide overlap, so a recurrence may start while the motif's last note still rings.
-            Tick lastOnset = notes[^1].Span.Onset;
-            if ((start <= motifLast && lastOnset >= motifStart) || start <= previousLast)
+            Note[] notes = heard.Notes;
+            if (Meet(notes, motif) || notes[0].Span.Onset <= previousLast)
             {
                 continue;
             }
 
-            found.Add(new Recurrence(
-                TickSpan.FromBounds(start, end),
-                meter.BarAt(start).Number,
-                meter.BarAt(lastOnset).Number,
-                shift,
-                [.. notes.Select(note => note.Id)]));
-            previousLast = lastOnset;
+            found.Add(Place(notes, motif, heard.Changes, meter));
+            previousLast = notes[^1].Span.Onset;
         }
 
         return found;
     }
+
+    /// <summary>The recurrences found, and the places the motif is heard changed in at most a quarter of its notes, the least changed first where two overlap; in time order.</summary>
+    private static List<Recurrence> WithChanged(List<Recurrence> found, Note[] line, Note[] motif, MeterMap meter)
+    {
+        if (motif.Length < MinNotesForChanged)
+        {
+            return found;
+        }
+
+        var taken = found.Select(place => line.Where(note => note.Span.Onset >= place.Span.Onset).Take(motif.Length).ToArray()).Append(motif).ToList();
+        foreach ((Note[] notes, int changes) in Enumerable.Range(0, line.Length)
+            .Select(start => HeardAt(line, start, motif, motif.Length / 4))
+            .OfType<(Note[] Notes, int Changes)>()
+            .OrderBy(static heard => heard.Changes)
+            .ThenBy(static heard => heard.Notes[0].Span.Onset))
+        {
+            if (!taken.Any(other => Meet(notes, other)))
+            {
+                taken.Add(notes);
+                found.Add(Place(notes, motif, changes, meter));
+            }
+        }
+
+        return [.. found.OrderBy(static place => place.Span.Onset)];
+    }
+
+    /// <summary>
+    /// The line's notes where the motif is heard from line note <paramref name="start"/>, both walked by their onsets: a note
+    /// at another pitch, one missing and one put in between are each a change; null for more than <paramref name="mostChanges"/>.
+    /// </summary>
+    private static (Note[] Notes, int Changes)? HeardAt(Note[] line, int start, Note[] motif, int mostChanges)
+    {
+        long offset = line[start].Span.Onset.Value - motif[0].Span.Onset.Value;
+        int shift = line[start].Pitch.MidiNumber - motif[0].Pitch.MidiNumber;
+        int changes = 0;
+        int next = start;
+        foreach (Note note in motif)
+        {
+            long onset = note.Span.Onset.Value + offset;
+            while (next < line.Length && line[next].Span.Onset.Value < onset)
+            {
+                next++;
+                changes++;
+            }
+
+            bool sounds = next < line.Length && line[next].Span.Onset.Value == onset;
+            changes += sounds && line[next].Pitch.MidiNumber - note.Pitch.MidiNumber == shift ? 0 : 1;
+            next += sounds ? 1 : 0;
+            if (changes > mostChanges)
+            {
+                return null;
+            }
+        }
+
+        return (line[start..next], changes);
+    }
+
+    /// <summary>Whether two runs of line notes overlap, by their onsets.</summary>
+    private static bool Meet(Note[] one, Note[] other) =>
+        one[0].Span.Onset <= other[^1].Span.Onset && one[^1].Span.Onset >= other[0].Span.Onset;
+
+    private static Recurrence Place(Note[] notes, Note[] motif, int changes, MeterMap meter) => new(
+        TickSpan.FromBounds(notes[0].Span.Onset, notes.Max(static note => note.Span.End)),
+        meter.BarAt(notes[0].Span.Onset).Number,
+        meter.BarAt(notes[^1].Span.Onset).Number,
+        notes[0].Pitch.MidiNumber - motif[0].Pitch.MidiNumber,
+        [.. notes.Select(static note => note.Id)])
+    { Changes = changes };
 
     private static List<int> NewMaterial(Note[] line, MeterMap meter)
     {

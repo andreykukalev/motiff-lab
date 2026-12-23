@@ -9,14 +9,10 @@ public sealed partial record PieceDna
 {
     /// <summary>
     /// The map with its key and harmony lanes alone, as <see cref="Build"/> reads them (a chord a bar, spelt in the bar's key),
-    /// the form given and the bar starts; the other lanes not yet. Pure.
+    /// and the bar starts; the other lanes not yet. Pure.
     /// </summary>
-    internal static PieceDna HarmonyOf(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick end, IReadOnlyList<DnaSection> form)
+    internal static PieceDna HarmonyOf(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick end)
     {
-        ArgumentNullException.ThrowIfNull(notes);
-        ArgumentNullException.ThrowIfNull(meter);
-        ArgumentNullException.ThrowIfNull(keys);
-        ArgumentNullException.ThrowIfNull(form);
         if (notes.Count == 0)
         {
             return new PieceDna(1, 1, DnaStatus.NotYet, [], DnaStatus.NotYet, [], DnaStatus.NotYet, [], DnaStatus.NotYet, []);
@@ -28,8 +24,8 @@ public sealed partial record PieceDna
         return new PieceDna(
             firstBar,
             lastBar,
-            form.Count > 0 ? DnaStatus.Partial : DnaStatus.NotYet,
-            form,
+            DnaStatus.NotYet,
+            [],
             DnaStatus.NotYet,
             [],
             keyLane.Count > 0 ? DnaStatus.Partial : DnaStatus.NotYet,

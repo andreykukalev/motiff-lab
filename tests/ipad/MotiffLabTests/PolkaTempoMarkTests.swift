@@ -9,9 +9,9 @@ import XCTest
 @MainActor
 final class PolkaTempoMarkTests: XCTestCase {
     func testTheCardWritesTheMarkAsTheTopLineDoes() {
-        XCTAssertEqual(TempoReading.mark(TempoReading.quarterNote, "72"), "♩ = 72")
-        XCTAssertEqual(TempoReading.mark(TempoReading.quarterNote, "72", source: "inferred"), "♩ ≈ 72")
-        XCTAssertEqual(TempoReading.mark(TempoReading.halfNote, "36", source: "assumed"), "𝅗𝅥 ?")
+        XCTAssertEqual(TempoReading.mark(CountedNote.quarter.sign, "72"), "♩ = 72")
+        XCTAssertEqual(TempoReading.mark(CountedNote.quarter.sign, "72", source: "inferred"), "♩ ≈ 72")
+        XCTAssertEqual(TempoReading.mark(CountedNote.half.sign, "36", source: "assumed"), "𝅗𝅥 ?")
     }
 
     func testOnlyTheNoteIsInTheMusicFace() {

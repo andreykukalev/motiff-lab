@@ -168,6 +168,13 @@ public sealed partial record OwnPhrases
         return null;
     }
 
+    /// <summary>The name the musician gave to the part that holds <paramref name="span"/> whole, else to the phrase that does; null where they gave none.</summary>
+    public string? NameOf(TickSpan span) =>
+        PlaceAt(span.Onset) is not { } place ? null
+        : place.Part is { Name: { } part } && span.End <= place.Span.End ? part
+        : span.End <= place.Phrase.Span.End ? place.Phrase.Name
+        : null;
+
     /// <summary>The phrase or part the musician stopped at, as the phrases are now; null with none remembered, or where nothing is marked any more.</summary>
     public OwnPlace? RememberedPlace => Remembered is { } at ? PlaceAt(at) : null;
 
