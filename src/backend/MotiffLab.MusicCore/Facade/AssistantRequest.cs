@@ -114,12 +114,14 @@ internal static class AssistantRequest
 
     /// <summary>
     /// assistant.context {"selection": {"onset", "end"} in ticks, or absent for nothing selected; "wholePiece": the player
-    /// chose the whole piece for this selection; "question": its words}: {"context": …}, what a turn sends as its "context"
+    /// chose the whole piece for this selection; "question": its words; "observations"?: the
+    /// text of the musician's observations' file}: {"context": …}, what a turn sends as its "context"
     /// (<see cref="AssistantContext"/>); an error when the selection spans more bars than a place may hold.
     /// </summary>
     private static string Context(Request request, AssistantPiece piece)
     {
         ContextQuestion question = Asked(request, piece);
+        question.Observations = ObservationsRequest.Told(request);
         return Answer.Write(json =>
         {
             json.WritePropertyName("context");

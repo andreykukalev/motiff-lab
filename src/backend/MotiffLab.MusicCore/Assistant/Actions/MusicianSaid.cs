@@ -94,7 +94,7 @@ internal sealed partial record MusicianSaid(string Words, TickSpan? Asked)
     private bool Has(string[] starts) =>
         Words.Split(' ').Any(word => starts.Any(start => word.StartsWith(start, StringComparison.OrdinalIgnoreCase)));
 
-    private static string Plain(string text) => Between().Replace(text, " ");
+    internal static string Plain(string text) => Between().Replace(text, " ");
 
     [GeneratedRegex(@"[^\p{L}\p{N}]+", RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex Between();

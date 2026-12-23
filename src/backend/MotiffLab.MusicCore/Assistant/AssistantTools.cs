@@ -19,6 +19,9 @@ public enum ToolKind
 
     /// <summary>Asks the device to put a mark at once at a place the musician named: a label, a phrase boundary.</summary>
     Mark,
+
+    /// <summary>Asks the device to show the musician their own words to keep, which only they write down.</summary>
+    Offer,
 }
 
 /// <summary>
@@ -43,7 +46,7 @@ public sealed record ToolResult
     /// <summary>What a draft's tool proposes (decision record 0034, section 6), written as the one entry of "drafts"; null otherwise.</summary>
     public Drafts.DraftProposal? Proposal { get; private init; }
 
-    /// <summary>What the device is asked to do, the call checked (<see cref="ToolKind.Act"/>, <see cref="ToolKind.Mark"/>); null otherwise.</summary>
+    /// <summary>What the device is asked to do, the call checked (<see cref="ToolKind.Act"/>, <see cref="ToolKind.Mark"/>, <see cref="ToolKind.Offer"/>); null otherwise.</summary>
     internal Actions.AssistantAction? Action { get; private init; }
 
     /// <summary>Why a proposing tool made no draft although it ran, such as a Check reason with no safe repair; null otherwise.</summary>
@@ -93,7 +96,7 @@ internal static class AssistantTools
     public const int AddedVelocity = 80;
 
     /// <summary>Every tool of a piece, in the order of the catalogue: reading, proposing, checking, acting.</summary>
-    public static IReadOnlyList<AssistantTool> All => s_all ??= [.. ReadingTools.All(), .. VariationTools.All(), .. NoteTools.All(), .. TieTools.All(), .. Repairs.RepairTools.All(), .. Actions.AppActions.All(), .. Actions.MarkActions.All()];
+    public static IReadOnlyList<AssistantTool> All => s_all ??= [.. ReadingTools.All(), .. VariationTools.All(), .. NoteTools.All(), .. TieTools.All(), .. Repairs.RepairTools.All(), .. Actions.AppActions.All(), .. Actions.MarkActions.All(), .. Actions.ObservationActions.All()];
 
     /// <summary>The tools of a draft's place (decision record 0034, section 6), which run only on a piece in a draft (<see cref="AssistantPiece.Draft"/>).</summary>
     public static IReadOnlyList<AssistantTool> InDraft => s_inDraft ??= [.. Drafts.DraftTools.All()];

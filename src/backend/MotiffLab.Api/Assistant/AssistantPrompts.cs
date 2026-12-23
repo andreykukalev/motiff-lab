@@ -6,7 +6,7 @@ namespace MotiffLab.Api.Assistant;
 internal static class AssistantPrompts
 {
     /// <summary>The version of the instructions, the name of their file, logged with each turn.</summary>
-    public const string Version = "assistant-v2";
+    public const string Version = "assistant-v3";
 
     private static readonly Lazy<string> s_text = new(Load);
 

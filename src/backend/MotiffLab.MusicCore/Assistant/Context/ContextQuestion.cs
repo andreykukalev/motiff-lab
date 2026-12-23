@@ -1,5 +1,6 @@
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Assistant.Drafts;
+using MotiffLab.MusicCore.Assistant.Observations;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
@@ -35,6 +36,9 @@ public sealed class ContextQuestion
 
     /// <summary>The places the question's words name, beyond the place asked about.</summary>
     public QuestionPlaces Named { get; }
+
+    /// <summary>The musician's own observations, common to all their pieces, given beside the question, as they are no part of the piece.</summary>
+    internal OwnObservations Observations { get; set; } = OwnObservations.None;
 
     public Words Words => Piece.Words;
 

@@ -74,7 +74,8 @@ internal sealed class AnswerGround
         (string Call, int Index, JsonElement Draft)[] drafts = [.. results.SelectMany(static result => List(result.Content, "drafts").Select((draft, index) => (result.Id, index, draft)))];
         return new AnswerGround(context, facts, [.. drafts.Select(static draft => draft.Draft)], words)
         {
-            Acted = results.Any(static result => Text(result.Content, "kind") is "act" or "mark"),
+            // An offer refused showed nothing, so the model has to say why.
+            Acted = results.Any(static result => Text(result.Content, "kind") is "act" or "mark" || (Text(result.Content, "kind") == "offer" && result.Content.TryGetProperty("action", out _))),
             Compared = drafts.Select(static draft => BarsOf(draft.Draft) is { } bars ? new AnswerDraft(draft.Call, draft.Index, bars.From, bars.To) : null).LastOrDefault(static draft => draft is not null),
         };
     }
