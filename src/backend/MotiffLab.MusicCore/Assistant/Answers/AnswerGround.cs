@@ -45,8 +45,11 @@ internal sealed class AnswerGround
     /// <summary>Whether a tool made a draft or a proposal for the question.</summary>
     public bool Drafted { get; }
 
-    /// <summary>Whether the app was asked to do something for the question, done or not: it says which itself.</summary>
+    /// <summary>Whether the app has a line of its own for the question: it did something, or could not and said why ("told").</summary>
     public bool Acted { get; private init; }
+
+    /// <summary>Whether music-core refused an action: the app never heard of it, so only the model can say so.</summary>
+    public bool RefusedAction { get; private init; }
 
     /// <summary>The last draft of notes made for the question; null without one.</summary>
     public AnswerDraft? Compared { get; private init; }
@@ -72,9 +75,11 @@ internal sealed class AnswerGround
         ambiguous.ForEach(id => facts.Remove(id));
 
         (string Call, int Index, JsonElement Draft)[] drafts = [.. results.SelectMany(static result => List(result.Content, "drafts").Select((draft, index) => (result.Id, index, draft)))];
+        JsonElement[] actions = [.. results.Select(static result => result.Content).Where(static answer => Text(answer, "kind") is "act" or "mark")];
         return new AnswerGround(context, facts, [.. drafts.Select(static draft => draft.Draft)], words)
         {
-            Acted = results.Any(static result => Text(result.Content, "kind") is "act" or "mark"),
+            Acted = actions.Any(ReachedApp),
+            RefusedAction = actions.Any(static answer => !ReachedApp(answer)),
             Compared = drafts.Select(static draft => BarsOf(draft.Draft) is { } bars ? new AnswerDraft(draft.Call, draft.Index, bars.From, bars.To) : null).LastOrDefault(static draft => draft is not null),
         };
     }
@@ -86,6 +91,10 @@ internal sealed class AnswerGround
             .Select(fact => JsonBars.Read(fact) ?? (kind == "key" ? Place : null)).OfType<(int, int)>()];
         return Enumerable.Range(place.From, place.To - place.From + 1).All(bar => told.Any(bars => bars.From <= bar && bar <= bars.To));
     }
+
+    private static bool ReachedApp(JsonElement answer) => Is(answer, "ok") || Is(answer, "told");
+
+    private static bool Is(JsonElement answer, string name) => answer.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.True;
 
     /// <summary>The text under <paramref name="name"/>, or null.</summary>
     public static string? Text(JsonElement item, string name) =>

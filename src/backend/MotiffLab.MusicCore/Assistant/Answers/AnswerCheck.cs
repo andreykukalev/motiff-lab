@@ -46,8 +46,8 @@ public static class AnswerCheck
         }
         else if (markup.Done && ground.Acted)
         {
-            // A plain sentence that names no source is the model saying what the app says itself.
-            answer = line && markup.Opening.Mark is null or { Plain: true } ? new AssistantAnswer { Done = true } : answer with { Done = true };
+            // A plain sentence that names no source is the model saying what the app says itself, unless it is what music-core refused.
+            answer = line && !ground.RefusedAction && markup.Opening.Mark is null or { Plain: true } ? new AssistantAnswer { Done = true } : answer with { Done = true };
         }
 
         return answer is { OffSubject: false, Done: false, IsEmpty: true } ? null : new CheckedAnswer(answer, AnswerMarkupWriter.Write(answer));

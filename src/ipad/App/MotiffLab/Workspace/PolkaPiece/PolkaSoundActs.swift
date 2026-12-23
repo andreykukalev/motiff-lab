@@ -45,13 +45,17 @@ struct PolkaSpeedAct: PolkaAct {
 
 /// «Повтор» on or off; it is the chosen place's, and in «Крупно» it is always on.
 struct PolkaRepeatAct: PolkaAct {
-    let changes: Set<PolkaActPart> = [.repeats]
+    let changes: Set<PolkaActPart> = [.repeats, .cursor]
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         guard case .bool(let on)? = action["on"] else { return .couldNot(.unknown) }
         guard piece.score.selectionModel.selection != nil else { return .couldNot(.noPlaceToRepeat) }
         guard on || !piece.session.tools.rhythm.open else { return .couldNot(.alwaysRepeats) }
-        if piece.player.cycle != on { piece.player.apply(.cycle) }
+        if piece.player.cycle != on {
+            piece.player.apply(.cycle)
+            // Turned on, it takes the cursor to the place's start.
+            if on { await piece.cursorAtPlace() }
+        }
         return .setRepeat(on)
     }
 }

@@ -35,7 +35,11 @@ struct AssistantAsker {
             return (exchange, answered.history.last?.text)
         case let .unanswered(note):
             exchange.note = note
-            return (exchange, exchange.done == nil ? nil : AssistantAnswer.doneText)
+            guard ask.acts?.did(for: id) == true else {
+                exchange.done = nil
+                return (exchange, nil)
+            }
+            return (exchange, AssistantAnswer.doneText)
         }
     }
 
@@ -103,7 +107,7 @@ struct AssistantAsker {
     /// What a turn sends as its context (music-core's `assistant.context`): the question `asked` about the piece as it is
     /// now; nil when the selection spans more bars than a question may hold. In a draft's `place` (`drafts.context`, v1.2):
     /// the place's; nil when its base or the variant built from is longer than 32 bars.
-    private static func context(piece: Int32, asked: [String: JSONValue], place: AssistantDraftPlace?) async -> JSONValue? {
+    static func context(piece: Int32, asked: [String: JSONValue], place: AssistantDraftPlace?) async -> JSONValue? {
         let body = JSONValue.object(place?.fields ?? asked).text
         let name: PieceCore.Call = place == nil ? .assistantContext : .draftsContext
         let answer = await MusicCore.run { PieceCore(piece: piece).send(name, body) }

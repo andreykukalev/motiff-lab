@@ -195,6 +195,15 @@ public class AssistantActionsTests
         Assert.StartsWith("Музыкант не называл этого места.", Refused(Asked(question, words: Words.Russian), "mark.label", Label(InBars(18, 20), "фразы")), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Раздели пьесу на 4 фразы", 4)]
+    [InlineData("Разметь мне фразы по четыре такта", 4)]
+    [InlineData("Разметь мне фразы и сыграй на 20 %", 20)]
+    [InlineData("Разметь мне фразы, где стоит тризвучие", 3)]
+    [InlineData("Mark the phrases for me, each one where you hear it", 1)]
+    public void A_number_that_counts_names_no_place_for_a_boundary(string question, int bar) =>
+        Assert.StartsWith("The musician did not name this place.", Refused(Asked(question), "mark.boundary", Boundary(bar, "after")), StringComparison.Ordinal);
+
     [Fact]
     public void Words_inside_a_phrases_name_ask_for_nothing()
     {
@@ -239,15 +248,6 @@ public class AssistantActionsTests
         Assert.Equal("The place has the label \"скачки\" already.", Refused(Asked("пометь скачки", (3, 3)), "mark.label", Label(null, "скачки")));
         Assert.Contains("text matching", Refused(Asked("пометь", (3, 3)), "mark.label", Label(null, " ")), StringComparison.Ordinal);
     }
-
-    [Theory]
-    [InlineData("с пятого по восьмой", new[] { 5, 8 })]
-    [InlineData("на сто двадцать третьем", new[] { 100, 20, 3, 120, 23, 123 })]
-    [InlineData("от 17-го до сорок второго", new[] { 17, 40, 2, 42 })]
-    [InlineData("the ninth and the fifty-first", new[] { 9, 50, 1, 51 })]
-    [InlineData("трёх, шестнадцатый", new[] { 3, 16 })]
-    [InlineData("разметь мне фразы", new int[0])]
-    public void Numbers_are_read_in_words_too(string said, int[] numbers) => Assert.Equal(numbers.Order(), SpokenNumbers.In(said).Order());
 
     private static (int From, string Name) Labelled(AssistantPiece piece, string parameters)
     {

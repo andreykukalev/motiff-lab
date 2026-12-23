@@ -11,28 +11,19 @@ namespace MotiffLab.MusicCore.Assistant.Actions;
 /// What the musician themself said for the question being answered: its words, those of the question before it (an answer to
 /// «какая Тема?» names the rest), and the place it is about. A mark goes only where they named (decision record 0045,
 /// section 5), and the check is here, in music-core, not in the model: «разметь мне фразы» names no place, so no boundary
-/// can come of it, and neither can one come of words inside a phrase's name. Read broadly: it stops a place nobody
-/// named, and the model answers for which of the named ones was meant.
+/// can come of it, and neither can one come of words inside a phrase's name or of a number that counts. It stops a place
+/// nobody named; the model answers for which of the named ones was meant.
 /// </summary>
 /// <param name="Words">The words, with spaces for everything between them.</param>
+/// <param name="Numbers">The bars and phrases named by number.</param>
 /// <param name="Asked">The place the question is about; null for the whole piece.</param>
-internal sealed partial record MusicianSaid(string Words, TickSpan? Asked)
+internal sealed partial record MusicianSaid(string Words, NamedNumbers Numbers, TickSpan? Asked)
 {
     /// <summary>No question was asked: no place is named.</summary>
-    public static MusicianSaid Nothing { get; } = new("", null);
-
-    /// <summary>The start of each word for the last of something, or its end.</summary>
-    private static readonly string[] s_last = ["последн", "конец", "конц", "last", "end", "final"];
-
-    /// <summary>The start of each word for where the piece begins.</summary>
-    private static readonly string[] s_start = ["начал", "затакт", "beginning", "start", "pickup", "upbeat"];
-
-    private IReadOnlySet<int>? _numbers;
-
-    private IReadOnlySet<int> Numbers => _numbers ??= SpokenNumbers.In(Words);
+    public static MusicianSaid Nothing { get; } = new("", NamedNumbers.Of(null, null), null);
 
     /// <summary>What was said with the question <paramref name="question"/> about <paramref name="asked"/>, <paramref name="before"/> it in the conversation.</summary>
-    public static MusicianSaid Of(string? question, string? before, TickSpan? asked) => new(Plain($"{before} {question}"), asked);
+    public static MusicianSaid Of(string? question, string? before, TickSpan? asked) => new(Plain($"{before} {question}"), NamedNumbers.Of(question, before), asked);
 
     /// <summary>Why nothing may be marked at <paramref name="place"/>, which nobody named; null when the musician did.</summary>
     public string? PlaceRefusal(AssistantPiece piece, ActionPlace place)
@@ -71,12 +62,12 @@ internal sealed partial record MusicianSaid(string Words, TickSpan? Asked)
 
     /// <summary>Whether <paramref name="bar"/> was said by its number, or as the start or the end of the piece.</summary>
     private bool Names(AssistantPiece piece, int bar, bool first) =>
-        Numbers.Contains(bar) || (bar == piece.LastBar && Has(s_last)) || (first && bar == piece.FirstBar && Has(s_start));
+        Numbers.Bars.Contains(bar) || (bar == piece.LastBar && Last().IsMatch(Words)) || (first && bar == piece.FirstBar && Start().IsMatch(Words));
 
     /// <summary>Whether the phrase, or the phrase of the part, was said by its number, by its name, as the last one, or as the one the place asked about lies in.</summary>
     private bool NamesOwn(AssistantPiece piece, OwnPlace own) =>
-        Numbers.Contains(own.Phrase.Number)
-        || (own.Phrase.Number == piece.OwnPhrases.Phrases.Count && Has(s_last))
+        Numbers.Phrases.Contains(own.Phrase.Number)
+        || (own.Phrase.Number == piece.OwnPhrases.Phrases.Count && Last().IsMatch(Words))
         || (Asked is { } asked && asked.Onset >= own.Span.Onset && asked.End <= own.Span.End)
         || Said(own.Part?.Name ?? own.Phrase.Name);
 
@@ -91,10 +82,15 @@ internal sealed partial record MusicianSaid(string Words, TickSpan? Asked)
 
     private bool Said(string? name) => name is not null && WordForms.Has(Words, Plain(name));
 
-    private bool Has(string[] starts) =>
-        Words.Split(' ').Any(word => starts.Any(start => word.StartsWith(start, StringComparison.OrdinalIgnoreCase)));
-
     private static string Plain(string text) => Between().Replace(text, " ");
+
+    /// <summary>The words for the last of something, or its end.</summary>
+    [GeneratedRegex(@"\b(?:последн\w+|конец|конц(?:а|е|у|ом)|last|end|final)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
+    private static partial Regex Last();
+
+    /// <summary>The words for where the piece begins.</summary>
+    [GeneratedRegex(@"\b(?:начал(?:о|а|е|у|ом)|затакт\w*|beginning|start|pickup|upbeat)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
+    private static partial Regex Start();
 
     [GeneratedRegex(@"[^\p{L}\p{N}]+", RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex Between();

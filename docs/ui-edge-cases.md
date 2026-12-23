@@ -1491,12 +1491,16 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   end of the range; «Повтор», the way back and the line of a chosen place are those of the place there is. v2.0 A5
   (`PolkaAssistantActsTests`).
 - **E-assistant-17** · The app did what was asked and then the answer was lost · the question stays in the conversation with
-  the app's line, its way back and why there is no answer, without «Спросить ещё раз», which would do it twice; no action is
+  the app's line, its way back and why there is no answer, without «Спросить ещё раз», which would do it twice; where
+  nothing was done, it waits in the field as any question without an answer. No action is
   done once the piece has closed. v2.0 A5 (`AssistantActingTests`).
 - **E-assistant-18** · The piece closed and opened again · the line of what was done stays in the conversation, «Вернуть как
   было» does not: the place, the speed and the sound of the last session are not there to go back to. v2.0 A5.
 - **E-assistant-19** · Two places side by side, or a place to be shown, while «Крупно» is open · not done, and the line says
   to close it: it shows the chosen place alone. v2.0 A5.
+- **E-assistant-20** · A number in a request to mark («раздели на 4 фразы», «по четыре такта», «сыграй на 20 %») · names no
+  bar: a mark goes only at a bar or a phrase named beside its word, after a preposition («после 20») or as the whole answer
+  to the assistant's question; in doubt it asks which bars. v2.0 A5 (`NamedNumbersTests`, `AssistantActionsTests`).
 
 ## Assistant links (2026-12-09)
 

@@ -152,8 +152,8 @@ no second one.
 | `noComposer` when the piece has a composer | nothing |
 | `compare` without a draft made for this question | nothing |
 | `offSubject` beside an answer | nothing; the answer stays. Beside one plain sentence, which is the model saying the same, the app's sentence stands instead |
-| `done` where no tool of the kind `act` or `mark` was called for this question | nothing |
-| `done` beside one plain sentence with no source, which is the model saying the same | the app's sentence alone |
+| `done` where the app has no line of its own for this question: no action went through to it (a tool's `ok`, or the device's "could not" with `told`) | nothing; the model's sentence stays |
+| `done` beside one plain sentence with no source, which is the model saying the same | the app's sentence alone; the model's too where music-core refused one of the calls, as only the model can say that |
 
 What was done, or why it could not be, is always the app's own sentence, written on the device from what happened: the
 result of an action's call holds `action`, what the device is asked to do, never a sentence.

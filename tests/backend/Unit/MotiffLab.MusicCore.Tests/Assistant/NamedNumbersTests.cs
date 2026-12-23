@@ -1,0 +1,97 @@
+using MotiffLab.MusicCore.Assistant.Actions;
+
+namespace MotiffLab.MusicCore.Tests.Assistant;
+
+/// <summary>
+/// Which numbers in the musician's words name a place for a mark (decision record 0045, sections 4 and 5): bars and phrases
+/// they named, and never a number that counts, sets the speed or stands inside another word.
+/// </summary>
+public class NamedNumbersTests
+{
+    private static string Bars(string question, string? before = null) => string.Join(' ', NamedNumbers.Of(question, before).Bars.Order());
+
+    private static string Phrases(string question, string? before = null) => string.Join(' ', NamedNumbers.Of(question, before).Phrases.Order());
+
+    [Theory]
+    [InlineData("Поставь границу фразы после 20", "20")]
+    [InlineData("После 20 поставь границу", "20")]
+    [InlineData("граница на двадцать первом такте", "21")]
+    [InlineData("Поставь границу после двадцатого такта", "20")]
+    [InlineData("Set a phrase boundary before the twenty-first bar", "21")]
+    [InlineData("Put a boundary after bar 12", "12")]
+    [InlineData("раздели Ночь пополам, с 13-го", "13")]
+    [InlineData("Сделай фразу с 5 по 8", "5 8")]
+    [InlineData("Сделай фразу с пятого по восьмой", "5 8")]
+    [InlineData("Отметь фразу 5–8", "5 8")]
+    [InlineData("Mark bars 5 to 8 as a phrase", "5 8")]
+    [InlineData("граница на 1, 9 и 90", "1 9 90")]
+    [InlineData("граница в 20 перед третьей долей", "20")]
+    [InlineData("Границы перед 5 и перед 9", "5 9")]
+    [InlineData("с 5 начинается новая фраза", "5")]
+    [InlineData("метка «октавы» на 18–20", "18 20")]
+    [InlineData("Сыграй Тему и поставь метку «трудно» на 7", "7")]
+    [InlineData("Сыграй с 5 по 8 и пометь как трудно", "5 8")]
+    [InlineData("Сделай фразу из тактов 5–8, на 60 %", "5 8")]
+    public void A_bar_named_beside_its_word_or_after_a_preposition_is_named(string question, string bars) => Assert.Equal(bars, Bars(question));
+
+    [Theory]
+    [InlineData("Раздели пьесу на 4 фразы")]
+    [InlineData("Раздели пьесу на четыре")]
+    [InlineData("Разметь мне фразы по четыре такта")]
+    [InlineData("Разметь мне фразы по 4 такта")]
+    [InlineData("Разметь фразы через каждые 8 тактов")]
+    [InlineData("Разметь мне фразы и сыграй на 20 %")]
+    [InlineData("Разметь мне фразы и сыграй на 20")]
+    [InlineData("Разметь мне фразы и сыграй помедленнее, на двадцать процентов")]
+    [InlineData("Замедли на 20 и разметь мне фразы")]
+    [InlineData("Разметь мне фразы, где стоит тризвучие")]
+    [InlineData("Разметь мне фразы и повтори их 3 раза")]
+    [InlineData("Разметь мне фразы на второй доле")]
+    [InlineData("Mark the phrases for me, each one where you hear it")]
+    [InlineData("Split the piece into 4 phrases")]
+    [InlineData("Split it into phrases of 4 bars")]
+    [InlineData("Mark a phrase every four bars")]
+    [InlineData("Поставь метку «после 20»")]
+    [InlineData("")]
+    public void A_number_that_counts_or_says_something_else_names_no_place(string question)
+    {
+        Assert.Equal("", Bars(question));
+        Assert.Equal("", Phrases(question));
+    }
+
+    [Theory]
+    [InlineData("Пометь фразу 2 как трудно", "2")]
+    [InlineData("Пометь вторую фразу как трудно", "2")]
+    [InlineData("Пометь часть 1б", "1")]
+    [InlineData("Label the second phrase", "2")]
+    [InlineData("Пометь две фразы", "")]
+    public void A_phrase_is_named_by_which_it_is(string question, string phrases) => Assert.Equal(phrases, Phrases(question));
+
+    [Fact]
+    public void An_answer_that_is_a_number_names_what_was_asked_for()
+    {
+        Assert.Equal("2", Phrases("вторую", before: "Пометь Тему как трудно"));
+        Assert.Equal("20", Bars("После двадцатого, пожалуйста", before: "Поставь границу"));
+        Assert.Equal("4 8", Bars("4 и 8", before: "Поставь границы"));
+        Assert.Equal("", Bars("вторую"));
+        Assert.Equal("", Bars("сыграй 4 такта", before: "Поставь границу"));
+    }
+
+    [Theory]
+    [InlineData("с пятого по восьмой", "с 5-й по 8-й")]
+    [InlineData("на сто двадцать третьем", "на 123-й")]
+    [InlineData("от 17-го до сорок второго", "от 17-го до 42-й")]
+    [InlineData("the ninth and the fifty-first", "the 9-й and the 51-й")]
+    [InlineData("трёх, шестнадцатый, пять, восемь", "3, 16-й, 5, 8")]
+    [InlineData("тризвучие, сотня, четверть, пятно, семья", "тризвучие, сотня, четверть, пятно, семья")]
+    public void A_numbers_own_forms_are_read_in_digits(string said, string digits) => Assert.Equal(digits, SpokenNumbers.InDigits(said));
+
+    /// <summary>A question may hold 1000 characters (<c>TurnRequest.MaxQuestion</c>): the longest is read, never timed out.</summary>
+    [Theory]
+    [InlineData("1 и ")]
+    [InlineData("на 1-2 и ")]
+    [InlineData("двадцать ")]
+    [InlineData("раздели на ")]
+    [InlineData("«")]
+    public void A_long_question_is_read(string piece) => Assert.NotNull(NamedNumbers.Of(string.Concat(Enumerable.Repeat(piece, 1000 / piece.Length)), "x"));
+}

@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// The place chosen, a new place as a double tap or a phrase's number makes it, with its own notice; the notes go to it.
+/// The place chosen, a new place as a double tap or a phrase's number makes it, with its own notice; the notes go to it,
+/// and so does the cursor.
 struct PolkaChooseAct: PolkaAct {
-    let changes: Set<PolkaActPart> = [.place, .repeats]
+    let changes: Set<PolkaActPart> = [.place, .repeats, .cursor, .beside]
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         guard let asked = PolkaAskedPlace(action["place"], in: piece) else { return .couldNot(.unknown) }
         let score = piece.score
+        let sounding = piece.player.selection
         if let own = asked.own {
             await score.select(own.span.lowerBound, own.span.upperBound, replaces: true)
         } else {
@@ -15,6 +17,8 @@ struct PolkaChooseAct: PolkaAct {
         guard asked.isChosen(score.selectionModel.selection, in: piece), let place = piece.place else {
             return .couldNot(asked.bars.count > ScoreSelection.mostBars ? .tooLong(asked.words(in: piece)) : .notChosen(asked.words(in: piece)))
         }
+        piece.beside?.shown = nil
+        if piece.player.selection != sounding { await piece.cursorAtPlace() }
         await score.reveal(asked.ticks.lowerBound)
         return .chose(place)
     }
