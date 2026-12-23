@@ -13,7 +13,7 @@ import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contract.js";
 import { type SignAnchor, type SignSizes, placeSign, splitTargets, targetOver } from "../phrase-signs.js";
-import { placeLabels } from "./page-labels.js";
+import { labelRoom, placeLabels } from "./page-labels.js";
 import { state } from "./page-state.js";
 import { button, cutTo, moveTo, sign } from "./page-phrase-elements.js";
 import { boxesOf, endAnchor, printedOn, sizes, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
@@ -207,7 +207,7 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
     return [() => {
         const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight, nameHeight: name?.offsetHeight ?? 0 };
         const letterHeight = letter?.offsetHeight ?? 0;
-        const placed = placeSign(start, ink, printedOn(start.bar, printed), measures, ends(start));
+        const placed = placeSign(start, ink, printedOn(start.bar, printed), measures, ends(start), labelRoom(geometry, phrase.tick, start));
         const middle = placed.top + ink.height / 2;
         const press = targetMiddle(placed.top, measures);
         return () => {

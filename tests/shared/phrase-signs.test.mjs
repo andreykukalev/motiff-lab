@@ -52,6 +52,14 @@ test("a name longer than the room before the next sign is cut there; one with ro
     assert.equal(placeSign(anchor, { ...ink, name: 12 }, [], sizes, 150).nameWidth, 12, "a short name whole");
 });
 
+test("a name spares a label's icon its room before the next sign, and its number stays where it is", () => {
+    const ink = { number: 14, letter: 0, name: 200, height: 28, nameHeight: 22 };
+    const volta = { left: 105, top: 255, right: 130, bottom: 270 };
+    const spared = placeSign(anchor, ink, [volta], sizes, 260, 52);
+    assert.deepEqual([spared.number, spared.name, spared.right], [138, 160, 208]);
+    assert.deepEqual([placeSign(anchor, ink, [volta], sizes, 180, 52).number, placeSign(anchor, ink, [volta], sizes, 180, 52).name], [138, null]);
+});
+
 test("a name may leave its number's bar as long as the number stays in it", () => {
     const ink = { number: 14, letter: 0, name: 200, height: 28, nameHeight: 22 };
     const bar = { ...anchor, limit: 200 };

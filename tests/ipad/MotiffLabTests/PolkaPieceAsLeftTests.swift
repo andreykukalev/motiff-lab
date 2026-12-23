@@ -166,6 +166,9 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         session.tools.rhythm.enter(.notes)
         await until { session.tools.rhythm.open && session.player.cycle }
         XCTAssertTrue(session.player.cycle, "«Крупно» repeats the place")
+        session.toggleRepeat()
+        XCTAssertTrue(session.player.cycle, "a touch of «Повтор» there does not turn it off")
+        XCTAssertEqual(session.notice?.text, session.text["polkaPiece.large.repeats"], "and says why")
         session.player.apply(.place(cursor))
         await until { abs(session.player.tick - cursor) < 1 }
         await leave(session)

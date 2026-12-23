@@ -2,8 +2,9 @@
 // brief 4.11.10): the kit's tag icon and the musician's word or words by hand, in pencil, above the start of the place,
 // with no frame and no fill. It keeps off printed marks and never lies on a phrase's number or name: it moves right past
 // them, as a phrase's number does (phrase-signs.ts `clearOf`), while it still starts in the place's first bar, else it
-// stands a row higher, over them, and is cut to its icon where there is no room for words; and its touch target never
-// lies on the target of a phrase's number, so each takes its own tap. Kept free of the DOM, so Node tests the rule
+// stands a row higher, over them, and is its icon alone where there is no room for words. It never rises into the system
+// above, whose notes are another place's: between close systems the icon stands in the numbers' row, after the number
+// and its name. Its touch target keeps off those of the phrases' numbers, so each takes its own tap. Kept free of the DOM, so Node tests the rule
 // (tests/shared/label-signs.test.mjs); the iPad's page draws by it (ipad-page/page-labels.ts).
 import type { Rect } from "./page-reader.js";
 import { clearOf, targetOver } from "./phrase-signs.js";
@@ -15,6 +16,8 @@ export interface LabelSizes {
     above: number;
     /** The top of a phrase's number above the staff's top line. */
     numberAbove: number;
+    /** How high a phrase's number is. */
+    number: number;
     /** The icon's side, the least of the sign. */
     icon: number;
     /** The room it keeps from what it moves past. */
@@ -23,12 +26,16 @@ export interface LabelSizes {
     target: number;
 }
 
-/** Where a place starts on the page: its x, the top staff's top line, its first bar's right edge and its system's. */
+/** Where a place stands on the page: its start's x, its top staff's top line, its first bar's right edge and its system's. */
 export interface LabelAnchor {
     x: number;
     staffTop: number;
     bar: number;
     limit: number;
+    /** How far right the icon alone may reach for the place: to where what follows it starts, or into the page's margin. */
+    end: number;
+    /** The foot of the staves of the system above, 0 with none: no sign rises over it, into another line's notes. */
+    ceiling: number;
 }
 
 /** A sign placed: its ink's left and top, and its touch target. */
@@ -43,41 +50,67 @@ export interface PlacedLabel {
 /** The rows over a sign's own that it may rise to: over a phrase's number and name, and over the piece's title. */
 const ROWS_ABOVE = 3;
 
+/** The least of a sign with its words cut, in touch targets: a letter and «…» say no more than the icon alone. */
+const WORDS_LEAST = 2;
+
 /**
  * The sign of the labels of a place that starts at `anchor`, `words` wide and `height` high: from its place right of
  * the start, moved right past whatever is printed or written by hand where it would lie (`taken`, the boxes on its
  * system and on the one above), and until its target lies on none of the touch targets there (`targets`: the phrases'
  * numbers and letters and the signs placed before it), while it still starts in the place's first bar. With no such
- * room it rises a row at a time, never off the page; then the same with its words cut as short as a touch target; then
- * its icon stands alone right over the row of the phrases' numbers and their touch targets, in the first bar's clear room or, with none, over what is
- * printed at the start, right of the icons before it: a phrase's number and name stay readable. Words that would run past the system's end are cut there. The
- * target is a touch target high and at least as wide: centred on the ink, in a row above ending where the numbers'
+ * room it rises a row at a time, never into the system above nor off the page. Words that would run past the system's
+ * end are cut there, while a word or so of them shows. With no room for words the icon stands alone: over the row of the
+ * phrases' numbers and their touch targets in the first bar; else, where the systems stand too close for that, in the
+ * numbers' own row, right of the phrase's number and name as far as the place goes, its target sharing the room with
+ * theirs where there is no whole one; and with no clear room there either, over its own system's print as a number is,
+ * past what is `written` by hand alone. A phrase's number and name stay readable, and no sign lies on another system.
+ * The target is a touch target high and at least as wide: centred on the ink, in a row above ending where the numbers'
  * targets begin.
  */
 export function placeLabel(anchor: LabelAnchor, words: number, height: number, taken: readonly Rect[], sizes: LabelSizes,
-    targets: readonly Rect[] = []): PlacedLabel {
+    targets: readonly Rect[] = [], written: readonly Rect[] = taken): PlacedLabel {
     const top = anchor.staffTop - sizes.above;
     const home = anchor.x + sizes.right;
-    const width = Math.min(words, Math.max(anchor.limit - home, sizes.target));
-    const clear = (wide: number, inkTop: number, inkHeight: number, targetMiddle: number): PlacedLabel | null =>
-        inRow({ left: home, top: inkTop, right: home + wide, bottom: inkTop + inkHeight }, targetMiddle, Math.min(anchor.bar, anchor.limit - wide), taken, targets, sizes);
-    for (const wide of [width, Math.min(width, sizes.target)]) {
-        for (let rows = 0; rows <= ROWS_ABOVE && top - rows * height >= 0; rows++) {
-            const rowTop = top - rows * height;
-            const placed = clear(wide, rowTop, height, rows === 0 ? top + height / 2 : rowTop + height - sizes.target / 2);
-            if (placed !== null) {
-                return placed;
-            }
+    const row = (width: number, inkTop: number, inkHeight: number, targetMiddle: number, last: number): PlacedLabel | null =>
+        inkTop < anchor.ceiling ? null
+            : inRow({ left: home, top: inkTop, right: home + width, bottom: inkTop + inkHeight }, targetMiddle, last, taken, targets, sizes);
+    const width = Math.min(words, Math.max(anchor.limit - home, sizes.target * WORDS_LEAST));
+    for (let rows = 0; rows <= ROWS_ABOVE; rows++) {
+        const rowTop = top - rows * height;
+        const placed = row(width, rowTop, height, rows === 0 ? top + height / 2 : rowTop + height - sizes.target / 2, Math.min(anchor.bar, anchor.limit - width));
+        if (placed !== null) {
+            return placed;
         }
     }
-    const numbers = anchor.staffTop - sizes.numberAbove;
-    const icon = { left: home, top: numbers - sizes.icon, right: home + sizes.icon, bottom: numbers };
-    const middle = numbers - sizes.target / 2;
-    const placed = clear(sizes.icon, icon.top, sizes.icon, middle)
-        ?? inRow(icon, middle, anchor.limit - sizes.icon, [], targets, sizes)
-        ?? { left: home, width: sizes.icon, target: targetOver(home, sizes.icon, middle, sizes.target) };
+    const over = anchor.staffTop - sizes.numberAbove - sizes.icon;
+    const beside = anchor.staffTop - sizes.numberAbove + sizes.number / 2;
+    const ink = { left: home, top: beside - sizes.icon / 2, right: home + sizes.icon, bottom: beside + sizes.icon / 2 };
+    const icon = row(sizes.icon, over, sizes.icon, over + sizes.icon - sizes.target / 2, Math.min(anchor.bar, anchor.limit - sizes.icon))
+        ?? row(sizes.icon, ink.top, sizes.icon, beside, anchor.end - sizes.icon)
+        ?? squeezed(ink, clearOf(ink, taken, sizes.gap, anchor.end) ?? clearOf(ink, written, sizes.gap / 2, Infinity) ?? home, targets, sizes);
     // The icon stands in the middle of the sign's height.
-    return { ...placed, top: icon.top - (height - sizes.icon) / 2 };
+    return { ...icon, top: icon.top - (height - sizes.icon) / 2 };
+}
+
+/** Whether the icon alone has room over the row of the phrases' numbers, under the system above. */
+export function overNumbers({ staffTop, ceiling }: Pick<LabelAnchor, "staffTop" | "ceiling">, sizes: Pick<LabelSizes, "numberAbove" | "icon">): boolean {
+    return staffTop - sizes.numberAbove - sizes.icon >= ceiling;
+}
+
+/**
+ * The icon at `left` in the numbers' row, where it has no room for a whole target: its target is what the `targets`
+ * beside it leave, as two close signs' targets share theirs (phrase-signs.ts `splitTargets`), never less than its ink.
+ */
+function squeezed(ink: Rect, left: number, targets: readonly Rect[], sizes: LabelSizes): PlacedLabel {
+    const target = targetOver(left, sizes.icon, (ink.top + ink.bottom) / 2, sizes.target);
+    for (const other of targets.filter((each) => meet(target, each))) {
+        if (other.left < left) {
+            target.left = Math.min(left, Math.max(target.left, other.right));
+        } else {
+            target.right = Math.max(left + sizes.icon, Math.min(target.right, other.left));
+        }
+    }
+    return { left, top: ink.top, width: sizes.icon, target };
 }
 
 /** `ink` moved right along its row until it and its target are clear, starting no further right than `last`; else null. */

@@ -65,19 +65,21 @@ export interface PlacedSign {
  * system), as long as the number and the letter still end inside their bar; where there is no such room they stay at the
  * kit's place. The name reaches to `end` at most, where the next sign begins or the system ends, and never lies on
  * what is printed: of the number's places the first with room for the whole name is taken, else the one with the most,
- * and the name is cut there; with no room for a letter of it beside any of them it stands past what is printed.
+ * and the name is cut there; with no room for a letter of it beside any of them it stands past what is printed. `spare`
+ * is what the name leaves free before `end`, for a label's icon.
  */
-export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit): PlacedSign {
+export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit, spare = 0): PlacedSign {
     const head = ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0);
     const top = anchor.staffTop - sizes.numberAbove;
     const home = anchor.x + sizes.numberRight;
     const nameTop = top + (ink.height - ink.nameHeight) / 2;
+    const nameEnd = end - spare;
     const inRow = printed.filter((mark) => mark.bottom > nameTop && mark.top < nameTop + ink.nameHeight);
     const headAt = (from: number): number | null =>
         clearOf({ left: from, top, right: from + head, bottom: top + ink.height }, printed, sizes.gap, Math.min(anchor.limit, end));
     const nameRoom = (nameAt: number): { nameAt: number; room: number; past: number } => {
         const next = inRow.filter((mark) => mark.right > nameAt).sort((a, b) => a.left - b.left)[0];
-        return { nameAt, room: Math.min(ink.name, end - nameAt, (next?.left ?? Infinity) - sizes.gap - nameAt), past: (next?.right ?? Infinity) + sizes.gap };
+        return { nameAt, room: Math.min(ink.name, nameEnd - nameAt, (next?.left ?? Infinity) - sizes.gap - nameAt), past: (next?.right ?? Infinity) + sizes.gap };
     };
     const afterHead = head + sizes.gap;
     let left = headAt(home) ?? home;
@@ -95,7 +97,7 @@ export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Re
     const least = Math.min(ink.name, ink.height);
     if (ink.name > 0 && name.room < least) {
         const box = { left: name.nameAt, top: nameTop, right: name.nameAt + least, bottom: nameTop + ink.nameHeight };
-        name = nameRoom(clearOf(box, inRow, sizes.gap, end) ?? end);
+        name = nameRoom(clearOf(box, inRow, sizes.gap, nameEnd) ?? nameEnd);
     }
     const nameWidth = ink.name > 0 && name.room >= least ? name.room : 0;
     return {

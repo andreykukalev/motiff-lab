@@ -7,12 +7,13 @@
 // +1») and what a screen reader says are Swift's. Nothing here changes the selection or the labels.
 import type { Rect } from "../page-reader.js";
 import type { PageCommands, PageLabelMark, PageLabelSpot } from "../page-contract.js";
-import { type LabelSizes, placeLabel } from "../label-signs.js";
+import { type LabelSizes, overNumbers, placeLabel } from "../label-signs.js";
+import type { SignAnchor } from "../phrase-signs.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
-import { printedOn, startAnchor, systemRight } from "./page-phrase-places.js";
+import { endAnchor, printedOn, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
 import { cutTo, moveTo } from "./page-phrase-elements.js";
-import { phraseSignBoxes, phraseTargetBoxes } from "./page-phrases.js";
+import { phraseSignBoxes, phraseTargetBoxes, placePhrases } from "./page-phrases.js";
 import { post, state } from "./page-state.js";
 
 /** Everything this module draws on the page. */
@@ -21,12 +22,12 @@ const DRAWN = "body > .label-sign, body > button.label-mark";
 let labels: PageLabelMark[] = [];
 
 /**
- * The labelled places, each { onset, end, text, label }, drawn where they start; none draws none. Answers how many
- * signs take a tap.
+ * The labelled places, each { onset, end, text, label }, drawn where they start; none draws none. The phrases' signs
+ * are drawn again too: a name leaves a label's icon its room (`labelRoom`). Answers how many signs take a tap.
  */
 export function labelMarks({ labels: given }: Parameters<PageCommands["labelMarks"]>[0]): number {
     labels = [...(given ?? [])].sort((a, b) => a.onset - b.onset);
-    placeLabels();
+    placePhrases();
     return document.querySelectorAll("body > button.label-mark").length;
 }
 
@@ -34,15 +35,42 @@ function sizes(): LabelSizes {
     const measure = (name: string): number => Number.parseFloat(token(name)) || 0;
     return {
         right: measure("polka-measure-phrase-number-right"), above: measure("polka-measure-label-sign-above"),
-        numberAbove: measure("polka-measure-phrase-number-above"), icon: measure("polka-measure-label-sign-icon"),
+        numberAbove: measure("polka-measure-phrase-number-above"), number: measure("polka-measure-phrase-number"), icon: measure("polka-measure-label-sign-icon"),
         gap: measure("polka-space-sm"), target: measure("h-touch"),
     };
 }
 
-/** What is printed on a bar's system and on the one above it, whose lowest notes and staff a sign in the upper row comes near. */
+/** What is printed on a bar's system and on the one above it, whose lowest notes hang where a sign in an upper row comes. */
 function aroundOn(geometry: ScoreGeometry, bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
+    const above = geometry.bars.find((other) => other.system === bar.system - 1);
+    return [...printedOn(bar, seen), ...(above === undefined ? [] : printedOn(above, seen))];
+}
+
+/** Where the staves of the system above a bar end, 0 with none over it: the page's top. */
+function ceilingOver(geometry: ScoreGeometry, bar: ScoreBar, staffTop: number): number {
     const above = geometry.bars.filter((other) => other.system === bar.system - 1);
-    return [...printedOn(bar, seen), ...above.flatMap((other) => other.staves), ...(above.length > 0 ? printedOn(above[0], seen) : [])];
+    return Math.max(0, ...above.map(systemBottom).filter((bottom) => bottom <= staffTop));
+}
+
+/**
+ * The room a phrase that starts at `tick` leaves at its end for a label's icon: a touch target where a label starts
+ * there and the systems stand too close for the icon over the numbers, else none. Its name is cut that much sooner.
+ */
+export function labelRoom(geometry: ScoreGeometry, tick: number, start: SignAnchor & { bar: ScoreBar }): number {
+    if (!labels.some((label) => label.onset === tick)) {
+        return 0;
+    }
+    const measures = sizes();
+    return overNumbers({ staffTop: start.staffTop, ceiling: ceilingOver(geometry, start.bar, start.staffTop) }, measures) ? 0 : measures.target + measures.gap;
+}
+
+/**
+ * How far a sign may stand for a place that starts on `system`: to where the sign of what follows its end starts, or,
+ * when it goes on after the system, into the page's margin by a touch target, as a number at the system's end does.
+ */
+function endOn(geometry: ScoreGeometry, system: number, end: number, measures: LabelSizes): number {
+    const anchor = endAnchor(geometry, end);
+    return anchor?.system === system ? anchor.x + measures.right : systemRight(geometry, system) + measures.target;
 }
 
 /**
@@ -79,10 +107,14 @@ export function placeLabels(): void {
     // its target of the phrases' targets and of the targets before it.
     const written = phraseSignBoxes();
     const targets = phraseTargetBoxes();
-    const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, printed: aroundOn(geometry, each.start.bar, printed) }));
+    const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, marks: aroundOn(geometry, each.start.bar, printed) }));
     const spots: PageLabelSpot[] = [];
-    for (const { label, start, sign, width, height, printed: marks } of measured) {
-        const placed = placeLabel({ x: start.x, staffTop: start.staffTop, bar: start.limit, limit: systemRight(geometry, start.system) }, width, height, [...marks, ...written], measures, targets);
+    for (const { label, start, sign, width, height, marks } of measured) {
+        const anchor = {
+            x: start.x, staffTop: start.staffTop, bar: start.limit, limit: systemRight(geometry, start.system),
+            end: endOn(geometry, start.system, label.end, measures), ceiling: ceilingOver(geometry, start.bar, start.staffTop),
+        };
+        const placed = placeLabel(anchor, width, height, [...marks, ...written], measures, targets, written);
         moveTo(sign, placed.left, placed.top);
         if (placed.width < width) {
             cutTo(sign, placed.width);

@@ -14,7 +14,7 @@ function fakeDocument() {
         return made;
     };
     const named = (selector) => children.filter((child) => selector.includes(`.${child.className}`));
-    return { children, createElement: element, querySelector: () => null, documentElement: {}, body: { append: (child) => children.push(child) }, querySelectorAll: named };
+    return { children, createElement: element, querySelector: () => null, fonts: { status: "loaded" }, documentElement: {}, body: { append: (child) => children.push(child) }, querySelectorAll: named };
 }
 
 const measures = { "--polka-measure-phrase-number-right": "12px", "--polka-measure-label-sign-above": "40px", "--polka-space-sm": "8px", "--h-touch": "44px" };

@@ -129,13 +129,13 @@ struct PolkaPieceShelf: View {
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
     /// Место не выбрано», and a touch opens the strip with what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
-    /// waits for the sound; in «Крупно» the place always repeats (brief 4.4.10), so there it stands on and says why it
-    /// cannot be turned off.
+    /// waits for the sound; in «Крупно» the place always repeats (brief 4.4.10; canvas B-08b), so there it is lit, and
+    /// a touch says why it cannot be turned off (`toggleRepeat`), as its hint does.
     private var repeatButton: some View {
         let none = selection.selection == nil
-        let waits = session.soundWaits ?? (rhythm.open && !none ? text["polkaPiece.large.repeats"] : nil)
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
-                                    selected: session.repeating && !none, dimmed: none, unavailable: waits,
+                                    hint: rhythm.open && !none ? text["polkaPiece.large.repeats"] : "",
+                                    selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits,
                                     action: none ? session.offers.noPlace.ask : session.toggleRepeat)
     }
 
