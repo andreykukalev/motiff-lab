@@ -90,13 +90,15 @@ few milestones.
    Start together: the tester on Andrei's acceptance tests; a second tester on breakage; the UX designer on the
    screenshots (`roles/ux-designer.md`); the release reviewer on the whole diff since the last tag, for where the
    parts disturb each other (`roles/release-reviewer.md`).
-6. **Sort.** Blocking: an acceptance test not passed; what every milestone must have in itself
-   (`governance/README.md`, "Milestones": accessibility, both languages, the dark theme, empty states, errors, no
-   network) missing or broken; a speed budget broken (`docs/performance.md`); lost data; a crash; something that
-   worked and no longer does; a blocking finding of the release reviewer. What the UX designer finds is fixed too, or
-   goes to Andrei as a question. New developers fix these in small pull requests. The rest you propose to Andrei for a
-   later milestone. Then a second candidate: the testers repeat only what failed and what the fixes touched. A part
-   that fails twice goes to Andrei with a recommendation: take it out, so that the rest comes out now, or wait for it.
+6. **Sort.** First by milestone. A fault in what is built but belongs to a later milestone goes there as an issue, and
+   blocks only when it breaks a scenario being accepted or spoils data (`governance/README.md`, "Milestones"). In this
+   milestone's scope and in what Andrei has accepted before, blocking is: an acceptance test not passed; what every
+   milestone must have in itself (accessibility, both languages, the dark theme, empty states, errors, no network)
+   missing or broken; a speed budget broken (`docs/performance.md`); lost data; a crash; something that worked and no
+   longer does; a blocking finding of the release reviewer. What the UX designer finds there is fixed too, or goes to
+   Andrei as a question. New developers fix these in small pull requests. The rest you propose to Andrei for a later
+   milestone. Then a second candidate: the testers repeat only what failed and what the fixes touched. A part that
+   fails twice goes to Andrei with a recommendation: take it out, so that the rest comes out now, or wait for it.
 7. **Cut the version** (below). Report by his acceptance tests: passed by the agents, or only to be tried on the iPad.
    He goes through all of them there, so put first what an agent cannot check: touch, Pencil, live sound, smoothness
    on the device.
@@ -111,10 +113,11 @@ When the milestone's candidate is accepted:
 1. Open a pull request to `develop` that sets `VERSION` to `<major>.<minor>` and merge it on green: the `Version`
    workflow tags that commit `v<major>.<minor>` and starts the iPad tests on the tag (a cloud thread cannot push tags itself).
    `develop` opens again for the next milestone.
-2. Write the version note: what is new, what to try (his acceptance tests, new ones as `provisional` entries of
-   `docs/ux-baseline.md` with ids), each acceptance test with the tester's answer, what is uncertain, «Решено без вас»
-   (3–5 lines with links), «Подпилено без вас» (the robustness fixes and the new entries of `docs/ui-edge-cases.md`,
-   one line each), which models were used and roughly how much of the limits.
+2. Write the version note: first the short list of what is accepted now and what is visible but not accepted yet; then
+   what is new, what to try (his acceptance tests, new ones as `provisional` entries of `docs/ux-baseline.md` with
+   ids), each acceptance test with the tester's answer, what is uncertain, «Решено без вас» (3–5 lines with links),
+   «Подпилено без вас» (the robustness fixes and the new entries of `docs/ui-edge-cases.md`, one line each), which
+   models were used and roughly how much of the limits.
 3. Ask the coordinator to open the thread «Версия <major>.<minor>» with the note, and close the previous version's thread.
 4. Rewrite `state.md` and write the handover: what is done, what is in work, what waits for Andrei.
 5. After Andrei's test, turn each of his findings into an acceptance test (in its own milestone for a defect, else the

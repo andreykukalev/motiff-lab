@@ -67,6 +67,10 @@ On GitHub (Andrei, 2026-12-23: every agent gets the same context, and he can loo
   its issue and proposes the border.
 - **Every milestone is finished in itself**: VoiceOver and Dynamic Type, Russian and English, the dark theme, empty
   states, errors and work without a network are accepted in it, not left for the last one.
+- **What is built but not yet accepted may stay in a build** (Andrei, 2026-12-23). A bug in it gets an issue in its
+  own milestone and holds the version back only when it breaks a scenario being accepted or spoils data. Every build
+  comes with a short list: what is accepted now, and what is visible but not accepted yet. The build for a beginner
+  after milestone 05 does not show «Спросить» («Ask»): the assistant is not accepted by then.
 - **An issue** is one usage scenario from its start to its result («Loop a phrase that starts inside a bar»), in a
   musician's words, not a function or a pull request. Only issues carry the milestone; a pull request names its issue
   («Part of #1115»), never with a word that closes it. Whoever merges the last part writes «State: built» with the
