@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import QuartzCore
 
 /// One take from the tap on its button to its end (brief 4.4.16, 4.9.6): with «Отсчёт» on the count goes first, in the
 /// metronome's own clicks while it runs (its bars then go on from where the music starts), else in the take's; the
@@ -20,6 +21,8 @@ final class TakeRun: ObservableObject {
     private static let ahead = 0.3
     /// How often the count is looked at, in seconds: as the player's reports come.
     private static let look = 0.033
+    /// A count that stands still this many seconds in all is let go: its engine stopped and did not start again.
+    private static let stall = 1.0
 
     @Published private(set) var stage = Stage.none
     /// The count as it is heard, for the beats at the top.
@@ -29,13 +32,20 @@ final class TakeRun: ObservableObject {
     /// What the metronome clicked as the take began.
     private(set) var click: TakeClick?
 
-    private let recorder = TakeRecorder()
+    private let recorder: any TakeMicrophone
     private let clicks = TakeClicks()
     /// The count under way, as it began, and whether the metronome's clock counts it.
     private var begun: (report: CountInReport, byMetronome: Bool)?
+    private var begunAt = 0.0
     /// Whether the microphone has its moment.
     private var due = false
+    /// Lets the count go when the system stops the sound, whichever clock counts and whoever hears the system first.
+    private var keeper: EngineKeeper?
     private var following: Task<Void, Never>?
+
+    init(recorder: any TakeMicrophone = TakeRecorder()) {
+        self.recorder = recorder
+    }
 
     var since: Date? {
         if case .recording(let since) = stage { since } else { nil }
@@ -59,7 +69,7 @@ final class TakeRun: ObservableObject {
             begin(first)
             return nil
         }
-        guard recorder.record() else {
+        guard recorder.record(after: 0) else {
             cancel()
             return .failed
         }
@@ -100,6 +110,8 @@ final class TakeRun: ObservableObject {
         } else {
             clicks.start(next.report)
         }
+        begunAt = CACurrentMediaTime()
+        if keeper == nil { keeper = EngineKeeper(nil) { [weak self] in self?.soundTaken() } }
         guard following == nil else { return }
         following = Task { [weak self] in
             while !Task.isCancelled {
@@ -110,6 +122,18 @@ final class TakeRun: ObservableObject {
         }
     }
 
+    /// A call, the app in the background, the headphones gone: nothing goes on from the speaker or is recorded. The
+    /// metronome stops by its own keeper too, but may hear the system after this one, and would click on until then.
+    private func soundTaken() {
+        Metronome.shared.stop()
+        cancel()
+    }
+
+    /// Whether a count begun as `first` and now at `report`, `seconds` later, has stood still too long.
+    static func stands(_ first: CountInReport, at report: CountInReport, after seconds: Double) -> Bool {
+        seconds - (first.seconds - report.seconds) > stall
+    }
+
     /// Looks at the count: another one wanted begins it again, near its end the microphone gets its moment, and at its end
     /// the take is on.
     private func follow() {
@@ -117,6 +141,7 @@ final class TakeRun: ObservableObject {
         if let next = wanted(), next != begun { return again(next) }
         switch (begun.byMetronome ? Metronome.shared.clock : clicks.clock).counting {
         case .under(let report):
+            if Self.stands(begun.report, at: report, after: CACurrentMediaTime() - begunAt) { return cancel() }
             beats.show(report, after: -AVAudioSession.sharedInstance().outputLatency)
             if !due, report.left < report.count.length, report.seconds < Self.early + Self.ahead { schedule(report) }
         case .over:
@@ -124,7 +149,7 @@ final class TakeRun: ObservableObject {
             endCount(metronomeGoesOn: true)
             stage = .recording(since: Date())
         case .none:
-            // Its sound was taken: a call, the app in the background, the headphones gone.
+            // Its sound could not start.
             cancel()
         }
     }
@@ -148,6 +173,7 @@ final class TakeRun: ObservableObject {
     private func endCount(metronomeGoesOn: Bool = false) {
         following?.cancel()
         following = nil
+        keeper = nil
         clicks.stop()
         if !metronomeGoesOn, begun?.byMetronome == true { Metronome.shared.restartBars() }
         begun = nil

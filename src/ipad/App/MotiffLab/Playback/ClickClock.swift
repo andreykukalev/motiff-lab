@@ -38,6 +38,13 @@ final class ClickClock: @unchecked Sendable {
         return running && !bar.levels.isEmpty ? count % bar.levels.count / bar.parts : -1
     }
 
+    /// Whether it has anything to sound: the bars, or a count.
+    var goes: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return running
+    }
+
     /// Where the count stands, at the frame the clock renders next.
     var counting: Counting {
         lock.lock()

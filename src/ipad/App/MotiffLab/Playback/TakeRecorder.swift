@@ -1,6 +1,16 @@
 import AVFoundation
 import Foundation
 
+/// What a take's run needs of the microphone (`TakeRun`); the tests give one that records nothing.
+@MainActor
+protocol TakeMicrophone {
+    func prepare() async -> TakeRecorder.Problem?
+    func record(after seconds: Double) -> Bool
+    func again() -> Bool
+    func cancel()
+    func stop() -> TakeRecorder.Recorded?
+}
+
 /// The microphone for a take (2.0 stage 3; brief 4.9.6): records the musician's own playing into a sound file in the
 /// iPad's temporary folder, from `record` to `stop`: ready first (`prepare`), so a take after a count begins at its
 /// moment. The audio session turns to recording only for the take and goes back
@@ -8,7 +18,7 @@ import Foundation
 /// The sound stays on this iPad: nothing here sends it anywhere. No view, no words and nothing kept belong here; the
 /// caller keeps the file (`TakesStore`) or deletes it.
 @MainActor
-final class TakeRecorder {
+final class TakeRecorder: TakeMicrophone {
     /// Why no take is being recorded.
     enum Problem: Equatable, Sendable {
         /// The musician did not allow the microphone.
@@ -42,8 +52,8 @@ final class TakeRecorder {
         }
     }
 
-    /// Begins the take `seconds` from now, after `prepare`; whether it does.
-    func record(after seconds: Double = 0) -> Bool {
+    /// Begins the take `seconds` from now (0: at once), after `prepare`; whether it does.
+    func record(after seconds: Double) -> Bool {
         guard let recorder else { return false }
         return seconds > 0 ? recorder.record(atTime: recorder.deviceCurrentTime + seconds) : recorder.record()
     }

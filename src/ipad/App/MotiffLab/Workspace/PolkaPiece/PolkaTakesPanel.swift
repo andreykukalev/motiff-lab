@@ -1,15 +1,16 @@
 import SwiftUI
 
 /// «Записать себя» (canvas O-03, B-48; brief 4.9.6; kit rules, «Самозапись (O-03)»): under «Новая запись» the record
-/// button for the chosen place, with the metronome's tempo beside it while it clicks, and «Отсчёт» (PolkaCountInCard); then that place's takes, the newest first, each with its Play, when it was recorded, how long it is, its wave
-/// and «Ещё» (compare with the notes' sound, delete); with two takes or more of the place's own stretch, «Новый и
-/// прежний подряд» above them; under «Внутри фразы 2» the takes of the stretches that lie whole inside the place, the
-/// newest first, each captioned with its stretch («Часть 2а», «5–6»; Andrei's answer 1 of 22.12, kit rules 108). At
-/// its foot the lock, a button that shows where the takes are kept («у фразы 2» at an own phrase) and that the app
-/// does not rate or compare them. No score, no count, no praise (rule 19). With no place
-/// the panel says so with the way to choose one (PolkaNoPlaceLine) in the record card's place. While a take is
-/// counted the button lets it go, while it is recorded the button stops it and the card shows the time, also when its place is cleared or another is
-/// chosen; a microphone that is not allowed says so with the way to Settings right there.
+/// button for the chosen place, with the metronome's tempo beside it while it clicks, and «Отсчёт» (PolkaCountInCard);
+/// then that place's takes, the newest first, each with its Play, when it was recorded, how long it is, its wave and
+/// «Ещё» (compare with the notes' sound, delete); with two takes or more of the place's own stretch, «Новый и прежний
+/// подряд» above them; under «Внутри фразы 2» the takes of the stretches that lie whole inside the place, the newest
+/// first, each captioned with its stretch («Часть 2а», «5–6»; Andrei's answer 1 of 22.12, kit rules 108). At its foot
+/// the lock, a button that shows where the takes are kept («у фразы 2» at an own phrase) and that the app does not rate
+/// or compare them. No score, no count, no praise (rule 19). With no place the panel says so with the way to choose one
+/// (PolkaNoPlaceLine) in the record card's place. While a take is counted the button lets it go, while it is recorded
+/// the button stops it and the card shows the time, also when its place is cleared or another is chosen; a microphone
+/// that is not allowed says so with the way to Settings right there.
 struct PolkaTakesPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel

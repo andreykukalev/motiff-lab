@@ -10,7 +10,8 @@ import Foundation
 final class TakeClicks {
     let clock = ClickClock()
     private var engine: AVAudioEngine?
-    /// Stops the clicks when a call takes the audio, the app goes to the background or the headphones go.
+    /// Starts the clicks' engine again after a route change while they sound, and stops them when a call takes the audio,
+    /// the app goes to the background or the headphones go.
     private var keeper: EngineKeeper?
 
     /// Clicks the bars of `bar` at `bpm` from `seconds` into them. Starts an audio engine; silent where it cannot.
@@ -30,7 +31,7 @@ final class TakeClicks {
 
     private func sound(_ begin: () -> Void) {
         guard let engine = try? engine ?? clock.makeEngine() else { return }
-        if self.engine == nil { keeper = EngineKeeper(engine, wanted: { false }) { [weak self] in self?.stop() } }
+        if self.engine == nil { keeper = EngineKeeper(engine, wanted: { [clock] in clock.goes }) { [weak self] in self?.stop() } }
         self.engine = engine
         begin()
         do {

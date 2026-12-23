@@ -3429,8 +3429,10 @@ Format: id · the case · what the app does · source · tests.
 - `E-countin-4` · An arrow, a touch of the notes, the speed or the piece's tempo changed during the count · it begins
   again for the new place or tempo · brief 4.4.16 · `CountInTests.testANewPlaceSpeedOrTempoStartsTheCountAgain`
 - `E-countin-5` · A call, the headphones gone, the app in the background during the count · it goes as the music would:
-  Play shows Play, the title is back, nothing starts by itself on the way back; before a take, nothing is recorded ·
-  v1.4 a-1 · `PlayerInterruptionTests.testTheBackgroundLetsTheCountGoAndNothingPlaysAfter`, device check (a take)
+  Play shows Play, the title is back, nothing starts by itself on the way back; before a take, nothing is recorded, with
+  the metronome on too, which stops as well · v1.4 a-1 ·
+  `PlayerInterruptionTests.testTheBackgroundLetsTheCountGoAndNothingPlaysAfter`,
+  `TakeRunTests.testTheAppGoneToTheBackgroundLetsTheCountGo`, `testTheHeadphonesGoneLetTheMetronomesCountGoToo`
 - `E-countin-6` · Sound that is not a start of the musician's by Play (the round of a repeat, a drag let go, a place heard
   after a take in «Сравнить со звуком нот», one of the assistant's «Послушать») · no count · brief 4.4.16 («только с
   остановки») · `CountInTests.testARepeatGoesRoundWithNoCount`
@@ -3450,6 +3452,9 @@ Format: id · the case · what the app does · source · tests.
   (device check)
 - `E-countin-12` · The iPad stands still past the microphone's moment during a take's count · the take is let go rather
   than shown as recorded with no sound in it · self-decided · none (device check)
+- `E-countin-13` · Another output connected during a take's count (a cable, a speaker) · the clicks' engine starts again and
+  the count goes on; one that stands still for a second in all is let go, so «Идёт отсчёт» never stays · self-decided ·
+  `TakeRunTests.testACountThatStandsStillIsNotWaitedForForever`
 - `E-metro-10` · The speed changed while the metronome follows it · its number follows at once, 72 quarters in 3/8 at
   70 % «♪ = 101»; one given a tempo of its own keeps it · brief 4.4.8 ·
   `MetronomeTests.testTheMetronomeCountsTheMetersBeatAtTheSpeedHeardUntilThePlayerGivesItATempo`
