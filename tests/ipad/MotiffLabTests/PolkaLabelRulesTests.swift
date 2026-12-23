@@ -131,20 +131,23 @@ final class PolkaLabelRulesTests: XCTestCase {
 
     // MARK: - VoiceOver
 
-    /// A labelled place in view is an element of its own over the bar it starts in, past the targets a phrase's
-    /// number and a part's letter take there and past the places before it in that bar; a place out of view has
-    /// none. Its named actions are the menu's: «Все места «…»» where the list can open, and «Снять метку».
+    /// A labelled place in view is an element of its own over its sign, where the page drew it on the sheet and the
+    /// scroll and the zoom have it now; a place whose sign is out of view, or not drawn, has none. Its named actions are
+    /// the menu's: «Все места «…»» where the list can open, and «Снять метку».
     func testALabelledPlaceIsAnElementWithItsMenusActions() throws {
         func place(_ onset: Int, _ end: Int, _ names: [String]) -> String {
             let labels = names.map { #"{"name": "\#($0)", "at": "2026-12-14T09:00:00Z"}"# }.joined(separator: ", ")
             return #"{"onset": \#(onset), "end": \#(end), "firstBar": null, "lastBar": null, "name": null, "labels": [\#(labels)], "draft": false}"#
         }
-        let answer = #"{"places": [\#(place(1920, 3840, ["сексты", "трель"])), \#(place(1920, 5760, ["сексты"])), \#(place(9600, 11520, ["трель"]))], "state": []}"#
+        let answer = #"{"places": [\#(place(1920, 3840, ["сексты", "трель"])), \#(place(1920, 5760, ["сексты"])), \#(place(9600, 11520, ["трель"])), \#(place(13440, 15360, ["трель"]))], "state": []}"#
         let read = try XCTUnwrap(PieceLabelsAnswer.read(answer, of: "labels")).labels
-        let bar = PolkaPieceNotes.SpokenBar(id: 1920, number: 2, frame: CGRect(x: 200, y: 300, width: 180, height: 120))
-        let spoken = PolkaPieceLabelElements.spoken(read.places, bar: { $0 >= 1920 && $0 < 3840 ? bar : nil }, side: 44)
-        XCTAssertEqual(spoken.map(\.frame), [CGRect(x: 288, y: 256, width: 44, height: 44), CGRect(x: 332, y: 256, width: 44, height: 44)])
-        XCTAssertEqual(spoken.map(\.place.names), [["сексты", "трель"], ["сексты"]], "the place out of view has no element")
+        let spots = [LabelSpot(place: 1920..<3840, target: CGRect(x: 300, y: 900, width: 90, height: 44)),
+                     LabelSpot(place: 1920..<5760, target: CGRect(x: 400, y: 900, width: 60, height: 44)),
+                     LabelSpot(place: 9600..<11520, target: CGRect(x: 100, y: 2400, width: 44, height: 44))]
+        let spoken = PolkaPieceLabelElements.spoken(read.places, spots: spots, room: CGRect(x: 0, y: 0, width: 1000, height: 700),
+                                                    inView: { $0.offsetBy(dx: 0, dy: -800) })
+        XCTAssertEqual(spoken.map(\.frame), [CGRect(x: 300, y: 100, width: 90, height: 44), CGRect(x: 400, y: 100, width: 60, height: 44)])
+        XCTAssertEqual(spoken.map(\.place.names), [["сексты", "трель"], ["сексты"]], "a sign out of view and one not drawn have no element")
 
         let russian = UIText(language: "ru")
         let several = PolkaPieceLabelElements.actions(["сексты", "трель"], lists: true, russian)
@@ -152,6 +155,18 @@ final class PolkaLabelRulesTests: XCTestCase {
         XCTAssertEqual(several.map(\.action), [.all("сексты"), .all("трель"), .remove("сексты"), .remove("трель")])
         let one = PolkaPieceLabelElements.actions(["сексты"], lists: false, russian)
         XCTAssertEqual(one.map(\.title), ["Снять метку с этого места"], "with no way to the library's list, only what the screen can do")
+    }
+
+    /// The signs' model keeps where the page drew the signs last, for those elements.
+    @MainActor
+    func testTheSignsModelKeepsWhereThePageDrewThem() {
+        let signs = LabelSignsModel()
+        let spot = LabelSpot(place: 1920..<3840, target: CGRect(x: 300, y: 900, width: 90, height: 44))
+        XCTAssertTrue(signs.took(.labelSpots([spot])))
+        XCTAssertEqual(signs.spots, [spot])
+        XCTAssertTrue(signs.took(.labelSpots([])))
+        XCTAssertEqual(signs.spots, [], "the labels are gone, and their places with them")
+        XCTAssertFalse(signs.took(.blank), "another event is not the signs'")
     }
 
     // MARK: - Walking a label

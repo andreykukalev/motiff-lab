@@ -135,6 +135,15 @@ final class ScorePageContractTests: XCTestCase {
         XCTAssertTrue(PageEvent.events(in: ["labelMark": fields.merging(["end": 1920]) { $1 }]).isEmpty, "a place has a length")
     }
 
+    /// Where the labelled places' signs were drawn: each place with its sign's touch target; one without its box is left out.
+    func testTheLabelSignsSayWhereTheyWereDrawn() {
+        let drawn: [String: Any] = ["onset": 1920, "end": 3840, "left": 40, "top": 900, "right": 180, "bottom": 944]
+        guard case .labelSpots(let spots)? = PageEvent.events(in: ["labelSpots": [drawn, ["onset": 3840, "end": 5760]]]).first else {
+            return XCTFail("the signs' places")
+        }
+        XCTAssertEqual(spots, [LabelSpot(place: 1920..<3840, target: CGRect(x: 40, y: 900, width: 140, height: 44))])
+    }
+
     /// The pencil's boundary tool (canvas B-17): a tap sets a boundary or takes away the one there; a boundary dragged
     /// and let go tells where it stood and where it goes.
     func testTheBoundaryToolSetsRemovesAndMoves() {
