@@ -95,6 +95,19 @@ final class PieceFileKeeperTests: XCTestCase {
         XCTAssertEqual(written, [1, 1])
     }
 
+    /// The write that waits its turn as the app is left may fail too.
+    func testAWaitingWriteThatFailsIsMadeAgainAsTheAppIsLeft() async {
+        let disk = Disk(failures: 2)
+        let keeper = writing(to: disk)
+        keeper.keep(open(9_100_008))
+        edit(9_100_008, keeper)
+        try? await Task.sleep(for: .milliseconds(10))
+        edit(9_100_008, keeper)
+        await keeper.settled(9_100_008)
+        let written = await disk.changes
+        XCTAssertEqual(written, [1, 2, 2])
+    }
+
     func testAReadOnlyPieceARefusalAndAReadingWriteNothing() async {
         let disk = Disk()
         let keeper = writing(to: disk)

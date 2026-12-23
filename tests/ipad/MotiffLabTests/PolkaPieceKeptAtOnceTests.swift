@@ -83,6 +83,15 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
         XCTAssertEqual(phrases?.units.count, 3)
     }
 
+    /// Another piece opened over this one closes it in music-core: a change made just before is written first.
+    func testAChangeMadeJustBeforeAnotherPieceTakesTheScreenIsInTheFile() async throws {
+        let (session, _, file) = try await opened()
+        await session.score.phraseSigns.editPhrases(#"{"start": 14400}"#)
+        await ClosedPieces.close(session.piece.id)
+        let phrases = PiecePhrases(answer: try await killed(file, ["phrases"])[0])
+        XCTAssertEqual(phrases?.units.count, 4)
+    }
+
     func testEveryKindOfChangeIsWrittenAsItIsMade() async throws {
         let (session, _, file) = try await opened()
         let id = session.piece.id
@@ -200,6 +209,7 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
         heard.press("bar", over: start..<start + 480) { [[note]] }
         await until { heard.sounding != nil && session.player.state == .playing }
         await until { heard.sounding == nil && session.player.state == .stopped }
+        XCTAssertNil(heard.sounding, "heard to the end")
         try await Task.sleep(for: ResumePlace.settled * 2)
         await PieceFileKeeper.shared.settled(session.piece.id)
         let there = try await left(file)

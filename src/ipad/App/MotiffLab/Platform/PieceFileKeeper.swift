@@ -60,7 +60,7 @@ final class PieceFileKeeper {
         await MusicCore.run {}
         guard let file = files[piece] else { return }
         if waiting[file] != nil || asked[piece] == edits.count(of: piece) { _ = await last[file]?.task.result }
-        if written[piece] ?? 0 != edits.count(of: piece) { try? await save(piece, to: file) }
+        for _ in 0..<2 where written[piece] ?? 0 != edits.count(of: piece) { try? await save(piece, to: file) }
     }
 
     /// The piece written to the file, whole, as it is when the write begins, after the write of that file there is;
