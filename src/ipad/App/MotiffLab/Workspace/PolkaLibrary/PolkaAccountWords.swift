@@ -21,9 +21,9 @@ struct PolkaAccountWords {
         return words.compactMap(\.first).map { String($0).uppercased() }.joined()
     }
 
-    /// «Тариф: бесплатный»; while the API has not said it, that it is asked or did not answer.
-    func plan(_ plan: AccountPlan?, failed: Bool) -> String {
-        guard let plan else { return text[failed ? "polkaSettings.plan.failed" : "polkaSettings.plan.asking"] }
+    /// «Тариф: бесплатный»; while the API has not said it, that it is asked or did not answer, or that the sign-in ran out.
+    func plan(_ plan: AccountPlan?, failed: Bool, expired: Bool) -> String {
+        guard let plan else { return text[expired ? "polkaSettings.plan.expired" : failed ? "polkaSettings.plan.failed" : "polkaSettings.plan.asking"] }
         return text[plan.isPro ? "polkaSettings.plan.pro" : "polkaSettings.plan.free"]
     }
 
@@ -35,6 +35,7 @@ struct PolkaAccountWords {
         switch kept {
         case .unknown: return text["polkaSettings.saving.asking"]
         case .unreachable: return text["polkaSettings.saving.unreachable"]
+        case .signInExpired: return text["polkaSettings.saving.expired"]
         case .pieces(let count, let listed):
             let saved = isPro ? text.format("polkaSettings.saving.kept", String(count))
                 : text.format("polkaSettings.saving.keptOfFree", String(count), String(CloudSync.freeProjectsOnline))
@@ -45,8 +46,9 @@ struct PolkaAccountWords {
     }
 
     /// What goes for good with the account (B-161), a line each; a line that would name nothing is not there.
-    func erased(others: Int, missing: Int) -> [String] {
+    func erased(others: Int, missing: Int, edited: Int) -> [String] {
         var lines: [String] = []
+        if edited > 0 { lines.append(text.count("polkaSettings.delete.edited", edited)) }
         if others > 0 { lines.append(text.count(missing > 0 ? "polkaSettings.delete.otherCopies" : "polkaSettings.delete.copies", others)) }
         lines.append(text["polkaSettings.delete.profile"])
         return lines

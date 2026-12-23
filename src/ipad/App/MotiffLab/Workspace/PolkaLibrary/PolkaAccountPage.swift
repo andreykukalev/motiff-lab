@@ -80,7 +80,7 @@ struct PolkaAccountPage: View {
 
     private var plan: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaSettingsRow(title: words.plan(account.plan, failed: account.planFailed || account.signInExpired), detail: nil) {
+            PolkaSettingsRow(title: words.plan(account.plan, failed: account.planFailed, expired: account.signInExpired), detail: nil) {
                 if account.plan == nil && account.planFailed {
                     Button(text["polkaSettings.plan.again"]) { Task { await account.refreshPlan() } }
                         .buttonStyle(.polka(.normal, place: .panel))
@@ -111,8 +111,8 @@ struct PolkaAccountPage: View {
                         .buttonStyle(.polka(.normal, place: .panel))
                         .disabled(getting)
                 }
-                if notAllCame { PolkaProblemLine(line: text["polkaSettings.away.failed"]) }
             }
+            if notAllCame { PolkaProblemLine(line: text["polkaSettings.away.failed"]) }
         }
     }
 
@@ -120,8 +120,7 @@ struct PolkaAccountPage: View {
         getting = true
         notAllCame = false
         Task {
-            await sync.getAllHere(account, library, syncOn: syncOn)
-            notAllCame = !sync.online.isEmpty
+            notAllCame = await !sync.getAllHere(account, library, syncOn: syncOn)
             getting = false
         }
     }
@@ -135,6 +134,7 @@ struct PolkaAccountPage: View {
                     .buttonStyle(.polka(.normal, place: .panel))
                 Button(text["polkaSettings.delete.ask"]) { ask(.delete) }
                     .buttonStyle(.polka(.danger, place: .panel))
+                    .polkaUnavailable(account.signInExpired ? text["account.signInAgain"] : nil)
             }
             .disabled(account.busy)
             Text(text["polkaSettings.delete.note"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)

@@ -19,6 +19,27 @@ final class DictationTests: XCTestCase {
         XCTAssertEqual(flow.text, "Bar 12: why is it loud", "the words heard so far replace the ones before, whole")
     }
 
+    /// iPadOS 17 and 18 begin the recognition again after a pause, with only the words said since: those before it stay.
+    func testWordsSaidBeforeAPauseStayWhenTheRecogniserBeginsAgain() {
+        var flow = listening("А секста вверх светлее")
+        flow.apply(.heard("А", after: 1.8))
+        XCTAssertEqual(flow.text, "А секста вверх светлее А")
+        flow.apply(.heard("А вниз темнее", after: 0.3))
+        XCTAssertEqual(flow.text, "А секста вверх светлее А вниз темнее")
+        flow.apply(.heard("И мягче", after: 1.6))
+        XCTAssertEqual(flow.text, "А секста вверх светлее А вниз темнее И мягче")
+        flow.apply(.heard("", after: 2))
+        XCTAssertEqual(flow.text, "А секста вверх светлее А вниз темнее И мягче", "an empty last result takes nothing off")
+    }
+
+    func testACorrectionIsNotTakenForWordsSaidAnew() {
+        var flow = listening("in version")
+        flow.apply(.heard("inversion", after: 0.2))
+        XCTAssertEqual(flow.text, "inversion", "no pause before it")
+        flow.apply(.heard("Inversion of the chord", after: 1.5))
+        XCTAssertEqual(flow.text, "Inversion of the chord", "the same words taken further after a pause")
+    }
+
     func testTheWordsJoinWhatWasTypedWithOneSpace() {
         XCTAssertEqual(DictationFlow.join("", "hello"), "hello")
         XCTAssertEqual(DictationFlow.join("Bar 3", ""), "Bar 3")

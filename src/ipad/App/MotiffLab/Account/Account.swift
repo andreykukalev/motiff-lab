@@ -268,6 +268,10 @@ final class Account: ObservableObject {
     /// The email the player signs in with, by what MSAL keeps of the sign-in; nil while signed out or when it names none.
     var email: String? { account.flatMap(SignInName.email(of:)) }
 
+    /// Who is signed in, by MSAL's identifier of the account; nil while signed out. An answer asked for one account is
+    /// never shown, saved or sent on as another's (E-account-10).
+    var accountId: String? { account?.identifier }
+
     /// MSAL for the tenant, made when first needed, so a failure shows on the sign-in button rather than hiding the
     /// account. Its token cache is in the keychain, which an unsigned build (the iPad workflow's simulator) may not have.
     func client() throws -> MSALPublicClientApplication {
@@ -410,7 +414,7 @@ final class Account: ObservableObject {
                 continuation.resume(returning: result.map { AccessToken.token($0.accessToken) } ?? AccessToken.failure(error))
             }
         }
-        if player != nil { signInExpired = outcome.signInExpired(was: signInExpired) }
+        if player != nil, account.identifier == accountId { signInExpired = outcome.signInExpired(was: signInExpired) }
         return outcome
     }
 
@@ -423,10 +427,11 @@ final class Account: ObservableObject {
         let ask = planAsks
         planAsking = true
         planFailed = false
+        let asked = accountId
         let answer = await fetch("account", options: options)
         guard ask == planAsks else { return }
         planAsking = false
-        guard player != nil else { return }
+        guard player != nil, asked == accountId else { return }
         // An expired sign-in is said as such (`signInExpired`), never as an API that did not answer (v1.8 с-1).
         if let answer, let read = AccountPlan.read(answer) { plan = read } else { planFailed = !signInExpired }
     }
@@ -451,15 +456,19 @@ final class Account: ObservableObject {
     /// Whether the signed-in player may use the feature; false when signed out.
     func allows(_ feature: ProFeature) -> Bool { plan?.allows(feature) == true }
 
-    /// Asks the API for the player's profile again; it stays as it was when the API cannot be reached.
-    func refreshProfile() async {
-        guard let options, player != nil, let answer = await fetch("profile", options: options), player != nil else { return }
+    /// Asks the API for the player's profile again, true once it was read; it stays as it was when the API cannot be reached.
+    @discardableResult
+    func refreshProfile() async -> Bool {
+        let asked = accountId
+        guard let options, player != nil, let answer = await fetch("profile", options: options), player != nil, asked == accountId else { return false }
         profile = PlayerProfile.read(answer)
+        return profile != nil
     }
 
     /// Keeps the player's name and photo (nil clears either); nil when kept, else what went wrong.
     func saveProfile(name: String?, photo: String?) async -> ProfileNotSaved? {
         guard writes else { return .readOnly }
+        let asked = accountId
         guard let options, player != nil, let token = await tokenUpdatingSignIn(options.apiScope).value,
               var request = request(path: "profile", token: token)
         else { return .failed }
@@ -473,7 +482,7 @@ final class Account: ObservableObject {
         guard status == 200, let saved = PlayerProfile.read(answer.0) else {
             return status == 413 ? .photoTooLarge : .failed
         }
-        profile = saved
+        if asked == accountId { profile = saved }
         return nil
     }
 
@@ -498,11 +507,12 @@ final class Account: ObservableObject {
 
     /// A request to the API with a token for its scope, got without asking the player anything; nil when nobody is
     /// signed in or there is no token. Given an environment, nil once the app works in another one, so nothing meant for
-    /// one database reaches the other.
-    func apiRequest(_ path: String, in environment: ServerEnvironment? = nil) async -> URLRequest? {
+    /// one database reaches the other; given an account, nil once another one is signed in.
+    func apiRequest(_ path: String, in environment: ServerEnvironment? = nil, as account: String? = nil) async -> URLRequest? {
         let expected = environment ?? self.environment
-        guard let options, player != nil, expected == self.environment, let token = await tokenUpdatingSignIn(options.apiScope).value,
-              expected == self.environment
+        let asked = account ?? accountId
+        guard let options, player != nil, expected == self.environment, asked == accountId,
+              let token = await tokenUpdatingSignIn(options.apiScope).value, expected == self.environment, asked == accountId
         else { return nil }
         return request(path: path, token: token)
     }
@@ -510,13 +520,14 @@ final class Account: ObservableObject {
     /// The projects the player saved online in the environment the app works in now, with their token on any plan (0014):
     /// listed, fetched and sent by the sync (version 0.2, `CloudSync`), never deleted from the iPad (but for clearing the test
     /// library in Test, `deleteTestCopies`). Its requests stop once
-    /// the app switches environment, and it sends nothing where the app may not write (Main in a version build). In Test on
+    /// the app switches environment or another account signs in, and it sends nothing where the app may not write (Main in a version build). In Test on
     /// develop's API it also hears of «Очистить всё» from another device (`TestReset`).
     var online: OnlineProjects {
         let environment = self.environment
+        let account = accountId
         let resets: Int64? = TestReset.applies(setup, in: environment) ? TestReset.applied(defaults, in: environment) : nil
         return OnlineProjects(
-            session: session, request: { [weak self] path in await self?.apiRequest(path, in: environment) }, writable: writes, resetApplied: resets)
+            session: session, request: { [weak self] path in await self?.apiRequest(path, in: environment, as: account) }, writable: writes, resetApplied: resets)
     }
 
     /// The assistant's relay on the API in the environment the app works in now, with the player's token (#582 item 17):

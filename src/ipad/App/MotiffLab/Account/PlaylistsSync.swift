@@ -7,6 +7,8 @@ struct PlaylistsSyncRecord: Codable, Equatable, Sendable {
     var etag: String?
     var base: String?
     var deletedOnline = false
+    /// The account the online copy is of, as `SyncRecord.account`.
+    var account: String?
 
     /// It synced the playlists before: it saw the online copy, or saw it go.
     var known: Bool { etag != nil || deletedOnline }
@@ -42,6 +44,8 @@ struct PlaylistsSync {
     let recordsURL: URL
     /// The project files, whose former ids the merge reads (`rekeyed`), only when it merges.
     let folder: URL
+    /// Who is signed in, as `CloudSync.account`.
+    let account: String?
 
     /// The online copy as it came: its text, ETag and save time (Last-Modified).
     private typealias Fetched = (file: String, etag: String?, saved: Date?)
@@ -57,7 +61,7 @@ struct PlaylistsSync {
         case .failure(.notFound): fetched = nil
         case .failure: return false
         }
-        var record = PlaylistsSyncRecord.load(for: recordsURL)
+        var record = PlaylistsSyncRecord.load(for: recordsURL).told(to: account, listed: fetched != nil)
         // An online copy new since this iPad agreed on one is read first: a later build's stays apart, and one this build
         // cannot read (damaged, or for a later build only) is neither taken nor written over.
         if let fetched, fetched.etag != record.etag {
@@ -75,7 +79,11 @@ struct PlaylistsSync {
             "deletedOnline": record.deletedOnline, "deletedHere": false,
         ]
         let step = await PieceCore.answer(.projectSync, facts)?["step"] as? String
-        if await take(step, here, fetched, &record) { record.save(for: recordsURL) }
+        let changed = await take(step, here, fetched, &record)
+        if changed || record.account != account {
+            record.account = account
+            record.save(for: recordsURL)
+        }
         return false
     }
 
