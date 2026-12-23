@@ -126,7 +126,7 @@ final class SignInControllerTests: XCTestCase {
         await forms.go()
         XCTAssertEqual(service.asked.suffix(3), ["code 2", "password weak", "password weak"])
         XCTAssertNil(forms.codeTaken, "a flow the service lost asks for a code again")
-        XCTAssertEqual(forms.problem, .unavailable)
+        XCTAssertEqual(forms.problem, .newPasswordNotTaken, "a banned password comes with no reason told, so it is named")
         XCTAssertEqual(forms.code, "", "the code it took before is of no use")
         service.answers = [.code(sentTo: "a@b"), .signedIn]
         await forms.go()
@@ -154,6 +154,39 @@ final class SignInControllerTests: XCTestCase {
         await forms.go()
         XCTAssertEqual(service.asked.suffix(2), ["code 2", "password weak"])
         XCTAssertNil(forms.form)
+    }
+
+    func testAMailThatIsNoneIsToldWithoutAskingTheService() async {
+        for mail in ["anna", "anna@example", "@example.com", "anna@", "an na@example.com", "a@b@example.com", "anna@example."] {
+            open(.create, mail: mail, password: "Strong-1")
+            await forms.go()
+            XCTAssertEqual(forms.problem, .badMail, mail)
+            open(.signIn, mail: mail, password: "Right-1")
+            await forms.go()
+            XCTAssertEqual(forms.problem, .badMail, mail)
+            await forms.forgot()
+            XCTAssertEqual(forms.problem, .badMail, mail)
+        }
+        XCTAssertEqual(service.asked, [])
+    }
+
+    /// A refusal with no reason told is said of what was given, with the way on (`SignInAnswer.unexplained`).
+    func testARefusalWithNoReasonNamesTheCodeOrTheNewPassword() async {
+        open(.create, password: "Password1")
+        service.answers = [.code(sentTo: ""), .refused(.unavailable), .password, .refused(.unavailable), .code(sentTo: "")]
+        await forms.go()
+        forms.code = "1"
+        await forms.go()
+        XCTAssertEqual(forms.problem, .codeNotTaken)
+        XCTAssertEqual(forms.form, .createCode, "«Отправить код ещё раз» is here")
+        forms.code = "2"
+        await forms.go()
+        XCTAssertEqual(forms.problem, .newPasswordNotTaken)
+        XCTAssertEqual(forms.form, .create, "where the password can be changed")
+        forms.password = "Less-common-1"
+        await forms.go()
+        XCTAssertEqual(service.asked.last, "create anna@example.com", "a new code comes with the next press")
+        XCTAssertEqual(forms.form, .createCode)
     }
 
     func testTheCodeIsSentAgainAndTheOldOneCleared() async {
@@ -220,6 +253,8 @@ final class SignInControllerTests: XCTestCase {
         XCTAssertEqual(PolkaSignInForm.field(.wrongPassword), .password)
         XCTAssertEqual(PolkaSignInForm.field(.accountExists), .mail)
         XCTAssertEqual(PolkaSignInForm.field(.wrongCode), .code)
+        XCTAssertEqual(PolkaSignInForm.field(.codeNotTaken), .code)
+        XCTAssertEqual(PolkaSignInForm.field(.newPasswordNotTaken), .password)
         XCTAssertNil(PolkaSignInForm.field(.offline))
         XCTAssertNil(PolkaSignInForm.field(.unavailable))
     }

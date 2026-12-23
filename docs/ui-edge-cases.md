@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-23, review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -22,11 +22,14 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-account-1` · «Удалить учётную запись…» with no connection, so what is saved online is not known · the dialog says
   so, offers to ask again and deletes nothing · canvas B-161 names first what would be lost ·
   `PolkaAccountTests.testNothingIsDeletedUntilWhatIsOnlineIsKnown`
-- `E-account-2` · Some of the pieces of «Скачать их» do not come · the dialog says so and still names those left ·
+- `E-account-2` · Some of the pieces of «Скачать их» do not come · the dialog says so and still names those left, also
+  when the connection went and nothing can be listed; so does «Скачать» on the page ·
   brief 6.3, «Перенос не удался»: seen, never silent · `PolkaAccountTests.testThePiecesNotHereAreGotFirstAndThoseThatDidNotComeStayNamed`
 - `E-account-3` · A touch beside the dialog, «Отмена» or a second tap while everything online is going · nothing, until it
-  is known how it went; the action also waits for a sync pass under way, which could still send a piece · a step that
-  cannot be stopped half way · `PolkaAccountTests` (one deleting at a time)
+  is known how it went; the action also waits for a sync pass under way, which could still send a piece. When the
+  server did not confirm it, a part may be gone: the dialog says that, never «nothing was deleted», and reads again what
+  is online · a step that cannot be stopped half way · `PolkaAccountTests` (one deleting at a time,
+  `testAfterADeletingNotConfirmedWhatIsOnlineIsReadAgain`)
 - `E-account-4` · «Имя и фото» before the profile has come from the server · off, saying why: saving it empty would
   erase the name and photo kept online · device check
 - `E-account-5` · A player whose account was made before passwords (1 December) signs in, whatever they typed in
@@ -35,13 +38,35 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   B-159's code step · `SignInControllerTests.testAnAccountWithoutAPasswordGetsACode`
 - `E-account-6` · The code is taken but the new password is refused · the code is not asked for again: a new account goes
   back to its first form, a new password stays on its own, and the next press sends only the password; a flow the
-  service has lost (ten minutes) begins again with a new code · what is typed and done stays (kit rules, «Настройки») ·
-  `SignInControllerTests.testARefusedNewPasswordDoesNotAskForTheCodeAgain`
+  service has lost (ten minutes) begins again with a new code. A refusal with no reason told (the service says so of
+  some passwords it bans) names both, the password first, and the next press sends a new code · what is typed and done stays (kit rules, «Настройки») ·
+  `SignInControllerTests.testARefusedNewPasswordDoesNotAskForTheCodeAgain`,
+  `testARefusalWithNoReasonNamesTheCodeOrTheNewPassword`
 - `E-account-7` · A touch outside «Настройки» while a form is open · nothing: only the close button and «Назад» leave
   it · HIG: what is being typed is not lost by a stray touch · device check
 - `E-account-8` · An answer that comes after the form was left · it changes no form and no password goes after it: a
   new account is not finished behind the player's back; a sign-in that did succeed stands · as the plan's latest ask wins
   (`Account.refreshPlan`) · `SignInControllerTests.testAnAnswerAfterLeavingChangesNothing`
+- `E-account-9` · «Удалить учётную запись…» while pieces that are on this iPad may have been changed on another device and
+  those changes did not come here (saving online off, a download that failed) · the first line of what goes for good counts
+  them, by what this iPad last had online, or by comparing the two copies where it kept nothing of that; when that cannot be read, as E-account-1 · canvas B-161 names what would be lost ·
+  `SyncAccountsTests.testThePiecesChangedByAnotherDeviceAreCounted`,
+  `testAPieceDownloadedWithSavingOffCountsOnceItDiffersOnline`
+- `E-account-10` · An answer (the plan, the profile, an expired sign-in, the pieces online) comes when another account has
+  signed in meanwhile · it is dropped, and no request made for one account goes with the other's token · as with the
+  environment switched meanwhile · review of the code: MSAL's accounts cannot be made in a test
+- `E-account-11` · The name is changed here while another device changed the photo, or the other way round · the profile is
+  read again before it is saved, and what was not touched here stays as it is online; not read, nothing is saved · as
+  E-account-4 · `PolkaAccountTests.testOnlyWhatWasEditedIsSavedOverTheProfile`
+
+## Settings: «ИИ»
+
+- `E-settings-ai-1` · The page «ИИ» in a narrow window (Split View, Slide Over), where its two cards have less than
+  `settings-card-least` each · one under the other, what the assistant gets first · as the recording's edge cards
+  (`PolkaRecordingEdges`) · device check
+- `E-settings-ai-2` · The page with no consent given yet, or with one to an earlier list or another company (neither is
+  drawn) · B-160's card without a day: «Согласие не дано»; «Нужно новое согласие», with the list as B-24d has it, «Новое»
+  and «Как и раньше» · canvas B-160, B-24d · `AssistantConsentTests.testThePageAsksAConsentOf1xAgain`
 
 ## Score and selection
 
@@ -1005,6 +1030,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   other) · the copy saved last stays the piece with the other's Notes, the other goes beside as a piece of its own, and
   the piece goes online with the next pass over the copy fetched (`If-Match` its ETag), so the next download cannot
   write over what only this iPad has · as `ProjectSync.Resolve` asks of an app that sends "file" · v1.6 c-17b
+- `E-sync-8` · Another account signs in on this iPad · what it knows of the first one's online copies is not taken for the
+  new one's: a piece online in both is merged, never fetched over, and a piece that came from the first is sent only once
+  it is changed here; the same for the playlists · robustness rule: nothing is written over without its own ETag ·
+  `SyncAccountsTests`
 
 - `E-sheets-1` · A recording with note lengths to check (#352) and no flag open: none at all, or every one resolved · More
   offers Check (as for flags); the drawer's heading is «Длительности под вопросом», not «Все такты проверены» (false over
@@ -3209,7 +3238,7 @@ missing.
   playlists' E-playlists-6 · `PolkaLibraryObservationsTests` (both)
 - `E-observations-3` · A touch beside the dialog, or VoiceOver's escape, while words are written or changed · the dialog
   stays, so the words are not lost by accident; «Отмена» drops them; with nothing changed the touch closes it as any
-  dialog · the canvas draws no dialog; the kit's dialogs close by a touch outside · device check
+  dialog; while the words are being saved the field takes no more · the canvas draws no dialog; the kit's dialogs close by a touch outside · device check
 - `E-observations-4` · The words could not be kept (no room, a file that broke meanwhile) · the dialog stays open with
   the words and says «Наблюдение не записалось. Ваши слова остались здесь.» · rule 13 ·
   `PolkaLibraryObservationsTests.testWordsThatWereNotKeptLeaveTheDialogOpen`
@@ -3224,3 +3253,7 @@ missing.
 - `E-observations-7` · The day of an observation of another year · with its year, «5 декабря 2025 г.»; this year's
   without it, as B-155 · B-155 shows this year's alone ·
   `PolkaLibraryObservationsTests.testTheDayHasItsYearOnlyInAnotherYear`
+- `E-observations-8` · The app ends while words are written (also when the microphone is allowed or refused in Settings), or a
+  piece opens over the library · the dialog opens again with the words the next time the observations are shown, without
+  listening; «Записать» and «Отмена» end that; words for an observation deleted meanwhile are a new one's · as
+  E-observations-3 · `PolkaLibraryObservationsTests.testWordsLeftUnsavedAreThereAgainUntilSavedOrDropped`

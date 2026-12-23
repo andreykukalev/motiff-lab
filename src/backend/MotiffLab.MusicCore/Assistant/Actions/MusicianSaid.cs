@@ -96,6 +96,6 @@ internal sealed partial record MusicianSaid(string Words, TickSpan? Asked)
 
     private static string Plain(string text) => Between().Replace(text, " ");
 
-    [GeneratedRegex(@"[^\p{L}\p{N}]+", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"[^\p{L}\p{N}]+", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex Between();
 }

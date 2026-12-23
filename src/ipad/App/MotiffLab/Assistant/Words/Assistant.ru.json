@@ -55,5 +55,9 @@
   "padAssistant.consent.withdrawn": "Согласие отозвано {0}",
   "padAssistant.consent.withdrawn.line": "Вопросы не уходят. Прежние разговоры остались на iPad.",
   "padAssistant.consent.give": "Дать согласие",
+  "padAssistant.consent.none": "Согласие не дано",
+  "padAssistant.consent.none.line": "Вопросы не уходят. Приложение спросит согласие и перед первым вопросом.",
+  "padAssistant.consent.outdated": "Нужно новое согласие",
+  "padAssistant.consent.outdated.line": "Вопросы не уходят: с прошлого согласия изменилось, что получает ассистент или кому это идёт. Прежние разговоры остались на iPad.",
   "padAssistant.consent.wouldReceive": "Получит после согласия"
 }

@@ -88,9 +88,13 @@ final class AssistantConsent: ObservableObject {
 
     /// Reads music-core's list again, against what was agreed to.
     func refresh() async {
+        list = await Self.list(against: agreement)
+    }
+
+    private static func list(against agreement: AssistantAgreement?) async -> AssistantConsentList? {
         let request = JSONValue.object(agreement.map { ["agreed": $0.json] } ?? [:]).text
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.assistantConsent, request) }
-        list = FacadeAnswer.decode(AssistantConsentList.self, answer, of: "assistant.consent")
+        return FacadeAnswer.decode(AssistantConsentList.self, answer, of: "assistant.consent")
     }
 
     /// The agreement a question goes under, or nil when none covers it: then nothing is sent.
@@ -102,8 +106,11 @@ final class AssistantConsent: ObservableObject {
     /// «Согласиться», «Дать согласие»: to the list shown. «Не сейчас» changes nothing.
     func agree(at now: Date = Date()) async {
         guard let list else { return }
-        keep(AssistantAgreement(version: list.version, provider: list.provider, agreed: now))
-        await refresh()
+        let agreed = AssistantAgreement(version: list.version, provider: list.provider, agreed: now)
+        // Read before it is kept, so the page never shows the new agreement beside what was new for the one before.
+        let covered = await Self.list(against: agreed)
+        keep(agreed)
+        self.list = covered
     }
 
     /// «Отозвать согласие»: no question goes until it is given again; the conversations stay on the iPad.
