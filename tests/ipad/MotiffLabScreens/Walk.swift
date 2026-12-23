@@ -159,6 +159,11 @@ final class Walk {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
 
+    /// Whether one of the buttons named `label` is chosen: at 100 % the shelf's number reads as the speed's preset does.
+    func chosen(_ label: String) -> Bool {
+        app.buttons.matching(NSPredicate(format: "label == %@", label)).allElementsBoundByIndex.contains { $0.isSelected }
+    }
+
     /// Any element by its label, whatever its kind (a waveform, a cover over the pages).
     func element(_ label: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
@@ -189,9 +194,13 @@ final class Walk {
     /// its «✕», #1028; a library row under a dialog's row, #1035; the system's number pad, #1031). Whether the touch did
     /// what it should, the journey's next step asks (the probe or what the screen shows).
     func press(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4) throws {
-        let frame = try settled(element, what, timeout: timeout)
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+        touch(try settled(element, what, timeout: timeout))
         pause(0.5)
+    }
+
+    /// A finger's tap at the middle of `frame`.
+    private func touch(_ frame: CGRect) {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
     }
 
     /// The control is there, its middle on the screen, and stands still: its middle in the same place, within a few
@@ -296,16 +305,30 @@ final class Walk {
         try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
     }
 
-    /// «Следующая страница» or «Предыдущая страница»: they stand in the open whole-piece strip (Andrei's answer 6 of
-    /// 21.12), so the thin strip is touched open first when it is not.
-    func pageTurn(next: Bool = true) throws -> XCUIElement {
-        let name = next ? "Следующая страница" : "Предыдущая страница"
-        let turn = button(name)
-        if !turn.exists {
-            try press(element(id: "ml-strip"), "the thin strip, which opens by a touch")
-            try need(turn, "«\(name)» in the open strip")
+    /// The page turned by «Следующая страница» in the whole-piece strip (Andrei's answer 6 of 21.12). The strip a touch
+    /// opened closes by itself 3 s after the last touch (kit, `strip-closes`), less than `press` takes to see a control
+    /// stand still, so the button is touched at the first look that finds it, and a strip gone before that look is
+    /// touched open again. One open already may close at any moment, so its time is waited out first; one that stays
+    /// is held open by the app and its button is touched as it stands. Whether the page turned, the next step asks.
+    func turnPage() throws {
+        let turn = button("Следующая страница")
+        let start = Date()
+        while turn.exists, Date().timeIntervalSince(start) < 4 { pause(0.25) }
+        for _ in 1...3 {
+            if !turn.exists { touch(try settled(element(id: "ml-strip"), "the thin strip, which opens by a touch")) }
+            // `exists` first: a snapshot of a button gone is asked for again and again for 3 s.
+            guard turn.exists, let frame = try? turn.snapshot().frame else { continue }
+            touch(frame)
+            pause(0.5)
+            return
         }
-        return turn
+        throw miss("«Следующая страница» is not in the strip touched open three times")
+    }
+
+    /// «Вся запись» over the wave drawn close (B-146), not the whole recording's strip, a button of the same name
+    /// while it is thin (R-01).
+    func wholeRecording() -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Вся запись", "ml-strip")).firstMatch
     }
 
     /// The first row of the recording's wave, «Запись с 0:00 по …» (as long as the screen's shape makes a row).

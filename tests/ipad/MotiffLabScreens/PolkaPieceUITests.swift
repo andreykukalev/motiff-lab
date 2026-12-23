@@ -270,7 +270,7 @@ final class PolkaPieceUITests: XCTestCase {
         let presets = ["50 %", "60 %", "70 %", "80 %", "90 %", "100 %", "110 %"]
         XCTAssertEqual(presets.filter { walk.button($0).isSelected }, [], "95 % is no preset, so none is chosen")
         try walk.press(walk.button("100 %"), "the preset «100 %»")
-        try walk.see("the preset «100 %» chosen") { walk.button("100 %").isSelected }
+        try walk.see("the preset «100 %» chosen") { walk.chosen("100 %") }
         walk.outside()
         try walk.see("the popover closed") { !walk.element("Ускорять по кругу").exists }
         try walk.see("the preset set the tempo") { walk.tempo().value as? String == before }
