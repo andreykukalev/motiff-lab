@@ -21,6 +21,9 @@ struct PolkaPlaceBlock: View {
         case phrase(name: String, bars: String)
     }
 
+    /// The width at the notes: the block's 172 and its cross.
+    static let notesWidth = PolkaMeasure.shelfPlaceBlockWidth + PolkaMeasure.shelfIconButtonWidth
+
     let place: Place
     /// What VoiceOver reads for the place.
     let spoken: String

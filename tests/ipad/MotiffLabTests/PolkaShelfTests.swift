@@ -35,14 +35,16 @@ final class PolkaShelfTests: XCTestCase {
                 let plan = notes(width, leading: leading)
                 XCTAssertEqual(plan.centre[0].midX, width / 2, accuracy: 1, "Play's middle at \(width) beside \(leading)")
                 XCTAssertEqual(plan.size.height, max(PolkaSize.shelf, leading.height), "one row at \(width)")
+                XCTAssertGreaterThanOrEqual(plan.trailing.minX - plan.centre[2].maxX, PolkaShelfLayout.gap, "«+» clear of «Инструменты»")
+                XCTAssertGreaterThanOrEqual(plan.centre[0].minX - plan.held.maxX, PolkaShelfLayout.gap)
             }
         }
     }
 
-    /// Portrait, half the screen and the 8-inch iPad (kit: «цели не уменьшаются»): the same two rows with a place and
+    /// Portrait, half the screen and the smaller iPads in landscape, 1133, 1080 and 1024 (kit: «цели не уменьшаются»): the same two rows with a place and
     /// without one, the set in the middle as one group (P-01, PS-08).
     func testShortOfRoomTheShelfIsTwoRowsInEveryState() {
-        for width in [1_133, 834, 820, 744, 590, 585] as [CGFloat] {
+        for width in [1_133, 1_080, 1_024, 834, 820, 744, 590, 585] as [CGFloat] {
             let clean = notes(width)
             XCTAssertEqual(clean.size.height, PolkaSize.shelfPortrait, "two rows at \(width)")
             for leading in places.dropLast() {
@@ -59,7 +61,7 @@ final class PolkaShelfTests: XCTestCase {
     }
 
     func testNoTargetIsSmallerNothingOverlapsAndNothingLeavesTheShelf() {
-        for width in [1_366, 1_180, 1_133, 834, 590, 500, 375, 320] as [CGFloat] {
+        for width in [1_366, 1_180, 1_133, 1_080, 1_024, 834, 590, 500, 375, 320] as [CGFloat] {
             for leading in places {
                 let plan = notes(width, leading: leading)
                 let shown = plan.frames.filter { $0.width > 0 }
@@ -84,7 +86,7 @@ final class PolkaShelfTests: XCTestCase {
         let plan = notes(1_180, leading: CGSize(width: 400, height: 64))
         XCTAssertLessThanOrEqual(plan.leading.maxX, plan.held.minX - PolkaShelfLayout.gap)
         XCTAssertGreaterThanOrEqual(plan.leading.width, PolkaPieceShelf.reserve)
-        XCTAssertEqual(PolkaPieceShelf.reserve, PolkaPieceShelf.blockWidth + PolkaSpace.sm + reach)
+        XCTAssertEqual(PolkaPieceShelf.reserve, PolkaPlaceBlock.notesWidth + PolkaSpace.sm + reach)
     }
 
     // MARK: - The recording's shelf

@@ -81,7 +81,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the groups' place, «Записи себя» (the screen's `Panel.takes`) and «Сведения о пьесе»; `reading`, «Как читать»: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the
-  bars, the notes' size, «Игра с листа», «Что делает касание»; one grid, so the choices share a column, a
+  bars, the notes' size, «Игра с листа», «Что делает касание», «Настройки»; one grid, so the choices share a column, a
   rule over every row, in the shared `PolkaMoreButton`), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
   dialog over the screen, the shared `PolkaDialog`, listing `PolkaTouch`, the touches that act in this stage,
   each with B-70's sign (`PolkaSign`) and its words, the name over them in a narrow window (E-pupitr-rest-4); Space plays and stops, `ScoreController.playPressed`; a later stage adds its cases, and the stylus' modes theirs),
@@ -116,7 +116,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the light shelf in the kit's `PolkaShelfRows`; on the left the place block only while a place is chosen, named by
   the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8», a named one by its name alone, «тема»), any other place by its bars alone, «10–13» (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through `PolkaPiecePhrases.words(of:titled:)`), which opens
   the place's panel (a popover from it in landscape, not modal); after it `afterPlace`, «Метка»
-  or what hidden notes need there; the set the same in every state, Play in the shelf's middle: the arrows with Play,
+  or the hidden notes' hints; the set the same in every state, Play in the shelf's middle: the arrows with Play,
   `PolkaShelfTransport`, «Повтор», the hand, the speed; `leadBarShown`; `reserve`, the room the left group takes in any
   state), `PolkaPieceHandButton.swift` (the hand on the shelf: `next(after:)`, both, right, left, both, and `alone`, whose
   letter it has),
@@ -167,8 +167,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `tryFirst`), `hideAgain`, `toggleDiffers`; it ends with any other change of the place, sight-reading and a covered
   screen, `end`, said by the top bar's `plate` for the kit's notice time and to VoiceOver; only the shelf's arrow
   takes it along, `carries`, set by `chooseNeighbour`), `PolkaHiddenShelf.swift` (what stands in «Метка»'s
-  place: while hidden «Подсказки» with its popover `PolkaHiddenHints`, the hidden hand and the rhythm in sound over the
-  hints, after a try «Спрятать снова»; `PolkaBrassButtonStyle` of «Показать ноты»; VoiceOver's «сыграл иначе» on a bar, `PolkaDiffersBar`),
+  place while hidden: «Подсказки» with its popover `PolkaHiddenHints`, the hidden hand and the rhythm in sound over the
+  hints; after a try «Спрятать снова» is in the top bar; `PolkaBrassButtonStyle` of «Показать ноты»; VoiceOver's «сыграл иначе» on a bar, `PolkaDiffersBar`),
   `PolkaPieceShelfTools.swift` (`PolkaPieceShelfSlots`, the two slots left of the arrows, `items(leadBar:metronome:)`,
   which alone observes `Metronome.shared`; `PolkaPieceShelfTools`, the shelf's right: the quiet icons «Инструменты» and
   «Спросить», or «Показать ноты» while hidden), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its

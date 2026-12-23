@@ -2,13 +2,13 @@ import SwiftUI
 
 /// An icon alone on the shelf (kit rules, «Лист на пюпитре»: no words under the icons, targets `size.reach`): an icon of
 /// 26 in a target of 64, `ink` on the light shelf, pressed `surface-2`. `selected` is on (the repeat, an open panel, the
-/// recording's open end, a chip of what is on): filled `band` in an `edge` frame, read by VoiceOver as selected.
+/// recording's open end, what is on beside the arrows): filled `band` in an `edge` frame, read by VoiceOver as selected.
 /// `dimmed`, it has nothing to do now but still takes a press, which says why (the phrase arrows with no own phrases);
 /// with `unavailable` it cannot act and says why. Its name is VoiceOver's and the pointer's hover hint, unless
 /// `pointerHint` gives the pointer other words («+1 перед местом», where the name says «такт») or none ("": «Отсюда»
 /// and «Досюда» are words for VoiceOver alone; kit, «Такты числами»); `hint` says what a press does now. `size` and
 /// `iconSize` are another target's and icon's (the cross of the place, 52×64; «Отсюда» and «Досюда», an icon of 28 in
-/// the shelf's target of 64, kit «Запись: отрезок, курсор, скорость»; a chip, 44 with an icon of 22).
+/// the shelf's target of 64, kit «Запись: отрезок, курсор, скорость»).
 struct PolkaShelfIconButton: View {
     let icon: PolkaIconName
     let title: String

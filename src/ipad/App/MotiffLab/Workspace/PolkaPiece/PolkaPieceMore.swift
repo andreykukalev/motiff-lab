@@ -10,7 +10,7 @@ import SwiftUI
 /// листа», once the musician has worked somewhere in the piece «Где вы работали» (brief 4.3.16: the trace of the work
 /// shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, and «Что делает касание»
 /// (brief 4.2.15); the canvas draws neither, so they stand last. A row whose screen is a later stage's is not shown: the
-/// contents, the drafts, what shows in the notes, another key, the settings. Every choice is its owner's: PageViewModel,
+/// contents, the drafts, what shows in the notes, another key. «Настройки» stand last, over the piece as from the library. Every choice is its owner's: PageViewModel,
 /// the device's settings, the piece's step of «Ноты крупнее»; this only shows and asks them. As B-102 draws it: the two
 /// groups side by side, in a narrow window one under the other; a hair rule over every row, the names in one column and
 /// the choices in the other, and at a row that opens something its sign in a round tile and an arrow (answer 5 of 18.12):
@@ -24,6 +24,8 @@ struct PolkaPieceMore: View {
     @ObservedObject var materials: PolkaPieceMaterials
     /// Opens «Сведения о пьесе»; nil for a piece the library has no line for.
     let details: (() -> Void)?
+    /// Opens «Настройки» over the piece; nil where they cannot be shown.
+    let settings: (() -> Void)?
     /// Opens «Записи себя», the takes' panel.
     let takes: () -> Void
     /// Opens «Что делает касание».
@@ -38,11 +40,12 @@ struct PolkaPieceMore: View {
     @Environment(\.polkaPopoverWidth) private var room
 
     init(session: PolkaPieceSession, landscape: Bool, materials: PolkaPieceMaterials, details: (() -> Void)? = nil,
-         takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
+         settings: (() -> Void)?, takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
         self.session = session
         self.landscape = landscape
         self.materials = materials
         self.details = details
+        self.settings = settings
         self.takes = takes
         self.touches = touches
         self.close = close
@@ -146,6 +149,9 @@ struct PolkaPieceMore: View {
                 item(text[trace.shown ? "polkaPiece.trace.hide.row" : "polkaPiece.trace.show"], sign: .icon(.place)) { trace.show(!trace.shown) }
             }
             item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
+            if let settings {
+                item(text["polkaLibrary.settings"], sign: .icon(.gear), action: settings).accessibilityIdentifier("ml-more-settings")
+            }
         }
     }
 

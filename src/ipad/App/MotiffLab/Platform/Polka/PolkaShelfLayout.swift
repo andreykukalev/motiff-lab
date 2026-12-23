@@ -111,7 +111,7 @@ struct PolkaShelfLayout: Layout {
         // What must stand on each side of the shelf's middle.
         let before = middle == .set ? span(of: sizes.centre) / 2 : (sizes.centre.first?.width ?? 0) / 2
         let left = before + beside(sizes.held) + gap + sizes.reserve
-        let right = span(of: sizes.centre) - before + sizes.trailing.width
+        let right = span(of: sizes.centre) - before + beside(sizes.trailing)
         let needed = 2 * (max(left, right) + edge.lowerBound)
         let width = width.flatMap { $0.isFinite ? $0 : nil } ?? needed
         guard needed <= width else { return folded(width: width, sizes: sizes) }

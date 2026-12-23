@@ -31,6 +31,8 @@ struct PolkaPieceLabelButton: View {
         }
         .accessibilityValue(on.joined(separator: ", "))
         .accessibilityIdentifier("ml-label")
+        // Gone from the shelf (the notes hidden), it takes its popover along: it never opens later by itself.
+        .onDisappear { open = false }
         .polkaPopover(isPresented: $open, arrowEdge: .bottom) {
             PolkaLabelPicker(title: PolkaPieceLabelButton.title(session), on: on, recent: catalogue.listed.recent, text: text,
                              toggle: session.labels.toggle, write: write)

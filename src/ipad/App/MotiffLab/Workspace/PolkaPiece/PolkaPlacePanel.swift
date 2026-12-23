@@ -37,7 +37,7 @@ struct PolkaPlacePanel: View {
 
     private var text: UIText { session.text }
 
-    /// Why a row of the place cannot act: the sound waits, or there is no place (the panel opened from a chip).
+    /// Why a row of the place cannot act: the sound waits, or there is no place (as the panel goes with it).
     private var waits: String? {
         session.soundWaits ?? PolkaNoPlaceLine.waits(selection.selection, text)
     }

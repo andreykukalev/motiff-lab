@@ -1,24 +1,22 @@
 import SwiftUI
 
-/// What the hidden notes need beside the place on the shelf, in «Метка»'s place (brief 4.9.3, 4.9.4, 6.8.8; canvas B-09):
-/// while the notes are hidden, «Подсказки» (the hints in a popover over it, taken one at a time, with which hand is
-/// hidden); while they are open after a try, «Спрятать снова», the same place and hands by one action; else `usual`,
-/// «Метка». The way out of the hiding, «Показать ноты», is on the shelf's right (PolkaPieceShelfTools). The canvas
-/// draws the hints' (i) left of the arrows (B-09), in the slot the kit of 23.12 gives the metronome, so it stands here.
+/// What stands after the place's block on the shelf: `usual`, «Метка», and while the place's notes are hidden, in its
+/// place, «Подсказки» (brief 4.9.3; canvas B-09: the hints in a popover over it, taken one at a time, with which hand is
+/// hidden). The way out of the hiding, «Показать ноты», is on the shelf's right (PolkaPieceShelfTools), and the way back
+/// after a try, «Спрятать снова», in the top bar (PolkaPieceHeader). The canvas draws the hints' (i) left of the arrows
+/// (B-09), in the slot the kit of 23.12 gives the metronome, so it stands here.
 struct PolkaHiddenShelf<Usual: View>: View {
     @ObservedObject var hiding: PolkaHiddenNotes
     let rhythm: PolkaRhythmModel
     let text: UIText
+    /// Why the sound cannot answer yet, for the rhythm in sound.
+    let soundWaits: String?
     @ViewBuilder let usual: () -> Usual
     @State private var hintsOpen = false
 
     var body: some View {
         ZStack {
-            switch PolkaHiddenShelfItem(hidden: hiding.hidden, opened: hiding.opened) {
-            case .hints: hintsButton
-            case .again: againButton
-            case .usual: usual()
-            }
+            if hiding.hidden { hintsButton } else { usual() }
         }
         // The hints belong to the hidden place: their popover goes when the notes show.
         .onChange(of: hiding.hidden) { _, hidden in
@@ -33,25 +31,8 @@ struct PolkaHiddenShelf<Usual: View>: View {
         }
         .accessibilityIdentifier("ml-hidden-hints")
         .polkaPopover(isPresented: $hintsOpen, arrowEdge: .bottom) {
-            PolkaHiddenHints(hiding: hiding, rhythm: rhythm, text: text)
+            PolkaHiddenHints(hiding: hiding, rhythm: rhythm, text: text, soundWaits: soundWaits)
         }
-    }
-
-    private var againButton: some View {
-        PolkaShelfIconButton(icon: .eyeoff, title: text["polkaPiece.hidden.again"], hint: text["polkaPiece.hidden.again.hint"],
-                             action: hiding.hideAgain)
-            .accessibilityIdentifier("ml-hidden-again")
-    }
-}
-
-/// What stands in «Метка»'s place on the shelf.
-enum PolkaHiddenShelfItem {
-    case hints
-    case again
-    case usual
-
-    init(hidden: Bool, opened: Bool) {
-        self = hidden ? .hints : opened ? .again : .usual
     }
 }
 
@@ -66,6 +47,7 @@ struct PolkaHiddenHints: View {
     @ObservedObject var hiding: PolkaHiddenNotes
     @ObservedObject var rhythm: PolkaRhythmModel
     let text: UIText
+    let soundWaits: String?
     @Environment(\.polkaPopoverWidth) private var room
 
     var body: some View {
@@ -99,15 +81,16 @@ struct PolkaHiddenHints: View {
         .accessibilityIdentifier("ml-hidden-hands")
     }
 
-    /// «Ритм места, звуком»: the place sounds as its rhythm alone while the row has its tick.
+    /// «Ритм места, звуком»: the place sounds as its rhythm alone while the row has its tick; it waits for the sound.
     private var soundRow: some View {
         Button { rhythm.soundAlone(!rhythm.alone) } label: {
-            title(text["polkaPiece.hidden.hint.rhythm"], ticked: rhythm.alone, dimmed: false)
+            title(text["polkaPiece.hidden.hint.rhythm"], ticked: rhythm.alone, dimmed: soundWaits != nil)
                 .padding(PolkaSpace.sm)
                 .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaSelected(rhythm.alone)
+        .polkaUnavailable(soundWaits)
         .accessibilityIdentifier("ml-hidden-hint-rhythm")
     }
 

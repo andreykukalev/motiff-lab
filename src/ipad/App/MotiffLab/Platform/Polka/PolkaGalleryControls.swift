@@ -44,13 +44,13 @@ struct PolkaGalleryShelf: View {
                     PolkaPlaceBlock(place: .phrase(name: "Тема", bars: "1–8"), spoken: "Выбрано: такты 1–8, своя фраза «Тема»",
                                     clear: polkaGalleryAction("Снять место"),
                                     panel: PolkaAction(title: "Открыть настройки места") { panelOpen.toggle() }, panelOpen: panelOpen,
-                                    width: PolkaMeasure.shelfPlaceBlockWidth + PolkaMeasure.shelfIconButtonWidth)
+                                    width: PolkaPlaceBlock.notesWidth)
                     PolkaPlaceBlock(place: .phrase(name: "светлая середина", bars: "9–16"), spoken: "Выбрано: такты 9–16, своя фраза «светлая середина»",
                                     clear: polkaGalleryAction("Снять место"), panel: polkaGalleryAction("Открыть настройки места"),
-                                    width: PolkaMeasure.shelfPlaceBlockWidth + PolkaMeasure.shelfIconButtonWidth)
+                                    width: PolkaPlaceBlock.notesWidth)
                     PolkaPlaceBlock(place: .bars(name: "10–13", bars: ""), spoken: "Выбрано: такты 10–13",
                                     clear: polkaGalleryAction("Снять место"), panel: polkaGalleryAction("Открыть настройки места"),
-                                    width: PolkaMeasure.shelfPlaceBlockWidth + PolkaMeasure.shelfIconButtonWidth)
+                                    width: PolkaPlaceBlock.notesWidth)
                     PolkaPlaceBlock(place: .bars(name: "13,4 с", bars: "0:12,4–0:25,8"), spoken: "Выбрано: отрезок записи с 0:12,4 по 0:25,8",
                                     clear: polkaGalleryAction("Снять место"), width: PolkaMeasure.shelfPlaceWidth)
                     PolkaPlaceBlock(place: .sound(name: "с 0:42", detail: "запись, 3:18"), spoken: "Звук с 0:42, запись, 3:18",

@@ -8,16 +8,13 @@ import SwiftUI
 /// left the place's block, one width whatever it says, only while a place is chosen, with the cross that takes it off; a
 /// touch of the block opens the place's panel (PolkaPlacePanel), a popover from the block in landscape and the screen's
 /// panel from the bottom in portrait (`placePanel`, the screen's); after it «Метка» (PolkaPieceLabelButton), and in its
-/// place, while the place's notes are hidden or open after a try, what belongs to them (PolkaHiddenShelf). Left of the
-/// arrows the two slots of what is on, «+1 перед местом» and the metronome (PolkaPieceShelfSlots); on the right
+/// place, while the place's notes are hidden, their hints (PolkaHiddenShelf). Left of the arrows the two slots of what is on, «+1 перед местом» and the metronome (PolkaPieceShelfSlots); on the right
 /// «Инструменты» and «Спросить» (PolkaPieceShelfTools). While «Ритм без высоты» or «Аккорды по кругу» is on the block
 /// says «звучит только ритм» (B-41) or «звучат аккорды» (B-49, PolkaPieceShelfPlace). While the sound loads (B-14) what
 /// needs it cannot act and says why; with no place Play plays the piece from the cursor.
 struct PolkaPieceShelf: View {
-    /// The place's block with its cross, one width whatever the place is called.
-    static let blockWidth = PolkaMeasure.shelfPlaceBlockWidth + PolkaMeasure.shelfIconButtonWidth
     /// The least room the left group needs in any state: the block, its cross and what stands after them.
-    static let reserve = blockWidth + PolkaSpace.sm + PolkaSize.reach
+    static let reserve = PolkaPlaceBlock.notesWidth + PolkaSpace.sm + PolkaSize.reach
 
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -100,9 +97,9 @@ struct PolkaPieceShelf: View {
         }
     }
 
-    /// After the place's block, one target in one place: «Метка», or what the hidden notes need there (PolkaHiddenShelf).
+    /// After the place's block, one target in one place: «Метка», or the hidden notes' hints (PolkaHiddenShelf).
     private var afterPlace: some View {
-        PolkaHiddenShelf(hiding: session.tools.hiding, rhythm: rhythm, text: text) {
+        PolkaHiddenShelf(hiding: session.tools.hiding, rhythm: rhythm, text: text, soundWaits: session.soundWaits) {
             if let catalogue = session.labels.catalogue {
                 PolkaPieceLabelButton(session: session, catalogue: catalogue, open: $labelPicker, write: writeLabel)
             }
@@ -185,6 +182,6 @@ private struct PolkaPieceShelfPlace: View {
                         spoken: [place, sounding].compactMap { $0 }.joined(separator: ", "),
                         clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                         panel: PolkaAction(title: text["polkaPiece.place.open"], perform: toggle),
-                        panelOpen: panelOpen, state: sounding, width: PolkaPieceShelf.blockWidth)
+                        panelOpen: panelOpen, state: sounding, width: PolkaPlaceBlock.notesWidth)
     }
 }
