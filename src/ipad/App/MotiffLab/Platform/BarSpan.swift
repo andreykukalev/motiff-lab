@@ -14,7 +14,7 @@ struct BarSpan: Equatable, Sendable {
     /// Where it ends; nil where it ends with its last bar, or with the piece.
     var to: BarBeat?
     /// Where the piece's pickup starts (`BarBeats.pickupBeat`), which a stretch from the pickup is written with, «0.3–4»;
-    /// nil where that is not known (the library's places of a label, a piece whose beats are not read yet): «0–4» (E-captions-1).
+    /// nil where that is not known (a label's place in a piece not on the screen, a piece whose beats are not read yet): «0–4» (E-captions-1).
     var pickup: BarBeat?
 
     /// Whole bars `first` to `last`, a last one before the first taken as the first.

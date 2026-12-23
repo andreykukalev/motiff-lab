@@ -3,7 +3,7 @@ import SwiftUI
 /// The places of one label (kit «Полка», «Метки приёмов»; canvas T-03; brief 4.11.11): the label by hand with how
 /// many places carry it, «По пьесам» or «По дате», «Идти по метке с первого места» and «Выбрать два места рядом»; then
 /// the places under their pieces' titles. A place's row: the musician's name of the phrase or part it is, in pencil,
-/// its bars, when the label was put, «Черновик» only where the place has a draft, and the start of the place in notes
+/// its address, when the label was put, «Черновик» only where the place has a draft, and the start of the place in notes
 /// (the phrases' picture of a start, PolkaExcerptStart, from the piece's file opened beside the screen, LabelNotes). A touch
 /// opens the piece at the place and chooses it; while two are being ticked, a touch ticks the row, and «Показать
 /// рядом» opens the two side by side. Nothing is counted but the places, and nothing says when to play.
@@ -173,9 +173,6 @@ struct PolkaLibraryLabelPlaces: View {
     private func row(_ place: LabelPlaceRef, file: URL?, piece title: String) -> some View {
         let read = file.flatMap { notes.pieces[$0] }
         let known = read?.places.place(at: place.ticks)
-        // The list knows no pickup's beat: a place from the pickup is written from its bar (E-captions-1).
-        let bars = known?.bars.map { barsSpan($0.lowerBound, $0.upperBound, pickupBeat: nil) }
-        let spoken = known?.bars.map { barsText($0.lowerBound, $0.upperBound, text) }
         let marked = PolkaLabelWords.day(place.at, language: text.language).map { text.format("polkaLibrary.labels.marked", $0) }
         let on = ticked?.contains(place)
         return Button {
@@ -188,7 +185,7 @@ struct PolkaLibraryLabelPlaces: View {
                         Text(name).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil).lineLimit(1)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
-                        if let bars { Text(bars).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).monospacedDigit() }
+                        if let address = known?.address { Text(address).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).monospacedDigit() }
                         if let marked { Text(marked).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted) }
                         if known?.draft == true {
                             Text(text["polkaLibrary.labels.draft"]).polkaText(PolkaType.small).foregroundStyle(PolkaColor.ink)
@@ -214,7 +211,7 @@ struct PolkaLibraryLabelPlaces: View {
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaUnavailable(on == false && ticked?.count == 2 ? text["polkaLibrary.labels.pair.twoTicked"] : nil,
                           hint: text[on == nil ? "polkaLibrary.labels.place.hint" : "polkaLibrary.labels.place.tick"])
-        .accessibilityLabel([title, known?.name, spoken, marked].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([title, known?.name, known?.addressSpoken, marked].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
         .polkaSelected(on == true)
         .accessibilityIdentifier("ml-labels-place")
     }

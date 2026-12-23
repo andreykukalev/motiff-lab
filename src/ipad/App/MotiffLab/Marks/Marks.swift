@@ -7,6 +7,8 @@ struct MarginNote: Identifiable, Equatable, Sendable {
     var end: Double
     var firstBar: Int
     var lastBar: Int
+    /// Where it is, as VoiceOver says it: «с такта 4, доли 3, по такт 8».
+    var addressSpoken: String
     var text: String
     var createdAt: String
 }
@@ -46,7 +48,8 @@ struct MarksShelf: Equatable, Sendable {
         }
         notes = (object["notes"] as? [[String: Any]] ?? []).compactMap { entry in
             guard let id = entry["id"] as? String, let at = place(entry) else { return nil }
-            return MarginNote(id: id, onset: at.onset, end: at.end, firstBar: at.first, lastBar: at.last, text: entry["text"] as? String ?? "", createdAt: entry["createdAt"] as? String ?? "")
+            return MarginNote(id: id, onset: at.onset, end: at.end, firstBar: at.first, lastBar: at.last,
+                              addressSpoken: entry["addressSpoken"] as? String ?? "", text: entry["text"] as? String ?? "", createdAt: entry["createdAt"] as? String ?? "")
         }
         .sorted { $0.onset != $1.onset ? $0.onset < $1.onset : $0.createdAt < $1.createdAt }
         highlights = (object["highlights"] as? [[String: Any]] ?? []).compactMap { entry in

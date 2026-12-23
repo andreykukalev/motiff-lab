@@ -95,10 +95,10 @@ final class LabelCatalogue: ObservableObject {
     }
 
     /// The labelled places of a piece that is not on the screen, with their bars and names, read from its file
-    /// (`project.labels`); nil when the file cannot be read.
-    nonisolated static func places(in file: URL) async -> PieceLabelsAnswer? {
+    /// (`project.labels`), their addresses said in `language`; nil when the file cannot be read.
+    nonisolated static func places(in file: URL, language: String = AppLanguage.current) async -> PieceLabelsAnswer? {
         guard let data = try? Data(contentsOf: file), let text = String(data: data, encoding: .utf8) else { return nil }
-        let request = facadeRequest(["file": text])
+        let request = facadeRequest(["file": text, "language": language])
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.projectLabels, request) }
         return PieceLabelsAnswer.read(answer, of: "project.labels")?.labels
     }
