@@ -323,6 +323,13 @@ He added that before the release the consent names the company whose model answe
 Left open by Andrei: whether observations go to the musician's other iPads, and whether they remember their piece and
 place (section 7).
 
+## Note of 23 December 2026: the answer as it is written
+
+`IAssistantModel.NextAsync` hands the model's text on as it is written, the only way through for every provider, and the
+relay sends each part once it is checked and can no longer change ([assistant-answer](../../assistant-answer.md), "As it is
+written"). An answer that breaks off keeps the parts that were ready and says why it is not whole; of a declined one nothing
+stands, as both providers ask. This replaces the rule that nothing of a cut answer is shown.
+
 ## What this record changes in earlier records
 
 | Record | Kept | Replaced |
