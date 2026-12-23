@@ -20,6 +20,22 @@ internal enum VectorPageKind
     Blank,
 }
 
+/// <summary>Why a page is left to the scan server.</summary>
+internal enum VectorPageReason
+{
+    /// <summary>The page is a scanned image.</summary>
+    Image,
+
+    /// <summary>Its music is printed in a font the reader does not know.</summary>
+    Font,
+
+    /// <summary>Its staves could not be told apart into systems alike.</summary>
+    Layout,
+
+    /// <summary>It was read, but with too many notes left out or bars that do not add up.</summary>
+    Unsure,
+}
+
 /// <summary>One page of a PDF as the vector reader leaves it.</summary>
 /// <param name="Number">The page number, from 1.</param>
 /// <param name="Kind">How the page is read.</param>
@@ -31,6 +47,12 @@ internal sealed record VectorPageReading(int Number, VectorPageKind Kind, byte[]
 {
     /// <summary>The staves of each system.</summary>
     public int Staves { get; init; }
+
+    /// <summary>Why the page is left to the scan server; null for one read here or with no music.</summary>
+    public VectorPageReason? Reason { get; init; }
+
+    /// <summary>The bars of a page read here that may be read wrong, as its MusicXML numbers them, in order.</summary>
+    public IReadOnlyList<int> Doubtful { get; init; } = [];
 
     /// <summary>
     /// The page's report as the scan server writes one (<see cref="PageReport"/>), for a page read here: drawn, so nothing
@@ -97,19 +119,20 @@ internal static class VectorReader
         List<VectorSystem> systems = Staves.Find(page);
         if (systems.Count == 0)
         {
-            return new(page.Number, page.MusicGlyphs + page.UnknownMusicGlyphs > 0 || page.Images > 0 ? VectorPageKind.Scan : VectorPageKind.Blank, null, 0, 0,
-                [page.Images > 0 ? "the page is an image" : "no staves were found"]);
+            return page.Images > 0 ? Left(page, VectorPageReason.Image, "the page is an image")
+                : page.MusicGlyphs + page.UnknownMusicGlyphs > 0 ? Left(page, VectorPageReason.Layout, "no staves were found")
+                : new(page.Number, VectorPageKind.Blank, null, 0, 0, ["no staves were found"]);
         }
 
         if (page.UnknownMusicGlyphs > page.MusicGlyphs || page.Glyphs.Count(glyph => glyph.Glyph.IsNotehead()) == 0)
         {
-            return new(page.Number, VectorPageKind.Scan, null, 0, 0, ["the music is printed in a font the reader does not know"]);
+            return Left(page, VectorPageReason.Font, "the music is printed in a font the reader does not know");
         }
 
         int staves = systems[0].Staves.Count;
         if (systems.Any(system => system.Staves.Count != staves))
         {
-            return new(page.Number, VectorPageKind.Scan, null, 0, 0, ["the systems have different numbers of staves"]);
+            return Left(page, VectorPageReason.Layout, "the systems have different numbers of staves");
         }
 
         (IReadOnlyList<VectorClef> Clefs, int Fifths, VectorMeter? Meter) opening = ([.. Enumerable.Range(0, staves).Select(state.ClefOf)], state.FifthsOf(0), state.Meter);
@@ -127,8 +150,14 @@ internal static class VectorReader
         return new(page.Number, failed ? VectorPageKind.Scan : VectorPageKind.Read, failed ? null : VectorMusicXml.Write(bars, staves, opening), notes, bars.Count, issues)
         {
             Staves = staves,
+            Reason = failed ? VectorPageReason.Unsure : null,
+            Doubtful = failed ? [] : [.. Enumerable.Range(1, bars.Count).Where(bar => bars[bar - 1].Doubtful)],
         };
     }
+
+    /// <summary>A page left to the scan server unread.</summary>
+    private static VectorPageReading Left(VectorPage page, VectorPageReason reason, string issue) =>
+        new(page.Number, VectorPageKind.Scan, null, 0, 0, [issue]) { Reason = reason };
 
     private static List<VectorBar> ReadSystems(VectorPage page, List<VectorSystem> systems, ReadingState state, List<string> issues)
     {

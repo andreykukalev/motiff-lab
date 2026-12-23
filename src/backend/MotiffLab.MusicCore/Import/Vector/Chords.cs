@@ -8,8 +8,8 @@ internal sealed class Chords(VectorPage page, VectorStaff staff, int index, IRea
 {
     private readonly double _space = staff.Space;
 
-    /// <summary>What could not be placed, in words for the page report.</summary>
-    public List<string> Issues { get; } = [];
+    /// <summary>What could not be placed: where it is printed, and in words for the page report.</summary>
+    public List<(double X, string Text)> Issues { get; } = [];
 
     /// <summary>The events of the staff, left to right; spelling and timing come later.</summary>
     public List<VectorEvent> Read(IReadOnlyList<PlacedGlyph> glyphs)
@@ -24,7 +24,7 @@ internal sealed class Chords(VectorPage page, VectorStaff staff, int index, IRea
         }
 
         (Dictionary<Stroke, List<PlacedGlyph>> stems, List<PlacedGlyph> without) = new Stems(page, staff, barLines, normalSize).Join([.. noteheads.Where(head => !IsStemless(head))]);
-        Issues.AddRange(without.Select(head => $"a notehead at x {head.X:F0} has no stem"));
+        Issues.AddRange(without.Select(head => (head.X, $"a notehead at x {head.X:F0} has no stem")));
         foreach ((Stroke stem, List<PlacedGlyph> heads) in stems)
         {
             events.Add(Stemmed(stem, heads, flags));

@@ -61,7 +61,7 @@ public class PitchReadingTests
 
         VectorPageReading read = page.Read();
         Assert.Equal(3, read.Bars);
-        Assert.Empty(read.Issues);
+        Assert.Empty(read.Doubtful);
         Assert.Equal("0:A4/1920 1920:B4/1920 3840:F♯4/960", page.Notes());
     }
 
@@ -102,7 +102,7 @@ public class PitchReadingTests
         page.Glyph(MusicGlyph.AccidentalFlat, 81, 14, size: 0.7);
         page.Whole(200, 4);
 
-        Assert.Empty(page.Read().Issues);
+        Assert.Empty(page.Read().Doubtful);
         Assert.Equal("0:A4/1920 1920:B4/1920", page.Notes());
     }
 

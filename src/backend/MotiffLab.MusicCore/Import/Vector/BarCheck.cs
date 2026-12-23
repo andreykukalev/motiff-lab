@@ -8,6 +8,7 @@ namespace MotiffLab.MusicCore.Import.Vector;
 /// </summary>
 internal static class BarCheck
 {
+    /// <summary>Times the bars and marks as doubtful those that do not last as their meter asks.</summary>
     /// <returns>How many bars do not add up.</returns>
     public static int Check(List<VectorBar> bars, List<string> issues, ReadingState state, double space)
     {
@@ -34,6 +35,7 @@ internal static class BarCheck
             {
                 bool counts = !issue.StartsWith('~');
                 wrong += counts ? 1 : 0;
+                bar.Doubtful = true;
                 issues.Add($"bar {index + 1} {issue.TrimStart('~')}");
             }
         }

@@ -121,6 +121,8 @@ public class VectorReaderTests
         JsonElement[] pages = [.. root.GetProperty("pages").EnumerateArray()];
         Assert.Equal(["read", "read"], pages.Select(page => page.GetProperty("kind").GetString()));
         Assert.All(pages, page => Assert.Equal(page.GetProperty("bars").GetInt32(), page.GetProperty("report").GetProperty("measures").GetInt32()));
+        Assert.All(pages, page => Assert.Equal(JsonValueKind.Null, page.GetProperty("reason").ValueKind));
+        Assert.All(pages, page => Assert.Empty(page.GetProperty("doubtful").EnumerateArray()));
         Assert.StartsWith("<?xml", pages[0].GetProperty("musicxml").GetString(), StringComparison.Ordinal);
 
         using JsonDocument notBase64 = JsonDocument.Parse(facade.Call(0, "scan.vector", "{\"pdf\": \"not base64!\"}"));

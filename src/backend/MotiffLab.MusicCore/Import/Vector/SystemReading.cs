@@ -131,7 +131,6 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         List<PlacedGlyph> heads = [.. glyphs.Where(glyph => glyph.Glyph.IsNotehead())];
         var chords = new Chords(page, staff, index, system.BarLines, normalSize);
         List<VectorEvent> events = chords.Read(glyphs);
-        Issues.AddRange(chords.Issues.Select(issue => $"staff {index + 1}: {issue}"));
 
         List<(double X, VectorClef Clef)> clefs = [.. glyphs.Where(glyph => glyph.Glyph.IsClef()).Select(glyph => (glyph.X, VectorClef.Of(glyph.Glyph, staff, glyph.Y)))];
         VectorClef before = state.ClefOf(index);
@@ -157,7 +156,12 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             }
         }
 
-        Dictionary<PlacedGlyph, MusicGlyph> written = Attach(accidentals.Where(glyph => !used.Contains(glyph)), heads, staff, bounds[^1], index);
+        Dictionary<PlacedGlyph, MusicGlyph> written = Attach(accidentals.Where(glyph => !used.Contains(glyph)), heads, staff, bounds[^1], chords.Issues);
+        foreach ((double x, string text) in chords.Issues)
+        {
+            Issues.Add($"staff {index + 1}: {text}");
+            bars[Math.Clamp(bounds.FindLastIndex(bound => bound <= x), 0, bars.Count - 1)].Doubtful = true;
+        }
 
         PlaceMeters(Signatures.Meters(glyphs, staff, normalSize), bounds, bars);
         PlaceClefs(index, clefs, bounds, bars);
@@ -177,9 +181,9 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
 
     /// <summary>
     /// The accidental written before each notehead: the nearest one to its left at its height. One over a head belongs to a
-    /// trill or a turn printed there; one that fits no head at all is reported.
+    /// trill or a turn printed there; one that fits no head at all is added to <paramref name="unplaced"/>.
     /// </summary>
-    private Dictionary<PlacedGlyph, MusicGlyph> Attach(IEnumerable<PlacedGlyph> accidentals, List<PlacedGlyph> heads, VectorStaff staff, double end, int index)
+    private Dictionary<PlacedGlyph, MusicGlyph> Attach(IEnumerable<PlacedGlyph> accidentals, List<PlacedGlyph> heads, VectorStaff staff, double end, List<(double X, string Text)> unplaced)
     {
         var written = new Dictionary<PlacedGlyph, MusicGlyph>();
         foreach (PlacedGlyph accidental in accidentals.OrderByDescending(glyph => glyph.X))
@@ -190,7 +194,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             }
             else if (accidental.X < end && !heads.Any(head => accidental.X < head.Right && accidental.Right > head.X))
             {
-                Issues.Add($"staff {index + 1}: an accidental at x {accidental.X:F0} is before no notehead");
+                unplaced.Add((accidental.X, $"an accidental at x {accidental.X:F0} is before no notehead"));
             }
         }
 

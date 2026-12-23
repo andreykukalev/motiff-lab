@@ -130,4 +130,7 @@ internal sealed class VectorBar
 
     /// <summary>The meter in force: the printed one or the last before it.</summary>
     public VectorMeter? InForce { get; set; }
+
+    /// <summary>Whether it may be read wrong: it does not add up, or something printed in it could not be placed.</summary>
+    public bool Doubtful { get; set; }
 }

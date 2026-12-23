@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Import.Vector;
 
 namespace MotiffLab.MusicCore.Tests.Import.Vector;
@@ -98,7 +99,7 @@ public class RhythmReadingTests
         page.Quarters(180, 100, [2, 3], staff: 1);
 
         VectorPageReading read = page.Read();
-        Assert.Empty(read.Issues);
+        Assert.Empty(read.Doubtful);
         string[] notes = page.Notes().Split(' ');
         Assert.Equal(13, notes.Count(note => note.EndsWith("/73", StringComparison.Ordinal) || note.EndsWith("/74", StringComparison.Ordinal)));
         Assert.Equal("1846:G4/74", notes[^1]);
@@ -177,5 +178,19 @@ public class RhythmReadingTests
         page.Whole(200, 4, staff: 1);
 
         Assert.Equal(2, page.Read().Bars);
+    }
+
+    [Fact]
+    public void A_grace_note_read_from_print_is_no_reason_to_doubt_the_bar()
+    {
+        var page = new DrawnPage(right: 300);
+        page.BarLine(300);
+        page.Note(52, up: true, [5], size: 0.6);
+        page.Quarters(80, 45, [4, 3, 2, 1]);
+
+        ScanCheck check = ScanCheck.Of(page.Piece());
+
+        Assert.NotEmpty(page.Piece().MusicXml!.GraceNotes);
+        Assert.Empty(check.Flagged);
     }
 }
