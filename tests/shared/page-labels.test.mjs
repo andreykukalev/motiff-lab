@@ -10,7 +10,7 @@ import { test } from "node:test";
 function fakeDocument() {
     const children = [];
     const element = () => {
-        const made = { className: "", style: {}, dataset: {}, textContent: "", offsetWidth: 60, offsetHeight: 24, setAttribute() {}, remove: () => children.splice(children.indexOf(made), 1) };
+        const made = { className: "", style: {}, dataset: {}, textContent: "", offsetWidth: 60, offsetHeight: 24, setAttribute() {}, append() {}, remove: () => children.splice(children.indexOf(made), 1) };
         return made;
     };
     const named = (selector) => children.filter((child) => selector.includes(`.${child.className}`));

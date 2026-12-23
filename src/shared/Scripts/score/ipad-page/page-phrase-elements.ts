@@ -23,6 +23,12 @@ export function moveTo(element: HTMLElement, left: number, top: number): void {
     element.style.top = `${top}px`;
 }
 
+/** Cuts a word by hand to `width`: it ends in «…» there (Web/score.css, `.cut`). */
+export function cutTo(element: HTMLElement, width: number): void {
+    element.classList.add("cut");
+    element.style.width = `${width}px`;
+}
+
 /** A button over the page: `kind` is its class, `label` what a screen reader says of it. */
 export function button(kind: string, box: Rect, label: string): HTMLButtonElement {
     const element = document.createElement("button");

@@ -12,11 +12,11 @@
 import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contract.js";
-import { type SignSizes, placeSign, splitTargets, targetOver } from "../phrase-signs.js";
+import { type SignAnchor, type SignSizes, placeSign, splitTargets, targetOver } from "../phrase-signs.js";
 import { placeLabels } from "./page-labels.js";
 import { state } from "./page-state.js";
-import { button, moveTo, sign } from "./page-phrase-elements.js";
-import { endAnchor, printedOn, sizes, startAnchor, systemBottom } from "./page-phrase-places.js";
+import { button, cutTo, moveTo, sign } from "./page-phrase-elements.js";
+import { boxesOf, endAnchor, headings, printedOn, sizes, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
 import { shown } from "./page-phrase-state.js";
 import { drawBoundaries, endDrag } from "./page-phrase-tool.js";
 
@@ -85,17 +85,12 @@ export function placePhrases(): void {
 
 /** The touch targets of the phrases' numbers and letters now, in the document's pixels: a label's target keeps off them. */
 export function phraseTargetBoxes(): Rect[] {
-    return boxesOf("body > button.phrase-mark");
+    return boxesOf(document.querySelectorAll("body > button.phrase-mark"));
 }
 
 /** Where the phrases' numbers, names and letters lie now, in the document's pixels: what a label's sign moves past. */
 export function phraseSignBoxes(): Rect[] {
-    return boxesOf("body > .phrase-sign:is(.number, .name, .letter)");
-}
-
-function boxesOf(selector: string): Rect[] {
-    return [...document.querySelectorAll(selector)].map((element) => element.getBoundingClientRect())
-        .map((box) => ({ left: box.left + window.scrollX, top: box.top + window.scrollY, right: box.right + window.scrollX, bottom: box.bottom + window.scrollY }));
+    return boxesOf(document.querySelectorAll("body > .phrase-sign:is(.number, .name, .letter)"));
 }
 
 function clear(): void {
@@ -132,9 +127,10 @@ function draw(): void {
     // Three passes, so the page is laid out once for all the signs and not once for each (docs/performance.md, a tap
     // answers within 100 ms): every sign is made, then all are measured with what is printed round them, then moved.
     const made: Made[] = [];
+    const ends = signEnds(geometry, measures);
     for (const phrase of shown.phrases) {
-        const parts = phrase.number === shown.selected ? phrase.parts ?? [] : [];
-        made.push(...makeNumber(geometry, phrase, parts[0], measures, printed, targets));
+        const parts = partsShown(phrase);
+        made.push(...makeNumber(geometry, phrase, parts[0], measures, printed, ends, targets));
         made.push(...makeLetters(geometry, phrase, parts.slice(1), measures, printed, targets));
         drawEnds(geometry, phrase, measures);
     }
@@ -147,6 +143,27 @@ function draw(): void {
         drawTargets(targets);
     }
     drawSplit(geometry, measures);
+}
+
+/** The parts whose letters show: the chosen phrase's. */
+function partsShown(phrase: PagePhraseMark): PagePhrasePart[] {
+    return phrase.number === shown.selected ? phrase.parts ?? [] : [];
+}
+
+/**
+ * How far right the sign that starts at an anchor may reach: to the next number or letter on its system, else to the
+ * system's right edge, and never to a heading that stands in its row.
+ */
+function signEnds(geometry: ScoreGeometry, measures: SignSizes): (start: SignAnchor) => number {
+    const starts = shown.phrases.flatMap((phrase) => [phrase.tick, ...partsShown(phrase).slice(1).map((part) => part.tick)])
+        .map((tick) => startAnchor(geometry, tick)).filter((start) => start !== null);
+    const titles = headings();
+    return (start) => {
+        const after = starts.filter((other) => other.system === start.system && other.x > start.x).map((other) => other.x + measures.numberRight);
+        const top = start.staffTop - measures.numberAbove;
+        const words = titles.filter((title) => title.left > start.x + measures.numberRight && title.bottom > top && title.top < start.staffTop).map((title) => title.left);
+        return Math.min(systemRight(geometry, start.system), ...[...after, ...words].map((left) => left - measures.gap));
+    };
 }
 
 /** A phrase's breath comma at its end, and a short stroke at each boundary of its parts. */
@@ -177,7 +194,7 @@ function drawTargets(targets: Target[]): void {
 
 /** A phrase's number with its name, and on the chosen phrase its first part's letter (`first`) right after the number. */
 function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: PagePhrasePart | undefined, measures: SignSizes,
-    printed: Map<number, Rect[]>, targets: Target[]): Made[] {
+    printed: Map<number, Rect[]>, ends: (start: SignAnchor) => number, targets: Target[]): Made[] {
     const start = startAnchor(geometry, phrase.tick);
     if (start === null) {
         return [];
@@ -188,7 +205,7 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
     return [() => {
         const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight };
         const high = { letter: letter?.offsetHeight ?? 0, name: name?.offsetHeight ?? 0 };
-        const placed = placeSign(start, ink, printedOn(start.bar, printed), measures);
+        const placed = placeSign(start, ink, printedOn(start.bar, printed), measures, ends(start));
         const middle = placed.top + ink.height / 2;
         return () => {
             moveTo(number, placed.number, placed.top);
@@ -200,8 +217,13 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
                 moveTo(letter, left, middle - high.letter / 2);
                 targets.push({ rect: targetOver(left, ink.letter, middle, measures.target), system: start.system, label: first.label, phrase: phrase.number, part: first.index });
             }
-            if (name !== null) {
-                moveTo(name, placed.name ?? placed.number, middle - high.name / 2);
+            if (name !== null && placed.name !== null) {
+                moveTo(name, placed.name, middle - high.name / 2);
+                if (placed.nameWidth < ink.name) {
+                    cutTo(name, placed.nameWidth);
+                }
+            } else {
+                name?.remove();
             }
         };
     }];

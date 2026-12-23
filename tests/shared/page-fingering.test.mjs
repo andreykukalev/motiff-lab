@@ -101,7 +101,7 @@ test("the layer «Аппликатура» is one of the page's layers", async (
     const { layers } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-marks.js");
     const toggled = [];
     globalThis.document = {
-        body: { classList: { toggle: (name, on) => toggled.push([name, on]) } },
+        body: { classList: { toggle: (name, on) => toggled.push([name, on]), contains: () => false } },
         documentElement: { toggleAttribute: () => {}, setAttribute: () => {} },
         querySelectorAll: () => [],
     };

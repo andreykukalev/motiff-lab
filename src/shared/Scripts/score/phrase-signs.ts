@@ -2,8 +2,8 @@
 // canvas F-01…F-13; brief 4.3.9, 4.3.19): the phrase's number by hand right of its first barline with its name beside
 // it, a breath comma left of the barline it ends at, a short stroke at a part's boundary, and the parts' letters only on
 // the chosen phrase (the first right after the number). Only pencil signs: no plate, frame or arc. A number never lies on
-// a printed mark: it moves right past it inside its bar. And the rule of the pencil's boundary tool (canvas B-17; brief
-// 4.3.11): a tap sets a boundary at the nearest barline or note of the bar tapped, or takes away the one that stands
+// a printed mark: it moves right past it inside its bar; a name never reaches the next sign: it is cut before it.
+// And the rule of the pencil's boundary tool (canvas B-17; brief 4.3.11): a tap sets a boundary at the nearest barline or note of the bar tapped, or takes away the one that stands
 // there; a boundary dragged goes to another one; the piece's last barline is the stop that closes the last phrase. Kept free of the DOM, so Node tests the rules
 // (tests/shared/phrase-signs.test.mjs); the iPad's page draws by them (ipad-page/page-phrases.ts).
 import type { Rect } from "./page-reader.js";
@@ -51,23 +51,37 @@ export interface PlacedSign {
     top: number;
     number: number;
     letter: number | null;
+    /** Null with no name, and where not even its first letters have room before the next sign. */
     name: number | null;
+    /** How wide the name is drawn: less than its words are where it is cut before the next sign. */
+    nameWidth: number;
     right: number;
 }
 
 /**
  * The number of a phrase that starts at `anchor`, with its first part's letter and its name after it: from the kit's
  * place right of the barline, moved right past whatever is printed where it would lie (`printed`, the boxes on its
- * system), as long as it still ends inside its bar; where there is no such room it stays at the kit's place.
+ * system), as long as the number and the letter still end inside their bar; where there is no such room they stay at the
+ * kit's place. The name reaches to `end` at most, where the next sign begins or the system ends: with no place for the
+ * whole of it the number alone moves past what is printed, and the name is cut at `end`.
  */
-export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes): PlacedSign {
-    const width = ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0) + (ink.name > 0 ? sizes.gap + ink.name : 0);
+export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit): PlacedSign {
+    const head = ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0);
     const top = anchor.staffTop - sizes.numberAbove;
     const home = anchor.x + sizes.numberRight;
-    const left = clearOf({ left: home, top, right: home + width, bottom: top + ink.height }, printed, sizes.gap, anchor.limit) ?? home;
-    const letter = ink.letter > 0 ? left + ink.number + sizes.gap : null;
-    const afterLetter = letter === null ? left + ink.number : letter + ink.letter;
-    return { top, number: left, letter, name: ink.name > 0 ? afterLetter + sizes.gap : null, right: left + width };
+    const clear = (width: number, limit: number): number | null =>
+        clearOf({ left: home, top, right: home + width, bottom: top + ink.height }, printed, sizes.gap, limit);
+    const inBar = Math.min(anchor.limit, end);
+    const whole = ink.name > 0 ? clear(head + sizes.gap + ink.name, end) : null;
+    const left = whole !== null && whole + head <= inBar ? whole : clear(head, inBar) ?? home;
+    const nameAt = left + head + sizes.gap;
+    const room = Math.min(ink.name, end - nameAt);
+    // A name with less room than it is high would show no letter before its «…».
+    const nameWidth = ink.name > 0 && room >= Math.min(ink.name, ink.height) ? room : 0;
+    return {
+        top, number: left, letter: ink.letter > 0 ? left + ink.number + sizes.gap : null,
+        name: nameWidth > 0 ? nameAt : null, nameWidth, right: nameWidth > 0 ? nameAt + nameWidth : left + head,
+    };
 }
 
 /**

@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-23, a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 5, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-23, signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 5, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2828,6 +2828,14 @@ Format: id · the case · what the app does · source · tests.
 
 ## Phrases on the sheet
 
+- `E-phrase-name-1` · A phrase's name is longer than its phrase, or than the room before the next number, a part's letter,
+  the title or the system's end · it is cut there with «…», and left out where not even a letter has room; the whole
+  name stays in «Фразы», in the strip and for VoiceOver · decided without Andrei (the sources say nothing of it) ·
+  `phrase-signs.test.mjs`
+- `E-phrase-name-2` · The name has room only past its number's bar · it goes on over the next bars of its phrase; the
+  number itself never leaves its bar to clear a printed mark · kit «Знак своей фразы» · `phrase-signs.test.mjs`
+- `E-phrase-name-3` · The notes are laid out again while the signs are hidden (the layer «фразы» off, sight-reading) ·
+  the signs are placed again as they come back, so a name does not lie on its number · `page-concert.test.mjs`
 - `E-phrase-cue-1` · The cursor stands in a phrase that is not the place, or the place is a part of another phrase ·
   the open strip offers «Выбрать фразу N» for the cursor's phrase; nothing when that phrase is already the place ·
   kit «Знак своей фразы», canvas F-03 · `PolkaPhraseCueTests`
@@ -2912,9 +2920,13 @@ Format: id · the case · what the app does · source · tests.
 - `E-label-1` · A place has three or more labels · its sign shows the first two by a dot and counts the rest,
   «перелёт левой · сексты +1»; VoiceOver says them all · kit «Метки приёмов» («лишние: +1») ·
   `PolkaLabelRulesTests.testASignShowsTwoNamesAndCountsTheRest`
-- `E-label-2` · A printed mark or a phrase's number stands where a label's sign would · the sign moves right past it
-  within its system; with no room left in the system it stays at its place rather than leave it · kit «Метки
-  приёмов» (never on printed marks or phrase numbers) · `label-signs.test.mjs`
+- `E-label-2` · A printed mark, the title, or a phrase's number or name stands where a label's sign would · the sign
+  moves right past it while it starts in the place's first bar; else it stands a row higher over the same start, or
+  two or three over the title; else it is cut short with «…», then to its icon alone, right over the number's row; its
+  words are in its menu and VoiceOver says them. Between close systems (two pages side by side) the icon may lie on a
+  low note of the system above, never on a number or a name: there the systems should stand further apart (#1189).
+  Words that would run past the system's end are cut there · kit «Метки приёмов» (never on printed marks or phrase
+  numbers) · `label-signs.test.mjs`
 - `E-label-3` · Sight-reading, a view only shown (a version, a draft) · no label signs; they come back with the
   working notes. The layer «фразы» off does not hide them: a label is not a phrase · as the phrases' signs · read in
   the code (`score.css`, `LabelSignsModel.draw`)
@@ -2967,8 +2979,8 @@ Format: id · the case · what the app does · source · tests.
   `PolkaLabelRulesTests.testALabelledPlaceIsAnElementWithItsMenusActions`,
   `PolkaLabelWalkTests.testALabelledPlacesElementOpensItsSignsMenuAndChoosesThePlace`
 - `E-label-19` · A label's sign starts where a phrase's number or a part's letter is, or beside another label's
-  sign · its 44 pt target moves right with the sign until it covers no other target, within its system; with no
-  room left it stays at its place · every touch target at least 44 pt · `label-signs.test.mjs`
+  sign · its 44 pt target moves right with the sign until it covers no other target, in the place's first bar;
+  with no room left the sign and its target stand higher, over them (E-label-2) · every touch target at least 44 pt · `label-signs.test.mjs`
 
 ## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
 
