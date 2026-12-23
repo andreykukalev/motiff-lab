@@ -110,7 +110,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
     {
         HttpClient client = Client(_api, "allowed-2");
         const string asked = "What is the chord in bar 6?";
-        _api.Model.Script(asked, new ModelReply([new ToolCall("c1", "harmony.chords", JsonDocument.Parse("""{"bars": {"from": 6, "to": 6}}""").RootElement.Clone())], null));
+        _api.Model.Script(asked, new ModelReply([new ToolCall("c1", "harmony.chords", JsonDocument.Parse("""{"bars": {"from": 6, "to": 6}}""").RootElement.Clone())]));
         JsonElement called = await JsonOf(await client.PostAsync("/assistant/turn", Body(Turn(asked))));
         Assert.Equal("toolCalls", called.GetProperty("kind").GetString());
         Assert.Equal("harmony.chords", called.GetProperty("entry").GetProperty("calls")[0].GetProperty("name").GetString());
@@ -120,7 +120,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
         Assert.True(seen.MayCallTools);
         Assert.Contains("English", seen.Instructions, StringComparison.Ordinal);
 
-        _api.Model.Script(asked, new ModelReply([], "In [[bars:6]] it rests on [[chord.6.1]].\n\n{notes}"));
+        _api.Model.Script(asked, "In [[bars:6]] it rests on [[chord.6.1]].\n\n{notes}");
         string history = $$$$"""
             {"kind": "question", "text": "{{{{asked}}}}"},
             {"kind": "toolCalls", "calls": [{"id": "c1", "name": "harmony.chords", "arguments": {"bars": {"from": 6, "to": 6}}}]},
@@ -144,7 +144,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync("/assistant/turn", Body("not json"))).StatusCode);
 
         const string asked = "How many times may I ask?";
-        _api.Model.Script(asked, new ModelReply([], "[[chord.6.1]]"));
+        _api.Model.Script(asked, "[[chord.6.1]]");
         for (int turn = 0; turn < WithModel.DailyRequests; turn++)
         {
             Assert.Equal(HttpStatusCode.OK, (await client.PostAsync("/assistant/turn", Body(Turn(asked)))).StatusCode);
@@ -159,7 +159,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
     public async Task The_logs_hold_no_question_and_no_note()
     {
         HttpClient client = Client(_api, "allowed-5");
-        _api.Model.Script(Question, new ModelReply([], "A minor [[chord.6.1]]."));
+        _api.Model.Script(Question, "A minor [[chord.6.1]].");
         await client.PostAsync("/assistant/turn", Body(Turn()));
 
         string[] lines = [.. _api.Logs];
@@ -168,27 +168,48 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
     }
 
     /// <summary>
-    /// A model that answers what each test scripts for the player's question (the one the context stands beside), after the
-    /// scripted delay; a null reply is the provider's error. It remembers the last turn it was given for each question.
+    /// A model that answers what each test scripts for the player's question (the one the context stands beside): it writes the
+    /// text in pieces of a few characters, waits the scripted delay and ends with the reply; a null reply is the provider's
+    /// error. It remembers the last turn it was given for each question, and whether it was stopped.
     /// </summary>
     public sealed class FakeAssistantModel : IAssistantModel
     {
-        private readonly ConcurrentDictionary<string, (TimeSpan Delay, ModelReply? Reply)> _next = new(StringComparer.Ordinal);
+        private readonly ConcurrentDictionary<string, (string Text, Task Wait, ModelReply? Reply)> _next = new(StringComparer.Ordinal);
         private readonly ConcurrentDictionary<string, ModelTurn> _seen = new(StringComparer.Ordinal);
 
         public string Name => "fake/model";
 
-        public void Script(string question, ModelReply? reply, TimeSpan delay = default) => _next[question] = (delay, reply);
+        /// <summary>Whether the turn of <paramref name="question"/> was cancelled before the model ended.</summary>
+        public ConcurrentDictionary<string, bool> Stopped { get; } = new(StringComparer.Ordinal);
+
+        public void Script(string question, string answer) => Script(question, new ModelReply([]), answer);
+
+        /// <param name="wait">What the model waits for between its text and its end.</param>
+        public void Script(string question, ModelReply? reply, string text = "", Task? wait = null) => _next[question] = (text, wait ?? Task.CompletedTask, reply);
 
         /// <summary>The last turn given for <paramref name="question"/>.</summary>
         public ModelTurn Seen(string question) => _seen[question];
 
-        public async Task<ModelReply> NextAsync(ModelTurn turn, CancellationToken cancel)
+        public async Task<ModelReply> NextAsync(ModelTurn turn, Func<string, ValueTask> written, CancellationToken cancel)
         {
             string question = turn.History[turn.ContextAt].Text!;
             _seen[question] = turn;
-            (TimeSpan delay, ModelReply? reply) = _next.GetValueOrDefault(question);
-            await Task.Delay(delay, cancel);
+            (string text, Task wait, ModelReply? reply) = _next[question];
+            foreach (char[] piece in text.Chunk(7))
+            {
+                await written(new string(piece));
+            }
+
+            try
+            {
+                await wait.WaitAsync(cancel);
+            }
+            catch (OperationCanceledException)
+            {
+                Stopped[question] = true;
+                throw;
+            }
+
             return reply ?? throw new HttpRequestException("The fake provider is down.");
         }
     }

@@ -10,7 +10,7 @@ never reads the markup.
 
 ## The reply
 
-`POST /api/assistant/turn` answers one of four kinds. `toolCalls` and `error` stay as they are (the facade's
+`POST /api/assistant/turn` ends in one of four kinds. `toolCalls` and `error` stay as they are (the facade's
 `assistant.answerCalls`; a refusal with its code).
 
 ```jsonc
@@ -33,31 +33,65 @@ never reads the markup.
 
 ```jsonc
 {
-  "kind": "unanswered",     // there is no answer: the app says so in its own words and keeps the question
-  "reason": "declined"
+  "kind": "unanswered",     // there is no whole answer: the app says so in its own words and keeps the question
+  "reason": "cutOff",
+  "text": "…", "answer": { … } // the parts that were ready, when any were; never with "declined"
 }
 ```
 
 | Reason | What happened |
 | --- | --- |
 | `declined` | the model, or its provider's filter, refused |
-| `cutOff` | the answer broke off at the most the model may write; what was written is not shown as an answer |
+| `cutOff` | the answer broke off at the most the model may write |
 | `empty` | the model wrote nothing |
 | `toolLimit` | the model only asked for tools, past the 8 a question may take |
 | `timeout` | the model did not answer in the turn's time |
 | `modelError` | the model's provider failed |
 
-The reply comes whole: nothing of an answer is shown before it is checked. Showing it as it is written needs a second
-method beside `IAssistantModel.NextAsync`; the shape stays, a part at a time.
+Nothing of an answer is shown before it is checked.
 
 Every list is always there, empty or not; `said` and `undetermined` are left out when there is nothing to say. A reader
 ignores a field it does not know, and a block or an action of a kind it does not know.
+
+### As it is written
+
+A device that sends `Accept: text/event-stream` gets the reply as events, each one line `data: {…}` and an empty line:
+any number of `answering`, then one of the four kinds above, after which the stream ends. A refusal comes before any event,
+as a status and its code. Any other device gets the last reply alone, as JSON; both read the same path to its end.
+
+```jsonc
+{ "kind": "answering", "text": "…", "answer": { … } } // all that is ready so far, in the shape above
+```
+
+Each `answering` holds everything the one before it held, at its place, word for word and mark for mark, and adds below
+it; so does the whole answer at the end. What a later word could still change is held back (`AnswerAsWritten`):
+
+| Of the answer | Is ready |
+| --- | --- |
+| the first paragraph and what follows it before the parts, with their sources | when the first heading stands. Until then the model may still call a tool, or say that the question is off the subject; an answer without headings, which is a short one, comes whole |
+| a part, with its source, «Приложение этого не определило» and actions | when the next heading stands, since its marks may come on its last line |
+| `missing`, and `said: "done"` | with the opening; named under a part, or after a tool below what was shown, at the end, as its line stands above the parts |
+
+**However an answer breaks off, its last reply says what stands.** By `cutOff`, `timeout`, `modelError` or `toolLimit` the
+parts that were ready stay, a paragraph included that no heading followed yet, and nothing half written is shown. Of a
+`declined` answer nothing stands, as the providers ask: what was shown is taken away. When the connection is lost there is
+no last reply, and what was shown stays.
+
+A model may write part of its answer and then call a tool. The `toolCalls` entry then carries as `text` what this turn
+showed, and only that: a word that was never shown is left out, for the model too. The device sends the entry back as it
+came, so with several calls the model reads each piece once, beside the calls it came before. What was shown is checked
+against what the app had told by then, so nothing the tool tells changes it (the rare words that would not read back the
+same, a paragraph that is only «Из нот», are not shown before the end), and the answer goes on below it: what follows
+before a next heading is a part whose `heading` is empty.
+
+A device that closes the connection stops the model's request too. Nothing is sent while the model thinks: a turn takes at
+most two minutes (`Assistant:TimeoutSeconds`), and Azure Container Apps closes a connection only after four without a byte.
 
 ### A part
 
 ```jsonc
 {
-  "heading": "Аккорд в 8.",     // plain text
+  "heading": "Аккорд в 8.",     // plain text; empty for what goes on after a tool with no heading of its own
   "source": "reading",          // "notes" «Из нот», "reading" «Прочтение», "knowledge" «Общие знания»
   "undetermined": "chord",      // only with "reading": the muted line «Приложение этого не определило» under the part;
                                 // "key", "chord", "cadence", "return" or "rhythm"
@@ -112,7 +146,7 @@ text.
 | the first paragraph | the lead; an answer that opens with a heading and one paragraph under it at most has the heading as its lead («Ответ» and «Коротко», which say nothing, are left out) |
 | `## Heading {notes}` | a part and its source: `notes`, `reading` or `knowledge`; the Russian names are read too. The `#` stand apart from the words: `D#` and `#5` are notes. A heading with nothing under it is a part without blocks |
 | `{knowledge}`, `{notes, reading}` on a line of its own, before any part | the sources of an answer without parts |
-| several marks in one part, or before the first one, in one line or in many | all of them: the opening names each, a part takes the one that claims least; a mark under a heading with no words belongs to the part above |
+| several marks in one part, or before the first one, in one line or in many | all of them: the opening names each, a part takes the one that claims least; a mark under a heading with no words belongs to the part above, as does all that stands there; a heading that is only a link to nothing has none |
 | `{knowledge}` inside a paragraph or a table | a mark too, taken off the text |
 | `{до, ми, соль}`, `(ноты)` at the end of a sentence | words. Only a heading or a line of its own takes a mark in other brackets, or drops one that nobody knows (`{facts}`) |
 | `{plain}` on a line of its own | an answer that states nothing of the music (a question back, a place that is too long): no source |

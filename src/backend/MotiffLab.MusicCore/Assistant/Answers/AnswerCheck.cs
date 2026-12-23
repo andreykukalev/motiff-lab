@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 
 namespace MotiffLab.MusicCore.Assistant.Answers;
@@ -37,14 +38,22 @@ public static class AnswerCheck
     {
         ArgumentNullException.ThrowIfNull(results);
         var ground = AnswerGround.Of(context, results, words);
-        AnswerMarkup markup = AnswerMarkup.Read(text ?? "");
-        AssistantAnswer answer = Checked(markup, ground);
-        bool line = answer is { Parts.Count: 0, More.Count: 0 } && answer.Inlines.All(static inline => inline.IsPlain);
+        return Check(AnswerMarkup.Read(text ?? "", ground.Says), ground);
+    }
+
+    /// <summary>What is read of an answer, whole or as far as it is settled, checked against <paramref name="ground"/>; null when it says nothing.</summary>
+    /// <param name="before">What of the answer was shown before the model called a tool: it stays as it is, and what is read here stands below it.</param>
+    internal static CheckedAnswer? Check(AnswerMarkup markup, AnswerGround ground, AssistantAnswer? before = null)
+    {
+        AssistantAnswer answer = before is null ? Checked(markup, ground) : Continued(before, markup, ground);
+
+        // Once a part stands below it, or did before a tool, the opening was shown and stays.
+        bool line = before is null && !markup.GoesOn && answer is { Parts.Count: 0, More.Count: 0 } && answer.Inlines.All(static inline => inline.IsPlain);
         if (markup.OffSubject && line)
         {
             answer = new AssistantAnswer { OffSubject = true };
         }
-        else if (markup.Done && ground.Acted)
+        else if (markup.Done && ground.Acted && (before is null || !markup.GoesOn))
         {
             // A plain sentence that names no source is the model saying what the app says itself, unless it is what music-core refused.
             answer = line && !ground.RefusedAction && markup.Opening.Mark is null or { Plain: true } ? new AssistantAnswer { Done = true } : answer with { Done = true };
@@ -57,8 +66,7 @@ public static class AnswerCheck
     {
         List<AnswerBlock> opening = Blocks(markup.Opening, ground);
         List<(MarkedPart Marked, List<AnswerBlock> Blocks)> parts = [.. markup.Parts.Select(part => (part, Blocks(part, ground)))];
-        bool Compares(MarkedPart part) => part.Compares && ground.Compared is not null;
-        while (opening.Count == 0 && parts is [({ } first, [] or [AnswerText]), ..] && !Compares(first))
+        while (opening.Count == 0 && parts is [({ } first, [] or [AnswerText]), ..] && !Compares(first, ground))
         {
             // An answer that starts with a heading and a line under it at most: both open it.
             opening = [.. Titled(first, ground), .. parts[0].Blocks];
@@ -69,10 +77,7 @@ public static class AnswerCheck
         // Under a first heading with more, the first paragraph is the point.
         AnswerText? lead = Take(opening) ?? (opening.Count == 0 && parts.Count > 0 ? Take(parts[0].Blocks) : null);
 
-        // A heading alone stays: it may be the conclusion, a last line in bold.
-        parts.RemoveAll(part => part.Blocks.Count == 0 && !Compares(part.Marked) && AnswerInlines.Of(part.Marked.Heading, ground).Count == 0);
-        IReadOnlyList<AnswerPart> written = AnswerActions.Under(
-            [.. parts.Select(part => Part(part.Marked, part.Blocks, ground))], index => parts[index].Marked.Compares, ground);
+        IReadOnlyList<AnswerPart> written = Parts(parts, ground, above: []);
         var answer = new AssistantAnswer
         {
             Lead = lead?.Paragraph ?? [],
@@ -81,14 +86,50 @@ public static class AnswerCheck
             Parts = written,
         };
         bool linksFact = answer.Lead.Concat(opening.SelectMany(static block => block.Inlines)).Any(static inline => inline.Fact is not null);
-        AnswerInline[] inlines = [.. answer.Inlines];
         return answer with
         {
-            Sources = answer.Lead.Count + opening.Count == 0 ? [] : Sources(markup.Opening.Mark, linksFact, alone: written.Count == 0, ground.Drafted),
-            Facts = [.. inlines.Select(static inline => inline.Fact).OfType<string>().Distinct(StringComparer.Ordinal).Select(id => ground.Facts[id])],
-            Terms = [.. inlines.Select(static inline => inline.Term).OfType<string>().Distinct(StringComparer.Ordinal).Select(id => ground.Terms[id])],
+            Sources = answer.Lead.Count + opening.Count == 0 ? [] : Sources(markup.Opening.Mark, linksFact, alone: written.Count == 0 && !markup.GoesOn, ground.Drafted),
+            Facts = Facts(answer.Inlines, ground),
+            Terms = Terms(answer.Inlines, ground),
         };
     }
+
+    /// <summary>
+    /// <paramref name="before"/> as it was shown, and the parts of <paramref name="markup"/> below it. What stands there
+    /// before the first heading is a part without one: the part above it was shown and no longer grows.
+    /// </summary>
+    private static AssistantAnswer Continued(AssistantAnswer before, AnswerMarkup markup, AnswerGround ground)
+    {
+        List<(MarkedPart Marked, List<AnswerBlock> Blocks)> parts = [.. markup.Parts.Prepend(markup.Opening).Select(part => (part, Blocks(part, ground)))];
+        if (parts[0].Blocks.Count == 0 && !Compares(markup.Opening, ground))
+        {
+            parts.RemoveAt(0);
+        }
+
+        IReadOnlyList<AnswerPart> written = Parts(parts, ground, before.Parts);
+        AnswerInline[] inlines = [.. written.SelectMany(static part => part.Inlines)];
+        return before with
+        {
+            // Its line stands above the parts that are shown, so it waits for the end.
+            NoComposer = before.NoComposer || (markup.NoComposer && !markup.GoesOn && !ground.NamesComposer),
+            Parts = [.. before.Parts, .. written],
+            Facts = [.. before.Facts.Concat(Facts(inlines, ground)).DistinctBy(ContextFacts.Id)],
+            Terms = [.. before.Terms.Concat(Terms(inlines, ground)).DistinctBy(ContextFacts.Id)],
+        };
+    }
+
+    private static bool Compares(MarkedPart part, AnswerGround ground) => part.Compares && ground.Compared is not null;
+
+    /// <summary>The parts with their sources and the actions under them. A heading alone stays: it may be the conclusion, a last line in bold.</summary>
+    /// <param name="above">The parts that stand above these.</param>
+    private static IReadOnlyList<AnswerPart> Parts(List<(MarkedPart Marked, List<AnswerBlock> Blocks)> parts, AnswerGround ground, IReadOnlyList<AnswerPart> above) =>
+        AnswerActions.Under([.. parts.Select(part => Part(part.Marked, part.Blocks, ground))], index => parts[index].Marked.Compares, ground, above);
+
+    private static JsonElement[] Facts(IEnumerable<AnswerInline> inlines, AnswerGround ground) =>
+        [.. inlines.Select(static inline => inline.Fact).OfType<string>().Distinct(StringComparer.Ordinal).Select(id => ground.Facts[id])];
+
+    private static JsonElement[] Terms(IEnumerable<AnswerInline> inlines, AnswerGround ground) =>
+        [.. inlines.Select(static inline => inline.Term).OfType<string>().Distinct(StringComparer.Ordinal).Select(id => ground.Terms[id])];
 
     /// <summary>The heading of an answer's first part as a paragraph of its opening; nothing for one that says nothing.</summary>
     private static AnswerText[] Titled(MarkedPart part, AnswerGround ground) =>

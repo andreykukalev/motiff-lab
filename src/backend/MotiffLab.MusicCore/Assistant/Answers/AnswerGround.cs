@@ -84,6 +84,9 @@ internal sealed class AnswerGround
         };
     }
 
+    /// <summary>Whether anything is left of <paramref name="heading"/> once its links are read: a link to nothing alone says nothing.</summary>
+    public bool Says(string heading) => AnswerInlines.Of(heading, this).Count > 0;
+
     /// <summary>Whether the app determined what the fact kind <paramref name="kind"/> tells, over the whole of <paramref name="place"/>.</summary>
     public bool Determined(string kind, AnswerPlace place)
     {

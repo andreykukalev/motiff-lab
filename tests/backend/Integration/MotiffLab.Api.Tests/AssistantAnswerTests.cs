@@ -19,7 +19,7 @@ public sealed class AssistantAnswerTests(AssistantAnswerTests.WithQuickModel api
         {"id": "density.32", "kind": "density", "certainty": "detected", "text": "Bar 32, the densest: 7 notes per beat", "shows": "32.", "bars": {"from": 32, "to": 32}}
         """);
 
-    private static ModelReply Says(string text) => new([], text, InputTokens: 100, OutputTokens: 10);
+    private static readonly ModelReply s_ended = new([], InputTokens: 100, OutputTokens: 10);
 
     private static ToolCall Call(int number) => new($"c{number}", "facts.get", ModelTurns.Json("""{"bars": {"from": 1, "to": 1}, "hand": "both"}"""));
 
@@ -48,7 +48,7 @@ public sealed class AssistantAnswerTests(AssistantAnswerTests.WithQuickModel api
     {
         const string asked = "Что здесь трудно?";
         string longer = string.Join(' ', Enumerable.Repeat("Подробно о том, как это устроено.", 400));
-        api.Model.Script(asked, Says($"Самое плотное место [[density.32]].\n\n## Почему {{notes}}\nТак говорит [[density.99|неизвестный факт]]. {longer}"));
+        api.Model.Script(asked, s_ended, $"Самое плотное место [[density.32]].\n\n## Почему {{notes}}\nТак говорит [[density.99|неизвестный факт]]. {longer}");
 
         JsonElement reply = await AskAsync(asked);
 
@@ -66,7 +66,7 @@ public sealed class AssistantAnswerTests(AssistantAnswerTests.WithQuickModel api
     public async Task What_the_model_refused_or_did_not_finish_is_not_an_answer(UnansweredReason reason, string written)
     {
         string asked = $"Почему {written}?";
-        api.Model.Script(asked, new ModelReply([], null) { NoAnswer = reason });
+        api.Model.Script(asked, new ModelReply([]) { NoAnswer = reason });
 
         await UnansweredAsync(asked, written);
     }
@@ -74,13 +74,13 @@ public sealed class AssistantAnswerTests(AssistantAnswerTests.WithQuickModel api
     [Fact]
     public async Task An_empty_answer_a_failed_provider_and_a_late_one_say_why()
     {
-        api.Model.Script("Пусто?", Says(" \n"));
+        api.Model.Script("Пусто?", s_ended, " \n");
         await UnansweredAsync("Пусто?", "empty");
 
-        api.Model.Script("Сбой?", null);
+        api.Model.Script("Сбой?", reply: null);
         await UnansweredAsync("Сбой?", "modelError");
 
-        api.Model.Script("Долго?", Says("Не дойдёт."), Timeout.InfiniteTimeSpan);
+        api.Model.Script("Долго?", s_ended, "Не дойдёт.", Task.Delay(Timeout.Infinite));
         await UnansweredAsync("Долго?", "timeout");
     }
 
@@ -97,7 +97,7 @@ public sealed class AssistantAnswerTests(AssistantAnswerTests.WithQuickModel api
     public async Task The_model_gets_only_the_calls_the_question_may_still_take_and_then_is_asked_to_answer()
     {
         const string asked = "Сколько раз можно посмотреть?";
-        api.Model.Script(asked, new ModelReply([Call(7), Call(8), Call(9)], null));
+        api.Model.Script(asked, new ModelReply([Call(7), Call(8), Call(9)]));
 
         JsonElement last = await AskAsync(asked, callsBefore: OfferedTools.MostToolCalls - 1);
         Assert.Equal(["c7"], last.GetProperty("entry").GetProperty("calls").EnumerateArray().Select(static call => call.GetProperty("id").GetString()));
