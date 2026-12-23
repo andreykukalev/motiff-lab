@@ -1,7 +1,9 @@
 # Role: Developer
 
-One agent per change, from start to end. Automated tests, the code-quality checks and the pull request reviewer
-(`roles/pr-reviewer.md`, one round of changes) are its feedback loop.
+One agent per pull request, in its own thread, from the brief to the merge: green checks, the review, its fixes and the
+merge are the developer's and wait for nobody (Andrei, 2026-12-22). Automated tests, the code-quality checks and the
+pull request reviewer (`roles/pr-reviewer.md`, one round of changes) are its feedback loop. The lead is needed only for
+what «Leave to Andrei» and «Stop» name, and where a step below says so.
 
 The developer owns the feature's quality (Andrei, 2026-11-26): it keeps the whole task's context (`roles/common.md`,
 «Context and completeness») and finds the edge cases of what it touches before the pull request opens. The reviewer
@@ -79,24 +81,34 @@ sees only the diff and the spec section (`roles/pr-reviewer.md`) and cannot find
    quality checks find instead of adding baseline entries; an entry that cannot be avoided gets its reason in `why` and
    a line in the pull request.
 8. Open the pull request to `develop` (template `.github/pull_request_template.md`), assignee Andrei. Its description
-   is a few lines (Andrei, 2026-11-26): what changed, why, how it was checked, what is needed from him; details stay in
-   the code, the commit messages and the version note. Push as soon as the local checks pass: the pull request's iPad
-   run is where Swift compiles (the cloud has no Xcode). When `build-test` and `ipad-gate` are green, tell the lead,
-   which starts the reviewer; fix its blocking findings (one round). A red CI: reproduce it locally where it can be,
-   fix, push once. Do not start the walk, the speed test or the screenshots for the pull request (`roles/common.md`,
-   «CI and heavy checks»).
-9. Catch up with `develop` once, right before the merge (Andrei, 2026-11-26): after «APPROVE» or the lead's decision,
-   merge the current `develop` into the branch (or GitHub's «Update branch»), run the checks again and push. Not after
-   every other pull request lands: each catch-up restarts CI and the iPad run on the one Mac. Earlier only when a
-   conflict or a change on `develop` blocks the work itself. Then, on green, merge it yourself (in a cloud thread
-   through the GitHub tools; on Andrei's computer the deny rules leave the merge to him).
+   is a few lines (Andrei, 2026-11-26): what changed, why, how it was checked, what is needed from him; details stay
+   in the code, the commit messages and the version note. Push as soon as the local checks pass: the pull request's
+   iPad run is where Swift compiles (the cloud has no Xcode). Subscribe to the pull request and end the turn; its
+   events wake you (set a reminder too: a pull request that waits for a label may send none). When `build-test` and
+   `ipad-gate` are green, start the reviewer yourself, a sub-agent with a fresh context whose start message is only
+   what `roles/pr-reviewer.md`, «Input», allows; fix its blocking findings (one round) and start it once more for the
+   check of the fix. A red CI: reproduce it locally where it can be, fix, push once. Do not start the walk, the speed
+   test or the screenshots for the pull request (`roles/common.md`, «CI and heavy checks»).
+9. Catch up with `develop` once, right before the merge (Andrei, 2026-11-26): after «APPROVE» (or the lead's decision
+   on a finding that stayed), merge the current `develop` into the branch (or GitHub's «Update branch»), run the
+   checks again and push. Not after every other pull request lands: each catch-up restarts CI and the iPad run on the
+   one Mac. Earlier only when a conflict or a change on `develop` blocks the work itself. Then, on green, merge it
+   yourself (in a cloud thread through the GitHub tools; on Andrei's computer the deny rules leave the merge to him).
+10. Report to the lead's thread once, after the merge, in at most ten lines: the pull request, what the player gets,
+    what was decided without Andrei, the reviewer's non-blocking notes, questions for him, what is left and where the
+    track note is. Not the course of the work, no logs, no diff. Then the thread ends; the next pull request is a new
+    agent's.
 
 ## Leave to Andrei
 
 A pull request that changes the agents' rules (decision 6) or the saved data format (decision 3): open it, do not merge
-it, and tell the lead.
+it, take it through the checks, the review and the catch-up with `develop`, then tell the lead, which asks Andrei to
+merge; the report (step 10) follows his merge.
+
+A pull request whose `build-test` is red only because it needs Andrei's label `protected-scenarios-ok`: tell the lead at
+once, which asks him for it, and start the review without waiting for the label.
 
 ## Stop
 
 Stop and tell the lead when the task turns out to touch Music Core, both apps or saved data in a way the design did not
-foresee, or when it failed twice (the lead steps the model up).
+foresee, when it failed twice (the lead steps the model up), or when a blocking finding stays after the review round.
