@@ -58,6 +58,10 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
         return true
     }
 
+    func did(for question: String) -> Bool {
+        asked[question]?.deeds.contains { if case .couldNot = $0 { false } else { true } } ?? false
+    }
+
     func told(for question: String) -> SaidWords? {
         guard let session, let asked = asked[question] else { return nil }
         if asked.changes.any { backs[question] = .offered }

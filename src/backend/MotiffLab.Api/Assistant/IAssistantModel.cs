@@ -15,8 +15,13 @@ public interface IAssistantModel
     /// <summary>The provider and model, such as "provider/model-name", for the status and the logs.</summary>
     string Name { get; }
 
-    /// <summary>The model's next step for this turn: tool calls for the device to run, or the answer's text.</summary>
-    Task<ModelReply> NextAsync(ModelTurn turn, CancellationToken cancel);
+    /// <summary>
+    /// The model's next step for this turn. Its text goes to <paramref name="written"/> as the model writes it, piece by
+    /// piece and cut anywhere; the reply, once the model has ended, says what it asks the device to run, or why the text is
+    /// not a whole answer. Cancelling stops the provider's request too.
+    /// </summary>
+    /// <exception cref="HttpRequestException">The provider failed the turn, before the first piece or after any.</exception>
+    Task<ModelReply> NextAsync(ModelTurn turn, Func<string, ValueTask> written, CancellationToken cancel);
 }
 
 /// <summary>One turn as the model is given it.</summary>
@@ -70,9 +75,9 @@ public sealed record ModelTurn(string Instructions, string Language, JsonElement
     private static string Bars(int from, int to) => from == to ? $"bar {from}" : $"bars {from}-{to}";
 }
 
-/// <summary>The model's step: tool calls, or the answer's text when there are none; and what it cost, in tokens.</summary>
-public sealed record ModelReply(IReadOnlyList<ToolCall> Calls, string? Text, int InputTokens = 0, int OutputTokens = 0)
+/// <summary>How the model's step ended: the tool calls it asks for, or none when the text it wrote is its answer; and what it cost, in tokens.</summary>
+public sealed record ModelReply(IReadOnlyList<ToolCall> Calls, int InputTokens = 0, int OutputTokens = 0)
 {
-    /// <summary>Why the model gave no usable answer: it declined, or its answer broke off or did not follow the provider's rules; null when it gave one.</summary>
+    /// <summary>Why the model gave no whole answer: it declined, or its answer broke off or did not follow the provider's rules; null when it gave one.</summary>
     public UnansweredReason? NoAnswer { get; init; }
 }

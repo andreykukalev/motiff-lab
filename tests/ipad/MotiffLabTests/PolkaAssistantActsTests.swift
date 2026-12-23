@@ -106,6 +106,39 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(chosen(session), PhrasePlace(unit: units[0]).span, "nor does the place, which stood untouched")
     }
 
+    /// What the actions themselves move is no change of the musician's: a new place and «Повтор» take the cursor along.
+    func testTheCursorAnActionMovesKeepsNothingFromGoingBack() async throws {
+        let (session, units) = try await open()
+        let acts = session.tools.acts
+        let requests: [[(String, String)]] = [
+            [("app.play", "{}"), ("app.stop", "{}"), ("app.choose", #"{"place": \#(phrase(2))}"#), ("app.play", "{}")],
+            [("app.goTo", #"{"place": \#(phrase(3))}"#), ("app.choose", #"{"place": \#(phrase(2))}"#), ("app.play", "{}")],
+        ]
+        for (number, request) in requests.enumerated() {
+            for (tool, arguments) in request {
+                let done = try await ask(session, tool, arguments, question: "q\(number)")
+                XCTAssertTrue(done, "\(number): \(tool)")
+            }
+            _ = acts.told(for: "q\(number)")
+            await acts.takeBack("q\(number)")
+            XCTAssertEqual(acts.backs["q\(number)"], .done, "request \(number)")
+            XCTAssertNil(chosen(session))
+            await until { session.player.state == .stopped }
+        }
+
+        await session.score.select(units[1].selectableOnset, units[1].selectableEnd, replaces: true)
+        session.player.apply(.cycle)
+        XCTAssertFalse(session.player.cycle)
+        for (tool, arguments) in [("app.goTo", #"{"place": {"bars": {"from": 6, "to": 6}, "phrase": null, "part": null}}"#), ("app.repeat", #"{"on": true}"#),
+                                  ("app.play", "{}")] {
+            try await ask(session, tool, arguments, question: "q9")
+        }
+        _ = acts.told(for: "q9")
+        await acts.takeBack("q9")
+        XCTAssertEqual(acts.backs["q9"], .done)
+        XCTAssertFalse(session.player.cycle)
+    }
+
     // MARK: - Each action
 
     func testTheSpeedStepsFromWhatItIsAndStopsAtItsEnds() async throws {
@@ -186,6 +219,12 @@ final class PolkaAssistantActsTests: XCTestCase {
         try await ask(session, "mark.label", #"{"place": \#(phrase(2)), "name": "сексты"}"#, words: "Поставь метку «сексты» на фразу 2")
         XCTAssertEqual(session.labels.places.names(at: span), ["сексты"])
         XCTAssertNil(chosen(session), "the chosen place stays as it was")
+        // The model reads the labels as they are now, from the context music-core writes (ADR 0045, section 2).
+        let context = await AssistantAsker.context(piece: session.piece.id, asked: ["wholePiece": .bool(true)], place: nil)
+        let call = try XCTUnwrap(AssistantActCall(XCTUnwrap(JSONValue.parse(#"{"tool": "mark.label", "kind": "mark", "ok": true, "action": {}}"#))))
+        let part = try XCTUnwrap(call.result(done: true, context: context, language: "ru")["labels"])
+        XCTAssertEqual(part["items"]?.items.count, 1)
+        XCTAssertTrue(part.text.contains("сексты"))
         _ = session.tools.acts.told(for: "q1")
         await session.tools.acts.takeBack("q1")
         XCTAssertEqual(session.tools.acts.backs["q1"], .done)
@@ -199,6 +238,9 @@ final class PolkaAssistantActsTests: XCTestCase {
         let bar = units[2].lastBar + 3
         try await ask(session, "mark.boundary", #"{"bar": \#(bar), "beat": null, "side": "before"}"#, words: "Поставь границу фразы перед тактом \(bar)")
         XCTAssertEqual(model.phrases?.units.count, 4)
+        let context = await AssistantAsker.context(piece: session.piece.id, asked: ["wholePiece": .bool(true)], place: nil)
+        let call = try XCTUnwrap(AssistantActCall(XCTUnwrap(JSONValue.parse(#"{"tool": "mark.boundary", "kind": "mark", "ok": true, "action": {}}"#))))
+        XCTAssertEqual(call.result(done: true, context: context, language: "ru")["phrases"]?["items"]?.items.count, 4)
         XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Граница фразы: \(bar).")
         XCTAssertEqual(session.tools.acts.told(for: "q1")?.spoken, "Граница фразы: такт \(bar).")
         await session.tools.acts.takeBack("q1")

@@ -33,12 +33,12 @@ public class AnswerSaidTests
     public void What_was_done_is_the_apps_line_and_stands_only_where_an_action_was_asked_for()
     {
         ToolOutcome acted = new("c1", "app.play", Json("""{"tool": "app.play", "kind": "act", "ok": true, "action": {}}"""));
-        ToolOutcome refused = new("c1", "mark.boundary", Json("""{"tool": "mark.boundary", "kind": "mark", "ok": false, "refusal": "Там уже стоит граница фразы."}"""));
+        ToolOutcome couldNot = new("c1", "app.repeat", Json("""{"tool": "app.repeat", "kind": "act", "ok": false, "told": true, "refusal": "Приложение не смогло это сделать и само сказало музыканту почему."}"""));
 
         // The model's own sentence for it is not kept.
         Assert.Equal("", Line(Check("[[done]] Готово, играю.", acted).Inlines));
         Assert.True(Check("[[done]]", acted).Done);
-        Assert.True(Check("[[done]]", refused).Done);
+        Assert.Equal((true, ""), (Check("[[done]] Не вышло.", couldNot).Done, Line(Check("[[done]] Не вышло.", couldNot).Inlines)));
 
         // A card with the musician's words says itself what it is; a refused one showed nothing.
         Assert.True(Check("[[done]]", new ToolOutcome("c1", "observation.offer", Json("""{"tool": "observation.offer", "kind": "offer", "ok": true, "action": {"text": "Бас стоит."}}"""))).Done);
@@ -54,5 +54,21 @@ public class AnswerSaidTests
         Assert.Equal("Это [Am → chord.2.1].", Line(both.Lead));
         AssistantAnswer known = Check("[[done]]\n\nСпокойным шагом.\n\n{knowledge}", acted);
         Assert.Equal((true, "Спокойным шагом."), (known.Done, Line(known.Lead)));
+    }
+
+    /// <summary>The app never hears of a call music-core refused, so only the model can say so.</summary>
+    [Fact]
+    public void What_music_core_refused_is_said_by_the_model()
+    {
+        ToolOutcome acted = new("c1", "app.play", Json("""{"tool": "app.play", "kind": "act", "ok": true}"""));
+        ToolOutcome refused = new("c2", "mark.boundary", Json("""{"tool": "mark.boundary", "kind": "mark", "ok": false, "refusal": "Там уже стоит граница фразы."}"""));
+        const string Said = "[[done]]\n\nГраницу не поставил: там уже стоит граница фразы.\n\n{plain}";
+
+        AssistantAnswer both = Check(Said, acted, refused);
+        Assert.Equal((true, "Границу не поставил: там уже стоит граница фразы."), (both.Done, Line(both.Lead)));
+
+        AssistantAnswer only = Check(Said, refused);
+        Assert.Equal((false, "Границу не поставил: там уже стоит граница фразы."), (only.Done, Line(only.Lead)));
+        Assert.Null(AnswerCheck.Check("[[done]]", s_context, [refused], Words.Russian));
     }
 }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.RegularExpressions;
 
 using MotiffLab.MusicCore.Assistant.Answers;
@@ -47,17 +46,14 @@ internal static partial class ObservationActions
                 "Музыкант не просил ничего запомнить. Не предлагайте этого сами: ответьте на вопрос.");
         }
 
-        IReadOnlySet<int> numbers = SpokenNumbers.In(said);
+        string heard = $"{said} {MusicianSaid.Plain(SpokenNumbers.InDigits(said))}";
         return MusicianSaid.Plain(text).Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(word => !IsSaid(word)) is { } unsaid
             ? w.T(
                 $"The musician did not say \"{unsaid}\": an observation is their own words. Use only the words they said, or ask in one sentence what to write down.",
                 $"Музыкант не говорил «{unsaid}»: наблюдение пишется его словами. Возьмите только слова, которые он сказал, или спросите одной фразой, что записать.")
             : null;
 
-        bool IsSaid(string word) =>
-            s_ties.Contains(word.ToLowerInvariant())
-            || WordForms.Has(said, word)
-            || (int.TryParse(word, NumberStyles.None, CultureInfo.InvariantCulture, out int number) && numbers.Contains(number));
+        bool IsSaid(string word) => s_ties.Contains(word.ToLowerInvariant()) || WordForms.Has(heard, word);
     }
 
     /// <summary>

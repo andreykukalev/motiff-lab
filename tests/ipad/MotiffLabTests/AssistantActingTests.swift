@@ -17,6 +17,8 @@ final class AssistantActingTests: XCTestCase {
             return does
         }
 
+        func did(for question: String) -> Bool { does && !asked.isEmpty }
+
         func told(for question: String) -> SaidWords? {
             asked.isEmpty ? nil : SaidWords(shown: "Звучит на 60 %.", spoken: "Звучит на 60 %.")
         }
@@ -84,6 +86,20 @@ final class AssistantActingTests: XCTestCase {
         XCTAssertEqual(fixture.conversations.current?.history.last, .answered("[[done]]"), "the next question knows it was done")
     }
 
+    /// Nothing was done, so nothing would be done twice: the question waits in the field as any without an answer.
+    func testAnAnswerLostAfterNothingWasDoneLeavesTheQuestion() async throws {
+        let (fixture, ask) = try await start()
+        piece.does = false
+        AssistantStub.answers = ["status": AssistantFixture.ready]
+        AssistantStub.turns = [slower]
+        fixture.desk.question.text = "Помедленнее"
+        await fixture.desk.send(about: ask)
+        XCTAssertEqual(piece.asked, ["app.speed"])
+        XCTAssertEqual(fixture.desk.question.text, "Помедленнее")
+        XCTAssertEqual(fixture.desk.standing, "mentor.offline")
+        XCTAssertNil(fixture.conversations.current?.history.last { $0.text == "[[done]]" })
+    }
+
     func testNothingIsDoneOnceThePieceHasClosed() async throws {
         let (fixture, ask) = try await start()
         AssistantStub.answers = ["status": AssistantFixture.ready]
@@ -110,11 +126,8 @@ final class AssistantActingTests: XCTestCase {
         XCTAssertEqual(speed.result(done: true, language: "ru"), JSONValue.parse(#"{"tool": "app.speed", "kind": "act", "ok": true}"#))
         let refused = speed.result(done: false, language: "ru")
         XCTAssertEqual(refused["ok"], .bool(false))
+        XCTAssertEqual(refused["told"], .bool(true), "which a refusal of music-core's has not")
         XCTAssertNil(refused["refusal"]?.string?.rangeOfCharacter(from: .decimalDigits), "never the speed there is")
-        let label = try call(#"{"tool": "mark.label", "kind": "mark", "ok": true, "action": {"name": "x"}}"#)
-        let context = try XCTUnwrap(JSONValue.parse(#"{"labels": [{"name": "x"}], "phrases": [], "notes": {}}"#))
-        XCTAssertEqual(label.result(done: true, context: context, language: "ru"),
-                       JSONValue.parse(#"{"tool": "mark.label", "kind": "mark", "ok": true, "labels": [{"name": "x"}]}"#), "the part it changed, as it is now")
         XCTAssertNil(AssistantActCall(.object(["tool": .string("app.speed"), "kind": .string("act"), "ok": .bool(false), "refusal": .string("no")])))
     }
 }

@@ -1,63 +1,117 @@
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace MotiffLab.MusicCore.Assistant.Actions;
 
 /// <summary>
-/// The numbers a musician says, in digits or in words of either language and any form: «8-го», «с пятого по восьмой»,
-/// «двадцать первый», "the eighth". Read broadly, for whether a number was said at all, never for which place it names.
+/// The numbers a musician says in words of either language, written in digits, so that one set of rules
+/// (<see cref="Context.NumberedPlaces"/>) reads which of them name a place: «с пятого по восьмой» is «с 5-й по 8-й»,
+/// «четыре такта» «4 такта». Only a number's own forms are read: «тризвучие» holds no three.
 /// </summary>
 internal static partial class SpokenNumbers
 {
-    /// <summary>The start every form of a number's word keeps; the longest that fits a word names it.</summary>
-    private static readonly (string Start, int Value)[] s_words =
+    private const string OrdinalEnd = "(?:ый|ой|ая|ое|ые|ого|ому|ым|ом|ую|ых|ыми)";
+
+    /// <summary>A number's forms: those that count, and those that say which one («пять», «пятый»).</summary>
+    private static readonly (Regex Counts, Regex Orders, int Value)[] s_numbers =
     [
-        .. new (string Start, int Value)[]
-        {
-            ("один", 1), ("одн", 1), ("перв", 1), ("два", 2), ("две", 2), ("двух", 2), ("двум", 2), ("втор", 2), ("три", 3), ("трех", 3), ("трет", 3), ("четыр", 4), ("четверт", 4), ("пят", 5),
-            ("шест", 6), ("сем", 7), ("седьм", 7), ("восем", 8), ("восьм", 8), ("девят", 9), ("десят", 10), ("одиннадцат", 11), ("двенадцат", 12), ("тринадцат", 13),
-            ("четырнадцат", 14), ("пятнадцат", 15), ("шестнадцат", 16), ("семнадцат", 17), ("восемнадцат", 18), ("девятнадцат", 19), ("двадцат", 20), ("тридцат", 30),
-            ("сорок", 40), ("пятьдесят", 50), ("пятидесят", 50), ("шестьдесят", 60), ("шестидесят", 60), ("семьдесят", 70), ("семидесят", 70), ("восемьдесят", 80),
-            ("восьмидесят", 80), ("девяност", 90), ("сто", 100), ("сот", 100), ("двести", 200), ("двухсот", 200), ("триста", 300), ("трехсот", 300),
-            ("one", 1), ("first", 1), ("two", 2), ("second", 2), ("three", 3), ("third", 3), ("four", 4), ("five", 5), ("fif", 5), ("six", 6), ("seven", 7), ("eight", 8), ("nin", 9),
-            ("ten", 10), ("eleven", 11), ("twel", 12), ("thirteen", 13), ("fourteen", 14), ("fifteen", 15), ("sixteen", 16), ("seventeen", 17), ("eighteen", 18), ("nineteen", 19),
-            ("twent", 20), ("thirt", 30), ("fort", 40), ("fift", 50), ("sixt", 60), ("sevent", 70), ("eighty", 80), ("eightieth", 80), ("ninet", 90), ("hundred", 100),
-        }.OrderByDescending(static word => word.Start.Length),
+        Number(1, "один|одна|одно|одного|одному|одним|одном|одной|одну|one", $"перв{OrdinalEnd}|first"),
+        Number(2, "два|две|двух|двум|двумя|two", $"втор{OrdinalEnd}|second"),
+        Number(3, "три|трех|трем|тремя|three", "трет(?:ий|ья|ье|ьи|ьего|ьему|ьим|ьем|ью|ьей|ьих|ьими)|third"),
+        Number(4, "четыре|четырех|четырем|четырьмя|four", $"четверт{OrdinalEnd}|fourth"),
+        Number(5, "пят(?:ь|и|ью)|five", $"пят{OrdinalEnd}|fifth"),
+        Number(6, "шест(?:ь|и|ью)|six", $"шест{OrdinalEnd}|sixth"),
+        Number(7, "сем(?:ь|и|ью)|seven", $"седьм{OrdinalEnd}|seventh"),
+        Number(8, "восемь|восьми|восемью|восьмью|eight", $"восьм{OrdinalEnd}|eighth"),
+        Number(9, "девят(?:ь|и|ью)|nine", $"девят{OrdinalEnd}|ninth"),
+        Number(10, "десят(?:ь|и|ью)|ten", $"десят{OrdinalEnd}|tenth"),
+        Teen(11, "одиннадцат", "eleven", "eleventh"),
+        Teen(12, "двенадцат", "twelve", "twelfth"),
+        Teen(13, "тринадцат", "thirteen", "thirteenth"),
+        Teen(14, "четырнадцат", "fourteen", "fourteenth"),
+        Teen(15, "пятнадцат", "fifteen", "fifteenth"),
+        Teen(16, "шестнадцат", "sixteen", "sixteenth"),
+        Teen(17, "семнадцат", "seventeen", "seventeenth"),
+        Teen(18, "восемнадцат", "eighteen", "eighteenth"),
+        Teen(19, "девятнадцат", "nineteen", "nineteenth"),
+        Teen(20, "двадцат", "twenty", "twentieth"),
+        Teen(30, "тридцат", "thirty", "thirtieth"),
+        Number(40, "сорока?|forty", $"сороков{OrdinalEnd}|fortieth"),
+        Tens(50, "пять", "пяти", "fifty", "fiftieth"),
+        Tens(60, "шесть", "шести", "sixty", "sixtieth"),
+        Tens(70, "семь", "семи", "seventy", "seventieth"),
+        Tens(80, "восемь", "восьми", "eighty", "eightieth"),
+        Number(90, "девяност[оа]|ninety", $"девяност{OrdinalEnd}|ninetieth"),
+        Number(100, "ст[оа]|hundred", $"сот{OrdinalEnd}|hundredth"),
+        Number(200, "двести|двухсот", "двухсотый"),
+        Number(300, "триста|трехсот", "трехсотый"),
     ];
 
-    /// <summary>Every number said in <paramref name="text"/>; words that follow each other also as their sum («сто двадцать первый»: 100, 20, 1, 120, 21, 121).</summary>
-    public static IReadOnlySet<int> In(string text)
+    /// <summary><paramref name="text"/> with its numbers in digits, one that says which with an ending: «двадцать первом» is «21-й».</summary>
+    public static string InDigits(string text)
     {
-        var said = new HashSet<int>();
-        List<int> run = [];
-        foreach (string token in Token().Matches(text.ToLowerInvariant().Replace('ё', 'е')).Select(static match => match.Value))
+        var digits = new StringBuilder();
+        int at = 0;
+        for (Match word = Word().Match(text); word.Success; word = word.NextMatch())
         {
-            if (char.IsAsciiDigit(token[0]))
+            if (Read(word.Value) is not { } number)
             {
-                said.Add(int.Parse(token, CultureInfo.InvariantCulture));
-                run.Clear();
                 continue;
             }
 
-            if (s_words.FirstOrDefault(word => token.StartsWith(word.Start, StringComparison.Ordinal)) is not { Start: not null } word)
+            int start = word.Index;
+            for (Match next = word.NextMatch(); GoesOn(text, word, number, next) is { } more; next = word.NextMatch())
             {
-                run.Clear();
-                continue;
+                number = more;
+                word = next;
             }
 
-            // A smaller one after a round one goes on with it: «двадцать» «первый», not «пять» «восемь».
-            if (run.Count > 0 && (run[^1] < 20 || word.Value >= run[^1]))
-            {
-                run.Clear();
-            }
-
-            run.Add(word.Value);
-            said.UnionWith(Enumerable.Range(0, run.Count).Select(from => run.Skip(from).Sum()));
+            digits.Append(text, at, start - at).Append(CultureInfo.InvariantCulture, $"{number.Value}").Append(number.Orders ? "-й" : "");
+            at = word.Index + word.Length;
         }
 
-        return said;
+        return digits.Append(text, at, text.Length - at).ToString();
     }
 
-    [GeneratedRegex(@"[0-9]{1,4}|\p{L}+", RegexOptions.CultureInvariant, Answers.AnswerMarkup.PatternLimit)]
-    private static partial Regex Token();
+    /// <summary>A round number with the smaller one said after it, «двадцать» with «первый»; null for a number of its own: «пять, восемь».</summary>
+    private static (int Value, bool Orders)? GoesOn(string text, Match word, (int Value, bool Orders) number, Match next)
+    {
+        int end = word.Index + word.Length;
+        int room = number.Orders || number.Value % 10 != 0 || number.Value == 10 ? 0 : number.Value % 100 == 0 ? 100 : 10;
+        return next.Success && text[end..next.Index] is " " or "-" && Read(next.Value) is { } more && more.Value < room
+            ? (number.Value + more.Value, more.Orders)
+            : null;
+    }
+
+    private static (int Value, bool Orders)? Read(string word)
+    {
+        string plain = word.ToLowerInvariant().Replace('ё', 'е');
+        foreach ((Regex counts, Regex orders, int value) in s_numbers)
+        {
+            if (counts.IsMatch(plain))
+            {
+                return (value, false);
+            }
+
+            if (orders.IsMatch(plain))
+            {
+                return (value, true);
+            }
+        }
+
+        return null;
+    }
+
+    private static (Regex, Regex, int) Teen(int value, string stem, string counts, string orders) => Number(value, $"{stem}(?:ь|и|ью)|{counts}", $"{stem}{OrdinalEnd}|{orders}");
+
+    private static (Regex, Regex, int) Tens(int value, string counts, string of, string english, string orders) =>
+        Number(value, $"{counts}десят|{of}десяти|{counts}юдесятью|{english}", $"{of}десят{OrdinalEnd}|{orders}");
+
+    private static (Regex, Regex, int) Number(int value, string counts, string orders) => (Whole(counts), Whole(orders), value);
+
+    private static Regex Whole(string forms) => new($"^(?:{forms})$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(Answers.AnswerMarkup.PatternLimit));
+
+    [GeneratedRegex(@"\p{L}+", RegexOptions.CultureInvariant, Answers.AnswerMarkup.PatternLimit)]
+    private static partial Regex Word();
 }

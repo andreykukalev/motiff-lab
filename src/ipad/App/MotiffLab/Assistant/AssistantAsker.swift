@@ -41,7 +41,11 @@ struct AssistantAsker {
             return (exchange, answered.history.last?.text)
         case let .unanswered(note):
             exchange.note = note
-            return (exchange, exchange.done == nil ? nil : AssistantAnswer.doneText)
+            guard ask.acts?.did(for: id) == true else {
+                exchange.done = nil
+                return (exchange, nil)
+            }
+            return (exchange, AssistantAnswer.doneText)
         }
     }
 
@@ -58,7 +62,7 @@ struct AssistantAsker {
         guard let agreed = await consent.covering() else { return .unanswered(RelayProblem.consent.note) }
         let place = ask.place
         let asked = ask.fields(question)
-        guard let context = await self.context(piece: ask.piece, asked: asked, place: place) else {
+        guard let context = await Self.context(piece: ask.piece, asked: asked, place: place, observations: observations().text) else {
             return .unanswered(await Self.contextRefused(piece: ask.piece, asked: asked, place: place))
         }
         // Only the device reads the question before this one: a mark's place may be named there.
@@ -81,7 +85,7 @@ struct AssistantAsker {
                 guard let act = AssistantActCall(answered) else { return answered }
                 guard isOpen(), let acts = ask.acts else { return act.result(done: false, language: ask.language) }
                 let done = await acts.act(act.tool, act.action, for: id)
-                let now = done && act.changes != nil ? await self.context(piece: ask.piece, asked: asked, place: place) : nil
+                let now = done && act.changes != nil ? await Self.context(piece: ask.piece, asked: asked, place: place, observations: observations().text) : nil
                 return act.result(done: done, context: now, language: ask.language)
             }
         )
@@ -110,12 +114,12 @@ struct AssistantAsker {
     }
 
     /// What a turn sends as its context (music-core's `assistant.context`): the question `asked` about the piece as it is
-    /// now, with the musician's observations; nil when the selection spans more bars than a question may hold. In a
+    /// now, with the musician's `observations`; nil when the selection spans more bars than a question may hold. In a
     /// draft's `place` (`drafts.context`, v1.2): the place's; nil when its base or the variant built from is longer than
     /// 32 bars.
-    private func context(piece: Int32, asked: [String: JSONValue], place: AssistantDraftPlace?) async -> JSONValue? {
+    static func context(piece: Int32, asked: [String: JSONValue], place: AssistantDraftPlace?, observations: String? = nil) async -> JSONValue? {
         var fields = place?.fields ?? asked
-        fields["observations"] = observations().text.map(JSONValue.string)
+        fields["observations"] = observations.map(JSONValue.string)
         let body = JSONValue.object(fields).text
         let name: PieceCore.Call = place == nil ? .assistantContext : .draftsContext
         let answer = await MusicCore.run { PieceCore(piece: piece).send(name, body) }

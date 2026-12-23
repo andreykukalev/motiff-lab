@@ -60,11 +60,19 @@ struct PolkaActState {
         return state
     }
 
+    /// Waits until the engine tells the cursor at the start of the chosen place, where a new place and «Повтор» take it, so
+    /// that the move is this action's and not the musician's.
+    func cursorAtPlace() async {
+        guard player.ready, let start = player.selection?.lowerBound else { return }
+        _ = await settled { sounds || abs(player.tick - start) < 1 }
+    }
+
     // MARK: - Putting back
 
     /// Each part back as it stood (`before`), the marks first, as music-core may refuse them; false when one could not be.
     /// A sound the actions started stops before the rest and one they stopped goes on after it, from `cursor`'s place.
     func putBack(_ before: [PolkaActPart: PolkaActValue], cursor: Double) async -> Bool {
+        if case .place(let span)? = before[.place], !canBringPlace(to: span) { return false }
         if case .sound(false)? = before[.sound] { session.stopSound() }
         if case .labels(let labels)? = before[.labels], !(await session.labels.restore(labels, from: session.labels.kept)) { return false }
         if case .phrases(let state)? = before[.phrases], !(await stepPhrases(to: state)) { return false }
@@ -90,10 +98,13 @@ struct PolkaActState {
         return true
     }
 
+    private func canBringPlace(to span: SelectionSpan?) -> Bool {
+        score.selectionModel.steps.done.contains { $0.before == span }
+    }
+
     /// «Вернуть» of a new place (`PolkaPieceSession.bringPlaceBack`), from the first place the actions chose.
     private func bringPlace(to span: SelectionSpan?, cursor: Double) async -> Bool {
         let selection = score.selectionModel
-        guard selection.steps.done.contains(where: { $0.before == span }) else { return false }
         while let step = selection.steps.done.last, step.before != span { _ = selection.undo() }
         session.bringPlaceBack(cursor: cursor)
         return await settled { SelectionSpan(selection.selection) == span }

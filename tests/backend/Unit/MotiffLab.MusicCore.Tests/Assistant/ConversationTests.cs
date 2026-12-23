@@ -70,9 +70,9 @@ public class ConversationTests
         TurnRequest second = RoundTrip(session.Request("en", context));
         Assert.Equal(1, second.ToolCallsInQuestion);
         string known = Part(context, "place.facts")[0].GetProperty("id").GetString()!;
-        Assert.Equal("c1", Assert.Single(second.ResultsInQuestion).Id);
+        Assert.Equal("c1", Assert.Single(session.ResultsInQuestion).Id);
 
-        CheckedAnswer answer = AnswerCheck.Check($"Bar 1 [[{known}|steps down]].", context, second.ResultsInQuestion, Words.English)!;
+        CheckedAnswer answer = AnswerCheck.Check($"Bar 1 [[{known}|steps down]].", context, session.ResultsInQuestion, Words.English)!;
         Assert.Equal(known, answer.Answer.Lead[1].Fact);
         session = session.Answered(answer.Text);
         Assert.False(session.Waiting);

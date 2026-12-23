@@ -12,6 +12,8 @@ struct SaidWords: Codable, Equatable, Sendable {
 protocol AssistantActing: AnyObject {
     /// Does the `action` of the tool `tool` for the question `question`; false when it could not, which the app's line says.
     func act(_ tool: String, _ action: JSONValue, for question: String) async -> Bool
+    /// Whether anything was done for the question: asked again, it would be done twice.
+    func did(for question: String) -> Bool
     /// The app's own line of what it did for the question and what it could not; nil when it was asked to do nothing.
     func told(for question: String) -> SaidWords?
 }
@@ -38,13 +40,20 @@ struct AssistantActCall {
         ["mark.label": "labels", "mark.boundary": "phrases"][tool]
     }
 
+    /// The part `name` of the musician's layer of `context`, as music-core wrote it (`ContextPart.Write`).
+    private static func part(_ name: String, of context: JSONValue?) -> JSONValue? {
+        context?["layers"]?["musician"]?.items.first { $0["part"]?.string == name }
+    }
+
     /// What the model reads: that it is done, with `context`'s changed part; or that it could not be, without the reason,
-    /// which may be of the sound's state and that never goes to the model (ADR 0045, section 4).
+    /// which may be of the sound's state and that never goes to the model (ADR 0045, section 4). "told" says that the
+    /// app's own line holds the reason, which tells it from a refusal of music-core's (`AnswerGround.Acted`).
     func result(done: Bool, context: JSONValue? = nil, language: String) -> JSONValue {
         var fields: [String: JSONValue] = ["tool": .string(tool), "kind": .string(kind), "ok": .bool(done)]
         if done {
-            if let changes, let part = context?[changes] { fields[changes] = part }
+            if let changes, let part = Self.part(changes, of: context) { fields[changes] = part }
         } else {
+            fields["told"] = .bool(true)
             fields["refusal"] = .string(language == "ru" ? "Приложение не смогло это сделать и само сказало музыканту почему."
                 : "The app could not do it and has told the musician why itself.")
         }
