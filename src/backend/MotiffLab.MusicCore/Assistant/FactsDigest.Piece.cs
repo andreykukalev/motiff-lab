@@ -23,17 +23,18 @@ public sealed partial class FactsDigest
     /// <summary>
     /// The digest of the whole piece: its bars and meters; the keys; the map's summary line; the sections of the form with
     /// the sections they share material with; the tempo; each hand's range; the densest bars; the bars of new material; the
-    /// chords of each section; the closes; the open Check flags.
+    /// openings that come back; the chords of each section; the closes; the open Check flags.
     /// </summary>
     public static FactsDigest OfPiece(AssistantPiece piece)
     {
         ArgumentNullException.ThrowIfNull(piece);
         Words w = piece.Words;
-        PieceDna dna = piece.Doubt.On(PieceDna.Build(piece.Notes, piece.Meter, piece.Piece.Keys, piece.Piece.End, null, null, w, piece.Structure, own: piece.OwnReading));
+        PieceDna dna = piece.Map();
         var shown = BarText.OnScreen(w, piece.Meter);
         var ids = new HashSet<string>(StringComparer.Ordinal);
         List<DigestItem> items = [.. MapItems(dna, ids, w), .. TempoItems(piece, ids), .. Lines(piece.Notes, ids, w, "piece."), .. DenseItems(dna.Density, ids, shown)];
         items.AddRange(NewMaterialItems(dna.NewMaterialBars, ids, shown));
+        items.AddRange(ReturnItems(dna.Ideas, ids, shown));
         items.AddRange(ChordItems(dna, ids, w));
         items.AddRange(dna.Cadences.Select(cadence => CadenceItem(cadence.Bar, cadence.Kind == CloseKind.Full, ids, shown)));
         items.AddRange(ChecksIn(piece, piece.FirstBar, piece.LastBar, ids, openOnly: true));
@@ -127,6 +128,21 @@ public sealed partial class FactsDigest
             "inferred",
             shown.Words.T($"new material in {shown.Words.Bars(run.First, run.Last)}", $"новый материал: {shown.Words.Bars(run.First, run.Last)}"))
         { Bars = run, Shows = shown.Run(run.First, run.Last) });
+
+    /// <summary>"the opening in bar 9 is heard again: bars 47, 91": where the piece's openings come back (<see cref="PieceDna.Ideas"/>), each opening by its first bar.</summary>
+    private static IEnumerable<DigestItem> ReturnItems(IReadOnlyList<DnaIdea> ideas, HashSet<string> ids, BarText shown) =>
+        ideas.Select(idea =>
+        {
+            Words w = shown.Words;
+            string[] places = [.. idea.Occurrences.Where(static place => place.Kind != OccurrenceKind.Original)
+                .Select(place => Words.Range(place.FirstBar, place.LastBar) + (place.Transposition == 0 ? "" : w.T(" at another pitch", " на другой высоте")))];
+            return new DigestItem(
+                Unique(string.Create(CultureInfo.InvariantCulture, $"return.{idea.FirstBar}"), ids),
+                "return",
+                "inferred",
+                w.T("the opening ", "начало ") + w.InBars(idea.FirstBar, idea.LastBar) + w.T(" is heard again: ", " звучит ещё: ") + w.Bars(string.Join(", ", places), places is [var only] && !only.Contains('–', StringComparison.Ordinal)))
+            { Bars = (idea.FirstBar, idea.LastBar), Shows = shown.Run(idea.FirstBar, idea.LastBar) };
+        });
 
     /// <summary>"полная каденция в такте 8": the close, shown as «полная каденция в 8.» where an answer links it.</summary>
     private static DigestItem CadenceItem(int bar, bool full, HashSet<string> ids, BarText shown)

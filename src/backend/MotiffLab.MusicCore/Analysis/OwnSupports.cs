@@ -32,9 +32,9 @@ internal sealed class OwnSupports(OwnReading own, int? tempo, MeterMap meter, Wo
             supports.AddRange(own.Chords.Where(chord => places.Any(chord.Span.Overlaps)).Select(chord => Of(chord.Span)));
         }
 
-        if (s_onKey.Contains(fact.Id) && places.Any(each => own.KeyAt(each.Onset) is not null))
+        if ((s_onKey.Contains(fact.Id) || fact.Id.StartsWith("phrase.close.", StringComparison.Ordinal)) && places.Any(each => own.KeyAt(each.Onset) is not null))
         {
-            supports.Add(Whole(SupportKind.Key, words.T("your key", "ваша тональность")));
+            supports.Add(Key);
         }
 
         if (tempo is not null && fact.Id == "character.tempo")
@@ -45,8 +45,14 @@ internal sealed class OwnSupports(OwnReading own, int? tempo, MeterMap meter, Wo
         return supports.Count == 0 ? fact : fact with { Supports = supports };
     }
 
+    /// <summary>What a stop at <paramref name="tick"/> stands on, with the musician's <paramref name="chord"/> named in its bar, if any.</summary>
+    public IReadOnlyList<FactSupport> At(Tick tick, OwnChord? chord) =>
+        [.. chord is null ? [] : new[] { Of(chord.Span) }, .. own.KeyAt(tick) is null ? [] : new[] { Key }];
+
+    private FactSupport Key => Whole(SupportKind.Key, words.T("your key", "ваша тональность"));
+
     /// <summary>«ваш аккорд, 13.»: a chord by its bars.</summary>
-    public FactSupport Of(TickSpan chord)
+    private FactSupport Of(TickSpan chord)
     {
         int[] bars = OwnPlaces.Bars(meter, chord);
         string Said(BarText text) => $"{words.T("your chord", "ваш аккорд")}, {text.Bars(bars, 1)}";

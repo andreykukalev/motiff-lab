@@ -19,7 +19,7 @@ internal static class ChordRoundRequest
     {
         TickSpan span = request.Span("span") ?? throw FacadeException.BadRequest("The request needs \"span\".");
         Words words = request.Text("language") is { } language ? Words.For(language) : state.Words;
-        PieceDna harmony = state.Doubt().On(PieceDna.HarmonyOf(view.Notes, state.Piece.Meter, view.Keys, state.Piece.End, state.Structure.Sections, state.Project.OwnReading.Moved(view.Semitones)));
+        PieceDna harmony = state.Doubt().On(PieceDna.HarmonyOf(view.Notes, state.Piece.Meter, view.Keys, state.Piece.End, state.Project.OwnReading.Moved(view.Semitones)));
         return ChordRound.Of(harmony, state.Piece.Meter, span, words);
     }
 

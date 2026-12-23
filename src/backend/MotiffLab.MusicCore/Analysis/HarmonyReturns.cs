@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
@@ -8,8 +9,9 @@ namespace MotiffLab.MusicCore.Analysis;
 /// the map's progressions are made of (<see cref="ChordProgressions.Chains"/>; the longest chain of its bars, two chords at
 /// least), and every other place of the piece where the same succession is heard by step and function in the key of that
 /// place, so a return in another key is found and says which. An unclear chord breaks a chain, so it never matches; the
-/// selection itself, a place overlapping it and a place overlapping the one before are not listed. Each place is named by its
-/// role in the form (<see cref="FormPlaces"/>), its bars after it. Only the words of what the lane holds; pure.
+/// selection itself, a place overlapping it and a place overlapping the one before are not listed. Each place is named by the
+/// name the musician gave its phrase or part, its bars after it, or by its bars; never by a letter of the app's own form.
+/// Only the words of what the lane holds; pure.
 /// </summary>
 internal static class HarmonyReturns
 {
@@ -25,20 +27,29 @@ internal static class HarmonyReturns
     /// <summary>
     /// The selection's move and where else it is heard, a place each (at most <see cref="MostPlaces"/>), or the line that it is
     /// heard nowhere else; null where bars <paramref name="firstBar"/> to <paramref name="lastBar"/> hold fewer than two clear
-    /// chords in a row. Inferred: the chords are the harmony finder's.
+    /// chords in a row. Where nothing is found and half the chords it would be found by have no name, the fact says that
+    /// instead, uncertain and with no place. Inferred: the chords are the harmony finder's.
     /// </summary>
-    /// <param name="map">The piece's harmony lane and form (<see cref="PieceDna.HarmonyOf"/>).</param>
+    /// <param name="map">The piece's harmony lane (<see cref="PieceDna.HarmonyOf"/>).</param>
     /// <param name="notes">The notes the lane was read from, which each place rings.</param>
-    public static MotifFact? Fact(PieceDna map, IReadOnlyList<Note> notes, int firstBar, int lastBar, Words w)
+    /// <param name="own">The musician's phrases, whose names name the places in them.</param>
+    /// <param name="reading">Their sections, whose names name the places no phrase does.</param>
+    internal static MotifFact? Fact(PieceDna map, IReadOnlyList<Note> notes, int firstBar, int lastBar, OwnPhrases own, Words w, OwnReading? reading = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(notes);
+        ArgumentNullException.ThrowIfNull(own);
         if (ChordProgressions.Chains(map, firstBar, lastBar).MaxBy(static chain => chain.Count) is not { Count: >= 2 } moves)
         {
-            return null;
+            return Unanswered(map, firstBar, lastBar, w);
         }
 
         List<ChordProgressions.Link[]> found = Found(map, moves, firstBar, lastBar);
+        if (found.Count == 0 && (Unanswered(map, firstBar, lastBar, w) ?? Unanswered(map, map.FirstBar, map.LastBar, w)) is { } unanswered)
+        {
+            return unanswered;
+        }
+
         string what = Said(moves, w);
         string text = found.Count == 0
             ? w.T($"{what}: this move is heard nowhere else.", $"{what}: этот ход больше нигде не звучит.")
@@ -49,8 +60,29 @@ internal static class HarmonyReturns
             "Аккорды выделения по тактам, как их читает карта пьесы: в каждом такте аккорд, звучащий дольше всех, по трезвучию; неуверенный аккорд прерывает ход. Тот же ход ищется во всей пьесе по ступеням и функциям в тональности каждого места, поэтому находится и в другой тональности.");
         return new MotifFact(FactId, FactLens.Harmony, FactCertainty.Inferred, text, basis)
         {
-            Places = [.. found.Take(MostPlaces).Select(links => Place(map, notes, links, moves[0].Source.Key, w))],
+            Places = [.. found.Take(MostPlaces).Select(links => Place(map, notes, links, moves[0].Source.Key, span => own.NameOf(span) ?? reading?.NameOf(span), w))],
         };
+    }
+
+    /// <summary>
+    /// Why there is no answer, where half the chords of the bars or more have no name (board B-05): a move pieced together
+    /// from the rest would be a guess, and so would "nowhere else". Null where most have one, or no chord is read.
+    /// </summary>
+    private static MotifFact? Unanswered(PieceDna map, int firstBar, int lastBar, Words w)
+    {
+        DnaChord[] chords = [.. map.Harmony.Where(chord => chord.Bar >= firstBar && chord.Bar <= lastBar)];
+        int unnamed = chords.Count(static chord => !chord.Clear);
+        if (unnamed == 0 || unnamed * 2 < chords.Length)
+        {
+            return null;
+        }
+
+        bool piece = firstBar == map.FirstBar && lastBar == map.LastBar;
+        string where = piece ? w.T("of the piece", "пьесы") : w.T("of this place", "этого места");
+        string text = w.T($"No answer: {unnamed} of the {chords.Length} chords {where} have no name.", $"Ответа нет: без имени {unnamed} из {chords.Length} аккордов {where}.");
+        return new MotifFact(FactId, FactLens.Harmony, FactCertainty.Uncertain, text, w.T(
+            "A move is looked for by the chords the piece map names; with half of them unsure, looking by the rest would be a guess.",
+            "Ход ищется по аккордам, которым карта пьесы дала имя; когда половина из них неуверенная, искать по остальным значило бы гадать."));
     }
 
     /// <summary>"once more", "twice more", "3 more times".</summary>
@@ -97,21 +129,20 @@ internal static class HarmonyReturns
     }
 
     /// <summary>
-    /// A place: its whole bars, named by its role in the form with its bars after it («Середина раздела B», «такты 9–12»), its
-    /// bars alone without a form; the key it is heard in where that is another («…, в до мажоре»).
+    /// A place: its whole bars, by the name the musician gave the phrase, part or section holding them, the bars after it («Тема»,
+    /// «такты 9–12»), or by the bars alone; the key it is heard in where that is another («…, в до мажоре»).
     /// </summary>
-    private static FactPlace Place(PieceDna map, IReadOnlyList<Note> notes, ChordProgressions.Link[] links, MusicalKey selected, Words w)
+    private static FactPlace Place(PieceDna map, IReadOnlyList<Note> notes, ChordProgressions.Link[] links, MusicalKey selected, Func<TickSpan, string?> nameOf, Words w)
     {
         int first = links[0].FirstBar;
         int last = links[^1].LastBar;
         TickSpan span = ChordProgressions.Span(map, first, last);
-        string name = FormPlaces.Name(map.Form, span, w);
         MusicalKey key = links[0].Source.Key;
         string inKey = key != selected ? $", {key.InKeyIn(w)}" : "";
         string[] ids = [.. notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)
             .OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)
             .Select(static note => note.Id)];
-        return name.Length > 0
+        return nameOf(span) is { } name
             ? new FactPlace(name + inKey, span, ids) { Bars = w.Bars(first, last) }
             : new FactPlace(Words.Capitalize(w.Bars(first, last)) + inKey, span, ids);
     }

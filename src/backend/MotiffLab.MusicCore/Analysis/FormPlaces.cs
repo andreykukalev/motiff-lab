@@ -6,10 +6,9 @@ namespace MotiffLab.MusicCore.Analysis;
 /// A place of the piece named by its role in the form, the one rule the map names places by (v1.15; Andrei 2026-12-07
 /// 20:53Z: bare bar numbers do not stick and say nothing of the structure, as «lines 50–70» of a novel would not): where
 /// it sits in its section of the form (the start, the middle or the end, the first and last quarter of the section by
-/// time), the end before a section that brings back a letter already heard, a phrase's end by the phrase's number in its
-/// section, or a passage from one section into the next where both hold a quarter of it or more. The bars are the
-/// caller's, said after it and small. Without a form it names nothing (empty): the callers say the bars. Only names; the
-/// sections are <see cref="FormAnalyzer"/>'s. Pure.
+/// time), the end before a section that brings back a letter already heard, or a passage from one section into the next
+/// where both hold a quarter of it or more. The bars are the caller's, said after it and small. Without a form it names
+/// nothing (empty): the callers say the bars. Only names; the sections are <see cref="FormAnalyzer"/>'s. Pure.
 /// </summary>
 internal static class FormPlaces
 {
@@ -23,10 +22,6 @@ internal static class FormPlaces
 
     /// <summary>Where a stretch lies: its part of <c>Section</c>, the section it goes on into (across), the section after (an end).</summary>
     private readonly record struct Where(Part Part, DnaSection Section, DnaSection? Next, bool Returns);
-
-    private static readonly string[] s_ordinals = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
-
-    private static readonly string[] s_russianOrdinals = ["первой", "второй", "третьей", "четвёртой", "пятой", "шестой", "седьмой", "восьмой", "девятой", "десятой"];
 
     /// <summary>"Middle of section B"; «Середина раздела B», «Конец раздела C, перед возвращением A», «Переход от A к B»; empty without a form.</summary>
     public static string Name(IReadOnlyList<DnaSection> form, TickSpan span, Words w) => Words.Capitalize(NameInLine(form, span, w));
@@ -56,31 +51,6 @@ internal static class FormPlaces
             Part.Middle => $"{w.T("middle of", "середина")} {where.Section.Label}",
             _ => $"{w.T("end of", "конец")} {where.Section.Label}",
         };
-
-    /// <summary>
-    /// The end of <paramref name="phrase"/> by its number among <paramref name="phrases"/> that start in its section: "End of
-    /// the first phrase of A"; «Конец первой фразы A»; the section's last phrase ends the section, «Конец раздела A, перед
-    /// возвращением A». Empty without a form.
-    /// </summary>
-    public static string PhraseEnd(IReadOnlyList<DnaSection> form, IReadOnlyList<TickSpan> phrases, TickSpan phrase, Words w)
-    {
-        if (Holding(form, phrase.Onset) is not { } index)
-        {
-            return "";
-        }
-
-        DnaSection section = form[index];
-        TickSpan[] inSection = [.. phrases.Where(other => other.Onset >= section.Span.Onset && other.Onset < section.Span.End).OrderBy(static other => other.Onset)];
-        int number = Array.FindIndex(inSection, other => other.Onset == phrase.Onset) + 1;
-        if (number == 0 || number == inSection.Length)
-        {
-            return Words.Capitalize(Named(new Where(Part.End, section, Next(form, index), Returns(form, index)), w));
-        }
-
-        return number <= s_ordinals.Length
-            ? w.T($"End of the {s_ordinals[number - 1]} phrase of {section.Label}", $"Конец {s_russianOrdinals[number - 1]} фразы {section.Label}")
-            : w.T($"End of phrase {number} of {section.Label}", $"Конец фразы {number} раздела {section.Label}");
-    }
 
     private static string Named(Where where, Words w) => where.Part switch
     {

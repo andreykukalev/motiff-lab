@@ -42,8 +42,7 @@ internal static class OwnReadingRequest
         OwnReading before = piece.Project.OwnReading;
         int semitones = OpenPiece.SemitonesOf(request);
         (OwnReading after, IReadOnlyList<GivenWay> gaveWay) = Edited(before, request, semitones, piece.Piece.End, piece.Words);
-        piece.Keep(piece.Project with { OwnReading = after });
-        piece.Selection.ForgetUnderstanding();
+        piece.Keep(after);
         return Answer.Write(json =>
         {
             OwnReadingAnswer.Write(json, piece.State, semitones);
@@ -143,7 +142,7 @@ internal static class OwnReadingRequest
         int semitones = OpenPiece.SemitonesOf(request);
         TickSpan place = Within(request.Object("place"), state.Piece.End);
         OwnReading own = state.Project.OwnReading;
-        PieceDna harmony = state.Doubt().On(PieceDna.HarmonyOf(state.Notes, state.Piece.Meter, state.Piece.Keys, state.Piece.End, []));
+        PieceDna harmony = state.Doubt().On(PieceDna.HarmonyOf(state.Notes, state.Piece.Meter, state.Piece.Keys, state.Piece.End));
         OwnChord? chord = own.Chords.FirstOrDefault(each => each.Span.Overlaps(place));
         TickSpan[] same = [.. SameNotes.Elsewhere(state.Notes, state.Piece.Meter, place, state.Piece.End)
             .Where(other => !own.Chords.Any(each => each.Span.Overlaps(other)) && (chord is null || AppChord(harmony, state.Piece.Meter, other)?.Chord != chord.Chord))];

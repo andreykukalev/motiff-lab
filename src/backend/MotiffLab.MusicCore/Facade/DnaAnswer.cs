@@ -160,6 +160,7 @@ internal static partial class DnaAnswer
             json.WriteString("kind", cadence.Kind == CloseKind.Full ? "full" : "half");
             json.WriteString("title", cadence.Title);
             json.WriteString("explanation", cadence.Explanation);
+            Answer.Supports(json, cadence.Supports);
             json.WriteEndObject();
         }
 

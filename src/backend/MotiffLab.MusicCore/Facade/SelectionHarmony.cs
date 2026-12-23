@@ -22,8 +22,9 @@ internal static class SelectionHarmony
     {
         NoteDoubt doubt = state.Doubt();
         // The key and harmony lanes alone, the chords on recognised notes still to check unclear (as the map's).
-        PieceDna harmony = doubt.On(PieceDna.HarmonyOf(view.Notes, state.Piece.Meter, view.Keys, state.Piece.End, state.Structure.Sections, state.Project.OwnReading.Moved(view.Semitones)));
-        MotifFact? returns = HarmonyReturns.Fact(harmony, view.Notes, selection.FirstBar, selection.LastBar, state.Words);
+        OwnReading own = state.Project.OwnReading.Moved(view.Semitones);
+        PieceDna harmony = doubt.On(PieceDna.HarmonyOf(view.Notes, state.Piece.Meter, view.Keys, state.Piece.End, own));
+        MotifFact? returns = HarmonyReturns.Fact(harmony, view.Notes, selection.FirstBar, selection.LastBar, state.Structure.Own, state.Words, own);
         Note[] chosen = MotifAnalyzer.Chosen(view.Notes, selection);
         NoteNaming names = NoteNames.For(naming, state.Words);
         OwnSupports supports = state.Supports();

@@ -766,7 +766,7 @@
           "id": "summary",
           "kind": "summary",
           "certainty": "inferred",
-          "text": "A minor · busiest in bar 32"
+          "text": "A minor · 4 full closes, 9 half closes · busiest in bar 32"
          },
          {
           "id": "piece.tempo.profile",
@@ -919,12 +919,188 @@
           }
          },
          {
+          "id": "return.0",
+          "kind": "return",
+          "certainty": "inferred",
+          "text": "the opening in bars 0–1 is heard again: bars 4–5, 15–16, 19–20, 39–40, 43–44, 53–54, 57–58, 87–88, 97–98, 101–102",
+          "shows": "0.3–1",
+          "bars": {
+           "from": 0,
+           "to": 1
+          }
+         },
+         {
+          "id": "return.9",
+          "kind": "return",
+          "certainty": "inferred",
+          "text": "the opening in bar 9 is heard again: bars 23, 47, 91",
+          "shows": "9.",
+          "bars": {
+           "from": 9,
+           "to": 9
+          }
+         },
+         {
+          "id": "return.62",
+          "kind": "return",
+          "certainty": "inferred",
+          "text": "the opening in bar 62 is heard again: bar 70",
+          "shows": "62.",
+          "bars": {
+           "from": 62,
+           "to": 62
+          }
+         },
+         {
           "id": "chords.piece",
           "kind": "chords",
           "certainty": "inferred",
           "text": "Chords of the piece (bars 0–105), bars each: Am (i) 33, E (V) 22, C (III) 5, Dm/A (iv) 4, G (VII) 3, F (VI) 2, and 14 more",
           "bars": {
            "from": 0,
+           "to": 105
+          }
+         },
+         {
+          "id": "cadence.4",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "half close in bar 4",
+          "shows": "half close in 4.",
+          "bars": {
+           "from": 4,
+           "to": 4
+          }
+         },
+         {
+          "id": "cadence.8",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "full close in bar 8",
+          "shows": "full close in 8.",
+          "bars": {
+           "from": 8,
+           "to": 8
+          }
+         },
+         {
+          "id": "cadence.15",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "half close in bar 15",
+          "shows": "half close in 15.",
+          "bars": {
+           "from": 15,
+           "to": 15
+          }
+         },
+         {
+          "id": "cadence.19",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "half close in bar 19",
+          "shows": "half close in 19.",
+          "bars": {
+           "from": 19,
+           "to": 19
+          }
+         },
+         {
+          "id": "cadence.43",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "half close in bar 43",
+          "shows": "half close in 43.",
+          "bars": {
+           "from": 43,
+           "to": 43
+          }
+         },
+         {
+          "id": "cadence.53",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "half close in bar 53",
+          "shows": "half close in 53.",
+          "bars": {
+           "from": 53,
+           "to": 53
+          }
+         },
+         {
+          "id": "cadence.57",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "half close in bar 57",
+          "shows": "half close in 57.",
+          "bars": {
+           "from": 57,
+           "to": 57
+          }
+         },
+         {
+          "id": "cadence.61",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "full close in bar 61",
+          "shows": "full close in 61.",
+          "bars": {
+           "from": 61,
+           "to": 61
+          }
+         },
+         {
+          "id": "cadence.69",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "full close in bar 69",
+          "shows": "full close in 69.",
+          "bars": {
+           "from": 69,
+           "to": 69
+          }
+         },
+         {
+          "id": "cadence.87",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "half close in bar 87",
+          "shows": "half close in 87.",
+          "bars": {
+           "from": 87,
+           "to": 87
+          }
+         },
+         {
+          "id": "cadence.97",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "half close in bar 97",
+          "shows": "half close in 97.",
+          "bars": {
+           "from": 97,
+           "to": 97
+          }
+         },
+         {
+          "id": "cadence.101",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "half close in bar 101",
+          "shows": "half close in 101.",
+          "bars": {
+           "from": 101,
+           "to": 101
+          }
+         },
+         {
+          "id": "cadence.105",
+          "kind": "cadence",
+          "certainty": "inferred",
+          "text": "full close in bar 105",
+          "shows": "full close in 105.",
+          "bars": {
+           "from": 105,
            "to": 105
           }
          }

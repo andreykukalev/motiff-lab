@@ -265,8 +265,8 @@ internal sealed class SelectionSession
         InvitationContext context = Understood(piece);
         MotifSelection selection = Required();
         PieceStructure structure = piece.Structure;
-        IReadOnlyList<MotifFact> facts = structure.Phrases.FirstOrDefault(phrase => phrase.Span == selection.Span) is { } phrase ? [structure.Closes.Fact(phrase)] : [];
-        return new SelectionUnderstanding(context, piece.Doubt().On(facts, selection));
+        IReadOnlyList<MotifFact> facts = structure.Phrases.FirstOrDefault(phrase => phrase.Span == selection.Span) is { } phrase && structure.Closes.Fact(phrase) is { } close ? [close] : [];
+        return new SelectionUnderstanding(context, piece.Supports().On(piece.Doubt().On(facts, selection), selection.Span));
     }
 
     /// <summary>circle: the circle of fifths for the selection, from the key and chords music-core read for it.</summary>

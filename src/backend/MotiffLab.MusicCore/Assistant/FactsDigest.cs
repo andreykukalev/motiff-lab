@@ -192,7 +192,7 @@ internal sealed record DigestPlace(string Label, IReadOnlyList<string> Notes);
 
 /// <summary>
 /// One item of a digest: its id, kind (a fact's lens, "chord", "check", "range"; of the piece also "summary", "key", "form",
-/// "tempo", "density", "newMaterial", "chords", "cadence"; of a draft's place "place", "source",
+/// "tempo", "density", "newMaterial", "return", "chords", "cadence"; of a draft's place "place", "source",
 /// "technique", "seam"), how sure it is and its line.
 /// </summary>
 internal sealed record DigestItem(string Id, string Kind, string Certainty, string Text)

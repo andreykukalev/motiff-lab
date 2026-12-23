@@ -72,6 +72,12 @@ internal sealed record OwnReading
 
     public bool IsEmpty => Chords.Count == 0 && Keys.Count == 0 && Sections.Count == 0;
 
+    /// <summary>The chord the musician set where <paramref name="at"/> lies; null where they set none.</summary>
+    public OwnChord? ChordAt(Tick at) => Chords.FirstOrDefault(chord => chord.Span.Contains(at));
+
+    /// <summary>The name of the section that holds <paramref name="span"/> whole; null where there is none or it has no name.</summary>
+    public string? NameOf(TickSpan span) => Sections.FirstOrDefault(section => section.Span.Onset <= span.Onset && span.End <= section.Span.End)?.Name;
+
     /// <summary>The reading from what a file, another copy or other notes hold, in any order; places that overlap are parted (<see cref="OwnPlaces.InOrder"/>), of two keys at one tick the last stays.</summary>
     public static OwnReading Of(IEnumerable<OwnChord> chords, IEnumerable<OwnKey> keys, IEnumerable<OwnSection> sections) => new(
         OwnPlaces.InOrder(chords),

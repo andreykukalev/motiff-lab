@@ -70,6 +70,69 @@ public class OwnReadingFactsFacadeTests
     }
 
     [Fact]
+    public void The_move_of_9_to_15_is_answered_with_the_musicians_chord_in_13()
+    {
+        // O-05: «Am → C → G → Am → E», it stands on «ваш аккорд, 13.».
+        Edit(Set("E", "major", 13));
+
+        JsonElement chords = Fact(Understood(9, 15), "tryFirst.chords");
+        Assert.StartsWith("Am → C → G → Am → E · ", chords.GetProperty("text").GetString(), StringComparison.Ordinal);
+        Assert.Equal(["ваш аккорд, 13."], Supports(chords));
+        Assert.Equal([(51, null), (95, null)], Call(_facade, "ownReading.chord", $$"""{"place": {{Place(13, 13)}} }""").GetProperty("same").EnumerateArray()
+            .Select(static place => (place.GetProperty("firstBar").GetInt32(), place.GetProperty("app").GetString())));
+    }
+
+    [Fact]
+    public void Stops_are_counted_from_the_musicians_key_and_chords_and_marked_theirs()
+    {
+        static (int, string)[] Stops(JsonElement map) => [.. map.GetProperty("harmony").GetProperty("cadences").EnumerateArray().Select(static stop => (stop.GetProperty("bar").GetInt32(), stop.GetProperty("kind").GetString()!))];
+        JsonElement app = Call(_facade, "dna");
+        Assert.Contains((8, "full"), Stops(app));
+        Assert.All(app.GetProperty("harmony").GetProperty("cadences").EnumerateArray(), static stop => Assert.Empty(Supports(stop)));
+
+        // In E minor the melody's A is no home, its E is.
+        Edit("""{"key": {"fifths": 1, "mode": "minor"}}""");
+        JsonElement theirs = Call(_facade, "dna");
+        Assert.DoesNotContain((8, "full"), Stops(theirs));
+        Assert.Contains((4, "full"), Stops(theirs));
+        Assert.All(theirs.GetProperty("harmony").GetProperty("cadences").EnumerateArray(), static stop => Assert.Equal(["ваша тональность"], Supports(stop)));
+
+        // A chord named under a stop is the harmony it is read from.
+        Edit("""{"clearKey": {}}""", Set("F", "major", 61));
+        Assert.Contains((61, "full"), Stops(app));
+        Assert.DoesNotContain((61, "full"), Stops(Call(_facade, "dna")));
+    }
+
+    [Fact]
+    public void How_a_phrase_ends_is_read_in_the_musicians_key()
+    {
+        // The first phrase ends on the E of bar 4: the dominant of A minor, the tonic of E minor.
+        JsonElement first = Call(_facade, "phrases.edit", """{"start": 2761}""").GetProperty("phrases")[0];
+        JsonElement Close()
+        {
+            Call(_facade, "select", $$"""{"span": {"onset": {{first.GetProperty("onset")}}, "end": {{first.GetProperty("end")}} } }""");
+            return Fact(Call(_facade, "understand"), "phrase.close.1");
+        }
+
+        Assert.Contains("доминанте", Close().GetProperty("text").GetString(), StringComparison.Ordinal);
+        Edit("""{"key": {"fifths": 1, "mode": "minor"}}""");
+        Assert.Contains("тонике", Close().GetProperty("text").GetString(), StringComparison.Ordinal);
+        Assert.Contains("ми минор (её назвали вы)", Close().GetProperty("basis").GetString(), StringComparison.Ordinal);
+        Assert.Equal(["ваша тональность"], Supports(Close()));
+    }
+
+    [Fact]
+    public void A_place_no_phrase_names_is_named_by_the_musicians_section()
+    {
+        Edit(Set("E", "major", 13), Section(40, 61, "Возвращение"));
+
+        string[] places = [.. Fact(Understood(12, 14), "harmony.returns").GetProperty("places").EnumerateArray().Select(static place => place.GetProperty("label").GetString()!)];
+        Assert.Contains("Возвращение", places);
+        Assert.Contains("Такты 2–3", places);
+        Assert.Contains(Call(_facade, "dna").GetProperty("harmony").GetProperty("cadences").EnumerateArray(), static stop => stop.GetProperty("title").GetString() == "Возвращение: половинный каданс");
+    }
+
+    [Fact]
     public void The_chord_of_a_bar_the_musician_set_is_the_one_the_map_shows_and_is_marked_theirs()
     {
         Edit(Set("E", "minor", 13));
