@@ -18,6 +18,9 @@ internal sealed class TieMap
     /// <summary>Noteheads a tie from the system before ends on.</summary>
     public HashSet<PlacedGlyph> FromBefore { get; } = [];
 
+    /// <summary>Where a tie starts that may as well be a slur between two notes of one pitch.</summary>
+    public List<double> Unsure { get; } = [];
+
     public void Add(Tie tie)
     {
         if (tie is { From: { } from, To: { } to })
@@ -88,6 +91,10 @@ internal static class Ties
             foreach (Tie tie in Match([.. chord.OrderBy(curve => curve.Ends)], [.. ties.OrderBy(tie => tie.Y)]))
             {
                 map.Add(tie);
+                if (chord.Count == 1 && MayBeSlur(chord[0], tie, space))
+                {
+                    map.Unsure.Add(tie.From!.X);
+                }
             }
         }
 
@@ -163,6 +170,17 @@ internal static class Ties
 
     /// <summary>Whether the curve starts over the middle of the head the tie would, as a slur does.</summary>
     private static bool StartsOverHead(Curve curve, Tie tie, double space) => tie.From is { } from && curve.Left < ((from.X + from.Right) / 2) + (0.1 * space);
+
+    /// <summary>
+    /// Whether the one curve between two notes of one pitch runs exactly from the middle of the first head to the middle of
+    /// the next, as LilyPond draws a slur: read as a tie, it is a guess. Sibelius draws both a little past the middle, where
+    /// nothing tells them apart, and its ties are far more: those are read as ties.
+    /// </summary>
+    private static bool MayBeSlur(Curve curve, Tie tie, double space)
+    {
+        bool AtMiddle(PlacedGlyph head, double x) => Math.Abs(x - ((head.X + head.Right) / 2)) < 0.05 * space;
+        return tie is { From: { } from, To: { } to } && AtMiddle(from, curve.Left) && AtMiddle(to, curve.Right);
+    }
 
     /// <summary>The tie each curve draws, both in order from the top, so that the curves stand as near their notes as they can.</summary>
     private static List<Tie> Match(IReadOnlyList<Curve> curves, IReadOnlyList<Tie> ties)

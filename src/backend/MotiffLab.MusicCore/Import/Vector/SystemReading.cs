@@ -167,7 +167,8 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         }
 
         Dictionary<PlacedGlyph, MusicGlyph> written = Attach(accidentals.Where(glyph => !used.Contains(glyph)), heads, staff, bounds[^1], chords.Issues);
-        foreach ((double x, string text) in chords.Issues)
+        TieMap ties = Ties.Find(page.Curves, staff, heads, events, bounds);
+        foreach ((double x, string text) in chords.Issues.Concat(ties.Unsure.Select(x => (x, $"a curve at x {x:F0} was read as a tie and may be a slur"))))
         {
             Issues.Add($"staff {index + 1}: {text}");
             bars[Math.Clamp(bounds.FindLastIndex(bound => bound <= x), 0, bars.Count - 1)].Doubtful = true;
@@ -176,7 +177,6 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         PlaceMeters(Signatures.Meters(glyphs, staff, normalSize), bounds, bars);
         PlaceClefs(index, clefs, bounds, bars);
         int Octaves(double x) => ottavas.Where(ottava => x >= ottava.From - (0.5 * _space) && x <= ottava.To + (0.5 * _space)).Sum(ottava => ottava.Octaves);
-        TieMap ties = Ties.Find(page.Curves, staff, heads, events, bounds);
         Spell(index, events, (bounds, bars), keys, new Spelling(staff, written, ties, (ClefAt, Octaves)) { FromBefore = state.TiesOf(index) });
         state.Set(index, clefs.Count > 0 ? clefs[^1].Clef : state.ClefOf(index), keys[^1].Fifths);
     }

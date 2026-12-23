@@ -66,6 +66,22 @@ public class PageAnswerTests
         Assert.Equal([2], page.Read().Doubtful);
     }
 
+    [Theory]
+    [InlineData(63, 123, true)]
+    [InlineData(64, 122, false)]
+    public void A_curve_from_middle_to_middle_of_two_like_notes_is_a_tie_to_doubt(double left, double right, bool doubtful)
+    {
+        var page = new DrawnPage(right: 300);
+        page.BarLine(170, 300);
+        page.Note(60, up: true, [2], MusicGlyph.NoteheadHalf);
+        page.Note(120, up: true, [2], MusicGlyph.NoteheadHalf);
+        page.Curve(left, right, 0);
+        page.Whole(200, 4);
+
+        Assert.Equal("0:G4/1920 1920:B4/1920", page.Notes());
+        Assert.Equal(doubtful ? [1] : [], page.Read().Doubtful);
+    }
+
     [Fact]
     public void Heads_left_out_are_counted_whatever_heads_two_voices_share()
     {
