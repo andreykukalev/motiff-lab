@@ -9,6 +9,18 @@ public sealed class ProjectFileException(string message) : Exception(message)
     /// <summary>The reason in Russian, where the reader gives one (a file of a newer version, #363).</summary>
     public string? RussianMessage { get; init; }
 
+    /// <summary>A file of another kind, whatever it is named.</summary>
+    internal static ProjectFileException NotAProject() => new("This is not a Motiff Lab project file.")
+    {
+        RussianMessage = "Это не файл пьесы Motiff Lab.",
+    };
+
+    /// <summary>A variation made in a later version, by an operation this one does not know.</summary>
+    internal static ProjectFileException UnknownOperation(string operation) => new($"A variation uses an operation ({operation}) this version of Motiff Lab does not have.")
+    {
+        RussianMessage = "В этой пьесе есть вариация, сделанная приёмом, которого нет в этой версии Motiff Lab. Обновите приложение и попробуйте ещё раз.",
+    };
+
     /// <summary>Whether the project was refused because it is read-only: read from a later version, never saved here (0026 S6).</summary>
     public bool ReadOnly { get; init; }
 

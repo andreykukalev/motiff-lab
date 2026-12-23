@@ -164,11 +164,14 @@ public class ProjectFileTests
         var exception = Assert.Throws<ProjectFileException>(() => ProjectFile.Read(Encoding.UTF8.GetBytes(json)));
 
         Assert.Contains(reason, exception.Message);
-        // In Russian too, never the English reason: a newer version's own words, else that the file is damaged.
+        // In Russian too, never the English reason: its own words where it has them, else that the file is damaged.
         Assert.Equal(
-            reason == "newer version"
-                ? "Этот проект сохранён более новой версией Motiff Lab. Обновите приложение и попробуйте ещё раз."
-                : "Этот файл Motiff Lab повреждён, и прочитать его не получилось.",
+            reason switch
+            {
+                "newer version" => "Этот проект сохранён более новой версией Motiff Lab. Обновите приложение и попробуйте ещё раз.",
+                "not a Motiff Lab project file" => "Это не файл пьесы Motiff Lab.",
+                _ => "Этот файл Motiff Lab повреждён, и прочитать его не получилось.",
+            },
             exception.Text(Words.Russian));
     }
 

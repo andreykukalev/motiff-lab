@@ -13,8 +13,10 @@ export interface SignLook {
     text?: string;
     /** Which way a hairpin opens: to the right it grows louder, to the left softer. */
     opens?: "right" | "left";
-    /** At which end of its bar it stands: a repeat sign at the bar's left line or its right one. */
-    at?: "left" | "right";
+    /** Which of its bar's lines it is: a repeat ends at the last one, and starts at one before it. */
+    line?: "first" | "last";
+    /** Drawn over whole bars, beside them on their system and not in one of them: an ending's bracket. */
+    overBars?: boolean;
     /** Drawn where each line starts (a clef, the key signature in force), so looked for in the line's first bar too. */
     startsLine?: boolean;
 }
@@ -49,9 +51,9 @@ const LOOKS = new Map<string, SignLook>(Object.entries({
     ritardando: { classes: ["dir"], text: "rit." },
     accelerando: { classes: ["dir"], text: "accel." },
     aTempo: { classes: ["dir"], text: "a tempo" },
-    repeatStart: { classes: ["barLine"], glyphs: ["E044"], at: "left" },
-    repeatEnd: { classes: ["barLine"], glyphs: ["E044"], at: "right" },
-    ending: { classes: ["ending"] },
+    repeatStart: { classes: ["barLine"], glyphs: ["E044"], line: "first" },
+    repeatEnd: { classes: ["barLine"], glyphs: ["E044"], line: "last" },
+    ending: { classes: ["ending"], overBars: true },
 }));
 
 /** How the sign of `kind` is found on the page; null for a kind with no element of its own (a grace note, another group). */
@@ -67,23 +69,40 @@ export interface SignDrawn {
     text: string;
     /** The corners of the lines it is drawn with (its `polyline` points), x and y by turns. */
     points: readonly number[];
-    /** The half of its bar it stands in. */
-    at: "left" | "right";
+    /** Where it starts across, and where each of its bar's lines does. */
+    left: number;
+    lines: readonly number[];
 }
 
 /**
  * Whether the engraved element `drawn` is the sign `look` asks for: by its glyph (a sharp among accidentals, the accent
  * E4A0 or E4A1 among articulations, so never a staccato dot), by its words (one `dir` among the words of the playing), by
- * the bar line a repeat sign stands at and by the way a hairpin opens. An element that does not tell (a hairpin cut by the line's end) is not the sign, and nothing
- * is framed rather than the wrong sign (brief 4.5.7).
+ * the bar line a repeat sign is (never by the half of the bar it is in: a line's first bar starts with its clef) and by
+ * the way a hairpin opens. An element that does not tell (a hairpin cut by the line's end) is not the sign, and nothing is
+ * framed rather than the wrong sign (brief 4.5.7).
  */
 export function showsSign(look: SignLook, drawn: SignDrawn): boolean {
     const glyphs = look.glyphs;
     return (glyphs === undefined || drawn.hrefs.some((href) => glyphs.some((glyph) => href.replace(/^#/, "").startsWith(glyph))))
         && (look.text === undefined || drawn.text.trim() === look.text)
-        && (look.at === undefined || drawn.at === look.at)
+        && (look.line === undefined || (drawn.left >= Math.max(...drawn.lines)) === (look.line === "last"))
         && (look.opens === undefined || hairpinOpens(drawn.points) === look.opens);
 }
+
+/**
+ * Whether what is drawn over whole bars (an ending's bracket, `sign`) is over `bar`: over the bar's end, a little before its
+ * line, where the bracket's own end may stop short; a line's first bar starts with its clef, which no bracket is over.
+ */
+export function isOver(sign: Across, bar: Across): boolean {
+    const nearEnd = bar.right - (bar.right - bar.left) * NEAR_END;
+    return sign.left < nearEnd && nearEnd < sign.right;
+}
+
+/** From where to where something is drawn across. */
+type Across = { left: number; right: number };
+
+/** How far before a bar's end it is looked at, as a part of the bar. */
+const NEAR_END = 0.15;
 
 /** The way a hairpin drawn as two lines from one corner opens: its corner is the middle point; null for another shape. */
 function hairpinOpens(points: readonly number[]): "right" | "left" | null {

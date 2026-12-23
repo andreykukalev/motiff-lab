@@ -3526,8 +3526,10 @@ Format: id · the case · what the app does · source · tests.
   its figure in brackets, «(1.)», and with no hook where it is cut · as Verovio continues one on a new line ·
   `RepeatSignsTests.A_bar_opened_large_cuts_a_bracket_at_its_edges`
 - `E-repeats-3` · A piece whose bars were assembled from takes or parts, a draft · no repeat signs: its bars are no longer
-  the file's, and a sign at the wrong bar is worse than none · self-decided ·
-  `RepeatSignsTests.A_piece_whose_notes_were_assembled_shows_none_as_its_bars_are_no_longer_the_files`
+  the file's, and a sign at the wrong bar is worse than none; the same for one sign that falls inside a bar, where the
+  meter changes in the middle of a measure · self-decided ·
+  `RepeatSignsTests.A_piece_whose_notes_were_assembled_shows_none_as_its_bars_are_no_longer_the_files`,
+  `A_sign_inside_one_of_the_apps_bars_is_left_out_rather_than_drawn_at_a_wrong_one`
 - `E-repeats-4` · The one-staff opening of a phrase or a piece in a list · no repeat signs there: it shows the tune, not
   the bars' order · self-decided · none (pictures)
 - `E-repeats-5` · A repeat sign the page draws as one with the end of the repeat before it («:‖:») · «Знаки в тактах»
@@ -3536,5 +3538,6 @@ Format: id · the case · what the app does · source · tests.
 - `E-repeats-6` · Play over the signs · the music goes on in the written order, the cursor too, until playing repeats is
   decided · ADR 0006 · `score-pdf.test.mjs`
 - `E-repeats-7` · A piece file that cannot be read, the app in Russian · «Этот файл Motiff Lab повреждён, и прочитать его не
-  получилось.»; which field it is stays in the English reason only · self-decided ·
+  получилось.»; which field it is stays in the English reason only; a file of another kind and a variation by a newer
+  operation say so in words of their own, never "damaged" · self-decided ·
   `ProjectFileTests.Unreadable_files_get_a_plain_reason`

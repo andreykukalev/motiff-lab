@@ -13,12 +13,14 @@ internal sealed class RepeatSigns
     private readonly long[] _starts;
     private readonly long[] _ends;
     private readonly IReadOnlyList<MusicXmlEnding> _endings;
+    private readonly long _end;
 
     private RepeatSigns(MusicXmlImport import)
     {
         _starts = At(MusicXmlRepeatDirection.Forward);
         _ends = At(MusicXmlRepeatDirection.Backward);
         _endings = import.Endings;
+        _end = import.Measures.Count == 0 ? 0 : import.Measures[^1].Span.End.Value;
 
         long[] At(MusicXmlRepeatDirection direction) => [.. import.Repeats.Where(repeat => repeat.Direction == direction).Select(static repeat => repeat.At.Value)];
     }
@@ -39,8 +41,8 @@ internal sealed class RepeatSigns
     /// <summary>Whether a repeated part starts at the bar's left bar line.</summary>
     public bool StartsAt(Bar bar) => _starts.Contains(bar.Span.Onset.Value);
 
-    /// <summary>Whether a repeated part ends at the bar's right bar line; a short last measure ends before its bar does.</summary>
-    public bool EndsAt(Bar bar) => _ends.Any(at => at > bar.Span.Onset.Value && at <= bar.Span.End.Value);
+    /// <summary>Whether a repeated part ends at the bar's right bar line; the last measure, when short, ends before its bar does.</summary>
+    public bool EndsAt(Bar bar) => _ends.Contains(bar.Span.End.Value) || (_ends.Contains(_end) && bar.Span.Onset.Value < _end && _end < bar.Span.End.Value);
 
     /// <summary>The bracket over the bar, as much of it as stands over the bars written; null under none.</summary>
     public EndingBracket? Over(Bar bar, WrittenBars written) => _endings.FirstOrDefault(ending => ending.Span.Contains(bar.Span.Onset)) is { } ending

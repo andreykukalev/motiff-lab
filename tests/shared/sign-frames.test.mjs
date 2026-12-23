@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { showsSign, signLook } from "../../src/shared/wwwroot/js/score/sign-frames.js";
+import { isOver, showsSign, signLook } from "../../src/shared/wwwroot/js/score/sign-frames.js";
 
 test("a clef, a key signature and a time signature are looked for where the line starts too; a sign in a bar only there", () => {
     assert.deepEqual(signLook("bass"), { classes: ["clef"], glyphs: ["E062"], startsLine: true });
@@ -31,7 +31,7 @@ test("an accidental or a clef is told by its glyph, a sign with one look by its 
 
 /** What the page reads of an engraved element, with nothing but what a test names. */
 function drawn(read) {
-    return { hrefs: [], text: "", points: [], at: "left", ...read };
+    return { hrefs: [], text: "", points: [], left: 0, lines: [], ...read };
 }
 
 /** The first of a bar's elements that is the sign of `kind`, as the page looks for it. */
@@ -65,13 +65,25 @@ test("of two words in a bar each explanation frames its own", () => {
     assert.equal(framed("accelerando", [drawn({ text: "dolce" })]), null, "another word is no sign of these");
 });
 
-test("a repeat sign is framed at its own end of the bar, by its dots; an ending by its bracket", () => {
-    const start = drawn({ hrefs: ["#E044-s1"], at: "left" });
-    const end = drawn({ hrefs: ["#E044-s1"], at: "right" });
+test("a repeat's start and its end are told by the bar line each is, also in a line's first bar after its clef and key", () => {
+    // A short first bar as Verovio engraves it: the start stands past the bar's middle (1404 of 0-2808), after the clef.
+    const dots = ["#E044-s1"];
+    const start = drawn({ hrefs: dots, left: 1794, lines: [1794, 2700] });
+    const end = drawn({ hrefs: dots, left: 2700, lines: [1794, 2700] });
+    assert.equal(framed("repeatStart", [start, end]), 0);
     assert.equal(framed("repeatEnd", [start, end]), 1, "a bar repeated alone has both");
-    assert.equal(framed("repeatStart", [end]), null, "a start drawn in the bar before, as one sign with its end: nothing");
-    assert.equal(framed("repeatEnd", [drawn({ at: "right" })]), null, "a plain bar line is no repeat");
-    assert.deepEqual(signLook("ending").classes, ["ending"]);
+    assert.equal(framed("repeatEnd", [start, drawn({ left: 2700, lines: [1794, 2700] })]), null, "a plain bar line is no repeat");
+    assert.equal(framed("repeatStart", [drawn({ hrefs: dots, left: 900, lines: [900] })]), null, "a start drawn in the bar before, as one sign with its end: nothing");
+});
+
+test("an ending is framed from any bar under its bracket, never from its neighbours", () => {
+    assert.equal(signLook("ending").overBars, true);
+    const bracket = { left: 180, right: 490 };
+    assert.equal(isOver(bracket, { left: 0, right: 300 }), true, "a line's first bar, its clef before the bracket");
+    assert.equal(isOver(bracket, { left: 300, right: 400 }), true, "in the middle");
+    assert.equal(isOver(bracket, { left: 400, right: 497 }), true, "the last, the bracket's end a little short of the line");
+    assert.equal(isOver(bracket, { left: 497, right: 600 }), false, "the bar after");
+    assert.equal(isOver({ left: 300, right: 490 }, { left: 0, right: 300 }), false, "the bar before");
 });
 
 test("the classes and glyphs are the ones Verovio engraves «К Элизе» with", () => {

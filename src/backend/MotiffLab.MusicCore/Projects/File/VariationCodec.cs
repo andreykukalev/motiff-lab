@@ -336,7 +336,7 @@ internal static class VariationCodec
                 : throw Damaged("variation parameters"),
             PassingNotes.OperationId => new PassingNotesParameters(Name<PassingNoteKind>(parameters, "kind"), ReadIntervals(parameters)),
             Reharmonise.OperationId => new ReharmoniseParameters(Name<ReharmoniseKind>(parameters, "kind")),
-            _ => throw Marked(new ProjectFileException($"A variation uses an operation ({operation}) this version of Motiff Lab does not have."), NewerOperation, operation),
+            _ => throw Marked(ProjectFileException.UnknownOperation(operation), NewerOperation, operation),
         };
         OperationScope scope = parameters.TryGetProperty("scope", out _) ? Name<OperationScope>(parameters, "scope") : OperationScope.All;
         return new SavedStep(operation, read with { Scope = scope });
