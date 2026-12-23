@@ -3,13 +3,13 @@ import XCTest
 
 /// The walk's journeys through the screens of «Полка» (version 2.0, stage 1) that cross them or turn the iPad, beside
 /// what PolkaLibraryUITests (the library's sections, search, selections, «Выбрать», B-61) and PolkaPieceUITests (the
-/// frame, the shelf, the speed's popover, «Ещё», sight-reading) walk already: a piece left and opened again where the
-/// musician stopped (B-12, B-105); a turn of the iPad, there and back, that keeps the place chosen, the page in view and
-/// the open speed's popover (kit rules, «Поворот»); the half page (B-103); the library's column of sections beside the list in landscape and
-/// behind «Разделы» in portrait (P-05). Each asserts by the screens' accessibility ids (`ml-notes`, `ml-shelf`,
-/// `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`, `ml-library-list`) and the probe, and takes pictures when
-/// they are asked for (SCREENS_DIR), in the dark theme as well. The iPad workflow's «Walk the screens» runs it with the
-/// rest of the `Screens` scheme.
+/// frame, the shelf, the speed's popover, «Ещё», sight-reading) and PolkaOpeningUITests (a piece opened again as it was
+/// left) walk already: a piece as it was left after another one; a turn of the iPad, there and back, that keeps the
+/// place chosen, the page in view and the open speed's popover (kit rules, «Поворот»); the half page (B-103); the
+/// library's column of sections beside the list in landscape and behind «Разделы» in portrait (P-05). Each asserts by
+/// the screens' accessibility ids (`ml-notes`, `ml-shelf`, `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`,
+/// `ml-library-list`) and the probe, and takes pictures when they are asked for (SCREENS_DIR), in the dark theme as
+/// well. The iPad workflow's «Walk the screens» runs it with the rest of the `Screens` scheme.
 @MainActor
 final class ScreensUITests: XCTestCase {
     /// A journey of the walk: its name (its pictures' and the baseline's), the baseline entries it protects (the draft of
@@ -22,22 +22,11 @@ final class ScreensUITests: XCTestCase {
         let run: @MainActor (ScreensUITests, Walk) throws -> Void
     }
 
-    static let resume = Journey(name: "resume", protects: ["LIBR-02", "PLACE-06"], run: { try $0.resume($1) })
-    static let goOn = Journey(name: "continue", protects: [], run: { try $0.goOn($1) })
     static let comeBack = Journey(name: "return", protects: [], run: { try $0.comeBack($1) })
     static let turn = Journey(name: "turn", protects: ["FRAME-02", "FRAME-03", "FRAME-04"], run: { try $0.turn($1) })
     static let half = Journey(name: "half-page", protects: ["READ-04", "VIEW-13"], orientation: .portrait,
                               arguments: [Walk.halfAhead, "<true/>"], run: { try $0.halfPage($1) })
     static let sections = Journey(name: "library-sections", protects: ["LIBR-01"], run: { try $0.sections($1) })
-
-    func testResumeWhereLeft() throws { try walk(Self.resume) }
-
-    func testResumeWhereLeftDark() throws {
-        try Walk.picturesAsked()
-        try walk(Self.resume, dark: true)
-    }
-
-    func testContinueFromTheLaunch() throws { try walk(Self.goOn) }
 
     func testReturnAfterAnotherPiece() throws { try walk(Self.comeBack) }
 
@@ -65,47 +54,6 @@ final class ScreensUITests: XCTestCase {
     }
 
     // MARK: - Journeys
-
-    /// A bar chosen on Für Elise, the library by «Библиотека» with the piece on «Недавние» and «Продолжить» (B-12); the
-    /// piece opened again by it comes back with the same place, and the open strip says so (F-08) with «С начала пьесы»,
-    /// which clears the place, and then «Вернуть прежнее», which brings it back (Andrei's answer 5 of 23.12).
-    private func resume(_ walk: Walk) throws {
-        try walk.openFurElise()
-        try walk.need(walk.element(id: "ml-shelf"), "the shelf")
-        try walk.need(walk.element(id: "ml-strip"), "the whole-piece strip")
-        let place = try choosePlace(walk)
-        try walk.press(walk.button("Библиотека"), "«Библиотека»")
-        try walk.need(walk.element(id: "ml-library-sections"), "the library's column", timeout: 10)
-        try walk.press(walk.button("Продолжить: Für Elise"), "«Продолжить» on «Недавние»", timeout: 10)
-        try walk.need(walk.said("Как вы оставили"), "the open strip of the piece as it was left", timeout: 20)
-        walk.shot("walk-resumed", settle: 0)
-        try walk.until("the place back", timeout: 20) { $0.screen == "score" && $0.ready && $0.span("sel") == place }
-        try walk.need(walk.button("Слушать место"), "Play of the place back")
-        try walk.press(walk.button("С начала пьесы"), "«С начала пьесы»")
-        try walk.until("no place") { $0.ready && $0.span("sel") == nil }
-        try walk.press(walk.button("Вернуть прежнее"), "«Вернуть прежнее» in the strip")
-        try walk.until("the place back again") { $0.ready && $0.span("sel") == place }
-    }
-
-    /// «Продолжить» (Andrei's scenario of 1.25): from the app's launch to the sound where the musician stopped in at most
-    /// two touches, not from the piece's start and with nothing asked on the way. The app opens on the piece left, so it is
-    /// one, Play.
-    private func goOn(_ walk: Walk) throws {
-        try walk.openFurElise()
-        let place = try choosePlace(walk)
-        try walk.press(walk.button("Библиотека"), "«Библиотека»")
-        try walk.need(walk.button("Продолжить: Für Elise"), "the piece left, on «Недавние»", timeout: 10)
-        // The piece's file is written as its screen goes, after the library shows.
-        walk.pause(2)
-        walk.launch([])
-        try walk.until("the piece left, on the launch, with its place", timeout: 40) { $0.screen == "score" && $0.ready && $0.span("sel") == place }
-        let play = try walk.need(walk.button("Слушать место"), "Play of the place", timeout: 20)
-        try walk.see("Play ready with the sound", timeout: 30) { play.isEnabled }
-        try walk.press(play, "Play, the one touch")
-        try walk.until("the sound inside the place left") { probe in
-            probe.on("playing") && place.map { $0.contains(probe.int("tick") ?? -1) } == true
-        }
-    }
 
     /// «Вернуться» (Andrei's scenario of 1.25): out to the library, another piece opened, and back: the place, the tempo, the
     /// hand and the repeat are as they were.
