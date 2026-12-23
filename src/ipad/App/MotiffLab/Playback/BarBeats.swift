@@ -114,8 +114,9 @@ struct BarBeats: Equatable, Sendable {
     private static func bars(of marks: [Mark]) -> [Bar] {
         guard let last = marks.last else { return [] }
         let beat = marks.count > 1 ? last.at - marks[marks.count - 2].at : 480
+        let ends: [Double] = marks.dropFirst().map(\.at) + [last.at + beat]
         var bars: [Bar] = []
-        for (mark, end) in zip(marks, marks.dropFirst().map(\.at) + [last.at + beat]) {
+        for (mark, end) in zip(marks, ends) {
             if bars.last?.number == mark.place.bar {
                 bars[bars.count - 1].end = end
             } else {

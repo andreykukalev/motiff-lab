@@ -93,15 +93,17 @@ final class BarCaptionsTests: XCTestCase {
     /// playback answer tells it: a beat every denominator's value.
     private static func beats(meter: [Double], pickup: Double, end: Double) -> BarBeats {
         let beat = 1920 / meter[1], full = beat * meter[0]
-        let opening = (full - pickup) / beat
-        var bars = pickup > 0 ? [PlaybackAnswer.Bar(number: 0, onset: 0, beatTicks: beat, beatsPerBar: meter[0], firstBeat: Int(opening) + 1)] : []
-        bars += stride(from: pickup, to: end, by: full).enumerated().map {
-            PlaybackAnswer.Bar(number: $0.offset + 1, onset: $0.element, beatTicks: beat, beatsPerBar: meter[0], firstBeat: 1)
-        }
-        let marks = bars.flatMap { bar -> [PlaybackAnswer.Beat] in
-            let start = bar.number == 0 ? pickup - full : bar.onset
-            return (0..<Int(meter[0])).map { (start + Double($0) * beat, $0 + 1) }.filter { $0.0 >= bar.onset && $0.0 < end }
-                .map { PlaybackAnswer.Beat(at: $0.0, downbeat: $0.1 == 1, bar: bar.number, beat: $0.1) }
+        var bars: [PlaybackAnswer.Bar] = [], marks: [PlaybackAnswer.Beat] = []
+        var start = pickup > 0 ? pickup - full : 0, number = pickup > 0 ? 0 : 1
+        while start < end {
+            // The pickup holds only the beats of its full bar from the piece's start on.
+            let missing = max(0, -start / beat)
+            bars.append(.init(number: number, onset: max(0, start), beatTicks: beat, beatsPerBar: meter[0], firstBeat: Int(missing) + 1))
+            for index in Int(missing.rounded(.up))..<Int(meter[0]) where start + Double(index) * beat < end {
+                marks.append(.init(at: start + Double(index) * beat, downbeat: index == 0, bar: number, beat: index + 1))
+            }
+            start += full
+            number += 1
         }
         return BarBeats.read(marks, bars: bars, end: end)
     }

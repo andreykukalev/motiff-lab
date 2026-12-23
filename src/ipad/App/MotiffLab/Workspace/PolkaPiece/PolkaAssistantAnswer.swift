@@ -126,7 +126,7 @@ private struct PolkaAnswerActionRow: View {
                 PolkaPieceAssistant(session).hear(id, bars, against: draft)
             }
             .polkaUnavailable(session.soundWaits)
-            .accessibilityLabel(draft == nil ? text.format("polkaPiece.assistant.play.spoken", PolkaAnswerWords.spoken(bars, text)) : label)
+            .accessibilityLabel(draft == nil ? text.format("polkaPiece.assistant.play.spoken", bars.address?.words(text) ?? "") : label)
             .accessibilityValue(sounding ? text["polkaPiece.assistant.sounds"] : "")
         }
     }

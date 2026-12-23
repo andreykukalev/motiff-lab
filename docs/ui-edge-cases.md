@@ -3201,11 +3201,11 @@ listed in the pull request.
 Kit «Полка», «Такты числами» (Andrei, 22.12 13:03Z section 3, and his answers 1 and 2 of 13:42Z); canvas PS-02…PS-04,
 C-03…C-07, F-04, F-07.
 
-- `E-captions-1` · A place from the pickup where the beat the pickup starts on is not known (the library's card, which
-  has the place's bars alone, also where the place starts or ends inside a bar; a piece whose beats are not read yet) · the pickup is written as its bar, «0–4», never
+- `E-captions-1` · A place from the pickup where the beat the pickup starts on is not known (the library's
+  list of the places of a label, which has their bars alone, also where one starts or ends inside a bar; a piece whose
+  beats are not read yet; the library's card has the address since 23.12) · the pickup is written as its bar, «0–4», never
   with a guessed beat; VoiceOver says «с затакта по такт 4» as before · rule 13 (nothing made up); the kit's «затакт
-  есть такт 0» · `BarCaptionsTests.testAStretchFromThePickupStartsAtItsBeat`,
-  `PolkaLibraryRulesTests.testSaysWhereThePieceOpensAndHowItWasPlayed`
+  есть такт 0» · `BarCaptionsTests.testAStretchFromThePickupStartsAtItsBeat`
 - `E-captions-2` · The pickup alone as a place or a part · «0.», the bar's number with a point as any one bar; the
   beat is written only where a stretch starts in the pickup · the kit's «такт: номер с точкой» ·
   `BarCaptionsTests.testAStretchFromThePickupStartsAtItsBeat`, `tests/shared/bar-numerals.test.mjs`
@@ -3293,10 +3293,10 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   their hand and the pencil's colour, the size a phrase's name has in the notes; without a name «Фраза 3», «Часть
   2а» in the card's own face; a place that only lies inside a phrase, spans two, or a phrase longer than a place may
   be (its place is its first bars) goes by its bars; a recording without notes keeps its time; VoiceOver says «Фраза
-  1, тема, такты 1–4» · kit rules 108, «Справа»; canvas L2-01, B-12; Andrei's answer 3 of 22.12 ·
+  1, тема, с затакта по такт 4, долю 2» · kit rules 108, «Справа»; canvas L2-01, B-12; Andrei's answer 3 of 22.12 ·
   `PolkaLibraryPlaceTests`, `ProjectCardFacadeTests`
 - `E-rule19-9` · «Продолжить» of a piece that stopped at an own phrase or part · its name in the musician's hand beside
-  the title, its bars at the end with how they were played, «1–8 · 70 % · повтор»; without a name «Фраза 3», «Часть
+  the title, its address at the end with how it was played, «0.3–4.2 · 70 % · повтор»; without a name «Фраза 3», «Часть
   2а» beside the title in the caption's face; any other place at the end alone · canvas B-12, one rule with the cards ·
   `PolkaLibraryPlaceTests.testContinueHasThePhraseBesideTheTitleAndTheBarsAtTheEnd`
 
