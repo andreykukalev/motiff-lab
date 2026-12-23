@@ -131,13 +131,6 @@ struct PlayerProfile: Equatable, Sendable {
     }
 }
 
-/// Why a sign-in did not work: MSAL could not be set up, with the system's words, or the
-/// sign-in itself failed.
-struct SignInFailure: Equatable, Sendable {
-    /// The system's words when MSAL could not be set up; nil when the sign-in failed.
-    let detail: String?
-}
-
 /// Why the player's name and photo were not kept: Main is read only in this build, the
 /// API did not take them, or the photo is too large.
 enum ProfileNotSaved: Equatable, Sendable {
@@ -170,8 +163,6 @@ final class Account: ObservableObject {
     /// The name and photo the player chose; nil while signed out, before the API answers, or when it cannot be reached.
     @Published private(set) var profile: PlayerProfile?
     @Published private(set) var busy = false
-    /// Why the last sign-in did not work; nil once one starts again.
-    @Published private(set) var signInFailure: SignInFailure?
     /// The server environment the app works in now, and whether writing to Main was allowed for this build.
     @Published private(set) var environment: ServerEnvironment
     @Published private(set) var mainWritesAllowed: Bool
@@ -313,62 +304,64 @@ final class Account: ObservableObject {
         await refreshProfile()
     }
 
-    /// Opens External ID's sign-in page in the app's language, or its sign-up form for a new player.
-    func signIn(create: Bool = false) async {
-        guard let options, let presenter = Self.presenter() else { return }
-        let application: MSALPublicClientApplication
-        do {
-            application = try client()
-        } catch {
-            signInFailure = SignInFailure(detail: error.localizedDescription)
-            return
-        }
+    /// Opens External ID's sign-in page in the app's language: only a recognition paused by an expired sign-in still asks
+    /// for it (`Recognition.signInAgainThenResume`); «Настройки» sign in with the app's own forms (`NativeSignIn`).
+    func signIn() async {
+        guard let options, let presenter = Self.presenter(), let application else { return }
         busy = true
         defer { busy = false }
-        signInFailure = nil
         let parameters = MSALInteractiveTokenParameters(scopes: [options.apiScope], webviewParameters: MSALWebviewParameters(authPresentationViewController: presenter))
         if !options.scanScope.isEmpty { parameters.extraScopesToConsent = [options.scanScope] }
-        parameters.promptType = create ? .create : .selectAccount
+        parameters.promptType = .selectAccount
         // «Войдите снова»: the same account, as MSAL recovers from interaction required, its email already given.
-        if signInExpired, !create, let account { parameters.account = account }
+        if signInExpired, let account { parameters.account = account }
         // External ID takes both: ui_locales picks the page's language, mkt its market strings.
         let locale = AppLanguage.current == "ru" ? "ru-RU" : "en-US"
         parameters.extraQueryParameters = ["ui_locales": locale, "mkt": locale]
-        do {
-            let (signedIn, idToken) = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<(MSALAccount, String?), Error>) in
-                application.acquireToken(with: parameters) { result, error in
-                    if let result { continuation.resume(returning: (result.account, result.idToken)) } else { continuation.resume(throwing: error ?? CancellationError()) }
-                }
+        // A page closed or failed leaves everything as it was.
+        let answer = await withCheckedContinuation { (continuation: CheckedContinuation<(MSALAccount, String?)?, Never>) in
+            application.acquireToken(with: parameters) { result, _ in
+                continuation.resume(returning: result.map { ($0.account, $0.idToken) })
             }
-            account = signedIn
-            signInExpired = false
-            let name = SignInName.name(of: signedIn, idToken: idToken)
-            player = name
-            // MSAL keeps the account but not every claim, so the name shown is kept for the next launch.
-            defaults.set(name, forKey: Self.nameKey(signedIn))
-            defaults.set(signedIn.identifier, forKey: Self.accountKey)
-            plan = nil
-            await refreshPlan()
-            await refreshProfile()
-        } catch {
-            if (error as NSError).domain == MSALErrorDomain, (error as NSError).code == MSALError.userCanceled.rawValue { return }
-            signInFailure = SignInFailure(detail: nil)
         }
+        guard let (signedIn, idToken) = answer else { return }
+        adopt(signedIn, idToken: idToken)
+        await refreshPlan()
+        await refreshProfile()
+    }
+
+    /// The player is this account now: nothing of the one before is shown, and the next launch finds it (`restore`). Another
+    /// account signed in over an expired one takes its place, so that signing out never brings the first one back.
+    func adopt(_ signedIn: MSALAccount, idToken: String?) {
+        if let account, account.identifier != signedIn.identifier { forget(account) }
+        account = signedIn
+        signInExpired = false
+        let name = SignInName.name(of: signedIn, idToken: idToken)
+        player = name
+        // MSAL keeps the account but not every claim, so the name shown is kept for the next launch.
+        defaults.set(name, forKey: Self.nameKey(signedIn))
+        defaults.set(signedIn.identifier, forKey: Self.accountKey)
+        plan = nil
+        profile = nil
     }
 
     /// Forgets the player's tokens on this device. Their projects stay.
     func signOut() {
-        if let application, let account {
-            try? application.remove(account)
-            defaults.removeObject(forKey: Self.nameKey(account))
-            defaults.removeObject(forKey: Self.accountKey)
-        }
+        if let account { forget(account) }
         account = nil
         signInExpired = false
         player = nil
         plan = nil
         planFailed = false
         profile = nil
+    }
+
+    /// Removes an account's tokens and name from this iPad.
+    private func forget(_ account: MSALAccount) {
+        guard let application else { return }
+        try? application.remove(account)
+        defaults.removeObject(forKey: Self.nameKey(account))
+        defaults.removeObject(forKey: Self.accountKey)
     }
 
     /// «Удалить учётную запись» (canvas B-161; the 1.6 plan's decision 14, App Store 5.1.1(v)), once the player confirmed it:

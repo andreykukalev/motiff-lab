@@ -86,6 +86,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 - «Настройки» (assistant step A4; canvas B-97, B-156, B-161), opened by `PolkaLibraryAsking.settings`.
   `PolkaSettings.swift`: `PolkaSettingsSection`, the parts that are done (a new part: a case with its name and icon, and
   its page in `PolkaSettings`), and the sheet: the column beside the page, in portrait behind «Разделы».
+  `PolkaSettingsPage`: a page's header and its scrolling content. `PolkaSignInPage.swift` (canvas B-157…B-159): the
+  forms over `SignInController` ([account](account.md)), `PolkaFormField`; tests `SignInControllerTests.swift`.
   `PolkaAccountPage.swift`: «Учётная запись и тариф» over `Account` and `LibrarySync` (`kept`, `online`, `getAllHere`);
   `PolkaSettingsRow`, `PolkaProblemLine`. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: the photo or
   initials, «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
