@@ -155,7 +155,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             double start = bar == 0 ? StartOfSystem(glyphs, clefs, events) : bounds[bar];
             double firstEvent = events.Where(item => item.X >= bounds[bar]).Select(item => item.X).DefaultIfEmpty(bounds[bar + 1]).First();
             if (Signatures.Key(accidentals.Where(glyph => glyph.X < firstEvent), heads, staff, ClefAt(start), start) is { } key
-                && (bar == 0 || key.Glyphs.Count > 1 || !IsNotes(key.Glyphs[0], heads, accidentals)))
+                && (key.Glyphs.Count > 1 || !IsNotes(key.Glyphs[0], heads, accidentals)))
             {
                 keys.Add((bar, key.Fifths));
                 used.UnionWith(key.Glyphs);
@@ -217,7 +217,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             .OrderBy(head => head.X - accidental.Right).FirstOrDefault();
 
     /// <summary>
-    /// Whether a lone accidental after a bar line is a note's and no key: a note stands at its height, and the notes, or the
+    /// Whether a lone accidental at the start of a bar is a note's and no key: a note stands at its height, and the notes, or the
     /// other accidentals of its chord, begin close after it. A key stands two spaces and more clear of them.
     /// </summary>
     private bool IsNotes(PlacedGlyph sign, List<PlacedGlyph> heads, List<PlacedGlyph> accidentals)

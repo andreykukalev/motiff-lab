@@ -93,6 +93,32 @@ public class RhythmReadingTests
     }
 
     [Fact]
+    public void A_dot_is_of_the_note_just_before_it_though_an_earlier_one_stands_at_its_height()
+    {
+        // B dotted, A, G dotted, A: the dot of the G on its line stands in the space above, the A's.
+        var page = new DrawnPage(right: 300);
+        page.BarLine(300);
+        foreach ((double x, int step, bool dotted) in new[] { (60.0, 4, true), (76, 3, false), (87, 2, true), (103, 3, false) })
+        {
+            page.Note(x, up: true, [step], tip: 11);
+            if (dotted)
+            {
+                page.Glyph(MusicGlyph.AugmentationDot, x + 7.5, step + 1);
+            }
+        }
+
+        foreach ((double left, double y) in new[] { (66.0, page.Y(11)), (79, page.Y(9.5)), (106, page.Y(9.5)) })
+        {
+            double right = left == 66 ? 109 : left + 3;
+            page.Page.Quads.Add(new Quad(left, right, y - 1.25, y + 1.25, y - 1.25, y + 1.25));
+        }
+
+        page.Quarters(150, 50, [2, 3]);
+
+        Assert.Equal("0:B4/360 360:A4/120 480:G4/360 840:A4/120 960:G4/480 1440:A4/480", page.Notes());
+    }
+
+    [Fact]
     public void A_staccato_dot_and_the_dots_of_a_repeat_lengthen_nothing()
     {
         var page = new DrawnPage(right: 300);

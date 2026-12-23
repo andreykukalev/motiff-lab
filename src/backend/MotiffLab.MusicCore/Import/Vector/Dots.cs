@@ -47,17 +47,22 @@ internal sealed class Dots(VectorStaff staff, IReadOnlyList<double> barLines)
     }
 
     /// <summary>
-    /// Every dot of a column with every head or rest it may follow, the likeliest first: a main note before a grace note, a
-    /// head at the dot's height before one half a space off, then the nearest.
+    /// Every dot of a column with every head or rest it may follow, the likeliest first: a main note before a grace note, the
+    /// voice's last note before the dot, a head at the dot's height before one half a space off, then the nearest.
     /// </summary>
     private List<(PlacedGlyph Dot, VectorEvent Item, PlacedGlyph? Head)> Pairs(List<PlacedGlyph> column, IReadOnlyList<VectorEvent> events) =>
         [.. column.SelectMany(dot => events.Where(item => Follows(dot, item))
                 .SelectMany(item => (item.Rest ? [null] : item.Heads.Cast<PlacedGlyph?>()).Select(head => (Dot: dot, Item: item, Head: head))))
             .Select(pair => (Pair: pair, Off: Math.Abs((pair.Head?.Y ?? pair.Item.RestY) - pair.Dot.Y) / _space))
             .Where(option => option.Off < (option.Pair.Head is null ? 1.0 : 0.7))
-            .OrderBy(option => option.Pair.Item.Grace ? 1 : 0).ThenBy(option => option.Off < 0.25 ? 0 : 1)
+            .OrderBy(option => option.Pair.Item.Grace ? 1 : 0).ThenBy(option => events.Any(next => IsNext(next, option.Pair.Item, option.Pair.Dot)) ? 1 : 0)
+            .ThenBy(option => option.Off < 0.25 ? 0 : 1)
             .ThenBy(option => Math.Round((option.Pair.Dot.X - option.Pair.Item.Right) / _space, 1)).ThenByDescending(option => option.Pair.Item.Written)
             .Select(option => option.Pair)];
+
+    /// <summary>Whether another note of the item's voice, a head's width on at least, stands nearer the dot at its height.</summary>
+    private bool IsNext(VectorEvent next, VectorEvent item, PlacedGlyph dot) => !next.Grace && !next.Rest && next.StemUp == item.StemUp
+        && next.Right > item.Right + (1.5 * _space) && Follows(dot, next) && next.Heads.Exists(head => Math.Abs(head.Y - dot.Y) < 0.7 * _space);
 
     /// <summary>Whether a dot stands close after a note or rest, or close after the dot it already has.</summary>
     private bool Follows(PlacedGlyph dot, VectorEvent item) => item.DotsRight is { } last

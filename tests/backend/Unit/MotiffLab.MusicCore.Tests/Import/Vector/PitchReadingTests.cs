@@ -205,15 +205,94 @@ public class PitchReadingTests
     [Fact]
     public void A_chords_outer_ties_that_start_over_its_heads_are_ties()
     {
-        // An octave, as LilyPond ties it: each tie starts over its head, and bows little.
+        // An octave, as LilyPond ties it: each tie starts over its head, a little past the middle, and bows little.
         DrawnPage page = TwoBars();
         page.Note(60, up: true, [0, 7], MusicGlyph.NoteheadHalf);
         page.Note(120, up: true, [0, 7], MusicGlyph.NoteheadHalf);
-        page.Curve(63, 123, -2);
-        page.Curve(63, 123, 9);
+        page.Curve(64, 123, -2);
+        page.Curve(64, 123, 9);
         page.Whole(200, 4);
 
         Assert.Equal("0:E4/1920 0:E5/1920 1920:B4/1920", page.Notes());
+    }
+
+    [Fact]
+    public void A_low_curve_from_the_middle_of_a_chords_head_is_a_slur()
+    {
+        // C E G to C F A: LilyPond's short slur bows no higher than a tie, but starts at the middle of the head.
+        DrawnPage page = TwoBars();
+        page.Note(60, up: true, [-2, 0, 2], MusicGlyph.NoteheadHalf);
+        page.Note(120, up: true, [-2, 1, 3], MusicGlyph.NoteheadHalf);
+        page.Curve(63, 123, -4);
+        page.Whole(200, 4);
+
+        Assert.Equal("0:C4/960 0:E4/960 0:G4/960 960:C4/960 960:F4/960 960:A4/960 1920:B4/1920", page.Notes());
+    }
+
+    [Theory]
+    [InlineData(63)]
+    [InlineData(66)]
+    public void A_curve_over_a_neighbour_note_and_back_is_a_slur(double from)
+    {
+        // C D C under one slur; from past the middle of the head, only the one voice tells it is no tie.
+        DrawnPage page = TwoBars();
+        page.Note(60, up: false, [5]);
+        page.Note(85, up: false, [6]);
+        page.Note(110, up: false, [5]);
+        page.Glyph(MusicGlyph.RestQuarter, 140, 4);
+        page.Curve(from, 113, 6.5);
+        page.Whole(200, 4);
+
+        Assert.Equal("0:C5/480 480:D5/480 960:C5/480 1920:B4/1920", page.Notes());
+    }
+
+    [Fact]
+    public void Every_note_of_a_chord_with_a_second_is_tied_along_its_beam()
+    {
+        // F and G side by side: the G stands on the stem's other side, right of the chord's edge.
+        DrawnPage page = TwoBars();
+        foreach (double x in new[] { 60.0, 90 })
+        {
+            page.Note(x, up: true, [1], tip: 9);
+            page.Glyph(MusicGlyph.NoteheadBlack, x + 6, 2);
+        }
+
+        page.Page.Quads.Add(new Quad(66, 96, page.Y(9) - 1.25, page.Y(9) + 1.25, page.Y(9) - 1.25, page.Y(9) + 1.25));
+        page.Curve(67, 89, 0);
+        page.Curve(73, 95, 3);
+        page.Glyph(MusicGlyph.RestQuarter, 115, 4);
+        page.Glyph(MusicGlyph.RestHalf, 140, 4);
+        page.Whole(200, 4);
+
+        Assert.Equal("0:F4/480 0:G4/480 1920:B4/1920", page.Notes());
+    }
+
+    [Fact]
+    public void A_tie_between_notes_close_together_is_short_and_still_a_tie()
+    {
+        DrawnPage page = TwoBars();
+        page.Note(60, up: true, [1, 3], MusicGlyph.NoteheadHalf);
+        page.Note(71, up: true, [1, 3], MusicGlyph.NoteheadHalf);
+        page.Curve(67, 70, 0);
+        page.Curve(67, 70, 4);
+        page.Whole(200, 4);
+
+        Assert.Equal("0:F4/1920 0:A4/1920 1920:B4/1920", page.Notes());
+    }
+
+    [Fact]
+    public void An_accidental_of_the_first_chord_is_no_key()
+    {
+        // B flat and D flat: the first flat is set apart before the other, close after the clef.
+        DrawnPage page = TwoBars();
+        page.Glyph(MusicGlyph.ClefG, 42, 2);
+        page.Glyph(MusicGlyph.AccidentalFlat, 60, 4);
+        page.Glyph(MusicGlyph.AccidentalFlat, 65.5, 6);
+        page.Note(71, up: true, [4, 6], MusicGlyph.NoteheadHalf);
+        page.Glyph(MusicGlyph.RestHalf, 120, 4);
+        page.Whole(200, 4);
+
+        Assert.Equal("0:A♯4/960 0:C♯5/960 1920:B4/1920", page.Notes());
     }
 
     [Fact]
@@ -243,6 +322,32 @@ public class PitchReadingTests
         page.OctaveLine("va", 70, 165, -6, staff: 1);
 
         Assert.Equal("0:A1/1920 0:G4/1920 1920:A2/1920 1920:G4/1920", page.Notes());
+    }
+
+    [Theory]
+    [InlineData(-1, "0:A1/1920 0:G4/1920 1920:A2/1920 1920:G4/1920 3840:A2/1920 3840:G4/1920 5760:A2/1920 5760:G4/1920")]
+    [InlineData(1, "0:A2/1920 0:G4/1920 1920:A2/1920 1920:G4/1920 3840:A2/1920 3840:G5/1920 5760:A2/1920 5760:G4/1920")]
+    public void The_hook_of_an_octave_line_between_two_systems_points_to_its_staff(int hook, string notes)
+    {
+        // Each time a little nearer the staff it is not of.
+        var page = new DrawnPage(right: 300, staves: 2);
+        for (int system = 0; system < 2; system++)
+        {
+            if (system > 0)
+            {
+                page.System();
+            }
+
+            page.BarLine(170, 300);
+            page.Whole(80, 2);
+            page.Whole(80, 1, staff: 1);
+            page.Whole(200, 2);
+            page.Whole(200, 1, staff: 1);
+        }
+
+        page.OctaveLine("va", 70, 165, hook < 0 ? 26 : 30, hook: hook);
+
+        Assert.Equal(notes, page.Notes());
     }
 
     [Theory]

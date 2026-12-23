@@ -106,14 +106,23 @@ internal sealed class DrawnPage
         }
     }
 
-    /// <summary>An octave line: its 8, the letters after it and its dashes, up to <paramref name="to"/>.</summary>
-    public void OctaveLine(string letters, double from, double to, double step, int staff = 0)
+    /// <summary>
+    /// An octave line: its 8, the letters after it and its dashes, up to <paramref name="to"/>; <paramref name="hook"/> is
+    /// where the hook at its end points, 1 down and -1 up, 0 for none.
+    /// </summary>
+    public void OctaveLine(string letters, double from, double to, double step, int staff = 0, int hook = 0)
     {
         Figure("8", from, step, staff: staff);
         Page.Text.AddRange(letters.Select((letter, index) => new PlacedLetter(letter, from + 4 + (index * 3), Y(step, staff))));
         for (double x = from + 14; x < to; x += 6)
         {
             Page.Horizontal.Add(new Stroke(x, Y(step, staff), x + 3, Y(step, staff)));
+        }
+
+        if (hook != 0)
+        {
+            double end = Page.Horizontal[^1].X1, y = Y(step, staff);
+            Page.Vertical.Add(new Stroke(end, Math.Min(y, y + (hook * 0.8 * Space)), end, Math.Max(y, y + (hook * 0.8 * Space))));
         }
     }
 

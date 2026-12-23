@@ -60,11 +60,11 @@ internal static class Ties
         }
 
         var together = new List<(List<Curve> Curves, List<Tie> Ties)>();
-        foreach (Curve curve in curves.Where(curve => curve.Right - curve.Left > 0.8 * space && curve.Bottom - curve.Top < 2 * space
+        foreach (Curve curve in curves.Where(curve => curve.Right - curve.Left > 0.4 * space && curve.Bottom - curve.Top < 2 * space
             && curve.Bottom > staff.Top - (6 * space) && curve.Top < staff.Bottom + (6 * space)))
         {
             List<Tie> drawn = Between(curve, heads, head => dotted.GetValueOrDefault(head, head.Right), space, bars[^1]);
-            drawn.RemoveAll(tie => OverNotes(tie, events, bars));
+            drawn.RemoveAll(tie => OverNotes(tie, StartsOverHead(curve, tie, space), events, bars));
             int chord = together.FindIndex(group => group.Ties.Any(drawn.Contains));
             if (chord >= 0 && together[chord].Curves.Exists(other => curve.IsSame(other, 0.1 * space)))
             {
@@ -113,30 +113,56 @@ internal static class Ties
 
     /// <summary>
     /// Whether a tie would run over a note that ends the one it starts from, so the curve is a slur: the same note struck
-    /// again, or in one bar a note further along its beam. Over the bar line a beamed note may be held under the next ones,
-    /// and over a note of the other voice, its stem the other way, any note may.
+    /// again, or a further note of its voice. Over a note of the other voice, its stem the other way, any note may be held.
     /// </summary>
-    private static bool OverNotes(Tie tie, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars)
+    private static bool OverNotes(Tie tie, bool overHead, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars)
     {
         if (tie is not { From: { } from, To: { } to })
         {
             return false;
         }
 
-        bool Between(double x) => x > from.Right && x < to.X;
+        bool Between(double x) => x > from.Right && x < to.X - ((to.Right - to.X) / 2);
         VectorEvent? start = events.FirstOrDefault(item => item.Heads.Contains(from));
-        bool OwnVoice(VectorEvent item) => item.Grace || item.StemUp is null || start?.StemUp is null || item.StemUp == start.StemUp;
-        return events.Any(item => OwnVoice(item) && item.Heads.Any(head => Math.Abs(head.Y - from.Y) < 0.2 * (from.Right - from.X) && Between(head.X)))
-            || (start is { Beam: >= 0 } && !bars.Any(Between) && events.Any(item => item.Beam == start.Beam && !item.Grace && Between(item.X)));
+        List<VectorEvent> between = [.. events.Where(item => !item.Grace && !item.Rest && !item.Heads.Contains(to) && Between(item.X))];
+        return events.Any(item => MayShareVoice(item, start) && item.Heads.Any(head => Math.Abs(head.Y - from.Y) < 0.2 * (from.Right - from.X) && Between(head.X)))
+            || (between.Count > 0 && (overHead || (IsEnded(start, between, bars.Any(Between)) ?? IsOneVoice(from, to, events, bars))));
+    }
+
+    /// <summary>Whether a note may be of the voice of the one a tie starts from: its stem goes the same way, or one has none to tell by.</summary>
+    private static bool MayShareVoice(VectorEvent item, VectorEvent? start) =>
+        item.Grace || item.StemUp is null || start?.StemUp is null || item.StemUp == start.StemUp;
+
+    /// <summary>
+    /// Whether the notes after a beamed one end it: in one bar a further note of its beam does; over the bar line it may be
+    /// held under them. Null when its beam does not tell.
+    /// </summary>
+    private static bool? IsEnded(VectorEvent? start, List<VectorEvent> between, bool overBarLine) =>
+        start is not { Beam: >= 0 } ? null : overBarLine ? false : between.Exists(item => item.Beam == start.Beam) ? true : null;
+
+    /// <summary>
+    /// Whether the staff has one voice in the bars from one note to another: nowhere do two of its notes or rests start
+    /// together, but for the stemless heads of one chord. A note of one voice ends where its next one starts.
+    /// </summary>
+    private static bool IsOneVoice(PlacedGlyph from, PlacedGlyph to, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars)
+    {
+        double start = bars.LastOrDefault(bar => bar <= from.X), end = bars.FirstOrDefault(bar => bar > to.X, double.MaxValue);
+        List<VectorEvent> inside = [.. events.Where(item => !item.Grace && item.X >= start && item.X < end).OrderBy(item => item.Anchor)];
+        return !inside.Zip(inside.Skip(1)).Any(pair => pair.Second.Anchor - pair.First.Anchor < from.Right - from.X
+            && (pair.First.StemUp is not null || pair.Second.StemUp is not null));
     }
 
     /// <summary>
-    /// Whether the only curve over two chords is a slur: it starts over the head, and bows higher than a tie does. LilyPond
-    /// starts a chord's outer tie over the head too, but bows no tie more than three quarters of a space.
+    /// Whether the only curve over two chords is a slur: it starts over the middle of the head, or past it and bows higher than
+    /// a tie does. LilyPond starts a chord's outer tie past the middle too, but bows no tie more than three quarters of a space.
     /// </summary>
     private static bool IsSlur(List<Curve> curves, List<Tie> ties, IReadOnlyList<VectorEvent> events, double space) =>
-        curves.Count == 1 && curves[0].Rise > 0.75 * space && ties.All(tie => tie is { From: { } from, To: { } to } && curves[0].Left < from.Right - (0.25 * space)
+        curves.Count == 1 && ties.All(tie => tie is { From: { } from, To: { } to }
+            && (StartsOverHead(curves[0], tie, space) || (curves[0].Rise > 0.75 * space && curves[0].Left < from.Right - (0.25 * space)))
             && events.FirstOrDefault(item => item.Heads.Contains(from)) is { Heads.Count: > 1 } && events.FirstOrDefault(item => item.Heads.Contains(to)) is { Heads.Count: > 1 });
+
+    /// <summary>Whether the curve starts over the middle of the head the tie would, as a slur does.</summary>
+    private static bool StartsOverHead(Curve curve, Tie tie, double space) => tie.From is { } from && curve.Left < ((from.X + from.Right) / 2) + (0.1 * space);
 
     /// <summary>The tie each curve draws, both in order from the top, so that the curves stand as near their notes as they can.</summary>
     private static List<Tie> Match(IReadOnlyList<Curve> curves, IReadOnlyList<Tie> ties)
