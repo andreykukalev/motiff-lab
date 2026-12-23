@@ -4,7 +4,7 @@ import XCTest
 /// The tools of a place (canvas B-06, B-08, B-09, B-22, B-41, B-45, B-49, B-92, B-107, O-01, O-04), each by a musician's
 /// task on «К Элизе» worked at (WorkedPiece): the notes falling onto the keyboard and the two hands' rhythm, the rhythm
 /// heard, counted and read, one's own melody over the chords going round, signs, anchor notes and fingers of a passage
-/// read, and a phrase played with its notes hidden. The metronome and «Записать себя» are not here.
+/// read, and a phrase played with its notes hidden. The metronome and «Записать себя»: PolkaPracticeUITests.
 @MainActor
 final class PolkaToolsUITests: XCTestCase {
     func testNotesFallingOnTheKeyboard() throws { try lanes(.light) }

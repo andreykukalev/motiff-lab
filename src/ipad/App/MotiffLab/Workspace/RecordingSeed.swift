@@ -73,12 +73,12 @@ enum RecordingSeed {
         _ = await ProjectFiles.saveNew(piece: id, title: notesTitle)
     }
 
-    /// A 440 Hz tone whose loudness goes up and down every four seconds.
-    private static func tone() -> [Int16] {
+    /// A 440 Hz tone, `seconds` long, whose loudness goes up and down every `swell` seconds. The takes of `WorkedTakesSeed` too.
+    static func tone(seconds: Int = seconds, swell: Double = 4) -> [Int16] {
         let rate = RecordingSound.sampleRate
         return (0..<Int(rate) * seconds).map { index in
             let time = Double(index) / rate
-            let loudness = 1_500 + 6_500 * abs(sin(time * .pi / 4))
+            let loudness = 1_500 + 6_500 * abs(sin(time * .pi / swell))
             return Int16(loudness * sin(time * 2 * .pi * 440))
         }
     }
