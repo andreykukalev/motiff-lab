@@ -132,8 +132,8 @@ notice. The query stays
 
 ## Baseline entries that protect it
 
-None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume` and `library-sections` in
-`tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it, `SpeedUITests.swift` times opening, searching and scrolling
+None in `docs/ux-baseline.md` yet; the stage-1 draft's journey `library-sections` in
+`tests/ipad/MotiffLabScreens/ScreensUITests.swift` and `PolkaOpeningUITests.swift` («Продолжить») walk it, `SpeedUITests.swift` times opening, searching and scrolling
 201 pieces. Tests: `tests/ipad/MotiffLabTests/PolkaLibraryListTests.swift` (the search's rules, the groups, 201 pieces
 within a key, groups from 20 pieces, the index and its current letter), `PolkaLibraryRulesTests.swift` (marks,
 «Найдено по …», the card and its words, «Ваше место», material words, the look kept, selections, tag edits, the notices' words),
