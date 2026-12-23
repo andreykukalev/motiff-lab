@@ -11,6 +11,15 @@ protocol PolkaAsLeftHost: AnyObject {
     func bringPlaceBack(cursor: Double?)
 }
 
+/// «Повтор» as the musician has it (PolkaPieceTools is it): the player's, but in «Крупно», where the place always repeats.
+@MainActor
+protocol PolkaOwnRepeat: AnyObject {
+    /// The musician's while «Крупно» holds the repeat on; nil outside «Крупно», where the player's is theirs.
+    var ownRepeat: Bool? { get }
+    /// «Повтор» as it was comes back: the player's, or in «Крупно» what it is again as that closes. Moves no cursor there.
+    func takeRepeat(_ on: Bool)
+}
+
 /// A piece already played, opened as the musician left it (Andrei's answer 5 of 23.12; canvas F-08, F-13): the place,
 /// the repeat, the speed, the hand and the cursor back with no sound, and the strip open with «Как вы оставили» and one
 /// button, «С начала пьесы», which clears the place and puts the cursor at the piece's start; then «Вернуть прежнее»
@@ -52,6 +61,7 @@ final class PolkaPieceAsLeft: ObservableObject {
     /// «С начала пьесы» is clearing the place: the strip has the way back, so no notice tells it.
     private(set) var clearing = false
     weak var host: PolkaAsLeftHost?
+    weak var repeats: PolkaOwnRepeat?
     /// The place «Вернуть прежнее» asked back, until it is the place again.
     private var returning: Before?
     /// The engine has told the cursor where the piece was left: from then another cursor is the musician's.
@@ -82,10 +92,11 @@ final class PolkaPieceAsLeft: ObservableObject {
     /// Whether «С начала пьесы» would change anything: a place is chosen, or the cursor is not at the start.
     var awayFromStart: Bool { left != nil || score.selectionModel.selection != nil || player.tick > start }
 
-    /// Where the cursor stands; where the piece was left until the engine tells it, which it never does with no sound.
+    /// Where the cursor stands; where the piece was left until the engine tells it, which it never does with no sound: then
+    /// a place chosen since has it at its start, where a new place puts it.
     private var cursor: Double {
         if let left, !arrived { return left.cursor }
-        return player.tick
+        return player.ready ? player.tick : player.selection?.lowerBound ?? player.tick
     }
 
     /// Where the musician is, to keep as the place the piece was left at; nil while the piece is not back where it was left
@@ -115,7 +126,7 @@ final class PolkaPieceAsLeft: ObservableObject {
             return
         }
         // The place arrived has turned the repeat on (the model's T9); a place left playing once gets it off again.
-        if player.selection != nil, player.cycle != place.loop { player.apply(.cycle) }
+        if player.selection != nil { repeats?.takeRepeat(place.loop) }
         player.apply(.place(place.at))
         let chosen = score.selectionModel.selection.map { $0.onset..<$0.end }
         if place.passage != nil, chosen == nil { host?.show(PolkaSessionNotice(text: text["polkaPiece.asLeft.placeGone"])) }
@@ -140,7 +151,7 @@ final class PolkaPieceAsLeft: ObservableObject {
     func toStart() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         before = Before(place: score.selectionModel.selection.map { $0.onset..<$0.end }, cursor: cursor,
-                        repeats: player.cycle, left: left)
+                        repeats: repeats?.ownRepeat ?? player.cycle, left: left)
         left = nil
         clearing = true
         score.clearSelection()
@@ -179,7 +190,7 @@ final class PolkaPieceAsLeft: ObservableObject {
     func returned() {
         guard let back = returning else { return }
         returning = nil
-        if player.cycle != back.repeats { player.apply(.cycle) }
+        repeats?.takeRepeat(back.repeats)
         if let left = back.left { stands(left) }
     }
 

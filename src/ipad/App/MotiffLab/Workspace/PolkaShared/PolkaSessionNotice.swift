@@ -47,7 +47,19 @@ struct PolkaSessionNotice: Equatable {
     /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).
     var made: Range<Double>?
     var offer: Offer?
+    /// What it says must not be lost when a place's notice takes its place at once («Ускорение остановилось: 75 %»): that
+    /// one says it too, behind its (i) (`saying`).
+    var saidOn = false
     var id = UUID()
+
+    /// This notice with `other` said after its own explanation, for VoiceOver too.
+    func saying(_ other: String) -> PolkaSessionNotice {
+        func after(_ own: String) -> String { [own, other].map { $0.hasSuffix(".") ? $0 : $0 + "." }.joined(separator: " ") }
+        var said = self
+        said.detail = detail.map(after) ?? other
+        said.spoken = spoken.map(after)
+        return said
+    }
 
     /// «Своих фраз нет», told by what needs the musician's own phrases where there are none (the shelf's arrows): the
     /// words alone, no button (kit rules 108 name none for it; the rule of Andrei's answer 2 of 22.12).
@@ -110,7 +122,10 @@ final class PolkaTold: ObservableObject {
     private let wait = PolkaNoticeWait()
 
     /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
-    func show(_ shown: PolkaSessionNotice) {
+    /// A place's notice says on what the one it takes the place of had to say (`saidOn`).
+    func show(_ given: PolkaSessionNotice) {
+        let before = notice.flatMap { $0.saidOn && given.bringsBack ? $0.text : nil }
+        let shown = before.map(given.saying) ?? given
         notice = shown
         wait.begin(shown) { [weak self] in
             if self?.notice?.id == shown.id { self?.notice = nil }

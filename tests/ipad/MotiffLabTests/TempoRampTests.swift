@@ -107,6 +107,27 @@ final class TempoRampTests: XCTestCase {
         XCTAssertNil(tempo.ramp, "E-ramp-4: nothing loops in the model")
     }
 
+    /// E-ramp-4: what sounds of the ramp's place changed, not the place («+1 перед местом»): the ramp counts on.
+    func testTheRampGoesOnWhenItsPlaceSoundsWithTheBarBefore() {
+        let player = Player()
+        player.apply(.select(passage))
+        player.startRamp()
+        player.tempo.stepRamp(wraps: 0, looping: passage)
+        player.tempo.stepRamp(wraps: 3, looping: passage)
+        let led = 960.0..<3840.0
+        player.resound(led)
+        XCTAssertEqual(player.loop, led)
+        XCTAssertEqual(player.tempo.ramp?.passage, led)
+        XCTAssertEqual(player.tempo.ramp?.laps, 3, "the times round counted stay")
+        let pace = player.tempoPercent
+        player.tempo.stepRamp(wraps: 3 + player.tempo.rampNumbers.every, looping: led)
+        XCTAssertGreaterThan(player.tempoPercent, pace, "and those round what sounds now are counted")
+        player.resound(passage)
+        XCTAssertEqual(player.tempo.ramp?.passage, passage, "off again: the place alone")
+        player.apply(.select(3840..<5760, .new))
+        XCTAssertNil(player.tempo.ramp, "another place ends it")
+    }
+
     func testNumbersChangedWhileTheRampRunsApplyAtTheTimesRoundCountedAndAreKept() {
         let defaults = suite()
         let tempo = TempoSetting(defaults: defaults)

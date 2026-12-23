@@ -19,6 +19,9 @@ struct PolkaPieceNotes: View {
         let id: Double
         let number: Int
         let frame: CGRect
+
+        /// «такт 5», «затакт».
+        func words(_ text: UIText) -> String { barsText(number, number, text) }
     }
 
     /// An own phrase or part in view as VoiceOver has it: over the bar it starts in.
@@ -34,6 +37,13 @@ struct PolkaPieceNotes: View {
         let part: Bool
         let after: Int
         let frame: CGRect
+
+        /// «Граница фразы после такта 8», inside a bar with its beat as a place's end is said, «после такта 4, доли 2»
+        /// (E-edge-1, E-edge-7); by the bar it closes alone before the beats are read.
+        func words(in beats: BarBeats, _ text: UIText) -> String {
+            text.format(part ? "polkaPiece.pencil.boundary.part" : "polkaPiece.pencil.boundary.after",
+                        (beats.address(before: id) ?? BarSpan(after, after)).afterWords(text))
+        }
     }
 
     /// What the bars in view are read by: the pages in view, and whether the sound is ready, which brings their numbers.
@@ -120,8 +130,8 @@ struct PolkaPieceNotes: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// A bar in view: «Такт 5», chosen as the place or made the sound's start by its actions; with the pencil's
-    /// boundary tool on, a boundary is set before it by one more (not before the piece's first bar, where the first
+    /// A bar in view: «такт 5», the pickup «затакт», chosen as the place or made the sound's start by its
+    /// actions; with the pencil's boundary tool on, a boundary is set before it by one more (not before the piece's first bar, where the first
     /// phrase starts).
     @ViewBuilder private func spoken(_ bar: SpokenBar) -> some View {
         let element = Color.clear
@@ -129,7 +139,7 @@ struct PolkaPieceNotes: View {
             .offset(x: bar.frame.minX, y: bar.frame.minY)
             .allowsHitTesting(false)
             .accessibilityElement()
-            .accessibilityLabel(text.format("bars.one", String(bar.number)))
+            .accessibilityLabel(bar.words(text))
             .accessibilityAction(named: text["polkaPiece.bar.choose"]) { session.chooseBar(bar.number) }
             .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.player.apply(.place(bar.id)) }
             .modifier(PolkaToolsBar(chords: session.tools.chords, trace: session.tools.trace, phrases: selection.phrases, bar: bar.number, tick: bar.id,
@@ -202,7 +212,7 @@ struct PolkaPieceNotes: View {
             .accessibilityAction { session.phrases.editBoundary(.set(end)) }
     }
 
-    /// A boundary: «Граница фразы после такта 8», taken away by its action, moved to the bar line before or after by
+    /// A boundary (`SpokenBoundary.words`), taken away by its action, moved to the bar line before or after by
     /// a swipe up or down (what a drag does; music-core refuses a move past its neighbours), the last one also to the
     /// piece's end past the last bar line.
     private func spoken(_ boundary: SpokenBoundary) -> some View {
@@ -212,8 +222,7 @@ struct PolkaPieceNotes: View {
             .offset(x: boundary.frame.minX, y: boundary.frame.minY)
             .allowsHitTesting(false)
             .accessibilityElement()
-            .accessibilityLabel(text.format(boundary.part ? "polkaPiece.pencil.boundary.part" : "polkaPiece.pencil.boundary.after",
-                                            String(boundary.after)))
+            .accessibilityLabel(boundary.words(in: session.player.barBeats, text))
             .accessibilityHint(text["polkaPiece.pencil.boundary.hint"])
             .accessibilityAdjustableAction { direction in
                 let to = direction == .increment ? starts.first { $0 > boundary.id } : starts.last { $0 < boundary.id }

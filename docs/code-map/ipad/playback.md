@@ -82,9 +82,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   while it still holds the loop (`ended`). Tests: `PlacesInTurnTests`.
 
 - `Tempo.swift`: `TempoSetting`, the one pace and, since v1.13, the one owner of the loop's ramp (`ramp`, `rampNumbers`,
-  `startRamp`, `endRamp`, `endRamp(unlessLooping:)`, `stepRamp(wraps:looping:)`); a write of `percent` but the ramp's
+  `startRamp`, `endRamp`, `endRamp(unlessLooping:)`, `carryRamp(to:)`, `stepRamp(wraps:looping:)`); a write of `percent` but the ramp's
   step ends it (E-ramp-3); a step is handed to `stepped` (`TempoRamp.Step`), which the workspace's `wire` tells VoiceOver.
-  `TempoRamp.swift`: the ramp's numbers (UserDefaults `motiff.tempoRamp`), the rule `pace(after:)`, `Player.startRamp`.
+  `TempoRamp.swift`: the ramp's numbers (UserDefaults `motiff.tempoRamp`), the rule `pace(after:)`, `Player.startRamp`,
+  and `Player.resound`: the same place sounding with the bar before it or without, the ramp going on.
   `CountedNote.swift`: the note a meter counts, from `countTicks`: its sign, its name in the words, its beats of a tempo in
   quarters and back; `TempoReading.counted` is the tempo's, `printed` the note the piece's own tempo is typed in.
   `OwnTempo.swift`: a tempo of one's own typed in the meter's beat (brief 4.4.5): `TempoReading.ownTempo` gives its
@@ -119,7 +120,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `tests/ipad/MotiffLabTests/Golden/playback-model.json`.
 - `BarBeats.swift`: the piece's beats with their bar and beat (music-core's playback score; beats by the metre's top
   number, a pickup's as in its full bar) and its bars (`Bar`): the beat at a tick, the address of a stretch of time
-  (`address(of:)`, a `BarSpan`: «0.3–4.2», «4.3–8») and the time an address names (`ticks(of:)`, `span(bars:)`),
+  (`address(of:)`, a `BarSpan`: «0.3–4.2», «4.3–8»; `address(before:)`, whose end names a boundary) and the time an address names (`ticks(of:)`, `span(bars:)`),
   `pickupBeat` (where the pickup starts, what «0.3–4» is written with).
 - `EngineRenderer.swift`: the engine on the audio thread, its messages in and its reports out, for the player and the
   Reference. `Player.swift`: what the views read of it; between reports the position heard is

@@ -180,12 +180,13 @@ extension PolkaPieceSession {
         show(PolkaSessionNotice(text: text.format("polkaPiece.rampReached", String(step.pace)), detail: text["polkaPiece.rampReached.more"]))
     }
 
-    /// The ramp ended other than by its switch (the tempo set by hand, another place, the repeat off): a notice says so.
+    /// The ramp ended other than by its switch (the tempo set by hand, another place, the repeat off): a notice says so,
+    /// and the new place's goes on saying it.
     private func rampEnded() {
         guard !rampTurnedOff else {
             rampTurnedOff = false
             return
         }
-        show(PolkaSessionNotice(text: text.format("polkaPiece.rampStopped", String(player.tempoPercent))))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.rampStopped", String(player.tempoPercent)), saidOn: true))
     }
 }

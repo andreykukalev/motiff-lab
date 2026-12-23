@@ -59,14 +59,14 @@ enum SelectionNext {
 }
 
 extension ScoreController {
-    /// «Дальше» or «С фразы N» (v1.15): `target` selected in place of the selection, then brought into view as the phrases'
-    /// ‹ › bring theirs (`FocusModel.step`, VIEW-15). Цикл follows the new selection as it follows any (PLAY-04). Changes the
-    /// selection and the page shown.
+    /// The shelf's arrows (`PolkaPieceSession.nextPlace`): `target` selected as a new place in place of the one there was,
+    /// also where the two share notes, then brought into view as the phrases' ‹ › bring theirs (`FocusModel.step`, VIEW-15).
+    /// Цикл follows the new selection as it follows any (PLAY-04). Changes the selection and the page shown.
     func select(_ target: SelectionNext.Target) async {
         let before = selectionModel.selection
         switch target {
-        case let .bars(first, last): await select(request: Self.barsRequest(first, last))
-        case let .span(span): await select(span.lowerBound, span.upperBound)
+        case let .bars(first, last): await select(request: Self.barsRequest(first, last), replaces: true)
+        case let .span(span): await select(span.lowerBound, span.upperBound, replaces: true)
         }
         // E-doors-5: a passage music-core refused (past 32 bars) leaves the selection and the page as they were.
         if let selection = selectionModel.selection, selection != before { await reveal(selection.onset) }
