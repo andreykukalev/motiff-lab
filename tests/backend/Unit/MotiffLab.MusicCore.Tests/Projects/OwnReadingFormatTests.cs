@@ -66,9 +66,20 @@ public class OwnReadingFormatTests
     }
 
     [Fact]
+    public void A_list_with_nothing_in_it_is_left_out()
+    {
+        static string Written(OwnReading own) => Node(ProjectFile.Write(Worked() with { OwnReading = own }))["workspace"]!["ownReading"]!.ToJsonString();
+
+        Assert.Equal("""{"keys":[{"from":0,"fifths":0,"mode":"Minor"}]}""", Written(OwnReading.None.InKey(new MusicalKey(0, KeyMode.Minor))));
+        Assert.Equal("""{"sections":[{"onset":0,"duration":1920}]}""", Written(OwnReading.None.WithSection(Section(0, Bar))));
+        Assert.StartsWith("""{"chords":[{"onset":0,""", Written(OwnReading.None.WithChord(Chord(0, Bar, 'E'))), StringComparison.Ordinal);
+        Assert.DoesNotContain("keys", Written(OwnReading.None.WithChord(Chord(0, Bar, 'E'))), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void What_a_later_build_wrote_in_it_is_kept_and_written_back()
     {
-        const string own = """{"chords":[{"onset":0,"duration":960,"step":0,"alter":0,"quality":"Major","at":"2026-12-23T09:00:00.0000000+00:00"},{"onset":960,"duration":960,"step":0,"alter":0,"quality":"Major9","at":"2026-12-23T09:00:00.0000000+00:00"}],"keys":[{"from":0,"fifths":0,"mode":"Dorian"}],"sections":[],"pedal":[1]}""";
+        const string own = """{"chords":[{"onset":0,"duration":960,"step":0,"alter":0,"quality":"Major","at":"2026-12-23T09:00:00.0000000+00:00"},{"onset":960,"duration":960,"step":0,"alter":0,"quality":"Major9","at":"2026-12-23T09:00:00.0000000+00:00"}],"keys":[{"from":0,"fifths":0,"mode":"Dorian"}],"pedal":[1]}""";
 
         Project read = ProjectFile.Read(With(own));
 
@@ -83,7 +94,7 @@ public class OwnReadingFormatTests
     [Fact]
     public void A_later_builds_file_opens_read_only_with_the_reading_and_is_written_back_as_it_was()
     {
-        byte[] later = With("""{"chords":[{"onset":0,"duration":960,"step":0,"alter":0,"quality":"Major","at":"2026-12-23T09:00:00.0000000+00:00"}],"keys":[],"sections":[]}""", 27);
+        byte[] later = With("""{"chords":[{"onset":0,"duration":960,"step":0,"alter":0,"quality":"Major","at":"2026-12-23T09:00:00.0000000+00:00"}]}""", 27);
 
         Project read = ProjectFile.Read(later);
 
@@ -140,5 +151,61 @@ public class OwnReadingFormatTests
                 [Section(Bar + 480, 3 * Bar, "Тема")]),
             swapped.OwnReading);
         Assert.Equal(project.OwnReading, swapped.MakeWorking("n_1", out _).OwnReading);
+    }
+
+    [Fact]
+    public void A_place_whose_bar_the_new_notes_have_not_never_takes_the_room_of_one_whose_bar_they_have()
+    {
+        // Bars 2 and 3 are not in the other notes; what is on bar 2 comes to lie on the music of bar 4, which has its own.
+        Project project = FollowedWorkTests.Piece("C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | G4 G4 A4 A4", "C4 C4 C4 C4 | G4 G4 A4 A4") with
+        {
+            OwnReading = OwnReading.Of(
+                [Chord(Bar, 2 * Bar, 'D'), Chord(3 * Bar, 4 * Bar, 'F')],
+                [new OwnKey(new Tick(Bar), new MusicalKey(0, KeyMode.Minor)), new OwnKey(new Tick(3 * Bar), new MusicalKey(-1, KeyMode.Major))],
+                [Section(Bar, 2 * Bar, "Two"), Section(3 * Bar, 4 * Bar, "Four")]),
+        };
+
+        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
+
+        Assert.Equal(
+            OwnReading.Of([Chord(Bar, 2 * Bar, 'F')], [new OwnKey(new Tick(Bar), new MusicalKey(-1, KeyMode.Major))], [Section(Bar, 2 * Bar, "Four")]),
+            swapped.OwnReading);
+        Assert.Equal((0, 3), (followed!.Near, followed.Gone));
+        Assert.Equal("no room for your chords, keys and sections: 3", followed.Text(Words.English));
+        Assert.Equal("без места остались ваши аккорды, тональности и разделы: 3", followed.Text(Words.Russian));
+    }
+
+    [Fact]
+    public void A_place_whose_bar_the_new_notes_have_not_keeps_the_room_left_by_the_music_before_it_and_is_told()
+    {
+        Project project = FollowedWorkTests.Piece("C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | G4 G4 A4 A4", "C4 C4 C4 C4 | G4 G4 A4 A4") with
+        {
+            OwnReading = OwnReading.Of([Chord(Bar, 2 * Bar, 'D'), Chord(3 * Bar, (3 * Bar) + 960, 'F')], [new OwnKey(new Tick(Bar), new MusicalKey(0, KeyMode.Minor))], []),
+        };
+
+        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
+
+        Assert.Equal(
+            OwnReading.Of([Chord(Bar, Bar + 960, 'F'), Chord(Bar + 960, 2 * Bar, 'D')], [new OwnKey(new Tick(Bar), new MusicalKey(0, KeyMode.Minor))], []),
+            swapped.OwnReading);
+        Assert.Equal((2, 0), (followed!.Near, followed.Gone));
+        Assert.Equal([2], followed.NearBars);
+        Assert.Equal("в тактах без пары оставлено рядом: 2 (такт 2)", followed.Text(Words.Russian));
+    }
+
+    [Fact]
+    public void The_whole_pieces_key_stays_at_its_start_unless_the_music_of_another_key_now_starts_it()
+    {
+        var minor = new MusicalKey(0, KeyMode.Minor);
+        var major = new MusicalKey(0, KeyMode.Major);
+        Project project = FollowedWorkTests.Piece("C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5", "E4 F4 G4 A4 | B4 C5 D5 E5") with
+        {
+            OwnReading = OwnReading.Of([], [new OwnKey(Tick.Zero, minor), new OwnKey(new Tick(Bar), major)], []),
+        };
+
+        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
+
+        Assert.Equal([new OwnKey(Tick.Zero, major)], swapped.OwnReading.Keys);
+        Assert.Equal((0, 1), (followed!.Near, followed.Gone));
     }
 }

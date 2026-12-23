@@ -85,18 +85,6 @@ internal sealed record OwnReading
     /// <summary>Without <paramref name="section"/>.</summary>
     public OwnReading WithoutSection(OwnSection section) => this with { Sections = [.. Sections.Where(each => each != section)] };
 
-    /// <summary>The reading with each place where <paramref name="span"/> puts it and each key's start where <paramref name="at"/> does: other notes, or a page put in.</summary>
-    public OwnReading Placed(Func<TickSpan, TickSpan> span, Func<Tick, Tick> at)
-    {
-        ArgumentNullException.ThrowIfNull(span);
-        ArgumentNullException.ThrowIfNull(at);
-        // A key named for the whole piece stays the whole piece's.
-        return Of(
-            Chords.Select(chord => chord.On(span(chord.Span))),
-            Keys.Select(key => key.From == Tick.Zero ? key : key with { From = at(key.From) }),
-            Sections.Select(section => section.On(span(section.Span))));
-    }
-
     public bool Equals(OwnReading? other) =>
         other is not null && Chords.SequenceEqual(other.Chords) && Keys.SequenceEqual(other.Keys) && Sections.SequenceEqual(other.Sections);
 

@@ -261,7 +261,7 @@ What the musician says about the music where the app reads otherwise or says not
   "sections": [ { "onset": 0, "duration": 16560, "name": "Тема" } ] }   // the name only when they gave one; two may bear one name
 ```
 
-Each list is in time order and, like the others, left out when empty. Chords do not lie over each other, nor do sections, and one key starts at a tick. On reading, a place that is no span, a root or `fifths` out of range, or a blank name is damage; a chord or a key of a kind a later build added is kept whole as unknown. When other Notes become the working ones, or a page is put in, the reading moves with its bars (`FollowedWork`); a key at the start stays there.
+Each list is in time order and, like the others, left out when empty. Chords do not lie over each other, nor do sections, and one key starts at a tick. On reading, a place that is no span, a root or `fifths` out of range, or a blank name is damage; a chord or a key of a kind a later build added is kept whole as unknown. When other Notes become the working ones, or a page is put in, the reading moves with its bars (`FollowedWork`, `FollowedReading`); a key at the start stays there; what is in a bar the other notes have not keeps the room the rest leaves there, or goes and is told. A field a later build adds inside a chord, a key or a section is not kept; one beside the lists is.
 
 ## Sync
 

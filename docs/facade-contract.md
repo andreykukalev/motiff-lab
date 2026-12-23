@@ -331,7 +331,7 @@ Also within 18 (version 2.0, assistant step A6 «Мои наблюдения»; 
 
 Also within 18 (version 2.0, assistant step A6 «Запомни это»; brief 4.14.9, decision record [0045](architecture/adr/0045-assistant-full-strength.md) section 7; `ObservationActions`, `ObservationsRequest.Told`), nothing saved: assistant.context and drafts.context take "observations"?, the observations' file as its text, and tell it in the musician's layer (part "observations": "items": [{"written" (its day, in UTC), "text"}], the latest first, "left" for those that did not fit); none, or a file that cannot be read, is "none" and refuses nothing. assistant.tools also lists observation.offer, of a new kind "offer" (shows the musician a card and changes nothing); assistant.call answers it with "action": {"text"}, the words for the card, and refuses it where the musician did not ask to remember anything or did not say those words. The device writes them by observations.add once the musician says so.
 
-Also within 18 (version 2.0, stage 4 PR 2; decision record [0046](architecture/adr/0046-own-reading.md)): project answers "projectFile" 26, as a file now keeps the musician's own chords, keys and sections (`project-file.md`); no call reads or sets them yet.
+Also within 18 (version 2.0, stage 4 PR 2; decision record [0046](architecture/adr/0046-own-reading.md)): project answers "projectFile" 26, as a file now keeps the musician's own chords, keys and sections (`project-file.md`); no call reads or sets them yet. sources.makeWorking counts them in "near" where their bar has no match, and "text" says how many had no room (`FollowedReading`).
 
 ### 17
 
