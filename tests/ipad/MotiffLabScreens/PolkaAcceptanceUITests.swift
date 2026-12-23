@@ -24,8 +24,10 @@ final class PolkaAcceptanceUITests: XCTestCase {
             XCTAssertTrue(Self.bars5to8.contains(stopped), "stopped inside the place: \(stopped)")
 
             XCUIDevice.shared.press(.home)
-            // The piece is written as the app goes to the background.
+            // The time the app has to write the piece. How it stood is told for a miss: with windows on, the first Home may
+            // only move them aside, and the app is then never told of the background.
             walk.pause(3)
+            print("SCREEN-STATE after Home: \(walk.app.state == .runningForeground ? "foreground" : "background")")
             walk.launch([])
             try walk.until("the same piece at once, its place and its line, silent", timeout: 40) { probe in
                 probe.screen == "score" && probe.ready && probe.span("sel") == Self.bars5to8 && probe.on("loop")
@@ -180,8 +182,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try pause(walk)
 
             try toTheFirstNote(walk)
-            try play(walk)
-            let line = try pause(walk)
+            let line = try playAndPauseAtOnce(walk)
             XCTAssertEqual(line, Self.bars5to6.lowerBound, "Pause in the count: nothing has sounded")
 
             try countIn(on: false, walk)
@@ -264,6 +265,20 @@ private extension PolkaAcceptanceUITests {
     @discardableResult
     func pause(_ walk: Walk) throws -> Int {
         try walk.press(walk.button("Пауза"), "Pause")
+        return try whereItStopped(walk)
+    }
+
+    /// Play and Pause by two touches of the one button, the second with no look for its name first: that look takes
+    /// longer than a bar's count (3.5 s against 2.8 at 45 %). Where the red line then stands.
+    func playAndPauseAtOnce(_ walk: Walk) throws -> Int {
+        let button = try walk.settled(walk.button("Слушать место"), "Play of the place").frame
+        let middle = walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.midX, dy: button.midY))
+        middle.tap()
+        middle.tap()
+        return try whereItStopped(walk)
+    }
+
+    private func whereItStopped(_ walk: Walk) throws -> Int {
         try walk.until("the sound paused") { !$0.on("playing") }
         // The player's last report of where it stopped may come after its state.
         walk.pause(0.3)
