@@ -212,8 +212,6 @@ struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
     var reason: String?
     /// Why there is no answer, as a UI text key ("mentor.signIn"); nil once answered.
     var note: String?
-    /// Moved here from the assistant at the selection («Продолжить в чате»), not asked here.
-    var added = false
     /// The drafts the question's tool calls made (#582 item 17.3), to accept or cancel; nil when none.
     var drafts: [AssistantDraftOffer]?
     /// The practice actions its tool calls suggested (`practice.suggest`, v1.2), one button each; nil when none.
@@ -269,8 +267,11 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
     var history: [AssistantEntry] = []
     var exchanges: [AssistantExchange] = []
 
-    /// The conversation's name in the list: its first question.
-    var title: String { exchanges.first?.question ?? "" }
+    /// The musician's own name for it («Переименовать»); nil until they give one, and in a conversation kept by 1.x.
+    var name: String?
+
+    /// The conversation's name in the list: the musician's, else its first question.
+    var title: String { name ?? exchanges.first?.question ?? "" }
 
     /// The tool calls made since the last question.
     var toolCallsInQuestion: Int {
@@ -359,12 +360,17 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
         history.indices.dropFirst().first { history[$0].kind == .question }
     }
 
-    /// The conversation with a question's exchange joined, after the decisions taken on it meanwhile: the history the
-    /// answer left (`answered`; unchanged when the question got none), and the exchange last.
-    mutating func join(_ exchange: AssistantExchange, answered: AssistantChat?) {
-        if let answered { history = answered.history }
-        exchanges.append(exchange)
-        updated = Date()
+    /// The conversation with a question's exchange joined: last, or in the place of the same question kept with no answer
+    /// yet. Answered, the question and its `answer` (as the next turn sends it) join the history after what is there now;
+    /// with no answer the history stays as it was.
+    mutating func join(_ exchange: AssistantExchange, answer: String?, at now: Date = Date()) {
+        if let answer { self = asking(exchange.question, about: exchange.scope).answered(answer) }
+        if let index = exchanges.firstIndex(where: { $0.id == exchange.id }) {
+            exchanges[index] = exchange
+        } else {
+            exchanges.append(exchange)
+        }
+        updated = now
     }
 
     /// An answer as the conversation shows it: its words and each [[id]] it cites, found where the turn gave it (the

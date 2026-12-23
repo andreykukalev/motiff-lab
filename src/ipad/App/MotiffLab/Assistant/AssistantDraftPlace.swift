@@ -96,7 +96,7 @@ struct AssistantPlaceProposal: Codable, Equatable, Sendable, Identifiable {
     /// taken, the variants aligned anew, another base), so «Принять» never keeps a step the card does not describe.
     func proposedAgain(on piece: Int32) async -> Bool {
         let call = AssistantToolCall(id: id, name: tool, arguments: parameters)
-        let answer = await AssistantController.run(call, role: role, asked: [:], place: AssistantDraftPlace(draft: draft, place: place, label: ""), piece: piece)
+        let answer = await AssistantAsker.run(call, role: role, asked: [:], place: AssistantDraftPlace(draft: draft, place: place, label: ""), piece: piece)
         guard let now = answer["drafts"]?.items.first else { return false }
         return now["title"]?.string == title && (now["explanation"]?.string ?? "") == explanation
     }

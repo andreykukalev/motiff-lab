@@ -1,0 +1,145 @@
+import Foundation
+
+/// The open piece's conversations with the assistant (brief 4.14.5; canvas B-132) and the one open in the panel. Each
+/// change is made to the list and to the file alike (`AssistantStore.change`), so an answer that comes after its piece
+/// has closed joins what is kept by then.
+@MainActor
+final class AssistantConversations: ObservableObject {
+    /// The piece's conversations, the newest first.
+    @Published private(set) var chats: [AssistantChat] = []
+    /// The one open in the panel; nil for a new one with no question yet. A new one has its id from its first question
+    /// on, before it is among `chats`.
+    @Published private(set) var currentId: String?
+
+    private let store: AssistantStore
+    private var piece: String?
+    /// The conversation deleted last, for «Вернуть».
+    private var deleted: (chat: AssistantChat, wasOpen: Bool)?
+    private var edits = 0
+
+    init(store: AssistantStore) {
+        self.store = store
+    }
+
+    var current: AssistantChat? { chats.first { $0.id == currentId } }
+
+    /// The conversations of `key` (the piece's project; nil: a piece with none, whose conversations live while it is
+    /// open), read off the main thread. The first time the newest one opens. Again, as the panel opens, the open one
+    /// stays, and what the file did not take (the iPad was locked) is given to it anew.
+    func load(piece key: String?) async {
+        let first = piece != key
+        piece = key
+        guard let key else { return }
+        var kept: [AssistantChat]
+        var before: Int
+        repeat {
+            before = edits
+            kept = await store.read(key)
+        } while edits != before
+        guard piece == key else { return }
+        let missing = first ? [] : chats.filter { mine in !kept.contains { $0.id == mine.id && $0.updated >= mine.updated } }
+        chats = kept
+        if !missing.isEmpty { change { chats in for chat in missing { Self.put(chat, in: &chats) } } }
+        if first, currentId == nil { currentId = chats.first?.id }
+    }
+
+    /// «Новый разговор»: empty until its first question.
+    func startNew() {
+        currentId = nil
+    }
+
+    func open(_ id: String) {
+        guard chats.contains(where: { $0.id == id }) else { return }
+        currentId = id
+    }
+
+    /// The conversation a question is asked in: the open one, or a new one named from now on (E-assistant-1).
+    func asking(role: String) -> AssistantChat {
+        if let current { return current }
+        let new = AssistantChat(id: UUID().uuidString, started: Date(), updated: Date(), role: role)
+        currentId = new.id
+        return new
+    }
+
+    /// The question asked in a new conversation got no answer: there is no conversation yet.
+    func dropped(_ chat: AssistantChat) {
+        if currentId == chat.id, current == nil { currentId = nil }
+    }
+
+    /// A question's exchange joins its conversation, which stays open or closed as it is (E-assistant-1). `answer` is the
+    /// text the next question sends with it; nil for a question with no answer.
+    func join(_ exchange: AssistantExchange, to chat: AssistantChat, answer: String?) {
+        let now = Date()
+        change { chats in
+            var joined = chats.first { $0.id == chat.id } ?? chat
+            joined.join(exchange, answer: answer, at: now)
+            Self.put(joined, in: &chats)
+        }
+    }
+
+    /// The answer to a question whose piece had closed: it takes the place of the question kept with no answer, and goes
+    /// when that question is no longer there (taken back to the field meanwhile, or its conversation deleted).
+    func arrived(_ exchange: AssistantExchange, in chat: AssistantChat, answer: String) { // E-assistant-8
+        let now = Date()
+        change { chats in
+            guard var joined = chats.first(where: { $0.id == chat.id }), joined.exchanges.contains(where: { $0.id == exchange.id }) else { return }
+            joined.join(exchange, answer: answer, at: now)
+            Self.put(joined, in: &chats)
+        }
+    }
+
+    /// The question of `exchange`, which got no answer, leaves its conversation to be asked again.
+    func takeBack(_ exchange: AssistantExchange) {
+        guard exchange.note != nil else { return }
+        change { chats in
+            for index in chats.indices { chats[index].exchanges.removeAll { $0.id == exchange.id } }
+            chats.removeAll { $0.exchanges.isEmpty }
+        }
+        if current == nil { currentId = nil }
+    }
+
+    /// «Переименовать»: the conversation's own name; an empty one gives its first question back as its title.
+    func rename(_ id: String, _ name: String) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        change { chats in
+            guard let index = chats.firstIndex(where: { $0.id == id }) else { return }
+            chats[index].name = name.isEmpty ? nil : name
+        }
+    }
+
+    /// «Удалить разговор», until `putBack`.
+    func delete(_ id: String) {
+        guard let chat = chats.first(where: { $0.id == id }) else { return }
+        deleted = (chat, currentId == id)
+        change { chats in chats.removeAll { $0.id == id } }
+        if currentId == id { currentId = nil }
+    }
+
+    /// «Вернуть» after deleting: the conversation as it was, open again when it was and no other has been opened since.
+    func putBack() {
+        guard let (chat, wasOpen) = deleted else { return }
+        deleted = nil
+        change { chats in Self.put(chat, in: &chats) }
+        if wasOpen, currentId == nil { currentId = chat.id }
+    }
+
+    /// The musician's decision on a draft of the notes, and why it could not be accepted when it could not.
+    func decide(_ draft: String, _ state: AssistantDraftOffer.Decision, problem: String? = nil) {
+        change { chats in
+            for chat in chats.indices {
+                for exchange in chats[chat].exchanges.indices { chats[chat].exchanges[exchange].mark(draft, state, problem: problem) }
+            }
+        }
+    }
+
+    private func change(_ edit: @escaping @Sendable (inout [AssistantChat]) -> Void) {
+        edits += 1
+        edit(&chats)
+        if let piece { store.change(piece, edit) }
+    }
+
+    nonisolated private static func put(_ chat: AssistantChat, in chats: inout [AssistantChat]) {
+        chats.removeAll { $0.id == chat.id }
+        chats = AssistantStore.ordered(chats + [chat])
+    }
+}
