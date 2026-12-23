@@ -86,7 +86,7 @@ struct PolkaActState {
 
     /// The phrases' own Undo, a step for each boundary set.
     private func stepPhrases(to state: PhraseState?) async -> Bool {
-        while phrases != state {
+        while score.selectionModel.phrases?.state != state {
             guard await score.phraseSigns.stepPhraseEdit(redo: false) else { return false }
         }
         return true
