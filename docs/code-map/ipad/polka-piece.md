@@ -63,10 +63,13 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Вернуться к курсору» (`returnToPlay`), the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
 - `PolkaPieceResume.swift`: `PolkaPieceResume`, the resume point of a visit as music-core keeps it, the one owner of
-  which point the visit keeps: `read` (`resume`), `now`, `keep` (`resume.save`, `at` the cursor); `PolkaPieceAsLeft` holds it as `point`,
+  which point the visit keeps and of when: `read` (`resume`), `now`, `follow` (from the opening on: as the sound stops, soon after the
+  place, the cursor, the speed, the hand or the repeat changed, `ResumePlace.settled`, and while the notes sound every
+  `ResumePlace.whileSounding`), `keep` (`resume.save`, `at` the cursor; one call after another, `allKept`), `leave`; `PolkaPieceAsLeft` holds it as `point`,
   and tells what to keep as the piece is left (`leaving`: nothing while it still opens).
-- `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens; the resume point and the
-  project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`), the file then told to the
+- `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens, and followed from there
+  (`leavingNow`, what is kept); kept and written as the app is no longer the active one and as the screen goes (every other change of
+  the piece is written as it is made, `PieceFileKeeper`, [platform](platform.md)), the file then told to the
   root, which has the library's card of it read again (`PolkaLibraryFacts.want`);
   `coverNotes`, as a recording of the piece opens over the notes and as they show again: the notes' sound stops,
   and `ScoreController.covered` is written, there alone.
@@ -158,7 +161,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   opens, `toggle`, `put` and `restore` (the assistant's, over `kept`), `takeOff` told «Метка снята» with «Вернуть» (`putBack`), every change one `labels.edit` that
   draws the signs again (`LabelSignsModel.show`) and tells the catalogue; `signTapped` chooses the sign's place and
   opens its menu, `menuFollows` closes it when the place changes or the pages move; `arrive(at:)`, the place of a
-  label as a new place with the repeat on, `heldWalk`, the walk while the place is its own: then the session does not
+  label as a new place with the repeat on, `heldWalk`, the walk while the place is its own: then, and on the way to it (`walking`), the session does not
   keep the resume point (`PolkaPieceLife.leavingNow`, in «Крупно» with the musician's own «Повтор», `PolkaPieceTools.ownRepeat`,
   which comes back by `takeRepeat`: the port `PolkaOwnRepeat`);
   `walkBringsBack` and `bringBackFromWalk`, the open strip's «Вернуть прежнее» during a walk, through the session's

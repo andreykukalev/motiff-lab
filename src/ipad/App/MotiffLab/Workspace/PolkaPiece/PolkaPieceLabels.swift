@@ -45,6 +45,8 @@ final class PolkaPieceLabelsModel: ObservableObject {
     weak var host: PolkaLabelsHost?
     /// Where the cursor stood before the walk came to its place, for «Вернуть прежнее» of the open strip.
     private var cursorBefore: Double?
+    /// A walk has chosen its place and waits for it (`arrive`).
+    private var arriving = false
     /// The label taken off last with «Снять метку»: the labels the piece keeps after it and kept before, for «Вернуть».
     private var taken: (state: [PlaceLabelEntry], previous: [PlaceLabelEntry])?
     private let piece: OpenPiece
@@ -200,6 +202,9 @@ final class PolkaPieceLabelsModel: ObservableObject {
         walk.flatMap { $0.holds(placeTicks) ? $0 : nil }
     }
 
+    /// A walk holds the place or is on its way to it: where the piece was left stays as it was.
+    var walking: Bool { arriving || heldWalk != nil }
+
     /// The piece opened from a label, or the walk came to another place of it: the place becomes the screen's as a new
     /// place does (the way back in its notice and, while the walk holds the place, in the open strip; the repeat on,
     /// the speed the piece's own), the notes go there and the strip opens with the walk's ways on. Changes the place,
@@ -209,7 +214,9 @@ final class PolkaPieceLabelsModel: ObservableObject {
         next = nil
         cursorBefore = player.tick
         let place = walk.place.ticks
+        arriving = true
         await score.select(place.lowerBound, place.upperBound, replaces: true)
+        arriving = false
         guard heldWalk != nil else { return }
         if !player.cycle { player.apply(.cycle) }
         await score.reveal(place.lowerBound)

@@ -46,10 +46,14 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `starter`, a piece the app carries opened with its title, composer and tag set (`project.metadata` on the open piece,
   v1.17). `StarterPieces.swift` (v1.17): `StarterPiece` and `StarterPieces`, the list the app carries
   (`src/shared/Playback/Starter/StarterLibrary.json`, Für Elise first; `others`, `details`). `ProjectFiles.swift`:
-  `ProjectFileCache`, the projects' folder, `save`, `discard` and `keep` (an open piece being deleted: no save writes
-  its file from then on, until kept), `saveNew`, `newURL(for:)` (the one naming of a new project file, by
+  `ProjectFileCache`, the projects' folder, `save` (through `PieceFileKeeper`), `saveNew`, `newURL(for:)` (the one naming of a new project file, by
   the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (`isCopy(of:bytes:)`, a piece the app carries as it gave it, v1.17; since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
-  `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `LabelFiles.swift` (2.0 PR 7, decision record 0044):
+  `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `PieceFileKeeper.swift` (2.0, build 1.25): `PieceFileKeeper`, the one writer of the open pieces' files: `keep`
+  (the screens' sessions: from here on every change of the piece goes to its file), `edited`, `save` (one write of a file
+  at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left),
+  `discard` and `takeBack` (an open piece being deleted: nothing writes its file); `PieceEdits`, which counts the changes
+  as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps).
+  `LabelFiles.swift` (2.0 PR 7, decision record 0044):
   `PlaceLabelEntry`, a label as music-core answers it; `LabelFiles.apply(_:to:open:language:write:)`, a label renamed or
   deleted in every piece file as one step (music-core's `library.labels.edit` changes them all, the files are written
   by `PieceDetailsFile.write`, and a failed write puts the written ones back; the piece on the screen takes
@@ -158,8 +162,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `RollPageContractTests`); no other file builds a roll call.
 - Every `language:` sent to music-core or the assistant is `text.language`.
 - music-core's calls run in the order `MusicCore.run` is reached: an async helper around it that would hop off the
-  caller's actor first takes `isolation: isolated (any Actor)? = #isolation` (as `PieceCore` and `ProjectFiles.save`
-  do) where its calls must keep their order with the caller's others. A work never waits for another call.
+  caller's actor first takes `isolation: isolated (any Actor)? = #isolation` (as `PieceCore`
+  does) where its calls must keep their order with the caller's others. A work never waits for another call.
+- An open piece's file has one writer, `PieceFileKeeper`; a call that changes the piece is in `PieceEdits.calls`, or
+  among the calls known not to be written after them in `tests/shared/facade-calls-contract.test.mjs`.
 
 ## The state it owns
 
