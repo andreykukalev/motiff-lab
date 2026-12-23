@@ -8,7 +8,8 @@ namespace MotiffLab.MusicCore.Assistant.Answers;
 /// </summary>
 internal static class AnswerMarkupWriter
 {
-    public static string Write(AssistantAnswer answer)
+    /// <param name="goesOn">Whether more of the answer follows, so that an opening without sources does not yet say it needs none.</param>
+    public static string Write(AssistantAnswer answer, bool goesOn = false)
     {
         if (answer.OffSubject)
         {
@@ -21,7 +22,7 @@ internal static class AnswerMarkupWriter
         {
             blocks.Add($"{{{string.Join(", ", answer.Sources.Select(Name))}}}");
         }
-        else if (answer.Parts.Count == 0)
+        else if (answer.Parts.Count == 0 && !goesOn)
         {
             blocks.Add($"{{{AnswerSources.Plain}}}");
         }
