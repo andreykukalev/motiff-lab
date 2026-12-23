@@ -3,6 +3,7 @@ using System.Text.Json;
 using MotiffLab.MusicCore.Assistant.Answers;
 using MotiffLab.MusicCore.Assistant.Conversation;
 
+using static MotiffLab.MusicCore.Tests.Assistant.Answered;
 using static MotiffLab.MusicCore.Tests.Assistant.AssistantScores;
 using static MotiffLab.MusicCore.Tests.Assistant.Contexts;
 

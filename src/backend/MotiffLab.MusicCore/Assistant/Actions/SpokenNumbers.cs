@@ -58,6 +58,6 @@ internal static partial class SpokenNumbers
         return said;
     }
 
-    [GeneratedRegex(@"[0-9]{1,4}|\p{L}+", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"[0-9]{1,4}|\p{L}+", RegexOptions.CultureInvariant, Answers.AnswerMarkup.PatternLimit)]
     private static partial Regex Token();
 }
