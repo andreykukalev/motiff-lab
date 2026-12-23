@@ -24,7 +24,7 @@ enum PolkaDeed: Equatable {
     /// Two places side by side, in the words of the plate over them.
     case besideEachOther(String)
     case labelled(String, PolkaActPlace)
-    /// A phrase's boundary at a beat; nil at the piece's end.
+    /// A phrase's boundary at a position; nil at the piece's end.
     case bounded(BarBeat?)
     case couldNot(PolkaActTrouble)
 }
@@ -154,7 +154,7 @@ struct PolkaActWords {
     /// «Граница фразы: 9.», «Граница фразы: 6.2»; at the piece's end, in words.
     private func boundary(_ at: BarBeat?) -> SaidWords {
         guard let at else { return SaidWords(shown: text["polkaPiece.assistant.done.boundary.end"], spoken: text["polkaPiece.assistant.done.boundary.end"]) }
-        let place = at.beat == 1 ? SaidWords(shown: barsSpan(at.bar, at.bar, pickupBeat: nil), spoken: barsText(at.bar, at.bar, text))
+        let place = at.beat == 1 && at.part == nil ? SaidWords(shown: barsSpan(at.bar, at.bar, pickupBeat: nil), spoken: barsText(at.bar, at.bar, text))
             : SaidWords(shown: at.text, spoken: at.words(text))
         return place.map { text.format("polkaPiece.assistant.done.boundary", $0) }
     }

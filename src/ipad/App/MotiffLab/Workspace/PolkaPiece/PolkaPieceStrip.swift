@@ -80,9 +80,8 @@ struct PolkaPieceStrip: View {
     /// cursor's; as the piece opens, the phrase stopped at («фраза 4 · 16–19 · в прошлый раз», canvas F-08).
     private func line(_ line: PolkaStripLine, _ offer: PolkaPhraseCue?) -> PolkaStripLine {
         if case .resume(let stopped)? = offer {
-            let bars = stopped.bars(in: player.barBeats)
-            return PolkaStripLine(name: stopped.hand(text), place: barsSpan(bars.lowerBound, bars.upperBound, pickupBeat: player.barBeats.pickupBeat),
-                                  cursor: text["polkaPiece.lastTime"], placeSpoken: barsText(bars.lowerBound, bars.upperBound, text))
+            let address = stopped.address(in: player.barBeats)
+            return PolkaStripLine(name: stopped.hand(text), place: address.text, cursor: text["polkaPiece.lastTime"], placeSpoken: address.words(text))
         }
         var named = line
         named.name = ownPhrases.place?.hand(text)
@@ -97,8 +96,7 @@ struct PolkaPieceStrip: View {
                     PolkaStripAction(title: text["polkaPiece.fromStart"], look: .quiet, perform: ownPhrases.fromStart)]
         case .choose(let place)?:
             let title = place.chooseTitle(text)
-            let bars = place.bars(in: player.barBeats)
-            return [PolkaStripAction(title: title, spoken: text.format("polkaPiece.choose.spoken", title, barsText(bars.lowerBound, bars.upperBound, text)),
+            return [PolkaStripAction(title: title, spoken: text.format("polkaPiece.choose.spoken", title, place.address(in: player.barBeats).words(text)),
                                      symbol: .icon(.phrase)) { ownPhrases.choose(place) }]
         case let .split(place, tick)?:
             return [PolkaStripAction(title: text["polkaPiece.splitHere"],
@@ -118,7 +116,7 @@ struct PolkaPieceStrip: View {
 
     /// A label's walk in the strip's right slot: «Вернуть прежнее» while there is a place to bring back (kit «Метки
     /// приёмов»; brief 4.11.11: the place opened by a label is a new place), then «Следующее место с меткой» with
-    /// where it is («такты 27–30», another piece's title before its bars); no next after the label's last place.
+    /// where it is («27–30», for VoiceOver «такты 27–30», another piece's title before its bars); no next after the label's last place.
     private func walkActions(_ walk: PolkaLabelWalk) -> [PolkaStripAction] {
         var actions: [PolkaStripAction] = []
         if session.labels.walkBringsBack {
@@ -126,9 +124,14 @@ struct PolkaPieceStrip: View {
                                             perform: session.labels.bringBackFromWalk))
         }
         if let links, let next = labels.next {
-            let bars = next.bars.map { barsText($0.lowerBound, $0.upperBound, text) }
-            let at = [next.otherPiece, bars].compactMap { $0 }.joined(separator: " · ")
-            actions.append(PolkaStripAction(title: text["polkaPiece.label.next"], detail: at.isEmpty ? nil : at, symbol: .icon(.mtag)) {
+            // Another piece's beats are not read here: its place goes by its bars.
+            let address = next.bars.map { next.otherPiece == nil ? player.barBeats.address(of: next.place.ticks, bars: $0) : BarSpan(bars: $0) }
+            func at(_ written: String?) -> String? {
+                let words = [next.otherPiece, written].compactMap { $0 }
+                return words.isEmpty ? nil : words.joined(separator: " · ")
+            }
+            actions.append(PolkaStripAction(title: text["polkaPiece.label.next"], detail: at(address?.text), detailSpoken: at(address?.words(text)),
+                                            symbol: .icon(.mtag)) {
                 session.labels.walkOn(open: links.open)
             })
         }
@@ -141,14 +144,11 @@ struct PolkaPieceStrip: View {
         let beats = player.barBeats
         let place = selection.selection
         let sounding = player.selection
-        func bars(_ range: Range<Double>) -> ClosedRange<Int>? {
-            beats.ends(range).map { $0.first.bar...max($0.last.bar, $0.first.bar) }
-        }
-        let leads = place.flatMap { place in sounding.flatMap { $0.lowerBound < place.onset ? bars($0) : nil } }
-        return PolkaStripWords(place: place.map { $0.firstBar...max($0.lastBar, $0.firstBar) }, sounds: leads,
+        let leads = place.flatMap { place in sounding.flatMap { $0.lowerBound < place.onset ? beats.address(of: $0) : nil } }
+        return PolkaStripWords(place: place?.address(in: beats), sounds: leads,
                                repeating: player.cycle, cursor: .of(player.tick, in: sounding),
-                               cursorAt: beats.at(player.tick), inView: session.inView.flatMap(bars),
-                               piece: session.pieceBars, pickupBeat: beats.pickupBeat, text: text)
+                               cursorAt: beats.at(player.tick), inView: session.inView.flatMap(beats.address(of:))?.bars,
+                               piece: session.pieceBars, text: text)
     }
 
     /// The pages in view (brief 4.2.6; Andrei's answer 6 of 21.12: in the open strip and in VoiceOver), in «По

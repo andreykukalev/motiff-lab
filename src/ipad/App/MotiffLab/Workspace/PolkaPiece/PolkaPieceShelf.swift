@@ -174,7 +174,7 @@ private struct PolkaPieceShelfPlace: View {
 
     var body: some View {
         let text = session.text
-        let bars = session.placeWords.spoken(chosen.firstBar, chosen.lastBar)
+        let bars = session.address(of: chosen).words(text)
         let words = session.phrases.words(of: chosen, titled: true)
         let sounding = chords.on ? text["polkaPiece.chords.chip"] : rhythm.alone ? text["polkaPiece.rhythm.alone.chip"] : nil
         let place = text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: session.player.barBeats, text) ?? bars)

@@ -19,6 +19,7 @@ const APPROVAL = 'Check approval of the protected scenarios';
 const CHANGES = 'Find what changed';
 const BASELINE = ['docs/ux-baseline.md', 'tests/ipad/Baseline/SelectionTests.swift', 'tests/contracts/page-scenarios/sel-grid.json'];
 const REPORT = 'Report the build of this commit';
+const JOBS = 'Report the jobs of this run';
 const tools = ['bash', 'jq'].every((tool) => spawnSync(tool, ['--version']).status === 0);
 const needsTools = { skip: !tools && 'needs bash and jq' };
 
@@ -166,4 +167,21 @@ test('a label run fails on a build that failed, and passes one that passed', nee
   assert.equal(report({ conclusion: 'failure', steps: steps('Test', [APPROVAL]) }).code, 1);
   assert.equal(report({ conclusion: 'cancelled', steps: steps(null) }).code, 1);
   assert.equal(report({ conclusion: 'success', steps: steps(null) }).code, 0);
+});
+
+// build-test is the required check over the jobs `build`, `core` and `pages`: every job that `changes` asked for has to
+// have passed, so a failed, cancelled or wrongly skipped one, or no answer from `changes`, fails.
+test('build-test passes only when every job the change needs passed', needsTools, () => {
+  const jobs = (CHANGES, CODE, SCAN, BUILD, CORE, PAGES) => run(JOBS, {}, { CHANGES, CODE, SCAN, BUILD, CORE, PAGES }).code;
+  assert.equal(jobs('success', 'true', 'false', 'success', 'success', 'success'), 0, 'code');
+  assert.equal(jobs('success', 'true', 'true', 'success', 'success', 'success'), 0, 'code and the scan server');
+  assert.equal(jobs('success', 'false', 'true', 'success', 'skipped', 'skipped'), 0, 'the scan server alone');
+  assert.equal(jobs('success', 'false', 'false', 'skipped', 'skipped', 'skipped'), 0, 'documents');
+  for (const bad of ['failure', 'cancelled', 'skipped', '']) {
+    assert.equal(jobs('success', 'true', 'false', bad, 'success', 'success'), 1, `build ${bad}`);
+    assert.equal(jobs('success', 'true', 'false', 'success', bad, 'success'), 1, `core ${bad}`);
+    assert.equal(jobs('success', 'true', 'false', 'success', 'success', bad), 1, `pages ${bad}`);
+    assert.equal(jobs('success', 'false', 'true', bad, 'skipped', 'skipped'), 1, `scan server ${bad}`);
+    assert.equal(jobs(bad, '', '', 'skipped', 'skipped', 'skipped'), 1, `changes ${bad}`);
+  }
 });

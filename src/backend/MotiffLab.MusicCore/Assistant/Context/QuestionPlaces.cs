@@ -32,7 +32,7 @@ public sealed record QuestionPlaces
             return None;
         }
 
-        (IReadOnlyList<(PlaceNumber Number, bool Phrase)> phrases, string rest) = NumberedPlaces.Phrases(question);
+        (IReadOnlyList<(PlaceNumber Number, bool Phrase)> phrases, string rest) = NumberedPlaces.Phrases(NumberedPlaces.WithoutBeats(question));
         List<(int From, int To)> places = [.. InPhrases(phrases, piece), .. ByName(question, piece), .. NumberedPlaces.BarsAndStretches(rest)];
         var named = new HashSet<int>();
         foreach ((int from, int to) in places)

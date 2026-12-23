@@ -51,6 +51,7 @@ internal sealed class PhrasesPart() : ContextPart("phrases", ContextLayer.Musici
 {
     protected override PartItems Of(ContextQuestion question) => PartItems.OfWork(question, question.Piece.OwnPhrases.Phrases.Select(phrase => new PlacedItem(question.Piece.BarsOf(phrase.Span), json =>
     {
+        JsonBars.WriteAddress(json, question.Piece, phrase.Span);
         json.WriteNumber("phrase", phrase.Number);
         WriteName(json, phrase.Name);
         if (phrase.Parts.Count > 0)
@@ -61,6 +62,7 @@ internal sealed class PhrasesPart() : ContextPart("phrases", ContextLayer.Musici
                 json.WriteStartObject();
                 json.WriteString("part", OwnPhrases.Letter(part.Index, question.Words.IsRussian));
                 JsonBars.Write(json, question.Piece.BarsOf(part.Span));
+                JsonBars.WriteAddress(json, question.Piece, part.Span);
                 WriteName(json, part.Name);
                 json.WriteEndObject();
             }
@@ -105,7 +107,14 @@ internal sealed class LabelsPart() : ContextPart("labels", ContextLayer.Musician
     "The musician's own words on places, such as the technique a place needs from them.")
 {
     protected override PartItems Of(ContextQuestion question) => PartItems.OfWork(question, (question.Piece.Project?.Labels ?? []).Select(label =>
-        new PlacedItem(question.Piece.BarsOf(label.Span), json => json.WriteString("text", label.Name))));
+        Placed(question.Piece, label.Span, label.Name)));
+
+    /// <summary>The musician's words on a place: its bars, its address where it starts or ends inside one, and the "text".</summary>
+    internal static PlacedItem Placed(AssistantPiece piece, TickSpan span, string text) => new(piece.BarsOf(span), json =>
+    {
+        JsonBars.WriteAddress(json, piece, span);
+        json.WriteString("text", text);
+    });
 }
 
 /// <summary>The musician's bookmarks.</summary>
@@ -115,7 +124,7 @@ internal sealed class BookmarksPart() : ContextPart("bookmarks", ContextLayer.Mu
     protected override PartItems Of(ContextQuestion question) => PartItems.OfWork(question, (question.Piece.Project?.Bookmarks ?? [])
         .Where(static bookmark => bookmark.CategoryId != BookmarkCategory.PiecesId)
         .OrderBy(static bookmark => bookmark.Span.Onset)
-        .Select(bookmark => new PlacedItem(question.Piece.BarsOf(bookmark.Span), json => json.WriteString("text", bookmark.Title))));
+        .Select(bookmark => LabelsPart.Placed(question.Piece, bookmark.Span, bookmark.Title)));
 }
 
 /// <summary>The fingers the musician wrote over the notes the question gives.</summary>

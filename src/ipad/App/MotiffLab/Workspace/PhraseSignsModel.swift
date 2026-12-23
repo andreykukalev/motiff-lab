@@ -53,7 +53,7 @@ final class PhraseSignsModel: ObservableObject {
 
     /// The signs for the page: each phrase's number, start, end and name with its label («Фраза 2, такты 5–8»), its
     /// parts with their letters and labels; `end`, where the piece ends (`PiecePhrases.pieceEnd`); with the boundary
-    /// tool on, `tool`, the bars' starts with their printed numbers (a dragged boundary's words) and a boundary's
+    /// tool on, `tool`, the bars as an address needs them (a dragged boundary's words) and a boundary's
     /// label; none on a view only shown.
     var marks: [String: Any] {
         guard let score else { return ["phrases": [[String: Any]]()] }
@@ -74,20 +74,14 @@ final class PhraseSignsModel: ObservableObject {
         var drawn: [String: Any] = ["phrases": numbers]
         if let end = phrases?.pieceEnd { drawn["end"] = end }
         guard tool else { return drawn }
-        drawn.merge(["tool": true, "bars": Self.barStarts(barBeats), "boundary": text["polkaPiece.pencil.boundary"]]) { $1 }
-        if let pickup = barBeats.pickupBeat { drawn["pickupBeat"] = pickup }
+        drawn.merge(["tool": true, "bars": Self.numberedBars(barBeats), "boundary": text["polkaPiece.pencil.boundary"]]) { $1 }
         return drawn
     }
 
-    /// Each bar's start with its printed number, in time order: the first beat the piece's beats hold of each bar.
-    nonisolated static func barStarts(_ beats: BarBeats) -> [[String: Any]] {
-        var starts: [[String: Any]] = []
-        var last: Int?
-        for mark in beats.marks where mark.place.bar != last {
-            starts.append(["at": mark.at, "bar": mark.place.bar])
-            last = mark.place.bar
-        }
-        return starts
+    /// The bars in time order as the page's `NumberedBar`: the start, the printed number, a beat's ticks and the ticks of
+    /// the full bar before a pickup starts.
+    nonisolated static func numberedBars(_ beats: BarBeats) -> [[String: Any]] {
+        beats.bars.map { ["at": $0.start, "bar": $0.number, "beat": $0.beat, "lead": $0.lead] }
     }
 
     /// The piece's beats with their bar and beat, handed in once the sound has loaded: the signs' labels and a dragged

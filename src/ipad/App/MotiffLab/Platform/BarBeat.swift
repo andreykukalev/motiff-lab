@@ -1,51 +1,24 @@
 import Foundation
 
-/// A place: the bar's printed number (0 for a pickup, as music-core numbers it) and the beat as a selection counts it,
-/// by the metre's top number (6/8: 1 to 6; a pickup's beats as in its full bar). This file is the one way the app writes
-/// a bar address of its own (kit «Полка», «Такты числами», Andrei 22.12): on the screen numerals alone, the same in every language
-/// (`text`, `barsSpan`, `barsList`); for VoiceOver words (`words`, `barsText`), since a synthesiser reads «6.2» as a
-/// fraction. What a text says around the address is the screen's own.
-/// music-core's sentences come with their bars written (its `BarText`); tests/contracts/bar-text.json holds both to the same.
+/// A position: the bar's printed number (0 for a pickup, as music-core numbers it) and the beat as a selection counts it,
+/// by the metre's top number (6/8: 1 to 6; a pickup's beats as in its full bar), with the part of the beat before it where
+/// an edge of a place lies between two beats. On the screen numerals alone (`text`), for VoiceOver words (`words`), since a
+/// synthesiser reads «6.2» as a fraction (kit «Полка», «Такты числами», Andrei 22.12). A stretch's address: `BarSpan`.
 struct BarBeat: Equatable, Sendable {
     var bar: Int
     var beat: Int
+    var part: BeatPart?
 
-    /// bar.beat, «6.2», a pickup's «0.3»: a position on the screen (the cursor: «курсор 12.1 из 106»).
-    var text: String { "\(bar).\(beat)" }
+    /// bar.beat, «6.2», a pickup's «0.3», between two beats «4.2½»: the cursor's «курсор 12.1 из 106», a place's edge.
+    var text: String { "\(bar).\(beat)\(part?.sign ?? "")" }
 
     /// The position for VoiceOver: «такт 7, доля 2», in a pickup «затакт, доля 2».
     func words(_ text: UIText) -> String {
-        bar == 0 ? text.format("bars.pickupBeat", String(beat)) : text.format("notes.at", String(bar), String(beat))
+        bar == 0 ? text.format("bars.pickupBeat", counted(text)) : text.format("notes.at", String(bar), counted(text))
     }
-}
 
-/// A stretch of bars on the screen: «5–8», one bar «8.», from a pickup «0.3–4» with the beat the pickup starts in
-/// (`BarBeats.pickupBeat`), the pickup alone «0.». Where that beat is not known (the library's card, a piece whose
-/// beats are not read yet) the pickup is its bar alone, «0–4» (E-captions-1).
-func barsSpan(_ first: Int, _ last: Int, pickupBeat: Int?) -> String {
-    guard first != last else { return "\(first)." }
-    let start = first == 0 ? pickupBeat.map { BarBeat(bar: first, beat: $0).text } : nil
-    return "\(start ?? String(first))–\(last)"
-}
-
-/// Several bars on the screen, neighbours as one stretch: «1., 3., 5–8».
-func barsList(_ bars: [Int], pickupBeat: Int?) -> String {
-    var stretches: [ClosedRange<Int>] = []
-    for bar in bars.sorted() {
-        if let last = stretches.last, bar <= last.upperBound + 1 {
-            stretches[stretches.count - 1] = last.lowerBound...max(last.upperBound, bar)
-        } else {
-            stretches.append(bar...bar)
-        }
+    /// «2», «2 с половиной»: the beat's number as VoiceOver says it.
+    func counted(_ text: UIText) -> String {
+        [String(beat), part?.words(text)].compactMap { $0 }.joined(separator: " ")
     }
-    return stretches.map { barsSpan($0.lowerBound, $0.upperBound, pickupBeat: pickupBeat) }.joined(separator: ", ")
-}
-
-/// A stretch of bars for VoiceOver: «такты 9–12», «такт 9»; a pickup, bar 0, is «затакт», and bars from it «с затакта
-/// по такт 3». Never on the screen (`barsSpan`).
-func barsText(_ first: Int, _ last: Int, _ text: UIText) -> String {
-    if first == 0 {
-        return last == 0 ? text["bars.pickup"] : text.format("bars.fromPickup", String(last))
-    }
-    return first == last ? text.format("bars.one", String(first)) : text.format("bars.range", String(first), String(last))
 }

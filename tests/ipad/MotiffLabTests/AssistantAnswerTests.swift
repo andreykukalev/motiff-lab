@@ -60,7 +60,7 @@ final class AssistantAnswerTests: XCTestCase {
         XCTAssertEqual(what.link(of: fact)?.title, fact.text)
         let place = try XCTUnwrap(words.first { $0.bars?.beats != nil })
         XCTAssertNil(what.link(of: place), "a place opens no card: its bars are in the words")
-        XCTAssertEqual(place.bars?.range, 0...1)
+        XCTAssertEqual(place.bars?.address, BarSpan(0, 1, pickup: BarBeat(bar: 0, beat: 3)))
 
         let two = try answer("twoSources")
         let term = try XCTUnwrap(two.lead.first { $0.term != nil })

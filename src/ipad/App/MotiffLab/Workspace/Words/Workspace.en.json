@@ -1174,7 +1174,6 @@
   "polkaPiece.assistant.offSubject": "I'm here only for music and this piece.",
   "polkaPiece.assistant.link.show": "Show in the notes: {0}",
   "polkaPiece.assistant.link.line": "What it is: {0}",
-  "polkaPiece.assistant.place.spoken": "{0}, to {1}",
   "polkaPiece.assistant.play.spoken": "Play {0}",
   "polkaPiece.assistant.sounds": "Playing",
   "polkaPiece.assistant.done.sounds.named": "{0}, is playing",

@@ -93,8 +93,8 @@ struct PolkaAssistantAnswer: View {
         }
     }
 
-    private func show(_ bars: ClosedRange<Int>) {
-        PolkaPieceAssistant(session).show(bars)
+    private func show(_ place: BarSpan) {
+        PolkaPieceAssistant(session).show(place)
     }
 }
 
@@ -126,7 +126,7 @@ private struct PolkaAnswerActionRow: View {
                 PolkaPieceAssistant(session).hear(id, bars, against: draft)
             }
             .polkaUnavailable(session.soundWaits)
-            .accessibilityLabel(draft == nil ? text.format("polkaPiece.assistant.play.spoken", PolkaAnswerWords.spoken(bars, text)) : label)
+            .accessibilityLabel(draft == nil ? text.format("polkaPiece.assistant.play.spoken", bars.address?.words(text) ?? "") : label)
             .accessibilityValue(sounding ? text["polkaPiece.assistant.sounds"] : "")
         }
     }

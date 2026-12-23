@@ -132,7 +132,7 @@ struct PolkaSignsPanel: View {
 
     var body: some View {
         let place = selection.selection
-        let title = PolkaSignWords.title(place.map { ($0.firstBar, $0.lastBar) }, words: session.placeWords)
+        let title = PolkaSignWords.title(place.map { session.address(of: $0) }, text)
         PolkaPiecePanelHost(layout: layout, title: title.shown, titleSpoken: title.spoken, icon: .read,
                             place: place.map { session.panelPlace($0) }, text: text, close: close, resize: resize) {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
@@ -177,10 +177,9 @@ struct PolkaSignsPanel: View {
 /// VoiceOver.
 enum PolkaSignWords {
     /// The panel's title: «Знаки в 1–8», said «Знаки, такты 1–8»; with no place chosen, «Знаки».
-    static func title(_ bars: (first: Int, last: Int)?, words: PolkaPlaceWords) -> (shown: String, spoken: String) {
-        guard let bars else { return (words.text["polkaPiece.signs"], words.text["polkaPiece.signs"]) }
-        return (words.text.format("polkaPiece.signs.in", words.bars(bars.first, bars.last)),
-                words.text.format("polkaPiece.signs.in.spoken", words.spoken(bars.first, bars.last)))
+    static func title(_ place: BarSpan?, _ text: UIText) -> (shown: String, spoken: String) {
+        guard let place else { return (text["polkaPiece.signs"], text["polkaPiece.signs"]) }
+        return (text.format("polkaPiece.signs.in", place.text), text.format("polkaPiece.signs.in.spoken", place.words(text)))
     }
 
     /// Where a sign stands: the bar it is first drawn in, «9.»; music-core's own words for a sign every line starts

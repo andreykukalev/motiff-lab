@@ -38,7 +38,7 @@ internal sealed partial record NamedNumbers(IReadOnlySet<int> Bars, IReadOnlySet
     }
 
     /// <summary>The words with numbers in digits and without what is quoted: a label's own words name no place.</summary>
-    private static string Said(string text) => SpokenNumbers.InDigits(Quoted().Replace(text, " | "));
+    private static string Said(string text) => SpokenNumbers.InDigits(NumberedPlaces.WithoutBeats(Quoted().Replace(text, " | ")));
 
     private static IEnumerable<int> Ends(string list) => NumberedPlaces.Numbers(list).SelectMany(static place => new[] { place.From, place.To });
 

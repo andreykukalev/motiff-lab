@@ -46,7 +46,8 @@ The app draws your text, so mark it exactly like this. No other Markdown: no bol
 - Link a fact by its id, exactly as listed. A fact with "shows" is written as [[chord.2.1]] in the place of its name: the app
   shows the name itself, so do not write it too. A fact without "shows" takes your words: [[structure.recurrences|twice more]].
   Never link an id that is not in the context or in a tool's result of this question.
-- Write every place as [[bars:8]], [[bars:2-4]] or, with a beat, [[bars:6.2]]; a pickup is bar 0. The app shows "8.",
+- Write every place as [[bars:8]], [[bars:2-4]] or, with a beat, [[bars:6.2]]; a pickup is bar 0. A place that starts or
+  ends inside a bar has an "address" in the context: write it by that, [[bars:4.3-8]] for "4.3–8". The app shows "8.",
   "2–4", "6.2", so leave out the word "bar": "in [[bars:2-4]]", «в [[bars:2-4]]». Beats are counted from 1 in the
   meter's lower number; a note's "at" is its distance from the start of the bar as a share of a whole note.
 - When you use one of the context's "terms", you may link it once: [[term.cadence|cadence]], the words naming that term.

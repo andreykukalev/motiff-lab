@@ -50,7 +50,7 @@ the player uses, without ever judging how well the player did.
    player worked, never in concert mode; a dot means «вы здесь работали», never «выучено». With no selection the door
    «С фразы N» becomes «Продолжить · {place}», which selects the place passed last, its next door emphasised as advice:
    every door stays open. A lit door pressed again only closes its panel (E-doors-2) and keeps no step. The library's
-   «Продолжить» card says «{place}: {what was done last}. Дальше — {next door}» («Середина раздела A: сделали своё.
+   «Продолжить» card says «{place}: {what was done last}. Дальше — {next door}» («Такты 9–12: сделали своё.
    Дальше — следующие такты») in a line kept on the device when the piece closes, as 1.15's map line is
    (`PieceMemoLines`).
 10. **Amendment (1.18): the door «Сам».** «Сам» (`tryFirst`) is the path's first door after «Послушать» (`listen`,
