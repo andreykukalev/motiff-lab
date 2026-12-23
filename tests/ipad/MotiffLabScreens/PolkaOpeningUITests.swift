@@ -26,7 +26,7 @@ final class PolkaOpeningUITests: XCTestCase {
             try walk.press(hand, "the hand")
             try walk.see("the left hand") { hand.label == "Руки: Левая. Сменить" }
             try walk.press(walk.tempo(), "the tempo's «Скорость»")
-            try walk.press(walk.button("50 %"), "the preset «50 %»")
+            try walk.press(walk.button("70 %"), "the preset «70 %»")
             walk.outside()
 
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
@@ -36,7 +36,7 @@ final class PolkaOpeningUITests: XCTestCase {
                 $0.ready && $0.span("sel") == WorkedPiece.second && !$0.on("playing")
             }
             try walk.see("the left hand and the speed back", timeout: 30) {
-                hand.label == "Руки: Левая. Сменить" && walk.tempo().value as? String == "50 %"
+                hand.label == "Руки: Левая. Сменить" && walk.tempo().value as? String == "70 %"
             }
             walk.shot("opening-1-as-left")
 
