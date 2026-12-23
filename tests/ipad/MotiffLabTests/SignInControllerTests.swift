@@ -186,7 +186,7 @@ final class SignInControllerTests: XCTestCase {
 
     /// The tenant's setting not made, MSAL not set up: a refusal that blames nothing typed, never a crash.
     func testABuildWithoutSignInAnswersUnavailable() async {
-        let answer = await Account(options: nil).signInService().signIn("anna@example.com")
+        let answer = await NativeSignIn(account: Account(options: nil)).signIn("anna@example.com")
         XCTAssertEqual(answer, .refused(.unavailable))
     }
 

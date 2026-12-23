@@ -68,7 +68,7 @@ struct PolkaSettings: View {
 
     /// «Войти», with the email of a sign-in that expired.
     private func signIn() {
-        let forms = SignInController(service: account.signInService())
+        let forms = SignInController(service: NativeSignIn(account: account))
         forms.mail = account.email ?? ""
         forms.open(.signIn)
         self.forms = forms

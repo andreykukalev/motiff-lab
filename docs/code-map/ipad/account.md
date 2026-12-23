@@ -17,7 +17,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 - `SignInService.swift` (2.0): the sign-in service as the app's own forms ask it (`SignInService`: start signing in, a new
   account or a new password, then the code and the password), `SignInAnswer`, `SignInProblem`. `NativeSignIn.swift`: the
   service on MSAL's native authentication, server-driven (V2): `SignInListener` makes MSAL's callbacks one value, `Account.adopt`
-  gets the account; also `Account.signInService()`. It needs the tenant's setting that
+  gets the account; made for the account by `NativeSignIn(account:)`. It needs the tenant's setting that
   `infra/azure/ipad.ps1` turns on. `SignInController.swift`: the forms' state (which one, what is typed, the step under way, the
   problem), no MSAL, tested by `SignInControllerTests`. No password is kept, logged or put in an answer.
 - `Account.swift`: MSAL sign-in (`signIn`, only for `Recognition.signInAgainThenResume`: the tenant's hosted page: email and password since v1.8 с-5, set in the tenant by

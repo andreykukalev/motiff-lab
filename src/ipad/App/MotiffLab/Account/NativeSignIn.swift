@@ -28,6 +28,17 @@ final class NativeSignIn: SignInService {
         self.adopt = adopt
     }
 
+    /// Signs in `account`. Its plan and profile are asked for beside the answer, as the API may take half a minute to wake.
+    convenience init(account: Account) {
+        self.init(options: account.options) { [weak account] signedIn, idToken in
+            account?.adopt(signedIn, idToken: idToken)
+            Task {
+                await account?.refreshPlan()
+                await account?.refreshProfile()
+            }
+        }
+    }
+
     private var scopes: [String]? { options.map { [$0.apiScope] } }
 
     func signIn(_ mail: String) async -> SignInAnswer {
@@ -201,19 +212,5 @@ extension SignInListener: MSALNativeAuthAuthMethodSelectionRequiredDelegate, MSA
     }
     func onSignInAfterResetPasswordRequired(state: MSALNativeAuthSignInAfterResetPasswordState, scenario: MSALNativeAuthFlowScenario) {
         heard(.passwordChanged(state))
-    }
-}
-
-extension Account {
-    /// The service behind the app's own sign-in forms. The plan and the profile are asked for beside its answer, as the API
-    /// may take half a minute to wake.
-    func signInService() -> SignInService {
-        NativeSignIn(options: options) { [weak self] signedIn, idToken in
-            self?.adopt(signedIn, idToken: idToken)
-            Task {
-                await self?.refreshPlan()
-                await self?.refreshProfile()
-            }
-        }
     }
 }
