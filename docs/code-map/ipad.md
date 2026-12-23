@@ -73,7 +73,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   `PolkaSettingsUITests.swift` the account and «ИИ», over the
   pretended API. Light in landscape also asserts in the nightly walk; dark and portrait only for the pictures.
 - `ScreensUITests.swift`: the journeys through stage 1's screens, each a `Journey(name:protects:…run:)` naming the UX
-  baseline ids it protects (`resume`, `turn`, `half-page`, `library-sections`), asserting by accessibility ids
+  baseline ids it protects (`return`, `turn`, `half-page`, `library-sections`), asserting by accessibility ids
   (`ml-notes`, `ml-shelf`, `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`, `ml-library-list`) and the probe,
   each run once light and, for the pictures, dark.
 - `PolkaGalleryUITests.swift` pictures the kit's gallery (`-ml-polka-gallery`), `PolkaPieceUITests.swift` the piece
