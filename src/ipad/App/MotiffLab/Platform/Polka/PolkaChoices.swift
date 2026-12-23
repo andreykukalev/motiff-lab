@@ -65,6 +65,13 @@ struct PolkaSwitch: UIViewRepresentable {
         view.accessibilityHint = hint
     }
 
+    /// The switch's whole size as it draws itself, which it keeps whatever it is given: its intrinsic size alone leaves
+    /// out its alignment insets, a strip at its end that the frame round it (`polkaSwitchFrame`) then left outside.
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISwitch, context: Context) -> CGSize? {
+        let whole = uiView.frame(forAlignmentRect: CGRect(origin: .zero, size: uiView.intrinsicContentSize)).size
+        return CGSize(width: max(whole.width, uiView.bounds.width), height: max(whole.height, uiView.bounds.height))
+    }
+
     /// The thumb takes the kit's colour while the switch is on, the system's while it is off.
     static func paintThumb(_ view: UISwitch) {
         view.thumbTintColor = view.isOn ? thumb : nil

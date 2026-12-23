@@ -9,23 +9,8 @@ import XCTest
 final class PolkaTempoTests: XCTestCase {
     private let sizes: [DynamicTypeSize] = [.large, .xxxLarge, .accessibility1, .accessibility5]
 
-    /// As wide as its one view is when it is offered `offered`, as a stack beside it would be told.
-    private struct Offer: Layout {
-        let offered: CGFloat?
-
-        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-            subviews[0].sizeThatFits(ProposedViewSize(width: offered, height: nil))
-        }
-
-        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-            subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
-        }
-    }
-
     private func width(of view: some View, offered: CGFloat?, at size: DynamicTypeSize) -> CGFloat {
-        let offer = Offer(offered: offered)
-        return UIHostingController(rootView: offer { view }.environment(\.dynamicTypeSize, size))
-            .sizeThatFits(in: CGSize(width: 2_000, height: 2_000)).width
+        OfferedSize.of(view, width: offered, at: size).width
     }
 
     private func tempo(_ value: String, caption: String? = nil, wide: Bool) -> PolkaTempo {
