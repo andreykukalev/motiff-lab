@@ -33,7 +33,7 @@ final class AssistantConversationsTests: XCTestCase {
         begun("First?", in: fixture.conversations)
         begun("Second?", in: fixture.conversations)
         XCTAssertEqual(fixture.conversations.chats.map(\.title), ["Second?", "First?"], "the newest first")
-        let kept = await fixture.store.read("p1")
+        let kept = await fixture.store.read("p1").list
         XCTAssertEqual(kept.map(\.title), ["Second?", "First?"])
         let again = AssistantConversations(store: fixture.store)
         await again.load(piece: "p1")
@@ -74,7 +74,7 @@ final class AssistantConversationsTests: XCTestCase {
         let id = begun("Why?", in: fixture.conversations)
         fixture.conversations.rename(id, "  The opening ")
         XCTAssertEqual(fixture.conversations.current?.title, "The opening")
-        let kept = await fixture.store.read("p1")
+        let kept = await fixture.store.read("p1").list
         XCTAssertEqual(kept.first?.title, "The opening")
         fixture.conversations.rename(id, " ")
         XCTAssertEqual(fixture.conversations.current?.title, "Why?")
@@ -88,12 +88,12 @@ final class AssistantConversationsTests: XCTestCase {
         let before = conversations.chats
         conversations.delete(second)
         XCTAssertNil(conversations.currentId, "the one open was deleted: a new one stands there")
-        let left = await fixture.store.read("p1")
+        let left = await fixture.store.read("p1").list
         XCTAssertEqual(left.map(\.id), [first])
         conversations.putBack()
         XCTAssertEqual(conversations.chats, before)
         XCTAssertEqual(conversations.currentId, second)
-        let kept = await fixture.store.read("p1")
+        let kept = await fixture.store.read("p1").list
         XCTAssertEqual(kept.map(\.id), [second, first])
 
         conversations.delete(second)
@@ -104,6 +104,23 @@ final class AssistantConversationsTests: XCTestCase {
         conversations.putBack()
         conversations.putBack()
         XCTAssertEqual(conversations.chats.count, 2, "put back once")
+    }
+
+    /// E-assistant-7: a damaged file is said, and a new conversation is kept beside it.
+    func testADamagedFileIsSaidAndANewConversationIsKept() async throws {
+        let fixture = AssistantFixture()
+        made.append(fixture)
+        try FileManager.default.createDirectory(at: fixture.folder, withIntermediateDirectories: true)
+        try Data("[{".utf8).write(to: fixture.store.files.file(of: "p1"))
+        await fixture.conversations.load(piece: "p1")
+        XCTAssertEqual(fixture.conversations.unread, "padAssistant.chats.damaged")
+        for language in ["en", "ru"] {
+            for key in ["padAssistant.chats.damaged", "padAssistant.chats.unreadable"] { XCTAssertNotEqual(UIText.of(language)[key], key) }
+        }
+        begun("Why?", in: fixture.conversations)
+        await fixture.conversations.load(piece: "p1")
+        XCTAssertNil(fixture.conversations.unread, "the new one is read")
+        XCTAssertEqual(fixture.conversations.current?.title, "Why?")
     }
 
     /// An answer that comes after its conversation was deleted, or its question taken back, brings neither back.
@@ -117,7 +134,7 @@ final class AssistantConversationsTests: XCTestCase {
         conversations.delete(chat.id)
         conversations.arrived(AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3"), in: chat, answer: "Because")
         XCTAssertEqual(conversations.chats, [])
-        let kept = await fixture.store.read("p1")
+        let kept = await fixture.store.read("p1").list
         XCTAssertEqual(kept, [])
     }
 
@@ -157,7 +174,7 @@ final class AssistantConversationsTests: XCTestCase {
         await drafts.undo(offer("a"))
         XCTAssertEqual(states(), [.proposed, .cancelled])
         drafts.cancel(offer("a"))
-        let kept = await fixture.store.read("p1")
+        let kept = await fixture.store.read("p1").list
         XCTAssertEqual(kept.first?.exchanges.first?.drafts?.first?.state, .cancelled)
     }
 }

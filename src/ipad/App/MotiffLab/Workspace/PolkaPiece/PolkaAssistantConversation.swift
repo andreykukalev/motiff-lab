@@ -39,6 +39,7 @@ struct PolkaAssistantConversation: View {
                     .id(Self.obstacle)
             } else if exchanges.isEmpty, desk.askedHere == nil {
                 PolkaAssistantEmpty(pro: desk.hasPro == true, text: text) { account(false) }
+                if let unread = conversations.unread { PolkaMissingLine(words: text[unread]) }
             }
         }
         .onAppear {

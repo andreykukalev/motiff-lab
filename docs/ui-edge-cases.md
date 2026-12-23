@@ -1441,7 +1441,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   that file, and the warning does not name them; a line with zero is not shown. v2.0 A2 (`PolkaLibraryDeletionTests`).
 - **E-assistant-7** · A piece's file of conversations that cannot be decoded (damaged, a later build's) · set aside beside it
   before the next conversation is kept, and goes only with the piece; a file that cannot be read now (the iPad is locked)
-  is not written over, and the conversation stays in memory until its next answer. v2.0 A2 (`AssistantTests`).
+  is not written over, and the conversation stays in memory until its next answer or until the panel opens again. The
+  panel says that the earlier ones are not read. v2.0 A2, A4 (`AssistantTests`, `AssistantConversationsTests`).
 - **E-assistant-8** · The model marks its answer badly (no source, a source nobody knows, a broken table or link) · the
   text stays whole and only the mark goes: a part without a source is «Прочтение», a broken link its words. v2.0 A3
   (`AnswerCheckTests`).

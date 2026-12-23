@@ -63,5 +63,7 @@
   "mentor.outdated": "The assistant's consent has changed, and this app does not know it. Update Motiff Lab.",
   "mentor.closed": "The piece was closed before the answer came.",
   "padAssistant.offline.line": "You can ask the assistant your own question once it is back. Nothing was sent.",
+  "padAssistant.chats.unreadable": "Earlier conversations not read yet",
+  "padAssistant.chats.damaged": "The earlier conversations' file is damaged",
   "padAssistant.kept": "The question is still here."
 }

@@ -26,7 +26,8 @@ stands in the way, the conversations, the consent and its card. The panel that d
   `takeBack`, `leave` (the piece closes, E-assistant-13). `AssistantQuestion`: the field's words, up to 1000, which leave
   it only when they are answered.
 - `AssistantConversations.swift`: the piece's conversations and the one open: `load`, `startNew`, `open`, `join`,
-  `arrived` (an answer after its piece closed), `rename`, `delete` and `putBack`, `decide` on a draft. Each change is made
+  `arrived` (an answer after its piece closed), `rename`, `delete` and `putBack`, `decide` on a draft, `unread` (the file
+  is there and not read). Each change is made
   to the list and to the file alike.
 - `AssistantAsker.swift`: `AssistantAsker`, one question taken to its answer in the order of brief 4.14.6 (status, consent,
   `assistant.context`, turns), for the desk and a draft's place alike; `AssistantAsk`, what a question is asked about, said

@@ -57,6 +57,7 @@ struct PolkaAssistantPanel: View {
         }
         .task { await desk.opened(player.assistant) }
         .task { await parts.consent.refresh() }
+        .task { await parts.conversations.load(piece: session.piece.own?.id) }
         .onChange(of: player.player) { _, _ in check() }
         .onChange(of: selection.selection) { _, _ in desk.placeChanged() }
         .onDisappear(perform: assistant.clearShown)

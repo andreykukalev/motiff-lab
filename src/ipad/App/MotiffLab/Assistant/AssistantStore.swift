@@ -15,6 +15,11 @@ struct AssistantStore: Sendable {
         case chats([AssistantChat])
         case unreadable
         case damaged
+
+        /// The conversations read; none when there is no file or it is not read.
+        var list: [AssistantChat] {
+            if case .chats(let chats) = self { chats } else { [] }
+        }
     }
 
     /// What is kept of the piece, after every write asked for before.
@@ -27,10 +32,10 @@ struct AssistantStore: Sendable {
         here(of: piece).list
     }
 
-    /// The same, off the main thread.
-    func read(_ piece: String) async -> [AssistantChat] {
+    /// `here`, off the main thread.
+    func read(_ piece: String) async -> Here {
         await withCheckedContinuation { answer in
-            ConversationFiles.queue.async { answer.resume(returning: kept(of: piece).list) }
+            ConversationFiles.queue.async { answer.resume(returning: kept(of: piece)) }
         }
     }
 
@@ -62,11 +67,5 @@ struct AssistantStore: Sendable {
         guard let data = try? JSONEncoder().encode(Self.ordered(chats.filter { !$0.exchanges.isEmpty })) else { return }
         try? FileManager.default.createDirectory(at: files.folder, withIntermediateDirectories: true)
         try? data.write(to: file, options: [.atomic, .completeFileProtection])
-    }
-}
-
-private extension AssistantStore.Here {
-    var list: [AssistantChat] {
-        if case .chats(let chats) = self { chats } else { [] }
     }
 }

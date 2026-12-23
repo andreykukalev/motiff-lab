@@ -222,11 +222,11 @@ final class AssistantDeskTests: XCTestCase {
         let desk = fixture.desk
         let sending = try await held("Why?", desk, try await aboutThePiece())
         desk.leave()
-        let kept = await fixture.store.read("p1")
+        let kept = await fixture.store.read("p1").list
         XCTAssertEqual(kept.first?.exchanges.map(\.note), ["mentor.closed"], "kept at once, whatever becomes of the app")
         letGo()
         await sending.value
-        let answered = await fixture.store.read("p1")
+        let answered = await fixture.store.read("p1").list
         XCTAssertEqual(answered.first?.exchanges.map(\.question), ["Why?"], "once")
         XCTAssertNotNil(answered.first?.exchanges.first?.reply)
         XCTAssertNil(answered.first?.exchanges.first?.note)

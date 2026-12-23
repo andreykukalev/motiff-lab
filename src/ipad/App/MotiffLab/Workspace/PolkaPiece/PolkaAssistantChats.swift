@@ -25,6 +25,7 @@ struct PolkaAssistantChats: View {
             }
             .buttonStyle(.polka(.main, place: .panel))
             .accessibilityIdentifier("ml-assistant-new")
+            if let unread = conversations.unread { PolkaMissingLine(words: text[unread]) }
             if !conversations.chats.isEmpty {
                 PolkaPanelHeading(title: text.format("polkaPiece.assistant.chats.all", String(conversations.chats.count)))
                 list

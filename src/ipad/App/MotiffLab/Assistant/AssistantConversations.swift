@@ -10,6 +10,9 @@ final class AssistantConversations: ObservableObject {
     /// The one open in the panel; nil for a new one with no question yet. A new one has its id from its first question
     /// on, before it is among `chats`.
     @Published private(set) var currentId: String?
+    /// The conversations before are there and are not shown: their file cannot be read now, or is damaged
+    /// (E-assistant-7); as a UI text key.
+    @Published private(set) var unread: String?
 
     private let store: AssistantStore
     private var piece: String?
@@ -30,13 +33,19 @@ final class AssistantConversations: ObservableObject {
         let first = piece != key
         piece = key
         guard let key else { return }
-        var kept: [AssistantChat]
+        var here: AssistantStore.Here
         var before: Int
         repeat {
             before = edits
-            kept = await store.read(key)
+            here = await store.read(key)
         } while edits != before
         guard piece == key else { return }
+        unread = switch here {
+        case .absent, .chats: nil
+        case .unreadable: "padAssistant.chats.unreadable"
+        case .damaged: "padAssistant.chats.damaged"
+        }
+        let kept = here.list
         let missing = first ? [] : chats.filter { mine in !kept.contains { $0.id == mine.id && $0.updated >= mine.updated } }
         chats = kept
         if !missing.isEmpty { change { chats in for chat in missing { Self.put(chat, in: &chats) } } }
