@@ -680,6 +680,8 @@
   "polkaLibrary.delete.titleSeveral": "Delete {0}?",
   "polkaLibrary.delete.line": "“{0}” leaves this iPad with its marks, drafts and saved changes. Its copy online, if there is one, is deleted too unless it was changed on another device. The piece cannot be brought back.",
   "polkaLibrary.delete.lineSeveral": "The pieces leave this iPad with their marks, drafts and saved changes. Their copies online, if there are any, are deleted too unless they were changed on another device. They cannot be brought back.",
+  "polkaLibrary.delete.conversations": "With the piece go the conversations with the assistant: {0}.",
+  "polkaLibrary.delete.conversationsSeveral": "With the pieces go the conversations with the assistant: {0}.",
   "polkaLibrary.delete.one": "Delete the piece",
   "polkaLibrary.delete.several": "Delete the pieces",
   "polkaLibrary.delete.failed": "“{0}” is still in the library. Try again.",

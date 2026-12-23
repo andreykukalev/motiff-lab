@@ -4,7 +4,7 @@ import Foundation
 /// «Порядок работы» step 8): the draft and the place as music-core names them, and the place's label («① Ноты 1–4»). A
 /// turn about it sends music-core's `drafts.context` (the notes of the place's base and of the variant it is built from, at
 /// most 32 bars each, its meter and key, its приёмы and seams) and runs the model's tools by `drafts.call`, in the role the
-/// conversation there takes (`roles`), only after the draft's own consent (`AssistantController.draftConsentGiven`).
+/// conversation there takes (`roles`), after the assistant's one consent (`AssistantConsent`).
 struct AssistantDraftPlace: Equatable, Sendable {
     /// The place assembler's role, the one a place opens in: it reads the comparison and proposes the player's own takes.
     static let role = "placeAssembler"
@@ -96,7 +96,7 @@ struct AssistantPlaceProposal: Codable, Equatable, Sendable, Identifiable {
     /// taken, the variants aligned anew, another base), so «Принять» never keeps a step the card does not describe.
     func proposedAgain(on piece: Int32) async -> Bool {
         let call = AssistantToolCall(id: id, name: tool, arguments: parameters)
-        let answer = await AssistantController.run(call, role: role, place: AssistantDraftPlace(draft: draft, place: place, label: ""), piece: piece)
+        let answer = await AssistantController.run(call, role: role, asked: [:], place: AssistantDraftPlace(draft: draft, place: place, label: ""), piece: piece)
         guard let now = answer["drafts"]?.items.first else { return false }
         return now["title"]?.string == title && (now["explanation"]?.string ?? "") == explanation
     }

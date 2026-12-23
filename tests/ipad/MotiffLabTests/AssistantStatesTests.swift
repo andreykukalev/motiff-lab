@@ -10,12 +10,13 @@ final class AssistantStatesTests: XCTestCase {
     private let bar3 = ScoreSelection(onset: 3840, end: 5760, firstBar: 3, lastBar: 3)
     private let bar4 = ScoreSelection(onset: 5760, end: 7680, firstBar: 4, lastBar: 4)
 
-    private func controller(consent: Bool = true) -> (AssistantController, URL) {
+    private func controller(consent: Bool = true) async -> (AssistantController, URL) {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
         let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
-        let assistant = AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
+        let assistant = AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
         assistant.load(piece: "p1")
-        assistant.consent(consent)
+        await assistant.consent.refresh()
+        if consent { await assistant.consent.agree() }
         return (assistant, folder)
     }
 
@@ -38,7 +39,7 @@ final class AssistantStatesTests: XCTestCase {
     /// Andrei, 2026-11-18: picking the selected bars in the panel scrolls the score to them (the page's `reveal`, the one
     /// way the app brings a passage into view); the whole piece moves nothing, and nor does the panel opening on them.
     func testPickingTheSelectedBarsBringsThemIntoView() async {
-        let (assistant, folder) = controller()
+        let (assistant, folder) = await controller()
         defer { try? FileManager.default.removeItem(at: folder) }
         let score = ScoreController()
         let page = RecordingScorePage()
@@ -79,8 +80,8 @@ final class AssistantStatesTests: XCTestCase {
     }
 
     func testEveryStateAndProblemIsSaidInBothLanguages() {
-        let problems: [RelayProblem] = [.notSignedIn, .unreachable, .notAllowed, .pro, .tooLarge, .dailyCap, .refused, .server]
-        let notes = problems.map(\.note) + ["mentor.noConsent", "mentor.notConfigured", "mentor.tooManyBars"]
+        let problems: [RelayProblem] = [.notSignedIn, .unreachable, .notAllowed, .pro, .consent, .tooLarge, .dailyCap, .refused, .server]
+        let notes = problems.map(\.note) + ["mentor.notConfigured", "mentor.tooManyBars", "mentor.noNotes"]
         let keys = notes.map(AssistantRecovery.shown) + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key)
         XCTAssertNil(AssistantPhase.idle.key)
         for language in ["en", "ru"] {
@@ -94,7 +95,7 @@ final class AssistantStatesTests: XCTestCase {
 
     func testSignedOutTheAssistantSaysSignInAndSendsNothing() async {
         AssistantStub.answers = [:]
-        let (assistant, folder) = controller()
+        let (assistant, folder) = await controller()
         defer { try? FileManager.default.removeItem(at: folder) }
         await assistant.check(signedOut)
         XCTAssertEqual(assistant.standing, "mentor.signIn")
@@ -111,7 +112,7 @@ final class AssistantStatesTests: XCTestCase {
     /// and its answer, which joins the conversation it was asked in, does not pull the panel back there.
     func testAQuestionOnItsWayStaysWithItsConversation() async throws {
         AssistantStub.answers = [:]
-        let (assistant, folder) = controller()
+        let (assistant, folder) = await controller()
         defer { try? FileManager.default.removeItem(at: folder) }
 
         let asking = Task { await assistant.ask("Why?", about: ask(stubbed())) }
@@ -127,29 +128,8 @@ final class AssistantStatesTests: XCTestCase {
         XCTAssertNil(assistant.pendingShown)
     }
 
-    /// v1.2, answer 6 of its plan: the consent lists the piece's counted facts, so a player who agreed to the list before is
-    /// asked again, once; their new answer is kept, and «Не сейчас» asks next time as for a first question.
-    func testAConsentToTheEarlierListIsAskedAgainOnce() {
-        let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
-        defaults.set("yes", forKey: AssistantController.consentKey)
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
-        let before = AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
-        XCTAssertFalse(before.consentGiven, "the earlier list's consent does not cover the new one")
-        XCTAssertTrue(before.consentAskedAgain)
-        before.consent(true)
-        XCTAssertTrue(before.consentGiven)
-        XCTAssertFalse(before.consentAskedAgain)
-        let after = AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
-        XCTAssertTrue(after.consentGiven, "asked once: the new consent is kept")
-        XCTAssertFalse(after.consentAskedAgain)
-        after.consent(false)
-        let declined = AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
-        XCTAssertFalse(declined.consentGiven)
-        XCTAssertFalse(declined.consentAskedAgain, "withdrawn, it is asked as before a first question")
-    }
-
     func testWithoutConsentNothingIsAskedOfTheAPI() async {
-        let (assistant, folder) = controller(consent: false)
+        let (assistant, folder) = await controller(consent: false)
         defer { try? FileManager.default.removeItem(at: folder) }
         AssistantStub.answers = ["status": (200, Data(#"{"configured": true, "allowed": true, "pro": true, "left": 5}"#.utf8))]
         await assistant.ask("Why?", about: ask(stubbed()))
@@ -158,7 +138,7 @@ final class AssistantStatesTests: XCTestCase {
     }
 
     func testTryAgainTakesTheUnansweredQuestionOutToAskItAgain() async {
-        let (assistant, folder) = controller()
+        let (assistant, folder) = await controller()
         defer { try? FileManager.default.removeItem(at: folder) }
         await assistant.ask("Why?", about: ask(signedOut))
         guard let failed = assistant.current?.exchanges.last else { return XCTFail("the question with no answer is shown") }
@@ -202,7 +182,7 @@ final class AssistantStatesTests: XCTestCase {
             .asking("What key is it in?")
             .answered("A minor [[key]]")
         var sent: JSONValue?
-        let turns = AssistantTurns(send: { body in
+        let turns = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { body in
             sent = JSONValue.parse(body)
             return (.answer(text: "It stays in A minor [[key]]", fallback: false), nil)
         }, run: { _ in .null })
@@ -210,7 +190,7 @@ final class AssistantStatesTests: XCTestCase {
         guard case let .answered(answered, _, _, _, _) = outcome else { return XCTFail("answered") }
         guard case let .array(history)? = sent?["history"] else { return XCTFail("a history") }
         XCTAssertEqual(history.count, 3, "the first question, its answer and the new question")
-        XCTAssertEqual(sent?["context"], context, "the passage's facts digest goes with every turn")
+        XCTAssertEqual(sent?["context"], context, "the question's context goes with every turn")
         XCTAssertEqual(answered.history.map(\.kind), [.question, .answer, .question, .answer])
     }
 }

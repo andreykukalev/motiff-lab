@@ -29,7 +29,7 @@ final class AssistantActionsTests: XCTestCase {
     private func controller() -> (AssistantController, URL) {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
         let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
-        let assistant = AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
+        let assistant = AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
         assistant.load(piece: "p1")
         return (assistant, folder)
     }
@@ -77,11 +77,11 @@ final class AssistantActionsTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
-        let assistant = AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
+        let assistant = AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
         assistant.load(piece: "p1")
         assistant.start(AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3"), answer: "Because", role: "mentor")
-        XCTAssertEqual(AssistantStore(folder: folder).chats(of: "p1").count, 1, "kept on the iPad by piece (version 0.6.3: no switch)")
-        let again = AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
+        XCTAssertEqual(AssistantStore(files: ConversationFiles(folder: folder)).chats(of: "p1").count, 1, "kept on the iPad by piece (version 0.6.3: no switch)")
+        let again = AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
         again.load(piece: "p1")
         XCTAssertEqual(again.current?.exchanges.map(\.question), ["Why?"], "the piece opens again on its newest conversation")
     }
@@ -113,12 +113,12 @@ final class AssistantActionsTests: XCTestCase {
         // A question asked in the panel keeps its drafts there (Продолжить в чате does not carry them).
         var chat = answered()
         chat.exchanges = [exchange]
-        AssistantStore(folder: folder).keep([chat], of: "p1")
+        AssistantStore(files: ConversationFiles(folder: folder)).keep([chat], of: "p1")
         assistant.load(piece: "p2")
         assistant.load(piece: "p1")
         assistant.cancel(draft)
         XCTAssertEqual(assistant.current?.exchanges.first?.drafts?.first?.state, .cancelled)
-        let kept = AssistantStore(folder: folder).chats(of: "p1")
+        let kept = AssistantStore(files: ConversationFiles(folder: folder)).chats(of: "p1")
         XCTAssertEqual(kept.first?.exchanges.first?.drafts?.first?.state, .cancelled, "the decision is kept with the conversation")
         var marked = exchange
         marked.mark(draft.id, .proposed, problem: "No bar 99.")

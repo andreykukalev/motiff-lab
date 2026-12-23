@@ -3,6 +3,7 @@
   "calls": [
     { "name": "assistant.address", "on": ["piece"] },
     { "name": "assistant.call", "on": ["piece"] },
+    { "name": "assistant.consent", "on": ["piece0"] },
     { "name": "assistant.context", "on": ["piece"] },
     { "name": "assistant.digest", "on": ["piece"] },
     { "name": "assistant.tools", "on": ["piece0"] },

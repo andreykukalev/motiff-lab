@@ -3,7 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// The assistant in a draft (v1.2, ADR 0034 section 6, the plan's answer 7): a question about a place sends music-core's
-/// `drafts.context` and runs the model's tools by `drafts.call`, only after the draft's own consent; what a tool proposes
+/// `drafts.context` and runs the model's tools by `drafts.call`, after the assistant's one consent; what a tool proposes
 /// is never applied: it is heard after (`drafts.proposal`), refused, or accepted by the player (`drafts.accept`), a step
 /// of the draft its toast undoes. Over the music-core of the tests and a pretend API (`AssistantStub`), no network.
 @MainActor
@@ -28,7 +28,7 @@ final class DraftAssistantTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
         self.folder = folder
         let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
-        return AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
+        return AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
     }
 
     private func stubbed() -> AssistantRelay {
@@ -80,7 +80,8 @@ final class DraftAssistantTests: XCTestCase {
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         opened.append(piece.id)
         let assistant = controller()
-        assistant.consent(true)
+        await assistant.consent.refresh()
+        await assistant.consent.agree()
         assistant.load(piece: "p_screens", score: ScoreController())
         let ask = AssistantAsk(piece: piece.id, selection: nil, wholePiece: true, scope: "The whole piece", language: "en", role: "mentor", relay: stubbed())
         AssistantStub.answers = ["status": allowed, "turn": (200, Data(#"{"kind": "answer", "text": "It is in A minor", "fallback": false}"#.utf8))]

@@ -3,13 +3,14 @@ using System.Text.Json;
 
 using MotiffLab.MusicCore;
 using MotiffLab.MusicCore.Accounts;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 
 namespace MotiffLab.Api.Assistant;
 
 /// <summary>
 /// The assistant's relay (decision record 0028, section 4; 0003): one turn of a conversation at a time, stateless. The
-/// device sends the role, the language, the context of the question (the selected passage's facts digest and notes) and
+/// device sends the consent it goes under, the role, the language, the context of the question and
 /// the history; the relay hands it to the model with the role's instructions and tools, and answers with the model's tool
 /// calls for the device to run (it never runs a tool) or with its answer, checked: an answer that cites a fact the turn did
 /// not give, or none, or is too long, is sent back to the model once with the reason to be rewritten (<see cref="AnswerRetry"/>),
@@ -19,6 +20,7 @@ namespace MotiffLab.Api.Assistant;
 /// draft's place (0034 section 6) the place assembler (takes приёмы), the explainer (reads only) and the seam chooser
 /// (chooses a bridge). A call of a tool the role lacks, or with arguments its schema refuses (out of range), is never
 /// passed on: the turn answers the template instead.
+/// A turn goes only under the consent music-core asks for now, and holds only what it covers (0045, section 4).
 /// Gates: signed in with the API's scope, on the allow-list (Assistant:Allowed), Pro, a turn of at most
 /// <see cref="TurnRequest.MaxBytes"/>, at most Assistant:DailyRequests turns a day. With no model configured it answers
 /// "not configured" before reading the turn. It logs the outcome, counts and timing, never the turn's content.
@@ -95,7 +97,7 @@ internal static class AssistantEndpoints
         return Reply(reply);
     }
 
-    /// <summary>The turn in the body, or the problem with it: too large, not JSON, or not a turn the format allows.</summary>
+    /// <summary>The turn in the body, or the problem with it: too large, not JSON, under another consent, or not a turn the format allows.</summary>
     private static async Task<(TurnRequest? Request, IResult? Problem)> ReadAsync(HttpContext http, CancellationToken cancel)
     {
         if (http.Request.ContentLength > TurnRequest.MaxBytes)
@@ -118,6 +120,11 @@ internal static class AssistantEndpoints
         try
         {
             using JsonDocument json = JsonDocument.Parse(body.ToArray());
+            if (!AssistantConsent.Covers(TurnRequest.ConsentOf(json.RootElement)))
+            {
+                return (null, ProjectEndpoints.Problem(StatusCodes.Status403Forbidden, "The player agreed to another list, or to none.", "consent"));
+            }
+
             return TurnRequest.Read(json.RootElement, out string? refusal) is { } request
                 ? (request, null)
                 : (null, ProjectEndpoints.Problem(StatusCodes.Status400BadRequest, refusal!, "badRequest"));
@@ -139,7 +146,7 @@ internal static class AssistantEndpoints
     private static async Task<(TurnReply Reply, string Outcome, int InputTokens, int OutputTokens)> AskAsync(IAssistantModel model, TurnRequest request, TimeSpan timeout, CancellationToken cancel)
     {
         Words words = Words.For(request.Language);
-        var turn = new ModelTurn(AssistantPrompts.For(request.Role, request.Language), request.Language, Catalogue(request.Role), request.Context, request.History);
+        var turn = new ModelTurn(AssistantPrompts.For(request.Role, request.Language), request.Language, Catalogue(request.Role), request.Context, request.History) { LeftOut = request.LeftOut };
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(timeout);
         Step first = await StepAsync(model, turn, request, words, limit.Token, cancel);

@@ -167,6 +167,7 @@ extension PieceCore {
         case scanInsert = "scan.insert"
         case recordingParts = "recording.parts"
         case partsSplit = "parts.split"
+        case assistantConsent = "assistant.consent"
     }
 
     /// `call` on this piece with the request, music-core's answer as its text; run it in `MusicCore.run`.

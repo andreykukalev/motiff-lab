@@ -4,7 +4,7 @@
 
 **Platform (2026-11-16):** Stage 1 is now built on the iPad app only; the web app this spec describes as the platform is archived ([0032](architecture/adr/0032-ipad-first-web-archived.md), [web-archive.md](web-archive.md)). Requirements stay valid as product intent; "in the browser" reads "on the device".
 
-**Online (2026-11-27):** what leaves the device and how projects sync are as `CLAUDE.md` «Conventions» states them, from decision records [0011](architecture/adr/0011-sheet-music-recognition.md), [0014](architecture/adr/0014-hosted-scan-server.md), [0025](architecture/adr/0025-two-studios.md), [0026](architecture/adr/0026-project-continuity.md), [0028](architecture/adr/0028-ai-bar-edits.md) and [0034](architecture/adr/0034-drafts.md); the lines of this spec on what is sent and on sync below follow them.
+**Online (2026-11-27):** what leaves the device and how projects sync are as `CLAUDE.md` «Conventions» states them, from decision records [0011](architecture/adr/0011-sheet-music-recognition.md), [0014](architecture/adr/0014-hosted-scan-server.md), [0025](architecture/adr/0025-two-studios.md), [0026](architecture/adr/0026-project-continuity.md), [0028](architecture/adr/0028-ai-bar-edits.md), [0034](architecture/adr/0034-drafts.md) and [0045](architecture/adr/0045-assistant-full-strength.md); the lines of this spec on what is sent and on sync below follow them.
 
 ## Stage 1 at a glance
 
@@ -321,7 +321,7 @@ AI in Stage 1 is an interpreter and a coach, not a composer. The engine computes
 3. **Proposals are executed, then explained by the engine.** When the player applies an AI suggestion, the engine runs it, checks Keep constraints and writes the factual explanation from the diff (S1-E4). AI commentary can add context next to it, never replace it.
 4. **The player decides.** AI suggests; nothing is applied without a tap. In Discovery mode, suggestions unlock only after the player's own attempt.
 5. **Useful without AI.** Every step works with AI off, offline or unavailable. Templates built from engine facts take the place of AI text.
-6. **Send little, send only with consent.** Only the notes of the selected passage and the digest of its facts leave the device, and only after the player agrees (S1-AI0, 0028 section 5).
+6. **Send only with consent.** What leaves the device is what the consent lists ("What is sent and what is not"), and only after the player agrees (S1-AI0, 0045 section 4).
 
 ### Features
 
@@ -339,15 +339,21 @@ Hints follow progressive disclosure: the first AI hint points at a property ("li
 
 ### What is sent and what is not
 
-**Replaced for the assistant of 2.0 by [0045](architecture/adr/0045-assistant-full-strength.md), section 4 (2026-12-22):** the title, the composer, the musician's work and their observations go too, under a new consent. The table is what 1.x sent.
+The assistant of 2.0 ([0045](architecture/adr/0045-assistant-full-strength.md), section 4, with Andrei's answers of 2026-12-22): only for an open piece with notes, only when the musician asks, and only after one consent that lists it. The list is music-core's (`AssistantConsent`, version 2.0); a change of it, or of the company whose model answers, asks for the consent again.
 
-| Sent to the Motiff Lab API, which relays it to the model provider (Pro, after a one-time consent that lists it; 0028, 0034) | Never sent |
+| Sent to the Motiff Lab API, which relays it to the model provider (Pro) | Never sent |
 | --- | --- |
-| The notes of the selected bars and the engine's facts about them with their IDs, the meter and the key; in a draft, the notes of one place's base and of the variant whose techniques it takes, at most 32 bars each, with those techniques and the place's seams (0034) | The imported file or its name, the piece's title, the notes of the rest of the piece or of other places, or a recording's sound |
-| The player's question and the conversation | The player's marks, written notes, bookmarks and recordings |
+| The piece's title, as the library shows it (for a piece nobody named, its file's name, tidied), and its composer | Files: PDF, photos, recordings, the project file |
+| The notes of the chosen place, at most 32 bars; in a draft, those of the place's base and of its variant, at most 32 bars each | Sound, the musician's own takes included |
+| The notes of the places the musician names in the question, at most 32 bars together | The notes of the rest of the piece |
+| The app's facts about the place and about the whole piece | Drawings by hand: ink and highlighter |
+| The key, the meter and the tempo the musician named | Another piece's title, notes or conversations, except a fragment the musician put in this piece's draft |
+| The musician's work on the piece: phrases and parts with their names, labels, bookmarks, finger numbers | What the consent does not name, though the piece holds it: tags, playlists, takes, the trace of the work |
+| The musician's own observations, once there are any | |
+| The question and the conversation | |
 | The sign-in's account, for Pro and the daily limit; the relay does not pass it to the model | |
 
-The API never stores the notes (0028 section 4) and logs only a turn's outcome, counts and timing, never its content (`src/backend/MotiffLab.Api/Assistant/AssistantEndpoints.cs`). The model provider, its region and its retention are stated in the privacy notice.
+The conversations are kept on the iPad only, until the musician deletes them or their piece. The API never stores what a question sends (0028 section 4), refuses one sent under another consent, and logs only a turn's outcome, counts and timing, never its content (`src/backend/MotiffLab.Api/Assistant/AssistantEndpoints.cs`). The company whose model answers is named in the consent before the release; its region and how long it keeps a request are stated in the privacy notice.
 
 ### Integration
 

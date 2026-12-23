@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Pieces;
@@ -123,7 +124,7 @@ public class FactsDigestTests
         Assert.False(Json(Written(FactsDigest.OfPiece(piece))).TryGetProperty("summary", out _));
         Assert.Equal("A, такты 39–60, общий материал с A (такты 0–23) и A (такты 84–105)", Text("form.section_3"));
         Assert.Equal("Темп: четверть 72 BPM на всём протяжении.", Text("piece.tempo.profile"));
-        Assert.Equal(["range.L", "range.R"], ids.Where(id => id.StartsWith("range.", StringComparison.Ordinal)));
+        Assert.Equal(["piece.range.L", "piece.range.R"], ids.Where(id => id.StartsWith("piece.range.", StringComparison.Ordinal)));
         Assert.Equal("Такт 32, самый плотный: 7 нот на долю", Text("density.32"));
         Assert.Equal(FactsDigest.MaxDenseBars, ids.Count(id => id.StartsWith("density.", StringComparison.Ordinal)));
         Assert.Equal("новый материал: такты 24–33", Text("new.24"));

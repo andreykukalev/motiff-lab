@@ -33,7 +33,9 @@ internal static class AssistantScores
 
     /// <summary>The example piece of both apps, Für Elise.</summary>
     public static ImportedPiece FurElise() =>
-        PieceImporter.Import("FurElise.musicxml", File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml"))).Piece!;
+        PieceImporter.Import("FurElise.musicxml", FurEliseFile()).Piece!;
+
+    public static byte[] FurEliseFile() => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml"));
 
     public static AssistantPiece Open(ImportedPiece piece, IReadOnlyList<CheckFlag>? check = null, Words words = default) =>
         new(piece, piece.Notes, check ?? [], words, Analysis.Phrased.Structure(piece, words));

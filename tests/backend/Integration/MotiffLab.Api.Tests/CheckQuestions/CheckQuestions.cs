@@ -5,6 +5,7 @@ using System.Text.Json;
 using MotiffLab.MusicCore;
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Pieces;
@@ -54,7 +55,7 @@ internal static class CheckQuestionSet
         new long[] { 2880, 5760, 10560, 13440, 16560, 22320, 25200, 27840, 30720, 33120, 37920, 40800, 43200, 48960, 55440, 59760, 62400, 64800, 69600, 72480, 75600 }.Select(static end => new Tick(end)),
         [], [], [], null);
 
-    /// <summary>The question's context: the selected bars' digest and notes, or the piece's digest.</summary>
+    /// <summary>The question's context: the selected bars, or the whole piece.</summary>
     public static JsonElement Context(AssistantPiece piece, CheckQuestion question) =>
         question.From is { } from ? AssistantContext.OfRange(piece, from, question.To!.Value) : AssistantContext.OfPiece(piece);
 

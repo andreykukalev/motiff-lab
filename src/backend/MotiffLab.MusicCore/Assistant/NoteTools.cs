@@ -67,7 +67,7 @@ internal static class NoteTools
                 ("hand", HandSchema, "One hand, or both."),
                 ("tempo", ToolSchema.Integer(ResumePoint.MinTempoPercent, ResumePoint.MaxTempoPercent), "The tempo as a percentage of the piece's."),
                 ("loop", ToolSchema.Boolean, "Whether to loop the bars.")),
-            static (piece, parameters) => Ranged(piece, parameters, (from, to) => ToolResult.Read(json => WritePractice(json, piece.Words, from, to, parameters))));
+            static (piece, parameters) => Ranged(piece, parameters, notes: false, (from, to) => ToolResult.Read(json => WritePractice(json, piece.Words, from, to, parameters))));
     }
 
     private static ToolResult Drafted(AssistantPiece piece, JsonElement parameters)
@@ -256,10 +256,7 @@ internal static class NoteTools
         };
         json.WriteStartObject();
         json.WriteStartObject("action");
-        json.WriteStartObject("bars");
-        json.WriteNumber("from", from);
-        json.WriteNumber("to", to);
-        json.WriteEndObject();
+        JsonBars.Write(json, (from, to));
         json.WriteString("hand", hand);
         json.WriteNumber("tempo", tempo);
         json.WriteBoolean("loop", loop);
