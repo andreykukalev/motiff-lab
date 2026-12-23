@@ -169,18 +169,18 @@ test('a label run fails on a build that failed, and passes one that passed', nee
   assert.equal(report({ conclusion: 'success', steps: steps(null) }).code, 0);
 });
 
-// build-test is the required check over the jobs `build`, `core` and `pages`: a job left out by what changed passes, any other
-// end of a job, or no answer from `changes`, fails.
+// build-test is the required check over the jobs `build`, `core` and `pages`: a job left out by what changed passes, any
+// other end of a job, or no answer from `changes`, fails.
 test('build-test passes only when changes succeeded and no job failed or was cancelled', needsTools, () => {
   const jobs = (CHANGES, BUILD, CORE, PAGES) => run(JOBS, {}, { CHANGES, BUILD, CORE, PAGES }).code;
   assert.equal(jobs('success', 'success', 'success', 'success'), 0);
   assert.equal(jobs('success', 'success', 'success', 'skipped'), 0);
   assert.equal(jobs('success', 'skipped', 'skipped', 'skipped'), 0);
-  assert.notEqual(jobs('success', 'success', 'failure', 'success'), 0);
   for (const bad of ['failure', 'cancelled', '']) {
-    assert.equal(jobs('success', bad, 'success'), 1, `build ${bad}`);
-    assert.equal(jobs('success', 'success', bad), 1, `pages ${bad}`);
-    assert.equal(jobs(bad, 'skipped', 'skipped'), 1, `changes ${bad}`);
+    assert.equal(jobs('success', bad, 'success', 'success'), 1, `build ${bad}`);
+    assert.equal(jobs('success', 'success', bad, 'success'), 1, `core ${bad}`);
+    assert.equal(jobs('success', 'success', 'success', bad), 1, `pages ${bad}`);
+    assert.equal(jobs(bad, 'skipped', 'skipped', 'skipped'), 1, `changes ${bad}`);
   }
   assert.equal(jobs('skipped', 'skipped', 'skipped', 'skipped'), 1, 'no answer from changes');
 });
