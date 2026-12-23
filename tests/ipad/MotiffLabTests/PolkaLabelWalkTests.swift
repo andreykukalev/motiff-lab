@@ -38,13 +38,6 @@ final class PolkaLabelWalkTests: XCTestCase {
         XCTAssertTrue(holds(), what)
     }
 
-    /// Leaves the screen and waits for the piece's file to be written.
-    private func leave(_ session: PolkaPieceSession) async {
-        let written = expectation(description: "the file written as the screen went")
-        session.disappeared { _ in written.fulfill() }
-        await fulfillment(of: [written], timeout: 10)
-    }
-
     func testAWalkKeepsThePlaceThePieceWasLeftAt() async throws {
         let (session, units) = try await opened()
         let before = PhrasePlace(unit: units[0]).span

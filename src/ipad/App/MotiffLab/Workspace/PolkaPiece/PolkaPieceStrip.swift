@@ -77,6 +77,16 @@ struct PolkaPieceStrip: View {
         }
         // «Разделить здесь» shows on the sheet where the part's boundary would stand, while the open strip offers it.
         .onChange(of: opening.isOpen ? splitAt(offer) : nil) { _, tick in session.score.phraseSigns.showSplit(at: tick) }
+        // The app opened the strip, so VoiceOver, whose finger is elsewhere, is told what it says and offers.
+        .onChange(of: walk == nil ? told(line(shown.line), actions(offer)) : nil, initial: true) { _, words in
+            if let words { UIAccessibility.post(notification: .announcement, argument: words) }
+        }
+    }
+
+    /// What VoiceOver is told as the app opens the strip (`PolkaStripOffer.told`).
+    private func told(_ line: PolkaStripLine, _ actions: [PolkaStripAction]) -> String? {
+        PolkaStripOffer.told(strip: opening.opening, standsAsLeft: asLeft.left != nil, noPlace: noPlace.offer, line: line.spoken,
+                             action: actions.first.map { $0.spoken ?? $0.title })
     }
 
     /// How far the open strip covers the notes now, told to the page.

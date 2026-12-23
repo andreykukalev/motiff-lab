@@ -2849,6 +2849,12 @@ Format: id · the case · what the app does · source · tests.
   `PolkaPieceAsLeftTests.testAPlaceTheNotesNoLongerHoldIsSaidToBeGone`
 - `E-phrase-open-5` · In the strip a piece opened with, a touch of its track took the cursor out of sight · it offers the
   phrase the notes went to, as at any time, else «С начала пьесы» · F-03 · `PolkaStripOfferTests`
+- `E-phrase-open-6` · The piece left, or the app put away, before it is back where it was left, or with no sound to tell the
+  cursor · the point kept before stays, and with no sound its cursor and hand · where the musician stopped is never lost
+  to a piece that did not open whole · `PolkaPieceAsLeftTests`
+- `E-phrase-open-7` · VoiceOver runs as the app opens the strip, with a piece as it was left or «Место не выбрано» · its line
+  and its action are told once, the latter when the notes have answered what there is to choose · the notices they
+  replace were told · `PolkaStripOfferTests`
 - `E-phrase-open-2` · A piece opens at its start with no place (never played, or left so) · the strip does not open by itself;
   open, the piece after the last boundary (all of it with no phrases) is the plain line, with no
   number and no words (Andrei, 22.12: the unmarked rest) · brief 4.3.18, the strip · `PolkaPhraseCueTests`

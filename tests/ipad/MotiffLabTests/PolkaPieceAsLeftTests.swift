@@ -16,8 +16,8 @@ final class PolkaPieceAsLeftTests: XCTestCase {
     }
 
     /// The kit's piece on a session whose pages count as drawn.
-    private func opened() async throws -> OpenedKitSession {
-        let kit = try await OpenedKitSession.open()
+    private func opened(sound: Bool = true, resumed: Bool = true) async throws -> OpenedKitSession {
+        let kit = try await OpenedKitSession.open(sound: sound, resumed: resumed)
         self.kit = kit
         kit.session.score.rendered = true
         return kit
@@ -65,9 +65,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         session.player.tempoPercent = 85
         session.player.sound.hands = .left
         await until { abs(session.player.tick - cursor) < 1 }
-        let written = expectation(description: "the file written as the screen went")
-        session.disappeared { _ in written.fulfill() }
-        await fulfillment(of: [written], timeout: 10)
+        await leave(session)
 
         let again = try await kit.reopened()
         defer { again.close() }
@@ -94,6 +92,67 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertNil(session.offers.asLeft.left, "it plays: it no longer stands as it was left")
         XCTAssertNil(session.strip.opening)
         session.stopSound()
+    }
+
+    /// Moved after the piece opened, the cursor ends «Как вы оставили», and «Вернуть прежнее» brings back the moved one.
+    func testACursorMovedSinceEndsAsLeftAndIsTheOneBroughtBack() async throws {
+        try await move(from: 1440, to: 480)
+    }
+
+    /// The same where it was left at the very start, which the player, there already, tells as no change.
+    func testACursorMovedFromThePiecesStartDoesToo() async throws {
+        try await move(from: 0, to: 960)
+    }
+
+    private func move(from cursor: Double, to moved: Double) async throws {
+        let kit = try await opened()
+        let (session, first) = (kit.session, PhrasePlace(unit: kit.units[0]))
+        let asLeft = session.offers.asLeft
+        await kit.leave(passage: first.span, at: cursor)
+        await resume(kit, cursor: cursor)
+        XCTAssertNotNil(asLeft.left)
+        // No musician is as fast as the player's next reports.
+        try await Task.sleep(for: .milliseconds(200))
+        session.player.apply(.place(moved))
+        await until { abs(session.player.tick - moved) < 1 && asLeft.left == nil }
+        XCTAssertNil(asLeft.left, "it no longer stands as it was left")
+
+        asLeft.toStart()
+        XCTAssertEqual(asLeft.before?.cursor ?? -1, moved, accuracy: 1)
+        await until { self.chosen(session) == nil && session.player.selection == nil && session.player.tick < 1 }
+        asLeft.bringBack()
+        await until { self.chosen(session) == first.span && abs(session.player.tick - moved) < 1 }
+        XCTAssertEqual(session.player.tick, moved, accuracy: 1)
+    }
+
+    /// With no sound the player tells no cursor and no hands: leaving keeps those the piece was left with (E-phrase-open-6).
+    func testWithNoSoundThePieceKeepsWhereItWasLeft() async throws {
+        let kit = try await opened(sound: false)
+        let second = PhrasePlace(unit: kit.units[1])
+        let cursor = second.span.lowerBound + 720
+        await kit.leave(passage: second.span, at: cursor, tempoPercent: 70, hands: .right, loop: false)
+        await kit.session.offers.asLeft.resume()
+        XCTAssertEqual(chosen(kit.session), second.span)
+        await leave(kit.session)
+        let left = await kit.left()
+        XCTAssertEqual(left?.passage, second.span)
+        XCTAssertEqual(left?.at ?? -1, cursor, accuracy: 1)
+        XCTAssertEqual(left?.hands, .right)
+        XCTAssertEqual(left?.tempoPercent, 70)
+        XCTAssertEqual(left?.loop, false)
+    }
+
+    /// Left again before it is back where it was left, the piece keeps that point (E-phrase-open-6).
+    func testAPieceLeftWhileItOpensKeepsWhereItWasLeft() async throws {
+        let kit = try await opened(resumed: false)
+        let second = PhrasePlace(unit: kit.units[1])
+        let cursor = second.span.lowerBound + 720
+        await kit.leave(passage: second.span, at: cursor)
+        XCTAssertNil(kit.session.offers.asLeft.leaving, "it still opens")
+        await leave(kit.session)
+        let left = await kit.left()
+        XCTAssertEqual(left?.passage, second.span)
+        XCTAssertEqual(left?.at ?? -1, cursor, accuracy: 1)
     }
 
     /// The cursor outside the place stays there: the place waits for it.

@@ -43,6 +43,20 @@ final class PolkaStripOfferTests: XCTestCase {
         XCTAssertNil(offer(.held(.noPlace), noPlace: .nothing), "a PDF with no notes: the words say how to choose")
     }
 
+    /// E-phrase-open-7: told as the app opens the strip, never for one the musician opened.
+    func testVoiceOverIsToldWhatTheAppOpenedTheStripFor() {
+        func told(_ strip: PolkaStripOpening?, asLeft: Bool = false, noPlace: PolkaNoPlaceOffer.Offer? = nil, action: String? = "Кнопка") -> String? {
+            PolkaStripOffer.told(strip: strip, standsAsLeft: asLeft, noPlace: noPlace, line: "Строка", action: action)
+        }
+        XCTAssertEqual(told(.held(.opening), asLeft: true), "Строка. Кнопка")
+        XCTAssertNil(told(.held(.opening)), "the cursor moved since")
+        XCTAssertNil(told(.held(.noPlace), noPlace: .reading), "not before the button is known")
+        XCTAssertEqual(told(.held(.noPlace), noPlace: .place(.line(0..<1920))), "Строка. Кнопка")
+        XCTAssertEqual(told(.held(.noPlace), noPlace: .nothing, action: nil), "Строка", "how to choose, in the line")
+        XCTAssertNil(told(.touched, asLeft: true))
+        XCTAssertNil(told(nil, asLeft: true))
+    }
+
     func testTheWordsAreTheCanvassInBothLanguages() {
         XCTAssertEqual(russian["polkaPiece.asLeft"], "Как вы оставили")
         XCTAssertEqual(english["polkaPiece.asLeft"], "As you left it")

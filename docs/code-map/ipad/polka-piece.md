@@ -63,7 +63,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Вернуться к курсору» (`returnToPlay`), the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
 - `PolkaPieceResume.swift`: `PolkaPieceResume`, the resume point of a visit as music-core keeps it, the one owner of
-  which point the visit keeps: `read` (`resume`), `now`, `keep` (`resume.save`, `at` the cursor); `PolkaPieceAsLeft` holds it as `point`.
+  which point the visit keeps: `read` (`resume`), `now`, `keep` (`resume.save`, `at` the cursor); `PolkaPieceAsLeft` holds it as `point`,
+  and tells what to keep as the piece is left (`leaving`: nothing while it still opens).
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens; the resume point and the
   project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`), the file then told to the
   root, which has the library's card of it read again (`PolkaLibraryFacts.want`);

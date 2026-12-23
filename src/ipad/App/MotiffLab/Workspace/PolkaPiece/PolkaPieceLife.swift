@@ -13,7 +13,7 @@ extension PolkaPieceSession {
         wire()
         await player.load(piece: piece.id, key: piece.own?.id)
         applyModel()
-        if piece.landing == nil { await offers.asLeft.resume() }
+        await offers.asLeft.resume(landed: piece.landing != nil)
         tools.rhythm.falling.prepare()
         // The piece stands as it was left: the strip says so (Andrei's answer 5 of 23.12; E-phrase-open-2: a piece at its
         // start with no place has it thin). A label's walk opens it with its own ways on.
@@ -83,9 +83,10 @@ extension PolkaPieceSession {
         }
     }
 
-    /// Where the musician is now, to keep as the place the piece was left at; nil while the place is one a label's
-    /// walk came to, which does not change where the piece was left (kit «Метки приёмов»; brief 4.11.11).
+    /// Where the musician is now, to keep as the place the piece was left at; nil while the piece still opens
+    /// (`PolkaPieceAsLeft.leaving`) and while the place is one a label's walk came to, which does not change where the piece
+    /// was left (kit «Метки приёмов»; brief 4.11.11).
     private func leavingNow() -> ResumePlace.Now? {
-        labels.heldWalk == nil ? offers.asLeft.point.now() : nil
+        labels.heldWalk == nil ? offers.asLeft.leaving : nil
     }
 }

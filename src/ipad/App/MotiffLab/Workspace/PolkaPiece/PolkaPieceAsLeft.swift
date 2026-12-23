@@ -33,6 +33,15 @@ final class PolkaPieceAsLeft: ObservableObject {
         var left: Left?
     }
 
+    /// How far the piece is back where it was left.
+    private enum Return {
+        /// Not yet: the sound and the pages are awaited.
+        case coming
+        case done
+        /// The pages were not drawn in time, so nothing was brought back.
+        case missed
+    }
+
     /// Where the musician stopped, as the project keeps it.
     let point: PolkaPieceResume
     /// How the piece was left, while it stands so; nil once the place or the cursor is another, and for a piece at its
@@ -47,6 +56,9 @@ final class PolkaPieceAsLeft: ObservableObject {
     private var returning: Before?
     /// The engine has told the cursor where the piece was left: from then another cursor is the musician's.
     private var arrived = false
+    private var back = Return.coming
+    /// By when the player has told where it is: three of its reports.
+    private static let told = Duration.milliseconds(100)
     private let score: ScoreController
     private let player: Player
     private let strip: PolkaStripModel
@@ -72,21 +84,45 @@ final class PolkaPieceAsLeft: ObservableObject {
     /// Whether «С начала пьесы» would change anything: a place is chosen, or the cursor is not at the start.
     var awayFromStart: Bool { left != nil || score.selectionModel.selection != nil || player.tick > start }
 
+    /// Where the cursor stands; where the piece was left until the engine tells it, which it never does with no sound.
+    private var cursor: Double {
+        if let left, !arrived { return left.cursor }
+        return player.tick
+    }
+
+    /// Where the musician is, to keep as the place the piece was left at; nil while the piece is not back where it was left
+    /// before, so that point is not written over by a piece still opening (E-phrase-open-6).
+    var leaving: ResumePlace.Now? {
+        switch back {
+        case .coming: return nil
+        case .missed where score.selectionModel.selection == nil && player.tick <= start: return nil
+        case .missed, .done: return point.now(cursor: cursor)
+        }
+    }
+
     /// Back where the musician stopped (#327): the project's latest resume point, with its place, repeat, speed, hand and
-    /// cursor, in «Крупно» when it was left there (brief 4.3.15; `ScoreController.arrive`). Nothing starts playing. A
-    /// place the notes no longer hold is said to be gone. Changes the place, the player and `left`.
-    func resume() async {
-        guard var place = await point.read() else { return }
+    /// cursor, in «Крупно» when it was left there (brief 4.3.15; `ScoreController.arrive`); nothing with `landed`, a piece
+    /// opened at a place of its own. Nothing starts playing. A place the notes no longer hold is said to be gone. Changes
+    /// the place, the player, `left` and `back`.
+    func resume(landed: Bool = false) async {
+        guard !landed, var place = await point.read() else {
+            back = .done
+            return
+        }
         player.tempoPercent = place.tempoPercent
         if player.handsHeld.canSeparate { player.sound.hands = place.hands }
         place.at = Self.inPiece(place.at, beats: player.barBeats)
-        await score.arrive(at: place)
+        guard await score.arrive(at: place) else {
+            back = .missed
+            return
+        }
         // The place arrived has turned the repeat on (the model's T9); a place left playing once gets it off again.
         if player.selection != nil, player.cycle != place.loop { player.apply(.cycle) }
         player.apply(.place(place.at))
         let chosen = score.selectionModel.selection.map { $0.onset..<$0.end }
         if place.passage != nil, chosen == nil { host?.show(PolkaSessionNotice(text: text["polkaPiece.asLeft.placeGone"])) }
         if chosen != nil || place.at > start { stands(Left(place: chosen, cursor: place.at)) }
+        back = .done
     }
 
     /// The cursor `at` as the piece of these `beats` has it: at its start for one before it, on its last beat for one past
@@ -105,7 +141,7 @@ final class PolkaPieceAsLeft: ObservableObject {
     /// «Вернуть прежнее». Changes the place, the sound's position and `before`.
     func toStart() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        before = Before(place: score.selectionModel.selection.map { $0.onset..<$0.end }, cursor: left?.cursor ?? player.tick,
+        before = Before(place: score.selectionModel.selection.map { $0.onset..<$0.end }, cursor: cursor,
                         repeats: player.cycle, left: left)
         left = nil
         clearing = true
@@ -158,7 +194,15 @@ final class PolkaPieceAsLeft: ObservableObject {
     private func stands(_ now: Left) {
         arrived = false
         left = now
+        guard isAt(now.cursor) else { return }
+        // A player already there tells no change, once what it had yet to tell of the place chosen is told.
+        Task {
+            try? await Task.sleep(for: Self.told)
+            if left == now, isAt(now.cursor) { arrived = true }
+        }
     }
+
+    private func isAt(_ cursor: Double) -> Bool { abs(player.tick - cursor) < 1 }
 
     private func cursorMoved(to tick: Double) {
         guard let left else { return }

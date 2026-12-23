@@ -54,7 +54,7 @@ final class PolkaNoPlaceOffer: ObservableObject {
     func wire() {
         strip.$opening.removeDuplicates().filter { $0 != .held(.noPlace) }.sink { [weak self] _ in self?.end() }.store(in: &following)
         player.$tick.removeDuplicates().sink { [weak self] tick in
-            if case .place(let place)? = self?.offer, !place.ticks.contains(tick) { self?.readAgain() }
+            if self?.holds(at: tick) == false { self?.readAgain() }
         }.store(in: &following)
         score.$pages.map { [$0.count, $0.layout] }.removeDuplicates().sink { [weak self] _ in self?.readAgain() }.store(in: &following)
         score.$shown.removeDuplicates().filter { $0 }.sink { [weak self] _ in self?.readAgain() }.store(in: &following)
@@ -111,8 +111,23 @@ final class PolkaNoPlaceOffer: ObservableObject {
         return beats.span(bars: bar...min(bar + ScoreSelection.mostBars - 1, address.upperBound))
     }
 
+    /// Whether the offer is still the one for a cursor at `tick`: an own phrase goes before the line.
+    private func holds(at tick: Double) -> Bool {
+        let own = ownPhrase(at: tick)
+        switch offer {
+        case .place(.phrase(let offered))?: return own == offered
+        case .place(.line(let ticks))?: return own == nil && ticks.contains(tick)
+        case .nothing?: return own == nil
+        case .reading?, nil: return true
+        }
+    }
+
+    private func ownPhrase(at tick: Double) -> PhrasePlace? {
+        score.selectionModel.phrases?.whole(at: tick)
+    }
+
     private func find() async -> Place? {
-        if let own = score.selectionModel.phrases?.whole(at: player.tick) { return .phrase(own) }
+        if let own = ownPhrase(at: player.tick) { return .phrase(own) }
         let bars = await PolkaPieceBarFrame.all(in: score)
         return Self.line(at: player.tick, bars: bars, beats: player.barBeats).map(Place.line)
     }

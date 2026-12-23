@@ -18,7 +18,9 @@ final class OpenedKitSession {
         self.folder = folder
     }
 
-    static func open() async throws -> OpenedKitSession {
+    /// The piece never left before, unless the test then says it was (`leave`). With no `sound`, as where another app
+    /// holds the audio, the player loads nothing; not `resumed`, the piece is still on its way back to where it was left.
+    static func open(sound: Bool = true, resumed: Bool = true) async throws -> OpenedKitSession {
         let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
         var piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -27,7 +29,9 @@ final class OpenedKitSession {
         try await ProjectFiles.save(piece: piece.id, to: url)
         piece.file = url
         KitPiece.markPhrases(of: piece.id)
-        return try await wired(piece, folder: folder)
+        let kit = try await wired(piece, folder: folder, sound: sound)
+        if resumed { await kit.session.offers.asLeft.resume() }
+        return kit
     }
 
     /// The piece's file, as the session closed it, opened anew on a session of its own, as another visit opens it.
@@ -37,11 +41,11 @@ final class OpenedKitSession {
         return try await Self.wired(piece, folder: folder)
     }
 
-    private static func wired(_ piece: OpenPiece, folder: URL) async throws -> OpenedKitSession {
+    private static func wired(_ piece: OpenPiece, folder: URL, sound: Bool = true) async throws -> OpenedKitSession {
         let session = PolkaPieceSession(piece: piece)
         session.score.scorePage = RecordingScorePage()
         session.score.show(piece, dark: false)
-        await session.player.load(piece: piece.id)
+        if sound { await session.player.load(piece: piece.id) }
         session.wire()
         await session.score.selectionModel.loadPhrases(of: piece.id)
         let units = try XCTUnwrap(session.score.selectionModel.phrases?.units)
@@ -68,5 +72,15 @@ final class OpenedKitSession {
         let request = ResumePlace.saveRequest(id: nil, passage: passage, at: at, focused: false, tempoPercent: tempoPercent,
                                               hands: hands, loop: loop, now: Date())
         _ = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
+    }
+}
+
+extension XCTestCase {
+    /// Leaves the screen and waits for the piece's file to be written.
+    @MainActor
+    func leave(_ session: PolkaPieceSession) async {
+        let written = expectation(description: "the file written as the screen went")
+        session.disappeared { _ in written.fulfill() }
+        await fulfillment(of: [written], timeout: 10)
     }
 }

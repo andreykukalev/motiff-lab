@@ -29,6 +29,17 @@ enum PolkaStripOffer: Equatable {
         if strip == .held(.opening), awayFromStart, !jumped || cue == nil { return .fromStart }
         return cue.map(PolkaStripOffer.phrase)
     }
+
+    /// What VoiceOver is told once as the app opens the `strip`: its `line` and the `action` it offers, for a piece that
+    /// stands as it was left, and for «Место не выбрано» once `noPlace` is read; nil at any other time.
+    static func told(strip: PolkaStripOpening?, standsAsLeft: Bool, noPlace: PolkaNoPlaceOffer.Offer?, line: String, action: String?) -> String? {
+        switch strip {
+        case .held(.opening)? where standsAsLeft: break
+        case .held(.noPlace)? where noPlace != nil && noPlace != .reading: break
+        default: return nil
+        }
+        return [line, action].compactMap { $0 }.joined(separator: ". ")
+    }
 }
 
 /// What the piece's strip offers beside its phrases, each the one owner of its state: the piece opened as it was left
