@@ -125,7 +125,7 @@ struct PolkaPieceShelf: View {
     }
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
-    /// Место не выбрано», and a touch says so in a notice (kit rules 108, «Стрелки на полке»; canvas B-01, PS-01); it
+    /// Место не выбрано», and a touch opens the strip with what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
     /// waits for the sound; in «Крупно» the place always repeats (brief 4.4.10), so there it stands on and says why it
     /// cannot be turned off.
     private var repeatButton: some View {
@@ -133,7 +133,7 @@ struct PolkaPieceShelf: View {
         let waits = session.soundWaits ?? (rhythm.open && !none ? text["polkaPiece.large.repeats"] : nil)
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
                                     selected: session.repeating && !none, dimmed: none, unavailable: waits,
-                                    action: none ? session.tellNoPlace : session.toggleRepeat)
+                                    action: none ? session.offers.noPlace.ask : session.toggleRepeat)
     }
 
     /// The speed: «70 %»; while the ramp runs VoiceOver reads the tempo it has come to and its target, «75 % → 100».

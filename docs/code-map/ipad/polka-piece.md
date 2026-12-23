@@ -30,14 +30,27 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   tap's new place goes back before (`before`, the pure rule `cursorBefore`, `doubleTapAnswer`).
 - `PolkaPiecePhrases.swift`: `PolkaPiecePhrases`, the musician's phrases on the screen, a type of its own that the
   session holds as `phrases` and serves through `PolkaPhrasesHost` (`playing`, `play`, `show`, `closeNotice`); the one
-  owner of where the strip last jumped (`jumpedTo`, `jumped(to:)`), the pencil's first-open line (`pencilHint`) and
+  owner of where the strip last jumped (`jumpedTo`, `jumped(to:)`, `jumpedAway` while that has the cursor out of sight), the pencil's first-open line (`pencilHint`) and
   the pictures of the phrases' starts (`excerpts`). `place` (the own phrase or part the place is), `cue` (what the
   open strip offers, `PolkaPhraseCue`), `words(of:titled:)` (`PlaceName`), `choose`, `showInNotes`, `listen`,
-  `fromStart`, `rememberPlace` (once `pieceOpened`), `split`, `name`, `editBoundary`, `undoEdit`, each edit told with
+  `split`, `name`, `editBoundary`, `undoEdit`, each edit told with
   «Отменить» (`wire` takes `PhraseSignsModel.boundaryEdited`), `setPencil`, `offerPencilHint`, `closePencilHint`,
   `endPencilHint`. The phrases, their edits and their Undo stay `SelectionModel`'s through `ScoreController.phraseSigns`.
-- `PolkaPhraseCue.swift`: `PolkaPhraseCue`, the pure rule of what the open strip offers (`of`), `splitWords`, `partsLost`.
-- `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл; with no place dimmed, its touch `tellNoPlace`, the notice «Место не выбрано»), «Такт до места» (what sounds,
+- `PolkaPhraseCue.swift`: `PolkaPhraseCue`, the pure rule of what the open strip offers of the phrases (`of`), `splitWords`, `partsLost`.
+- `PolkaStripOffer.swift`: `PolkaStripOffer`, the pure rule of the open strip's one action by why it is open (`of`: «С
+  начала пьесы», «Вернуть прежнее», «Выбрать фразу N» or «Выбрать строку N–M» for «Место не выбрано», else the phrases'
+  cue); `PolkaStripOffers`, which the session holds as `offers`: the two owners below, made and wired in one place.
+- `PolkaPieceAsLeft.swift`: `PolkaPieceAsLeft` (`offers.asLeft`), a piece opened as it was left (F-08, F-13; Andrei's
+  answer 5 of 23.12), the one owner of how it was left while it stands so (`left`) and of what «С начала пьесы» put away
+  (`before`): `resume` (the place, the repeat, the speed, the hand and the cursor back in silence; a place the notes no
+  longer hold is told), `opened` (the strip), `toStart`, `bringBack` (through the session's `bringPlaceBack(cursor:)`,
+  `PolkaAsLeftHost`), `takesBack` and `returned` (the session's `playRangeChanged` asks whose change it is), `played`.
+- `PolkaNoPlaceOffer.swift`: `PolkaNoPlaceOffer` (`offers.noPlace`), «Место не выбрано» (PS-07; answer 6 of 23.12), the one
+  owner of what is offered (`offer`): `ask` (the shelf's «Повтор» with no place: the strip, or a notice while a panel is
+  open), the own phrase at the cursor, else `line(at:bars:beats:)`, the pure rule of the system with the cursor from the
+  page's `frames` (`PolkaPieceBarFrame.all`), its edges drawn by the page's `placeOffer`; `choose`; read again as the
+  cursor leaves it or the pages are laid out.
+- `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл; with no place dimmed, its touch `PolkaNoPlaceOffer.ask`), «Такт до места» (what sounds,
   `whatSounds`/`sounding`, the place with the bar before it, handed to the model as its selection; the place unchanged),
   «Добавить такт N» (`growth`, `addBar`, a press at a time, `addingBar`; `tellAdded`: one bar at the place's end, refused
   at the piece's end and at `ScoreSelection.mostBars`, told with «Убрать такт N»), the shelf's arrows
@@ -45,15 +58,15 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   music-core for the neighbour, `SelectionModel.neighbour`, `phrases.neighbour`, the rule of Andrei's answer 2 of 21.12:
   from the place or, with none, the cursor; by parts only while a part is the place; a notice with no own phrases or at
   the last or first one), `soundWaits`, the ramp (`TempoSetting`, `Player.startRamp`), and their notices (the ramp's
-  steps and its stop, the visit resumed, B-105).
+  steps and its stop).
 - `PolkaPieceReading.swift`: the reading: the pinch's zoom (KVO on the web view's `zoomScale`) and «Обычный размер»,
   «Вернуться к курсору» (`returnToPlay`), the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
 - `PolkaPieceResume.swift`: `PolkaPieceResume`, the resume point of a visit as music-core keeps it, the one owner of
-  which point the visit keeps: `read` (`resume`), `now`, `keep` (`resume.save`); the session holds it as `resumePoint`.
+  which point the visit keeps: `read` (`resume`), `now`, `keep` (`resume.save`, `at` the cursor); `PolkaPieceAsLeft` holds it as `point`.
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens; the resume point and the
   project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`), the file then told to the
-  root, which has the library's card of it read again (`PolkaLibraryFacts.want`); the resume notice;
+  root, which has the library's card of it read again (`PolkaLibraryFacts.want`);
   `coverNotes`, as a recording of the piece opens over the notes and as they show again: the notes' sound stops,
   and `ScoreController.covered` is written, there alone.
 - `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
@@ -106,9 +119,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   курсору · такт N» while the cursor is out of sight; a touch or a drag of the open track scrolls the notes
   (`jump(to:)`, to a phrase's start inside one), lights the phrase under the finger and moves neither the cursor nor
   the place; the parts as pencil divisions in a cell, the cursor's cell outlined, after the last boundary the plain line alone (the unmarked rest: no number, no words); at its left
-  the cue's actions (`PolkaStripAction`) from `PolkaPhraseCue`: «Продолжить с фразы N» and «С начала» as the piece
-  opens with a remembered phrase, «Выбрать фразу N» after a jump or at the cursor, «Выбрать часть 3б», «Разделить
+  the one action (`PolkaStripAction`) of `PolkaStripOffer`: «С начала пьесы» as the piece opened, with the line «Как вы
+  оставили · … · курсор 17.2», then «Вернуть прежнее»; «Выбрать фразу N» or «Выбрать строку N–M» for «Место не выбрано»;
+  of `PolkaPhraseCue` «Выбрать фразу N» after a jump or at the cursor, «Выбрать часть 3б», «Разделить
   здесь» with what the two parts become and the dashed line on the notes (`PhraseSignsModel.showSplit`);
+  how far the open strip covers the notes goes to the page (`stripFoot`), which keeps the cursor's line above it;
   VoiceOver «Карта пьесы и фраз», its value the bars on screen, the place, what sounds, the cursor's bar and the pages,
   a screen a step; the stretch in view is read as the pages move and once
   they are drawn, `ScoreController.$shown`), `PolkaStripWords.swift` (its words from the bars alone, pure:
@@ -118,7 +133,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the place's panel (a popover from it in landscape, not modal); after it `afterPlace`, «Метка»
   or the hidden notes' hints; the set the same in every state, Play in the shelf's middle: the arrows with Play,
   `PolkaShelfTransport`, «Повтор», the hand, the speed; `leadBarShown`; `reserve`, the room the left group takes in any
-  state), `PolkaPieceHandButton.swift` (the hand on the shelf: `next(after:)`, both, right, left, both, and `alone`, whose
+  state), `PolkaPieceHandButton.swift` (the hand on the shelf: `next(after:)`, both, left, right, both, and `alone`, whose
   letter it has),
   `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64: «+1 перед местом» as a switch with its footnote in an (i)
   or why it cannot act in its second line, «+1 после места» with what the place becomes and the button «До 5.»;
@@ -142,8 +157,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   opens, `toggle`, `put` and `restore` (the assistant's, over `kept`), `takeOff` told «Метка снята» with «Вернуть» (`putBack`), every change one `labels.edit` that
   draws the signs again (`LabelSignsModel.show`) and tells the catalogue; `signTapped` chooses the sign's place and
   opens its menu, `menuFollows` closes it when the place changes or the pages move; `arrive(at:)`, the place of a
-  label as a new place with the repeat on, `heldWalk`, the walk while the place is its own: then the session keeps
-  neither the phrase to go on from (`playRangeChanged`) nor the resume point (`PolkaPieceLife.leavingNow`);
+  label as a new place with the repeat on, `heldWalk`, the walk while the place is its own: then the session does not
+  keep the resume point (`PolkaPieceLife.leavingNow`);
   `walkBringsBack` and `bringBackFromWalk`, the open strip's «Вернуть прежнее» during a walk, through the session's
   `bringPlaceBack(cursor:)` the notice uses too; `walkOn`; tests `PolkaLabelRulesTests.swift`, and on a wired
   session `PolkaLabelWalkTests.swift`),
@@ -287,7 +302,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 
 ## The state it owns
 
-The session: the notice, the stretch in view, whether the strip is open and why (`strip`, `PolkaStripModel`), whether the sound plays or failed, the resume point's id, «Такт до места»
+The session: the notice, the stretch in view, whether the strip is open and why (`strip`, `PolkaStripModel`), whether the sound plays or failed, «Такт до места»
 (`leadBar`, never kept: Andrei's answer 4 of 17.12), the zoom shown. `PolkaPieceMaterials`: the piece's recordings and which one is
 shown over the notes. The screen: the open panel (the place's, `Panel.place`, in the frame only in portrait; while it is open the place's
 edges show their handles, `ScoreController.placeHandles`, the page's `input.placeHandles`), its portrait height as chosen (kept

@@ -1,0 +1,246 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// A piece opened as it was left (PolkaPieceAsLeft; Andrei's answer 5 of 23.12; canvas F-08, F-13) and «Место не выбрано»
+/// (PolkaNoPlaceOffer; answer 6; canvas PS-07) on the kit's piece with its three phrases: what comes back, in silence;
+/// «С начала пьесы» and its «Вернуть прежнее»; what the strip offers with no place.
+@MainActor
+final class PolkaPieceAsLeftTests: XCTestCase {
+    private var kit: OpenedKitSession?
+
+    override func tearDown() async throws {
+        kit?.close()
+        kit = nil
+        try await super.tearDown()
+    }
+
+    /// The kit's piece on a session whose pages count as drawn.
+    private func opened() async throws -> OpenedKitSession {
+        let kit = try await OpenedKitSession.open()
+        self.kit = kit
+        kit.session.score.rendered = true
+        return kit
+    }
+
+    /// The piece opened as `appeared` opens it, once the player tells the cursor `at`.
+    private func resume(_ kit: OpenedKitSession, cursor at: Double) async {
+        let session = kit.session
+        await session.offers.asLeft.resume()
+        session.offers.asLeft.opened()
+        await until { abs(session.player.tick - at) < 1 }
+        XCTAssertEqual(session.player.tick, at, accuracy: 1, "the cursor stands where it was left")
+        XCTAssertNotEqual(session.player.state, .playing, "in silence")
+    }
+
+    private func chosen(_ session: PolkaPieceSession) -> Range<Double>? {
+        session.score.selectionModel.selection.map { $0.onset..<$0.end }
+    }
+
+    func testAPieceLeftWithAPlaceComesBackWhole() async throws {
+        let kit = try await opened()
+        let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
+        let cursor = second.span.lowerBound + 720
+        await kit.leave(passage: second.span, at: cursor, tempoPercent: 70, hands: .right, loop: false)
+        await resume(kit, cursor: cursor)
+        XCTAssertEqual(chosen(session), second.span)
+        XCTAssertFalse(session.player.cycle, "the repeat as it was left, off")
+        XCTAssertEqual(session.player.tempoPercent, 70)
+        XCTAssertEqual(session.player.sound.hands, .right)
+        XCTAssertEqual(session.strip.opening, .held(.opening))
+        XCTAssertEqual(session.offers.asLeft.left, PolkaPieceAsLeft.Left(place: second.span, cursor: cursor))
+        XCTAssertNil(session.notice, "the strip says it, no notice")
+    }
+
+    /// «Вернуться» (Andrei's scenario of 1.25): the piece left for another and opened again from its file has the place, the
+    /// tempo, the hand and the repeat as they were, and the cursor.
+    func testAPieceLeftForAnotherComesBackFromItsFileAsItWas() async throws {
+        let kit = try await opened()
+        let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
+        let cursor = second.span.lowerBound + 720
+        session.phrases.choose(second)
+        await until { session.phrases.place == second && session.player.selection == second.span && session.player.cycle }
+        session.player.apply(.cycle)
+        session.player.apply(.place(cursor))
+        session.player.tempoPercent = 85
+        session.player.sound.hands = .left
+        await until { abs(session.player.tick - cursor) < 1 }
+        let written = expectation(description: "the file written as the screen went")
+        session.disappeared { _ in written.fulfill() }
+        await fulfillment(of: [written], timeout: 10)
+
+        let again = try await kit.reopened()
+        defer { again.close() }
+        again.session.score.rendered = true
+        await resume(again, cursor: cursor)
+        XCTAssertEqual(chosen(again.session), second.span)
+        XCTAssertEqual(again.session.player.tempoPercent, 85)
+        XCTAssertEqual(again.session.player.sound.hands, .left)
+        XCTAssertFalse(again.session.player.cycle)
+        XCTAssertEqual(again.session.strip.opening, .held(.opening))
+    }
+
+    /// «Продолжить»: Play after the piece opened sounds from the cursor left, not from the start of the place or the piece.
+    func testPlayGoesOnFromTheCursorLeft() async throws {
+        let kit = try await opened()
+        let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
+        let cursor = second.span.lowerBound + 720
+        await kit.leave(passage: second.span, at: cursor)
+        await resume(kit, cursor: cursor)
+        session.play()
+        await until { session.player.state == .playing && session.player.tick > cursor + 10 }
+        XCTAssertEqual(session.player.state, .playing)
+        XCTAssertTrue((cursor..<second.span.upperBound).contains(session.player.tick), "from where it was left (\(session.player.tick))")
+        XCTAssertNil(session.offers.asLeft.left, "it plays: it no longer stands as it was left")
+        XCTAssertNil(session.strip.opening)
+        session.stopSound()
+    }
+
+    /// The cursor outside the place stays there: the place waits for it.
+    func testACursorOutsideThePlaceStaysThere() async throws {
+        let kit = try await opened()
+        let first = PhrasePlace(unit: kit.units[0])
+        let cursor = kit.units[2].onset
+        await kit.leave(passage: first.span, at: cursor)
+        await resume(kit, cursor: cursor)
+        XCTAssertEqual(chosen(kit.session), first.span)
+        XCTAssertTrue(kit.session.player.cycle)
+    }
+
+    func testAPieceLeftWithACursorAloneOpensTheStripWithNoPlace() async throws {
+        let kit = try await opened()
+        let cursor = kit.units[1].onset
+        await kit.leave(passage: nil, at: cursor)
+        await resume(kit, cursor: cursor)
+        XCTAssertNil(chosen(kit.session))
+        XCTAssertEqual(kit.session.strip.opening, .held(.opening))
+        XCTAssertTrue(kit.session.offers.asLeft.awayFromStart)
+    }
+
+    func testAPieceNeverPlayedOrLeftAtItsStartOpensThin() async throws {
+        let kit = try await opened()
+        await resume(kit, cursor: 0)
+        XCTAssertNil(kit.session.strip.opening, "never opened before")
+        await kit.leave(passage: nil, at: 0)
+        await resume(kit, cursor: 0)
+        XCTAssertNil(kit.session.strip.opening, "opened, and nothing done")
+    }
+
+    /// The remembered place past the end of the notes, as after another file of the piece: the piece opens and says so.
+    func testAPlaceTheNotesNoLongerHoldIsSaidToBeGone() async throws {
+        let kit = try await opened()
+        let session = kit.session
+        let end = try XCTUnwrap(session.player.barBeats.bars.last?.end)
+        let last = try XCTUnwrap(session.player.barBeats.marks.last?.at)
+        await kit.leave(passage: (end + 1920)..<(end + 3840), at: end + 1920)
+        await resume(kit, cursor: last)
+        XCTAssertNil(chosen(session))
+        XCTAssertEqual(session.notice?.text, session.text["polkaPiece.asLeft.placeGone"])
+    }
+
+    func testFromTheStartClearsThePlaceInSilenceAndTheWayBackBringsAllBack() async throws {
+        let kit = try await opened()
+        let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
+        let asLeft = session.offers.asLeft
+        let cursor = second.span.lowerBound + 720
+        await kit.leave(passage: second.span, at: cursor, tempoPercent: 70, hands: .right)
+        await resume(kit, cursor: cursor)
+
+        asLeft.toStart()
+        await until { self.chosen(session) == nil && session.player.selection == nil && session.player.tick < 1 }
+        XCTAssertNil(chosen(session))
+        XCTAssertEqual(session.player.tick, 0, accuracy: 1)
+        XCTAssertNotEqual(session.player.state, .playing)
+        XCTAssertEqual(session.player.tempoPercent, 70, "the speed and the hand stay")
+        XCTAssertEqual(session.player.sound.hands, .right)
+        XCTAssertNil(session.notice, "the way back is the strip's")
+        XCTAssertEqual(session.strip.opening, .held(.opening), "which stays")
+        XCTAssertFalse(asLeft.awayFromStart)
+        XCTAssertNotNil(asLeft.before)
+        session.strip.take(.outside)
+        XCTAssertNotNil(asLeft.before, "a touch of the notes does not take it away")
+
+        asLeft.bringBack()
+        await until { self.chosen(session) == second.span && abs(session.player.tick - cursor) < 1 && asLeft.left != nil }
+        XCTAssertEqual(chosen(session), second.span)
+        XCTAssertEqual(session.player.tick, cursor, accuracy: 1)
+        XCTAssertTrue(session.player.cycle)
+        XCTAssertNil(asLeft.before)
+        XCTAssertEqual(asLeft.left, PolkaPieceAsLeft.Left(place: second.span, cursor: cursor), "it stands as it was left again")
+        XCTAssertEqual(session.strip.opening, .held(.opening))
+        XCTAssertNil(session.notice, "no new place to tell")
+    }
+
+    func testAPlaceChosenAfterTheStartEndsTheWayBackAndTheStrip() async throws {
+        let kit = try await opened()
+        let session = kit.session
+        await kit.leave(passage: nil, at: kit.units[1].onset)
+        await resume(kit, cursor: kit.units[1].onset)
+        session.offers.asLeft.toStart()
+        XCTAssertNotNil(session.offers.asLeft.before)
+        let third = PhrasePlace(unit: kit.units[2])
+        session.phrases.choose(third)
+        await until { session.phrases.place == third && session.offers.asLeft.before == nil }
+        XCTAssertNil(session.offers.asLeft.before)
+        XCTAssertNil(session.offers.asLeft.left)
+        XCTAssertNil(session.strip.opening)
+    }
+
+    func testTheCursorIsKeptWithinThePiece() {
+        let beats = BarBeats(marks: (1...2).flatMap { bar in
+            (1...4).map { BarBeats.Mark(at: Double((bar - 1) * 1920 + ($0 - 1) * 480), place: BarBeat(bar: bar, beat: $0)) }
+        })
+        XCTAssertEqual(PolkaPieceAsLeft.inPiece(960, beats: beats), 960)
+        XCTAssertEqual(PolkaPieceAsLeft.inPiece(-5, beats: beats), 0)
+        XCTAssertEqual(PolkaPieceAsLeft.inPiece(3840, beats: beats), 3360, "the last beat")
+        XCTAssertEqual(PolkaPieceAsLeft.inPiece(9600, beats: BarBeats()), 9600, "before the beats are read, as it is")
+    }
+
+    // MARK: - No place
+
+    func testRepeatWithNoPlaceOffersTheOwnPhraseAtTheCursorAndChoosesIt() async throws {
+        let kit = try await opened()
+        let session = kit.session
+        let first = PhrasePlace(unit: kit.units[0])
+        session.offers.noPlace.ask()
+        XCTAssertEqual(session.strip.opening, .held(.noPlace))
+        await until { session.offers.noPlace.offer == .place(.phrase(first)) }
+        XCTAssertEqual(session.offers.noPlace.offer, .place(.phrase(first)))
+        XCTAssertEqual(session.offers.noPlace.title(.phrase(first)), session.text.format("polkaPiece.choosePhrase", "1"))
+
+        session.offers.noPlace.choose(first.span)
+        await until { self.chosen(session) == first.span && session.player.cycle }
+        XCTAssertEqual(chosen(session), first.span)
+        XCTAssertTrue(session.player.cycle, "the repeat on")
+        XCTAssertNotEqual(session.player.state, .playing, "no sound")
+        XCTAssertNil(session.strip.opening)
+        XCTAssertNil(session.offers.noPlace.offer)
+    }
+
+    /// The cursor after the last own phrase and a page that tells no bars, as a PDF with no notes: no button.
+    func testWithNoPhraseAndNoBarsThereIsNothingToChoose() async throws {
+        let kit = try await opened()
+        let session = kit.session
+        let after = try XCTUnwrap(kit.units.last).end + 1920
+        session.player.apply(.place(after))
+        await until { abs(session.player.tick - after) < 1 }
+        session.offers.noPlace.ask()
+        await until { session.offers.noPlace.offer == .nothing }
+        XCTAssertEqual(session.offers.noPlace.offer, .nothing)
+        session.strip.take(.outside)
+        XCTAssertNil(session.offers.noPlace.offer, "the offer goes with the strip")
+    }
+
+    /// With a panel open the strip stays thin, so a notice has the same button.
+    func testWithAPanelOpenANoticeHasTheButton() async throws {
+        let kit = try await opened()
+        let session = kit.session
+        let first = PhrasePlace(unit: kit.units[0])
+        session.strip.panel(open: true)
+        session.offers.noPlace.ask()
+        await until { session.notice != nil }
+        XCTAssertEqual(session.notice?.text, session.text["polkaPiece.strip.noPlace"])
+        XCTAssertEqual(session.notice?.offer, .choosePlace(first.span, title: session.text.format("polkaPiece.choosePhrase", "1")))
+        XCTAssertNil(session.strip.opening)
+    }
+}

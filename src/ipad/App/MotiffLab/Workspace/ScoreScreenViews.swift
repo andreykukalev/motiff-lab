@@ -15,18 +15,14 @@ extension ScoreController {
         return rendered
     }
 
-    /// Back where the player stopped (#327): the passage selected and brought into view, and in focus when it was. It
-    /// waits for the page to be drawn, so the selection is drawn on it with its phrase.
+    /// Back where the player stopped (#327): the passage selected, in focus when it was, and the line with the cursor in
+    /// view. It waits for the page to be drawn, so the selection is drawn on it with its phrase. The cursor itself is the
+    /// player's.
     func arrive(at place: ResumePlace) async {
         guard await whenRendered(), piece != nil else { return }
-        guard let passage = place.passage else {
-            await reveal(place.at)
-            return
-        }
-        await select(passage.lowerBound, passage.upperBound, step: false)
-        guard let selection = selectionModel.selection else { return }
-        await reveal(selection.onset)
-        if place.focused { enterFocus() }
+        if let passage = place.passage { await select(passage.lowerBound, passage.upperBound, step: false) }
+        await reveal(place.at)
+        if place.focused, selectionModel.selection != nil { enterFocus() }
     }
 
     /// The tick at the top of the pages in view: where the player was when nothing is selected.

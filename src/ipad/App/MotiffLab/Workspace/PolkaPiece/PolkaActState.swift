@@ -43,7 +43,7 @@ struct PolkaActState {
     private func value(of part: PolkaActPart) -> PolkaActValue {
         switch part {
         case .labels: .labels(session.labels.kept)
-        case .phrases: .phrases(phrases)
+        case .phrases: .phrases(score.selectionModel.phrases?.state)
         case .beside: .beside(beside?.shown)
         case .hands: .hands(player.sound.hands)
         case .speed: .speed(player.tempoPercent)
@@ -52,12 +52,6 @@ struct PolkaActState {
         case .cursor: .cursor(player.tick, playing: sounds)
         case .sound: .sound(sounds)
         }
-    }
-
-    private var phrases: PhraseState? {
-        var state = score.selectionModel.phrases?.state
-        state?.remembered = nil
-        return state
     }
 
     /// Waits until the engine tells the cursor at the start of the chosen place, where a new place and «Повтор» take it, so

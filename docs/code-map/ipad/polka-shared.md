@@ -33,22 +33,23 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait (`show`, `close`,
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
   the way back and its name, the cursor and the place it takes back, or `offer`, the one action of a notice that is no
-  place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back, «Выбрать фразу N» of «Место не
-  выбрано», `noPlace`; `noOwnPhrases` has none; the screen's `PolkaPieceNotices` does it); `PolkaPieceSession` and `PolkaRecordingSession`
+  place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back, `choosePlace`, «Выбрать фразу N» or «Выбрать
+  строку N–M» of «Место не выбрано», `noPlace`; `noOwnPhrases` has none; the screen's `PolkaPieceNotices` does it); `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
 - `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
-  пюпитре», brief 6.8.4 item 13, Andrei's answer 6 of 21.12: `after(_:from:panelOpen:)`: a touch opens it until a touch
-  beside it or `strip-closes` without one; opened by the app, the piece opened or a jump that left the cursor out of
-  sight, it stays until a choice, Play or a touch beside; never by the cursor leaving the screen, never with a panel
+  пюпитре», brief 6.8.4 item 13, Andrei's answers 6 of 21.12 and 5 and 6 of 23.12: `after(_:from:panelOpen:)`: a touch opens it until a touch
+  beside it or `strip-closes` without one; opened by the app (`Hold`: a jump that left the cursor out of
+  sight, a label's walk, «Место не выбрано») it stays until a choice, Play or a touch beside, and as the piece opened
+  until a choice or Play alone, open again after a panel; never by the cursor leaving the screen, never with a panel
   open), and `PolkaStripModel`, its one owner in each session (`take`, `panel(open:)`; the time is not counted while
   VoiceOver runs; `tap` marked as it opens).
 - `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone,
   a button `touch-min` in reach; open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
   between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule), or in the line's place at the left the caller's
-  `PolkaStripAction`s (the phrases' offers: a title, what it makes, an icon or a sign, the look `main` for the one
-  brass-outlined action), and after the pages the one `last` action that always ends the line («Фразы»); it watches
-  the touches beside it without taking them (`TouchesBegan`, [platform](platform.md)); VoiceOver: the track `ml-strip`,
+  `PolkaStripAction`s (the one offered: a title, what it makes, an icon or a sign), and after the pages the one `last` action that always ends the line («Фразы»); it watches
+  the touches beside it without taking them (`TouchesBegan`, [platform](platform.md)) and tells how far it covers the
+  content over its thin one (`covers`); VoiceOver: the track `ml-strip`,
   opened by its action, closed by the escape or «Свернуть карту».
 - `PolkaNotesExcerpt.swift`: bars of the piece engraved on their own: `PolkaNotesExcerpt` (`request`: `notation` with
   `bars`, `staff: top` for a row's start, the key shown; `options`, the Reference's layout at its own scales; `engrave`

@@ -63,6 +63,13 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`,
   `systemBottom`; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`);
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
+- `page-place-offer.ts`: `placeOffer`, the system «Место не выбрано» offers to choose between two dashed brackets (PS-07),
+  drawn again by `layout` (`drawPlaceOffer`).
+- `page-foot.ts`: `stripFoot`, how far the open whole-piece strip rises over the notes' foot; the line with the cursor is
+  kept above it by a scroll of whole systems (F-11; the pure rule `../strip-foot.ts` `clearOfFoot`), with room made under
+  the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
+  (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and
+  as the strip closes (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.

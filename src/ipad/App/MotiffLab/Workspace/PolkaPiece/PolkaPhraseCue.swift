@@ -1,29 +1,24 @@
 import SwiftUI
 
 /// What the open strip's right slot offers about the musician's phrases (kit rules, «Знак своей фразы» and «Части
-/// фразы»; canvas F-03, F-08, F-10, F-11; Andrei's answer 6 of 21.12). The rule alone, pure (PolkaPhraseCueTests).
+/// фразы»; canvas F-03, F-10, F-11; Andrei's answer 6 of 21.12). The rule alone, pure (PolkaPhraseCueTests).
 enum PolkaPhraseCue: Equatable {
-    /// The piece opened: «Продолжить с фразы N» with «С начала» beside it.
-    case resume(PhrasePlace)
     /// «Выбрать фразу N», «Выбрать часть 3б».
     case choose(PhrasePlace)
     /// «Разделить здесь»: a part's boundary at the cursor, inside the chosen phrase.
     case split(PhrasePlace, at: Double)
 
-    /// The offer for the `phrases`, the `place` chosen, where the `cursor` stands, why the strip is open and where the
-    /// notes last `jumped` from it:
-    /// - the piece just opened (the strip held open for it) with a phrase stopped at: go on from it;
+    /// The offer for the `phrases`, the `place` chosen, where the `cursor` stands and, while a touch of the strip has it
+    /// out of sight, where the notes went (`jumped`):
     /// - a jump from the strip left the cursor out of sight: the phrase the notes went to, unless it is the place;
     /// - the cursor in a phrase that is not the place, or of which the place is no part: that phrase (E-phrase-cue-1);
     /// - the place is the phrase with the cursor, whole: in the first bar of one of its parts that part, else, past
     ///   the phrase's start, a part's boundary at the cursor (E-phrase-cue-2);
     /// - the place is a part of it: nothing (canvas F-10).
-    static func of(phrases: PiecePhrases?, place: Range<Double>?, cursor: Double, opening: PolkaStripOpening?,
-                   jumped: Double?, beats: BarBeats) -> PolkaPhraseCue? {
+    static func of(phrases: PiecePhrases?, place: Range<Double>?, cursor: Double, jumped: Double?, beats: BarBeats) -> PolkaPhraseCue? {
         guard let phrases, !phrases.units.isEmpty else { return nil }
-        if opening == .held(.opening), let stopped = phrases.rememberedPlace { return .resume(stopped) }
         let chosen = phrases.place(selected: place)
-        if opening == .held(.away), let jumped, let unit = phrases.unit(at: jumped) {
+        if let jumped, let unit = phrases.unit(at: jumped) {
             return chosen == PhrasePlace(unit: unit) ? nil : .choose(PhrasePlace(unit: unit))
         }
         guard let unit = phrases.unit(at: cursor) else { return nil }

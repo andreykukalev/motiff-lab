@@ -2,7 +2,7 @@ import Foundation
 
 /// The resume point of a visit to a piece (#327): where the musician stopped, as music-core keeps it in the project
 /// (`resume`, `resume.save`). Read as the piece opens and kept as the screen goes or the app leaves it; the one owner
-/// of which point this visit keeps. What the screen does with the place read is the session's (PolkaPieceLife.swift).
+/// of which point this visit keeps. What the screen does with the place read is PolkaPieceAsLeft's.
 /// Music-core runs off the main thread (`MusicCore.run`).
 @MainActor
 final class PolkaPieceResume {
@@ -44,10 +44,8 @@ final class PolkaPieceResume {
     /// Keeps where the musician is as the project's resume point (`resume.save`), before the project file is written.
     func keep(_ now: ResumePlace.Now) async {
         let id = piece
-        var at = now.tick
-        if now.passage == nil, let shown = await score.tickInView() { at = shown }
         let request = ResumePlace.saveRequest(
-            id: point, passage: now.passage, at: at, focused: now.focused, tempoPercent: now.tempoPercent, hands: now.hands, loop: now.loop, now: Date()
+            id: point, passage: now.passage, at: now.tick, focused: now.focused, tempoPercent: now.tempoPercent, hands: now.hands, loop: now.loop, now: Date()
         )
         let answer = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
         if let saved = facadeObject(answer)?["saved"] as? [String: Any], let kept = ResumePlace(point: saved) {
