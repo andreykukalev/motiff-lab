@@ -119,6 +119,8 @@ final class PolkaHeardAloneTests: XCTestCase {
         let heard = PolkaHeardAlone<String>(player: player)
         heard.wire()
         try await hear("a", bar: 2, heard, player)
+        let closed = PolkaPieceResume(piece: 0, score: ScoreController(), player: player).now()
+        XCTAssertEqual(closed.tick, place.lowerBound, accuracy: 1, "closed meanwhile, the piece opens again at the place")
         try await wait("heard through") { heard.sounding == nil && player.state == .stopped && abs(player.tick - place.lowerBound) < 1 }
         XCTAssertEqual(player.selection, place)
         XCTAssertFalse(player.cycle)
@@ -126,7 +128,28 @@ final class PolkaHeardAloneTests: XCTestCase {
         try await wait("the place plays") { player.state == .playing && place.contains(player.tick) }
     }
 
-    func testACursorMovedMeanwhileStaysThere() async throws {
+    /// A tap in the notes before or after the bars heard ends them: the piece itself plays on from the tap at once, a
+    /// comparison's second pass does not start, and stopped, the cursor stays there (brief 6.8.4, rule 5).
+    func testATapMeanwhilePlaysThePieceOnFromThere() async throws {
+        let player = try await loaded()
+        let heard = PolkaHeardAlone<String>(player: player)
+        heard.wire()
+        for tapped in [3, 10] {
+            let bars = try bar(6, player)
+            heard.press("both", over: bars) { [self] in [[note(bars.lowerBound, 64)], [note(bars.lowerBound, 62)]] }
+            try await wait("bar 6 sounds") { heard.sounding == "both" && player.state == .playing && bars.contains(player.tick) }
+            let at = try bar(tapped, player).lowerBound
+            player.apply(.place(at))
+            XCTAssertFalse(player.hearingAlone, "the piece's own notes sound")
+            try await wait("bar \(tapped) plays") { heard.sounding == nil && player.state == .playing && player.tick > at && player.tick < at + 960 }
+            player.apply(.press)
+            try await wait("stopped") { player.state == .stopped }
+            XCTAssertFalse(player.hearingAlone, "no second pass")
+            XCTAssertTrue((at..<at + 1920).contains(player.tick), "at the tap, neither at bar 6 nor at bar 9: \(player.tick)")
+        }
+    }
+
+    func testAPlaceChosenMeanwhileKeepsTheCursor() async throws {
         let player = try await loaded()
         let heard = PolkaHeardAlone<String>(player: player)
         heard.wire()

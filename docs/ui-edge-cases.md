@@ -2892,7 +2892,8 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-5` · A finding of «Ритм места» pressed to sound while the place plays or repeats · the finding's whole
   bars sound once as their rhythm alone and stop at their end; pressed again, they stop; then the place, its repeat,
   the cursor and the piece's own sound are as they were, and Play plays the place; the same for an answer's «Сыграть 7–8»
-  anywhere in the piece (v2.0 A4). A cursor or a place the musician moved meanwhile stays where they put it · as the
+  anywhere in the piece (v2.0 A4). The musician who moves the cursor, the place or the repeat meanwhile ends them: the
+  piece plays on from there, and the cursor does not go back (brief 6.8.4, rule 5) · as the
   circle's scale (`Player.hearAlone`); brief 4.6.9, 6.8.8 · `PolkaRhythmTests.testAFindingSoundsItsWholeBars`,
   `PolkaHeardAloneTests`
 - `E-large-6` · A place with no repeated figure and no syncopation · «Разобрать» and its row are not in «Ритм»; no

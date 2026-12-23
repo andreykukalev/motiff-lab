@@ -243,7 +243,11 @@ final class Player: ObservableObject {
         cycle = decided.state.loop
         leadIn = decided.state.leadIn
         tempo.endRamp(unlessLooping: PlaybackModel.engineLoop(decided.state))
-        if hearingAlone, decided.steps.contains(where: { $0 != .pause }) { alone = AloneSound(before: nil) }
+        if hearingAlone, decided.steps.contains(where: { $0 != .pause }) {
+            // The musician's step takes the player: notes heard alone give way, and the piece plays on from there.
+            alone = AloneSound(before: nil)
+            applyLoop(PlaybackModel.engineLoop(decided.state))
+        }
         perform(decided.steps)
         return decided.state
     }

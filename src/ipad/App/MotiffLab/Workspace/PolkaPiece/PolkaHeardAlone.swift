@@ -34,7 +34,10 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
             .sink { [weak self] alone in
                 guard let self, !starting else { return }
                 if let alone {
-                    if alone.before == nil { before = nil }
+                    if alone.before == nil {
+                        before = nil
+                        later = []
+                    }
                     return
                 }
                 let pass = started
