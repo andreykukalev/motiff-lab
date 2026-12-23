@@ -223,7 +223,7 @@ internal sealed partial class AnswerInlines
     [GeneratedRegex(@"^facts?\s*[.:]\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
     private static partial Regex FactPrefix();
 
-    [GeneratedRegex(@"(?<![\p{L}\p{N}♯♭])[\p{L}\p{N}♯♭]+(?:-[\p{L}\p{N}]+)*$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"(?<![\p{L}\p{N}♯♭]|[\p{L}\p{N}]-)[\p{L}\p{N}♯♭]+(?:-[\p{L}\p{N}]+)*$", RegexOptions.CultureInvariant, 100)]
     private static partial Regex LastWord();
 
     /// <summary>What is left of a link that was never closed.</summary>

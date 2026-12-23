@@ -2,6 +2,8 @@ using System.Text.Json;
 
 using MotiffLab.MusicCore.Assembly;
 using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Answers;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Assistant.Drafts;
 using MotiffLab.MusicCore.Export;
@@ -54,6 +56,21 @@ public class DraftToolsTests
         JsonElement read = JsonDocument.Parse(Written(scope.Base, "place.techniques", result)).RootElement.GetProperty("result");
         Assert.Equal(read.GetProperty("ids").EnumerateArray().Select(static id => id.GetString()), read.GetProperty("techniques").EnumerateArray().Select(static each => each.GetProperty("id").GetString()));
         Assert.Equal(2, read.GetProperty("techniques").GetArrayLength());
+    }
+
+    /// <summary>The tool tells a technique in other fields than the context does; it is the same one, and the answer's link holds.</summary>
+    [Fact]
+    public void A_technique_the_tool_told_again_stays_linked()
+    {
+        DraftScope scope = Scope();
+        JsonElement context = AssistantContext.OfDraft(scope.Base, scope);
+        IReadOnlyList<ToolOutcome> results = TurnRunner.Run(scope.Base, [new ToolCall("c1", "place.techniques", Parameters("{}"))], 0);
+
+        AnswerPart part = Assert.Single(AnswerCheck.Check("Суть.\n\n## Что отличается {notes}\nЭто [[technique.1|октава]] и [[technique.2|другой бас]].", context, results, Ru)!.Answer.Parts);
+
+        Assert.True(results[0].Content.GetProperty("ok").GetBoolean());
+        Assert.Equal(AnswerSource.Notes, part.Source);
+        Assert.Equal(["technique.1", "technique.2"], part.Inlines.Select(static inline => inline.Fact).OfType<string>());
     }
 
     [Fact]
