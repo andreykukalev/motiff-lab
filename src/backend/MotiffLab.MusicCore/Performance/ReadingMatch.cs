@@ -78,10 +78,29 @@ internal sealed class ReadingMatch
     }
 
     /// <summary>
+    /// Where the music of a span of the earlier reading lies in the later: from the first of its bars with a match to the
+    /// last (<see cref="MatchedBars"/>), so a bar the later reading has not takes nothing there; null when it has none of them.
+    /// </summary>
+    public TickSpan? Music(TickSpan span)
+    {
+        _bars ??= MatchedBars();
+        Bar[] bars = [.. _bars.Keys.Order().Select(_before.Meter.GetBar).Where(bar => bar.Span.Overlaps(span))];
+        if (bars.Length == 0)
+        {
+            return null;
+        }
+
+        Tick onset = Place(bars[0].Span.Onset > span.Onset ? bars[0].Span.Onset : span.Onset, end: false).At;
+        Tick end = Place(bars[^1].Span.End < span.End ? bars[^1].Span.End : span.End, end: true).At;
+        return end > onset ? TickSpan.FromBounds(onset, end) : null;
+    }
+
+    /// <summary>
     /// The earlier reading's bars with a match, by number, each with the bar of the later reading its music moved to
     /// (<see cref="Moved"/>) before the later reading's end. A bar none of whose onsets matched (no notes, or none the
-    /// alignment paired) moves as the music before it, and only to a bar no bar with matched onsets of its own moved to:
-    /// so the bars of a page the later reading has not are without a match rather than on the music after them.
+    /// alignment paired) moves as the music before it, and only to a bar no bar with matched onsets of its own moved to,
+    /// before those of the bars after it: so the bars of a page the later reading has not are without a match rather than on
+    /// the music after them or past it.
     /// </summary>
     private Dictionary<int, Bar> MatchedBars()
     {
@@ -100,7 +119,7 @@ internal sealed class ReadingMatch
             }
         }
 
-        HashSet<int> owned = [.. moved.Where(static bar => bar.Own).Select(static bar => bar.Later.Number)];
-        return moved.Where(bar => bar.Own || !owned.Contains(bar.Later.Number)).ToDictionary(static bar => bar.Number, static bar => bar.Later);
+        (int Number, Bar Later, bool Own)[] owned = [.. moved.Where(static bar => bar.Own)];
+        return moved.Where(bar => bar.Own || owned.All(own => own.Number < bar.Number ? own.Later.Number < bar.Later.Number : own.Later.Number > bar.Later.Number)).ToDictionary(static bar => bar.Number, static bar => bar.Later);
     }
 }

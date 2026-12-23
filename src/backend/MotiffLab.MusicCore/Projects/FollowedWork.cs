@@ -92,7 +92,9 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         }
 
         var match = new ReadingMatch(before, after);
-        return Followed(made, new Following((at, end) => match.Place(at, end), span => match.Place(span), before.Meter, after.Meter, null));
+        Tick last = after.Meter.BarAt(new Tick(Math.Max(0, after.End.Value - 1))).Span.End;
+        FollowedReading Reading(OwnReading own) => FollowedReading.Of(own, match.Music, match.Place, at => match.Place(at, end: false), last);
+        return Followed(made, new Following((at, end) => match.Place(at, end), span => match.Place(span), Reading, before.Meter, after.Meter, null));
     }
 
     /// <summary>
@@ -121,8 +123,9 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         Tick Moved(Tick tick, bool end) => (end ? tick > at : tick >= at) ? new Tick(tick.Value + length) : tick;
         // A span that starts at the place moves on whole, its end too, even when it is empty.
         TickSpan Span(TickSpan span) => span.Onset >= at ? new TickSpan(Moved(span.Onset, false), span.Duration) : TickSpan.FromBounds(span.Onset, Moved(span.End, true));
+        FollowedReading Reading(OwnReading own) => FollowedReading.Of(own, span => Span(span), span => (Span(span), true), tick => (Moved(tick, false), true));
         // A note not among the notes read (one the player added) keeps its id, as its correction does.
-        var follow = new Following((tick, end) => (Moved(tick, end), true), span => (Span(span), true), was, meter, id => ids.TryGetValue(id, out string? to) ? to : id);
+        var follow = new Following((tick, end) => (Moved(tick, end), true), span => (Span(span), true), Reading, was, meter, id => ids.TryGetValue(id, out string? to) ? to : id);
         FollowedWork followed = Followed(project, follow);
         return follow.Lost ? null : followed;
     }
@@ -187,7 +190,8 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
 
     /// <summary>
     /// The places of the work placed one by one, counted as they are told: <paramref name="place"/> places a tick (a span's
-    /// end with <c>end</c>) and <paramref name="span"/> a span, each saying whether it was matched.
+    /// end with <c>end</c>) and <paramref name="span"/> a span, each saying whether it was matched; <paramref name="reading"/>
+    /// places the musician's own reading.
     /// </summary>
     /// <remarks>
     /// <paramref name="ids"/> gives a note's id where the work is placed, null for a note not there the same; with no
@@ -195,7 +199,7 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
     /// the motifs and the ideas with a variation.
     /// </remarks>
     private sealed class Following(
-        Func<Tick, bool, (Tick At, bool Matched)> place, Func<TickSpan, (TickSpan Span, bool Matched)> span, MeterMap was, MeterMap meter, Func<string, string?>? ids)
+        Func<Tick, bool, (Tick At, bool Matched)> place, Func<TickSpan, (TickSpan Span, bool Matched)> span, Func<OwnReading, FollowedReading> reading, MeterMap was, MeterMap meter, Func<string, string?>? ids)
     {
         private readonly int[] _moved = new int[4];
 
@@ -254,7 +258,7 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         /// <summary>The musician's own reading at its places, those in a bar with no match told as near and those with no room as gone.</summary>
         public OwnReading Reading(OwnReading own)
         {
-            var followed = FollowedReading.Of(own, span, at => place(at, false));
+            FollowedReading followed = reading(own);
             Gone = followed.Gone;
             foreach (Tick at in followed.Near)
             {

@@ -3390,7 +3390,7 @@ missing.
   back · the whole piece is the last thing said · `OwnReadingTests`
 - `E-own-3` · «Вернуть как было» after the reading changed again, here or by another iPad · refused, nothing is lost · as for
   labels and phrases · `OwnReadingFacadeTests`
-- `E-own-8` · Other Notes made the working ones lack a bar with an own chord, key or section · it is kept by the music
-  before it, in the room the ones whose music is there leave, and counted as near; with no room it goes and the toast
-  says how many, Undo brings all back · as the bookmarks (v1.5 c-11b), but these never overlap (brief 4.7.17) ·
+- `E-own-8` · Other Notes made the working ones lack a bar with an own chord, key or section · it lies over those of its
+  bars that are there; with none there it is kept by the music before it, in the room the others leave; both are counted
+  as near; with no room it goes and the toast says how many, Undo brings all back · as the bookmarks (v1.5 c-11b), but these never overlap (brief 4.7.17) ·
   `OwnReadingFormatTests`
