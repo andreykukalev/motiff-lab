@@ -3,8 +3,8 @@ import XCTest
 
 /// The labels of приёмы (kit rules, «Метки приёмов»; canvas T-01…T-05), on «К Элизе» worked at (WorkedPiece): the
 /// arpeggios of two phrases get one label, the library lists its places, two of them stand side by side and the label is
-/// walked from place to place. The menu of a label's sign on the sheet is not here: the page alone knows where it drew the
-/// sign, and VoiceOver's element for it stands beside it.
+/// walked from place to place; and the menu of a label's sign on the sheet, in a journey of its own, since it starts by a
+/// touch of the sheet.
 @MainActor
 final class PolkaLabelsUITests: XCTestCase {
     private static let label = "арпеджио"
@@ -12,11 +12,14 @@ final class PolkaLabelsUITests: XCTestCase {
     func testOneTechniqueInSeveralPlaces() throws { try places(.light) }
     func testOneTechniqueInSeveralPlacesDark() throws { try places(.dark) }
 
+    func testTheMenuOfASign() throws { try sign(.light) }
+    func testTheMenuOfASignDark() throws { try sign(.dark) }
+
     private func places(_ look: ScreensLook) throws {
         try WorkedPiece.journey("labels", look, of: self) { piece in
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
-            try write(piece)
+            try write(piece, pictured: true)
             // The second place takes the label from the names used last.
             try piece.next(WorkedPiece.third)
             try piece.next(WorkedPiece.themeAgain)
@@ -49,8 +52,23 @@ final class PolkaLabelsUITests: XCTestCase {
         }
     }
 
+    /// The third phrase, which starts with a bar, gets the label; a touch of its sign opens the menu beside it. The touch
+    /// goes to VoiceOver's element of the sign, which lies where the page drew it.
+    private func sign(_ look: ScreensLook) throws {
+        try WorkedPiece.journey("label-menu", look, of: self) { piece in
+            let walk = piece.walk
+            try piece.chooseThird()
+            try write(piece, pictured: false)
+            try walk.press(walk.button(beginning: "Метка: \(Self.label)"), "the label's sign on the sheet")
+            try walk.need(walk.element(id: "ml-label-menu"), "the sign's menu")
+            walk.shot("label-menu")
+            try walk.press(walk.button("Снять метку с этого места"), "«Снять метку с этого места»")
+            try walk.need(walk.said("Метка снята"), "the notice of the label taken off")
+        }
+    }
+
     /// The label written for the place, as the first of its name.
-    private func write(_ piece: WorkedPiece) throws {
+    private func write(_ piece: WorkedPiece, pictured: Bool) throws {
         let walk = piece.walk
         try walk.press(walk.element(id: "ml-label"), "«Метка»")
         try walk.press(walk.button("Найти или написать свою метку"), "«Найти или написать свою метку»")
@@ -58,10 +76,10 @@ final class PolkaLabelsUITests: XCTestCase {
         try walk.press(field, "the label's field")
         field.typeText(Self.label)
         try walk.need(walk.button("Создать «\(Self.label)»"), "«Создать»")
-        walk.shot("labels-1-write")
+        if pictured { walk.shot("labels-1-write") }
         try walk.press(walk.button("Создать «\(Self.label)»"), "«Создать»")
         try walk.press(walk.button("Закрыть"), "the dialog's close")
         try walk.see("the label on the place") { (walk.element(id: "ml-label").value as? String) == Self.label }
-        walk.shot("labels-2-on-the-sheet")
+        if pictured { walk.shot("labels-2-on-the-sheet") }
     }
 }
