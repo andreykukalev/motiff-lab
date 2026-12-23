@@ -49,14 +49,17 @@ internal static class AnswerActions
     /// <param name="compares">Whether the part of this number asks to compare the question's draft with the notes.</param>
     public static IReadOnlyList<AnswerPart> Under(IReadOnlyList<AnswerPart> parts, Func<int, bool> compares, AnswerGround ground, IReadOnlyList<AnswerPart> above)
     {
+        string Written(AnswerPlace place) => ground.Bars.Numerals(ground.Bars.Whole(place));
+
         // By the address written: «0.3–4» named with the pickup's beat and by its bars alone are one place.
-        HashSet<string> played = [.. above.SelectMany(static part => part.Actions).Where(static action => action.Kind == AnswerActionKind.Play).Select(action => ground.Bars.Numerals(action.Bars))];
+        HashSet<string> played = [.. above.SelectMany(static part => part.Actions).Where(static action => action.Kind == AnswerActionKind.Play).Select(static action => action.Bars).Select(Written)];
         var acting = new List<AnswerPart>();
         foreach ((AnswerPart part, int index) in parts.Select(static (part, index) => (part, index)))
         {
             var actions = new List<AnswerAction>();
-            if (!ground.InDraft && Heard(part, ground) is { } bars && ground.Bars.Numerals(bars) is var place && played.Add(place))
+            if (!ground.InDraft && Heard(part, ground) is { } bars && played.Add(Written(bars)))
             {
+                string place = ground.Bars.Numerals(bars);
                 actions.Add(new AnswerAction(AnswerActionKind.Play, ground.Words.T($"Play {place}", $"Сыграть {place}"), bars));
             }
 

@@ -3237,9 +3237,10 @@ listed in the pull request.
 Kit «Полка», «Такты числами» (Andrei, 22.12 13:03Z section 3, and his answers 1 and 2 of 13:42Z); canvas PS-02…PS-04,
 C-03…C-07, F-04, F-07.
 
-- `E-captions-1` · A place from the pickup where the beat the pickup starts on is not known (the library's
-  list of the places of a label, which has their bars alone, also where one starts or ends inside a bar; a piece whose
-  beats are not read yet; the library's card has the address since 23.12) · the pickup is written as its bar, «0–4», never
+- `E-captions-1` · A place from the pickup where the beat the pickup starts on is not known (a place of a
+  label in a piece that is not on the screen, beside another place or next in the walk, which has its bars alone, also
+  where it starts or ends inside a bar; a piece whose beats are not read yet; the library's card, its list of a label's
+  places, and bookmarks and margin notes for VoiceOver have the address since 23.12) · the pickup is written as its bar, «0–4», never
   with a guessed beat; VoiceOver says «с затакта по такт 4» as before · rule 13 (nothing made up); the kit's «затакт
   есть такт 0» · `BarCaptionsTests.testAStretchFromThePickupStartsAtItsBeat`
 - `E-captions-2` · The pickup alone as a place or a part · «0.», the bar's number with a point as any one bar; the

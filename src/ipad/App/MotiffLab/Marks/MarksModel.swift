@@ -116,7 +116,7 @@ final class MarksModel: ObservableObject {
         marks = shelf
         await score?.scorePage.send(.draw, ["marks": ink])
         let notes: [[String: Any]] = shelf.notes.map { note in
-            let label = text.format("margin.markerLabel", String(shelf.number(of: note)), barsText(note.firstBar, note.lastBar, text), MarksShelf.firstWords(note.text))
+            let label = text.format("margin.markerLabel", String(shelf.number(of: note)), note.addressSpoken, MarksShelf.firstWords(note.text))
             return ["id": note.id, "tick": note.onset, "number": shelf.number(of: note), "label": label]
         }
         let highlights: [[String: Any]] = shelf.highlights.map { ["id": $0.id, "start": $0.onset, "end": $0.end, "ink": $0.colour] }
@@ -187,7 +187,7 @@ final class MarksModel: ObservableObject {
         bookmarkItems = bookmarks.map { bookmark in
             [
                 "id": bookmark.id, "start": bookmark.onset, "end": bookmark.end, "title": bookmark.title,
-                "ink": shelf?.category(of: bookmark)?.ink ?? "graphite", "label": text.format("bookmark.label", bookmark.title, barsText(bookmark.firstBar, bookmark.lastBar, text)),
+                "ink": shelf?.category(of: bookmark)?.ink ?? "graphite", "label": text.format("bookmark.label", bookmark.title, bookmark.addressSpoken),
             ] as [String: Any]
         }
         guard let score, score.shown else { return }

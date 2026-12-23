@@ -628,6 +628,7 @@ public class MusicCoreFacadeTests
         JsonElement noted = Call(facade, "note.add", """{"bars": {"first": 1, "last": 2}, "text": "Lean into the E", "now": "2026-11-01T10:00:00Z"}""");
         Assert.Equal("n_0001", noted.GetProperty("notes")[0].GetProperty("id").GetString());
         Assert.Equal(1, noted.GetProperty("notes")[0].GetProperty("bars").GetProperty("first").GetInt32());
+        Assert.Equal(("1–2", "bars 1–2"), (noted.GetProperty("notes")[0].GetProperty("address").GetString(), noted.GetProperty("notes")[0].GetProperty("addressSpoken").GetString()));
         Call(facade, "highlight.add", """{"bars": {"first": 1, "last": 1}, "notes": []}""");
         JsonElement fingered = Call(facade, "fingering.set", """{"noteId": "n1", "finger": 3}""");
         Assert.Equal(3, fingered.GetProperty("fingering")[0].GetProperty("finger").GetInt32());
@@ -658,6 +659,12 @@ public class MusicCoreFacadeTests
         Assert.True(bookmark.GetProperty("fromPhrase").GetBoolean());
         Assert.StartsWith("такты", bookmark.GetProperty("title").GetString());
         Assert.Equal(phrases[0].GetProperty("end").GetInt64(), bookmark.GetProperty("span").GetProperty("end").GetInt64());
+
+        // Where it is said with its beats, as every place (Andrei, 23.12, item 4); its bars are for what goes by bars.
+        Call(facade, "bookmark.add", """{"span": {"onset": 2880, "end": 5760}, "category": "teacher", "now": "2026-11-01T10:00:00Z"}""");
+        JsonElement inside = Call(facade, "bookmarks").GetProperty("bookmarks")[1];
+        Assert.Equal(("4.3–8.2", "с такта 4, доли 3, по такт 8, долю 2"), (inside.GetProperty("address").GetString(), inside.GetProperty("addressSpoken").GetString()));
+        Call(facade, "bookmark.remove", """{"id": "b_0002"}""");
 
         // A bookmark never moves with a phrase boundary, even one made from a phrase (the phrases spec, 2026-11-20).
         Call(facade, "phrases.edit", $$$"""{"remove": {{{phrases[0].GetProperty("end").GetInt64()}}}}""");

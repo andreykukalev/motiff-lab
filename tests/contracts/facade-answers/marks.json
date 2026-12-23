@@ -93,6 +93,8 @@
        "first": 1,
        "last": 2
       },
+      "address": "1–2",
+      "addressSpoken": "bars 1–2",
       "text": "Lean into the E",
       "createdAt": "2026-11-15T10:00:00.0000000+00:00"
      }
@@ -141,6 +143,8 @@
        "first": 1,
        "last": 2
       },
+      "address": "1–2",
+      "addressSpoken": "bars 1–2",
       "text": "Lean into the E",
       "createdAt": "2026-11-15T10:00:00.0000000+00:00"
      }
@@ -200,6 +204,8 @@
        "first": 1,
        "last": 2
       },
+      "address": "1–2",
+      "addressSpoken": "bars 1–2",
       "text": "Lean into the E",
       "createdAt": "2026-11-15T10:00:00.0000000+00:00"
      }
@@ -261,6 +267,8 @@
        "first": 1,
        "last": 2
       },
+      "address": "1–2",
+      "addressSpoken": "bars 1–2",
       "text": "Lean into the E",
       "createdAt": "2026-11-15T10:00:00.0000000+00:00"
      }
@@ -342,6 +350,8 @@
        "first": 1,
        "last": 2
       },
+      "address": "1–2",
+      "addressSpoken": "bars 1–2",
       "fromPhrase": false,
       "ideas": 0,
       "createdAt": "2026-11-15T10:00:00.0000000+00:00"
@@ -396,6 +406,8 @@
        "first": 1,
        "last": 2
       },
+      "address": "1–2",
+      "addressSpoken": "bars 1–2",
       "fromPhrase": false,
       "ideas": 0,
       "createdAt": "2026-11-15T10:00:00.0000000+00:00"
