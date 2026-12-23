@@ -7,7 +7,7 @@ import Foundation
 /// for. The tenant lets the app use it only once `infra/azure/ipad.ps1` has run; until then every step is `.unavailable`.
 @MainActor
 final class NativeSignIn: SignInService {
-    /// Where the flow waits, for the next step.
+    /// Where a flow waits, for the next step.
     private enum Held {
         case code(MSALNativeAuthCodeRequiredState)
         case password(MSALNativeAuthPasswordRequiredState)
@@ -19,9 +19,12 @@ final class NativeSignIn: SignInService {
     /// Gives the app the account signed in, with its ID token.
     private let adopt: (MSALAccount, String?) -> Void
     private var made: MSALNativeAuthPublicClientApplication?
+    /// Kept until a newer flow gives its own, so a code asked for again without success leaves the first one usable.
     private var held: Held?
-    /// Kept while its step runs.
-    private var listener: SignInListener?
+    /// Counts the flows begun: an answer of an older one does not move `held`.
+    private var flows = 0
+    /// Kept while their steps run.
+    private var listeners: Set<SignInListener> = []
 
     init(options: AccountOptions?, adopt: @escaping (MSALAccount, String?) -> Void) {
         self.options = options
@@ -73,7 +76,7 @@ final class NativeSignIn: SignInService {
     }
 
     private func start(_ step: (MSALNativeAuthPublicClientApplication, SignInListener) -> Void) async -> SignInAnswer {
-        held = nil
+        flows += 1
         guard let application = try? client() else { return .refused(.unavailable) }
         return await go { step(application, $0) }
     }
@@ -81,6 +84,7 @@ final class NativeSignIn: SignInService {
     /// One step and those that need nothing of the player: which way to prove who they are, and signing in once the
     /// account or its password is made.
     private func go(_ step: (SignInListener) -> Void) async -> SignInAnswer {
+        let flow = flows
         var heard = await hear(step)
         while true {
             switch heard {
@@ -92,17 +96,17 @@ final class NativeSignIn: SignInService {
             case .passwordChanged(let state):
                 heard = await hear { state.signIn(delegate: $0) }
             case .signedIn(let result):
-                held = nil
+                hold(nil, of: flow)
                 adopt(result.account, result.idToken)
                 return .signedIn
             case .code(let state):
-                held = .code(state)
+                hold(.code(state), of: flow)
                 return .code(sentTo: state.sentTo)
             case .password(let state):
-                held = .password(state)
+                hold(.password(state), of: flow)
                 return .password
             case .newPassword(let state):
-                held = .newPassword(state)
+                hold(.newPassword(state), of: flow)
                 return .password
             case .exists:
                 return .refused(.accountExists)
@@ -115,14 +119,19 @@ final class NativeSignIn: SignInService {
         }
     }
 
+    private func hold(_ next: Held?, of flow: Int) {
+        if flow == flows { held = next }
+    }
+
     private func hear(_ step: (SignInListener) -> Void) async -> SignInListener.Heard {
-        let heard = await withCheckedContinuation { (continuation: CheckedContinuation<SignInListener.Heard, Never>) in
-            let listener = SignInListener { continuation.resume(returning: $0) }
-            self.listener = listener
-            step(listener)
+        var listener: SignInListener?
+        defer { if let listener { listeners.remove(listener) } }
+        return await withCheckedContinuation { (continuation: CheckedContinuation<SignInListener.Heard, Never>) in
+            let made = SignInListener { continuation.resume(returning: $0) }
+            listener = made
+            listeners.insert(made)
+            step(made)
         }
-        listener = nil
-        return heard
     }
 
     private func client() throws -> MSALNativeAuthPublicClientApplication {

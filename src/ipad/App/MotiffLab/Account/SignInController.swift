@@ -31,6 +31,8 @@ final class SignInController: ObservableObject {
     @Published private(set) var codeTaken: String?
 
     private let service: SignInService
+    /// The service lost the flow after it took the code (it lasts ten minutes): the next try asks for a new code.
+    private var flowLost = false
     /// Counts what the player asked for and the forms they left, so an answer that comes late changes nothing.
     private var asks = 0
 
@@ -72,6 +74,7 @@ final class SignInController: ObservableObject {
         problem = nil
         sentAgain = false
         codeTaken = nil
+        flowLost = false
     }
 
     /// A field changed: what was wrong with the last try is no longer said.
@@ -97,9 +100,11 @@ final class SignInController: ObservableObject {
     private func signIn() async {
         let (mail, password) = (typedMail, self.password)
         guard !mail.isEmpty else { problem = .mailMissing; return }
+        let mine = asks + 1
         await step(codeOn: .signInCode) {
             let answer = await service.signIn(mail)
-            guard answer == .password else { return answer }
+            // Left meanwhile: the password does not go (E-account-8).
+            guard answer == .password, asks == mine else { return answer }
             return password.isEmpty ? .refused(.passwordMissing) : await service.submit(password: password)
         }
     }
@@ -110,9 +115,10 @@ final class SignInController: ObservableObject {
         guard !mail.isEmpty else { problem = .mailMissing; return }
         guard !password.isEmpty else { problem = .passwordMissing; return }
         let taken = codeTaken == mail
+        let mine = asks + 1
         await step(codeOn: .createCode) {
             let answer = taken ? .password : await service.create(mail)
-            return answer == .password ? await service.submit(password: password) : answer
+            return answer == .password && asks == mine ? await service.submit(password: password) : answer
         }
     }
 
@@ -127,6 +133,7 @@ final class SignInController: ObservableObject {
     /// The code, then the password typed beside it (B-159) or before it (B-158).
     private func submitCode() async {
         guard let form else { return }
+        if flowLost { return await sendAgain() }
         let code = self.code.trimmingCharacters(in: .whitespacesAndNewlines)
         let (mail, password, taken) = (typedMail, self.password, codeTaken != nil)
         guard taken || !code.isEmpty else { problem = .codeMissing; return }
@@ -174,6 +181,7 @@ final class SignInController: ObservableObject {
         case .signedIn:
             close()
         case .code(let sentTo):
+            flowLost = false
             self.sentTo = sentTo.isEmpty ? typedMail : sentTo
             form = next
         case .password:
@@ -181,8 +189,11 @@ final class SignInController: ObservableObject {
         case .refused(let problem):
             // The password of a new account stands on the form before the code.
             if problem == .passwordRule, form == .createCode { form = .create }
-            // The service lost the flow (it lasts ten minutes): the next try begins it again.
-            if problem == .unavailable { codeTaken = nil }
+            if problem == .unavailable, codeTaken != nil {
+                codeTaken = nil
+                code = ""
+                flowLost = true
+            }
             self.problem = problem
         }
     }

@@ -39,8 +39,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   `SignInControllerTests.testARefusedNewPasswordDoesNotAskForTheCodeAgain`
 - `E-account-7` · A touch outside «Настройки» while a form is open · nothing: only the close button and «Назад» leave
   it · HIG: what is being typed is not lost by a stray touch · device check
-- `E-account-8` · An answer that comes after the form was left · it changes no form; a new account is not finished
-  behind the player's back, and a sign-in that did succeed stands · as the plan's latest ask wins
+- `E-account-8` · An answer that comes after the form was left · it changes no form and no password goes after it: a
+  new account is not finished behind the player's back; a sign-in that did succeed stands · as the plan's latest ask wins
   (`Account.refreshPlan`) · `SignInControllerTests.testAnAnswerAfterLeavingChangesNothing`
 
 ## Score and selection

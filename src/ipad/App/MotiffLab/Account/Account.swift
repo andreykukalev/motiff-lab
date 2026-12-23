@@ -330,8 +330,10 @@ final class Account: ObservableObject {
         await refreshProfile()
     }
 
-    /// The player is this account now: nothing of the one before is shown, and the next launch finds it (`restore`).
+    /// The player is this account now: nothing of the one before is shown, and the next launch finds it (`restore`). Another
+    /// account signed in over an expired one takes its place, so that signing out never brings the first one back.
     func adopt(_ signedIn: MSALAccount, idToken: String?) {
+        if let account, account.identifier != signedIn.identifier { forget(account) }
         account = signedIn
         signInExpired = false
         let name = SignInName.name(of: signedIn, idToken: idToken)
@@ -345,17 +347,21 @@ final class Account: ObservableObject {
 
     /// Forgets the player's tokens on this device. Their projects stay.
     func signOut() {
-        if let application, let account {
-            try? application.remove(account)
-            defaults.removeObject(forKey: Self.nameKey(account))
-            defaults.removeObject(forKey: Self.accountKey)
-        }
+        if let account { forget(account) }
         account = nil
         signInExpired = false
         player = nil
         plan = nil
         planFailed = false
         profile = nil
+    }
+
+    /// Removes an account's tokens and name from this iPad.
+    private func forget(_ account: MSALAccount) {
+        guard let application else { return }
+        try? application.remove(account)
+        defaults.removeObject(forKey: Self.nameKey(account))
+        defaults.removeObject(forKey: Self.accountKey)
     }
 
     /// «Удалить учётную запись» (canvas B-161; the 1.6 plan's decision 14, App Store 5.1.1(v)), once the player confirmed it:

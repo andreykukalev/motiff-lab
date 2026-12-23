@@ -126,6 +126,16 @@ final class SignInControllerTests: XCTestCase {
         await forms.go()
         XCTAssertEqual(service.asked.suffix(3), ["code 2", "password weak", "password weak"])
         XCTAssertNil(forms.codeTaken, "a flow the service lost asks for a code again")
+        XCTAssertEqual(forms.problem, .unavailable)
+        XCTAssertEqual(forms.code, "", "the code it took before is of no use")
+        service.answers = [.code(sentTo: "a@b"), .signedIn]
+        await forms.go()
+        XCTAssertEqual(service.asked.last, "reset anna@example.com", "the next press sends a new code")
+        XCTAssertTrue(forms.sentAgain)
+        forms.code = "3"
+        await forms.go()
+        XCTAssertEqual(service.asked.last, "code 3")
+        XCTAssertNil(forms.form)
     }
 
     func testAnotherMailAfterTheCodeBeginsANewAccountAgain() async {
@@ -169,6 +179,16 @@ final class SignInControllerTests: XCTestCase {
         XCTAssertFalse(forms.busy)
         XCTAssertNil(forms.codeTaken)
         XCTAssertEqual(service.asked, ["create anna@example.com", "code 1"], "the password does not go after the player left")
+    }
+
+    /// E-account-8.
+    func testThePasswordOfASignInLeftDoesNotGo() async {
+        open(.signIn, password: "Right-1")
+        service.answers = [.password, .signedIn]
+        service.meanwhile = { [forms] in forms.back() }
+        await forms.go()
+        XCTAssertNil(forms.form)
+        XCTAssertEqual(service.asked, ["signIn anna@example.com"])
     }
 
     func testBackGoesFromTheCodeToItsFormAndThenOut() async {
