@@ -49,3 +49,70 @@ test("each drawing posts where every sign takes its tap, and none once the label
         }
     }
 });
+
+/** A page whose signs lie where they are put: a letter 9 wide, the icon 21 before a label's words, a number 28 high. */
+function signedDocument() {
+    const children = [];
+    const element = (tag) => {
+        const made = {
+            tag, className: "", style: {}, dataset: {}, textContent: "", inner: "",
+            setAttribute() {}, append(child) { made.inner = child.textContent; }, remove: () => children.splice(children.indexOf(made), 1),
+            classList: { add: (name) => { made.className += ` ${name}`; } },
+            get offsetWidth() { return made.className.startsWith("label-sign") ? 21 + made.inner.length * 9 : made.textContent.length * 9; },
+            get offsetHeight() { return made.className.includes("number") ? 28 : 24; },
+            getBoundingClientRect() {
+                const [left, top, width, height] = [made.style.left, made.style.top, made.style.width ?? made.offsetWidth, made.style.height ?? made.offsetHeight].map(Number.parseFloat);
+                return { left, top, width, height, right: left + width, bottom: top + height };
+            },
+        };
+        return made;
+    };
+    const kinds = [["label-sign", ".label-sign"], ["label-mark", ".label-mark"], ["phrase-mark", ".phrase-mark"], ["number", ".number"], ["number", "body > .phrase-sign,"], ["name", ".name"], ["name", "body > .phrase-sign,"], ["comma", "body > .phrase-sign,"]];
+    const named = (selector) => children.filter((child) => kinds.some(([kind, part]) => child.className.split(" ").includes(kind) && selector.includes(part))
+        && (!selector.includes("[data-phrase=") || selector.includes(`"${child.dataset.phrase}"`)));
+    return {
+        children, createElement: element, fonts: { status: "loaded" }, documentElement: {}, querySelectorAll: named,
+        querySelector: (selector) => named(selector)[0] ?? null, body: { append: (child) => children.push(child), toggleAttribute() {} },
+    };
+}
+
+test("between close systems a label's icon stays in its phrase, whose name is cut for it and whole again without it", async () => {
+    const document = signedDocument();
+    const kit = { ...measures, "--polka-measure-label-sign-above": "58px", "--polka-measure-label-sign-icon": "15px", "--polka-measure-phrase-number-above": "50px", "--polka-measure-phrase-number": "28px" };
+    // The second system's top line stands 55 under the first one's foot.
+    const systems = [
+        { id: "a", tick: 0, end: 1920, system: 0, left: 100, right: 500, staves: [{ top: 100, bottom: 120 }, { top: 150, bottom: 170 }] },
+        { id: "b", tick: 1920, end: 3840, system: 1, left: 100, right: 300, staves: [{ top: 225, bottom: 245 }, { top: 275, bottom: 295 }] },
+        { id: "c", tick: 3840, end: 5760, system: 1, left: 300, right: 500, staves: [{ top: 225, bottom: 245 }, { top: 275, bottom: 295 }] },
+    ];
+    Object.assign(globalThis, {
+        document, window: { scrollX: 0, scrollY: 0, webkit: { messageHandlers: { score: { postMessage() {} } } } },
+        CSS: { escape: (id) => id }, getComputedStyle: () => ({ getPropertyValue: (name) => kit[name] ?? "" }),
+    });
+    const box = (kind) => document.children.find((child) => child.className.split(" ").includes(kind) && (child.dataset.phrase ?? "2") === "2" && child.dataset.onset !== "0")?.getBoundingClientRect();
+    try {
+        const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
+        const { labelMarks } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-labels.js");
+        const { phraseMarks } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-phrases.js");
+        state.geometry = { bars: systems, barAt: (tick) => systems.find((bar) => bar.tick <= tick && tick < bar.end) };
+        phraseMarks({ end: 5760, phrases: [
+            { number: 1, tick: 0, end: 1920, label: "1" }, { number: 2, tick: 1920, end: 3840, name: "ответ, вопрос левой", label: "2" }, { number: 3, tick: 3840, end: 5760, label: "3" },
+        ] });
+        const whole = box("name");
+        labelMarks({ labels: [{ onset: 1920, end: 3840, text: "арпеджио", label: "Метка" }] });
+        const [sign, name, next] = [box("label-sign"), box("name"), 312];
+        assert.ok(sign.top + (sign.height - 15) / 2 >= 170, "under the system above");
+        assert.equal(sign.width, 15, "the icon alone");
+        assert.ok(sign.right < next, "before the next phrase's number");
+        assert.ok(name.right <= sign.left - 8, "the name ends before it");
+        assert.ok(name.right < whole.right);
+        const target = box("phrase-mark");
+        assert.ok(target.right <= box("label-mark").left, "and its number's target too");
+        labelMarks({ labels: [] });
+        assert.deepEqual(box("name"), whole, "whole again");
+    } finally {
+        for (const name of ["document", "window", "CSS", "getComputedStyle"]) {
+            delete globalThis[name];
+        }
+    }
+});

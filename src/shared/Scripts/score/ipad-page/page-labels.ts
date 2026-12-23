@@ -7,13 +7,12 @@
 // +1») and what a screen reader says are Swift's. Nothing here changes the selection or the labels.
 import type { Rect } from "../page-reader.js";
 import type { PageCommands, PageLabelMark, PageLabelSpot } from "../page-contract.js";
-import { type LabelSizes, overNumbers, placeLabel } from "../label-signs.js";
-import type { SignAnchor } from "../phrase-signs.js";
+import { type LabelSizes, type PlacedLabel, meet, placeLabel } from "../label-signs.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
 import { endAnchor, printedOn, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
 import { cutTo, moveTo } from "./page-phrase-elements.js";
-import { phraseSignBoxes, phraseTargetBoxes, placePhrases } from "./page-phrases.js";
+import { cutName, phraseNames, phraseSignBoxes, phraseTargetBoxes, placePhrases } from "./page-phrases.js";
 import { post, state } from "./page-state.js";
 
 /** Everything this module draws on the page. */
@@ -23,7 +22,7 @@ let labels: PageLabelMark[] = [];
 
 /**
  * The labelled places, each { onset, end, text, label }, drawn where they start; none draws none. The phrases' signs
- * are drawn again too: a name leaves a label's icon its room (`labelRoom`). Answers how many signs take a tap.
+ * are drawn again too: a name cut for a label's icon is whole again without it. Answers how many signs take a tap.
  */
 export function labelMarks({ labels: given }: Parameters<PageCommands["labelMarks"]>[0]): number {
     labels = [...(given ?? [])].sort((a, b) => a.onset - b.onset);
@@ -53,24 +52,27 @@ function ceilingOver(geometry: ScoreGeometry, bar: ScoreBar, staffTop: number): 
 }
 
 /**
- * The room a phrase that starts at `tick` leaves at its end for a label's icon: a touch target where a label starts
- * there and the systems stand too close for the icon over the numbers, else none. Its name is cut that much sooner.
- */
-export function labelRoom(geometry: ScoreGeometry, tick: number, start: SignAnchor & { bar: ScoreBar }): number {
-    if (!labels.some((label) => label.onset === tick)) {
-        return 0;
-    }
-    const measures = sizes();
-    return overNumbers({ staffTop: start.staffTop, ceiling: ceilingOver(geometry, start.bar, start.staffTop) }, measures) ? 0 : measures.target + measures.gap;
-}
-
-/**
  * How far a sign may stand for a place that starts on `system`: to where the sign of what follows its end starts, or,
  * when it goes on after the system, into the page's margin by a touch target, as a number at the system's end does.
  */
 function endOn(geometry: ScoreGeometry, system: number, end: number, measures: LabelSizes): number {
     const anchor = endAnchor(geometry, end);
     return anchor?.system === system ? anchor.x + measures.right : systemRight(geometry, system) + measures.target;
+}
+
+/** The `names` once those that reach under the icon `placed` are cut to end at `right`; their numbers' `targets` give up the same room. */
+function namesBefore(right: number, placed: PlacedLabel, names: ReturnType<typeof phraseNames>, targets: Rect[], measures: LabelSizes): ReturnType<typeof phraseNames> {
+    const ink = { left: right, top: placed.target.top, right: placed.left + placed.width, bottom: placed.target.bottom };
+    return names.flatMap((each) => {
+        if (!meet(each.box, ink)) {
+            return [each];
+        }
+        for (const target of targets.filter((other) => meet(other, each.box))) {
+            target.right = Math.min(target.right, Math.max(right, target.left + measures.target));
+        }
+        const box = cutName(each, right, measures.target);
+        return box === null ? [] : [{ ...each, box }];
+    });
 }
 
 /**
@@ -106,6 +108,7 @@ export function placeLabels(): void {
     // What a sign keeps clear of beside the printed marks: the phrases' signs and the signs placed before it; and
     // its target of the phrases' targets and of the targets before it.
     const written = phraseSignBoxes();
+    let names = phraseNames();
     const targets = phraseTargetBoxes();
     const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, marks: aroundOn(geometry, each.start.bar, printed) }));
     const spots: PageLabelSpot[] = [];
@@ -114,7 +117,10 @@ export function placeLabels(): void {
             x: start.x, staffTop: start.staffTop, bar: start.limit, limit: systemRight(geometry, start.system),
             end: endOn(geometry, start.system, label.end, measures), ceiling: ceilingOver(geometry, start.bar, start.staffTop),
         };
-        const placed = placeLabel(anchor, width, height, [...marks, ...written], measures, targets, written);
+        const placed = placeLabel(anchor, width, height, { printed: marks, written, names: names.map(({ box }) => box), targets }, measures);
+        if (placed.cutsNames === true) {
+            names = namesBefore(Math.min(placed.left - measures.gap, placed.target.left), placed, names, targets, measures);
+        }
         moveTo(sign, placed.left, placed.top);
         if (placed.width < width) {
             cutTo(sign, placed.width);

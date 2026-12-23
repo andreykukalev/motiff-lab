@@ -13,7 +13,7 @@ import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contract.js";
 import { type SignAnchor, type SignSizes, placeSign, splitTargets, targetOver } from "../phrase-signs.js";
-import { labelRoom, placeLabels } from "./page-labels.js";
+import { placeLabels } from "./page-labels.js";
 import { state } from "./page-state.js";
 import { button, cutTo, moveTo, sign } from "./page-phrase-elements.js";
 import { boxesOf, endAnchor, printedOn, sizes, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
@@ -88,9 +88,34 @@ export function phraseTargetBoxes(): Rect[] {
     return boxesOf(document.querySelectorAll("body > button.phrase-mark"));
 }
 
-/** Where the phrases' numbers, names and letters lie now, in the document's pixels: what a label's sign moves past. */
+/** Where the phrases' numbers and letters lie now, in the document's pixels: what a label's sign moves past. */
 export function phraseSignBoxes(): Rect[] {
-    return boxesOf(document.querySelectorAll("body > .phrase-sign:is(.number, .name, .letter)"));
+    return boxesOf(document.querySelectorAll("body > .phrase-sign:is(.number, .letter)"));
+}
+
+/** The names by hand and where they lie now, in the document's pixels: a label's sign moves past them, or has them cut (`cutName`). */
+export function phraseNames(): { name: HTMLElement; box: Rect }[] {
+    return [...document.querySelectorAll<HTMLElement>("body > .phrase-sign.name")].flatMap((name) => boxesOf([name]).map((box) => ({ name, box })));
+}
+
+/**
+ * Cuts a name that lies at `box` so that it ends at `right`, for a label's icon (page-labels.ts), or takes it away
+ * where no letter of it would show; its number's touch target gives up the same room, down to `least` wide. Writes only,
+ * so the page is not laid out again for it. Answers the name's box now, null for none.
+ */
+export function cutName({ name, box }: { name: HTMLElement; box: Rect }, right: number, least: number): Rect | null {
+    const target = document.querySelector<HTMLElement>(`body > button.phrase-mark[data-phrase="${name.dataset.phrase}"]:not([data-part])`);
+    const shows = right - box.left >= box.bottom - box.top;
+    if (target !== null) {
+        const wide = (shows ? right : box.left) - Number.parseFloat(target.style.left);
+        target.style.width = `${Math.max(least, Math.min(Number.parseFloat(target.style.width), wide))}px`;
+    }
+    if (!shows) {
+        name.remove();
+        return null;
+    }
+    cutTo(name, right - box.left);
+    return { ...box, right };
 }
 
 function clear(): void {
@@ -204,10 +229,13 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
     const number = sign("number", String(phrase.number));
     const letter = first === undefined ? null : sign("letter", first.letter);
     const name = phrase.name ? sign("name", phrase.name) : null;
+    if (name !== null) {
+        name.dataset.phrase = String(phrase.number);
+    }
     return [() => {
         const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight, nameHeight: name?.offsetHeight ?? 0 };
         const letterHeight = letter?.offsetHeight ?? 0;
-        const placed = placeSign(start, ink, printedOn(start.bar, printed), measures, ends(start), labelRoom(geometry, phrase.tick, start));
+        const placed = placeSign(start, ink, printedOn(start.bar, printed), measures, ends(start));
         const middle = placed.top + ink.height / 2;
         const press = targetMiddle(placed.top, measures);
         return () => {

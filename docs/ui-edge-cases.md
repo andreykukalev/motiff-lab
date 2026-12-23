@@ -2938,10 +2938,12 @@ Format: id · the case · what the app does · source · tests.
   start side by side; its words are in its menu and VoiceOver says them. No sign rises over the foot of the staves of
   the system above, into another place's notes (found on 1.25's screenshots: phrase 4 of «К Элизе» in landscape):
   between close systems (two pages side by side, a whole page in landscape) the icon stands in the numbers' row, after
-  the phrase's number and name; a name that would fill its phrase there is cut a touch target sooner; at a system's end
-  the icon may stand in the margin. In a place too narrow for a number and an icon (a bar or so) it stands over what
-  follows it, and a low note of the system above that hangs into the numbers' row may touch it, as it does a number (#1189). Words that would run past the system's end are cut there, while a word or so shows · kit «Метки приёмов» (never on printed marks or phrase
-  numbers) · `label-signs.test.mjs`
+  the phrase's number and name, never past the end of its own place; a name that fills the place is cut before the icon,
+  or gives way whole where the place is a bar or two, and is whole again without the label; a place that goes on after
+  the system may have it in the margin; where a place has no room for a number and an icon (less than a bar) it stands
+  under the number. A low note of the system above that hangs into the numbers' row may touch it, as it does a number
+  (#1189). Words that would run past the system's end are cut there, while a word or so shows · kit «Метки приёмов» (never on printed marks or phrase
+  numbers) · `label-signs.test.mjs`, `page-labels.test.mjs`
 - `E-label-3` · Sight-reading, a view only shown (a version, a draft) · no label signs; they come back with the
   working notes. The layer «фразы» off does not hide them: a label is not a phrase · as the phrases' signs · read in
   the code (`score.css`, `LabelSignsModel.draw`)
@@ -2995,8 +2997,10 @@ Format: id · the case · what the app does · source · tests.
   `PolkaLabelWalkTests.testALabelledPlacesElementOpensItsSignsMenuAndChoosesThePlace`
 - `E-label-19` · A label's sign starts where a phrase's number or a part's letter is, or beside another label's
   sign · its 44 pt target moves right with the sign until it covers no other target, in the place's first bar;
-  with no room left the sign and its target stand higher, over them (E-label-2). Between close systems, where a short
-  place has no room for a number's target and an icon's, they share it, each over its own ink · every touch target at least 44 pt · `label-signs.test.mjs`
+  with no room left the sign and its target stand higher, over them (E-label-2). Between close systems, where a place
+  of a bar or so has no room for two whole targets, the icon's meets the number's halfway, as two close phrases' do, and
+  «Метка» on the shelf stays the whole way to it · every touch target at least 44 pt, close ones shared ·
+  `label-signs.test.mjs`, `page-labels.test.mjs`
 
 ## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
 
