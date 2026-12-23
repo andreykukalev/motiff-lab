@@ -267,33 +267,37 @@ final class Walk {
         try need(element(id: "ml-notes"), "the notes", timeout: 20)
     }
 
-    /// The walk's recording (`-ml-screens-recording`: «Этюд на слух», a piece that is only its recording, RecordingSeed)
-    /// opened from the library on the recording's screen, its sound ready for Play. Its line is found under «Все пьесы»
-    /// when the library does not show it at once (behind «Разделы» in portrait).
-    func openRecording() throws {
-        let line = button(beginning: "Этюд на слух")
+    /// The line of the piece `title` pressed in the library, which the walk's launch put there. Its line is found under
+    /// «Все пьесы» when the library does not show it at once (behind «Разделы» in portrait).
+    private func open(_ title: String) throws {
+        let line = button(beginning: title)
         if !line.waitForExistence(timeout: 20) {
             let sections = button("Разделы")
             if sections.exists { try press(sections, "«Разделы»") }
             try press(button(beginning: "Все пьесы"), "«Все пьесы»")
         }
-        try press(line, "the recording's line in the library", timeout: 10)
+        try press(line, "«\(title)» in the library", timeout: 10)
+    }
+
+    /// The walk's recording (`-ml-screens-recording`: «Этюд на слух», a piece that is only its recording, RecordingSeed)
+    /// opened from the library on the recording's screen, its sound ready for Play.
+    func openRecording() throws {
+        try open("Этюд на слух")
         try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
+    }
+
+    /// A piece with notes that the walk's launch put in the library (`title`), opened from it on its notes, drawn.
+    func openNotes(_ title: String) throws {
+        try open(title)
+        try need(element(id: "ml-notes"), "the notes", timeout: 30)
+        try until("the notes drawn", timeout: 30) { $0.screen == "score" && $0.ready }
     }
 
     /// The walk's piece with notes and a recording (`-ml-screens-materials`: «Пьеса с записью», RecordingSeed) opened
     /// from the library on its notes; its recording is a row of «Ещё» there (the top bar names a source only while one
     /// that is not the main one is open, Andrei's answer 7 of 21.12).
     func openNotesWithRecording() throws {
-        let line = button(beginning: "Пьеса с записью")
-        if !line.waitForExistence(timeout: 20) {
-            let sections = button("Разделы")
-            if sections.exists { try press(sections, "«Разделы»") }
-            try press(button(beginning: "Все пьесы"), "«Все пьесы»")
-        }
-        try press(line, "the piece's line in the library", timeout: 10)
-        try need(element(id: "ml-notes"), "the notes", timeout: 30)
-        try until("the notes drawn", timeout: 30) { $0.screen == "score" && $0.ready }
+        try openNotes("Пьеса с записью")
         try need(button("Ещё: о пьесе, источники нот, настройки"), "«Ещё», where the piece's sources are", timeout: 10)
     }
 
@@ -305,24 +309,30 @@ final class Walk {
         try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
     }
 
-    /// The page turned by «Следующая страница» in the whole-piece strip (Andrei's answer 6 of 21.12). The strip a touch
-    /// opened closes by itself 3 s after the last touch (kit, `strip-closes`), less than `press` takes to see a control
-    /// stand still, so the button is touched at the first look that finds it, and a strip gone before that look is
-    /// touched open again. One open already may close at any moment, so its time is waited out first; one that stays
-    /// is held open by the app and its button is touched as it stands. Whether the page turned, the next step asks.
+    /// The page turned by «Следующая страница» in the whole-piece strip (Andrei's answer 6 of 21.12). Whether the page
+    /// turned, the next step asks.
     func turnPage() throws {
-        let turn = button("Следующая страница")
+        try touchInStrip("Следующая страница")
+    }
+
+    /// A button of the open whole-piece strip, by the start of its name. The strip a touch opened closes by itself 3 s
+    /// after the last touch (kit, `strip-closes`), less than `press` takes to see a control stand still, so the button
+    /// is touched at the first look that finds it, and a strip gone before that look is touched open again. One open
+    /// already may close at any moment, so its time is waited out first; one that stays is held open by the app and its
+    /// button is touched as it stands. Whether the touch did what it should, the next step asks.
+    func touchInStrip(_ name: String) throws {
+        let wanted = button(beginning: name)
         let start = Date()
-        while turn.exists, Date().timeIntervalSince(start) < 4 { pause(0.25) }
+        while wanted.exists, Date().timeIntervalSince(start) < 4 { pause(0.25) }
         for _ in 1...3 {
-            if !turn.exists { touch(try settled(element(id: "ml-strip"), "the thin strip, which opens by a touch")) }
+            if !wanted.exists { touch(try settled(element(id: "ml-strip"), "the thin strip, which opens by a touch")) }
             // `exists` first: a snapshot of a button gone is asked for again and again for 3 s.
-            guard turn.exists, let frame = try? turn.snapshot().frame else { continue }
+            guard wanted.exists, let frame = try? wanted.snapshot().frame else { continue }
             touch(frame)
             pause(0.5)
             return
         }
-        throw miss("«Следующая страница» is not in the strip touched open three times")
+        throw miss("«\(name)» is not in the strip touched open three times")
     }
 
     /// «Вся запись» over the wave drawn close (B-146), not the whole recording's strip, a button of the same name
@@ -357,27 +367,8 @@ final class Walk {
     }
 
     private func take(_ name: String) {
-        let screenshot = XCUIScreen.main.screenshot()
-        let attachment = XCTAttachment(screenshot: screenshot)
-        attachment.name = "\(name)-\(tag)"
-        attachment.lifetime = .keepAlways
-        test.add(attachment)
-        if let folder = ProcessInfo.processInfo.environment["SCREENS_DIR"], !folder.isEmpty {
-            let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name)-\(tag).png")
-            do { try upright(screenshot.image).write(to: url) } catch { print("SCREEN-WRITE \(url.path): \(error)") }
-        }
-        print("SCREEN \(name)-\(tag)")
-    }
-
-    /// The screen comes in the device's portrait pixels; in landscape (left), which the window's shape says at the moment
-    /// of the picture (a journey may turn the iPad), it is turned so the picture reads upright.
-    private func upright(_ image: UIImage) -> Data {
         let window = app.windows.firstMatch.frame
-        guard window.width > window.height, let cg = image.cgImage else { return image.pngData() ?? Data() }
-        let turned = UIImage(cgImage: cg, scale: 1, orientation: .left)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: turned.size, format: format).pngData { _ in turned.draw(at: .zero) }
+        ScreenPicture(name: "\(name)-\(tag)", landscape: window.width > window.height).take(for: test)
     }
 
     /// What the screen showed when a journey failed: its picture and the buttons there (one snapshot of the screen; an

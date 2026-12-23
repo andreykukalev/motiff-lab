@@ -36,6 +36,12 @@ struct PolkaPieceNotes: View {
         let frame: CGRect
     }
 
+    /// What the bars in view are read by: the pages in view, and whether the sound is ready, which brings their numbers.
+    private struct Reading: Equatable {
+        let pages: ScoreController.PagesInView
+        let numbered: Bool
+    }
+
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var score: ScoreController
@@ -47,7 +53,7 @@ struct PolkaPieceNotes: View {
     /// «Все места «…»» of a labelled place's element: the library's list of the label's places; nil with no way there.
     let allLabelPlaces: ((String) -> Void)?
     @State private var bars: [SpokenBar] = []
-    @State private var voiceOver = UIAccessibility.isVoiceOverRunning
+    @State private var voiceOver = Self.speaks
 
     init(session: PolkaPieceSession, dark: Bool, spoken: Bool, allLabelPlaces: ((String) -> Void)? = nil) {
         self.session = session
@@ -61,13 +67,21 @@ struct PolkaPieceNotes: View {
 
     private var text: UIText { session.text }
 
+    /// Whether the elements over the sheet are wanted: VoiceOver runs or, in a Debug build, the walk asks for them.
+    private static var speaks: Bool {
+        #if DEBUG
+        if ScreensHook.spoken { return true }
+        #endif
+        return UIAccessibility.isVoiceOverRunning
+    }
+
     var body: some View {
         PolkaPieceWebView(score: session.score, piece: session.piece, dark: dark)
             .accessibilityHidden(true)
             .overlay { if spoken { elements } }
-            .task(id: voiceOver ? score.pages : nil) { await readBars() }
+            .task(id: voiceOver ? Reading(pages: score.pages, numbered: session.ready) : nil) { await readBars() }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
-                voiceOver = UIAccessibility.isVoiceOverRunning
+                voiceOver = Self.speaks
             }
     }
 

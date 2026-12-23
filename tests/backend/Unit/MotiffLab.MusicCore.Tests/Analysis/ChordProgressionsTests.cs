@@ -55,12 +55,12 @@ public class ChordProgressionsTests
         new(id, label, new TickSpan(new Tick((first - 1) * Bar), (last - first + 1) * Bar), first, last, []);
 
     [Fact]
-    public void Fur_Elise_stands_on_i_V_i_in_its_A_sections_and_names_one_more_move()
+    public void Fur_Elise_stands_on_i_V_i_in_its_A_sections_and_names_two_more_moves()
     {
         JsonObject ru = Harmony("ru");
         JsonArray progressions = ru["progressions"]!.AsArray();
         Assert.Equal(
-            ["Раздел A стоит на Am → E → Am · T → D → T · 6 раз, ещё в C", "В разделе C: A7 → Dm · D к iv · 2 раза"],
+            ["Раздел A стоит на Am → E → Am · T → D → T · 9 раз, ещё в C", "В разделе A: Am → C → G → Am · i → III → VII → i · 3 раза", "В разделе C: A7 → Dm · D к iv · 2 раза"],
             progressions.Select(progression => progression!["line"]!.GetValue<string>()));
         JsonObject main = progressions[0]!.AsObject();
         Assert.Equal(["i", "V", "i"], main["chords"]!.AsArray().Select(chord => chord!["degree"]!.GetValue<string>()));
@@ -73,10 +73,10 @@ public class ChordProgressionsTests
         Assert.Equal(
             [true, false, true, false, true],
             sections.Select(section => section!["stands"] is JsonObject));
-        Assert.Equal("Раздел A стоит на Am → E → Am · T → D → T · 6 раз, ещё в C", sections[0]!["stands"]!["line"]!.GetValue<string>());
+        Assert.Equal("Раздел A стоит на Am → E → Am · T → D → T · 9 раз, ещё в C", sections[0]!["stands"]!["line"]!.GetValue<string>());
 
-        Assert.Equal("Section A stands on Am → E → Am · T → D → T · 6 times, also in C", Harmony("en")["progressions"]![0]!["line"]!.GetValue<string>());
-        Assert.Equal("A7 → Dm · D of iv", Harmony("en")["progressions"]![1]!["symbols"]!.GetValue<string>() + " · " + Harmony("en")["progressions"]![1]!["steps"]!.GetValue<string>());
+        Assert.Equal("Section A stands on Am → E → Am · T → D → T · 9 times, also in C", Harmony("en")["progressions"]![0]!["line"]!.GetValue<string>());
+        Assert.Equal("A7 → Dm · D of iv", Harmony("en")["progressions"]![2]!["symbols"]!.GetValue<string>() + " · " + Harmony("en")["progressions"]![2]!["steps"]!.GetValue<string>());
     }
 
     [Fact]

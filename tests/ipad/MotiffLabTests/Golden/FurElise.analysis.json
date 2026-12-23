@@ -304,7 +304,7 @@
    "request": null,
    "answer": {
     "status": "partial",
-    "summary": "Form A A′ · A minor · 1 full close, 1 half close · busiest in bar 32",
+    "summary": "Form A A′ · A minor · 4 full closes, 9 half closes · busiest in bar 32",
     "firstBar": 0,
     "lastBar": 105,
     "barStarts": [
@@ -472,7 +472,7 @@
        "fromSelection": false,
        "title": "Idea 1 · bars 0–1",
        "name": "",
-       "summary": "Heard 11 times, always exactly. Opens A and A′.",
+       "summary": "Heard 11 times, always exactly.",
        "passage": {
         "onset": 0,
         "end": 960,
@@ -711,6 +711,160 @@
          ]
         }
        ]
+      },
+      {
+       "id": "idea_2",
+       "fromSelection": false,
+       "title": "Idea 2 · bar 9",
+       "name": "",
+       "summary": "Heard 4 times, always exactly.",
+       "passage": {
+        "onset": 5760,
+        "end": 6480,
+        "firstBar": 9,
+        "lastBar": 9
+       },
+       "noteIds": [
+        "n_0055",
+        "n_0056",
+        "n_0057",
+        "n_0058",
+        "n_0059",
+        "n_0060"
+       ],
+       "occurrences": [
+        {
+         "kind": "original",
+         "passage": {
+          "onset": 5760,
+          "end": 6480,
+          "firstBar": 9,
+          "lastBar": 9
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0055",
+          "n_0056",
+          "n_0057",
+          "n_0058",
+          "n_0059",
+          "n_0060"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 15840,
+          "end": 16560,
+          "firstBar": 23,
+          "lastBar": 23
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0149",
+          "n_0150",
+          "n_0151",
+          "n_0152",
+          "n_0153",
+          "n_0154"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 33120,
+          "end": 33840,
+          "firstBar": 47,
+          "lastBar": 47
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0404",
+          "n_0405",
+          "n_0406",
+          "n_0407",
+          "n_0408",
+          "n_0409"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 64800,
+          "end": 65520,
+          "firstBar": 91,
+          "lastBar": 91
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0807",
+          "n_0808",
+          "n_0809",
+          "n_0810",
+          "n_0811",
+          "n_0812"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "idea_3",
+       "fromSelection": false,
+       "title": "Idea 3 · bar 62",
+       "name": "",
+       "summary": "Heard twice, always exactly.",
+       "passage": {
+        "onset": 43920,
+        "end": 44640,
+        "firstBar": 62,
+        "lastBar": 62
+       },
+       "noteIds": [
+        "n_0508",
+        "n_0509",
+        "n_0510",
+        "n_0511",
+        "n_0512",
+        "n_0513"
+       ],
+       "occurrences": [
+        {
+         "kind": "original",
+         "passage": {
+          "onset": 43920,
+          "end": 44640,
+          "firstBar": 62,
+          "lastBar": 62
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0508",
+          "n_0509",
+          "n_0510",
+          "n_0511",
+          "n_0512",
+          "n_0513"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 49680,
+          "end": 50400,
+          "firstBar": 70,
+          "lastBar": 70
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0614",
+          "n_0615",
+          "n_0616",
+          "n_0617",
+          "n_0618",
+          "n_0619"
+         ]
+        }
+       ]
       }
      ]
     },
@@ -829,7 +983,7 @@
       {
        "bar": 9,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -843,7 +997,7 @@
       {
        "bar": 11,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -913,7 +1067,7 @@
       {
        "bar": 23,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -990,7 +1144,7 @@
       {
        "bar": 34,
        "symbol": "C",
-       "clear": false,
+       "clear": true,
        "degree": "III",
        "function": "none"
       },
@@ -1046,7 +1200,7 @@
       {
        "bar": 47,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -1060,7 +1214,7 @@
       {
        "bar": 49,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -1312,7 +1466,7 @@
       {
        "bar": 91,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -1326,7 +1480,7 @@
       {
        "bar": 93,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -1403,14 +1557,17 @@
         2,
         4,
         6,
+        9,
         12,
         17,
         19,
         21,
+        23,
         24,
         41,
         43,
         45,
+        47,
         50,
         55,
         57,
@@ -1423,6 +1580,7 @@
         85,
         87,
         89,
+        91,
         94,
         99,
         101,
@@ -1456,8 +1614,19 @@
        "bars": [
         10,
         32,
+        34,
         48,
         92
+       ]
+      },
+      {
+       "symbol": "G",
+       "degree": "VII",
+       "function": "none",
+       "bars": [
+        11,
+        49,
+        93
        ]
       },
       {
@@ -1477,15 +1646,6 @@
        "bars": [
         25,
         29
-       ]
-      },
-      {
-       "symbol": "Am/E",
-       "degree": "i",
-       "function": "tonic",
-       "bars": [
-        30,
-        68
        ]
       }
      ],
@@ -1649,15 +1809,92 @@
        "bar": 4,
        "at": 2760,
        "kind": "half",
-       "title": "End of section A, before A′ again: half close",
-       "explanation": "Bar 4 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
+       "title": "Half close",
+       "explanation": "Bar 4 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 8,
-       "at": 5520,
+       "at": 5280,
        "kind": "full",
-       "title": "End of section A′: full close",
-       "explanation": "Bar 8 · Am. A full close: the phrase's melody comes to the tonic (A3), and the music comes to rest."
+       "title": "Full close",
+       "explanation": "Bar 8. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      },
+      {
+       "bar": 15,
+       "at": 10080,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 15. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 19,
+       "at": 13320,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 19 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 43,
+       "at": 30600,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 43 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 53,
+       "at": 37440,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 53. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 57,
+       "at": 40680,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 57 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 61,
+       "at": 43200,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 61. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      },
+      {
+       "bar": 69,
+       "at": 48960,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 69. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+      },
+      {
+       "bar": 87,
+       "at": 62280,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 87 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 97,
+       "at": 69120,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 97. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 101,
+       "at": 72360,
+       "kind": "half",
+       "title": "Half close",
+       "explanation": "Bar 101 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+      },
+      {
+       "bar": 105,
+       "at": 74880,
+       "kind": "full",
+       "title": "Full close",
+       "explanation": "Bar 105. A full close: the melody comes to the tonic (A4), and the music comes to rest."
       }
      ]
     },
@@ -3222,7 +3459,7 @@
      "smaller": "",
      "caveats": [],
      "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, bars where a hand covers more than an octave and a half in 6 onsets or more, chords of 4 notes or more or wider than an octave in one hand on 3 onsets or more, and beats the hands divide differently, three against two or four, on 2 beats or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, voices, pedal, fingering.",
-     "memo": "Work:  (31–37),  (79–81) · 41 new bars of 106"
+     "memo": "Work: bars 31–37, 79–81 · 41 new bars of 106"
     },
     "harmonyMap": {
      "status": "ready",
@@ -3814,7 +4051,7 @@
    "request": null,
    "answer": {
     "status": "partial",
-    "summary": "Форма A A′ · ля минор · 1 полный каданс, 1 половинный каданс · плотнее всего такт 32",
+    "summary": "Форма A A′ · ля минор · 4 полных каданса, 9 половинных кадансов · плотнее всего такт 32",
     "firstBar": 0,
     "lastBar": 105,
     "barStarts": [
@@ -3982,7 +4219,7 @@
        "fromSelection": false,
        "title": "Идея 1 · такты 0–1",
        "name": "",
-       "summary": "Звучит 11 раз, всегда точно. Открывает A и A′.",
+       "summary": "Звучит 11 раз, всегда точно.",
        "passage": {
         "onset": 0,
         "end": 960,
@@ -4221,6 +4458,160 @@
          ]
         }
        ]
+      },
+      {
+       "id": "idea_2",
+       "fromSelection": false,
+       "title": "Идея 2 · такт 9",
+       "name": "",
+       "summary": "Звучит 4 раза, всегда точно.",
+       "passage": {
+        "onset": 5760,
+        "end": 6480,
+        "firstBar": 9,
+        "lastBar": 9
+       },
+       "noteIds": [
+        "n_0055",
+        "n_0056",
+        "n_0057",
+        "n_0058",
+        "n_0059",
+        "n_0060"
+       ],
+       "occurrences": [
+        {
+         "kind": "original",
+         "passage": {
+          "onset": 5760,
+          "end": 6480,
+          "firstBar": 9,
+          "lastBar": 9
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0055",
+          "n_0056",
+          "n_0057",
+          "n_0058",
+          "n_0059",
+          "n_0060"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 15840,
+          "end": 16560,
+          "firstBar": 23,
+          "lastBar": 23
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0149",
+          "n_0150",
+          "n_0151",
+          "n_0152",
+          "n_0153",
+          "n_0154"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 33120,
+          "end": 33840,
+          "firstBar": 47,
+          "lastBar": 47
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0404",
+          "n_0405",
+          "n_0406",
+          "n_0407",
+          "n_0408",
+          "n_0409"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 64800,
+          "end": 65520,
+          "firstBar": 91,
+          "lastBar": 91
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0807",
+          "n_0808",
+          "n_0809",
+          "n_0810",
+          "n_0811",
+          "n_0812"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "idea_3",
+       "fromSelection": false,
+       "title": "Идея 3 · такт 62",
+       "name": "",
+       "summary": "Звучит 2 раза, всегда точно.",
+       "passage": {
+        "onset": 43920,
+        "end": 44640,
+        "firstBar": 62,
+        "lastBar": 62
+       },
+       "noteIds": [
+        "n_0508",
+        "n_0509",
+        "n_0510",
+        "n_0511",
+        "n_0512",
+        "n_0513"
+       ],
+       "occurrences": [
+        {
+         "kind": "original",
+         "passage": {
+          "onset": 43920,
+          "end": 44640,
+          "firstBar": 62,
+          "lastBar": 62
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0508",
+          "n_0509",
+          "n_0510",
+          "n_0511",
+          "n_0512",
+          "n_0513"
+         ]
+        },
+        {
+         "kind": "exact",
+         "passage": {
+          "onset": 49680,
+          "end": 50400,
+          "firstBar": 70,
+          "lastBar": 70
+         },
+         "transposition": 0,
+         "noteIds": [
+          "n_0614",
+          "n_0615",
+          "n_0616",
+          "n_0617",
+          "n_0618",
+          "n_0619"
+         ]
+        }
+       ]
       }
      ]
     },
@@ -4339,7 +4730,7 @@
       {
        "bar": 9,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -4353,7 +4744,7 @@
       {
        "bar": 11,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -4423,7 +4814,7 @@
       {
        "bar": 23,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -4500,7 +4891,7 @@
       {
        "bar": 34,
        "symbol": "C",
-       "clear": false,
+       "clear": true,
        "degree": "III",
        "function": "none"
       },
@@ -4556,7 +4947,7 @@
       {
        "bar": 47,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -4570,7 +4961,7 @@
       {
        "bar": 49,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -4822,7 +5213,7 @@
       {
        "bar": 91,
        "symbol": "Am",
-       "clear": false,
+       "clear": true,
        "degree": "i",
        "function": "tonic"
       },
@@ -4836,7 +5227,7 @@
       {
        "bar": 93,
        "symbol": "G",
-       "clear": false,
+       "clear": true,
        "degree": "VII",
        "function": "none"
       },
@@ -4913,14 +5304,17 @@
         2,
         4,
         6,
+        9,
         12,
         17,
         19,
         21,
+        23,
         24,
         41,
         43,
         45,
+        47,
         50,
         55,
         57,
@@ -4933,6 +5327,7 @@
         85,
         87,
         89,
+        91,
         94,
         99,
         101,
@@ -4966,8 +5361,19 @@
        "bars": [
         10,
         32,
+        34,
         48,
         92
+       ]
+      },
+      {
+       "symbol": "G",
+       "degree": "VII",
+       "function": "none",
+       "bars": [
+        11,
+        49,
+        93
        ]
       },
       {
@@ -4987,15 +5393,6 @@
        "bars": [
         25,
         29
-       ]
-      },
-      {
-       "symbol": "Am/E",
-       "degree": "i",
-       "function": "tonic",
-       "bars": [
-        30,
-        68
        ]
       }
      ],
@@ -5159,15 +5556,92 @@
        "bar": 4,
        "at": 2760,
        "kind": "half",
-       "title": "Конец раздела A, перед повтором A′: половинный каданс",
-       "explanation": "Такт 4 · Am. Половинный каданс: мелодия фразы останавливается на E4, не на тонике, музыка ждёт продолжения."
+       "title": "Половинный каданс",
+       "explanation": "Такт 4 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 8,
-       "at": 5520,
+       "at": 5280,
        "kind": "full",
-       "title": "Конец раздела A′: полный каданс",
-       "explanation": "Такт 8 · Am. Полный каданс: мелодия фразы приходит к тонике (A3), музыка приходит к устою."
+       "title": "Полный каданс",
+       "explanation": "Такт 8. Полный каданс: мелодия приходит к тонике (A4), музыка приходит к устою."
+      },
+      {
+       "bar": 15,
+       "at": 10080,
+       "kind": "half",
+       "title": "Половинный каданс",
+       "explanation": "Такт 15. Половинный каданс: мелодия останавливается на E5, не на тонике, музыка ждёт продолжения."
+      },
+      {
+       "bar": 19,
+       "at": 13320,
+       "kind": "half",
+       "title": "Половинный каданс",
+       "explanation": "Такт 19 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+      },
+      {
+       "bar": 43,
+       "at": 30600,
+       "kind": "half",
+       "title": "Половинный каданс",
+       "explanation": "Такт 43 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+      },
+      {
+       "bar": 53,
+       "at": 37440,
+       "kind": "half",
+       "title": "Половинный каданс",
+       "explanation": "Такт 53. Половинный каданс: мелодия останавливается на E5, не на тонике, музыка ждёт продолжения."
+      },
+      {
+       "bar": 57,
+       "at": 40680,
+       "kind": "half",
+       "title": "Половинный каданс",
+       "explanation": "Такт 57 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+      },
+      {
+       "bar": 61,
+       "at": 43200,
+       "kind": "full",
+       "title": "Полный каданс",
+       "explanation": "Такт 61. Полный каданс: мелодия приходит к тонике (A4), музыка приходит к устою."
+      },
+      {
+       "bar": 69,
+       "at": 48960,
+       "kind": "full",
+       "title": "Полный каданс",
+       "explanation": "Такт 69. Полный каданс: мелодия приходит к тонике (A4), музыка приходит к устою."
+      },
+      {
+       "bar": 87,
+       "at": 62280,
+       "kind": "half",
+       "title": "Половинный каданс",
+       "explanation": "Такт 87 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+      },
+      {
+       "bar": 97,
+       "at": 69120,
+       "kind": "half",
+       "title": "Половинный каданс",
+       "explanation": "Такт 97. Половинный каданс: мелодия останавливается на E5, не на тонике, музыка ждёт продолжения."
+      },
+      {
+       "bar": 101,
+       "at": 72360,
+       "kind": "half",
+       "title": "Половинный каданс",
+       "explanation": "Такт 101 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+      },
+      {
+       "bar": 105,
+       "at": 74880,
+       "kind": "full",
+       "title": "Полный каданс",
+       "explanation": "Такт 105. Полный каданс: мелодия приходит к тонике (A4), музыка приходит к устою."
       }
      ]
     },
@@ -6732,7 +7206,7 @@
      "smaller": "",
      "caveats": [],
      "basis": "Считаем прыжки руки на октаву и больше быстрее доли, места, где одна рука играет 6 нот подряд и больше со скоростью от 8 нот в секунду в темпе пьесы, такты, где рука проходит больше полутора октав за 6 атак и больше, аккорды одной руки от 4 нот или шире октавы на 3 атаках и больше и доли, которые руки делят по-разному (три против двух или четырёх), на 2 долях и больше. Место получает номер, если в нём 3 прыжка или такта и больше или два вида. Повторы считаем по тактам, по верхнему голосу. Не оцениваем растяжки, полифонию, педаль и аппликатуру.",
-     "memo": "Работа:  (31–37),  (79–81) · 41 новый такт из 106"
+     "memo": "Работа: такты 31–37, 79–81 · 41 новый такт из 106"
     },
     "harmonyMap": {
      "status": "ready",
