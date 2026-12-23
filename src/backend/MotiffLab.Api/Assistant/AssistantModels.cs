@@ -16,8 +16,8 @@ public sealed record AssistantModelChoice(IAssistantModel? Model);
 /// <summary>
 /// Chooses the model from the settings (infra/README.md, "The assistant's model"): Assistant:Provider names the provider,
 /// Assistant:Key is its key (a Container App secret, never in the repository), Assistant:Model the model or deployment,
-/// Assistant:Endpoint where the provider needs one, Assistant:Effort how hard the model thinks (default medium) and
-/// Assistant:TimeoutSeconds how long a request may take. Three providers: two Claude through the Anthropic SDK, one GPT
+/// Assistant:Endpoint where the provider needs one, Assistant:Effort how hard the model thinks (default medium),
+/// Assistant:MaxTokens how long an answer may be and Assistant:TimeoutSeconds how long a request may take. Three providers: two Claude through the Anthropic SDK, one GPT
 /// through the OpenAI SDK:
 /// <list type="bullet">
 /// <item><c>anthropic</c>: the Claude API; the key is a Claude Console API key; the model defaults to <see cref="DefaultModel"/>.</item>
@@ -55,10 +55,10 @@ internal static partial class AssistantModels
             return new AssistantModelChoice(null);
         }
 
-        TimeSpan timeout = AssistantOptions.From(config).Timeout;
+        AssistantOptions limits = AssistantOptions.From(config);
         if (provider == AzureOpenAI)
         {
-            return new AssistantModelChoice(AzureOpenAIModel(config, key, timeout, handler, logger));
+            return new AssistantModelChoice(AzureOpenAIModel(config, key, limits, handler, logger));
         }
 
         HttpClient http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
@@ -66,9 +66,9 @@ internal static partial class AssistantModels
         // THE SEAM: one client per provider; the adapter is the same.
         AnthropicClient? client = provider switch
         {
-            "anthropic" => new AnthropicClient { ApiKey = key, Timeout = timeout, HttpClient = http },
+            "anthropic" => new AnthropicClient { ApiKey = key, Timeout = limits.Timeout, HttpClient = http },
             "foundry" => FoundryResource(config["Assistant:Endpoint"]) is { } resource
-                ? new AnthropicFoundryClient(new AnthropicFoundryApiKeyCredentials(key, resource)) { Timeout = timeout, HttpClient = http }
+                ? new AnthropicFoundryClient(new AnthropicFoundryApiKeyCredentials(key, resource)) { Timeout = limits.Timeout, HttpClient = http }
                 : null,
             _ => null,
         };
@@ -80,12 +80,12 @@ internal static partial class AssistantModels
         }
 
         string model = (config["Assistant:Model"] ?? "").Trim() is { Length: > 0 } named ? named : DefaultModel;
-        var settings = new ClaudeSettings($"{provider}/{model}", model, EffortOf(config["Assistant:Effort"], logger), Fallbacks: provider == "anthropic");
+        var settings = new ClaudeSettings($"{provider}/{model}", model, EffortOf(config["Assistant:Effort"], logger), limits.MaxTokens, Fallbacks: provider == "anthropic");
         return new AssistantModelChoice(new ClaudeAssistantModel(client, settings, logger));
     }
 
     /// <summary>The Azure OpenAI model: the deployment named by Assistant:Model at the resource of Assistant:Endpoint, else none.</summary>
-    private static AzureOpenAIAssistantModel? AzureOpenAIModel(IConfiguration config, string key, TimeSpan timeout, HttpMessageHandler? handler, ILogger logger)
+    private static AzureOpenAIAssistantModel? AzureOpenAIModel(IConfiguration config, string key, AssistantOptions limits, HttpMessageHandler? handler, ILogger logger)
     {
         Uri? endpoint = AzureOpenAIEndpoint(config["Assistant:Endpoint"]);
         string deployment = (config["Assistant:Model"] ?? "").Trim();
@@ -95,13 +95,13 @@ internal static partial class AssistantModels
             return null;
         }
 
-        var options = new ResponsesClientOptions { Endpoint = endpoint, NetworkTimeout = timeout };
+        var options = new ResponsesClientOptions { Endpoint = endpoint, NetworkTimeout = limits.Timeout };
         if (handler is not null)
         {
             options.Transport = new HttpClientPipelineTransport(new HttpClient(handler, disposeHandler: false));
         }
 
-        var settings = new AzureOpenAISettings($"{AzureOpenAI}/{deployment}", deployment, ReasoningOf(EffortOf(config["Assistant:Effort"], logger)));
+        var settings = new AzureOpenAISettings($"{AzureOpenAI}/{deployment}", deployment, ReasoningOf(EffortOf(config["Assistant:Effort"], logger)), limits.MaxTokens);
         return new AzureOpenAIAssistantModel(new ResponsesClient(new ApiKeyCredential(key), options), settings, logger);
     }
 

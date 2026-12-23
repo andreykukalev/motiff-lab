@@ -30,11 +30,12 @@ public sealed partial class FactsDigest
         ArgumentNullException.ThrowIfNull(piece);
         Words w = piece.Words;
         PieceDna dna = piece.Doubt.On(PieceDna.Build(piece.Notes, piece.Meter, piece.Piece.Keys, piece.Piece.End, null, null, w, piece.Structure));
+        var shown = BarText.OnScreen(w, piece.Meter);
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        List<DigestItem> items = [.. MapItems(dna, ids, w), .. TempoItems(piece, ids), .. Lines(piece.Notes, ids, w, "piece."), .. DenseItems(dna.Density, ids, w)];
-        items.AddRange(NewMaterialItems(dna.NewMaterialBars, ids, w));
+        List<DigestItem> items = [.. MapItems(dna, ids, w), .. TempoItems(piece, ids), .. Lines(piece.Notes, ids, w, "piece."), .. DenseItems(dna.Density, ids, shown)];
+        items.AddRange(NewMaterialItems(dna.NewMaterialBars, ids, shown));
         items.AddRange(ChordItems(dna, ids, w));
-        items.AddRange(dna.Cadences.Select(cadence => CadenceItem(cadence.Bar, cadence.Kind == CloseKind.Full, ids, w)));
+        items.AddRange(dna.Cadences.Select(cadence => CadenceItem(cadence.Bar, cadence.Kind == CloseKind.Full, ids, shown)));
         items.AddRange(ChecksIn(piece, piece.FirstBar, piece.LastBar, ids, openOnly: true));
         return new FactsDigest("piece", piece.FirstBar, piece.LastBar, null, items, [("meter", Meters(piece.Meter, piece.FirstBar, piece.LastBar))]);
     }
@@ -99,8 +100,9 @@ public sealed partial class FactsDigest
     private static string SelectionTempoId(string id) => $"here.{id["piece.".Length..]}";
 
     /// <summary>The <see cref="MaxDenseBars"/> bars with the most notes starting per beat, the densest first (the map's density lane).</summary>
-    private static IEnumerable<DigestItem> DenseItems(IReadOnlyList<DnaBarLevel> density, HashSet<string> ids, Words w)
+    private static IEnumerable<DigestItem> DenseItems(IReadOnlyList<DnaBarLevel> density, HashSet<string> ids, BarText shown)
     {
+        Words w = shown.Words;
         DnaBarLevel[] densest = [.. density.Where(static level => level.Value > 0).OrderByDescending(static level => level.Value).ThenBy(static level => level.Bar).Take(MaxDenseBars)];
         return densest.Select((level, index) =>
         {
@@ -113,27 +115,26 @@ public sealed partial class FactsDigest
                 "density",
                 "detected",
                 w.T($"Bar {level.Bar}, {rank}: {perBeat} per beat", $"Такт {level.Bar}, {rank}: {perBeat} на долю"))
-            { Bars = (level.Bar, level.Bar), Shows = w.Bars(level.Bar, level.Bar) };
+            { Bars = (level.Bar, level.Bar), Shows = shown.Run(level.Bar, level.Bar) };
         });
     }
 
     /// <summary>Each run of bars whose line repeats no earlier bar (<see cref="PieceDna.NewMaterialBars"/>), by its first bar.</summary>
-    private static IEnumerable<DigestItem> NewMaterialItems(IReadOnlyList<int> bars, HashSet<string> ids, Words w) =>
+    private static IEnumerable<DigestItem> NewMaterialItems(IReadOnlyList<int> bars, HashSet<string> ids, BarText shown) =>
         Words.Runs(bars).Select(run => new DigestItem(
             Unique(string.Create(CultureInfo.InvariantCulture, $"new.{run.First}"), ids),
             "newMaterial",
             "inferred",
-            w.T($"new material in {w.Bars(run.First, run.Last)}", $"новый материал: {w.Bars(run.First, run.Last)}"))
-        { Bars = run, Shows = w.Bars(run.First, run.Last) });
+            shown.Words.T($"new material in {shown.Words.Bars(run.First, run.Last)}", $"новый материал: {shown.Words.Bars(run.First, run.Last)}"))
+        { Bars = run, Shows = shown.Run(run.First, run.Last) });
 
-    /// <summary>"полная каденция в такте 8": the close, shown as its own line where an answer cites it.</summary>
-    private static DigestItem CadenceItem(int bar, bool full, HashSet<string> ids, Words w)
+    /// <summary>"полная каденция в такте 8": the close, shown as «полная каденция в 8.» where an answer links it.</summary>
+    private static DigestItem CadenceItem(int bar, bool full, HashSet<string> ids, BarText shown)
     {
-        string text = full
-            ? w.T($"full close in bar {bar}", $"полная каденция в такте {bar}")
-            : w.T($"half close in bar {bar}", $"половинная каденция в такте {bar}");
-        return new DigestItem(Unique(string.Create(CultureInfo.InvariantCulture, $"cadence.{bar}"), ids), "cadence", "inferred", text)
-        { Bars = (bar, bar), Shows = text };
+        Words w = shown.Words;
+        string close = full ? w.T("full close", "полная каденция") : w.T("half close", "половинная каденция");
+        return new DigestItem(Unique(string.Create(CultureInfo.InvariantCulture, $"cadence.{bar}"), ids), "cadence", "inferred", $"{close} {w.InBars(bar, bar)}")
+        { Bars = (bar, bar), Shows = $"{close} {shown.In([bar], 1)}" };
     }
 
     /// <summary>

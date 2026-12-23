@@ -60,7 +60,7 @@ public sealed class AssistantSelectionTests(AssistantSelectionTests.WithAzure ap
         string[] ids = [.. ModelTurns.Part(AssistantContext.OfRange(piece, 3, 4), "place.facts").Select(static fact => fact.GetProperty("id").GetString()!)];
         Assert.NotEmpty(ids);
         Assert.Equal(ids, ModelTurns.Part(given, "place.facts").Select(static fact => fact.GetProperty("id").GetString()!));
-        Assert.Contains("never ask the player which bars they mean", api.Provider.Body.GetProperty("instructions").GetString(), StringComparison.Ordinal);
+        Assert.Contains("never ask which bars are meant", api.Provider.Body.GetProperty("instructions").GetString(), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -74,7 +74,7 @@ public sealed class AssistantSelectionTests(AssistantSelectionTests.WithAzure ap
 
         AskScope scope = AskScope.Choose(false, null);
         JsonElement whole = AssistantContext.OfQuestion(piece, null, scope)!.Value;
-        AssistantSession session = AssistantSession.Start(AssistantRole.Mentor).Ask("What is the form?").Answered("One phrase [[x]].");
+        AssistantSession session = AssistantSession.Start().Ask("What is the form?").Answered("One phrase [[x]].");
 
         var selection = TickSpan.FromBounds(new Tick(imported.Meter.GetBar(3).Span.Onset.Value + 240), new Tick(imported.Meter.GetBar(4).Span.End.Value - 240));
         Assert.False(scope.IsWholePiece(selection));

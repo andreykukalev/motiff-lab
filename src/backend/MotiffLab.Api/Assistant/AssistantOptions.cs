@@ -5,13 +5,18 @@ namespace MotiffLab.Api.Assistant;
 /// <summary>
 /// Who may use the assistant and how much (0003 section 6; 0028 section 4): only the accounts on the allow-list
 /// (Assistant:Allowed, their object ids, comma-separated; empty lets nobody in), with Pro, at most
-/// Assistant:DailyRequests turns a day each, a model answer within Assistant:TimeoutSeconds.
+/// Assistant:DailyRequests turns a day each, a model answer within Assistant:TimeoutSeconds and of at most
+/// Assistant:MaxTokens tokens, thinking included.
 /// </summary>
-public sealed record AssistantOptions(IReadOnlySet<string> Allowed, int DailyRequests, TimeSpan Timeout)
+public sealed record AssistantOptions(IReadOnlySet<string> Allowed, int DailyRequests, TimeSpan Timeout, int MaxTokens)
 {
     public const int DefaultDailyRequests = 200;
 
-    public const int DefaultTimeoutSeconds = 30;
+    /// <summary>A full answer with its thinking takes a model well over half a minute; the iPad waits a little longer than this.</summary>
+    public const int DefaultTimeoutSeconds = 120;
+
+    /// <summary>A safety ceiling, not a length an answer aims at: about the most to ask for in one piece, without streaming.</summary>
+    public const int DefaultMaxTokens = 16_000;
 
     public static AssistantOptions From(IConfiguration config)
     {
@@ -19,7 +24,8 @@ public sealed record AssistantOptions(IReadOnlySet<string> Allowed, int DailyReq
         var allowed = (config["Assistant:Allowed"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.Ordinal);
         int daily = int.TryParse(config["Assistant:DailyRequests"], out int requests) && requests >= 0 ? requests : DefaultDailyRequests;
         int seconds = int.TryParse(config["Assistant:TimeoutSeconds"], out int timeout) && timeout > 0 ? timeout : DefaultTimeoutSeconds;
-        return new AssistantOptions(allowed, daily, TimeSpan.FromSeconds(seconds));
+        int tokens = int.TryParse(config["Assistant:MaxTokens"], out int most) && most > 0 ? most : DefaultMaxTokens;
+        return new AssistantOptions(allowed, daily, TimeSpan.FromSeconds(seconds), tokens);
     }
 }
 

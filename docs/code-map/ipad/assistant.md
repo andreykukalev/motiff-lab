@@ -21,16 +21,15 @@ cutover (0041), so this is the kept layer without views: no 2.0 screen opens the
 - `AssistantTurns.swift`: one question's turns, tool calls run by `assistant.call`, all under one agreement.
   `AssistantChat.swift`: `JSONValue`, the turn's format 2 (`request`: the consent, the context, the history with the
   tool calls of this question only, and `leftOut`, the oldest questions left out beyond `maxEntries` or `maxBytes`),
-  cited facts, a fallback's `reason` and its words. `AssistantRelay.swift`: `/assistant/status`, `/assistant/turn`.
+  the reply's kinds and why a question has no answer. `AssistantRelay.swift`: `/assistant/status`, `/assistant/turn`.
 - `AssistantStore.swift`: the conversations by piece, all of them, in `ConversationFiles` ([platform](platform.md)).
 - `AssistantStates.swift`: `AssistantScope` (the core's AskScope), `AssistantPhase` (no streaming), `AssistantStanding`,
   `AssistantRecovery`.
-- `AssistantPractice.swift`: `AssistantPracticeOffer`, a `practice.suggest` result (to go with A5).
-- `AnswerLinks.swift` (2026-12-09): `AnswerLink` (what a cited fact or a term opens: a chord, a key, a place, a term, from
-  the item's "shows", "chord", "key", "bars" or the context's "terms"; `AnswerPiece.link`), `AnswerExtras` (the reply's
-  "asks" and "actions"), `AnswerActionOffer`, `AnswerAction`, `AnswerText` (the words with links).
+- `AssistantAnswer.swift` (v2.0 A3): the answer as the app draws it ([assistant-answer.md](../../assistant-answer.md)): the
+  point, parts with their sources, tables, links and actions; music-core checks and shapes it, nothing here reads markup.
+- `AnswerLinks.swift` (2026-12-09): `AnswerLink`, what a linked fact or term opens: a chord, a key, a place, a term.
 - `AssistantDraftPlace.swift` (ADR 0034 section 6): `AssistantDraftPlace` (a draft's place; `AssistantAsk.place` sends
-  `drafts.context` and runs tools by `drafts.call`; `roles`), `AssistantInDraft` (the place's conversation),
+  `drafts.context` and runs tools by `drafts.call`), `AssistantInDraft` (the place's conversation),
   `AssistantPlaceProposal` (a step proposed, never applied; a too-dense turn says `mentor.placeTooLarge`, a context
   refused `placeTooLong` or `placeUnread`).
 - `AssistantDrafts.swift`: the drafts a question's tools made, Accept by `corrections.acceptDraft`
@@ -54,5 +53,5 @@ in `pendingIn`). `AssistantStore`: the conversations kept by piece.
 
 ## Baseline entries that protect it
 
-ASST-01 (a template answer says why), ASST-03 (the consent). Tests: `AssistantConsentTests`, `AssistantTests`,
-`AssistantStatesTests`, `AssistantActionsTests`, `DraftAssistantTests`, `AnswerLinksTests`. Quality ratchet: none.
+ASST-01 (a question without an answer says why and stays), ASST-03 (the consent). Tests: `AssistantConsentTests`, `AssistantTests`,
+`AssistantStatesTests`, `AssistantAnswerTests`, `AssistantActionsTests`, `DraftAssistantTests`, `AnswerLinksTests`. Quality ratchet: none.

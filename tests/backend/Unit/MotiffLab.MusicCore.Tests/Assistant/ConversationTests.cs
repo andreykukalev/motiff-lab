@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Answers;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Time;
@@ -34,12 +35,17 @@ public class ConversationTests
     }
 
     [Fact]
-    public void The_mentor_may_only_read()
+    public void What_may_be_called_depends_on_where_the_question_is_asked()
     {
-        Assert.Equal(["piece.describe", "facts.get", "notes.list", "harmony.chords", "check.flags"], AssistantRoles.ToolsOf(AssistantRole.Mentor).Select(tool => tool.Name));
-        Assert.False(AssistantRoles.Allows(AssistantRole.Mentor, "notes.edit"));
-        Assert.Equal(AssistantRole.Mentor, AssistantRoles.Parse("mentor"));
-        Assert.Null(AssistantRoles.Parse("composer"));
+        string[] piece = [.. OfferedTools.Of(inDraft: false).Select(static tool => tool.Name)];
+        string[] draft = [.. OfferedTools.Of(inDraft: true).Select(static tool => tool.Name)];
+
+        Assert.Equal(["piece.describe", "facts.get", "notes.list", "harmony.chords", "check.flags"], piece[..5]);
+        Assert.Contains("notes.edit", piece);
+        Assert.DoesNotContain(piece, static name => name.StartsWith("place.", StringComparison.Ordinal));
+        Assert.Equal(["facts.get", "notes.list", "harmony.chords", "place.techniques", "place.take", "place.bridges", "place.bridge"], draft);
+        Assert.False(OfferedTools.InDraft(ContextOf("")));
+        Assert.True(OfferedTools.InDraft(Json("""{"question": {"about": "draft"}}""")));
     }
 
     [Fact]
@@ -47,65 +53,44 @@ public class ConversationTests
     {
         AssistantPiece piece = Piece();
         JsonElement context = AssistantContext.OfRange(piece, 1, 1);
-        AssistantSession session = AssistantSession.Start(AssistantRole.Mentor).Ask("What happens in bar 1?");
+        AssistantSession session = AssistantSession.Start().Ask("What happens in bar 1?");
 
         TurnRequest first = RoundTrip(session.Request("en", context));
         Assert.Equal("What happens in bar 1?", Assert.Single(first.History).Text);
         Assert.Equal(3, Part(context, "place.notes").Length);
 
         // The server answers with a call; the device runs it and the next turn carries its result.
-        TurnReply reply = TurnReply.Read(Json(Written(TurnReply.Called([Call("c1", "harmony.chords", """{"bars": {"from": 1, "to": 1}}""")]).Write)))!;
+        TurnReply reply = TurnReply.Called([Call("c1", "harmony.chords", """{"bars": {"from": 1, "to": 1}}""")]);
         session = session.Called(reply.Calls);
         Assert.True(session.AwaitsResults);
-        IReadOnlyList<ToolOutcome> results = TurnRunner.Run(piece, session.Role, reply.Calls, session.ToolCallsInQuestion - reply.Calls.Count);
+        IReadOnlyList<ToolOutcome> results = TurnRunner.Run(piece, reply.Calls, session.ToolCallsInQuestion - reply.Calls.Count);
         Assert.True(results[0].Content.GetProperty("ok").GetBoolean());
         session = session.Resulted(results);
 
         TurnRequest second = RoundTrip(session.Request("en", context));
         Assert.Equal(1, second.ToolCallsInQuestion);
         string known = Part(context, "place.facts")[0].GetProperty("id").GetString()!;
-        Assert.Contains(known, second.KnownIds);
+        Assert.Equal("c1", Assert.Single(second.ResultsInQuestion).Id);
 
-        CheckedAnswer answer = AnswerCheck.Check($"Bar 1 steps down [[{known}]].", second.KnownIds, context, Words.English);
-        Assert.False(answer.FellBack);
-        Assert.Equal(["Bar 1 steps down ", $"[[{known}]]", "."], answer.Parts.Select(part => part.Text));
-        Assert.Equal(known, answer.Parts[1].Cites);
+        CheckedAnswer answer = AnswerCheck.Check($"Bar 1 [[{known}|steps down]].", context, second.ResultsInQuestion, Words.English)!;
+        Assert.Equal(known, answer.Answer.Lead[1].Fact);
         session = session.Answered(answer.Text);
         Assert.False(session.Waiting);
         Assert.Equal([TurnEntryKind.Question, TurnEntryKind.Answer], session.Exchanges.Select(entry => entry.Kind));
     }
 
     [Fact]
-    public void An_answer_that_cites_nothing_or_a_fact_it_was_not_given_becomes_the_engines_template()
-    {
-        JsonElement context = AssistantContext.OfRange(Piece(), 1, 2);
-        IReadOnlySet<string> known = AnswerCheck.Known(context, []);
-
-        CheckedAnswer invented = AnswerCheck.Check("It modulates to F [[key.modulation]].", known, context, Words.Russian);
-        CheckedAnswer bare = AnswerCheck.Check("It is lovely.", known, context, Words.English);
-        CheckedAnswer longer = AnswerCheck.Check(new string('a', AnswerCheck.MaxLength + 1) + $"[[{known.First()}]]", known, context, Words.English);
-
-        Assert.True(invented.FellBack);
-        Assert.Equal("unknownFact", invented.Reason);
-        Assert.StartsWith("Ответ ассистента не удалось сверить", invented.Text, StringComparison.Ordinal);
-        Assert.All(AnswerCheck.Cited(invented.Text), id => Assert.Contains(id, known));
-        Assert.NotEmpty(AnswerCheck.Cited(invented.Text));
-        Assert.Equal("noCitation", bare.Reason);
-        Assert.Equal("tooLong", longer.Reason);
-    }
-
-    [Fact]
-    public void A_turn_out_of_order_beyond_the_cap_or_with_a_tool_the_role_lacks_is_refused()
+    public void A_turn_out_of_order_or_beyond_the_cap_is_refused()
     {
         string context = ContextOf("""{"id": "a", "text": "A fact"}""").GetRawText();
         string question = """{"kind": "question", "text": "Why?"}""";
         string Calls(int count, string tool = "check.flags") => $$"""{"kind": "toolCalls", "calls": [{{string.Join(",", Enumerable.Range(1, count).Select(i => "{\"id\": \"c" + i + "\", \"name\": \"" + tool + "\", \"arguments\": {}}"))}}]}""";
         string Results(int count) => $$"""{"kind": "toolResults", "results": [{{string.Join(",", Enumerable.Range(1, count).Select(i => "{\"id\": \"c" + i + "\", \"name\": \"check.flags\", \"content\": {}}"))}}]}""";
-        string Turn(params string[] history) => $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "role": "mentor", "language": "en", "context": {{context}}, "history": [{{string.Join(",", history)}}]}""";
+        string Turn(params string[] history) => $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "language": "en", "context": {{context}}, "history": [{{string.Join(",", history)}}]}""";
 
         Assert.Null(Refusal(Turn(question, Calls(2), Results(2))));
         Assert.Contains("at most 8", Refusal(Turn(question, Calls(9), Results(9))), StringComparison.Ordinal);
-        Assert.Contains("no tool \"notes.edit\"", Refusal(Turn(question, Calls(1, "notes.edit"), Results(1))), StringComparison.Ordinal);
+        Assert.Null(Refusal(Turn(question, Calls(1, "no.such"), Results(1))));
         Assert.Contains("out of order", Refusal(Turn(question, Results(1))), StringComparison.Ordinal);
         Assert.Contains("ends on a question", Refusal(Turn(question, Calls(1))), StringComparison.Ordinal);
         Assert.Contains("one result with its id", Refusal(Turn(question, Calls(2), Results(1))), StringComparison.Ordinal);
@@ -123,12 +108,12 @@ public class ConversationTests
     }
 
     [Fact]
-    public void The_device_runs_no_more_calls_than_the_cap_and_only_the_roles_tools()
+    public void The_device_runs_no_more_calls_than_the_cap_and_only_the_tools_offered()
     {
         AssistantPiece piece = Piece();
-        ToolCall[] calls = [Call("a", "check.flags", """{"bars": {"from": 1, "to": 1}}"""), Call("b", "notes.edit", "{}"), Call("c", "check.flags", """{"bars": {"from": 1, "to": 1}}""")];
+        ToolCall[] calls = [Call("a", "check.flags", """{"bars": {"from": 1, "to": 1}}"""), Call("b", "place.take", "{}"), Call("c", "check.flags", """{"bars": {"from": 1, "to": 1}}""")];
 
-        IReadOnlyList<ToolOutcome> results = TurnRunner.Run(piece, AssistantRole.Mentor, calls, AssistantRoles.MostToolCalls - 2);
+        IReadOnlyList<ToolOutcome> results = TurnRunner.Run(piece, calls, OfferedTools.MostToolCalls - 2);
 
         Assert.Equal(["a", "b", "c"], results.Select(result => result.Id));
         Assert.True(results[0].Content.GetProperty("ok").GetBoolean());
@@ -140,13 +125,13 @@ public class ConversationTests
     public void The_session_is_kept_by_the_device_and_comes_back_whole()
     {
         AssistantPiece piece = Piece();
-        AssistantSession session = AssistantSession.Start(AssistantRole.Mentor).Ask("One?");
+        AssistantSession session = AssistantSession.Start().Ask("One?");
         Assert.Throws<InvalidOperationException>(() => session.Ask("Two?"));
         Assert.Empty(session.Withdrawn().History);
 
         ToolCall call = Call("c1", "notes.edit", """{"bars": {"from": 1, "to": 1}, "edits": [{"kind": "remove", "address": "1.R.2", "bar": null, "hand": null, "start": null, "length": null, "pitch": null, "velocity": null}]}""");
         session = session.Called([call]);
-        session = session.Resulted([.. TurnRunner.Run(piece, AssistantRole.Mentor, [call], 0).Select(outcome => outcome with { Content = Answer(piece, call.Name, call.Arguments.GetRawText()) })]);
+        session = session.Resulted([.. TurnRunner.Run(piece, [call], 0).Select(outcome => outcome with { Content = Answer(piece, call.Name, call.Arguments.GetRawText()) })]);
         session = session.Answered("Done [[a]].").Decided("d1", DraftState.Accepted);
 
         SessionDraft draft = Assert.Single(session.Drafts);
@@ -156,7 +141,7 @@ public class ConversationTests
     [Fact]
     public void A_long_conversation_sends_its_latest_exchanges_only()
     {
-        AssistantSession session = AssistantSession.Start(AssistantRole.Mentor);
+        AssistantSession session = AssistantSession.Start();
         for (int index = 0; index < TurnRequest.MaxEntries; index++)
         {
             session = session.Ask($"Question {index}?").Answered("[[a]]");
@@ -176,7 +161,7 @@ public class ConversationTests
     public void An_earlier_question_goes_as_its_words_what_it_was_about_and_its_answer()
     {
         JsonElement context = ContextOf("""{"id": "a", "text": "A fact"}""");
-        AssistantSession session = AssistantSession.Start(AssistantRole.Mentor).Ask("One?", "Phrase 2, bars 5–8")
+        AssistantSession session = AssistantSession.Start().Ask("One?", "Phrase 2, bars 5–8")
             .Called([Call("c1", "piece.describe", "{}")]).Resulted([new ToolOutcome("c1", "piece.describe", Json("""{"ok": true}"""))]).Answered("[[a]]")
             .Ask("Two?");
 
@@ -208,19 +193,11 @@ public class ConversationTests
     }
 
     [Fact]
-    public void A_reply_is_written_and_read_back()
+    public void A_reply_says_why_there_is_no_answer()
     {
-        CheckedAnswer answer = AnswerCheck.Template(ContextOf("""{"id": "x.1", "text": "A fact"}"""), Words.English, "unknownFact");
-
-        TurnReply read = TurnReply.Read(Json(Written(TurnReply.Answered(answer).Write)))!;
-
-        Assert.Equal((TurnReplyKind.Answer, true, "unknownFact"), (read.Kind, read.Fallback, read.Reason));
-        Assert.EndsWith("· A fact [[x.1]]", read.Text, StringComparison.Ordinal);
-        string passed = Written(TurnReply.Answered(AnswerCheck.Check("A fact [[x.1]].", new HashSet<string> { "x.1" }, default, Words.English)).Write);
-        Assert.DoesNotContain("reason", passed, StringComparison.Ordinal);
-        Assert.Null(TurnReply.Read(Json(passed))!.Reason);
-        Assert.Equal(TurnReplyKind.NotConfigured, TurnReply.Read(Json("""{"kind": "notConfigured"}"""))!.Kind);
-        Assert.Null(TurnReply.Read(Json("""{"kind": "toolCalls"}""")));
+        Assert.Equal("""{"kind":"unanswered","reason":"cutOff"}""", Written(TurnReply.Unanswered(UnansweredReason.CutOff).Write));
+        Assert.Equal(["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError"], Enum.GetValues<UnansweredReason>().Select(static reason => Json(Written(TurnReply.Unanswered(reason).Write)).GetProperty("reason").GetString()));
+        Assert.Equal("""{"kind":"notConfigured"}""", Written(TurnReply.NotConfigured.Write));
     }
 
     [Fact]

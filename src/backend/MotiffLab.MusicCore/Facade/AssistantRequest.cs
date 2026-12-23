@@ -45,15 +45,14 @@ internal static class AssistantRequest
     ];
 
     /// <summary>
-    /// assistant.call {"tool", "parameters", "role"?}: the tool's answer, {"tool", "kind", "ok"} with "refusal" or "result" and
-    /// "drafts". A refusal is an answer, not an error: it is what a model is told back. With "role" ("mentor" or "proposer",
-    /// the iPad's turn), the call is first checked as the relay checks it (<see cref="AssistantRoles.CallRefusal"/>), and it
-    /// reads only as far as the question does, which it says as assistant.context takes it ("selection", "wholePiece",
-    /// "question"; <see cref="ToolReach"/>).
+    /// assistant.call {"tool", "parameters"}: the tool's answer, {"tool", "kind", "ok"} with "refusal" or "result" and
+    /// "drafts". A refusal is an answer, not an error: it is what a model is told back. A call that says what a question was
+    /// asked about, as assistant.context takes it ("selection", "wholePiece", "question"), is the model's and reads only as
+    /// far as that question does (<see cref="ToolReach"/>).
     /// </summary>
     private static string Run(Request request, AssistantPiece piece)
     {
-        if (request.Has("role"))
+        if (request.Has("question") || request.Has("selection") || request.Has("wholePiece"))
         {
             _ = Asked(request, piece);
         }
@@ -69,23 +68,9 @@ internal static class AssistantRequest
         return Answer.Write(json => AssistantTools.WriteResult(json, piece, tool, result));
     }
 
-    /// <summary>The answer of the call "tool" with "parameters" on <paramref name="piece"/>, checked first for "role" when there is one.</summary>
-    internal static ToolResult Result(Request request, string tool, AssistantPiece piece)
-    {
-        JsonElement parameters = request.Element("parameters") ?? EmptyObject();
-        return RoleRefusal(request, tool, parameters, piece) is { } refusal ? ToolResult.Refused(refusal) : AssistantTools.Call(piece, tool, parameters);
-    }
-
-    private static string? RoleRefusal(Request request, string tool, JsonElement parameters, AssistantPiece piece)
-    {
-        if (request.Text("role") is not { } id)
-        {
-            return null;
-        }
-
-        AssistantRole role = AssistantRoles.Parse(id) ?? throw FacadeException.BadRequest($"There is no role \"{id}\".");
-        return AssistantRoles.CallRefusal(role, new ToolCall("call", tool, parameters), piece.Words);
-    }
+    /// <summary>The answer of the call "tool" with "parameters" on <paramref name="piece"/>, of the tools offered there.</summary>
+    internal static ToolResult Result(Request request, string tool, AssistantPiece piece) =>
+        OfferedTools.Call(piece, tool, request.Element("parameters") ?? EmptyObject());
 
     /// <summary>assistant.digest {"bars": {"from", "to"}, "hand"}: {"digest": …} of the bars, or of the whole piece without "bars".</summary>
     private static string Digest(Request request, AssistantPiece piece)

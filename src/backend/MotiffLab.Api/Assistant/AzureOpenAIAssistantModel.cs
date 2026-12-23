@@ -8,16 +8,16 @@ using OpenAI.Responses;
 
 namespace MotiffLab.Api.Assistant;
 
-/// <summary>How the adapter asks Azure OpenAI: the name for the logs, the deployment, and the reasoning effort.</summary>
-internal sealed record AzureOpenAISettings(string Name, string Deployment, ResponseReasoningEffortLevel Effort);
+/// <summary>How the adapter asks Azure OpenAI: the name for the logs, the deployment, the reasoning effort and the longest reply in tokens (reasoning included).</summary>
+internal sealed record AzureOpenAISettings(string Name, string Deployment, ResponseReasoningEffortLevel Effort, int MaxTokens);
 
 /// <summary>
 /// The assistant's model on Azure OpenAI in Microsoft Foundry (a GPT deployment), through the official OpenAI SDK on the
 /// v1 Responses API (0028 section 4). One turn is one stateless Responses request (store false, no previous response): the
-/// role's instructions as the instructions, its tools as strict function tools; the question's context and the history as
+/// instructions, the tools as strict function tools; the question's context and the history as
 /// input items, tool calls as function_call items and their results as function_call_output items. Effort is a setting. A
-/// refused or incomplete response (the token limit, the content filter) answers no text, so the relay shows the engine's
-/// template, never the model's refusal. It logs only the status and the error's type, never the turn's content.
+/// refused or incomplete response (the token limit, the content filter) answers why instead of a text, never the
+/// model's refusal. It logs only the status and the error's type, never the turn's content.
 /// </summary>
 internal sealed class AzureOpenAIAssistantModel(ResponsesClient client, AzureOpenAISettings settings, ILogger logger) : IAssistantModel
 {
@@ -36,6 +36,12 @@ internal sealed class AzureOpenAIAssistantModel(ResponsesClient client, AzureOpe
         {
             cancel.ThrowIfCancellationRequested();
             logger.LogWarning("The model provider failed the turn: {Error} ({Status}).", error.GetType().Name, error.Status);
+            if (error.Status == 400 && error.Message.Contains("content_filter", StringComparison.Ordinal))
+            {
+                // Azure's filter refuses a question before the model reads it, as an error and not as an incomplete response.
+                return new ModelReply([], null) { NoAnswer = UnansweredReason.Declined };
+            }
+
             throw new HttpRequestException($"The model provider failed the turn ({error.GetType().Name} {error.Status}).", error);
         }
 
@@ -53,9 +59,9 @@ internal static class AzureOpenAIRequest
             Model = settings.Deployment,
             Instructions = turn.Instructions,
             StoredOutputEnabled = false,
-            MaxOutputTokenCount = ClaudeAssistantModel.MaxTokens,
+            MaxOutputTokenCount = settings.MaxTokens,
             ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = settings.Effort },
-            ToolChoice = ResponseToolChoice.CreateAutoChoice(),
+            ToolChoice = turn.MayCallTools ? ResponseToolChoice.CreateAutoChoice() : ResponseToolChoice.CreateNoneChoice(),
         };
         foreach (JsonElement tool in ToolNames.Entries(turn.Tools))
         {
@@ -121,7 +127,7 @@ internal static class AzureOpenAIReply
         if (response.Status != ResponseStatus.Completed)
         {
             logger.LogWarning("The model gave no usable answer: status {Status}, {Reason}.", response.Status, response.IncompleteStatusDetails?.Reason);
-            return new ModelReply([], null, input, output);
+            return new ModelReply([], null, input, output) { NoAnswer = NoAnswer(response.IncompleteStatusDetails?.Reason) };
         }
 
         var calls = new List<ToolCall>();
@@ -137,7 +143,7 @@ internal static class AzureOpenAIReply
                 if (message.Content.Any(static part => part.Kind == ResponseContentPartKind.Refusal))
                 {
                     logger.LogWarning("The model gave no usable answer: refusal.");
-                    return new ModelReply([], null, input, output);
+                    return new ModelReply([], null, input, output) { NoAnswer = UnansweredReason.Declined };
                 }
 
                 text.AppendJoin("", message.Content.Where(static part => part.Kind == ResponseContentPartKind.OutputText).Select(static part => part.Text));
@@ -146,6 +152,12 @@ internal static class AzureOpenAIReply
 
         return calls.Count > 0 ? new ModelReply(calls, null, input, output) : new ModelReply([], text.ToString(), input, output);
     }
+
+    /// <summary>Why a response that did not complete has no answer: the token limit, the content filter, or a failure.</summary>
+    private static UnansweredReason NoAnswer(ResponseIncompleteStatusReason? reason) =>
+        reason == ResponseIncompleteStatusReason.MaxOutputTokens ? UnansweredReason.CutOff
+        : reason == ResponseIncompleteStatusReason.ContentFilter ? UnansweredReason.Declined
+        : UnansweredReason.ModelError;
 
     /// <summary>The call's arguments as JSON; arguments that are not a JSON object are an empty one, which the device refuses.</summary>
     private static JsonElement Arguments(BinaryData arguments)

@@ -1,19 +1,20 @@
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Assistant.Answers;
 using MotiffLab.MusicCore.Assistant.Context;
 
 namespace MotiffLab.MusicCore.Assistant.Conversation;
 
 /// <summary>
 /// One turn of a conversation as the device sends it to the Motiff Lab API (0028 section 4; 0045 section 4): the consent
-/// it goes under, the role, the language, the context of the question and the history so far, where an earlier question is
+/// it goes under, the language, the context of the question and the history so far, where an earlier question is
 /// its words, what it was asked about and its answer: its context and its tools' answers told the piece as it was then, so
 /// they do not go again. A turn whose consent is not the one of now, or whose context holds something the consent does not
 /// cover, is refused. The server keeps nothing between turns: the device holds the conversation (<see cref="AssistantSession"/>),
 /// runs the model's tool calls itself (<see cref="TurnRunner"/>) and sends their results in the next turn.
 /// </summary>
 /// <param name="Context">What <see cref="AssistantContext"/> writes.</param>
-public sealed record TurnRequest(AssistantRole Role, string Language, JsonElement Context, IReadOnlyList<TurnEntry> History)
+public sealed record TurnRequest(string Language, JsonElement Context, IReadOnlyList<TurnEntry> History)
 {
     /// <summary>The version of this format; another is refused.</summary>
     public const int Version = 2;
@@ -39,14 +40,8 @@ public sealed record TurnRequest(AssistantRole Role, string Language, JsonElemen
     /// <summary>The tool calls made since the last question.</summary>
     public int ToolCallsInQuestion => CallsSinceQuestion(History);
 
-    /// <summary>The player's last question, which the engine's template answers; null before any.</summary>
-    public string? Question => History.LastOrDefault(static entry => entry.Kind == TurnEntryKind.Question)?.Text;
-
-    /// <summary>Whether a tool made a draft since the last question: then the answer is about the draft, whose explanation is the engine's, and need cite no fact.</summary>
-    public bool Drafted => AnswerCheck.Drafted(History.Skip(LastQuestion(History)).SelectMany(static entry => entry.Results));
-
-    /// <summary>Every fact id the model may cite in this turn: the context's and those of the tool results since the last question.</summary>
-    public IReadOnlySet<string> KnownIds => AnswerCheck.Known(Context, History.Skip(LastQuestion(History)).SelectMany(static entry => entry.Results));
+    /// <summary>The results of the tools run since the last question: with the context, what its answer stands on.</summary>
+    public IReadOnlyList<ToolOutcome> ResultsInQuestion => ResultsSinceQuestion(History);
 
     public void Write(Utf8JsonWriter json)
     {
@@ -57,7 +52,6 @@ public sealed record TurnRequest(AssistantRole Role, string Language, JsonElemen
         json.WriteString("version", Consent.Version);
         json.WriteString("provider", Consent.Provider);
         json.WriteEndObject();
-        json.WriteString("role", AssistantRoles.Id(Role));
         json.WriteString("language", Language);
         json.WritePropertyName("context");
         Context.WriteTo(json);
@@ -104,11 +98,11 @@ public sealed record TurnRequest(AssistantRole Role, string Language, JsonElemen
             return null;
         }
 
-        var request = new TurnRequest(AssistantRoles.Parse(json.GetProperty("role").GetString())!.Value, json.GetProperty("language").GetString()!, json.GetProperty("context").Clone(), [.. entries.OfType<TurnEntry>()])
+        var request = new TurnRequest(json.GetProperty("language").GetString()!, json.GetProperty("context").Clone(), [.. entries.OfType<TurnEntry>()])
         {
             LeftOut = json.TryGetProperty("leftOut", out JsonElement left) && left.TryGetInt32(out int count) ? Math.Max(0, count) : 0,
         };
-        refusal = Order(request.History) ?? Calls(request);
+        refusal = Order(request.History) ?? (request.ToolCallsInQuestion > OfferedTools.MostToolCalls ? $"A question takes at most {OfferedTools.MostToolCalls} tool calls." : null);
         return refusal is null ? request : null;
     }
 
@@ -129,11 +123,6 @@ public sealed record TurnRequest(AssistantRole Role, string Language, JsonElemen
         if (!AssistantConsent.Covers(ConsentOf(json)))
         {
             return "The consent is not the one the assistant asks for now.";
-        }
-
-        if (!json.TryGetProperty("role", out JsonElement role) || AssistantRoles.Parse(role.ValueKind == JsonValueKind.String ? role.GetString() : null) is null)
-        {
-            return "The role is not one the assistant has.";
         }
 
         if (!json.TryGetProperty("language", out JsonElement language) || language.GetString() is not ("en" or "ru"))
@@ -209,16 +198,6 @@ public sealed record TurnRequest(AssistantRole Role, string Language, JsonElemen
         return previous is TurnEntryKind.Question or TurnEntryKind.ToolResults ? null : "The turn ends on a question or on tool results.";
     }
 
-    private static string? Calls(TurnRequest request)
-    {
-        if (request.History.SelectMany(static entry => entry.Calls).FirstOrDefault(call => !AssistantRoles.Allows(request.Role, call.Name)) is { } call)
-        {
-            return $"The {AssistantRoles.Id(request.Role)} has no tool \"{call.Name}\".";
-        }
-
-        return request.ToolCallsInQuestion > AssistantRoles.MostToolCalls ? $"A question takes at most {AssistantRoles.MostToolCalls} tool calls." : null;
-    }
-
     /// <summary>Where the last question stands in <paramref name="history"/>; 0 when it holds none.</summary>
     public static int LastQuestion(IReadOnlyList<TurnEntry> history)
     {
@@ -235,4 +214,7 @@ public sealed record TurnRequest(AssistantRole Role, string Language, JsonElemen
 
     internal static int CallsSinceQuestion(IReadOnlyList<TurnEntry> history) =>
         history.Skip(LastQuestion(history)).Sum(static entry => entry.Calls.Count);
+
+    internal static IReadOnlyList<ToolOutcome> ResultsSinceQuestion(IReadOnlyList<TurnEntry> history) =>
+        [.. history.Skip(LastQuestion(history)).SelectMany(static entry => entry.Results)];
 }
