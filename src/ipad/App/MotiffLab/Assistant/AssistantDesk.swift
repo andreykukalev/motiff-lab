@@ -40,12 +40,14 @@ final class AssistantDesk: ObservableObject {
 
     private let consent: AssistantConsent
     private let conversations: AssistantConversations
+    private let observations: @MainActor () -> ObservationsRecord
     /// The piece has closed.
     private var left = false
 
-    init(consent: AssistantConsent, conversations: AssistantConversations) {
+    init(consent: AssistantConsent, conversations: AssistantConversations, observations: @escaping @MainActor () -> ObservationsRecord) {
         self.consent = consent
         self.conversations = conversations
+        self.observations = observations
     }
 
     /// The question on its way, while its conversation is the one open (E-assistant-1).
@@ -81,7 +83,8 @@ final class AssistantDesk: ObservableObject {
         let chat = conversations.asking()
         let sent = Asked(id: UUID().uuidString, question: question.words, scope: ask.scope, chat: chat)
         asked = sent
-        let asker = AssistantAsker(consent: consent, step: { [weak self] in self?.phase = $0 }, isOpen: { [weak self] in self?.left == false })
+        let asker = AssistantAsker(consent: consent, step: { [weak self] in self?.phase = $0 }, isOpen: { [weak self] in self?.left == false },
+                                   observations: observations)
         let (exchange, answer) = await asker.exchange(sent.question, id: sent.id, in: chat, about: ask)
         asked = nil
         if left {

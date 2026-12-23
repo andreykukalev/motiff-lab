@@ -8,6 +8,7 @@ struct PolkaAssistantConversation: View {
     @ObservedObject var desk: AssistantDesk
     @ObservedObject var conversations: AssistantConversations
     let consent: AssistantConsent
+    let observationCards: AssistantObservationCards
     let account: (_ signingIn: Bool) -> Void
     let details: (() -> Void)?
     /// «Проверить ещё раз».
@@ -58,7 +59,9 @@ struct PolkaAssistantConversation: View {
             announce(text[note])
         } else if let exchange = exchanges.first(where: { $0.id == asked.id }), let reply = exchange.reply {
             scroll.scrollTo(exchange.id, anchor: .top)
-            announce(PolkaAnswerWords(answer: reply, text: text).announced)
+            let point = PolkaAnswerWords(answer: reply, text: text).announced
+            let card = exchange.observations == nil ? "" : text["polkaPiece.assistant.remember"]
+            announce([point, card].filter { !$0.isEmpty }.joined(separator: " "))
         }
     }
 
@@ -69,7 +72,12 @@ struct PolkaAssistantConversation: View {
     /// The question's answer; the words of one kept by 1.x; or why there is none, with the way to ask it again.
     @ViewBuilder private func answer(_ exchange: AssistantExchange) -> some View {
         if let reply = exchange.reply {
-            PolkaAssistantAnswer(session: session, exchange: exchange, answer: reply, details: details)
+            VStack(alignment: .leading, spacing: PolkaSpace.md) {
+                if reply.said != .done || !reply.lead.isEmpty || !reply.parts.isEmpty {
+                    PolkaAssistantAnswer(session: session, exchange: exchange, answer: reply, details: details)
+                }
+                ForEach(exchange.observations ?? []) { PolkaAssistantObservationCard(offer: $0, cards: observationCards, text: text) }
+            }
         } else if let earlier = exchange.earlier {
             PolkaCard { PolkaAssistantLine(words: earlier) }
         } else if let note = exchange.note {

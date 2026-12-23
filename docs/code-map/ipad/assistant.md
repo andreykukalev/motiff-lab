@@ -18,7 +18,7 @@ stands in the way, the conversations, the consent and its card. The panel that d
   (`Workspace/PolkaLibrary/PolkaAssistantPage.swift`) and the card of the first question, `AssistantConsentCard` (B-24d),
   which goes into the panel's content with `AssistantConsentButtons` as its footer. The app's one `AssistantConsent` is
   `PolkaLibraryRoot`'s, given to the piece's assistant by `PolkaAssistantLinks`.
-- `AssistantController.swift`: the assistant of one open piece: makes `conversations` and `desk` over the consent, no
+- `AssistantController.swift`: the assistant of one open piece: makes `conversations`, `desk` and `observationCards` over the consent, no
   state of its own. A new concern is a type it makes, never a member of it (0045 section 9).
 - `AssistantDesk.swift`: `AssistantDesk`, the panel's question on its way: `scope` (`choose`), `asked` (`askedHere` under
   its own conversation only, E-assistant-1), `phase`, `standing` (why there is no answer now), `hasPro`; `opened` and
@@ -29,8 +29,12 @@ stands in the way, the conversations, the consent and its card. The panel that d
   `arrived` (an answer after its piece closed), `rename`, `delete` and `putBack`, `decide` on a draft, `unread` (the file
   is there and not read). Each change is made
   to the list and to the file alike.
+- `AssistantObservationOffer.swift`, `AssistantObservationCards.swift` (v2.0 A6, canvas B-24h): what the musician asked to
+  remember, kept with its exchange (`offered`, `declined`, `written` with the observation's id), and what they do with its
+  card: `write`, `decline`, `takeBack`, `keep` of words corrected and not written. Only these write an observation for the
+  assistant, through `Platform/ObservationsRecord`; the card is `Workspace/PolkaPiece/PolkaAssistantObservationCard`.
 - `AssistantAsker.swift`: `AssistantAsker`, one question taken to its answer in the order of brief 4.14.6 (status, consent,
-  `assistant.context`, turns), for the desk and a draft's place alike; `AssistantAsk`, what a question is asked about, said
+  `assistant.context` with the musician's observations read from their file, turns), for the desk and a draft's place alike; `AssistantAsk`, what a question is asked about, said
   to music-core by `fields` with the question's words, which may name other places.
 - `AssistantDraftTalk.swift`: the assistant in a draft's place, its conversation never kept, and `accept` or `refuse` of a
   step proposed there. `AssistantNoteDrafts.swift`: Accept, Undo and Cancel of a draft of the notes. Both wait for stage
@@ -68,11 +72,12 @@ stands in the way, the conversations, the consent and its card. The panel that d
 
 `AssistantConsent`: the agreement and the list. `AssistantDesk`: the scope, the question on its way, what stands in the way,
 whether the account has Pro; `AssistantQuestion`: the words in the field. `AssistantConversations`: the piece's
-conversations, the one open and the one deleted last. `AssistantDraftTalk`: the place, its conversation and what is typed
+conversations, the one open and the one deleted last. `AssistantObservationCards`: which cards are being written and why
+the last touch of one did nothing. `AssistantDraftTalk`: the place, its conversation and what is typed
 there. `AssistantStore`: the conversations kept by piece.
 
 ## Baseline entries that protect it
 
 ASST-01 (no answer says why), ASST-03 (the consent). Tests: `AssistantDeskTests`, `AssistantConversationsTests`,
-`AssistantStatesTests`, `AssistantTests`, `AssistantAnswerTests`, `AssistantConsentTests`, `AssistantActionsTests`,
+`AssistantStatesTests`, `AssistantObservationTests`, `AssistantTests`, `AssistantAnswerTests`, `AssistantConsentTests`, `AssistantActionsTests`,
 `DraftAssistantTests`, `AnswerLinksTests`, over `AssistantFixture`. Quality ratchet: none.

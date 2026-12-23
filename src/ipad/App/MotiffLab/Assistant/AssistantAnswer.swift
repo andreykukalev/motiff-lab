@@ -13,6 +13,8 @@ struct AssistantAnswer: Codable, Equatable, Sendable {
     enum Said: String, Codable, Equatable, Sendable {
         /// «Я здесь только для музыки и этой пьесы.»
         case offSubject
+        /// What was asked is done, or stands on a card for the musician: the app says it, not the model.
+        case done
     }
 
     /// What the piece lacks for the answer, said on a line of its own with its action.

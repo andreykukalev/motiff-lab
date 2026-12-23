@@ -6,38 +6,7 @@ import XCTest
 /// the field in every one of them and is never sent by itself, and an answer finds its conversation wherever the
 /// musician is by then. Over the music-core of the tests and a pretend API (`AssistantStub`), no network.
 @MainActor
-final class AssistantDeskTests: XCTestCase {
-    private var made: [AssistantFixture] = []
-    private var opened: [Int32] = []
-
-    override func setUp() async throws {
-        AssistantStub.answers = [:]
-        AssistantStub.turns = []
-    }
-
-    override func tearDown() async throws {
-        for piece in opened { MusicCore.close(piece: piece) }
-        for fixture in made { fixture.remove() }
-        opened = []
-        made = []
-        AssistantStub.answers = [:]
-        AssistantStub.turns = []
-    }
-
-    private func make(consent: Bool = true) async -> AssistantFixture {
-        let fixture = await AssistantFixture.opened(consent: consent)
-        made.append(fixture)
-        return fixture
-    }
-
-    /// A question about the whole of the kit's piece, open in music-core.
-    private func aboutThePiece() async throws -> AssistantAsk {
-        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
-        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
-        opened.append(piece.id)
-        return AssistantAsk(piece: piece.id, selection: nil, wholePiece: true, scope: "The whole piece", language: "en", relay: AssistantFixture.relay())
-    }
-
+final class AssistantDeskTests: AssistantTestCase {
     private func status(configured: Bool = true, allowed: Bool = true, pro: Bool = true, left: Int = 5) -> (Int, Data) {
         (200, Data(#"{"configured": \#(configured), "allowed": \#(allowed), "pro": \#(pro), "left": \#(left)}"#.utf8))
     }

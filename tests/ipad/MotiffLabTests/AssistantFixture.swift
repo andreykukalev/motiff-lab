@@ -2,7 +2,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// An assistant of one piece for the tests: its conversations in a folder of its own, its consent over settings of its
+/// An assistant of one piece for the tests: its conversations and the musician's observations in a folder of its own, its consent over settings of its
 /// own, and a pretend API (`AssistantStub`).
 @MainActor
 struct AssistantFixture {
@@ -16,10 +16,13 @@ struct AssistantFixture {
     var store: AssistantStore { AssistantStore(files: ConversationFiles(folder: folder)) }
     var desk: AssistantDesk { assistant.desk }
     var conversations: AssistantConversations { assistant.conversations }
+    var observations: ObservationsRecord { ObservationsRecord(folder: folder) }
 
     init() {
         let store = AssistantStore(files: ConversationFiles(folder: folder))
-        assistant = AssistantController(store: store, defaults: UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!)
+        let record = ObservationsRecord(folder: folder)
+        assistant = AssistantController(store: store, defaults: UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!,
+                                        observations: { record })
     }
 
     /// Open on the piece `piece`, its consent asked of music-core and, with `consent`, given.
@@ -45,6 +48,42 @@ struct AssistantFixture {
     }
 }
 
+/// Tests of the assistant over the music-core of the tests and a pretend API (`AssistantStub`), no network: what each one
+/// made is closed and removed after it.
+@MainActor
+class AssistantTestCase: XCTestCase {
+    private var made: [AssistantFixture] = []
+    private var opened: [Int32] = []
+
+    override func setUp() async throws {
+        AssistantStub.answers = [:]
+        AssistantStub.turns = []
+    }
+
+    override func tearDown() async throws {
+        for piece in opened { MusicCore.close(piece: piece) }
+        for fixture in made { fixture.remove() }
+        opened = []
+        made = []
+        AssistantStub.answers = [:]
+        AssistantStub.turns = []
+    }
+
+    func make(consent: Bool = true) async -> AssistantFixture {
+        let fixture = await AssistantFixture.opened(consent: consent)
+        made.append(fixture)
+        return fixture
+    }
+
+    /// A question about the whole of the kit's piece, open in music-core.
+    func aboutThePiece(language: String = "en") async throws -> AssistantAsk {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: language, title: example.title).get()
+        opened.append(piece.id)
+        return AssistantAsk(piece: piece.id, selection: nil, wholePiece: true, scope: "The whole piece", language: language, relay: AssistantFixture.relay())
+    }
+}
+
 extension AssistantStore {
     /// Keeps these conversations of the piece beside its others, each in the place of the one it was.
     func keep(_ chats: [AssistantChat], of piece: String) {
@@ -56,9 +95,11 @@ extension AssistantStore {
 final class AssistantStub: URLProtocol {
     /// Set at the start of each test, which forgets what was asked before.
     static var answers: [String: (Int, Data)] = [:] {
-        didSet { asked = [] }
+        didSet { (asked, sent) = ([], []) }
     }
     static var asked: [String] = []
+    /// The bodies of the turns asked for.
+    static var sent: [JSONValue] = []
     /// A checked answer as the API sends it.
     static let answer = #"""
         {"kind": "answer", "text": "A minor [[key]]", "answer": {"lead": [{"text": "A minor"}], "more": [], "sources": ["reading"],
@@ -82,6 +123,7 @@ final class AssistantStub: URLProtocol {
             Self.inTurn = false
         }
         Self.asked.append(path)
+        if path == "turn" { Self.sent.append(Self.body(of: request)) }
         let queued: (Int, Data)? = path == "turn" && !Self.turns.isEmpty ? (200, Self.turns.removeFirst()) : nil
         guard let (status, body) = queued ?? Self.answers[path], let url = request.url,
               let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
@@ -95,4 +137,15 @@ final class AssistantStub: URLProtocol {
     }
 
     override func stopLoading() {}
+
+    /// What a request carries: the session hands it to a protocol as a stream.
+    private static func body(of request: URLRequest) -> JSONValue {
+        guard let stream = request.httpBodyStream else { return request.httpBody.flatMap(JSONValue.parse) ?? .null }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 64 * 1024)
+        while case let count = stream.read(&buffer, maxLength: buffer.count), count > 0 { data.append(contentsOf: buffer[..<count]) }
+        return JSONValue.parse(data) ?? .null
+    }
 }

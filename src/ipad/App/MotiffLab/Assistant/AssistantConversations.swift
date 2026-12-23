@@ -148,6 +148,20 @@ final class AssistantConversations: ObservableObject {
         }
     }
 
+    /// The card of an observation as it is kept now; nil once its conversation is gone.
+    func observation(_ id: String) -> AssistantObservationOffer? {
+        chats.flatMap(\.exchanges).flatMap { $0.observations ?? [] }.first { $0.id == id }
+    }
+
+    /// An observation's card as it stands now.
+    func put(_ offer: AssistantObservationOffer) {
+        change { chats in
+            for chat in chats.indices {
+                for exchange in chats[chat].exchanges.indices { chats[chat].exchanges[exchange].put(offer) }
+            }
+        }
+    }
+
     private func change(_ edit: @escaping @Sendable (inout [AssistantChat]) -> Void) {
         edits += 1
         edit(&chats)
