@@ -2938,8 +2938,9 @@ Format: id · the case · what the app does · source · tests.
   start side by side; its words are in its menu and VoiceOver says them. No sign rises over the foot of the staves of
   the system above, into another place's notes (found on 1.25's screenshots: phrase 4 of «К Элизе» in landscape):
   between close systems (two pages side by side, a whole page in landscape) the icon stands in the numbers' row, after
-  the phrase's number and name, never past the end of its own place; a name that fills the place is cut before the icon,
-  or gives way whole where the place is a bar or two, and is whole again without the label; a place that goes on after
+  the phrase's number and name, never past the end of its own place; a name that fills the place gives way to the
+  icon: cut before it, or moved right after it where more of it shows (a bar's label at the start of a longer phrase),
+  gone only where not a letter of it has room, and is beside its number again without the label; a place that goes on after
   the system may have it in the margin; where a place has no room for a number and an icon (less than a bar) it stands
   under the number. A low note of the system above that hangs into the numbers' row may touch it, as it does a number
   (#1189). Words that would run past the system's end are cut there, while a word or so shows · kit «Метки приёмов» (never on printed marks or phrase

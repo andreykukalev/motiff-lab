@@ -85,8 +85,9 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   DOM: right of the place's start above the staff, moved right past whatever is printed or written by hand there
   (`clearOf`) and until its target covers no other target (`targets`: the phrases' numbers and letters, the signs
   placed before it) while it starts in the place's first bar, else a row or more higher, never into the system above
-  (`LabelAnchor.ceiling`), else its icon alone (`placeIcon`): over the numbers,
-  in their row after the name or at the place's end with the name cut before it (`cutsNames`), or under the number; its target a touch target high (`targetOver`).
+  (`LabelAnchor.ceiling`), else its icon alone (`placeIcon`): over the numbers, in their row after the name or at the
+  place's end, or under the number; its target a touch target high (`targetOver`). A name in the icon's way
+  (`movesNames`) is cut before it or moved after it (`nameBeside`, drawn by page-phrases.ts `moveName`).
   Drawn by `ipad-page/page-labels.ts`. Tests: `tests/shared/label-signs.test.mjs`.
 
 ## Not reached by the iPad's pages (W0.6, measured 2026-11-16; written down, not cut)

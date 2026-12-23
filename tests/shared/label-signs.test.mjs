@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { placeLabel } from "../../src/shared/wwwroot/js/score/label-signs.js";
+import { nameBeside, placeLabel } from "../../src/shared/wwwroot/js/score/label-signs.js";
 
 const sizes = { right: 12, above: 58, numberAbove: 50, number: 28, icon: 15, gap: 8, target: 44 };
 /** `placeLabel` among what is `printed`, or, given an object, among what it names. */
@@ -73,7 +73,7 @@ test("a sign whose words have no room is its icon alone, and never lies on a phr
     assert.deepEqual([icon.top + (24 - 15) / 2, icon.top + (24 + 15) / 2], [235, 250], "right over the numbers and their touch targets");
     assert.ok(icon.target.top <= 235 && icon.target.bottom === 250, "the icon stands inside its own target");
     const none = place(bar, 120, 24, { written, names, printed: above(100) }, sizes);
-    assert.deepEqual([none.left, inkTop(none), none.width, none.cutsNames], [408, 264 - 7.5, 15, undefined], "no clear room over the number: after its name, in its row");
+    assert.deepEqual([none.left, inkTop(none), none.width, none.movesNames], [408, 264 - 7.5, 15, undefined], "no clear room over the number: after its name, in its row");
     assert.deepEqual([none.target.bottom - none.target.top, none.target.right - none.target.left], [44, 44]);
     const second = place(bar, 120, 24, { written, names, printed: above(100) }, sizes, [none.target]);
     assert.ok(second.target.left >= none.target.right, "another label at the same start stands beside it");
@@ -87,7 +87,7 @@ const number = { left: 112, top: 250, right: 126, bottom: 278 };
 test("no sign rises into the system above, whose notes are another place's: its icon stands after the phrase's name", () => {
     const names = [{ left: 134, top: 252, right: 225, bottom: 276 }];
     const placed = place(close, 120, 24, { written: [number], names }, sizes, [{ left: 112, top: 250, right: 225, bottom: 294 }]);
-    assert.deepEqual([placed.width, inkTop(placed), placed.cutsNames], [15, 264 - 7.5, undefined]);
+    assert.deepEqual([placed.width, inkTop(placed), placed.movesNames], [15, 264 - 7.5, undefined]);
     assert.deepEqual([placed.target.left, placed.target.right], [225, 269], "right of the name's target, whole");
     const free = place({ ...close, bar: 600, ceiling: 242 }, 120, 24, [], sizes);
     assert.deepEqual([free.top, free.width], [242, 120], "the words stand in their own row where it is free");
@@ -98,7 +98,7 @@ test("where a name fills the place, the icon stands at the place's end and the n
     const targets = [{ left: 112, top: 250, right: 392, bottom: 294 }, { left: 397, top: 250, right: 441, bottom: 294 }];
     const next = { left: 412, top: 250, right: 426, bottom: 278 };
     const placed = place({ ...close, end: 412 }, 120, 24, { written: [number, next], names }, sizes, targets);
-    assert.equal(placed.cutsNames, true);
+    assert.equal(placed.movesNames, true);
     assert.deepEqual([placed.target.left, placed.target.right], [353, 397], "a whole target, up to the next number's");
     assert.equal(placed.left, 353 + 14.5);
 });
@@ -115,6 +115,29 @@ test("between close systems an icon with no room for a whole target meets the nu
     const least = place({ ...narrow, end: 145 }, 120, 24, { written: [number, { ...next, left: 145, right: 159 }] }, sizes, targets);
     assert.deepEqual([least.left, inkTop(least)], [112, 285], "no room beside the number: under it, never past the next one");
     assert.deepEqual([least.target.top, least.target.bottom], [285, 300], "the number and the staff's notes take their own taps");
+});
+
+test("another label's icon in the row above keeps its touch target whole, and so does the one in the numbers' row", () => {
+    const over = { left: 97.5, top: 206, right: 141.5, bottom: 250 };
+    const placed = place({ ...close, end: 160 }, 120, 24, { written: [number], printed: [{ left: 100, top: 255, right: 400, bottom: 290 }] }, sizes, [over]);
+    assert.deepEqual(placed.target, { left: 134 + 7.5 - 22, top: 250, right: 134 + 7.5 + 22, bottom: 294 });
+});
+
+test("a name gives way to a label's icon: before it or after it, where more of it shows, clear of what is there", () => {
+    const icon = { left: 134, width: 15, target: { left: 120, right: 164 } };
+    const name = { left: 134, top: 252, right: 225, bottom: 276 };
+    const beside = (at, printed, written, limit = 600) => {
+        const box = nameBeside(name, { ...icon, ...at }, { printed, written: [number, ...written] }, limit, 8);
+        return box && [box.left, box.right];
+    };
+    const mark = { left: 200, top: 240, right: 210, bottom: 260 };
+    const next = { left: 300, top: 250, right: 314, bottom: 278 };
+    assert.deepEqual(beside({}, [], [next]), [157, 248], "whole after it");
+    assert.deepEqual(beside({}, [], [{ ...next, left: 220 }]), [157, 212], "cut before the next number");
+    assert.deepEqual(beside({}, [mark], [next]), [218, 292], "past a note where more of it shows");
+    assert.deepEqual(beside({}, [mark], [{ ...next, left: 250 }]), [157, 192], "else cut before the note");
+    assert.deepEqual(beside({ left: 210, target: { left: 196, right: 240 } }, [], [{ ...next, left: 260 }]), [134, 196], "before the icon where that shows more");
+    assert.equal(beside({}, [], [], 175), null, "no letter of it has room");
 });
 
 test("words that would run past the system's end are cut there", () => {

@@ -93,29 +93,29 @@ export function phraseSignBoxes(): Rect[] {
     return boxesOf(document.querySelectorAll("body > .phrase-sign:is(.number, .letter)"));
 }
 
-/** The names by hand and where they lie now, in the document's pixels: a label's sign moves past them, or has them cut (`cutName`). */
+/** The names by hand and where they lie now, in the document's pixels: a label's sign moves past them, or has them moved (`moveName`). */
 export function phraseNames(): { name: HTMLElement; box: Rect }[] {
     return [...document.querySelectorAll<HTMLElement>("body > .phrase-sign.name")].flatMap((name) => boxesOf([name]).map((box) => ({ name, box })));
 }
 
 /**
- * Cuts a name that lies at `box` so that it ends at `right`, for a label's icon (page-labels.ts), or takes it away
- * where no letter of it would show; its number's touch target gives up the same room, down to `least` wide. Writes only,
- * so the page is not laid out again for it. Answers the name's box now, null for none.
+ * Puts a name that lies at `box` where a label's icon leaves it room (page-labels.ts): at `now`, cut to its width, or
+ * away for null; its number's touch target ends at `right` then, no less than `least` wide. Writes only, so the page is
+ * not laid out again for it.
  */
-export function cutName({ name, box }: { name: HTMLElement; box: Rect }, right: number, least: number): Rect | null {
+export function moveName({ name, box }: { name: HTMLElement; box: Rect }, now: Rect | null, right: number, least: number): void {
     const target = document.querySelector<HTMLElement>(`body > button.phrase-mark[data-phrase="${name.dataset.phrase}"]:not([data-part])`);
-    const shows = right - box.left >= box.bottom - box.top;
     if (target !== null) {
-        const wide = (shows ? right : box.left) - Number.parseFloat(target.style.left);
-        target.style.width = `${Math.max(least, Math.min(Number.parseFloat(target.style.width), wide))}px`;
+        target.style.width = `${Math.max(least, Math.min(Number.parseFloat(target.style.width), right - Number.parseFloat(target.style.left)))}px`;
     }
-    if (!shows) {
+    if (now === null) {
         name.remove();
-        return null;
+        return;
     }
-    cutTo(name, right - box.left);
-    return { ...box, right };
+    moveTo(name, now.left, now.top);
+    if (now.right - now.left < box.right - box.left) {
+        cutTo(name, now.right - now.left);
+    }
 }
 
 function clear(): void {

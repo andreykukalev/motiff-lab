@@ -76,28 +76,46 @@ function signedDocument() {
     };
 }
 
-test("between close systems a label's icon stays in its phrase, whose name is cut for it and whole again without it", async () => {
+/**
+ * Runs `check` on a page of two close systems, the second one's top line 55 under the first one's foot, its first bar
+ * ending at `barline`: with the page's commands and `box`, where the sign or target of a kind with these data lies.
+ */
+async function onCloseSystems(barline, check) {
     const document = signedDocument();
     const kit = { ...measures, "--polka-measure-label-sign-above": "58px", "--polka-measure-label-sign-icon": "15px", "--polka-measure-phrase-number-above": "50px", "--polka-measure-phrase-number": "28px" };
-    // The second system's top line stands 55 under the first one's foot.
     const systems = [
         { id: "a", tick: 0, end: 1920, system: 0, left: 100, right: 500, staves: [{ top: 100, bottom: 120 }, { top: 150, bottom: 170 }] },
-        { id: "b", tick: 1920, end: 3840, system: 1, left: 100, right: 300, staves: [{ top: 225, bottom: 245 }, { top: 275, bottom: 295 }] },
-        { id: "c", tick: 3840, end: 5760, system: 1, left: 300, right: 500, staves: [{ top: 225, bottom: 245 }, { top: 275, bottom: 295 }] },
+        { id: "b", tick: 1920, end: 3840, system: 1, left: 100, right: barline, staves: [{ top: 225, bottom: 245 }, { top: 275, bottom: 295 }] },
+        { id: "c", tick: 3840, end: 5760, system: 1, left: barline, right: 500, staves: [{ top: 225, bottom: 245 }, { top: 275, bottom: 295 }] },
     ];
     Object.assign(globalThis, {
         document, window: { scrollX: 0, scrollY: 0, webkit: { messageHandlers: { score: { postMessage() {} } } } },
         CSS: { escape: (id) => id }, getComputedStyle: () => ({ getPropertyValue: (name) => kit[name] ?? "" }),
     });
-    const box = (kind) => document.children.find((child) => child.className.split(" ").includes(kind) && (child.dataset.phrase ?? "2") === "2" && child.dataset.onset !== "0")?.getBoundingClientRect();
+    const box = (kind, data = {}) => document.children.find((child) => child.className.split(" ").includes(kind)
+        && Object.entries(data).every(([key, value]) => child.dataset[key] === String(value)))?.getBoundingClientRect();
     try {
         const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
         const { labelMarks } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-labels.js");
         const { phraseMarks } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-phrases.js");
         state.geometry = { bars: systems, barAt: (tick) => systems.find((bar) => bar.tick <= tick && tick < bar.end) };
-        phraseMarks({ end: 5760, phrases: [
-            { number: 1, tick: 0, end: 1920, label: "1" }, { number: 2, tick: 1920, end: 3840, name: "ответ, вопрос левой", label: "2" }, { number: 3, tick: 3840, end: 5760, label: "3" },
-        ] });
+        check({ labelMarks, phraseMarks, box });
+        labelMarks({ labels: [] });
+        phraseMarks({ end: 0, phrases: [] });
+    } finally {
+        for (const name of ["document", "window", "CSS", "getComputedStyle"]) {
+            delete globalThis[name];
+        }
+    }
+}
+
+const threePhrases = [
+    { number: 1, tick: 0, end: 1920, label: "1" }, { number: 2, tick: 1920, end: 3840, name: "ответ, вопрос левой", label: "2" }, { number: 3, tick: 3840, end: 5760, label: "3" },
+];
+
+test("between close systems a label's icon stays in its phrase, whose name is cut for it and whole again without it", () =>
+    onCloseSystems(300, ({ labelMarks, phraseMarks, box }) => {
+        phraseMarks({ end: 5760, phrases: threePhrases });
         const whole = box("name");
         labelMarks({ labels: [{ onset: 1920, end: 3840, text: "арпеджио", label: "Метка" }] });
         const [sign, name, next] = [box("label-sign"), box("name"), 312];
@@ -106,13 +124,30 @@ test("between close systems a label's icon stays in its phrase, whose name is cu
         assert.ok(sign.right < next, "before the next phrase's number");
         assert.ok(name.right <= sign.left - 8, "the name ends before it");
         assert.ok(name.right < whole.right);
-        const target = box("phrase-mark");
+        const target = box("phrase-mark", { phrase: 2 });
         assert.ok(target.right <= box("label-mark").left, "and its number's target too");
         labelMarks({ labels: [] });
         assert.deepEqual(box("name"), whole, "whole again");
-    } finally {
-        for (const name of ["document", "window", "CSS", "getComputedStyle"]) {
-            delete globalThis[name];
-        }
-    }
-});
+    }));
+
+test("a name cut for a label's icon leaves the next number its touch target: that phrase's label keeps off it", () =>
+    onCloseSystems(300, ({ labelMarks, phraseMarks, box }) => {
+        phraseMarks({ end: 5760, phrases: threePhrases });
+        const next = box("phrase-mark", { phrase: 3 });
+        labelMarks({ labels: [{ onset: 1920, end: 3840, text: "арпеджио", label: "Метка" }, { onset: 3840, end: 5760, text: "арпеджио", label: "Метка" }] });
+        assert.deepEqual(box("phrase-mark", { phrase: 3 }), next);
+        assert.ok(box("label-mark", { onset: 3840 }).left >= next.right);
+    }));
+
+test("a label shorter than its phrase, between close systems, moves the phrase's name right after its icon", () =>
+    onCloseSystems(160, ({ labelMarks, phraseMarks, box }) => {
+        phraseMarks({ end: 5760, phrases: [threePhrases[0], { ...threePhrases[1], end: 5760 }] });
+        const whole = box("name");
+        labelMarks({ labels: [{ onset: 1920, end: 3840, text: "арпеджио", label: "Метка" }] });
+        const [sign, name] = [box("label-sign"), box("name")];
+        assert.ok(sign.right <= 172, "in its own place");
+        assert.deepEqual([name.left, name.width], [sign.right + 8, whole.width], "whole, right after the icon");
+        assert.ok(box("phrase-mark", { phrase: 2 }).right <= name.left, "the number's target gives up the name's room");
+        labelMarks({ labels: [] });
+        assert.deepEqual(box("name"), whole, "back beside its number");
+    }));

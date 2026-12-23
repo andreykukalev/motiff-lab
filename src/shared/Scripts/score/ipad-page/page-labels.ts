@@ -1,18 +1,18 @@
 // The signs of the labels of приёмы on the iPad's score page (kit «Полка», «Метки приёмов»; canvas T-01, T-02; brief
 // 4.11.10), drawn over the pages, never by engraving them again: above the start of each labelled place the kit's tag
 // icon and the musician's words by hand, in pencil (Scripts/score/label-signs.ts places them clear of what is printed
-// and of the phrases' signs, their targets clear of the phrases' targets). A tap on a sign names its place to Swift with where the sign is (page-taps.ts posts
-// `labelMark`), in a touch target of its own that the place layer leaves alone; and each drawing tells Swift where the
+// and of the phrases' signs, their targets clear of the phrases' targets). A tap on a sign names its place to Swift with
+// where the sign is (page-taps.ts posts `labelMark`), in a touch target of its own that the place layer leaves alone; and each drawing tells Swift where the
 // targets stand (`labelSpots`), so that VoiceOver's elements lie over the signs. The words («перелёт левой · сексты
 // +1») and what a screen reader says are Swift's. Nothing here changes the selection or the labels.
 import type { Rect } from "../page-reader.js";
 import type { PageCommands, PageLabelMark, PageLabelSpot } from "../page-contract.js";
-import { type LabelSizes, type PlacedLabel, meet, placeLabel } from "../label-signs.js";
+import { type LabelAround, type LabelSizes, type PlacedLabel, meet, nameBeside, placeLabel, takesName } from "../label-signs.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
 import { endAnchor, printedOn, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
 import { cutTo, moveTo } from "./page-phrase-elements.js";
-import { cutName, phraseNames, phraseSignBoxes, phraseTargetBoxes, placePhrases } from "./page-phrases.js";
+import { moveName, phraseNames, phraseSignBoxes, phraseTargetBoxes, placePhrases } from "./page-phrases.js";
 import { post, state } from "./page-state.js";
 
 /** Everything this module draws on the page. */
@@ -22,7 +22,7 @@ let labels: PageLabelMark[] = [];
 
 /**
  * The labelled places, each { onset, end, text, label }, drawn where they start; none draws none. The phrases' signs
- * are drawn again too: a name cut for a label's icon is whole again without it. Answers how many signs take a tap.
+ * are drawn again too: a name moved for a label's icon is whole again without it. Answers how many signs take a tap.
  */
 export function labelMarks({ labels: given }: Parameters<PageCommands["labelMarks"]>[0]): number {
     labels = [...(given ?? [])].sort((a, b) => a.onset - b.onset);
@@ -60,17 +60,19 @@ function endOn(geometry: ScoreGeometry, system: number, end: number, measures: L
     return anchor?.system === system ? anchor.x + measures.right : systemRight(geometry, system) + measures.target;
 }
 
-/** The `names` once those that reach under the icon `placed` are cut to end at `right`; their numbers' `targets` give up the same room. */
-function namesBefore(right: number, placed: PlacedLabel, names: ReturnType<typeof phraseNames>, targets: Rect[], measures: LabelSizes): ReturnType<typeof phraseNames> {
-    const ink = { left: right, top: placed.target.top, right: placed.left + placed.width, bottom: placed.target.bottom };
+/** The names once those that reach under the icon `placed` gave way to it; their numbers' `targets` give up the same room. */
+function namesBeside(placed: PlacedLabel, names: ReturnType<typeof phraseNames>, around: LabelAround, targets: Rect[], limit: number, measures: LabelSizes): ReturnType<typeof phraseNames> {
+    const reach = { ...placed.target, right: placed.left + placed.width };
     return names.flatMap((each) => {
-        if (!meet(each.box, ink)) {
+        if (!meet(each.box, reach)) {
             return [each];
         }
-        for (const target of targets.filter((other) => meet(other, each.box))) {
+        const box = nameBeside(each.box, placed, around, limit, measures.gap);
+        const right = box !== null && box.left === each.box.left ? box.right : each.box.left;
+        for (const target of targets.filter((other) => takesName(other, each.box))) {
             target.right = Math.min(target.right, Math.max(right, target.left + measures.target));
         }
-        const box = cutName(each, right, measures.target);
+        moveName(each, box, right, measures.target);
         return box === null ? [] : [{ ...each, box }];
     });
 }
@@ -117,9 +119,10 @@ export function placeLabels(): void {
             x: start.x, staffTop: start.staffTop, bar: start.limit, limit: systemRight(geometry, start.system),
             end: endOn(geometry, start.system, label.end, measures), ceiling: ceilingOver(geometry, start.bar, start.staffTop),
         };
-        const placed = placeLabel(anchor, width, height, { printed: marks, written, names: names.map(({ box }) => box), targets }, measures);
-        if (placed.cutsNames === true) {
-            names = namesBefore(Math.min(placed.left - measures.gap, placed.target.left), placed, names, targets, measures);
+        const around = { printed: marks, written, names: names.map(({ box }) => box), targets };
+        const placed = placeLabel(anchor, width, height, around, measures);
+        if (placed.movesNames === true) {
+            names = namesBeside(placed, names, around, targets, anchor.limit, measures);
         }
         moveTo(sign, placed.left, placed.top);
         if (placed.width < width) {

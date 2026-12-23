@@ -44,7 +44,7 @@ export interface LabelAround {
     printed: readonly Rect[];
     /** The phrases' numbers and letters, and the labels' signs placed before it. */
     written: readonly Rect[];
-    /** The phrases' names: cut where the icon has no other room (`PlacedLabel.cutsNames`). */
+    /** The phrases' names: they give way where the icon has no other room (`PlacedLabel.movesNames`). */
     names: readonly Rect[];
     /** The touch targets there: the numbers' with their names, the letters', and those of the signs placed before it. */
     targets: readonly Rect[];
@@ -57,8 +57,8 @@ export interface PlacedLabel {
     /** How wide it is drawn: less than its words are where they are cut. */
     width: number;
     target: Rect;
-    /** The names that reach under it are to be cut before it: the icon had no other room in its place. */
-    cutsNames?: boolean;
+    /** The names that reach under it are to give way (`nameBeside`): the icon had no other room in its place. */
+    movesNames?: boolean;
 }
 
 /** The rows over a sign's own that it may rise to: over a phrase's number and name, and over the piece's title. */
@@ -96,7 +96,7 @@ export function placeLabel(anchor: LabelAnchor, words: number, height: number, a
 /**
  * The icon alone, always over its own place and never in the system above. Over the row of the phrases' numbers and their
  * touch targets, in the first bar; else, between close systems, in the numbers' row: right of the number and its name,
- * else at the place's end, where the name is cut before it. With no room there for a whole touch target it shares the
+ * else at the place's end, where the name gives way to it. With no room there for a whole touch target it shares the
  * room with the targets beside it, over its own system's print if need be, as a number stands; and where the place is
  * too narrow for a number and an icon, under the number.
  */
@@ -110,8 +110,9 @@ function placeIcon(anchor: LabelAnchor, taken: readonly Rect[], around: LabelAro
             return over;
         }
     }
-    const middle = numbers + sizes.number / 2;
-    const ink = boxAt(home, side, middle - side / 2, side);
+    // Its target starts at the row's top, as the numbers' do, so the row over it keeps its own.
+    const middle = numbers + sizes.target / 2;
+    const ink = boxAt(home, side, numbers + (sizes.number - side) / 2, side);
     const last = anchor.end - side;
     const fixed = [...around.printed, ...around.written];
     const bare = around.targets.map((target) => withoutName(target, around, sizes));
@@ -121,12 +122,12 @@ function placeIcon(anchor: LabelAnchor, taken: readonly Rect[], around: LabelAro
     }
     const atEnd = fromTheEnd(ink, middle, last, fixed, bare, sizes);
     if (atEnd !== null) {
-        return { ...atEnd, cutsNames: true };
+        return { ...atEnd, movesNames: true };
     }
     const left = clearOf(ink, fixed, sizes.gap, anchor.end) ?? clearOf(ink, around.written, sizes.gap, anchor.end);
     if (left !== null) {
         const target = sharedTarget(boxAt(left, side, ink.top, side), targetOver(left, side, middle, sizes.target), bare);
-        return { left, top: ink.top, width: side, target, cutsNames: true };
+        return { left, top: ink.top, width: side, target, movesNames: true };
     }
     const under = boxAt(home, side, anchor.staffTop - side, side);
     const at = clearOf(under, around.written, sizes.gap, anchor.end) ?? home;
@@ -135,13 +136,38 @@ function placeIcon(anchor: LabelAnchor, taken: readonly Rect[], around: LabelAro
     return { left: at, top: under.top, width: side, target };
 }
 
+/** Whether `target` takes the taps of the name at `name`, its number's: it starts left of it. The next number's may reach under the name too. */
+export function takesName(target: Rect, name: Rect): boolean {
+    return target.left < name.left && meet(target, name);
+}
+
+/**
+ * Where a name goes that reaches under a label's `icon`: cut before it, or moved right after it where more of it shows
+ * there, clear of what is `printed` in its row and before the next sign `written` there or the system's end, `limit`.
+ * Null where no letter of it has room.
+ */
+export function nameBeside(name: Rect, icon: PlacedLabel, { printed, written }: Pick<LabelAround, "printed" | "written">, limit: number, gap: number): Rect | null {
+    const inRow = (box: Rect): boolean => box.bottom > name.top && box.top < name.bottom;
+    const from = icon.left + icon.width + gap;
+    const next = Math.min(limit, ...written.filter((sign) => sign.left >= from && inRow(sign)).map((sign) => sign.left - gap));
+    const marks = printed.filter((mark) => inRow(mark) && mark.right + gap > from);
+    // From the icon and from past each mark: to the first mark that ends further right, or to the next sign.
+    const rooms = [from, ...marks.map((mark) => mark.right + gap)].map((left) => {
+        const room = Math.min(next, ...marks.filter((mark) => mark.right + gap > left).map((mark) => mark.left - gap));
+        return { ...name, left, right: Math.min(left + name.right - name.left, room) };
+    }).sort((one, other) => one.left - other.left);
+    const before = { ...name, right: Math.min(icon.left - gap, icon.target.left) };
+    const widest = [before, ...rooms].reduce((best, room) => room.right - room.left > best.right - best.left ? room : best);
+    return widest.right - widest.left >= name.bottom - name.top ? widest : null;
+}
+
 function boxAt(left: number, width: number, top: number, height: number): Rect {
     return { left, top, right: left + width, bottom: top + height };
 }
 
 /** A number's touch target as it is with its name cut away: it takes its name too (page-phrases.ts). */
 function withoutName(target: Rect, { names, written }: LabelAround, sizes: LabelSizes): Rect {
-    const named = names.some((name) => meet(name, target));
+    const named = names.some((name) => takesName(target, name));
     const number = named ? written.find((sign) => meet(sign, target)) : undefined;
     return number === undefined ? target : { ...target, right: Math.min(target.right, centre(number) + sizes.target / 2) };
 }
