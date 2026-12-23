@@ -21,7 +21,7 @@ struct PolkaLargeHeader<Usual: View>: View {
         if rhythm.open {
             PolkaPieceTopBar(title: selection.selection?.address(in: beats).text ?? "",
                              titleSpoken: selection.selection?.address(in: beats).words(text),
-                             badge: text["polkaPiece.large"], counting: counting,
+                             plate: text["polkaPiece.large"], counting: counting,
                              back: PolkaAction(title: text["polkaPiece.large.back"]) { rhythm.leave() }) {
                 PolkaSegments(name: text["polkaPiece.large.view"],
                               options: [PolkaOption(value: PolkaRhythmModel.Large.notes, title: text["polkaPiece.large.notes"]),

@@ -88,9 +88,34 @@ export function phraseTargetBoxes(): Rect[] {
     return boxesOf(document.querySelectorAll("body > button.phrase-mark"));
 }
 
-/** Where the phrases' numbers, names and letters lie now, in the document's pixels: what a label's sign moves past. */
+/** Where the phrases' numbers and letters lie now, in the document's pixels: what a label's sign moves past. */
 export function phraseSignBoxes(): Rect[] {
-    return boxesOf(document.querySelectorAll("body > .phrase-sign:is(.number, .name, .letter)"));
+    return boxesOf(document.querySelectorAll("body > .phrase-sign:is(.number, .letter)"));
+}
+
+/** The names by hand and where they lie now, in the document's pixels: a label's sign moves past them, or has them moved (`moveName`). */
+export function phraseNames(): { name: HTMLElement; box: Rect }[] {
+    return [...document.querySelectorAll<HTMLElement>("body > .phrase-sign.name")].flatMap((name) => boxesOf([name]).map((box) => ({ name, box })));
+}
+
+/**
+ * Puts a name that lies at `box` where a label's icon leaves it room (page-labels.ts): at `now`, cut to its width, or
+ * away for null; its number's touch target ends at `right` then, no less than `least` wide. Writes only, so the page is
+ * not laid out again for it.
+ */
+export function moveName({ name, box }: { name: HTMLElement; box: Rect }, now: Rect | null, right: number, least: number): void {
+    const target = document.querySelector<HTMLElement>(`body > button.phrase-mark[data-phrase="${name.dataset.phrase}"]:not([data-part])`);
+    if (target !== null) {
+        target.style.width = `${Math.max(least, Math.min(Number.parseFloat(target.style.width), right - Number.parseFloat(target.style.left)))}px`;
+    }
+    if (now === null) {
+        name.remove();
+        return;
+    }
+    moveTo(name, now.left, now.top);
+    if (now.right - now.left < box.right - box.left) {
+        cutTo(name, now.right - now.left);
+    }
 }
 
 function clear(): void {
@@ -204,6 +229,9 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
     const number = sign("number", String(phrase.number));
     const letter = first === undefined ? null : sign("letter", first.letter);
     const name = phrase.name ? sign("name", phrase.name) : null;
+    if (name !== null) {
+        name.dataset.phrase = String(phrase.number);
+    }
     return [() => {
         const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight, nameHeight: name?.offsetHeight ?? 0 };
         const letterHeight = letter?.offsetHeight ?? 0;

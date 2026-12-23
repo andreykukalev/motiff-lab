@@ -193,6 +193,8 @@ enum ClosedPieces {
 
     static func close(_ piece: Int32) async {
         closed.insert(piece)
+        // Its last changes are in its file first: music-core refuses to write a closed piece.
+        await PieceFileKeeper.shared.settled(piece)
         _ = await MusicCore.run { MusicCore.close(piece: piece) }
         ProbeCounts.shared.mark("closed")
     }

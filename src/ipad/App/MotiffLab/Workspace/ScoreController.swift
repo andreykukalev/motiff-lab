@@ -451,7 +451,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         if let failure = facadeObject(answer), failure["error"] != nil { return }
         notesChanged?()
         await engraveScore()
-        if let file = piece.file { try? await ProjectFiles.save(piece: piece.id, to: file) }
     }
 
     /// The notes changed: the player and the roll take the new notes, and the score is engraved again and drawn with its

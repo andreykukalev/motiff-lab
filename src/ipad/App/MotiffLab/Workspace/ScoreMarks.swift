@@ -25,7 +25,7 @@ extension ScoreController {
     var ownFingers: [String: Int] { marksModel.marks.fingers }
 
     /// Sets the musician's own fingers as `change` says (`fingering.remove` for each finger taken away, then one
-    /// `fingering.set` with the list), tells the page, which draws them over the notes as they are, and saves the project
+    /// `fingering.set` with the list), tells the page, which draws them over the notes as they are
     /// (`PenScore`: the Pen's Undo and Redo send their steps here). Changes the marks' fingers.
     func changeFingers(_ change: FingerChange) async {
         guard let piece else { return }
@@ -35,6 +35,5 @@ extension ScoreController {
         }
         if !set.isEmpty { await marksModel.changeMarks(piece.id, .fingeringSet, ["fingers": set.map(\.fields)], draws: true) }
         await fingering.sendNow()
-        if let file = piece.file { try? await ProjectFiles.save(piece: piece.id, to: file) }
     }
 }
