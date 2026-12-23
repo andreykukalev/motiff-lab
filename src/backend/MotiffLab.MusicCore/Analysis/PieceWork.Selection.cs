@@ -1,11 +1,12 @@
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
 
 /// <summary>
 /// «Где трудно» (v1.16 plan item 2): the places of work of the selection by the strip's rules (<see cref="WorkPlaces"/>) and
-/// its words, each named by its role in the form (<see cref="FormPlaces"/>) and what happens there, its bars after it. It
+/// its words, each named by what happens there, after the name the musician gave the place, its bars after it. It
 /// replaces the selection's hand jumps of 1.15 (<c>character.leaps</c>): the jumps are one of its kinds.
 /// </summary>
 public sealed partial record PieceWork
@@ -23,11 +24,11 @@ public sealed partial record PieceWork
     /// </summary>
     /// <param name="chosen">The selection's notes.</param>
     /// <param name="hands">Each note's hand as the whole piece's staves show it (<see cref="StaffHands.Of"/>).</param>
-    /// <param name="form">The piece's sections, which name the places; empty, their bars name them.</param>
+    /// <param name="own">The musician's phrases, whose names name the places.</param>
     /// <param name="figures">The hands' figures are named (<see cref="HandFigures"/>), so the line with no place says it is all made of them.</param>
-    internal static MotifFact SelectionFact(IReadOnlyList<Note> chosen, IReadOnlyDictionary<string, Hand> hands, MeterMap meter, int tempoTenths, IReadOnlyList<DnaSection> form, bool figures, Words w)
+    internal static MotifFact SelectionFact(IReadOnlyList<Note> chosen, IReadOnlyDictionary<string, Hand> hands, MeterMap meter, int tempoTenths, OwnPhrases own, bool figures, Words w)
     {
-        ArgumentNullException.ThrowIfNull(form);
+        ArgumentNullException.ThrowIfNull(own);
         WorkPlace[] places = [.. WorkPlaces.Of(chosen, meter, tempoTenths, hands)];
         string basis = w.T($"Counted: {Counted(w)}.", $"Считаем {Counted(w)}.");
         if (places.Length == 0)
@@ -38,7 +39,7 @@ public sealed partial record PieceWork
 
         WorkPlace[] shown = [.. places.OrderByDescending(static place => place.Kinds.Count).ThenByDescending(static place => place.Count).ThenBy(static place => place.Span.Onset)
             .Take(MostInSelection).OrderBy(static place => place.Span.Onset)];
-        string[] labels = [.. shown.Select(place => FormPlaces.Name(form, place.Span, w) is { Length: > 0 } where ? $"{where}: {What(place, w)}" : Words.Capitalize(What(place, w)))];
+        string[] labels = [.. shown.Select(place => own.NameOf(place.Span) is { } name ? $"{name}: {What(place, w)}" : Words.Capitalize(What(place, w)))];
         bool inferred = shown.Any(static place => place.Inferred);
         string more = places.Length > shown.Length ? " " + w.T($"And {w.Count(places.Length - shown.Length, "more smaller place", "more smaller places", "", "", "")}.", $"И ещё {w.Count(places.Length - shown.Length, "", "", "место", "места", "мест")} поменьше.") : "";
         return new MotifFact(

@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 using static MotiffLab.MusicCore.Tests.Analysis.ChordProgressionsTests;
@@ -29,25 +30,31 @@ public class HarmonyReturnsTests
             Attribution = Attribution.Imported,
         })];
 
-    private static MotifFact? Fact(PieceDna map, int first, int last, Words w) =>
-        HarmonyReturns.Fact(map, Notes(map.LastBar), first, last, w);
+    private static MotifFact? Fact(PieceDna map, int first, int last, Words w, OwnPhrases? own = null) =>
+        HarmonyReturns.Fact(map, Notes(map.LastBar), first, last, own ?? OwnPhrases.None, w);
 
     [Fact]
     public void A_move_is_found_again_in_its_own_key_and_in_another_which_the_place_names()
     {
+        // The musician marked three phrases of four bars and named the second and the third; the app's form letters are never said.
         DnaSection[] form = [Section("s1", "A", 1, 4), Section("s2", "B", 5, 8), Section("s3", "A′", 9, 12)];
         PieceDna map = Map(form, "Am", "E", "Am", "-", "Em", "B", "Em", "-", "Am", "E", "Am", "-");
+        OwnPhrases own = OwnPhrases.Of(
+            [new Tick(4 * Bar), new Tick(8 * Bar), new Tick(12 * Bar)], [], [new PhraseName(new Tick(4 * Bar), "Ответ"), new PhraseName(new Tick(8 * Bar), "Тема")], [], null);
 
-        MotifFact fact = Fact(map, 1, 3, Words.Russian)!;
+        MotifFact fact = Fact(map, 1, 3, Words.Russian, own)!;
 
         Assert.Equal((HarmonyReturns.FactId, FactLens.Harmony, FactCertainty.Inferred), (fact.Id, fact.Lens, fact.Certainty));
         Assert.Equal("Am → E → Am · T → D → T звучит ещё 2 раза.", fact.Text);
-        Assert.Equal(["Середина раздела B, в ми миноре", "Середина раздела A′"], fact.Places.Select(static place => place.Label));
+        Assert.Equal(["Ответ, в ми миноре", "Тема"], fact.Places.Select(static place => place.Label));
         Assert.Equal(["такты 5–7", "такты 9–11"], fact.Places.Select(static place => place.Bars));
         Assert.Equal(["r005", "r006", "r007"], fact.Places[0].NoteIds);
         Assert.Equal(new TickSpan(new Tick(4 * Bar), 3 * Bar), fact.Places[0].Span);
         Assert.Equal("Am → E → Am · T → D → T is heard twice more.", Fact(map, 1, 3, Words.English)!.Text);
-        Assert.Equal("Middle of section B, in E minor", Fact(map, 1, 3, Words.English)!.Places[0].Label);
+
+        // Without a name of the musician's a place is its bars.
+        Assert.Equal(["Bars 5–7, in E minor", "Bars 9–11"], Fact(map, 1, 3, Words.English)!.Places.Select(static place => place.Label));
+        Assert.All(Fact(map, 1, 3, Words.English)!.Places, static place => Assert.Null(place.Bars));
     }
 
     [Fact]
@@ -78,6 +85,18 @@ public class HarmonyReturnsTests
         Assert.Null(Fact(overlapping, 1, 3, Words.English)!.Places[0].Bars);
     }
 
+    [Theory]
+    [InlineData("Am E? C? F G C", 1, 4, "Ответа нет: без имени 2 из 4 аккордов этого места.")]
+    [InlineData("Am E C? F? G? C?", 1, 2, "Ответа нет: без имени 4 из 6 аккордов пьесы.")]
+    public void Where_half_the_chords_have_no_name_it_says_why_there_is_no_answer(string bars, int first, int last, string said)
+    {
+        // Board B-05: neither a move pieced together from the rest nor "nowhere else".
+        MotifFact fact = Fact(Map([], bars.Split(' ')), first, last, Words.Russian)!;
+
+        Assert.Equal((said, FactCertainty.Uncertain), (fact.Text, fact.Certainty));
+        Assert.Empty(fact.Places);
+    }
+
     [Fact]
     public void Across_a_section_boundary_the_move_is_one_chain_and_more_than_eight_places_are_counted_and_cut()
     {
@@ -89,11 +108,11 @@ public class HarmonyReturnsTests
 
         Assert.Equal("Am → E → Am · T → D → T звучит ещё 9 раз; здесь первые 8.", fact.Text);
         Assert.Equal(HarmonyReturns.MostPlaces, fact.Places.Count);
-        Assert.Equal("такты 6–8", fact.Places[0].Bars);
+        Assert.Equal("Такты 6–8", fact.Places[0].Label);
     }
 
     [Fact]
-    public void Fur_Elises_opening_move_is_heard_again_in_each_return_of_A_named_by_its_place_in_the_form()
+    public void Fur_Elises_opening_move_is_heard_again_in_each_return_of_the_theme_named_by_its_bars()
     {
         var facade = new MusicCoreFacade();
         string path = Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml");
@@ -105,8 +124,8 @@ public class HarmonyReturnsTests
 
         Assert.Equal("Am → E → Am · T → D → T звучит ещё 6 раз.", returns["text"]!.GetValue<string>());
         Assert.Equal(
-            [("Конец раздела A", "такты 17–21"), ("Начало раздела A", "такты 41–45")],
-            returns["places"]!.AsArray().Take(2).Select(static place => (place!["label"]!.GetValue<string>(), place["bars"]!.GetValue<string>())));
+            ["Такты 17–21", "Такты 41–45"],
+            returns["places"]!.AsArray().Take(2).Select(static place => place!["label"]!.GetValue<string>()));
 
         // E-harmony-6: in the key shown, the chords are named as the score shows them.
         JsonNode moved = JsonNode.Parse(facade.Call(piece, "understand", """{"semitones":2}"""))!["returns"]!;

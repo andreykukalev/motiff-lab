@@ -55,7 +55,7 @@ internal readonly record struct Figure(FigureKind Kind, WorkShape Way = WorkShap
 /// musician names it, consecutive bars with the same figure joined: «Левая: разложенный аккорд вверх, по аккорду на такт:
 /// Am → E → Am». The hands are the ones the staves show (<see cref="StaffHands"/>), over the whole piece, the app's guess
 /// where the file gives none (the fact says so); a hand two tracks share says nothing. A bar's chord is the one it holds
-/// longest (<see cref="HarmonyAnalyzer.HeldLongest"/>) named by its triad as a move names it (<see cref="ChordProgressions.Triad"/>),
+/// longest (<see cref="BarChord"/>) named by its triad as a move names it (<see cref="ChordProgressions.Triad"/>),
 /// said only where every bar's chord is clear; a melody heard again a bar later moved is a sequence, as the motif rules find
 /// it (<see cref="StructureAnalyzer.FindRecurrences"/>). A bar whose figure the rules cannot name (voices, a mixed texture) has
 /// no line and breaks the run: never a guess. At most <see cref="MostPerHand"/> lines a hand, a both-hands line counting in each,
@@ -340,7 +340,7 @@ internal static class HandFigures
         };
         string after = run.Figure.Kind is FigureKind.Steps or FigureKind.Leaps or FigureKind.Scale or FigureKind.Held or FigureKind.Repeated
             ? Sequence(run, chosen, meter, w)
-            : Moves(run, meter, chords, key, w);
+            : Moves(run, chosen, meter, chords, key, w);
         return $"{who}: {Named(run.Figure, run.Hand, w)}{after}";
     }
 
@@ -375,12 +375,12 @@ internal static class HandFigures
     /// The run's chords as a move: ", a chord a bar: Am → E → Am" where each bar holds one and the next differs; " — Am"
     /// for one; empty where a bar's chord is unclear or missing, or the move would name more than <see cref="MostChords"/>.
     /// </summary>
-    private static string Moves(Run run, MeterMap meter, IReadOnlyList<ChordSpan> chords, MusicalKey key, Words w)
+    private static string Moves(Run run, IReadOnlyList<Note> chosen, MeterMap meter, IReadOnlyList<ChordSpan> chords, MusicalKey key, Words w)
     {
         var named = new List<string>();
         for (int bar = run.FirstBar; bar <= run.LastBar; bar++)
         {
-            if (HarmonyAnalyzer.HeldLongest(chords, meter.GetBar(bar).Span) is not { IsUncertain: false } chord)
+            if (BarChord.Of(chords, chosen, meter.GetBar(bar).Span) is not { IsUncertain: false } chord)
             {
                 return "";
             }
