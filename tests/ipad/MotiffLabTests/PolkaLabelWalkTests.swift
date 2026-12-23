@@ -34,7 +34,7 @@ final class PolkaLabelWalkTests: XCTestCase {
 
     /// Waits until `holds`, for what a touch starts and a task finishes; fails with `what` after five seconds.
     private func eventually(_ what: String, _ holds: @escaping () -> Bool) async throws {
-        await until(holds)
+        await until { holds() }
         XCTAssertTrue(holds(), what)
     }
 
