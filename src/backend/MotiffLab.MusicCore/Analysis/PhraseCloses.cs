@@ -85,16 +85,13 @@ public sealed class PhraseCloses
     /// <summary>How the phrase <paramref name="number"/> ends.</summary>
     public PhraseClose Of(int number) => Closes[number - 1];
 
-    /// <summary>The fact about how a phrase ends for Understand (S1-A4), in the structure lens: inferred, with what it is read from.</summary>
-    public MotifFact Fact(PhraseSpan phrase)
+    /// <summary>The fact about how a phrase ends for Understand (S1-A4), in the structure lens: inferred, with what it is read from; null where no close is read, for that says nothing.</summary>
+    public MotifFact? Fact(PhraseSpan phrase)
     {
         ArgumentNullException.ThrowIfNull(phrase);
         PhraseClose close = Of(phrase.Number);
-        string text = close switch
+        string? text = close switch
         {
-            { Place: null } => _words.T(
-                $"Phrase {phrase.Number} has no notes of its own, so no close is read.",
-                $"Во фразе {phrase.Number} нет своих нот, поэтому каденция не читается."),
             { Kind: CloseKind.Full } => _words.T(
                 $"Phrase {phrase.Number} ends on {close.TopName}, the tonic: a full close.",
                 $"Фраза {phrase.Number} заканчивается на {close.TopName}, тонике: полная каденция."),
@@ -105,13 +102,13 @@ public sealed class PhraseCloses
             { Kind: CloseKind.Half } => _words.T(
                 $"Phrase {phrase.Number} ends on {close.TopName}, outside the scale, over the dominant in the bass: a half close.",
                 $"Фраза {phrase.Number} заканчивается на {close.TopName}, вне звукоряда, над доминантой в басу: половинная каденция."),
-            { Degree: { } degree } => _words.T(
-                $"Phrase {phrase.Number} ends on {close.TopName}, {DegreeName(degree, _words)}: no close is read.",
-                $"Фраза {phrase.Number} заканчивается на {close.TopName}, {DegreeName(degree, _words)}: каденция не читается."),
-            _ => _words.T(
-                $"Phrase {phrase.Number} ends on {close.TopName}, outside the scale: no close is read.",
-                $"Фраза {phrase.Number} заканчивается на {close.TopName}, вне звукоряда: каденция не читается."),
+            _ => null,
         };
+        if (text is null)
+        {
+            return null;
+        }
+
         string basis = _words.T(
             $"The last notes to start in the phrase, read as degrees of {Key.Key.Name} ({KeyBasis()}). The tonic reads as a full close; the dominant, the second degree and the leading note as a half close. The harmony under them is not analysed.",
             $"Последние ноты, начинающиеся во фразе, прочитаны как ступени тональности {Key.Key.NameIn(_words)} ({KeyBasis()}). Тоника читается как полная каденция; доминанта, вторая ступень и вводный тон — как половинная. Гармония под ними не анализируется.");
@@ -139,19 +136,25 @@ public sealed class PhraseCloses
         int? bassDegree = bass is null ? null : Degree(key.Key, bass.Pitch.MidiNumber);
         CloseKind kind = (topDegree, bassDegree) switch
         {
-            (1, _) => CloseKind.Full,
             (3 or 5, 1) => CloseKind.Full,
-            (5 or 2 or 7, _) => CloseKind.Half,
-            (_, 5) => CloseKind.Half,
-            _ => CloseKind.None,
+            (not (1 or 2 or 5 or 7), 5) => CloseKind.Half,
+            _ => On(topDegree),
         };
         string name = key.Key.Spell(top.Pitch.MidiNumber);
         string place = words.T($"the last notes of phrase {phrase.Number}, {name}", $"последние ноты фразы {phrase.Number}, {name}");
         return new PhraseClose(phrase, kind, name, topDegree, attribution, FactPlace.Of(place, lastNotes));
     }
 
+    /// <summary>The close a melody's last note makes alone: full on the tonic, half on the dominant, the second degree or the leading note.</summary>
+    internal static CloseKind On(int? degree) => degree switch
+    {
+        1 => CloseKind.Full,
+        2 or 5 or 7 => CloseKind.Half,
+        _ => CloseKind.None,
+    };
+
     /// <summary>The scale degree, 1 to 7, of a note in the key; null for a note outside the scale.</summary>
-    private static int? Degree(MusicalKey key, int midiNumber)
+    internal static int? Degree(MusicalKey key, int midiNumber)
     {
         ScalePosition position = ScaleSteps.Locate(key, midiNumber);
         return position.Alteration == 0 ? (((position.Step % ScaleSteps.StepsPerOctave) + ScaleSteps.StepsPerOctave) % ScaleSteps.StepsPerOctave) + 1 : null;
@@ -166,10 +169,9 @@ public sealed class PhraseCloses
         _ => _words.T("read from the pitches", "прочитана по высотам"),
     };
 
-    /// <summary>The degree as the sentence names it after "ends on E5, …": "the dominant"; "доминанте" (the dative, after "на").</summary>
+    /// <summary>The degree of a half close as the sentence names it after "ends on E5, …": "the dominant"; "доминанте" (the dative, after "на").</summary>
     private static string DegreeName(int degree, Words words) => degree switch
     {
-        1 => words.T("the tonic", "тонике"),
         2 => words.T("the second degree", "второй ступени"),
         3 => words.T("the third degree", "третьей ступени"),
         4 => words.T("the fourth degree", "четвёртой ступени"),

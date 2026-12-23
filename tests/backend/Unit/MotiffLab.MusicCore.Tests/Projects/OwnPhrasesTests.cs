@@ -191,6 +191,22 @@ public class OwnPhrasesTests
     }
 
     [Fact]
+    public void A_place_is_named_by_the_part_that_holds_it_whole_else_by_the_phrase()
+    {
+        // The second phrase, bars 4 to 8, is divided at bar 6.
+        OwnPhrases phrases = Marked().Named(At(4), part: false, "ответ").Named(At(6), part: true, "конец");
+
+        Assert.Equal("конец", phrases.NameOf(Bars(6, 7)));
+        Assert.Equal("ответ", phrases.NameOf(Bars(4, 5)));
+        Assert.Equal("ответ", phrases.NameOf(Bars(5, 7)));
+        // The first phrase has no name, a place across two phrases is in neither, and nothing is marked after the last.
+        Assert.Null(phrases.NameOf(Bars(0, 1)));
+        Assert.Null(phrases.NameOf(Bars(3, 5)));
+        Assert.Null(phrases.NameOf(Bars(40, 41)));
+        Assert.Null(OwnPhrases.None.NameOf(Bars(0, 1)));
+    }
+
+    [Fact]
     public void Places_put_elsewhere_keep_their_names_and_what_lands_together_is_one()
     {
         OwnPhrases phrases = Marked().Named(Tick.Zero, part: false, "тема").Named(At(4), part: false, "ответ").Remember(At(5));

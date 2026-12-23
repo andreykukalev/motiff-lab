@@ -229,7 +229,7 @@ internal static partial class MusicalIdeas
     private static DnaIdea? Motif(Piece piece, List<DnaIdea> chosen, IReadOnlyList<IdeaOccurrence> taken)
     {
         IdeaOccurrence[] places = [.. taken, .. chosen.SelectMany(idea => idea.Occurrences)];
-        DnaIdea? found = IdeaFinder.Find(piece.Line, piece.Meter, piece.Phrases, piece.Sections, piece.W, places)
+        DnaIdea? found = IdeaFinder.Find(piece.Line, piece.Meter, [.. piece.Phrases.Select(static phrase => phrase.Span.Onset)], piece.Sections, piece.W, places)
             .FirstOrDefault(idea => !places.Any(place => Inside(idea.Span.Onset, place.Span))
                 && idea.NoteIds.Select(id => piece.Line.First(note => note.Id == id).Pitch.MidiNumber).Distinct().Count() > 1);
         if (found is null)

@@ -60,34 +60,21 @@ public class FormPlacesTests
     }
 
     [Fact]
-    public void A_phrase_ends_by_its_number_in_its_section_and_the_last_ends_the_section()
-    {
-        TickSpan[] phrases = [Bars(1, 4), Bars(5, 8), Bars(9, 12), Bars(13, 16)];
-
-        Assert.Equal("Конец первой фразы A", FormPlaces.PhraseEnd(s_form, phrases, phrases[0], Words.Russian));
-        Assert.Equal("End of the first phrase of A", FormPlaces.PhraseEnd(s_form, phrases, phrases[0], Words.English));
-        Assert.Equal("Конец раздела A", FormPlaces.PhraseEnd(s_form, phrases, phrases[1], Words.Russian));
-        Assert.Equal("Конец раздела B, перед возвращением A", FormPlaces.PhraseEnd(s_form, phrases, phrases[3], Words.Russian));
-    }
-
-    [Fact]
     public void Without_a_form_nothing_is_named_and_the_callers_say_the_bars()
     {
         Assert.Equal("", FormPlaces.Name([], Bars(1, 2), Words.Russian));
         Assert.Equal("", FormPlaces.In([], Bars(1, 2), Words.Russian));
-        Assert.Equal("", FormPlaces.PhraseEnd([], [Bars(1, 2)], Bars(1, 2), Words.Russian));
     }
 
     [Fact]
-    public void Fur_Elise_names_its_closes_by_their_phrase_and_its_ideas_without_their_bars()
+    public void Fur_Elise_names_its_stops_without_a_form_letter_and_its_ideas_without_their_bars()
     {
         JsonObject ru = Dna("ru");
         JsonArray cadences = ru["harmony"]!["cadences"]!.AsArray();
         Assert.Equal(
-            [(4, "Конец первой фразы A: половинный каданс"), (8, "Конец второй фразы A: полный каданс"), (31, "Конец первой фразы B: половинный каданс")],
-            cadences.Take(4).Where(cadence => cadence!["bar"]!.GetValue<int>() != 19).Select(cadence => (cadence!["bar"]!.GetValue<int>(), cadence["title"]!.GetValue<string>())));
-        Assert.Equal("Конец раздела A: полный каданс", cadences[^1]!["title"]!.GetValue<string>());
-        Assert.Equal("End of the second phrase of A: full close", Dna("en")["harmony"]!["cadences"]![1]!["title"]!.GetValue<string>());
+            [(4, "Половинный каданс"), (8, "Полный каданс"), (15, "Половинный каданс")],
+            cadences.Take(3).Select(cadence => (cadence!["bar"]!.GetValue<int>(), cadence["title"]!.GetValue<string>())));
+        Assert.Equal("Full close", Dna("en")["harmony"]!["cadences"]![1]!["title"]!.GetValue<string>());
 
         JsonObject theme = ru["ideas"]!["items"]![0]!.AsObject();
         Assert.Equal(("Тема", "Тема · такты 0–7"), (theme["name"]!.GetValue<string>(), theme["title"]!.GetValue<string>()));

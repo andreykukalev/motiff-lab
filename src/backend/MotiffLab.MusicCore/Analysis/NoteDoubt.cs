@@ -223,7 +223,8 @@ public sealed class NoteDoubt
     /// <summary>
     /// Piece DNA with the doubt in its harmony lane, its keys and its circles: a bar's chord over doubtful notes is drawn
     /// as uncertain and says so; a key read from the notes of a stretch with doubtful notes says so too, and so does the
-    /// circle of fifths of such a stretch, drawn as uncertain; a place of work on such notes says in which bars (v1.15).
+    /// circle of fifths of such a stretch, drawn as uncertain; a place of work on such notes says in which bars (v1.15). A stop
+    /// read from such notes is left out: a wrong note there makes a stop where there is none.
     /// </summary>
     public PieceDna On(PieceDna dna)
     {
@@ -243,6 +244,7 @@ public sealed class NoteDoubt
         PieceWork? work = dna.Work is { } measured
             ? measured with { Places = [.. measured.Places.Select(place => place with { Doubt = Unchecked(BarsOf(place.NoteIds)) })] }
             : null;
-        return dna with { Harmony = harmony, Keys = keys, Circles = circles, Work = work };
+        DnaCadence[] cadences = [.. dna.Cadences.Where(stop => BarsOf(stop.NoteIds).Count == 0)];
+        return dna with { Harmony = harmony, Cadences = cadences, Keys = keys, Circles = circles, Work = work };
     }
 }
