@@ -1479,6 +1479,24 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   закрылась раньше, чем пришёл ответ.»; the answer, if it still comes, takes its place there, and is dropped when the
   question or its conversation is gone by then; no further turn goes and no tool runs. «Спросить ещё раз» after it came
   shows it and takes nothing back. v2.0 A4 (`AssistantDeskTests`, `AssistantConversationsTests`).
+- **E-assistant-14** · «Вернуть как было» after the musician changed the same thing (another speed, another place, a label) ·
+  nothing of the request goes back and the app says so; what the musician has already put back themselves is no obstacle, and
+  neither is the cursor of a piece that plays, which moves by itself. v2.0 A5 (`PolkaActWordsTests`,
+  `PolkaAssistantActsTests`).
+- **E-assistant-15** · An action that cannot be done or seen (a recording over the notes, sight-reading, «Повтор» with no
+  place, one hand where the notes do not tell them apart, a speed at its end, a place longer than 32 bars, the sound not
+  loaded, the app left meanwhile) · nothing changes and the app's line says why; the request's other actions are done. v2.0
+  A5 (`PolkaAssistantActsTests`).
+- **E-assistant-16** · A step of the speed («ещё медленнее») · from the speed there is, which only the iPad knows, up to the
+  end of the range; «Повтор», the way back and the line of a chosen place are those of the place there is. v2.0 A5
+  (`PolkaAssistantActsTests`).
+- **E-assistant-17** · The app did what was asked and then the answer was lost · the question stays in the conversation with
+  the app's line, its way back and why there is no answer, without «Спросить ещё раз», which would do it twice; no action is
+  done once the piece has closed. v2.0 A5 (`AssistantActingTests`).
+- **E-assistant-18** · The piece closed and opened again · the line of what was done stays in the conversation, «Вернуть как
+  было» does not: the place, the speed and the sound of the last session are not there to go back to. v2.0 A5.
+- **E-assistant-19** · Two places side by side, or a place to be shown, while «Крупно» is open · not done, and the line says
+  to close it: it shows the chosen place alone. v2.0 A5.
 
 ## Assistant links (2026-12-09)
 

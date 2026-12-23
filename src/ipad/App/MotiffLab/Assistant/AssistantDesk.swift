@@ -88,7 +88,7 @@ final class AssistantDesk: ObservableObject {
             if let answer { conversations.arrived(exchange, in: chat, answer: answer) }
             return
         }
-        if let note = exchange.note {
+        if let note = exchange.note, exchange.done == nil {
             conversations.dropped(chat)
             standing = note
         } else {

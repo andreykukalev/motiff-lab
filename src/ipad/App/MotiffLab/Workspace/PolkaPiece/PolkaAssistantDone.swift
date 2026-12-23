@@ -1,0 +1,46 @@
+import SwiftUI
+
+/// What the app did by the musician's words, under their question (canvas B-24e): its own line, no source, since nothing
+/// here is an answer, and «Вернуть как было» while what was done can still go back; then the words of how that went.
+struct PolkaAssistantDone: View {
+    @ObservedObject var acts: PolkaAssistantActs
+    /// The question's exchange.
+    let question: String
+    let done: SaidWords
+    /// Another question is on its way, and may be changing the same.
+    let busy: Bool
+    let text: UIText
+
+    var body: some View {
+        PolkaCard {
+            VStack(alignment: .leading, spacing: PolkaSpace.md) {
+                PolkaAssistantLine(words: done.shown).accessibilityLabel(done.spoken)
+                switch acts.backs[question] {
+                case .offered:
+                    VStack(spacing: 0) {
+                        PolkaRule()
+                        PolkaAssistantActionButton(title: text["polkaPiece.assistant.back"], icon: .undo, action: takeBack)
+                            .polkaUnavailable(busy ? text["polkaPiece.assistant.send.busy"] : nil)
+                            .accessibilityIdentifier("ml-assistant-back")
+                    }
+                case let went?:
+                    PolkaAssistantLine(words: words(went), style: PolkaType.caption, colour: PolkaColor.textMuted)
+                case nil:
+                    EmptyView()
+                }
+            }
+        }
+    }
+
+    private func words(_ back: PolkaAssistantActs.Back) -> String {
+        text[back == .done ? "polkaPiece.assistant.back.done" : "polkaPiece.assistant.back.refused"]
+    }
+
+    private func takeBack() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        Task {
+            await acts.takeBack(question)
+            if let went = acts.backs[question] { UIAccessibility.post(notification: .announcement, argument: words(went)) }
+        }
+    }
+}

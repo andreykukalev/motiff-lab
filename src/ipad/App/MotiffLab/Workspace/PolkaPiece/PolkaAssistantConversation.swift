@@ -56,9 +56,10 @@ struct PolkaAssistantConversation: View {
         if let note = desk.standing {
             scroll.scrollTo(Self.obstacle, anchor: .bottom)
             announce(text[note])
-        } else if let exchange = exchanges.first(where: { $0.id == asked.id }), let reply = exchange.reply {
+        } else if let exchange = exchanges.first(where: { $0.id == asked.id }) {
             scroll.scrollTo(exchange.id, anchor: .top)
-            announce(PolkaAnswerWords(answer: reply, text: text).announced)
+            let said = [exchange.done?.spoken, exchange.reply.map { PolkaAnswerWords(answer: $0, text: text).announced }, exchange.note.map { text[$0] }]
+            announce(said.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " "))
         }
     }
 
@@ -66,18 +67,33 @@ struct PolkaAssistantConversation: View {
         UIAccessibility.post(notification: .announcement, argument: words)
     }
 
-    /// The question's answer; the words of one kept by 1.x; or why there is none, with the way to ask it again.
-    @ViewBuilder private func answer(_ exchange: AssistantExchange) -> some View {
+    /// What the app did for the question, then what the assistant answered.
+    private func answer(_ exchange: AssistantExchange) -> some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            if let done = exchange.done {
+                PolkaAssistantDone(acts: session.tools.acts, question: exchange.id, done: done, busy: desk.asked != nil, text: text)
+            }
+            reply(exchange)
+        }
+    }
+
+    /// The question's answer, where it says more than that it is done; the words of one kept by 1.x; or why there is none,
+    /// with the way to ask it again unless the app did something for it, which it would do twice.
+    @ViewBuilder private func reply(_ exchange: AssistantExchange) -> some View {
         if let reply = exchange.reply {
-            PolkaAssistantAnswer(session: session, exchange: exchange, answer: reply, details: details)
+            if !reply.isEmpty {
+                PolkaAssistantAnswer(session: session, exchange: exchange, answer: reply, details: details)
+            }
         } else if let earlier = exchange.earlier {
             PolkaCard { PolkaAssistantLine(words: earlier) }
         } else if let note = exchange.note {
             PolkaCard {
                 VStack(alignment: .leading, spacing: PolkaSpace.md) {
                     PolkaAssistantLine(words: text[note])
-                    Button(text["polkaPiece.assistant.askAgain"]) { Task { await desk.takeBack(exchange) } }
-                        .buttonStyle(.polka(.normal, place: .panel))
+                    if exchange.done == nil {
+                        Button(text["polkaPiece.assistant.askAgain"]) { Task { await desk.takeBack(exchange) } }
+                            .buttonStyle(.polka(.normal, place: .panel))
+                    }
                 }
             }
         }

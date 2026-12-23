@@ -183,6 +183,8 @@ struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
     var earlier: String?
     /// Why there is no answer, as a UI text key ("mentor.signIn"); nil once answered.
     var note: String?
+    /// The app's own line of what it did for the question, in the words of the time (canvas B-24e); nil when nothing.
+    var done: SaidWords?
     /// The drafts the question's tool calls made (#582 item 17.3), to accept or cancel; nil when none.
     var drafts: [AssistantDraftOffer]?
     /// The drafts its answer only compares with the notes, to be heard; nil when none.
@@ -215,6 +217,7 @@ extension AssistantExchange {
         reply = try fields.decodeIfPresent(AssistantAnswer.self, forKey: .reply)
         earlier = try fields.decodeIfPresent(String.self, forKey: .earlier)
         note = try fields.decodeIfPresent(String.self, forKey: .note)
+        done = try fields.decodeIfPresent(SaidWords.self, forKey: .done)
         drafts = try fields.decodeIfPresent([AssistantDraftOffer].self, forKey: .drafts)
         compared = try fields.decodeIfPresent([AssistantComparedDraft].self, forKey: .compared)
         proposals = try fields.decodeIfPresent([AssistantPlaceProposal].self, forKey: .proposals)
