@@ -116,6 +116,9 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.press(walk.button("Снять место"), "«Снять место»")
             try walk.need(walk.button("Вернуть"), "the way back of the place cleared")
             walk.shot("place-3-cleared", settle: 0)
+            try walk.until("no place") { $0.span("sel") == nil }
+            // Clearing the place leaves the musician's own marks (#1172).
+            for phrase in 1...2 { try walk.need(walk.button(beginning: "Фраза \(phrase)"), "phrase \(phrase) still on the sheet") }
         }
     }
 
