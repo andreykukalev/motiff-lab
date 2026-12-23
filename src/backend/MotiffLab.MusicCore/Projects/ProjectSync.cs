@@ -191,6 +191,8 @@ internal static class ProjectSync
         [MergeRules.PathPath] = FieldClass.Player,
         // Version 25 (0044): the labels of приёмы on places, the musician's words, merged by place and name (MergeRules.LabelsPath).
         [MergeRules.LabelsPath] = FieldClass.Player,
+        // Version 26 (0046): the chords, keys and sections the musician set, merged place by place (MergeRules.OwnReadingPath).
+        [MergeRules.OwnReadingPath] = FieldClass.Player,
     };
 
     /// <summary>The next step for a project from what the device knows about it.</summary>

@@ -32,6 +32,10 @@ internal static class MergeRules
         [PathPath] = static entry => $"{Field(entry, "onset")}|{Field(entry, "duration")}",
         // Version 25 (0044): a label of a приём by its place and its name in any spelling.
         [LabelsPath] = static entry => $"{Field(entry, "onset")}|{Field(entry, "duration")}|{PlaceLabels.Key(Field(entry, "name") ?? string.Empty)}",
+        // Version 26 (0046): what the musician said of a place by the place, a key by where it starts.
+        [OwnChordsPath] = static entry => $"{Field(entry, "onset")}|{Field(entry, "duration")}",
+        [OwnKeysPath] = static entry => Key(entry, "from"),
+        [OwnSectionsPath] = static entry => $"{Field(entry, "onset")}|{Field(entry, "duration")}",
         ["notes"] = ById,
         // The 1.6 plan's decision 16: a mark «что не так» by its kind, bar and staff.
         ["notes.scan.marks"] = static entry => $"{Field(entry, "kind")}|{Field(entry, "bar")}|{Field(entry, "staff")}",
@@ -56,7 +60,7 @@ internal static class MergeRules
     private static readonly HashSet<string> s_objects = new(StringComparer.Ordinal)
     {
         "workspace", "workspace.phrases", "workspace.marks", "workspace.bookmarks",
-        "workspace.settings", "notes.scan", "originals.marks",
+        "workspace.settings", OwnReadingPath, "notes.scan", "originals.marks",
         // Version 24 (0042): a recording's sound, each setting written only when it is not as recorded, so two devices that
         // changed different ones keep both; the same one changed differently is a conflict the copy saved last wins.
         "originals.sound",
@@ -69,7 +73,7 @@ internal static class MergeRules
     /// </summary>
     private static readonly HashSet<string> s_onProject = new(StringComparer.Ordinal)
     {
-        DraftsPath, PathPath, LabelsPath, "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks",
+        DraftsPath, PathPath, LabelsPath, OwnChordsPath, OwnKeysPath, OwnSectionsPath, "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks",
     };
 
     /// <summary>Lists whose entries are objects whose fields have rules of their own (a Notes: its name, corrections, marks; an original: its page marks, a recording's segments and sound).</summary>
@@ -98,6 +102,19 @@ internal static class MergeRules
     /// winner's spelling and put when the earlier was, never a conflict.
     /// </summary>
     internal const string LabelsPath = "workspace.labels";
+
+    /// <summary>
+    /// The musician's own reading (version 26, decision record 0046): its chords, keys and sections merged on the project
+    /// (<see cref="OwnReadingMerge.Merged"/>), one set or taken away on one side taking that side's; said differently of one
+    /// place, or laid over each other, a conflict.
+    /// </summary>
+    internal const string OwnReadingPath = "workspace.ownReading";
+
+    internal const string OwnChordsPath = OwnReadingPath + ".chords";
+
+    internal const string OwnKeysPath = OwnReadingPath + ".keys";
+
+    internal const string OwnSectionsPath = OwnReadingPath + ".sections";
 
     /// <summary>The corrections of a Notes, compared note by note: all the corrections of one note together.</summary>
     internal const string EditsPath = "notes.edits";

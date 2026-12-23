@@ -12,6 +12,7 @@ namespace MotiffLab.MusicCore.Projects;
 /// bookmarks (and a title still by their bars), the phrase boundaries set or taken away at every level, the phrase anchors
 /// (#318; one no phrase found in the new notes matches is told and attached again by the player), the resume points, the
 /// places of the path memory (version 22, decision record 0040), the labels of приёмы (version 25, decision record 0044), the
+/// musician's own chords, keys and sections (version 26, decision record 0046), the
 /// ideas kept with a note alone, and the versions compared with the notes (their anchors, the bars dismissed and their Check
 /// flags; lead, 2026-11-26: nothing stays in stale ticks), each placed by bars in the new working notes as the two are
 /// matched (<see cref="ReadingMatch"/>, the match of the corrections carried over). A place in a bar with no match is kept
@@ -139,6 +140,8 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
             PathPlaces = PathMemory.Ordered(made.PathPlaces.Select(place => place with { Span = follow.Span(place.Span, Told.None) })),
             // Version 25 (0044): the labels of приёмы by their places' bars; two of one name that land on one span are one.
             Labels = PlaceLabels.Ordered(made.Labels.Select(label => label with { Span = follow.Span(label.Span, Told.None) })),
+            // Version 26 (0046): the musician's chords, keys and sections by their places' bars.
+            OwnReading = made.OwnReading.Placed(span => follow.Span(span, Told.None), at => follow.At(at, Told.None)),
         };
         return new FollowedWork(followed, follow.Moved(Told.Bookmark), follow.Moved(Told.Phrase), follow.Moved(Told.Idea), follow.Near, [.. follow.NearBars]);
     }
@@ -147,7 +150,8 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
     private static bool Placed(Project project) =>
         !project.Phrases.IsEmpty || project.Bookmarks.Count > 0
         || project.ResumePoints.Any(static point => point.At != Tick.Zero || point.Passage is not null)
-        || project.Observations.Any(static observation => observation.Variation is null) || project.Performances.Count > 0 || project.PathPlaces.Count > 0 || project.Labels.Count > 0;
+        || project.Observations.Any(static observation => observation.Variation is null) || project.Performances.Count > 0 || project.PathPlaces.Count > 0 || project.Labels.Count > 0
+        || !project.OwnReading.IsEmpty;
 
     /// <summary>The working notes of <paramref name="project"/> as the player sees them; null when they do not open.</summary>
     private static ImportedPiece? Seen(Project project)

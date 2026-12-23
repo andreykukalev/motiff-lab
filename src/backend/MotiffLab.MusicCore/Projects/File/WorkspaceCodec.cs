@@ -9,9 +9,11 @@ using MotiffLab.MusicCore.Time;
 using static MotiffLab.MusicCore.Projects.File.AssemblyCodec;
 using static MotiffLab.MusicCore.Projects.File.DraftsCodec;
 using static MotiffLab.MusicCore.Projects.File.JsonRead;
+using static MotiffLab.MusicCore.Projects.File.LabelsCodec;
 using static MotiffLab.MusicCore.Projects.File.Legacy.EarlierFile;
 using static MotiffLab.MusicCore.Projects.File.MarksCodec;
 using static MotiffLab.MusicCore.Projects.File.MetadataCodec;
+using static MotiffLab.MusicCore.Projects.File.OwnReadingCodec;
 using static MotiffLab.MusicCore.Projects.File.PhrasesCodec;
 using static MotiffLab.MusicCore.Projects.File.ProvenanceCodec;
 using static MotiffLab.MusicCore.Projects.File.SpanCodec;
@@ -34,16 +36,13 @@ internal static class WorkspaceCodec
     internal static readonly HashSet<string> s_workspaceFields = new(StringComparer.Ordinal)
     {
         "working", "metadata", "partOf", "editsOff", "tempo", "largerNotes", "motifs", "variations", "observations", "phrases", "marks", "bookmarks",
-        "resumePoints", "assembly", "drafts", "settings", "hiddenViews", PathList, LabelsList,
+        "resumePoints", "assembly", "drafts", "settings", "hiddenViews", PathList, LabelsList, OwnReadingCodec.Field,
     };
 
     internal const string WorkspacePath = "workspace";
 
     /// <summary>The path memory's places (version 22, decision record 0040), and the list a place a later build wrote is kept in as unknown.</summary>
     internal const string PathList = "path";
-
-    /// <summary>The labels of приёмы on places (version 25, decision record 0044).</summary>
-    internal const string LabelsList = "labels";
 
     /// <summary>The fields of an idea this build reads; a file's others are kept (version 18). "anchor" is the phrase anchor of versions 18 to 24, read no more (<see cref="Legacy.PhrasesBefore25"/>).</summary>
     private static readonly HashSet<string> s_observationFields = new(StringComparer.Ordinal)
@@ -93,6 +92,7 @@ internal static class WorkspaceCodec
 
         WritePath(json, project);
         WriteLabels(json, project);
+        WriteOwnReading(json, project);
         WriteUnknownFields(json, project.UnknownFieldsAt(WorkspacePath));
         json.WriteEndObject();
     }
@@ -183,52 +183,6 @@ internal static class WorkspaceCodec
         return doors.Count > 0 && doors.Distinct().Count() == doors.Count && doors.Contains(last)
             ? new PathPlace(ReadSpan(place, "path place"), [.. doors.Order()], last, JsonRead.Time(place, "at"))
             : throw Damaged("path");
-    }
-
-    /// <summary>
-    /// "labels" (version 25, decision record 0044): each label of a приём on a place, {"onset", "duration", "name", "at"},
-    /// one entry to a place and name, by place; left out while there is none.
-    /// </summary>
-    private static void WriteLabels(Utf8JsonWriter json, Project project)
-    {
-        if (project.Labels.Count == 0)
-        {
-            return;
-        }
-
-        json.WriteStartArray(LabelsList);
-        foreach (PlaceLabel label in project.Labels)
-        {
-            json.WriteStartObject();
-            WriteSpan(json, label.Span);
-            json.WriteString("name", label.Name);
-            json.WriteString("at", label.At.ToString("O", CultureInfo.InvariantCulture));
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-    }
-
-    /// <summary>
-    /// The labels of "labels"; none when it is absent, as in every file before the labels. A span that is no span or a
-    /// blank name is damage. Two entries of one place and name (in any letter case, ё as е), as a merge of two copies can
-    /// leave, read as one (<see cref="PlaceLabels.Ordered"/>).
-    /// </summary>
-    private static Project WithLabelsIn(this Project project, JsonElement work, int version)
-    {
-        if (version < 16 || !work.TryGetProperty(LabelsList, out JsonElement list))
-        {
-            return project;
-        }
-
-        return project with
-        {
-            Labels = PlaceLabels.Ordered(Elements(list, LabelsList).Select(static label =>
-            {
-                string name = Text(Expected(label, LabelsList), "name");
-                return PlaceLabels.Clean(name) is not null ? new PlaceLabel(ReadSpan(label, "label"), name, JsonRead.Time(label, "at")) : throw Damaged(LabelsList);
-            })),
-        };
     }
 
     /// <summary>"partOf": {"original", "pages": [first, last]} or {"original", "ms": [from, to]}; left out for a piece of its own.</summary>
@@ -348,7 +302,7 @@ internal static class WorkspaceCodec
             Metadata = ReadMetadata(work),
             HiddenViews = version >= 16 && work.TryGetProperty("hiddenViews", out JsonElement hidden) ? DistinctTexts(hidden, "hiddenViews") : [],
             PathPlaces = ReadPath(work, version, unknowns),
-        }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version).WithLabelsIn(work, version);
+        }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version).WithLabelsIn(work, version).WithOwnReadingIn(work, version, unknowns);
     }
 
     private static Observation ReadObservation(JsonElement observation, int version)
