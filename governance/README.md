@@ -79,8 +79,8 @@ On GitHub (Andrei, 2026-12-23: every agent gets the same context, and he can loo
   holds another version back.
 - **The acceptance test** is in every issue: first of all the actions, each saying literally what to tap, and the
   result to see or hear after it (Andrei, 2026-12-23), in plain words and none from the code, so that a person with an
-  iPad at the instrument can do it. Piece and bar are named only where the result depends on them. Its form is the
-  project's template for these tests, the same for every milestone.
+  iPad at the instrument can do it. Piece and bar are named only where the result depends on them. The template and
+  its rules, the same for every milestone: `acceptance-tests.md`.
 
 ## Versions
 
