@@ -18,18 +18,18 @@ namespace MotiffLab.MusicCore.Projects;
 /// flags; lead, 2026-11-26: nothing stays in stale ticks), each placed by bars in the new working notes as the two are
 /// matched (<see cref="ReadingMatch"/>, the match of the corrections carried over). A place in a bar with no match is kept
 /// where the music before it went and told, never dropped: the earlier notes keep none of this work, so dropping it would
-/// lose it; only the musician's chords, keys and sections, which never overlap, can be left with no room, and that is told
-/// too (<see cref="FollowedReading"/>). What waits with its own notes (the marks, motifs, variations and ideas with a variation) is not here; a page put
+/// lose it; the musician's chords, keys and sections, which say something of the music under them, wait with the earlier
+/// notes instead, and that is told too (<see cref="FollowedReading"/>). What waits with its own notes (the marks, motifs, variations and ideas with a variation) is not here; a page put
 /// into the same notes moves that too (<see cref="Inserted"/>). Pure: the same projects give the same work.
 /// </summary>
 /// <param name="Project">The project with the work followed.</param>
 /// <param name="Bookmarks">The bookmarks whose place changed with their bars.</param>
 /// <param name="Phrases">The player's phrase boundaries of the level the score shows (<see cref="Project.Phrases"/>) whose place changed with their bars.</param>
 /// <param name="Ideas">The ideas kept with a note alone whose place changed with their bars.</param>
-/// <param name="Near">The bookmarks, phrase boundaries, ideas and the musician's chords, keys and sections in a bar with no match, kept where the music before them went.</param>
+/// <param name="Near">The bookmarks, phrase boundaries and ideas in a bar with no match, kept where the music before them went, and the musician's chords, keys and sections that began or ended in one.</param>
 /// <param name="NearBars">The bars of the new working notes those are in now, in order, each once.</param>
-/// <param name="Gone">The musician's chords, keys and sections with no room among the others of theirs there.</param>
-internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases, int Ideas, int Near, IReadOnlyList<int> NearBars, int Gone)
+/// <param name="Waits">The musician's chords, keys and sections not found there, which now wait with the notes until now.</param>
+internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases, int Ideas, int Near, IReadOnlyList<int> NearBars, int Waits)
 {
     /// <summary>
     /// What followed, in a line of the toast: «перенесено по тактам: 2 закладки, 3 границы фраз · в тактах без пары оставлено
@@ -68,9 +68,9 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
                 $"в тактах без пары оставлено рядом: {Near} ({where})"));
         }
 
-        if (Gone > 0)
+        if (Waits > 0)
         {
-            parts.Add(words.T($"no room for your chords, keys and sections: {Gone}", $"без места остались ваши аккорды, тональности и разделы: {Gone}"));
+            parts.Add(words.T($"your chords, keys and sections not found here, kept with the notes before: {Waits}", $"ваши аккорды, тональности и разделы, которых здесь не нашлось, ждут прежних нот: {Waits}"));
         }
 
         return parts.Count == 0 ? null : string.Join(" · ", parts);
@@ -92,8 +92,21 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         }
 
         var match = new ReadingMatch(before, after);
-        Tick last = after.Meter.BarAt(new Tick(Math.Max(0, after.End.Value - 1))).Span.End;
-        FollowedReading Reading(OwnReading own) => FollowedReading.Of(own, match.Music, match.Place, at => match.Place(at, end: false), last);
+        // What waited is looked for from its own notes, read only when something of them waits.
+        var matches = new Dictionary<string, ReadingMatch?>(StringComparer.Ordinal) { [was.NotesId] = match };
+        ReadingMatch? From(string notes)
+        {
+            if (!matches.TryGetValue(notes, out ReadingMatch? from))
+            {
+                from = was.Sources.Notes.Any(each => each.Id == notes) && Seen(was.ViewOf(notes, followWork: false)) is { } earlier ? new ReadingMatch(earlier, after) : null;
+                matches.Add(notes, from);
+            }
+
+            return from;
+        }
+
+        Tick last = before.Meter.BarAt(new Tick(Math.Max(0, before.End.Value - 1))).Span.End;
+        FollowedReading Reading(OwnReading own) => FollowedReading.Of(own, was.NotesId, made.NotesId, last, (notes, span) => From(notes)?.Music(span));
         return Followed(made, new Following((at, end) => match.Place(at, end), span => match.Place(span), Reading, before.Meter, after.Meter, null));
     }
 
@@ -123,7 +136,7 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         Tick Moved(Tick tick, bool end) => (end ? tick > at : tick >= at) ? new Tick(tick.Value + length) : tick;
         // A span that starts at the place moves on whole, its end too, even when it is empty.
         TickSpan Span(TickSpan span) => span.Onset >= at ? new TickSpan(Moved(span.Onset, false), span.Duration) : TickSpan.FromBounds(span.Onset, Moved(span.End, true));
-        FollowedReading Reading(OwnReading own) => FollowedReading.Of(own, span => Span(span), span => (Span(span), true), tick => (Moved(tick, false), true));
+        FollowedReading Reading(OwnReading own) => new(FollowedReading.Inserted(own, project.NotesId, Span), [], 0);
         // A note not among the notes read (one the player added) keeps its id, as its correction does.
         var follow = new Following((tick, end) => (Moved(tick, end), true), span => (Span(span), true), Reading, was, meter, id => ids.TryGetValue(id, out string? to) ? to : id);
         FollowedWork followed = Followed(project, follow);
@@ -154,7 +167,7 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
             // Version 26 (0046): the musician's chords, keys and sections by their places' bars.
             OwnReading = follow.Reading(made.OwnReading),
         };
-        return new FollowedWork(followed, follow.Moved(Told.Bookmark), follow.Moved(Told.Phrase), follow.Moved(Told.Idea), follow.Near, [.. follow.NearBars], follow.Gone);
+        return new FollowedWork(followed, follow.Moved(Told.Bookmark), follow.Moved(Told.Phrase), follow.Moved(Told.Idea), follow.Near, [.. follow.NearBars], follow.Waits);
     }
 
     /// <summary>Whether the project keeps work in its working notes' ticks or bars that would follow them.</summary>
@@ -207,8 +220,8 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
 
         public SortedSet<int> NearBars { get; } = [];
 
-        /// <summary>The musician's chords, keys and sections with no room among the others of theirs (<see cref="FollowedReading.Gone"/>).</summary>
-        public int Gone { get; private set; }
+        /// <summary>The musician's chords, keys and sections not found (<see cref="FollowedReading.Waits"/>).</summary>
+        public int Waits { get; private set; }
 
         /// <summary>Whether a note named by the work is not there the same, so the work cannot follow it.</summary>
         public bool Lost { get; private set; }
@@ -255,11 +268,11 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
             return phrases.Placed(tick => ends.TryGetValue(tick, out Tick placed) ? placed : At(tick, Told.None));
         }
 
-        /// <summary>The musician's own reading at its places, those in a bar with no match told as near and those with no room as gone.</summary>
+        /// <summary>The musician's own reading at its places, those that begin or end in a bar with no match told as near and those not found as waiting.</summary>
         public OwnReading Reading(OwnReading own)
         {
             FollowedReading followed = reading(own);
-            Gone = followed.Gone;
+            Waits = followed.Waits;
             foreach (Tick at in followed.Near)
             {
                 Near++;

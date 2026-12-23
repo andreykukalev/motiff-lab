@@ -24,8 +24,22 @@ internal static class OwnReadingMerge
         return OwnReading.Of(
             Places(mine.Chords, theirs.Chords, was.Chords, static (one, other) => one.Says(other), MergeRules.OwnChordsPath, conflicts),
             Entities(mine.Keys, theirs.Keys, was.Keys, static key => Id(key.From), static (one, other) => one == other, MergeRules.OwnKeysPath, conflicts),
-            Places(mine.Sections, theirs.Sections, was.Sections, static (one, other) => one == other, MergeRules.OwnSectionsPath, conflicts));
+            Places(mine.Sections, theirs.Sections, was.Sections, static (one, other) => one == other, MergeRules.OwnSectionsPath, conflicts)) with
+        {
+            // What waits with other Notes is as it was set there, so it only comes or goes.
+            Waiting = ThreeWay.Merged(ByItself(mine), ByItself(theirs), ByItself(was), static (one, _, _) => one),
+        };
     }
+
+    /// <summary>
+    /// <paramref name="copy"/> with the musician's own reading placed in the winner's working notes when its own are others: it
+    /// is found there by its bars or waits (<see cref="FollowedWork"/>), and never lies over music it was not said of.
+    /// </summary>
+    public static Project OnNotesOf(Project winner, Project copy) =>
+        copy.NotesId == winner.NotesId || copy.OwnReading.IsEmpty ? copy
+            : copy with { OwnReading = FollowedWork.Of(copy, winner with { OwnReading = copy.OwnReading })?.Project.OwnReading ?? copy.OwnReading };
+
+    private static Dictionary<IOwnWord, IOwnWord> ByItself(OwnReading own) => own.Waiting.Distinct().ToDictionary(static each => each);
 
     /// <summary>The places merged by their spans, but those of the other copy that would lie over one of mine.</summary>
     private static List<T> Places<T>(IReadOnlyList<T> mine, IReadOnlyList<T> theirs, IReadOnlyList<T> was, Func<T, T, bool> same, string path, List<MergeConflict> conflicts)

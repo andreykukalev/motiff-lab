@@ -114,6 +114,30 @@ public class OwnReadingMergeTests
     }
 
     [Fact]
+    public void What_another_device_set_on_the_notes_until_now_is_found_in_the_new_working_notes_or_waits()
+    {
+        const int bar = 4 * 480;
+        Project @base = FollowedWorkTests.Piece("C4 E4 G4 C5 | D4 F4 A4 D5 | B4 A4 G4 F4", "G4 G4 G4 G4 | C4 E4 G4 C5 | D4 F4 A4 D5") with
+        {
+            OwnReading = OwnReading.None.WithChord(Chord(bar, 2 * bar, 'D')).WithChord(Chord(2 * bar, 3 * bar, 'G')),
+        };
+        Project here = @base.MakeWorking("n_2", out _);
+        Project there = Read(static own => own.WithChord(Chord(0, bar, 'C')).WithSection(Section(2 * bar, 3 * bar, "Coda")), @base);
+
+        SyncResolution resolved = Resolve(here, there, @base);
+
+        Assert.True(resolved.Merged);
+        OwnReading own = resolved.Kept.OwnReading;
+        Assert.Equal([Span(bar, 2 * bar), Span(2 * bar, 3 * bar)], own.Chords.Select(static chord => chord.Span));
+        Assert.Equal(["C", "D"], own.Chords.Select(static chord => chord.Symbol));
+        Assert.Equal(["G", "Coda"], own.Waiting.Select(static word => (word as OwnChord)?.Symbol ?? (word as OwnSection)?.Name));
+        Assert.Equal(there.OwnReading, resolved.Kept.MakeWorking("n_1", out _).OwnReading);
+        // One gone from what waits on one device is gone on both.
+        Project taken = here with { OwnReading = here.OwnReading with { Waiting = [] } };
+        Assert.Empty(Resolve(taken, Read(static each => each.WithoutKey(null), here), here).Kept.OwnReading.Waiting);
+    }
+
+    [Fact]
     public void The_reading_is_the_players_field_merged_on_the_project_and_compared_between_copies_of_one_piece()
     {
         Assert.Equal(FieldClass.Player, MergeRules.Class(MergeRules.OwnReadingPath));

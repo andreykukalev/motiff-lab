@@ -13,21 +13,33 @@ internal sealed record OwnChord(TickSpan Span, SpelledName Root, ChordQuality Qu
     /// <summary>The symbol with the root as the musician wrote it, whatever the key: "E", "B♭m".</summary>
     public string Symbol => $"{Root.Letter}{ChordReference.Suffix(Chord.Type)}";
 
-    public OwnChord On(TickSpan span) => this with { Span = span };
+    public OwnHome? Home { get; init; }
+
+    public OwnChord On(TickSpan span) => From(null, span);
+
+    public OwnChord From(OwnHome? home, TickSpan span) => this with { Span = span, Home = home };
 
     /// <summary>Whether the two say the same chord, whenever each was set.</summary>
     public bool Says(OwnChord other) => (Root, Quality) == (other.Root, other.Quality);
 }
 
 /// <summary>The key the musician says the piece is in from <paramref name="From"/> on, until the next key they named.</summary>
-internal sealed record OwnKey(Tick From, MusicalKey Key);
+internal sealed record OwnKey(Tick From, MusicalKey Key) : IOwnWord
+{
+    /// <summary>Where it was set and held.</summary>
+    public OwnHome? Home { get; init; }
+}
 
 /// <summary>A section of the form as the musician marked it, with the name they gave, if any; two may bear one name.</summary>
 internal sealed record OwnSection(TickSpan Span, string? Name) : IOwnPlace<OwnSection>
 {
     public string? Name { get; } = PieceMetadata.Clean(Name);
 
+    public OwnHome? Home { get; init; }
+
     public OwnSection On(TickSpan span) => new(span, Name);
+
+    public OwnSection From(OwnHome? home, TickSpan span) => new(span, Name) { Home = home };
 }
 
 /// <summary>
@@ -56,7 +68,14 @@ internal sealed record OwnReading
 
     public IReadOnlyList<OwnSection> Sections { get; private init; }
 
-    public bool IsEmpty => Chords.Count == 0 && Keys.Count == 0 && Sections.Count == 0;
+    /// <summary>
+    /// The chords, keys and sections (<see cref="OwnChord"/>, <see cref="OwnKey"/>, <see cref="OwnSection"/>) set on bars of
+    /// other Notes that the working ones have not, each where it was set: kept, and read by nothing, until Notes with those
+    /// bars work again (<see cref="FollowedReading"/>).
+    /// </summary>
+    public IReadOnlyList<IOwnWord> Waiting { get; init; } = [];
+
+    public bool IsEmpty => Chords.Count == 0 && Keys.Count == 0 && Sections.Count == 0 && Waiting.Count == 0;
 
     /// <summary>The reading from what a file, another copy or other notes hold, in any order; places that overlap are parted (<see cref="OwnPlaces.InOrder"/>), of two keys at one tick the last stays.</summary>
     public static OwnReading Of(IEnumerable<OwnChord> chords, IEnumerable<OwnKey> keys, IEnumerable<OwnSection> sections) => new(
@@ -73,11 +92,27 @@ internal sealed record OwnReading
     /// <summary><paramref name="key"/> named from its tick on, in the place of one named at the same tick.</summary>
     public OwnReading WithKey(OwnKey key) => this with { Keys = [.. Keys.Where(each => each.From != key.From).Append(key).OrderBy(static each => each.From)] };
 
-    /// <summary>One key for the whole piece, in the place of every key named before.</summary>
-    public OwnReading InKey(MusicalKey key) => this with { Keys = [new OwnKey(Tick.Zero, key)] };
+    /// <summary>One key for the whole piece, in the place of every key named before, one that waits too.</summary>
+    public OwnReading InKey(MusicalKey key) => WithoutKey(null) with { Keys = [new OwnKey(Tick.Zero, key)] };
 
     /// <summary>No key named at <paramref name="from"/>; none at all when it is null.</summary>
-    public OwnReading WithoutKey(Tick? from) => this with { Keys = from is { } tick ? [.. Keys.Where(key => key.From != tick)] : [] };
+    public OwnReading WithoutKey(Tick? from) => from is { } tick
+        ? this with { Keys = [.. Keys.Where(key => key.From != tick)] }
+        : this with { Keys = [], Waiting = [.. Waiting.Where(static word => word is not OwnKey)] };
+
+    /// <summary>The reading once the Notes <paramref name="id"/> are deleted: what waits with them goes with them, what of theirs is found stays where it lies.</summary>
+    public OwnReading WithoutNotes(string id)
+    {
+        T Settled<T>(T word, Func<T, T> here)
+            where T : IOwnWord => word.Home?.Notes == id ? here(word) : word;
+        return this with
+        {
+            Chords = [.. Chords.Select(chord => Settled(chord, static each => each.On(each.Span)))],
+            Keys = [.. Keys.Select(key => Settled(key, static each => each with { Home = null }))],
+            Sections = [.. Sections.Select(section => Settled(section, static each => each.On(each.Span)))],
+            Waiting = [.. Waiting.Where(word => word.Home!.Notes != id)],
+        };
+    }
 
     /// <summary><paramref name="section"/> marked on its place; an older one there gives way.</summary>
     public OwnReading WithSection(OwnSection section) => this with { Sections = OwnPlaces.With(Sections, section) };
@@ -86,7 +121,7 @@ internal sealed record OwnReading
     public OwnReading WithoutSection(OwnSection section) => this with { Sections = [.. Sections.Where(each => each != section)] };
 
     public bool Equals(OwnReading? other) =>
-        other is not null && Chords.SequenceEqual(other.Chords) && Keys.SequenceEqual(other.Keys) && Sections.SequenceEqual(other.Sections);
+        other is not null && Chords.SequenceEqual(other.Chords) && Keys.SequenceEqual(other.Keys) && Sections.SequenceEqual(other.Sections) && Waiting.SequenceEqual(other.Waiting);
 
-    public override int GetHashCode() => HashCode.Combine(Chords.Count, Keys.Count, Sections.Count);
+    public override int GetHashCode() => HashCode.Combine(Chords.Count, Keys.Count, Sections.Count, Waiting.Count);
 }

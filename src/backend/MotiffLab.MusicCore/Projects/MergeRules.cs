@@ -50,10 +50,10 @@ internal static class MergeRules
         ["originals.segments"] = ById,
     };
 
-    /// <summary>The lists merged value by value: the boundaries of the musician's phrases and of their parts (version 25, 0043), the views hidden.</summary>
+    /// <summary>The lists merged value by value: the boundaries of the musician's phrases and of their parts (version 25, 0043), the views hidden, what of the musician's reading waits with other Notes (version 26, 0046).</summary>
     private static readonly HashSet<string> s_sets = new(StringComparer.Ordinal)
     {
-        "workspace.phrases.ends", "workspace.phrases.cuts", "workspace.hiddenViews",
+        "workspace.phrases.ends", "workspace.phrases.cuts", "workspace.hiddenViews", OwnWaitingPath,
     };
 
     /// <summary>The objects merged field by field; a field of one merges as a whole value unless a rule above names it.</summary>
@@ -73,7 +73,7 @@ internal static class MergeRules
     /// </summary>
     private static readonly HashSet<string> s_onProject = new(StringComparer.Ordinal)
     {
-        DraftsPath, PathPath, LabelsPath, OwnChordsPath, OwnKeysPath, OwnSectionsPath, "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks",
+        DraftsPath, PathPath, LabelsPath, OwnChordsPath, OwnKeysPath, OwnSectionsPath, OwnWaitingPath, "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks",
     };
 
     /// <summary>Lists whose entries are objects whose fields have rules of their own (a Notes: its name, corrections, marks; an original: its page marks, a recording's segments and sound).</summary>
@@ -115,6 +115,8 @@ internal static class MergeRules
     internal const string OwnKeysPath = OwnReadingPath + ".keys";
 
     internal const string OwnSectionsPath = OwnReadingPath + ".sections";
+
+    internal const string OwnWaitingPath = OwnReadingPath + ".waiting";
 
     /// <summary>The corrections of a Notes, compared note by note: all the corrections of one note together.</summary>
     internal const string EditsPath = "notes.edits";

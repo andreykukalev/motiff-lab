@@ -54,6 +54,8 @@ internal static class ProjectMerge
     {
         ArgumentNullException.ThrowIfNull(winner);
         ArgumentNullException.ThrowIfNull(loser);
+        loser = OwnReadingMerge.OnNotesOf(winner, loser);
+        @base = @base is null ? null : OwnReadingMerge.OnNotesOf(winner, @base);
         MergedProject sources = SourcesMerge.Merged(winner, loser, @base);
         List<MergeConflict> conflicts = [.. sources.Conflicts];
         Project withMarks = WithScanMarks(sources.Project, loser, @base, conflicts);

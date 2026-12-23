@@ -14,7 +14,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// <summary>
 /// The musician's own reading in the project file (version 26, decision record 0046): "ownReading" of the workspace as it
 /// is written and read back, left out while the musician has set nothing so every earlier file stays as it was, what a
-/// later build wrote in it kept, what makes the file damaged, and the reading following the music into other working notes.
+/// later build wrote in it kept, and what makes the file damaged.
 /// </summary>
 public class OwnReadingFormatTests
 {
@@ -117,6 +117,9 @@ public class OwnReadingFormatTests
     [InlineData("""{"sections":[{"onset":-1,"duration":960}]}""")]
     [InlineData("""{"sections":[{"onset":0,"duration":960,"name":"  "}]}""")]
     [InlineData("""{"sections":[{"onset":0,"duration":960,"name":7}]}""")]
+    [InlineData("""{"waiting":[{"section":{"onset":0,"duration":960}}]}""")]
+    [InlineData("""{"waiting":[{"home":{"notes":"n_2","onset":0,"duration":960}}]}""")]
+    [InlineData("""{"sections":[{"onset":0,"duration":960,"home":{"notes":"n_2","onset":0,"duration":0}}]}""")]
     public void A_reading_that_is_none_is_damage(string own)
     {
         Assert.Throws<ProjectFileException>(() => ProjectFile.Read(With(own)));
@@ -131,142 +134,27 @@ public class OwnReadingFormatTests
     }
 
     [Fact]
-    public void The_reading_moves_with_its_bars_into_other_notes_and_back()
+    public void What_waits_with_other_notes_is_written_with_them_and_kept_apart_from_what_is_read()
     {
-        Project project = FollowedWorkTests.Piece("E4 F4 G4 A4 | B4 C5 D5 E5", "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5") with
-        {
-            OwnReading = OwnReading.Of(
-                [Chord(Bar, 2 * Bar, 'E')],
-                [new OwnKey(Tick.Zero, new MusicalKey(0, KeyMode.Minor)), new OwnKey(new Tick(Bar), new MusicalKey(0, KeyMode.Major))],
-                [Section(480, 2 * Bar, "Тема")]),
-        };
+        IOwnWord[] waiting =
+        [
+            Chord(0, 1920, 'E') with { Home = new("n_2", Span(0, 1920)) },
+            new OwnKey(new Tick(1920), new MusicalKey(-1, KeyMode.Major)) { Home = new("n_2", Span(1920, 3840)) },
+            Section(0, 1920, "Тема") with { Home = new("n_3", Span(0, 1920)) },
+        ];
+        Project kept = Worked() with { OwnReading = s_own.WithSection(Section(8640, 9600) with { Home = new("n_2", Span(0, 1440)) }) with { Waiting = waiting } };
 
-        Project swapped = project.MakeWorking("n_2", out _);
+        byte[] written = ProjectFile.Write(kept);
 
-        // The key of the whole piece stays the whole piece's.
+        Assert.Equal(kept.OwnReading, ProjectFile.Read(written).OwnReading);
+        Assert.Equal(written, ProjectFile.Write(ProjectFile.Read(written)));
         Assert.Equal(
-            OwnReading.Of(
-                [Chord(2 * Bar, 3 * Bar, 'E')],
-                [new OwnKey(Tick.Zero, new MusicalKey(0, KeyMode.Minor)), new OwnKey(new Tick(2 * Bar), new MusicalKey(0, KeyMode.Major))],
-                [Section(Bar + 480, 3 * Bar, "Тема")]),
-            swapped.OwnReading);
-        Assert.Equal(project.OwnReading, swapped.MakeWorking("n_1", out _).OwnReading);
-    }
-
-    [Fact]
-    public void A_place_whose_bar_the_new_notes_have_not_never_takes_the_room_of_one_whose_bar_they_have()
-    {
-        // Bars 2 and 3 are not in the other notes; what is on bar 2 comes to lie on the music of bar 4, which has its own.
-        Project project = FollowedWorkTests.Piece("C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | G4 G4 A4 A4", "C4 C4 C4 C4 | G4 G4 A4 A4") with
-        {
-            OwnReading = OwnReading.Of(
-                [Chord(Bar, 2 * Bar, 'D'), Chord(3 * Bar, 4 * Bar, 'F')],
-                [new OwnKey(new Tick(Bar), new MusicalKey(0, KeyMode.Minor)), new OwnKey(new Tick(3 * Bar), new MusicalKey(-1, KeyMode.Major))],
-                [Section(Bar, 2 * Bar, "Two"), Section(3 * Bar, 4 * Bar, "Four")]),
-        };
-
-        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
-
-        Assert.Equal(
-            OwnReading.Of([Chord(Bar, 2 * Bar, 'F')], [new OwnKey(new Tick(Bar), new MusicalKey(-1, KeyMode.Major))], [Section(Bar, 2 * Bar, "Four")]),
-            swapped.OwnReading);
-        Assert.Equal((0, 3), (followed!.Near, followed.Gone));
-        Assert.Equal("no room for your chords, keys and sections: 3", followed.Text(Words.English));
-        Assert.Equal("без места остались ваши аккорды, тональности и разделы: 3", followed.Text(Words.Russian));
-    }
-
-    [Fact]
-    public void A_place_whose_bar_the_new_notes_have_not_keeps_the_room_left_by_the_music_before_it_and_is_told()
-    {
-        Project project = FollowedWorkTests.Piece("C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | G4 G4 A4 A4", "C4 C4 C4 C4 | G4 G4 A4 A4") with
-        {
-            OwnReading = OwnReading.Of([Chord(Bar, 2 * Bar, 'D'), Chord(3 * Bar, (3 * Bar) + 960, 'F')], [new OwnKey(new Tick(Bar), new MusicalKey(0, KeyMode.Minor))], []),
-        };
-
-        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
-
-        Assert.Equal(
-            OwnReading.Of([Chord(Bar, Bar + 960, 'F'), Chord(Bar + 960, 2 * Bar, 'D')], [new OwnKey(new Tick(Bar), new MusicalKey(0, KeyMode.Minor))], []),
-            swapped.OwnReading);
-        Assert.Equal((2, 0), (followed!.Near, followed.Gone));
-        Assert.Equal([2], followed.NearBars);
-        Assert.Equal("в тактах без пары оставлено рядом: 2 (такт 2)", followed.Text(Words.Russian));
-    }
-
-    [Fact]
-    public void A_place_of_several_bars_lies_over_those_of_them_the_new_notes_have()
-    {
-        // Of A's bars 2 to 4 none is there, of B's bars 5 and 6 the first: that bar is B's, and nothing lies past it.
-        Project project = FollowedWorkTests.Piece("C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | F4 E4 D4 B3 | G4 G4 A4 A4 | E5 D5 C5 B4", "C4 C4 C4 C4 | G4 G4 A4 A4") with
-        {
-            OwnReading = OwnReading.Of(
-                [Chord(Bar, 4 * Bar, 'D'), Chord(4 * Bar, 6 * Bar, 'F')], [], [Section(Bar, 4 * Bar, "A"), Section(4 * Bar, 6 * Bar, "B")]),
-        };
-
-        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
-
-        Assert.Equal(OwnReading.Of([Chord(Bar, 2 * Bar, 'F')], [], [Section(Bar, 2 * Bar, "B")]), swapped.OwnReading);
-        Assert.Equal((2, 2), (followed!.Near, followed.Gone));
-
-        // The last bar of each half is not there: the halves meet where their music does, and neither runs past the end.
-        project = FollowedWorkTests.Piece(
-            "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | F4 E4 D4 B3 | G4 G4 A4 A4 | E5 D5 C5 B4 | A3 B3 C4 D4 | F5 F5 E5 E5",
-            "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | G4 G4 A4 A4 | E5 D5 C5 B4 | A3 B3 C4 D4") with
-        {
-            OwnReading = OwnReading.Of([], [], [Section(0, 4 * Bar, "A"), Section(4 * Bar, 8 * Bar, "B")]),
-        };
-
-        swapped = project.MakeWorking("n_2", out followed);
-
-        Assert.Equal([Section(0, 3 * Bar, "A"), Section(3 * Bar, 6 * Bar, "B")], swapped.OwnReading.Sections);
-        Assert.Equal((2, 0), (followed!.Near, followed.Gone));
-    }
-
-    [Fact]
-    public void A_key_whose_first_bar_the_new_notes_have_not_holds_from_the_next_of_its_bars_they_have()
-    {
-        var minor = new OwnKey(Tick.Zero, new MusicalKey(0, KeyMode.Minor));
-        var major = new MusicalKey(0, KeyMode.Major);
-        Project project = FollowedWorkTests.Piece("C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | G4 G4 A4 A4", "B4 C5 D5 E5 | G4 G4 A4 A4") with
-        {
-            OwnReading = OwnReading.Of([], [minor, new OwnKey(new Tick(Bar), major)], []),
-        };
-
-        // Bar 1 went with the minor key, so the piece starts in the other.
-        Assert.Equal([new OwnKey(Tick.Zero, major)], project.MakeWorking("n_2", out FollowedWork? followed).OwnReading.Keys);
-        Assert.Equal((1, 1), (followed!.Near, followed.Gone));
-    }
-
-    [Fact]
-    public void What_is_set_on_an_ending_the_new_notes_have_not_waits_past_their_end_and_comes_back()
-    {
-        Project project = FollowedWorkTests.Piece(
-            "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | F4 E4 D4 B3 | G4 G4 A4 A4 | E5 D5 C5 B4", "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5") with
-        {
-            OwnReading = OwnReading.Of(
-                [Chord(4 * Bar, 5 * Bar, 'D')], [new OwnKey(new Tick(3 * Bar), new MusicalKey(0, KeyMode.Minor))], [Section(3 * Bar, 6 * Bar, "Coda")]),
-        };
-
-        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
-
-        Assert.Equal((3, 0), (followed!.Near, followed.Gone));
-        Assert.All(swapped.OwnReading.Sections, static section => Assert.True(section.Span.Onset.Value >= 3 * Bar));
-        Assert.Equal(project.OwnReading, swapped.MakeWorking("n_1", out _).OwnReading);
-    }
-
-    [Fact]
-    public void The_whole_pieces_key_stays_at_its_start_unless_the_music_of_another_key_now_starts_it()
-    {
-        var minor = new MusicalKey(0, KeyMode.Minor);
-        var major = new MusicalKey(0, KeyMode.Major);
-        Project project = FollowedWorkTests.Piece("C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5", "E4 F4 G4 A4 | B4 C5 D5 E5") with
-        {
-            OwnReading = OwnReading.Of([], [new OwnKey(Tick.Zero, minor), new OwnKey(new Tick(Bar), major)], []),
-        };
-
-        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
-
-        Assert.Equal([new OwnKey(Tick.Zero, major)], swapped.OwnReading.Keys);
-        Assert.Equal((0, 1), (followed!.Near, followed.Gone));
+            """[{"chord":{"onset":0,"duration":1920,"step":2,"alter":0,"quality":"Major","at":"2026-12-23T09:00:00.0000000+00:00","home":{"notes":"n_2","onset":0,"duration":1920}}},{"key":{"from":1920,"fifths":-1,"mode":"Major","home":{"notes":"n_2","onset":1920,"duration":1920}}},{"section":{"onset":0,"duration":1920,"name":"Тема","home":{"notes":"n_3","onset":0,"duration":1920}}}]""",
+            Node(written)["workspace"]!["ownReading"]!["waiting"]!.ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        // One of a kind a later build added is kept whole.
+        const string later = """{"waiting":[{"key":{"from":0,"fifths":0,"mode":"Dorian","home":{"notes":"n_2","onset":0,"duration":960}}}]}""";
+        Project read = ProjectFile.Read(With(later));
+        Assert.Empty(read.OwnReading.Waiting);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(later), Node(ProjectFile.Write(read))["workspace"]!["ownReading"]));
     }
 }

@@ -24,7 +24,10 @@ internal sealed class ReadingMatch
         ArgumentNullException.ThrowIfNull(after);
         _before = before;
         _after = after;
-        _onsets = PerformanceAlignment.AlignOnsets(before.Notes, after.Notes);
+        // The one with fewer notes is laid in the other as early as it fits, so a few bars are found together, not note by note further on.
+        _onsets = before.Notes.Count <= after.Notes.Count
+            ? PerformanceAlignment.AlignOnsets(before.Notes, after.Notes)
+            : [.. PerformanceAlignment.AlignOnsets(after.Notes, before.Notes).Select(static pair => (pair.To, pair.From))];
     }
 
     /// <summary>How far an onset of the earlier reading lies in the later: as far as the onsets matched at or before it, else the first matched.</summary>
@@ -39,12 +42,15 @@ internal sealed class ReadingMatch
         return at is { } matched ? matched.To - matched.From : 0;
     }
 
-    /// <summary>The bar of the later reading an earlier bar's music starts in, when it starts a bar there; else null.</summary>
+    /// <summary>
+    /// The bar of the later reading an earlier bar's music went to, moved as far as most of its onsets matched (the first of
+    /// as many), when it starts a bar there; else null.
+    /// </summary>
     public Bar? Moved(Bar earlier)
     {
-        (long From, long To)[] first = [.. _onsets.Where(pair => earlier.Span.Contains(new Tick(pair.From))).Take(1)];
         long start = earlier.Span.Onset.Value;
-        long at = Math.Max(0, start + (first.Length == 1 ? first[0].To - first[0].From : Shift(start)));
+        long at = Math.Max(0, start + (_onsets.Where(pair => earlier.Span.Contains(new Tick(pair.From))).GroupBy(static pair => pair.To - pair.From)
+            .MaxBy(static same => same.Count())?.Key ?? Shift(start)));
         Bar later = _after.Meter.BarAt(new Tick(at));
         return later.Span.Onset.Value == at ? later : null;
     }
@@ -78,13 +84,14 @@ internal sealed class ReadingMatch
     }
 
     /// <summary>
-    /// Where the music of a span of the earlier reading lies in the later: from the first of its bars with a match to the
-    /// last (<see cref="MatchedBars"/>), so a bar the later reading has not takes nothing there; null when it has none of them.
+    /// Where the music of a span of the earlier reading lies in the later: from the first of its bars that is there to the
+    /// last, so a bar the later reading has not takes nothing there; null when it has none of them. A bar is there when its
+    /// match (<see cref="MatchedBars"/>) is the same music (<see cref="SameMusic"/>), not only a bar that stands in its place.
     /// </summary>
-    public TickSpan? Music(TickSpan span)
+    public HeardPlace? Music(TickSpan span)
     {
         _bars ??= MatchedBars();
-        Bar[] bars = [.. _bars.Keys.Order().Select(_before.Meter.GetBar).Where(bar => bar.Span.Overlaps(span))];
+        Bar[] bars = [.. _bars.Keys.Order().Select(_before.Meter.GetBar).Where(bar => bar.Span.Overlaps(span) && SameMusic(bar, _bars[bar.Number]))];
         if (bars.Length == 0)
         {
             return null;
@@ -92,19 +99,35 @@ internal sealed class ReadingMatch
 
         Tick onset = Place(bars[0].Span.Onset > span.Onset ? bars[0].Span.Onset : span.Onset, end: false).At;
         Tick end = Place(bars[^1].Span.End < span.End ? bars[^1].Span.End : span.End, end: true).At;
-        return end > onset ? TickSpan.FromBounds(onset, end) : null;
+        return end > onset ? new HeardPlace(TickSpan.FromBounds(onset, end), bars[0].Span.Onset <= span.Onset, bars[^1].Span.End >= span.End) : null;
     }
 
     /// <summary>
+    /// Whether two matched bars hold the same music: at least half the onsets of the one with fewer are the other's too, as in
+    /// a bar read badly, or one of them is silent.
+    /// </summary>
+    private bool SameMusic(Bar earlier, Bar later)
+    {
+        Dictionary<long, int[]> before = Onsets(_before, earlier), after = Onsets(_after, later);
+        int same = _onsets.Count(pair => before.TryGetValue(pair.From, out int[]? from) && after.TryGetValue(pair.To, out int[]? to)
+            && PerformanceAlignment.Similarity(from, to) >= PerformanceAlignment.AnchorSimilarity);
+        return 2 * same >= Math.Min(before.Count, after.Count);
+    }
+
+    /// <summary>The pitches that start together in a bar, by their tick.</summary>
+    private static Dictionary<long, int[]> Onsets(ImportedPiece reading, Bar bar) => reading.Notes.Where(note => bar.Span.Contains(note.Span.Onset))
+        .GroupBy(static note => note.Span.Onset.Value).ToDictionary(static group => group.Key, static group => group.Select(static note => note.Pitch.MidiNumber).Distinct().ToArray());
+
+    /// <summary>
     /// The earlier reading's bars with a match, by number, each with the bar of the later reading its music moved to
-    /// (<see cref="Moved"/>) before the later reading's end. A bar none of whose onsets matched (no notes, or none the
-    /// alignment paired) moves as the music before it, and only to a bar no bar with matched onsets of its own moved to,
-    /// before those of the bars after it: so the bars of a page the later reading has not are without a match rather than on
-    /// the music after them or past it.
+    /// (<see cref="Moved"/>) before the later reading's end, of several moved to one the bar with the most onsets matched. A
+    /// bar none of whose onsets matched (no notes, or none the alignment paired) moves as the music before it, and only to a
+    /// bar no bar with matched onsets of its own moved to, before those of the bars after it: so the bars of a page the later
+    /// reading has not are without a match rather than on the music after them or past it.
     /// </summary>
     private Dictionary<int, Bar> MatchedBars()
     {
-        List<(int Number, Bar Later, bool Own)> moved = [];
+        List<(int Number, Bar Later, int Own)> moved = [];
         for (int number = _before.Meter.FirstBarNumber; ; number++)
         {
             Bar earlier = _before.Meter.GetBar(number);
@@ -115,11 +138,12 @@ internal sealed class ReadingMatch
 
             if (Moved(earlier) is { } later && later.Span.Onset < _after.End)
             {
-                moved.Add((number, later, _onsets.Any(pair => earlier.Span.Contains(new Tick(pair.From)))));
+                moved.Add((number, later, _onsets.Count(pair => earlier.Span.Contains(new Tick(pair.From)) && later.Span.Contains(new Tick(pair.To)))));
             }
         }
 
-        (int Number, Bar Later, bool Own)[] owned = [.. moved.Where(static bar => bar.Own)];
-        return moved.Where(bar => bar.Own || owned.All(own => own.Number < bar.Number ? own.Later.Number < bar.Later.Number : own.Later.Number > bar.Later.Number)).ToDictionary(static bar => bar.Number, static bar => bar.Later);
+        // A few onsets of another bar paired with the same one (a note they share) do not make it theirs.
+        (int Number, Bar Later, int Own)[] owned = [.. moved.Where(static bar => bar.Own > 0).GroupBy(static bar => bar.Later.Number).Select(static same => same.MaxBy(static bar => bar.Own))];
+        return moved.Where(bar => bar.Own > 0 ? owned.Contains(bar) : owned.All(own => own.Number < bar.Number ? own.Later.Number < bar.Later.Number : own.Later.Number > bar.Later.Number)).ToDictionary(static bar => bar.Number, static bar => bar.Later);
     }
 }
