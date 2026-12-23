@@ -129,7 +129,7 @@ final class AssistantObservationTests: AssistantTestCase {
         try FileManager.default.createDirectory(at: fixture.folder, withIntermediateDirectories: true)
         try damaged.write(to: file)
         await cards.write("Бас стоит на ля.", on: offer.id)
-        XCTAssertEqual(cards.problems[offer.id], "polkaLibrary.observations.notSaved")
+        XCTAssertEqual(cards.problems[offer.id], .notWritten)
         XCTAssertEqual(now(offer.id, fixture), AssistantObservationOffer(id: offer.id, text: "Бас стоит на ля."))
         XCTAssertEqual(try Data(contentsOf: file), damaged)
         XCTAssertEqual(cards.busy, [])
@@ -144,7 +144,7 @@ final class AssistantObservationTests: AssistantTestCase {
         guard case .written(let id)? = now(offer.id, fixture)?.state else { return XCTFail("not written") }
         _ = await fixture.observations.edit(id, "Бас стоит, а мелодия нет.")
         await cards.takeBack(offer.id)
-        XCTAssertEqual(cards.problems[offer.id], "polkaPiece.assistant.remember.changed")
+        XCTAssertEqual(cards.problems[offer.id], .changedSince)
         XCTAssertEqual(now(offer.id, fixture)?.state, .written(id: id))
         let there = await written(fixture)
         XCTAssertEqual(there, ["Бас стоит, а мелодия нет."])

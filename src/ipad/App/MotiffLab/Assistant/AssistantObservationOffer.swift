@@ -19,7 +19,7 @@ struct AssistantObservationOffer: Codable, Equatable, Sendable, Identifiable {
     /// What the question's tool calls put on a card, each text once.
     static func offers(in chat: AssistantChat) -> [AssistantObservationOffer] {
         var texts: [String] = []
-        for result in chat.resultsInQuestion where result.name == "observation.offer" {
+        for result in chat.resultsInQuestion where result.content["kind"]?.string == "offer" {
             guard let text = result.content["action"]?["text"]?.string, !texts.contains(text) else { continue }
             texts.append(text)
         }

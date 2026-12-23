@@ -14,7 +14,7 @@ struct PolkaAssistantObservationCard: View {
             } else {
                 VStack(alignment: .leading, spacing: PolkaSpace.md) {
                     PolkaAssistantLine(words: text[said])
-                    if let problem = cards.problems[offer.id] { PolkaProblemLine(line: text[problem]) }
+                    if let problem = cards.problems[offer.id] { PolkaProblemLine(line: text[problem.words]) }
                     VStack(spacing: 0) {
                         PolkaRule()
                         PolkaAssistantActionButton(title: text["polkaPiece.assistant.back"], icon: .undo) {
@@ -35,6 +35,17 @@ struct PolkaAssistantObservationCard: View {
         case .offered: "polkaPiece.assistant.remember"
         case .written: "polkaPiece.assistant.remember.written"
         case .declined: "polkaPiece.assistant.remember.declined"
+        }
+    }
+}
+
+private extension AssistantObservationCards.Problem {
+    /// The UI text key that says it.
+    var words: String {
+        switch self {
+        case .notWritten: "polkaLibrary.observations.notSaved"
+        case .changedSince: "polkaPiece.assistant.remember.changed"
+        case .notTakenBack: "polkaPiece.assistant.remember.notTakenBack"
         }
     }
 }
@@ -62,7 +73,7 @@ private struct PolkaAssistantObservationForm: View {
                 .accessibilityAddTraits(.isHeader)
             field
             PolkaAssistantLine(words: text["polkaPiece.assistant.remember.line"], style: PolkaType.caption, colour: PolkaColor.textMuted)
-            if let problem = cards.problems[offer.id] { PolkaProblemLine(line: text[problem]) }
+            if let problem = cards.problems[offer.id] { PolkaProblemLine(line: text[problem.words]) }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: PolkaSpace.sm) { buttons }
                 VStack(spacing: PolkaSpace.sm) { buttons }

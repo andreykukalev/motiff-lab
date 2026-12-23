@@ -5,10 +5,18 @@ import Foundation
 /// Nobody but the musician calls it: no answer, question or closing of the panel writes anything.
 @MainActor
 final class AssistantObservationCards: ObservableObject {
+    /// Why a touch of a card did nothing.
+    enum Problem: Equatable {
+        case notWritten
+        /// The musician has changed the observation in the library since.
+        case changedSince
+        case notTakenBack
+    }
+
     /// The cards whose touch is being carried out.
     @Published private(set) var busy: Set<String> = []
-    /// Why the last touch of a card did nothing, by the card, as a UI text key.
-    @Published private(set) var problems: [String: String] = [:]
+    /// Why the last touch of a card did nothing, by the card.
+    @Published private(set) var problems: [String: Problem] = [:]
 
     private let conversations: AssistantConversations
     private let record: @MainActor () -> ObservationsRecord
@@ -31,7 +39,7 @@ final class AssistantObservationCards: ObservableObject {
             guard offer.state == .offered else { return nil }
             guard let written = await record().add(words)?.added else {
                 offer.text = words
-                return "polkaLibrary.observations.notSaved"
+                return .notWritten
             }
             offer = AssistantObservationOffer(id: id, text: written.text, state: .written(id: written.id))
             return nil
@@ -56,11 +64,11 @@ final class AssistantObservationCards: ObservableObject {
     }
 
     /// Why the observation `id` stays where it is; nil once it is gone, by hand too.
-    private func delete(_ id: String, of text: String) async -> String? {
-        guard let here = await record().observations() else { return "polkaPiece.assistant.remember.notTakenBack" }
+    private func delete(_ id: String, of text: String) async -> Problem? {
+        guard let here = await record().observations() else { return .notTakenBack }
         guard let observation = here.observations.first(where: { $0.id == id }) else { return nil }
-        guard observation.text == text else { return "polkaPiece.assistant.remember.changed" }
-        return await record().delete(id) == nil ? "polkaPiece.assistant.remember.notTakenBack" : nil
+        guard observation.text == text else { return .changedSince }
+        return await record().delete(id) == nil ? .notTakenBack : nil
     }
 
     private func offered(_ id: String) -> AssistantObservationOffer? {
@@ -68,7 +76,7 @@ final class AssistantObservationCards: ObservableObject {
     }
 
     /// One touch of a card at a time (`touch` answers why it did nothing): a second one meanwhile is not taken.
-    private func carryOut(_ id: String, _ touch: @MainActor (inout AssistantObservationOffer) async -> String?) async {
+    private func carryOut(_ id: String, _ touch: @MainActor (inout AssistantObservationOffer) async -> Problem?) async {
         guard !busy.contains(id), var offer = conversations.observation(id) else { return }
         busy.insert(id)
         defer { busy.remove(id) }
