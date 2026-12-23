@@ -38,7 +38,7 @@ struct PolkaPieceSpeed: View {
     }
 
     /// «Ускорять по кругу»: on over the place, with the lap and when the next step comes while it runs, and its numbers,
-    /// in one row where they fit.
+    /// in one row where they fit, else in two, and at a large text one under another, so none is cut.
     @ViewBuilder private var ramp: some View {
         PolkaToggle(title: text["polkaPiece.ramp"], detail: Self.rampLine(tempo.ramp, text: text),
                     isOn: Binding(get: { tempo.ramp != nil }, set: { session.setRamp($0) }),
@@ -51,6 +51,10 @@ struct PolkaPieceSpeed: View {
             Grid(horizontalSpacing: PolkaSpace.sm, verticalSpacing: PolkaSpace.sm) {
                 GridRow { bounds }
                 GridRow { pacing }
+            }
+            VStack(spacing: PolkaSpace.sm) {
+                bounds
+                pacing
             }
         }
     }
