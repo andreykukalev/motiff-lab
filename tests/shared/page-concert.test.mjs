@@ -7,11 +7,19 @@ import { test } from "node:test";
 
 test("the page is told concert mode on and off", async () => {
     const attributes = new Set();
-    globalThis.document = { body: { toggleAttribute: (name, on) => (on ? attributes.add(name) : attributes.delete(name)) } };
+    const asked = [];
+    globalThis.document = {
+        body: { toggleAttribute: (name, on) => (on ? attributes.add(name) : attributes.delete(name)), hasAttribute: (name) => attributes.has(name) },
+        querySelectorAll: (selector) => { asked.push(selector); return []; }, fonts: { status: "loaded" },
+    };
     const { concert } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-concert.js");
+    concert({ on: false });
+    assert.deepEqual(asked, [], "told off while it is off, it draws nothing again");
     concert({ on: true });
     assert.ok(attributes.has("data-concert"));
+    assert.deepEqual(asked, []);
     concert({ on: false });
+    assert.ok(asked.some((selector) => selector.includes(".phrase-sign")), "the signs are placed again: hidden, they had no width to be placed by");
     assert.ok(!attributes.has("data-concert"));
     delete globalThis.document;
 });

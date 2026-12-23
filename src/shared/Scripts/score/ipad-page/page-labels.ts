@@ -8,8 +8,10 @@
 import type { Rect } from "../page-reader.js";
 import type { PageCommands, PageLabelMark, PageLabelSpot } from "../page-contract.js";
 import { type LabelSizes, placeLabel } from "../label-signs.js";
+import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
-import { printedOn, startAnchor } from "./page-phrase-places.js";
+import { printedOn, startAnchor, systemRight } from "./page-phrase-places.js";
+import { cutTo, moveTo } from "./page-phrase-elements.js";
 import { phraseSignBoxes, phraseTargetBoxes } from "./page-phrases.js";
 import { post, state } from "./page-state.js";
 
@@ -32,8 +34,15 @@ function sizes(): LabelSizes {
     const measure = (name: string): number => Number.parseFloat(token(name)) || 0;
     return {
         right: measure("polka-measure-phrase-number-right"), above: measure("polka-measure-label-sign-above"),
+        numberAbove: measure("polka-measure-phrase-number-above"), icon: measure("polka-measure-label-sign-icon"),
         gap: measure("polka-space-sm"), target: measure("h-touch"),
     };
+}
+
+/** What is printed on a bar's system and on the one above it, whose lowest notes and staff a sign in the upper row comes near. */
+function aroundOn(geometry: ScoreGeometry, bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
+    const above = geometry.bars.filter((other) => other.system === bar.system - 1);
+    return [...printedOn(bar, seen), ...above.flatMap((other) => other.staves), ...(above.length > 0 ? printedOn(above[0], seen) : [])];
 }
 
 /**
@@ -58,7 +67,9 @@ export function placeLabels(): void {
         const sign = document.createElement("span");
         sign.className = "label-sign";
         sign.setAttribute("aria-hidden", "true");
-        sign.textContent = label.text;
+        const words = document.createElement("span");
+        words.textContent = label.text;
+        sign.append(words);
         document.body.append(sign);
         return [{ label, start, sign }];
     });
@@ -68,15 +79,15 @@ export function placeLabels(): void {
     // its target of the phrases' targets and of the targets before it.
     const written = phraseSignBoxes();
     const targets = phraseTargetBoxes();
-    const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, printed: printedOn(each.start.bar, printed) }));
+    const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, printed: aroundOn(geometry, each.start.bar, printed) }));
     const spots: PageLabelSpot[] = [];
     for (const { label, start, sign, width, height, printed: marks } of measured) {
-        const system = geometry.bars.filter((bar) => bar.system === start.system);
-        const limit = Math.max(start.limit, ...system.map((bar) => bar.right));
-        const placed = placeLabel({ x: start.x, staffTop: start.staffTop, limit }, width, height, [...marks, ...written], measures, targets);
-        sign.style.left = `${placed.left}px`;
-        sign.style.top = `${placed.top}px`;
-        written.push({ left: placed.left, top: placed.top, right: placed.left + width, bottom: placed.top + height });
+        const placed = placeLabel({ x: start.x, staffTop: start.staffTop, bar: start.limit, limit: systemRight(geometry, start.system) }, width, height, [...marks, ...written], measures, targets);
+        moveTo(sign, placed.left, placed.top);
+        if (placed.width < width) {
+            cutTo(sign, placed.width);
+        }
+        written.push({ left: placed.left, top: placed.top, right: placed.left + placed.width, bottom: placed.top + height });
         targets.push(placed.target);
         spots.push({ onset: label.onset, end: label.end, ...placed.target });
         const button = document.createElement("button");

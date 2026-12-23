@@ -11,12 +11,12 @@ const sizes = { numberRight: 12, numberAbove: 50, commaLeft: 19, commaAbove: 27,
 const anchor = { system: 0, x: 100, staffTop: 300, limit: 400 };
 
 test("a number stands 12 right of its barline, its top 50 above the top line", () => {
-    const placed = placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28 }, [], sizes);
-    assert.deepEqual(placed, { top: 250, number: 112, letter: null, name: null, right: 126 });
+    const placed = placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28, nameHeight: 22 }, [], sizes);
+    assert.deepEqual(placed, { top: 250, number: 112, letter: null, name: null, nameWidth: 0, right: 126 });
 });
 
 test("the first part's letter comes right after the number, the name after both", () => {
-    const placed = placeSign(anchor, { number: 14, letter: 10, name: 40, height: 28 }, [], sizes);
+    const placed = placeSign(anchor, { number: 14, letter: 10, name: 40, height: 28, nameHeight: 22 }, [], sizes);
     assert.equal(placed.letter, 112 + 14 + 8);
     assert.equal(placed.name, 112 + 14 + 8 + 10 + 8);
     assert.equal(placed.right, 112 + 14 + 8 + 10 + 8 + 40);
@@ -24,7 +24,7 @@ test("the first part's letter comes right after the number, the name after both"
 
 test("a number never lies on a printed mark: it moves right past it", () => {
     const volta = { left: 105, top: 255, right: 130, bottom: 270 };
-    const placed = placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28 }, [volta], sizes);
+    const placed = placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28, nameHeight: 22 }, [volta], sizes);
     assert.equal(placed.number, 138);
 });
 
@@ -35,13 +35,46 @@ test("a number moves past every printed mark in its way, one after another", () 
 
 test("a printed mark above or below the number does not move it", () => {
     const high = { left: 105, top: 200, right: 130, bottom: 249 };
-    assert.equal(placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28 }, [high], sizes).number, 112);
+    assert.equal(placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28, nameHeight: 22 }, [high], sizes).number, 112);
 });
 
 test("with no room left in its bar the number stays at the kit's place", () => {
     const wide = { left: 105, top: 255, right: 395, bottom: 270 };
     assert.equal(clearOf({ left: 112, top: 250, right: 126, bottom: 278 }, [wide], 8, 400), null);
-    assert.equal(placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28 }, [wide], sizes).number, 112);
+    assert.equal(placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28, nameHeight: 22 }, [wide], sizes).number, 112);
+});
+
+test("a name longer than the room before the next sign is cut there; one with room for no letter is not drawn", () => {
+    const ink = { number: 14, letter: 0, name: 200, height: 28, nameHeight: 22 };
+    const cut = placeSign(anchor, ink, [], sizes, 260);
+    assert.deepEqual([cut.number, cut.name, cut.nameWidth, cut.right], [112, 134, 126, 260]);
+    assert.deepEqual([placeSign(anchor, ink, [], sizes, 360).nameWidth, placeSign(anchor, ink, [], sizes, 150).name], [200, null]);
+    assert.equal(placeSign(anchor, { ...ink, name: 12 }, [], sizes, 150).nameWidth, 12, "a short name whole");
+});
+
+test("a name may leave its number's bar as long as the number stays in it", () => {
+    const ink = { number: 14, letter: 0, name: 200, height: 28, nameHeight: 22 };
+    const bar = { ...anchor, limit: 200 };
+    const tempo = { left: 105, top: 255, right: 150, bottom: 270 };
+    assert.deepEqual([placeSign(bar, ink, [tempo], sizes, 600).number, placeSign(bar, ink, [tempo], sizes, 600).nameWidth], [158, 200]);
+    const slur = { left: 105, top: 255, right: 190, bottom: 270 };
+    assert.equal(placeSign(bar, ink, [slur], sizes, 600).number, 112, "past the slur it would leave its bar");
+});
+
+test("a name never lies on a printed mark: it is cut before it, from the number's place with the most room", () => {
+    const ink = { number: 14, letter: 0, name: 200, height: 28, nameHeight: 22 };
+    const tuplet = { left: 250, top: 255, right: 300, bottom: 270 };
+    const kept = placeSign({ ...anchor, limit: 200 }, ink, [tuplet], sizes, 600);
+    assert.deepEqual([kept.number, kept.name, kept.right], [112, 134, 242], "the number stays in its bar, the name ends before the mark");
+    const low = { ...tuplet, top: 276, bottom: 290 };
+    assert.equal(placeSign(anchor, ink, [low], sizes, 600).nameWidth, 200, "a mark under the name's own row does not cut it");
+    const near = { left: 150, top: 255, right: 170, bottom: 270 };
+    const moved = placeSign(anchor, ink, [near], sizes, 380);
+    assert.deepEqual([moved.number, moved.name, moved.right], [178, 200, 380], "past the mark there is more room");
+    const over = { left: 105, top: 255, right: 395, bottom: 270 };
+    const past = placeSign(anchor, ink, [over], sizes, 600);
+    assert.deepEqual([past.number, past.name, past.right], [112, 403, 600], "with none beside the number it stands past the mark");
+    assert.equal(placeSign(anchor, ink, [over], sizes, 400).name, null, "no clear room at all");
 });
 
 test("a touch target is 44 at least, centred on its word", () => {

@@ -238,6 +238,8 @@ button.differ-mark.on::before { border-style: solid; background: var(--polka-col
 .phrase-sign { position: absolute; z-index: 1; color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); white-space: nowrap; pointer-events: none; }
 .phrase-sign.number { font-size: var(--polka-measure-phrase-number); }
 .phrase-sign.name { font-size: var(--polka-measure-phrase-name); }
+/* Words by hand longer than their room end in «…» (page-phrase-elements.ts `cutTo` sets the width). */
+:is(.phrase-sign.name.cut, .label-sign.cut > span) { overflow-x: clip; text-overflow: ellipsis; min-width: 0; }
 .phrase-sign.letter { font-size: var(--polka-measure-phrase-letter); }
 .phrase-sign.comma { width: var(--polka-measure-phrase-comma-width); height: var(--polka-measure-phrase-comma-height); }
 .phrase-sign.comma svg { display: block; width: 100%; height: 100%; fill: currentColor; }
