@@ -3292,7 +3292,8 @@ missing.
   or «Не записано.», with «Вернуть как было», which brings the card back and takes the observation out again; a second
   touch meanwhile does nothing, no words cannot be written, and words that could not be kept stay in the field with
   «Наблюдение не записалось…» · B-24e's way back; the canvas draws no state after «Записать» ·
-  `AssistantObservationTests.testTheWordsOfTheFieldAreWrittenOnceAndTakenBack`, `testWordsThatCannotBeKeptStayOnTheCard`
+  `AssistantObservationTests.testTheWordsOfTheFieldAreWrittenOnceAndTakenBack`, `testWordsThatCannotBeKeptStayOnTheCard`,
+  `testAnAnswerLostAfterwardsLeavesTheCardWhereTheQuestionStays`, `testACardWrittenInAConversationBeingDeletedComesBackWritten`
 - `E-observations-11` · «Вернуть как было» for an observation the musician has since changed in the library · it stays, and
   the card says so and where it can be deleted; one deleted there is simply gone · the musician's later words are never
   undone by the assistant's card · `AssistantObservationTests.testAnObservationChangedInTheLibraryStaysThere`

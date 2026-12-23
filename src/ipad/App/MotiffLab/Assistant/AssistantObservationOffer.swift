@@ -16,13 +16,8 @@ struct AssistantObservationOffer: Codable, Equatable, Sendable, Identifiable {
     var text: String
     var state = State.offered
 
-    /// What the question's tool calls put on a card, each text once.
-    static func offers(in chat: AssistantChat) -> [AssistantObservationOffer] {
-        var texts: [String] = []
-        for result in chat.resultsInQuestion where result.content["kind"]?.string == "offer" {
-            guard let text = result.content["action"]?["text"]?.string, !texts.contains(text) else { continue }
-            texts.append(text)
-        }
-        return texts.map { AssistantObservationOffer(id: UUID().uuidString, text: $0) }
+    /// The words a tool call puts on a card; nil for any other answer, and for a refusal.
+    static func words(in answer: JSONValue) -> String? {
+        answer["kind"]?.string == "offer" ? answer["action"]?["text"]?.string : nil
     }
 }

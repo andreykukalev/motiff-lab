@@ -23,8 +23,12 @@ struct AssistantAsker {
         var exchange = AssistantExchange(id: id, question: question, scope: ask.scope)
         step(.sending)
         defer { step(.idle) }
-        let outcome = await answer(question, id: id, in: chat, about: ask)
+        var toRemember: [AssistantObservationOffer] = []
+        let outcome = await answer(question, id: id, in: chat, about: ask) { words in
+            if !toRemember.contains(where: { $0.text == words }) { toRemember.append(AssistantObservationOffer(id: UUID().uuidString, text: words)) }
+        }
         exchange.done = ask.acts?.told(for: id)
+        exchange.observations = toRemember.isEmpty ? nil : toRemember
         switch outcome {
         case let .answered(answered, reply):
             exchange.reply = reply
@@ -34,8 +38,6 @@ struct AssistantAsker {
             exchange.compared = heard.isEmpty ? nil : heard
             let proposals = AssistantPlaceProposal.offers(in: answered)
             exchange.proposals = proposals.isEmpty ? nil : proposals
-            let toRemember = AssistantObservationOffer.offers(in: answered)
-            exchange.observations = toRemember.isEmpty ? nil : toRemember
             return (exchange, answered.history.last?.text)
         case let .unanswered(note):
             exchange.note = note
@@ -48,7 +50,9 @@ struct AssistantAsker {
         case unanswered(String)
     }
 
-    private func answer(_ question: String, id: String, in chat: AssistantChat, about ask: AssistantAsk) async -> Answer {
+    /// `offer` is told the words each call put on a card for the musician.
+    private func answer(_ question: String, id: String, in chat: AssistantChat, about ask: AssistantAsk,
+                        offer: @escaping (String) -> Void) async -> Answer {
         let (status, problem) = await ask.relay.status()
         if let note = AssistantStanding.note(status: status, problem: problem) { return .unanswered(note) }
         guard let agreed = await consent.covering() else { return .unanswered(RelayProblem.consent.note) }
@@ -73,6 +77,7 @@ struct AssistantAsker {
                 guard isOpen() else { return .null }
                 step(.lookingUp)
                 let answered = await Self.run(call, asked: calling, place: place, piece: ask.piece)
+                if let words = AssistantObservationOffer.words(in: answered) { offer(words) }
                 guard let act = AssistantActCall(answered) else { return answered }
                 guard isOpen(), let acts = ask.acts else { return act.result(done: false, language: ask.language) }
                 let done = await acts.act(act.tool, act.action, for: id)

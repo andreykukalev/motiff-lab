@@ -13,10 +13,23 @@ final class AssistantObservationTests: AssistantTestCase {
         return fixture
     }
 
-    private func ask(_ question: String, _ fixture: AssistantFixture) async throws {
+    private func ask(_ question: String, _ fixture: AssistantFixture, acts: AssistantActing? = nil) async throws {
+        var about = try await aboutThePiece(language: "ru")
+        about.acts = acts
         fixture.desk.question.text = question
-        await fixture.desk.send(about: try await aboutThePiece(language: "ru"))
+        await fixture.desk.send(about: about)
     }
+
+    /// The piece's side, which has done something for every question.
+    private final class Done: AssistantActing {
+        func act(_ tool: String, _ action: JSONValue, for question: String) async -> Bool { true }
+        func told(for question: String) -> SaidWords? { SaidWords(shown: "Звучит.", spoken: "Звучит.") }
+    }
+
+    /// The model calls for the card.
+    private let called = Data(#"""
+        {"kind": "toolCalls", "entry": {"kind": "toolCalls", "calls": [{"id": "c1", "name": "observation.offer", "arguments": {"text": "Бас стоит."}}]}}
+        """#.utf8)
 
     /// The observations' part of the context the last turn sent.
     private func sentPart() -> JSONValue? {
@@ -30,7 +43,7 @@ final class AssistantObservationTests: AssistantTestCase {
     /// The card «Запомни: бас стоит» opens, the model having called the tool.
     private func card(_ fixture: AssistantFixture) async throws -> AssistantObservationOffer {
         AssistantStub.turns = [
-            Data(#"{"kind": "toolCalls", "entry": {"kind": "toolCalls", "calls": [{"id": "c1", "name": "observation.offer", "arguments": {"text": "Бас стоит."}}]}}"#.utf8),
+            called,
             Data(#"{"kind": "answer", "text": "[[done]]", "answer": {"said": "done", "lead": [], "more": [], "sources": [], "missing": [], "parts": [], "facts": [], "terms": []}}"#.utf8),
         ]
         try await ask("Запомни: бас стоит", fixture)
@@ -155,14 +168,40 @@ final class AssistantObservationTests: AssistantTestCase {
         XCTAssertEqual(now(offer.id, fixture)?.state, .offered, "deleted there, there is nothing to take back")
     }
 
-    /// A refused call puts no card, and the same words twice one.
+    /// The app did something for the question and the answer was then lost: the question is not asked again, so its card
+    /// stays; with nothing done it is, and brings its card again.
+    func testAnAnswerLostAfterwardsLeavesTheCardWhereTheQuestionStays() async throws {
+        let fixture = await ready()
+        AssistantStub.answers = ["status": AssistantFixture.ready]
+        AssistantStub.turns = [called]
+        try await ask("Запомни: бас стоит", fixture)
+        XCTAssertEqual(fixture.desk.question.text, "Запомни: бас стоит")
+        XCTAssertNil(fixture.conversations.current)
+
+        AssistantStub.turns = [called]
+        try await ask("Запомни: бас стоит", fixture, acts: Done())
+        let exchange = try XCTUnwrap(fixture.conversations.current?.exchanges.first)
+        XCTAssertEqual(exchange.note, "mentor.offline")
+        XCTAssertEqual(exchange.observations?.map(\.text), ["Бас стоит."])
+    }
+
+    /// «Вернуть» after the conversation was deleted brings the card back as it was left.
+    func testACardWrittenInAConversationBeingDeletedComesBackWritten() async throws {
+        let fixture = await ready()
+        let offer = try await card(fixture)
+        let writing = Task { await fixture.assistant.observationCards.write(offer.text, on: offer.id) }
+        for _ in 0..<500 where fixture.assistant.observationCards.busy.isEmpty { await Task.yield() }
+        fixture.conversations.delete(try XCTUnwrap(fixture.conversations.currentId))
+        await writing.value
+        fixture.conversations.putBack()
+        guard case .written? = now(offer.id, fixture)?.state else { return XCTFail("offered again") }
+    }
+
+    /// A refused call puts no card.
     func testOnlyWhatMusicCoreAllowedIsOffered() {
-        func result(_ content: String) -> AssistantToolOutcome {
-            AssistantToolOutcome(id: UUID().uuidString, name: "observation.offer", content: JSONValue.parse(content) ?? .null)
-        }
-        let offered = result(#"{"tool": "observation.offer", "kind": "offer", "ok": true, "action": {"text": "Бас стоит."}}"#)
-        let refused = result(#"{"tool": "observation.offer", "kind": "offer", "ok": false, "refusal": "The musician did not ask."}"#)
-        let chat = AssistantChat(id: "c", started: Date(), updated: Date()).asking("Запомни: бас стоит").resulted([refused, offered, offered])
-        XCTAssertEqual(AssistantObservationOffer.offers(in: chat).map(\.text), ["Бас стоит."])
+        func words(_ content: String) -> String? { JSONValue.parse(content).flatMap(AssistantObservationOffer.words(in:)) }
+        XCTAssertEqual(words(#"{"tool": "observation.offer", "kind": "offer", "ok": true, "action": {"text": "Бас стоит."}}"#), "Бас стоит.")
+        XCTAssertNil(words(#"{"tool": "observation.offer", "kind": "offer", "ok": false, "refusal": "The musician did not ask."}"#))
+        XCTAssertNil(words(#"{"tool": "mark.label", "kind": "mark", "ok": true, "action": {"text": "Бас стоит."}}"#))
     }
 }

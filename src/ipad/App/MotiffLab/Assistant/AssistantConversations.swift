@@ -153,8 +153,12 @@ final class AssistantConversations: ObservableObject {
         chats.flatMap(\.exchanges).flatMap { $0.observations ?? [] }.first { $0.id == id }
     }
 
-    /// An observation's card as it stands now.
+    /// An observation's card as it stands now, in a conversation deleted meanwhile too, which «Вернуть» may bring back.
     func put(_ offer: AssistantObservationOffer) {
+        if var chat = deleted?.chat {
+            for exchange in chat.exchanges.indices { chat.exchanges[exchange].put(offer) }
+            deleted?.chat = chat
+        }
         change { chats in
             for chat in chats.indices {
                 for exchange in chats[chat].exchanges.indices { chats[chat].exchanges[exchange].put(offer) }

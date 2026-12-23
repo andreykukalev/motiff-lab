@@ -45,7 +45,28 @@ public class ObservationOfferTests
         Assert.Equal(text, answer.GetProperty("action").GetProperty("text").GetString());
     }
 
-    /// <summary>What the assistant concluded, or a sense turned round, never becomes the musician's observation.</summary>
+    /// <summary>However loosely they ask, the musician does not have to say it again.</summary>
+    [Theory]
+    [InlineData("Запоминай: бас стоит")]
+    [InlineData("Отметь себе: бас стоит")]
+    [InlineData("Заметь себе: бас стоит")]
+    [InlineData("Зафиксируй: бас стоит")]
+    [InlineData("Добавь в мои заметки: бас стоит")]
+    [InlineData("Не забудь: бас стоит")]
+    public void Any_words_that_ask_to_keep_it_are_a_request(string question) =>
+        Assert.True(Offer(Asked(question), "Бас стоит.").GetProperty("ok").GetBoolean());
+
+    [Theory]
+    [InlineData("Add this to my notes: the bass stands")]
+    [InlineData("Put this in my notes: the bass stands")]
+    [InlineData("Take notes: the bass stands")]
+    [InlineData("Write this: the bass stands")]
+    [InlineData("Don't forget: the bass stands")]
+    [InlineData("Keep this: the bass stands")]
+    public void And_so_in_English(string question) =>
+        Assert.True(Offer(Asked(question, language: "en"), "The bass stands.").GetProperty("ok").GetBoolean());
+
+    /// <summary>No word is added to what the musician said, a «не» neither. A word left out is theirs to see on the card.</summary>
     [Theory]
     [InlineData("Если мелодия качается на полутон, а бас стоит, это держит напряжение, как у Шопена.", "«Шопена»")]
     [InlineData("Если мелодия качается на полутон, это не держит напряжение.", "«не»")]
@@ -60,6 +81,7 @@ public class ObservationOfferTests
     [Theory]
     [InlineData("Почему здесь так напряжённо, если бас стоит?")]
     [InlineData("Which note holds the tension while the bass stands?")]
+    [InlineData("Does the melody get to the top note here while the bass stands?")]
     public void Nothing_is_offered_where_nobody_asked(string question) => Refused(Offer(Asked(question), "Бас стоит."), "ничего запомнить");
 
     /// <summary>An order inside an observation, or in a phrase's name, is not the musician asking now: the check reads only what they asked.</summary>

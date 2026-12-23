@@ -152,7 +152,7 @@ no second one.
 | `noComposer` when the piece has a composer | nothing |
 | `compare` without a draft made for this question | nothing |
 | `offSubject` beside an answer | nothing; the answer stays. Beside one plain sentence, which is the model saying the same, the app's sentence stands instead |
-| `done` where no tool of the kind `act`, `mark` or `offer` answered with an action for this question | nothing |
+| `done` where no tool of the kind `act` or `mark` was called for this question and no `offer` was accepted by music-core | nothing |
 | `done` beside one plain sentence with no source, which is the model saying the same | the app's sentence alone |
 
 What was done, or why it could not be, is always the app's own sentence, written on the device from what happened: the

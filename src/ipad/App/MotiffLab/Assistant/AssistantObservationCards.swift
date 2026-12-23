@@ -80,6 +80,8 @@ final class AssistantObservationCards: ObservableObject {
         guard !busy.contains(id), var offer = conversations.observation(id) else { return }
         busy.insert(id)
         defer { busy.remove(id) }
+        // Gone while it is tried again, so the same problem is said again.
+        problems[id] = nil
         problems[id] = await touch(&offer)
         conversations.put(offer)
     }

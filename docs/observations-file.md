@@ -46,7 +46,7 @@ Two things Andrei has not decided. Neither is built, and no screen says anything
 ## The assistant
 
 - **It reads them** as the musician's words (`Context/ObservationsPart`): the latest first, each with its day, at most 100 of them and 10 000 characters; what does not fit is left out whole and counted ("left"). They go only within a question, under the consent, which names them. A file that cannot be read goes as none and stops no question.
-- **It never writes one.** «Запомни это» calls `observation.offer`, which is refused unless the musician asked for it in this question or the one before, and unless every word of the text is theirs (small tying words aside). The iPad shows the text on a card to correct (`AssistantObservationCards`); «Записать» adds it by `observations.add`, «Вернуть как было» takes it out again unless the musician has changed it since.
+- **It never writes one.** «Запомни это» calls `observation.offer`, which is refused unless the musician asked for it in this question or the one before, and unless every word of the text is theirs (small tying words aside); a word left out, a «не» too, is for the musician to see on the card. The iPad shows the text on a card to correct (`AssistantObservationCards`); «Записать» adds it by `observations.add`, «Вернуть как было» takes it out again unless the musician has changed it since.
 
 ## The facade
 
