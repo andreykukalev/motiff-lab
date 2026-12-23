@@ -115,6 +115,8 @@ final class AssistantActingTests: XCTestCase {
         let sending = Task { await fixture.desk.send(about: ask) }
         await until { fixture.desk.askedHere?.done != nil }
         XCTAssertEqual(fixture.desk.askedHere?.done?.shown, "Звучит на 60 %.", "told at once, not with the answer")
+        // Until the turn after it is on its way: let go before, it would let the next test's go.
+        await until { AssistantStub.asked.filter { $0 == "turn" }.count == 2 }
         fixture.desk.stop()
         AssistantStub.release.signal()
         await sending.value
@@ -196,7 +198,7 @@ final class AssistantActingTests: XCTestCase {
         AssistantStub.begun = Data()
         fixture.desk.question.text = "Помедленнее"
         let sending = Task { await fixture.desk.send(about: ask) }
-        await until { fixture.desk.phase == .answering }
+        await until { AssistantStub.asked.contains("turn") }
         fixture.desk.leave()
         AssistantStub.release.signal()
         await sending.value
