@@ -60,7 +60,7 @@ struct PolkaLibrarySections: View {
             .padding(.vertical, PolkaSpace.sm)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            row(.gear, text["polkaLibrary.settings"], count: nil, chosen: false) { ask(.settings) }
+            row(.gear, text["polkaLibrary.settings"], count: nil, chosen: false) { ask(.settings(.account)) }
                 .padding(.horizontal, PolkaSpace.md)
                 .padding(.vertical, PolkaSpace.sm)
                 .background(PolkaColor.surface2)
