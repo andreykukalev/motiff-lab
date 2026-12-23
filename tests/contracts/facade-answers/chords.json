@@ -89,9 +89,9 @@
       "bar": 9,
       "onset": 5760,
       "end": 6000,
-      "state": "unnamed",
-      "symbol": "",
-      "name": ""
+      "state": "chord",
+      "symbol": "Am",
+      "name": "A minor"
      }
     ],
     "sounds": true

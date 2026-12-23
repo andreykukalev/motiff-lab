@@ -302,7 +302,7 @@ public class MusicCoreFacadeTests
     [Fact]
     public void APieceOpensWithNoPhrasesAndNothingFindsAny()
     {
-        // Decision record 0043: the phrases are the musician's own; with none the map has no form, no closes and no ideas.
+        // Decision record 0043: the phrases are the musician's own; with none the map has no form, and its ideas are the notes' own.
         (MusicCoreFacade facade, _) = Open();
 
         JsonElement phrases = Call(facade, "phrases");
@@ -311,7 +311,7 @@ public class MusicCoreFacadeTests
         Assert.Equal(JsonValueKind.Null, phrases.GetProperty("remembered").ValueKind);
         JsonElement dna = Call(facade, "dna");
         Assert.Empty(dna.GetProperty("form").GetProperty("sections").EnumerateArray());
-        Assert.Empty(dna.GetProperty("ideas").GetProperty("items").EnumerateArray());
+        Assert.DoesNotContain("Opens", dna.GetProperty("ideas").GetRawText(), StringComparison.Ordinal);
         Assert.Equal("unknownCall", Error(facade, 1, "phrases.level", """{"level": "sentence"}"""));
         Assert.Equal("unknownCall", Error(facade, 1, "phrases.reattach", "{}"));
 
