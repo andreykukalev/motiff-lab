@@ -93,13 +93,13 @@ few milestones.
    other (`roles/release-reviewer.md`).
 6. **Sort.** First by milestone. A fault in what is built but belongs to another milestone not yet accepted goes there
    as an issue, and blocks only when it breaks a scenario being accepted or spoils data (`governance/README.md`,
-   "Milestones"). In this milestone's scope and in what Andrei has accepted before, blocking is: an acceptance test
-   not passed; what every milestone must have in itself (accessibility, both languages, the dark theme, empty states,
+   "Milestones"). In this milestone's scope and in what Andrei has accepted before, blocking is: an acceptance test not
+   passed; what every milestone must have in itself (accessibility, both languages, the dark theme, empty states,
    errors, no network) missing or broken; a speed budget broken (`docs/performance.md`); lost data; a crash; something
-   that worked and no longer does; a blocking finding of the release reviewer. New developers fix these in small pull requests. The rest you propose
-   to Andrei for a later milestone. Then a second candidate: the testers repeat only what failed and what the fixes
-   touched. A part that fails twice goes to Andrei with a recommendation: take it out, so that the rest comes out now,
-   or wait for it.
+   that worked and no longer does; a blocking finding of the release reviewer. New developers fix these in small pull
+   requests. The rest you propose to Andrei for a later milestone. Then a second candidate: the testers repeat only what
+   failed and what the fixes touched. A part that fails twice goes to Andrei with a recommendation: take it out, so that
+   the rest comes out now, or wait for it.
 7. **Cut the version** (below). Report by his acceptance tests: passed by the agents, or only to be tried on the iPad.
    He goes through all of them there, so put first what an agent cannot check: touch, Pencil, live sound, smoothness
    on the device.

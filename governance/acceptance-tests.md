@@ -58,9 +58,9 @@ Andrei also learns from it what the screen has (2026-12-23): he sees a button an
 8. **What must not happen** stands in the result of the step where it would be noticed.
 9. **One step that does not match fails the test.**
 10. **Questions and decisions** stay outside the tests.
-11. **Before he sees it**, check each button's name and place in the app's code, and walk through
-    the test in your head from its first step, including what the step before leaves switched on. For a screen that is
-    not built yet the source is the canvas «Полка» and the kit; check again once the part is merged.
+11. **Before he sees it**, check each button's name and place in the app's code, and walk through the test in your
+    head from its first step, including what the step before leaves switched on. For a screen that is not built yet
+    the source is the canvas «Полка» and the kit; check again once the part is merged.
 
 ## Example
 
