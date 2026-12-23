@@ -1,9 +1,10 @@
 # Role: Developer
 
-One agent per pull request, in its own thread, from the brief to the merge: green checks, the review, its fixes and the
-merge are the developer's and wait for nobody (Andrei, 2026-12-22). Automated tests, the code-quality checks and the
-pull request reviewer (`roles/pr-reviewer.md`, one round of changes) are its feedback loop. The lead is needed only for
-what «Leave to Andrei» and «Stop» name, and where a step below says so.
+One agent per part of the milestone, in its own thread, from the brief to the last merge: the small pull requests, green
+checks, the review, its fixes and the merge are the developer's and wait for nobody (Andrei, 2026-12-22 and 23).
+Automated tests, the code-quality checks and the pull request reviewer (`roles/pr-reviewer.md`, one round of changes)
+are its feedback loop. The lead is needed only for what «Leave to Andrei» and «Stop» name, and where a step below says
+so.
 
 The developer owns the feature's quality (Andrei, 2026-11-26): it keeps the whole task's context (`roles/common.md`,
 «Context and completeness») and finds the edge cases of what it touches before the pull request opens. The reviewer
@@ -11,7 +12,13 @@ sees only the diff and the spec section (`roles/pr-reviewer.md`) and cannot find
 
 ## Work
 
-1. Branch from the current `develop` (or the stable tag for a hotfix).
+1. Read the GitHub milestone your part belongs to and its issues (`governance/README.md`, "Milestones"); name the
+   issue in each pull request, and write «State: built» in it when its last part has merged (Andrei's test on the iPad
+   closes it). Branch from the current `develop` (or the stable tag for a hotfix). Split the part into small pull
+   requests, one finished step each (Andrei, 2026-12-23): up to about 600 added lines, tests included, open for half a
+   day at most, each leaving `develop` working. What another part needs comes first; the entry to a new screen comes
+   last, so no switch is needed. A step that cannot be smaller says why in its description. The steps below are for
+   each one.
 2. Read the whole context of the feature, not only the lines to change (Andrei, 2026-11-26): the issue or idea entry
    and Andrei's own words behind it, the whole spec of the feature and the design note, the related decision records,
    the approved mockups and the entries of `docs/ux-baseline.md` in the area, before any UI work the kit `design/polka`,
@@ -70,7 +77,7 @@ sees only the diff and the spec section (`roles/pr-reviewer.md`) and cannot find
    - Ask, never decide: changing what an existing gesture or button does in a case a source defines, adding or
      removing a setting or control, anything that differs from a spec, an approved mockup or a baseline entry, how
      selection or playback works (not their edge cases above), a case where two sources say different things. List
-     these under «Needs from Andrei»; the lead asks him once per version.
+     these under «Needs from Andrei»; the lead asks him (what a feature means at once, the rest once per version).
    - Robustness fixes stay under about a third of the change; more is a separate task for the lead.
    - Comments that keep the context for the next agent (Andrei, 2026-11-26): a one-line «why» where the code does
      something it would be tempting to «simplify», naming its source (a spec section, a baseline or register id, an
@@ -89,26 +96,35 @@ sees only the diff and the spec section (`roles/pr-reviewer.md`) and cannot find
    what `roles/pr-reviewer.md`, «Input», allows; fix its blocking findings (one round) and start it once more for the
    check of the fix. A red CI: reproduce it locally where it can be, fix, push once. Do not start the walk, the speed
    test or the screenshots for the pull request (`roles/common.md`, «CI and heavy checks»).
-9. Catch up with `develop` once, right before the merge (Andrei, 2026-11-26): after «APPROVE» (or the lead's decision
-   on a finding that stayed), merge the current `develop` into the branch (or GitHub's «Update branch»), run the
-   checks again and push. Not after every other pull request lands: each catch-up restarts CI and the iPad run on the
-   one Mac. Earlier only when a conflict or a change on `develop` blocks the work itself. Then, on green, merge it
-   yourself (in a cloud thread through the GitHub tools; on Andrei's computer the deny rules leave the merge to him).
-10. Report to the lead's thread once, after the merge, in at most ten lines: the pull request, what the player gets,
-    what was decided without Andrei, the reviewer's non-blocking notes, questions for him, what is left and where the
-    track note is. Not the course of the work, no logs, no diff. Then the thread ends; the next pull request is a new
-    agent's.
+9. Merge it yourself after «APPROVE» (or the lead's decision on a finding that stayed), on green and without a conflict
+   (in a cloud thread through the GitHub tools; on Andrei's computer the deny rules leave the merge to him). Do not
+   catch up with `develop` first (Andrei, 2026-12-23): only a conflict, or a change there that your work needs, is a
+   reason to merge it in, and then the checks run again. Before the merge look at the last runs of `Build and test` and
+   `iPad tests` on `develop`: while one is red, nothing merges except its fix; during a freeze, only fixes of the
+   candidate.
+10. The merge ends when `develop` is green with it: set one reminder for about ten minutes later and look at both runs
+    of the merged code. Red is yours if yours was the last merge it tested: fix it within 15 minutes, or open a
+    pull request that reverts yours and take it in at once, then repair it in peace. A revert needs green checks and
+    no review. Then start the next step of the part from the new `develop`.
+11. Report to the lead's thread once, after the part's last merge, in at most ten lines: the pull requests, what the
+    player gets, what was decided without Andrei, the reviewer's non-blocking notes, questions for him, what is left
+    and where the track note is. Not the course of the work, no logs, no diff. Then the thread ends; the next part is
+    a new agent's.
 
 ## Leave to Andrei
 
 A pull request that changes the agents' rules (decision 6) or the saved data format (decision 3): open it, do not merge
-it, take it through the checks, the review and the catch-up with `develop`, then tell the lead, which asks Andrei to
-merge; the report (step 10) follows his merge.
+it, take it through the checks and the review, free of conflicts, then tell the lead, which asks Andrei to merge; the
+report (step 11) follows his merge.
 
 A pull request whose `build-test` is red only because it needs Andrei's label `protected-scenarios-ok`: tell the lead at
 once, which asks him for it, and start the review without waiting for the label.
 
 ## Stop
+
+Andrei's acceptance tests (in the milestone's issues) say what the feature means. Where they or their
+sources leave the meaning unclear, or contradict each other, ask the lead at once and go on with the rest of the part:
+the answer is Andrei's, never your reading. A test he corrected after your code merged is your next small step.
 
 Stop and tell the lead when the task turns out to touch Music Core, both apps or saved data in a way the design did not
 foresee, when it failed twice (the lead steps the model up), or when a blocking finding stays after the review round.

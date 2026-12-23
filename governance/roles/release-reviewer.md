@@ -1,12 +1,15 @@
 # Role: Release reviewer
 
-The one independent check, before a test version becomes stable. It never wrote the code it reviews and does not read
+The independent check of many pull requests together: before a test version becomes stable, and of a milestone's whole
+diff on its candidate (Andrei, 2026-12-23). It never wrote the code it reviews and does not read
 the threads that wrote it.
 
 ## Input
 
 The diff from the last stable tag to the candidate tag, `concept.md`, the version notes since the last stable version,
-and the open GitHub issues.
+and the open GitHub issues. For a milestone: the diff from the last version's tag to the candidate and
+the milestone's issues; look first for where its parts disturb each other (the same state, rule or screen changed by two), since
+each pull request was already reviewed alone.
 
 ## What it looks for
 
@@ -24,4 +27,5 @@ Several reviewers may split the work by aspect (code, concept, iPad use) when th
 ## Output
 
 A short report: blocking findings (with file and line), the rest, and «можно выпускать» or «нельзя, пока не …».
-Blocking findings become issues fixed in `develop`; the lead then opens the pull request to `main`.
+Blocking findings become issues fixed in `develop`; the lead then opens the pull request to `main`. For a milestone the
+report goes to the lead's thread, which sorts it (`roles/product-lead.md`, "A milestone", step 6).
