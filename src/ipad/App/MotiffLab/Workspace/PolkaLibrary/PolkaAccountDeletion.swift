@@ -18,8 +18,9 @@ final class PolkaAccountDeletion: ObservableObject {
     enum Problem: Equatable { case notAllCame, notDeleted, readOnly }
 
     struct Steps {
-        /// How many pieces are online, and how many of them are not on this iPad; nil when that cannot be read (E-account-1).
-        let read: @MainActor () async -> (kept: Int, missing: Int)?
+        /// How many pieces are online, how many of them are not on this iPad, and how many that are here were changed by
+        /// another device since (E-account-9); nil when that cannot be read (E-account-1).
+        let read: @MainActor () async -> (kept: Int, missing: Int, edited: Int)?
         let getMissing: @MainActor () async -> Void
         let delete: @MainActor () async -> Account.OnlineDeletion
     }
@@ -28,6 +29,8 @@ final class PolkaAccountDeletion: ObservableObject {
     /// The pieces that would be lost whole, and the others online, which are here too.
     @Published private(set) var missing = 0
     @Published private(set) var others = 0
+    /// Of those, the ones changed by another device whose changes are not here.
+    @Published private(set) var edited = 0
     @Published private(set) var problem: Problem?
     private let steps: Steps
 
@@ -43,6 +46,7 @@ final class PolkaAccountDeletion: ObservableObject {
         }
         missing = online.missing
         others = max(online.kept - online.missing, 0)
+        edited = online.edited
         step = .asking
     }
 
@@ -56,15 +60,21 @@ final class PolkaAccountDeletion: ObservableObject {
         if step == .asking && missing > 0 { problem = .notAllCame }
     }
 
-    /// Everything online goes; true once it has, and the player is signed out.
+    /// Everything online goes; true once it has, and the player is signed out. A deleting that was not confirmed may have
+    /// erased a part, so what is online is read again before it is asked again (E-account-3).
     func delete() async -> Bool {
         guard step == .asking else { return false }
         problem = nil
         step = .deleting
         let outcome = await steps.delete()
         if outcome == .done || outcome == .signedOut { return true }
-        problem = outcome == .readOnly ? .readOnly : .notDeleted
-        step = .asking
+        guard outcome == .failed else {
+            problem = outcome == .readOnly ? .readOnly : .notDeleted
+            step = .asking
+            return false
+        }
+        problem = .notDeleted
+        await read()
         return false
     }
 }
@@ -95,10 +105,10 @@ struct PolkaAccountAskingDialog: View {
             read: {
                 // A pass first, so what another device changed is here before it goes online.
                 await sync.refresh(account, library, syncOn: syncOn)
-                guard case .pieces(let kept, _) = sync.kept else { return nil }
-                return (kept: kept, missing: sync.online.count)
+                guard case .pieces(let kept, _) = sync.kept, let edited = await sync.editedElsewhere(account, library) else { return nil }
+                return (kept: kept, missing: sync.online.count, edited: edited)
             },
-            getMissing: { await sync.getAllHere(account, library, syncOn: syncOn) },
+            getMissing: { _ = await sync.getAllHere(account, library, syncOn: syncOn) },
             delete: { await account.deleteOnlineData() })
     }
 }
@@ -128,7 +138,8 @@ struct PolkaAccountDeletionDialog: View {
                 switch deletion.step {
                 case .reading: line(text["polkaSettings.delete.reading"])
                 case .unread:
-                    line(text["polkaSettings.delete.unread"])
+                    if let problem = deletion.problem { PolkaProblemLine(line: said(problem)) }
+                    line(text[sync.kept == .signInExpired ? "account.signInAgain" : "polkaSettings.delete.unread"])
                     Button(text["polkaSettings.plan.again"]) { Task { await deletion.read() } }
                         .buttonStyle(.polka(.normal, place: .panel))
                 case .asking, .getting, .deleting: consequences
@@ -156,7 +167,7 @@ struct PolkaAccountDeletionDialog: View {
         let words = PolkaAccountWords(text: text)
         if deletion.missing > 0 { missing }
         if let problem = deletion.problem { PolkaProblemLine(line: said(problem)) }
-        list("polkaSettings.delete.goes", words.erased(others: deletion.others, missing: deletion.missing))
+        list("polkaSettings.delete.goes", words.erased(others: deletion.others, missing: deletion.missing, edited: deletion.edited))
         list("polkaSettings.delete.stays", [text["polkaSettings.delete.here"]])
         line(text["polkaSettings.delete.signInStays"])
         if isPro { line(text["polkaSettings.delete.subscription"]) }

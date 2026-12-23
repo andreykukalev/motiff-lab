@@ -143,6 +143,46 @@ final class PolkaLibraryObservationsTests: XCTestCase {
         XCTAssertEqual(library.writing, .new(byVoice: false))
     }
 
+    /// E-observations-8: the app ended, or a piece opened, while the dialog was open: a new model has its words.
+    func testWordsLeftUnsavedAreThereAgainUntilSavedOrDropped() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "ObservationDraftTests"))
+        defaults.removePersistentDomain(forName: "ObservationDraftTests")
+        let folder = folder!
+        func opened() async -> PolkaLibraryObservationsModel {
+            let model = PolkaLibraryObservationsModel(text: UIText.of("ru"), defaults: defaults, record: { ObservationsRecord(folder: folder) })
+            await model.load()
+            return model
+        }
+        var library = await opened()
+        library.writing = .new(byVoice: true)
+        library.keep("Секста вверх")
+
+        library = await opened()
+        XCTAssertEqual(library.writing, .new(byVoice: false), "it does not listen by itself")
+        XCTAssertEqual(library.unsaved, "Секста вверх")
+        let saved = await library.save("Секста вверх светлее")
+        XCTAssertTrue(saved)
+        library = await opened()
+        XCTAssertNil(library.writing, "saved")
+
+        guard case .list(let observations, _) = library.shown, let first = observations.first else { return XCTFail("not shown") }
+        library.writing = .edit(first)
+        library.keep("Секста вверх темнее")
+        library = await opened()
+        XCTAssertEqual(library.writing, .edit(first))
+        XCTAssertEqual(library.unsaved, "Секста вверх темнее")
+        library.keep(first.text)
+        library = await opened()
+        XCTAssertNil(library.writing, "nothing changed")
+
+        library.writing = .new(byVoice: false)
+        library.keep("Лишнее")
+        library.close()
+        library = await opened()
+        XCTAssertNil(library.writing, "«Отмена» drops the words")
+        XCTAssertNil(library.unsaved)
+    }
+
     func testOnlyWordsCanBeWritten() {
         XCTAssertFalse(PolkaLibraryObservationsModel.writes(" \n\t"))
         XCTAssertTrue(PolkaLibraryObservationsModel.writes(" а "))

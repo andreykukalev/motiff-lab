@@ -34,8 +34,8 @@ struct DictationFlow: Equatable {
         /// The microphone and the recogniser started.
         case started
         case refused(Problem)
-        /// The words heard so far in this dictation, whole.
-        case heard(String)
+        /// The words heard so far in this dictation, whole, and how long nothing new was heard before them.
+        case heard(String, after: TimeInterval = 0)
         /// No new words for `quiet` seconds.
         case silence(TimeInterval)
         /// The recogniser ended by itself (its final result, or an error).
@@ -52,6 +52,9 @@ struct DictationFlow: Equatable {
     /// Seconds of quiet that stop a dictation once something was heard, and before anything was.
     static let pauseAfterWords: TimeInterval = 2.5
     static let pauseBeforeWords: TimeInterval = 8
+    /// Seconds of quiet after which the recogniser of iPadOS 17 and 18 may begin again, with only the words said since
+    /// (https://developer.apple.com/forums/thread/762952).
+    static let pauseBeginningAgain: TimeInterval = 1
 
     private(set) var state: State = .ready
     /// The player pressed the microphone since it became unavailable: its line says why (known before, it waits for a press).
@@ -79,6 +82,14 @@ struct DictationFlow: Equatable {
         return before + " " + heard
     }
 
+    /// Whether `words` are said anew rather than `heard` taken further or corrected: they begin with another word, or are
+    /// at most half as many.
+    private static func beginsAgain(_ words: String, after heard: String) -> Bool {
+        func split(_ said: String) -> [Substring] { said.lowercased().split { !$0.isLetter && !$0.isNumber } }
+        let (old, new) = (split(heard), split(words))
+        return new.first != old.first || new.count * 2 <= old.count
+    }
+
     /// The language dictation hears: the interface's (Russian or English).
     static func locale(language: String) -> Locale {
         Locale(identifier: language == "ru" ? "ru-RU" : "en-US")
@@ -100,6 +111,13 @@ struct DictationFlow: Equatable {
             "melodic minor", "scale", "arpeggio", "Alberti bass", "cadence", "modulation", "form", "motif", "phrase", "sequence",
             "syncopation", "upbeat", "pedal point", "bar", "bars", "left hand", "right hand", "fingering", "sharp", "flat",
         ]
+    }
+
+    /// Takes the words heard after `quiet` seconds; what was said before a pause stays in the field.
+    private mutating func hear(_ words: String, after quiet: TimeInterval) {
+        guard !words.isEmpty || heard.isEmpty else { return }
+        if quiet >= Self.pauseBeginningAgain, Self.beginsAgain(words, after: heard) { before = text }
+        heard = words
     }
 
     /// The dictation after `event`, with what the field holds now (`draft`), and what the controller does next.
@@ -124,8 +142,8 @@ struct DictationFlow: Equatable {
             state = .unavailable(problem)
             told = true
             return .stop
-        case let .heard(words):
-            if state == .listening { heard = words }
+        case let .heard(words, quiet):
+            if state == .listening { hear(words, after: quiet) }
         case let .silence(quiet):
             guard state == .listening, quiet >= (heard.isEmpty ? Self.pauseBeforeWords : Self.pauseAfterWords) else { return nil }
             state = .ready
@@ -161,6 +179,8 @@ final class Dictation: ObservableObject {
     private var quiet: Task<Void, Never>?
     /// Each dictation's number: a late result of one stopped is not heard.
     private var round = 0
+    /// When words were last heard anew, by the system's uptime.
+    private var heardAt: TimeInterval = 0
     /// Each press that starts one: a start still asking for permissions when another press came gives way to it.
     private var attempt = 0
 
@@ -283,7 +303,10 @@ final class Dictation: ObservableObject {
     private func recognized(_ words: String?, final: Bool, failed: Bool, round: Int) {
         guard round == self.round else { return }
         if let words, flow.listening {
-            flow.apply(.heard(words))
+            let now = ProcessInfo.processInfo.systemUptime
+            let news = words != flow.heard
+            flow.apply(.heard(words, after: now - heardAt))
+            if news { heardAt = now }
             write(flow.text)
             listenForQuiet()
         }

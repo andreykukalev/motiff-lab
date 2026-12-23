@@ -63,7 +63,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   puts back, its notice `told`), owned by `PolkaLibraryObservationsHost` round the library's screen;
   `PolkaLibraryObservations.swift`: the list, its rows (the whole row opens «⋯», `PolkaLibraryMoreItems`), the empty
   state (`PolkaMissingLine`), `day`, the host with the dialog and the notice; `PolkaLibraryObservationDialog.swift`: the
-  one field, typed or dictated (`Assistant/Dictation`, on the device only). Shown by `PolkaLibraryBrowser.Section.observations`;
+  one field, typed or dictated (`Assistant/Dictation`, on the device only); `PolkaLibraryObservationDraft.swift`: its words
+  left unsaved, kept on this iPad until saved or dropped (E-observations-8). Shown by `PolkaLibraryBrowser.Section.observations`;
   `listsPieces` says whether the search, the filters and the count stand over the list.
 - `PolkaLibraryAdd.swift`: `PolkaLibraryWay` (notes, PDF, photos of pages, recording, and the sound of a video, which
   opens the system's picker of «Фото», not Files: [polka-intake](polka-intake.md)); `offered`, the ways «Добавить пьесу» lists: no PDF or photos of pages until stage 7 opens them; one recording added opens on its screen, `PolkaLibraryAdding` (files
