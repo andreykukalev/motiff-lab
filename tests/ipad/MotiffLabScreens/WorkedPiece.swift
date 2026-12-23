@@ -99,7 +99,7 @@ struct WorkedPiece {
 
     /// Where bar `number` is drawn, `x` of its width from its start: a finger's place on the sheet.
     static func spot(of number: Int, at x: CGFloat, _ walk: Walk) throws -> XCUICoordinate {
-        let bar = try walk.settled(walk.element("такт \(number)"), "bar \(number) on the sheet", timeout: 10)
+        let bar = try walk.settled(walk.element("такт \(number)"), "bar \(number) on the sheet", timeout: 10).frame
         return walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: bar.minX + bar.width * x, dy: bar.midY))
     }
 
@@ -122,7 +122,7 @@ struct WorkedPiece {
     func raise(_ id: String = "ml-panel") throws {
         guard !look.wide else { return }
         let panel = walk.element(id: id)
-        let low = try walk.settled(panel, "the panel")
+        let low = try walk.settled(panel, "the panel").frame
         guard low.height < walk.app.frame.height / 2 else { return }
         try walk.press(walk.button(beginning: "Панель выше или ниже"), "«Выше или ниже»")
         try walk.settled(panel, "the panel at its other height")
