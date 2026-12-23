@@ -49,6 +49,7 @@ struct PolkaPieceNotices: View {
         switch offer {
         case .undoPhrases: return PolkaAction(title: title, perform: session.phrases.undoEdit)
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
+        case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
         case .undoKeptFingers: return PolkaAction(title: title, perform: session.score.fingering.undoKept)
         case .choosePhrase(let number, _):
             return PolkaAction(title: title) {

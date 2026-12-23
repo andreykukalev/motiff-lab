@@ -281,4 +281,22 @@ enum PolkaMeasure {
     static let lackingSign: CGFloat = 16
     /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata слева через 7
     static let lackingGap: CGFloat = 7
+    /// canvas B-24: угол вопроса музыканта снизу справа 4, остальные radius.lg
+    static let questionBubbleTail: CGFloat = 4
+    /// canvas B-24, B-04: поле вопроса внизу панели, не ниже 52
+    static let assistantField: CGFloat = 52
+    /// canvas B-24, B-04: круглая кнопка отправки 40, касание 44
+    static let assistantSend: CGFloat = 40
+    /// canvas B-24, B-04: строка действия под частью ответа и «Что входит в Pro», не ниже 46
+    static let assistantRow: CGFloat = 46
+    /// canvas B-24, B-04: круг значка 28 в начале строки действия
+    static let assistantDisc: CGFloat = 28
+    /// canvas B-24: значок у подписи источника 15
+    static let sourceIcon: CGFloat = 15
+    /// canvas B-132: строка разговора, не ниже 60
+    static let conversationRow: CGFloat = 60
+    /// canvas B-132: меню разговора 230 шириной
+    static let conversationMenu: CGFloat = 230
+    /// canvas B-24b: первый столбец сравнения 66
+    static let answerTableNames: CGFloat = 66
 }

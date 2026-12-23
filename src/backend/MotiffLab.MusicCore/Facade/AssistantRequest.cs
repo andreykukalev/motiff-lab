@@ -73,6 +73,17 @@ internal static class AssistantRequest
     internal static ToolResult Result(Request request, string tool, AssistantPiece piece) =>
         OfferedTools.Call(piece, tool, request.Element("parameters") ?? EmptyObject());
 
+    /// <summary>
+    /// A draft an answer names by its call, "tool", "parameters" and "index", made again over the notes as they are, to
+    /// be heard or accepted; refused when the call no longer makes it. Nothing is applied.
+    /// </summary>
+    internal static AssistantDraft Draft(Request request, AssistantPiece piece)
+    {
+        JsonElement parameters = request.Element("parameters") ?? throw FacadeException.BadRequest("Send \"parameters\", the tool's.");
+        return new SessionDraft("d1", request.Required("tool"), parameters, request.Int("index") ?? 0, DraftState.Proposed).Make(piece)
+            ?? throw FacadeException.Unavailable(piece.Words.T("This draft no longer fits the notes. Ask again.", "Этот черновик больше не подходит к нотам. Спросите ещё раз."));
+    }
+
     /// <summary>assistant.digest {"bars": {"from", "to"}, "hand"}: {"digest": …} of the bars, or of the whole piece without "bars".</summary>
     private static string Digest(Request request, AssistantPiece piece)
     {

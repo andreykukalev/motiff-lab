@@ -27,15 +27,17 @@ final class PolkaPieceResume {
         return place
     }
 
-    /// Where the musician is now, read before the player stops.
+    /// Where the musician is now, read before the player stops; while bars sound alone (`Player.alone`), where the piece
+    /// stood before them.
     func now() -> ResumePlace.Now {
-        ResumePlace.Now(
+        let stood = player.alone?.before
+        return ResumePlace.Now(
             passage: score.selectionModel.selection.map { $0.onset..<$0.end },
-            tick: player.tick,
+            tick: stood?.tick ?? player.tick,
             focused: score.focusModel.focused,
             tempoPercent: player.tempoPercent,
             hands: player.sound.hands,
-            loop: player.loop != nil
+            loop: stood.map { PlaybackModel.engineLoop($0) != nil } ?? (player.loop != nil)
         )
     }
 

@@ -9,13 +9,10 @@ import XCTest
 @MainActor
 final class DraftNewOnRecordingTests: XCTestCase {
     private var numbers: [Int32] = []
-    private var folders: [URL] = []
 
     override func tearDown() async throws {
         for number in numbers { MusicCore.close(piece: number) }
         numbers = []
-        for folder in folders { try? FileManager.default.removeItem(at: folder) }
-        folders = []
     }
 
     /// What music-core found decodes into the card's offer: the stretch to put in, its line in both languages with its
@@ -139,13 +136,6 @@ final class DraftNewOnRecordingTests: XCTestCase {
     }
 
     // MARK: - Helpers
-
-    private func controller() -> AssistantController {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
-        folders.append(folder)
-        let defaults = UserDefaults(suiteName: "assistant-\(UUID().uuidString)")!
-        return AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
-    }
 
     /// The kit's piece open in music-core in English, with its sources read.
     private func piece() async throws -> SourcesController {

@@ -15,31 +15,41 @@ struct AssistantStore: Sendable {
         case chats([AssistantChat])
         case unreadable
         case damaged
+
+        /// The conversations read; none when there is no file or it is not read.
+        var list: [AssistantChat] {
+            if case .chats(let chats) = self { chats } else { [] }
+        }
     }
 
     /// What is kept of the piece, after every write asked for before.
     func here(of piece: String) -> Here {
-        ConversationFiles.queue.sync { read(piece) }
+        ConversationFiles.queue.sync { kept(of: piece) }
     }
 
     /// The piece's conversations, newest first; none when there are none or the file cannot be read (`here` tells which).
     func chats(of piece: String) -> [AssistantChat] {
-        if case .chats(let chats) = here(of: piece) { return chats }
-        return []
+        here(of: piece).list
     }
 
-    /// Keeps these conversations of the piece beside its others, each in the place of the one it was; empty ones are not
-    /// kept. Written off the main thread, in the order asked for. A damaged file is set aside first; over one that cannot
-    /// be read now nothing is written.
-    func keep(_ chats: [AssistantChat], of piece: String) {
-        ConversationFiles.queue.async { write(chats, of: piece) }
+    /// `here`, off the main thread.
+    func read(_ piece: String) async -> Here {
+        await withCheckedContinuation { answer in
+            ConversationFiles.queue.async { answer.resume(returning: kept(of: piece)) }
+        }
+    }
+
+    /// Changes the piece's conversations as they are kept by then, off the main thread, in the order asked for; empty ones
+    /// are not kept. A damaged file is set aside first; over one that cannot be read now nothing is written.
+    func change(_ piece: String, _ edit: @escaping @Sendable (inout [AssistantChat]) -> Void) {
+        ConversationFiles.queue.async { write(piece, edit) }
     }
 
     static func ordered(_ chats: [AssistantChat]) -> [AssistantChat] {
         chats.sorted { $0.updated > $1.updated }
     }
 
-    private func read(_ piece: String) -> Here {
+    private func kept(of piece: String) -> Here {
         let file = files.file(of: piece)
         guard FileManager.default.fileExists(atPath: file.path) else { return .absent }
         guard let data = try? Data(contentsOf: file) else { return .unreadable }
@@ -47,17 +57,14 @@ struct AssistantStore: Sendable {
         return .chats(Self.ordered(chats))
     }
 
-    private func write(_ chats: [AssistantChat], of piece: String) {
+    private func write(_ piece: String, _ edit: (inout [AssistantChat]) -> Void) {
         let file = files.file(of: piece)
-        var others: [AssistantChat] = []
-        switch read(piece) {
-        case .absent: break
-        case .chats(let kept): others = kept.filter { old in !chats.contains { $0.id == old.id } }
-        case .unreadable: return
-        case .damaged: guard (try? FileManager.default.moveItem(at: file, to: files.newAside(of: piece))) != nil else { return }
-        }
-        let kept = Self.ordered(others + chats.filter { !$0.exchanges.isEmpty })
-        guard let data = try? JSONEncoder().encode(kept) else { return }
+        let here = kept(of: piece)
+        if here == .unreadable { return }
+        if here == .damaged, (try? FileManager.default.moveItem(at: file, to: files.newAside(of: piece))) == nil { return }
+        var chats = here.list
+        edit(&chats)
+        guard let data = try? JSONEncoder().encode(Self.ordered(chats.filter { !$0.exchanges.isEmpty })) else { return }
         try? FileManager.default.createDirectory(at: files.folder, withIntermediateDirectories: true)
         try? data.write(to: file, options: [.atomic, .completeFileProtection])
     }

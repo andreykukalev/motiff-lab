@@ -332,7 +332,7 @@ struct PieceDraftsAnswer: Decodable, Sendable {
 
 /// What «Принять» on the assistant's proposal in a draft came to (`SourcesController.acceptProposal`, v1.4): kept; refused
 /// by music-core, with why in its words; or held, not sent, as another step of the draft was on its way, which leaves the
-/// proposal as it was (`AssistantController.accept(_:by:)`).
+/// proposal as it was (`AssistantDraftTalk.accept(_:by:)`).
 enum DraftAcceptance: Equatable, Sendable {
     case kept
     case refused(String)

@@ -534,7 +534,10 @@ final class Account: ObservableObject {
     /// nothing is sent while nobody is signed in, and its requests stop once the app switches environment.
     var assistant: AssistantRelay {
         let environment = self.environment
-        return AssistantRelay(session: session, request: { [weak self] path in await self?.apiRequest(path, in: environment) })
+        return AssistantRelay(session: session, request: { [weak self] path in await self?.apiRequest(path, in: environment) }, noRequest: { [weak self] in
+            guard let self, player != nil, !signInExpired else { return .notSignedIn }
+            return await Connection.isOfflineNow() ? .offline : .unreachable
+        })
     }
 
     /// Adds a tester's choice to a request for the API or the hosted scan server; nothing when there is none.
