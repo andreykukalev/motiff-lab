@@ -21,7 +21,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Assistant`.
   (UITextView: wraps, grows from one line to `AskField.lines` then scrolls, top-leading text and placeholder; Scribble
   declined so the Pencil opens the keyboard; focused only by a press; return is Send), `AskInputRow` (the kit's field
   `DSFieldLook` with the microphone inside, Send under it at the trailing edge), `KeyboardRoom`. The keyboard rule itself: `Platform/TypingFocus.swift`.
-- `Dictation.swift` (always on since v0.6.5): `DictationFlow`, `Dictation` (SFSpeech on the device only); its button `DictationButton.swift`.
+- `Dictation.swift` (always on since v0.6.5): `DictationFlow`, `Dictation` (SFSpeech on the device only), used by the library's «Мои наблюдения» (`PolkaLibraryObservationDialog`) too; its button `DictationButton.swift`.
 - `AssistantStates.swift`: `AssistantScope` (core AskScope), `AssistantPhase` (no streaming), `AssistantRecovery`.
 - `AssistantController.swift`: panel state, `scope` (`choose`; the chips' `pickShowingBars` also scrolls the score to
   the selected bars by `ScoreController.reveal`), `phase`, `standing` (`check`: `/assistant/status`), the piece's

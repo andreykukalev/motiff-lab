@@ -37,6 +37,16 @@ public partial class FacadeAnswersContractTests
             ("playlists.move", """{"file":"<playlists>","id":"list_0001","pieces":["p_other"],"before":"p_answers"}"""),
             ("playlists.resolve", """{"here":"<playlists>","savedHere":"2026-11-28T10:05:00Z","online":"<playlists>","savedOnline":"2026-11-28T10:00:00Z"}"""),
         ],
+        // The musician's own observations (brief 4.14.9, on piece 0): one written, two read, one changed, deleted and put
+        // back; "<observations>" is their file with two of them.
+        ["observations"] =
+        [
+            ("observations.add", """{"text":"Бас стоит, мелодия качается.","now":"2026-12-22T10:00:00Z"}"""),
+            ("observations", """{"file":"<observations>"}"""),
+            ("observations.edit", """{"file":"<observations>","id":"obs_0001","text":"Перед тоникой чаще E7.","now":"2026-12-23T10:00:00Z"}"""),
+            ("observations.delete", """{"file":"<observations>","id":"obs_0001"}"""),
+            ("observations.restore", """{"observation":{"id":"obs_0001","text":"В миноре перед тоникой часто E7.","createdAt":"2026-12-19T10:00:00Z","updatedAt":"2026-12-19T10:00:00Z"}}"""),
+        ],
         // The library's line of a piece (2.0, «Ваше место»; kit rules 108): stopped at the own phrase «тема», at the part
         // 2а, which has no name, and at bars that are neither.
         ["project.card"] =
