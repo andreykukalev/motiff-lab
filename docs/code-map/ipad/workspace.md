@@ -19,7 +19,7 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
 - Kept models the old screen owned ([screen](workspace-screen.md)): `LibrarySync`, `PieceIntro`, `ClosedNotes`,
   `SelectionNext`, `NotesPicture`, `RecordingWave`, `RecordingLevelsCache`, and beside them the recording screen's rules
   `RecordingWaveRows`, `RecordingWaveZoom`, `RecordingSoundChoices`, `RecordingWorkKeeper`, `RecordingEntries`, `RecordingMarkPresses`
-  and the walk's `RecordingSeed`.
+  and the walk's `RecordingSeed`; `WorkedPieceSeed`, the walk's piece worked at.
 - Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreFocus`, `ScoreInput`,
   `ScoreMarks`, `ScorePageLayout`, `PhraseSignsModel` (with `PhraseBoundaryEdit`), `LabelSignsModel`, `ScorePlayheads`, `ScorePractice`,
   `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
