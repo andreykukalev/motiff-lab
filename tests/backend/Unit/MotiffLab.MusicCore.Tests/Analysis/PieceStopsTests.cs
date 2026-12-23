@@ -93,13 +93,39 @@ public class PieceStopsTests
     }
 
     [Fact]
-    public void A_stop_on_recognised_notes_still_to_check_is_left_out()
+    public void One_line_alone_stops_only_on_a_long_note_that_says_so_by_itself()
+    {
+        // Für Elise's right hand without the left: the theme's end in 8, and none on the A of bars 2, 6 or 17.
+        ImportedPiece piece = Piece("Import/MusicXml/Fixtures/FurElise.musicxml");
+        Note[] line = [.. MusicalIdeas.MelodyLine([.. piece.Notes.Where(static note => note.Hand?.Value == Hand.Right)])];
+        Assert.Equal([(8, CloseKind.Full)], PieceStops.Read(line, piece.Meter, Dna(piece, OwnPhrases.None).Keys)
+            .Select(stop => (piece.Meter.BarAt(stop.Arrival.Span.Onset).Number, stop.Kind)));
+
+        // E D E F, a dotted C, D E F, G A G F, E D and C for half a bar: only the last C, half a bar long, after the D.
+        (int, long, long)[] melody =
+        [
+            (64, 0, Quarter), (62, Quarter, Quarter), (64, 2 * Quarter, Quarter), (65, 3 * Quarter, Quarter),
+            (60, Bar, 720), (62, Bar + 720, 240), (64, Bar + 960, Quarter), (65, Bar + 1440, Quarter),
+            (67, 2 * Bar, Quarter), (69, (2 * Bar) + Quarter, Quarter), (67, (2 * Bar) + 960, Quarter), (65, (2 * Bar) + 1440, Quarter),
+            (64, 3 * Bar, Quarter), (62, (3 * Bar) + Quarter, Quarter), (60, (3 * Bar) + 960, 960),
+        ];
+        Assert.Equal([(new Tick((3 * Bar) + 960), CloseKind.Full)], Stops(melody, []));
+
+        // A held fifth may as well be the tonic chord's: no stop.
+        Assert.Empty(Stops([.. melody.Take(4), (67, Bar, 960), (65, Bar + 960, Quarter)], []));
+    }
+
+    [Theory]
+    [InlineData(15)] // the leading note before the stop of bar 16
+    [InlineData(16)]
+    [InlineData(17)] // what the melody goes on with, by which its length is told
+    public void A_stop_on_recognised_notes_still_to_check_is_left_out(int open)
     {
         ImportedPiece piece = Piece("Import/MusicXml/Starter/Petzold-Minuet-G.musicxml");
         Note[] recognised = [.. piece.Notes.Select(static note => note with { Attribution = new Attribution(Provenance.Detected, 0.8) })];
         PieceDna dna = PieceDna.Build(recognised, piece.Meter, piece.Keys, piece.End, null, null);
 
-        Assert.Equal("8h 24h 32", Said(NoteDoubt.Of(recognised, piece.Meter, [16]).On(dna)));
+        Assert.Equal("8h 24h 32", Said(NoteDoubt.Of(recognised, piece.Meter, [open]).On(dna)));
     }
 
     [Fact]

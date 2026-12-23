@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
@@ -63,23 +64,24 @@ public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPl
     /// The work in <paramref name="dna"/>'s bars of <paramref name="notes"/> at the piece's usual tempo
     /// (<see cref="TempoProfile.Usual"/>); null for fewer than <see cref="FewestBars"/> bars or none.
     /// </summary>
+    /// <param name="own">The musician's phrases, whose names name the places; an unnamed one is its bars.</param>
     /// <param name="heard">The notes were heard in a recording (<c>Transcribed.IsHeard</c>): repeats are not counted.</param>
-    public static PieceWork? Of(PieceDna dna, IReadOnlyList<Note> notes, MeterMap meter, int tempoTenths, bool heard, Words w)
+    public static PieceWork? Of(PieceDna dna, IReadOnlyList<Note> notes, MeterMap meter, int tempoTenths, OwnPhrases own, bool heard, Words w)
     {
         ArgumentNullException.ThrowIfNull(dna);
+        ArgumentNullException.ThrowIfNull(own);
         int bars = dna.LastBar - dna.FirstBar + 1;
         if (notes.Count == 0 || bars < FewestBars)
         {
             return null;
         }
 
-        IReadOnlyList<DnaSection> form = dna.Form;
         WorkPlace[] places = [.. WorkPlaces.Of(notes, meter, tempoTenths).Select(place => place with
         {
             Bars = Words.Capitalize(w.Bars(place.FirstBar, place.LastBar)),
-            Place = FormPlaces.Name(form, place.Span, w),
+            Place = own.NameOf(place.Span) ?? "",
             What = What(place, w),
-            Short = Short(place, form, w),
+            Short = Short(place, own.NameOf(place.Span), w),
         })];
         WorkPlace[] main = [.. places.Where(static place => place.Main)];
         WorkPlace[] smaller = [.. places.Where(static place => !place.Main)];
@@ -90,7 +92,7 @@ public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPl
             : main.Length > 1 ? WorkVerdict.Several
             : smaller.Length > 0 ? WorkVerdict.Smaller
             : WorkVerdict.Even;
-        (string head, string text) = Said(verdict, (main, smaller, form), places.Any(static place => place.Kinds.Contains(WorkKind.Leaps)), (fresh, bars), w);
+        (string head, string text) = Said(verdict, main, smaller, places.Any(static place => place.Kinds.Contains(WorkKind.Leaps)), (fresh, bars), w);
         return new PieceWork(verdict, places, !heard)
         {
             Head = head,
@@ -98,24 +100,23 @@ public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPl
             Smaller = smaller.Length == 0 ? "" : w.T("Smaller: ", "Поменьше: ") + w.Listed([.. smaller.Select(static place => place.Short)], MostSmallerNamed, "; ", " "),
             Caveats = [.. CaveatsOf(places, heard, w)],
             Basis = BasisOf(heard, w),
-            Memo = MemoOf(main, form, heard ? null : (fresh, bars), w),
+            Memo = MemoOf(main, heard ? null : (fresh, bars), w),
         };
     }
 
-    private static (string Head, string Text) Said(WorkVerdict verdict, (WorkPlace[] Main, WorkPlace[] Smaller, IReadOnlyList<DnaSection> Form) places, bool jumps, (int Fresh, int Bars) repeats, Words w)
+    private static (string Head, string Text) Said(WorkVerdict verdict, WorkPlace[] main, WorkPlace[] smaller, bool jumps, (int Fresh, int Bars) repeats, Words w)
     {
-        (WorkPlace[] main, WorkPlace[] smaller, IReadOnlyList<DnaSection> form) = places;
         string besides = main.Length > 0 && smaller.Length > 0
             ? " " + w.T($"{w.Count(smaller.Length, "smaller place", "smaller places", "", "", "")} besides.", $"Ещё {w.Count(smaller.Length, "", "", "место", "места", "мест")} поменьше.")
             : "";
         return verdict switch
         {
             WorkVerdict.Less => (w.T("Less to learn than it seems:", "Учить меньше, чем кажется:"), Less(main, smaller, jumps, repeats, w) + besides),
-            WorkVerdict.One => (w.T("The work is in one place:", "Работа собрана в одном месте:"), $"{One(main[0], form, w)}{besides}"),
-            WorkVerdict.Several => (w.T($"The work is in {Number(main.Length, w)} places:", $"Работа — в {Number(main.Length, w)} местах:"), $"{(form.Count > 0 ? Named(main, form, w) : w.Bars(w.Joined(Ranges(main)), false))}{AllIn(main, w)}.{besides}"),
+            WorkVerdict.One => (w.T("The work is in one place:", "Работа собрана в одном месте:"), $"{One(main[0], w)}{besides}"),
+            WorkVerdict.Several => (w.T($"The work is in {Number(main.Length, w)} places:", $"Работа — в {Number(main.Length, w)} местах:"), $"{w.Bars(w.Joined(Ranges(main)), false)}{AllIn(main, w)}.{besides}"),
             WorkVerdict.Smaller => (
                 w.T("No big work places:", "Крупных мест работы нет:"),
-                w.T($"only {w.Count(smaller.Length, "smaller one", "smaller ones", "", "", "")}, {SmallerWhere(smaller, form, w)}.", $"только {w.Count(smaller.Length, "", "", "место", "места", "мест")} поменьше, {SmallerWhere(smaller, form, w)}.")),
+                w.T($"only {w.Count(smaller.Length, "smaller one", "smaller ones", "", "", "")}, {w.Bars(Listed(smaller, w), smaller.Length == 1)}.", $"только {w.Count(smaller.Length, "", "", "место", "места", "мест")} поменьше, {w.Bars(Listed(smaller, w), smaller.Length == 1)}.")),
             _ => (
                 w.T("An even piece:", "Ровная пьеса:"),
                 w.T("no hand jumps, no fast runs, no hand travelling over an octave and a half in a bar, no dense chords, no beat the hands divide differently.", "прыжков, быстрых мест, перемещений руки дальше полутора октав за такт, плотных аккордов и разного деления доли нет.")),
@@ -138,12 +139,13 @@ public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPl
             : said + " " + w.T($"No big work places; {w.Count(smaller.Length, "smaller one", "smaller ones", "", "", "")}.", $"Крупных мест работы нет, поменьше — {smaller.Length}.");
     }
 
-    /// <summary>"the left hand jumps in the middle of section C."; «левая рука прыгает в середине раздела C.»; in its bars without a form.</summary>
-    private static string One(WorkPlace place, IReadOnlyList<DnaSection> form, Words w)
+    /// <summary>"the left hand jumps in bars 31–37."; «левая рука прыгает в тактах 31–37.»</summary>
+    private static string One(WorkPlace place, Words w)
     {
+        string where = w.InBars(place.FirstBar, place.LastBar);
         if (place.Lead[0].Kind == WorkKind.CrossRhythm)
         {
-            return w.T($"the hands divide the beat differently {In(place, form, w)}.", $"руки делят долю по-разному {In(place, form, w)}.");
+            return w.T($"the hands divide the beat differently {where}.", $"руки делят долю по-разному {where}.");
         }
 
         bool both = place.Hands.Count > 1;
@@ -155,18 +157,7 @@ public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPl
             WorkKind.Dense => both ? w.T("play dense chords", "играют плотные аккорды") : w.T("plays dense chords", "играет плотные аккорды"),
             _ => both ? w.T("travel far", "уходят далеко") : w.T("travels far", "уходит далеко"),
         };
-        return $"{who} {does} {In(place, form, w)}.";
-    }
-
-    /// <summary>"in the middle of section B" (<see cref="FormPlaces.In"/>); "in bars 31–37" without a form.</summary>
-    private static string In(WorkPlace place, IReadOnlyList<DnaSection> form, Words w) =>
-        FormPlaces.In(form, place.Span, w) is { Length: > 0 } where ? where : w.InBars(place.FirstBar, place.LastBar);
-
-    /// <summary>"in the middle of section B and at the end of section C", the list cut after a few.</summary>
-    private static string Named(WorkPlace[] places, IReadOnlyList<DnaSection> form, Words w)
-    {
-        string[] named = [.. places.Select(place => In(place, form, w))];
-        return named.Length > MostSmallerNamed ? w.Listed(named, MostSmallerNamed, "; ", " ") : w.Joined(named);
+        return $"{who} {does} {where}.";
     }
 
     /// <summary>", both in the right hand"; «, оба — правой рукой»: where every main place is one hand's.</summary>
@@ -240,8 +231,8 @@ public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPl
         };
     }
 
-    /// <summary>"start of B: right, 2 jumps · bar 23"; «начало B: правая, 2 прыжка · такт 23»; «такт 23 · правая, 2 прыжка» without a form.</summary>
-    private static string Short(WorkPlace place, IReadOnlyList<DnaSection> form, Words w)
+    /// <summary>"bar 23 · right, 2 jumps"; «такт 23 · правая, 2 прыжка»; "Theme: right, 2 jumps · bar 23" where the musician named the place.</summary>
+    private static string Short(WorkPlace place, string? name, Words w)
     {
         IReadOnlyList<WorkEvent> lead = place.Lead;
         string hand = place.Hands.Count > 1 ? w.T("both", "обе")
@@ -255,7 +246,7 @@ public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPl
             _ => w.T("travel of ", "перемещение на ") + w.IntervalBy(lead.Max(static e => e.High) - lead.Min(static e => e.Low)),
         };
         string bars = w.Bars(place.FirstBar, place.LastBar);
-        return FormPlaces.Short(form, place.Span, w) is { Length: > 0 } where ? $"{where}: {hand}, {what} · {bars}" : $"{bars} · {hand}, {what}";
+        return name is not null ? $"{name}: {hand}, {what} · {bars}" : $"{bars} · {hand}, {what}";
     }
 
     private static IEnumerable<string> CaveatsOf(WorkPlace[] places, bool heard, Words w)
@@ -287,18 +278,13 @@ public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPl
         $"hand jumps of an octave or more within a beat, runs of {WorkPlaces.RunOnsets} notes or more in one hand at {WorkPlaces.FastPerSecond} notes a second or faster at the piece's tempo, bars where a hand covers more than an octave and a half in {WorkPlaces.TravelOnsets} onsets or more, chords of {WorkPlaces.DenseNotes} notes or more or wider than an octave in one hand on {WorkPlaces.DenseOnsets} onsets or more, and beats the hands divide differently, three against two or four, on {WorkPlaces.CrossBeats} beats or more",
         $"прыжки руки на октаву и больше быстрее доли, места, где одна рука играет {WorkPlaces.RunOnsets} нот подряд и больше со скоростью от {WorkPlaces.FastPerSecond} нот в секунду в темпе пьесы, такты, где рука проходит больше полутора октав за {WorkPlaces.TravelOnsets} атак и больше, аккорды одной руки от {WorkPlaces.DenseNotes} нот или шире октавы на {WorkPlaces.DenseOnsets} атаках и больше и доли, которые руки делят по-разному (три против двух или четырёх), на {WorkPlaces.CrossBeats} долях и больше");
 
-    /// <summary>
-    /// "Work: middle of B (31–37), end of C (79–81) · 41 new bars of 106"; «Работа: середина B (31–37), конец C (79–81) · новых
-    /// тактов 41 из 106»; «Работа: такты 31–37, 79–81 · …» without a form.
-    /// </summary>
-    private static string MemoOf(WorkPlace[] main, IReadOnlyList<DnaSection> form, (int Fresh, int Bars)? repeats, Words w)
+    /// <summary>"Work: bars 31–37, 79–81 · 41 new bars of 106"; «Работа: такты 31–37, 79–81 · 41 новый такт из 106».</summary>
+    private static string MemoOf(WorkPlace[] main, (int Fresh, int Bars)? repeats, Words w)
     {
         var parts = new List<string>();
         if (main.Length > 0)
         {
-            parts.Add(w.T("Work: ", "Работа: ") + (form.Count > 0
-                ? string.Join(", ", main.Select(place => $"{FormPlaces.Short(form, place.Span, w)} ({Words.Range(place.FirstBar, place.LastBar)})"))
-                : w.Bars(string.Join(", ", Ranges(main)), main.Length == 1 && main[0].FirstBar == main[0].LastBar)));
+            parts.Add(w.T("Work: ", "Работа: ") + w.Bars(string.Join(", ", Ranges(main)), main.Length == 1 && main[0].FirstBar == main[0].LastBar));
         }
 
         if (repeats is { } counted)
@@ -315,9 +301,6 @@ public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPl
         w.T(
             $"{repeats.Fresh} new {(repeats.Fresh == 1 ? "bar" : "bars")} of {repeats.Bars}",
             $"{repeats.Fresh} {Words.RussianForm(repeats.Fresh, "новый такт", "новых такта", "новых тактов")} из {repeats.Bars}");
-
-    private static string SmallerWhere(WorkPlace[] smaller, IReadOnlyList<DnaSection> form, Words w) =>
-        form.Count > 0 ? Named(smaller, form, w) : w.Bars(Listed(smaller, w), smaller.Length == 1);
 
     private static string[] Ranges(IEnumerable<WorkPlace> places) => [.. places.Select(static place => Words.Range(place.FirstBar, place.LastBar))];
 

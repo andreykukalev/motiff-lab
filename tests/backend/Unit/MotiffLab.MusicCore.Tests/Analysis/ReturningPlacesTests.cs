@@ -97,6 +97,33 @@ public class ReturningPlacesTests
         Assert.Equal("- Am E Am - Am E ? Am C G Am ? ? ? - Am E Am - Am E Am", string.Join(' ', said));
     }
 
+    [Fact]
+    public void Heard_nowhere_else_is_unsure_while_any_note_of_the_piece_is_still_to_check()
+    {
+        ImportedPiece piece = FurElise();
+        Note[] recognised = [.. piece.Notes.Select(static note => note with { Attribution = Attribution.Detected(0.8) })];
+        MotifSelection middle = Bars(piece, 24, 39);
+
+        // Bars 5 and 6 are not in the selection, but the place could be heard there.
+        MotifFact fact = NoteDoubt.Of(recognised, piece.Meter, [5, 6]).On(StructureAnalyzer.Analyze(recognised, piece.Meter, middle, []), middle)
+            .Facts.Single(static fact => fact.Id == "structure.recurrences");
+
+        Assert.Equal("The motif is not heard anywhere else, at the same pitch or another.", fact.Text);
+        Assert.Equal((FactCertainty.Uncertain, "Rests on recognised notes still to check in bars 5 and 6."), (fact.Certainty, fact.Doubt));
+    }
+
+    [Fact]
+    public void The_selections_idea_counts_the_changed_returns_apart_from_the_transposed()
+    {
+        ImportedPiece piece = FurElise();
+        MotifSelection theme = Bars(piece, 1, 8);
+
+        Assert.Equal("Heard again 5 times: 3 exact and 2 changed.", Summary(Words.English));
+        Assert.Equal("Звучит ещё 5 раз: 3 точно и 2 с изменениями.", Summary(Words.Russian));
+
+        string Summary(Words words) => PieceDna.Build(piece.Notes, piece.Meter, piece.Keys, piece.End, theme, StructureAnalyzer.Analyze(piece.Notes, piece.Meter, theme, [], words), words).Ideas[0].Summary;
+    }
+
     private static StructureAnalysis Read(int firstBar, int lastBar)
     {
         MeterMap meter = FurElise().Meter;
@@ -109,6 +136,9 @@ public class ReturningPlacesTests
         MotifSelection selection = MotifSelector.Select(piece.Notes, piece.Meter, place, SelectionFilter.All, MotifSelection.MaxStructureBars);
         return StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, []);
     }
+
+    private static MotifSelection Bars(ImportedPiece piece, int first, int last) =>
+        MotifSelector.Select(piece.Notes, piece.Meter, TickSpan.FromBounds(piece.Meter.GetBar(first).Span.Onset, piece.Meter.GetBar(last).Span.End), SelectionFilter.All, MotifSelection.MaxStructureBars);
 
     private static ImportedPiece FurElise()
     {

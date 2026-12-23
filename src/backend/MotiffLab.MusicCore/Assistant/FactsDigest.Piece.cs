@@ -34,7 +34,7 @@ public sealed partial class FactsDigest
         var ids = new HashSet<string>(StringComparer.Ordinal);
         List<DigestItem> items = [.. MapItems(dna, ids, w), .. TempoItems(piece, ids), .. Lines(piece.Notes, ids, w, "piece."), .. DenseItems(dna.Density, ids, shown)];
         items.AddRange(NewMaterialItems(dna.NewMaterialBars, ids, shown));
-        items.AddRange(ReturnItems(dna.Ideas, ids, shown));
+        items.AddRange(ReturnItems(dna.Ideas, piece.Doubt, ids, shown));
         items.AddRange(ChordItems(dna, ids, w));
         items.AddRange(dna.Cadences.Select(cadence => CadenceItem(cadence.Bar, cadence.Kind == CloseKind.Full, ids, shown)));
         items.AddRange(ChecksIn(piece, piece.FirstBar, piece.LastBar, ids, openOnly: true));
@@ -130,7 +130,7 @@ public sealed partial class FactsDigest
         { Bars = run, Shows = shown.Run(run.First, run.Last) });
 
     /// <summary>"the opening in bar 9 is heard again: bars 47, 91": where the piece's openings come back (<see cref="PieceDna.Ideas"/>), each opening by its first bar.</summary>
-    private static IEnumerable<DigestItem> ReturnItems(IReadOnlyList<DnaIdea> ideas, HashSet<string> ids, BarText shown) =>
+    private static IEnumerable<DigestItem> ReturnItems(IReadOnlyList<DnaIdea> ideas, NoteDoubt doubt, HashSet<string> ids, BarText shown) =>
         ideas.Select(idea =>
         {
             Words w = shown.Words;
@@ -139,7 +139,7 @@ public sealed partial class FactsDigest
             return new DigestItem(
                 Unique(string.Create(CultureInfo.InvariantCulture, $"return.{idea.FirstBar}"), ids),
                 "return",
-                "inferred",
+                doubt.BarsOf(idea.Occurrences.SelectMany(static place => place.NoteIds)).Count > 0 ? "uncertain" : "inferred",
                 w.T("the opening ", "начало ") + w.InBars(idea.FirstBar, idea.LastBar) + w.T(" is heard again: ", " звучит ещё: ") + w.Bars(string.Join(", ", places), places is [var only] && !only.Contains('–', StringComparison.Ordinal)))
             { Bars = (idea.FirstBar, idea.LastBar), Shows = shown.Run(idea.FirstBar, idea.LastBar) };
         });

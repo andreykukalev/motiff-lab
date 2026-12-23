@@ -113,13 +113,7 @@ internal static class IdeaFinder
         int firstBar = meter.BarAt(span.Onset).Number;
         int lastBar = meter.BarAt(motif[^1].Span.Onset).Number;
         var occurrences = new List<IdeaOccurrence> { new(OccurrenceKind.Original, span, firstBar, lastBar, 0, [.. motif.Select(note => note.Id)]) };
-        occurrences.AddRange(recurrences.Select(recurrence => new IdeaOccurrence(
-            recurrence.IsExact ? OccurrenceKind.Exact : OccurrenceKind.Transposed,
-            recurrence.Span,
-            recurrence.FirstBar,
-            recurrence.LastBar,
-            recurrence.Transposition,
-            recurrence.NoteIds)));
+        occurrences.AddRange(recurrences.Select(MusicalIdeas.Occurrence));
         occurrences.Sort((a, b) => a.Span.Onset.CompareTo(b.Span.Onset));
 
         string bars = w.Bars(firstBar, lastBar);

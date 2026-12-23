@@ -91,6 +91,9 @@ public sealed record MotifFact(string Id, FactLens Lens, FactCertainty Certainty
     /// </summary>
     public IReadOnlyList<FactPlace> Places { get; init; } = [];
 
+    /// <summary>The fact speaks of the whole piece ("not heard anywhere else"), so any note still to check may change it (<see cref="NoteDoubt"/>).</summary>
+    internal bool OfWholePiece { get; init; }
+
     /// <summary>
     /// The fact in one short line for the Insights stream, when <see cref="Text"/> lists what it counts (the notes, the
     /// intervals, the onsets bar by bar): a statement that points at the notes rather than spelling them out, with the

@@ -250,7 +250,7 @@ internal sealed class SelectionSession
         MotifAnalysis motif = doubt.On(read, selection);
         OwnSupports supports = piece.Supports();
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(notes, imported.Meter, selection, phrases, piece.Words), selection);
-        IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(notes, imported.Meter, selection, harmony, read.Key?.Key, piece.Structure.Sections, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
+        IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(notes, imported.Meter, selection, harmony, read.Key?.Key, piece.Structure.Own, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
         IReadOnlyList<MotifFact> character = doubt.On([.. MotifAnalyzer.AnalyzeCharacter(notes, imported.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);
         _understoodFor = (piece.Project.Check, notes);
         return _understood = new InvitationContext(notes, imported.Meter, selection, motif with { Facts = supports.On(motif.Facts, selection.Span) }, structure, supports.On(character, selection.Span), piece.Words)
@@ -287,7 +287,7 @@ internal sealed class SelectionSession
         ImportedPiece imported = piece.Piece;
         PieceDna dna = PieceDna.Build(piece.Notes, imported.Meter, imported.Keys, imported.End, NotedSelection, NotedSelection is null ? null : Understood(piece).Structure, piece.Words, piece.Structure, musicalIdeas, piece.Project.OwnReading);
         PieceWork? work = TempoProfile.OfPiece(imported) is { } tempo
-            ? PieceWork.Of(dna, piece.Notes, imported.Meter, tempo.Usual, Transcribed.IsHeard(imported), piece.Words)
+            ? PieceWork.Of(dna, piece.Notes, imported.Meter, tempo.Usual, piece.Structure.Own, Transcribed.IsHeard(imported), piece.Words)
             : null;
         PieceDna doubted = piece.Doubt().On(dna with { Work = work });
         return doubted with { HarmonyMap = HarmonyMap.Of(doubted, piece.Notes, piece.Words) };

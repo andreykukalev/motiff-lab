@@ -278,8 +278,9 @@ internal static partial class MusicalIdeas
         return new DnaIdea("", false, span, firstBar, lastBar, ids, occurrences, Title(text.Name, firstBar, lastBar, piece.W), text.Why) { Kind = kind, Name = text.Name };
     }
 
-    private static IdeaOccurrence Occurrence(Recurrence recurrence) => new(
-        recurrence.IsExact ? OccurrenceKind.Exact : OccurrenceKind.Transposed,
+    /// <summary>A recurrence as an idea's place: as it is, changed in some notes, or moved to another pitch.</summary>
+    internal static IdeaOccurrence Occurrence(Recurrence recurrence) => new(
+        recurrence.Changes > 0 ? OccurrenceKind.Varied : recurrence.IsExact ? OccurrenceKind.Exact : OccurrenceKind.Transposed,
         recurrence.Span,
         recurrence.FirstBar,
         recurrence.LastBar,

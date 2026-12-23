@@ -7,7 +7,7 @@ namespace MotiffLab.MusicCore.Analysis;
 /// <param name="Arrival">The note the melody arrives at; the stop is where it starts, to the tick.</param>
 /// <param name="GoesOn">Where the melody goes on after it; null when the piece ends there.</param>
 /// <param name="Key">The key the stop is read in.</param>
-/// <param name="NoteIds">The notes it is read from: the arrival and what sounds under it.</param>
+/// <param name="NoteIds">The notes it rests on, a bar around it: a wrong one could make the stop, so with one still to check it is not told.</param>
 internal sealed record PieceStop(Note Arrival, Tick? GoesOn, CloseKind Kind, MusicalKey Key, IReadOnlyList<string> NoteIds);
 
 /// <summary>
@@ -23,7 +23,9 @@ internal sealed record PieceStop(Note Arrival, Tick? GoesOn, CloseKind Kind, Mus
 /// melody on the tonic over the key's own triad on its root, reached with the leading note in the bar before, is home; over
 /// the dominant on its root it is tension, unless it steps to the tonic at once. Or left alone: the accompaniment stops
 /// playing and the piece's opening starts again; the last note of the scale before it is read by its degree. A piece of
-/// one line has no harmony, so a held note is read by its degree too.
+/// one line has no harmony to say it, so there more is asked of the note: half a bar at least, longer than every one on both
+/// sides, and the tonic reached from the second degree or the leading note, or one of those two held: the fifth alone
+/// may as well be the tonic chord's.
 /// </para>
 /// <para>
 /// Every condition can only take a stop away: what they do not tell is no stop, never a guess. Pure and without floating
@@ -70,10 +72,18 @@ internal static class PieceStops
             }
 
             Note[] under = sounding.In(note.Span.Onset.Value, note.Span.Onset.Value + Math.Min(bar.Signature.BeatTicks, Gap(index)));
-            bool stops = !sounding.HasAccompaniment || (kind == CloseKind.Full
-                ? IsHome(under, own.ChordAt(note.Span.Onset), key) && ComesFromLeadingNote(note.Span.Onset.Value, bar, key)
-                : IsDominant(under, own.ChordAt(note.Span.Onset), key));
-            return stops && !(kind == CloseKind.Half && ResolvesAtOnce(index, key)) ? Stop(note, index + 1 < line.Length ? line[index + 1].Span.Onset : null, kind, key, under) : null;
+            // A chord of the musician's is the harmony under the note, also where one line plays alone.
+            OwnChord? chord = own.ChordAt(note.Span.Onset);
+            bool stops = (sounding.HasAccompaniment || chord is not null, kind) switch
+            {
+                (false, CloseKind.Full) => StepsHome(index, key),
+                (false, _) => PhraseCloses.Degree(key, note.Pitch.MidiNumber) is 2 or 7,
+                (true, CloseKind.Full) => IsHome(under, chord, key) && ComesFromLeadingNote(note.Span.Onset.Value, bar, key),
+                _ => IsDominant(under, chord, key),
+            };
+            return stops && !(kind == CloseKind.Half && ResolvesAtOnce(index, key))
+                ? new PieceStop(note, index + 1 < line.Length ? line[index + 1].Span.Onset : null, kind, key, Around(note.Span.Onset.Value, Gap(index), bar.Span.Duration))
+                : null;
         }
 
         /// <summary>The stops where the accompaniment plays nothing new for a bar or more and the piece's opening starts again.</summary>
@@ -98,13 +108,13 @@ internal static class PieceStops
                 CloseKind kind = PhraseCloses.On(PhraseCloses.Degree(key, last.Pitch.MidiNumber));
                 if (kind != CloseKind.None && last.Span.Onset.Value >= start - bar)
                 {
-                    yield return Stop(last, again.Span.Onset, kind, key, [last]);
+                    yield return new PieceStop(last, again.Span.Onset, kind, key, [.. Around(start, 0, bar).Concat(opening.Select(static note => note.Id)).Distinct(StringComparer.Ordinal)]);
                 }
             }
         }
 
-        private static PieceStop Stop(Note note, Tick? goesOn, CloseKind kind, MusicalKey key, Note[] under) =>
-            new(note, goesOn, kind, key, [.. under.Append(note).Select(static read => read.Id).Distinct(StringComparer.Ordinal)]);
+        /// <summary>What a stop rests on: all that sounds from a bar before it to a bar after it, where every condition looks.</summary>
+        private string[] Around(long at, long held, long bar) => [.. sounding.In(at - bar, at + held + bar).Select(static note => note.Id)];
 
         /// <summary>From the note's start to the next one's, or to where the piece falls silent.</summary>
         private long Gap(int index) => (index + 1 < line.Length ? line[index + 1].Span.Onset.Value : sounding.End) - line[index].Span.Onset.Value;
@@ -113,7 +123,8 @@ internal static class PieceStops
         {
             long gap = Gap(index);
             long at = line[index].Span.Onset.Value;
-            if (gap < bar.Signature.BeatTicks)
+            bool alone = !sounding.HasAccompaniment;
+            if (gap < bar.Signature.BeatTicks || (alone && gap * 2 < bar.Span.Duration))
             {
                 return false;
             }
@@ -133,7 +144,7 @@ internal static class PieceStops
             long[] around = [.. before.Concat(after).Order()];
             return around.Length > 0 && 2 * gap >= 3 * around[(around.Length - 1) / 2]
                 && after.All(other => other <= gap)
-                && (kind == CloseKind.Full ? IsLonger(gap, before) || IsLonger(gap, after) : IsLonger(gap, before) && IsLonger(gap, after));
+                && (kind == CloseKind.Full && !alone ? IsLonger(gap, before) || IsLonger(gap, after) : IsLonger(gap, before) && IsLonger(gap, after));
         }
 
         /// <summary>Longer by a quarter or more than every one of <paramref name="others"/>, so a played piece's uneven notes are not told apart.</summary>
@@ -157,6 +168,11 @@ internal static class PieceStops
 
         private bool ComesFromLeadingNote(long at, Bar bar, MusicalKey key) =>
             sounding.In(at - bar.Span.Duration, at).Any(note => note.Pitch.PitchClass == (key.TonicPitchClass + 11) % 12);
+
+        /// <summary>The last note before the tonic's own is the second degree or the leading note: the only cadence one line can show.</summary>
+        private bool StepsHome(int index, MusicalKey key) =>
+            line.Take(index).LastOrDefault(note => note.Pitch.PitchClass != key.TonicPitchClass) is { } before
+            && PhraseCloses.Degree(key, before.Pitch.MidiNumber) is 2 or 7;
 
         private bool ResolvesAtOnce(int index, MusicalKey key) =>
             index + 1 < line.Length && line[index + 1].Pitch.PitchClass == key.TonicPitchClass
