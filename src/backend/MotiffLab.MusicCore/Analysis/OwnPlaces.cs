@@ -28,23 +28,31 @@ internal static class OwnPlaces
         [.. Without(places, place.Span).Append(place).OrderBy(static each => each.Span.Onset)];
 
     /// <summary>
-    /// <paramref name="places"/> in time order without an overlap: one that starts inside the one before it, as two bars
-    /// matched to one bar of other notes can leave, starts where that ends, or goes when it lies within it.
+    /// <paramref name="places"/> in time order without an overlap: one that starts inside the one before it starts where
+    /// that ends, or goes when it lies within it.
     /// </summary>
     public static IReadOnlyList<T> InOrder<T>(IEnumerable<T> places)
+        where T : class, IOwnPlace<T> =>
+        [.. Laid(places.OrderBy(static each => each.Span.Onset).ThenByDescending(static each => each.Span.Duration))
+            .SelectMany(static left => left).OrderBy(static each => each.Span.Onset)];
+
+    /// <summary>What each of <paramref name="places"/>, in their order, gets of its span once those before it have theirs: the whole, parts of it, or nothing.</summary>
+    public static IReadOnlyList<IReadOnlyList<T>> Laid<T>(IEnumerable<T> places)
         where T : class, IOwnPlace<T>
     {
-        List<T> kept = [];
-        foreach (T place in places.OrderBy(static each => each.Span.Onset).ThenByDescending(static each => each.Span.Duration))
+        List<IReadOnlyList<T>> laid = [];
+        foreach (T place in places)
         {
-            Tick from = kept.Count > 0 && kept[^1].Span.End > place.Span.Onset ? kept[^1].Span.End : place.Span.Onset;
-            if (from < place.Span.End)
+            IEnumerable<T> left = [place];
+            foreach (T before in laid.SelectMany(static each => each))
             {
-                kept.Add(from == place.Span.Onset ? place : place.On(TickSpan.FromBounds(from, place.Span.End)));
+                left = [.. left.SelectMany(part => Outside(part, before.Span))];
             }
+
+            laid.Add([.. left]);
         }
 
-        return kept;
+        return laid;
     }
 
     /// <summary>The bars of <paramref name="places"/>, in order.</summary>
