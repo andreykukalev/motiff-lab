@@ -40,6 +40,10 @@ public class AnswerSaidTests
         Assert.True(Check("[[done]]", acted).Done);
         Assert.Equal((true, ""), (Check("[[done]] Не вышло.", couldNot).Done, Line(Check("[[done]] Не вышло.", couldNot).Inlines)));
 
+        // A card with the musician's words says itself what it is; a refused one showed nothing.
+        Assert.True(Check("[[done]]", new ToolOutcome("c1", "observation.offer", Json("""{"tool": "observation.offer", "kind": "offer", "ok": true, "action": {"text": "Бас стоит."}}"""))).Done);
+        Assert.Null(AnswerCheck.Check("[[done]]", s_context, [new ToolOutcome("c1", "observation.offer", Json("""{"tool": "observation.offer", "kind": "offer", "ok": false, "refusal": "Музыкант не говорил «бас»."}"""))], Words.Russian));
+
         // Nothing was asked of the app: it did nothing, whatever the model says.
         Assert.Null(AnswerCheck.Check("[[done]]", s_context, [], Words.Russian));
         Assert.False(Check("[[done]]\nГотово.").Done);

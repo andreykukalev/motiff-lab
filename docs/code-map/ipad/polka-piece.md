@@ -209,7 +209,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaAssistantPanel.swift` (canvas B-24: the panel, one of its four contents: the conversation, their list, a gate, the
   consent), `PolkaAssistantFoot.swift` (the field with dictation and «Отправить»), `PolkaAssistantChats.swift` (B-132: the
   list), `PolkaAssistantConversation.swift` (the questions and answers, the one on its way growing in its place, shown
-  from its start), `PolkaAssistantCards.swift` (the question, the waiting, a state with what to do), `PolkaAssistantAnswer.swift` (the
+  from its start), `PolkaAssistantCards.swift` (the question, the waiting, a state with what to do), `PolkaAssistantObservationCard.swift`
+  (B-24h, «Записать в мои наблюдения?» under an answer, over `AssistantObservationCards`), `PolkaAssistantAnswer.swift` (the
   answer's parts, their sources and actions), `PolkaAnswerText.swift` (a paragraph with its links, the table, the source
   mark), `PolkaAnswerWords.swift` (pure: what a touch of a link does, how VoiceOver hears a paragraph),
   `PolkaAssistantActs.swift` (0045 section 5, B-24e: the one owner of what a question's words had the app do and whether it

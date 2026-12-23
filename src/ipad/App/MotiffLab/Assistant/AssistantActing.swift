@@ -24,9 +24,11 @@ struct AssistantActCall {
     let kind: String
     let action: JSONValue
 
-    /// nil for the answer of a tool that asks nothing of the app, and for a refusal.
+    /// nil for the answer of a tool that asks nothing of the app, for one whose action only the musician does, on its card
+    /// ("offer", `AssistantObservationOffer`), and for a refusal.
     init?(_ answer: JSONValue) {
-        guard answer["ok"]?.isTrue == true, let action = answer["action"], let tool = answer["tool"]?.string, let kind = answer["kind"]?.string
+        guard answer["ok"]?.isTrue == true, let action = answer["action"], let tool = answer["tool"]?.string, let kind = answer["kind"]?.string,
+              kind != "offer"
         else { return nil }
         self.tool = tool
         self.kind = kind

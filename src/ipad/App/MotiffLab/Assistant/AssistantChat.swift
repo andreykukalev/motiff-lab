@@ -217,12 +217,20 @@ struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
     var compared: [AssistantComparedDraft]?
     /// The steps its tool calls proposed in a draft's place (v1.2 step 8), to hear and accept or refuse; nil when none.
     var proposals: [AssistantPlaceProposal]?
+    /// What the musician asked to remember, on its card; nil when nothing.
+    var observations: [AssistantObservationOffer]?
 
     /// The exchange with the player's decision on one of its drafts, and why it could not be accepted when it could not.
     mutating func mark(_ draft: String, _ state: AssistantDraftOffer.Decision, problem: String? = nil) {
         guard let index = drafts?.firstIndex(where: { $0.id == draft }) else { return }
         drafts?[index].state = state
         drafts?[index].problem = problem
+    }
+
+    /// The exchange with one of its observations' cards as it stands now.
+    mutating func put(_ offer: AssistantObservationOffer) {
+        guard let index = observations?.firstIndex(where: { $0.id == offer.id }) else { return }
+        observations?[index] = offer
     }
 }
 
@@ -247,6 +255,7 @@ extension AssistantExchange {
         drafts = try fields.decodeIfPresent([AssistantDraftOffer].self, forKey: .drafts)
         compared = try fields.decodeIfPresent([AssistantComparedDraft].self, forKey: .compared)
         proposals = try fields.decodeIfPresent([AssistantPlaceProposal].self, forKey: .proposals)
+        observations = try fields.decodeIfPresent([AssistantObservationOffer].self, forKey: .observations)
         if let pieces = try decoder.container(keyedBy: KeptBefore.self).decodeIfPresent([Piece].self, forKey: .answer), !pieces.isEmpty {
             earlier = pieces.map { $0.link?.title ?? $0.text }.joined()
         }

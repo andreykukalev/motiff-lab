@@ -2,7 +2,7 @@
 
 Status: living. The contract of decision record [0045](architecture/adr/0045-assistant-full-strength.md), section 6,
 between the model, music-core, the API and the iPad. One full example for each board of the answer (B-24, B-24b, B-24c,
-B-24e, B-24f, B-24g, B-24i, B-24j) is in [`tests/contracts/assistant-answers.json`](../tests/contracts/assistant-answers.json):
+B-24e, B-24f, B-24g, B-24h, B-24i, B-24j) is in [`tests/contracts/assistant-answers.json`](../tests/contracts/assistant-answers.json):
 music-core's test builds every reply there from the model's text, the iPad's test reads every one.
 
 The model writes a light markup; music-core reads it, checks it and answers the shape below. The app draws the shape and
@@ -19,7 +19,7 @@ never reads the markup.
   "text": "…",              // the checked answer as markup: the app keeps it as history and sends it back, never shows it
   "answer": {
     "said": "offSubject",   // only for a question off the subject: the app says its own sentence, everything else is empty;
-                            // or "done": the app did what was asked and says so itself, above anything else the answer holds
+                            // or "done": the app did what was asked, or put it on a card, and says so itself, above anything else the answer holds
     "lead": [ inline, … ],  // the point, one paragraph
     "more": [ block, … ],   // further paragraphs of an answer without parts, or before its first part; mostly empty
     "sources": [ "notes", "knowledge" ], // on a line under the opening; filled for an answer without parts, in this order
@@ -186,7 +186,7 @@ no second one.
 | `noComposer` when the piece has a composer | nothing |
 | `compare` without a draft made for this question | nothing |
 | `offSubject` beside an answer | nothing; the answer stays. Beside one plain sentence, which is the model saying the same, the app's sentence stands instead |
-| `done` where the app has no line of its own for this question: no action went through to it (a tool's `ok`, or the device's "could not" with `told`) | nothing; the model's sentence stays |
+| `done` where the app has no line of its own for this question: no action went through to it (a tool's `ok`, a card's `offer` among them, or the device's "could not" with `told`) | nothing; the model's sentence stays |
 | `done` beside one plain sentence with no source, which is the model saying the same | the app's sentence alone; the model's too where music-core refused one of the calls, as only the model can say that |
 
 What was done, or why it could not be, is always the app's own sentence, written on the device from what happened: the

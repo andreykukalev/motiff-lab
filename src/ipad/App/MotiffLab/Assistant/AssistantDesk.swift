@@ -41,12 +41,14 @@ final class AssistantDesk: ObservableObject {
 
     private let consent: AssistantConsent
     private let conversations: AssistantConversations
+    private let observations: @MainActor () -> ObservationsRecord
     /// What takes the question on its way to its answer.
     private var asking: Task<(exchange: AssistantExchange, answer: String?), Never>?
 
-    init(consent: AssistantConsent, conversations: AssistantConversations) {
+    init(consent: AssistantConsent, conversations: AssistantConversations, observations: @escaping @MainActor () -> ObservationsRecord) {
         self.consent = consent
         self.conversations = conversations
+        self.observations = observations
     }
 
     /// The question on its way, while its conversation is the one open (E-assistant-1).
@@ -89,6 +91,7 @@ final class AssistantDesk: ObservableObject {
         let asker = AssistantAsker(
             consent: consent,
             step: { [weak self] in if isAsked() { self?.phase = $0 } },
+            observations: observations,
             grown: { [weak self] in if isAsked() { self?.asked = Asked(chat: chat, exchange: $0, answer: $1) } }
         )
         let asking = Task { await asker.exchange(sent.question, id: sent.id, in: chat, about: ask) }

@@ -711,7 +711,7 @@
   "polkaLibrary.selections.delete": "Delete the selection",
   "polkaLibrary.notPieces": "Not pieces",
   "polkaLibrary.observations": "My observations",
-  "polkaLibrary.observations.line": "Your own words about music, common to all pieces.",
+  "polkaLibrary.observations.line": "Your own words about music, common to all pieces. The assistant of any piece reads them as yours.",
   "polkaLibrary.observations.none": "No observations",
   "polkaLibrary.observations.write": "Write down",
   "polkaLibrary.observations.write.spoken": "Write down an observation",
@@ -1182,5 +1182,12 @@
   "polkaPiece.assistant.couldNot.boundary": "The phrase boundary was not set",
   "polkaPiece.assistant.back": "Put it back as it was",
   "polkaPiece.assistant.back.done": "Everything is as it was.",
-  "polkaPiece.assistant.back.refused": "Not put back: it has changed since then."
+  "polkaPiece.assistant.back.refused": "Not put back: it has changed since then.",
+  "polkaPiece.assistant.remember": "Write this in my observations?",
+  "polkaPiece.assistant.remember.line": "You can edit the text. It shows in the library, and the assistant of any piece will read it as your words.",
+  "polkaPiece.assistant.remember.no": "Don't write",
+  "polkaPiece.assistant.remember.written": "Written in my observations.",
+  "polkaPiece.assistant.remember.declined": "Not written.",
+  "polkaPiece.assistant.remember.changed": "You have edited this observation since. You can delete it in the library, in My observations.",
+  "polkaPiece.assistant.remember.notTakenBack": "It is still in the observations: their file cannot be changed now."
 }

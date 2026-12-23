@@ -57,7 +57,7 @@ struct PolkaLibraryObservationDialog: View {
                 Button(text["polkaLibrary.cancel"], action: close).buttonStyle(.polka(.normal)).disabled(saving)
                 Button(text[isNew ? "polkaLibrary.observations.write" : "polkaLibrary.observations.save"], action: done)
                     .buttonStyle(.polka(.main))
-                    .disabled(saving || !PolkaLibraryObservationsModel.writes(words))
+                    .disabled(saving || !OwnObservation.writes(words))
                     .accessibilityIdentifier("ml-observation-save")
             }
         }
@@ -103,7 +103,7 @@ struct PolkaLibraryObservationDialog: View {
     }
 
     private func done() {
-        guard !saving, PolkaLibraryObservationsModel.writes(words) else { return }
+        guard !saving, OwnObservation.writes(words) else { return }
         dictation.halt()
         saving = true
         failed = false

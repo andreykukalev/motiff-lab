@@ -43,12 +43,12 @@ final class PolkaLibraryObservationsTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
 
         let added = await record.add("  Секста вверх светлее  ")
-        XCTAssertEqual(added?.map(\.text), ["Секста вверх светлее"], "the words as music-core keeps them")
+        XCTAssertEqual(added?.observations.map(\.text), ["Секста вверх светлее"], "the words as music-core keeps them")
 
         let read = await record.observations()
-        XCTAssertEqual(read?.observations, added)
+        XCTAssertEqual(read?.observations, added?.observations)
         XCTAssertEqual(read?.readOnly, false)
-        XCTAssertNotNil(VersionEntry.date(added?.first?.createdAt), "the day can be shown")
+        XCTAssertNotNil(VersionEntry.date(added?.added.createdAt), "the day can be shown")
     }
 
     func testAFileThatCannotBeReadIsNeverWrittenOver() async throws {
@@ -92,8 +92,9 @@ final class PolkaLibraryObservationsTests: XCTestCase {
         }
 
         let list = await record.add("Моё")
+        XCTAssertEqual(list?.added.text, "Моё")
 
-        XCTAssertEqual(Set((list ?? []).map(\.text)), ["Записано тем временем", "Моё"])
+        XCTAssertEqual(Set((list?.observations ?? []).map(\.text)), ["Записано тем временем", "Моё"])
     }
 
     // MARK: - The section
@@ -184,8 +185,8 @@ final class PolkaLibraryObservationsTests: XCTestCase {
     }
 
     func testOnlyWordsCanBeWritten() {
-        XCTAssertFalse(PolkaLibraryObservationsModel.writes(" \n\t"))
-        XCTAssertTrue(PolkaLibraryObservationsModel.writes(" а "))
+        XCTAssertFalse(OwnObservation.writes(" \n\t"))
+        XCTAssertTrue(OwnObservation.writes(" а "))
     }
 
     // MARK: - What is shown

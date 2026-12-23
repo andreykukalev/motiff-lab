@@ -728,7 +728,7 @@
   "polkaLibrary.selections.delete": "Удалить подборку",
   "polkaLibrary.notPieces": "Не пьесы",
   "polkaLibrary.observations": "Мои наблюдения",
-  "polkaLibrary.observations.line": "Ваши слова о музыке, общие для всех пьес.",
+  "polkaLibrary.observations.line": "Ваши слова о музыке, общие для всех пьес. Ассистент любой пьесы читает их как ваши.",
   "polkaLibrary.observations.none": "Наблюдений нет",
   "polkaLibrary.observations.write": "Записать",
   "polkaLibrary.observations.write.spoken": "Записать наблюдение",
@@ -1206,5 +1206,12 @@
   "polkaPiece.assistant.couldNot.boundary": "Граница фразы не поставлена",
   "polkaPiece.assistant.back": "Вернуть как было",
   "polkaPiece.assistant.back.done": "Всё как было.",
-  "polkaPiece.assistant.back.refused": "Не вернулось: с тех пор это уже изменилось."
+  "polkaPiece.assistant.back.refused": "Не вернулось: с тех пор это уже изменилось.",
+  "polkaPiece.assistant.remember": "Записать в мои наблюдения?",
+  "polkaPiece.assistant.remember.line": "Текст можно поправить. Запись видна в библиотеке, ассистент любой пьесы прочтёт её как ваши слова.",
+  "polkaPiece.assistant.remember.no": "Не надо",
+  "polkaPiece.assistant.remember.written": "Записано в мои наблюдения.",
+  "polkaPiece.assistant.remember.declined": "Не записано.",
+  "polkaPiece.assistant.remember.changed": "Вы уже изменили эту запись. Удалить её можно в библиотеке, в «Моих наблюдениях».",
+  "polkaPiece.assistant.remember.notTakenBack": "Запись осталась в наблюдениях: файл наблюдений сейчас не меняется."
 }

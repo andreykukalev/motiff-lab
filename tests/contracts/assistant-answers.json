@@ -2031,6 +2031,65 @@
    }
   },
   {
+   "id": "remember",
+   "board": "B-24h",
+   "question": "Запомни: если мелодия качается на полутон, а бас стоит, это держит напряжение без смены аккорда",
+   "context": {
+    "version": 3,
+    "question": {
+     "about": "piece"
+    },
+    "title": "К Элизе",
+    "composer": "Людвиг ван Бетховен",
+    "bars": {
+     "from": 0,
+     "to": 105,
+     "pickup": 3,
+     "beats": [
+      {
+       "fromBar": 0,
+       "beats": 3
+      }
+     ]
+    },
+    "layers": {
+     "notes": [],
+     "app": [],
+     "musician": []
+    },
+    "terms": []
+   },
+   "results": [
+    {
+     "id": "c1",
+     "name": "observation.offer",
+     "content": {
+      "tool": "observation.offer",
+      "kind": "offer",
+      "ok": true,
+      "action": {
+       "text": "Если мелодия качается на полутон, а бас стоит, это держит напряжение без смены аккорда."
+      }
+     }
+    }
+   ],
+   "model": "[[done]]",
+   "reply": {
+    "kind": "answer",
+    "text": "[[done]]",
+    "answer": {
+     "said": "done",
+     "lead": [],
+     "more": [],
+     "sources": [],
+     "missing": [],
+     "parts": [],
+     "facts": [],
+     "terms": []
+    }
+   }
+  },
+  {
    "id": "undetermined",
    "board": "B-24i",
    "question": "Почему восьмой без имени? Это ведь ля минор?",

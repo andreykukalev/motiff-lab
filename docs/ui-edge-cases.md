@@ -3299,3 +3299,24 @@ missing.
   piece opens over the library · the dialog opens again with the words the next time the observations are shown, without
   listening; «Записать» and «Отмена» end that; words for an observation deleted meanwhile are a new one's · as
   E-observations-3 · `PolkaLibraryObservationsTests.testWordsLeftUnsavedAreThereAgainUntilSavedOrDropped`
+- `E-observations-9` · «Запомни это»: the panel or the piece closes with the card unanswered · nothing is written; the card
+  is in its conversation as it was left, with the words corrected, whenever the conversation is opened again · nothing is
+  written before «Записать» · `AssistantObservationTests.testNothingIsWrittenBeforeTheMusicianSaysSo`
+- `E-observations-10` · «Записать» or «Не надо» on the card · the card gives way to one line, «Записано в мои наблюдения.»
+  or «Не записано.», with «Вернуть как было», which brings the card back and takes the observation out again; a second
+  touch meanwhile does nothing, no words cannot be written, and words that could not be kept stay in the field with
+  «Наблюдение не записалось…» · B-24e's way back; the canvas draws no state after «Записать» ·
+  `AssistantObservationTests.testTheWordsOfTheFieldAreWrittenOnceAndTakenBack`, `testWordsThatCannotBeKeptStayOnTheCard`,
+  `testAnAnswerLostAfterwardsLeavesTheCardWhereTheQuestionStays`, `testACardWrittenInAConversationBeingDeletedComesBackWritten`
+- `E-observations-14` · «Запомни это» while the answer is still being written · the card stands under the answer once it is
+  over; closed or broken off midway, it stays with the parts shown, and with no part yet the question is back in the field ·
+  E-assistant-15 · `AssistantObservationTests.testAnAnswerClosedMidwayKeepsItsCard`
+- `E-observations-11` · «Вернуть как было» for an observation the musician has since changed in the library · it stays, and
+  the card says so and where it can be deleted; one deleted there is simply gone · the musician's later words are never
+  undone by the assistant's card · `AssistantObservationTests.testAnObservationChangedInTheLibraryStaysThere`
+- `E-observations-12` · More observations than a question takes, or a file that cannot be read · the latest go, the rest
+  are counted for the assistant; with the file unread the question goes without them and no screen says so (the library
+  does, E-observations-2) · 0045, section 7 · `ContextPartsTests`,
+  `AssistantObservationTests.testAFileThatCannotBeReadStopsNoQuestion`
+- `E-observations-13` · «Запомни это» about something the assistant said · no card: it asks how the musician would put it ·
+  an observation is the musician's own words · `ObservationOfferTests`

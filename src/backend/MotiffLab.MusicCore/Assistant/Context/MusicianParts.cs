@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Assistant.Observations;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Pieces;
@@ -142,9 +144,35 @@ internal sealed class CorrectionsPart() : ContextPart("corrections", ContextLaye
     }
 }
 
-/// <summary>The musician's observations about music, common to all their pieces: the place for them until they can write any (step A6).</summary>
+/// <summary>The musician's observations about music, common to all their pieces: whole, the latest first, while they fit; none is cut short.</summary>
 internal sealed class ObservationsPart() : ContextPart("observations", ContextLayer.Musician, ConsentItem.Observations,
-    "The musician's own observations about music, common to all their pieces: their words, never a fact.")
+    "The musician's own observations about music, common to all their pieces, each with the day it was written, the latest first: their words, never a fact. None: they have written none, or the app cannot read them now.")
 {
-    protected override PartItems Of(ContextQuestion question) => PartItems.None;
+    /// <summary>The most characters the observations told have together: some hundred of a sentence or two, a small share of what a turn takes.</summary>
+    public const int MostCharacters = 10_000;
+
+    protected override PartItems Of(ContextQuestion question)
+    {
+        List<Action<Utf8JsonWriter>> told = [];
+        int characters = 0, left = 0;
+        foreach (OwnObservation observation in question.Observations.Latest)
+        {
+            if (told.Count == PartItems.Most || characters + observation.Text.Length > MostCharacters)
+            {
+                left++;
+                continue;
+            }
+
+            characters += observation.Text.Length;
+            told.Add(json =>
+            {
+                json.WriteStartObject();
+                json.WriteString("written", observation.CreatedAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+                json.WriteString("text", observation.Text);
+                json.WriteEndObject();
+            });
+        }
+
+        return new(told, left);
+    }
 }

@@ -13,16 +13,17 @@ namespace MotiffLab.MusicCore.Facade;
 internal static class DraftAssistantRequest
 {
     /// <summary>
-    /// drafts.context: {"context": …}, what a turn in the draft sends as its "context" (<see cref="AssistantContext.OfDraft"/>):
+    /// drafts.context {"observations"?, as assistant.context takes it}: {"context": …}, what a turn in the draft sends as its "context":
     /// the place's facts, its base's notes and the variant's, and the piece as for any question; a bad request for a place or a variant of more than 32 bars.
     /// </summary>
     public static string Context(OpenPiece owner, Request request)
     {
-        DraftScope scope = ScopeOf(owner, request);
+        ContextQuestion question = ContextQuestion.InDraft(owner.Assistant, ScopeOf(owner, request));
+        question.Observations = ObservationsRequest.Told(request);
         return Answer.Write(json =>
         {
             json.WritePropertyName("context");
-            AssistantContext.OfDraft(owner.Assistant, scope).WriteTo(json);
+            AssistantContext.Of(question).WriteTo(json);
         });
     }
 

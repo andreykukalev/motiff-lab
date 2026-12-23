@@ -63,7 +63,7 @@ public class DraftToolsTests
     public void A_technique_the_tool_told_again_stays_linked()
     {
         DraftScope scope = Scope();
-        JsonElement context = AssistantContext.OfDraft(scope.Base, scope);
+        JsonElement context = AssistantContext.Of(ContextQuestion.InDraft(scope.Base, scope));
         IReadOnlyList<ToolOutcome> results = TurnRunner.Run(scope.Base, [new ToolCall("c1", "place.techniques", Parameters("{}"))], 0);
 
         AnswerPart part = Assert.Single(AnswerCheck.Check("Суть.\n\n## Что отличается {notes}\nЭто [[technique.1|октава]] и [[technique.2|другой бас]].", context, results, Ru)!.Answer.Parts);

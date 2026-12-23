@@ -8,6 +8,7 @@ struct PolkaAssistantConversation: View {
     @ObservedObject var desk: AssistantDesk
     @ObservedObject var conversations: AssistantConversations
     let consent: AssistantConsent
+    let observationCards: AssistantObservationCards
     let account: (_ signingIn: Bool) -> Void
     let details: (() -> Void)?
     /// «Проверить ещё раз».
@@ -69,7 +70,8 @@ struct PolkaAssistantConversation: View {
         } else if let exchange = exchanges.first(where: { $0.id == asked.id }) {
             let said = asked.reply == nil ? answered(exchange) : text[exchange.note.map(AssistantBrokenOff.line) ?? "polkaPiece.assistant.whole"]
             if asked.reply == nil { scroll.scrollTo(exchange.id, anchor: .top) }
-            announce([exchange.done?.spoken, said].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " "))
+            let toRemember = exchange.observations.map { _ in text["polkaPiece.assistant.remember"] }
+            announce([exchange.done?.spoken, said, toRemember].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " "))
         }
     }
 
@@ -87,7 +89,8 @@ struct PolkaAssistantConversation: View {
         note == RelayProblem.closed.note ? AssistantBrokenOff.line(note) : note
     }
 
-    /// What the app did for the question, then what the assistant answered; nothing while the question has only gone.
+    /// What the app did for the question, then what the assistant answered, then, once that is over, what the musician asked to
+    /// remember; nothing while the question has only gone.
     @ViewBuilder private func answer(_ exchange: AssistantExchange) -> some View {
         if exchange.done != nil || exchange.reply != nil || exchange.id != asked?.id {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
@@ -95,6 +98,9 @@ struct PolkaAssistantConversation: View {
                     PolkaAssistantDone(acts: session.tools.acts, question: exchange.id, done: done, busy: desk.asked != nil, text: text)
                 }
                 reply(exchange)
+                if exchange.id != asked?.id {
+                    ForEach(exchange.observations ?? []) { PolkaAssistantObservationCard(offer: $0, cards: observationCards, text: text) }
+                }
             }
         }
     }

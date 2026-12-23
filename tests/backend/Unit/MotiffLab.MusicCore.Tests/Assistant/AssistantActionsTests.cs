@@ -73,13 +73,13 @@ public class AssistantActionsTests
     [Fact]
     public void The_catalogue_has_only_what_the_screens_do_and_nothing_that_deletes_sends_buys_or_touches_the_consent()
     {
-        AssistantTool[] acting = [.. AssistantTools.All.Where(static tool => tool.Kind is ToolKind.Act or ToolKind.Mark)];
+        AssistantTool[] acting = [.. AssistantTools.All.Where(static tool => tool.Kind is ToolKind.Act or ToolKind.Mark or ToolKind.Offer)];
 
         Assert.Equal(
-            ["app.choose", "app.goTo", "app.play", "app.stop", "app.speed", "app.repeat", "app.hands", "app.sideBySide", "mark.label", "mark.boundary"],
+            ["app.choose", "app.goTo", "app.play", "app.stop", "app.speed", "app.repeat", "app.hands", "app.sideBySide", "mark.label", "mark.boundary", "observation.offer"],
             acting.Select(static tool => tool.Name));
         Assert.Equal(["mark.label", "mark.boundary"], acting.Where(static tool => tool.Kind == ToolKind.Mark).Select(static tool => tool.Name));
-        Assert.DoesNotContain(OfferedTools.Of(inDraft: true), static tool => tool.Kind is ToolKind.Act or ToolKind.Mark);
+        Assert.DoesNotContain(OfferedTools.Of(inDraft: true), static tool => tool.Kind is ToolKind.Act or ToolKind.Mark or ToolKind.Offer);
     }
 
     [Fact]

@@ -82,7 +82,7 @@ internal sealed partial record MusicianSaid(string Words, NamedNumbers Numbers, 
 
     private bool Said(string? name) => name is not null && WordForms.Has(Words, Plain(name));
 
-    private static string Plain(string text) => Between().Replace(text, " ");
+    internal static string Plain(string text) => Between().Replace(text, " ");
 
     /// <summary>The words for the last of something, or its end.</summary>
     [GeneratedRegex(@"\b(?:последн\w+|конец|конц(?:а|е|у|ом)|last|end|final)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]

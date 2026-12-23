@@ -57,7 +57,7 @@ public sealed class AssistantAnswerTests(AssistantAnswerTests.WithQuickModel api
         Assert.EndsWith(longer, reply.GetProperty("text").GetString(), StringComparison.Ordinal);
         Assert.DoesNotContain("density.99", reply.GetRawText(), StringComparison.Ordinal);
         Assert.Equal("Answer", Logged());
-        Assert.Contains(api.Logs, static line => line.Contains("prompt assistant-v2", StringComparison.Ordinal) && line.Contains("tokens 100/10", StringComparison.Ordinal));
+        Assert.Contains(api.Logs, static line => line.Contains("prompt assistant-v3", StringComparison.Ordinal) && line.Contains("tokens 100/10", StringComparison.Ordinal));
     }
 
     [Theory]

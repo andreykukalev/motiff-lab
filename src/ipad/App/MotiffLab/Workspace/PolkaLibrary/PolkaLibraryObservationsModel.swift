@@ -35,7 +35,7 @@ final class PolkaLibraryObservationsModel: ObservableObject {
     /// How many edits were made: a reading begun before one is out of date after it.
     private var edits = 0
 
-    init(text: UIText, defaults: UserDefaults = .standard, record: @escaping @MainActor () -> ObservationsRecord = { ObservationsRecord(folder: ProjectFiles.folder) }) {
+    init(text: UIText, defaults: UserDefaults = .standard, record: @escaping @MainActor () -> ObservationsRecord = ObservationsRecord.ofThisLibrary) {
         self.text = text
         self.defaults = defaults
         self.record = record
@@ -60,7 +60,7 @@ final class PolkaLibraryObservationsModel: ObservableObject {
     func keep(_ words: String) {
         var edited: OwnObservation?
         if case .edit(let observation) = writing { edited = observation }
-        let changed = Self.writes(words) && words != edited?.text
+        let changed = OwnObservation.writes(words) && words != edited?.text
         PolkaLibraryObservationDraft.keep(changed ? PolkaLibraryObservationDraft(id: edited?.id, words: words) : nil, in: defaults)
     }
 
@@ -71,16 +71,11 @@ final class PolkaLibraryObservationsModel: ObservableObject {
         writing = nil
     }
 
-    /// Whether `words` are something to write.
-    static func writes(_ words: String) -> Bool {
-        words.contains { !$0.isWhitespace }
-    }
-
     /// The dialog's words written, and the dialog closed; false when they were not, for the dialog to keep them and say so.
     func save(_ words: String) async -> Bool {
         let list: [OwnObservation]?
         switch writing {
-        case .new: list = await record().add(words)
+        case .new: list = await record().add(words)?.observations
         case .edit(let observation): list = await record().edit(observation.id, words)
         case nil: return false
         }

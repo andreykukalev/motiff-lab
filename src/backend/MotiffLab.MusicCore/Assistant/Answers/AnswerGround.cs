@@ -75,7 +75,7 @@ internal sealed class AnswerGround
         ambiguous.ForEach(id => facts.Remove(id));
 
         (string Call, int Index, JsonElement Draft)[] drafts = [.. results.SelectMany(static result => List(result.Content, "drafts").Select((draft, index) => (result.Id, index, draft)))];
-        JsonElement[] actions = [.. results.Select(static result => result.Content).Where(static answer => Text(answer, "kind") is "act" or "mark")];
+        JsonElement[] actions = [.. results.Select(static result => result.Content).Where(static answer => Text(answer, "kind") is "act" or "mark" or "offer")];
         return new AnswerGround(context, facts, [.. drafts.Select(static draft => draft.Draft)], words)
         {
             Acted = actions.Any(ReachedApp),

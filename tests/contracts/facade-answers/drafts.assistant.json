@@ -970,7 +970,7 @@
        },
        {
         "part": "observations",
-        "about": "The musician's own observations about music, common to all their pieces: their words, never a fact.",
+        "about": "The musician's own observations about music, common to all their pieces, each with the day it was written, the latest first: their words, never a fact. None: they have written none, or the app cannot read them now.",
         "state": "none",
         "items": []
        }

@@ -51,6 +51,17 @@ public class DraftAssistantFacadeTests
     }
 
     [Fact]
+    public void The_context_tells_the_musicians_observations()
+    {
+        MusicCoreFacade facade = Drafted();
+        string file = Json(facade.Call(0, "observations.add", """{"text": "The bass stands"}""")).GetProperty("file").GetString()!;
+
+        JsonElement context = Call(facade, "drafts.context", $$"""{{{Place}}, "observations": {{JsonSerializer.Serialize(file)}}}""").GetProperty("context");
+
+        Assert.Equal("The bass stands", Assert.Single(Part(context, "observations")).GetProperty("text").GetString());
+    }
+
+    [Fact]
     public void The_context_is_one_a_turn_sends()
     {
         JsonElement context = Call(Drafted(), "drafts.context", $$"""{{{Place}}}""").GetProperty("context");
