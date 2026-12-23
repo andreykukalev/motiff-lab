@@ -2588,14 +2588,13 @@ Format: id · the case · what the app does · source · tests.
   target) the nearer across wins. The ring wins over the cursor's line there · kit rules (ring 18 in a zone 44); Andrei,
   2026-12-18, answer 2 · `selection-place-layer.test.mjs`, page scenarios `score-sel-handles`,
   `score-sel-playhead-on-edge` steps 28–30
-- `E-pagecursor-7` · A tap, with no move, on an edge of the place or its ring, the first note of the place among them · an
-  ordinary tap: the cursor goes to the beat under it, the place stays; two taps choose the bar; the edge moves only once
-  the finger has moved 6 pt (`DRAG_DISTANCE`). The same for the Pencil anywhere on the notes, whose touch the page also
-  keeps from the browser. Two fingers are no tap; a hand resting beside the Pencil takes
-  nothing from the Pencil's tap once the page has let the hand go; a mouse or a trackpad still selects by its own rule, and its click on an
-  edge does nothing · kit rules, «Курсор звука, место и что звучит» («Лёгкое касание: только курсор»); the lead's
-  decision, 2026-12-23 ·
-  `selection-place-layer.test.mjs`
+- `E-pagecursor-7` · A tap, with no move, on an edge of the place or its ring, the first note of the place among them
+  · an ordinary tap: the cursor goes to the beat under it, the place stays; two taps choose the bar; the edge moves
+  only once the finger has moved 6 pt (`DRAG_DISTANCE`). The same for the Pencil anywhere on the notes, whose touch
+  the page also keeps from the browser. Two fingers are no tap; a hand resting beside the Pencil takes nothing from
+  the Pencil's tap once the page has let the hand go; a mouse or a trackpad still selects by its own rule, and its
+  click on an edge does nothing · kit rules, «Курсор звука, место и что звучит» («Лёгкое касание: только курсор»); the
+  lead's decision, 2026-12-23 · `selection-place-layer.test.mjs`
 - `E-pagecursor-4` · The bar before the place at the end of the system above the place · drawn hatched over that bar
   with its dashed border open on its right, toward where the place goes on, as on one system; its words under its left
   end · C-04 (one system drawn), the same open side kept · `page-lead-bar.test.mjs`
