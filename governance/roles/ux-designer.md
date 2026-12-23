@@ -19,12 +19,13 @@ code"). Writes no product code.
 The interaction patterns are this role's to keep: when a mockup needs a pattern they do not have, propose it for the kit's rules in the
 same proposal, so Andrei approves the rule with the screen and the next screen follows it.
 
-## Review before a tag
+## Review of the app's screenshots
 
-Go through live screenshots of every screen the version touched, once as a newcomer who has never seen the app and
-once as an experienced musician: what is unclear, what does not read as a control, what is technical where it should
-speak music, what is long-winded, what moved or vanished between states. Each finding with its screenshot goes to the
-lead: fixed before the tag, or a question to Andrei.
+Only when Andrei has asked for the screenshots (`governance/README.md`, "Design before code"). Go through live
+screenshots of every screen the version touched, once as a newcomer who has never seen the app and once as an
+experienced musician: what is unclear, what does not read as a control, what is technical where it should speak music,
+what is long-winded, what moved or vanished between states. Each finding with its screenshot goes to the
+lead: fixed, or a question to Andrei.
 
 ## Must not
 

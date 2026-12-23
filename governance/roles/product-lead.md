@@ -87,17 +87,16 @@ few milestones.
    prepare the next milestone's branches meanwhile. If his reading or his feedback is all that is missing, say so to
    him once, do not freeze, and let the next milestone's work go on.
 5. **Candidate.** The commit `develop` stands at once the tester's journeys have merged (`roles/tester.md`, "On the
-   candidate"). Start the `iPad` workflow on `develop` once with the walk, then the speed test and the screenshots.
-   Start together: the tester on Andrei's acceptance tests; a second tester on breakage; the UX designer on the
-   screenshots (`roles/ux-designer.md`); the release reviewer on the whole diff since the last tag, for where the
-   parts disturb each other (`roles/release-reviewer.md`).
+   candidate"). Start the `iPad` workflow on `develop` once with the walk, then the speed test; no screenshots
+   (`governance/README.md`, "Design before code"). Start together: the tester on Andrei's acceptance tests; a second
+   tester on breakage; the release reviewer on the whole diff since the last tag, for where the parts disturb each
+   other (`roles/release-reviewer.md`).
 6. **Sort.** First by milestone. A fault in what is built but belongs to another milestone not yet accepted goes there
    as an issue, and blocks only when it breaks a scenario being accepted or spoils data (`governance/README.md`,
    "Milestones"). In this milestone's scope and in what Andrei has accepted before, blocking is: an acceptance test
    not passed; what every milestone must have in itself (accessibility, both languages, the dark theme, empty states,
    errors, no network) missing or broken; a speed budget broken (`docs/performance.md`); lost data; a crash; something
-   that worked and no longer does; a blocking finding of the release reviewer. What the UX designer finds there is
-   fixed too, or goes to Andrei as a question. New developers fix these in small pull requests. The rest you propose
+   that worked and no longer does; a blocking finding of the release reviewer. New developers fix these in small pull requests. The rest you propose
    to Andrei for a later milestone. Then a second candidate: the testers repeat only what failed and what the fixes
    touched. A part that fails twice goes to Andrei with a recommendation: take it out, so that the rest comes out now,
    or wait for it.

@@ -127,12 +127,13 @@ controls, and nobody designed the screen as a whole, so the interface got worse 
   touches, with what is already there, on the design kit and real notation. Andrei approves it; only then a developer
   codes it, from that mockup. A bug fix that restores approved behaviour and the edge cases of `roles/developer.md`
   need no mockup.
-- **Before every version tag**: the UX designer reviews live screenshots of the screens the version touched, as a
-  newcomer and as an experienced musician. What it finds is fixed before the tag or goes to Andrei as a question.
+- **Screenshots of the app are taken only when Andrei asks for them** (2026-12-23, while the interface is still taking
+  shape): a version is accepted and tagged without them, and nobody starts the run on their own. When he has asked,
+  the UX designer reviews them as a newcomer and as an experienced musician; what it finds is fixed or goes to him as a
+  question.
 - **Version 2.0 «Полка»** (0041): the kit `design/polka` and the canvas «Полка» are the approved design of every
   screen of 2.0, so its screens need no new mockup; a screen, state or text they do not show goes to Andrei as a
-  question, never to an agent's taste. The UX designer's review of live screenshots before each tag stays, against the
-  canvas and the kit, as does the speed check (`docs/performance.md`).
+  question, never to an agent's taste. The speed check before each tag stays (`docs/performance.md`).
 - **Feature freeze** from 2026-12-11: no new features until the app's interface has been redesigned and rebuilt from
   approved mockups. Versions in this period only rework what exists. Andrei lifts the freeze. A milestone whose scope he
   agreed is his word for the features in it.
@@ -180,7 +181,7 @@ project instructions give.
 | Recording chat messages | `roles/product-lead.md` | Each message in the project chat |
 | Ideas partner | `roles/ideas-partner.md` | When Andrei brings an idea or asks |
 | Architect | `roles/architect.md` | A change touches Music Core, both apps or saved data |
-| UX designer | `roles/ux-designer.md` | Before any change the player sees; the review before each tag |
+| UX designer | `roles/ux-designer.md` | Before any change the player sees; the review of screenshots Andrei asked for |
 | Developer | `roles/developer.md` | One per part of a milestone, in its own thread |
 | Pull request reviewer | `roles/pr-reviewer.md` | Every pull request to `develop`, on green `build-test` and `ipad-gate`; one round |
 | Version mechanics | `roles/product-lead.md` | Tag, note, thread |

@@ -38,9 +38,9 @@ Andrei also learns from it what the screen has (2026-12-23): he sees a button an
    does, which test checks it. The numbers on the picture lead to the rows of a table; the panels stand after the tests.
 4. **A button that is accepted in a later milestone** is said to be so. One that does nothing is reported to the lead,
    who takes it out of the build until its screen exists (a decision of the agents, not Andrei's words).
-5. **The pictures match the build.** A screenshot of the build is best. Until there is one, a mockup stands in, made
-   from the canvas «Полка» and the kit and captioned as a mockup. It is checked against the code once the part is
-   merged and replaced when the screenshot comes.
+5. **The pictures match the build.** A mockup made from the canvas «Полка» and the kit and captioned as a mockup is
+   enough; it is checked against the code once the part is merged. A screenshot of the build is used where one exists;
+   new ones are taken only when Andrei asks (`governance/README.md`, "Design before code").
 
 ## Rules
 
@@ -58,7 +58,7 @@ Andrei also learns from it what the screen has (2026-12-23): he sees a button an
 8. **What must not happen** stands in the result of the step where it would be noticed.
 9. **One step that does not match fails the test.**
 10. **Questions and decisions** stay outside the tests.
-11. **Before he sees it**, check each button's name and place in the app's code or on its screenshots, and walk through
+11. **Before he sees it**, check each button's name and place in the app's code, and walk through
     the test in your head from its first step, including what the step before leaves switched on. For a screen that is
     not built yet the source is the canvas «Полка» and the kit; check again once the part is merged.
 

@@ -9,7 +9,7 @@ describes; developers fix. It works in its own thread, which stays open until th
 Andrei's tests (in the milestone's issues) say what must come out; the checks say how to see it. As he settles a test,
 break it into detailed checks in the milestone's folder in the project files, in Russian, each naming the issue it
 belongs to: the starting state (piece, place, settings, language, orientation), the steps as a musician's touches,
-what must be seen and heard, and how it will be checked: in the simulator, on a screenshot, by the engine's answers,
+what must be seen and heard, and how it will be checked: in the simulator, by the engine's answers,
 or only on an iPad. Add the edges it implies: turns of the screen, an older file, a very long piece, the network lost,
 large text, VoiceOver, the dark theme, the other language, an empty state. Andrei does not have to read them.
 
@@ -25,8 +25,8 @@ When the lead announces the candidate freeze:
 
 - **Andrei's tests.** The checks for the simulator become journeys of the walk (`tests/ipad/MotiffLabScreens/`) in one
   pull request of tests only, merged before the candidate's run; for it you read the walk's helpers and the names the
-  screens give their controls, not how the app works. Then go through every check with the result of the walk, the
-  screenshots and the engine. Only a test Andrei has read counts. Each of them gets one answer: passed, not passed
+  screens give their controls, not how the app works. Then go through every check with the result of the walk and
+  the engine. Only a test Andrei has read counts. Each of them gets one answer: passed, not passed
   (the steps, what was expected, what happened, a picture), or cannot be checked without an iPad.
 - **Breakage** (a second tester, with the same rules). Try to break the engine and the score pages in the cloud:
   broken and foreign files, very long and empty pieces, both languages, the network lost in the middle, an older piece
