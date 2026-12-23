@@ -44,8 +44,8 @@ internal static partial class StructureAnalyzer
     {
         IReadOnlyList<Recurrence> recurrences = measures.Recurrences;
         string rule = w.T(
-            " A recurrence has the same onsets from its first note and every pitch moved by the same amount; note lengths are not compared.",
-            " У повторения те же атаки от первой ноты, и все высоты сдвинуты на одно и то же расстояние; длины нот не сравниваются.");
+            $" A recurrence has the same onsets from its first note and every pitch moved by the same amount; note lengths are not compared. A motif of {MinNotesForChanged} notes or more is also found changed, with three quarters of its notes kept.",
+            $" У повторения те же атаки от первой ноты, и все высоты сдвинуты на одно и то же расстояние; длины нот не сравниваются. Мотив от {MinNotesForChanged} нот находится и изменённым, если сохранены три четверти его нот.");
         FactCertainty certainty = inferred ? FactCertainty.Inferred : FactCertainty.Detected;
         if (measures.MotifNotes < MinNotesForRecurrence)
         {
@@ -69,14 +69,15 @@ internal static partial class StructureAnalyzer
         // "in bar 2 at the same pitch", "in bar 4 a perfect 4th higher": the same words for the pitch as the count before them.
         string[] bars = [.. recurrences.Select(recurrence => w.InBars(recurrence.FirstBar, recurrence.LastBar))];
         string[] places = [.. recurrences.Select((recurrence, i) => $"{bars[i]} " + (w.IsRussian
-            ? recurrence.IsExact
+            ? recurrence.Transposition == 0
                 ? "на той же высоте"
                 : $"на {w.IntervalBy(recurrence.Transposition)} {(recurrence.Transposition > 0 ? "выше" : "ниже")}"
-            : recurrence.IsExact
+            : recurrence.Transposition == 0
                 ? "at the same pitch"
-                : $"{w.IntervalBy(recurrence.Transposition)} {(recurrence.Transposition > 0 ? "higher" : "lower")}"))];
+                : $"{w.IntervalBy(recurrence.Transposition)} {(recurrence.Transposition > 0 ? "higher" : "lower")}")
+            + (recurrence.Changes > 0 ? w.T(", changed", ", изменённым") : ""))];
         int exact = recurrences.Count(recurrence => recurrence.IsExact);
-        string heard = HeardAgain(recurrences.Count, exact, w);
+        string heard = HeardAgain(recurrences.Count, exact, recurrences.Count(static recurrence => recurrence.Changes > 0), w);
 
         // When the count says «always at the same pitch», the sentence after it names the bars alone.
         string[] listed = exact == recurrences.Count ? bars : places;
@@ -101,9 +102,9 @@ internal static partial class StructureAnalyzer
 
     /// <summary>
     /// "The motif is heard 3 more times, always at the same pitch"; "Мотив звучит ещё 3 раза: 2 — на той же высоте, 1 — на
-    /// другой": how often the motif comes elsewhere and at which pitch, in plain words from the two counts alone (v1.12).
+    /// другой", and how often changed: how the motif comes elsewhere, in plain words from the counts alone (v1.12).
     /// </summary>
-    private static string HeardAgain(int count, int exact, Words w)
+    private static string HeardAgain(int count, int exact, int changed, Words w)
     {
         string more = w.IsRussian
             ? count == 1 ? "ещё раз" : $"ещё {w.Times(count)}"
@@ -113,7 +114,14 @@ internal static partial class StructureAnalyzer
                 2 => "twice more",
                 _ => $"{count} more times",
             };
-        string pitch = exact == count
+        string pitch = changed > 0
+            ? ": " + w.Joined([.. new[]
+            {
+                exact > 0 ? w.T($"{exact} at the same pitch", $"{exact} — на той же высоте") : null,
+                count > exact + changed ? w.T($"{count - exact - changed} at another", $"{count - exact - changed} — на другой") : null,
+                w.T($"{changed} changed", $"{changed} — изменённым"),
+            }.OfType<string>()])
+            : exact == count
             ? count == 1 ? w.T(", at the same pitch", ", на той же высоте") : w.T(", always at the same pitch", ", всегда на той же высоте")
             : exact == 0
                 ? count == 1 ? w.T(", at another pitch", ", на другой высоте") : w.T(", always at another pitch", ", всегда на другой высоте")

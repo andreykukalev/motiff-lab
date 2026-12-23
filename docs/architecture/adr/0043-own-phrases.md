@@ -11,6 +11,11 @@ Amended on 2026-12-22 by Andrei's answers on PR 4 (the brief's 7.32, items 8 to 
 tag had written version 25: the unmarked rest and the phrase closed at the piece's end (sections 1, 3 and 4), the copy
 of the 1.x file and what 1.x does with a version 25 file (section 3), and no phrases to the assistant (section 5).
 
+Amended on 2026-12-23 (version 2.0, stage 4 «Понять место и пьесу»; the brief's 4.6.1, 4.7.5 and 4.7.8): where the piece
+stops and what comes back in it are read from the notes (`PieceStops`, `StructureAnalyzer`, `IdeaFinder`), the same with
+any phrases and with none, so the map's closes and ideas and the assistant's facts of them no longer wait for phrases
+(section 2). They are inferred readings of the music and set no phrase.
+
 ## Context
 
 Until 2.0 music-core found the phrases itself (`Analysis/Phrasing`: boundaries from rests, cadences and returns, at
@@ -60,16 +65,18 @@ when there are none:
 | What | With the musician's phrases | With none |
 | --- | --- | --- |
 | `phrases` | their phrases, parts, names, the place stopped at; the sections over them | empty lists |
-| Closes (`PhraseCloses`, the fact `phrase.close.N`, was `sentence.N`) | how each phrase ends, read from its last notes | none |
+| How a phrase ends (`PhraseCloses`, the fact `phrase.close.N`, was `sentence.N`) | read from its last notes | none |
+| Where the piece stops (`PieceStops`, `dna` closes) | from the notes | the same |
 | Form (`FormAnalyzer`, `dna` sections, the Contents) | runs of phrases that end on a full close, lettered by shared material | no sections |
-| Ideas and motifs of Piece DNA (`IdeaFinder`, `MusicalIdeas`) | the openings of the phrases that come back | none |
+| Ideas of Piece DNA (`IdeaFinder`): the openings that come back | from the notes: the piece's start and where it goes on after each stop | the same |
+| Ideas by what they are (`MusicalIdeas`, an experiment) | over the phrases | none |
 | `structure.phrases`, `melody.phrases` facts | the musician's boundaries in the passage | left out |
 | The assistant's digests | nothing of the phrases (section 5) | the same |
 | The fingering strategy "phrases" | by the musician's phrases | as one stretch |
 | Motifs inside a phrase (`motifs` in the phrases answer) | gone | gone |
 | Ideas and resume points | lie by their own ticks; no anchor | the same |
 
-Anything read over the phrases (closes, sections, motifs) is still inferred and says so; the phrases themselves are the
+Anything read over the phrases (how one ends, sections) is still inferred and says so; the phrases themselves are the
 musician's and are not marked inferred.
 
 ### 3. The project file, version 25

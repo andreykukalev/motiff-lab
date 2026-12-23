@@ -4,9 +4,9 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Analysis;
 
 /// <summary>
-/// The ideas of Piece DNA, found without a selection (testing item 22): the opening of every phrase of the
-/// musician's is a candidate, the line of its first bar (two bars when the first has fewer than
-/// <see cref="StructureAnalyzer.MinNotesForRecurrence"/> notes); <see cref="StructureAnalyzer"/> finds where each is
+/// The ideas of Piece DNA, found without a selection (testing item 22): the opening of every stretch the caller names is a
+/// candidate (the piece's start and where it goes on after a stop, <see cref="PieceStops"/>), the line of its first bar
+/// (two bars when the first has fewer than <see cref="StructureAnalyzer.MinNotesForRecurrence"/> notes); <see cref="StructureAnalyzer"/> finds where each is
 /// heard again, exactly or transposed, across the whole piece; the candidates heard most often, at least twice, become
 /// the ideas, at most <see cref="MaxIdeas"/>, and a candidate heard where an idea already is heard is the same idea. A
 /// candidate heard exactly earlier in the piece is not an idea of its own: the idea is where it is first heard.
@@ -14,7 +14,7 @@ namespace MotiffLab.MusicCore.Analysis;
 /// <remarks>
 /// Lines are the highest note at each onset of all the notes. Every card states only what its marks show: how many times
 /// the idea is heard, how many exactly and how many higher or lower, and the sections it opens. Pure: the same notes,
-/// meter and phrases give the same ideas; with no phrases there are none.
+/// meter and starts give the same ideas; with no starts there are none.
 /// </remarks>
 internal static class IdeaFinder
 {
@@ -25,29 +25,29 @@ internal static class IdeaFinder
     private const int MaxListed = 4;
 
     /// <summary>The ideas, the one heard most often first; empty when no opening is heard again.</summary>
+    /// <param name="starts">Where the stretches start whose openings are looked for, in time order.</param>
     /// <param name="sections">The form's sections, to say which sections an idea opens; empty for none.</param>
     /// <param name="taken">The places of an idea already on the map, the player's selection: an opening heard there is that idea.</param>
     /// <param name="firstId">The number of the first idea's id, after the ideas already on the map.</param>
-    public static IReadOnlyList<DnaIdea> Find(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<PhraseSpan> phrases, IReadOnlyList<DnaSection> sections, Words words = default, IReadOnlyList<IdeaOccurrence>? taken = null, int firstId = 1)
+    public static IReadOnlyList<DnaIdea> Find(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<Tick> starts, IReadOnlyList<DnaSection> sections, Words words = default, IReadOnlyList<IdeaOccurrence>? taken = null, int firstId = 1)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
-        ArgumentNullException.ThrowIfNull(phrases);
+        ArgumentNullException.ThrowIfNull(starts);
         ArgumentNullException.ThrowIfNull(sections);
-        return Find(StructureAnalyzer.Line(notes), meter, phrases, sections, words, taken, firstId);
+        return Find(StructureAnalyzer.Line(notes), meter, starts, sections, words, taken, firstId);
     }
 
     /// <summary>The ideas found on a line already drawn, such as the melody of <see cref="MusicalIdeas"/>.</summary>
-    internal static IReadOnlyList<DnaIdea> Find(Note[] line, MeterMap meter, IReadOnlyList<PhraseSpan> phrases, IReadOnlyList<DnaSection> sections, Words words, IReadOnlyList<IdeaOccurrence>? taken, int firstId)
+    internal static IReadOnlyList<DnaIdea> Find(Note[] line, MeterMap meter, IReadOnlyList<Tick> starts, IReadOnlyList<DnaSection> sections, Words words, IReadOnlyList<IdeaOccurrence>? taken, int firstId)
     {
         if (line.Length < StructureAnalyzer.MinNotesForRecurrence)
         {
             return [];
         }
 
-        Tick[] starts = [.. phrases.Select(phrase => phrase.Span.Onset)];
         var candidates = new List<(Note[] Motif, List<Recurrence> Recurrences, int Order)>();
-        for (int i = 0; i < starts.Length; i++)
+        for (int i = 0; i < starts.Count; i++)
         {
             if (Opening(line, meter, starts[i]) is { } motif)
             {
