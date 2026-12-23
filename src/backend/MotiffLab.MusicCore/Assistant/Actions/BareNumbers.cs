@@ -20,10 +20,12 @@ internal static partial class BareNumbers
         {
             string list = run.Groups["list"].Value;
 
+            (string here, string after) = InOneBreath(said, run);
+
             // «границы на 5 и на 9»: what is asked for at the first is asked for at the second.
-            marks = (marks && Joined().IsMatch(said[end..run.Index])) || Marks(said, run);
+            marks = (marks && Joined().IsMatch(said[end..run.Index])) || Marks(said, run, here, after);
             end = run.Index + run.Length;
-            bool place = run.Groups["place"].Success && !Until().IsMatch(list);
+            bool place = run.Groups["place"].Success && !Until().IsMatch(list) && !Speed().IsMatch(here) && !Speed().IsMatch(after);
             if ((place || marks) && (NumberedPlaces.NothingCounted(said, end) || Becomes().IsMatch(said, end)))
             {
                 foreach ((int from, int to) in NumberedPlaces.Numbers(list).Where(static bars => bars.From <= bars.To))
@@ -34,12 +36,19 @@ internal static partial class BareNumbers
         }
     }
 
-    /// <summary>Whether a mark is asked for at the number: in the same breath before it, or right after it when it is said first.</summary>
-    private static bool Marks(string said, Match run)
+    /// <summary>What is said in the same breath as the number, before it and after it.</summary>
+    private static (string Here, string After) InOneBreath(string said, Match run)
     {
         string before = said[..run.Index], after = said[(run.Index + run.Length)..];
-        after = after[..(Breath().Match(after) is { Success: true } stop ? stop.Index : after.Length)];
-        string here = before[(Breath().Matches(before) is [.., { } last] ? last.Index + last.Length : 0)..];
+        int start = Breath().Matches(before) is [.., { } last] ? last.Index + last.Length : 0;
+        int stop = Breath().Match(after) is { Success: true } next ? next.Index : after.Length;
+        return (before[start..], after[..stop]);
+    }
+
+    /// <summary>Whether a mark is asked for at the number: in the same breath before it, or right after it when it is said first.</summary>
+    private static bool Marks(string said, Match run, string here, string after)
+    {
+        string before = said[..run.Index];
         bool first = Opens().IsMatch(here) && Mark().IsMatch(after);
         if (run.Groups["alone"].Success)
         {
@@ -47,7 +56,7 @@ internal static partial class BareNumbers
         }
 
         bool played = Until().IsMatch(run.Groups["list"].Value) && Played().IsMatch(here);
-        return first || played || (Mark().IsMatch(here) && !Played().IsMatch(here) && !Otherwise().IsMatch(here + after));
+        return first || played || (Mark().IsMatch(here) && !Played().IsMatch(here) && !Divides().IsMatch(here) && !Speed().IsMatch(here) && !Speed().IsMatch(after));
     }
 
     private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
@@ -86,14 +95,18 @@ internal static partial class BareNumbers
     [GeneratedRegex(@"\b(?:сдела\w*|назов\w*|make|call)(?:\s+(?:мне|из|the))?\s*$", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Made();
 
-    /// <summary>After a stretch, what it is to be: «5–8 как трудно», «5–8 одной фразой», "5–8 a phrase".</summary>
-    [GeneratedRegex(@"\G\s+(?:как|as|(?:(?:1|новой|отдельной|a|new)\s+)*(?:фразой|phrase))\b", Options, AnswerMarkup.PatternLimit)]
+    /// <summary>After a number, what its place is to be: «5–8: трудно», «5–8 как трудно», «5–8 одной фразой», "5–8 a phrase".</summary>
+    [GeneratedRegex(@"\G(?::\s|\s+(?:как|as|(?:(?:1|новой|отдельной|a|new)\s+)*(?:фразой|phrase))\b)", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Becomes();
 
     [GeneratedRegex(@"\b(?:сыгра\w*|игра\w*|повтор\w*|выбер\w*|покаж\w*|play|repeat|loop|choose|select|show)\b", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Played();
 
-    /// <summary>What takes a number of its own beside a mark in the same breath.</summary>
-    [GeneratedRegex(@"\b(?:раздел\w*|разбе\w*|разбить|подел\w*|размет\w*|(?:по)?(?:медленнее|быстрее)|замедл\w*|ускор\w*|скорост\w*|темп\w*|метроном\w*|split|divide|slower|faster|slow|speed|tempo|metronome|bpm)\b", Options, AnswerMarkup.PatternLimit)]
-    private static partial Regex Otherwise();
+    /// <summary>What takes a number of parts, beside a mark in the same breath.</summary>
+    [GeneratedRegex(@"\b(?:раздел\w*|разбе\w*|разбить|подел\w*|размет\w*|split|divide)\b", Options, AnswerMarkup.PatternLimit)]
+    private static partial Regex Divides();
+
+    /// <summary>What takes a speed, whatever stands before the number.</summary>
+    [GeneratedRegex(@"\b(?:(?:по)?(?:медленнее|быстрее)|замедл\w*|ускор\w*|скорост\w*|темп\w*|метроном\w*|slower|faster|slow|speed|tempo|metronome|bpm)\b", Options, AnswerMarkup.PatternLimit)]
+    private static partial Regex Speed();
 }
