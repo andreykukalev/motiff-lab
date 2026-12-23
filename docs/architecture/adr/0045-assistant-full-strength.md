@@ -123,10 +123,11 @@ After the consent, for a question the musician asks and only then (brief 4.14.6)
 - **The title is the one the library shows.** For a piece nobody named, that is its file's name, tidied and without the extension.
   0028 kept the title and the file's name back; the title now goes, the file never.
 - **A question about the whole piece sends facts, not notes,** but for the places it names. The reading tools refuse the
-  notes of bars outside the place and the places named, in music-core (`ToolReach`), so the limit does not depend on the
-  model's good behaviour.
+  notes of bars outside the place and the places named, in music-core (`ToolReach`), and a range's facts there too, as they
+  name single notes, so the limit does not depend on the model's good behaviour.
 - **The places a question names** (`QuestionPlaces`) are read from its words by a fixed rule: bars by number, the
-  musician's phrases and parts by number or name, bookmarks by title. They are counted apart from the chosen place. More
+  musician's phrases and parts by number or name, bookmarks by title. A number that may count something else (beats,
+  fingers, degrees, times) names no place. They are counted apart from the chosen place. More
   than 32 bars together are not cut: none of their notes go, the context says that they are too long, and the assistant
   asks for a shorter place. The assistant itself asks for no other place's notes.
 - **What is not on the list is not sent**, though the piece holds it: the trace of the work, takes, tags, playlists. When

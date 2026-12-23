@@ -1425,18 +1425,22 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-3** · The consent withdrawn while the model is answering · no further turn goes; the question stays with
   «mentor.noConsent». v2.0 A2.
 - **E-assistant-4** · The question names more than 32 bars beyond the chosen place · none of their notes go and the context
-  says they are too long, never a part of them; bars the piece does not have are not places. v2.0 A2 (`QuestionPlacesTests`).
+  says they are too long, never a part of them; bars the piece does not have are not places, nor a number that may count
+  something else («на долях 2–3», «такты 5–8, 10 раз» names 5–8). v2.0 A2 (`QuestionPlacesTests`).
 - **E-assistant-5** · A piece with no notes, or every note of it removed · no context: «mentor.noNotes». v2.0 A2.
 - **E-assistant-6** · A piece deleted while another file of the library holds the same project · its conversations stay with
   that file, and the warning does not name them; a line with zero is not shown. v2.0 A2 (`PolkaLibraryDeletionTests`).
-- **E-assistant-7** · The model marks its answer badly (no source, a source nobody knows, a broken table or link) · the
+- **E-assistant-7** · A piece's file of conversations that cannot be decoded (damaged, a later build's) · set aside beside it
+  before the next conversation is kept, and goes only with the piece; a file that cannot be read now (the iPad is locked)
+  is not written over, and the conversation stays in memory until its next answer. v2.0 A2 (`AssistantTests`).
+- **E-assistant-8** · The model marks its answer badly (no source, a source nobody knows, a broken table or link) · the
   text stays whole and only the mark goes: a part without a source is «Прочтение», a broken link its words. v2.0 A3
   (`AnswerCheckTests`).
-- **E-assistant-8** · An answer broken off at the model's limit · not shown as an answer, since its end is missing: the app
+- **E-assistant-9** · An answer broken off at the model's limit · not shown as an answer, since its end is missing: the app
   says so and keeps the question. v2.0 A3 (`AssistantAnswerTests`).
-- **E-assistant-9** · A part names one bar · «Сыграть» plays it with the bar before it, so it is heard in its place; a
+- **E-assistant-10** · A part names one bar · «Сыграть» plays it with the bar before it, so it is heard in its place; a
   place longer than eight bars gets no button. v2.0 A3 (`AnswerCheckTests`).
-- **E-assistant-10** · An answer about a draft's place · its bars are counted from the place's first and lead nowhere in
+- **E-assistant-11** · An answer about a draft's place · its bars are counted from the place's first and lead nowhere in
   the piece: no «Сыграть». v2.0 A3 (`AnswerCheckTests`).
 
 ## Assistant links (2026-12-09)

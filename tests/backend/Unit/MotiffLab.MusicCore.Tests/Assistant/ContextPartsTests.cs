@@ -23,8 +23,8 @@ public class ContextPartsTests
 {
     private static AssistantPiece Worked() => QuestionPlacesTests.Worked();
 
-    private static AssistantPiece With(AssistantPiece piece, Func<Project, Project> change, IReadOnlyList<Note>? notes = null) =>
-        new(piece.Piece, notes ?? piece.Notes, piece.Check, piece.Words) { Project = change(piece.Project!) };
+    private static AssistantPiece With(AssistantPiece piece, Func<Project, Project> change, EditsApplied? edits = null) =>
+        new(piece.Piece, edits?.Notes ?? piece.Notes, piece.Check, piece.Words) { Project = change(piece.Project!), Edits = edits };
 
     private static string State(JsonElement context, string part) => PartOf(context, part).GetProperty("state").GetString()!;
 
@@ -142,7 +142,7 @@ public class ContextPartsTests
         {
             Marks = Marks.Empty with { Fingering = [new Fingering(near.Id, 2), new Fingering(other.Id, 4)] },
             Edits = edits,
-        }, edits.Apply(piece.Notes));
+        }, edits.ApplyEach(piece.Notes));
 
         JsonElement context = AssistantContext.OfRange(worked, 5, 8);
         JsonElement fingers = PartOf(context, "fingers"), corrections = PartOf(context, "corrections");
@@ -151,6 +151,26 @@ public class ContextPartsTests
 
         JsonElement whole = PartOf(AssistantContext.OfPiece(worked), "corrections");
         Assert.Equal(("given", 0, 2), (whole.GetProperty("state").GetString(), whole.GetProperty("items").GetArrayLength(), whole.GetProperty("left").GetInt32()));
+    }
+
+    [Fact]
+    public void Corrections_that_are_off_or_do_not_fit_are_not_told_and_a_moved_one_is_told_where_it_lies()
+    {
+        AssistantPiece piece = Worked();
+        Note first = piece.Notes.First(note => piece.Meter.BarAt(note.Span.Onset).Number == 5);
+        NoteValues was = NoteValues.Of(first), raised = was with { Pitch = new Pitch(was.Pitch.MidiNumber + 1) };
+        NoteEditLog log = new([new NoteEdit(first.Id, was, raised), new NoteEdit("gone", was with { Pitch = new Pitch(1) }, null)]);
+        Project Edited(Project project) => project with { Edits = log };
+
+        JsonElement laid = PartOf(AssistantContext.OfRange(With(piece, Edited, log.ApplyEach(piece.Notes)), 5, 8), "corrections");
+        Assert.Equal(was.Pitch.ToString(), Assert.Single(laid.GetProperty("items").EnumerateArray()).GetProperty("was").GetString());
+        Assert.False(laid.TryGetProperty("left", out _));
+        Assert.Equal("none", State(AssistantContext.OfRange(With(piece, Edited), 5, 8), "corrections"));
+
+        // The file's note got another id: its correction is laid on the note there now, and told by that note's address.
+        NoteEditLog moved = new([new NoteEdit("old", was, raised)]);
+        AssistantPiece reread = With(piece, project => project with { Edits = moved }, moved.ApplyEach(piece.Notes));
+        Assert.Equal(reread.Addresses.TextOf(first.Id), Assert.Single(Part(AssistantContext.OfRange(reread, 5, 8), "corrections")).GetProperty("note").GetString());
     }
 
     [Fact]
@@ -203,15 +223,24 @@ public class ContextPartsTests
     }
 
     [Fact]
-    public void About_the_whole_piece_the_tools_read_facts_anywhere_and_no_notes()
+    public void About_the_whole_piece_no_tool_tells_the_notes_of_bars_nobody_named()
     {
         AssistantPiece piece = Worked();
-        _ = AssistantContext.OfPiece(piece);
+        _ = AssistantContext.OfPiece(piece, "Что в тактах 9–10?");
+        const string Unnamed = """{"bars": {"from": 30, "to": 31}, "hand": "both"}""", Named = """{"bars": {"from": 9, "to": 10}, "hand": "both"}""";
 
-        Assert.True(Answer(piece, "facts.get", """{"bars": {"from": 30, "to": 31}, "hand": "both"}""").GetProperty("ok").GetBoolean());
-        JsonElement refused = Answer(piece, "notes.list", """{"bars": {"from": 30, "to": 31}, "hand": "both"}""");
-        Assert.Contains("only the place asked about", refused.GetProperty("refusal").GetString(), StringComparison.Ordinal);
+        // A range's facts name single notes by pitch and address («начало, E5», 30.R.1), so they reach as far as the notes.
+        Assert.All(["facts.get", "notes.list"], tool =>
+        {
+            Assert.Contains("only the place asked about", Answer(piece, tool, Unnamed).GetProperty("refusal").GetString(), StringComparison.Ordinal);
+            Assert.True(Answer(piece, tool, Named).GetProperty("ok").GetBoolean());
+        });
+        Assert.True(Answer(piece, "harmony.chords", """{"bars": {"from": 30, "to": 31}}""").GetProperty("ok").GetBoolean());
     }
+
+    [Fact]
+    public void The_facts_of_the_piece_name_no_single_note() =>
+        Assert.All(FactsDigest.OfPiece(Worked()).Items, static fact => Assert.Empty(fact.Places));
 
     [Fact]
     public void A_context_with_a_field_or_a_part_the_consent_does_not_name_is_refused()

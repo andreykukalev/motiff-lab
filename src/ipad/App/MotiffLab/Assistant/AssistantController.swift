@@ -403,7 +403,7 @@ final class AssistantController: ObservableObject {
         chats.removeAll { $0.id == chat.id }
         chats.insert(chat, at: 0)
         if opens { currentId = chat.id }
-        if let piece { store.keep(chats, of: piece) }
+        if let piece { store.keep([chat], of: piece) }
     }
 
     enum Answer {

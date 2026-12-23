@@ -1,6 +1,3 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
-
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Pieces;
 
@@ -8,11 +5,11 @@ namespace MotiffLab.MusicCore.Assistant.Context;
 
 /// <summary>
 /// The places a question names in its own words («Чем это отличается от 17–20?», «сравни с фразой 2»), whose notes go with
-/// it (Andrei's answers of 2026-12-22): bars by number, the musician's phrases and parts by number or name, bookmarks by
+/// it (Andrei's answers of 2026-12-22): bars by number (<see cref="NumberedPlaces"/>), the musician's phrases and parts by number or name, bookmarks by
 /// title. Counted apart from the place asked about, together at most <see cref="MotifSelection.MaxBars"/> bars; more is
 /// not cut, but told as too long, so the musician is asked for a shorter place. Pure: the same words name the same bars.
 /// </summary>
-public sealed partial record QuestionPlaces
+public sealed record QuestionPlaces
 {
     private QuestionPlaces(IReadOnlySet<int> bars) => Bars = bars;
 
@@ -35,8 +32,8 @@ public sealed partial record QuestionPlaces
             return None;
         }
 
-        // The numbers of phrases and parts are read first and taken out, so «фразы 2–4» does not name bars 2 to 4 too.
-        List<(int From, int To)> places = [.. InPhrases(question, piece), .. ByName(question, piece), .. InBars(PhraseWords().Replace(question, " "))];
+        (IReadOnlyList<(PlaceNumber Number, bool Phrase)> phrases, string rest) = NumberedPlaces.Phrases(question);
+        List<(int From, int To)> places = [.. InPhrases(phrases, piece), .. ByName(question, piece), .. NumberedPlaces.BarsAndStretches(rest)];
         var named = new HashSet<int>();
         foreach ((int from, int to) in places)
         {
@@ -50,44 +47,20 @@ public sealed partial record QuestionPlaces
         return named.Count == 0 ? None : new QuestionPlaces(named);
     }
 
-    /// <summary>The bars named with the word: «такты 5–8», «такт 12 и 14», «bars 3 to 6», «m. 9».</summary>
-    internal static IEnumerable<(int From, int To)> NamedBars(string question) =>
-        BarWords().Matches(question).SelectMany(static match => BarNumbers().Matches(match.Groups["list"].Value)).Select(Range);
-
-    /// <summary>The bars named with the word, before it («в 12-м такте»), or as a bare stretch («от 17–20») that is no tempo, finger or share.</summary>
-    private static IEnumerable<(int From, int To)> InBars(string question) =>
-    [
-        .. NamedBars(question),
-        .. BarsBefore().Matches(question).Select(Range),
-        .. BareStretch().Matches(question).Where(match => !OfSomethingElse().IsMatch(question[..match.Index])).Select(Range),
-    ];
-
-    private static (int From, int To) Range(Match number)
-    {
-        int from = int.Parse(number.Groups["from"].Value, CultureInfo.InvariantCulture);
-        int to = number.Groups["to"].Success ? int.Parse(number.Groups["to"].Value, CultureInfo.InvariantCulture) : from;
-        return (Math.Min(from, to), Math.Max(from, to));
-    }
-
     /// <summary>The musician's phrases and parts named by number: «фраза 2», «части 2а и 2б», "phrases 1–3"; a part is named only with its letter.</summary>
-    private static IEnumerable<(int From, int To)> InPhrases(string question, AssistantPiece piece)
+    private static IEnumerable<(int From, int To)> InPhrases(IReadOnlyList<(PlaceNumber Number, bool Phrase)> places, AssistantPiece piece)
     {
-        foreach (Match match in PhraseWords().Matches(question))
+        foreach ((PlaceNumber number, bool named) in places)
         {
-            foreach (Match place in PhraseNumbers().Matches(match.Groups["list"].Value))
+            foreach (OwnPhrase phrase in piece.OwnPhrases.Phrases.Where(phrase => phrase.Number >= number.From && phrase.Number <= number.To))
             {
-                (int first, int last) = Range(place);
-                string letter = place.Groups["letter"].Value;
-                foreach (OwnPhrase phrase in piece.OwnPhrases.Phrases.Where(phrase => phrase.Number >= first && phrase.Number <= last))
+                if (number.Letter.Length == 0 && named)
                 {
-                    if (letter.Length == 0 && match.Groups["phrase"].Success)
-                    {
-                        yield return piece.BarsOf(phrase.Span);
-                    }
-                    else if (phrase.Parts.FirstOrDefault(part => IsNamed(part, letter)) is { } part)
-                    {
-                        yield return piece.BarsOf(part.Span);
-                    }
+                    yield return piece.BarsOf(phrase.Span);
+                }
+                else if (phrase.Parts.FirstOrDefault(part => IsNamed(part, number.Letter)) is { } part)
+                {
+                    yield return piece.BarsOf(part.Span);
                 }
             }
         }
@@ -119,26 +92,4 @@ public sealed partial record QuestionPlaces
 
         return false;
     }
-
-    [GeneratedRegex(@"\b(?:такт\w*|bars?|measures?|m\.)\s*(?<list>\d{1,4}(?:\s*(?:-|–|—|to|по|до|,|и|and|or|или)\s*\d{1,4})*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
-    private static partial Regex BarWords();
-
-    [GeneratedRegex(@"(?<from>\d{1,4})(?:\s*(?:-|–|—|to|по|до)\s*(?<to>\d{1,4}))?", RegexOptions.CultureInvariant, 100)]
-    private static partial Regex BarNumbers();
-
-    [GeneratedRegex(@"(?<!\w)(?<from>\d{1,4})-?(?:й|м|ом|го|му|th|st|nd|rd)\s+(?:такт\w*|bar|measure)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
-    private static partial Regex BarsBefore();
-
-    [GeneratedRegex(@"(?<![\w.,:/–—-])(?<from>\d{1,4})\s*[-–—]\s*(?<to>\d{1,4})(?![\w/%–—-])(?!\s*(?:%|уд|bpm|beats|раз|times|мин|сек|sec|min|пал|finger|лет|год|year|процент|percent))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
-    private static partial Regex BareStretch();
-
-    /// <summary>The words before a bare stretch that make it a tempo, fingers or a share.</summary>
-    [GeneratedRegex(@"\b(?:темп\w*|скорост\w*|метроном\w*|bpm|tempo|speed|metronome|пал\w*|fingers?|fingering)\s*(?:\w+\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
-    private static partial Regex OfSomethingElse();
-
-    [GeneratedRegex(@"\b(?:(?<phrase>фраз\w*|phrases?)|част(?:ь|и|ью|ей|ям|ями|ях)|parts?)\s+(?<list>\d{1,3}[а-яa-z]?(?!\w)(?:\s*(?:-|–|—|to|по|до|,|и|and|or|или)\s*\d{1,3}[а-яa-z]?(?!\w))*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
-    private static partial Regex PhraseWords();
-
-    [GeneratedRegex(@"(?<from>\d{1,3})(?:(?<letter>[а-яa-z])(?!\w)|\s*(?:-|–|—|to|по|до)\s*(?<to>\d{1,3})(?!\w))?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
-    private static partial Regex PhraseNumbers();
 }

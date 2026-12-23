@@ -22,7 +22,8 @@ cutover (0041), so this is the kept layer without views: no 2.0 screen opens the
   `AssistantChat.swift`: `JSONValue`, the turn's format 2 (`request`: the consent, the context, the history with the
   tool calls of this question only, and `leftOut`, the oldest questions left out beyond `maxEntries` or `maxBytes`),
   the reply's kinds and why a question has no answer. `AssistantRelay.swift`: `/assistant/status`, `/assistant/turn`.
-- `AssistantStore.swift`: the conversations by piece, all of them, in `ConversationFiles` ([platform](platform.md)).
+- `AssistantStore.swift`: the conversations by piece, all of them, in `ConversationFiles` ([platform](platform.md)); each kept
+  beside the others off the main thread, in order; a damaged file set aside, never written over (E-assistant-7).
 - `AssistantStates.swift`: `AssistantScope` (the core's AskScope), `AssistantPhase` (no streaming), `AssistantStanding`,
   `AssistantRecovery`.
 - `AssistantAnswer.swift` (v2.0 A3): the answer as the app draws it ([assistant-answer.md](../../assistant-answer.md)): the
