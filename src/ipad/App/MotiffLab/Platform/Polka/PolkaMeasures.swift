@@ -291,6 +291,8 @@ enum PolkaMeasure {
     static let assistantRow: CGFloat = 46
     /// canvas B-24, B-04: круг значка 28 в начале строки действия
     static let assistantDisc: CGFloat = 28
+    /// canvas B-24: значок у подписи источника 15
+    static let sourceIcon: CGFloat = 15
     /// canvas B-132: строка разговора, не ниже 60
     static let conversationRow: CGFloat = 60
     /// canvas B-132: меню разговора 230 шириной

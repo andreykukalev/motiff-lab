@@ -3,10 +3,10 @@ import Foundation
 
 /// Stage 3's tools of one open piece, each the one owner of its state: «Крупно», the lanes and the place's rhythm
 /// (PolkaRhythmModel), how that rhythm is made (PolkaRhythmFindings), «Спрятать ноты» for the chosen place and what
-/// ends it (PolkaHiddenNotes), the musician's takes of the place (PolkaTakes), «Аккорды по кругу» (PolkaChordRound)
-/// and the trace of the musician's work (PolkaWorkTrace). Made with the session (PolkaPieceSession), which holds no
-/// tool's state: this makes them, wires them to the piece and to each other, and tells them what the screen does to
-/// all of them.
+/// ends it (PolkaHiddenNotes), the musician's takes of the place (PolkaTakes), «Аккорды по кругу» (PolkaChordRound),
+/// the trace of the musician's work (PolkaWorkTrace), the piece's assistant (AssistantController) and what its answers
+/// let hear (PolkaHeardAlone). Made with the session (PolkaPieceSession), which holds no tool's state: this makes them,
+/// wires them to the piece and to each other, and tells them what the screen does to all of them.
 @MainActor
 final class PolkaPieceTools {
     let rhythm: PolkaRhythmModel
@@ -15,6 +15,9 @@ final class PolkaPieceTools {
     let takes: PolkaTakes
     let chords: PolkaChordRound
     let trace: PolkaWorkTrace
+    let assistant: AssistantController
+    /// The answer's action that sounds («Сыграть 1–8», «Сыграть оба варианта»), by its place in the conversation.
+    let answersSound: PolkaHeardAlone<String>
     private let piece: OpenPiece
     private let score: ScoreController
     private let player: Player
@@ -22,7 +25,7 @@ final class PolkaPieceTools {
     private var largeRepeat = PolkaLargeRepeat()
     private var following: Set<AnyCancellable> = []
 
-    init(piece: OpenPiece, score: ScoreController, player: Player, text: UIText) {
+    init(piece: OpenPiece, score: ScoreController, player: Player, text: UIText, consent: AssistantConsent) {
         self.piece = piece
         self.score = score
         self.player = player
@@ -32,6 +35,8 @@ final class PolkaPieceTools {
         takes = PolkaTakes()
         chords = PolkaChordRound(piece: piece, score: score, player: player, text: text)
         trace = PolkaWorkTrace(piece: piece, score: score, player: player, text: text)
+        assistant = AssistantController(consent: consent)
+        answersSound = PolkaHeardAlone(player: player)
     }
 
     /// The tools wired to the piece. Once, from the session's `wire`, which gives what is its own: `cursorMoved` after
@@ -43,7 +48,8 @@ final class PolkaPieceTools {
     func wire(cursorMoved: @escaping @MainActor () -> Void, stopNotes: @escaping () -> Void, playPlace: @escaping () -> Void,
               large: @escaping @MainActor () -> Void, stepPlace: @escaping @MainActor (Int) -> Void) {
         rhythm.wire(moved: cursorMoved)
-        findings.wire()
+        findings.alone.wire()
+        answersSound.wire()
         hiding.wire(piece: piece)
         takes.wire(piece: piece, score: score)
         takes.stopNotes = stopNotes

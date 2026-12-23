@@ -12,8 +12,7 @@ import SwiftUI
 /// (PolkaPieceShelfTools). While «Ритм без высоты» or «Аккорды по кругу» is on the block says «звучит только ритм»
 /// (B-41) or «звучат аккорды» (B-49, PolkaPieceShelfPlace). While the sound loads (B-14) what needs it cannot act and
 /// says why; with no place Play plays the piece from the cursor. Right after the place's block, the kit's 20 from its
-/// cross, «Метка» (PolkaPieceLabelButton; kit «Метки приёмов», canvas T-01), only while a place is chosen. «Спросить»
-/// is a later stage's.
+/// cross, «Метка» (PolkaPieceLabelButton; kit «Метки приёмов», canvas T-01), only while a place is chosen.
 struct PolkaPieceShelf: View {
     /// The most the left group takes: the block at its least, its cross and «Метка» (PolkaShelfLayout).
     static let reserve = 2 * PolkaSize.reach + PolkaMeasure.shelfIconButtonWidth + PolkaPieceLabelButton.width

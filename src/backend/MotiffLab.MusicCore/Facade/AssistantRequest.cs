@@ -76,6 +76,16 @@ internal static class AssistantRequest
         return RoleRefusal(request, tool, parameters, piece) is { } refusal ? ToolResult.Refused(refusal) : AssistantTools.Call(piece, tool, parameters);
     }
 
+    /// <summary>
+    /// A draft an answer names by its call, "tool", "parameters" and "index", made again over the notes as they are; null
+    /// when the call no longer makes it. Nothing is applied.
+    /// </summary>
+    internal static AssistantDraft? Draft(Request request, AssistantPiece piece)
+    {
+        JsonElement parameters = request.Element("parameters") ?? throw FacadeException.BadRequest("Send \"parameters\", the tool's.");
+        return new SessionDraft("d1", request.Required("tool"), parameters, request.Int("index") ?? 0, DraftState.Proposed).Make(piece);
+    }
+
     private static string? RoleRefusal(Request request, string tool, JsonElement parameters, AssistantPiece piece)
     {
         if (request.Text("role") is not { } id)

@@ -30,6 +30,8 @@ struct PolkaSettings: View {
     let text: UIText
     let close: () -> Void
 
+    /// It was opened to sign in, on the form: once that is over the sheet goes too, back to what asked for it.
+    let signingIn: Bool
     /// The part shown; `PolkaSettings(section:)` is the one it opens on.
     @State private var section: PolkaSettingsSection
     @State private var sectionsOpen = false
@@ -40,8 +42,9 @@ struct PolkaSettings: View {
     @State private var wide = true
     @EnvironmentObject private var account: Account
 
-    init(section: PolkaSettingsSection, library: LibraryModel, text: UIText, close: @escaping () -> Void) {
+    init(section: PolkaSettingsSection, signingIn: Bool = false, library: LibraryModel, text: UIText, close: @escaping () -> Void) {
         _section = State(initialValue: section)
+        self.signingIn = signingIn
         self.library = library
         self.text = text
         self.close = close
@@ -53,7 +56,10 @@ struct PolkaSettings: View {
                 HStack(spacing: 0) {
                     if wide { sections }
                     if let forms {
-                        PolkaSignInPage(forms: forms, wide: wide, text: text, close: close) { self.forms = nil }
+                        PolkaSignInPage(forms: forms, wide: wide, text: text, close: close) {
+                            self.forms = nil
+                            if signingIn, section == .account { close() }
+                        }
                     } else {
                         page
                     }
@@ -73,6 +79,7 @@ struct PolkaSettings: View {
                 .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wide = $0 }
                 .ignoresSafeArea()
         }
+        .onAppear { if signingIn { signIn() } }
         .onDisappear { forms?.close() }
     }
 

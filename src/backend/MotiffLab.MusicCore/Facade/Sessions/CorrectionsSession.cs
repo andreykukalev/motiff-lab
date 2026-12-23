@@ -88,11 +88,15 @@ internal sealed class CorrectionsSession
     /// <summary>The assistant's draft made again over the notes, refused when it no longer fits them or touches a note taken from a version.</summary>
     public static AssistantDraft Acceptable(SessionPiece piece, AssistantDraft? draft)
     {
-        AssistantDraft made = draft ?? throw FacadeException.Unavailable(piece.Words.T("This draft no longer fits the notes. Ask again.", "Этот черновик больше не подходит к нотам. Спросите ещё раз."));
+        AssistantDraft made = Made(piece, draft);
         return made.Edits.Any(static edit => PerformanceTake.IsTaken(edit.NoteId))
             ? throw FacadeException.Unavailable(piece.Words.T("The draft changes a note taken from a version.", "Черновик меняет ноту, взятую из версии."))
             : made;
     }
+
+    /// <summary>The assistant's draft made again over the notes, to be heard or accepted; refused when its call no longer makes it.</summary>
+    public static AssistantDraft Made(SessionPiece piece, AssistantDraft? draft) =>
+        draft ?? throw FacadeException.Unavailable(piece.Words.T("This draft no longer fits the notes. Ask again.", "Этот черновик больше не подходит к нотам. Спросите ещё раз."));
 
     /// <summary>The note <paramref name="id"/> as it sounds now, refused when it came from a performance.</summary>
     public Note Correctable(SessionPiece piece, string id)

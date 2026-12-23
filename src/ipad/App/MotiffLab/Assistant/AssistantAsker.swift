@@ -24,6 +24,8 @@ struct AssistantAsker {
             exchange.reply = reply
             let drafts = AssistantDraftOffer.offers(in: answered, compared: reply.compared)
             exchange.drafts = drafts.isEmpty ? nil : drafts
+            let heard = AssistantComparedDraft.of(reply, in: answered)
+            exchange.compared = heard.isEmpty ? nil : heard
             let proposals = AssistantPlaceProposal.offers(in: answered)
             exchange.proposals = proposals.isEmpty ? nil : proposals
             return (exchange, answered.history.last?.text)

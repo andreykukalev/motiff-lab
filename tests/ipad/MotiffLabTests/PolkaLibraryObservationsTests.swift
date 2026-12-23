@@ -166,7 +166,7 @@ final class PolkaLibraryObservationsTests: XCTestCase {
     /// Every reason the microphone cannot hear is said in words of its own, in both languages.
     func testEveryDictationProblemHasItsWords() {
         for problem in [DictationFlow.Problem.notOnDevice, .denied, .restricted, .failed] {
-            let key = PolkaLibraryObservationDialog.words(of: problem)
+            let key = PolkaDictationLine.words(of: problem)
             for language in ["ru", "en"] { XCTAssertNotEqual(UIText.of(language)[key], key) }
         }
     }

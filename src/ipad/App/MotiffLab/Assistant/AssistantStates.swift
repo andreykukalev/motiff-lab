@@ -81,4 +81,13 @@ enum AssistantStanding {
         guard let status else { return (problem ?? .unreachable).note }
         return status.note
     }
+
+    /// What stands under the words of `note`, as a UI text key: that the question waits here, not sent or sent for
+    /// nothing; nil where none is written (`question` false), but with no network what will be possible once it is back
+    /// (canvas B-15).
+    static func line(_ note: String, question: Bool) -> String? {
+        guard question else { return note == RelayProblem.offline.note ? "padAssistant.offline.line" : nil }
+        let sent = [RelayProblem.unreachable, .server, .refused].map(\.note).contains(note) || note.hasPrefix("mentor.reason.")
+        return sent ? "padAssistant.kept" : "padAssistant.consent.waits"
+    }
 }

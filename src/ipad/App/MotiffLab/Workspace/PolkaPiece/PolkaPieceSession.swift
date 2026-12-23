@@ -23,7 +23,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// pencil's lens and its first-open line; the one owner of its state.
     let phrases: PolkaPiecePhrases
     /// Stage 3's tools, each the one owner of its state: «Крупно» and the rhythm, hidden notes, takes, the chords'
-    /// round, the work's trace (PolkaPieceTools).
+    /// round, the work's trace, the assistant (PolkaPieceTools).
     let tools: PolkaPieceTools
     /// The notice above the shelf and how long it stays (PolkaTold), the one owner of both; the notices' view observes it.
     let told = PolkaTold()
@@ -58,7 +58,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     private var cursorReturn = PolkaCursorReturn()
     private var turning: OSSignpostIntervalState?
 
-    init(piece: OpenPiece, catalogue: LabelCatalogue? = nil) {
+    /// `consent`: the app's one consent to the assistant; its own where no library is behind the screen.
+    init(piece: OpenPiece, catalogue: LabelCatalogue? = nil, consent: AssistantConsent? = nil) {
         ProbeCounts.shared.mark("screen")
         self.piece = piece
         let text = UIText.current
@@ -72,7 +73,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         phrases = PolkaPiecePhrases(piece: piece, score: score, player: player, strip: strip, text: text)
         resumePoint = PolkaPieceResume(piece: piece.id, score: score, player: player)
         labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, strip: strip, text: text, catalogue: catalogue)
-        tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text)
+        tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text, consent: consent ?? AssistantConsent())
         phrases.host = self
         labels.host = self
         #if DEBUG

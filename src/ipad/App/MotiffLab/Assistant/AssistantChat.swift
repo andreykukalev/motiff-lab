@@ -185,6 +185,8 @@ struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
     var note: String?
     /// The drafts the question's tool calls made (#582 item 17.3), to accept or cancel; nil when none.
     var drafts: [AssistantDraftOffer]?
+    /// The drafts its answer only compares with the notes, to be heard; nil when none.
+    var compared: [AssistantComparedDraft]?
     /// The steps its tool calls proposed in a draft's place (v1.2 step 8), to hear and accept or refuse; nil when none.
     var proposals: [AssistantPlaceProposal]?
 
@@ -214,6 +216,7 @@ extension AssistantExchange {
         earlier = try fields.decodeIfPresent(String.self, forKey: .earlier)
         note = try fields.decodeIfPresent(String.self, forKey: .note)
         drafts = try fields.decodeIfPresent([AssistantDraftOffer].self, forKey: .drafts)
+        compared = try fields.decodeIfPresent([AssistantComparedDraft].self, forKey: .compared)
         proposals = try fields.decodeIfPresent([AssistantPlaceProposal].self, forKey: .proposals)
         if let pieces = try decoder.container(keyedBy: KeptBefore.self).decodeIfPresent([Piece].self, forKey: .answer), !pieces.isEmpty {
             earlier = pieces.map { $0.link?.title ?? $0.text }.joined()

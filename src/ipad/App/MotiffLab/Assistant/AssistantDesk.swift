@@ -92,7 +92,8 @@ final class AssistantDesk: ObservableObject {
             conversations.dropped(chat)
             standing = note
         } else {
-            question.text = ""
+            // Unless other words were written meanwhile.
+            if question.words == sent.question { question.text = "" }
             hasPro = true
             conversations.join(exchange, to: chat, answer: answer)
         }
