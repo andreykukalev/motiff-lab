@@ -58,12 +58,13 @@ internal sealed class AnswerGround
         foreach (JsonElement item in ContextFacts.Of(context).Concat(results.SelectMany(static result => ToolFacts(result.Content))))
         {
             string id = ContextFacts.Id(item)!;
-            if (!facts.TryAdd(id, item) && !JsonElement.DeepEquals(facts[id], item))
+            if (!facts.TryAdd(id, item) && Text(item, "text") is { } text && Text(facts[id], "text") is { } told && text != told)
             {
                 ambiguous.Add(id);
             }
         }
 
+        // A tool may tell the context's fact again in other fields (a draft's technique); by another text it is another fact.
         // An id told twice of different things opens neither: the link becomes its words.
         ambiguous.ForEach(id => facts.Remove(id));
 

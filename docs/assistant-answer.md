@@ -111,7 +111,8 @@ text.
 | the first paragraph | the lead; an answer that opens with a heading and one paragraph under it at most has the heading as its lead («Ответ» and «Коротко», which say nothing, are left out) |
 | `## Heading {notes}` | a part and its source: `notes`, `reading` or `knowledge`; the Russian names are read too. The `#` stand apart from the words: `D#` and `#5` are notes. A heading with nothing under it is a part without blocks |
 | `{knowledge}`, `{notes, reading}` on a line of its own, before any part | the sources of an answer without parts |
-| several marks in one part, or before the first one | all of them: the opening names each, a part takes the one that claims least; a mark under a heading with no words belongs to the part above |
+| several marks in one part, or before the first one, in one line or in many | all of them: the opening names each, a part takes the one that claims least; a mark under a heading with no words belongs to the part above |
+| `{knowledge}` inside a paragraph or a table | a mark too, taken off the text |
 | `{до, ми, соль}`, `(ноты)` at the end of a sentence | words. Only a heading or a line of its own takes a mark in other brackets, or drops one that nobody knows (`{facts}`) |
 | `{plain}` on a line of its own | an answer that states nothing of the music (a question back, a place that is too long): no source |
 | `[[chord.3.1]]`, `[[structure.recurrences\|ещё два раза]]` | a link to a fact by its id: shown as the app names it (`shows`), or with the model's own words after the bar when it has no name |
@@ -131,7 +132,7 @@ turn what the musician saw.
 
 A fact is linked by the id it was told under. The context's ids are its own; `facts.get` puts the bars and the hand it
 read before each id (`23-26.melody.range`, `1-4.R.melody.range`), since the same fact is told differently of another
-place. An id told twice of different things links nothing.
+place. A tool may tell a fact of the context again under its id; an id told with two different texts links nothing.
 
 Numerals follow the kit's «Такты числами»: a single bar carries a dot, «8.», and a sentence that ends on it has
 no second one.

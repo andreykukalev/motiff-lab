@@ -23,26 +23,31 @@ internal static partial class AnswerSources
     };
 
     /// <summary>
-    /// The mark that <paramref name="line"/> ends with, taken off it: {notes}, {notes, reading}, and in round or square
-    /// brackets where every word in them is a source's name. At the end of a sentence only a known mark in braces is one:
-    /// «звуки {до, ми, соль}» and «вкладка (ноты)» are the model's words. One nobody knows ({facts}) is taken off, naming none.
+    /// Every mark of <paramref name="line"/>, taken off it: {notes} and {notes, reading} wherever they stand; at its end also
+    /// one in round or square brackets, and one nobody knows ({facts}), which names none. These two only where a mark is
+    /// expected: at the end of a sentence «звуки {до, ми, соль}» and «вкладка (ноты)» are the model's words.
     /// </summary>
     /// <param name="isPlace">Whether the line is a heading, where a mark is expected; a line that is only a mark is such a place too.</param>
-    /// <returns>The line without the mark, and the mark; null when it carries none.</returns>
+    /// <returns>The line without the marks, and what they name together; null when it carries none.</returns>
     public static (string Line, SourceMark? Mark) Take(string line, bool isPlace)
     {
-        Match found = Trailing().Match(line);
-        if (!found.Success)
+        SourceMark? marks = null;
+        string words = Braced().Replace(line, braced =>
         {
-            return (line, null);
+            SourceMark mark = Read(braced.Groups["names"].Value, out bool known);
+            marks = known ? mark.With(marks) : marks;
+            return known ? "" : braced.Value;
+        }).Trim();
+        Match found = Trailing().Match(words);
+        if (!found.Success || !(isPlace || found.Index == 0))
+        {
+            return (words, marks);
         }
 
-        SourceMark mark = Read(found.Groups["names"].Value, out bool known);
-        bool braces = found.Value.StartsWith('{');
-        bool expected = isPlace || found.Index == 0;
-        bool some = known || mark.Sources.Count > 0;
-        bool taken = known ? braces || expected : braces && expected && (some || Unknown().IsMatch(found.Groups["names"].Value));
-        return taken ? (line[..found.Index].TrimEnd(), some ? mark : null) : (line, null);
+        SourceMark last = Read(found.Groups["names"].Value, out bool all);
+        bool some = all || (found.Value.StartsWith('{') && last.Sources.Count > 0);
+        bool taken = some || (found.Value.StartsWith('{') && Unknown().IsMatch(found.Groups["names"].Value));
+        return (taken ? words[..found.Index].TrimEnd() : words, some ? last.With(marks) : marks);
     }
 
     /// <summary>The mark that is the whole line, in brackets or not, a label before it or not: «Источник: общие знания»; null for any other line.</summary>
@@ -61,6 +66,10 @@ internal static partial class AnswerSources
         known = words.Length > 0 && words.All(static word => s_names.ContainsKey(word) || word.Equals(Plain, StringComparison.OrdinalIgnoreCase));
         return new SourceMark(sources, plain && sources.Length == 0);
     }
+
+    /// <summary>A mark in braces, with the comma to the next one or the point that ends the line after it.</summary>
+    [GeneratedRegex(@"(?<!\s)\s*\{(?<names>[^{}\n]{1,80})\}(?:\s*[,;]\s*(?=\{)|[.:]\s*$)?", RegexOptions.CultureInvariant, 100)]
+    private static partial Regex Braced();
 
     [GeneratedRegex(@"(?:\{(?<names>[^{}\n]{1,80})\}|\((?<names>[^()\n]{1,80})\)|(?<!\[)\[(?<names>[^\[\]\n]{1,80})\](?!\]))[.:]?\s*$", RegexOptions.CultureInvariant, 100)]
     private static partial Regex Trailing();

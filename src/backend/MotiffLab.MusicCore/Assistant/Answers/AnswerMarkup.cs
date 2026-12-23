@@ -93,7 +93,9 @@ internal sealed partial class AnswerMarkup
         else if (IsRow(line, next))
         {
             EndParagraph();
-            _table.Add(Cells(line));
+            (string row, SourceMark? mark) = AnswerSources.Take(line, isPlace: false);
+            _part.AddMark(mark);
+            _table.Add(Cells(row));
         }
         else if (HeadingOf(written, line) is { } heading)
         {
@@ -161,7 +163,9 @@ internal sealed partial class AnswerMarkup
     {
         if (Heading().Match(line) is { Success: true } heading)
         {
-            return heading.Groups["words"].Value.Trim();
+            string words = heading.Groups["words"].Value;
+            string open = words.TrimEnd('#');
+            return open.Length == 0 || char.IsWhiteSpace(open[^1]) ? open.TrimEnd() : words;
         }
 
         bool begun = _paragraph.Count > 0 || Opening.Blocks.Count > 0 || Parts.Count > 0;
@@ -226,11 +230,11 @@ internal sealed partial class AnswerMarkup
     private static partial Regex Mark();
 
     /// <summary>The # that open and close a heading stand apart from its words: «D#» and «#5» are notes.</summary>
-    [GeneratedRegex(@"^#{1,6}\s+(?<words>\S.*?)(?:\s+#+)?$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^#{1,6}\s+(?<words>\S.*)$", RegexOptions.CultureInvariant, 100)]
     private static partial Regex Heading();
 
-    /// <summary>A whole line in bold, a source mark after it or in it.</summary>
-    [GeneratedRegex(@"^(\*\*|__)(?:(?!\1).)+\1\s*:?\s*(?:[{(\[][^{}()\[\]]*[})\]])?$", RegexOptions.CultureInvariant, 100)]
+    /// <summary>A whole line in bold, source marks after it or in it.</summary>
+    [GeneratedRegex(@"^(\*\*|__)(?:(?!\1).)+\1\s*:?\s*(?:[{(\[][^{}()\[\]]*[})\]][\s,]*)*$", RegexOptions.CultureInvariant, 100)]
     private static partial Regex Bold();
 
     [GeneratedRegex(@"^(?:(?<bullet>[-*•+])|\d{1,2}[.)])\s+(?=\S)", RegexOptions.CultureInvariant, 100)]

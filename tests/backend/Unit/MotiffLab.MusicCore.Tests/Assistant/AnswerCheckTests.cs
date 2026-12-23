@@ -89,6 +89,9 @@ public class AnswerCheckTests
     [InlineData("## Что здесь {notes}\nЕсть [[chord.2.1]].\n{knowledge}", AnswerSource.Knowledge)]
     [InlineData("## Что здесь {notes}\n{knowledge}\nЕсть [[chord.2.1]].", AnswerSource.Knowledge)]
     [InlineData("## Что здесь {knowledge}\nЕсть [[chord.2.1]].\n{notes}", AnswerSource.Knowledge)]
+    [InlineData("## Что здесь {knowledge} {notes}\nЕсть [[chord.2.1]].", AnswerSource.Knowledge)]
+    [InlineData("**Что здесь** {knowledge} {notes}\nЕсть [[chord.2.1]].", AnswerSource.Knowledge)]
+    [InlineData("## Что здесь {notes}\n| Есть | [[chord.2.1]] |\n|---|---|\n| Бах {knowledge} | писал |", AnswerSource.Knowledge)]
     public void A_part_keeps_its_text_and_only_the_mark_it_earns(string written, AnswerSource source)
     {
         AssistantAnswer answer = Check($"Суть.\n\n{written}");
@@ -111,12 +114,16 @@ public class AnswerCheckTests
     [InlineData("Держится на [[chord.2.1]]. {notes}\n\n## {knowledge}\n\nБах писал такое часто.", "Notes, Knowledge")]
     [InlineData("## Это ля минор {notes}\nЕсть [[chord.2.1]].", "Notes")]
     [InlineData("Коротко.\n\n{knowledge}\n\n{plain}", "Knowledge")]
+    [InlineData("Ход [[chord.2.1]]. Бах писал.\n\n{knowledge} {notes}", "Notes, Knowledge")]
+    [InlineData("Ход [[chord.2.1]]. Бах писал.\n\n{notes}, {knowledge}.", "Notes, Knowledge")]
+    [InlineData("Бах писал такое. {knowledge} Ход [[chord.2.1]]. {notes}", "Notes, Knowledge")]
     public void A_short_answer_names_its_sources_on_a_line(string written, string sources)
     {
         AssistantAnswer answer = Check(written);
 
         Assert.Equal(sources, string.Join(", ", answer.Sources));
         Assert.Empty(answer.Parts);
+        Assert.DoesNotContain(answer.More, static block => Line(block.Inlines).Contains('{', StringComparison.Ordinal));
         Assert.DoesNotContain("{", Line(answer.Lead), StringComparison.Ordinal);
     }
 
@@ -156,6 +163,8 @@ public class AnswerCheckTests
         Assert.Equal("В тихо.", Lead("В [[٣]] тихо."));
         Assert.StartsWith("**а", Lead(string.Concat(Enumerable.Repeat("**а ", 20000))), StringComparison.Ordinal);
         Assert.NotEmpty(Check(new string('|', 20000) + "\nТихо.").Lead);
+        Assert.NotEmpty(Check($"## а{new string(' ', 20000)}б").Lead);
+        Assert.NotEmpty(Check(string.Concat(Enumerable.Repeat("а-", 20000)) + ". [[structure.recurrences]]").Lead);
 
         ToolOutcome drafted = new("c1", "notes.edit", Json("""{"drafts": [{"edits": [{"before": {"bar": null}, "after": {"bar": "3"}}, {"before": 1}]}]}"""));
         Assert.Equal("Готово.", Line(Check("Готово.\n\n[[compare]]", drafted).Lead));
