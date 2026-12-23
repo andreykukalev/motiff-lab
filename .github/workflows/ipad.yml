@@ -475,9 +475,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # The app sometimes goes away in the middle of a test and xcodebuild says only «unexpected exit» (runs 51199499942 and
-      # 51410731138). Kept for the artifact below: macOS's reports of the app made since this run generated the Xcode
-      # project, from the runner's own folder and the system's (where a user with no session on screen may have them), and
-      # what the simulator and the Mac logged about the app's end, which names the signal also when there is no report.
+      # 51410731138). What the simulator's own processes logged about the app's end names the signal: printed here and kept
+      # in the artifact below. macOS's crash report itself goes to /Library/Logs/DiagnosticReports, which the runner's user
+      # may not read (run 51427467547); an administrator of the Mac can copy it from there.
       - name: How the app ended
         if: failure()
         timeout-minutes: 5
@@ -485,18 +485,11 @@ jobs:
         working-directory: src/ipad/App
         run: |
           [[ -f test.log ]] || { echo "The tests did not start."; exit 0; }
-          mkdir -p crashes
-          for folder in "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports; do
-            ls -ld "$folder" || true
-            find "$folder" -maxdepth 2 \( -iname '*MotiffLab*' -o -name 'JetsamEvent*' \) -newer MotiffLab.xcodeproj/project.pbxproj \
-              -exec cp {} crashes/ \; || true
-          done
           start="$(stat -f %SB -t '%Y-%m-%d %H:%M:%S' test.log)"
-          about='eventMessage CONTAINS "MotiffLab" AND process != "MotiffLab" AND (eventMessage CONTAINS "exited" OR eventMessage CONTAINS "SIG" OR eventMessage CONTAINS "terminat" OR eventMessage CONTAINS "crash" OR eventMessage CONTAINS "memory")'
-          xcrun simctl spawn "$SIMULATOR" log show --start "$start" --style compact --predicate "$about" > crashes/simulator.log || true
-          log show --start "$start" --style compact --predicate "$about" > crashes/mac.log || true
-          ls -l crashes
-          grep -h -i "exited\|SIG[A-Z]" crashes/simulator.log crashes/mac.log | tail -20 | cut -c1-300 || true
+          xcrun simctl spawn "$SIMULATOR" log show --start "$start" --style compact --predicate \
+            'eventMessage CONTAINS[c] "motifflab" AND process != "MotiffLab" AND process != "log" AND (eventMessage CONTAINS[c] "exited" OR eventMessage CONTAINS[c] "exit status" OR eventMessage CONTAINS[c] "ExitContext" OR eventMessage CONTAINS "SIG" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "crash" OR eventMessage CONTAINS[c] "jetsam")' \
+            > app-end.log || true
+          tail -30 app-end.log | cut -c1-400
 
       # A failed run keeps the logs of the steps that ran: the Swift tests, the walk's compile, the switch test and the walk.
       - uses: actions/upload-artifact@v4
@@ -509,7 +502,7 @@ jobs:
             src/ipad/App/switch.log
             src/ipad/App/speed.log
             src/ipad/App/walk.log
-            src/ipad/App/crashes
+            src/ipad/App/app-end.log
           if-no-files-found: ignore
           retention-days: 7
 
