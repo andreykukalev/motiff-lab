@@ -209,7 +209,8 @@ final class BarCaptionsTests: XCTestCase {
         XCTAssertEqual(russian["polkaPiece.leadBar"], "+1 перед местом")
         XCTAssertEqual(russian["polkaPiece.leadBar.mark"], "+1 перед местом", "written over the bar in the notes")
         XCTAssertEqual(russian["polkaPiece.addBar"], "+1 после места")
-        XCTAssertEqual(russian.format("polkaPiece.addBar.becomes", barsSpan(5, 9, pickupBeat: nil)), "станет 5–9")
+        XCTAssertEqual(russian.format("polkaPiece.addBar.becomes", barsSpan(5, 9, pickupBeat: nil)), "место станет 5–9")
+        XCTAssertEqual(russian.format("polkaPiece.addBar.upTo", barsSpan(9, 9, pickupBeat: nil)), "До 9.", "PS-04")
         // VoiceOver's names are the words on the screen (kit; Voice Control says what it sees): the bars are in the hints.
         XCTAssertEqual(russian.format("polkaPiece.leadBar.hint", PolkaPlaceWords(text: russian).spokenFrom(9)), "Звучит с такта 9, место не меняется")
         XCTAssertEqual(russian.format("polkaPiece.addBar.hint", "5", "9"), "Место станет тактами 5–9")

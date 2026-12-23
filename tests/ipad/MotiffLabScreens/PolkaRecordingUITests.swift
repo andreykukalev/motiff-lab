@@ -126,7 +126,7 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.press(walk.button("Растянуть запись"), "«Растянуть запись»")
         try walk.until("the wave drawn close") { ($0.int("zoom") ?? 0) > 0 }
         try walk.need(walk.said("записи. Растянуть можно двумя пальцами или кнопками."), "the line that says how much is on the screen")
-        try walk.need(walk.button("Вся запись"), "«Вся запись»")
+        try walk.need(walk.wholeRecording(), "«Вся запись»")
         let row = try walk.need(walk.closeRow(), "the row drawn close")
 
         try touch(walk, row, at: 0.3)
@@ -149,7 +149,7 @@ final class PolkaRecordingUITests: XCTestCase {
         let closer = try walk.until("a step closer") { probe in probe.int("zoom").map { $0 > 0 && $0 < (set.int("zoom") ?? 0) } ?? false }
         try walk.press(walk.button("Показать больше записи"), "«Показать больше записи»")
         try walk.until("a step back") { ($0.int("zoom") ?? 0) > (closer.int("zoom") ?? 0) }
-        try walk.press(walk.button("Вся запись"), "«Вся запись»")
+        try walk.press(walk.wholeRecording(), "«Вся запись»")
         try walk.until("the whole recording in rows again") { $0.int("zoom") == 0 }
         try walk.need(walk.waveRow(), "the wave's first row")
         XCTAssertFalse(walk.element(id: "ml-recording-edge-start").exists, "the cards are the row drawn close's")
@@ -186,7 +186,11 @@ final class PolkaRecordingUITests: XCTestCase {
         try speed(walk, to: 70)
         try walk.press(walk.element(id: "ml-recording-sound"), "«Звук»")
         let panel = try walk.need(walk.element(id: "ml-panel"), "«Звук записи»")
-        try walk.need(walk.said("Послушали, сыграли сами"), "what the pause between laps is for")
+        // What the pause is for is its heading's footnote, folded into an (i) and read by VoiceOver as the heading's hint
+        // (kit rules, «Весь холст в виде «Лист на пюпитре»», 21.12), which XCTest cannot read: the heading is looked for,
+        // in either case, as it is drawn in capitals.
+        let heading = NSPredicate(format: "label ==[c] %@", "Пауза между повторами")
+        try walk.need(walk.app.staticTexts.matching(heading).firstMatch, "the heading of the pause between laps")
         try walk.press(walk.button("2 с"), "a pause of two seconds")
         try walk.until("the pause between laps set") { $0.int("pause") == 2_000 }
         walk.shot("recording-sound")

@@ -1,13 +1,10 @@
 import SwiftUI
 
 /// «Метка» on the notes' shelf (kit «Полка», «Метки приёмов»; canvas T-01; Andrei's answer 3 of 21.12): in its own
-/// slot on the left, right after the place's block and the kit's 20 from its cross, only while a place is chosen. It
+/// place on the left, after the place's block (PolkaPieceShelf.afterPlace), only while a place is chosen. It
 /// opens «Метка приёма» above the shelf (PolkaLabelPicker): the place's labels, checked, then the names last used;
 /// a touch puts a label on the place or takes it off. It is lit while the place has a label.
 struct PolkaPieceLabelButton: View {
-    /// What the button adds to the shelf's left group: the gap from the cross and its own target.
-    static let width = PolkaSpace.xl + PolkaSize.reach
-
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var labels: PolkaPieceLabelsModel
     @ObservedObject var catalogue: LabelCatalogue
@@ -34,7 +31,8 @@ struct PolkaPieceLabelButton: View {
         }
         .accessibilityValue(on.joined(separator: ", "))
         .accessibilityIdentifier("ml-label")
-        .padding(.leading, PolkaSpace.xl)
+        // Gone from the shelf (the notes hidden), it takes its popover along: it never opens later by itself.
+        .onDisappear { open = false }
         .polkaPopover(isPresented: $open, arrowEdge: .bottom) {
             PolkaLabelPicker(title: PolkaPieceLabelButton.title(session), on: on, recent: catalogue.listed.recent, text: text,
                              toggle: session.labels.toggle, write: write)

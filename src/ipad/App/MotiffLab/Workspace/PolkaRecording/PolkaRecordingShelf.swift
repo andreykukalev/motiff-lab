@@ -35,17 +35,20 @@ struct PolkaRecordingShelf: View {
     private var player: RecordingPlayer { session.player }
 
     var body: some View {
-        PolkaShelfRows(reserve: width) {
+        PolkaShelfRows(middle: .set, reserve: width) {
             place
+        } held: {
         } centre: {
             transport
             repeatButton
             edgeButtons
             tempoControl
         } trailing: {
-            markButton
-            segmentsButton
-            soundButton
+            HStack(spacing: PolkaSpace.md) {
+                markButton
+                segmentsButton
+                soundButton
+            }
         }
     }
 

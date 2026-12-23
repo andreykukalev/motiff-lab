@@ -49,6 +49,8 @@ enum PolkaMeasure {
     static let touchSignWidth: CGFloat = 60
     /// canvas B-70: знак жеста 60×44 в начале строки
     static let touchSignHeight: CGFloat = 44
+    /// canvas B-102: столбец «Эта пьеса» в «Ещё» 300 шириной
+    static let morePieceWidth: CGFloat = 300
     /// canvas B-102: круглая плитка значка 28 в начале строки «Ещё», фон surface-3
     static let moreIconTile: CGFloat = 28
     /// canvas B-102: значок 16 в плитке строки «Ещё»
@@ -155,6 +157,8 @@ enum PolkaMeasure {
     static let videoDialogWidth: CGFloat = 900
     /// canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте
     static let shelfPlaceWidth: CGFloat = 176
+    /// kit rules, «Семь правок», «Полка» (23.12): у нот блок места одной ширины 172, × всегда в одной точке
+    static let shelfPlaceBlockWidth: CGFloat = 172
     /// kit rules of 22.12, «Новые токены»: своё имя места длиннее 11 знаков в блоке места пишется в две строки typography.hand-place-long
     static let placeNameLong: Int = 11
     /// canvas PS-02, C-01: крестик «Снять место» в блоке места 52×64; «Отсюда» и «Досюда» с 22.12 в цели 64 (кит, строка «Запись: отрезок, курсор, скорость»; ответ Андрея 2)
@@ -177,8 +181,8 @@ enum PolkaMeasure {
     static let waveLoupeHeight: CGFloat = 160
     /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
     static let waveLoupeSecond: CGFloat = 150
-    /// canvas PS-01, PS-02: число скорости между − и + одной ширины при любом значении (по «150 %» стилем speed-value), чтобы середина полки не сдвигалась (бриф 6.8.4 п. 13)
-    static let shelfSpeedValueWidth: CGFloat = 88
+    /// canvas PS-01, PS-02: ширина самого длинного числа скорости на полке, «150 %» стилем speed-value; число одной ширины при любом значении, чтобы набор полки не сдвигался (бриф 6.8.4 п. 13)
+    static let shelfSpeedValueWidth: CGFloat = 76
     /// canvas PS-01: отрезок своей фразы в тонкой полосе, линия pencil 3 со скруглёнными концами
     static let stripPhraseLine: CGFloat = 3
     /// kit rules, «Лист на пюпитре»: в полосе в покое выбранное место линией edge 6; окно видимого той же высоты (PS-01)

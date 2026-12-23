@@ -155,7 +155,7 @@ struct PolkaPieceScreen: View {
                     PolkaPieceLabelCompare.header(pair, text: text) { links?.list(pair.label) }
                 case nil:
                     PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: wide, details: details, materials: materials,
-                                     touches: openTouchGuide, pencil: turnPencil, back: back)
+                                     settings: settings, takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
                 }
             }
         } content: { layout, open in
@@ -282,8 +282,10 @@ struct PolkaPieceScreen: View {
     }
 
     /// «Метка» on the shelf, or «Ещё метка этому месту»: «Метка приёма» opens over the shelf, in place of the
-    /// place's panel there (one popover at a time), or closes.
+    /// place's panel there (one popover at a time), or closes; while the notes are hidden their hints have its place
+    /// there, so the labels are asked in the dialog.
     private func openLabelPicker(_ open: Bool) {
+        if open, session.tools.hiding.hidden { return dialog = .label }
         if open, panel == .place { panel = nil }
         labelPicker = open
     }
@@ -336,6 +338,16 @@ struct PolkaPieceScreen: View {
 
     private func enterOwnTempo() {
         dialog = session.player.tempo.reading.map(Dialog.ownTempo)
+    }
+
+    /// «Настройки» in «Ещё», over the piece as the assistant's account is; nil with no library behind the screen.
+    private var settings: (() -> Void)? { assistant.map { links in { links.account(false) } } }
+
+    /// «Записи себя» in «Ещё»: the takes' panel, in place of any other; the pencil's lens goes.
+    private func openTakes() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+        PolkaPencil(session).take(nil)
+        panel = .takes
     }
 
     private func openTouchGuide() {
