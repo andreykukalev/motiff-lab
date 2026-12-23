@@ -72,7 +72,7 @@ public sealed record WorkPlace(int FirstBar, int LastBar, TickSpan Span, IReadOn
     /// <summary>"Bars 31–37"; "Такты 31–37".</summary>
     public string Bars { get; init; } = "";
 
-    /// <summary>Where it sits in the form (<see cref="FormPlaces"/>): "Middle of section B"; «Середина раздела B»; empty without a form.</summary>
+    /// <summary>The name the musician gave the phrase or part that holds it whole (<see cref="Pieces.OwnPhrases.NameOf(TickSpan)"/>); empty where they gave none.</summary>
     public string Place { get; init; } = "";
 
     /// <summary>What happens there: "the right hand runs in thirty-second-notes down and back, about 10 notes a second"; «правая бежит тридцать вторыми вниз и обратно, около 10 нот в секунду».</summary>

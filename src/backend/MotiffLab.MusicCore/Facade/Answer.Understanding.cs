@@ -214,6 +214,7 @@ internal static partial class Answer
             json.WriteNumber("firstBar", recurrence.FirstBar);
             json.WriteNumber("lastBar", recurrence.LastBar);
             json.WriteNumber("transposition", recurrence.Transposition);
+            json.WriteNumber("changes", recurrence.Changes);
             JsonWrite.Texts(json, "noteIds", recurrence.NoteIds);
             json.WriteEndObject();
         }

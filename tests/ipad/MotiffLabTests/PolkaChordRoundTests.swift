@@ -24,8 +24,9 @@ final class PolkaChordRoundTests: XCTestCase {
         XCTAssertEqual(answer.bars.prefix(5).map(\.state), [.silent, .silent, .chord, .chord, .chord])
         XCTAssertEqual(answer.bars[2].symbol, "Am")
         XCTAssertEqual(answer.bars[2].name, "A minor")
-        XCTAssertEqual(answer.bars.last?.state, .unnamed)
-        XCTAssertEqual(answer.bars.last?.symbol, "", "a chord with no name says none")
+        XCTAssertEqual(answer.bars[8].state, .unnamed)
+        XCTAssertEqual(answer.bars[8].symbol, "", "a chord with no name says none")
+        XCTAssertEqual(answer.bars.last?.symbol, "Am", "bar 9 is named by the third it brings")
     }
 
     func testThePlayerAsksForTheChordsOfTheStretchInPlaceOfTheHands() throws {

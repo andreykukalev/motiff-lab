@@ -153,10 +153,11 @@ final class InsightsControllerTests: XCTestCase {
     /// ringed, and pressed while they sound it is Stop (E-harmony-9).
     func testTheHarmonysReturnsShowOnTheHarmonyAndAreHeardInTurn() async throws {
         let (insights, _) = try await loaded()
-        let returns = try XCTUnwrap(insights.understanding?.returns, "bars 4–12 move Am → E → Am")
-        XCTAssertEqual(returns.text, "Am → E → Am · T → D → T is heard 7 more times.")
+        let returns = try XCTUnwrap(insights.understanding?.returns, "bars 4–12 move Am → E → Am → E → Am")
+        // Bar 8 is named by the C its own bar brings, so the move goes on through it.
+        XCTAssertEqual(returns.text, "Am → E → Am → E → Am · T → D → T → D → T is heard 3 more times.")
         // No phrases set, so no sections to name a place by (decision record 0043): a place is its bars.
-        XCTAssertEqual(returns.places.first?.label, "Bars 24–28")
+        XCTAssertEqual(returns.places.first?.label, "Bars 24–32")
         XCTAssertNil(returns.places.first?.bars)
         let inFacts = insights.understanding?.facts.contains { $0.id == returns.id }
         XCTAssertEqual(inFacts, false, "its own row, not one of the facts")
@@ -173,7 +174,7 @@ final class InsightsControllerTests: XCTestCase {
         insights.placesInTurnStop = { stopped += 1 }
         insights.hearInTurn()
         XCTAssertEqual(heard, returns.places.map { $0.onset..<$0.end })
-        XCTAssertEqual(heard.first, 16800..<20400)
+        XCTAssertEqual(heard.first, 16800..<23280)
         insights.inTurnChanged(2)
         XCTAssertEqual(insights.inTurn, 2)
         XCTAssertEqual(insights.chosen, InsightsController.Choice(fact: returns, place: 2), "the place sounding is ringed")
