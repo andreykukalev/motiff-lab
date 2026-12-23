@@ -296,8 +296,9 @@ private extension PolkaAcceptanceUITests {
     }
 
     /// The app closed as Andrei's test says: a finger up from the bottom edge, held until the switcher shows, and the
-    /// app's card flicked up. It is ended still in the foreground, never told of the background (run 51426975186). One
-    /// flick may close nothing (run 51434393687, both times): the card is given time to stand first, and flicked again.
+    /// app's card flicked up. It is ended still in the foreground, never told of the background (run 51426975186). The
+    /// switcher takes no flick for a while after it shows (run 51434393687), so it is given time, and all of it is made
+    /// again when the app still runs. The card is there without the switcher too: it tells nothing of whether it shows.
     func closeFromTheSwitcher(_ walk: Walk) throws {
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let edge = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.999))
@@ -305,12 +306,12 @@ private extension PolkaAcceptanceUITests {
         let ours = NSPredicate(format: "identifier BEGINSWITH %@", "card:com.andreykukalev.motifflab:")
         let card = board.descendants(matching: .any).matching(ours).firstMatch
         for _ in 1...3 where walk.app.state != .notRunning {
-            if !card.exists { edge.press(forDuration: 0.05, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 1.5) }
-            try walk.need(card, "the app's card in the switcher", timeout: 6)
-            walk.pause(2)
+            edge.press(forDuration: 0.05, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 1.5)
+            walk.pause(3)
+            let shown = try walk.need(card, "the app's card in the switcher", timeout: 6).frame
             card.swipeUp(velocity: .fast)
             try? walk.see("the app closed") { walk.app.state == .notRunning }
-            print("SCREEN-STATE after the flick: \(walk.app.state.rawValue) (1 closed, 3 background, 4 foreground)")
+            print("SCREEN-STATE after the flick of the card at \(shown): \(walk.app.state.rawValue) (1 closed, 3 background, 4 foreground)")
         }
         guard walk.app.state == .notRunning else { throw walk.miss("the app closed from the switcher") }
     }
