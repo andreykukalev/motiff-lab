@@ -367,8 +367,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .phraseBoundary, .phraseMoved, .finger:
-            markTapped(event)
+        case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger:
+            markEvent(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
         case let .place(start, end):
@@ -405,10 +405,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         if !moveCardAtMark(to: point) { Task { await scorePage.send(.markForgotten) } }
     }
 
-    /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
+    /// What a mark on the score says: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
     /// draft's marker opens its card, a sign of the musician's phrases selects or edits (`PhraseSignsModel.tapped`), the
-    /// sign of a place's labels is told to its screen (`LabelSignsModel.tapped`), a digit of the fingering opens the pad.
-    private func markTapped(_ event: PageEvent) {
+    /// sign of a place's labels, tapped or drawn anew, is its model's (`LabelSignsModel.took`), a digit of the fingering opens the pad.
+    private func markEvent(_ event: PageEvent) {
         switch event {
         case .bookmark(let id):
             marksModel.goToBookmark(id)
@@ -423,7 +423,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             // A notehead while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
             fingering.pick(note: id)
         default:
-            if !phraseSigns.tapped(event), !labelSigns.tapped(event) { pickMarker(event) }
+            if !phraseSigns.tapped(event), !labelSigns.took(event) { pickMarker(event) }
         }
     }
 

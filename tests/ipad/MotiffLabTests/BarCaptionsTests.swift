@@ -118,7 +118,7 @@ final class BarCaptionsTests: XCTestCase {
         XCTAssertEqual(BarBeats().address(of: 0..<2880, bars: 0...4), BarSpan(0, 4), "its bars alone until then")
     }
 
-    /// VoiceOver on the notes (E-edge-6): the pickup is «затакт», never «такт 0», and a phrase's or a part's boundary is said
+    /// VoiceOver on the notes (E-edge-7): the pickup is «затакт», never «такт 0», and a phrase's or a part's boundary is said
     /// with its beat, by the rule of a place's end.
     func testTheBarsAndTheBoundariesOnTheNotesAreSaidByTheirAddress() {
         let beats = Self.beats(meter: [3, 8], pickup: 240, end: 16800)
