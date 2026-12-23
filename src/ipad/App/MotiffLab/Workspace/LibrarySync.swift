@@ -16,6 +16,8 @@ final class LibrarySync: ObservableObject {
         case unknown
         /// Offline, or the API did not answer.
         case unreachable
+        /// The sign-in has run out: nothing can be asked before «Войдите снова».
+        case signInExpired
         /// So many are saved online, as listed then.
         case pieces(Int, listed: Date)
     }
@@ -48,6 +50,7 @@ final class LibrarySync: ObservableObject {
             kept = .unknown
             return
         }
+        let signedIn = account.accountId
         if syncOn && !syncing {
             syncing = true
             // One environment for the whole pass: its folder, its records and its servers (the requests stop on a switch).
@@ -57,10 +60,13 @@ final class LibrarySync: ObservableObject {
             let playlists = PlaylistsRecord.of(environment.projectsFolder)
             // The piece on screen and the one being opened are left to their screen (spec library-on-call, decision 1).
             let inUse: @MainActor () -> Set<String> = { Set([library.piece?.file?.lastPathComponent, RecognitionQueue.shared.open].compactMap { $0 }) }
-            let outcome = await CloudSync(online: account.online, folder: environment.projectsFolder, recordsURL: environment.syncRecordsURL, playlists: playlists, inUse: inUse, copyTitle: copyTitle).run()
+            let outcome = await CloudSync(online: account.online, folder: environment.projectsFolder, recordsURL: environment.syncRecordsURL, account: signedIn, playlists: playlists, inUse: inUse, copyTitle: copyTitle).run()
             syncing = false
-            // Switched meanwhile: the pass stopped, and the environment now chosen gets one of its own.
-            guard environment == account.environment else { return await refresh(account, library, syncOn: syncOn) }
+            // Switched meanwhile, or another account signed in: the pass stopped, and what is chosen now gets one of its own.
+            guard environment == account.environment, signedIn == account.accountId else {
+                if outcome.changed { await library.reload() }
+                return await refresh(account, library, syncOn: syncOn)
+            }
             overQuota = outcome.overQuota
             // Kept until the player hides them or a later pass resolves others (E-sync-4).
             if !outcome.conflicts.isEmpty { conflicts = outcome.conflicts }
@@ -69,6 +75,8 @@ final class LibrarySync: ObservableObject {
             if outcome.changed { await library.reload() } else { await library.reloadPlaylists() }
         }
         let listing = await account.online.listing()
+        // Another account signed in meanwhile asks for its own.
+        guard signedIn == account.accountId else { return }
         // Everything was cleared from another device (`TestReset`; the pass above then sent nothing): Test's library here
         // goes too, and the library reads itself again (`account.libraryCleared`).
         if let stamp = listing?.resetDue, TestLibrary.applyReset(account, stamp: stamp) {
@@ -76,7 +84,7 @@ final class LibrarySync: ObservableObject {
             library.showProblem(.clearedElsewhere)
             return
         }
-        kept = listing.map { Kept.pieces($0.projects.count, listed: Date()) } ?? .unreachable
+        kept = listing.map { Kept.pieces($0.projects.count, listed: Date()) } ?? (account.signInExpired ? .signInExpired : .unreachable)
         let listed = listing?.projects ?? []
         // A piece deleted here whose online copy is still to go is not offered to get back (E-sync-2).
         online = CloudSync.offered(listed, here: Set(library.summaries.values.compactMap(\.id)), recordsURL: account.environment.syncRecordsURL)
@@ -111,11 +119,27 @@ final class LibrarySync: ObservableObject {
     }
 
     /// Every piece saved online that is not here kept here («Загрузить сохранённые онлайн», B-99; «Скачать», B-97, B-161),
-    /// then the library read again and the pieces online listed again: `online` is what did not come.
-    func getAllHere(_ account: Account, _ library: LibraryModel, syncOn: Bool) async {
-        for project in online { _ = await account.online.keep(project) }
+    /// then the library read again and the pieces online listed again: `online` is what did not come. False when some did
+    /// not (E-account-2).
+    @discardableResult
+    func getAllHere(_ account: Account, _ library: LibraryModel, syncOn: Bool) async -> Bool {
+        let signedIn = account.accountId
+        var left: [OnlineProject] = []
+        for project in online {
+            if case .failure = await account.online.keep(project) { left.append(project) }
+        }
         await library.reload()
         await refresh(account, library, syncOn: syncOn)
+        // No connection any more, so nothing was listed: those that did not come are still known, and can be asked for again.
+        if signedIn == account.accountId, kept == .unreachable || kept == .signInExpired { online = left }
+        return left.isEmpty
+    }
+
+    /// How many pieces here may have changes of another device online that are not here (`OnlineEdits`); nil when that
+    /// cannot be told.
+    func editedElsewhere(_ account: Account, _ library: LibraryModel) async -> Int? {
+        await OnlineEdits(online: account.online, recordsURL: account.environment.syncRecordsURL, account: account.accountId)
+            .notTaken(here: Dictionary(library.summaries.compactMap { file, summary in summary.id.map { ($0, file) } }, uniquingKeysWith: { first, _ in first }))
     }
 
     /// The conflicts' lines hidden by the player (E-sync-4).

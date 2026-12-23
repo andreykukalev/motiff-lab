@@ -53,7 +53,7 @@ final class NativeSignIn: SignInService {
     func create(_ mail: String) async -> SignInAnswer {
         let parameters = MSALNativeAuthSignUpParametersV2(username: mail)
         parameters.scopes = scopes
-        return await start { $0.signUpV2(parameters: parameters, delegate: $1) }
+        return await start(creating: true) { $0.signUpV2(parameters: parameters, delegate: $1) }
     }
 
     func resetPassword(_ mail: String) async -> SignInAnswer {
@@ -75,19 +75,22 @@ final class NativeSignIn: SignInService {
         }
     }
 
-    private func start(_ step: (MSALNativeAuthPublicClientApplication, SignInListener) -> Void) async -> SignInAnswer {
+    private func start(creating: Bool = false, _ step: (MSALNativeAuthPublicClientApplication, SignInListener) -> Void) async -> SignInAnswer {
         flows += 1
         guard let application = try? client() else { return .refused(.unavailable) }
-        return await go { step(application, $0) }
+        return await go(creating: creating) { step(application, $0) }
     }
 
     /// One step and those that need nothing of the player: which way to prove who they are, and signing in once the
-    /// account or its password is made.
-    private func go(_ step: (SignInListener) -> Void) async -> SignInAnswer {
+    /// account or its password is made. `creating` a new account with a mail that has one, MSAL turns to signing in to it and
+    /// asks which way: the new password must not go there.
+    private func go(creating: Bool = false, _ step: (SignInListener) -> Void) async -> SignInAnswer {
         let flow = flows
         var heard = await hear(step)
         while true {
             switch heard {
+            case .choose(_, .signIn) where creating:
+                return .refused(.accountExists)
             case .choose(let state, let scenario):
                 guard let method = Self.method(state.authMethods, scenario) else { return .refused(.unavailable) }
                 heard = await hear { state.selectAuthMethod(method, delegate: $0) }

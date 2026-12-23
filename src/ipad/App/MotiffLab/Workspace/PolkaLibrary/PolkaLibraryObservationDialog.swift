@@ -4,10 +4,13 @@ import SwiftUI
 /// is recognised on this iPad alone and only its words are kept (`Dictation`); a microphone that cannot hear says why
 /// under the field, and the words can always be typed (E-observations-5). Opened by voice it listens at once. The words
 /// are never lost by accident: a touch beside the dialog closes it only while nothing was changed (E-observations-3),
-/// and words that could not be kept stay in the field (E-observations-4).
+/// words that could not be kept stay in the field (E-observations-4), and those left unsaved as the app ends or a piece
+/// opens are here again (E-observations-8).
 struct PolkaLibraryObservationDialog: View {
     let writing: PolkaLibraryObservationsModel.Writing
     let text: UIText
+    /// The words as they change, for them to outlast the dialog.
+    let keep: (String) -> Void
     /// Writes the words and closes the dialog; false when they were not written.
     let save: (String) async -> Bool
     let close: () -> Void
@@ -20,12 +23,14 @@ struct PolkaLibraryObservationDialog: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var phase
 
-    init(writing: PolkaLibraryObservationsModel.Writing, text: UIText, save: @escaping (String) async -> Bool, close: @escaping () -> Void) {
+    init(writing: PolkaLibraryObservationsModel.Writing, unsaved: String?, text: UIText, keep: @escaping (String) -> Void,
+         save: @escaping (String) async -> Bool, close: @escaping () -> Void) {
         self.writing = writing
         self.text = text
+        self.keep = keep
         self.save = save
         self.close = close
-        _words = State(initialValue: Self.first(writing))
+        _words = State(initialValue: unsaved ?? Self.first(writing))
         _dictation = StateObject(wrappedValue: Dictation(language: text.language))
     }
 
@@ -62,6 +67,7 @@ struct PolkaLibraryObservationDialog: View {
         .onChange(of: phase) { _, now in if now == .background { dictation.halt() } }
         .onChange(of: words) { _, now in
             failed = false
+            keep(now)
             // Typed in while it hears: the words stay as typed, not written over by the next ones heard.
             if now != dictation.flow.text { dictation.halt() }
         }
@@ -75,6 +81,8 @@ struct PolkaLibraryObservationDialog: View {
                 .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                 .lineLimit(2...)
                 .focused($focused)
+                // What is typed after «Записать» would not be in what is saved.
+                .disabled(saving)
                 .accessibilityLabel(text["polkaLibrary.observations.field"])
                 .accessibilityIdentifier("ml-observation-field")
                 .padding(.vertical, PolkaSpace.sm)

@@ -70,3 +70,11 @@ final class ProfileController: ObservableObject {
         return true
     }
 }
+
+extension PlayerProfile {
+    /// This profile, edited from `opened`, as it is saved over the one kept `now`: what the player did not touch stays as it
+    /// is now.
+    func over(_ now: PlayerProfile?, since opened: PlayerProfile?) -> PlayerProfile {
+        PlayerProfile(name: name == opened?.name ? now?.name : name, photo: photo == opened?.photo ? now?.photo : photo)
+    }
+}

@@ -11,7 +11,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 ## Files
 
 `About`, `AboutPanel`, `Account`, `AccountPanel`, `AccountWords`, `CloudSync`, `EnvironmentPanel`, `Environments`, `Licences`,
-`NativeSignIn`, `OnlineProjects`, `OnlineShelf`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SignInController`, `SignInName`, `SignInService`, `SyncConflict`,
+`NativeSignIn`, `OnlineEdits`, `OnlineProjects`, `OnlineShelf`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SignInController`, `SignInName`, `SignInService`, `SyncConflict`, `SyncRecords`,
 `TestLibrary`, `TestLibraryPanel` (`.swift`).
 
 - `SignInService.swift` (2.0): the sign-in service as the app's own forms ask it (`SignInService`: start signing in, a new
@@ -54,6 +54,9 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 - `OnlineProjects.swift`: the API's projects (list, fetch with ETag, `upload` with If-Match, `delete(_:ifMatch:)`,
   `deleteEverything` = DELETE /me), the playlists document (`fetchPlaylists` with ETag and Last-Modified,
   `uploadPlaylists`), «Нет на этом iPad» (`OnlineList`, `OnlineShelf`).
+- `SyncRecords.swift`: the records, and whose online copy a record is of (`SyncRecord.account`, `PlaylistsSyncRecord.account`, by
+  `Account.accountId`) and what it says to another account (`told`, E-sync-8). `OnlineEdits.swift`: the pieces here that
+  another device changed online and this iPad did not take, counted before an account is deleted (E-account-9).
 - `PlaylistsSync.swift` (v1.7 p-3): the playlists' step, run by `CloudSync.run` after the pieces when the library gives
   `CloudSync.playlists`. `PlaylistsFileStore (Platform since p-4)` is the library's side (p-4's record implements it: `current`, and
   `replace(_:with:)` only over the file it read); `PlaylistsSyncRecord` (`sync-playlists.json`, `sync-test-playlists.json`:
