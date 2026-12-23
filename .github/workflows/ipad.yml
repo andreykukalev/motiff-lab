@@ -487,9 +487,9 @@ jobs:
           [[ -f test.log ]] || { echo "The tests did not start."; exit 0; }
           start="$(stat -f %SB -t '%Y-%m-%d %H:%M:%S' test.log)"
           xcrun simctl spawn "$SIMULATOR" log show --start "$start" --style compact --predicate \
-            'eventMessage CONTAINS[c] "motifflab" AND process != "MotiffLab" AND process != "log" AND (eventMessage CONTAINS[c] "exited" OR eventMessage CONTAINS[c] "exit status" OR eventMessage CONTAINS[c] "ExitContext" OR eventMessage CONTAINS "SIG" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "crash" OR eventMessage CONTAINS[c] "jetsam")' \
+            'process != "log" AND eventMessage CONTAINS "com.andreykukalev.motifflab" AND (eventMessage CONTAINS "ExitContext" OR eventMessage CONTAINS "erminat")' \
             > app-end.log || true
-          tail -30 app-end.log | cut -c1-400
+          grep "Process exited: <RBS" app-end.log | cut -c1-300 || true
 
       # A failed run keeps the logs of the steps that ran: the Swift tests, the walk's compile, the switch test and the walk.
       - uses: actions/upload-artifact@v4
