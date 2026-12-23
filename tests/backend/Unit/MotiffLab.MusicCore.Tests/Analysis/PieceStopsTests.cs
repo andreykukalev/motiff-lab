@@ -129,6 +129,21 @@ public class PieceStopsTests
     }
 
     [Fact]
+    public void A_stop_left_alone_rests_on_the_whole_opening_that_starts_again()
+    {
+        // An opening of two bars, two half notes and four quarters, comes back in bars 5 and 6 with nothing under bar 5.
+        (int, long, long)[] opening = [(72, 0, 960), (79, 960, 960), (81, Bar, Quarter), (83, Bar + Quarter, Quarter), (84, Bar + 960, Quarter), (79, Bar + 1440, Quarter)];
+        (int, long, long)[] between = [(76, 2 * Bar, Quarter), (77, (2 * Bar) + Quarter, Quarter), (76, (2 * Bar) + 960, Quarter), (77, (2 * Bar) + 1440, Quarter), (76, 3 * Bar, Quarter), (77, (3 * Bar) + Quarter, Quarter), (76, (3 * Bar) + 960, Quarter), (74, (3 * Bar) + 1440, Quarter)];
+        (int, long, long)[] again = [.. opening.Select(static note => (note.Item1, note.Item2 + (4 * Bar), note.Item3))];
+        Note[] notes = InHands([.. opening, .. between, .. again], [(48, 0, Bar), (48, Bar, Bar), (48, 2 * Bar, Bar), (43, 3 * Bar, Bar), (48, 5 * Bar, Bar)]);
+
+        PieceStop stop = Assert.Single(Read(notes), static stop => stop.Arrival.Span.Onset.Value < 4 * Bar);
+
+        Assert.Equal((new Tick((3 * Bar) + 1440), CloseKind.Half), (stop.Arrival.Span.Onset, stop.Kind));
+        Assert.Superset(notes.Where(static note => note.Hand!.Value == Hand.Right && note.Span.Onset.Value >= 4 * Bar).Select(static note => note.Id).ToHashSet(), stop.NoteIds.ToHashSet());
+    }
+
+    [Fact]
     public void A_stop_is_titled_by_the_name_the_musician_gave_its_phrase()
     {
         ImportedPiece piece = Piece("Import/MusicXml/Fixtures/FurElise.musicxml");
@@ -146,12 +161,14 @@ public class PieceStopsTests
     private static string Said(PieceDna dna) => string.Join(' ', dna.Cadences.Select(static stop => $"{stop.Bar}{(stop.Kind == CloseKind.Half ? "h" : "")}"));
 
     /// <summary>The stops of a right and a left hand in C major, 4/4.</summary>
-    private static IEnumerable<(Tick, CloseKind)> Stops((int Pitch, long Onset, long Length)[] right, (int Pitch, long Onset, long Length)[] left)
-    {
-        Note[] notes = [.. right.Select(static (note, i) => One($"r{i}", note, Hand.Right)), .. left.Select(static (note, i) => One($"l{i}", note, Hand.Left))];
-        PieceDna dna = PieceDna.HarmonyOf(notes, MeterMap.Default, [new KeySignature(Tick.Zero, 0, KeyMode.Major)], notes.Max(static note => note.Span.End));
-        return [.. PieceStops.Read(notes, MeterMap.Default, dna.Keys).Select(static stop => (stop.Arrival.Span.Onset, stop.Kind))];
-    }
+    private static IEnumerable<(Tick, CloseKind)> Stops((int Pitch, long Onset, long Length)[] right, (int Pitch, long Onset, long Length)[] left) =>
+        [.. Read(InHands(right, left)).Select(static stop => (stop.Arrival.Span.Onset, stop.Kind))];
+
+    private static Note[] InHands((int Pitch, long Onset, long Length)[] right, (int Pitch, long Onset, long Length)[] left) =>
+        [.. right.Select(static (note, i) => One($"r{i}", note, Hand.Right)), .. left.Select(static (note, i) => One($"l{i}", note, Hand.Left))];
+
+    private static IReadOnlyList<PieceStop> Read(Note[] notes) =>
+        PieceStops.Read(notes, MeterMap.Default, PieceDna.HarmonyOf(notes, MeterMap.Default, [new KeySignature(Tick.Zero, 0, KeyMode.Major)], notes.Max(static note => note.Span.End)).Keys);
 
     private static Note One(string id, (int Pitch, long Onset, long Length) note, Hand hand) => new()
     {

@@ -105,12 +105,12 @@ internal static class PieceStops
                 CloseKind kind = PhraseCloses.On(PhraseCloses.Degree(key, last.Pitch.MidiNumber));
                 if (kind != CloseKind.None && last.Span.Onset.Value >= start - bar)
                 {
-                    yield return new PieceStop(last, again.Span.Onset, kind, key, [.. Around(start, 0, bar).Concat(opening.Select(static note => note.Id)).Distinct(StringComparer.Ordinal)]);
+                    yield return new PieceStop(last, again.Span.Onset, kind, key, [.. Around(start, 0, bar).Concat(opening.Select(static note => note.Id)).Concat(again.NoteIds).Distinct(StringComparer.Ordinal)]);
                 }
             }
         }
 
-        /// <summary>What a stop rests on: all that sounds from a bar before it to a bar after it, where every condition looks.</summary>
+        /// <summary>What a held stop rests on: all that sounds from a bar before it to a bar after it, where every condition looks.</summary>
         private string[] Around(long at, long held, long bar) => [.. sounding.In(at - bar, at + held + bar).Select(static note => note.Id)];
 
         /// <summary>From the note's start to the next one's, or to where the piece falls silent.</summary>
