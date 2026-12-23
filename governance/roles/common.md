@@ -84,8 +84,9 @@ Andrei, 2026-11-26).
   writes it from what it studied, in its first pull request (before its first change, so the map
   is the survey).
 - A lead splits a version into tracks by code area, not by spec item: tracks whose files do not overlap run in
-  parallel, items that touch the same files go one after another. Every pull request gets a new agent, also within a
-  track: it starts from its brief and the track note, not from the previous agent's grown context (Andrei, 2026-12-22).
+  parallel, items that touch the same files go one after another. Every part of a milestone gets a new agent, also
+  within a track: it starts from its brief and the track note, not from the previous agent's grown context (Andrei,
+  2026-12-22 and 23).
 
 ## Branches, commits and pull requests
 
@@ -97,9 +98,9 @@ Andrei, 2026-11-26).
 - Commits keep the `Claude-Session` trailer. A pull request starts with the platform's attribution block, then the
   template, filled in a few lines: what changed, why, how it was checked, what is needed from Andrei (Andrei,
   2026-11-26). Details stay in the code, the commit messages and the version note.
-- Catch up with `develop` once, right before the merge, not after every other pull request lands (Andrei, 2026-11-26):
-  each catch-up restarts CI and the iPad run, and wakes the agent to read its context again
-  (`roles/developer.md`, step 9).
+- Small pull requests, merged as they are ready; `develop` is merged into a branch only for a conflict or a change the
+  work needs (Andrei, 2026-12-23): what two parts do to each other shows in the run on the merged `develop`, which
+  stops all merges while it is red (`roles/developer.md`, steps 1, 9 and 10).
 
 ## CI and heavy checks
 
@@ -117,21 +118,22 @@ Andrei, 2026-11-26).
   every version tag (`v*`, with the asserting walk of the screens), by hand and nightly on `develop` when it changed, with
   the walk and the switch tests. A failing walk fails its run. For `src/ipad/App`, fix the expectations in
   `tests/ipad/MotiffLabTests` in the same commit.
-- The heavy runs belong to a version (or a stage of 2.0) as a whole, not to its pull requests (Andrei chose it on 2026-12-17; in
+- The heavy runs belong to the milestone's candidate, not to its pull requests (Andrei chose it on 2026-12-17 and 23; in
   14–17 December the agents' walks by hand took half of the Mac's time, and most of their red steps were the test's
   mechanics, not the app):
-  - **The walk** (the asserting walk of the screens) runs nightly on `develop` and once before the tag; nobody starts
-    it for one pull request. The lead reads the nightly result once a day and sorts its red steps in one go: an app
+  - **The walk** (the asserting walk of the screens) runs nightly on `develop` and once on the candidate; nobody starts
+    it for one pull request. The lead reads the nightly result every morning and sorts its red steps in one go: an app
     defect goes to the next pull request of the track that owns it, the test's mechanics to one fix of the walk that
     the next nightly run checks. A walk is started by hand only by the pull request that changes the walk's own
     helpers (`tests/ipad/MotiffLabScreens/Walk.swift`), once, and never again only to see a fixed step pass.
-  - **The speed test** (`docs/performance.md`) runs only at the end of a version or stage, before the tag, on Andrei's
-    Mac, not with the walk of a pull request.
-  - **The screenshots** (Screenshots: about an hour, the only Mac takes no other run meanwhile) run once per version or
-    stage, after a green walk, for the UX designer's review before the tag. A red step does not start them again: the
+  - **The speed test** (`docs/performance.md`) runs only on the candidate, on Andrei's Mac, not with the walk of a pull
+    request.
+  - **The screenshots** (Screenshots: about an hour, the only Mac takes no other run meanwhile) run once per
+    candidate, after a green walk, for the UX designer and the tester. A red step does not start them again: the
     pictures already taken are kept in the artifact and used.
   - A run is never repeated in the hope that a step passes; a step that fails by chance is a defect of the test and is
-    fixed as one.
+    fixed as one. The one repeat is a failed job on `develop`, once, to tell a chance failure from a broken merge
+    (`roles/developer.md`, step 10).
 - When Andrei's Mac is off, iPad runs wait for it in the queue, and so do the pull requests that need them: Andrei
   deletes the repository variable `IPAD_RUNNER` (Settings → Secrets and variables → Actions → Variables), cancels the
   waiting runs and starts them again (a re-run or a new push), and they run on GitHub's macOS (10–20 minutes);
