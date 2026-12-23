@@ -436,12 +436,12 @@ final class PlaybackEngine {
         ticksPerQuarter * rate * 1e6 / (timeline!.tempoUspq[tempoIndex] * sampleRate)
     }
 
-    /// Points every cursor at the position; with chase, strikes notes already sounding there.
-    private func relocate(chase strike: Bool) {
+    /// Points every cursor at the position; with chase, strikes notes already sounding there, at a frame of the block.
+    private func relocate(chase strike: Bool, at frame: Int = 0) {
         for id in sources.keys {
             sources[id]!.cursor = firstAtOrAfter(sources[id]!.onsets, position)
         }
-        if strike { chaseActive() }
+        if strike { chaseActive(at: frame) }
         clicks.move(to: position)
     }
 
@@ -449,7 +449,7 @@ final class PlaybackEngine {
         for id in active { chase(id, at: frame) }
     }
 
-    /// Strikes the notes of a source that began before the position and still sound, so a switch or seek is not silent.
+    /// Strikes a source's notes begun before the position and sounding still: no switch, seek or round of a loop starts bare.
     private func chase(_ id: String, at frame: Int = 0) {
         guard let source = sources[id] else { return }
         for note in source.notes[0..<source.cursor] {
@@ -517,7 +517,7 @@ final class PlaybackEngine {
                 loopEnd = next.end
             }
             position = loopStart
-            relocate(chase: false)
+            relocate(chase: true, at: offset + frames)
             position += overshoot * (ticksPerFrame(tempoIndex(loopStart)) / perFrame)
             if alternating {
                 blockOffset = offset + frames
