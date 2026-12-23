@@ -11,11 +11,14 @@ struct PolkaComparedPlace: Equatable {
     let title: String
     var detail: String?
     let ticks: Range<Double>
-    let bars: ClosedRange<Int>
+    let address: BarSpan
     let listen: String
     var open: String?
     /// The key its notes are shown in, as its piece's screen shows them; 0 for a piece that is not on the screen.
     var semitones = 0
+
+    /// The bars its notes are engraved from: those it touches.
+    var bars: ClosedRange<Int> { address.bars }
 }
 
 extension PlacesCompareAnswer {
@@ -55,8 +58,8 @@ extension PlacesCompareAnswer {
 /// screen gives the way out.
 struct PolkaPlacesCompare: View {
     let places: [PolkaComparedPlace]
-    /// The beat the piece's pickup starts on, for a place from the pickup («0.3–4», `barsSpan`); nil with none.
-    let pickupBeat: Int?
+    /// Where the piece's pickup starts, for the bars that differ from the pickup on («0.3–1», `barsList`); nil with none.
+    let pickupBeat: BarBeat?
     /// Which of the two is the screen's place now; nil for neither.
     let chosen: Int?
     let playing: Bool
@@ -96,16 +99,15 @@ struct PolkaPlacesCompare: View {
     private func place(_ index: Int) -> some View {
         let place = places[index]
         let sounding = playing && chosen == index
-        let bars = barsSpan(place.bars.lowerBound, place.bars.upperBound, pickupBeat: pickupBeat)
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
                 Text(place.number).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil)
                 Text(place.title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-                Text(bars).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
+                Text(place.address.text).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
             }
             .lineLimit(1)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([place.title, barsText(place.bars.lowerBound, place.bars.upperBound, text)].joined(separator: ", "))
+            .accessibilityLabel([place.title, place.address.words(text)].joined(separator: ", "))
             .accessibilityAddTraits(.isHeader)
             HStack(alignment: .center, spacing: PolkaSpace.lg) {
                 Button { listen(index) } label: {
@@ -145,8 +147,7 @@ struct PolkaPlacesCompare: View {
     private func labelled(_ index: Int) -> some View {
         let place = places[index]
         let on = chosen == index
-        let bars = barsSpan(place.bars.lowerBound, place.bars.upperBound, pickupBeat: pickupBeat)
-        let spoken = barsText(place.bars.lowerBound, place.bars.upperBound, text)
+        let spoken = place.address.words(text)
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaFlow(spacing: PolkaSpace.md, lineSpacing: PolkaSpace.xs) {
@@ -155,7 +156,7 @@ struct PolkaPlacesCompare: View {
                     if let detail = place.detail {
                         Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     }
-                    Text(bars).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).monospacedDigit()
+                    Text(place.address.text).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).monospacedDigit()
                 }
                 .lineLimit(1)
                 .accessibilityElement(children: .ignore)

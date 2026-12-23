@@ -53,9 +53,9 @@ final class PolkaAssistantTests: XCTestCase {
             let inline = try XCTUnwrap(texts(answer).joined().first { $0.text == text }, text)
             return PolkaAnswerWords(answer: answer, text: russian).touch(inline)
         }
-        XCTAssertEqual(try touch("whatIsThis", "2–4"), .show(2...4))
-        XCTAssertEqual(try touch("whatIsThis", "0.3–1"), .show(0...1))
-        XCTAssertEqual(try touch("whatIsThis", "E"), .show(3...3), "the bars of the app's fact")
+        XCTAssertEqual(try touch("whatIsThis", "2–4"), .show(BarSpan(2, 4)))
+        XCTAssertEqual(try touch("whatIsThis", "0.3–1"), .show(BarSpan(0, 1, pickup: BarBeat(bar: 0, beat: 3))))
+        XCTAssertEqual(try touch("whatIsThis", "E"), .show(BarSpan(3, 3)), "the bars of the app's fact")
         XCTAssertEqual(try touch("twoSources", "ещё два раза"), .line("Мотив звучит ещё 2 раза, всегда на той же высоте."), "a fact of no one place")
         XCTAssertEqual(try touch("twoSources", "форма"), .line("Как пьеса сложена из частей: что возвращается и что новое."))
         XCTAssertNil(try touch("twoSources", "Да, "))
@@ -70,13 +70,13 @@ final class PolkaAssistantTests: XCTestCase {
             var fields: [String: JSONValue] = ["from": .int(from), "to": .int(to)]
             if let beats { fields["beats"] = .object(["from": beats.from, "to": beats.to].compactMapValues { $0.map(JSONValue.int) }) }
             let place = try? JSONDecoder().decode(AssistantAnswer.Place.self, from: JSONValue.object(fields).data)
-            return place.map { PolkaAnswerWords.spoken($0, russian) } ?? ""
+            return place?.address?.words(russian) ?? ""
         }
         XCTAssertEqual(spoken(2, 4), "такты 2–4")
         XCTAssertEqual(spoken(8, 8), "такт 8")
         XCTAssertEqual(spoken(6, 6, (2, nil)), "такт 6, доля 2")
-        XCTAssertEqual(spoken(6, 8, (2, nil)), "такт 6, доля 2, по такт 8")
-        XCTAssertEqual(spoken(6, 8, (2, 1)), "такт 6, доля 2, по такт 8, доля 1")
+        XCTAssertEqual(spoken(6, 8, (2, nil)), "с такта 6, доли 2, по такт 8")
+        XCTAssertEqual(spoken(6, 8, (2, 1)), "с такта 6, доли 2, по такт 8, долю 1")
         XCTAssertEqual(spoken(0, 1, (3, nil)), "с затакта по такт 1")
         XCTAssertEqual(spoken(0, 0, (3, nil)), "затакт, доля 3")
 

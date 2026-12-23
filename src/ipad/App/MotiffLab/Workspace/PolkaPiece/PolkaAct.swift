@@ -20,6 +20,7 @@ extension PolkaAct {
 @MainActor
 struct PolkaAskedPlace {
     let ticks: Range<Double>
+    /// The bars it touches.
     let bars: ClosedRange<Int>
     let own: PhrasePlace?
 
@@ -33,16 +34,18 @@ struct PolkaAskedPlace {
         own = letter != nil && part == nil ? nil : unit.map { PhrasePlace(unit: $0, part: part) }
     }
 
-    /// As the app's line names it: «Тема, 1–8», «5–8».
+    /// What selects it.
+    var span: Range<Double> { own?.span ?? ticks }
+
+    /// As the app's line names it: «Тема, 1–8», «5–8», «4.3–8».
     func words(in piece: PolkaActState) -> PolkaActPlace {
-        PolkaActPlace(name: PlaceName.of(own, bars: bars, pickupBeat: piece.player.barBeats.pickupBeat, titled: true, piece.session.text),
-                      spokenBars: piece.session.placeWords.spoken(bars.lowerBound, bars.upperBound))
+        let text = piece.session.text
+        let address = piece.player.barBeats.address(of: ticks, bars: bars)
+        return PolkaActPlace(name: PlaceName.of(own, at: address, titled: true, text), spokenBars: address.words(text))
     }
 
     /// Whether `selection` is this place.
-    func isChosen(_ selection: ScoreSelection?, in piece: PolkaActState) -> Bool {
-        guard let selection else { return false }
-        if let own { return own.span == selection.onset..<selection.end }
-        return selection.firstBar == bars.lowerBound && selection.lastBar == bars.upperBound
+    func isChosen(_ selection: ScoreSelection?) -> Bool {
+        selection.map { $0.onset..<$0.end } == span
     }
 }

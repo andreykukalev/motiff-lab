@@ -57,7 +57,8 @@ struct PolkaPieceHeader: View {
         let capsule = PolkaPencilCapsule(text: text, chosen: chosen, choose: { pencil($0) }, canUndo: canUndo,
                                          undo: { PolkaPencil(session).undo(chosen) }) { pencil(nil) }
         PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, plate: hiding.plate,
-                         middle: lens ? AnyView(capsule) : nil, back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
+                         middle: lens ? AnyView(capsule) : nil, counting: session.tools.counting,
+                         back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             // The way back after a try, by one action (brief 4.9.4): here, for on the shelf every place is taken; not
             // beside the pencil's capsule, which needs the room.
             if hiding.opened, !lens {

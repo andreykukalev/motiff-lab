@@ -68,6 +68,8 @@ public class AnswerCheckTests
     [InlineData("В [[bars:2, 5-6]] тихо.", "В [2. → 2-2], [5–6 → 5-6] тихо.")]
     [InlineData("В [[bars:19-40]] тихо.", "В 19–40 тихо.")]
     [InlineData("В [[bars:6.4]] и [[bars:12.4]].", "В [6. → 6-6] и [12.4 → 12-12].")]
+    [InlineData("В [[bars:4.3-8]], [[bars:0.3–4.2]] и [[bars:4.2½-8]].", "В [4.3–8 → 4-8], [0.3–4.2 → 0-4] и [4.2½–8 → 4-8].")]
+    [InlineData("В [[bars:4.1-6.3]], [[bars:4.1-4.3]] и [[bars:4.1-4.2]].", "В [4–6 → 4-6], [4. → 4-4] и [4.1–4.2 → 4-4].")]
     [InlineData("В [[bars:конец]] тихо.", "В тихо.")]
     public void A_place_is_written_by_the_kit_and_linked_only_where_the_piece_has_it(string written, string shown) => Assert.Equal(shown, Lead(written));
 
@@ -291,6 +293,33 @@ public class AnswerCheckTests
         Assert.Equal(
             ["Сыграть 4–5", "", "Сыграть 12–15", "Сыграть 2–3", "Сыграть 0."],
             answer.Parts.Select(static part => string.Join(", ", part.Actions.Select(static action => action.Label))));
+        // From an edge inside a bar it plays from there (canvas B-24f, «Сыграть 0.3–4.2»).
+        AnswerAction inside = Assert.Single(Check("Суть.\n## Часть {reading}\nВ [[bars:4.3-8]].").Parts[0].Actions);
+        Assert.Equal(("Сыграть 4.3–8", new AnswerPlace(4, 8) { FromBeat = 3 }), (inside.Label, inside.Bars));
+        // A place from the pickup is one place, written with the pickup's beat or without it, and offered once.
+        Assert.Equal(["Сыграть 0.3–4", ""], Check("""
+            Суть.
+            ## Первая {reading}
+            В [[bars:0.3-4]].
+
+            ## Вторая {reading}
+            Снова [[bars:0-4]].
+            """).Parts.Select(static part => string.Join(", ", part.Actions.Select(static action => action.Label))));
+        // A pickup of one beat is one place too, by its bar and by its beat; inside another bar a beat stays a place of its own.
+        Assert.Equal(["Сыграть 0.", "", "Сыграть 0.3–1", ""], Check("""
+            Суть.
+            ## Первая {reading}
+            В [[bars:0]].
+
+            ## Вторая {reading}
+            Снова [[bars:0.3]].
+
+            ## Третья {reading}
+            В [[bars:1.3]].
+
+            ## Четвёртая {reading}
+            Снова [[bars:1]].
+            """).Parts.Select(static part => string.Join(", ", part.Actions.Select(static action => action.Label))));
         Assert.Equal("Play 4–5", AnswerCheck.Check("So.\n## One {reading}\nIn [[bars:5]].", s_context, [], Words.English)!.Answer.Parts[0].Actions[0].Label);
     }
 
@@ -314,7 +343,7 @@ public class AnswerCheckTests
 
         AnswerAction action = Assert.Single(Assert.Single(Check(compared, [.. TurnRunner.Run(piece, [call], 0)]).Parts).Actions);
 
-        Assert.Equal((AnswerActionKind.Compare, "Сыграть оба варианта", (1, 2)), (action.Kind, action.Label, action.Bars));
+        Assert.Equal((AnswerActionKind.Compare, "Сыграть оба варианта", new AnswerPlace(1, 2)), (action.Kind, action.Label, action.Bars));
         Assert.Equal(("call-7", 0), (action.Draft!.Call, action.Draft.Index));
         Assert.Empty(Assert.Single(Check(compared).Parts).Actions);
     }

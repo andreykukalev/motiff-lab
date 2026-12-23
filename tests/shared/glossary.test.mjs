@@ -50,11 +50,11 @@ const NEVER = {
 /** Texts that keep such a word, with why. */
 const ALLOWED = new Map([
     ["polkaPiece.metronome.what", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.metronome.silence", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.silence.note", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
-    ["polkaPiece.metronome.clickBars.unit.one", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
-    ["polkaPiece.metronome.clickBars.unit.few", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
-    ["polkaPiece.metronome.clickBars.unit.many", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.metronome.clickBars.caption", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.takes.clickAt", "the metronome's own sound, not a mouse's word: the canvas's words (B-48)"],
     ["polkaPiece.takes.click", "the metronome's own sound, not a mouse's word: the brief's words (4.9.6; canvas B-48)"],
 ]);
 
@@ -89,13 +89,13 @@ test("only the saving and assistant texts name Motiff Lab's server; scanning say
 
 /**
  * A bar's number is never written with the word «такт» on the screen (kit «Полка», «Такты числами»; Andrei, 22.12): the
- * screen writes «8.», «5–8», «6.2», the same in English, and Swift's `barsSpan` and `BarBeat.text` make them
+ * screen writes «8.», «5–8», «6.2», the same in English, and Swift's `BarSpan.text` and `BarBeat.text` make them
  * (BarCaptionsTests). The word with a number stays only in what VoiceOver says, listed here with where it is said.
  */
 const SPOKEN_BARS = new Map([
-    ["bars.one", "barsText, VoiceOver's words of a bar"],
-    ["bars.range", "barsText, VoiceOver's words of a stretch of bars"],
-    ["bars.fromPickup", "barsText, VoiceOver's words of a stretch from the pickup"],
+    ["bars.one", "BarSpan.words, VoiceOver's words of a bar"],
+    ["bars.range", "BarSpan.words, VoiceOver's words of a stretch of bars"],
+    ["bars.since", "BarSpan.words, VoiceOver's words of the bar a stretch starts in"],
     ["notes.at", "BarBeat.words, VoiceOver's words of a position"],
     ["polkaPiece.strip.cursor.spoken", "the strip's value for VoiceOver"],
     ["polkaPiece.barCount.one", "the strip's value and the place panel's hints for VoiceOver"],
@@ -105,8 +105,6 @@ const SPOKEN_BARS = new Map([
     ["polkaPiece.compare.other.bars", "VoiceOver's label of «7–8: ноты другие»"],
     ["polkaPiece.compare.alone.bar", "VoiceOver's label of «9.: пары нет»"],
     ["polkaPiece.compare.alone.bars", "VoiceOver's label of «9–10: пары нет»"],
-    ["polkaPiece.pencil.boundary.after", "a boundary's accessibility label"],
-    ["polkaPiece.pencil.boundary.part", "a part boundary's accessibility label"],
     ["polkaPiece.fromBar", "the hint of «+1 перед местом» for VoiceOver"],
     ["polkaPiece.addBar.hint", "VoiceOver's hint of «+1 после места»"],
     ["closed.differs.on", "the aria-label of the page's mark under a bar"],

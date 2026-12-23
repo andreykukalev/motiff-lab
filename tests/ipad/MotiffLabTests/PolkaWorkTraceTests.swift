@@ -50,25 +50,25 @@ final class PolkaWorkTraceTests: XCTestCase {
             Take(id: "c", onset: 23040, end: 28800, recorded: try date("2026-12-18T09:00:00Z"), milliseconds: 9000),
             Take(id: "d", onset: 90000, end: 91000, recorded: try date("2026-12-18T09:00:00Z"), milliseconds: 9000),
         ]
-        let places = WorkTrace.places(path: path, takes: takes) { $0.lowerBound == 23040 ? 17...20 : nil }
+        let places = WorkTrace.places(path: path, takes: takes) { $0.lowerBound == 23040 ? BarSpan(17, 20) : nil }
         XCTAssertEqual(places.map(\.span), [0..<5760, 5760..<11520, 23040..<28800], "in the piece's order; a take whose bars are not known is left out")
         XCTAssertEqual(places.map(\.heardWhole), [true, false, false])
         XCTAssertEqual(places.map(\.tried), [false, true, false])
         XCTAssertEqual(places.map(\.recorded), [false, true, true], "two takes of one place are one entry")
         XCTAssertEqual(places[1].last, try date("2026-12-21T18:00:00Z"), "the latest of the path's time and the takes'")
-        XCTAssertEqual([places[2].firstBar, places[2].lastBar], [17, 20])
+        XCTAssertEqual(places.map(\.address), [BarSpan(1, 4), BarSpan(5, 8), BarSpan(17, 20)])
     }
 
     /// B-106 without its counts (plan question 9, built by the recommendation): what was done, and when last.
     func testAStretchSaysWhatWasDoneAndWhenLastWithNoCount() throws {
         let now = try date("2026-12-22T09:00:00Z")
         let calendar = try calendar()
-        var place = WorkTracePlace(span: 0..<5760, firstBar: 17, lastBar: 22, heardWhole: true, tried: true, recorded: true,
+        var place = WorkTracePlace(span: 0..<5760, address: BarSpan(17, 22), heardWhole: true, tried: true, recorded: true,
                                    last: try date("2026-12-21T21:15:00Z"))
         XCTAssertEqual(WorkTrace.lines(place, now: now, calendar: calendar, text),
                        ["прослушали целиком", "пробовали сами", "записывали себя", "последний раз вчера"])
         XCTAssertFalse(WorkTrace.lines(place, now: now, calendar: calendar, text).joined().contains(where: \.isNumber), "no count")
-        place = WorkTracePlace(span: 0..<5760, firstBar: 17, lastBar: 22, last: try date("2026-12-22T00:41:00Z"))
+        place = WorkTracePlace(span: 0..<5760, address: BarSpan(17, 22), last: try date("2026-12-22T00:41:00Z"))
         XCTAssertEqual(WorkTrace.lines(place, now: now, calendar: calendar, text), ["последний раз сегодня"], "a place older versions kept says only when")
         place.last = try date("2026-12-19T22:10:00Z")
         XCTAssertEqual(WorkTrace.lines(place, now: now, calendar: calendar, text), ["последний раз 19 дек."])
@@ -82,12 +82,12 @@ final class PolkaWorkTraceTests: XCTestCase {
     func testAStretchThatIsAnOwnPhraseGoesByItsNameAndAnyOtherByItsBars() throws {
         let phrases = try XCTUnwrap(PiecePhrases(answer: KitPiece.phrasesAnswer(ends: [7680, 15_360])))
         let last = try date("2026-12-19T22:10:00Z")
-        let own = WorkTracePlace(span: 7680..<15_360, firstBar: 5, lastBar: 8, last: last)
-        let inside = WorkTracePlace(span: 7680..<9600, firstBar: 5, lastBar: 5, last: last)
-        XCTAssertEqual(WorkTrace.name(own, phrases: phrases, pickupBeat: nil, text), PlaceName(name: "Фраза 2", bars: "5–8", own: true))
-        XCTAssertEqual(WorkTrace.name(own, phrases: phrases, pickupBeat: nil, UIText(language: "en")).name, "Phrase 2")
-        XCTAssertEqual(WorkTrace.name(inside, phrases: phrases, pickupBeat: nil, text), PlaceName(name: "5.", bars: "", own: false))
-        XCTAssertEqual(WorkTrace.name(own, phrases: nil, pickupBeat: nil, text), PlaceName(name: "5–8", bars: "", own: false), "no own phrases")
+        let own = WorkTracePlace(span: 7680..<15_360, address: BarSpan(5, 8), last: last)
+        let inside = WorkTracePlace(span: 7680..<9600, address: BarSpan(5, 5), last: last)
+        XCTAssertEqual(WorkTrace.name(own, phrases: phrases, text), PlaceName(name: "Фраза 2", bars: "5–8", own: true))
+        XCTAssertEqual(WorkTrace.name(own, phrases: phrases, UIText(language: "en")).name, "Phrase 2")
+        XCTAssertEqual(WorkTrace.name(inside, phrases: phrases, text), PlaceName(name: "5.", bars: "", own: false))
+        XCTAssertEqual(WorkTrace.name(own, phrases: nil, text), PlaceName(name: "5–8", bars: "", own: false), "no own phrases")
         XCTAssertEqual(WorkTrace.spokenName(own, phrases: phrases, text), "Фраза 2, такты 5–8")
         XCTAssertEqual(WorkTrace.spokenName(inside, phrases: phrases, text), "такт 5")
         XCTAssertEqual(PolkaToolsBar.spoken(own, phrases: phrases, now: try date("2026-12-22T09:00:00Z"), calendar: try calendar(), text),
@@ -95,8 +95,8 @@ final class PolkaWorkTraceTests: XCTestCase {
     }
 
     func testATouchMeansTheStretchWorkedAtLastOfThoseThatHoldIt() throws {
-        let whole = WorkTracePlace(span: 0..<11520, firstBar: 1, lastBar: 8, last: try date("2026-12-19T10:00:00Z"))
-        let inside = WorkTracePlace(span: 5760..<11520, firstBar: 5, lastBar: 8, last: try date("2026-12-21T10:00:00Z"))
+        let whole = WorkTracePlace(span: 0..<11520, address: BarSpan(1, 8), last: try date("2026-12-19T10:00:00Z"))
+        let inside = WorkTracePlace(span: 5760..<11520, address: BarSpan(5, 8), last: try date("2026-12-21T10:00:00Z"))
         XCTAssertEqual(WorkTrace.place(at: 6000, in: [whole, inside]), inside)
         XCTAssertEqual(WorkTrace.place(at: 100, in: [whole, inside]), whole)
         XCTAssertNil(WorkTrace.place(at: 11520, in: [whole, inside]), "a stretch ends before its end tick")

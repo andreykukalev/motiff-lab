@@ -4,8 +4,8 @@ import Foundation
 // web app's AudioWorklet engine it was ported from is archived with the web (docs/web-archive.md). It owns
 // musical time: it advances a canonical tick position frame by frame through the tempo map, so loops wrap on the exact
 // frame, tempo changes apply at the exact tick, and the main thread cannot delay a note. It renders an instrument's samples
-// (those sent last: notes sounding ring on, the next take them) and the metronome's clicks where music-core's click
-// pattern has them (`ClickTrack`). The pedal is already in the
+// (those sent last: notes sounding ring on, the next take them), the metronome's clicks (`EngineClicks`) and the count
+// before the music (`CountInRun`). The pedal is already in the
 // notes' lengths: music-core's playback score holds a note for as long as the pedal holds it.
 //
 // It has no AVFoundation dependency, so the tests run it directly; `Player` runs it inside an AVAudioSourceNode.
@@ -39,7 +39,9 @@ struct PlaybackNote: Sendable, Equatable {
 struct PlaybackTimeline: Sendable {
     struct Tempo: Sendable { var at: Double; var microsecondsPerQuarter: Double }
     struct Beat: Sendable { var at: Double; var downbeat: Bool }
-    struct Bar: Sendable { var start: Double; var beatTicks: Double; var beatsPerBar: Double }
+    /// `origin` is where the full bar would start (before a pickup's start), `countTicks` the beat the metronome counts;
+    /// 0 where nothing counts.
+    struct Bar: Sendable { var start: Double; var beatTicks: Double; var beatsPerBar: Double; var origin = 0.0; var countTicks = 0.0 }
 
     /// The first tempo is at tick 0.
     var tempos: [Tempo]
@@ -61,7 +63,8 @@ enum EngineMessage: Sendable {
     case source(id: String, notes: [PlaybackNote])
     case removeSource(String)
     case activeSources([String])
-    case play
+    /// Play; `counted`, after a count-in over the bar the music starts in (`CountIn`), where the timeline knows its bars.
+    case start(counted: Bool)
     case pause
     case seek(Double)
     case rate(Double)
@@ -79,6 +82,9 @@ enum EngineMessage: Sendable {
     case scrub(from: Double, to: Double)
     /// The drag let go: the notes it sounded fade.
     case scrubEnd
+
+    /// Play at once, with no count before it.
+    static let play = EngineMessage.start(counted: false)
 }
 
 final class PlaybackEngine {
@@ -94,7 +100,7 @@ final class PlaybackEngine {
     private static let silence: Float = 1e-4
     private static let masterGain: Float = 0.55
     /// Rounding slack, in frames, so an event exactly on a frame is not pushed to the next one by float error.
-    private static let frameEpsilon = 1e-6
+    static let frameEpsilon = 1e-6
 
     let sampleRate: Double
     var reportInterval: Int
@@ -116,16 +122,14 @@ final class PlaybackEngine {
     private var pass = -1
     /// The wraps round a loop so far (`PositionReport.laps`).
     private var laps = 0
-    private var clickTrack: ClickTrack?
+    /// The count before the music while it goes on, nil otherwise: the transport plays and the position waits. A new
+    /// position, tempo or timeline meanwhile starts it again.
+    private var countIn: CountInRun?
     private var muted = Set<Int>()
     private var soloed = Set<Int>()
 
-    private var clickCursor = 0
-    /// The full bars begun since Play, from 0, for the pattern's bars of clicks and of silence; a lap goes on counting.
-    private var clickBar = -1
-
     private var voices: [Voice] = []
-    private var clicks: [Click] = []
+    private var clicks: EngineClicks
     private var voiceOrder = 0
     private let releaseFactor: Float
     private var framesSinceReport = 0
@@ -141,6 +145,7 @@ final class PlaybackEngine {
 
     init(sampleRate: Double) {
         self.sampleRate = sampleRate
+        clicks = EngineClicks(sampleRate: sampleRate)
         reportInterval = Int((sampleRate / 30).rounded())
         releaseFactor = Float(exp(-1 / (Self.releaseSeconds * sampleRate)))
         reports.reserveCapacity(16)
@@ -172,14 +177,15 @@ final class PlaybackEngine {
         case .activeSources(let ids):
             stopAlternating()
             setActive(ids)
-        case .play:
-            play()
+        case .start(let counted):
+            play(counted: counted)
         case .pause:
             pause()
         case .seek(let tick):
             seek(tick)
         case .rate(let value):
             rate = min(Self.maxRate, max(Self.minRate, value))
+            recount()
             requestReport()
         case .loop(let start, let end, let once):
             stopAlternating()
@@ -194,8 +200,7 @@ final class PlaybackEngine {
         case .alternate(let passes):
             alternate(passes)
         case .metronome(let track):
-            clickTrack = track
-            clickCursor = track.map { firstAtOrAfter($0.at, position) } ?? 0
+            clicks.set(track, at: position)
         case .tracks(let muted, let soloed):
             self.muted = muted
             self.soloed = soloed
@@ -222,14 +227,14 @@ final class PlaybackEngine {
         while done < frames {
             blockOffset = done
             switch transportState {
-            case .playing: done += advancePlaying(done, frames - done)
+            case .playing: done += countIn == nil ? advancePlaying(done, frames - done) : advanceCountIn(done, frames - done)
             case .stopped: done = frames
             }
         }
 
         left.update(repeating: 0, count: frames)
         renderVoices(left, frames)
-        renderClicks(left, frames)
+        clicks.render(left, frames)
         for i in 0..<frames {
             left[i] *= Self.masterGain
         }
@@ -284,6 +289,7 @@ final class PlaybackEngine {
         var next = Timeline(
             tempoTicks: message.tempos.map { $0.at },
             tempoUspq: message.tempos.map { $0.microsecondsPerQuarter },
+            bars: message.bars,
             end: message.end
         )
         if next.tempoTicks.isEmpty {
@@ -292,6 +298,7 @@ final class PlaybackEngine {
         }
         timeline = next
         position = min(position, next.end)
+        recount()
         if hasLoop { setLoop(loopStart, loopEnd) }
         if let given = passes {
             passes = given.map { LoopPass(ids: $0.ids, start: min($0.start, next.end), end: min($0.end, next.end)) }
@@ -305,7 +312,7 @@ final class PlaybackEngine {
         let source = Source(notes: ordered, cursor: firstAtOrAfter(ordered.map { $0.onset }, position))
         sources[id] = source
         release(at: 0) { $0.sourceId == id }
-        if transportState == .playing && active.contains(id) {
+        if notesSound && active.contains(id) {
             chase(id)
         }
     }
@@ -318,13 +325,13 @@ final class PlaybackEngine {
         release(at: 0) { $0.sourceId != Self.liveSource && !next.contains($0.sourceId) }
         for id in added {
             sources[id]!.cursor = firstAtOrAfter(sources[id]!.onsets, position)
-            if transportState == .playing {
+            if notesSound {
                 chase(id)
             }
         }
     }
 
-    private func play() {
+    private func play(counted: Bool) {
         guard let timeline, transportState == .stopped else { return }
         // What a drag sounded gives way to the piece: playback starts clean.
         release(at: 0) { $0.sourceId == Self.scrubSource }
@@ -336,17 +343,23 @@ final class PlaybackEngine {
             position = 0
         }
         relocate(chase: false)
-        clickBar = -1
+        clicks.restartBars()
         transportState = .playing
-        for id in active {
-            chase(id)
-        }
+        if counted { countIn = CountIn(to: position, bars: timeline.bars).map(CountInRun.init) }
+        if notesSound { chaseActive() }
         requestReport()
+    }
+
+    /// A count under way starts again, for where the music will start now.
+    private func recount() {
+        guard countIn != nil, let timeline else { return }
+        countIn = CountIn(to: position, bars: timeline.bars).map(CountInRun.init)
     }
 
     private func pause() {
         guard transportState != .stopped else { return }
         transportState = .stopped
+        countIn = nil
         release(at: 0) { $0.sourceId != Self.liveSource }
         scrubbedAt = nil
         requestReport()
@@ -356,7 +369,8 @@ final class PlaybackEngine {
         position = min(max(0, tick), timeline?.end ?? 0)
         release(at: 0) { $0.sourceId != Self.liveSource }
         scrubbedAt = nil
-        relocate(chase: transportState == .playing)
+        recount()
+        relocate(chase: notesSound)
         requestReport()
     }
 
@@ -407,6 +421,9 @@ final class PlaybackEngine {
 
     private var hasLoop: Bool { loopEnd > loopStart }
 
+    /// The piece's notes sound now: it plays, and no count goes before it.
+    private var notesSound: Bool { transportState == .playing && countIn == nil }
+
     private func isAudible(_ track: Int) -> Bool {
         !muted.contains(track) && (soloed.isEmpty || soloed.contains(track))
     }
@@ -419,26 +436,45 @@ final class PlaybackEngine {
         ticksPerQuarter * rate * 1e6 / (timeline!.tempoUspq[tempoIndex] * sampleRate)
     }
 
-    /// Points every cursor at the position; with chase, strikes notes already sounding there.
-    private func relocate(chase strike: Bool) {
+    /// Points every cursor at the position; with chase, strikes notes already sounding there, at a frame of the block.
+    private func relocate(chase strike: Bool, at frame: Int = 0) {
         for id in sources.keys {
             sources[id]!.cursor = firstAtOrAfter(sources[id]!.onsets, position)
-            if strike && active.contains(id) {
-                chase(id)
-            }
         }
-        clickCursor = clickTrack.map { firstAtOrAfter($0.at, position) } ?? 0
+        if strike { chaseActive(at: frame) }
+        clicks.move(to: position)
     }
 
-    /// Strikes the notes of a source that began before the position and still sound, so a switch or seek is not silent.
-    private func chase(_ id: String) {
+    private func chaseActive(at frame: Int = 0) {
+        for id in active { chase(id, at: frame) }
+    }
+
+    /// Strikes a source's notes begun before the position and sounding still: no switch, seek or round of a loop starts bare.
+    private func chase(_ id: String, at frame: Int = 0) {
         guard let source = sources[id] else { return }
         for note in source.notes[0..<source.cursor] {
             let end = note.onset + note.duration
             if note.onset < position && end > position && isAudible(note.track) {
-                startVoice(id, note.pitch, note.velocity, note.track, end, 0)
+                startVoice(id, note.pitch, note.velocity, note.track, end, frame)
             }
         }
+    }
+
+    /// Counts for up to `available` frames, stopping early at the start of the music, which goes on from there in the same
+    /// block: the overshoot (under one frame) is carried into it, as at a loop's wrap.
+    private func advanceCountIn(_ offset: Int, _ available: Int) -> Int {
+        guard var run = countIn else { return 0 }
+        let step = run.advance(available, perFrame: ticksPerFrame(tempoIndex(position))) { level, frame in
+            clicks.sound(level.rawValue, at: offset + frame)
+        }
+        countIn = step.over ? nil : run
+        if step.over {
+            chaseActive(at: offset + step.frames)
+            position += max(0, -run.left)
+            blockOffset = offset + step.frames
+            requestReport()
+        }
+        return step.frames
     }
 
     /// Plays up to `available` frames, stopping early at a tempo change, the loop end or the end of the piece.
@@ -457,7 +493,7 @@ final class PlaybackEngine {
         let limit = min(until, boundary)
 
         scheduleNotes(offset, perFrame, limit)
-        scheduleClicks(offset, perFrame, limit)
+        clicks.schedule(to: limit) { offset + framesUntil($0, perFrame) }
         scheduleReleases(offset, perFrame, until)
 
         if frames < toBoundary {
@@ -481,7 +517,7 @@ final class PlaybackEngine {
                 loopEnd = next.end
             }
             position = loopStart
-            relocate(chase: false)
+            relocate(chase: true, at: offset + frames)
             position += overshoot * (ticksPerFrame(tempoIndex(loopStart)) / perFrame)
             if alternating {
                 blockOffset = offset + frames
@@ -515,19 +551,6 @@ final class PlaybackEngine {
                 startVoice(id, note.pitch, note.velocity, note.track, note.onset + note.duration, frame)
             }
             sources[id] = source
-        }
-    }
-
-    /// The pattern's places up to `limit`: each sounds by its level in a bar that clicks (`ClickCycle`).
-    private func scheduleClicks(_ offset: Int, _ perFrame: Double, _ limit: Double) {
-        guard let track = clickTrack else { return }
-        while clickCursor < track.at.count && track.at[clickCursor] < limit {
-            let i = clickCursor
-            clickCursor += 1
-            if track.starts[i] { clickBar += 1 }
-            if ClickCycle.sounds(track.cycle, bar: clickBar), let tone = ClickSound.tone(track.levels[i]) {
-                clicks.append(Click(startAt: offset + framesUntil(track.at[i], perFrame), age: 0, frequency: tone.frequency, gain: tone.gain))
-            }
         }
     }
 
@@ -628,30 +651,6 @@ final class PlaybackEngine {
         voices.removeSubrange(kept...)
     }
 
-    private func renderClicks(_ out: UnsafeMutablePointer<Float>, _ frames: Int) {
-        let length = Int((ClickSound.seconds * sampleRate).rounded())
-        let decay = 1 / (ClickSound.decaySeconds * sampleRate)
-        var kept = 0
-        for c in clicks.indices {
-            var click = clicks[c]
-            let omega = 2 * Double.pi * click.frequency / sampleRate
-            var age = click.age
-            var i = click.startAt
-            while i < frames && age < length {
-                out[i] += Float(sin(omega * Double(age)) * exp(-Double(age) * decay) * click.gain)
-                i += 1
-                age += 1
-            }
-            if age < length {
-                click.age = age
-                click.startAt = 0
-                clicks[kept] = click
-                kept += 1
-            }
-        }
-        clicks.removeSubrange(kept...)
-    }
-
     // MARK: - Reports
 
     /// Reports the transport now: inside a block, at the frame it has reached; between blocks, with frame -1.
@@ -663,8 +662,9 @@ final class PlaybackEngine {
         let playing = transportState == .playing && timeline != nil
         let perSecond = playing ? ticksPerFrame(tempoIndex(position)) * sampleRate : 0
         reports.append(.position(PositionReport(
-            tick: position, state: transportState, frame: frame, ticksPerSecond: perSecond,
-            loopStart: loopStart, loopEnd: loopEnd, pass: pass, laps: laps
+            tick: position, state: transportState, frame: frame, ticksPerSecond: countIn == nil ? perSecond : 0,
+            loopStart: loopStart, loopEnd: loopEnd, pass: pass, laps: laps,
+            countIn: countIn.map { CountInReport(count: $0.count, left: $0.left, ticksPerSecond: perSecond) }
         )))
     }
 
@@ -673,6 +673,7 @@ final class PlaybackEngine {
     private struct Timeline {
         var tempoTicks: [Double]
         var tempoUspq: [Double]
+        var bars: [PlaybackTimeline.Bar]
         var end: Double
     }
 
@@ -698,13 +699,6 @@ final class PlaybackEngine {
         var released: Bool
         var endTick: Double
         var order: Int
-    }
-
-    private struct Click {
-        var startAt: Int
-        var age: Int
-        var frequency: Double
-        var gain: Double
     }
 }
 

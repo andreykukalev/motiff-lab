@@ -197,11 +197,11 @@ public sealed class NoteDoubt
         return IsEmpty ? analysis : analysis with { Key = On(analysis.Key, selection), Facts = On(analysis.Facts, selection) };
     }
 
-    /// <summary>The structure around a motif with the doubt in its facts.</summary>
+    /// <summary>The structure around a motif with the doubt in its facts; one of the whole piece rests on every note still to check in it.</summary>
     public StructureAnalysis On(StructureAnalysis structure, MotifSelection selection)
     {
         ArgumentNullException.ThrowIfNull(structure);
-        return IsEmpty ? structure : structure with { Facts = On(structure.Facts, selection) };
+        return IsEmpty ? structure : structure with { Facts = [.. structure.Facts.Select(fact => On(fact, fact.OfWholePiece ? _notes.Keys : selection.NoteIds))] };
     }
 
     /// <summary>The harmony of a selection with the doubt in every chord built on doubtful notes and in its facts.</summary>
@@ -223,7 +223,9 @@ public sealed class NoteDoubt
     /// <summary>
     /// Piece DNA with the doubt in its harmony lane, its keys and its circles: a bar's chord over doubtful notes is drawn
     /// as uncertain and says so; a key read from the notes of a stretch with doubtful notes says so too, and so does the
-    /// circle of fifths of such a stretch, drawn as uncertain; a place of work on such notes says in which bars (v1.15).
+    /// circle of fifths of such a stretch, drawn as uncertain; a place of work on such notes says in which bars (v1.15). A stop
+    /// read from such notes is left out: a wrong note there makes a stop where there is none. An idea heard nowhere else says
+    /// which bars are still to check.
     /// </summary>
     public PieceDna On(PieceDna dna)
     {
@@ -243,6 +245,8 @@ public sealed class NoteDoubt
         PieceWork? work = dna.Work is { } measured
             ? measured with { Places = [.. measured.Places.Select(place => place with { Doubt = Unchecked(BarsOf(place.NoteIds)) })] }
             : null;
-        return dna with { Harmony = harmony, Keys = keys, Circles = circles, Work = work };
+        DnaCadence[] cadences = [.. dna.Cadences.Where(stop => BarsOf(stop.NoteIds).Count == 0)];
+        DnaIdea[] ideas = [.. dna.Ideas.Select(idea => idea.Occurrences.Count > 1 ? idea : idea with { Summary = $"{idea.Summary} {Sentence(Bars)}" })];
+        return dna with { Harmony = harmony, Ideas = ideas, Summary = PieceDna.SummaryOf(dna.Form, dna.Keys, cadences, dna.Density, _words), Cadences = cadences, Keys = keys, Circles = circles, Work = work };
     }
 }

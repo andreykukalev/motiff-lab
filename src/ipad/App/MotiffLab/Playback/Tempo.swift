@@ -76,6 +76,12 @@ final class TempoSetting: ObservableObject {
         ramp = nil
     }
 
+    /// What sounds of the place the ramp was started on is `passage` now («+1 перед местом» on or off): the ramp goes on over
+    /// it with its times round and its pace (E-ramp-4).
+    func carryRamp(to passage: Range<Double>) {
+        ramp?.passage = passage
+    }
+
     /// What the playback model now loops (`Player.apply`) or the engine is told to loop (`Player.applyLoop`): another
     /// passage, or none from the model (Цикл off, the selection changed or gone), ends the ramp (E-ramp-4).
     func endRamp(unlessLooping loop: Range<Double>?) {
@@ -105,7 +111,8 @@ final class TempoSetting: ObservableObject {
 }
 
 /// music-core's `playback` "tempo" (within contract 12, v0.5.4): the tempo at the start as played and as the piece states
-/// it, and the beat it is read in: a dotted quarter in 6/8 and the other compound meters, a quarter otherwise.
+/// it. The app says and takes a tempo in the note the meter counts (`counted`: brief 4.4.5, 4.4.8), an eighth in 3/8, a
+/// dotted quarter in 6/8, a half in 2/2; the piece's own tempo is typed in that note or in quarters (`printed`).
 struct TempoReading: Equatable, Sendable {
     /// The slowest and fastest the playback goes, as a percentage of the piece's tempo (the resume points' range too).
     static let percentRange = 25...150
@@ -128,79 +135,48 @@ struct TempoReading: Equatable, Sendable {
     var pieceSource: String
     /// The tempo the player set for the piece in quarter notes a minute, or nil.
     var player: Int?
-    /// "quarter" or "dottedQuarter".
-    var beat = "quarter"
-    /// The tempo at the start as played and the piece's own, in beats a minute, as music-core rounds them.
-    var playedBeats: Int?
-    var pieceBeats: Int?
-    /// Whether the meter at the start counts half notes (2/2, 3/2 and on): its first bar's beat, the meter's bottom
-    /// note as music-core answers it, is two quarters. The tempo is still typed and read in quarters (`beat`); only
-    /// «Свой темп» says it in halves too (Andrei, 2026-12-17).
-    var halfBeat = false
+    /// The note the meter at the start counts, as music-core answers it.
+    var counted = CountedNote.quarter
+    /// The note the piece's own tempo is written and typed in: the one the meter counts, a quarter where that is shorter
+    /// (3/8), as music-core keeps a tempo in whole quarters.
+    var printed: CountedNote { counted.rawValue < CountedNote.quarter.rawValue ? .quarter : counted }
 
-    /// The playback answer's "tempo", exact from its first tempo's microseconds a quarter, and its first bar's beat;
-    /// nil without its source or the piece's.
-    static func read(_ tempo: PlaybackAnswer.StartTempo?, first: PlaybackAnswer.TempoChange?,
-                     bar: PlaybackAnswer.Bar?) -> TempoReading? {
+    /// The playback answer's "tempo", exact from its first tempo's microseconds a quarter; nil without its source or the
+    /// piece's.
+    static func read(_ tempo: PlaybackAnswer.StartTempo?, first: PlaybackAnswer.TempoChange?) -> TempoReading? {
         guard let tempo, let source = tempo.source, let piece = tempo.piece, let pieceSource = piece.source,
               let piecePerMinute = piece.perMinute else { return nil }
         let exact = first?.perMinute
         guard let perMinute = exact ?? tempo.perMinute else { return nil }
         return TempoReading(perMinute: perMinute, source: source, piecePerMinute: piecePerMinute, pieceSource: pieceSource,
-                            player: tempo.player, beat: tempo.beat ?? "quarter", playedBeats: tempo.beatsPerMinute,
-                            pieceBeats: piece.beatsPerMinute, halfBeat: bar?.beatTicks == 2 * ticksPerQuarter)
+                            player: tempo.player, counted: tempo.countTicks.flatMap(CountedNote.init(rawValue:)) ?? .quarter)
     }
 
-    var dotted: Bool { beat == "dottedQuarter" }
+    /// Beats a minute at the start as played, in the note the meter counts. The tempo is kept in whole microseconds a
+    /// quarter, so it is taken to its hundredths first: 81 quarters are 40.5 halves, not a hair less.
+    var beatsPerMinute: Double { counted.perMinute(quarters: (perMinute * Self.hundredths).rounded() / Self.hundredths) }
 
-    /// The beat's note as a metronome mark writes it: "♩", or "♩." for a dotted quarter.
-    var note: String { Self.note(beat: beat) }
-
-    /// The note of `beat` ("quarter" or "dottedQuarter", as music-core names it) as a metronome mark writes it.
-    static func note(beat: String) -> String { beat == "dottedQuarter" ? quarterNote + "." : quarterNote }
-
-    /// The notes a metronome mark counts in, as its words write them.
-    static let quarterNote = "♩"
-    static let halfNote = "𝅗𝅥"
-
-    /// Beats a minute at the start as played, exact: a dotted quarter lasts three halves of a quarter.
-    var beatsPerMinute: Double { dotted ? perMinute * 2 / 3 : perMinute }
-
-    /// The tempo at the start as played, in whole beats a minute.
-    var startBeats: Int { playedBeats ?? Int(beatsPerMinute.rounded()) }
-
-    /// The piece's own tempo at the start, in whole beats a minute.
-    var pieceStartBeats: Int { pieceBeats ?? (dotted ? Int((Double(piecePerMinute) * 2 / 3).rounded()) : piecePerMinute) }
-
-    /// The player's tempo for the piece in beats a minute, or nil.
-    var playerBeats: Int? { player == nil ? nil : startBeats }
+    private static let hundredths = 100.0
 
     /// Whether the piece's tempo is known (version 0.5.5): only a recording's own clock, before its bars are worked out,
     /// is not; a piece without any tempo plays at its default of 80 ("default"), which is known and marked.
     var known: Bool { source != "assumed" }
 
-    /// The piece tempo (#521 section 12), the one source of truth the score's mark shows: "♩ = 92" from the notes, the
-    /// player or the default, "♩ ≈ 92" from a recording, "♩ ?" for a recording's own clock. Playback pace never changes it.
-    var pieceText: String { pieceText(beats: String(startBeats)) }
+    /// The tempo at the start (the piece's, or the one the player set for it) in the note the meter counts: «♪ = 144» in
+    /// 3/8, «♩. = 48» in 6/8, «𝅗𝅥 = 36» in 2/2, «♩ ≈ 72» from a recording.
+    var countedText: String { heardText(at: 100) }
 
-    /// The piece tempo as `pieceText` writes it, with `beats` for its number: «888» for the widest it can read.
-    func pieceText(beats: String) -> String {
-        mark(note, beats)
+    /// The beat heard at `percent` as a metronome mark writes it, in the note the meter counts: «♪ = 101» for 70 % of
+    /// ♩ = 72 in 3/8, «♩ ≈ 39» from a recording.
+    func heardText(at percent: Int) -> String {
+        Self.mark(counted.sign, String(heard(at: percent)), source: source)
     }
 
-    /// The note the meter at the start counts, as a metronome mark writes it: "𝅗𝅥" where it counts half notes (2/2,
-    /// 3/2: `halfBeat`), else the beat's (`note`).
-    var countedNote: String { halfBeat ? Self.halfNote : note }
-
-    /// The tempo at the start (the piece's, or the one the player set for it) in the note the meter counts, so what it
-    /// is counted in is never lost: «♩ = 72», «♩. = 48» in 6/8, «𝅗𝅥 = 36» in 2/2 (in halves as «Свой темп» says them,
-    /// `halves`), «♩ ≈ 72» from a recording (Andrei, 18.12, answer 2).
-    var countedText: String {
-        mark(countedNote, String(halfBeat ? Self.halves(startBeats) : startBeats))
-    }
-
-    private func mark(_ sign: String, _ beats: String) -> String {
-        Self.mark(sign, beats, source: source)
+    /// The notes' own mark in quarters, «♩ = 72», where the meter counts a shorter note (3/8); nil where
+    /// `countedText` says it already, and for a tempo that is not the notes' own.
+    var printedText: String? {
+        guard source == "notated", printed != counted else { return nil }
+        return Self.mark(printed.sign, String(Int(printed.perMinute(quarters: Double(piecePerMinute)).rounded())))
     }
 
     /// A metronome mark as the piece's tempo is written wherever words say it, the piece's top line and the library's
@@ -215,45 +191,20 @@ struct TempoReading: Equatable, Sendable {
     }
 
     /// Beats a minute heard at `percent`, rounded: the effective speed, the piece tempo × the pace (120 at 80 % is 96).
-    func heard(at percent: Int) -> Int {
+    func heard(at percent: Int = 100) -> Int {
         Int((beatsPerMinute * Double(percent) / 100).rounded())
     }
 
-    /// Beats heard at `percent` in the note the meter counts (`countedNote`): halves in 2/2 and 3/2, rounded as
-    /// `countedText` rounds them, else `heard(at:)` (Andrei, 18.12: the speed's heading counts as «Темп пьесы»).
-    func countedHeard(at percent: Int) -> Int {
-        halfBeat ? Self.halves(heard(at: percent)) : heard(at: percent)
-    }
-
-    /// The beat heard at `percent` as a metronome mark writes it, in the note the meter counts: «𝅗𝅥 = 18» in 2/2,
-    /// «♩. = 40» in 6/8, «♩ = 39» in x/4, «♩ ≈ 39» from a recording.
-    func countedHeardText(at percent: Int) -> String {
-        mark(countedNote, String(countedHeard(at: percent)))
-    }
-
-    /// The effective speed as the pace section says it: "♩ 96", "♩ ≈ 96" from a recording, nil for a recording's own clock.
-    func heardText(at percent: Int) -> String? {
-        switch source {
-        case "assumed": return nil
-        case "inferred": return "\(note) ≈ \(heard(at: percent))"
-        default: return "\(note) \(heard(at: percent))"
-        }
-    }
-
-    /// The tempo the piece goes back to when the player's is cleared, in beats a minute: its own from the notes, a
-    /// recording or the default; nil when the player set none.
-    var ownBeats: Int? { player == nil ? nil : pieceStartBeats }
-
-    /// Quarter notes a minute of `beats` a minute, as music-core keeps them: a dotted quarter's 61 is 92 (half up).
+    /// Quarter notes a minute of `beats` of the printed note a minute, as music-core keeps them: a dotted quarter's 61 is
+    /// 92 (half up), a half's 36 is 72.
     func quarterNotes(_ beats: Int) -> Int {
-        dotted ? (3 * beats + 1) / 2 : beats
+        Int((Double(beats) * printed.rawValue / CountedNote.quarter.rawValue).rounded())
     }
 
-    /// Whether the player can set `beats` a minute as the piece's tempo, as music-core takes it (20 to 300 quarter notes).
-    func canSet(_ beats: Int) -> Bool {
-        (1...300).contains(beats) && TempoReading.canSet(quarterNotes(beats))
+    /// The fewest and the most beats of the printed note a minute the player can set as the piece's tempo, as music-core
+    /// takes it (20 to 300 quarter notes).
+    var setRange: ClosedRange<Int> {
+        let taken = (1...300).filter { (20...300).contains(quarterNotes($0)) }
+        return (taken.first ?? 1)...(taken.last ?? 1)
     }
-
-    /// Whether music-core takes `perMinute` quarter notes as the piece's tempo (20 to 300).
-    static func canSet(_ perMinute: Int) -> Bool { (20...300).contains(perMinute) }
 }

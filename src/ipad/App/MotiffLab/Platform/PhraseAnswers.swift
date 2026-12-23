@@ -35,15 +35,6 @@ struct PhrasesAnswer: Decodable, Sendable {
         let selectable: SpanAnswer
     }
 
-    /// The phrase or part the musician stopped at («Продолжить с фразы N»): its span, its phrase's number and the part's
-    /// place in it, null for a phrase whole.
-    struct Remembered: Decodable, Equatable, Sendable {
-        let onset: Double
-        let end: Double
-        let phrase: Int
-        let part: Int?
-    }
-
     /// A section of the form (`Answer.FormSection`, A, B, A′…): its letter, where it is, the sections it shares its music
     /// with, and the span a tap selects (at most 32 bars). The app's type is `FormSection`.
     struct Section: Decodable, Sendable {
@@ -62,7 +53,6 @@ struct PhrasesAnswer: Decodable, Sendable {
     }
 
     let phrases: [Phrase]
-    let remembered: Remembered?
     /// The rest of the piece after the last boundary, which is no phrase (the whole piece with no phrases); null once
     /// a boundary at the piece's end closes the last phrase.
     let unmarked: Passage?
@@ -74,7 +64,8 @@ struct PhrasesAnswer: Decodable, Sendable {
 
 /// What the project keeps of the musician's phrases, as music-core answers it ("state", "previous"): the ticks the phrases
 /// end at, the ticks their parts are divided at, the names by the tick each phrase or part starts at, and the tick of the
-/// place stopped at. Sent back as it is to undo or redo a step (`phrases.edit` "restore" and "expected").
+/// place an earlier version kept to go on from, which nothing shows now. Sent back as it is to undo or redo a step
+/// (`phrases.edit` "restore" and "expected").
 struct PhraseState: Codable, Equatable, Sendable {
     struct Name: Codable, Equatable, Sendable {
         var at: Int

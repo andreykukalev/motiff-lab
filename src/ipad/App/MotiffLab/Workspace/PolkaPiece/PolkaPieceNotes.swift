@@ -19,6 +19,9 @@ struct PolkaPieceNotes: View {
         let id: Double
         let number: Int
         let frame: CGRect
+
+        /// «такт 5», «затакт».
+        func words(_ text: UIText) -> String { barsText(number, number, text) }
     }
 
     /// An own phrase or part in view as VoiceOver has it: over the bar it starts in.
@@ -34,6 +37,19 @@ struct PolkaPieceNotes: View {
         let part: Bool
         let after: Int
         let frame: CGRect
+
+        /// «Граница фразы после такта 8», inside a bar with its beat as a place's end is said, «после такта 4, доли 2»
+        /// (E-edge-1, E-edge-7); by the bar it closes alone before the beats are read.
+        func words(in beats: BarBeats, _ text: UIText) -> String {
+            text.format(part ? "polkaPiece.pencil.boundary.part" : "polkaPiece.pencil.boundary.after",
+                        (beats.address(before: id) ?? BarSpan(after, after)).afterWords(text))
+        }
+    }
+
+    /// What the bars in view are read by: the pages in view, and whether the sound is ready, which brings their numbers.
+    private struct Reading: Equatable {
+        let pages: ScoreController.PagesInView
+        let numbered: Bool
     }
 
     @ObservedObject var session: PolkaPieceSession
@@ -47,7 +63,7 @@ struct PolkaPieceNotes: View {
     /// «Все места «…»» of a labelled place's element: the library's list of the label's places; nil with no way there.
     let allLabelPlaces: ((String) -> Void)?
     @State private var bars: [SpokenBar] = []
-    @State private var voiceOver = UIAccessibility.isVoiceOverRunning
+    @State private var voiceOver = Self.speaks
 
     init(session: PolkaPieceSession, dark: Bool, spoken: Bool, allLabelPlaces: ((String) -> Void)? = nil) {
         self.session = session
@@ -61,13 +77,21 @@ struct PolkaPieceNotes: View {
 
     private var text: UIText { session.text }
 
+    /// Whether the elements over the sheet are wanted: VoiceOver runs or, in a Debug build, the walk asks for them.
+    static var speaks: Bool {
+        #if DEBUG
+        if ScreensHook.spoken { return true }
+        #endif
+        return UIAccessibility.isVoiceOverRunning
+    }
+
     var body: some View {
         PolkaPieceWebView(score: session.score, piece: session.piece, dark: dark)
             .accessibilityHidden(true)
             .overlay { if spoken { elements } }
-            .task(id: voiceOver ? score.pages : nil) { await readBars() }
+            .task(id: voiceOver ? Reading(pages: score.pages, numbered: session.ready) : nil) { await readBars() }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
-                voiceOver = UIAccessibility.isVoiceOverRunning
+                voiceOver = Self.speaks
             }
     }
 
@@ -94,19 +118,20 @@ struct PolkaPieceNotes: View {
                 if let rest = selection.phrases?.unmarked, let last = bar(holding: rest.upperBound - 1) { closing(at: rest.upperBound, of: last) }
             } else {
                 ForEach(spokenPhrases) { phrase in spoken(phrase) }
-                PolkaPieceLabelElements(session: session, labels: session.labels, bar: bar(holding:), all: allLabelPlaces)
+                PolkaPieceLabelElements(session: session, labels: session.labels, signs: score.labelSigns, all: allLabelPlaces)
             }
             if let place = selection.selection {
-                edge(text["polkaPiece.start"], bar: place.firstBar, start: true, at: handles.first)
-                edge(text["polkaPiece.end"], bar: place.lastBar, start: false, at: handles.count > 1 ? handles.last : nil)
+                let address = session.address(of: place)
+                edge(text["polkaPiece.start"], at: address.firstWords(text), start: true, over: handles.first)
+                edge(text["polkaPiece.end"], at: address.lastWords(text), start: false, over: handles.count > 1 ? handles.last : nil)
             }
             PolkaSoundCursorElement(session: session, player: session.player, score: score)
         }
         .accessibilityElement(children: .contain)
     }
 
-    /// A bar in view: «Такт 5», chosen as the place or made the sound's start by its actions; with the pencil's
-    /// boundary tool on, a boundary is set before it by one more (not before the piece's first bar, where the first
+    /// A bar in view: «такт 5», the pickup «затакт», chosen as the place or made the sound's start by its
+    /// actions; with the pencil's boundary tool on, a boundary is set before it by one more (not before the piece's first bar, where the first
     /// phrase starts).
     @ViewBuilder private func spoken(_ bar: SpokenBar) -> some View {
         let element = Color.clear
@@ -114,7 +139,7 @@ struct PolkaPieceNotes: View {
             .offset(x: bar.frame.minX, y: bar.frame.minY)
             .allowsHitTesting(false)
             .accessibilityElement()
-            .accessibilityLabel(text.format("bars.one", String(bar.number)))
+            .accessibilityLabel(bar.words(text))
             .accessibilityAction(named: text["polkaPiece.bar.choose"]) { session.chooseBar(bar.number) }
             .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.player.apply(.place(bar.id)) }
             .modifier(PolkaToolsBar(chords: session.tools.chords, trace: session.tools.trace, phrases: selection.phrases, bar: bar.number, tick: bar.id,
@@ -187,7 +212,7 @@ struct PolkaPieceNotes: View {
             .accessibilityAction { session.phrases.editBoundary(.set(end)) }
     }
 
-    /// A boundary: «Граница фразы после такта 8», taken away by its action, moved to the bar line before or after by
+    /// A boundary (`SpokenBoundary.words`), taken away by its action, moved to the bar line before or after by
     /// a swipe up or down (what a drag does; music-core refuses a move past its neighbours), the last one also to the
     /// piece's end past the last bar line.
     private func spoken(_ boundary: SpokenBoundary) -> some View {
@@ -197,8 +222,7 @@ struct PolkaPieceNotes: View {
             .offset(x: boundary.frame.minX, y: boundary.frame.minY)
             .allowsHitTesting(false)
             .accessibilityElement()
-            .accessibilityLabel(text.format(boundary.part ? "polkaPiece.pencil.boundary.part" : "polkaPiece.pencil.boundary.after",
-                                            String(boundary.after)))
+            .accessibilityLabel(boundary.words(in: session.player.barBeats, text))
             .accessibilityHint(text["polkaPiece.pencil.boundary.hint"])
             .accessibilityAdjustableAction { direction in
                 let to = direction == .increment ? starts.first { $0 > boundary.id } : starts.last { $0 < boundary.id }
@@ -207,9 +231,9 @@ struct PolkaPieceNotes: View {
             .accessibilityAction(named: text["polkaPiece.pencil.boundary.remove"]) { session.phrases.editBoundary(.remove(boundary.id)) }
     }
 
-    /// An edge of the place over its handle (where the page reported it): its bar read, a swipe up or down moves it a bar
+    /// An edge of the place over its handle (where the page reported it): its bar, and inside a bar its beat, read; a swipe up or down moves it a bar
     /// later or earlier, and the named actions do the same.
-    private func edge(_ name: String, bar: Int, start: Bool, at spot: CGPoint?) -> some View {
+    private func edge(_ name: String, at place: String, start: Bool, over spot: CGPoint?) -> some View {
         let side = spot == nil ? 0 : PolkaSize.touchMin
         return Color.clear
             .frame(width: side, height: side)
@@ -217,7 +241,7 @@ struct PolkaPieceNotes: View {
             .allowsHitTesting(false)
             .accessibilityElement()
             .accessibilityLabel(name)
-            .accessibilityValue(text.format("bars.one", String(bar)))
+            .accessibilityValue(place)
             .accessibilityHint(text["polkaPiece.start.hint"])
             .accessibilityAdjustableAction { direction in
                 session.moveEdge(start: start, by: direction == .increment ? 1 : -1)
@@ -237,7 +261,7 @@ struct PolkaPieceNotes: View {
             return
         }
         let room = CGRect(origin: .zero, size: score.webView.bounds.size)
-        bars = await session.barFrames().compactMap { bar in
+        bars = await PolkaPieceBarFrame.all(in: session.score).compactMap { bar in
             guard bar.frame.intersects(room), let number = session.player.barNumber(at: bar.tick) else { return nil }
             return SpokenBar(id: bar.tick, number: number, frame: bar.frame)
         }

@@ -13,8 +13,8 @@ extension ScoreController {
 
     /// A place an answer names, tapped (Andrei's answer 3 to the Assistant links): its bars ringed on the page and brought
     /// into view, as a fact's place chosen in Insights is (`highlight`), the selection left as it is.
-    func ring(bars: ClosedRange<Int>, beats: BarBeats) {
-        guard let span = beats.span(bars: bars) else { return }
+    func ring(_ place: BarSpan, beats: BarBeats) {
+        guard let span = beats.ticks(of: place) else { return }
         highlight([Fact.Place(label: "", onset: span.lowerBound, end: span.upperBound, noteIds: [])], scroll: true)
     }
 }

@@ -50,13 +50,30 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
 
 - `Walk.swift` drives the app and reads the probe: `ScreensProbe.line()` (`Platform/ScreensHook.swift`, Debug only,
   under `-ml-screens`), one line `screen=… ready=… piece=… sel=a-b …` on the element `ml-screens-probe`; `press`, `pressRow`,
-  `need`, `see`, `said(_:)` (words inside a longer label), `openFurElise()`, `turnPage()`, `shot`, `failed`; `Walk.picturesAsked()`
+  `need`, `see`, `said(_:)` (words inside a longer label), `openFurElise()`, `openNotes(_:)`, `touchInStrip(_:)`, `turnPage()`, `shot` (`ScreenPicture.swift`
+  writes the file), `failed`; `Walk.picturesAsked()`
   skips a pictures-only test unless `SCREENS_DIR` is set. `-ml-screens-reset` empties the library and the settings
   before the launch, `-ml-screens-copies <n>` fills it with n copies of the example piece (`ScreensHook.fill`),
   `-ml-screens-recording` puts a piece that is only a recording of a tone in it and `-ml-screens-materials` the
-  example's notes with that recording (`RecordingSeed`; `openNotesWithRecording()`, `chooseRecording()`).
+  example's notes with that recording (`RecordingSeed`; `openNotesWithRecording()`, `chooseRecording()`),
+  `-ml-screens-worked` «К Элизе» with its musician's own phrases, parts and names (`WorkedPieceSeed`),
+  with `-ml-screens-takes` recordings of oneself at its phrases (`WorkedTakesSeed`);
+  `-ml-screens-spoken` keeps VoiceOver's elements over the sheet without it, so a journey finds where to touch a bar;
+  `-ml-screens-server <json>` signs a player in to an API pretended on the iPad (`Platform/ScreensServer`), whose answers
+  a journey says with `PretendedServer.swift` from `tests/contracts/assistant-answers.json`: no request reaches a network.
+- `WorkedPiece.swift`: the steps on that piece the journeys by a musician's task share (the arrows from phrase to phrase,
+  a tool from «Инструменты», a switch of a panel, Play and Pause; `ScreensLook` the appearances):
+  `PolkaPhrasesUITests.swift` phrases, parts, the open strip, two phrases side by side, the place's panel, the pencil;
+  `PolkaLabelsUITests.swift` a label on several places, its walk and its sign's menu; `PolkaToolsUITests.swift` falling
+  notes, rhythm, chords in a loop, reading and fingers, hidden notes; `PolkaPracticeUITests.swift` the speed, the count
+  before the music, the metronome, one's own recordings and the trace of the work; `PolkaOpeningUITests.swift` the piece
+  opened as it was left and what «Повтор» offers with no place; `PolkaAcceptanceUITests.swift` Andrei's acceptance
+  tests of milestone 04 that no other journey walks, with `Rounds.swift` (a place heard round by round through the
+  probe); `PolkaAssistantUITests.swift` the assistant from its first question to «Мои наблюдения» and
+  `PolkaSettingsUITests.swift` the account and «ИИ», over the
+  pretended API. Light in landscape also asserts in the nightly walk; dark and portrait only for the pictures.
 - `ScreensUITests.swift`: the journeys through stage 1's screens, each a `Journey(name:protects:…run:)` naming the UX
-  baseline ids it protects (`resume`, `turn`, `half-page`, `library-sections`), asserting by accessibility ids
+  baseline ids it protects (`return`, `turn`, `half-page`, `library-sections`), asserting by accessibility ids
   (`ml-notes`, `ml-shelf`, `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`, `ml-library-list`) and the probe,
   each run once light and, for the pictures, dark.
 - `PolkaGalleryUITests.swift` pictures the kit's gallery (`-ml-polka-gallery`), `PolkaPieceUITests.swift` the piece

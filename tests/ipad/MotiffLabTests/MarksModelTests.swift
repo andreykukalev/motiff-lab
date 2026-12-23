@@ -199,10 +199,21 @@ final class MarksModelTests: XCTestCase {
         XCTAssertEqual(score.page.sent.count, before + 2, "nothing goes to pages not drawn")
     }
 
+    /// Andrei, 23.12, item 4: a place inside a bar is named with its beats by VoiceOver too, as music-core says it.
+    func testAMarginNoteIsSaidByItsAddress() async throws {
+        let (model, _) = made()
+        let note: [String: Any] = ["id": "n1", "text": "Тише", "span": ["onset": 2880, "end": 5760], "bars": ["first": 4, "last": 8],
+                                   "address": "4.3–8", "addressSpoken": "с такта 4, доли 3, по такт 8", "createdAt": "2026-12-23T10:00:00Z"]
+        await model.draw(facadeRequest(["ink": [Any](), "notes": [note], "highlights": [Any]()]))
+        let sent = score.page.sent.compactMap { ($0.argument as? [String: Any])?["notes"] as? [[String: Any]] }.last
+        XCTAssertEqual(sent?.first?["label"] as? String, UIText.current.format("margin.markerLabel", "1", "с такта 4, доли 3, по такт 8", "Тише"))
+    }
+
     func testABookmarkGoneToIsShownWhileTheSelectionIsWhatItGave() async throws {
         let (model, selection) = made()
         let bookmark: [String: Any] = [
             "id": "b1", "title": "Theme", "category": "practise", "span": ["onset": 960, "end": 960], "bars": ["first": 1, "last": 1],
+            "addressSpoken": "bar 1, beat 3",
         ]
         let categories: [[String: Any]] = [["id": "practise", "name": "Practise", "ink": "forest"]]
         let shelf = try XCTUnwrap(BookmarkShelf(answer: facadeRequest(["categories": categories, "bookmarks": [bookmark]])))
@@ -210,6 +221,8 @@ final class MarksModelTests: XCTestCase {
         XCTAssertEqual(model.span(ofBookmark: "b1"), 960..<961, "a bookmark of no length still has a place")
         XCTAssertNil(model.span(ofBookmark: "b2"))
         XCTAssertEqual(model.bookmarkItems.first?["ink"] as? String, "forest")
+        XCTAssertEqual(model.bookmarkItems.first?["label"] as? String, UIText.current.format("bookmark.label", "Theme", "bar 1, beat 3"),
+                       "VoiceOver has the place with its beats, as music-core says it (Andrei, 23.12)")
         XCTAssertFalse(model.goToBookmark("b1"), "gone to: selected, not lifted")
         await until { model.isShown("b1") }
         XCTAssertTrue(model.isShown("b1"))

@@ -87,41 +87,11 @@ enum ProjectFiles {
         return base.isEmpty ? "Piece" : base
     }
 
-    /// Asks music-core for the piece's project file and writes it, whole, to the url. The ask is queued in the caller's
-    /// isolation, so it keeps its order with the caller's other calls (a change, then the save; the save, then the
-    /// piece closed); the answer is read and the file written off the caller's actor (`write`). Nothing is written for
-    /// a piece being deleted (`discard`).
-    static func save(piece: Int32, to url: URL, now: Date = Date(), isolation: isolated (any Actor)? = #isolation) async throws {
-        let request = "{\"now\": \"\(ISO8601DateFormatter().string(from: now))\"}"
-        let text = await MusicCore.run { PieceCore(piece: piece).send(.projectSave, request) }
-        try await write(text, of: piece, to: url)
-    }
-
-    /// music-core's answer to `project.save` written to the url, or its refusal thrown. Off the main actor: a nonisolated
-    /// async function runs on the generic executor in the app's Swift 5 mode, so neither the reading of a project file of
-    /// several MB nor its writing holds the screen.
-    private static func write(_ text: String, of piece: Int32, to url: URL) async throws {
-        if let failure = facadeObject(text), failure["error"] != nil {
-            throw ProjectError.core(failure["message"] as? String, else: .notSaved)
-        }
-        try discarded.unlessHeld(piece) { try Data(text.utf8).write(to: url, options: .atomic) }
-    }
-
-    // MARK: - A piece deleted while it is open
-
-    private static let discarded = PieceNumbers()
-
-    /// The open piece is being deleted (`PolkaLibraryRoot.deleteOpen`): from here on `save(piece:to:)` writes no file
-    /// for it, whoever asks (its screen as it goes, an edit, the app leaving), so its file is not written back once
-    /// it has gone. A file being written now is written first. The piece's number is never another piece's
-    /// (music-core counts them up), so the piece stays discarded until `keep`.
-    static func discard(piece: Int32) {
-        discarded.hold(piece, true)
-    }
-
-    /// The piece's file would not go: it is saved again as before.
-    static func keep(piece: Int32) {
-        discarded.hold(piece, false)
+    /// The piece written to the url, whole, through the one writer of the files (`PieceFileKeeper.save`: after the write
+    /// of the same file there is), with every change asked of music-core before it. Close the piece only once this has
+    /// ended.
+    static func save(piece: Int32, to url: URL, now: Date = Date()) async throws {
+        try await PieceFileKeeper.shared.save(piece, to: url, now: now)
     }
 
     /// A piece just made in music-core saved to a new project file here, titled `title`, and closed again, for the library
@@ -137,25 +107,6 @@ enum ProjectFiles {
         }
         _ = await MusicCore.run { MusicCore.close(piece: piece) }
         return saved
-    }
-}
-
-/// The numbers of the open pieces held from a step, behind a lock: the step and the holding never overlap, on any thread.
-private final class PieceNumbers: @unchecked Sendable {
-    private let lock = NSLock()
-    private var held: Set<Int32> = []
-
-    func hold(_ piece: Int32, _ on: Bool) {
-        lock.lock()
-        defer { lock.unlock() }
-        if on { held.insert(piece) } else { held.remove(piece) }
-    }
-
-    /// Runs `step` unless the piece is held; a holding asked meanwhile waits for it.
-    func unlessHeld(_ piece: Int32, _ step: () throws -> Void) rethrows {
-        lock.lock()
-        defer { lock.unlock() }
-        if !held.contains(piece) { try step() }
     }
 }
 

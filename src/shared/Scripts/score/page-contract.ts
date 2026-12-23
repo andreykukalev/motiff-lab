@@ -4,9 +4,10 @@
 // against it. The names are tests/contracts/score-page.json, which tests/shared/score-page-contract.test.mjs checks
 // against this file and the page, and ScorePageContractTests against Swift; Swift reads the payloads by hand.
 import type { DragMessage } from "../playback/playhead-drag.js";
+import type { NumberedBar } from "./bar-numerals.js";
 import type { ChordLegend } from "./chord-legend.js";
 import type { CardOssia } from "./phrase-card.js";
-import type { BoundaryTap, NumberedBar } from "./phrase-signs.js";
+import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
 import type { PageCountMark, PageDifferBar, PageRoundChord } from "./page-tool-marks.js";
@@ -234,13 +235,17 @@ export interface PageCommands {
     checks(given: { flags?: PageCheck[] }): number;
     /**
      * The musician's phrases drawn as pencil signs, and `end`, where the piece ends (the last barline, where a boundary
-     * closes the last phrase); with `tool` the pencil's boundary tool is on, `bars` (each bar's start with its printed
-     * number), `pickupBeat` (the beat a pickup starts on; none without one) and `boundary` (a boundary's label) are
-     * its words (page-phrases.ts).
+     * closes the last phrase); with `tool` the pencil's boundary tool is on, `bars` (each bar with its printed number
+     * and its beats) and `boundary` (a boundary's label) are its words (page-phrases.ts).
      */
-    phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; pickupBeat?: number; boundary?: string }): number;
+    phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; boundary?: string }): number;
     /** Where «Разделить здесь» would set a part's boundary, dashed; no tick takes the line away. */
     phraseSplit(given: { tick?: number | null }): boolean;
+    /** The system «Место не выбрано» offers to choose, its edges dashed (page-place-offer.ts); null takes them away. */
+    placeOffer(given: { start: number; end: number } | null | undefined): boolean;
+    /** How far the open whole-piece strip rises over the notes' foot, 0 once it is thin (page-foot.ts); true when the notes
+     * scrolled for the line with the cursor to stand above it. */
+    stripFoot(strip: { height: number }): boolean;
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
@@ -325,6 +330,8 @@ export interface PageEvents {
     partMark: { phrase: number; part: number };
     /** The sign of a place's labels tapped: the place (ticks), with where the sign is, its right edge too (`MarkPlace`). */
     labelMark: MarkPlace & { onset: number; end: number; right: number };
+    /** Where the signs of the labelled places are after each drawing of them, their touch targets in the document's pixels. */
+    labelSpots: PageLabelSpot[];
     /** A tap of the pencil's boundary tool: a boundary to set at a tick, or the one there to take away. */
     phraseBoundary: BoundaryTap;
     /** A boundary dragged with the pencil's tool and let go: the tick it stood at and the tick it goes to. */
@@ -348,6 +355,12 @@ export interface PageEvents {
     markAway: true;
     /** The next page's top half shown over the page («Половина страницы заранее»), in the document's pixels; null for none. */
     ahead: Rect | null;
+}
+
+/** Where the sign of a labelled place (ticks) takes its tap, in the document's pixels. */
+export interface PageLabelSpot extends Rect {
+    onset: number;
+    end: number;
 }
 
 /** Where a mark is, in the web view's points (`windowPoint`): its left, and its top and bottom, so a card opens under it or above it. */

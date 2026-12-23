@@ -45,6 +45,14 @@ struct PolkaMoreItem: View {
     enum Sign {
         case icon(PolkaIconName)
         case canvas(PolkaSignName)
+
+        /// It drawn `size` wide and high, in the colour of the words round it.
+        @ViewBuilder func drawn(_ size: CGFloat) -> some View {
+            switch self {
+            case .icon(let name): PolkaIcon(name, size: size)
+            case .canvas(let name): PolkaSign(name, size: CGSize(width: size, height: size))
+            }
+        }
     }
 
     let title: String
@@ -76,12 +84,7 @@ struct PolkaMoreItem: View {
     }
 
     private func tile(_ sign: Sign) -> some View {
-        Group {
-            switch sign {
-            case .icon(let name): PolkaIcon(name, size: PolkaMeasure.moreIcon)
-            case .canvas(let name): PolkaSign(name, size: CGSize(width: PolkaMeasure.moreIcon, height: PolkaMeasure.moreIcon))
-            }
-        }
+        sign.drawn(PolkaMeasure.moreIcon)
         .foregroundStyle(ink)
         .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)
         .background(PolkaColor.surface3, in: Circle())

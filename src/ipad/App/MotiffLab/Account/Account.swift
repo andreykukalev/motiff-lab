@@ -299,6 +299,15 @@ final class Account: ObservableObject {
     /// when the app comes back while nobody is signed in (`refreshIfMissing`), as the keychain may be locked at a launch
     /// in the background.
     func restore() async {
+        #if DEBUG
+        // The UI tests' player, signed in to an API pretended on the iPad.
+        if let walked = ScreensServer.player, player == nil {
+            player = walked
+            await refreshPlan()
+            await refreshProfile()
+            return
+        }
+        #endif
         guard let application, account == nil, let all = try? application.allAccounts(), !all.isEmpty else { return }
         let kept = defaults.string(forKey: Self.accountKey)
         let first = all.first { $0.identifier != nil && $0.identifier == kept } ?? all[0]
@@ -407,6 +416,9 @@ final class Account: ObservableObject {
     /// what it came to (a token clears it, «sign in again» sets it, the rest leave it), which `SignInAgainLine`, Settings'
     /// plan and `refreshPlan` read.
     func tokenUpdatingSignIn(_ scope: String) async -> AccessToken {
+        #if DEBUG
+        if ScreensServer.player != nil { return player == nil ? .signedOut : .token("pretended") }
+        #endif
         guard let application, let account, !scope.isEmpty else { return .signedOut }
         let parameters = MSALSilentTokenParameters(scopes: [scope], account: account)
         let outcome = await withCheckedContinuation { (continuation: CheckedContinuation<AccessToken, Never>) in

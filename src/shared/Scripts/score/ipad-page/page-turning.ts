@@ -17,6 +17,7 @@ import { inView, layout, roomInView } from "./page-layout.js";
 import { showPage } from "./page-navigation.js";
 import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
+import { clearFoot, footHeld, releaseFoot } from "./page-foot.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
@@ -35,7 +36,7 @@ function pages(): HTMLElement[] {
 }
 
 /** Whether the player zoomed in with a pinch: then the row is theirs to look round. */
-function zoomed(): boolean {
+export function zoomed(): boolean {
     return (window.visualViewport?.scale ?? 1) > 1.01;
 }
 
@@ -76,9 +77,18 @@ export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
  * of it (the selection's menu, E-score-26) sees the new view, not the one before for a frame.
  */
 export function showView(page: number, top = 0): boolean {
+    if (turningPages() && page !== first) {
+        releaseFoot();
+    }
     const placed = placeView(page, top);
     hideAhead();
+    clearFoot();
     return placed;
+}
+
+/** The view shown scrolled to `top` within itself, where it is taller than the room or the strip has room under it; nothing in «Лентой». */
+export function placeWithin(top: number): void {
+    placeView(first, top);
 }
 
 /**
@@ -110,10 +120,11 @@ function placeView(page: number, top: number): boolean {
 /**
  * Whether the view shown, its pages from `first` to `last` of `all`, is taller than the room: only then does it scroll
  * within itself. A view whole in the room rests at its top whatever place is asked for on it, though the document may
- * reach below the room (an overlay laid lower, as WebKit showed): else it would show below its pages.
+ * reach below the room (an overlay laid lower, as WebKit showed): else it would show below its pages. With room under it
+ * for the open strip (page-foot.ts) it scrolls too.
  */
 function viewTaller(all: readonly HTMLElement[], last: number): boolean {
-    return all.slice(first - 1, last).some((element) => element.getBoundingClientRect().height > roomInView() + 1);
+    return footHeld() || all.slice(first - 1, last).some((element) => element.getBoundingClientRect().height > roomInView() + 1);
 }
 
 /**
@@ -128,10 +139,15 @@ export function turn({ by }: Parameters<PageCommands["turn"]>[0]): boolean {
     // A key or a pedal right after a finger let the row go: the row comes to rest first (`settle`, not waiting for its
     // timer), so the turn goes from the view the player sees, not the one the finger left (E-score-28).
     restNow();
+    releaseFoot();
     const moved = turnView(Number(by) || 0, all.length, chosen.size);
     // E-score-21: a turn by hand holds the view while the music plays, until the next Play or a touch on the playhead.
     if (moved && by !== 0) {
         turnedByHand();
+    }
+    // Nothing to turn to: the view stands as it stood, the cursor's line above the open strip.
+    if (!moved) {
+        clearFoot();
     }
     return moved;
 }

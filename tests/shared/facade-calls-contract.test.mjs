@@ -498,6 +498,35 @@ test("every call is sent to a piece the facade answers it on", () => {
     assert.deepEqual(misplaced, []);
 });
 
+/** The calls on an open piece whose change is not written after them (`PieceEdits`, PieceFileKeeper.swift), by why. */
+const notWritten = {
+    // They read, show, or work something out.
+    reads: ["assistant.call", "assistant.context", "bookmarks", "check", "circle", "corrections", "dna", "document", "drafts.call",
+        "drafts.carryPlaces", "drafts.context", "drafts.findNewOnRecording", "drafts.findOnRecording", "drafts.guitar", "drafts.length",
+        "drafts.open", "drafts.proposal", "drafts.seams", "drafts.sheet", "drafts.techniques", "fingering.suggest", "frame", "guitar.view",
+        "ideas", "labels", "largerNotes", "marks", "notation", "path", "performance", "performances", "phrases", "phrases.neighbour",
+        "pieces.find", "places.compare", "playback", "playback.chords", "playback.clicks", "project", "project.save", "reading.anchors",
+        "recording.segments", "reference.key", "resume", "rhythm.count", "rhythm.hands", "rhythm.place", "roll", "settings", "sources",
+        "sources.layers", "sources.notes.open", "sources.pdf", "tempo", "tryFirst.rhythm", "understand"],
+    // The place chosen and what is tried on it: the resume point keeps the place, «Оставить» the idea.
+    place: ["select", "try", "variation.clear"],
+    // The note editor's draft, which `corrections.save` keeps.
+    draft: ["corrections.begin", "corrections.set", "corrections.add", "corrections.reset", "corrections.discard"],
+    // A step of several calls, whose controller writes the file when it is whole.
+    steps: ["document.", "drafts.", "performance.", "pieces.save", "sources."],
+};
+
+test("every call that changes an open piece is written to its file after it, or is known not to be", () => {
+    const source = readFileSync(join(swiftRoot, "Platform", "PieceFileKeeper.swift"), "utf8");
+    const written = new Set([.../static let calls: Set<String> = \[([^\]]*)\]/.exec(source)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+    const names = new Set(sent.filter((s) => s.piece !== "piece0").map((s) => s.name));
+    const known = (name) => [notWritten.reads, notWritten.place, notWritten.draft].some((list) => list.includes(name));
+    const step = (name) => notWritten.steps.some((start) => name.startsWith(start));
+    const unsorted = [...names].filter((name) => !written.has(name) && !known(name) && !step(name));
+    assert.deepEqual(unsorted, [], "say in PieceEdits.calls that it changes the piece, or here why it is not written");
+    assert.deepEqual([...written].filter((name) => known(name) || step(name) || !names.has(name)), [], "in PieceEdits.calls and not a change the app makes");
+});
+
 test("no file but the port calls music-core by name", () => {
     assert.deepEqual(outside, [], "make these calls through PieceCore (a case of PieceCore.Call or PieceCore.NoPiece)");
 });

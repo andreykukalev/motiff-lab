@@ -26,8 +26,10 @@ struct PolkaPieceShelf: View {
     @Binding var placePanel: Bool
     /// The screen's open panel, for what opens «Инструменты» and the metronome's panel.
     @Binding var panel: PolkaPieceScreen.Panel?
-    /// Opens «Свой темп» from the speed's popover.
-    let enterOwn: () -> Void
+    /// The take being counted: Play shows Stop meanwhile, and lets it go.
+    @ObservedObject var take: TakeRun
+    /// Opens «Свой темп» or «Темп пьесы» from the speed's popover.
+    let askTempo: (PolkaTempoDialog.Asked) -> Void
     /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
     let name: (PhrasePlace) -> Void
     /// Whether «Метка приёма» is open, and «Найти или написать свою метку», which the screen's dialog takes.
@@ -37,7 +39,7 @@ struct PolkaPieceShelf: View {
     @State private var speedOpen = false
 
     init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, labelPicker: Binding<Bool>,
-         panel: Binding<PolkaPieceScreen.Panel?>, enterOwn: @escaping () -> Void, name: @escaping (PhrasePlace) -> Void,
+         panel: Binding<PolkaPieceScreen.Panel?>, askTempo: @escaping (PolkaTempoDialog.Asked) -> Void, name: @escaping (PhrasePlace) -> Void,
          writeLabel: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
@@ -47,7 +49,8 @@ struct PolkaPieceShelf: View {
         _placePanel = placePanel
         _labelPicker = labelPicker
         _panel = panel
-        self.enterOwn = enterOwn
+        take = session.tools.takes.run
+        self.askTempo = askTempo
         self.name = name
         self.writeLabel = writeLabel
     }
@@ -121,33 +124,37 @@ struct PolkaPieceShelf: View {
         return PolkaShelfTransport(
             previous: .init(title: text["polkaPiece.previous"], hint: why, dimmed: none, perform: session.previousPlace),
             next: .init(title: text["polkaPiece.next"], hint: why, dimmed: none, perform: session.nextPlace),
-            playing: session.playing, playTitle: playTitle, unavailable: session.soundWaits, play: session.play)
+            playing: sounding, playTitle: playTitle, unavailable: session.soundWaits, play: session.play)
     }
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
-    /// Место не выбрано», and a touch says so in a notice (kit rules 108, «Стрелки на полке»; canvas B-01, PS-01); it
-    /// waits for the sound; in «Крупно» the place always repeats (brief 4.4.10), so there it stands on and says why it
-    /// cannot be turned off.
+    /// Место не выбрано», and a touch opens the strip with what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
+    /// waits for the sound; in «Крупно» the place always repeats (brief 4.4.10; canvas B-08b), so there it is lit, and
+    /// a touch says why it cannot be turned off (`toggleRepeat`), as its hint does.
     private var repeatButton: some View {
         let none = selection.selection == nil
-        let waits = session.soundWaits ?? (rhythm.open && !none ? text["polkaPiece.large.repeats"] : nil)
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
-                                    selected: session.repeating && !none, dimmed: none, unavailable: waits,
-                                    action: none ? session.tellNoPlace : session.toggleRepeat)
+                                    hint: rhythm.open && !none ? text["polkaPiece.large.repeats"] : "",
+                                    selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits,
+                                    action: none ? session.offers.noPlace.ask : session.toggleRepeat)
     }
 
-    /// The speed: «70 %»; while the ramp runs VoiceOver reads the tempo it has come to and its target, «75 % → 100».
-    /// Set by hand, it ends the ramp (TempoSetting).
+    /// The speed: «70 %», with «до 100» under it while the ramp has not come to its target. Set by hand, it ends the ramp
+    /// (TempoSetting).
     private var tempoControl: some View {
-        let ramp = tempo.ramp.map { text.format("polkaPiece.tempo.ramp", String(tempo.percent), String($0.ramp.target)) }
-        return PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { tempo.percent = $0 }), text: text,
-                                 reading: tempo.reading, spoken: ramp, isOpen: $speedOpen) { close in
+        PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { tempo.percent = $0 }), text: text,
+                          reading: tempo.reading, target: tempo.ramp.flatMap { $0.nextStep == nil ? nil : $0.ramp.target },
+                          own: tempo.reading?.known == true ? PolkaAction(title: text["polkaPiece.speed.own"]) { askTempo(.own) } : nil,
+                          isOpen: $speedOpen) { close in
             PolkaPieceSpeed(session: session) {
                 close() // E-speed-5: no popover under the dialog
-                enterOwn()
+                askTempo(.piece)
             }
         }
     }
+
+    /// Whether Play shows Stop: the notes sound or are counted, or a take is counted.
+    private var sounding: Bool { session.playing || take.stage == .counting }
 
     /// Whether «+1 перед местом» shows on the shelf: on, with a place that has a bar before it.
     nonisolated static func leadBarShown(on: Bool, placeStart: Int?, beats: BarBeats) -> Bool {
@@ -155,7 +162,7 @@ struct PolkaPieceShelf: View {
     }
 
     private var playTitle: String {
-        if session.playing { return text["polkaPiece.pause"] }
+        if sounding { return text["polkaPiece.pause"] }
         return text[selection.selection == nil ? "polkaPiece.listenPiece" : "polkaPiece.listenPlace"]
     }
 }
@@ -174,7 +181,7 @@ private struct PolkaPieceShelfPlace: View {
 
     var body: some View {
         let text = session.text
-        let bars = session.placeWords.spoken(chosen.firstBar, chosen.lastBar)
+        let bars = session.address(of: chosen).words(text)
         let words = session.phrases.words(of: chosen, titled: true)
         let sounding = chords.on ? text["polkaPiece.chords.chip"] : rhythm.alone ? text["polkaPiece.rhythm.alone.chip"] : nil
         let place = text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: session.player.barBeats, text) ?? bars)

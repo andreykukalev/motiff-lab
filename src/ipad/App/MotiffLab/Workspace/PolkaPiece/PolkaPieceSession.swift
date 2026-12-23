@@ -9,7 +9,7 @@ import SwiftUI
 /// actions in; its life (resume, saving) is in PolkaPieceLife.swift. Music-core and the engraving run off the main thread
 /// in the models it calls.
 @MainActor
-final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHost {
+final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHost, PolkaAsLeftHost {
     let piece: OpenPiece
     let score: ScoreController
     let player: Player
@@ -46,8 +46,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     @Published private(set) var leadBar = false
     /// «+1 после места» asked music-core and has not had its answer: a second press waits for it (PolkaPiecePlaying.swift).
     var addingBar = false
-    /// Where the musician stopped, as the project keeps it (PolkaPieceResume): read as the piece opens, kept as it goes.
-    let resumePoint: PolkaPieceResume
+    /// The piece opened as it was left, and «Место не выбрано» (PolkaStripOffers): what the strip offers of them.
+    let offers: PolkaStripOffers
     /// The ramp turned off by its switch, which needs no notice that it stopped.
     var rampTurnedOff = false
     var following: Set<AnyCancellable> = []
@@ -71,7 +71,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         let strip = PolkaStripModel()
         self.strip = strip
         phrases = PolkaPiecePhrases(piece: piece, score: score, player: player, strip: strip, text: text)
-        resumePoint = PolkaPieceResume(piece: piece.id, score: score, player: player)
+        offers = PolkaStripOffers(piece: piece.id, score: score, player: player, strip: strip, text: text)
         labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, strip: strip, text: text, catalogue: catalogue)
         tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text, consent: consent ?? AssistantConsent())
         phrases.host = self
@@ -88,6 +88,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// The controllers' callbacks and what follows the player and the place. Once, as the screen appears.
     func wire() {
+        PieceFileKeeper.shared.keep(piece)
         score.placeTapped = { [weak self] beat in self?.placeTapped(beat) }
         score.playheadGestured = { [weak self] gesture in
             self?.player.handle(gesture)
@@ -107,8 +108,10 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         score.selectionModel.$toast.compactMap { $0 }.sink { [weak self] toast in self?.placeLeft(toast) }.store(in: &following)
         score.$pages.removeDuplicates().sink { [weak self] _ in self?.pagesMoved() }.store(in: &following)
         // The open strip stays with «Вернуться к курсору» while a jump from it has the cursor out of sight (answer 6 of 21.12).
-        score.$playheadAway.map { $0 != nil }.removeDuplicates().sink { [weak self] away in self?.strip.take(.cursor(away: away)) }
-            .store(in: &following)
+        score.$playheadAway.map { $0 != nil }.removeDuplicates().sink { [weak self] away in
+            if !away { self?.phrases.jumped(to: nil) }
+            self?.strip.take(.cursor(away: away))
+        }.store(in: &following)
         // The page tells its pages while it draws them, before a call can go to it: the view is read once they are drawn.
         score.$shown.removeDuplicates().filter { $0 }.sink { [weak self] _ in Task { await self?.readView() } }.store(in: &following)
         // A field over the screen let the keyboard go («Сведения о пьесе»): the page takes the page-turn keys and
@@ -122,6 +125,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wireReading()
         phrases.wire()
         labels.wire()
+        offers.wire(host: self, repeats: tools)
         tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
                    playPlace: { [weak self] in self?.playPlaceFromStart() },
                    // «Крупно» takes no pencil (brief 4.4.10): its lens goes as «Крупно» opens.
@@ -143,6 +147,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// Play or pause: the place, or the piece from the sound's position when nothing is chosen.
     func play() {
+        // Play shows Stop while a take is counted: a touch lets the count go, and nothing sounds or records.
+        if tools.takes.counting { return tools.takes.toggleRecording() }
         if player.state == .stopped {
             let state = PolkaSpeed.begin(PolkaSpeed.playSound)
             player.$state.first { $0 == .playing }.sink { _ in PolkaSpeed.end(PolkaSpeed.playSound, state) }.store(in: &following)
@@ -173,6 +179,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     func applyModel() {
         score.setBeatLines(player.beatLines)
         score.phraseSigns.setBarBeats(player.barBeats)
+        tools.rhythm.nameBars(by: player.barBeats)
         pieceEnd = player.barBeats.marks.last?.at ?? 0
         if score.holdsSelection { player.hold(selection: whatSounds) }
         syncPlayheads()
@@ -185,16 +192,21 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// A new Play follows the music again, even after the musician scrolled away.
     private func playerStateChanged(to state: TransportState) {
         playing = state == .playing
-        if playing { strip.take(.play) }
+        if playing {
+            offers.asLeft.played()
+            strip.take(.play)
+        }
         score.playhead(player.tick, playing: state == .playing, follow: state == .playing)
     }
 
     /// The place changed: the model takes what sounds now (`sounding`), with how the musician changed the place, for where
     /// the one cursor goes (17.12); a new place is told with the way back. A notice whose way back takes back another
-    /// place than this one goes (`Notice.made`).
+    /// place than this one goes (`Notice.made`). A place chosen closes the strip; one the strip's «Вернуть прежнее» brings
+    /// back does not (`PolkaPieceAsLeft.takesBack`), nor a place cleared.
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
         if let made = notice?.made, range?.range != made { told.close() }
-        strip.take(.chose)
+        let returns = offers.asLeft.takesBack(range?.range)
+        if range != nil, !returns { strip.take(.chose) }
         let kind = score.selectionModel.changed
         let change = cursorReturn.takeReturning().map(PlaybackModel.PlaceChange.back) ?? Self.placeChange(kind)
         let before = player.tick
@@ -205,8 +217,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         }
         if change != .kept { cursorReturn.forgetTap() }
         labels.menuFollows(pagesMoved: false)
-        // A place a label's walk came to is not the phrase to go on from (kit «Метки приёмов»).
-        if labels.heldWalk == nil { phrases.rememberPlace() }
+        if returns { offers.asLeft.returned() }
     }
 
     /// How a step of the place's history moves the one cursor (17.12, kit «Курсор звука, место и что звучит», brief 6.8.4
@@ -242,33 +253,47 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     // MARK: - The place
 
-    /// What the screen writes and VoiceOver says of a place by its bars, with the piece's beats as they stand.
-    var placeWords: PolkaPlaceWords {
-        PolkaPlaceWords(text: text, pickupBeat: player.barBeats.pickupBeat)
+    /// The notices of a place.
+    var placeWords: PolkaPlaceWords { PolkaPlaceWords(text: text) }
+
+    /// The place's address, as the piece's beats stand now.
+    func address(of place: ScoreSelection) -> BarSpan {
+        place.address(in: player.barBeats)
     }
 
-    /// The place's start or end a bar earlier or later (`by`), never past its other edge: the buttons for the handles.
+    /// The place's start or end a bar earlier or later (`by`), never past its other edge, which stays where it is: the
+    /// buttons for the handles.
     func moveEdge(start: Bool, by: Int) {
-        guard let place = score.selectionModel.selection else { return }
-        let first = start ? min(max(place.firstBar + by, 1), place.lastBar) : place.firstBar
-        let last = start ? place.lastBar : max(min(place.lastBar + by, player.barBeats.lastBar ?? place.lastBar), place.firstBar)
-        guard first != place.firstBar || last != place.lastBar else { return }
-        score.selectBars(first, last, extend: false)
+        guard let place = score.selectionModel.selection, let edges = Self.moved(place, start: start, by: by, beats: player.barBeats) else { return }
+        Task { await score.select(edges.lowerBound, edges.upperBound) }
+    }
+
+    /// The `place` with its start at the start of the bar `by` from the one it starts in, or its end at the end of the one
+    /// `by` from the one it ends in (E-edge-4); in the piece's first (last) bar, out to that bar's own start (end), as
+    /// «+1 после места» goes. nil where the edge has nowhere to go.
+    nonisolated static func moved(_ place: ScoreSelection, start: Bool, by: Int, beats: BarBeats) -> Range<Double>? {
+        let own = start ? place.firstBar : place.lastBar
+        let outermost = start ? by < 0 && own == beats.bars.first?.number : by > 0 && own == beats.bars.last?.number
+        let bar = outermost ? own : own + by
+        guard start ? bar <= place.lastBar : bar >= place.firstBar, let whole = beats.span(bars: bar...bar) else { return nil }
+        let moved = start ? whole.lowerBound..<place.end : place.onset..<whole.upperBound
+        return moved == place.onset..<place.end ? nil : moved
     }
 
     /// The place cleared: a notice with the way back, for the kit's time or until it is closed while VoiceOver runs
-    /// (PolkaNotice.shownFor). A place replaced is a new place, told as the model has taken it (`tellNewPlace`).
+    /// (PolkaNotice.shownFor); none for «С начала пьесы», whose way back is the strip's. A place replaced
+    /// is a new place, told as the model has taken it (`tellNewPlace`).
     private func placeLeft(_ toast: SelectionModel.Toast) {
-        guard !toast.replaced, let before = score.selectionModel.selection else { return }
-        show(placeWords.cleared(before.firstBar, before.lastBar))
+        guard !toast.replaced, !offers.asLeft.clearing, let before = score.selectionModel.selection else { return }
+        show(placeWords.cleared(address(of: before)))
     }
 
     /// A new place (C-03), told as the model has taken it (PolkaPlaceWords: where it is, what sounds where that starts
     /// before the place, that the cursor is at its start), with the way back to the place before and the cursor where
     /// it stood (`cursor`).
     private func tellNewPlace(_ place: ScoreSelection, cursor: Double) {
-        let lead = player.selection.flatMap { $0.lowerBound < place.onset ? player.barBeats.at($0.lowerBound)?.bar : nil }
-        var told = placeWords.newPlace(place.firstBar, place.lastBar, lead: lead, playing: player.state == .playing)
+        let sounds = player.selection.flatMap { $0.lowerBound < place.onset ? player.barBeats.address(of: $0) : nil }
+        var told = placeWords.newPlace(address(of: place), sounds: sounds, playing: player.state == .playing)
         told.cursor = cursor
         told.made = place.onset..<place.end
         show(told)
@@ -336,11 +361,11 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// «+1 перед местом» on or off (brief 4.4.3): the place stays as it is and what sounds gains or loses the bar before it;
     /// the cursor follows as for an edge moved, kept where it is inside what sounds, else at its start, playing on
-    /// (E-leadbar-2). Changes the player's loop and position. Here beside `leadBar`, its one writer.
+    /// (E-leadbar-2), and a ramp goes on. Changes the player's loop and position. Here beside `leadBar`, its one writer.
     func toggleLeadBar() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         leadBar.toggle()
-        player.apply(.select(whatSounds, .edge))
+        player.resound(whatSounds)
         syncPlayheads()
     }
 }

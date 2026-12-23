@@ -38,7 +38,9 @@ public class AssistantActionsTests
     /// <summary>The start of a bar.</summary>
     private static Tick At(int bar) => new((bar - 1) * Bar);
 
-    private static string InBars(int from, int to) => $$"""{"bars": {"from": {{from}}, "to": {{to}}}, "phrase": null, "part": null}""";
+    private static string InBars(int from, int to, string? fromBeat = null, string? toBeat = null) => $$"""{"bars": {"from": {{from}}, "fromBeat": {{Beat(fromBeat)}}, "to": {{to}}, "toBeat": {{Beat(toBeat)}}}, "phrase": null, "part": null}""";
+
+    private static string Beat(string? beat) => beat is null ? "null" : $"\"{beat}\"";
 
     private static string InPhrase(int phrase, string? part = null) => $$"""{{{NoBars}}, "phrase": {{phrase}}, "part": {{(part is null ? "null" : $"\"{part}\"")}}}""";
 
@@ -66,7 +68,7 @@ public class AssistantActionsTests
         return answer.GetProperty("refusal").GetString()!;
     }
 
-    private static string Boundary(int bar, string side, int? beat = null) => $$"""{"bar": {{bar}}, "beat": {{beat?.ToString() ?? "null"}}, "side": "{{side}}"}""";
+    private static string Boundary(int bar, string side, string? beat = null) => $$"""{"bar": {{bar}}, "beat": {{Beat(beat)}}, "side": "{{side}}"}""";
 
     private static string Label(string? place, string name) => $$"""{"place": {{place ?? "null"}}, "name": "{{name}}"}""";
 
@@ -100,6 +102,24 @@ public class AssistantActionsTests
         Assert.Equal((5, "б"), (part.GetProperty("from").GetInt32(), part.GetProperty("part").GetString()));
     }
 
+    /// <summary>What the musician says as «4.3–8» is the same ticks a finger takes (Andrei, 23.12.2026).</summary>
+    [Fact]
+    public void A_place_starts_and_ends_inside_a_bar_where_its_beats_are_named()
+    {
+        const long Quarter = CanonicalTime.TicksPerQuarter;
+        AssistantPiece piece = Asked("Метка «трудно» на 4.3–8, и на 9–15.2", phrases: OwnPhrases.Of([At(4).Offset(2 * Quarter), At(9)], [], [], [], null));
+        static (long, long) Span(JsonElement place) => (place.GetProperty("onset").GetInt64(), place.GetProperty("end").GetInt64());
+
+        JsonElement second = Done(piece, "app.choose", $$"""{"place": {{InBars(4, 8, fromBeat: "3")}}}""").GetProperty("place");
+        Assert.Equal((At(4).Value + (2 * Quarter), At(9).Value), Span(second));
+        Assert.Equal((4, 8, 2), (second.GetProperty("from").GetInt32(), second.GetProperty("to").GetInt32(), second.GetProperty("phrase").GetInt32()));
+        Assert.Equal((0, At(4).Value + (2 * Quarter)), Span(Done(piece, "app.goTo", $$"""{"place": {{InBars(1, 4, toBeat: "2")}}}""").GetProperty("place")));
+        Assert.Equal((At(4).Value + (Quarter * 3 / 2), At(5).Value), Span(Done(piece, "app.choose", $$"""{"place": {{InBars(4, 4, fromBeat: "2½")}}}""").GetProperty("place")));
+        Assert.Equal((At(9).Value, At(15).Value + (2 * Quarter)), Span(Done(piece, "mark.label", Label(InBars(9, 15, toBeat: "2"), "трудно")).GetProperty("place")));
+        Assert.Contains("no such beats", Refused(piece, "app.choose", $$"""{"place": {{InBars(4, 8, fromBeat: "4")}}}"""), StringComparison.Ordinal);
+        Assert.Contains("ends before it starts", Refused(piece, "app.choose", $$"""{"place": {{InBars(4, 4, fromBeat: "3", toBeat: "1")}}}"""), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_place_longer_than_a_question_takes_is_still_chosen()
     {
@@ -120,7 +140,7 @@ public class AssistantActionsTests
         Assert.Equal("Phrase 1 has no part \"d\": it has 2.", Refused(piece, "app.choose", $$"""{"place": {{InPhrase(1, "d")}}}"""));
         Assert.Equal("Phrase 2 is not divided into parts.", Refused(piece, "app.choose", $$"""{"place": {{InPhrase(2, "a")}}}"""));
         Assert.Equal("В этой пьесе музыкант не отметил фраз.", Refused(Piece(OwnPhrases.None, Words.Russian), "app.choose", $$"""{"place": {{InPhrase(1)}}}"""));
-        Assert.Contains("not both", Refused(piece, "app.choose", """{"place": {"bars": {"from": 1, "to": 2}, "phrase": 1, "part": null}}"""), StringComparison.Ordinal);
+        Assert.Contains("not both", Refused(piece, "app.choose", """{"place": {"bars": {"from": 1, "fromBeat": null, "to": 2, "toBeat": null}, "phrase": 1, "part": null}}"""), StringComparison.Ordinal);
         Assert.Contains("A place is bars", Refused(piece, "app.choose", """{"place": {"bars": null, "phrase": null, "part": null}}"""), StringComparison.Ordinal);
     }
 
@@ -179,9 +199,12 @@ public class AssistantActionsTests
     {
         AssistantPiece piece = Asked("граница в 20 перед третьей долей, и закрой последнюю фразу");
 
-        Assert.Equal(At(20).Value + (2 * CanonicalTime.TicksPerQuarter), Done(piece, "mark.boundary", Boundary(20, "before", 3)).GetProperty("at").GetInt64());
-        Assert.Contains("no beat 4", Refused(piece, "mark.boundary", Boundary(20, "before", 4)), StringComparison.Ordinal);
+        Assert.Equal(At(20).Value + (2 * CanonicalTime.TicksPerQuarter), Done(piece, "mark.boundary", Boundary(20, "before", "3")).GetProperty("at").GetInt64());
+        Assert.Contains("no beat 4", Refused(piece, "mark.boundary", Boundary(20, "before", "4")), StringComparison.Ordinal);
         Assert.True(Done(piece, "mark.boundary", Boundary(24, "after")).GetProperty("atEnd").GetBoolean());
+
+        // «Граница на 20.3»: the bar is the one named, the beat the model's reading of it.
+        Assert.Equal(At(20).Value + (2 * CanonicalTime.TicksPerQuarter), Done(Asked("граница на 20.3"), "mark.boundary", Boundary(20, "after", "2")).GetProperty("at").GetInt64());
     }
 
     [Theory]

@@ -19,7 +19,8 @@ screen that had it first; a part every app could use and that knows nothing of a
 
 ## Files
 
-- `PolkaPanelHeading.swift`: a section's name before a rule in a panel (the rhythm's, the metronome's, the chords').
+- `PolkaPanelHeading.swift`: a section's name before a rule in a panel (the rhythm's, the metronome's, the chords', the
+  takes'), with how many stand under it (`count`) and its words for VoiceOver where it writes bars (`spoken`).
 - `PolkaPieceFrame.swift`: the piece screen's one layout, for the notes' screen and the recording's
   ([polka-recording](polka-recording.md)): `PolkaPieceFrame` with six slots (`header`, `content`, `panel`, `strip`,
   `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content in
@@ -30,25 +31,26 @@ screen that had it first; a part every app could use and that knows nothing of a
   of a screen's notice: `PolkaPieceOverFoot` (what stands at the foot of the content, above the shelf, from its lower left
   corner, past `inset`, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays over the notes' foot
   (`PolkaPieceNotices`) and the recording's over its wave. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
-- `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait (`show`, `close`,
+- `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait and what the one before it still had to say (`saidOn`; `show`, `close`,
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
   the way back and its name, the cursor and the place it takes back, or `offer`, the one action of a notice that is no
-  place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back, «Выбрать фразу N» of «Место не
-  выбрано», `noPlace`; `noOwnPhrases` has none; the screen's `PolkaPieceNotices` does it); `PolkaPieceSession` and `PolkaRecordingSession`
+  place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back, `choosePlace`, «Выбрать фразу N» or «Выбрать
+  строку N–M» of «Место не выбрано», `noPlace`; `noOwnPhrases` has none; the screen's `PolkaPieceNotices` does it); `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
 - `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
-  пюпитре», brief 6.8.4 item 13, Andrei's answer 6 of 21.12: `after(_:from:panelOpen:)`: a touch opens it until a touch
-  beside it or `strip-closes` without one; opened by the app, the piece opened or a jump that left the cursor out of
-  sight, it stays until a choice, Play or a touch beside; never by the cursor leaving the screen, never with a panel
+  пюпитре», brief 6.8.4 item 13, Andrei's answers 6 of 21.12 and 5 and 6 of 23.12: `after(_:from:panelOpen:)`: a touch opens it until a touch
+  beside it or `strip-closes` without one; opened by the app (`Hold`: a jump that left the cursor out of
+  sight, a label's walk, «Место не выбрано») it stays until a choice, Play or a touch beside, and as the piece opened
+  until a choice or Play alone, open again after a panel; never by the cursor leaving the screen, never with a panel
   open), and `PolkaStripModel`, its one owner in each session (`take`, `panel(open:)`; the time is not counted while
   VoiceOver runs; `tap` marked as it opens).
 - `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone,
   a button `touch-min` in reach; open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
   between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule), or in the line's place at the left the caller's
-  `PolkaStripAction`s (the phrases' offers: a title, what it makes, an icon or a sign, the look `main` for the one
-  brass-outlined action), and after the pages the one `last` action that always ends the line («Фразы»); it watches
-  the touches beside it without taking them (`TouchesBegan`, [platform](platform.md)); VoiceOver: the track `ml-strip`,
+  `PolkaStripAction`s (the one offered: a title, what it makes, an icon or a sign), and after the pages the one `last` action that always ends the line («Фразы»); it watches
+  the touches beside it without taking them (`TouchesBegan`, [platform](platform.md)) and tells how far it covers the
+  content over its thin one (`covers`); VoiceOver: the track `ml-strip`,
   opened by its action, closed by the escape or «Свернуть карту».
 - `PolkaNotesExcerpt.swift`: bars of the piece engraved on their own: `PolkaNotesExcerpt` (`request`: `notation` with
   `bars`, `staff: top` for a row's start, the key shown; `options`, the Reference's layout at its own scales; `engrave`
@@ -85,8 +87,10 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaSessionNotice.Offer.putLabelBack`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way back as an icon with its name for VoiceOver and a
   pointer, the title, which alone is cut when long (whole for VoiceOver and a pointer), between it and the controls, with
-  `badge` for the recording's «Запись»; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
-  recording in its screen.
+  `plate`, the screen's state on a light plate («Крупно», «Запись», «Фраза 3 спрятана»); the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
+  recording in its screen. While a count goes (`counting`) its beats lie over the title's room:
+- `PolkaCountBeats.swift` (PS-06; brief 4.4.16): `PolkaCountCover` over the title, `PolkaCountBeats` the beats bar by bar, the
+  sounding one on brass, where they do not fit the bar counted or that beat alone; hidden from VoiceOver, no animation. It observes `CountInBeats` ([playback](playback.md)) alone, so the bar is not drawn again with a beat.
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
   `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
   while it cannot act). The notes'
@@ -109,10 +113,10 @@ screen that had it first; a part every app could use and that knows nothing of a
   2026-12-16): the title of the piece's line in the library, for the top bar (a new title engraves the
   notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what
   the library tells over the shelf (a piece that would not be deleted).
-- `PolkaSpeedControl.swift`: the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` as the light shelf's «− 70 % +» (`shelf`: one width whatever it reads; the ramp's target is VoiceOver's, `spoken`), or its number alone where the shelf gives it no more room (`ViewThatFits`, R-07; the popover hangs on the pair, so it stays open through the change), with − and + by
+- `PolkaSpeedControl.swift`: the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` as the light shelf's «− 70 % +» (`shelf`: one width whatever it reads; while the ramp climbs, `target` as «до 100» under the number, in VoiceOver's value and in brass on the slider), or its number alone where the shelf gives it no more room (`ViewThatFits`, R-07; the popover hangs on the pair, so it stays open through the change), with − and + by
   `PolkaBehavior.speedStep` (`behavior.speed-step`), held faster, and the number's popover, `size.speed-popover` wide:
-  value (`typography.speed-value`) and beat, presets (`typography.preset`), slider with its ticks, hint, the screen's
-  `extra`; the speed is the caller's binding, and whether the popover is open too where the caller keeps it (`isOpen`:
+  value (`typography.speed-value`) and beat, presets (`typography.preset`), slider with its ticks, the screen's
+  `extra`; the notes' has «Ввести свой» (`own`) in its header and no hint (B-65), the recording's a title and a hint (`hint`, R-05); the speed is the caller's binding, and whether the popover is open too where the caller keeps it (`isOpen`:
   a shelf whose speed changes rows as the iPad turns, E-speed-4); the notes fill its `extra` with `PolkaPieceSpeed`, [polka-piece](polka-piece.md).
 - `PolkaTempoMark.swift`: the metronome mark among words, «♩ = 72», its note in the music face at the words' size: the
   top bar, the library's card and the speed popover's heading; the mark's text itself is `TempoReading.mark`.

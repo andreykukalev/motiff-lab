@@ -54,18 +54,35 @@ public class ProjectCardFacadeTests
     }
 
     [Fact]
-    public void Where_the_musician_stopped_is_the_bars_of_the_latest_resume_point_its_passage_or_its_bar()
+    public void Where_the_musician_stopped_is_the_address_of_the_latest_resume_point_its_passage_or_its_bar()
     {
         JsonElement passage = Card(new { file = Saved("""{"at": 360, "passage": {"span": {"onset": 360, "end": 5400}}, "tempoPercent": 70, "now": "2026-12-15T10:00:00Z"}""") });
         JsonElement bar = Card(new { file = Saved("""{"at": 7000, "passage": null, "tempoPercent": 100, "now": "2026-12-15T10:00:00Z"}""") });
         JsonElement start = Card(new { file = Saved("""{"at": 0, "passage": null, "tempoPercent": 100, "now": "2026-12-15T10:00:00Z"}""") });
 
-        Assert.Equal((1, 8, false), Stopped(passage));
+        Assert.Equal(("1.1½–8.1½", "from bar 1, beat 1 and a half to bar 8, beat 1 and a half", false), Stopped(passage));
         Assert.Equal(70, passage.GetProperty("stopped").GetProperty("tempoPercent").GetInt32());
         Assert.Equal("both", passage.GetProperty("stopped").GetProperty("hands").GetString());
-        Assert.Equal((10, 10, false), Stopped(bar));
+        Assert.Equal(("10.", "bar 10", false), Stopped(bar));
         Assert.True(start.GetProperty("stopped").GetProperty("start").GetBoolean());
         Assert.Equal(JsonValueKind.Null, start.GetProperty("stopped").GetProperty("tempoPercent").ValueKind);
+    }
+
+    /// <summary>Andrei, 23.12, item 4: phrase 1 of «К Элизе» is «0.3–4.2» and the next one starts «4.3», in the library as in the piece; whole bars as before.</summary>
+    [Theory]
+    [InlineData(0, 2880, "0.3–4.2", "с затакта по такт 4, долю 2")]
+    [InlineData(2880, 5760, "4.3–8", "с такта 4, доли 3, по такт 8")]
+    [InlineData(0, 3120, "0.3–4", "с затакта по такт 4")]
+    [InlineData(3120, 5760, "5–8", "такты 5–8")]
+    public void A_place_that_starts_or_ends_inside_a_bar_has_its_beats(int onset, int end, string address, string spoken)
+    {
+        JsonElement card = Card(new
+        {
+            file = Saved($$"""{"at": {{onset}}, "passage": {"span": {"onset": {{onset}}, "end": {{end}} } }, "tempoPercent": 100, "now": "2026-12-23T10:00:00Z"}"""),
+            language = "ru",
+        });
+
+        Assert.Equal((address, spoken, false), Stopped(card));
     }
 
     [Fact]
@@ -123,9 +140,9 @@ public class ProjectCardFacadeTests
         Assert.Equal("badRequest", Json(new MusicCoreFacade().Call(0, "project.card", """{"fileName": "a.musicxml", "source": "%%"}""")).GetProperty("error").GetString());
     }
 
-    private static (int First, int Last, bool Start) Stopped(JsonElement card)
+    private static (string? Address, string? Spoken, bool Start) Stopped(JsonElement card)
     {
         JsonElement stopped = card.GetProperty("stopped");
-        return (stopped.GetProperty("firstBar").GetInt32(), stopped.GetProperty("lastBar").GetInt32(), stopped.GetProperty("start").GetBoolean());
+        return (stopped.GetProperty("address").GetString(), stopped.GetProperty("addressSpoken").GetString(), stopped.GetProperty("start").GetBoolean());
     }
 }

@@ -1,27 +1,30 @@
 import SwiftUI
 
-/// A card (kit rules, «Компоненты и состояния»): `paper` in a `line` frame, corners `radius.lg`, inside 16, no shadow.
+/// A card (kit rules, «Компоненты и состояния»): `paper` in a `line` frame, corners `radius.lg`, inside 16, no shadow;
+/// a `row` card holds one row of a panel (B-44, B-48: «Отсчёт»), 8 over and under it.
 /// Selected, the kit's selected look on paper (an `ink` frame of 2 on `surface-selected`), read as selected.
 struct PolkaCard<Content: View>: View {
     let selected: Bool
+    let row: Bool
     let content: Content
 
-    init(selected: Bool = false, @ViewBuilder content: () -> Content) {
+    init(selected: Bool = false, row: Bool = false, @ViewBuilder content: () -> Content) {
         self.selected = selected
+        self.row = row
         self.content = content()
     }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         content
-            .padding(PolkaSpace.lg)
+            .padding(.horizontal, PolkaSpace.lg)
+            .padding(.vertical, row ? PolkaSpace.sm : PolkaSpace.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(selected ? PolkaColor.surfaceSelected : PolkaColor.paper, in: shape)
             .overlay {
                 shape.strokeBorder(selected ? PolkaColor.ink : PolkaColor.line,
                                    lineWidth: selected ? PolkaMeasure.selectedBorder : PolkaSize.lineWidth)
             }
-            .polkaOnSelected(selected)
             .polkaSelected(selected)
     }
 }

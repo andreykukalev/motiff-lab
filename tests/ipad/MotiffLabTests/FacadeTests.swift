@@ -136,6 +136,7 @@ final class FacadeTests: XCTestCase {
         let bookmark = try XCTUnwrap(made.bookmarks.first)
         XCTAssertEqual(bookmark.title, "Тема")
         XCTAssertEqual([bookmark.firstBar, bookmark.lastBar], [4, 8])
+        XCTAssertEqual(bookmark.addressSpoken, "такты 4–8")
         XCTAssertEqual(made.category(of: bookmark)?.id, "teacher")
 
         let changed = try XCTUnwrap(BookmarkShelf(answer: MusicCore.call(piece: piece, "bookmark.change", "{\"id\": \"\(bookmark.id)\", \"category\": \"practise\"}")))
@@ -206,6 +207,7 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(added.notes.map(\.text), ["Тихо", "Легче большим"])
         let note = try XCTUnwrap(added.notes.last)
         XCTAssertEqual([note.firstBar, note.lastBar], [4, 5])
+        XCTAssertEqual(note.addressSpoken, "такты 4–5")
         XCTAssertEqual(added.number(of: note), 2)
         let changed = MarksShelf(object: try call("note.change", "{\"id\": \"\(note.id)\", \"text\": \"Легче\"}"))
         XCTAssertEqual(changed.notes.last?.text, "Легче")
@@ -413,12 +415,7 @@ final class FacadeTests: XCTestCase {
     }
 
     @MainActor
-    func testTheMetronomeTakesATappedTempoAndKeepsItsTempoForThePiece() throws {
-        XCTAssertEqual(Metronome.tappedBpm([0, 500, 1000, 1500]), 120)
-        XCTAssertNil(Metronome.tappedBpm([0]), "one tap is no tempo")
-        XCTAssertNil(Metronome.tappedBpm([0, 2500]), "a long gap is a new start")
-        XCTAssertEqual(Metronome.tappedBpm([0, 100]), 240, "the tempo stays within 30 to 240")
-
+    func testTheMetronomeKeepsItsTempoForThePiece() throws {
         let store = try XCTUnwrap(UserDefaults(suiteName: "motiff-metronome-test"))
         store.removePersistentDomain(forName: "motiff-metronome-test")
         let metronome = Metronome(store: store)
@@ -426,15 +423,10 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(metronome.bpm, 80)
         XCTAssertEqual(metronome.beats, 4)
         metronome.faster()
-        metronome.nextBeats()
         XCTAssertEqual(metronome.bpm, 81, "a beat a minute a press (B-44)")
-        XCTAssertEqual(metronome.beats, 6)
-        metronome.nextBeats()
-        XCTAssertEqual(metronome.beats, 2)
         let again = Metronome(store: store)
         again.load(piece: "p_pdf")
         XCTAssertEqual(again.bpm, 81)
-        XCTAssertEqual(again.beats, 2)
         store.removePersistentDomain(forName: "motiff-metronome-test")
     }
 

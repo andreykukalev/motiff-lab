@@ -68,15 +68,22 @@ struct PolkaLibraryRoot: View {
         let arrival: PolkaLabelArrival
     }
 
+    #if DEBUG
+    /// The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
+    /// pieces opened last, the selections saved, the cards' look, the assistant's consent, «Отсчёт» and the musician's
+    /// observations (ScreensHook.resets). Once a launch: this view is made again as the account changes.
+    private static let forgotten: Void = {
+        guard ScreensHook.resets else { return }
+        RecentPieces.save([], ProjectFiles.folder, to: .standard)
+        PolkaLibrarySelections.write([])
+        for key in [PolkaLibraryBrowser.lookKey, AssistantConsent.key, CountInSwitch.key] { UserDefaults.standard.removeObject(forKey: key) }
+        try? FileManager.default.removeItem(at: ProjectFiles.folder.appendingPathComponent(ObservationsRecord.fileName))
+    }()
+    #endif
+
     init() {
         #if DEBUG
-        // The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
-        // pieces opened last, the selections saved and the cards' look (ScreensHook.resets).
-        if ScreensHook.resets {
-            RecentPieces.save([], ProjectFiles.folder, to: .standard)
-            PolkaLibrarySelections.write([])
-            UserDefaults.standard.removeObject(forKey: PolkaLibraryBrowser.lookKey)
-        }
+        Self.forgotten
         #endif
         let library = LibraryModel(language: AppLanguage.current, opened: { RecognitionQueue.shared.opened($0) },
                                    pieceLeft: { PageViewModel.shared.pieceClosed() })
@@ -145,13 +152,14 @@ struct PolkaLibraryRoot: View {
     }
 
     /// The launch: the library read (after the walk's `-ml-screens-reset` has cleared it and `-ml-screens-copies` filled
-    /// it and `-ml-screens-recording` or `-ml-screens-materials` put a recording in it), then the piece opened last when
-    /// it has a screen.
+    /// it, `-ml-screens-recording` or `-ml-screens-materials` put a recording in it and `-ml-screens-worked` a piece
+    /// worked at), then the piece opened last when it has a screen.
     private func launch() async {
         #if DEBUG
         if ScreensHook.active {
             await ScreensHook.start()
             await RecordingSeed.make(language: UIText.current.language)
+            await WorkedPieceSeed.make(language: UIText.current.language)
         }
         #endif
         await library.reload()
@@ -199,15 +207,15 @@ struct PolkaLibraryRoot: View {
     }
 
     /// The piece on the screen deleted from its details. It is discarded first, so nothing writes its file back once
-    /// it has gone (`ProjectFiles.discard`); then it goes here and online as from the library, and its screen leaves.
+    /// it has gone (`PieceFileKeeper.discard`); then it goes here and online as from the library, and its screen leaves.
     /// A file that would not go (still on the disk, where nothing writes it meanwhile) keeps the piece on the screen
     /// and the screen says so; the piece is saved again as before, and once now, for what the wait did not write.
     private func deleteOpen(_ piece: OpenPiece, _ files: [URL]) {
-        ProjectFiles.discard(piece: piece.id)
+        PieceFileKeeper.discard(piece: piece.id)
         sync.deleteHereAndOnline(files, account, library, syncOn: syncOn) {
             let kept = files.first { FileManager.default.fileExists(atPath: $0.path) }
             if let kept {
-                ProjectFiles.keep(piece: piece.id)
+                PieceFileKeeper.takeBack(piece: piece.id)
                 Task { try? await ProjectFiles.save(piece: piece.id, to: kept) }
             }
             guard library.piece?.id == piece.id else { return }

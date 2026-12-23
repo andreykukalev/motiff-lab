@@ -83,8 +83,9 @@ internal static partial class HarmonyAnalyzer
     }
 
     /// <summary>
-    /// "Harmony: Am → E → Am, i → V → i (tonic → dominant → tonic). It comes to rest: the dominant resolves to
-    /// the tonic, an authentic cadence." The places are the chords, consecutive equal chords joined.
+    /// "Harmony: Am → E → Am, i → V → i (tonic → dominant → tonic). The dominant pulls to the tonic and
+    /// resolves into it." Where the harmony goes, never that the music rests or stops there: the piece's stops are
+    /// <see cref="PieceStops"/>' alone. The places are the chords, consecutive equal chords joined.
     /// </summary>
     private static MotifFact MotionFact(IReadOnlyList<Step> steps, Cadence cadence, MeterMap meter, MusicalKey key, Words w)
     {
@@ -104,17 +105,17 @@ internal static partial class HarmonyAnalyzer
                 "The harmony stands still: the line and the rhythm carry the motion.",
                 "Гармония стоит на месте: движение несут линия и ритм."),
             Cadence.Authentic => w.T(
-                "It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
-                "Отрывок приходит к устою: доминанта тяготеет к тонике и разрешается в неё — автентический каданс."),
+                "The dominant pulls to the tonic and resolves into it.",
+                "Доминанта тяготеет к тонике и разрешается в неё."),
             Cadence.Plagal => w.T(
-                "It closes softly: the subdominant goes to the tonic without the dominant's pull, a plagal cadence.",
-                "Отрывок закрывается мягко: субдоминанта переходит в тонику без тяготения доминанты — плагальный каданс."),
+                "The subdominant goes to the tonic without the dominant's pull.",
+                "Субдоминанта переходит в тонику без тяготения доминанты."),
             Cadence.Half => w.T(
-                "It stops on the dominant and stays open, a half cadence: the music asks for an answer.",
-                "Отрывок останавливается на доминанте и остаётся открытым — половинный каданс: музыка ждёт ответа."),
+                "The dominant at its end pulls on, to the tonic.",
+                "Доминанта в конце тяготеет дальше, к тонике."),
             Cadence.Deceptive => w.T(
-                $"The dominant promises the tonic, but {lastNumeral} comes instead, a deceptive cadence: the music goes on.",
-                $"Доминанта обещает тонику, но приходит {lastNumeral} — прерванный каданс: музыка продолжается."),
+                $"The dominant promises the tonic, but {lastNumeral} comes instead: the music goes on.",
+                $"Доминанта обещает тонику, но приходит {lastNumeral}: музыка продолжается."),
             Cadence.Home => w.T(
                 "It returns to the tonic, the key's point of rest.",
                 "Гармония возвращается к тонике, устою тональности."),
@@ -132,8 +133,8 @@ internal static partial class HarmonyAnalyzer
             ? w.T($"The harmony stays on {numerals}.", $"Гармония стоит на {numerals}.")
             : w.T($"The harmony goes {numerals}. ", $"Гармония идёт {numerals}. ") + gives;
         string basis = w.T(
-            $"Inferred from the chords read from the notes, as steps of {key.NameIn(w)}: the first step is the tonic, the fourth and second the subdominant, the fifth and the leading note's chord the dominant; a chord with a note outside the key has no function. The last two chords name the cadence.",
-            $"Предположено по аккордам, прочитанным из нот, как ступеням тональности {key.NameIn(w)}: первая ступень — тоника, четвёртая и вторая — субдоминанта, пятая и аккорд вводного тона — доминанта; у аккорда с нотой вне тональности функции нет. Последние два аккорда называют каданс.");
+            $"Inferred from the chords read from the notes, as steps of {key.NameIn(w)}: the first step is the tonic, the fourth and second the subdominant, the fifth and the leading note's chord the dominant; a chord with a note outside the key has no function. The last two chords say where the harmony goes.",
+            $"Предположено по аккордам, прочитанным из нот, как ступеням тональности {key.NameIn(w)}: первая ступень — тоника, четвёртая и вторая — субдоминанта, пятая и аккорд вводного тона — доминанта; у аккорда с нотой вне тональности функции нет. Последние два аккорда говорят, куда идёт гармония.");
         return new MotifFact("harmony.motion", FactLens.Harmony, steps.Any(static step => step.Uncertain) ? FactCertainty.Uncertain : FactCertainty.Inferred, text, basis)
         {
             Brief = brief,

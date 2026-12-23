@@ -1,5 +1,5 @@
 key.1 | key | detected | A minor, bars 0–105 | 0–105
-summary | summary | inferred | Form A B A C A · A minor · 3 full closes, 11 half closes · busiest in bar 32
+summary | summary | inferred | Form A B A C A · A minor · 4 full closes, 9 half closes · busiest in bar 32
 form.section_1 | form | inferred | A, bars 0–23, shares material with A (bars 39–60) and A (bars 84–105) | 0–23
 form.section_2 | form | inferred | B, bars 24–39 | 24–39
 form.section_3 | form | inferred | A, bars 39–60, shares material with A (bars 0–23) and A (bars 84–105) | 39–60
@@ -20,6 +20,9 @@ new.36 | newMaterial | inferred | new material in bars 36–37 | 36–37
 new.61 | newMaterial | inferred | new material in bars 61–68 | 61–68
 new.74 | newMaterial | inferred | new material in bars 74–79 | 74–79
 new.82 | newMaterial | inferred | new material in bar 82 | 82–82
+return.0 | return | inferred | the opening in bars 0–1 is heard again: bars 4–5, 15–16, 19–20, 39–40, 43–44, 53–54, 57–58, 87–88, 97–98, 101–102 | 0–1
+return.9 | return | inferred | the opening in bar 9 is heard again: bars 23, 47, 91 | 9–9
+return.62 | return | inferred | the opening in bar 62 is heard again: bar 70 | 62–62
 chords.section_1 | chords | inferred | Chords of section A (bars 0–23), bars each: Am (i) 10, E (V) 7, C (III) 1, G (VII) 1 | 0–23
 chords.section_2 | chords | inferred | Chords of section B (bars 24–39), bars each: F (VI) 2, C (III) 2, Cmaj7 (IIImaj7) 2, Am (i) 1, Fmaj7/C (VImaj7) 1, Fmaj7 (VImaj7) 1, and 4 more | 24–39
 chords.section_3 | chords | inferred | Chords of section A (bars 39–60), bars each: Am (i) 8, E (V) 7, C (III) 1, G (VII) 1 | 39–60
@@ -27,15 +30,14 @@ chords.section_4 | chords | inferred | Chords of section C (bars 61–83), bars 
 chords.section_5 | chords | inferred | Chords of section A (bars 84–105), bars each: Am (i) 8, E (V) 7, C (III) 1, G (VII) 1 | 84–105
 cadence.4 | cadence | inferred | half close in bar 4 | 4–4
 cadence.8 | cadence | inferred | full close in bar 8 | 8–8
+cadence.15 | cadence | inferred | half close in bar 15 | 15–15
 cadence.19 | cadence | inferred | half close in bar 19 | 19–19
-cadence.31 | cadence | inferred | half close in bar 31 | 31–31
 cadence.43 | cadence | inferred | half close in bar 43 | 43–43
-cadence.46 | cadence | inferred | half close in bar 46 | 46–46
+cadence.53 | cadence | inferred | half close in bar 53 | 53–53
 cadence.57 | cadence | inferred | half close in bar 57 | 57–57
-cadence.60 | cadence | inferred | half close in bar 60 | 60–60
-cadence.68 | cadence | inferred | half close in bar 68 | 68–68
-cadence.77 | cadence | inferred | full close in bar 77 | 77–77
+cadence.61 | cadence | inferred | full close in bar 61 | 61–61
+cadence.69 | cadence | inferred | full close in bar 69 | 69–69
 cadence.87 | cadence | inferred | half close in bar 87 | 87–87
-cadence.90 | cadence | inferred | half close in bar 90 | 90–90
+cadence.97 | cadence | inferred | half close in bar 97 | 97–97
 cadence.101 | cadence | inferred | half close in bar 101 | 101–101
 cadence.105 | cadence | inferred | full close in bar 105 | 105–105

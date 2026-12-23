@@ -8,7 +8,6 @@ enum PolkaActPart: CaseIterable {
 /// How one part stands.
 enum PolkaActValue: Equatable {
     case labels([PlaceLabelEntry])
-    /// Without the place stopped at, which no edit changes.
     case phrases(PhraseState?)
     case beside(PolkaPlacesBeside.Shown?)
     case hands(PlayerHands)

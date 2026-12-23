@@ -13,7 +13,7 @@ namespace MotiffLab.MusicCore.Facade;
 internal sealed partial class OpenPiece
 {
     /// <summary>The labels answer (<see cref="Answer.Labels"/>).</summary>
-    private void LabelsAnswer(Utf8JsonWriter json) => Answer.Labels(json, Project.Labels, Structure.Own, Piece.Meter);
+    private void LabelsAnswer(Utf8JsonWriter json) => Answer.Labels(json, Project.Labels, Structure.Own, Piece, Words);
 
     /// <summary>
     /// labels.edit: one change of the piece's labels, one step for Undo. "add" {"place": {onset, end}, "name"} with "now"

@@ -8,7 +8,7 @@ namespace MotiffLab.MusicCore.Tests.Facade;
 
 /// <summary>
 /// The path memory through the facade (v1.16 plan item 4, decision record 0040; contract 17, calls added): "path.step" keeps
-/// a door passed at a span, "path" answers the places named by their role in the form by music-core, in the language asked,
+/// a door passed at a span, "path" answers the places named by the musician's names, else by their bars, in the language asked,
 /// project.save keeps them, and a view only shown (a draft's, other Notes') keeps none.
 /// </summary>
 public class PathFacadeTests
@@ -50,7 +50,7 @@ public class PathFacadeTests
         $$"""{"span": {{span}}, "door": "{{door}}", "now": "2026-12-08T10:{{minutes:D2}}:00Z"}""";
 
     [Fact]
-    public void A_door_passed_is_kept_with_the_place_named_by_its_role_in_the_form()
+    public void A_door_passed_is_kept_with_the_place_named_by_its_bars_until_the_musician_names_it()
     {
         MusicCoreFacade facade = Open();
         string first = Section(facade, 0), second = Section(facade, 1);
@@ -70,15 +70,20 @@ public class PathFacadeTests
         Assert.Equal("2026-12-08T10:09:00.0000000+00:00", place.GetProperty("at").GetString());
         int firstBar = place.GetProperty("firstBar").GetInt32(), lastBar = place.GetProperty("lastBar").GetInt32();
         Assert.Equal(Words.Russian.Bars(firstBar, lastBar), place.GetProperty("bars").GetString());
-        Assert.NotEmpty(place.GetProperty("name").GetString()!);
-        string inLine = place.GetProperty("nameInLine").GetString()!;
-        Assert.Equal(place.GetProperty("name").GetString(), Words.Capitalize(inLine));
-        Assert.True(char.IsLower(inLine[0]), $"said after other words: {inLine}");
-        Assert.NotEmpty(place.GetProperty("short").GetString()!);
+        string bars = Words.Russian.Bars(firstBar, lastBar);
+        Assert.Equal((Words.Capitalize(bars), bars, bars), Named(place));
 
         JsonElement english = Call(facade, "path", """{"language": "en"}""").GetProperty("places")[0];
         Assert.Equal(Words.English.Bars(firstBar, lastBar), english.GetProperty("bars").GetString());
         Assert.NotEqual(place.GetProperty("name").GetString(), english.GetProperty("name").GetString());
+
+        // A place inside a phrase the musician named, said as they wrote it.
+        Call(facade, "phrases.edit", """{"name":{"at":0,"name":"тема Элизы"}}""");
+        Call(facade, "path.step", Step("""{"onset": 0, "end": 960}""", "listen", 20));
+        Assert.Equal(("тема Элизы", "тема Элизы", "тема Элизы"), Named(Call(facade, "path").GetProperty("places").EnumerateArray().Single(static place => place.GetProperty("end").GetInt64() == 960)));
+
+        static (string?, string?, string?) Named(JsonElement place) =>
+            (place.GetProperty("name").GetString(), place.GetProperty("nameInLine").GetString(), place.GetProperty("short").GetString());
     }
 
     /// <summary>

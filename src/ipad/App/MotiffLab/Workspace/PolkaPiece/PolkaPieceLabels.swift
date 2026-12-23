@@ -1,14 +1,12 @@
 import SwiftUI
 
-/// What the labels ask of the piece screen's session (PolkaPieceSession is it): a notice shown over the notes, the
-/// words of a place's bars and the place before brought back.
+/// What the labels ask of the piece screen's session (PolkaPieceSession is it): a notice shown over the notes and
+/// the place before brought back.
 @MainActor
 protocol PolkaLabelsHost: AnyObject {
     /// A notice above the shelf, told to VoiceOver.
     func show(_ shown: PolkaSessionNotice)
     func closeNotice()
-    /// How a place's bars are written and said (`spoken`: «такты 10–13»).
-    var placeWords: PolkaPlaceWords { get }
     /// The place before comes back, and the cursor to `cursor`, where it stood.
     func bringPlaceBack(cursor: Double?)
 }
@@ -47,6 +45,8 @@ final class PolkaPieceLabelsModel: ObservableObject {
     weak var host: PolkaLabelsHost?
     /// Where the cursor stood before the walk came to its place, for «Вернуть прежнее» of the open strip.
     private var cursorBefore: Double?
+    /// A walk has chosen its place and waits for it (`arrive`).
+    private var arriving = false
     /// The label taken off last with «Снять метку»: the labels the piece keeps after it and kept before, for «Вернуть».
     private var taken: (state: [PlaceLabelEntry], previous: [PlaceLabelEntry])?
     private let piece: OpenPiece
@@ -94,7 +94,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
     /// What a screen reader says of a labelled place's sign: «Метка: сексты, такты 10–13».
     func spoken(_ place: PieceLabelsAnswer.Place) -> String {
         let named = text.format("polkaPiece.label.sign.spoken", place.names.joined(separator: ", "))
-        let at = place.bars.flatMap { host?.placeWords.spoken($0.lowerBound, $0.upperBound) }
+        let at = place.bars.map { player.barBeats.address(of: place.ticks, bars: $0).words(text) }
         return [named, at].compactMap { $0 }.joined(separator: ", ")
     }
 
@@ -202,6 +202,9 @@ final class PolkaPieceLabelsModel: ObservableObject {
         walk.flatMap { $0.holds(placeTicks) ? $0 : nil }
     }
 
+    /// A walk holds the place or is on its way to it: where the piece was left stays as it was.
+    var walking: Bool { arriving || heldWalk != nil }
+
     /// The piece opened from a label, or the walk came to another place of it: the place becomes the screen's as a new
     /// place does (the way back in its notice and, while the walk holds the place, in the open strip; the repeat on,
     /// the speed the piece's own), the notes go there and the strip opens with the walk's ways on. Changes the place,
@@ -211,11 +214,13 @@ final class PolkaPieceLabelsModel: ObservableObject {
         next = nil
         cursorBefore = player.tick
         let place = walk.place.ticks
+        arriving = true
         await score.select(place.lowerBound, place.upperBound, replaces: true)
+        arriving = false
         guard heldWalk != nil else { return }
         if !player.cycle { player.apply(.cycle) }
         await score.reveal(place.lowerBound)
-        strip.take(.pieceOpened)
+        strip.take(.walked)
         await readNext(after: walk)
     }
 

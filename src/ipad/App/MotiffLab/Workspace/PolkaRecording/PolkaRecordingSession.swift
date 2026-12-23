@@ -118,16 +118,16 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// The screen went: where the musician stopped is kept on this iPad (`keepPlace`), the sound stops and its audio
-    /// with it, and the piece's file is written with the sound's settings as changed.
+    /// with it, and every change made is in the piece's file.
     func disappeared() {
         keepPlace()
         player.shutdown()
         Task { [settings] in await settings.save() }
     }
 
-    /// The app left the screen: where the musician stopped is kept on this iPad and the piece's file is written, in the
-    /// time iPadOS gives for it.
-    func wentToBackground() {
+    /// The app is no longer the active one, or left the screen: where the musician stopped is kept on this iPad, and
+    /// iPadOS gives the time to write every change made.
+    func leftActive() {
         keepPlace()
         BackgroundTime.run { [settings] in await settings.save() }
     }

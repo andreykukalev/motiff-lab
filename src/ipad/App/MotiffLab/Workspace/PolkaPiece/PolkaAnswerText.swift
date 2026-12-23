@@ -9,7 +9,7 @@ struct PolkaAnswerText: View {
     var style = PolkaType.body
     var colour = PolkaColor.ink
     /// Shows bars in the notes.
-    let show: (ClosedRange<Int>) -> Void
+    let show: (BarSpan) -> Void
     /// The link whose line is open under the paragraph.
     @State private var opened: Int?
 
@@ -53,7 +53,7 @@ struct PolkaAnswerText: View {
     private func touched(_ index: Int) {
         guard inlines.indices.contains(index) else { return }
         switch words.touch(inlines[index]) {
-        case .show(let bars): show(bars)
+        case .show(let place): show(place)
         case .line(let line):
             opened = opened == index ? nil : index
             if opened != nil { UIAccessibility.post(notification: .announcement, argument: line) }
@@ -67,7 +67,7 @@ struct PolkaAnswerText: View {
 struct PolkaAnswerTable: View {
     let table: AssistantAnswer.Table
     let words: PolkaAnswerWords
-    let show: (ClosedRange<Int>) -> Void
+    let show: (BarSpan) -> Void
 
     /// The first column names the rows.
     private var named: Bool { table.columns.first?.isEmpty == true }

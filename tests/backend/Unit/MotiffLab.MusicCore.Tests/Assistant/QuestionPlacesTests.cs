@@ -36,6 +36,8 @@ public class QuestionPlacesTests
     [InlineData("How do bars 3 to 6 differ?", "3-6")]
     [InlineData("Что в 12-м такте?", "12-12")]
     [InlineData("Сравни с фразой 2", "5-8")]
+    [InlineData("Чем это отличается от 4.3–8?", "4-8")]
+    [InlineData("Сравни с тактами 9–15.2", "9-15")]
     [InlineData("Сравни фразы 1 и 3", "0-4 9-16")]
     [InlineData("Сравни фразы 2–3", "5-16")]
     [InlineData("Чем часть 1б отличается от 1а?", "3-4")]

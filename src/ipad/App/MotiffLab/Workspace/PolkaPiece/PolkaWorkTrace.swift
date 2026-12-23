@@ -5,8 +5,7 @@ import SwiftUI
 /// and when last. Only what was done, never how often or how well (brief 7.1 rule 19: no count, state or praise).
 struct WorkTracePlace: Equatable, Identifiable, Sendable {
     let span: Range<Double>
-    let firstBar: Int
-    let lastBar: Int
+    let address: BarSpan
     /// The place's notes were heard from its start to its end.
     var heardWhole = false
     /// The notes were hidden and shown again after a try («Сначала сам»).
@@ -23,22 +22,22 @@ struct WorkTracePlace: Equatable, Identifiable, Sendable {
 enum WorkTrace {
     /// The stretches worked at, in the piece's order: the places of the piece's path memory (its doors «listen» and
     /// «tryFirst» say what was done; a place older versions kept by another door is worked at too) and the stretches
-    /// that have a take on this iPad, one entry for one stretch. `bars` gives the bars of a stretch the path does not
-    /// name; a take whose bars are not known is left out.
-    static func places(path: [PathAnswer.Place], takes: [Take], bars: (Range<Double>) -> ClosedRange<Int>?) -> [WorkTracePlace] {
+    /// that have a take on this iPad, one entry for one stretch. `address` tells where a stretch is; without it a place
+    /// of the path goes by the bars it names, and a take is left out.
+    static func places(path: [PathAnswer.Place], takes: [Take], address: (Range<Double>) -> BarSpan?) -> [WorkTracePlace] {
         var found: [WorkTracePlace] = []
         for place in path {
             guard let at = VersionEntry.date(place.at) else { continue }
-            found.append(WorkTracePlace(span: place.span, firstBar: place.firstBar, lastBar: place.lastBar, heardWhole: place.doors.contains("listen"),
-                                        tried: place.doors.contains("tryFirst"), last: at))
+            found.append(WorkTracePlace(span: place.span, address: address(place.span) ?? BarSpan(place.firstBar, place.lastBar),
+                                        heardWhole: place.doors.contains("listen"), tried: place.doors.contains("tryFirst"), last: at))
         }
         for take in takes {
             let span = Double(take.onset)..<Double(take.end)
             if let index = found.firstIndex(where: { $0.span == span }) {
                 found[index].recorded = true
                 found[index].last = max(found[index].last, take.recorded)
-            } else if let numbers = bars(span) {
-                found.append(WorkTracePlace(span: span, firstBar: numbers.lowerBound, lastBar: numbers.upperBound, recorded: true, last: take.recorded))
+            } else if let address = address(span) {
+                found.append(WorkTracePlace(span: span, address: address, recorded: true, last: take.recorded))
             }
         }
         return found.sorted { ($0.span.lowerBound, $0.span.upperBound) < ($1.span.lowerBound, $1.span.upperBound) }
@@ -51,14 +50,13 @@ enum WorkTrace {
 
     /// What a stretch goes by (`PlaceName`, the one rule; brief 4.3.16, «на каких отрезках и своих фразах»): the
     /// musician's own phrase or part it is exactly by «Фраза 2», «Часть 3б» with its bars beside; any other by its bars.
-    static func name(_ place: WorkTracePlace, phrases: PiecePhrases?, pickupBeat: Int?, _ text: UIText) -> PlaceName {
-        PlaceName.of(phrases?.place(selected: place.span), bars: place.firstBar...max(place.lastBar, place.firstBar),
-                     pickupBeat: pickupBeat, titled: false, text)
+    static func name(_ place: WorkTracePlace, phrases: PiecePhrases?, _ text: UIText) -> PlaceName {
+        PlaceName.of(phrases?.place(selected: place.span), at: place.address, titled: false, text)
     }
 
     /// The same for VoiceOver, its bars in words: «Фраза 2, такты 5–8»; any other stretch «такты 17–22».
     static func spokenName(_ place: WorkTracePlace, phrases: PiecePhrases?, _ text: UIText) -> String {
-        let bars = barsText(place.firstBar, place.lastBar, text)
+        let bars = place.address.words(text)
         return (phrases?.place(selected: place.span)).map { $0.kind(text) + ", " + bars } ?? bars
     }
 
@@ -140,10 +138,7 @@ final class PolkaWorkTrace: ObservableObject {
         let path = await core.path(language: text.language).value?.places ?? []
         let takes = await Task.detached(priority: .userInitiated) { key.map { store.takes(of: $0) } ?? [] }.value
         let beats = player.barBeats
-        let read = WorkTrace.places(path: path, takes: takes) { span in
-            guard let first = beats.at(span.lowerBound)?.bar, let last = beats.at(span.upperBound - 1)?.bar, first <= last else { return nil }
-            return first...last
-        }
+        let read = WorkTrace.places(path: path, takes: takes, address: beats.address(of:))
         guard read != places else { return }
         places = read
         if let open = opened { opened = read.first { $0.span == open.span } }

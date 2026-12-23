@@ -1,0 +1,185 @@
+import Foundation
+
+/// The one writer of the open pieces' project files (2.0, the 1.25 breakage test: an app closed with no way to the
+/// background lost everything since the piece opened). Every change the musician makes to an open piece (`PieceEdits`)
+/// is written to its file at once, with no Save button and no wait for the screen to go; a caller's own
+/// `ProjectFiles.save` goes through here too. One file has one write at a time: a write asked for while another runs
+/// waits for it, those asked for meanwhile are that same one write, and it takes the piece as it is when it begins, so
+/// the last change wins. music-core and the disk work off the main thread; a piece's sound and pages never wait for it.
+@MainActor
+final class PieceFileKeeper {
+    /// How a piece is written to its file, off the main actor; the tests give one that counts.
+    typealias Writing = @Sendable (Int32, URL, Date) async throws -> Void
+
+    static let shared = PieceFileKeeper()
+
+    /// A write asked for: of which piece, and its end.
+    private struct Write {
+        let number: Int
+        let piece: Int32
+        let task: Task<Void, Error>
+    }
+
+    private let edits: PieceEdits
+    private let writing: Writing
+    /// The file each open piece's changes go to.
+    private var files: [Int32: URL] = [:]
+    /// The last write asked for of each file, and the one of them that has not begun.
+    private var last: [URL: Write] = [:]
+    private var waiting: [URL: Write] = [:]
+    /// How many changes of a piece (`PieceEdits.count`) its last write to begin holds, and its last to end well.
+    private var asked: [Int32: Int] = [:]
+    private var written: [Int32: Int] = [:]
+    private var number = 0
+
+    init(edits: PieceEdits = .shared, writing: Writing? = nil) {
+        self.edits = edits
+        self.writing = writing ?? { try await PieceFileKeeper.write($0, to: $1, now: $2) }
+    }
+
+    /// From here on every change of the open piece goes to its file; to no file for one opened read-only (0026), which
+    /// music-core refuses to save, and for one with none. A file belongs to the piece that opened it last. Again for the
+    /// same piece changes nothing.
+    func keep(_ piece: OpenPiece) {
+        files[piece.id] = nil
+        guard let file = piece.file?.standardizedFileURL, piece.own?.readOnly != true else { return }
+        files = files.filter { $0.value != file }
+        files[piece.id] = file
+    }
+
+    /// music-core has made a change to the piece (`PieceEdits`): its file is written, unless a write that began since
+    /// the change holds it. A write that fails is made again with the next change, or as the screen goes (`settled`).
+    func edited(_ piece: Int32) {
+        guard let file = files[piece], asked[piece] ?? 0 != edits.count(of: piece) else { return }
+        Task { try? await save(piece, to: file) }
+    }
+
+    /// Returns once every change of the piece asked of music-core so far is in its file; a write that failed is made
+    /// once more. Nothing for a piece whose changes go to no file.
+    func settled(_ piece: Int32) async {
+        await MusicCore.run {}
+        guard let file = files[piece] else { return }
+        if waiting[file] != nil || asked[piece] ?? 0 == edits.count(of: piece) { _ = await last[file]?.task.result }
+        for _ in 0..<2 where written[piece] ?? 0 != edits.count(of: piece) { try? await save(piece, to: file) }
+    }
+
+    /// The piece written to the file, whole, as it is when the write begins, after the write of that file there is;
+    /// ends when it is on the disk, or throws why it is not.
+    func save(_ piece: Int32, to url: URL, now: Date = Date()) async throws {
+        let file = url.standardizedFileURL
+        if let next = waiting[file], next.piece == piece { return try await next.task.value }
+        let before = last[file]?.task
+        number += 1
+        let mine = number
+        let task: Task<Void, Error> = Task {
+            _ = await before?.result
+            if waiting[file]?.number == mine { waiting[file] = nil }
+            let count = edits.count(of: piece)
+            asked[piece] = count
+            defer { if last[file]?.number == mine { last[file] = nil } }
+            try await writing(piece, file, now)
+            written[piece] = count
+        }
+        last[file] = Write(number: mine, piece: piece, task: task)
+        waiting[file] = last[file]
+        try await task.value
+    }
+
+    // MARK: - The writing itself
+
+    /// Asks music-core for the piece's project file and writes it, whole, to the url. The answer is read and the file
+    /// written off the main actor (a nonisolated async function runs on the generic executor in the app's Swift 5 mode),
+    /// so neither the reading of a project file of several MB nor its writing holds the screen. Throws music-core's
+    /// refusal. Nothing is written for a piece being deleted (`discard`).
+    nonisolated private static func write(_ piece: Int32, to url: URL, now: Date) async throws {
+        let request = "{\"now\": \"\(ISO8601DateFormatter().string(from: now))\"}"
+        let text = await MusicCore.run { PieceCore(piece: piece).send(.projectSave, request) }
+        if PieceEdits.refused(text) {
+            throw ProjectError.core(facadeObject(text)?["message"] as? String, else: .notSaved)
+        }
+        try discarded.unlessHeld(piece) { try Data(text.utf8).write(to: url, options: .atomic) }
+    }
+
+    // MARK: - A piece deleted while it is open
+
+    nonisolated private static let discarded = PieceNumbers()
+
+    /// The open piece is being deleted (`PolkaLibraryRoot.deleteOpen`): from here on no file is written for it, whoever
+    /// asks (its screen as it goes, an edit, the app leaving), so its file is not written back once it has gone. A file
+    /// being written now is written first. The piece's number is never another piece's (music-core counts them up), so
+    /// the piece stays discarded until `takeBack`.
+    nonisolated static func discard(piece: Int32) {
+        discarded.hold(piece, true)
+    }
+
+    /// The piece's file would not go: it is written again as before.
+    nonisolated static func takeBack(piece: Int32) {
+        discarded.hold(piece, false)
+    }
+}
+
+/// The numbers of the open pieces held from a step, behind a lock: the step and the holding never overlap, on any thread.
+private final class PieceNumbers: @unchecked Sendable {
+    private let lock = NSLock()
+    private var held: Set<Int32> = []
+
+    func hold(_ piece: Int32, _ on: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        if on { held.insert(piece) } else { held.remove(piece) }
+    }
+
+    /// Runs `step` unless the piece is held; a holding asked meanwhile waits for it.
+    func unlessHeld(_ piece: Int32, _ step: () throws -> Void) rethrows {
+        lock.lock()
+        defer { lock.unlock() }
+        if !held.contains(piece) { try step() }
+    }
+}
+
+/// The changes made to each open piece that its project file keeps, counted as music-core makes them, on its thread.
+/// `MusicCore.call` tells every answer here, so a change is written whoever makes it: no screen has to ask for it.
+final class PieceEdits: @unchecked Sendable {
+    static let shared = PieceEdits()
+
+    /// The calls that change what the piece's file keeps of the musician's work. Not here: a call that only reads or
+    /// shows; `select`, whose place the resume point keeps; and the calls of a step made of several (the materials'
+    /// `sources.*` and `performance.*`, `drafts.*`, a PDF's `document.*`, `pieces.save`), whose controller writes the
+    /// file when the step is whole. tests/shared/facade-calls-contract.test.mjs has every call the app sends in one of
+    /// the two.
+    static let calls: Set<String> = [
+        "phrases.edit", "labels.edit", "resume.save", "path.step", "tempo.set", "largerNotes.set", "settings.override",
+        "fingering.set", "fingering.remove", "ink.add", "ink.remove", "highlight.add", "highlight.remove",
+        "note.add", "note.change", "note.remove", "bookmark.add", "bookmark.change", "bookmark.remove", "bookmark.form",
+        "check.resolve", "check.mark", "check.unmark", "idea.keep", "project.metadata",
+        "corrections.change", "corrections.remove", "corrections.revert", "corrections.undo", "corrections.acceptDraft",
+        "corrections.undoDraft", "corrections.variant", "corrections.layer", "corrections.drop", "corrections.save",
+        "recording.segment.add", "recording.segment.change", "recording.segment.remove", "recording.sound.set", "recording.sound.reset",
+    ]
+
+    private let lock = NSLock()
+    /// Guarded by `lock`.
+    private var counts: [Int32: Int] = [:]
+
+    /// How many changes were made to the piece since it opened.
+    func count(of piece: Int32) -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return counts[piece] ?? 0
+    }
+
+    /// Whether music-core's answer is a refusal: told by its beginning, so a project file of several MB is not parsed for it.
+    static func refused(_ answer: String) -> Bool {
+        answer.hasPrefix(#"{"error""#)
+    }
+
+    /// music-core answered `call` on the piece: a change it made is counted and told to the keeper of the files, on the
+    /// main actor. A refusal changed nothing.
+    func answered(_ call: String, on piece: Int32, _ answer: String) {
+        guard piece != 0, Self.calls.contains(call), !Self.refused(answer) else { return }
+        lock.lock()
+        counts[piece, default: 0] += 1
+        lock.unlock()
+        Task { @MainActor in PieceFileKeeper.shared.edited(piece) }
+    }
+}

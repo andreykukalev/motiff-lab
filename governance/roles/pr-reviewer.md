@@ -73,6 +73,7 @@ is wrong, what to do), then at most three non-blocking notes. A finding names a 
 - One round of «CHANGES» (Andrei, 2026-12-17): the developer fixes the blocking findings, pushes once and, on green,
   starts a reviewer again with the link to the first review; it checks only those findings and what the fix touched,
   and raises nothing new. A blocking finding is a defect or a departure from the spec, the kit or the brief; the
-  non-blocking notes go into the developer's report, for the lead's list for the end of the version or stage. If a
+  non-blocking notes go into the developer's report, for the lead's list for the next milestone. If a
   blocking finding remains after the fix, the lead decides: merge with a GitHub issue for it, or stop and ask Andrei.
-- The developer merges only after «APPROVE» or the lead's decision.
+- The developer merges only after «APPROVE» or the lead's decision. The one exception: a pull request that only
+  reverts a merge to make `develop` green again (`roles/developer.md`, step 10) needs green checks and no review.

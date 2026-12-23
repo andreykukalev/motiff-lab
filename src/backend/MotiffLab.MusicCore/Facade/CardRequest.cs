@@ -26,13 +26,13 @@ internal static class CardRequest
     /// key lane reads it, inferred where its mode or the whole key is read from the notes; null without notes), "meter"
     /// ("3/8", the first bar's; null without notes), "tempo" (the usual tempo in quarter notes a minute, whole, as the piece
     /// plays, the player's own tempo included; null without bars), "tempoInferred" (a recording's, worked out from its
-    /// beat), "stopped" ({"firstBar", "lastBar", "start"}: the bars of the resume point worked from last, its passage's or
-    /// the bar it is at, "start" when it is at the very start with no passage, and "tempoPercent" (null at the piece's own
-    /// tempo), "loop" and "hands" as `resume` answers them, and "phrase" ({"number", "letter" (a part's, а, б… or a, b… by
-    /// the language; null for the phrase whole), "name" (the musician's, or null)}: the musician's own phrase or part the
-    /// resume point's passage is exactly, as <see cref="OwnPhrases.Matching"/> reads it; null for any other place); null
-    /// for none or without notes)}}. A source that no longer imports answers the nulls; a file that is no project is
-    /// `badRequest`.
+    /// beat), "stopped" ({"address", "addressSpoken", "start"}: the resume point worked from last, its passage or the bar
+    /// it is at, as <see cref="BarText"/> writes it for the screen («0.3–4.2») and says it, "start" when it is at the very
+    /// start with no passage, and "tempoPercent" (null at the piece's own tempo), "loop" and "hands" as `resume` answers
+    /// them, and "phrase" ({"number", "letter" (a part's, а, б… or a, b… by the language; null for the phrase whole),
+    /// "name" (the musician's, or null)}: the musician's own phrase or part the resume point's passage is exactly, as
+    /// <see cref="OwnPhrases.Matching"/> reads it; null for any other place); null for none or without notes)}}. A source
+    /// that no longer imports answers the nulls; a file that is no project is `badRequest`.
     /// </summary>
     public static string Of(Request fields)
     {
@@ -129,10 +129,8 @@ internal static class CardRequest
             return;
         }
 
-        TickSpan span = latest.Passage?.Span ?? new TickSpan(latest.At, 1);
         json.WriteStartObject("stopped");
-        json.WriteNumber("firstBar", piece.Meter.BarAt(span.Onset).Number);
-        json.WriteNumber("lastBar", piece.Meter.BarAt(new Tick(span.End.Value - 1)).Number);
+        PlaceAnswer.Address(json, latest.Passage?.Span ?? piece.Meter.BarAt(latest.At).Span, piece, words);
         json.WriteBoolean("start", latest.Passage is null && latest.At == Tick.Zero);
         // Null at the piece's own tempo, so a line says only how the musician played it differently.
         if (latest.TempoPercent == WholeTempo)

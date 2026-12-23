@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
+using MotiffLab.MusicCore.Analysis;
+
 namespace MotiffLab.MusicCore.Assistant.Context;
 
 /// <summary>A number the question gives a place, or a stretch of them; a part's <paramref name="Letter"/> after it, or "".</summary>
@@ -43,6 +45,12 @@ internal static partial class NumberedPlaces
 
     /// <summary>Whether nothing the numbers before <paramref name="at"/> could count stands there: the end, a sign, or a word that begins something else («после 20 поставь границу»).</summary>
     internal static bool NothingCounted(string text, int at) => NothingElse().IsMatch(text, at) || Asks().IsMatch(text, at);
+
+    /// <summary>
+    /// The words with every address inside a bar as its bars, since a place is named and its notes go by whole bars: «4.3–8»
+    /// is «4–8», «с 4.3 по 8.2» «с 4 по 8». A number with more points, a date, stays (E-edge-5).
+    /// </summary>
+    public static string WithoutBeats(string text) => BeatAfterBar().Replace(text, "${bar}");
 
     /// <summary>The bars named beside the word: «такты 5–8», «такт №12 и 14», «17 и 20 такты», "bars 3 to 6", "m. 9".</summary>
     public static IReadOnlyList<(int From, int To)> Bars(string question) => TakeBars(question).Bars;
@@ -266,6 +274,9 @@ internal static partial class NumberedPlaces
     /// <summary>What a bare stretch comes after: a comparing word with its preposition, a preposition alone, or «и» («это место и 17–20»).</summary>
     [GeneratedRegex(@"(?:\b(?<compared>" + ComparingWords + @")(?:\s+(?:от|с|со|на|у|и|with|from|to|and|in))?|\b(?:от|с|со|with|from)|\b(?<and>и|или|and|or))\s*$", Options, 100)]
     private static partial Regex Intro();
+
+    [GeneratedRegex(@"(?<![\w.,:/])(?<bar>\d{1,4})\.\d{1,2}[" + BeatPart.Signs + @"]?(?![\w%]|[.,:/]\d)", Options, 100)]
+    private static partial Regex BeatAfterBar();
 
     private const string ComparingWords = @"(?:сравн\w*|сопостав\w*|отлич\w*|различ\w*|разниц\w*|похож\w*|чем|между|против|compar\w*|differ\w*|between|than|versus|vs\.?|similar|unlike)";
 

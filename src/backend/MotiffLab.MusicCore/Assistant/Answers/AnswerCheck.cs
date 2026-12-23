@@ -22,7 +22,7 @@ public static class AnswerCheck
         ["key"] = "key",
         ["chord"] = "chord",
         ["cadence"] = "cadence",
-        ["return"] = "form",
+        ["return"] = "return",
         ["rhythm"] = "rhythm",
     };
 
