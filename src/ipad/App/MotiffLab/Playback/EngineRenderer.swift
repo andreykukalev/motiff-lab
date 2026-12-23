@@ -16,6 +16,8 @@ final class EngineRenderer: @unchecked Sendable {
     private var inbox: [EngineMessage] = []
     private var outbox: [Stamped] = []
     private var frame = 0
+    /// Counts the times the reports were forgotten: a block begun before one keeps its reports to itself.
+    private var forgotten = 0
 
     init(sampleRate: Double) {
         self.sampleRate = sampleRate
@@ -25,6 +27,16 @@ final class EngineRenderer: @unchecked Sendable {
     func send(_ message: EngineMessage) {
         lock.lock()
         inbox.append(message)
+        lock.unlock()
+    }
+
+    /// Sends `message` and forgets every report from before it, a block's being rendered now too: that block took its
+    /// messages earlier, so it would still tell of the music playing after a pause.
+    func sendForgettingReports(_ message: EngineMessage) {
+        lock.lock()
+        inbox.append(message)
+        outbox.removeAll(keepingCapacity: true)
+        forgotten += 1
         lock.unlock()
     }
 
@@ -41,6 +53,7 @@ final class EngineRenderer: @unchecked Sendable {
         lock.lock()
         let messages = inbox
         inbox.removeAll(keepingCapacity: true)
+        let forgottenBefore = forgotten
         lock.unlock()
 
         for message in messages {
@@ -64,10 +77,11 @@ final class EngineRenderer: @unchecked Sendable {
             return Stamped(report: report, at: at)
         }
         lock.lock()
+        defer { lock.unlock() }
+        guard forgotten == forgottenBefore else { return }
         outbox.append(contentsOf: stamped)
         if outbox.count > 64 {
             outbox.removeFirst(outbox.count - 64)
         }
-        lock.unlock()
     }
 }

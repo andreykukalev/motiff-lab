@@ -512,9 +512,8 @@ final class Player: ObservableObject {
     /// (EngineKeeper): the engine pauses as it starts again, and the views show it paused now, where it was heard, not
     /// playing on from the last report until then.
     private func interrupted() {
-        send(.pause)
-        // The reports still waiting were rendered before it: none may show the music playing again.
-        _ = renderer?.takeReports()
+        // The reports from before it may not show the music playing again.
+        renderer?.sendForgettingReports(.pause)
         last = nil
         counting.show(nil)
         // A metronome clicking with the piece stops with it, before the pause lets it click on its own.

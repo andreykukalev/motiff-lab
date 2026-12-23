@@ -125,7 +125,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   Reference. `Player.swift`: what the views read of it; between reports the position heard is
   `Player.heard`, at most `heardAhead` past the last report, so a playhead never runs on once the audio stopped (the
   background, a locked screen, a call: v1.4 r-1b); an interruption shows the transport stopped at once (the reports
-  rendered before it dropped), and Play starts an engine the system stopped (`EngineKeeper.restart`, then `running`; a
+  from before it dropped: `EngineRenderer.sendForgettingReports`), and Play starts an engine the system stopped (`EngineKeeper.restart`, then `running`; a
   Play it cannot start is dropped). The app gone to the background or the headphones gone pause it as an interruption
   does (`EngineKeeper`, v1.4 a-1; the Reference's too); the metronome stops in the same cases, on its own too (its
   keeper, v1.5 a-2, answer 29), and one clicking with the piece stops before the pause unlocks it
