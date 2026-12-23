@@ -38,7 +38,8 @@ screen of today is [polka-piece](polka-piece.md), the library [polka-library](po
   milliseconds, no view); `RecordingMarkPresses.swift` drops a press of «Отсюда» or «Досюда» that follows another at
   once; `RecordingWaveZoom.swift`, `RecordingSoundChoices.swift` and `RecordingWorkKeeper.swift` are that screen's
   rules of the wave drawn close and of the sound kept (named in its map); `RecordingSeed.swift` (Debug) makes the
-  walk's recordings for `-ml-screens-recording` and `-ml-screens-materials`. `RecordingLevelsCache.swift`: the levels kept in the app's Caches (`RecordingLevels/`), one file for a
+  walk's recordings for `-ml-screens-recording` and `-ml-screens-materials`, `WorkedPieceSeed.swift` (Debug) its piece
+  with phrases of one's own for `-ml-screens-worked`. `RecordingLevelsCache.swift`: the levels kept in the app's Caches (`RecordingLevels/`), one file for a
   sound and a window, good only for the file they were read from (its size and date); never beside the sound, whose
   folder `OriginalSounds.file` lists. Tests: `RecordingWaveTests`, `RecordingWaveRowsTests`, `RecordingWaveZoomTests`.
 
