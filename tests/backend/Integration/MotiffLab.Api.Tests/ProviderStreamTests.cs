@@ -103,6 +103,21 @@ public sealed class ProviderStreamTests
         Assert.Equal((UnansweredReason.CutOff, 0, Text), (reply.NoAnswer, reply.Calls.Count, text));
     }
 
+    [Fact]
+    public async Task A_call_of_a_model_that_declined_in_the_middle_is_not_run()
+    {
+        string passed = ProviderStreams.Claude("""
+            {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-opus-5-5",
+             "content": [{"type": "text", "text": "Bar 6"}, {"type": "tool_use", "id": "toolu_1", "name": "harmony_chords", "input": {} },
+                         {"type": "fallback", "from": {"model": "claude-opus-5-5"}, "to": {"model": "claude-opus-4-8"}, "trigger": {"type": "refusal", "category": null} },
+                         {"type": "tool_use", "id": "toolu_2", "name": "harmony_chords", "input": {} }],
+             "stop_reason": "tool_use", "stop_sequence": null, "usage": {"input_tokens": 12, "output_tokens": 7} }
+            """);
+        (ModelReply reply, _) = await Model("anthropic", new FakeProvider(passed)).StepAsync();
+
+        Assert.Equal("toolu_2", Assert.Single(reply.Calls).Id);
+    }
+
     [Theory]
     [InlineData("anthropic", """{"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}}""")]
     [InlineData("azure-openai", """{"type": "error", "code": "server_error", "message": "Bad.", "param": null, "sequence_number": 9}""")]

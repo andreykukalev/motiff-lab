@@ -45,10 +45,11 @@ internal static class AnswerActions
     internal const int MaxBars = 8;
 
     /// <summary><paramref name="parts"/> with the actions under each.</summary>
+    /// <param name="above">The parts that stand above them and keep their actions.</param>
     /// <param name="compares">Whether the part of this number asks to compare the question's draft with the notes.</param>
-    public static IReadOnlyList<AnswerPart> Under(IReadOnlyList<AnswerPart> parts, Func<int, bool> compares, AnswerGround ground)
+    public static IReadOnlyList<AnswerPart> Under(IReadOnlyList<AnswerPart> parts, Func<int, bool> compares, AnswerGround ground, IReadOnlyList<AnswerPart> above)
     {
-        var played = new HashSet<(int, int)>();
+        HashSet<(int, int)> played = [.. above.SelectMany(static part => part.Actions).Where(static action => action.Kind == AnswerActionKind.Play).Select(static action => action.Bars)];
         var acting = new List<AnswerPart>();
         foreach ((AnswerPart part, int index) in parts.Select(static (part, index) => (part, index)))
         {

@@ -14,7 +14,7 @@ namespace MotiffLab.Api.Assistant;
 /// </summary>
 internal sealed class AnsweringTurn(IAssistantModel model, TurnRequest request, TimeSpan timeout, Func<CheckedAnswer, Task> ready)
 {
-    private readonly AnswerAsWritten _answer = new(request.Context, request.ResultsInQuestion, Words.For(request.Language), request.WrittenInQuestion);
+    private readonly AnswerAsWritten _answer = new(request.Context, request.InQuestion, Words.For(request.Language));
 
     /// <summary>
     /// The turn's reply: the model's tool calls, as many as the question may still take, its answer checked, or why there
@@ -53,9 +53,9 @@ internal sealed class AnsweringTurn(IAssistantModel model, TurnRequest request, 
 
         if (answered.Calls.Count > 0)
         {
-            // What the model says before its calls is the way to its answer, and is left out unless some of it was shown.
+            // What the model said before its calls and the musician did not see is as if it was not said.
             return callsLeft > 0
-                ? TurnReply.Called([.. answered.Calls.Take(callsLeft)], _answer.IsShown ? _answer.Whole()?.Text : null)
+                ? TurnReply.Called([.. answered.Calls.Take(callsLeft)], _answer.Shown)
                 : BrokenOff(UnansweredReason.ToolLimit);
         }
 

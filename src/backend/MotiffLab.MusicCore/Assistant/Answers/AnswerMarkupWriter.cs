@@ -48,7 +48,10 @@ internal static class AnswerMarkupWriter
             blocks.Add($"[[undetermined:{part.Undetermined}]]");
         }
 
-        return $"## {Line(part.Heading)} {{{Name(part.Source)}}}\n{string.Join("\n\n", blocks)}";
+        // A part without a heading, which goes on after a tool, has its source on a line of its own.
+        return part.Heading.Count == 0
+            ? string.Join("\n\n", [.. blocks, $"{{{Name(part.Source)}}}"])
+            : $"## {Line(part.Heading)} {{{Name(part.Source)}}}\n{string.Join("\n\n", blocks)}";
     }
 
     private static string Block(AnswerBlock block)

@@ -3,6 +3,9 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+
 using MotiffLab.Api.Assistant;
 using MotiffLab.MusicCore.Assistant.Conversation;
 
@@ -26,9 +29,9 @@ public sealed class AssistantStreamTests(AssistantAnswerTests.WithQuickModel api
         Encoding.UTF8,
         "application/json");
 
-    private HttpClient Client(bool asWritten = true)
+    private HttpClient Client(bool asWritten = true, WebApplicationFactory<Program>? of = null)
     {
-        HttpClient client = api.CreateClient();
+        HttpClient client = (of ?? api).CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", ProjectApiTests.Api.Token("allowed-answer", "Projects.ReadWrite", ["Pro"]));
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue(asWritten ? "text/event-stream" : "application/json"));
         return client;
@@ -140,14 +143,26 @@ public sealed class AssistantStreamTests(AssistantAnswerTests.WithQuickModel api
         JsonElement[] before = await EventsAsync(asked);
         Assert.Equal(["answering", "answering", "toolCalls"], before.Select(Kind));
         Assert.Equal("Почему", Parts(before[1]));
-        string entry = before[^1].GetProperty("entry").GetRawText();
+        string history = Ran(before[^1], "c1");
 
-        api.Model.Script(asked, "И ещё.\n\n## Итог {reading}\nПокой.");
-        JsonElement[] events = await EventsAsync(asked, $$""", {{entry}}, {"kind": "toolResults", "results": [{"id": "c1", "name": "facts.get", "content": {"ok": true} }]}""");
+        // The second tool: only what this turn showed goes with its call, so the model reads each word once.
+        api.Model.Script(asked, new ModelReply([new ToolCall("c2", "facts.get", ModelTurns.Json("{}"))]), "## Ход {reading}\nВниз.\n\n## Не видно\nНе видно.\n");
+        JsonElement[] between = await EventsAsync(asked, history);
+        Assert.Equal(["Почему, Ход", null], between.Select(Parts));
+        Assert.Equal("## Ход {reading}\nВниз.", between[^1].GetProperty("entry").GetProperty("text").GetString());
+        history += Ran(between[^1], "c2");
 
-        Assert.Equal(["Почему", "Почему, Откуда", "Почему, Откуда, Итог"], events.Select(Parts));
-        Assert.Equal("answer", Kind(events[^1]));
+        api.Model.Script(asked, "## Итог {reading}\nПокой.");
+        JsonElement[] events = await EventsAsync(asked, history);
+
+        JsonElement whole = Assert.Single(events);
+        Assert.Equal(("answer", "Почему, Ход, Итог"), (Kind(whole), Parts(whole)));
+        Assert.Equal(before[1].GetProperty("answer").GetProperty("parts")[0].GetRawText(), whole.GetProperty("answer").GetProperty("parts")[0].GetRawText());
     }
+
+    /// <summary>The turn's entry as the device sends it back, with the result of its call.</summary>
+    private static string Ran(JsonElement reply, string call) =>
+        $$""", {{reply.GetProperty("entry").GetRawText()}}, {"kind": "toolResults", "results": [{"id": "{{call}}", "name": "facts.get", "content": {"ok": true} }]}""";
 
     [Fact]
     public async Task A_word_before_a_tool_that_was_never_shown_is_left_out()
@@ -165,14 +180,15 @@ public sealed class AssistantStreamTests(AssistantAnswerTests.WithQuickModel api
     {
         const string asked = "Уйду?";
         api.Model.Script(asked, null, Written, new TaskCompletionSource().Task);
-        using (HttpResponseMessage response = await SendAsync(Client(), Turn(asked)))
+        await using WebApplicationFactory<Program> patient = api.WithWebHostBuilder(static builder => builder.UseSetting("Assistant:TimeoutSeconds", "120"));
+        using (HttpResponseMessage response = await SendAsync(Client(of: patient), Turn(asked)))
         using (var stream = new StreamReader(await response.Content.ReadAsStreamAsync()))
         {
             Assert.NotNull(await NextAsync(stream));
         }
 
-        // Well within the turn's own second.
-        using var soon = new CancellationTokenSource(TimeSpan.FromMilliseconds(700));
+        // Well within the turn's own time, so nothing else stopped it.
+        using var soon = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         while (!api.Model.Stopped.ContainsKey(asked))
         {
             await Task.Delay(10, soon.Token);

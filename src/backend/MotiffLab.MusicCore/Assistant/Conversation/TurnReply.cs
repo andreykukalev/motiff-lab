@@ -52,7 +52,7 @@ public enum UnansweredReason
 /// </summary>
 public sealed record TurnReply
 {
-    private string? _written;
+    private string? _shown;
 
     private TurnReply(TurnReplyKind kind) => Kind = kind;
 
@@ -68,8 +68,8 @@ public sealed record TurnReply
 
     public static TurnReply NotConfigured { get; } = new(TurnReplyKind.NotConfigured);
 
-    /// <param name="written">What the model wrote before it asked for the tools, checked, when some of it was already shown: the answer goes on from it (<see cref="TurnRequest.WrittenInQuestion"/>).</param>
-    public static TurnReply Called(IReadOnlyList<ToolCall> calls, string? written = null) => new(TurnReplyKind.ToolCalls) { Calls = calls, _written = written };
+    /// <param name="shown">What this turn showed of the answer before the model asked for the tools (<see cref="AnswerAsWritten.Shown"/>); null when nothing.</param>
+    public static TurnReply Called(IReadOnlyList<ToolCall> calls, string? shown = null) => new(TurnReplyKind.ToolCalls) { Calls = calls, _shown = shown };
 
     public static TurnReply Answering(CheckedAnswer ready) => new(TurnReplyKind.Answering) { Answer = ready ?? throw new ArgumentNullException(nameof(ready)) };
 
@@ -87,7 +87,7 @@ public sealed record TurnReply
         if (Kind == TurnReplyKind.ToolCalls)
         {
             json.WritePropertyName("entry");
-            TurnEntry.Called(Calls, _written).Write(json);
+            TurnEntry.Called(Calls, _shown).Write(json);
         }
 
         if (Answer is { } answer)

@@ -11,21 +11,42 @@ namespace MotiffLab.MusicCore.Assistant.Answers;
 /// it takes the text piece by piece, cut anywhere, and gives what is ready to be shown, checked by <see cref="AnswerCheck"/>.
 /// What it gave once stays in everything it gives later, word for word and mark for mark, up to the whole answer; what a
 /// later word could still change is held back. Nothing is ready before a first heading stands: until then the model may
-/// still call a tool instead, or say that the question is off the subject.
+/// still call a tool instead, or say that the question is off the subject. What was shown before a tool is checked against
+/// what the app had told by then, so nothing the tool told changes it, and this turn's text stands below it.
 /// </summary>
-/// <param name="results">The results of the tools run for this question.</param>
-/// <param name="before">What the model told the musician for this question before it called a tool, which this text goes on from; null when nothing.</param>
-public sealed class AnswerAsWritten(JsonElement context, IReadOnlyList<ToolOutcome> results, Words words, string? before = null)
+public sealed class AnswerAsWritten
 {
     /// <summary>What ends a line, as <see cref="string.ReplaceLineEndings()"/> has it.</summary>
     private static readonly SearchValues<char> s_lineEnds = SearchValues.Create("\r\n\f\u0085\u2028\u2029");
 
-    private readonly AnswerGround _ground = AnswerGround.Of(context, results, words);
-    private readonly StringBuilder _text = new(before is null ? "" : $"{before}\n\n");
-    private int _shown;
+    private readonly AnswerGround _ground;
+    private readonly AssistantAnswer? _before;
+    private readonly StringBuilder _text = new();
+    private CheckedAnswer? _shown;
 
-    /// <summary>Whether something of the answer was given to be shown, in this turn or before its tools.</summary>
-    public bool IsShown => _shown > 0 || before is not null;
+    /// <param name="question">The question and what followed it (<see cref="TurnRequest.InQuestion"/>).</param>
+    public AnswerAsWritten(JsonElement context, IReadOnlyList<TurnEntry> question, Words words)
+    {
+        ArgumentNullException.ThrowIfNull(question);
+        var results = new List<ToolOutcome>();
+        foreach (TurnEntry entry in question)
+        {
+            if (entry is { Kind: TurnEntryKind.ToolCalls, Text: { } shown })
+            {
+                var ground = AnswerGround.Of(context, results, words);
+                _before = AnswerCheck.Check(AnswerMarkup.Read(shown, ground.Says, goesOn: true), ground, _before)?.Answer;
+            }
+
+            results.AddRange(entry.Results);
+        }
+
+        _ground = AnswerGround.Of(context, results, words);
+    }
+
+    /// <summary>What this turn gave to be shown, as markup, without what was shown before its tools; null when nothing.</summary>
+    public string? Shown => _before is null || _shown is null
+        ? _shown?.Text
+        : AnswerMarkupWriter.Write(new AssistantAnswer { Parts = [.. _shown.Answer.Parts.Skip(_before.Parts.Count)] });
 
     /// <summary>Takes the next piece of the text; gives all that is ready when there is more of it than the last time, else null.</summary>
     public CheckedAnswer? Add(string piece)
@@ -37,28 +58,26 @@ public sealed class AnswerAsWritten(JsonElement context, IReadOnlyList<ToolOutco
             return null;
         }
 
-        AnswerMarkup markup = AnswerMarkup.ReadSettled(_text.ToString());
-        if (markup.Parts.Count == 0 && !AnswerCheck.GoesOn(markup, _ground))
+        AnswerMarkup markup = Settled();
+        if (!markup.GoesOn || Checked(markup) is not { } ready || Size(ready.Answer) <= Size(_shown?.Answer ?? _before))
         {
             return null;
         }
 
-        CheckedAnswer? ready = AnswerCheck.Check(markup, _ground);
-        int size = ready is null ? 0 : Size(ready.Answer);
-        if (size <= _shown)
-        {
-            return null;
-        }
-
-        _shown = size;
+        _shown = ready;
         return ready;
     }
 
     /// <summary>The whole answer, once the model has written it; null when it says nothing.</summary>
-    public CheckedAnswer? Whole() => AnswerCheck.Check(AnswerMarkup.Read(_text.ToString()), _ground);
+    public CheckedAnswer? Whole() => Checked(AnswerMarkup.Read(_text.ToString(), _ground.Says));
 
     /// <summary>What stands of an answer that broke off: everything that had ended, and nothing half written; null when nothing had.</summary>
-    public CheckedAnswer? BrokenOff() => AnswerCheck.Check(AnswerMarkup.ReadSettled(_text.ToString()), _ground);
+    public CheckedAnswer? BrokenOff() => Checked(Settled());
 
-    private static int Size(AssistantAnswer answer) => (answer.Lead.Count > 0 ? 1 : 0) + answer.More.Count + answer.Parts.Count;
+    private AnswerMarkup Settled() => AnswerMarkup.ReadSettled(_text.ToString(), _ground.Says);
+
+    private CheckedAnswer? Checked(AnswerMarkup markup) => AnswerCheck.Check(markup, _ground, _before);
+
+    private static int Size(AssistantAnswer? answer) =>
+        answer is null ? 0 : (answer.Lead.Count > 0 ? 1 : 0) + answer.More.Count + answer.Parts.Count;
 }

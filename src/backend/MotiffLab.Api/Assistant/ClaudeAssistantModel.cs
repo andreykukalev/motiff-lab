@@ -194,6 +194,11 @@ internal static class ClaudeReply
             {
                 calls.Add(new ToolCall(use.ID, names.Catalogue(use.Name), JsonSerializer.SerializeToElement(use.Input)));
             }
+            else if (block.TryPickFallback(out _))
+            {
+                // The model before it declined in the middle and another goes on: only this one's calls are to be run.
+                calls.Clear();
+            }
         }
 
         return new ModelReply(calls, input, output);

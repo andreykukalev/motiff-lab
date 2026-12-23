@@ -24,8 +24,6 @@ public class AnswerAsWrittenTests
         , "composer": null, "bars": {"from": 0, "to": 20, "pickup": 3, "beats": [{"fromBar": 0, "beats": 3}]}, "terms": [{"id": "tonic", "name": "тоника", "line": "Дом.", "opens": "keys"}]
         """);
 
-    private static readonly ToolOutcome[] s_results = [];
-
     /// <summary>What a model may write, well marked and badly: each is cut after every one of its characters.</summary>
     public static TheoryData<string> Texts =>
     [
@@ -42,11 +40,15 @@ public class AnswerAsWrittenTests
         "Нет частей.\n\nСовсем нет, [[bars:2]].\n\n- пункт\n- другой\n\n{knowledge}",
         "| a | b |\n|---|---|\n| 1 | 2 |\n\n## Часть\nСлова.\n\n---\n\n## Часть\nСлова.\n",
         "[[offSubject]]",
+        "## Ответ\nСлово.\n\n## [[chord.9.9]]\n",
+        "## Ответ\nСлово.\n\n## [[chord.9.9]]\nЕщё слово.\n\n## Часть {knowledge}\nСлова.\n\n## [[a.b]] {notes}\nИ ещё.\n\n## Конец\nСлова.",
+        "Точка.\n\n## [[a.b]]\n## [[c.d]]\n",
+        "Точка.\n\n## [[a.b]]\n## [[c.d]]\nСлова.\n\n{knowledge}\n\n## [[e.f]]\n\n##\n> цитата\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n## Конец\nСлова.",
     ];
 
     [Theory]
     [MemberData(nameof(Texts))]
-    public void What_is_shown_never_changes_wherever_the_text_is_cut(string text) => Grows(text, s_context, s_results);
+    public void What_is_shown_never_changes_wherever_the_text_is_cut(string text) => Grows(text, s_context, []);
 
     [Fact]
     public void Each_board_of_the_answer_grows_to_itself()
@@ -66,9 +68,9 @@ public class AnswerAsWrittenTests
         Assert.Null(answer.Add("Темно из-за [[chord"));
         Assert.Null(answer.Add(".2.1]].\n\n"));
         Assert.Null(answer.Add("## Что здесь {no"));
-        Assert.False(answer.IsShown);
+        Assert.Null(answer.Shown);
         Assert.Equal(("Темно из-за [Am → chord.2.1].", ""), Said(answer.Add("tes}\nЕсть")));
-        Assert.True(answer.IsShown);
+        Assert.NotNull(answer.Shown);
 
         // Its mark may still come: {knowledge} on the part's last line would be its source.
         Assert.Null(answer.Add(" [[chord.2.1]].\n\n"));
@@ -108,15 +110,58 @@ public class AnswerAsWrittenTests
     public void An_answer_goes_on_from_what_was_shown_before_a_tool()
     {
         var first = new AnswerAsWritten(s_context, [], Words.Russian);
-        AssistantAnswer shown = first.Add("Темно.\n\n## Раз {knowledge}\nСлова.\n\n## Два {reading}\nСлова.\n")!.Answer;
-        var second = new AnswerAsWritten(s_context, [], Words.Russian, first.Whole()!.Text);
-        Assert.True(second.IsShown);
-        second.Add("И ещё.\n\n## Три\nСлова.");
+        AssistantAnswer shown = first.Add("Темно.\n\n## Раз {knowledge}\nСлова.\n\n## Не показано {reading}\nСлова.\n")!.Answer;
+        Assert.Equal("Темно.\n\n## Раз {knowledge}\nСлова.", first.Shown);
+
+        // What stands before the first heading now is a part of its own: the one above it no longer grows.
+        var second = new AnswerAsWritten(s_context, Told(first), Words.Russian);
+        Assert.Null(second.Add("И ещё.\n\n{knowledge}\n[[noComposer]]\n\n"));
+        AssistantAnswer grown = second.Add("## Три\n")!.Answer;
+        Continues(shown, grown, "Три");
+        Assert.Equal(["Раз", ""], grown.Parts.Select(static part => part.Title));
+        Assert.False(grown.NoComposer);
+        Assert.Equal("И ещё.\n\n{knowledge}", second.Shown);
+
+        // Each turn's words go back once, beside its own calls.
+        var third = new AnswerAsWritten(s_context, [.. Told(first), .. Told(second)], Words.Russian);
+        Assert.Null(third.Shown);
+        third.Add("## Четыре\nСлова.\n[[noComposer]]");
+        AssistantAnswer whole = third.Whole()!.Answer;
+        Continues(grown, whole, "Четыре");
+        Assert.Equal(["Раз", "", "Четыре"], whole.Parts.Select(static part => part.Title));
+        Assert.True(whole.NoComposer);
+    }
+
+    [Fact]
+    public void Nothing_a_tool_told_later_changes_what_was_shown_before_it()
+    {
+        ToolOutcome drafted = Drafted("c1", 2), again = Drafted("c2", 5);
+        ToolOutcome chord = new("c3", "facts.get", Json("""
+            {"ok": true, "ids": ["chord.3.1", "chord.2.1"], "items": [
+              {"id": "chord.3.1", "kind": "chord", "certainty": "inferred", "text": "E, такт 3", "shows": "E", "bars": {"from": 3, "to": 3}},
+              {"id": "chord.2.1", "kind": "chord", "certainty": "inferred", "text": "Другое", "shows": "Dm", "bars": {"from": 2, "to": 2}}]}
+            """));
+        var first = new AnswerAsWritten(s_context, [TurnEntry.Resulted([drafted])], Words.Russian);
+        AssistantAnswer shown = first.Add("Темно.\n\n## Аккорд\nВ [[bars:3]] неясно.\n[[undetermined:chord]]\n\n## Из нот {notes}\nЕсть [[chord.2.1]].\n[[compare]]\n\n## Дальше\n")!.Answer;
+        Assert.Equal("chord", shown.Parts[0].Undetermined);
+        Assert.Equal("c1", shown.Parts[1].Actions[^1].Draft!.Call);
+
+        var second = new AnswerAsWritten(s_context, [TurnEntry.Resulted([drafted]), TurnEntry.Called([], first.Shown), TurnEntry.Resulted([chord, again])], Words.Russian);
+        second.Add("## Теперь ясно {notes}\nЭто [[chord.3.1]], не [[chord.2.1|прежний]].\n[[compare]]");
 
         AssistantAnswer whole = second.Whole()!.Answer;
-        Assert.Equal(["Раз", "Два", "Три"], whole.Parts.Select(static part => part.Title));
-        Assert.Equal(Json(shown).Parts, Json(whole).Parts[..shown.Parts.Count]);
+        Continues(shown, whole, "Теперь");
+        Assert.Equal((AnswerSource.Notes, "c2"), (whole.Parts[^1].Source, whole.Parts[^1].Actions[^1].Draft!.Call));
+        Assert.Equal(["Am, такт 2, доля 1", "E, такт 3"], whole.Facts.Select(static fact => fact.GetProperty("text").GetString()));
     }
+
+    /// <summary>The entry of a turn that showed something and then called a tool.</summary>
+    private static TurnEntry[] Told(AnswerAsWritten answer) => [TurnEntry.Called([], answer.Shown)];
+
+    private static JsonElement Json(string json) => JsonSerializer.Deserialize<JsonElement>(json);
+
+    private static ToolOutcome Drafted(string call, int bar) =>
+        new(call, "variation.make", Json($$"""{"ok": true, "drafts": [{"edits": [{"before": {"bar": {{bar}} }, "after": {"bar": {{bar}} } }] }] }"""));
 
     /// <summary>The first paragraph and each part with its source.</summary>
     private static (string Lead, string Parts) Said(CheckedAnswer? ready) =>
@@ -125,7 +170,7 @@ public class AnswerAsWrittenTests
     private static void Grows(string text, JsonElement context, ToolOutcome[] results)
     {
         CheckedAnswer whole = AnswerCheck.Check(text, context, results, Words.Russian)!;
-        var answer = new AnswerAsWritten(context, results, Words.Russian);
+        var answer = new AnswerAsWritten(context, [TurnEntry.Resulted(results)], Words.Russian);
         AssistantAnswer shown = new();
         for (int index = 0; index < text.Length; index++)
         {
@@ -133,6 +178,11 @@ public class AnswerAsWrittenTests
             {
                 Continues(shown, ready.Answer, text[..(index + 1)]);
                 Continues(ready.Answer, whole.Answer, text[..(index + 1)]);
+
+                // Should the model call a tool here, the next turn begins with the same.
+                AssistantAnswer after = new AnswerAsWritten(context, [TurnEntry.Resulted(results), .. Told(answer)], Words.Russian).Whole()!.Answer;
+                Continues(ready.Answer, after, text[..(index + 1)]);
+                Continues(after, ready.Answer, text[..(index + 1)]);
                 shown = ready.Answer;
             }
 

@@ -91,8 +91,9 @@ internal static class CheckQuestionSet
                 return new CheckRun(question, reply, outcomes, session.ToolCallsInQuestion, largest);
             }
 
-            ToolCall[] calls = [.. reply.GetProperty("entry").GetProperty("calls").EnumerateArray().Select(static call => new ToolCall(call.GetProperty("id").GetString()!, call.GetProperty("name").GetString()!, call.GetProperty("arguments")))];
-            session = session.Called(calls);
+            JsonElement entry = reply.GetProperty("entry");
+            ToolCall[] calls = [.. entry.GetProperty("calls").EnumerateArray().Select(static call => new ToolCall(call.GetProperty("id").GetString()!, call.GetProperty("name").GetString()!, call.GetProperty("arguments")))];
+            session = session.Called(calls, entry.TryGetProperty("text", out JsonElement shown) ? shown.GetString() : null);
             session = session.Resulted(TurnRunner.Run(piece, calls, session.ToolCallsInQuestion - calls.Length));
         }
 
