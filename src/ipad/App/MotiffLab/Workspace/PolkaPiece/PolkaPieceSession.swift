@@ -124,7 +124,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wireReading()
         phrases.wire()
         labels.wire()
-        offers.wire(host: self)
+        offers.wire(host: self, repeats: tools)
         tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
                    playPlace: { [weak self] in self?.playPlaceFromStart() },
                    // «Крупно» takes no pencil (brief 4.4.10): its lens goes as «Крупно» opens.
@@ -360,11 +360,11 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// «+1 перед местом» on or off (brief 4.4.3): the place stays as it is and what sounds gains or loses the bar before it;
     /// the cursor follows as for an edge moved, kept where it is inside what sounds, else at its start, playing on
-    /// (E-leadbar-2). Changes the player's loop and position. Here beside `leadBar`, its one writer.
+    /// (E-leadbar-2), and a ramp goes on. Changes the player's loop and position. Here beside `leadBar`, its one writer.
     func toggleLeadBar() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         leadBar.toggle()
-        player.apply(.select(whatSounds, .edge))
+        player.resound(whatSounds)
         syncPlayheads()
     }
 }

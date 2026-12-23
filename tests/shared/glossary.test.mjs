@@ -105,8 +105,6 @@ const SPOKEN_BARS = new Map([
     ["polkaPiece.compare.other.bars", "VoiceOver's label of «7–8: ноты другие»"],
     ["polkaPiece.compare.alone.bar", "VoiceOver's label of «9.: пары нет»"],
     ["polkaPiece.compare.alone.bars", "VoiceOver's label of «9–10: пары нет»"],
-    ["polkaPiece.pencil.boundary.after", "a boundary's accessibility label"],
-    ["polkaPiece.pencil.boundary.part", "a part boundary's accessibility label"],
     ["polkaPiece.fromBar", "the hint of «+1 перед местом» for VoiceOver"],
     ["polkaPiece.addBar.hint", "VoiceOver's hint of «+1 после места»"],
     ["closed.differs.on", "the aria-label of the page's mark under a bar"],

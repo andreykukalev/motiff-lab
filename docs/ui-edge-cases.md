@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-23, signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-23, signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -426,7 +426,10 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
 - `E-ramp-4` · The loop no longer its passage: Цикл off, the selection changed (an edge moved too) or cleared, another
   passage looped (a motif heard from Insights, «Фокус» stepped to another phrase) · the ramp ends, the pace stays; a loop
   let go for a moment and given back (a lead-in's Play, PLAY-06) does not end it, and «Фокус» opened on the same
-  selection keeps it (its passage is the selection, PLAY-03) · the ramp belongs to the passage it counts · v1.13 tempo-ramp
+  selection keeps it (its passage is the selection, PLAY-03); «+1 перед местом» turned on or off leaves the place as it is, so
+  the ramp goes on over what sounds now, its times round kept; that it ended is said behind the (i) of the notice of the
+  place that ended it, which takes the place of its own notice at once, and to VoiceOver · the ramp belongs to the place it counts · v1.13 tempo-ramp,
+  `PolkaPieceCursorTests.testTheLeadBarLeavesTheRampGoing`, `testTheArrowsNoticeSaysTheRampStopped`
 - `E-ramp-5` · A step · on the wrap, so the next time round plays at the new pace (the engine changes its rate at once,
   the place stays, as any pace does); VoiceOver says «Скорость игры 75 %», at the target «…: цель достигнута»; the
   shelf's tempo and Цикл show it; at the target it holds and stays on until ended; reports missed between two reads lose
@@ -2499,7 +2502,7 @@ Format: id · the case · what the app does · source · tests.
   is the lead into bar 1 · `PolkaPieceJoinTests.testTheFirstBarHasNoLeadBar`
 - `E-leadbar-2` · «Такт до места» turned on or off, playing or paused, the cursor inside or outside the place · the
   place stays; what sounds gains or loses the bar before it, and the cursor follows as for an edge moved: it stays
-  where it is inside what sounds, else goes to its start, playing on; the switch stays as chosen when the place changes
+  where it is inside what sounds, else goes to its start, playing on, and a ramp goes on (E-ramp-4); the switch stays as chosen when the place changes
   and applies to the new place, off as the piece opens (Andrei's answer 4) · kit rules, «Правило состояния»: «Сдвиг
   края» · `PolkaPieceCursorTests.testTheLeadBarIsWhatThePlayerSounds`, `PolkaPieceUITests.leadBar` (the probe's
   `sounds`)
@@ -2860,7 +2863,8 @@ Format: id · the case · what the app does · source · tests.
 - `E-phrase-open-5` · In the strip a piece opened with, a touch of its track took the cursor out of sight · it offers the
   phrase the notes went to, as at any time, else «С начала пьесы» · F-03 · `PolkaStripOfferTests`
 - `E-phrase-open-6` · The piece left, or the app put away, before it is back where it was left, or with no sound to tell the
-  cursor · the point kept before stays, and with no sound its cursor and hand · where the musician stopped is never lost
+  cursor · the point kept before stays, and with no sound its cursor and hand; a place chosen with no sound is kept with the cursor
+  at its start, where a new place puts it · where the musician stopped is never lost
   to a piece that did not open whole · `PolkaPieceAsLeftTests`
 - `E-phrase-open-7` · VoiceOver runs as the app opens the strip, with a piece as it was left or «Место не выбрано» · its line
   and its action are told once, the latter when the notes have answered what there is to choose · the notices they
@@ -3017,8 +3021,10 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
   `page-count.test.mjs`
 - `E-large-9` · «Повтор» in «Крупно», where the place always repeats (brief 4.4.10) · it goes on as «Крупно» opens
   and is the musician's own again as it closes; the shelf's «Повтор» stands on there and says «В «Крупно» место
-  повторяется всегда» · a control whose action cannot work is unavailable and says why · review of #1080 ·
-  `PolkaRhythmTests.testTheLargePlaceRepeatsWhateverRepeatWas`
+  повторяется всегда»; a piece left, or the app put away, in «Крупно» keeps the musician's own, and opens
+  again in «Крупно» with the cursor where it was · a control whose action
+  cannot work is unavailable and says why · review of #1080 · `PolkaRhythmTests.testTheLargePlaceRepeatsWhateverRepeatWas`,
+  `PolkaPieceAsLeftTests.testLeftInLargeThePieceKeepsTheMusiciansOwnRepeat`
 - `E-large-10` · The round Play of a finding touched again while music-core still answers the first touch, or the
   place changed meanwhile · one start only; the bars of a place that is no longer chosen do not sound · a second tap
   during a running action is ignored · review of #1080
@@ -3327,6 +3333,10 @@ Andrei, 23.12 09:03Z, item 4 («0.3–4.2», «4.3–8», «9–15.2»); brief 4
   местом» too; a note that ends where the place starts is struck in none · every round sounds the same (breakage report
   of 23.12, item 2) · `PlaybackEngineTests.testEveryRoundStrikesTheNotesHeldOverThePlacesStart`,
   `testNoRoundStrikesANoteThatEndsAtThePlacesStart`, `testALoopOverAPhraseWithAnUpbeatSoundsItOnceARound`
+- `E-edge-7` · A boundary of a phrase or a part inside a bar, named by VoiceOver while the pencil's tool is on · with the
+  beat it stands after, as a place that ends there is said (E-edge-1): «Граница фразы после такта 4, доли 2», at the bar's
+  end «после такта 4», after the pickup «после затакта» · one rule for every address ·
+  `BarCaptionsTests.testTheBarsAndTheBoundariesOnTheNotesAreSaidByTheirAddress`
 
 ## What is missing, of 2.0 «Полка» (rule 19, 22 December)
 

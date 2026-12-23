@@ -130,7 +130,7 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.need(walk.element(id: "ml-pencil-capsule"), "its capsule")
             walk.shot("pencil-1-taken")
             try WorkedPiece.spot(of: 4, at: 0.75, walk).tap()
-            try walk.need(walk.element("Граница фразы после такта 4"), "the boundary inside bar 4")
+            try walk.need(walk.element(beginning: "Граница фразы после такта 4"), "the boundary inside bar 4")
             walk.shot("pencil-2-boundary")
             try walk.press(walk.element(id: "ml-pencil-fingers"), "the fingers' tool")
             try walk.need(walk.element(id: "ml-fingers-row"), "the digits in the strip's place")

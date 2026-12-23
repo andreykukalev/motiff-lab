@@ -159,7 +159,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   draws the signs again (`LabelSignsModel.show`) and tells the catalogue; `signTapped` chooses the sign's place and
   opens its menu, `menuFollows` closes it when the place changes or the pages move; `arrive(at:)`, the place of a
   label as a new place with the repeat on, `heldWalk`, the walk while the place is its own: then the session does not
-  keep the resume point (`PolkaPieceLife.leavingNow`);
+  keep the resume point (`PolkaPieceLife.leavingNow`, in «Крупно» with the musician's own «Повтор», `PolkaPieceTools.ownRepeat`,
+  which comes back by `takeRepeat`: the port `PolkaOwnRepeat`);
   `walkBringsBack` and `bringBackFromWalk`, the open strip's «Вернуть прежнее» during a walk, through the session's
   `bringPlaceBack(cursor:)` the notice uses too; `walkOn`; tests `PolkaLabelRulesTests.swift`, and on a wired
   session `PolkaLabelWalkTests.swift`),

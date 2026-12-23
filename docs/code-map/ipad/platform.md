@@ -93,7 +93,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   «4.2½»). `BarSpan.swift`: a stretch's address, the one way the app writes and says one (kit «Такты числами», 22.12;
   edges inside a bar, 23.12): on the screen numerals, the same in every language (`BarBeat.text` «6.2», `BarSpan.text`
   «8.», «5–8», «0.3–4.2», «4.3–8», `barsSpan` for whole bars, `barsList` «1., 3., 5–8»); for VoiceOver words
-  (`BarBeat.words` «такт 7, доля 2», `BarSpan.words` «такты 9–12», «с затакта по такт 4, долю 2»). The address of a stretch
+  (`BarBeat.words` «такт 7, доля 2», `BarSpan.words` «такты 9–12», «с затакта по такт 4, долю 2», `afterWords` «такта 4, доли 2» after «после»). The address of a stretch
   of time, and the time of an address, are `BarBeats`' (Playback). The page's copy of `BarSpan` is `Scripts/score/bar-numerals.ts`; `tests/shared/glossary.test.mjs` lists every text that says a
   bar's number in words, each VoiceOver's.
   `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)`,

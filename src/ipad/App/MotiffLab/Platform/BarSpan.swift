@@ -54,7 +54,7 @@ struct BarSpan: Equatable, Sendable {
         if let beat { return beat.words(text) }
         if isWholeBars, bars.count == 1 { return Self.name(bars.lowerBound, text) }
         if isWholeBars, bars.lowerBound > 0 { return text.format("bars.range", String(bars.lowerBound), String(bars.upperBound)) }
-        let first = bars.lowerBound == 0 ? text["bars.sincePickup"] : text.format("bars.since", String(bars.lowerBound))
+        let first = Self.since(bars.lowerBound, text)
         let last = Self.name(bars.upperBound, text)
         return text.format("bars.stretch", from.map { text.format("bars.sinceBeat", first, $0.counted(text)) } ?? first,
                            to.map { text.format("bars.untilBeat", last, $0.counted(text)) } ?? last)
@@ -67,6 +67,17 @@ struct BarSpan: Equatable, Sendable {
 
     func lastWords(_ text: UIText) -> String {
         to?.words(text) ?? Self.name(bars.upperBound, text)
+    }
+
+    /// Where it ends as what stands after it is told, «после …»: «такта 4, доли 2», at the bar's own end «такта 8», «затакта».
+    func afterWords(_ text: UIText) -> String {
+        let last = Self.since(bars.upperBound, text)
+        return to.map { text.format("bars.afterBeat", last, $0.counted(text)) } ?? last
+    }
+
+    /// The bar after «с» and «после»: «такта 4», «затакта».
+    private static func since(_ bar: Int, _ text: UIText) -> String {
+        bar == 0 ? text["bars.sincePickup"] : text.format("bars.since", String(bar))
     }
 
     private static func name(_ bar: Int, _ text: UIText) -> String {

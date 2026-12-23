@@ -8,7 +8,7 @@ import Foundation
 /// hear (PolkaHeardAlone) and what it does by the musician's words (PolkaAssistantActs). Made with the session (PolkaPieceSession), which holds no tool's state: this makes them,
 /// wires them to the piece and to each other, and tells them what the screen does to all of them.
 @MainActor
-final class PolkaPieceTools {
+final class PolkaPieceTools: PolkaOwnRepeat {
     let rhythm: PolkaRhythmModel
     let findings: PolkaRhythmFindings
     let hiding: PolkaHiddenNotes
@@ -78,6 +78,17 @@ final class PolkaPieceTools {
         // «Крупно» opened or closed, or «Повтор» pressed: looked at once the model and the player have their new values.
         rhythm.$open.removeDuplicates().combineLatest(player.$cycle.removeDuplicates())
             .sink { [weak self] _ in Task { [weak self] in self?.holdRepeat() } }.store(in: &following)
+    }
+
+    var ownRepeat: Bool? { largeRepeat.before }
+
+    /// Changes the player's repeat, or what it is again as «Крупно» closes.
+    func takeRepeat(_ on: Bool) {
+        if rhythm.open {
+            largeRepeat.before = on
+        } else if player.cycle != on {
+            player.apply(.cycle)
+        }
     }
 
     /// In «Крупно» the place always repeats (brief 4.4.10): «Повтор» goes on as it opens and stays on while it is
