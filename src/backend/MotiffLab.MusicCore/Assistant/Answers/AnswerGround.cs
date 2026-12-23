@@ -54,10 +54,18 @@ internal sealed class AnswerGround
     public static AnswerGround Of(JsonElement context, IReadOnlyList<ToolOutcome> results, Words words)
     {
         var facts = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        var ambiguous = new List<string>();
         foreach (JsonElement item in ContextFacts.Of(context).Concat(results.SelectMany(static result => ToolFacts(result.Content))))
         {
-            facts.TryAdd(ContextFacts.Id(item)!, item);
+            string id = ContextFacts.Id(item)!;
+            if (!facts.TryAdd(id, item) && !JsonElement.DeepEquals(facts[id], item))
+            {
+                ambiguous.Add(id);
+            }
         }
+
+        // An id told twice of different things opens neither: the link becomes its words.
+        ambiguous.ForEach(id => facts.Remove(id));
 
         (string Call, int Index, JsonElement Draft)[] drafts = [.. results.SelectMany(static result => List(result.Content, "drafts").Select((draft, index) => (result.Id, index, draft)))];
         return new AnswerGround(context, facts, [.. drafts.Select(static draft => draft.Draft)], words)
@@ -100,13 +108,12 @@ internal sealed class AnswerGround
     /// <summary>The bars a draft of notes changes, first to last; null for a proposal of a draft's place, which has no edits.</summary>
     private static (int From, int To)? BarsOf(JsonElement draft)
     {
-        int[] bars = [.. List(draft, "edits").SelectMany(static edit => new[] { "before", "after" }.Select(side => Bar(edit, side))).OfType<int>()];
+        int[] bars = [.. List(draft, "edits").SelectMany(static edit => new[] { "before", "after" }.Select(side => Side(edit, side))).OfType<int>()];
         return bars.Length > 0 ? (bars.Min(), bars.Max()) : null;
     }
 
-    private static int? Bar(JsonElement edit, string side) =>
-        edit.ValueKind == JsonValueKind.Object && edit.TryGetProperty(side, out JsonElement values) && values.ValueKind == JsonValueKind.Object
-        && values.TryGetProperty("bar", out JsonElement bar) && bar.TryGetInt32(out int number) ? number : null;
+    private static int? Side(JsonElement edit, string side) =>
+        edit.ValueKind == JsonValueKind.Object && edit.TryGetProperty(side, out JsonElement values) ? JsonBars.Number(values, "bar") : null;
 
     private static IEnumerable<JsonElement> List(JsonElement holder, string name) =>
         holder.ValueKind == JsonValueKind.Object && holder.TryGetProperty(name, out JsonElement list) && list.ValueKind == JsonValueKind.Array ? list.EnumerateArray() : [];

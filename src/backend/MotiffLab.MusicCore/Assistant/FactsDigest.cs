@@ -76,6 +76,17 @@ public sealed partial class FactsDigest
         return new FactsDigest("selection", from, to, hand, items, header);
     }
 
+    /// <summary>
+    /// The digest with its range before every id ("23-26.melody.range", "1-4.R.melody.range"): the same fact is told
+    /// differently of other bars or of one hand, so a digest read beside the question's own never repeats its ids.
+    /// </summary>
+    internal FactsDigest NamedByRange()
+    {
+        string line = Hand is { } hand ? hand == Events.Hand.Right ? "R." : "L." : "";
+        string range = string.Create(CultureInfo.InvariantCulture, $"{FirstBar}-{LastBar}.{line}");
+        return new FactsDigest(Scope, FirstBar, LastBar, Hand, [.. Items.Select(item => item with { Id = range + item.Id })], Header);
+    }
+
     /// <summary>Writes the digest as one JSON object: scope, bars, the header fields, the items by kind and "ids".</summary>
     public void Write(Utf8JsonWriter json)
     {

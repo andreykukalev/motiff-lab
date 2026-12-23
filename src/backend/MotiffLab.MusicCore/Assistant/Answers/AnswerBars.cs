@@ -35,9 +35,9 @@ internal sealed partial class AnswerBars
 
         JsonElement bars = context.GetProperty("bars");
         (int, int)[] meters = bars.TryGetProperty("beats", out JsonElement beats) && beats.ValueKind == JsonValueKind.Array
-            ? [.. beats.EnumerateArray().Select(static meter => (Number(meter, "fromBar") ?? 0, Number(meter, "beats") ?? 0))]
+            ? [.. beats.EnumerateArray().Select(static meter => (JsonBars.Number(meter, "fromBar") ?? 0, JsonBars.Number(meter, "beats") ?? 0))]
             : [];
-        return new AnswerBars(all, Number(bars, "pickup"), meters, words);
+        return new AnswerBars(all, JsonBars.Number(bars, "pickup"), meters, words);
     }
 
     /// <summary>"bars": {"from", "to", "pickup"?: the beat a pickup starts in, "beats": [{"fromBar", "beats"}], each meter from its first bar}.</summary>
@@ -118,12 +118,9 @@ internal sealed partial class AnswerBars
         return beat >= first && beat <= beats ? beat : null;
     }
 
-    private static int? Number(JsonElement holder, string name) =>
-        holder.ValueKind == JsonValueKind.Object && holder.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : null;
-
     private static int? Int(Match match, string group) =>
         match.Groups[group].Success ? int.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture) : null;
 
-    [GeneratedRegex(@"^(?<from>\d{1,4})(?:\.(?<fromBeat>\d{1,2})?)?(?:\s*[-–—]\s*(?<to>\d{1,4})(?:\.(?<toBeat>\d{1,2})?)?)?$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^(?<from>[0-9]{1,4})(?:\.(?<fromBeat>[0-9]{1,2})?)?(?:\s*[-–—]\s*(?<to>[0-9]{1,4})(?:\.(?<toBeat>[0-9]{1,2})?)?)?$", RegexOptions.CultureInvariant, 100)]
     private static partial Regex PlacePattern();
 }

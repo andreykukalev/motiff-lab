@@ -60,7 +60,7 @@ ignores a field it does not know, and a block or an action of a kind it does not
   "source": "reading",          // "notes" «Из нот», "reading" «Прочтение», "knowledge" «Общие знания»
   "undetermined": "chord",      // only with "reading": the muted line «Приложение этого не определило» under the part;
                                 // "key", "chord", "cadence", "return" or "rhythm"
-  "blocks": [ block, … ],
+  "blocks": [ block, … ],       // empty when the heading says it all, or for a comparison alone
   "actions": [ action, … ]      // in order; none is common
 }
 ```
@@ -108,9 +108,11 @@ text.
 
 | Written | Read as |
 | --- | --- |
-| the first paragraph | the lead |
-| `## Heading {notes}` | a part and its source: `notes`, `reading` or `knowledge`; the Russian names are read too |
+| the first paragraph | the lead; an answer that opens with a heading and one paragraph under it at most has the heading as its lead («Ответ» and «Коротко», which say nothing, are left out) |
+| `## Heading {notes}` | a part and its source: `notes`, `reading` or `knowledge`; the Russian names are read too. The `#` stand apart from the words: `D#` and `#5` are notes. A heading with nothing under it is a part without blocks |
 | `{knowledge}`, `{notes, reading}` on a line of its own, before any part | the sources of an answer without parts |
+| several marks in one part, or before the first one | all of them: the opening names each, a part takes the one that claims least; a mark under a heading with no words belongs to the part above |
+| `{до, ми, соль}`, `(ноты)` at the end of a sentence | words. Only a heading or a line of its own takes a mark in other brackets, or drops one that nobody knows (`{facts}`) |
 | `{plain}` on a line of its own | an answer that states nothing of the music (a question back, a place that is too long): no source |
 | `[[chord.3.1]]`, `[[structure.recurrences\|ещё два раза]]` | a link to a fact by its id: shown as the app names it (`shows`), or with the model's own words after the bar when it has no name |
 | `[[term.cadence\|каденцией]]` | a link to a glossary term |
@@ -119,18 +121,25 @@ text.
 | `[[undetermined:chord]]` on a line of its own in a part | the part states what the app did not determine |
 | `[[compare]]` on a line of its own in a part | the draft the model made last, to be heard against the notes |
 | `[[noComposer]]` on a line of its own | the composer is needed and not known |
-| `[[offSubject]]` | the question is not about music or this piece |
+| `[[offSubject]]` at the start of a line | the question is not about music or this piece |
 
 ## The check
 
 The check is one piece of code for the server and the device. It never replaces an answer and never shortens one. What it
 passes is written as markup again (`text`), each fact with its words (`[[chord.3.1|E]]`), so the model reads in the next
-turn what the musician saw. Numerals follow the kit's «Такты числами»: a single bar carries a dot, «8.», and a sentence that ends on it has
+turn what the musician saw.
+
+A fact is linked by the id it was told under. The context's ids are its own; `facts.get` puts the bars and the hand it
+read before each id (`23-26.melody.range`, `1-4.R.melody.range`), since the same fact is told differently of another
+place. An id told twice of different things links nothing.
+
+Numerals follow the kit's «Такты числами»: a single bar carries a dot, «8.», and a sentence that ends on it has
 no second one.
 
 | Written | Shown |
 | --- | --- |
 | a part `notes` that links no fact of this question's context or tool results | the part, marked `reading` |
+| a part marked twice, `notes` and `knowledge` | the part, marked `knowledge` |
 | a part or a short answer with no source, or one nobody knows | marked `reading` |
 | a link to an unknown fact or term | its words as plain text; an id with no words of its own is left out |
 | a chord, a key or a bar linked with words that say something else | the app's name for it |

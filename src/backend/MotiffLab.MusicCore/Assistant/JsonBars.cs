@@ -17,8 +17,11 @@ internal static class JsonBars
     /// <summary>The "bars" of <paramref name="holder"/>, first to last; null when it has none.</summary>
     public static (int From, int To)? Read(JsonElement holder) =>
         holder.ValueKind == JsonValueKind.Object && holder.TryGetProperty("bars", out JsonElement bars) && bars.ValueKind == JsonValueKind.Object
-        && bars.TryGetProperty("from", out JsonElement from) && from.TryGetInt32(out int first)
-        && bars.TryGetProperty("to", out JsonElement to) && to.TryGetInt32(out int last) && first <= last
+        && Number(bars, "from") is { } first && Number(bars, "to") is { } last && first <= last
             ? (first, last)
             : null;
+
+    /// <summary>The whole number under <paramref name="name"/>; null when it is missing or anything else.</summary>
+    public static int? Number(JsonElement holder, string name) =>
+        holder.ValueKind == JsonValueKind.Object && holder.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : null;
 }

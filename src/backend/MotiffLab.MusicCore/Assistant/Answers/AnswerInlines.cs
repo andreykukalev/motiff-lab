@@ -145,6 +145,7 @@ internal sealed partial class AnswerInlines
             string before = _plain.ToString();
             string word = LastWord().Match(before).Value;
             _plain.Length -= word.Length;
+            _plain.Append(word.Length == 0 && before.Length > 0 && !char.IsWhiteSpace(before[^1]) ? " " : "");
             Add(new AnswerInline(word.Length > 0 ? word : AnswerGround.Text(fact, "text") ?? id) { Fact = id });
         }
     }
@@ -222,7 +223,7 @@ internal sealed partial class AnswerInlines
     [GeneratedRegex(@"^facts?\s*[.:]\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
     private static partial Regex FactPrefix();
 
-    [GeneratedRegex(@"[\p{L}\p{N}♯♭]+(?:-[\p{L}\p{N}]+)*$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"(?<![\p{L}\p{N}♯♭])[\p{L}\p{N}♯♭]+(?:-[\p{L}\p{N}]+)*$", RegexOptions.CultureInvariant, 100)]
     private static partial Regex LastWord();
 
     /// <summary>What is left of a link that was never closed.</summary>
