@@ -50,7 +50,7 @@ internal sealed partial class OpenPiece
         return MarksAnswer();
     }
 
-    private string MarksAnswer() => Answer.Write(json => Answer.Marks(json, Project.Marks, Piece.Meter));
+    private string MarksAnswer() => Answer.Write(json => Answer.Marks(json, Project.Marks, Piece, Words));
 
     /// <summary>The <paramref name="project"/> a change of the bookmarks or their categories makes kept, and the bookmarks answered.</summary>
     private string KeepBookmarks(Project project)
@@ -59,7 +59,7 @@ internal sealed partial class OpenPiece
         return BookmarksAnswer();
     }
 
-    private string BookmarksAnswer() => Answer.Write(json => Answer.Bookmarks(json, Project, Piece.Meter, Words));
+    private string BookmarksAnswer() => Answer.Write(json => Answer.Bookmarks(json, Project, Piece, Words));
 
     /// <summary>A stroke in the pencil layer's shape; refused when it cannot be read.</summary>
     private static InkStroke ReadStroke(JsonElement stroke)

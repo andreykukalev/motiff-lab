@@ -27,9 +27,9 @@ internal static class LabelsRequest
     ];
 
     /// <summary>
-    /// {"file": a project file's text} → the piece's labelled places with their bars (<see cref="Answer.Labels"/>), for a
-    /// label's list of places: the notes are imported for the bars, nothing made from them is rebuilt. A piece whose
-    /// notes no longer import answers the places with null bars.
+    /// {"file": a project file's text, "language"} → the piece's labelled places with their bars and addresses
+    /// (<see cref="Answer.Labels"/>), for a label's list of places: the notes are imported for the bars, nothing made
+    /// from them is rebuilt. A piece whose notes no longer import answers the places with neither.
     /// </summary>
     private static string OfFile(Request fields)
     {
@@ -47,7 +47,7 @@ internal static class LabelsRequest
             }
         }
 
-        return Answer.Write(json => Answer.Labels(json, project.Labels, piece is null ? project.Phrases : project.Phrases.In(piece.End), piece?.Meter));
+        return Answer.Write(json => Answer.Labels(json, project.Labels, piece is null ? project.Phrases : project.Phrases.In(piece.End), piece, Words.For(fields.Text("language"))));
     }
 
     /// <summary>

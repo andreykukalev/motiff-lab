@@ -213,7 +213,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
         guard heldWalk != nil else { return }
         if !player.cycle { player.apply(.cycle) }
         await score.reveal(place.lowerBound)
-        strip.take(.pieceOpened)
+        strip.take(.walked)
         await readNext(after: walk)
     }
 

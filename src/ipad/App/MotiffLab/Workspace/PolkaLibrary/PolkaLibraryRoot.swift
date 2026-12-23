@@ -68,15 +68,22 @@ struct PolkaLibraryRoot: View {
         let arrival: PolkaLabelArrival
     }
 
+    #if DEBUG
+    /// The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
+    /// pieces opened last, the selections saved, the cards' look, the assistant's consent and the musician's observations
+    /// (ScreensHook.resets). Once a launch: this view is made again as the account changes.
+    private static let forgotten: Void = {
+        guard ScreensHook.resets else { return }
+        RecentPieces.save([], ProjectFiles.folder, to: .standard)
+        PolkaLibrarySelections.write([])
+        for key in [PolkaLibraryBrowser.lookKey, AssistantConsent.key] { UserDefaults.standard.removeObject(forKey: key) }
+        try? FileManager.default.removeItem(at: ProjectFiles.folder.appendingPathComponent(ObservationsRecord.fileName))
+    }()
+    #endif
+
     init() {
         #if DEBUG
-        // The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
-        // pieces opened last, the selections saved and the cards' look (ScreensHook.resets).
-        if ScreensHook.resets {
-            RecentPieces.save([], ProjectFiles.folder, to: .standard)
-            PolkaLibrarySelections.write([])
-            UserDefaults.standard.removeObject(forKey: PolkaLibraryBrowser.lookKey)
-        }
+        Self.forgotten
         #endif
         let library = LibraryModel(language: AppLanguage.current, opened: { RecognitionQueue.shared.opened($0) },
                                    pieceLeft: { PageViewModel.shared.pieceClosed() })

@@ -172,6 +172,9 @@ targets:
     platform: iOS
     sources:
       - path: ../../../tests/ipad/MotiffLabScreens
+      # The assistant's answers as the API sends them, which the walk's pretended API answers with (PretendedServer.swift).
+      - path: ../../../tests/contracts/assistant-answers.json
+        buildPhase: resources
     dependencies:
       - target: MotiffLab
     settings:

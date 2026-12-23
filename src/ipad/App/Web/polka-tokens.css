@@ -245,6 +245,12 @@
   --polka-measure-phrase-boundary-ring: 24px;
   --polka-measure-phrase-boundary-ring-border: 3px;
   --polka-measure-phrase-split-line: 2px;
+  --polka-measure-place-offer-left: 12px;
+  --polka-measure-place-offer-above: 24px;
+  --polka-measure-place-offer-arm: 8px;
+  --polka-measure-place-offer-line: 2px;
+  --polka-measure-place-offer-dash: 5px;
+  --polka-measure-place-offer-dash-gap: 4px;
   --polka-measure-card-inset: 14px;
   --polka-measure-card-place-column: 132px;
   --polka-measure-card-material-icon: 16px;
@@ -278,7 +284,6 @@
   --polka-measure-strip-part-line: 1.2px;
   --polka-measure-strip-cell-cursor: 2px;
   --polka-measure-strip-action-icon: 20px;
-  --polka-measure-strip-action-main-border: 2px;
   --polka-measure-capsule-tool-border: 2px;
   --polka-measure-capsule-tool-height: 40px;
   --polka-measure-compare-frame: 2.5px;

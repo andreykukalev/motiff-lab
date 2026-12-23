@@ -5,6 +5,9 @@ import Foundation
 // tempo-ramp), as that file is over its size.
 
 struct PositionReport: Sendable, Equatable {
+    /// By when a player has told where it stands after a step of it: three polls of the reports (`Player.startPolling`).
+    static let toldWithin = Duration.milliseconds(100)
+
     /// Canonical tick at the start of `frame`.
     var tick: Double
     var state: TransportState

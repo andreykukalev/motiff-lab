@@ -23,6 +23,8 @@ struct Bookmark: Identifiable, Equatable, Sendable {
     var end: Double
     var firstBar: Int
     var lastBar: Int
+    /// Where it is, as VoiceOver says it: «с такта 4, доли 3, по такт 8».
+    var addressSpoken: String
     var ideas: Int
 
     init?(answer: [String: Any]) {
@@ -37,6 +39,7 @@ struct Bookmark: Identifiable, Equatable, Sendable {
         self.end = end
         firstBar = Int(number(bars?["first"]) ?? 0)
         lastBar = Int(number(bars?["last"]) ?? 0)
+        addressSpoken = answer["addressSpoken"] as? String ?? ""
         ideas = Int(number(answer["ideas"]) ?? 0)
     }
 }

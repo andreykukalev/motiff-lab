@@ -18,6 +18,9 @@ struct PieceLabelsAnswer: Decodable, Equatable, Sendable {
         /// Null where the piece's bars are not known (a file whose notes no longer import).
         let firstBar: Int?
         let lastBar: Int?
+        /// Where it is, as the screen writes it, «4.3–8», and as VoiceOver says it; nil where the bars are not known.
+        var address: String?
+        var addressSpoken: String?
         let name: String?
         let labels: [Label]
         let draft: Bool

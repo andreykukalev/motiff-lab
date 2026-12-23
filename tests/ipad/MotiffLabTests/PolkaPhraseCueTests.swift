@@ -19,8 +19,7 @@ final class PolkaPhraseCueTests: XCTestCase {
     }
 
     /// Phrases 1 (bars 1–4, «тема»), 2 (bars 5–8, parts а 5–6 and б 7–8) and 3 (bars 9–10); bars 11–12 unmarked.
-    /// `remembered` is the phrase stopped at, with its part.
-    private func phrases(remembered: (phrase: Int, part: Int?)? = nil, letters: String = "абв") throws -> PiecePhrases {
+    private func phrases(letters: String = "абв") throws -> PiecePhrases {
         func span(_ first: Int, _ last: Int) -> String {
             #""onset": \#((first - 1) * bar), "end": \#(last * bar), "selectable": {"onset": \#((first - 1) * bar), "end": \#(last * bar)}"#
         }
@@ -28,10 +27,9 @@ final class PolkaPhraseCueTests: XCTestCase {
             #"{"number": \#(number), "name": \#(name), \#(span(first, last)), "firstBar": \#(first), "lastBar": \#(last), "bar": \#(first), "beat": 1, "parts": [\#(parts)], "splitLetters": [\#(letters.prefix(parts.isEmpty ? 2 : 3).map { #""\#($0)""# }.joined(separator: ", "))]}"#
         }
         let parts = #"{"index": 0, "letter": "а", "name": null, \#(span(5, 6))}, {"index": 1, "letter": "б", "name": null, \#(span(7, 8))}"#
-        let stopped = remembered.map { #"{"onset": 0, "end": 1, "phrase": \#($0.phrase), "part": \#($0.part.map(String.init) ?? "null")}"# } ?? "null"
         let state = #"{"ends": [7680, 15360, 19200], "cuts": [11520], "names": [{"at": 0, "name": "тема"}], "partNames": [], "remembered": null}"#
         let answer = #"{"phrases": [\#(phrase(1, #""тема""#, 1, 4)), \#(phrase(2, "null", 5, 8, parts: parts)), \#(phrase(3, "null", 9, 10))], "#
-            + #""remembered": \#(stopped), "state": \#(state), "sections": []}"#
+            + #""remembered": null, "state": \#(state), "sections": []}"#
         return try XCTUnwrap(PiecePhrases(answer: answer))
     }
 
@@ -39,9 +37,8 @@ final class PolkaPhraseCueTests: XCTestCase {
         Double((number - 1) * bar + (beat - 1) * 480)
     }
 
-    private func cue(_ phrases: PiecePhrases, place: Range<Double>? = nil, cursor: Double, opening: PolkaStripOpening? = .touched,
-                     jumped: Double? = nil) -> PolkaPhraseCue? {
-        PolkaPhraseCue.of(phrases: phrases, place: place, cursor: cursor, opening: opening, jumped: jumped, beats: beats)
+    private func cue(_ phrases: PiecePhrases, place: Range<Double>? = nil, cursor: Double, jumped: Double? = nil) -> PolkaPhraseCue? {
+        PolkaPhraseCue.of(phrases: phrases, place: place, cursor: cursor, jumped: jumped, beats: beats)
     }
 
     // MARK: - Names
@@ -81,23 +78,12 @@ final class PolkaPhraseCueTests: XCTestCase {
 
     // MARK: - What the open strip offers
 
-    /// The piece opened with a phrase stopped at: «Продолжить с фразы N»; with none, the strip offers as at any time.
-    func testAnOpenedPieceGoesOnFromThePhraseStoppedAt() throws {
-        let stopped = try phrases(remembered: (2, 1))
-        let part = try XCTUnwrap(stopped.place(phrase: 2, part: 1))
-        XCTAssertEqual(cue(stopped, cursor: 0, opening: .held(.opening)), .resume(part))
-        XCTAssertEqual(stopped.rememberedPlace?.number, "2б")
-        let none = try phrases()
-        let first = try XCTUnwrap(none.place(phrase: 1, part: nil))
-        XCTAssertEqual(cue(none, cursor: 0, opening: .held(.opening)), .choose(first))
-    }
-
     /// After a jump from the strip that left the cursor out of sight: the phrase the notes went to, unless it is the place.
     func testAfterAJumpThePhraseJumpedToIsOffered() throws {
         let phrases = try phrases()
         let third = try XCTUnwrap(phrases.place(phrase: 3, part: nil))
-        XCTAssertEqual(cue(phrases, cursor: 0, opening: .held(.away), jumped: tick(bar: 9)), .choose(third))
-        XCTAssertNil(cue(phrases, place: third.span, cursor: 0, opening: .held(.away), jumped: tick(bar: 9)))
+        XCTAssertEqual(cue(phrases, cursor: 0, jumped: tick(bar: 9)), .choose(third))
+        XCTAssertNil(cue(phrases, place: third.span, cursor: 0, jumped: tick(bar: 9)))
     }
 
     /// E-phrase-cue-1: the cursor in a phrase that is not the place offers that phrase; where nothing is marked, nothing.
@@ -108,7 +94,7 @@ final class PolkaPhraseCueTests: XCTestCase {
         XCTAssertEqual(cue(phrases, place: 15360..<19200, cursor: tick(bar: 2)), .choose(first))
         XCTAssertEqual(cue(phrases, place: 0..<1920, cursor: tick(bar: 2)), .choose(first), "a place inside it is not it")
         XCTAssertNil(cue(phrases, cursor: tick(bar: 11)))
-        XCTAssertNil(PolkaPhraseCue.of(phrases: nil, place: nil, cursor: 0, opening: .touched, jumped: nil, beats: beats))
+        XCTAssertNil(PolkaPhraseCue.of(phrases: nil, place: nil, cursor: 0, jumped: nil, beats: beats))
     }
 
     /// E-phrase-cue-2: the cursor inside the chosen phrase offers a part's boundary there, in a part's first bar that
@@ -379,7 +365,7 @@ final class PolkaPhraseCueTests: XCTestCase {
         XCTAssertTrue(opened)
         XCTAssertEqual(score.selectionModel.phrases?.unmarked, rest)
 
-        // «Разделить здесь», then Undo after the place stopped at was kept: the step is not refused for it.
+        // «Разделить здесь», then Undo.
         let second = units[1]
         let inside = second.onset + ((second.end - second.onset) / 2).rounded()
         let divided = await score.phraseSigns.editPhrases(facadeRequest(["split": Int(inside)]))
@@ -388,13 +374,10 @@ final class PolkaPhraseCueTests: XCTestCase {
         XCTAssertEqual(parts.count, 2, "the phrase has two parts")
         let drawn = try XCTUnwrap((score.phraseSigns.marks["phrases"] as? [[String: Any]])?[1]["parts"] as? [[String: Any]])
         XCTAssertEqual(drawn.compactMap { $0["tick"] as? Double }, parts.map(\.onset))
-        await score.selectionModel.rememberPhrase(in: piece.id, at: second.onset)
-        XCTAssertEqual(score.selectionModel.phrases?.rememberedPlace?.unit.number, 2)
         XCTAssertTrue(score.selectionModel.phraseSteps.canUndo)
         let undone = await score.phraseSigns.stepPhraseEdit(redo: false)
-        XCTAssertTrue(undone, "the place stopped at is no step, and no reason to refuse one")
+        XCTAssertTrue(undone)
         XCTAssertEqual(score.selectionModel.phrases?.unit(2)?.parts.count, 0)
-        XCTAssertEqual(score.selectionModel.phrases?.rememberedPlace?.unit.number, 2, "and Undo keeps it")
-        XCTAssertFalse(score.selectionModel.phraseSteps.canUndo, "keeping the place stopped at made no step")
+        XCTAssertFalse(score.selectionModel.phraseSteps.canUndo)
     }
 }

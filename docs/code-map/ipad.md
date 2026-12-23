@@ -57,12 +57,15 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   `-ml-screens-recording` puts a piece that is only a recording of a tone in it and `-ml-screens-materials` the
   example's notes with that recording (`RecordingSeed`; `openNotesWithRecording()`, `chooseRecording()`),
   `-ml-screens-worked` «К Элизе» with its musician's own phrases, parts and names (`WorkedPieceSeed`);
-  `-ml-screens-spoken` keeps VoiceOver's elements over the sheet without it, so a journey finds where to touch a bar.
+  `-ml-screens-spoken` keeps VoiceOver's elements over the sheet without it, so a journey finds where to touch a bar;
+  `-ml-screens-server <json>` signs a player in to an API pretended on the iPad (`Platform/ScreensServer`), whose answers
+  a journey says with `PretendedServer.swift` from `tests/contracts/assistant-answers.json`: no request reaches a network.
 - `WorkedPiece.swift`: the steps on that piece the journeys by a musician's task share (the arrows from phrase to phrase,
   a tool from «Инструменты», a switch of a panel, Play and Pause; `ScreensLook` the appearances):
   `PolkaPhrasesUITests.swift` phrases, parts, the open strip, two phrases side by side, the place's panel, the pencil;
   `PolkaLabelsUITests.swift` a label on several places and its walk; `PolkaToolsUITests.swift` falling
-  notes, rhythm, chords in a loop, reading and fingers, hidden notes. Light in landscape also asserts in the nightly walk;
+  notes, rhythm, chords in a loop, reading and fingers, hidden notes; `PolkaAssistantUITests.swift` the assistant from its
+  first question to «Мои наблюдения» and `PolkaSettingsUITests.swift` the account and «ИИ», over the pretended API. Light in landscape also asserts in the nightly walk;
   dark and portrait only for the pictures.
 - `ScreensUITests.swift`: the journeys through stage 1's screens, each a `Journey(name:protects:…run:)` naming the UX
   baseline ids it protects (`resume`, `turn`, `half-page`, `library-sections`), asserting by accessibility ids

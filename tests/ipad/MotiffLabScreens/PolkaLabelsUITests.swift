@@ -27,8 +27,7 @@ final class PolkaLabelsUITests: XCTestCase {
             try walk.see("the label on the place") { (walk.element(id: "ml-label").value as? String) == Self.label }
 
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
-            if !look.wide { try walk.press(walk.button("Разделы"), "«Разделы»", timeout: 10) }
-            try walk.press(walk.button(beginning: "Метки приёмов"), "«Метки приёмов»", timeout: 10)
+            try piece.section("Метки приёмов")
             let rows = walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "К Элизе, ", "такт"))
             try walk.need(rows.element(boundBy: 1), "the label's two places", timeout: 15)
             walk.shot("labels-4-library", settle: 2)

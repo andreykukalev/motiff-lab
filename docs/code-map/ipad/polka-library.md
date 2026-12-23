@@ -103,7 +103,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `showLabels`. `PolkaLibraryLabels.swift`: the labels by hand with their places' count (a column; a row where
   narrow), `shown`, and «Переименовать, удалить»; with no label «Меток нет» (`PolkaMissingLine`, centred) and `last`, «Открыть «К Элизе»» of the piece opened last (`LibraryModel.continuing`), nothing else (canvas T-06, kit rules 108). `PolkaLibraryLabelPlaces.swift`: the label's places under their
   pieces (`groups`), «По пьесам» / «По дате», «Идти по метке с первого места», «Выбрать два места рядом» (`ticking`,
-  «Показать рядом»); a row: the phrase's name in pencil, bars, when marked, «Черновик» only with a draft, the start
+  «Показать рядом»); a row: the phrase's name in pencil, address, when marked, «Черновик» only with a draft, the start
   in notes (`PolkaExcerptStart`, a picture drawn and kept by the view's `PolkaPicturesPage`, which stands behind the list, over `LabelNotes`); a touch opens the piece at the place (`PolkaLabelArrival`, which
   the root hands to the piece's screen: `PolkaLibraryRoot.arriving`, `links(of:)`, `openPlace`).
   `PolkaLibraryLabelsDialog.swift`: `PolkaLibraryLabelAsking` and its dialogs (deleting asks; a rename onto another
@@ -124,7 +124,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 
 The root: the library's model, the assistant's consent, the sync, the adding, the browser, the facts (kept while a piece is open). The browser:
 the section, the list, the groups folded, the saved selections (written to `UserDefaults`, key `motiff.polka.selections`)
-and the pieces ticked, «Подробно/Кратко» (key `motiff.polka.libraryLook`; both keys removed by `ScreensHook`'s reset).
+and the pieces ticked, «Подробно/Кратко» (key `motiff.polka.libraryLook`; both keys removed by the walk's reset, once a launch, with
+the assistant's consent and «Мои наблюдения»: `PolkaLibraryRoot.forgotten`, Debug).
 The pieces' list: the group headers in view (`PolkaLibraryShownGroups`). The facts: the cards read. The screen: which dialog is open or what it asks, the way picked, the
 notice. The query stays
 `LibraryModel.query`; the piece open stays `LibraryModel.piece`.
