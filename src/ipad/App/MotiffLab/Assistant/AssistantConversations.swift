@@ -52,6 +52,11 @@ final class AssistantConversations: ObservableObject {
         if first, currentId == nil { currentId = chats.first?.id }
     }
 
+    /// What is kept by now, read again: an answer may have come for a question asked before the piece was opened again.
+    func refresh() async {
+        await load(piece: piece)
+    }
+
     /// «Новый разговор»: empty until its first question.
     func startNew() {
         currentId = nil
@@ -97,14 +102,16 @@ final class AssistantConversations: ObservableObject {
         }
     }
 
-    /// The question of `exchange`, which got no answer, leaves its conversation to be asked again.
-    func takeBack(_ exchange: AssistantExchange) {
-        guard exchange.note != nil else { return }
+    /// The question of `exchange` leaves its conversation to be asked again, while it still has no answer there; whether
+    /// it left. An answer kept by then stays, in the file too (E-assistant-13).
+    func takeBack(_ exchange: AssistantExchange) -> Bool {
+        guard chats.contains(where: { chat in chat.exchanges.contains { $0.id == exchange.id && $0.note != nil } }) else { return false }
         change { chats in
-            for index in chats.indices { chats[index].exchanges.removeAll { $0.id == exchange.id } }
+            for index in chats.indices { chats[index].exchanges.removeAll { $0.id == exchange.id && $0.note != nil } }
             chats.removeAll { $0.exchanges.isEmpty }
         }
         if current == nil { currentId = nil }
+        return true
     }
 
     /// «Переименовать»: the conversation's own name; an empty one gives its first question back as its title.

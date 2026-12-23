@@ -201,7 +201,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceTools.findings`: `facts`, music-core's `rhythm.place` read off the main thread by `read`, and `hearing`;
   `showInNotes` and `hear`, a finding's whole bars, `wholeBars`, once as their rhythm alone through its `alone`),
   `PolkaHeardAlone.swift` (the one owner of bars heard once in place of the piece by a Play beside words about them,
-  `Player.hearAlone`: which one sounds, its passes one after another, the place's loop put back; the rhythm's findings and
+  `Player.hearAlone`: which one sounds, its passes one after another, the place's loop and the cursor put back; the rhythm's findings and
   the assistant's answers each have one),
   `PolkaPieceAssistant.swift` (brief 4.14: the assistant with the piece's own words and notes, no state: `about`, `send`,
   `show` rings an answer's bars, `hear` sounds them or both variants of a comparison, `delete` with «Вернуть»; the models

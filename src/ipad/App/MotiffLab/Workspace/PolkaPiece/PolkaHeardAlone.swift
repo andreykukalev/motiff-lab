@@ -3,8 +3,8 @@ import Foundation
 
 /// Bars of the piece heard once in place of its own sound (`Player.hearAlone`), at a press of a Play beside words about
 /// them: a rhythm's finding, an assistant's action. The one owner of which of them sounds (`sounding`, by the button's
-/// `ID`) and of its passes, one after another («Сыграть оба варианта»); the chosen place and its repeat are as they were
-/// once they end (brief 6.3: «Послушать» changes no place).
+/// `ID`) and of its passes, one after another («Сыграть оба варианта»); the chosen place, its repeat and the cursor are
+/// as they were once they end (E-large-5; brief 6.8.8: «Послушать» changes no place).
 @MainActor
 final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
     /// What sounds now; nil while nothing does.
@@ -16,6 +16,8 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
     private var bars: Range<Double> = 0..<0
     /// The passes still to sound after this one.
     private var later: [[PlaybackNote]] = []
+    /// How the piece stood before the first pass; nil once the musician moved the cursor or the place meanwhile.
+    private var before: PlaybackModel.State?
     /// The passes started here so far, and whether one is being started now: the player lets go of what sounded before
     /// it, which is no end of this one.
     private var started = 0
@@ -28,9 +30,13 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
 
     /// Follows the player for the end of the sound: it ended, was stopped, or another owner took the player's loop. Once.
     func wire() {
-        player.$hearingAlone.removeDuplicates().filter { !$0 }
-            .sink { [weak self] _ in
+        player.$alone.removeDuplicates()
+            .sink { [weak self] alone in
                 guard let self, !starting else { return }
+                if let alone {
+                    if alone.before == nil { before = nil }
+                    return
+                }
                 let pass = started
                 // Looked at once the player has its new state.
                 Task { [weak self] in self?.ended(pass) }
@@ -55,6 +61,8 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
             asking = nil
             guard let first = read.first, !read.contains(where: \.isEmpty) else { return }
             sounding = id
+            // Another Play's sound takes over where it stands: the piece stood as it did before that one.
+            before = player.alone?.before ?? player.model
             self.bars = bars
             later = Array(read.dropFirst())
             sound(first)
@@ -69,13 +77,13 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
     private func sound(_ notes: [PlaybackNote]) {
         started += 1
         starting = true
-        player.hearAlone(notes, over: bars)
+        player.hearAlone(notes, over: bars, before: before)
         starting = false
     }
 
     /// The pass sounds no more. Heard through (played once, the player stands at its start again), the next one follows;
-    /// else the piece's own sound comes back: the engine loops what the playback model says again (`Player.applyLoop`),
-    /// unless notes of another owner sound in the piece's place by now.
+    /// else the piece's own sound comes back, the engine looping what the playback model says again (`Player.applyLoop`),
+    /// and the cursor goes back to where it stood; unless another owner took the player by now.
     private func ended(_ pass: Int) {
         guard sounding != nil, pass == started else { return }
         if let next = later.first, !player.hearingAlone, player.state == .stopped, abs(player.tick - bars.lowerBound) < 1 {
@@ -85,7 +93,9 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
         }
         later = []
         sounding = nil
-        guard !player.hearingAlone else { return }
+        guard !player.hearingAlone, player.loop == nil else { return }
         player.perform([PlaybackModel.engineLoop(player.model).map { TransportStep.loop($0) } ?? .loopOff])
+        guard let before else { return }
+        if before.leadIn { player.apply(.place(before.tick)) } else { player.seek(to: before.tick) }
     }
 }

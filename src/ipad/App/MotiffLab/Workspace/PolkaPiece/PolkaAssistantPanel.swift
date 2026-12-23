@@ -37,6 +37,11 @@ struct PolkaAssistantPanel: View {
         self.resize = resize
     }
 
+    /// Who is signed in; nil too while their sign-in has expired, so that the same player signed in again is a change.
+    static func signedIn(_ player: String?, expired: Bool) -> String? {
+        expired ? nil : player
+    }
+
     private var text: UIText { session.text }
     private var assistant: PolkaPieceAssistant { PolkaPieceAssistant(session) }
     private var parts: AssistantController { session.tools.assistant }
@@ -58,7 +63,9 @@ struct PolkaAssistantPanel: View {
         .task { await desk.opened(player.assistant) }
         .task { await parts.consent.refresh() }
         .task { await parts.conversations.load(piece: session.piece.own?.id) }
-        .onChange(of: player.player) { _, _ in check() }
+        .onChange(of: Self.signedIn(player.player, expired: player.signInExpired)) { _, now in
+            if now == nil { check() } else { Task { await desk.opened(player.assistant) } }
+        }
         .onChange(of: selection.selection) { _, _ in desk.placeChanged() }
         .onDisappear(perform: assistant.clearShown)
         .accessibilityIdentifier("ml-assistant")
@@ -132,8 +139,8 @@ struct PolkaAssistantRow: View {
     var body: some View {
         HStack(spacing: PolkaSpace.sm) {
             if listing {
-                PolkaPanelPlaceWords(place: PolkaPanelPlace(name: text.format("polkaPiece.assistant.piece", session.piece.title), handwritten: false,
-                                                            bars: "", swatch: false))
+                PolkaPanelPlaceWords(place: PolkaPanelPlace(name: text.format("polkaPiece.assistant.piece", session.score.piece?.title ?? session.piece.title),
+                                                            handwritten: false, bars: "", swatch: false))
                     .accessibilityElement(children: .combine)
                 Spacer(minLength: 0)
             } else {

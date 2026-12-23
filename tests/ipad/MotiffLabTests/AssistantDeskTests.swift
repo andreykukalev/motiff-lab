@@ -120,6 +120,25 @@ final class AssistantDeskTests: XCTestCase {
         }
     }
 
+    /// An expired sign-in keeps the player's name, so the same player signed in again is told by both; the field is back at
+    /// once, before the API answers.
+    func testTheSamePlayerSignedInAgainIsBackAtTheQuestion() async throws {
+        XCTAssertEqual(PolkaAssistantPanel.signedIn("Anna", expired: false), "Anna")
+        XCTAssertNil(PolkaAssistantPanel.signedIn("Anna", expired: true))
+        XCTAssertNil(PolkaAssistantPanel.signedIn(nil, expired: false))
+        let fixture = await make()
+        let desk = fixture.desk
+        var ask = try await aboutThePiece()
+        ask.relay = AssistantFixture.signedOut
+        desk.question.text = "Why?"
+        await desk.send(about: ask)
+        XCTAssertEqual(desk.standing, "mentor.signIn")
+        var whileAsked: String? = "not asked"
+        await desk.opened(AssistantRelay(session: .shared, request: { _ in whileAsked = await desk.standing; return nil }))
+        XCTAssertNil(whileAsked, "the card is gone before the API has answered")
+        XCTAssertEqual(desk.question.text, "Why?")
+    }
+
     /// E-assistant-12: with nothing asked yet, no gate stands in the panel; no network and a used-up day are said at once.
     func testThePanelOpensOnItsFieldWhateverTheGates() async {
         let fixture = await make(consent: false)
@@ -233,6 +252,26 @@ final class AssistantDeskTests: XCTestCase {
         XCTAssertEqual(answered.first?.history.map(\.kind), [.question, .answer], "the next question has it")
     }
 
+    /// E-assistant-13: the piece opened again before the answer came does not hear of it. «Спросить ещё раз» then shows the
+    /// answer kept and takes nothing back.
+    func testAnAnswerThatCameMeanwhileIsShownNotAskedAgain() async throws {
+        let fixture = await make()
+        let sending = try await held("Why?", fixture.desk, try await aboutThePiece())
+        fixture.desk.leave()
+        let reopened = AssistantController(store: fixture.store, consent: fixture.assistant.consent)
+        await reopened.conversations.load(piece: "p1")
+        let unanswered = try XCTUnwrap(reopened.conversations.current?.exchanges.first)
+        XCTAssertEqual(unanswered.note, "mentor.closed")
+        letGo()
+        await sending.value
+        XCTAssertNotNil(reopened.conversations.current?.exchanges.first?.note, "read before the answer came")
+        await reopened.desk.takeBack(unanswered)
+        XCTAssertEqual(reopened.desk.question.text, "")
+        XCTAssertNotNil(reopened.conversations.current?.exchanges.first?.reply)
+        let kept = await fixture.store.read("p1").list
+        XCTAssertNotNil(kept.first?.exchanges.first?.reply)
+    }
+
     /// A question left with no answer goes back to the field to be asked again, never over another one written there.
     func testAQuestionWithNoAnswerIsAskedAgainFromTheField() async throws {
         let fixture = await make()
@@ -241,11 +280,11 @@ final class AssistantDeskTests: XCTestCase {
         failed.note = RelayProblem.closed.note
         fixture.conversations.join(failed, to: fixture.conversations.asking(), answer: nil)
         desk.question.text = "Another"
-        desk.takeBack(failed)
+        await desk.takeBack(failed)
         XCTAssertEqual(desk.question.text, "Another")
         XCTAssertEqual(fixture.conversations.chats.count, 1)
         desk.question.text = ""
-        desk.takeBack(failed)
+        await desk.takeBack(failed)
         XCTAssertEqual(desk.question.text, "Why?")
         XCTAssertEqual(fixture.conversations.chats, [], "with no other question, its conversation goes")
         XCTAssertNil(fixture.conversations.currentId)

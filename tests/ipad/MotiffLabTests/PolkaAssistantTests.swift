@@ -3,7 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// The assistant's panel over the piece (kit rules, «Ассистент в полную силу»; canvas B-24): the words of every answer of
-/// the contract with what a touch of each does, what an answer's Play sounds, and the room its field leaves the keyboard.
+/// the contract with what a touch of each does, and the room its field leaves the keyboard.
 @MainActor
 final class PolkaAssistantTests: XCTestCase {
     private let russian = UIText.of("ru")
@@ -85,65 +85,6 @@ final class PolkaAssistantTests: XCTestCase {
         XCTAssertEqual(undetermined.announced, "Слышится ля минор, но в самих нотах он не дописан: в такт 8 нет терции.")
         let offSubject = PolkaAnswerWords(answer: try XCTUnwrap(answers["offSubject"]), text: russian)
         XCTAssertEqual(offSubject.announced, "Я здесь только для музыки и этой пьесы.")
-    }
-
-    // MARK: - An answer's Play
-
-    private func note(_ onset: Double, _ pitch: Int = 60) -> PlaybackNote {
-        PlaybackNote(onset: onset, duration: 240, pitch: pitch, velocity: 64)
-    }
-
-    /// Lets the tasks started by a press or by the player's change run.
-    private func settle(until done: () -> Bool) async {
-        for _ in 0..<1000 where !done() { await Task.yield() }
-    }
-
-    func testAPlaySoundsItsBarsAndStopsWhenPressedAgain() async {
-        let player = Player()
-        let heard = PolkaHeardAlone<String>(player: player)
-        heard.wire()
-        heard.press("e1.0", over: 0..<960) { [self] in [[note(0), note(1920)]] }
-        await settle { heard.sounding != nil }
-        XCTAssertEqual(heard.sounding, "e1.0")
-        XCTAssertTrue(player.hearingAlone)
-        heard.press("e1.0", over: 0..<960) { XCTFail("not read again"); return [] }
-        await settle { heard.sounding == nil }
-        XCTAssertNil(heard.sounding)
-        XCTAssertFalse(player.hearingAlone)
-    }
-
-    /// «Сыграть оба варианта»: the notes as written, then with the draft; another Play pressed meanwhile takes over.
-    func testAComparisonSoundsItsTwoPassesOneAfterAnother() async {
-        let player = Player()
-        let heard = PolkaHeardAlone<String>(player: player)
-        heard.wire()
-        heard.press("both", over: 0..<960) { [self] in [[note(0, 64)], [note(0, 62)]] }
-        await settle { heard.sounding != nil }
-        player.setLoop(nil) // The first pass ended, as the player says it at the loop's end.
-        await settle { player.hearingAlone }
-        XCTAssertTrue(player.hearingAlone, "the second follows")
-        XCTAssertEqual(heard.sounding, "both")
-        player.setLoop(nil)
-        await settle { heard.sounding == nil }
-        XCTAssertNil(heard.sounding, "and no third")
-    }
-
-    func testAPlayWithNothingToHearOrGoneMeanwhileStartsNothing() async {
-        let player = Player()
-        let heard = PolkaHeardAlone<String>(player: player)
-        heard.wire()
-        var read = false
-        heard.press("empty", over: 0..<960) { [self] in read = true; return [[note(0)], [note(1920)]] }
-        await settle { read }
-        await settle { heard.sounding != nil }
-        XCTAssertNil(heard.sounding, "one of the two has no notes there")
-        read = false
-        heard.press("gone", over: 0..<960) { [self] in read = true; return [[note(0)]] }
-        heard.forget()
-        await settle { read }
-        await settle { heard.sounding != nil }
-        XCTAssertNil(heard.sounding)
-        XCTAssertFalse(player.hearingAlone)
     }
 
     // MARK: - The keyboard

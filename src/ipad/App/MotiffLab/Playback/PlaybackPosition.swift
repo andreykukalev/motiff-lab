@@ -313,6 +313,13 @@ enum PlaybackModel {
     }
 }
 
+/// Notes heard in place of the piece's own (`Player.hearAlone`), which take its one cursor with them.
+struct AloneSound: Equatable {
+    /// How the piece stood before them, for the cursor to go back there; nil once the musician moved the cursor, the place
+    /// or the repeat meanwhile (`Player.apply`): then it stays where they put it.
+    var before: PlaybackModel.State?
+}
+
 /// What the engine is told, in order (PlaybackModel's steps, Player.perform).
 enum TransportStep: Equatable {
     case pause

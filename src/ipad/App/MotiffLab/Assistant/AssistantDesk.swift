@@ -51,8 +51,8 @@ final class AssistantDesk: ObservableObject {
     /// The question on its way, while its conversation is the one open (E-assistant-1).
     var askedHere: Asked? { asked?.chat.id == conversations.currentId ? asked : nil }
 
-    /// The panel opened: a gate shown before it was closed gives way to the field with its question, and the API is asked
-    /// how things stand.
+    /// The panel opened, or the musician signed in from it: a gate shown before gives way at once to the field with its
+    /// question, and the API is asked how things stand.
     func opened(_ relay: AssistantRelay) async {
         if AssistantRecovery.isGate(standing) { standing = nil }
         await check(relay)
@@ -121,12 +121,12 @@ final class AssistantDesk: ObservableObject {
         if AssistantRecovery.isAboutPlace(standing) { standing = nil }
     }
 
-    /// «Спросить ещё раз» at a question kept with no answer: it goes from its conversation back to the field. Nothing
-    /// while another question is written there or on its way.
-    func takeBack(_ exchange: AssistantExchange) {
-        guard asked == nil, question.words.isEmpty else { return }
+    /// «Спросить ещё раз» at a question kept with no answer: it goes from its conversation back to the field, or its answer
+    /// shows when it has come meanwhile. Nothing while another question is written there or on its way.
+    func takeBack(_ exchange: AssistantExchange) async {
+        await conversations.refresh()
+        guard asked == nil, question.words.isEmpty, conversations.takeBack(exchange) else { return }
         question.text = exchange.question
-        conversations.takeBack(exchange)
     }
 
     /// The piece closes. A question on its way is kept in its conversation with no answer (E-assistant-13); an answer that

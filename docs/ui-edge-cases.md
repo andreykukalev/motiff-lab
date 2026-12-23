@@ -1477,8 +1477,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   said at once, as typing changes nothing there. v2.0 A4 (`AssistantDeskTests`).
 - **E-assistant-13** · The piece closed while an answer is on its way · the question is kept in its conversation with «Пьеса
   закрылась раньше, чем пришёл ответ.»; the answer, if it still comes, takes its place there, and is dropped when the
-  question or its conversation is gone by then; no further turn goes and no tool runs. v2.0 A4 (`AssistantDeskTests`,
-  `AssistantConversationsTests`).
+  question or its conversation is gone by then; no further turn goes and no tool runs. «Спросить ещё раз» after it came
+  shows it and takes nothing back. v2.0 A4 (`AssistantDeskTests`, `AssistantConversationsTests`).
 
 ## Assistant links (2026-12-09)
 
@@ -2890,9 +2890,11 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-4` · The hands of the notes were worked out by the app · the lanes' legend says so in the app's colour
   («Руки определило приложение…»), for the keyboard and for the two hands alike · brief 7.1 rule 13 · none (layout)
 - `E-large-5` · A finding of «Ритм места» pressed to sound while the place plays or repeats · the finding's whole
-  bars sound once as their rhythm alone and stop at their end; pressed again, they stop; then the place, its repeat
-  and the piece's own sound are as they were, and Play plays the place · as the circle's scale (`Player.hearAlone`);
-  brief 4.6.9 · `PolkaRhythmTests.testAFindingSoundsItsWholeBars`
+  bars sound once as their rhythm alone and stop at their end; pressed again, they stop; then the place, its repeat,
+  the cursor and the piece's own sound are as they were, and Play plays the place; the same for an answer's «Сыграть 7–8»
+  anywhere in the piece (v2.0 A4). A cursor or a place the musician moved meanwhile stays where they put it · as the
+  circle's scale (`Player.hearAlone`); brief 4.6.9, 6.8.8 · `PolkaRhythmTests.testAFindingSoundsItsWholeBars`,
+  `PolkaHeardAloneTests`
 - `E-large-6` · A place with no repeated figure and no syncopation · «Разобрать» and its row are not in «Ритм»; no
   «Синкоп здесь нет», no count of findings · brief 4.6.9 («если сказать нечего, приложение молчит»), 7.1 rule 19 ·
   `PlaceRhythmTests` (music-core)

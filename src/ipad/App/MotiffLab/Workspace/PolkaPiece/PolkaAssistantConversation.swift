@@ -76,7 +76,7 @@ struct PolkaAssistantConversation: View {
             PolkaCard {
                 VStack(alignment: .leading, spacing: PolkaSpace.md) {
                     PolkaAssistantLine(words: text[note])
-                    Button(text["polkaPiece.assistant.askAgain"]) { desk.takeBack(exchange) }
+                    Button(text["polkaPiece.assistant.askAgain"]) { Task { await desk.takeBack(exchange) } }
                         .buttonStyle(.polka(.normal, place: .panel))
                 }
             }
