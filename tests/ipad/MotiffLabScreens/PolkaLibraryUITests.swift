@@ -73,9 +73,10 @@ final class PolkaLibraryUITests: XCTestCase {
         try walk.need(name, "the selection's name")
         name.typeText("Бетховен")
         walk.shot("library-selection-name")
-        // The dialog's button says what it saves, as the one over the list that opened it: the dialog's is the last.
-        let save = walk.app.buttons.matching(NSPredicate(format: "label == %@", "Сохранить подборку"))
-        try walk.press(save.element(boundBy: max(save.count - 1, 0)), "«Сохранить подборку» of the dialog")
+        // The dialog's button says what it saves, as the one over the list that opened it: the dialog's is the lower one
+        // (their order in the tree differs between landscape and portrait, run 51363182264).
+        let save = walk.app.buttons.matching(NSPredicate(format: "label == %@", "Сохранить подборку")).allElementsBoundByIndex
+        try walk.press(save.max { $0.frame.midY < $1.frame.midY } ?? walk.button("Сохранить подборку"), "«Сохранить подборку» of the dialog")
         let named = walk.app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Бетховен")).firstMatch
         try walk.need(named, "the selection named over the list")
         walk.shot("library-selection")

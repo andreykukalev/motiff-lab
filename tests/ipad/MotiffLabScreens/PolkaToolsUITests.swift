@@ -138,7 +138,9 @@ final class PolkaToolsUITests: XCTestCase {
             try walk.press(walk.button("Подсказки"), "«Подсказки»")
             try walk.press(walk.button("Первая нота каждой руки"), "the lightest hint", timeout: 10)
             walk.shot("hidden-2-hints")
-            walk.outside()
+            // The hints stand over the left of the page, down to the shelf.
+            walk.outside(at: CGVector(dx: 0.8, dy: 0.3))
+            try walk.see("the hints closed") { !walk.button("Первая нота каждой руки").exists }
             walk.shot("hidden-3-first-notes")
             try walk.press(walk.button("Показать ноты фразы 2"), "«Показать ноты»")
             try walk.need(walk.button("Спрятать снова"), "the way back after a try")

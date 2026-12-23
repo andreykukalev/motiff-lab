@@ -197,9 +197,13 @@ final class Walk {
     /// The control is there and stands still on the screen, and gets a touch at its middle: by place, as a finger
     /// would, not through XCTest's own hit test, which answered for the wrong element (the search's whole text field over
     /// its «✕», #1028; a library row under a dialog's row, #1035; the system's number pad, #1031). Whether the touch did
-    /// what it should, the journey's next step asks (the probe or what the screen shows).
+    /// what it should, the journey's next step asks (the probe or what the screen shows). A switch on a card of a panel
+    /// has the whole card as its frame (run 51363182264), so a switch is touched near the right end, where it is drawn.
     func press(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4) throws {
-        touch(try settled(element, what, timeout: timeout))
+        let control = try settled(element, what, timeout: timeout)
+        let frame = control.frame
+        let width = control.elementType == .switch ? min(frame.width, 80) : frame.width
+        touch(CGRect(x: frame.maxX - width, y: frame.minY, width: width, height: frame.height))
         pause(0.5)
     }
 
@@ -212,9 +216,9 @@ final class Walk {
     /// points, at two looks a quarter of a second apart, so a control on a sheet, a palette, a drawer or a popover still
     /// moving in is not pressed or measured on its way (a label that changes, as the pill's place while it plays, may
     /// shift it a little), within `standing` seconds of being there; a look then that found it on the screen gets the
-    /// next, as late as twice that. Its frame then.
+    /// next, as late as twice that. What the tree said of it then.
     @discardableResult
-    func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4, standing: TimeInterval = 3) throws -> CGRect {
+    func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4, standing: TimeInterval = 3) throws -> XCUIElementSnapshot {
         try need(element, what, timeout: timeout)
         let window = app.windows.firstMatch.frame
         let start = Date()
@@ -223,9 +227,9 @@ final class Walk {
             // One snapshot says whether it is there and where, where `exists` and two `frame`s took a query of the tree
             // each: with Insights or a popover open a query took about 0.7 s (run 47931147621), so a look of five queries
             // took 3 s and the look that finds it standing still never came. No isHittable: the press goes by place.
-            if let frame = try? element.snapshot().frame, window.contains(CGPoint(x: frame.midX, y: frame.midY)) {
-                let middle = CGPoint(x: frame.midX, y: frame.midY)
-                if let before = last, abs(before.x - middle.x) <= 4, abs(before.y - middle.y) <= 4 { return frame }
+            if let seen = try? element.snapshot(), window.contains(CGPoint(x: seen.frame.midX, y: seen.frame.midY)) {
+                let middle = CGPoint(x: seen.frame.midX, y: seen.frame.midY)
+                if let before = last, abs(before.x - middle.x) <= 4, abs(before.y - middle.y) <= 4 { return seen }
                 last = middle
             } else {
                 last = nil
@@ -330,7 +334,7 @@ final class Walk {
         let start = Date()
         while wanted.exists, Date().timeIntervalSince(start) < 4 { pause(0.25) }
         for _ in 1...3 {
-            if !wanted.exists { touch(try settled(element(id: "ml-strip"), "the thin strip, which opens by a touch")) }
+            if !wanted.exists { touch(try settled(element(id: "ml-strip"), "the thin strip, which opens by a touch").frame) }
             // `exists` first: a snapshot of a button gone is asked for again and again for 3 s.
             guard wanted.exists, let frame = try? wanted.snapshot().frame else { continue }
             touch(frame)
@@ -358,9 +362,10 @@ final class Walk {
 
     // MARK: - Pictures
 
-    /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else.
-    func outside() {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).tap()
+    /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else; at `place` of the
+    /// screen when the popover lies over the usual one.
+    func outside(at place: CGVector = CGVector(dx: 0.2, dy: 0.6)) {
+        app.windows.firstMatch.coordinate(withNormalizedOffset: place).tap()
     }
 
     /// The screen as it is now, for the mockups, once it has settled for `settle` seconds: attached to the test and
