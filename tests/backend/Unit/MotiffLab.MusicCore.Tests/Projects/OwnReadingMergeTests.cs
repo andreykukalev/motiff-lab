@@ -159,6 +159,36 @@ public class OwnReadingMergeTests
     }
 
     [Fact]
+    public void Notes_deleted_on_the_other_device_leave_what_was_found_and_stay_while_something_set_since_waits_with_them()
+    {
+        const int bar = 4 * 480;
+        Project @base = (FollowedWorkTests.Piece("C4 E4 G4 C5 | D4 F4 A4 D5 | B4 A4 G4 F4", "C4 E4 G4 C5 | D4 F4 A4 D5") with
+        {
+            OwnReading = OwnReading.None.WithChord(Chord(0, bar, 'C')).WithChord(Chord(2 * bar, 3 * bar, 'G')),
+        }).MakeWorking("n_2", out _);
+        Project there = Read(static own => own.WithSection(Section(0, bar, "Тема")), @base.DeleteNotes("n_1"));
+        Project here = @base with { LastOpened = s_now.AddDays(1) };
+
+        // The chord found stays, said of the notes that are left; the one that waited goes with its notes, as it did there.
+        SyncResolution resolved = Resolve(here, there, @base);
+
+        Assert.True(resolved.Merged);
+        Assert.Null(resolved.PreviousCopy);
+        Assert.Equal(OwnReading.None.WithChord(Chord(0, bar, 'C')).WithSection(Section(0, bar, "Тема")), resolved.Kept.OwnReading);
+        Assert.Empty(resolved.Kept.Sources.Notes);
+
+        // One set on those notes since is not lost with them.
+        Project first = here.MakeWorking("n_1", out _);
+        Project marked = (first with { OwnReading = first.OwnReading.WithSection(Section(2 * bar, 3 * bar, "Coda")) }).MakeWorking("n_2", out _);
+
+        SyncResolution kept = Resolve(marked, there, @base);
+
+        Assert.Equal("n_1", Assert.Single(kept.Kept.Sources.Notes).Id);
+        Assert.Equal("Coda", Assert.Single(kept.Kept.OwnReading.Waiting.OfType<OwnSection>()).Name);
+        Assert.Equal("Coda", Assert.Single(kept.Kept.MakeWorking("n_1", out _).OwnReading.Sections, static section => section.Name == "Coda").Name);
+    }
+
+    [Fact]
     public void The_reading_is_the_players_field_merged_on_the_project_and_compared_between_copies_of_one_piece()
     {
         Assert.Equal(FieldClass.Player, MergeRules.Class(MergeRules.OwnReadingPath));

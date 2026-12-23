@@ -56,7 +56,7 @@ internal static class ProjectMerge
         ArgumentNullException.ThrowIfNull(loser);
         MergedProject sources = SourcesMerge.Merged(winner, loser, @base);
         List<MergeConflict> conflicts = [.. sources.Conflicts];
-        (loser, @base) = OwnReadingMerge.OnNotesOf(sources.Project, loser, @base, conflicts);
+        (Project mine, loser, @base) = OwnReadingMerge.OnNotesOf(sources.Project, winner, loser, @base, conflicts);
         Project withMarks = WithScanMarks(sources.Project, loser, @base, conflicts);
         // Version 22 (0040): the places of the path, place by place, the doors of one changed on both sides united.
         withMarks = withMarks with { PathPlaces = PathMemory.Merged(withMarks.PathPlaces, loser.PathPlaces, @base?.PathPlaces) };
@@ -66,7 +66,7 @@ internal static class ProjectMerge
         withMarks = withMarks with { OwnReading = OwnReadingMerge.Merged(withMarks.OwnReading, loser.OwnReading, @base?.OwnReading, conflicts) };
 
         JsonObject merged = Json(withMarks);
-        JsonObject won = Json(winner);
+        JsonObject won = Json(mine);
         JsonObject theirs = Json(loser);
         JsonObject? before = @base is null ? null : Json(@base);
         var merge = new Merge(before is not null, conflicts);

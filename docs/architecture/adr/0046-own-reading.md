@@ -84,8 +84,8 @@ section 4), so its version stays.
 - A chord or a section changed in the other notes is one set there from then on. Deleting Notes takes what waits with
   them, as it takes their motifs; what of it was found stays where it lies.
 - Two devices with different working notes: the other copy's reading is placed in the notes of the copy saved last by
-  the same rule before the two are merged. What waits there with Notes one of them deleted goes with them, and the other
-  copy is kept beside when it had set it since.
+  the same rule before the two are merged. What waits with Notes one of them deleted goes with them, unless it was set
+  since: then those Notes stay, or the other copy is kept beside.
 - In another key («Другая тональность») chords and keys are shown moved and kept as the piece has them.
 - Nothing of it goes to analytics.
 

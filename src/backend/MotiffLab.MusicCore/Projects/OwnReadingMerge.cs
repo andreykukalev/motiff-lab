@@ -32,14 +32,15 @@ internal static class OwnReadingMerge
     }
 
     /// <summary>
-    /// The other copy and the base with the musician's own reading placed in the working notes of <paramref name="kept"/>, the
-    /// copy that won, when their own are others: it is found there by its bars or waits (<see cref="FollowedWork"/>), and never
+    /// The three copies with the musician's own reading placed in the working notes of <paramref name="kept"/>, the copy that
+    /// won with the Notes merged, when their own are others: it is found there by its bars or waits (<see cref="FollowedWork"/>), and never
     /// lies over music it was not said of. What waits with Notes the merge has not goes with them; what the other copy set
     /// there since the base is recorded, so that copy is kept beside.
     /// </summary>
-    public static (Project Theirs, Project? Base) OnNotesOf(Project kept, Project theirs, Project? @base, List<MergeConflict> conflicts)
+    public static (Project Mine, Project Theirs, Project? Base) OnNotesOf(Project kept, Project mine, Project theirs, Project? @base, List<MergeConflict> conflicts)
     {
         ArgumentNullException.ThrowIfNull(kept);
+        ArgumentNullException.ThrowIfNull(mine);
         ArgumentNullException.ThrowIfNull(theirs);
         ArgumentNullException.ThrowIfNull(conflicts);
         HashSet<string> known = [kept.NotesId, .. kept.Sources.Notes.Select(static notes => notes.Id), .. Project.UnknownIds(kept.Unknown, "notes")];
@@ -52,7 +53,7 @@ internal static class OwnReadingMerge
             conflicts.Add(new MergeConflict(MergeRules.OwnWaitingPath, null));
         }
 
-        return (theirs with { OwnReading = placed.WithoutNotes(Gone) }, @base is null ? null : @base with { OwnReading = was.WithoutNotes(Gone) });
+        return (mine with { OwnReading = mine.OwnReading.WithoutNotes(Gone) }, theirs with { OwnReading = placed.WithoutNotes(Gone) }, @base is null ? null : @base with { OwnReading = was.WithoutNotes(Gone) });
     }
 
     private static Dictionary<IOwnWord, IOwnWord> ByItself(OwnReading own) => own.Waiting.Distinct().ToDictionary(static each => each);
