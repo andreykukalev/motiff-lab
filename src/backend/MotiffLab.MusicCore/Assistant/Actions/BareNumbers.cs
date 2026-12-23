@@ -16,13 +16,14 @@ internal static partial class BareNumbers
     /// <summary>The bars so named, none for a number that counts what follows it.</summary>
     public static IEnumerable<(int From, int To)> Bars(string said)
     {
-        (int end, bool asked) = (0, false);
+        (int end, bool marks) = (0, false);
         foreach (Match run in Run().Matches(said))
         {
-            // «границы на 5 и на 9»: what is asked for at the first is asked for at the second.
-            asked = ((asked && Joined().IsMatch(said[end..run.Index])) || IsPlace(said, run)) && !Changes(said, run);
+            // «границы на 5 и на 9»: a mark asked for at the first is asked for at the second; «сыграй с 5 по 8, на 60» asks for none.
+            bool changes = Changes(said, run);
+            marks = ((marks && Joined().IsMatch(said[end..run.Index])) || Marks(said, run)) && !changes;
             end = run.Index + run.Length;
-            if (asked && (NumberedPlaces.NothingCounted(said, end) || Becomes().IsMatch(said, end)))
+            if ((marks || (!changes && IsPlace(said, run))) && (NumberedPlaces.NothingCounted(said, end) || Becomes().IsMatch(said, end)))
             {
                 foreach ((int from, int to) in NumberedPlaces.Numbers(run.Groups["list"].Value).Where(static bars => bars.From <= bars.To))
                 {
@@ -41,8 +42,8 @@ internal static partial class BareNumbers
         return (before[start..], after[..stop]);
     }
 
-    /// <summary>Whether what is asked for in the same breath takes the number for a place.</summary>
-    private static bool IsPlace(string said, Match run)
+    /// <summary>Whether a mark is asked for at the number: in the same breath before it, or right after it when it is said first.</summary>
+    private static bool Marks(string said, Match run)
     {
         (string here, string after) = InOneBreath(said, run);
         bool first = Opens().IsMatch(here) && Mark().IsMatch(after);
@@ -52,13 +53,20 @@ internal static partial class BareNumbers
             return first || Object().IsMatch(before) || (Made().IsMatch(before) && Becomes().IsMatch(said, run.Index + run.Length));
         }
 
-        bool marks = first || (Mark().IsMatch(here) && !Played().IsMatch(here) && !Divides().IsMatch(here));
-        return marks || run.Groups["beside"].Success || (run.Groups["since"].Success && StartsPlace(run, here, after));
+        return first || (Mark().IsMatch(here) && !Played().IsMatch(here) && !Divides().IsMatch(here));
     }
 
-    /// <summary>Whether «с 5», «с 5 по 8» starts a place: a mark, a phrase, a division or playing is asked for, or it is said as no speed is, «с 13-го».</summary>
-    private static bool StartsPlace(Match run, string here, string after) =>
-        !char.IsAsciiDigit(run.Value[^1]) || Mark().IsMatch(after) || Phrase().IsMatch(here) || Played().IsMatch(here) || Divides().IsMatch(here);
+    /// <summary>
+    /// Whether the number is a place without a mark asked for there: «после 8» always, «с 5», «с 5 по 8» where a mark, a
+    /// phrase, a division or playing is asked for, or said as no speed is, «с 13-го».
+    /// </summary>
+    private static bool IsPlace(string said, Match run)
+    {
+        (string here, string after) = InOneBreath(said, run);
+        return run.Groups["beside"].Success
+            || (run.Groups["since"].Success
+                && (!char.IsAsciiDigit(run.Value[^1]) || Mark().IsMatch(after) || Phrase().IsMatch(here) || Played().IsMatch(here) || Divides().IsMatch(here)));
+    }
 
     /// <summary>Whether the number is of something louder, faster or the like, or what it changes from: «с 80 на 60».</summary>
     private static bool Changes(string said, Match run)
@@ -118,6 +126,6 @@ internal static partial class BareNumbers
     private static partial Regex Divides();
 
     /// <summary>What a speed, a volume or a pitch is set or changed by.</summary>
-    [GeneratedRegex(@"\b(?:\w{3,}ее|(?:по)?(?:тише|громче|ярче|мягче|легче|резче|выше|ниже|дольше|короче|больше|меньше|чаще|реже)|замедл\w*|ускор\w*|скорост\w*|темп\w*|метроном\w*|громкост\w*|звук\w*|убав\w*|прибав\w*|увелич\w*|уменьш\w*|подним\w*|опуст\w*|сдвин\w*|slower|faster|quieter|louder|softer|higher|lower|shorter|longer|slow|speed|tempo|metronome|bpm|volume|loudness|increase|decrease|raise|reduce|turn\s+(?:\w+\s+)?(?:up|down))\b", Options, AnswerMarkup.PatternLimit)]
+    [GeneratedRegex(@"\b(?:\w{3,}ее|(?:по)?(?:медленней|быстрей|сильней|слабей|тише|громче|ярче|мягче|легче|резче|выше|ниже|дольше|короче|больше|меньше|чаще|реже)|замедл\w*|ускор\w*|скорост\w*|темп\w*|метроном\w*|громкост\w*|звук\w*|убав\w*|прибав\w*|увелич\w*|уменьш\w*|подним\w*|опуст\w*|сдвин\w*|slower|faster|quieter|louder|softer|higher|lower|shorter|longer|slow|speed|tempo|metronome|bpm|volume|loudness|increase|decrease|raise|reduce|turn\s+(?:\w+\s+)?(?:up|down))\b", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Changing();
 }

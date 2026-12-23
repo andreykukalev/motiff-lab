@@ -1507,10 +1507,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-21** · Two places side by side, or a place to be shown, while «Крупно» is open · not done, and the line says
   to close it: it shows the chosen place alone. v2.0 A5.
 - **E-assistant-22** · A number in a request to mark («раздели на 4 фразы», «по четыре такта», «сыграй на 20 %») · names no
-  bar: a mark goes only at a bar or a phrase named beside its word, after «после», «перед», after «с … по» where a mark
-  or playing is asked for, beside the mark asked for («метка на 7», «пометь 5–8», «фразы: 1–8, 9–16») or as the whole answer to the assistant's
-  question. «На 60» beside anything else («метроном на 60», «убавь с 80 на 60») is no bar; in doubt it asks which bars. v2.0
-  A5 (`NamedNumbersTests`, `AssistantActionsTests`).
+  bar: a mark goes only at a bar or a phrase named beside its word, after «после», «перед», after «с … по»
+  where a mark or playing is asked for, beside the mark asked for («метка на 7», «пометь 5–8», «фразы: 1–8, 9–16») or as the
+  whole answer to the assistant's question. «На 60» beside anything else («метроном на 60», «убавь с 80 на 60», «сыграй с 5
+  по 8, на 60») is no bar; in doubt it asks which bars. v2.0 A5 (`NamedNumbersTests`, `AssistantActionsTests`).
 
 ## Assistant links (2026-12-09)
 
