@@ -3425,6 +3425,7 @@ missing.
   is not music before it · a bar is counted once · `SectionNoveltyTests`
 - `E-own-7` · A section in which no note starts · «без нот», counted neither as new nor as a repeat · `SectionNoveltyTests`
 - `E-own-8` · Other Notes made the working ones lack a bar with an own chord, key or section · it lies over those of its
-  bars that are there; with none there it is kept by the music before it, in the room the others leave, past the end for an
-  ending that is not there; both are counted as near; with no room it goes and the toast says how many, Undo brings all back · as the bookmarks (v1.5 c-11b), but these never overlap (brief 4.7.17) ·
-  `OwnReadingFormatTests`
+  bars that are there; with none there, or no room, it waits with the Notes it was set on and is looked for again each
+  time other Notes work, back exactly as set with its own; the toast counts what lost an end and what waits · nothing
+  leaves the file and nothing lies over music it was not said of (brief 4.7.17), as motifs wait with their Notes ·
+  `OwnReadingFollowedTests`

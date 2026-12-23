@@ -79,6 +79,8 @@ internal static class OwnReadingRequest
     {
         OwnSection? was = section.Long("was") is long start ? SectionFrom(own, start) : null;
         var marked = new OwnSection(Within(section, end), section.Sends("name") ? section.Text("name") : was?.Name);
+        // One only renamed is still the one set on its own Notes.
+        marked = marked.Span == was?.Span ? marked with { Home = was.Home } : marked;
         OwnReading others = was is null ? own : own.WithoutSection(was);
         return (others.WithSection(marked), GivenWay.Under(others.Sections, [marked.Span]));
     }
@@ -114,21 +116,34 @@ internal static class OwnReadingRequest
 
     /// <summary>The reading a state holds, as <see cref="OwnReadingAnswer.State"/> writes it.</summary>
     private static OwnReading StateOf(Request state) => OwnReading.Of(
-        state.Elements("chords").Select(static element =>
+        state.Elements("chords").Select(static element => KeptChord(Fields(element))),
+        state.Elements("keys").Select(static element => KeptKey(Fields(element))),
+        state.Elements("sections").Select(static element => KeptSection(Fields(element)))) with
+    {
+        Waiting = [.. state.Elements("waiting").Select(static element => Waiting(Fields(element)))],
+    };
+
+    private static OwnChord KeptChord(Request chord) =>
+        ChordIn(chord, SpanIn(chord), DateTimeOffset.TryParse(chord.Text("at"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset at) ? at : throw FacadeException.BadRequest("A chord kept has \"at\", when it was set.")) with { Home = HomeOf(chord) };
+
+    private static OwnKey KeptKey(Request key) =>
+        key.Long("from") is long from and >= 0 ? new OwnKey(new Tick(from), KeyIn(key)) { Home = HomeOf(key) } : throw FacadeException.BadRequest("A key kept has \"from\", a tick.");
+
+    private static OwnSection KeptSection(Request section) => new(SpanIn(section), section.Text("name")) { Home = HomeOf(section) };
+
+    private static OwnHome? HomeOf(Request word) => word.Has("home") ? new OwnHome(word.Object("home").Required("notes"), SpanIn(word.Object("home"))) : null;
+
+    private static IOwnWord Waiting(Request word)
+    {
+        IOwnWord kept = word.Text("kind") switch
         {
-            Request chord = Fields(element);
-            return ChordIn(chord, SpanIn(chord), DateTimeOffset.TryParse(chord.Text("at"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset at) ? at : throw FacadeException.BadRequest("A chord kept has \"at\", when it was set."));
-        }),
-        state.Elements("keys").Select(static element =>
-        {
-            Request key = Fields(element);
-            return key.Long("from") is long from and >= 0 ? new OwnKey(new Tick(from), KeyIn(key)) : throw FacadeException.BadRequest("A key kept has \"from\", a tick.");
-        }),
-        state.Elements("sections").Select(static element =>
-        {
-            Request section = Fields(element);
-            return new OwnSection(SpanIn(section), section.Text("name"));
-        }));
+            "chord" => KeptChord(word),
+            "key" => KeptKey(word),
+            "section" => KeptSection(word),
+            _ => throw FacadeException.BadRequest("What waits is of the \"kind\" \"chord\", \"key\" or \"section\"."),
+        };
+        return kept.Home is null ? throw FacadeException.BadRequest("What waits has \"home\", where it was set.") : kept;
+    }
 
     /// <summary>
     /// ownReading.chord: what the sheet of a chord shows for "place" {onset, end}: {"notes": [{"pitchClass", "name"}] that sound

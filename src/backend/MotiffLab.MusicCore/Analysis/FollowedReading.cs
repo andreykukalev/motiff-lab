@@ -1,96 +1,124 @@
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
 
 /// <summary>
-/// The musician's own reading placed in other notes, or in the same with a page put in (decision record 0046): each chord
-/// and section over those of its bars that are there, each key from the first bar it held that is. One none of whose bars
-/// is there is kept by the music before it, past the notes' end when that is where it comes; places never overlap, so it
-/// gets only the room the others leave, and one left with none goes and is counted, for the musician to be told. Pure.
+/// The musician's own reading placed in other notes (decision record 0046): each chord and section over those of its bars
+/// that are there, each key from the first bar it held that is. One rule keeps all of it: each knows where it was set
+/// (<see cref="OwnHome"/>) and is looked for from there every time other notes work, so it is back exactly there with the
+/// notes it was set on; what is not found, or finds no room among the others, waits (<see cref="OwnReading.Waiting"/>).
+/// So nothing is lost, and nothing lies over music it was not set on. Pure.
 /// </summary>
 /// <param name="Near">Where those now are that began or ended in a bar that is not there.</param>
-/// <param name="Gone">How many had no room.</param>
-internal sealed record FollowedReading(OwnReading Reading, IReadOnlyList<Tick> Near, int Gone)
+/// <param name="Waits">How many of those shown until now wait.</param>
+internal sealed record FollowedReading(OwnReading Reading, IReadOnlyList<Tick> Near, int Waits)
 {
-    /// <summary>Longer than any piece: the last key holds to the end, wherever that is.</summary>
-    private const long ToTheEnd = 1L << 34;
-
-    /// <summary><paramref name="own"/> placed in the notes.</summary>
-    /// <param name="music">Where the bars of a span that are there lie; null when none is.</param>
-    /// <param name="span">Where a span lies by its ends, and whether the bars of both are there.</param>
-    /// <param name="at">Where a tick lies, and whether its bar is there.</param>
-    /// <param name="end">Where the notes end; nothing kept by the music before it runs over that. Null when every bar is there.</param>
-    public static FollowedReading Of(
-        OwnReading own, Func<TickSpan, TickSpan?> music, Func<TickSpan, (TickSpan Span, bool Matched)> span, Func<Tick, (Tick At, bool Matched)> at, Tick? end = null)
+    /// <summary><paramref name="own"/>, shown in the Notes <paramref name="was"/>, placed in the Notes <paramref name="now"/>.</summary>
+    /// <param name="end">Where the Notes until now end: the last key holds until there.</param>
+    /// <param name="heard">Where a span of the Notes named lies in the new ones; null when its music is not there, or those Notes do not open.</param>
+    public static FollowedReading Of(OwnReading own, string was, string now, Tick end, Func<string, TickSpan, HeardPlace?> heard)
     {
         ArgumentNullException.ThrowIfNull(own);
-        ArgumentNullException.ThrowIfNull(music);
-        ArgumentNullException.ThrowIfNull(span);
-        ArgumentNullException.ThrowIfNull(at);
-        var follow = new Following(music, span, at, end);
-        var reading = OwnReading.Of(follow.Places(own.Chords), follow.Keys(own.Keys), follow.Places(own.Sections));
-        return new FollowedReading(reading, follow.Near, follow.Gone);
+        ArgumentNullException.ThrowIfNull(heard);
+        var follow = new Following(was, now, heard);
+        var reading = OwnReading.Of(follow.Places(own.Chords, own.Waiting), follow.Keys(own.Keys, own.Waiting, end), follow.Places(own.Sections, own.Waiting));
+        return new FollowedReading(reading with { Waiting = follow.Waiting }, follow.Near, follow.Waits);
     }
 
-    /// <summary>A key and where it holds, laid beside the others as a place is.</summary>
-    private sealed record Reign(OwnKey Key, TickSpan Span) : IOwnPlace<Reign>
+    /// <summary><paramref name="own"/> in its own Notes (<paramref name="notes"/>) with a page put in: every place <paramref name="moved"/>, the key of the piece's start still from there.</summary>
+    public static OwnReading Inserted(OwnReading own, string notes, Func<TickSpan, TickSpan> moved)
     {
-        public Reign On(TickSpan span) => this with { Span = span };
+        ArgumentNullException.ThrowIfNull(own);
+        ArgumentNullException.ThrowIfNull(moved);
+        IOwnWord Moved(IOwnWord word) => word.Home is { } home && home.Notes == notes ? At(word, home with { Span = moved(home.Span) }) : word;
+        return OwnReading.Of(
+            own.Chords.Select(chord => chord.From(chord.Home, moved(chord.Span))),
+            own.Keys.Select(key => key.From == Tick.Zero ? key : key with { From = moved(new TickSpan(key.From, 1)).Onset }),
+            own.Sections.Select(section => section.From(section.Home, moved(section.Span)))) with
+        { Waiting = [.. own.Waiting.Select(Moved)] };
     }
 
-    /// <summary>The lists of one reading placed one by one, and what of them is to be told.</summary>
-    private sealed class Following(
-        Func<TickSpan, TickSpan?> music, Func<TickSpan, (TickSpan Span, bool Matched)> span, Func<Tick, (Tick At, bool Matched)> at, Tick? end)
+    /// <summary>What was set on <paramref name="home"/>, as it was set.</summary>
+    private static IOwnWord At(IOwnWord word, OwnHome home) => word switch
+    {
+        OwnChord chord => chord.From(home, home.Span),
+        OwnSection section => section.From(home, home.Span),
+        OwnKey key => key with { From = home.Span.Onset, Home = home },
+        _ => throw new ArgumentOutOfRangeException(nameof(word), word, "Neither a chord, a key nor a section."),
+    };
+
+    /// <summary>The words of a reading looked for one by one, and what of them is to be told.</summary>
+    private sealed class Following(string was, string now, Func<string, TickSpan, HeardPlace?> heard)
     {
         public List<Tick> Near { get; } = [];
 
-        public int Gone { get; private set; }
+        public List<IOwnWord> Waiting { get; } = [];
 
-        /// <summary>The chords or the sections; one none of whose bars is there keeps its length.</summary>
-        public List<T> Places<T>(IReadOnlyList<T> places)
-            where T : class, IOwnPlace<T> =>
-            Laid(places.Select(place => (Place: place, Heard: music(place.Span), Near: span(place.Span)))
-                .Select(static each => (each.Place.On(each.Heard ?? new TickSpan(each.Near.Span.Onset, each.Place.Span.Duration)), each.Heard is not null, each.Near.Matched)));
+        public int Waits { get; private set; }
 
-        /// <summary>The keys, each heard until the next: one named from the start stays the start's, unless another key's music now starts the piece.</summary>
-        public List<OwnKey> Keys(IReadOnlyList<OwnKey> keys)
-        {
-            (Reign, bool, bool) Located(OwnKey key, int index)
-            {
-                TickSpan? heard = music(index + 1 < keys.Count ? TickSpan.FromBounds(key.From, keys[index + 1].From) : new TickSpan(key.From, ToTheEnd));
-                (Tick near, bool matched) = at(key.From);
-                return (new Reign(key, heard ?? new TickSpan(near, 1)), heard is not null, matched || key.From == Tick.Zero);
-            }
-
-            List<Reign> laid = [.. Laid(keys.Select(Located)).DistinctBy(static reign => reign.Key.From)];
-            return [.. laid.Select(reign => reign.Key.From == Tick.Zero && laid.All(other => other == reign || other.Span.Onset > Tick.Zero) ? reign.Key : reign.Key with { From = reign.Span.Onset })];
-        }
-
-        /// <summary>
-        /// The places as far as they have room, the parts of one after another: first those <c>Heard</c>, whose music is there,
-        /// then the rest on what they leave; one not <c>Whole</c> began or ended in a bar that is not there.
-        /// </summary>
-        private List<T> Laid<T>(IEnumerable<(T Place, bool Heard, bool Whole)> places)
+        /// <summary>The chords or the sections, each in the room those before it leave.</summary>
+        public List<T> Places<T>(IReadOnlyList<T> shown, IReadOnlyList<IOwnWord> waiting)
             where T : class, IOwnPlace<T>
         {
             List<T> laid = [];
-            (T Place, bool Heard, bool Whole)[] order = [.. places.OrderByDescending(static each => each.Heard)];
-            foreach (((T place, bool heard, bool whole), IReadOnlyList<T> room) in order.Zip(OwnPlaces.Laid(order.Select(static each => each.Place))))
+            foreach ((T word, OwnHome home, HeardPlace? found, bool wasShown) in Looked(shown.Select(place => At(place, place.Home ?? new OwnHome(was, place.Span))), waiting.OfType<T>()))
             {
-                // One on an ending that is not there waits past the notes' end, as a bookmark there does, for the notes that have it.
-                IReadOnlyList<T> left = heard || end is not { } last || place.Span.Onset >= last ? room : [.. room.SelectMany(part => OwnPlaces.Outside(part, new TickSpan(last, ToTheEnd)))];
-                laid.AddRange(left);
-                if (left.Count == 0)
-                {
-                    Gone++;
-                }
-                else if (!whole)
-                {
-                    Near.Add(left[0].Span.Onset);
-                }
+                IEnumerable<T> room = found is null ? [] : [word.From(home.Notes == now ? null : home, found.Span)];
+                T[] left = [.. laid.Aggregate(room, (parts, other) => parts.SelectMany(part => OwnPlaces.Outside(part, other.Span)))];
+                laid.AddRange(left.Select(part => part.From(home.Notes == now ? null : home, part.Span)));
+                Tell(word, left.Length > 0 ? left[0].Span.Onset : null, wasShown, found is { Begins: true, Ends: true });
             }
 
             return laid;
+        }
+
+        /// <summary>The keys, each until the next, so only two that would start together have no room; one named from the start stays the start's, unless another key's music now comes before its own.</summary>
+        public List<OwnKey> Keys(IReadOnlyList<OwnKey> shown, IReadOnlyList<IOwnWord> waiting, Tick end)
+        {
+            OwnHome Home(OwnKey key, int index) => key.Home ?? new OwnHome(
+                was, TickSpan.FromBounds(key.From, index + 1 < shown.Count ? shown[index + 1].From : new Tick(Math.Max(end.Value, key.From.Value + 1))));
+            List<OwnKey> laid = [];
+            foreach ((OwnKey word, OwnHome home, HeardPlace? found, bool wasShown) in Looked(shown.Select((key, index) => At(key, Home(key, index))), waiting.OfType<OwnKey>()))
+            {
+                Tick? from = found is not null && laid.All(other => other.From != found.Span.Onset) ? found.Span.Onset : null;
+                if (from is { } start)
+                {
+                    laid.Add(word with { From = start, Home = home.Notes == now ? null : home });
+                }
+
+                Tell(word, from, wasShown, home.Span.Onset == Tick.Zero || found is { Begins: true });
+            }
+
+            int first = laid.FindIndex(key => (key.Home?.Span.Onset ?? key.From) == Tick.Zero);
+            if (first >= 0 && laid.All(key => key.From >= laid[first].From))
+            {
+                laid[first] = laid[first] with { From = Tick.Zero };
+            }
+
+            return laid;
+        }
+
+        /// <summary>Each word as it was set, once, with where its music is now: those set on the new notes first, as they lie there exactly, then those shown until now, then those that waited.</summary>
+        private (T Word, OwnHome Home, HeardPlace? Found, bool Shown)[] Looked<T>(IEnumerable<IOwnWord> shown, IEnumerable<T> waiting)
+            where T : IOwnWord =>
+            [.. shown.Cast<T>().Select(static word => (Word: word, Shown: true)).Concat(waiting.Select(static word => (Word: word, Shown: false)))
+                .DistinctBy(static each => each.Word)
+                .OrderByDescending(each => each.Word.Home!.Notes == now)
+                .Select(each => (each.Word, each.Word.Home!, each.Word.Home!.Notes == now ? new HeardPlace(each.Word.Home.Span, true, true) : heard(each.Word.Home.Notes, each.Word.Home.Span), each.Shown))];
+
+        /// <summary>One that lies nowhere waits as it was set; of those shown until now, that is told, and so is one that lost its first or last bar.</summary>
+        private void Tell(IOwnWord word, Tick? at, bool shown, bool whole)
+        {
+            if (at is null)
+            {
+                Waiting.Add(word);
+                Waits += shown ? 1 : 0;
+            }
+            else if (shown && !whole)
+            {
+                Near.Add(at.Value);
+            }
         }
     }
 }

@@ -24,8 +24,39 @@ internal static class OwnReadingMerge
         return OwnReading.Of(
             Places(mine.Chords, theirs.Chords, was.Chords, static (one, other) => one.Says(other), MergeRules.OwnChordsPath, conflicts),
             Entities(mine.Keys, theirs.Keys, was.Keys, static key => Id(key.From), static (one, other) => one == other, MergeRules.OwnKeysPath, conflicts),
-            Places(mine.Sections, theirs.Sections, was.Sections, static (one, other) => one == other, MergeRules.OwnSectionsPath, conflicts));
+            Places(mine.Sections, theirs.Sections, was.Sections, static (one, other) => one == other, MergeRules.OwnSectionsPath, conflicts)) with
+        {
+            // What waits with other Notes is as it was set there, so it only comes or goes.
+            Waiting = ThreeWay.Merged(ByItself(mine), ByItself(theirs), ByItself(was), static (one, _, _) => one),
+        };
     }
+
+    /// <summary>
+    /// The three copies with the musician's own reading placed in the working notes of <paramref name="kept"/>, the copy that
+    /// won with the Notes merged, when their own are others: it is found there by its bars or waits (<see cref="FollowedWork"/>), and never
+    /// lies over music it was not said of. What waits with Notes the merge has not goes with them; what the other copy set
+    /// there since the base is recorded, so that copy is kept beside.
+    /// </summary>
+    public static (Project Mine, Project Theirs, Project? Base) OnNotesOf(Project kept, Project mine, Project theirs, Project? @base, List<MergeConflict> conflicts)
+    {
+        ArgumentNullException.ThrowIfNull(kept);
+        ArgumentNullException.ThrowIfNull(mine);
+        ArgumentNullException.ThrowIfNull(theirs);
+        ArgumentNullException.ThrowIfNull(conflicts);
+        HashSet<string> known = [kept.NotesId, .. kept.Sources.Notes.Select(static notes => notes.Id), .. Project.UnknownIds(kept.Unknown, "notes")];
+        OwnReading Placed(Project copy) => copy.NotesId == kept.NotesId || copy.OwnReading.IsEmpty ? copy.OwnReading
+            : FollowedWork.Of(copy, kept with { OwnReading = copy.OwnReading })?.Project.OwnReading ?? copy.OwnReading;
+        bool Gone(string notes) => !known.Contains(notes);
+        OwnReading placed = Placed(theirs), was = @base is null ? OwnReading.None : Placed(@base);
+        if (placed.Waiting.Any(word => Gone(word.Home!.Notes) && !was.Waiting.Contains(word)))
+        {
+            conflicts.Add(new MergeConflict(MergeRules.OwnWaitingPath, null));
+        }
+
+        return (mine with { OwnReading = mine.OwnReading.WithoutNotes(Gone) }, theirs with { OwnReading = placed.WithoutNotes(Gone) }, @base is null ? null : @base with { OwnReading = was.WithoutNotes(Gone) });
+    }
+
+    private static Dictionary<IOwnWord, IOwnWord> ByItself(OwnReading own) => own.Waiting.Distinct().ToDictionary(static each => each);
 
     /// <summary>The places merged by their spans, but those of the other copy that would lie over one of mine.</summary>
     private static List<T> Places<T>(IReadOnlyList<T> mine, IReadOnlyList<T> theirs, IReadOnlyList<T> was, Func<T, T, bool> same, string path, List<MergeConflict> conflicts)

@@ -1,7 +1,13 @@
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade;
+using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Tests.Projects;
+using MotiffLab.MusicCore.Time;
 
+using static MotiffLab.MusicCore.Tests.Analysis.OwnReadingTests;
 using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
 
 namespace MotiffLab.MusicCore.Tests.Facade;
@@ -59,7 +65,36 @@ public class OwnReadingFacadeTests
 
         Assert.All(["chords", "keys", "sections", "meters"], list => Assert.Empty(none.GetProperty(list).EnumerateArray()));
         Assert.Equal(JsonValueKind.Null, none.GetProperty("tempo").ValueKind);
-        Assert.Equal("""{"chords":[],"keys":[],"sections":[]}""", none.GetProperty("state").GetRawText().Replace(" ", "", StringComparison.Ordinal).ReplaceLineEndings(""));
+        Assert.Equal("""{"chords":[],"keys":[],"sections":[],"waiting":[]}""", none.GetProperty("state").GetRawText().Replace(" ", "", StringComparison.Ordinal).ReplaceLineEndings(""));
+    }
+
+    [Fact]
+    public void In_other_notes_a_section_renamed_keeps_its_place_and_undo_puts_back_what_waits_there()
+    {
+        const int bar = 4 * 480;
+        Project piece = FollowedWorkTests.Piece("C4 E4 G4 C5 | D4 F4 A4 D5 | B4 A4 G4 F4", "C4 E4 G4 C5 | D4 F4 A4 D5") with
+        {
+            OwnReading = OwnReading.Of(
+                [Chord(2 * bar, 3 * bar, 'G')], [new OwnKey(Tick.Zero, new MusicalKey(0, KeyMode.Major)), new OwnKey(new Tick(2 * bar), new MusicalKey(1, KeyMode.Major))], [new OwnSection(Span(bar, 3 * bar), "Тема")]),
+        };
+        var facade = new MusicCoreFacade();
+        facade.Open("a.motiff.json", ProjectFile.Write(piece));
+        Call(facade, "sources.makeWorking", """{"id": "n_2"}""");
+
+        JsonElement there = Call(facade, "ownReading").GetProperty("state");
+        JsonElement cleared = Call(facade, "ownReading.edit", """{"clearKey": {}}""");
+        Assert.Equal(["chord"], cleared.GetProperty("state").GetProperty("waiting").EnumerateArray().Select(static word => word.GetProperty("kind").GetString()));
+        JsonElement undone = Call(facade, "ownReading.edit", $$"""{"restore": {{cleared.GetProperty("previous").GetRawText()}}, "expected": {{cleared.GetProperty("state").GetRawText()}} }""");
+        Assert.Equal(there.GetRawText(), undone.GetProperty("state").GetRawText());
+
+        Call(facade, "ownReading.edit", $$"""{"section": {"onset": {{bar}}, "end": {{2 * bar}}, "was": {{bar}}, "name": "Середина"} }""");
+        Call(facade, "sources.makeWorking", """{"id": "n_1"}""");
+
+        JsonElement back = Call(facade, "ownReading");
+        Assert.Equal([(2, 3, "Середина")], Sections(back));
+        Assert.Equal([(3, 3, "G")], Chords(back));
+        Assert.Equal(2, back.GetProperty("keys").GetArrayLength());
+        Assert.Empty(back.GetProperty("state").GetProperty("waiting").EnumerateArray());
     }
 
     [Fact]

@@ -2,13 +2,26 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
 
-/// <summary>Something the musician said of a stretch of the piece: a chord, a section (<see cref="OwnReading"/>).</summary>
-internal interface IOwnPlace<TSelf>
+/// <summary>The place the musician set something on: a span in the ticks of the Notes that were working then.</summary>
+internal sealed record OwnHome(string Notes, TickSpan Span);
+
+/// <summary>Something the musician said of the music: a chord, a key, a section (<see cref="OwnReading"/>).</summary>
+internal interface IOwnWord
+{
+    /// <summary>Where it was set, once other Notes work; null while those it was set on do (<see cref="FollowedReading"/>).</summary>
+    OwnHome? Home { get; }
+}
+
+/// <summary>Something the musician said of a stretch of the piece: a chord, a section.</summary>
+internal interface IOwnPlace<TSelf> : IOwnWord
 {
     TickSpan Span { get; }
 
-    /// <summary>The same thing said of <paramref name="span"/>.</summary>
+    /// <summary>The same thing said of <paramref name="span"/> of the working notes.</summary>
     TSelf On(TickSpan span);
+
+    /// <summary>The same thing, set on <paramref name="home"/>, lying on <paramref name="span"/>.</summary>
+    TSelf From(OwnHome? home, TickSpan span);
 }
 
 /// <summary>

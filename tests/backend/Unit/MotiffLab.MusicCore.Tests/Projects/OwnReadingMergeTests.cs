@@ -114,6 +114,81 @@ public class OwnReadingMergeTests
     }
 
     [Fact]
+    public void What_another_device_set_on_the_notes_until_now_is_found_in_the_new_working_notes_or_waits()
+    {
+        const int bar = 4 * 480;
+        Project @base = FollowedWorkTests.Piece("C4 E4 G4 C5 | D4 F4 A4 D5 | B4 A4 G4 F4", "G4 G4 G4 G4 | C4 E4 G4 C5 | D4 F4 A4 D5") with
+        {
+            OwnReading = OwnReading.None.WithChord(Chord(bar, 2 * bar, 'D')).WithChord(Chord(2 * bar, 3 * bar, 'G')),
+        };
+        Project here = @base.MakeWorking("n_2", out _);
+        Project there = Read(static own => own.WithChord(Chord(0, bar, 'C')).WithSection(Section(2 * bar, 3 * bar, "Coda")), @base);
+
+        SyncResolution resolved = Resolve(here, there, @base);
+
+        Assert.True(resolved.Merged);
+        OwnReading own = resolved.Kept.OwnReading;
+        Assert.Equal([Span(bar, 2 * bar), Span(2 * bar, 3 * bar)], own.Chords.Select(static chord => chord.Span));
+        Assert.Equal(["C", "D"], own.Chords.Select(static chord => chord.Symbol));
+        Assert.Equal(["G", "Coda"], own.Waiting.Select(static word => (word as OwnChord)?.Symbol ?? (word as OwnSection)?.Name));
+        Assert.Equal(there.OwnReading, resolved.Kept.MakeWorking("n_1", out _).OwnReading);
+        // One gone from what waits on one device is gone on both.
+        Project taken = here with { OwnReading = here.OwnReading with { Waiting = [] } };
+        Assert.Empty(Resolve(taken, Read(static each => each.WithoutKey(null), here), here).Kept.OwnReading.Waiting);
+    }
+
+    [Fact]
+    public void What_another_device_set_on_notes_deleted_here_stays_where_it_is_found_and_else_keeps_that_copy_beside()
+    {
+        const int bar = 4 * 480;
+        const string song = "C4 E4 G4 C5 | D4 F4 A4 D5 | B4 A4 G4 F4";
+        Project @base = FollowedWorkTests.Piece(song, "C4 E4 G4 C5 | D4 F4 A4 D5") with { OwnReading = OwnReading.None.WithChord(Chord(2 * bar, 3 * bar, 'G')) };
+        Project here = @base.MakeWorking("n_2", out _).DeleteNotes("n_1");
+
+        SyncResolution found = Resolve(here, Read(static own => own.WithSection(Section(0, 2 * bar, "Тема")), @base), @base);
+
+        // Said of the notes that are here from now on, with nothing that waits with notes the file has not.
+        Assert.True(found.Merged);
+        Assert.Equal(OwnReading.None.WithSection(Section(0, 2 * bar, "Тема")), found.Kept.OwnReading);
+        Assert.Null(found.PreviousCopy);
+
+        SyncResolution lost = Resolve(here, Read(static own => own.WithSection(Section(2 * bar, 3 * bar, "Coda")), @base), @base);
+
+        Assert.True(lost.Kept.OwnReading.IsEmpty);
+        Assert.Equal("Coda", Assert.Single(lost.PreviousCopy!.OwnReading.Sections).Name);
+    }
+
+    [Fact]
+    public void Notes_deleted_on_the_other_device_leave_what_was_found_and_stay_while_something_set_since_waits_with_them()
+    {
+        const int bar = 4 * 480;
+        Project @base = (FollowedWorkTests.Piece("C4 E4 G4 C5 | D4 F4 A4 D5 | B4 A4 G4 F4", "C4 E4 G4 C5 | D4 F4 A4 D5") with
+        {
+            OwnReading = OwnReading.None.WithChord(Chord(0, bar, 'C')).WithChord(Chord(2 * bar, 3 * bar, 'G')),
+        }).MakeWorking("n_2", out _);
+        Project there = Read(static own => own.WithSection(Section(0, bar, "Тема")), @base.DeleteNotes("n_1"));
+        Project here = @base with { LastOpened = s_now.AddDays(1) };
+
+        // The chord found stays, said of the notes that are left; the one that waited goes with its notes, as it did there.
+        SyncResolution resolved = Resolve(here, there, @base);
+
+        Assert.True(resolved.Merged);
+        Assert.Null(resolved.PreviousCopy);
+        Assert.Equal(OwnReading.None.WithChord(Chord(0, bar, 'C')).WithSection(Section(0, bar, "Тема")), resolved.Kept.OwnReading);
+        Assert.Empty(resolved.Kept.Sources.Notes);
+
+        // One set on those notes since is not lost with them.
+        Project first = here.MakeWorking("n_1", out _);
+        Project marked = (first with { OwnReading = first.OwnReading.WithSection(Section(2 * bar, 3 * bar, "Coda")) }).MakeWorking("n_2", out _);
+
+        SyncResolution kept = Resolve(marked, there, @base);
+
+        Assert.Equal("n_1", Assert.Single(kept.Kept.Sources.Notes).Id);
+        Assert.Equal("Coda", Assert.Single(kept.Kept.OwnReading.Waiting.OfType<OwnSection>()).Name);
+        Assert.Equal("Coda", Assert.Single(kept.Kept.MakeWorking("n_1", out _).OwnReading.Sections, static section => section.Name == "Coda").Name);
+    }
+
+    [Fact]
     public void The_reading_is_the_players_field_merged_on_the_project_and_compared_between_copies_of_one_piece()
     {
         Assert.Equal(FieldClass.Player, MergeRules.Class(MergeRules.OwnReadingPath));
