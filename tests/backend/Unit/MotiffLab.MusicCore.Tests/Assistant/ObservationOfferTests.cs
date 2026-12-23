@@ -36,6 +36,11 @@ public class ObservationOfferTests
     [InlineData("Remember: a still bass does not calm the line", null, "A still bass does not calm the line.")]
     [InlineData("Please write this down: leaps want a slower hand", null, "Leaps want a slower hand.")]
     [InlineData("Can you make a note: thirds sound warmer low", null, "Thirds sound warmer low.")]
+    [InlineData("Запомни: размер три четверти держит", null, "Размер 3/4 держит.")]
+    [InlineData("Remember: six eighths wants a lilt", null, "6/8 wants a lilt.")]
+    [InlineData("Запомни: играть в темпе шестьдесят, три раза подряд", null, "Играть в темпе 60, 3 раза подряд.")]
+    [InlineData("Remember: practise at sixty, three times", null, "Practise at 60, 3 times.")]
+    [InlineData("Keep it.", "The still bass holds the tension, right?", "The still bass holds the tension.")]
     public void The_musicians_words_are_offered_tidied(string question, string? before, string text)
     {
         JsonElement answer = Offer(Asked(question, before), text);
@@ -56,6 +61,8 @@ public class ObservationOfferTests
     [InlineData("Не забывай: бас стоит")]
     [InlineData("Не забыть: бас стоит")]
     [InlineData("Пометь себе: бас стоит")]
+    [InlineData("Добавим: бас стоит")]
+    [InlineData("Добавляй в список: бас стоит")]
     public void Any_words_that_ask_to_keep_it_are_a_request(string question) =>
         Assert.True(Offer(Asked(question), "Бас стоит.").GetProperty("ok").GetBoolean());
 
@@ -66,6 +73,11 @@ public class ObservationOfferTests
     [InlineData("Write this: the bass stands")]
     [InlineData("Don't forget: the bass stands")]
     [InlineData("Keep this: the bass stands")]
+    [InlineData("Keep that: the bass stands")]
+    [InlineData("Keep it: the bass stands")]
+    [InlineData("Add a note: the bass stands")]
+    [InlineData("Add a note to self: the bass stands")]
+    [InlineData("Leave a note: the bass stands")]
     public void And_so_in_English(string question) =>
         Assert.True(Offer(Asked(question, language: "en"), "The bass stands.").GetProperty("ok").GetBoolean());
 
@@ -74,6 +86,7 @@ public class ObservationOfferTests
     [InlineData("Если мелодия качается на полутон, а бас стоит, это держит напряжение, как у Шопена.", "«Шопена»")]
     [InlineData("Если мелодия качается на полутон, это не держит напряжение.", "«не»")]
     [InlineData("Если мелодия качается на полутон 3 раза, это держит напряжение.", "«3»")]
+    [InlineData("Если мелодия качается на 4 полутона, это держит напряжение.", "«4»")]
     public void Words_the_musician_did_not_say_are_refused(string text, string unsaid)
     {
         JsonElement answer = Offer(Asked(Said), text);
@@ -86,6 +99,7 @@ public class ObservationOfferTests
     [InlineData("Почему здесь аккорд с добавленной секстой, если бас стоит?")]
     [InlineData("Why does a note repeat here while the bass stands?")]
     [InlineData("How do I keep it quiet while the bass stands?")]
+    [InlineData("What does the still bass add here, and how do I keep it?")]
     [InlineData("Which note holds the tension while the bass stands?")]
     [InlineData("Does the melody get to the top note here while the bass stands?")]
     public void Nothing_is_offered_where_nobody_asked(string question) => Refused(Offer(Asked(question), "Бас стоит."), "ничего запомнить");
