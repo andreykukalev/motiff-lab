@@ -140,7 +140,7 @@ final class SignInControllerTests: XCTestCase {
 
     func testAnotherMailAfterTheCodeBeginsANewAccountAgain() async {
         open(.create, password: "weak")
-        service.answers = [.code(sentTo: ""), .password, .refused(.passwordRule), .code(sentTo: "")]
+        service.answers = [.code(sentTo: ""), .password, .refused(.passwordRule), .code(sentTo: ""), .password, .signedIn]
         await forms.go()
         forms.code = "1"
         await forms.go()
@@ -148,6 +148,11 @@ final class SignInControllerTests: XCTestCase {
         await forms.go()
         XCTAssertEqual(service.asked.last, "create other@example.com")
         XCTAssertEqual(forms.form, .createCode)
+        XCTAssertNil(forms.codeTaken, "the code of the other mail is still to be given")
+        forms.code = "2"
+        await forms.go()
+        XCTAssertEqual(service.asked.suffix(2), ["code 2", "password weak"])
+        XCTAssertNil(forms.form)
     }
 
     func testTheCodeIsSentAgainAndTheOldOneCleared() async {
