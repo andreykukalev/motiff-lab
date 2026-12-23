@@ -71,8 +71,8 @@ few milestones.
    since he sees nothing until all of it is in. Split it into two or three parts that share no files, each with its
    brief; what several parts need (the piece file's format, an engine call) is a part of its own that merges first.
    Work starts on his «да» to the scope and does not wait for the acceptance tests.
-2. **Acceptance tests.** At once, draft the test of each issue in the form `governance/README.md`, "Milestones" gives,
-   on a real piece. Put apart the places where his sources say nothing, each as a question with your recommendation.
+2. **Acceptance tests.** At once, draft the test of each issue by the project's template (`governance/README.md`,
+   "Milestones"). Put apart the places where his sources say nothing, each as a question with your recommendation.
    Andrei reads, corrects and says when he is done; the issue holds the text he settled. From then on the tests are
    his: a change of one, however small, is a question to him. What he corrects goes the same day to the developer
    whose part it touches, or to a new one when that thread has ended.
