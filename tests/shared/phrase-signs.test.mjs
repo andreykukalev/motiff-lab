@@ -111,18 +111,19 @@ test("a dragged boundary goes only between its neighbours", () => {
 });
 
 test("a dragged boundary names the two phrases it would make by their bars", () => {
-    const bars = [1, 2, 3, 4, 5, 6, 7, 8].map((bar) => ({ at: (bar - 1) * 1920, bar }));
-    assert.equal(boundaryCaption(bars, 0, 7680, 15360), "1–4 · 5–8");
-    assert.equal(boundaryCaption(bars, 0, 1920, 3840), "1. · 2.", "one bar is its number with a point (kit, «Такты числами»)");
+    const bars = [1, 2, 3, 4, 5, 6, 7, 8].map((bar) => ({ at: (bar - 1) * 1920, bar, beat: 480, lead: 0 }));
+    assert.equal(boundaryCaption(bars, 0, 7680, 15360, 15360), "1–4 · 5–8");
+    assert.equal(boundaryCaption(bars, 0, 1920, 3840, 15360), "1. · 2.", "one bar is its number with a point (kit, «Такты числами»)");
     // The last phrase's end has nothing marked after it.
-    assert.equal(boundaryCaption(bars, 7680, 11520, 11520), "5–6");
-    assert.equal(boundaryCaption([], 0, 1920, 3840), "");
+    assert.equal(boundaryCaption(bars, 7680, 11520, 11520, 15360), "5–6");
+    assert.equal(boundaryCaption([], 0, 1920, 3840, 15360), "");
 });
 
-test("a dragged boundary writes a phrase from the pickup with the beat the pickup starts on", () => {
-    // «К Элизе»: a pickup of one eighth in 3/8 is bar 0 and starts on beat 3.
-    const bars = [0, 1, 2, 3, 4, 5].map((bar) => ({ at: bar === 0 ? 0 : 240 + (bar - 1) * 720, bar }));
-    assert.equal(boundaryCaption(bars, 0, 240 + 4 * 720, 240 + 5 * 720, 3), "0.3–4 · 5.");
-    assert.equal(boundaryCaption(bars, 0, 240, 240 + 720, 3), "0. · 1.", "the pickup alone is its bar");
-    assert.equal(boundaryCaption(bars, 0, 240 + 4 * 720, 240 + 5 * 720), "0–4 · 5.", "the pickup's beat not told");
+test("a boundary dragged inside a bar names both phrases by the beat it stands at", () => {
+    // «К Элизе»: a pickup of one eighth in 3/8 is bar 0 and starts on beat 3 (Andrei, 23.12: «0.3–4.2 · 4.3–8»).
+    const bars = Array.from({ length: 9 }, (_, bar) => ({ at: bar === 0 ? 0 : 240 + (bar - 1) * 720, bar, beat: 240, lead: bar === 0 ? 480 : 0 }));
+    assert.equal(boundaryCaption(bars, 0, 2880, 6000, 6000), "0.3–4.2 · 4.3–8");
+    assert.equal(boundaryCaption(bars, 0, 2760, 6000, 6000), "0.3–4.2½ · 4.2½–8", "a sixteenth inside beat 2");
+    assert.equal(boundaryCaption(bars, 0, 240 + 4 * 720, 240 + 5 * 720, 6000), "0.3–4 · 5.");
+    assert.equal(boundaryCaption(bars, 0, 240, 240 + 720, 6000), "0. · 1.", "the pickup alone is its bar");
 });

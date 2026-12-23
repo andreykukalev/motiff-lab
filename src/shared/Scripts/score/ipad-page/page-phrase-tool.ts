@@ -151,7 +151,7 @@ function moveDrag(point: { x: number; y: number }): void {
     moveTo(line, where.x, where.staffTop - measures.commaAbove);
     line.style.height = `${systemBottom(where.bar) - where.staffTop + measures.commaAbove}px`;
     const index = around.indexOf(at);
-    const words = boundaryCaption(shown.bars, around[index - 1], drag.to, last ? drag.to : around[index + 1], shown.pickupBeat);
+    const words = boundaryCaption(shown.bars, around[index - 1], drag.to, last ? drag.to : around[index + 1], shown.pieceEnd);
     const caption = document.createElement("div");
     caption.className = "phrase-caption phrase-dragged";
     caption.textContent = words;

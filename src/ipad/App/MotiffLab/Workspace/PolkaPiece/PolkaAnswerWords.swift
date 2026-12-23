@@ -9,8 +9,8 @@ struct PolkaAnswerWords {
 
     /// What a touch of a link does.
     enum Touch: Equatable {
-        /// Its bars are shown in the notes.
-        case show(ClosedRange<Int>)
+        /// Its place is shown in the notes.
+        case show(BarSpan)
         /// The app's own line about it shows under the paragraph: a term's, or a fact's with no bars.
         case line(String)
     }
@@ -18,10 +18,10 @@ struct PolkaAnswerWords {
     private static let scheme = "motiff-answer"
 
     func touch(_ inline: AssistantAnswer.Inline) -> Touch? {
-        if let bars = inline.bars?.range { return .show(bars) }
+        if let place = inline.bars?.address { return .show(place) }
         if inline.term != nil { return answer.link(of: inline)?.line.map(Touch.line) }
         guard let id = inline.fact, let fact = answer.facts.first(where: { $0["id"]?.string == id }) else { return nil }
-        return fact["bars"]?.bars.map(Touch.show) ?? fact["text"]?.string.map(Touch.line)
+        return fact["bars"]?.bars.map { Touch.show(BarSpan(bars: $0)) } ?? fact["text"]?.string.map(Touch.line)
     }
 
     /// The words in `style` with their links, each addressed by its place among `inlines` (`index(of:)`).
@@ -47,21 +47,7 @@ struct PolkaAnswerWords {
 
     /// The same words for VoiceOver.
     func spoken(_ inlines: [AssistantAnswer.Inline]) -> String {
-        inlines.map { inline in inline.bars.map { Self.spoken($0, text) } ?? inline.text }.joined()
-    }
-
-    /// A place in words: «такты 2–4», «такт 6, доля 2», «такт 6, доля 2, по такт 8»; from a pickup, «с затакта по такт 1»,
-    /// whatever beat it starts on (`barsText`).
-    static func spoken(_ place: AssistantAnswer.Place, _ text: UIText) -> String {
-        let whole = barsText(place.from, place.to, text)
-        guard let beats = place.beats, beats.from != nil || beats.to != nil else { return whole }
-        func end(_ bar: Int, _ beat: Int?) -> String {
-            beat.map { BarBeat(bar: bar, beat: $0).words(text) } ?? barsText(bar, bar, text)
-        }
-        let first = end(place.from, beats.from)
-        if place.from == place.to, beats.to == nil || beats.to == beats.from { return first }
-        if place.from == 0, beats.to == nil { return whole }
-        return text.format("polkaPiece.assistant.place.spoken", first, end(place.to, beats.to))
+        inlines.map { inline in inline.bars?.address.map { $0.words(text) } ?? inline.text }.joined()
     }
 
     /// What VoiceOver is told once the answer has come at once: its point, and that it broke off when its `note` says so.

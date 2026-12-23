@@ -50,6 +50,9 @@ final class PolkaAssistantActsTests: XCTestCase {
     }
 
     private func phrase(_ number: Int) -> String { #"{"bars": null, "phrase": \#(number), "part": null}"# }
+    private func bars(_ from: Int, _ to: Int) -> String {
+        #"{"bars": {"from": \#(from), "fromBeat": null, "to": \#(to), "toBeat": null}, "phrase": null, "part": null}"#
+    }
     private func chosen(_ session: PolkaPieceSession) -> Range<Double>? { session.labels.placeTicks }
 
     // MARK: - Several actions, one step back
@@ -67,8 +70,9 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(session.player.tempoPercent, 60)
         XCTAssertTrue(session.player.cycle)
         XCTAssertEqual(session.player.state, .playing)
-        let place = PolkaActPlace(name: PlaceName.of(PhrasePlace(unit: units[1]), bars: units[1].firstBar...units[1].lastBar, pickupBeat: nil, titled: true, session.text),
-                                  spokenBars: session.placeWords.spoken(units[1].firstBar, units[1].lastBar))
+        let own = PhrasePlace(unit: units[1]), address = own.address(in: session.player.barBeats)
+        XCTAssertEqual(address.text, "4.3–8.2", "inside its bars at both ends (Andrei, 23.12)")
+        let place = PolkaActPlace(name: PlaceName.of(own, at: address, titled: true, session.text), spokenBars: address.words(session.text))
         XCTAssertEqual(acts.told(for: "q1"), PolkaActWords(text: session.text).line([.setSpeed(60)], sounding: .init(place: place, repeats: true)))
         XCTAssertEqual(acts.backs["q1"], .offered)
 
@@ -84,7 +88,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         let (session, units) = try await open()
         await session.score.select(units[0].selectableOnset, units[0].selectableEnd, replaces: true)
         try await ask(session, "app.choose", #"{"place": \#(phrase(2))}"#)
-        try await ask(session, "app.choose", #"{"place": {"bars": {"from": 5, "to": 6}, "phrase": null, "part": null}}"#)
+        try await ask(session, "app.choose", #"{"place": \#(bars(5, 6))}"#)
         XCTAssertEqual(session.score.selectionModel.selection?.firstBar, 5)
         XCTAssertEqual(session.score.selectionModel.selection?.lastBar, 6)
         _ = session.tools.acts.told(for: "q1")
@@ -129,7 +133,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         await session.score.select(units[1].selectableOnset, units[1].selectableEnd, replaces: true)
         session.player.apply(.cycle)
         XCTAssertFalse(session.player.cycle)
-        for (tool, arguments) in [("app.goTo", #"{"place": {"bars": {"from": 6, "to": 6}, "phrase": null, "part": null}}"#), ("app.repeat", #"{"on": true}"#),
+        for (tool, arguments) in [("app.goTo", #"{"place": \#(bars(6, 6))}"#), ("app.repeat", #"{"on": true}"#),
                                   ("app.play", "{}")] {
             try await ask(session, tool, arguments, question: "q9")
         }
