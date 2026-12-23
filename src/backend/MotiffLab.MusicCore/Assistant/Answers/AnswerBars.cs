@@ -117,7 +117,7 @@ internal sealed partial class AnswerBars
     /// <summary>The place without what the bars alone say: its first bar's first beat and its last bar's last one.</summary>
     private AnswerPlace Tidied(int from, BeatPlace? start, int to, BeatPlace? end)
     {
-        bool opens = start is null or { Beat: 1, Part: null }, closes = end is null || (end.Value.Part is null && end.Value.Beat == Beats(to));
+        bool opens = start is null or { Beat: 1, Part: null }, closes = end is null || end == new BeatPlace(to, Beats(to));
         bool within = from == to && !(opens && closes && end is not null);
         (start, end) = (opens && !within ? null : start, closes && !within ? null : end);
         return new AnswerPlace(from, to) { FromBeat = start?.Beat, FromPart = start?.Part?.Sign, ToBeat = end?.Beat, ToPart = end?.Part?.Sign };

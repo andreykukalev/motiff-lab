@@ -164,17 +164,17 @@ final class PolkaLabelWalkTests: XCTestCase {
         session.phrases.choose(own)
         try await eventually("the phrase chosen is the place") { session.phrases.place == own }
         let chosen = try XCTUnwrap(session.score.selectionModel.selection)
-        let bars = session.placeWords.bars(chosen.firstBar, chosen.lastBar)
-        let said = session.placeWords.spoken(chosen.firstBar, chosen.lastBar)
-        XCTAssertEqual(bars, barsSpan(chosen.firstBar, chosen.lastBar, pickupBeat: session.player.barBeats.pickupBeat), "numerals alone")
-        XCTAssertEqual(said, barsText(chosen.firstBar, chosen.lastBar, session.text), "the words, in the app's language")
+        let address = session.address(of: chosen)
+        let bars = address.text
+        let said = address.words(session.text)
+        XCTAssertEqual(bars, "4.3–8.2", "numerals alone, with the beats the phrase starts and ends on (F-01)")
 
         let row = session.panelPlace(chosen)
         XCTAssertTrue(row.handwritten, "the musician's own phrase")
         XCTAssertEqual(row.bars, bars)
         XCTAssertEqual(row.said, "\(row.name), \(said)")
         XCTAssertEqual(PolkaPieceLabelButton.title(session), session.text.format("polkaPiece.label.title.place", bars))
-        let signs = PolkaSignWords.title((chosen.firstBar, chosen.lastBar), words: session.placeWords)
+        let signs = PolkaSignWords.title(address, session.text)
         XCTAssertEqual(signs.shown, session.text.format("polkaPiece.signs.in", bars))
         XCTAssertEqual(signs.spoken, session.text.format("polkaPiece.signs.in.spoken", said))
     }

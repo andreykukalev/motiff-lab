@@ -67,11 +67,19 @@ extension PolkaPieceSession {
         case longest
     }
 
-    /// «+1 после места» for the place of bars `place` in a piece whose last bar is `lastBar`: exactly one bar at its end.
-    nonisolated static func growth(of place: ClosedRange<Int>, lastBar: Int) -> Growth {
-        if place.upperBound >= lastBar { return .atEnd }
-        if place.count >= ScoreSelection.mostBars { return .longest }
-        return .adds(place.upperBound + 1)
+    /// «+1 после места» for `place` in the piece of these `beats`: one bar at its end, or the rest of the piece's last bar
+    /// for a place that ends inside it (E-addbar-5); nil before the beats are read.
+    nonisolated static func growth(of place: ScoreSelection, beats: BarBeats) -> Growth? {
+        guard let last = beats.bars.last else { return nil }
+        if place.end >= last.end { return .atEnd }
+        if place.lastBar >= last.number { return .adds(last.number) }
+        if place.lastBar - place.firstBar + 1 >= ScoreSelection.mostBars { return .longest }
+        return .adds(place.lastBar + 1)
+    }
+
+    /// `place` with bar `bar` added: from its own start, inside a bar too, to the end of that bar.
+    nonisolated static func grown(_ place: ScoreSelection, by bar: Int, beats: BarBeats) -> Range<Double> {
+        place.onset..<max(beats.span(bars: bar...bar)?.upperBound ?? place.end, place.end)
     }
 
     /// «+1 после места» (brief 4.3.13; kit «Полка», C-05): the place's end a bar later, an edge moved, so the cursor stays
@@ -80,11 +88,12 @@ extension PolkaPieceSession {
     /// Changes the place.
     func addBar() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        guard !addingBar, let place = score.selectionModel.selection, let bars = pieceBars,
-              case .adds(let bar) = Self.growth(of: place.firstBar...place.lastBar, lastBar: bars.upperBound) else { return }
+        guard !addingBar, let place = score.selectionModel.selection,
+              case .adds(let bar)? = Self.growth(of: place, beats: player.barBeats) else { return }
+        let grown = Self.grown(place, by: bar, beats: player.barBeats)
         addingBar = true
         Task {
-            await score.select(request: ScoreController.barsRequest(place.firstBar, bar))
+            await score.select(grown.lowerBound, grown.upperBound)
             addingBar = false
             tellAdded(bar, to: place)
         }
@@ -94,8 +103,8 @@ extension PolkaPieceSession {
     /// step's Undo), which goes once the place is another (`Notice.made`, E-addbar-4). Nothing is told when music-core
     /// refused it or another place was chosen meanwhile.
     func tellAdded(_ bar: Int, to place: ScoreSelection) {
-        guard let now = score.selectionModel.selection, now.firstBar == place.firstBar, now.lastBar == bar else { return }
-        var told = placeWords.added(bar, from: now.firstBar)
+        guard let now = score.selectionModel.selection, now.onset == place.onset, now.end > place.end, now.lastBar == bar else { return }
+        var told = placeWords.added(bar, place: address(of: now))
         told.made = now.onset..<now.end
         show(told)
     }
@@ -197,12 +206,12 @@ extension PolkaPieceSession {
         }
         if place.loop, score.selectionModel.selection != nil { parts.append(text["polkaPiece.resumed.repeat"]) }
         // The place in numerals, and in words for VoiceOver (kit, «Такты числами»).
-        let chosen = score.selectionModel.selection
-        func more(_ bars: (Int, Int) -> String) -> String {
-            let listed = (chosen.map { [bars($0.firstBar, $0.lastBar)] } ?? []) + parts
+        let chosen = score.selectionModel.selection.map { address(of: $0) }
+        func more(_ written: (BarSpan) -> String) -> String {
+            let listed = (chosen.map { [written($0)] } ?? []) + parts
             return text.format("polkaPiece.resumed.more", listed.joined(separator: ", "))
         }
-        show(PolkaSessionNotice(text: text["polkaPiece.resumed"], detail: more(placeWords.bars),
-                                spoken: [text["polkaPiece.resumed"], more(placeWords.spoken)].joined(separator: ". ")))
+        show(PolkaSessionNotice(text: text["polkaPiece.resumed"], detail: more(\.text),
+                                spoken: [text["polkaPiece.resumed"], more { $0.words(text) }].joined(separator: ". ")))
     }
 }

@@ -70,8 +70,9 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 ## Phrases
 
-- `bar-numerals.ts`: `barsSpan`, how the page writes bars («8.», «5–8», from the pickup «0.3–4»; kit «Такты числами»),
-  the copy of Swift's `barsSpan` (`Platform/BarBeat.swift`).
+- `bar-numerals.ts`: how the page writes bars («8.», «5–8», from the pickup «0.3–4»; kit «Такты числами») and the
+  address of a stretch of time in the `NumberedBar`s the app sends («0.3–4.2», «4.3–8»), the copy of Swift's `BarSpan`
+  (`Platform/BarSpan.swift`) and `BarBeats.address(of:)`.
 - `phrase-signs.ts` (2.0, the phrases on the sheet): where a sign by hand stands and what the boundary tool does, with no
   DOM: `placeSign` and `clearOf` (right of a printed mark, never over it), `targetOver` and `splitTargets` (the 44 pt
   targets, two that meet share the gap), `boundaryStops`, `nearestStop`, `stopIn` (the stop nearest an x across a bar; in the piece's last bar past the last

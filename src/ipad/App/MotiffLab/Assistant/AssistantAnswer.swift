@@ -23,19 +23,31 @@ struct AssistantAnswer: Codable, Equatable, Sendable {
         case composer
     }
 
-    /// Bars as numbered in the notes, a pickup as 0, with the beats the answer names.
+    /// Bars as numbered in the notes, a pickup as 0, with the beats the answer names and the signs of their parts.
     struct Place: Codable, Equatable, Sendable {
         struct Beats: Codable, Equatable, Sendable {
             var from: Int?
+            var fromPart: String?
             var to: Int?
+            var toPart: String?
         }
 
         var from: Int
         var to: Int
         var beats: Beats?
 
-        /// The bars shown in the notes; nil when they are none (a reply no version of music-core writes).
-        var range: ClosedRange<Int>? { from <= to ? from...to : nil }
+        /// Its address, as music-core reads the same numbers (`AnswerBars.Numerals`): in one bar a beat alone is that beat; the
+        /// beat of a pickup is where the pickup starts. nil for bars that are none (a reply no version of music-core writes).
+        var address: BarSpan? {
+            guard from <= to else { return nil }
+            var first = beats?.from.map { BarBeat(bar: from, beat: $0, part: BeatPart(sign: beats?.fromPart)) }
+            var last = beats?.to.map { BarBeat(bar: to, beat: $0, part: BeatPart(sign: beats?.toPart)) }
+            if from == to, first != nil || last != nil {
+                first = first ?? BarBeat(bar: from, beat: 1)
+                last = last ?? BarBeat(bar: to, beat: first?.beat ?? 1)
+            }
+            return from == 0 && to > 0 ? BarSpan(bars: from...to, to: last, pickup: first) : BarSpan(bars: from...to, from: first, to: last)
+        }
     }
 
     /// Words of the answer, with at most one link.

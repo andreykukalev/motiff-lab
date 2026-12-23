@@ -126,7 +126,7 @@ extension PolkaPieceSession {
     /// The chosen place as a panel's row names it (canvas O-03, B-06, T-01): the musician's own phrase or part in their
     /// hand, «Фраза 2», «Часть 2б», with its bars; any other place by its bars alone, said to VoiceOver in words.
     func panelPlace(_ chosen: ScoreSelection) -> PolkaPanelPlace {
-        PolkaPanelPlace(phrases.words(of: chosen, titled: false), spokenBars: placeWords.spoken(chosen.firstBar, chosen.lastBar))
+        PolkaPanelPlace(phrases.words(of: chosen, titled: false), spokenBars: address(of: chosen).words(text))
     }
 
     /// «Фраза 2» or «Часть 2б» for a place that is the musician's own phrase or part; nil for any other.

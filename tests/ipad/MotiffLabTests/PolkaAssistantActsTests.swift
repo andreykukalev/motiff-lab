@@ -67,8 +67,9 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(session.player.tempoPercent, 60)
         XCTAssertTrue(session.player.cycle)
         XCTAssertEqual(session.player.state, .playing)
-        let place = PolkaActPlace(name: PlaceName.of(PhrasePlace(unit: units[1]), bars: units[1].firstBar...units[1].lastBar, pickupBeat: nil, titled: true, session.text),
-                                  spokenBars: session.placeWords.spoken(units[1].firstBar, units[1].lastBar))
+        let own = PhrasePlace(unit: units[1]), address = own.address(in: session.player.barBeats)
+        XCTAssertEqual(address.text, "4.3–8.2", "inside its bars at both ends (Andrei, 23.12)")
+        let place = PolkaActPlace(name: PlaceName.of(own, at: address, titled: true, session.text), spokenBars: address.words(session.text))
         XCTAssertEqual(acts.told(for: "q1"), PolkaActWords(text: session.text).line([.setSpeed(60)], sounding: .init(place: place, repeats: true)))
         XCTAssertEqual(acts.backs["q1"], .offered)
 

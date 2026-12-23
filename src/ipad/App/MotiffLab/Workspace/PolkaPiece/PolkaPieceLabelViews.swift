@@ -45,7 +45,7 @@ struct PolkaPieceLabelButton: View {
     @MainActor
     static func title(_ session: PolkaPieceSession) -> String {
         guard let place = session.score.selectionModel.selection else { return session.text["polkaPiece.label.title"] }
-        return session.text.format("polkaPiece.label.title.place", session.placeWords.bars(place.firstBar, place.lastBar))
+        return session.text.format("polkaPiece.label.title.place", session.address(of: place).text)
     }
 }
 

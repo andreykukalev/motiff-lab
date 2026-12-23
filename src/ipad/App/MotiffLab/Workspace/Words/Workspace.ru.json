@@ -1192,7 +1192,6 @@
   "polkaPiece.assistant.offSubject": "Я здесь только для музыки и этой пьесы.",
   "polkaPiece.assistant.link.show": "Показать в нотах: {0}",
   "polkaPiece.assistant.link.line": "Что это: {0}",
-  "polkaPiece.assistant.place.spoken": "{0}, по {1}",
   "polkaPiece.assistant.play.spoken": "Сыграть {0}",
   "polkaPiece.assistant.sounds": "Звучит",
   "polkaPiece.assistant.done.sounds.named": "{0}, звучит",

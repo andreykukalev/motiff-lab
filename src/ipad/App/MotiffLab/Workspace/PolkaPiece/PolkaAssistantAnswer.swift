@@ -93,8 +93,8 @@ struct PolkaAssistantAnswer: View {
         }
     }
 
-    private func show(_ bars: ClosedRange<Int>) {
-        PolkaPieceAssistant(session).show(bars)
+    private func show(_ place: BarSpan) {
+        PolkaPieceAssistant(session).show(place)
     }
 }
 

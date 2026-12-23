@@ -22,11 +22,9 @@ struct PhrasePlace: Equatable, Sendable {
     /// «2», «3б»: its number, with its letter for a part.
     var number: String { String(unit.number) + (part?.letter ?? "") }
 
-    /// Its bars: the phrase's as music-core counts them, a part's as the piece's `beats` number them (the phrase's before
-    /// the beats are read).
-    func bars(in beats: BarBeats) -> ClosedRange<Int> {
-        guard part != nil, let ends = beats.ends(ticks) else { return unit.firstBar...max(unit.lastBar, unit.firstBar) }
-        return ends.first.bar...max(ends.last.bar, ends.first.bar)
+    /// Its address, «4.3–8», as the piece's `beats` tell it; the phrase's bars before they are read.
+    func address(in beats: BarBeats) -> BarSpan {
+        beats.address(of: ticks, bars: unit.firstBar...max(unit.lastBar, unit.firstBar))
     }
 
     /// «Фраза 2», «Часть 3б»: what it is, without its name.
@@ -58,8 +56,7 @@ struct PhrasePlace: Equatable, Sendable {
 
     /// What VoiceOver says of its number or letter: «Фраза 1, тема, такты 1–4», «Часть 3б, такты 12–15».
     func spoken(in beats: BarBeats, _ text: UIText) -> String {
-        let span = bars(in: beats)
-        return [kind(text), name, barsText(span.lowerBound, span.upperBound, text)].filter { !$0.isEmpty }.joined(separator: ", ")
+        [kind(text), name, address(in: beats).words(text)].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
@@ -73,13 +70,18 @@ struct PlaceName: Equatable {
     /// An own phrase or part: its name is the musician's, written in their hand.
     let own: Bool
 
-    /// The name of the place of `bars` that is the phrase or part `own` (nil: any other place); `pickupBeat` writes a
-    /// place from the pickup («0.3–4», `barsSpan`). `titled`: a phrase the musician named goes by that name alone
-    /// («тема», the shelf), else by its number too («Фраза 2», a panel's row).
-    static func of(_ own: PhrasePlace?, bars: ClosedRange<Int>, pickupBeat: Int?, titled: Bool, _ text: UIText) -> PlaceName {
-        let span = barsSpan(bars.lowerBound, bars.upperBound, pickupBeat: pickupBeat)
-        guard let own else { return PlaceName(name: span, bars: "", own: false) }
-        return PlaceName(name: titled ? own.title(text) : own.kind(text), bars: span, own: true)
+    /// The name of the place at `address` that is the phrase or part `own` (nil: any other place). `titled`: a phrase
+    /// the musician named goes by that name alone («тема», the shelf), else by its number too («Фраза 2», a panel's row).
+    static func of(_ own: PhrasePlace?, at address: BarSpan, titled: Bool, _ text: UIText) -> PlaceName {
+        guard let own else { return PlaceName(name: address.text, bars: "", own: false) }
+        return PlaceName(name: titled ? own.title(text) : own.kind(text), bars: address.text, own: true)
+    }
+}
+
+extension ScoreSelection {
+    /// Its address, «4.3–8», as the piece's `beats` tell it; its bars alone before they are read.
+    func address(in beats: BarBeats) -> BarSpan {
+        beats.address(of: onset..<end, bars: firstBar...max(lastBar, firstBar))
     }
 }
 

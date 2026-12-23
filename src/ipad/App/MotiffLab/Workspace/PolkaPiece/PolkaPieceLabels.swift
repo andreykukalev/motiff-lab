@@ -1,14 +1,12 @@
 import SwiftUI
 
-/// What the labels ask of the piece screen's session (PolkaPieceSession is it): a notice shown over the notes, the
-/// words of a place's bars and the place before brought back.
+/// What the labels ask of the piece screen's session (PolkaPieceSession is it): a notice shown over the notes and
+/// the place before brought back.
 @MainActor
 protocol PolkaLabelsHost: AnyObject {
     /// A notice above the shelf, told to VoiceOver.
     func show(_ shown: PolkaSessionNotice)
     func closeNotice()
-    /// How a place's bars are written and said (`spoken`: «такты 10–13»).
-    var placeWords: PolkaPlaceWords { get }
     /// The place before comes back, and the cursor to `cursor`, where it stood.
     func bringPlaceBack(cursor: Double?)
 }
@@ -86,7 +84,12 @@ final class PolkaPieceLabelsModel: ObservableObject {
     private func show(_ answer: PieceLabelsAnswer, kept state: [PlaceLabelEntry]) {
         places = answer
         kept = state
-        score.labelSigns.show(answer.places.map { place in
+        drawSigns()
+    }
+
+    /// The signs drawn over the notes, each with its place's address as the piece's beats tell it now. Changes the page's signs.
+    func drawSigns() {
+        score.labelSigns.show(places.places.map { place in
             ScoreLabelMark(place: place.ticks, text: PolkaLabelWords.sign(place.names), spoken: spoken(place))
         })
     }
@@ -94,7 +97,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
     /// What a screen reader says of a labelled place's sign: «Метка: сексты, такты 10–13».
     func spoken(_ place: PieceLabelsAnswer.Place) -> String {
         let named = text.format("polkaPiece.label.sign.spoken", place.names.joined(separator: ", "))
-        let at = place.bars.flatMap { host?.placeWords.spoken($0.lowerBound, $0.upperBound) }
+        let at = place.bars.map { player.barBeats.address(of: place.ticks, bars: $0).words(text) }
         return [named, at].compactMap { $0 }.joined(separator: ", ")
     }
 
