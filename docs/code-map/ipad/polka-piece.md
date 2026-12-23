@@ -269,7 +269,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top).
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place's block),
   `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-hide`, `ml-tools-show`, `ml-tools-hide-again`,
-  `ml-tools-takes`, `ml-hand` (the shelf's hand), `ml-lead-bar-chip` and `ml-metronome-chip` (its two slots), `ml-more-materials`, `ml-hidden-hands`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,
+  `ml-tools-takes`, `ml-hand` (the shelf's hand), `ml-lead-bar-chip` and `ml-metronome-chip` (its two slots), `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,
   `ml-hidden-again`, `ml-notes-plate`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-strip` (the strip's track; its value begins with the stretch in view), `ml-panel`, `ml-page` (the pages in view,
   in the open strip only; the notes' value says them always), the sources' rows `ml-materials-notes`
   and `ml-materials-recording` (in «Ещё» here; in the picker `ml-materials` of the recording's top bar).

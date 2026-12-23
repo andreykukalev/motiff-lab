@@ -84,7 +84,7 @@ struct PolkaHiddenHints: View {
     /// «Ритм места, звуком»: the place sounds as its rhythm alone while the row has its tick; it waits for the sound.
     private var soundRow: some View {
         Button { rhythm.soundAlone(!rhythm.alone) } label: {
-            title(text["polkaPiece.hidden.hint.rhythm"], ticked: rhythm.alone, dimmed: soundWaits != nil)
+            title(text["polkaPiece.hidden.hint.rhythm"], ticked: rhythm.alone, colour: soundWaits == nil ? PolkaColor.ink : PolkaColor.nodata)
                 .padding(PolkaSpace.sm)
                 .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
         }
@@ -95,11 +95,11 @@ struct PolkaHiddenHints: View {
     }
 
     /// A row's tick, where it has one, and its name.
-    private func title(_ words: String, ticked: Bool, dimmed: Bool) -> some View {
+    private func title(_ words: String, ticked: Bool, colour: Color) -> some View {
         HStack(spacing: PolkaSpace.md) {
             PolkaIcon(.check, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
                 .opacity(ticked ? 1 : 0)
-            Text(words).polkaText(PolkaType.label).foregroundStyle(dimmed ? PolkaColor.text2 : PolkaColor.ink)
+            Text(words).polkaText(PolkaType.label).foregroundStyle(colour)
                 .multilineTextAlignment(.leading)
         }
     }
@@ -111,7 +111,7 @@ struct PolkaHiddenHints: View {
         return Button { hiding.take(hint) } label: {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 HStack(spacing: PolkaSpace.md) {
-                    title(name, ticked: taken, dimmed: taken)
+                    title(name, ticked: taken, colour: taken ? PolkaColor.text2 : PolkaColor.ink)
                     Spacer(minLength: PolkaSpace.sm)
                     if taken {
                         Text(text["polkaPiece.hidden.hint.taken"]).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)

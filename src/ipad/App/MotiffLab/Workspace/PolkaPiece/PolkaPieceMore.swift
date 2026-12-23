@@ -25,7 +25,7 @@ struct PolkaPieceMore: View {
     /// Opens «Сведения о пьесе»; nil for a piece the library has no line for.
     let details: (() -> Void)?
     /// Opens «Настройки» over the piece; nil where they cannot be shown.
-    let settings: (() -> Void)?
+    let openSettings: (() -> Void)?
     /// Opens «Записи себя», the takes' panel.
     let takes: () -> Void
     /// Opens «Что делает касание».
@@ -40,12 +40,12 @@ struct PolkaPieceMore: View {
     @Environment(\.polkaPopoverWidth) private var room
 
     init(session: PolkaPieceSession, landscape: Bool, materials: PolkaPieceMaterials, details: (() -> Void)? = nil,
-         settings: (() -> Void)?, takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
+         openSettings: (() -> Void)?, takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
         self.session = session
         self.landscape = landscape
         self.materials = materials
         self.details = details
-        self.settings = settings
+        self.openSettings = openSettings
         self.takes = takes
         self.touches = touches
         self.close = close
@@ -149,8 +149,8 @@ struct PolkaPieceMore: View {
                 item(text[trace.shown ? "polkaPiece.trace.hide.row" : "polkaPiece.trace.show"], sign: .icon(.place)) { trace.show(!trace.shown) }
             }
             item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
-            if let settings {
-                item(text["polkaLibrary.settings"], sign: .icon(.gear), action: settings).accessibilityIdentifier("ml-more-settings")
+            if let openSettings {
+                item(text["polkaLibrary.settings"], sign: .icon(.gear), action: openSettings).accessibilityIdentifier("ml-more-settings")
             }
         }
     }

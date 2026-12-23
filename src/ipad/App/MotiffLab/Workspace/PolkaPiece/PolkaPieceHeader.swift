@@ -58,8 +58,9 @@ struct PolkaPieceHeader: View {
                                          undo: { PolkaPencil(session).undo(chosen) }) { pencil(nil) }
         PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, plate: hiding.plate,
                          middle: lens ? AnyView(capsule) : nil, back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
-            // The way back after a try, by one action (brief 4.9.4): here, for on the shelf every place is taken.
-            if hiding.opened {
+            // The way back after a try, by one action (brief 4.9.4): here, for on the shelf every place is taken; not
+            // beside the pencil's capsule, which needs the room.
+            if hiding.opened, !lens {
                 Button(action: hiding.hideAgain) {
                     PolkaIcon(.eyeoff, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
                 }
@@ -79,7 +80,7 @@ struct PolkaPieceHeader: View {
             .polkaSelected(lens)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open,
-                               settings: settings, takes: takes, touches: touches, close: close)
+                               openSettings: settings, takes: takes, touches: touches, close: close)
             }
         }
     }
