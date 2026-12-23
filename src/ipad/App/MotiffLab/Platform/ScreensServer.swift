@@ -4,10 +4,11 @@ import Foundation
 /// `-ml-screens-server <json>` (the UI tests' walk, Debug builds only): the Motiff Lab API pretended on the iPad, with a
 /// player signed in to it, so the walk sees the account and the assistant with no sign-in and no server. `Account` takes
 /// its `session`, whose every request ends here and never reaches a network, and its `player`; without the argument
-/// `session` is the app's own and there is no player. The JSON: {"player": the name, "pro": false for the free plan,
-/// "turns": what the assistant answers, turn by turn, each {"events": [the replies of docs/assistant-answer.md], "ends":
-/// false for one that never comes to its end}}; a turn past the last finds no network. The pieces saved online are kept
-/// for the launch, as the sync reads back what it sent.
+/// `session` is the app's own and there is no player. Only `Account` is pretended to: scanning and transcribing
+/// (`Import/`) have sessions of their own and would reach their server. The JSON: {"player": the name, "pro": false for
+/// the free plan, "turns": what the assistant answers, turn by turn, each {"events": [the replies of
+/// docs/assistant-answer.md], "ends": false for one that never comes to its end}}; a turn past the last finds no
+/// network. The pieces saved online are kept for the launch, as the sync reads back what it sent.
 final class ScreensServer: URLProtocol {
     static let player = said?["player"] as? String
 

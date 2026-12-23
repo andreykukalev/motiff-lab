@@ -81,9 +81,10 @@ final class PolkaLabelRulesTests: XCTestCase {
     /// A piece's labelled places are read with their bars, the phrase's name and their labels in order; the place
     /// with exactly a span has the labels, any other none.
     func testAPiecesLabelledPlacesAreReadByTheirSpan() throws {
-        let answer = #"{"places": [{"onset": 1920, "end": 3840, "firstBar": 2, "lastBar": 2, "name": "тема", "#
+        let answer = #"{"places": [{"onset": 1920, "end": 3840, "firstBar": 2, "lastBar": 2, "address": "2.", "addressSpoken": "такт 2", "name": "тема", "#
             + #""labels": [{"name": "сексты", "at": "2026-12-14T09:00:00Z"}, {"name": "трель", "at": "2026-12-15T09:00:00Z"}], "draft": false}, "#
-            + #"{"onset": 5760, "end": 7680, "firstBar": null, "lastBar": null, "name": null, "labels": [{"name": "сексты", "at": "2026-12-16T09:00:00Z"}], "draft": true}], "#
+            + #"{"onset": 5760, "end": 7680, "firstBar": null, "lastBar": null, "address": null, "addressSpoken": null, "name": null, "#
+            + #""labels": [{"name": "сексты", "at": "2026-12-16T09:00:00Z"}], "draft": true}], "#
             + #""state": [{"onset": 1920, "end": 3840, "name": "сексты", "at": "2026-12-14T09:00:00Z"}]}"#
         let read = try XCTUnwrap(PieceLabelsAnswer.read(answer, of: "labels"))
         XCTAssertEqual(read.labels.names(at: 1920..<3840), ["сексты", "трель"])
@@ -91,7 +92,10 @@ final class PolkaLabelRulesTests: XCTestCase {
         XCTAssertEqual(read.labels.names(at: nil), [])
         XCTAssertEqual(read.labels.place(at: 1920..<3840)?.bars, 2...2)
         XCTAssertEqual(read.labels.place(at: 1920..<3840)?.name, "тема")
+        XCTAssertEqual(read.labels.place(at: 1920..<3840)?.address, "2.")
+        XCTAssertEqual(read.labels.place(at: 1920..<3840)?.addressSpoken, "такт 2")
         XCTAssertNil(read.labels.place(at: 5760..<7680)?.bars, "bars not known")
+        XCTAssertNil(read.labels.place(at: 5760..<7680)?.address)
         XCTAssertEqual(read.labels.place(at: 5760..<7680)?.draft, true)
         XCTAssertEqual(read.state.map(\.name), ["сексты"])
         XCTAssertTrue(read.previous.isEmpty)

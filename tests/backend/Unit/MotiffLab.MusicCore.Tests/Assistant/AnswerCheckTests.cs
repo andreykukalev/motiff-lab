@@ -305,6 +305,21 @@ public class AnswerCheckTests
             ## Вторая {reading}
             Снова [[bars:0-4]].
             """).Parts.Select(static part => string.Join(", ", part.Actions.Select(static action => action.Label))));
+        // A pickup of one beat is one place too, by its bar and by its beat; inside another bar a beat stays a place of its own.
+        Assert.Equal(["Сыграть 0.", "", "Сыграть 0.3–1", ""], Check("""
+            Суть.
+            ## Первая {reading}
+            В [[bars:0]].
+
+            ## Вторая {reading}
+            Снова [[bars:0.3]].
+
+            ## Третья {reading}
+            В [[bars:1.3]].
+
+            ## Четвёртая {reading}
+            Снова [[bars:1]].
+            """).Parts.Select(static part => string.Join(", ", part.Actions.Select(static action => action.Label))));
         Assert.Equal("Play 4–5", AnswerCheck.Check("So.\n## One {reading}\nIn [[bars:5]].", s_context, [], Words.English)!.Answer.Parts[0].Actions[0].Label);
     }
 

@@ -27,7 +27,8 @@ final class PolkaSettingsUITests: XCTestCase {
             walk.shot("settings-3-delete")
             try walk.press(walk.button("Отмена"), "«Отмена»")
 
-            if !look.wide { try walk.press(walk.button("Разделы"), "«Разделы»") }
+            // By its id: the library under «Настройки» has a «Разделы» of its own.
+            if !look.wide { try walk.press(walk.element(id: "ml-settings-sections-open"), "«Разделы» of «Настройки»") }
             try walk.press(walk.button("ИИ"), "«ИИ»")
             let consent = walk.element(id: "ml-settings-consent")
             try walk.need(walk.said("Согласие не дано"), "no consent yet", timeout: 10)
