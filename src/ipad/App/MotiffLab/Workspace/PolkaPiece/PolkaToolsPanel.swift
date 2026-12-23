@@ -47,6 +47,8 @@ struct PolkaToolsPanel: View {
                 if selection.selection == nil { PolkaNoPlaceLine(session: session) }
                 rows
             }
+            // A container of its own, else the panel's id takes the place of the rows' and the line's (`ml-no-place`).
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("ml-tools-panel")
         }
     }

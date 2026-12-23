@@ -306,7 +306,7 @@ final class SpeedUITests: XCTestCase {
     func testRecordingZoom() throws {
         try recording { walk in
             let closer = walk.button("Растянуть запись")
-            let all = walk.button("Вся запись")
+            let all = walk.wholeRecording()
             Speed.signposts([SpeedMark(action: "zoom.step", signpost: "zoom", budget: .tap)], in: self, act: {
                 closer.tap()
             }, until: { all.exists }, back: {

@@ -70,7 +70,7 @@ final class ScreensUITests: XCTestCase {
         try walk.press(walk.button("Библиотека"), "«Библиотека»")
         try walk.need(walk.element(id: "ml-library-sections"), "the library's column", timeout: 10)
         try walk.press(walk.button("Продолжить: Für Elise"), "«Продолжить» on «Недавние»", timeout: 10)
-        try walk.need(walk.said("Как вы оставили в прошлый раз"), "the notice of the visit resumed", timeout: 20)
+        try walk.need(walk.said("Как в прошлый раз"), "the notice of the visit resumed", timeout: 20)
         walk.shot("walk-resumed", settle: 0)
         try walk.until("the place back", timeout: 20) { $0.screen == "score" && $0.ready && $0.span("sel") == place }
         try walk.need(walk.button("Слушать место"), "Play of the place back")
@@ -85,7 +85,7 @@ final class ScreensUITests: XCTestCase {
         let place = try choosePlace(walk)
         let strip = walk.element(id: "ml-strip")
         let first = strip.value as? String
-        try walk.press(walk.pageTurn(), "«Следующая страница»")
+        try walk.turnPage()
         try walk.see("the next page in view") { strip.value as? String != first }
         let page = firstBar(strip)
         let shown = strip.value as? String
@@ -135,8 +135,9 @@ final class ScreensUITests: XCTestCase {
         func pages() -> String { notes.value as? String ?? "" }
         try walk.see("the pages in view said with the notes", timeout: 10) { !pages().isEmpty }
         let first = pages()
-        try walk.press(walk.pageTurn(), "«Следующая страница»")
-        try walk.need(walk.element(id: "ml-page"), "the pages in view in the open strip")
+        try walk.turnPage()
+        // Looked for at once: `need` waits a second before its first look, and the strip closes by its time.
+        try walk.see("the pages in view in the open strip") { walk.element(id: "ml-page").exists }
         try walk.see("the view turned") { pages() != first }
         let frame = walk.app.windows.firstMatch.frame
         let side = frame.width > frame.height ? "land" : "port"
@@ -148,7 +149,7 @@ final class ScreensUITests: XCTestCase {
         try walk.need(walk.said("Половина перелистнута"), "the notice of the half turned")
         walk.shot("walk-half-" + side)
         let half = pages()
-        try walk.press(walk.pageTurn(), "«Следующая страница» again")
+        try walk.turnPage()
         try walk.see("the next page whole") { pages() != half && !pages().contains("→") }
     }
 
