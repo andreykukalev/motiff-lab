@@ -50,7 +50,7 @@ final class PieceFileKeeper {
     /// music-core has made a change to the piece (`PieceEdits`): its file is written, unless a write that began since
     /// the change holds it. A write that fails is made again with the next change, or as the screen goes (`settled`).
     func edited(_ piece: Int32) {
-        guard let file = files[piece], asked[piece] != edits.count(of: piece) else { return }
+        guard let file = files[piece], asked[piece] ?? 0 != edits.count(of: piece) else { return }
         Task { try? await save(piece, to: file) }
     }
 
@@ -59,7 +59,7 @@ final class PieceFileKeeper {
     func settled(_ piece: Int32) async {
         await MusicCore.run {}
         guard let file = files[piece] else { return }
-        if waiting[file] != nil || asked[piece] == edits.count(of: piece) { _ = await last[file]?.task.result }
+        if waiting[file] != nil || asked[piece] ?? 0 == edits.count(of: piece) { _ = await last[file]?.task.result }
         for _ in 0..<2 where written[piece] ?? 0 != edits.count(of: piece) { try? await save(piece, to: file) }
     }
 
