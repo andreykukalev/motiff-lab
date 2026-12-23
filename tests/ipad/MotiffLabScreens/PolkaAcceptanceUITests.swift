@@ -115,7 +115,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
 
             // Closed with no place chosen and nothing played since: the lines are kept by themselves.
             try closeFromTheSwitcher(walk)
-            walk.launch([])
+            walk.launch(["-ml-screens-spoken"])
             try walk.until("the piece again", timeout: 40) { $0.screen == "score" && $0.ready }
             try WorkedPiece.soundReady(walk)
 
@@ -302,7 +302,7 @@ private extension PolkaAcceptanceUITests {
         let edge = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.999))
         let middle = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
         edge.press(forDuration: 0.05, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 1.5)
-        let ours = NSPredicate(format: "identifier BEGINSWITH %@", "card:com.andreykukalev.motifflab")
+        let ours = NSPredicate(format: "identifier BEGINSWITH %@", "card:com.andreykukalev.motifflab:")
         let card = board.descendants(matching: .any).matching(ours).firstMatch
         try walk.need(card, "the app's card in the switcher", timeout: 6)
         card.swipeUp(velocity: .fast)
