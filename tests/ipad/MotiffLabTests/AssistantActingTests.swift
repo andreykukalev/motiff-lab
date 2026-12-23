@@ -12,11 +12,11 @@ final class AssistantActingTests: XCTestCase {
         var asked: [String] = []
         var does = true
         /// What happens while it does it.
-        var meanwhile: () -> Void = {}
+        var meanwhile: () async -> Void = {}
 
         func act(_ tool: String, _ action: JSONValue, for question: String) async -> Bool {
             asked.append(tool)
-            meanwhile()
+            await meanwhile()
             return does
         }
 
@@ -153,6 +153,7 @@ final class AssistantActingTests: XCTestCase {
         AssistantStub.turns = [partThenActs, done]
         piece.meanwhile = {
             fixture.desk.stop()
+            XCTAssertFalse(Task.isCancelled, "begun, it goes to its end")
             guard let card = fixture.conversations.current?.exchanges.first?.observations?.first else { return XCTFail("no card") }
             fixture.assistant.observationCards.decline(card.text, on: card.id)
         }
@@ -170,25 +171,99 @@ final class AssistantActingTests: XCTestCase {
         XCTAssertEqual(kept.first?.exchanges.map { $0.done?.shown }, ["Звучит на 60 %."], "in the file too")
     }
 
-    /// «Спросить ещё раз» and «Отправить вопрос» while the piece is still doing it: it is not done twice.
-    func testAQuestionAskedAgainWhileItIsDoneDoesNotGoAgain() async throws {
-        let (fixture, ask) = try await start()
+    /// Asks for an action after a part of the answer, closes the panel while it is done, and then does `meanwhile`.
+    private func stopped(_ fixture: AssistantFixture, _ ask: AssistantAsk, _ meanwhile: @escaping () async -> Void) async {
         AssistantStub.answers = ["status": AssistantFixture.ready]
         AssistantStub.turns = [partThenActs, partThenActs, done]
-        var again: Task<Void, Never>?
         piece.meanwhile = { [piece] in
             piece.meanwhile = {}
             fixture.desk.stop()
+            await meanwhile()
+        }
+        fixture.desk.question.text = "Запомни: бас стоит. И помедленнее"
+        await fixture.desk.send(about: ask)
+    }
+
+    /// «Спросить ещё раз» and «Отправить вопрос» while the piece is still doing it: it is not done twice.
+    func testAQuestionAskedAgainWhileItIsDoneDoesNotGoAgain() async throws {
+        let (fixture, ask) = try await start()
+        var again: Task<Void, Never>?
+        await stopped(fixture, ask) {
             guard let kept = fixture.conversations.current?.exchanges.first else { return XCTFail("nothing kept") }
             fixture.desk.askAgain(kept)
             XCTAssertEqual(fixture.desk.question.text, kept.question)
             again = Task { await fixture.desk.send(about: ask) }
+            await self.until { fixture.desk.asked != nil }
+            XCTAssertEqual(fixture.desk.askedHere?.question, kept.question, "shown at once, while it waits")
+            XCTAssertEqual(fixture.desk.phase, .sending)
         }
-        fixture.desk.question.text = "Запомни: бас стоит. И помедленнее"
-        await fixture.desk.send(about: ask)
         await again?.value
         XCTAssertEqual(piece.asked, ["app.speed"], "once")
+        XCTAssertEqual(AssistantStub.asked, ["status", "turn"], "it never went")
+        XCTAssertNil(fixture.desk.asked)
+        XCTAssertEqual(fixture.desk.phase, .idle)
         XCTAssertEqual(fixture.desk.question.text, "")
+        XCTAssertEqual(fixture.conversations.current?.exchanges.map { $0.done?.shown }, ["Звучит на 60 %."])
+    }
+
+    /// A question that waits for the one before it stops as any other: with the panel it is back in the field, and with the
+    /// piece it is kept in its conversation; it never goes by itself.
+    func testAQuestionThatWaitsIsStoppedToo() async throws {
+        let (fixture, ask) = try await start()
+        for closes in [false, true] {
+            piece.asked = []
+            var waiting: Task<Void, Never>?
+            await stopped(fixture, ask) {
+                fixture.desk.question.text = "А здесь?"
+                waiting = Task { await fixture.desk.send(about: ask) }
+                await self.until { fixture.desk.asked != nil }
+                if closes { fixture.desk.leave() } else { fixture.desk.stop() }
+            }
+            await waiting?.value
+            XCTAssertNil(fixture.desk.asked)
+            XCTAssertEqual(AssistantStub.asked, ["status", "turn"])
+            XCTAssertEqual(fixture.desk.question.text, "А здесь?")
+            XCTAssertEqual(fixture.conversations.current?.exchanges.contains { $0.question == "А здесь?" }, closes)
+        }
+    }
+
+    /// Another question goes once the one before it is over, and the assistant reads what was said till then.
+    func testAnotherQuestionGoesAfterwards() async throws {
+        let (fixture, ask) = try await start()
+        var waiting: Task<Void, Never>?
+        await stopped(fixture, ask) {
+            AssistantStub.turns = [self.done]
+            fixture.desk.question.text = "А здесь?"
+            waiting = Task { await fixture.desk.send(about: ask) }
+            await self.until { fixture.desk.asked != nil }
+        }
+        await waiting?.value
+        XCTAssertEqual(fixture.conversations.current?.exchanges.map(\.question), ["Запомни: бас стоит. И помедленнее", "А здесь?"])
+        XCTAssertNotNil(fixture.conversations.current?.exchanges.first?.done)
+        XCTAssertEqual(fixture.desk.question.text, "")
+    }
+
+    /// Refused by the piece, nothing was done: the question asked again stays in the field, and can be asked once more.
+    func testAnActionRefusedAfterThePanelClosedTakesNoQuestionAway() async throws {
+        let (fixture, ask) = try await start()
+        piece.does = false
+        await stopped(fixture, ask) {
+            if let kept = fixture.conversations.current?.exchanges.first { fixture.desk.askAgain(kept) }
+        }
+        XCTAssertEqual(piece.asked, ["app.speed"])
+        XCTAssertEqual(fixture.desk.question.text, "Запомни: бас стоит. И помедленнее")
+        XCTAssertEqual(fixture.conversations.current?.exchanges.count, 1)
+        XCTAssertNil(fixture.conversations.current?.exchanges.first?.done, "«Спросить ещё раз» stays")
+    }
+
+    /// Its conversation deleted meanwhile stays deleted, and «Вернуть» brings it back with what was done.
+    func testAConversationDeletedWhileItIsDoneComesBackWithIt() async throws {
+        let (fixture, ask) = try await start()
+        await stopped(fixture, ask) {
+            if let id = fixture.conversations.currentId { fixture.conversations.delete(id) }
+        }
+        XCTAssertEqual(fixture.conversations.chats, [])
+        fixture.conversations.putBack()
         XCTAssertEqual(fixture.conversations.current?.exchanges.map { $0.done?.shown }, ["Звучит на 60 %."])
     }
 
@@ -199,6 +274,7 @@ final class AssistantActingTests: XCTestCase {
         fixture.desk.question.text = "Помедленнее"
         let sending = Task { await fixture.desk.send(about: ask) }
         await until { AssistantStub.asked.contains("turn") }
+        XCTAssertTrue(AssistantStub.asked.contains("turn"), "the model was being asked")
         fixture.desk.leave()
         AssistantStub.release.signal()
         await sending.value

@@ -1501,8 +1501,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-19** · The app did what was asked and then the answer was lost, or the panel was closed · the question stays in the conversation with
   the app's line, its way back and why there is no answer, without «Спросить ещё раз», which would do it twice; where
   nothing was done, it waits in the field as any question without an answer. Closed while the app is still doing it, the
-  line joins the question once it is done, beside the parts and the card already shown, and the same question sent again
-  meanwhile does not go. No action is
+  line joins the question once it is done, beside the parts and the card already shown; a question sent meanwhile is
+  shown and waits for that, the same one does not go, and a refused action takes no question away. No action is
   done once the piece has closed. v2.0 A5 (`AssistantActingTests`).
 - **E-assistant-20** · The piece closed and opened again · the line of what was done stays in the conversation, «Вернуть как
   было» does not: the place, the speed and the sound of the last session are not there to go back to. v2.0 A5.

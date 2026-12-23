@@ -110,7 +110,8 @@ struct AssistantAsker {
                 if let words = AssistantObservationOffer.words(in: answered) { acted(words) }
                 guard let act = AssistantActCall(answered) else { return answered }
                 guard !Task.isCancelled, let acts = ask.acts else { return act.result(done: false, language: ask.language) }
-                let done = await acts.act(act.tool, act.action, for: id)
+                // In a task of its own: begun, it goes to its end though the question is stopped, or it would call a failure what it did.
+                let done = await Task { await acts.act(act.tool, act.action, for: id) }.value
                 acted(nil)
                 let now = done && act.changes != nil ? await Self.context(piece: ask.piece, asked: asked, place: place, observations: observations().text) : nil
                 return act.result(done: done, context: now, language: ask.language)

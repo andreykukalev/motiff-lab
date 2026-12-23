@@ -94,13 +94,14 @@ final class AssistantConversations: ObservableObject {
         if current == nil { currentId = nil }
     }
 
+    /// The question `id` as it is kept, in a conversation deleted meanwhile too; nil when it is in none.
+    func kept(_ id: String) -> AssistantExchange? {
+        (chats + (deleted.map { [$0.chat] } ?? [])).flatMap(\.exchanges).first { $0.id == id }
+    }
+
     /// What the app had done for the question `id` once it was over, on the exchange as it is kept.
     func finished(_ id: String, _ done: SaidWords) {
-        change { chats in
-            for chat in chats.indices {
-                for exchange in chats[chat].exchanges.indices where chats[chat].exchanges[exchange].id == id { chats[chat].exchanges[exchange].done = done }
-            }
-        }
+        changeEach { if $0.id == id { $0.done = done } }
     }
 
     /// «Переименовать»: the conversation's own name; an empty one gives its first question back as its title.
@@ -144,13 +145,18 @@ final class AssistantConversations: ObservableObject {
 
     /// An observation's card as it stands now, in a conversation deleted meanwhile too, which «Вернуть» may bring back.
     func put(_ offer: AssistantObservationOffer) {
+        changeEach { $0.put(offer) }
+    }
+
+    /// Changes every exchange by `edit`, those of the conversation deleted last too, which «Вернуть» may bring back.
+    private func changeEach(_ edit: @escaping @Sendable (inout AssistantExchange) -> Void) {
         if var chat = deleted?.chat {
-            for exchange in chat.exchanges.indices { chat.exchanges[exchange].put(offer) }
+            for exchange in chat.exchanges.indices { edit(&chat.exchanges[exchange]) }
             deleted?.chat = chat
         }
         change { chats in
             for chat in chats.indices {
-                for exchange in chats[chat].exchanges.indices { chats[chat].exchanges[exchange].put(offer) }
+                for exchange in chats[chat].exchanges.indices { edit(&chats[chat].exchanges[exchange]) }
             }
         }
     }

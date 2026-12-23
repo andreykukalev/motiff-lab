@@ -42,8 +42,10 @@ final class AssistantDesk: ObservableObject {
     private let consent: AssistantConsent
     private let conversations: AssistantConversations
     private let observations: @MainActor () -> ObservationsRecord
-    /// What takes the question on its way to its answer and keeps it; stopped, it is over once what the app was doing is.
+    /// What takes the question on its way to its answer and keeps it.
     private var asking: Task<Void, Never>?
+    /// The same of the question stopped last while the app was doing something for it; it is over once that is.
+    private var stillActing: Task<Void, Never>?
 
     init(consent: AssistantConsent, conversations: AssistantConversations, observations: @escaping @MainActor () -> ObservationsRecord) {
         self.consent = consent
@@ -79,8 +81,6 @@ final class AssistantDesk: ObservableObject {
     /// «Отправить вопрос»: the question written goes, if nothing stands in its way; its answer joins the conversation it
     /// was asked in and the field is empty again. One at a time.
     func send(about ask: AssistantAsk) async {
-        // Of a question stopped a moment ago the app may still be doing something: the same one is then not to go again.
-        await asking?.value
         guard asked == nil, question.mayGo else { return }
         standing = nil
         let chat = conversations.asking()
@@ -96,26 +96,40 @@ final class AssistantDesk: ObservableObject {
             observations: observations,
             grown: { [weak self] in if isAsked() { self?.asked = Asked(chat: chat, exchange: $0, answer: $1) } }
         )
+        let before = stillActing
         let asking = Task {
+            // What the app is still doing for the question before may be what this one asks for (`finishedLate`).
+            await before?.value
+            guard isAsked() else { return }
+            let chat = conversations.chats.first { $0.id == chat.id } ?? chat
             let (exchange, answer) = await asker.exchange(sent.question, id: sent.id, in: chat, about: ask)
-            if isAsked() { ended(exchange, answer, in: chat) } else { finishedLate(exchange, answer, in: chat) }
+            if isAsked() { ended(exchange, answer, in: chat) } else if ask.acts?.did(for: sent.id) == true { finishedLate(exchange, answer, in: chat) }
         }
         self.asking = asking
         await asking.value
     }
 
     /// The question was stopped while the app was doing something for it, which is done by now: it stays with the
-    /// question as what was done before (E-assistant-19), and the question is not left to do it twice.
+    /// question as what was done before (E-assistant-19), and the question is not left to do it twice, in the field or
+    /// sent again already and waiting.
     private func finishedLate(_ exchange: AssistantExchange, _ answer: String?, in chat: AssistantChat) {
         guard let answer, let done = exchange.done else { return }
-        if let kept = conversations.chats.flatMap(\.exchanges).first(where: { $0.id == exchange.id }), kept.reply != nil || kept.done != nil {
+        if let again = asked, again.exchange.question == exchange.question, again.exchange.scope == exchange.scope {
+            asking?.cancel()
+            asked = nil
+            phase = .idle
+            conversations.dropped(again.chat)
+        }
+        if let kept = conversations.kept(exchange.id), kept.reply != nil || kept.done != nil {
             // Its parts and its cards stay as they are: the musician may have touched one since.
             conversations.finished(exchange.id, done)
-        } else {
+        } else if chat.exchanges.isEmpty || conversations.chats.contains(where: { $0.id == chat.id }) {
             conversations.takeBack(exchange)
             conversations.join(exchange, to: chat, answer: answer)
             if conversations.currentId == nil { conversations.open(chat.id) }
         }
+        // Another question on its way keeps its words in the field until it is answered.
+        guard asked == nil else { return }
         if question.words == exchange.question { question.text = "" }
     }
 
@@ -140,6 +154,8 @@ final class AssistantDesk: ObservableObject {
     func stop() {
         guard let asked else { return }
         asking?.cancel()
+        // Only a tool's call goes on once its question is cancelled.
+        if phase == .lookingUp { stillActing = asking }
         phase = .idle
         var exchange = asked.exchange
         exchange.note = RelayProblem.closed.note
