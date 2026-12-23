@@ -205,15 +205,15 @@ final class PlaybackPositionTests: XCTestCase {
             .init(at: 480, downbeat: false, bar: 1, beat: 2),
             .init(at: 720, downbeat: false, bar: 1, beat: 3),
             .init(at: 960, downbeat: true, bar: 2, beat: 1),
-        ], bars: [])
+        ], bars: [], end: 1680)
         XCTAssertEqual(beats.at(0)?.text, "0.3", "the pickup's beat as a selection counts it")
         XCTAssertEqual(beats.at(500)?.text, "1.2")
         XCTAssertEqual(beats.at(960)?.text, "2.1")
         XCTAssertEqual(beats.at(-5)?.text, "0.3")
-        XCTAssertEqual(beats.span(240..<960)?.first, "1.1")
-        XCTAssertEqual(beats.span(240..<960)?.last, "1.3", "the last beat that starts inside")
+        XCTAssertEqual(beats.address(of: 240..<960)?.text, "1.")
+        XCTAssertEqual(beats.address(of: 240..<720)?.text, "1.1–1.2", "the last beat that starts inside")
         XCTAssertNil(BarBeats().at(100))
-        XCTAssertTrue(BarBeats.read([.init(at: 0, downbeat: true, bar: nil, beat: nil)], bars: []).marks.isEmpty, "an older answer without bar and beat")
+        XCTAssertTrue(BarBeats.read([.init(at: 0, downbeat: true, bar: nil, beat: nil)], bars: [], end: 480).marks.isEmpty, "an older answer without bar and beat")
     }
 
     func testThePageIsToldTheSelectionOnBothHands() {

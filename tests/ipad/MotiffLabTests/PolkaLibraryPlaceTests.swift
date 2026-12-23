@@ -28,33 +28,34 @@ final class PolkaLibraryPlaceTests: FacadeFixturesCase {
         XCTAssertNil(cards[2].stopped?.phrase, "bars that are no phrase and no part")
 
         let named = PolkaLibraryFactsWords.place(cards[0], entry: piece, text: russian)
-        XCTAssertEqual(named, .own(kind: "Фраза 1", name: "тема", firstBar: 0, lastBar: 4))
+        XCTAssertEqual(named, .own(kind: "Фраза 1", name: "тема",
+                                   address: SaidWords(shown: "0.3–4.2", spoken: "с затакта по такт 4, долю 2")))
         XCTAssertEqual(PolkaLibraryFactsWords.placeWords(named, text: russian), "тема")
-        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(named, spoken: true, text: russian), "Фраза 1, тема, с затакта по такт 4")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(named, spoken: true, text: russian), "Фраза 1, тема, с затакта по такт 4, долю 2")
 
         let part = PolkaLibraryFactsWords.place(cards[1], entry: piece, text: russian)
         XCTAssertEqual(PolkaLibraryFactsWords.placeWords(part, text: russian), "Часть 2а")
-        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(part, spoken: true, text: russian), "Часть 2а, такты 4–6")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(part, spoken: true, text: russian), "Часть 2а, с такта 4, доли 3, по такт 6, долю 2")
 
         let bars = try XCTUnwrap(cards[2].stopped)
         let other = PolkaLibraryFactsWords.place(cards[2], entry: piece, text: english)
-        XCTAssertEqual(other, .bars(bars.firstBar, bars.lastBar), "any other place: numerals")
+        XCTAssertEqual(other, .bars(bars.address), "any other place: numerals")
         XCTAssertFalse(PolkaLibraryFactsWords.placeWords(other, text: english).contains("bar"))
         XCTAssertEqual(reported, [])
     }
 
     /// Canvas B-12: «К Элизе» with «тема» beside it, and at the end the bars, before how they were played.
     func testContinueHasThePhraseBesideTheTitleAndTheBarsAtTheEnd() {
-        let theme = PolkaLibraryFactsWords.Place.own(kind: "Фраза 1", name: "тема", firstBar: 1, lastBar: 8)
+        let theme = PolkaLibraryFactsWords.Place.own(kind: "Фраза 1", name: "тема", address: SaidWords(shown: "0.3–4.2", spoken: ""))
         let named = PolkaLibraryFactsWords.continuing(theme)
         XCTAssertEqual(named.beside, theme)
-        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(named.end, text: russian), "1–8")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(named.end, text: russian), "0.3–4.2")
 
-        let part = PolkaLibraryFactsWords.continuing(.own(kind: "Часть 2а", name: nil, firstBar: 9, lastBar: 9))
+        let part = PolkaLibraryFactsWords.continuing(.own(kind: "Часть 2а", name: nil, address: SaidWords(shown: "9.", spoken: "")))
         XCTAssertEqual(part.beside.map { PolkaLibraryFactsWords.placeWords($0, text: russian) }, "Часть 2а")
         XCTAssertEqual(PolkaLibraryFactsWords.placeWords(part.end, text: russian), "9.")
 
-        for other in [PolkaLibraryFactsWords.Place.bars(10, 13), .at("начало")] {
+        for other in [PolkaLibraryFactsWords.Place.bars(SaidWords(shown: "10–13", spoken: "")), .at("начало")] {
             XCTAssertNil(PolkaLibraryFactsWords.continuing(other).beside, "nothing beside the title")
             XCTAssertEqual(PolkaLibraryFactsWords.continuing(other).end, other)
         }
@@ -62,12 +63,12 @@ final class PolkaLibraryPlaceTests: FacadeFixturesCase {
 
     func testAPhraseWithoutANameIsSaidByItsNumberInBothLanguages() {
         var card = PolkaPieceCard(answer: #"{"card": {"key": null, "meter": null, "tempo": null, "stopped": null}}"#)
-        card?.stopped = PolkaPieceCard.Stopped(firstBar: 9, lastBar: 12, start: false,
+        card?.stopped = PolkaPieceCard.Stopped(address: SaidWords(shown: "9–12", spoken: "такты 9–12"), start: false,
                                                phrase: PolkaPieceCard.Phrase(number: "3", part: false, name: nil))
         XCTAssertEqual(PolkaLibraryFactsWords.placeWords(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), text: russian), "Фраза 3")
         XCTAssertEqual(PolkaLibraryFactsWords.placeWords(PolkaLibraryFactsWords.place(card, entry: piece, text: english), text: english), "Phrase 3")
         // A recording without notes keeps its time, a piece at its start its «начало»: the card's phrase changes neither.
-        card?.stopped = PolkaPieceCard.Stopped(firstBar: 1, lastBar: 1, start: true)
+        card?.stopped = PolkaPieceCard.Stopped(address: SaidWords(shown: "1.", spoken: "такт 1"), start: true)
         XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .at("начало"))
     }
 }

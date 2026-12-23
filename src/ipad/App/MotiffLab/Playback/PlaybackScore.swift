@@ -26,7 +26,7 @@ struct PlaybackScore: Sendable {
         )
         barNumbers = answer.bars.map { (start: $0.onset, number: $0.number) }
         hands = HandsHeld(answer.hands)
-        barBeats = BarBeats.read(answer.beats, bars: answer.bars)
+        barBeats = BarBeats.read(answer.beats, bars: answer.bars, end: answer.end)
         tempo = TempoReading.read(answer.tempo, first: answer.tempos.first)
     }
 

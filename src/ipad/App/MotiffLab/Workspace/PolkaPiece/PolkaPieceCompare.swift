@@ -33,7 +33,7 @@ struct PolkaPieceCompare: View {
     /// A phrase or part as the shared view shows it: its number by hand, what it is, its ticks and bars, and its Play's name.
     /// `piece` is the piece its notes are engraved from, `semitones` the key the screen shows it in.
     static func shown(_ place: PhrasePlace, beats: BarBeats, text: UIText, piece: Int32? = nil, semitones: Int = 0) -> PolkaComparedPlace {
-        PolkaComparedPlace(piece: piece, number: place.number, title: place.title(text), ticks: place.ticks, bars: place.bars(in: beats),
+        PolkaComparedPlace(piece: piece, number: place.number, title: place.title(text), ticks: place.ticks, address: place.address(in: beats),
                            listen: text.format(place.part == nil ? "polkaPiece.compare.listen.phrase" : "polkaPiece.compare.listen.part", place.number),
                            semitones: semitones)
     }

@@ -32,15 +32,14 @@ let awaitingFonts = false;
 
 /**
  * The musician's phrases, each { number, tick, end, name, label, parts }, drawn where they start and end; none draws
- * none. `end` is where the piece ends. With `tool` the pencil's boundary tool is on, and `bars`, `pickupBeat` and
- * `boundary` are its words. Answers how many signs take a tap.
+ * none. `end` is where the piece ends. With `tool` the pencil's boundary tool is on, and `bars` and `boundary` are its
+ * words. Answers how many signs take a tap.
  */
-export function phraseMarks({ phrases: given, end, tool: on, bars: numbered, pickupBeat, boundary }: Parameters<PageCommands["phraseMarks"]>[0]): number {
+export function phraseMarks({ phrases: given, end, tool: on, bars: numbered, boundary }: Parameters<PageCommands["phraseMarks"]>[0]): number {
     shown.phrases = [...(given ?? [])].sort((a, b) => a.tick - b.tick);
     shown.pieceEnd = end ?? null;
     shown.tool = on === true;
     shown.bars = numbered ?? [];
-    shown.pickupBeat = pickupBeat ?? null;
     shown.boundaryLabel = boundary ?? "";
     endDrag(false);
     document.body.toggleAttribute("data-phrase-tool", shown.tool);

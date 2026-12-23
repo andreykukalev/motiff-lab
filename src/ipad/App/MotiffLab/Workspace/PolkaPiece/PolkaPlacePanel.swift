@@ -96,19 +96,20 @@ struct PolkaPlacePanel: View {
     @ViewBuilder private var addBarRow: some View {
         let title = text["polkaPiece.addBar"]
         let chosen = selection.selection
+        let beats = session.player.barBeats
         let growth = chosen.flatMap { place in
-            session.pieceBars.map { PolkaPieceSession.growth(of: place.firstBar...place.lastBar, lastBar: $0.upperBound) }
+            PolkaPieceSession.growth(of: place, beats: beats)
         }
         if waits == nil, let chosen, case .adds(let bar)? = growth {
-            let result = text.format("polkaPiece.addBar.upTo", session.placeWords.bars(bar, bar))
-            PolkaPlacePanelRow(sign: .icon(.plus), title: title,
-                               detail: text.format("polkaPiece.addBar.becomes", session.placeWords.bars(chosen.firstBar, bar))) {
+            let becomes = beats.address(of: PolkaPieceSession.grown(chosen, by: bar, beats: beats), bars: chosen.firstBar...bar)
+            let result = text.format("polkaPiece.addBar.upTo", BarSpan(bar, bar).text)
+            PolkaPlacePanelRow(sign: .icon(.plus), title: title, detail: text.format("polkaPiece.addBar.becomes", becomes.text)) {
                 Button(result, action: session.addBar)
                     .buttonStyle(.polka(.normal))
                     .fixedSize()
                     .accessibilityLabel(title)
                     .accessibilityInputLabels([title, result])
-                    .accessibilityHint(addedHint(chosen.firstBar, bar))
+                    .accessibilityHint(addedHint(becomes))
             }
         } else {
             let cannot = waits == nil ? cannotAdd(growth, chosen) : nil
@@ -127,7 +128,7 @@ struct PolkaPlacePanel: View {
         case .atEnd?:
             return (text["polkaPiece.atEnd"], text["polkaPiece.atEnd"])
         case .longest?:
-            let words = place.map { session.placeWords.bars($0.firstBar, $0.lastBar) } ?? ""
+            let words = place.map { session.address(of: $0).text } ?? ""
             return (text.format("polkaPiece.addBar.longest", words),
                     text.format("polkaPiece.addBar.longest", text.count("polkaPiece.barCount", ScoreSelection.mostBars)))
         case .adds?, nil:
@@ -135,11 +136,12 @@ struct PolkaPlacePanel: View {
         }
     }
 
-    /// What the place becomes, for VoiceOver (Andrei's answer 5 of 17.12): «место станет тактами 5–9», from a pickup
-    /// «место станет с затакта по такт 9» (PS-04).
-    private func addedHint(_ first: Int, _ last: Int) -> String {
-        first == 0 ? text.format("polkaPiece.addBar.hintFrom", session.placeWords.spoken(first, last))
-            : text.format("polkaPiece.addBar.hint", String(first), String(last))
+    /// What the place becomes, for VoiceOver (Andrei's answer 5 of 17.12): «место станет тактами 5–9», from a pickup or
+    /// inside a bar «место станет с затакта по такт 9» (PS-04).
+    private func addedHint(_ becomes: BarSpan) -> String {
+        becomes.isWholeBars && becomes.bars.lowerBound > 0
+            ? text.format("polkaPiece.addBar.hint", String(becomes.bars.lowerBound), String(becomes.bars.upperBound))
+            : text.format("polkaPiece.addBar.hintFrom", becomes.words(text))
     }
 
     /// The metronome (brief 4.4.8; PS-04): its switch starts and stops it at once, with or without a place and while

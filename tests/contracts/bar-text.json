@@ -1,5 +1,5 @@
 {
-  "note": "How a bar's address is written on the screen and said by VoiceOver (kit «Полка», «Такты числами»; Andrei, 22 December 2026), one case table for the copies of the rule: music-core's sentences, src/backend/MotiffLab.MusicCore/Analysis/BarText.cs; the app's own texts, src/ipad/App/MotiffLab/Platform/BarBeat.swift with BarBeats.pickupBeat; the page's, src/shared/Scripts/score/bar-numerals.ts (the spans alone). Checked by BarTextTests.cs, BarCaptionsTests.swift and tests/shared/bar-numerals.test.mjs.",
+  "note": "How a bar's address is written on the screen and said by VoiceOver (kit «Полка», «Такты числами»; Andrei, 22 December 2026), one case table for the copies of the rule: music-core's sentences, src/backend/MotiffLab.MusicCore/Analysis/BarText.cs; the app's own texts, src/ipad/App/MotiffLab/Platform/BarBeat.swift with BarBeats.pickupBeat; the page's, src/shared/Scripts/score/bar-numerals.ts (the screen alone). \"places\" are stretches of time that may start and end inside a bar (Andrei, 23 December 2026: «0.3–4.2», «4.3–8»): the first beat of a bar is not written, an end is the last beat inside the place, a place that ends with its bar is written by the bar alone, and an edge between two beats is that position with its fraction (\"fractions\"); \"rounded\" marks an edge no fraction is exact for. Checked by BarTextTests.cs, BarCaptionsTests.swift and tests/shared/bar-numerals.test.mjs.",
   "spans": [
     { "first": 8, "last": 8, "pickupBeat": null, "screen": "8.", "en": "bar 8", "ru": "такт 8" },
     { "first": 5, "last": 8, "pickupBeat": 3, "screen": "5–8", "en": "bars 5–8", "ru": "такты 5–8", "why": "the pickup's beat is written only from the pickup" },
@@ -16,6 +16,71 @@
     { "bar": 6, "beat": 2, "screen": "6.2", "en": "bar 6, beat 2", "ru": "такт 6, доля 2" },
     { "bar": 0, "beat": 3, "screen": "0.3", "en": "pickup, beat 3", "ru": "затакт, доля 3" }
   ],
+  "fractions": [
+    {"of": [1, 8], "sign": "⅛", "en": "and an eighth", "ru": "и одна восьмая"},
+    {"of": [1, 6], "sign": "⅙", "en": "and a sixth", "ru": "и одна шестая"},
+    {"of": [1, 4], "sign": "¼", "en": "and a quarter", "ru": "с четвертью"},
+    {"of": [1, 3], "sign": "⅓", "en": "and a third", "ru": "с третью"},
+    {"of": [3, 8], "sign": "⅜", "en": "and three eighths", "ru": "и три восьмых"},
+    {"of": [1, 2], "sign": "½", "en": "and a half", "ru": "с половиной"},
+    {"of": [5, 8], "sign": "⅝", "en": "and five eighths", "ru": "и пять восьмых"},
+    {"of": [2, 3], "sign": "⅔", "en": "and two thirds", "ru": "и две трети"},
+    {"of": [3, 4], "sign": "¾", "en": "and three quarters", "ru": "и три четверти"},
+    {"of": [5, 6], "sign": "⅚", "en": "and five sixths", "ru": "и пять шестых"},
+    {"of": [7, 8], "sign": "⅞", "en": "and seven eighths", "ru": "и семь восьмых"}
+  ],
+  "places": [
+    {
+      "why": "3/8 with an eighth, «К Элизе» as Andrei divided it",
+      "meter": [3, 8], "pickupTicks": 240, "end": 16800,
+      "stretches": [
+        { "onset": 0, "end": 2880, "screen": "0.3–4.2", "en": "from the pickup to bar 4, beat 2", "ru": "с затакта по такт 4, долю 2" },
+        { "onset": 2880, "end": 6000, "screen": "4.3–8", "en": "from bar 4, beat 3 to bar 8", "ru": "с такта 4, доли 3, по такт 8" },
+        { "onset": 6000, "end": 10800, "screen": "9–15.2", "en": "from bar 9 to bar 15, beat 2", "ru": "с такта 9 по такт 15, долю 2" },
+        { "onset": 10800, "end": 13680, "screen": "15.3–19.2", "en": "from bar 15, beat 3 to bar 19, beat 2", "ru": "с такта 15, доли 3, по такт 19, долю 2" },
+        { "onset": 13680, "end": 16800, "screen": "19.3–23", "en": "from bar 19, beat 3 to bar 23", "ru": "с такта 19, доли 3, по такт 23" },
+        { "onset": 0, "end": 3120, "screen": "0.3–4", "en": "from the pickup to bar 4", "ru": "с затакта по такт 4" },
+        { "onset": 0, "end": 240, "screen": "0.", "en": "pickup", "ru": "затакт" },
+        { "onset": 5280, "end": 6000, "screen": "8.", "en": "bar 8", "ru": "такт 8" },
+        { "onset": 2640, "end": 2880, "screen": "4.2", "en": "bar 4, beat 2", "ru": "такт 4, доля 2", "why": "one beat" },
+        { "onset": 2640, "end": 3120, "screen": "4.2–4.3", "en": "from bar 4, beat 2 to bar 4, beat 3", "ru": "с такта 4, доли 2, по такт 4, долю 3", "why": "inside one bar both ends have their beats, also where it ends with the bar" },
+        { "onset": 2400, "end": 2880, "screen": "4.1–4.2", "en": "from bar 4, beat 1 to bar 4, beat 2", "ru": "с такта 4, доли 1, по такт 4, долю 2" },
+        { "onset": 3120, "end": 5520, "screen": "5–8.1", "en": "from bar 5 to bar 8, beat 1", "ru": "с такта 5 по такт 8, долю 1", "why": "it ends after the first beat, so the bar alone would say too much" },
+        { "onset": 0, "end": 2760, "screen": "0.3–4.2½", "en": "from the pickup to bar 4, beat 2 and a half", "ru": "с затакта по такт 4, долю 2 с половиной", "why": "the second sixteenth of beat 2: the edge itself" },
+        { "onset": 2760, "end": 6000, "screen": "4.2½–8", "en": "from bar 4, beat 2 and a half to bar 8", "ru": "с такта 4, доли 2 с половиной, по такт 8" },
+        { "onset": 2760, "end": 2880, "screen": "4.2½", "en": "bar 4, beat 2 and a half", "ru": "такт 4, доля 2 с половиной", "why": "from there to the end of its beat" }
+      ]
+    },
+    {
+      "why": "4/4 without a pickup",
+      "meter": [4, 4], "pickupTicks": 0, "end": 15360,
+      "stretches": [
+        { "onset": 0, "end": 7680, "screen": "1–4", "en": "bars 1–4", "ru": "такты 1–4" },
+        { "onset": 0, "end": 7200, "screen": "1–4.3", "en": "from bar 1 to bar 4, beat 3", "ru": "с такта 1 по такт 4, долю 3" },
+        { "onset": 7200, "end": 15360, "screen": "4.4–8", "en": "from bar 4, beat 4 to bar 8", "ru": "с такта 4, доли 4, по такт 8" },
+        { "onset": 2040, "end": 2280, "screen": "2.1¼–2.1¾", "en": "from bar 2, beat 1 and a quarter to bar 2, beat 1 and three quarters", "ru": "с такта 2, доли 1 с четвертью, по такт 2, долю 1 и три четверти" },
+        { "onset": 2080, "end": 3840, "screen": "2.1⅓–2.4", "en": "from bar 2, beat 1 and a third to bar 2, beat 4", "ru": "с такта 2, доли 1 с третью, по такт 2, долю 4" },
+        { "onset": 1921, "end": 3839, "screen": "2.1⅛–2.4⅞", "en": "from bar 2, beat 1 and an eighth to bar 2, beat 4 and seven eighths", "ru": "с такта 2, доли 1 и одна восьмая, по такт 2, долю 4 и семь восьмых", "rounded": true, "why": "a recording's notes lie off the grid: the nearest fraction inside the beat" }
+      ]
+    },
+    {
+      "why": "4/4 with an eighth, the second half of beat 4",
+      "meter": [4, 4], "pickupTicks": 240, "end": 15600,
+      "stretches": [
+        { "onset": 0, "end": 7440, "screen": "0.4½–4.3", "en": "from the pickup to bar 4, beat 3", "ru": "с затакта по такт 4, долю 3" },
+        { "onset": 0, "end": 240, "screen": "0.", "en": "pickup", "ru": "затакт" }
+      ]
+    },
+    {
+      "why": "6/8 with an eighth, ending inside its last bar",
+      "meter": [6, 8], "pickupTicks": 240, "end": 11520,
+      "stretches": [
+        { "onset": 0, "end": 5760, "screen": "0.6–4.5", "en": "from the pickup to bar 4, beat 5", "ru": "с затакта по такт 4, долю 5" },
+        { "onset": 5760, "end": 11520, "screen": "4.6–8", "en": "from bar 4, beat 6 to bar 8", "ru": "с такта 4, доли 6, по такт 8", "why": "the piece ends there, a beat short of the bar" },
+        { "onset": 5040, "end": 5760, "screen": "4.3–4.5", "en": "from bar 4, beat 3 to bar 4, beat 5", "ru": "с такта 4, доли 3, по такт 4, долю 5" }
+      ]
+    }
+  ],
   "pickups": [
     {
       "why": "3/8 with an eighth: the pickup is beat 3",
@@ -24,14 +89,14 @@
       "beats": [{ "at": 0, "downbeat": false, "bar": 0, "beat": 3 }, { "at": 240, "downbeat": true, "bar": 1, "beat": 1 }]
     },
     {
-      "why": "4/4 with an eighth: no beat starts in the pickup, which is the end of beat 4",
-      "meter": [4, 4], "pickupTicks": 240, "fromPickupToBar4": "0.4–4",
+      "why": "4/4 with an eighth: no beat starts in the pickup, which is the second half of beat 4",
+      "meter": [4, 4], "pickupTicks": 240, "fromPickupToBar4": "0.4½–4",
       "bars": [{ "number": 0, "onset": 0, "beatTicks": 480, "beatsPerBar": 4, "firstBeat": 4, "origin": -1680, "countTicks": 480 }, { "number": 1, "onset": 240, "beatTicks": 480, "beatsPerBar": 4, "firstBeat": 1, "origin": 240, "countTicks": 480 }],
       "beats": [{ "at": 240, "downbeat": true, "bar": 1, "beat": 1 }, { "at": 720, "downbeat": false, "bar": 1, "beat": 2 }]
     },
     {
       "why": "3/4 with three eighths: the pickup starts inside beat 2, before the first beat it holds",
-      "meter": [3, 4], "pickupTicks": 720, "fromPickupToBar4": "0.2–4",
+      "meter": [3, 4], "pickupTicks": 720, "fromPickupToBar4": "0.2½–4",
       "bars": [{ "number": 0, "onset": 0, "beatTicks": 480, "beatsPerBar": 3, "firstBeat": 2, "origin": -720, "countTicks": 480 }, { "number": 1, "onset": 720, "beatTicks": 480, "beatsPerBar": 3, "firstBeat": 1, "origin": 720, "countTicks": 480 }],
       "beats": [{ "at": 240, "downbeat": false, "bar": 0, "beat": 3 }, { "at": 720, "downbeat": true, "bar": 1, "beat": 1 }]
     }

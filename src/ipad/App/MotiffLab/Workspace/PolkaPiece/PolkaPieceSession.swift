@@ -175,6 +175,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     func applyModel() {
         score.setBeatLines(player.beatLines)
         score.phraseSigns.setBarBeats(player.barBeats)
+        tools.rhythm.nameBars(by: player.barBeats)
         pieceEnd = player.barBeats.marks.last?.at ?? 0
         if score.holdsSelection { player.hold(selection: whatSounds) }
         syncPlayheads()
@@ -244,33 +245,46 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     // MARK: - The place
 
-    /// What the screen writes and VoiceOver says of a place by its bars, with the piece's beats as they stand.
-    var placeWords: PolkaPlaceWords {
-        PolkaPlaceWords(text: text, pickupBeat: player.barBeats.pickupBeat)
+    /// The notices of a place.
+    var placeWords: PolkaPlaceWords { PolkaPlaceWords(text: text) }
+
+    /// The place's address, as the piece's beats stand now.
+    func address(of place: ScoreSelection) -> BarSpan {
+        place.address(in: player.barBeats)
     }
 
-    /// The place's start or end a bar earlier or later (`by`), never past its other edge: the buttons for the handles.
+    /// The place's start or end a bar earlier or later (`by`), never past its other edge, which stays where it is: the
+    /// buttons for the handles.
     func moveEdge(start: Bool, by: Int) {
-        guard let place = score.selectionModel.selection else { return }
-        let first = start ? min(max(place.firstBar + by, 1), place.lastBar) : place.firstBar
-        let last = start ? place.lastBar : max(min(place.lastBar + by, player.barBeats.lastBar ?? place.lastBar), place.firstBar)
-        guard first != place.firstBar || last != place.lastBar else { return }
-        score.selectBars(first, last, extend: false)
+        guard let place = score.selectionModel.selection, let edges = Self.moved(place, start: start, by: by, beats: player.barBeats) else { return }
+        Task { await score.select(edges.lowerBound, edges.upperBound) }
+    }
+
+    /// The `place` with its start at the start of the bar `by` from the one it starts in, or its end at the end of the one
+    /// `by` from the one it ends in (E-edge-4); in the piece's first (last) bar, out to that bar's own start (end), as
+    /// «+1 после места» goes. nil where the edge has nowhere to go.
+    nonisolated static func moved(_ place: ScoreSelection, start: Bool, by: Int, beats: BarBeats) -> Range<Double>? {
+        let own = start ? place.firstBar : place.lastBar
+        let outermost = start ? by < 0 && own == beats.bars.first?.number : by > 0 && own == beats.bars.last?.number
+        let bar = outermost ? own : own + by
+        guard start ? bar <= place.lastBar : bar >= place.firstBar, let whole = beats.span(bars: bar...bar) else { return nil }
+        let moved = start ? whole.lowerBound..<place.end : place.onset..<whole.upperBound
+        return moved == place.onset..<place.end ? nil : moved
     }
 
     /// The place cleared: a notice with the way back, for the kit's time or until it is closed while VoiceOver runs
     /// (PolkaNotice.shownFor). A place replaced is a new place, told as the model has taken it (`tellNewPlace`).
     private func placeLeft(_ toast: SelectionModel.Toast) {
         guard !toast.replaced, let before = score.selectionModel.selection else { return }
-        show(placeWords.cleared(before.firstBar, before.lastBar))
+        show(placeWords.cleared(address(of: before)))
     }
 
     /// A new place (C-03), told as the model has taken it (PolkaPlaceWords: where it is, what sounds where that starts
     /// before the place, that the cursor is at its start), with the way back to the place before and the cursor where
     /// it stood (`cursor`).
     private func tellNewPlace(_ place: ScoreSelection, cursor: Double) {
-        let lead = player.selection.flatMap { $0.lowerBound < place.onset ? player.barBeats.at($0.lowerBound)?.bar : nil }
-        var told = placeWords.newPlace(place.firstBar, place.lastBar, lead: lead, playing: player.state == .playing)
+        let sounds = player.selection.flatMap { $0.lowerBound < place.onset ? player.barBeats.address(of: $0) : nil }
+        var told = placeWords.newPlace(address(of: place), sounds: sounds, playing: player.state == .playing)
         told.cursor = cursor
         told.made = place.onset..<place.end
         show(told)

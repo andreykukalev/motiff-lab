@@ -25,13 +25,14 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `CountInClockTests`, `PlayerInterruptionTests`.
 - `TakeRun.swift`: one take from the tap to its end (`none`, `preparing`, `counting`, `recording`): the count by the
   metronome's own `ClickClock` while it runs, else by one of the take's; the microphone begins `early` (half a second)
-  before the first note, at a moment set ahead on the audio clock. `TakeRecorder.swift` (brief 4.9.6): the microphone,
+  before the first note, at a moment set ahead on the audio clock; a sound the
+  system stops, or a count that stands still, lets the take go. Tests: `TakeRunTests`. `TakeRecorder.swift` (brief 4.9.6): the microphone,
   `prepare` (asks for it the first time, turns the audio session to recording, an `AVAudioRecorder` into a temporary
   m4a), `record(after:)`, `again`, `cancel` and `stop` (the file and its length; the session back to playback and
   `EngineKeeper.soundReturned`, as `Dictation` does). No view, no words, nothing kept: `PolkaTakes`
   ([polka-piece](polka-piece.md)) keeps the file in `TakesStore`.
 - `TakeClicks.swift` (brief 4.9.6, B-48): the click heard again with a take recorded with the metronome: a
-  `ClickClock` of its own on `Metronome.clickEngine`, started at the take's tempo and place in its bars over the
+  `ClickClock` of its own on the engine it makes (`makeEngine`), started at the take's tempo and place in its bars over the
   `ClickBar` music-core answers for the kept pattern; `TakeClick` from `Metronome.clicking` and back to a
   `ClickPattern`. No click rule here.
 
@@ -117,8 +118,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 - `PlaybackPosition.swift`: `PlaybackModel`, the Swift port of `Scripts/playback/playback-model.ts`; both run
   `tests/ipad/MotiffLabTests/Golden/playback-model.json`.
 - `BarBeats.swift`: the piece's beats with their bar and beat (music-core's playback score; beats by the metre's top
-  number, a pickup's as in its full bar): the beat at a tick, a stretch's ends, `pickupBeat` (what «0.3–4» is written
-  with, `barsSpan`).
+  number, a pickup's as in its full bar) and its bars (`Bar`): the beat at a tick, the address of a stretch of time
+  (`address(of:)`, a `BarSpan`: «0.3–4.2», «4.3–8») and the time an address names (`ticks(of:)`, `span(bars:)`),
+  `pickupBeat` (where the pickup starts, what «0.3–4» is written with).
 - `EngineRenderer.swift`: the engine on the audio thread, its messages in and its reports out, for the player and the
   Reference. `Player.swift`: what the views read of it; between reports the position heard is
   `Player.heard`, at most `heardAhead` past the last report, so a playhead never runs on once the audio stopped (the

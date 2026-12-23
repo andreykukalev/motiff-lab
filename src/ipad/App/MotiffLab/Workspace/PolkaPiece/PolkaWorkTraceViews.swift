@@ -26,8 +26,6 @@ struct PolkaWorkTraceCard: View {
     @ObservedObject var strip: PolkaStripModel
     /// Observed for the musician's phrases, which name a stretch that is one of them.
     @ObservedObject var selection: SelectionModel
-    /// The beat the piece's pickup starts on, for a stretch from the pickup («0.3–4»).
-    let pickupBeat: Int?
     let text: UIText
 
     var body: some View {
@@ -42,7 +40,7 @@ struct PolkaWorkTraceCard: View {
 
     private func card(_ place: WorkTracePlace) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
-        let name = WorkTrace.name(place, phrases: selection.phrases, pickupBeat: pickupBeat, text)
+        let name = WorkTrace.name(place, phrases: selection.phrases, text)
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             HStack(alignment: .top, spacing: PolkaSpace.sm) {
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {

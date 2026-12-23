@@ -54,14 +54,14 @@ struct PolkaPieceAssistant {
     }
 
     /// A place an answer names, ringed in the notes and brought into view; the musician's own place stays.
-    func show(_ bars: ClosedRange<Int>) {
-        session.score.ring(bars: bars, beats: session.player.barBeats)
+    func show(_ place: BarSpan) {
+        session.score.ring(place, beats: session.player.barBeats)
     }
 
-    /// An answer's action `id`: the bars it names heard once as written, and then with `draft` in their place where it
+    /// An answer's action `id`: the place it names heard once as written, and then with `draft` in their place where it
     /// compares the two; the chosen place stays. A draft that no longer fits the notes says so. Starts or stops the sound.
     func hear(_ id: String, _ place: AssistantAnswer.Place, against draft: AssistantComparedDraft?) {
-        guard let bars = place.range, let span = session.player.barBeats.span(bars: bars) else { return }
+        guard let span = place.address.flatMap(session.player.barBeats.ticks(of:)) else { return }
         let semitones = session.player.sound.semitones
         let core = PieceCore(piece: session.piece.id)
         session.tools.answersSound.press(id, over: span) { [weak session] in

@@ -36,7 +36,7 @@ struct PolkaTakesPanel: View {
     private var placeWords: String? {
         selection.selection.map { chosen in
             session.placeName(chosen)?.lowercased(with: Locale(identifier: text.language))
-                ?? session.placeWords.spoken(chosen.firstBar, chosen.lastBar)
+                ?? session.address(of: chosen).words(text)
         }
     }
 
@@ -44,7 +44,7 @@ struct PolkaTakesPanel: View {
     /// «Записать 5–8».
     private var recordTitle: String {
         guard let chosen = selection.selection else { return "" }
-        return ownWords("polkaPiece.takes.recordCard") ?? text.format("polkaPiece.takes.recordCard", session.placeWords.bars(chosen.firstBar, chosen.lastBar))
+        return ownWords("polkaPiece.takes.recordCard") ?? text.format("polkaPiece.takes.recordCard", session.address(of: chosen).text)
     }
 
     /// The words of `key` for a place that is the musician's own phrase or part, by its number («Записать фразу 2»,
@@ -177,9 +177,9 @@ struct PolkaTakesPanel: View {
         }
         ForEach(groups.own) { row($0, stretch: nil) }
         if !groups.inside.isEmpty, let chosen = selection.selection {
-            PolkaPanelHeading(title: ownWords("polkaPiece.takes.inside") ?? text.format("polkaPiece.takes.inside", session.placeWords.bars(chosen.firstBar, chosen.lastBar)),
+            PolkaPanelHeading(title: ownWords("polkaPiece.takes.inside") ?? text.format("polkaPiece.takes.inside", session.address(of: chosen).text),
                     spoken: ownWords("polkaPiece.takes.inside") == nil
-                        ? text.format("polkaPiece.takes.inside.spoken", session.placeWords.spoken(chosen.firstBar, chosen.lastBar)) : nil)
+                        ? text.format("polkaPiece.takes.inside.spoken", session.address(of: chosen).words(text)) : nil)
                 .padding(.top, PolkaSpace.xs)
                 .accessibilityIdentifier("ml-takes-inside")
             ForEach(groups.inside) { take in

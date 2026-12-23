@@ -147,7 +147,7 @@ struct PolkaPieceScreen: View {
                                hasStrip: true, turned: turned) { wide in
             // In «Крупно» its own bar stands here (B-08): «К нотам», the place and «Ноты крупно | Полосы».
             PolkaLargeHeader(rhythm: session.tools.rhythm, selection: session.score.selectionModel,
-                             pickupBeat: session.player.barBeats.pickupBeat, counting: session.tools.counting, text: text) {
+                             beats: session.player.barBeats, counting: session.tools.counting, text: text) {
                 switch beside.shown {
                 case .phrases(let places):
                     PolkaPieceCompare.header(places, piece: details?.title ?? session.piece.title, text: text) { beside.shown = nil }
@@ -180,8 +180,7 @@ struct PolkaPieceScreen: View {
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
                 .overlay {
                     if !sight, !covered, !comparing {
-                        PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel,
-                                           pickupBeat: session.player.barBeats.pickupBeat, text: text)
+                        PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel, text: text)
                     }
                 }
         } panel: { layout in

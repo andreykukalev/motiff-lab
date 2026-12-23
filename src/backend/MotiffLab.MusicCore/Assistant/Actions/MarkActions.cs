@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Time;
@@ -29,7 +30,7 @@ internal static class MarkActions
             "Sets one boundary of the musician's phrases at a bar they named: the phrase before it ends there and the next one starts. A phrase over bars 5 to 8 is two calls: before bar 5 and after bar 8. Never choose where phrases go yourself.",
             ToolSchema.Object(
                 ("bar", ToolSchema.Integer(0, AssistantTools.MaxBarNumber), "The bar."),
-                ("beat", ToolSchema.OrNull(ToolSchema.Integer(1, 64)), "The beat, when the musician named one; null for the bar's own line."),
+                ("beat", ToolSchema.OrNull(ToolArguments.BeatSchema), "The beat, when the musician named one: \"3\" for 4.3, \"2½\" for 4.2½; null for the bar's own line."),
                 ("side", ToolSchema.Choice("before", "after"), "Whether it stands before the bar (or the beat) or after it.")),
             Boundary);
     }
@@ -75,14 +76,15 @@ internal static class MarkActions
         Bar bar = piece.Meter.GetBar(number);
         bool after = string.Equals(parameters.GetProperty("side").GetString(), "after", StringComparison.OrdinalIgnoreCase);
         Tick asked = after ? bar.Span.End : bar.Span.Onset;
-        if (parameters.GetProperty("beat").ValueKind != JsonValueKind.Null)
+        if (ToolArguments.BeatOf(parameters, "beat", number) is { } beat)
         {
-            long beat = parameters.GetProperty("beat").GetInt32();
-            asked = new Tick(Math.Max(0, bar.Origin + ((after ? beat : beat - 1) * bar.Signature.BeatTicks)));
-            if (beat > bar.Signature.Numerator || asked < bar.Span.Onset || asked > bar.Span.End)
+            // From the position to the end of its beat, so that either side of it is an edge.
+            if (new BarSpan(number, number, beat, beat with { Part = null }).Ticks(piece.Meter, bar.Span.End) is not { } named)
             {
-                return ToolResult.Refused(w.T($"Bar {number} has no beat {beat}.", $"В такте {number} нет доли {beat}."));
+                return ToolResult.Refused(w.T($"Bar {number} has no beat {beat.Beat}.", $"В такте {number} нет доли {beat.Beat}."));
             }
+
+            asked = after ? named.End : named.Onset;
         }
 
         Tick end = piece.Piece.End;
@@ -101,11 +103,15 @@ internal static class MarkActions
             ? ToolResult.Refused(w.T("There is a phrase boundary there already.", "Там уже стоит граница фразы."))
             : ToolResult.Acting(new(json =>
             {
-                MetricPosition position = piece.Meter.ToPosition(at);
+                BeatPlace position = BeatPlace.Of(piece.Meter, at);
                 json.WriteNumber("at", at.Value);
                 json.WriteBoolean("atEnd", at == end);
                 json.WriteNumber("bar", position.Bar);
                 json.WriteNumber("beat", position.Beat);
+                if (position.Part is { } part)
+                {
+                    json.WriteString("part", $"{part.Sign}");
+                }
             }));
     }
 }

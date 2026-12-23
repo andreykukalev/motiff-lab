@@ -5,10 +5,10 @@ import Foundation
 /// as music-core works them out from its notes and its resume point (`project.card`), never saved. A piece without notes has
 /// none of them. No words here: the row says them.
 struct PolkaPieceCard: Equatable, Sendable {
-    /// The resume point worked from last: its bars, whether it is at the very start, and how it was played.
+    /// The resume point worked from last: its address («0.3–4.2», said in words), whether it is at the very start, and
+    /// how it was played.
     struct Stopped: Equatable, Sendable {
-        let firstBar: Int
-        let lastBar: Int
+        let address: SaidWords
         let start: Bool
         /// The tempo it was played at, in percent of the piece's; nil at its own tempo.
         var tempoPercent: Int?
@@ -41,8 +41,8 @@ struct PolkaPieceCard: Equatable, Sendable {
         meter = card["meter"] as? String
         tempo = (card["tempo"] as? NSNumber)?.intValue
         if let stopped = card["stopped"] as? [String: Any],
-           let first = (stopped["firstBar"] as? NSNumber)?.intValue, let last = (stopped["lastBar"] as? NSNumber)?.intValue {
-            self.stopped = Stopped(firstBar: first, lastBar: last, start: stopped["start"] as? Bool ?? false,
+           let shown = stopped["address"] as? String, let spoken = stopped["addressSpoken"] as? String {
+            self.stopped = Stopped(address: SaidWords(shown: shown, spoken: spoken), start: stopped["start"] as? Bool ?? false,
                                    tempoPercent: (stopped["tempoPercent"] as? NSNumber)?.intValue,
                                    loop: stopped["loop"] as? Bool ?? false, hands: stopped["hands"] as? String ?? "both",
                                    phrase: Phrase(stopped["phrase"] as? [String: Any]))

@@ -55,12 +55,17 @@ final class PolkaRhythmModel: ObservableObject {
     /// Follows the focus, the place and the player; `moved` is told after the musician led the lanes
     /// (`PolkaLanesModel.wire`). Once, with the session's own wiring.
     func wire(moved: @escaping @MainActor () -> Void) {
-        score.focusModel.words = PolkaLargeWords(text: text)
+        nameBars(by: player.barBeats)
         score.focusModel.$focused.removeDuplicates().sink { [weak self] focused in self?.focusChanged(focused) }.store(in: &following)
         score.focusModel.$playRange.map { $0?.range }.removeDuplicates().sink { [weak self] place in self?.placeChanged(place) }
             .store(in: &following)
         player.$sound.map(\.rhythm).removeDuplicates().assign(to: &$alone)
         falling.wire(moved: moved)
+    }
+
+    /// The card of «Крупно» named from now on by the piece's `beats`, which come with its sound.
+    func nameBars(by beats: BarBeats) {
+        score.focusModel.words = PolkaLargeWords(text: text, beats: beats)
     }
 
     // MARK: - What the musician chooses
@@ -163,9 +168,10 @@ final class PolkaRhythmModel: ObservableObject {
 /// bar's «К нотам», and no variation or version stands over the place in this stage.
 struct PolkaLargeWords: FocusCardWords {
     let text: UIText
+    let beats: BarBeats
 
     func cardLabel(_ place: FocusPlace?) -> String {
-        text.format("polkaPiece.large.spoken", place.map { barsText($0.firstBar, $0.lastBar, text) } ?? "")
+        text.format("polkaPiece.large.spoken", place?.passage.address(in: beats).words(text) ?? "")
     }
 
     func back(to entry: ExpandEntry) -> String {
