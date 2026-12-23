@@ -100,7 +100,7 @@ public class LegacyFontsTests
         var page = new VectorPage { Number = 1, Width = 595, Height = 842 };
         List<PlacedGlyph> glyphs = [first, second, .. dot is null ? Array.Empty<PlacedGlyph>() : [dot]];
         List<VectorEvent> events = new Chords(page, s_staff, 0, [], 16).Read(glyphs);
-        return Ties.Find([curve], s_staff, [first, second], events, first.X, 300);
+        return Ties.Find([curve], s_staff, [first, second], events, [40, 300]);
     }
 
     private static Letter Letter(string value, string font, double left, double drawnRight, double advanceRight)

@@ -50,7 +50,27 @@ internal sealed class Spelling(VectorStaff staff, Dictionary<PlacedGlyph, MusicG
                     ToNext[sounding] = alter;
                 }
 
-                item.Pitches.Add(new VectorPitch(step, alter, StaffPitch.OctaveOf(sounding), ties.Starts(head), ties.Stops(head)));
+                item.Pitches.Add(new VectorPitch(step, alter, StaffPitch.OctaveOf(sounding)));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Marks the ties of the notes spelled. A curve to the same step with another accidental (C to C flat) is a slur: a tie
+    /// joins two notes of one pitch.
+    /// </summary>
+    public void Tie(IEnumerable<VectorEvent> events)
+    {
+        foreach (PlacedGlyph to in ties.Back.Where(tie => _alters.TryGetValue(tie.Key, out int alter) && _alters.TryGetValue(tie.Value, out int from) && alter != from).Select(tie => tie.Key).ToList())
+        {
+            ties.Back.Remove(to);
+        }
+
+        foreach (VectorEvent item in events)
+        {
+            for (int index = 0; index < item.Pitches.Count; index++)
+            {
+                item.Pitches[index] = item.Pitches[index] with { TieStart = ties.Starts(item.Heads[index]), TieStop = ties.Stops(item.Heads[index]) };
             }
         }
     }

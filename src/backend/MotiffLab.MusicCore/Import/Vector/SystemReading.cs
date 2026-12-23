@@ -67,7 +67,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
 
     public List<VectorBar> Read(IReadOnlyList<List<PlacedGlyph>> glyphsByStaff)
     {
-        List<double> bounds = Bounds();
+        List<double> bounds = Bounds(glyphsByStaff);
         List<VectorBar> bars = [.. Enumerable.Range(0, bounds.Count - 1)
             .Select(_ => new VectorBar { Staves = [.. system.Staves.Select(_ => new List<VectorEvent>())] })];
         List<Ottava>[] ottavas = Ottavas.Find(page, system, pageStaves, state);
@@ -76,20 +76,50 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             ReadStaff(staff, [.. glyphsByStaff[staff].OrderBy(glyph => glyph.X)], bounds, bars, ottavas[staff]);
         }
 
-        Tuplets.Mark(page, system, [.. bars.SelectMany(bar => bar.Staves.SelectMany(events => events))]);
+        List<VectorEvent> events = [.. bars.SelectMany(bar => bar.Staves.SelectMany(events => events))];
+        LeaveOthersBeams(events);
+        Tuplets.Mark(page, system, events);
 
         // The narrow gap between the two lines of a repeat or a double bar line is no bar.
         return [.. bars.Where((bar, index) => bar.Meter is not null || bar.Staves.Any(events => events.Count > 0)
             || bounds[index + 1] - bounds[index] > 6 * _space)];
     }
 
-    /// <summary>Where the bars start and end: the system's left edge, every bar line, and its right edge when no bar line closes it.</summary>
-    private List<double> Bounds()
+    /// <summary>
+    /// Takes off a beam the notes whose stem only reaches into it from the other staff: of two notes that start together, the
+    /// beam is that of the one whose stem is at its end.
+    /// </summary>
+    private void LeaveOthersBeams(List<VectorEvent> events)
+    {
+        double ToEnd(VectorEvent item) => Math.Min(Math.Abs(item.StemX!.Value - page.Quads[item.Beam].Left), Math.Abs(item.StemX!.Value - page.Quads[item.Beam].Right));
+        List<VectorEvent> strangers = [.. events.Where(item => item.Beam >= 0).GroupBy(item => item.Beam).SelectMany(beam => beam.Where(item => beam.Any(other =>
+            other.Staff != item.Staff && Math.Abs(other.Anchor - item.Anchor) < 0.5 * _space && ToEnd(other) < ToEnd(item) - (0.5 * _space))))];
+        foreach (VectorEvent item in strangers)
+        {
+            (item.Beam, item.Beams) = (-1, 0);
+        }
+    }
+
+    /// <summary>
+    /// Where the bars start and end: the system's left edge, every bar line, and its right edge when no bar line closes it.
+    /// What stands between two bar lines with no note or rest is no bar: a key set between a double bar line and a repeat's,
+    /// or after the last bar line a key, a meter or a clef that warns of the next system's.
+    /// </summary>
+    private List<double> Bounds(IReadOnlyList<List<PlacedGlyph>> glyphsByStaff)
     {
         List<double> bounds = [system.Left, .. system.BarLines.Where(x => x > system.Left + _space)];
         if (system.Right - bounds[^1] > 4 * _space)
         {
             bounds.Add(system.Right);
+        }
+
+        bool Holds(int bar, Func<MusicGlyph, bool> kind) => glyphsByStaff.Any(glyphs => glyphs.Any(glyph => glyph.X > bounds[bar] && glyph.X < bounds[bar + 1] && kind(glyph.Glyph)));
+        for (int bar = bounds.Count - 2; bar > 0; bar--)
+        {
+            if (!Holds(bar, glyph => glyph.IsNotehead() || glyph.IsRest()) && (bounds[bar + 1] == system.Right || Holds(bar, glyph => glyph.IsAccidental())))
+            {
+                bounds.RemoveAt(bar + 1);
+            }
         }
 
         return bounds;
@@ -114,8 +144,9 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         {
             double start = bar == 0 ? StartOfSystem(glyphs, clefs, events) : bounds[bar];
             double firstEvent = events.Where(item => item.X >= bounds[bar]).Select(item => item.X).DefaultIfEmpty(bounds[bar + 1]).First();
-            // Inside a system a lone accidental after a bar line is a note's (in a chord, set apart): a key change has two or more.
-            if (Signatures.Key(accidentals.Where(glyph => glyph.X < firstEvent), heads, staff, ClefAt(start), start) is { } key && (bar == 0 || key.Glyphs.Count > 1))
+            // Inside a system a lone accidental after a bar line is a note's (in a chord, set apart) when a note stands at its height.
+            if (Signatures.Key(accidentals.Where(glyph => glyph.X < firstEvent), heads, staff, ClefAt(start), start) is { } key
+                && (bar == 0 || key.Glyphs.Count > 1 || HeadOf(key.Glyphs[0], heads) is null))
             {
                 keys.Add((bar, key.Fifths));
                 used.UnionWith(key.Glyphs);
@@ -127,10 +158,11 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         }
 
         Dictionary<PlacedGlyph, MusicGlyph> written = Attach(accidentals.Where(glyph => !used.Contains(glyph)), heads, staff, bounds[^1], index);
+
         PlaceMeters(Signatures.Meters(glyphs, staff, normalSize), bounds, bars);
         PlaceClefs(index, clefs, bounds, bars);
         int Octaves(double x) => ottavas.Where(ottava => x >= ottava.From - (0.5 * _space) && x <= ottava.To + (0.5 * _space)).Sum(ottava => ottava.Octaves);
-        TieMap ties = Ties.Find(page.Curves, staff, heads, events, heads.Count > 0 ? heads.Min(head => head.X) : system.Right, bounds[^1]);
+        TieMap ties = Ties.Find(page.Curves, staff, heads, events, bounds);
         Spell(index, events, (bounds, bars), keys, new Spelling(staff, written, ties, (ClefAt, Octaves)) { FromBefore = state.TiesOf(index) });
         state.Set(index, clefs.Count > 0 ? clefs[^1].Clef : state.ClefOf(index), keys[^1].Fifths);
     }
@@ -143,20 +175,20 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         return opening?.Right ?? (clefs.Count > 0 && clefs[0].X < firstEvent ? clefs[0].X : system.Left);
     }
 
-    /// <summary>The accidental written before each notehead: the nearest one to its left at its height. One that fits no head is reported.</summary>
+    /// <summary>
+    /// The accidental written before each notehead: the nearest one to its left at its height. One over a head belongs to a
+    /// trill or a turn printed there; one that fits no head at all is reported.
+    /// </summary>
     private Dictionary<PlacedGlyph, MusicGlyph> Attach(IEnumerable<PlacedGlyph> accidentals, List<PlacedGlyph> heads, VectorStaff staff, double end, int index)
     {
         var written = new Dictionary<PlacedGlyph, MusicGlyph>();
         foreach (PlacedGlyph accidental in accidentals.OrderByDescending(glyph => glyph.X))
         {
-            PlacedGlyph? head = heads.Where(head => !written.ContainsKey(head) && Math.Abs(head.Y - accidental.Y) < 0.3 * staff.Space
-                    && head.X - accidental.Right > -0.3 * staff.Space && head.X - accidental.Right < 5 * staff.Space)
-                .OrderBy(head => head.X - accidental.Right).FirstOrDefault();
-            if (head is not null)
+            if (HeadOf(accidental, heads.Where(head => !written.ContainsKey(head))) is { } head)
             {
                 written[head] = accidental.Glyph;
             }
-            else if (accidental.X < end)
+            else if (accidental.X < end && !heads.Any(head => accidental.X < head.Right && accidental.Right > head.X))
             {
                 Issues.Add($"staff {index + 1}: an accidental at x {accidental.X:F0} is before no notehead");
             }
@@ -164,6 +196,11 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
 
         return written;
     }
+
+    /// <summary>The notehead an accidental stands before: the nearest at its height, a few spaces on at most.</summary>
+    private PlacedGlyph? HeadOf(PlacedGlyph accidental, IEnumerable<PlacedGlyph> heads) =>
+        heads.Where(head => Math.Abs(head.Y - accidental.Y) < 0.3 * _space && head.X - accidental.Right > -0.3 * _space && head.X - accidental.Right < 5 * _space)
+            .OrderBy(head => head.X - accidental.Right).FirstOrDefault();
 
     private void PlaceMeters(List<(double X, VectorMeter Meter)> meters, List<double> bounds, List<VectorBar> bars)
     {
@@ -209,6 +246,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             bars[bar].Staves[index].AddRange(inBar);
         }
 
+        spelling.Tie(events);
         state.SetTies(index, spelling.ToNext);
     }
 }

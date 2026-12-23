@@ -19,7 +19,11 @@ internal static class BarCheck
             int[] ends = BarTiming.Place(bar, space);
             if (!Agree(ends, out _) || ends.Max() > wanted)
             {
-                if (UnmarkedTriplets(bar, space, wanted))
+                if (RunsInTheTimeLeft(bar, space, wanted))
+                {
+                    ends = BarTiming.Place(bar, space);
+                }
+                else if (UnmarkedTriplets(bar, space, wanted))
                 {
                     issues.Add($"bar {index + 1}: groups of three with no number were read as triplets");
                     ends = BarTiming.Place(bar, space);
@@ -69,6 +73,28 @@ internal static class BarCheck
         int[] read = [.. ends.Where(end => end > 0)];
         length = read.Length > 0 ? read[0] : 0;
         return read.All(end => end == read[0]);
+    }
+
+    /// <summary>
+    /// Reads a bar again with its longer tuplets in half or twice the time their number usually takes: an engraver may write
+    /// a run of thirteen in the time of four as quavers, not semiquavers. Kept only when the bar then adds up on every staff.
+    /// </summary>
+    private static bool RunsInTheTimeLeft(VectorBar bar, double space, int wanted)
+    {
+        List<(VectorEvent Item, (int Actual, int Normal) Usual)> runs = [.. bar.Staves.SelectMany(events => events)
+            .Where(item => item.Tuplet.Actual >= 5).Select(item => (item, item.Tuplet))];
+        foreach ((int times, int over) in runs.Count == 0 ? [] : new[] { (1, 2), (2, 1) })
+        {
+            runs.ForEach(run => run.Item.Tuplet = (run.Usual.Actual, run.Usual.Normal * times / over));
+            if (Agree(BarTiming.Place(bar, space), out int length) && length == wanted)
+            {
+                return true;
+            }
+        }
+
+        runs.ForEach(run => run.Item.Tuplet = run.Usual);
+        BarTiming.Place(bar, space);
+        return false;
     }
 
     /// <summary>

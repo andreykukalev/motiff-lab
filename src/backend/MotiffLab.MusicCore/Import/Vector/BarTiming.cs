@@ -18,13 +18,26 @@ internal static class BarTiming
     public static int[] Place(VectorBar bar, double space)
     {
         List<VectorEvent> all = [.. bar.Staves.SelectMany(events => events)];
+        // What a tuplet's notes leave of a tick goes on to the next, so that seven in the time of four last exactly four.
+        var left = new Dictionary<(int, bool?, (int, int)), int>();
         foreach (VectorEvent item in all)
         {
-            item.Ticks = item.Grace || item.WholeBar ? 0 : NoteValue.Dotted(item.Written, item.Dots) * item.Tuplet.Normal / item.Tuplet.Actual;
+            (int, bool?, (int, int)) voice = (item.Staff, item.StemUp, item.Tuplet);
+            int length = item.Grace || item.WholeBar ? 0 : (NoteValue.Dotted(item.Written, item.Dots) * item.Tuplet.Normal) + left.GetValueOrDefault(voice);
+            (item.Ticks, left[voice]) = Math.DivRem(length, item.Tuplet.Actual);
             item.Onset = 0;
         }
 
-        int read = Sweep(Columns(all, space));
+        List<VectorEvent[]> runs = Runs(all);
+        int read = Sweep(Columns([.. all.Except(runs.SelectMany(run => run.Skip(1)))], space), runs.ToDictionary(run => run[0], run => run.Sum(item => item.Ticks)));
+        foreach (VectorEvent[] run in runs)
+        {
+            for (int index = 1; index < run.Length; index++)
+            {
+                run[index].Onset = run[index - 1].Onset + run[index - 1].Ticks;
+            }
+        }
+
         foreach (VectorEvent rest in all.Where(item => item.WholeBar))
         {
             rest.Ticks = read > 0 ? read : bar.InForce?.Ticks ?? 1920;
@@ -39,7 +52,7 @@ internal static class BarTiming
         var columns = new List<List<VectorEvent>>();
         foreach (VectorEvent item in all.Where(item => !item.Grace && !item.WholeBar).OrderBy(item => item.Anchor))
         {
-            if (columns.Count > 0 && (item.Anchor - columns[^1][0].Anchor < 1.2 * space || columns[^1].Any(other => Shifted(other, item, space))))
+            if (columns.Count > 0 && (item.Anchor - columns[^1][0].Anchor < 1.2 * space || Shifted(columns[^1], item, all, space)))
             {
                 columns[^1].Add(item);
             }
@@ -52,9 +65,19 @@ internal static class BarTiming
         return columns;
     }
 
+    /// <summary>
+    /// The runs of the bar, five like notes or more on one beam in the time of others: inside one no note need start with
+    /// another staff's, so it stands in its first note's column and each note starts where the one before ends.
+    /// </summary>
+    private static List<VectorEvent[]> Runs(List<VectorEvent> all) =>
+        [.. all.Where(item => item.Beam >= 0 && item.Tuplet.Actual >= 5).GroupBy(item => item.Beam).Select(beam => beam.OrderBy(item => item.X).ToArray())
+            .Where(run => run.Length == run[0].Tuplet.Actual && run.All(item => item.Tuplet == run[0].Tuplet && item.Written == run[0].Written && item.Dots == 0))];
+
     /// <summary>Gives each column its onset: the next starts when the earliest of the notes still sounding ends.</summary>
+    /// <param name="columns">What starts together, left to right.</param>
+    /// <param name="runs">The first note of each run, and how long the whole run lasts.</param>
     /// <returns>Where the last note ends.</returns>
-    private static int Sweep(List<List<VectorEvent>> columns)
+    private static int Sweep(List<List<VectorEvent>> columns, Dictionary<VectorEvent, int> runs)
     {
         int time = 0, read = 0;
         var sounding = new List<int>();
@@ -62,9 +85,10 @@ internal static class BarTiming
         {
             foreach (VectorEvent item in column)
             {
+                int end = time + runs.GetValueOrDefault(item, item.Ticks);
                 item.Onset = time;
-                sounding.Add(time + item.Ticks);
-                read = Math.Max(read, time + item.Ticks);
+                sounding.Add(end);
+                read = Math.Max(read, end);
             }
 
             sounding.RemoveAll(end => end <= time);
@@ -76,11 +100,19 @@ internal static class BarTiming
 
     /// <summary>
     /// Whether a note stands beside another of the same staff only because the two voices would collide: the engraver moves
-    /// one voice a notehead aside when its stem points the other way, so the two start together though their x differ.
+    /// one voice a notehead aside when its stem points the other way and its heads are among the other's, so the two start
+    /// together though their x differ. A column that holds a note of the item's own voice is over, the item being that voice's
+    /// next; so is one whose voice has its next note where the item stands.
     /// </summary>
-    private static bool Shifted(VectorEvent other, VectorEvent item, double space) =>
-        other.Staff == item.Staff && other.StemUp is bool first && item.StemUp is bool second && first != second
-        && item.Anchor - other.Anchor < 2 * space && (other.Beam < 0 || other.Beam != item.Beam);
+    private static bool Shifted(List<VectorEvent> column, VectorEvent item, List<VectorEvent> all, double space)
+    {
+        List<VectorEvent> stemmed = [.. column.Where(other => other.Staff == item.Staff && other.StemUp is not null)];
+        return item.StemUp is not null && stemmed.All(other => other.StemUp != item.StemUp)
+            && !all.Any(other => other.Staff == item.Staff && !other.Grace && other.StemUp is bool up && up != item.StemUp && Math.Abs(other.Anchor - item.Anchor) < 0.5 * space)
+            && stemmed.Any(other => item.Anchor - other.Anchor < 2 * space && (other.Beam < 0 || other.Beam != item.Beam)
+                && item.Heads.Min(head => head.Y) - other.Heads.Max(head => head.Y) < 1.2 * space
+                && other.Heads.Min(head => head.Y) - item.Heads.Max(head => head.Y) < 1.2 * space);
+    }
 
     /// <summary>
     /// The voice an event goes on: one ending where it starts with its stem direction, else one ending there with no
@@ -96,7 +128,6 @@ internal static class BarTiming
 
         return found >= 0 ? found : voices.FindIndex(voice => voice.End <= item.Onset && (voice.Up == item.StemUp || item.StemUp is null));
     }
-
 
     /// <summary>Gives each event of a staff its voice; a grace note joins the voice of the note it leads to.</summary>
     /// <returns>Where the staff's longest voice ends.</returns>
