@@ -104,15 +104,18 @@ Andrei, 2026-11-26).
 ## CI and heavy checks
 
 - `build-test` runs on every pull request and stays quick (a few minutes): whitespace, build, unit, TypeScript, guard
-  tests, code quality.
+  tests, code quality. Its work is three jobs side by side, `build`, `core` and `pages`; the check to wait for is
+  `build-test`.
 - A pull request that touches what the iPad app is built from (`src/ipad`, `tests/ipad`, `src/shared`, music-core,
   `tests/contracts`, `tests/pages`, `global.json`, `Directory.Build.props`) runs the Swift tests in the
-  iPad simulator and compiles the walk of the screens (`tests/ipad/MotiffLabScreens`) on every push (the `iPad` workflow, about 4 minutes on Andrei's Mac); no label is needed. Its job `ipad-gate` reports on
+  iPad simulator and compiles the walk of the screens (`tests/ipad/MotiffLabScreens`) on every push (the `iPad`
+  workflow, about 3 minutes on Andrei's Mac); no label is needed. Eight slow test suites run there only when the
+  change touches their area (`tools/ipad/slow-suites.mjs`), otherwise nightly. Its job `ipad-gate` reports on
   every pull request (passed when the iPad run was not needed) and is required on `develop` with `build-test`: a red or
-  cancelled iPad run blocks the merge. After a merge that touches those inputs, `develop` only builds the app for a
-  real iPad and music-core's cache (the pull request ran the tests on its merge commit); the tests run on
-  every version tag (`v*`, with the asserting walk of the screens) and by hand; the walk and the switch tests also run
-  nightly on `develop` when it changed. A failing walk fails its run. For `src/ipad/App`, fix the expectations in
+  cancelled iPad run blocks the merge. After a merge that touches those inputs the same fast run tests the merged
+  `develop`, several quick merges together; every test, the core's C check and the build for a real iPad run on
+  every version tag (`v*`, with the asserting walk of the screens), by hand and nightly on `develop` when it changed, with
+  the walk and the switch tests. A failing walk fails its run. For `src/ipad/App`, fix the expectations in
   `tests/ipad/MotiffLabTests` in the same commit.
 - The heavy runs belong to a version (or a stage of 2.0) as a whole, not to its pull requests (Andrei chose it on 2026-12-17; in
   14–17 December the agents' walks by hand took half of the Mac's time, and most of their red steps were the test's
