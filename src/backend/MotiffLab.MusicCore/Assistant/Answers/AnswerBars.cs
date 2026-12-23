@@ -121,6 +121,6 @@ internal sealed partial class AnswerBars
     private static int? Int(Match match, string group) =>
         match.Groups[group].Success ? int.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture) : null;
 
-    [GeneratedRegex(@"^(?<from>[0-9]{1,4})(?:\.(?<fromBeat>[0-9]{1,2})?)?(?:\s*[-–—]\s*(?<to>[0-9]{1,4})(?:\.(?<toBeat>[0-9]{1,2})?)?)?$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^(?<from>[0-9]{1,4})(?:\.(?<fromBeat>[0-9]{1,2})?)?(?:\s*[-–—]\s*(?<to>[0-9]{1,4})(?:\.(?<toBeat>[0-9]{1,2})?)?)?$", RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex PlacePattern();
 }

@@ -40,6 +40,12 @@ internal sealed partial class AnswerMarkup
     /// <summary>The longest bold line read as a heading, in characters; a longer one is a sentence in bold.</summary>
     private const int LongestBoldHeading = 80;
 
+    /// <summary>
+    /// The longest an answer's pattern may run, in milliseconds. Each takes a few on the longest answer; the limit counts
+    /// the clock, not the work, so a short one would lose an answer whenever the server is busy.
+    /// </summary>
+    internal const int PatternLimit = 2000;
+
     private readonly List<string> _paragraph = [];
     private readonly List<IReadOnlyList<string>> _table = [];
     private MarkedPart _part = new("");
@@ -226,42 +232,43 @@ internal sealed partial class AnswerMarkup
         return plain.Replace("`", "", StringComparison.Ordinal).Trim();
     }
 
-    [GeneratedRegex(@"\[\[\s*(?:(?<name>offSubject|noComposer|compare)|(?<name>undetermined)\s*:\s*(?<kind>[A-Za-z]{1,20}))\s*\]\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"\[\[\s*(?:(?<name>offSubject|noComposer|compare)|(?<name>undetermined)\s*:\s*(?<kind>[A-Za-z]{1,20}))\s*\]\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Mark();
 
     /// <summary>The # that open and close a heading stand apart from its words: «D#» and «#5» are notes.</summary>
-    [GeneratedRegex(@"^#{1,6}\s+(?<words>\S.*)$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^#{1,6}\s+(?<words>\S.*)$", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Heading();
 
     /// <summary>A whole line in bold, source marks after it or in it.</summary>
-    [GeneratedRegex(@"^(\*\*|__)(?:(?!\1).)+\1\s*:?\s*(?:[{(\[][^{}()\[\]]*[})\]][\s,]*)*$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^(\*\*|__)(?:(?!\1).)+\1\s*:?\s*(?:[{(\[][^{}()\[\]]*[})\]][\s,]*)*$", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Bold();
 
-    [GeneratedRegex(@"^(?:(?<bullet>[-*•+])|\d{1,2}[.)])\s+(?=\S)", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^(?:(?<bullet>[-*•+])|\d{1,2}[.)])\s+(?=\S)", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Item();
 
-    [GeneratedRegex(@"^(?:-\s*){3,}$|^(?:\*\s*){3,}$|^(?:_\s*){3,}$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^(?:-\s*){3,}$|^(?:\*\s*){3,}$|^(?:_\s*){3,}$", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Rule();
 
-    [GeneratedRegex(@"^:?-+:?$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^:?-+:?$", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Separator();
 
     /// <summary>A bar that is not inside a [[…]], whose words are at most as long as a link's.</summary>
-    [GeneratedRegex(@"\|(?![^\[\]\n]{0,300}\]\])", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"\|(?![^\[\]\n]{0,300}\]\])", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex CellBars();
 
-    [GeneratedRegex(@"^```\w*$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^```\w*$", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Fence();
 
-    [GeneratedRegex(@"^(?:>\s?)+", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^(?:>\s?)+", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Quote();
 
-    [GeneratedRegex(@"(?<!\[)\[([^\[\]\n]{1,200})\]\([^()\s]{1,500}\)", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"(?<!\[)\[([^\[\]\n]{1,200})\]\([^()\s]{1,500}\)", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Address();
 
+    /// <summary>The one pattern that can run long, on asterisks that close nothing: <see cref="Plain"/> goes on without it.</summary>
     [GeneratedRegex(@"(\*\*|__)(?=\S)(.+?)(?<=\S)\1", RegexOptions.CultureInvariant, 100)]
     private static partial Regex Strong();
 
-    [GeneratedRegex(@"(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?![\w*])", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?![\w*])", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Emphasis();
 }

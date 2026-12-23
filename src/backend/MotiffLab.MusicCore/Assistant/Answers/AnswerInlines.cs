@@ -211,22 +211,22 @@ internal sealed partial class AnswerInlines
         }
     }
 
-    [GeneratedRegex(@"\[\[(?<target>[^\[\]|\n]{1,120})(?:\|(?<words>[^\[\]\n]{0,300}))?\]\]", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"\[\[(?<target>[^\[\]|\n]{1,120})(?:\|(?<words>[^\[\]\n]{0,300}))?\]\]", RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex Link();
 
-    [GeneratedRegex(@"^(?:bars?|такты?)\s*:\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^(?:bars?|такты?)\s*:\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex BarsPrefix();
 
-    [GeneratedRegex(@"^term\s*[.:]\s*(?<id>[A-Za-z0-9]{1,40})$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^term\s*[.:]\s*(?<id>[A-Za-z0-9]{1,40})$", RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex TermTarget();
 
-    [GeneratedRegex(@"^facts?\s*[.:]\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^facts?\s*[.:]\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex FactPrefix();
 
-    [GeneratedRegex(@"(?<![\p{L}\p{N}♯♭]|[\p{L}\p{N}]-)[\p{L}\p{N}♯♭]+(?:-[\p{L}\p{N}]+)*$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"(?<![\p{L}\p{N}♯♭]-?)[\p{L}\p{N}♯♭]+(?:-[\p{L}\p{N}♯♭]+)*$", RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex LastWord();
 
     /// <summary>What is left of a link that was never closed.</summary>
-    [GeneratedRegex(@"\[\[|\]\]", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"\[\[|\]\]", RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex Brackets();
 }
