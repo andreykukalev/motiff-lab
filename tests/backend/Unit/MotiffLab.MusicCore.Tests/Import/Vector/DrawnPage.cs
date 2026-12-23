@@ -28,6 +28,14 @@ internal sealed class DrawnPage
         System();
     }
 
+    /// <summary>A page of one staff with two bars, their lines at 170 and 300.</summary>
+    public static DrawnPage TwoBars()
+    {
+        var page = new DrawnPage(right: 300);
+        page.BarLine(170, 300);
+        return page;
+    }
+
     public VectorPage Page { get; } = new() { Number = 1, Width = 595, Height = 842, MusicGlyphs = 1 };
 
     /// <summary>Starts the page's first system, or the next one under it.</summary>

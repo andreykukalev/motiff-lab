@@ -155,7 +155,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             double start = bar == 0 ? StartOfSystem(glyphs, clefs, events) : bounds[bar];
             double firstEvent = events.Where(item => item.X >= bounds[bar]).Select(item => item.X).DefaultIfEmpty(bounds[bar + 1]).First();
             if (Signatures.Key(accidentals.Where(glyph => glyph.X < firstEvent), heads, staff, ClefAt(start), start) is { } key
-                && (key.Glyphs.Count > 1 || !IsNotes(key.Glyphs[0], heads, accidentals)))
+                && (key.Glyphs.Count > 1 || (bar == 0 && key.Fifths == state.FifthsOf(index)) || !IsNotes(key.Glyphs[0], heads, accidentals, chords.Issues)))
             {
                 keys.Add((bar, key.Fifths));
                 used.UnionWith(key.Glyphs);
@@ -218,12 +218,24 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
 
     /// <summary>
     /// Whether a lone accidental at the start of a bar is a note's and no key: a note stands at its height, and the notes, or the
-    /// other accidentals of its chord, begin close after it. A key stands two spaces and more clear of them.
+    /// other accidentals of its chord, begin close after it. A key stands two spaces and more clear of them, in tight print one;
+    /// where another accidental follows nearer than that, but not as near as those of one chord, it is a key to doubt.
     /// </summary>
-    private bool IsNotes(PlacedGlyph sign, List<PlacedGlyph> heads, List<PlacedGlyph> accidentals)
+    private bool IsNotes(PlacedGlyph sign, List<PlacedGlyph> heads, List<PlacedGlyph> accidentals, List<(double X, string Text)> doubts)
     {
-        double next = heads.Concat(accidentals).Where(glyph => glyph != sign && glyph.X > sign.X).Select(glyph => glyph.X).DefaultIfEmpty(double.MaxValue).Min();
-        return next - sign.Right < _space && HeadOf(sign, heads) is not null;
+        PlacedGlyph? next = heads.Concat(accidentals).Where(glyph => glyph.X > sign.X).MinBy(glyph => glyph.X);
+        if (next is null || next.X - sign.Right >= _space || HeadOf(sign, heads) is null)
+        {
+            return false;
+        }
+
+        bool sure = next.Glyph.IsNotehead() || next.X - sign.Right < 0.5 * _space;
+        if (!sure)
+        {
+            doubts.Add((sign.X, $"an accidental at x {sign.X:F0} was read as a key and may be a note's"));
+        }
+
+        return sure;
     }
 
     private void PlaceMeters(List<(double X, VectorMeter Meter)> meters, List<double> bounds, List<VectorBar> bars)

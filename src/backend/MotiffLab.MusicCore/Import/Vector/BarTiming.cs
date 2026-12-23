@@ -50,7 +50,7 @@ internal static class BarTiming
     }
 
     /// <summary>The events that start together, column by column from the left; grace notes and whole-bar rests stand apart.</summary>
-    private static List<List<VectorEvent>> Columns(List<VectorEvent> all, double space)
+    public static List<List<VectorEvent>> Columns(List<VectorEvent> all, double space)
     {
         var columns = new List<List<VectorEvent>>();
         foreach (VectorEvent item in all.Where(item => !item.Grace && !item.WholeBar).OrderBy(item => item.Anchor))

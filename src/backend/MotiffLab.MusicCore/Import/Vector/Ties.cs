@@ -62,12 +62,14 @@ internal static class Ties
             return new TieMap();
         }
 
+        List<(Curve Curve, List<Tie> Ties)> read = [.. curves.Where(curve => curve.Right - curve.Left > 0.4 * space && curve.Bottom - curve.Top < 2 * space
+            && curve.Bottom > staff.Top - (6 * space) && curve.Top < staff.Bottom + (6 * space))
+            .Select(curve => (curve, Between(curve, heads, head => dotted.GetValueOrDefault(head, head.Right), space, bars[^1])))];
         var together = new List<(List<Curve> Curves, List<Tie> Ties)>();
-        foreach (Curve curve in curves.Where(curve => curve.Right - curve.Left > 0.4 * space && curve.Bottom - curve.Top < 2 * space
-            && curve.Bottom > staff.Top - (6 * space) && curve.Top < staff.Bottom + (6 * space)))
+        foreach ((Curve curve, List<Tie> ties) in read)
         {
-            List<Tie> drawn = Between(curve, heads, head => dotted.GetValueOrDefault(head, head.Right), space, bars[^1]);
-            drawn.RemoveAll(tie => OverNotes(tie, StartsOverHead(curve, tie, space), events, bars));
+            List<Tie> drawn = [.. ties.Where(tie => !OverNotes(tie, StartsOverHead(curve, tie, space),
+                item => IsHeldInto(item, tie, read.SelectMany(other => other.Ties)), events, bars, space))];
             int chord = together.FindIndex(group => group.Ties.Any(drawn.Contains));
             if (chord >= 0 && together[chord].Curves.Exists(other => curve.IsSame(other, 0.1 * space)))
             {
@@ -122,19 +124,31 @@ internal static class Ties
     /// Whether a tie would run over a note that ends the one it starts from, so the curve is a slur: the same note struck
     /// again, or a further note of its voice. Over a note of the other voice, its stem the other way, any note may be held.
     /// </summary>
-    private static bool OverNotes(Tie tie, bool overHead, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars)
+    /// <param name="heldWith">Whether a note is held into the same chord as the tie, and so ends nothing.</param>
+    private static bool OverNotes(Tie tie, bool overHead, Func<VectorEvent, bool> heldWith, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars, double space)
     {
         if (tie is not { From: { } from, To: { } to })
         {
             return false;
         }
 
-        bool Between(double x) => x > from.Right && x < to.X - ((to.Right - to.X) / 2);
+        // The other note of a second stands a notehead's width aside, before the one tied to or after the one tied from.
+        double beside = 1.1 * (from.Right - from.X);
+        bool Between(double x) => x > from.X + beside && x < to.X - beside;
         VectorEvent? start = events.FirstOrDefault(item => item.Heads.Contains(from));
-        List<VectorEvent> between = [.. events.Where(item => !item.Grace && !item.Rest && !item.Heads.Contains(to) && Between(item.X))];
+        List<VectorEvent> between = [.. events.Where(item => !item.Grace && !item.Rest && !item.Heads.Contains(to) && Between(item.X) && !heldWith(item))];
         return events.Any(item => MayShareVoice(item, start) && item.Heads.Any(head => Math.Abs(head.Y - from.Y) < 0.2 * (from.Right - from.X) && Between(head.X)))
-            || (between.Count > 0 && (overHead || (IsEnded(start, between, bars.Any(Between)) ?? IsOneVoice(from, to, events, bars))));
+            || (between.Count > 0 && ((overHead && between.Exists(item => MayShareVoice(item, start)))
+                || (IsEnded(start, between, bars.Any(bar => bar > from.Right && bar < to.X)) ?? IsOneVoice(from, to, events, bars, space))));
     }
+
+    /// <summary>
+    /// Whether a note is tied into the chord a tie ends on, as the notes of an arpeggio held into its chord are, each by a
+    /// curve of its own.
+    /// </summary>
+    private static bool IsHeldInto(VectorEvent item, Tie tie, IEnumerable<Tie> drawn) =>
+        tie.To is { } to && drawn.Any(other => other.From is { } from && from != tie.From && item.Heads.Contains(from)
+            && other.To is { } end && Math.Abs(end.X - to.X) < 1.1 * (to.Right - to.X));
 
     /// <summary>Whether a note may be of the voice of the one a tie starts from: its stem goes the same way, or one has none to tell by.</summary>
     private static bool MayShareVoice(VectorEvent item, VectorEvent? start) =>
@@ -151,12 +165,11 @@ internal static class Ties
     /// Whether the staff has one voice in the bars from one note to another: nowhere do two of its notes or rests start
     /// together, but for the stemless heads of one chord. A note of one voice ends where its next one starts.
     /// </summary>
-    private static bool IsOneVoice(PlacedGlyph from, PlacedGlyph to, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars)
+    private static bool IsOneVoice(PlacedGlyph from, PlacedGlyph to, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars, double space)
     {
         double start = bars.LastOrDefault(bar => bar <= from.X), end = bars.FirstOrDefault(bar => bar > to.X, double.MaxValue);
-        List<VectorEvent> inside = [.. events.Where(item => !item.Grace && item.X >= start && item.X < end).OrderBy(item => item.Anchor)];
-        return !inside.Zip(inside.Skip(1)).Any(pair => pair.Second.Anchor - pair.First.Anchor < from.Right - from.X
-            && (pair.First.StemUp is not null || pair.Second.StemUp is not null));
+        return BarTiming.Columns([.. events.Where(item => item.X >= start && item.X < end)], space)
+            .TrueForAll(column => column.Count == 1 || column.TrueForAll(item => item.StemUp is null));
     }
 
     /// <summary>
