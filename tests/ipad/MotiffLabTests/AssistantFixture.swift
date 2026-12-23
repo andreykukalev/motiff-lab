@@ -138,9 +138,12 @@ final class AssistantStub: URLProtocol {
 
     override func startLoading() {
         let path = request.url?.lastPathComponent ?? ""
-        Self.asked.append(path)
+        // Read before the turn is told: a test that saw it may set `begun` for the next one at once, and this turn, no longer
+        // held, would leave its `release` to the next test's.
+        let held = path == "turn" && Self.turns.isEmpty ? Self.begun : nil
         if path == "turn" { Self.sent.append(Self.body(of: request)) }
-        if path == "turn", Self.turns.isEmpty, let begun = Self.begun, let url = request.url {
+        Self.asked.append(path)
+        if let begun = held, let url = request.url {
             respond(200, url)
             client?.urlProtocol(self, didLoad: begun)
             DispatchQueue.global().async { [self] in
