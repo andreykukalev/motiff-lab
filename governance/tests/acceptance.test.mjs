@@ -19,6 +19,7 @@ const APPROVAL = 'Check approval of the protected scenarios';
 const CHANGES = 'Find what changed';
 const BASELINE = ['docs/ux-baseline.md', 'tests/ipad/Baseline/SelectionTests.swift', 'tests/contracts/page-scenarios/sel-grid.json'];
 const REPORT = 'Report the build of this commit';
+const JOBS = 'Report the jobs of this run';
 const tools = ['bash', 'jq'].every((tool) => spawnSync(tool, ['--version']).status === 0);
 const needsTools = { skip: !tools && 'needs bash and jq' };
 
@@ -166,4 +167,19 @@ test('a label run fails on a build that failed, and passes one that passed', nee
   assert.equal(report({ conclusion: 'failure', steps: steps('Test', [APPROVAL]) }).code, 1);
   assert.equal(report({ conclusion: 'cancelled', steps: steps(null) }).code, 1);
   assert.equal(report({ conclusion: 'success', steps: steps(null) }).code, 0);
+});
+
+// build-test is the required check over the jobs `build` and `pages`: a job left out by what changed passes, any other
+// end of a job, or no answer from `changes`, fails.
+test('build-test passes only when changes succeeded and no job failed or was cancelled', needsTools, () => {
+  const jobs = (CHANGES, BUILD, PAGES) => run(JOBS, {}, { CHANGES, BUILD, PAGES }).code;
+  assert.equal(jobs('success', 'success', 'success'), 0);
+  assert.equal(jobs('success', 'success', 'skipped'), 0);
+  assert.equal(jobs('success', 'skipped', 'skipped'), 0);
+  for (const bad of ['failure', 'cancelled', '']) {
+    assert.equal(jobs('success', bad, 'success'), 1, `build ${bad}`);
+    assert.equal(jobs('success', 'success', bad), 1, `pages ${bad}`);
+    assert.equal(jobs(bad, 'skipped', 'skipped'), 1, `changes ${bad}`);
+  }
+  assert.equal(jobs('skipped', 'skipped', 'skipped'), 1, 'no answer from changes');
 });

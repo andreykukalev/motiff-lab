@@ -44,11 +44,201 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
+# The checks run in two jobs side by side, so a pull request has its answer in about three minutes instead of more than
+# four (Andrei, 2026-12-23, «Спринты и быстрый CI»), and `build-test`, the required check, reports them both. On a public
+# repository a second machine costs nothing.
 jobs:
-  # One job for build and test: a second job would pay for another runner start, checkout,
-  # artifact upload and download, and billing rounds each job up to a whole minute.
+  # What the pull request or push touches; the jobs below run only for that.
+  changes:
+    name: changes
+    if: github.event.pull_request.draft != true && github.event.action != 'labeled' && github.event.action != 'unlabeled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+      scan: ${{ steps.changes.outputs.scan }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Documentation-only changes skip the build and tests; archive/ (the archived web, docs/repository-structure.md)
+      # is not built here. Any doubt (a commit that cannot be fetched) runs everything.
+      - name: Find what changed
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          code=true
+          scan=true
+          if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]] \
+            && git fetch --depth=1 --no-tags origin "$BASE_SHA" 2>/dev/null; then
+            changed="$(git diff --name-only "$BASE_SHA" HEAD)"
+            echo "$changed"
+            code=false
+            scan=false
+            while IFS= read -r f; do
+              case "$f" in
+                '') ;;
+                # The UX baseline's guard test (governance/tests/baseline.test.mjs) runs with the build.
+                docs/ux-baseline.md) code=true ;;
+                *.md|docs/*|design/*|stage1-issues/*|pilot/*|LICENSE*|VERSION|archive/*|.github/ISSUE_TEMPLATE/*|.github/pull_request_template.md|.github/workflows/version.yml) ;;
+                src/backend/omr/*) scan=true ;;
+                src/*|infra/*|global.json|Directory.Build.props|Directory.Packages.props|MotiffLab.slnx|.github/workflows/ci.yml)
+                  code=true ;;
+                *) code=true ;;
+              esac
+            done <<< "$changed"
+          fi
+          # Changes to the agents' own rules (decision 6 in governance/README.md) are flagged: Andrei merges them.
+          environment="$(grep -E '^(\.claude/|governance/|\.github/|CLAUDE\.md$|tests/backend/Acceptance/|tests/ipad/Baseline/|tests/contracts/page-scenarios/|docs/ux-baseline\.md$)' <<< "${changed:-}" || true)"
+          if [[ -n "$environment" && "${{ github.event_name }}" == pull_request ]]; then
+            echo "::warning title=env-scope::This pull request changes the agents' rules; Andrei merges it: $(tr '\n' ' ' <<< "$environment")"
+            { echo "### env-scope: the agents' rules change (Andrei merges)"; echo; sed 's/^/- /' <<< "$environment"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "scan=$scan" >> "$GITHUB_OUTPUT"
+          echo "code=$code scan=$scan"
+
+  # The solution: C# built and tested, and the code quality checks, which read that build's log. The scan server too.
+  build:
+    name: build
+    needs: changes
+    if: needs.changes.outputs.code == 'true' || needs.changes.outputs.scan == 'true'
+    runs-on: ubuntu-latest
+    # A safety net, not a budget: the job stays quick (governance/roles/common.md, "CI and heavy checks"). Long suites run
+    # in their own workflows (the iPad tests in ipad.yml).
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        if: needs.changes.outputs.code == 'true'
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v4
+        if: needs.changes.outputs.code == 'true'
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        if: needs.changes.outputs.code == 'true'
+        run: dotnet restore MotiffLab.slnx
+
+      # A quality build: the code-metrics rules (CA1502, CA1505, CA1506) warn without failing it, and the log of
+      # those warnings is the input of "Check code quality" below (governance/quality/README.md).
+      - name: Build
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          mkdir -p artifacts/quality
+          dotnet build MotiffLab.slnx --configuration Release --no-restore -p:QualityMetrics=true \
+            "-flp1:logfile=artifacts/quality/dotnet-build.log;warningsonly"
+
+      - name: Test
+        if: needs.changes.outputs.code == 'true'
+        run: dotnet test MotiffLab.slnx --configuration Release --no-build
+
+      - uses: actions/setup-node@v4
+        if: needs.changes.outputs.code == 'true' || needs.changes.outputs.scan == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/shared/package-lock.json
+
+      # Code quality (#332, governance/quality/README.md): complexity, size and duplication in C#, TypeScript,
+      # Swift (SwiftLint in Docker) and Python against the ratchet baseline, in about half a minute. The report
+      # goes to the job summary; governance/quality/settings.json is in blocking mode, so a new violation fails
+      # build-test. The base commit is fetched to list what the baseline gained. A pull
+      # request that changes only the scan server (no build) gets the checks that need none: Python duplicates.
+      - name: Check code quality
+        if: needs.changes.outputs.code == 'true' || needs.changes.outputs.scan == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BUILT: ${{ needs.changes.outputs.code }}
+        run: |
+          git fetch --depth=1 --no-tags origin "$BASE_SHA" || echo "::warning title=quality::The base commit could not be fetched"
+          npm ci --prefix src/shared --no-audit --no-fund \
+            || echo "::warning title=quality::npm ci failed; the quality report says which checks did not run"
+          node --test "tools/quality/*.test.mjs" "tools/ipad/*.test.mjs"
+          if [[ "$BUILT" == true ]]; then
+            checks=(--dotnet-log artifacts/quality/dotnet-build.log)
+          else
+            checks=(--only config,jscpd,suppressions)
+          fi
+          node tools/quality/quality.mjs --ci "${checks[@]}" --base "$BASE_SHA"
+
+      # The scan server (src/backend/omr, decision record 0011), with homr replaced by a stand-in: a few seconds.
+      - uses: actions/setup-python@v5
+        if: needs.changes.outputs.scan == 'true'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: src/backend/omr/requirements-test.txt
+
+      - name: Test scan server
+        if: needs.changes.outputs.scan == 'true'
+        working-directory: src/backend/omr
+        run: |
+          pip install -r requirements-test.txt
+          python -m pytest -q
+
+  # The shared TypeScript, the iPad's pages in Chromium, the agents' guards and whitespace: what needs no solution build.
+  pages:
+    name: pages
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Read only: the job `build` restores the whole solution and saves the cache.
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # Whitespace only, without loading the solution (seconds rather than a minute): code style and
+      # analyzers fail the build already (EnforceCodeStyleInBuild with warnings as errors).
+      - name: Check formatting
+        run: dotnet format whitespace --folder --verify-no-changes
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/shared/package-lock.json
+
+      - name: Build the shared layer
+        run: dotnet build src/shared --configuration Release
+
+      # The build compiles the TypeScript layer to wwwroot/js; these tests run the compiled engine.
+      - name: Test TypeScript layer
+        run: node --test "tests/shared/*.test.mjs"
+
+      # The iPad's pages in Chromium (tests/contracts/page-scenarios/README.md): every scenario, pressed twice, on the
+      # pages the build compiled, and the fixtures made again and compared. playwright-core alone, with the runner's own
+      # Chrome, two pages at a time (the runner's cores also make the fixtures): about 30 seconds.
+      - name: Test the iPad's pages
+        env:
+          PAGES_CHANNEL: chrome
+          PAGES_PARALLEL: 2
+        run: |
+          npm ci --prefix tests/pages --no-audit --no-fund
+          node tests/pages/run.mjs
+
+      # The agents' guards in .claude/hooks (governance/roles/common.md): a second.
+      - name: Test agent guards
+        run: node --test "governance/tests/*.test.mjs"
+
   # The job name is the required check (the ruleset on main, infra/github/protect.ps1), so it is fixed text and
-  # the job always runs and reports; what it skips it skips by step.
+  # the job always runs and reports the two jobs above; what it skips it skips by step.
   #
   # Adding or removing a label starts a run too (GitHub cannot filter label events by name), and the pull
   # request shows build-test from the newest CI run on its commit. A label run that skipped the job, or reported
@@ -60,7 +250,9 @@ jobs:
   # re-run the build, then the newest run (or push).
   build-test:
     name: build-test
-    if: github.event.pull_request.draft != true
+    needs: [changes, build, pages]
+    # always(): a skipped required check counts as passed on GitHub, so a failed or cancelled job must be reported here.
+    if: always() && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     # Balance rule (governance/roles/common.md, "CI and heavy checks"): the repository is public, so minutes are
     # free, but build-test stays quick (a few minutes) and runs on every pull request; the limit below is a
@@ -78,7 +270,7 @@ jobs:
       # A run for adding or removing a label: report the build-test of the CI run on this commit just before this
       # one (pull_request runs, by run number), once it has finished. A build-test that failed only in "Check
       # approval of the protected scenarios" counts as built, since that step runs again below with the labels as
-      # they are now. Every other step is skipped, since "Find what changed" does not run and sets no outputs.
+      # they are now. Every other step is skipped, since the jobs above do not run.
       - name: Report the build of this commit
         if: env.LABEL_ONLY == 'true'
         env:
@@ -117,147 +309,20 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
-        if: env.LABEL_ONLY != 'true'
-
-      # Documentation-only changes skip the build and tests; archive/ (the archived web, docs/repository-structure.md)
-      # is not built here. Any doubt (a commit that cannot be fetched) runs everything.
-      - name: Find what changed
-        id: changes
+      # The jobs above, for every run but a label's. A job left out by what changed is skipped, which is fine only when
+      # `changes` itself succeeded: a cancelled or failed job, or no answer from `changes`, fails the check.
+      - name: Report the jobs of this run
         if: env.LABEL_ONLY != 'true'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CHANGES: ${{ needs.changes.result }}
+          BUILD: ${{ needs.build.result }}
+          PAGES: ${{ needs.pages.result }}
         run: |
-          code=true
-          scan=true
-          if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]] \
-            && git fetch --depth=1 --no-tags origin "$BASE_SHA" 2>/dev/null; then
-            changed="$(git diff --name-only "$BASE_SHA" HEAD)"
-            echo "$changed"
-            code=false
-            scan=false
-            while IFS= read -r f; do
-              case "$f" in
-                '') ;;
-                # The UX baseline's guard test (governance/tests/baseline.test.mjs) runs with the build.
-                docs/ux-baseline.md) code=true ;;
-                *.md|docs/*|design/*|stage1-issues/*|pilot/*|LICENSE*|VERSION|archive/*|.github/ISSUE_TEMPLATE/*|.github/pull_request_template.md|.github/workflows/version.yml) ;;
-                src/backend/omr/*) scan=true ;;
-                src/*|infra/*|global.json|Directory.Build.props|Directory.Packages.props|MotiffLab.slnx|.github/workflows/ci.yml)
-                  code=true ;;
-                *) code=true ;;
-              esac
-            done <<< "$changed"
+          echo "changes: $CHANGES, build: $BUILD, pages: $PAGES"
+          if [[ "$CHANGES" != success || ! "$BUILD" =~ ^(success|skipped)$ || ! "$PAGES" =~ ^(success|skipped)$ ]]; then
+            echo "::error::A job of this run did not pass (changes: $CHANGES, build: $BUILD, pages: $PAGES)."
+            exit 1
           fi
-          # Changes to the agents' own rules (decision 6 in governance/README.md) are flagged: Andrei merges them.
-          environment="$(grep -E '^(\.claude/|governance/|\.github/|CLAUDE\.md$|tests/backend/Acceptance/|tests/ipad/Baseline/|tests/contracts/page-scenarios/|docs/ux-baseline\.md$)' <<< "${changed:-}" || true)"
-          if [[ -n "$environment" && "${{ github.event_name }}" == pull_request ]]; then
-            echo "::warning title=env-scope::This pull request changes the agents' rules; Andrei merges it: $(tr '\n' ' ' <<< "$environment")"
-            { echo "### env-scope: the agents' rules change (Andrei merges)"; echo; sed 's/^/- /' <<< "$environment"; } >> "$GITHUB_STEP_SUMMARY"
-          fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "scan=$scan" >> "$GITHUB_OUTPUT"
-          echo "code=$code scan=$scan"
-
-      - uses: actions/setup-dotnet@v4
-        if: steps.changes.outputs.code == 'true'
-        with:
-          global-json-file: global.json
-
-      - uses: actions/cache@v4
-        if: steps.changes.outputs.code == 'true'
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'Directory.Packages.props', 'global.json') }}
-          restore-keys: nuget-${{ runner.os }}-
-
-      - name: Restore
-        if: steps.changes.outputs.code == 'true'
-        run: dotnet restore MotiffLab.slnx
-
-      # Whitespace only, without loading the solution (seconds rather than a minute): code style and
-      # analyzers fail the build already (EnforceCodeStyleInBuild with warnings as errors).
-      - name: Check formatting
-        if: steps.changes.outputs.code == 'true'
-        run: dotnet format whitespace --folder --verify-no-changes
-
-      # A quality build: the code-metrics rules (CA1502, CA1505, CA1506) warn without failing it, and the log of
-      # those warnings is the input of "Check code quality" below (governance/quality/README.md).
-      - name: Build
-        if: steps.changes.outputs.code == 'true'
-        run: |
-          mkdir -p artifacts/quality
-          dotnet build MotiffLab.slnx --configuration Release --no-restore -p:QualityMetrics=true \
-            "-flp1:logfile=artifacts/quality/dotnet-build.log;warningsonly"
-
-      - name: Test
-        if: steps.changes.outputs.code == 'true'
-        run: dotnet test MotiffLab.slnx --configuration Release --no-build
-
-      - uses: actions/setup-node@v4
-        if: steps.changes.outputs.code == 'true' || steps.changes.outputs.scan == 'true'
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: src/shared/package-lock.json
-
-      # The build compiles the TypeScript layer to wwwroot/js; these tests run the compiled engine.
-      - name: Test TypeScript layer
-        if: steps.changes.outputs.code == 'true'
-        run: node --test "tests/shared/*.test.mjs"
-
-      # The iPad's pages in Chromium (tests/contracts/page-scenarios/README.md): every scenario, pressed twice, on the
-      # pages the build compiled, and the fixtures made again and compared. playwright-core alone, with the runner's own
-      # Chrome, two pages at a time (the runner's cores also make the fixtures): about 30 seconds.
-      - name: Test the iPad's pages
-        if: steps.changes.outputs.code == 'true'
-        env:
-          PAGES_CHANNEL: chrome
-          PAGES_PARALLEL: 2
-        run: |
-          npm ci --prefix tests/pages --no-audit --no-fund
-          node tests/pages/run.mjs
-
-      # The agents' guards in .claude/hooks (governance/roles/common.md): a second.
-      - name: Test agent guards
-        if: steps.changes.outputs.code == 'true'
-        run: node --test "governance/tests/*.test.mjs"
-
-      # Code quality (#332, governance/quality/README.md): complexity, size and duplication in C#, TypeScript,
-      # Swift (SwiftLint in Docker) and Python against the ratchet baseline, in about half a minute. The report
-      # goes to the job summary; governance/quality/settings.json is in blocking mode, so a new violation fails
-      # build-test. The base commit was fetched by "Find what changed", to list what the baseline gained. A pull
-      # request that changes only the scan server (no build) gets the checks that need none: Python duplicates.
-      - name: Check code quality
-        if: steps.changes.outputs.code == 'true' || steps.changes.outputs.scan == 'true'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          BUILT: ${{ steps.changes.outputs.code }}
-        run: |
-          npm ci --prefix src/shared --no-audit --no-fund \
-            || echo "::warning title=quality::npm ci failed; the quality report says which checks did not run"
-          node --test "tools/quality/*.test.mjs"
-          if [[ "$BUILT" == true ]]; then
-            checks=(--dotnet-log artifacts/quality/dotnet-build.log)
-          else
-            checks=(--only config,jscpd,suppressions)
-          fi
-          node tools/quality/quality.mjs --ci "${checks[@]}" --base "$BASE_SHA"
-
-      # The scan server (src/backend/omr, decision record 0011), with homr replaced by a stand-in: a few seconds.
-      - uses: actions/setup-python@v5
-        if: steps.changes.outputs.scan == 'true'
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: src/backend/omr/requirements-test.txt
-
-      - name: Test scan server
-        if: steps.changes.outputs.scan == 'true'
-        working-directory: src/backend/omr
-        run: |
-          pip install -r requirements-test.txt
-          python -m pytest -q
 
       # The protected scenarios (tests/backend/Acceptance/MotiffLab.Acceptance.Tests/README.md, #310) and the UX baseline
       # (docs/ux-baseline.md) with its scenarios in tests/ipad/Baseline and tests/contracts/page-scenarios: a pull request
