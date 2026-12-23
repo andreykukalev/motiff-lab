@@ -176,6 +176,18 @@ jobs:
           xcodebuild -version
           dotnet --version
 
+      # A step cut by its time limit or a cancelled run leaves its xcodebuild working on Andrei's Mac: it went on with its
+      # journeys in the next run's simulator and closed the app under that run's tests («Termination requested by simulator
+      # host», runs 51410731138 and 51443337356). One job runs on the Mac at a time, so any xcodebuild of the runner's user
+      # found here is such a leftover.
+      - name: Stop what a cut or cancelled run left
+        if: runner.environment == 'self-hosted'
+        run: |
+          pgrep -l -U "$(id -u)" -x xcodebuild || { echo "Nothing left."; exit 0; }
+          pkill -U "$(id -u)" -x xcodebuild || true
+          for _ in 1 2 3 4 5; do pgrep -U "$(id -u)" -x xcodebuild > /dev/null || exit 0; sleep 2; done
+          pkill -9 -U "$(id -u)" -x xcodebuild || true
+
       # The simulator boots while the frameworks build, instead of inside the test step.
       - name: Start the iPad simulator
         run: |
@@ -477,10 +489,10 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # The app sometimes goes away in the middle of a test and xcodebuild says only «unexpected exit» (runs 51199499942 and
-      # 51410731138). What the simulator's own processes logged about the app's end names the signal: printed here and kept
-      # in the artifact below. macOS's crash report itself goes to /Library/Logs/DiagnosticReports, which the runner's user
-      # may not read (run 51427467547); an administrator of the Mac can copy it from there.
+      # When the app goes away in the middle of a test, xcodebuild says only «unexpected exit». The simulator's log names
+      # the end: a signal is the app's own fault, «force-quit» a request from the Mac's side. Printed here and kept in the
+      # artifact below. macOS's crash report itself goes to /Library/Logs/DiagnosticReports, which the runner's user may
+      # not read (run 51427467547); an administrator of the Mac can copy it from there.
       - name: How the app ended
         if: failure()
         timeout-minutes: 5
