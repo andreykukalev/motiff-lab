@@ -276,6 +276,26 @@ public class OwnReadingFactsFacadeTests
         Assert.All(["harmony.motion", "tryFirst.chords"], id => Assert.False(Fact(understood, id).TryGetProperty("doubt", out _), id));
     }
 
+    [Theory]
+    // The move of 24–29 starts after 24., whose chord and key are the musician's; in 24–25 their key starts only at 25.
+    [InlineData(24, 24, 29, false)]
+    [InlineData(25, 25, 25, true)]
+    public void A_move_is_doubted_only_for_the_notes_the_key_it_counts_in_was_read_from(int lastOfChord, int keyFrom, int last, bool doubted)
+    {
+        MusicCoreFacade heard = NoteDoubtFacadeTests.Heard("ru");
+        const int bar = 24;
+        Assert.Equal(bar, Call(heard, "check").GetProperty("flags")[0].GetProperty("bar").GetInt32());
+        JsonElement Selected(int from, int to) => Call(heard, "select", $$"""{"bars": {"first": {{from}}, "last": {{to}} } }""").GetProperty("selection");
+        JsonElement chord = Selected(bar, lastOfChord);
+        string from = keyFrom == bar ? "" : $"\"from\": {Selected(keyFrom, keyFrom).GetProperty("onset")}, ";
+        Call(heard, "ownReading.edit", $$"""{"chord": {"places": [{"onset": {{chord.GetProperty("onset")}}, "end": {{chord.GetProperty("end")}} }], "step": 5, "alter": 0, "type": "minor"}, "now": "2026-12-23T09:00:00Z"}""");
+        Call(heard, "ownReading.edit", $$"""{"key": { {{from}}"fifths": 0, "mode": "minor"} }""");
+
+        Selected(bar, last);
+
+        Assert.Equal(doubted, Fact(Call(heard, "understand"), "tryFirst.chords").TryGetProperty("doubt", out _));
+    }
+
     [Fact]
     public void The_assistant_is_told_which_chord_and_key_are_the_musicians_and_what_stands_on_them()
     {

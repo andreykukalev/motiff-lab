@@ -1,3 +1,5 @@
+using MotiffLab.MusicCore.Events;
+
 namespace MotiffLab.MusicCore.Analysis;
 
 /// <summary>
@@ -19,15 +21,24 @@ internal static class OwnInMove
         };
     }
 
-    /// <summary>The musician's chords there whose steps no note was read for: their key is the musician's too, or the file's.</summary>
-    public static IEnumerable<OwnChord> Certain(PieceDna map, IReadOnlyList<(int First, int Last)> passages) =>
-        Named(map, passages).Where(chord => KeyOf(map, chord) is not { Inferred: true }).Select(static chord => chord.Own).OfType<OwnChord>();
+    /// <summary>
+    /// The notes of <paramref name="chosen"/> the musician's word stands for (<see cref="MotifFact.Named"/>): those under their
+    /// chords, in the move or beside it, but not those the key a bar of the move is counted in was read from.
+    /// </summary>
+    public static IReadOnlyList<string> Taken(PieceDna map, IReadOnlyList<Note> chosen, (int First, int Last) move)
+    {
+        OwnChord[] own = [.. map.Harmony.Select(static chord => chord.Own).OfType<OwnChord>()];
+        DnaKey[] read = [.. Named(map, [move]).Select(chord => KeyOf(map, chord)).OfType<DnaKey>().Where(static key => key.Inferred)];
+        return [.. chosen.Where(note => own.Any(chord => chord.Span.Contains(note.Span.Onset))
+            && !read.Contains(KeyAt(map, map.BarStarts.LastOrDefault(start => start <= note.Span.Onset.Value)))).Select(static note => note.Id)];
+    }
 
     /// <summary>The bars' chords a move names: an unclear one is left out of it.</summary>
     private static IEnumerable<DnaChord> Named(PieceDna map, IReadOnlyList<(int First, int Last)> passages) =>
         map.Harmony.Where(chord => chord.Clear && passages.Any(passage => chord.Bar >= passage.First && chord.Bar <= passage.Last));
 
     /// <summary>The stretch of the key lane the chord is spelt in: that of its bar's start, else the first.</summary>
-    private static DnaKey? KeyOf(PieceDna map, DnaChord chord) =>
-        map.Keys.LastOrDefault(key => key.Span.Onset.Value <= map.BarStarts[chord.Bar - map.FirstBar]) ?? map.Keys.FirstOrDefault();
+    private static DnaKey? KeyOf(PieceDna map, DnaChord chord) => KeyAt(map, map.BarStarts[chord.Bar - map.FirstBar]);
+
+    private static DnaKey? KeyAt(PieceDna map, long barStart) => map.Keys.LastOrDefault(key => key.Span.Onset.Value <= barStart) ?? map.Keys.FirstOrDefault();
 }
