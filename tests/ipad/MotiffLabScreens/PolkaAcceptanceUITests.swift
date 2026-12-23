@@ -296,17 +296,22 @@ private extension PolkaAcceptanceUITests {
     }
 
     /// The app closed as Andrei's test says: a finger up from the bottom edge, held until the switcher shows, and the
-    /// app's card flicked up. It is ended still in the foreground, never told of the background (run 51426975186).
+    /// app's card flicked up. It is ended still in the foreground, never told of the background (run 51426975186). A
+    /// flick as soon as the switcher shows may close nothing (run 51434393687): the card is given time, and flicked again.
     func closeFromTheSwitcher(_ walk: Walk) throws {
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let edge = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.999))
         let middle = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
-        edge.press(forDuration: 0.05, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 1.5)
         let ours = NSPredicate(format: "identifier BEGINSWITH %@", "card:com.andreykukalev.motifflab:")
         let card = board.descendants(matching: .any).matching(ours).firstMatch
-        try walk.need(card, "the app's card in the switcher", timeout: 6)
-        card.swipeUp(velocity: .fast)
-        try walk.see("the app closed") { walk.app.state == .notRunning }
+        for _ in 1...3 where walk.app.state != .notRunning {
+            if !card.exists { edge.press(forDuration: 0.05, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 1.5) }
+            try walk.need(card, "the app's card in the switcher", timeout: 6)
+            walk.pause(2)
+            card.swipeUp(velocity: .fast)
+            walk.pause(2)
+        }
+        guard walk.app.state == .notRunning else { throw walk.miss("the app closed from the switcher") }
     }
 
     func halfTheSpeed(_ walk: Walk) throws {
