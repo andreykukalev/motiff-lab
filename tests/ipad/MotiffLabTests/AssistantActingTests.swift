@@ -11,9 +11,12 @@ final class AssistantActingTests: XCTestCase {
     private final class Piece: AssistantActing {
         var asked: [String] = []
         var does = true
+        /// What happens while it does it.
+        var meanwhile: () -> Void = {}
 
         func act(_ tool: String, _ action: JSONValue, for question: String) async -> Bool {
             asked.append(tool)
+            meanwhile()
             return does
         }
 
@@ -119,6 +122,19 @@ final class AssistantActingTests: XCTestCase {
         let exchange = try XCTUnwrap(fixture.conversations.current?.exchanges.first)
         XCTAssertNotNil(exchange.done)
         XCTAssertEqual(exchange.note, RelayProblem.closed.note)
+        XCTAssertEqual(fixture.conversations.current?.history.last, .answered("[[done]]"))
+    }
+
+    /// The same when it was still doing it: the notes and the cursor take a moment to go to a place.
+    func testThePanelClosedWhileItIsDoneKeepsItToo() async throws {
+        let (fixture, ask) = try await start()
+        AssistantStub.answers = ["status": AssistantFixture.ready]
+        AssistantStub.turns = [slower, done]
+        piece.meanwhile = { fixture.desk.stop() }
+        fixture.desk.question.text = "Помедленнее"
+        await fixture.desk.send(about: ask)
+        XCTAssertEqual(fixture.desk.question.text, "")
+        XCTAssertEqual(fixture.conversations.current?.exchanges.map { $0.done?.shown }, ["Звучит на 60 %."])
         XCTAssertEqual(fixture.conversations.current?.history.last, .answered("[[done]]"))
     }
 

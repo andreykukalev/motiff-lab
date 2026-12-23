@@ -94,8 +94,19 @@ final class AssistantDesk: ObservableObject {
         let asking = Task { await asker.exchange(sent.question, id: sent.id, in: chat, about: ask) }
         self.asking = asking
         let (exchange, answer) = await asking.value
-        guard isAsked() else { return }
+        guard isAsked() else { return finishedLate(exchange, answer, in: chat) }
         ended(exchange, answer, in: chat)
+    }
+
+    /// The question was stopped while the app was doing something for it, which is done by now: it stays with the
+    /// question as what was done before (E-assistant-19), and the question is not left to do it twice.
+    private func finishedLate(_ exchange: AssistantExchange, _ answer: String?, in chat: AssistantChat) {
+        let kept = conversations.chats.flatMap(\.exchanges).first { $0.id == exchange.id }
+        guard let answer, exchange.done != nil, kept?.done == nil, kept?.reply == nil else { return }
+        conversations.takeBack(exchange)
+        conversations.join(exchange, to: chat, answer: answer)
+        if conversations.currentId == nil { conversations.open(chat.id) }
+        if question.words == exchange.question { question.text = "" }
     }
 
     /// The question on its way is over: its answer, or the parts of one that broke off, joins the conversation it was
