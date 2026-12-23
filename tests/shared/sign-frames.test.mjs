@@ -31,7 +31,7 @@ test("an accidental or a clef is told by its glyph, a sign with one look by its 
 
 /** What the page reads of an engraved element, with nothing but what a test names. */
 function drawn(read) {
-    return { hrefs: [], text: "", points: [], ...read };
+    return { hrefs: [], text: "", points: [], at: "left", ...read };
 }
 
 /** The first of a bar's elements that is the sign of `kind`, as the page looks for it. */
@@ -65,9 +65,18 @@ test("of two words in a bar each explanation frames its own", () => {
     assert.equal(framed("accelerando", [drawn({ text: "dolce" })]), null, "another word is no sign of these");
 });
 
+test("a repeat sign is framed at its own end of the bar, by its dots; an ending by its bracket", () => {
+    const start = drawn({ hrefs: ["#E044-s1"], at: "left" });
+    const end = drawn({ hrefs: ["#E044-s1"], at: "right" });
+    assert.equal(framed("repeatEnd", [start, end]), 1, "a bar repeated alone has both");
+    assert.equal(framed("repeatStart", [end]), null, "a start drawn in the bar before, as one sign with its end: nothing");
+    assert.equal(framed("repeatEnd", [drawn({ at: "right" })]), null, "a plain bar line is no repeat");
+    assert.deepEqual(signLook("ending").classes, ["ending"]);
+});
+
 test("the classes and glyphs are the ones Verovio engraves «К Элизе» with", () => {
     const fixture = readFileSync(new URL("../contracts/page-scenarios/fixtures/fur-elise-score.json", import.meta.url), "utf8");
-    for (const kind of ["treble", "bass", "sharp", "natural", "timeSignature", "rest"]) {
+    for (const kind of ["treble", "bass", "sharp", "natural", "timeSignature", "rest", "repeatStart", "repeatEnd", "ending"]) {
         const look = signLook(kind);
         assert.ok(look.classes.some((name) => fixture.includes(`class=\\"${name}`)), `${kind}: its class`);
         assert.ok(look.glyphs === undefined || look.glyphs.some((glyph) => fixture.includes(`#${glyph}`)), `${kind}: its glyph`);

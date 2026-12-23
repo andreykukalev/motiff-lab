@@ -62,12 +62,23 @@ export function placeSignFrame(): HTMLElement | null {
     return frame;
 }
 
-/** The first engraved element of the measure `id` that is the sign `look` asks for; null when it has none. */
+/**
+ * The first engraved element of the measure `id` that is the sign `look` asks for; null when it has none. An ending's
+ * bracket is engraved just before the first measure under it, not inside.
+ */
 function signIn(id: string, look: SignLook): Element | null {
-    const signs = document.getElementById(id)?.querySelectorAll(look.classes.map((name) => `g.${name}`).join(", ")) ?? [];
-    return [...signs].find((sign) => showsSign(look, {
+    const measure = document.getElementById(id);
+    if (measure === null) {
+        return null;
+    }
+    const wanted = look.classes.map((name) => `g.${name}`).join(", ");
+    const before = measure.previousElementSibling;
+    const signs = [...before?.matches(wanted) ? [before] : [], ...measure.querySelectorAll(wanted)];
+    const box = measure.getBoundingClientRect();
+    return signs.find((sign) => showsSign(look, {
         hrefs: [...sign.querySelectorAll("use")].map((use) => use.getAttribute("href") ?? use.getAttribute("xlink:href") ?? ""),
         text: sign.textContent ?? "",
         points: (sign.querySelector("polyline")?.getAttribute("points") ?? "").split(/[\s,]+/).filter((point) => point !== "").map(Number),
+        at: sign.getBoundingClientRect().left < box.left + box.width / 2 ? "left" : "right",
     })) ?? null;
 }

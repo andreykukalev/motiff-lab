@@ -13,6 +13,8 @@ export interface SignLook {
     text?: string;
     /** Which way a hairpin opens: to the right it grows louder, to the left softer. */
     opens?: "right" | "left";
+    /** At which end of its bar it stands: a repeat sign at the bar's left line or its right one. */
+    at?: "left" | "right";
     /** Drawn where each line starts (a clef, the key signature in force), so looked for in the line's first bar too. */
     startsLine?: boolean;
 }
@@ -47,6 +49,9 @@ const LOOKS = new Map<string, SignLook>(Object.entries({
     ritardando: { classes: ["dir"], text: "rit." },
     accelerando: { classes: ["dir"], text: "accel." },
     aTempo: { classes: ["dir"], text: "a tempo" },
+    repeatStart: { classes: ["barLine"], glyphs: ["E044"], at: "left" },
+    repeatEnd: { classes: ["barLine"], glyphs: ["E044"], at: "right" },
+    ending: { classes: ["ending"] },
 }));
 
 /** How the sign of `kind` is found on the page; null for a kind with no element of its own (a grace note, another group). */
@@ -62,18 +67,21 @@ export interface SignDrawn {
     text: string;
     /** The corners of the lines it is drawn with (its `polyline` points), x and y by turns. */
     points: readonly number[];
+    /** The half of its bar it stands in. */
+    at: "left" | "right";
 }
 
 /**
  * Whether the engraved element `drawn` is the sign `look` asks for: by its glyph (a sharp among accidentals, the accent
- * E4A0 or E4A1 among articulations, so never a staccato dot), by its words (one `dir` among the words of the playing) and
- * by the way a hairpin opens. An element that does not tell (a hairpin cut by the line's end) is not the sign, and nothing
+ * E4A0 or E4A1 among articulations, so never a staccato dot), by its words (one `dir` among the words of the playing), by
+ * the bar line a repeat sign stands at and by the way a hairpin opens. An element that does not tell (a hairpin cut by the line's end) is not the sign, and nothing
  * is framed rather than the wrong sign (brief 4.5.7).
  */
 export function showsSign(look: SignLook, drawn: SignDrawn): boolean {
     const glyphs = look.glyphs;
     return (glyphs === undefined || drawn.hrefs.some((href) => glyphs.some((glyph) => href.replace(/^#/, "").startsWith(glyph))))
         && (look.text === undefined || drawn.text.trim() === look.text)
+        && (look.at === undefined || drawn.at === look.at)
         && (look.opens === undefined || hairpinOpens(drawn.points) === look.opens);
 }
 

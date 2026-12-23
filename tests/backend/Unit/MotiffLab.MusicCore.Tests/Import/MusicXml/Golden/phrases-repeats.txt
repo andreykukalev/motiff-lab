@@ -27,6 +27,9 @@ MusicXmlTempoChange { At = 0t, MeasureIndex = 0, QuarterNotesPerMinute = 100, Is
 ## repeats
 MusicXmlRepeat { At = 0t, MeasureIndex = 0, Direction = Forward }
 MusicXmlRepeat { At = 7680t, MeasureIndex = 3, Direction = Backward }
+## endings
+MusicXmlEnding { Span = [5760t, 7680t), MeasureIndex = 3, Label = 1., IsClosed = True }
+MusicXmlEnding { Span = [7680t, 9600t), MeasureIndex = 4, Label = 2., IsClosed = True }
 ## bar lines
 MusicXmlBarline { At = 0t, MeasureIndex = 0, Style = heavy-light, IsRepeat = True, IsDouble = False, IsFinal = False }
 MusicXmlBarline { At = 7680t, MeasureIndex = 4, Style = light-heavy, IsRepeat = True, IsDouble = False, IsFinal = False }

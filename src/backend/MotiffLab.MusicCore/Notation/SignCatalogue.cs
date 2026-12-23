@@ -82,6 +82,16 @@ internal static class SignCatalogue
 
     public static string Grace(Words w) => w.T("Grace note, the small one: play it quickly, just before the main note", "Форшлаг — маленькая нота: сыграть быстро, перед основной");
 
+    public static string RepeatStart(Words w) => w.T("Repeat sign with its dots on the right: the repeated part starts here", "Знак повтора, точки справа: отсюда начинается повторяемое место");
+
+    public static string RepeatEnd(Words w) => w.T(
+        "Repeat sign with its dots on the left: go back to the sign with dots on the right, or to the beginning if there is none, and play once more",
+        "Знак повтора, точки слева: вернуться к знаку с точками справа, а если его нет, к началу, и сыграть ещё раз");
+
+    public static string Ending(Words w) => w.T(
+        "Endings, the numbered brackets: play the bars under 1 the first time, and on the repeat skip them for the bars under 2",
+        "Вольты, скобки с цифрами: в первый раз играть такты под цифрой 1, при повторе вместо них такты под цифрой 2");
+
     /// <summary>The sign an element of a bar is by itself: a rest, a tuplet, a slur, a hairpin, an accent, a fermata, the pedal, a metronome mark, a finger, a chord name; null for another.</summary>
     public static (string Kind, string Text)? Element(XElement element, Words w) => element.Name.LocalName switch
     {

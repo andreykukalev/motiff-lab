@@ -66,6 +66,8 @@ export function cardLayout(width: number): Record<string, unknown> {
         footer: "none",
         justifyVertically: false,
         svgViewBox: true,
+        // The timemap in the written order, as the pages' (A4_LAYOUT).
+        expandNever: true,
     };
 }
 
