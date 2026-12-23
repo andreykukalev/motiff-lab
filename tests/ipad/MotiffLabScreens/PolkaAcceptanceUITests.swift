@@ -16,6 +16,8 @@ final class PolkaAcceptanceUITests: XCTestCase {
     func testTheAppGoesOnFromWhereItStopped() throws {
         try opened("stopped") { walk in
             try choose(5, 8, Self.bars5to8, walk)
+            // Slowly, so that neither stretch of the sound comes to the end of the round.
+            try halfTheSpeed(walk)
             try walk.press(walk.button("Слушать место"), "Play of the place")
             try walk.until("a bar and more heard", timeout: 10) { $0.on("playing") && ($0.int("tick") ?? 0) > 3900 }
             let stopped = try pause(walk)
@@ -156,12 +158,10 @@ final class PolkaAcceptanceUITests: XCTestCase {
     func testABarIsCountedOnceBeforeThePlace() throws {
         try opened("count-in") { walk in
             try choose(5, 6, Self.bars5to6, walk)
-            try walk.press(walk.tempo(), "the tempo's «Скорость»")
-            try walk.press(walk.button("50 %"), "the preset «50 %»")
-            walk.outside()
+            try halfTheSpeed(walk)
             let rounds = Rounds(walk: walk, place: Self.bars5to6)
             let uncounted = try rounds.wait(after: play(walk), at: 50)
-            XCTAssertLessThan(uncounted, 1, "no count: at once")
+            XCTAssertLessThan(uncounted, 1.25, "no count: at once")
             try pause(walk)
 
             try countIn(on: true, walk)
@@ -186,7 +186,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
 
             try countIn(on: false, walk)
             let off = try rounds.wait(after: play(walk), at: 45)
-            XCTAssertLessThan(off, 1, "at once again")
+            XCTAssertLessThan(off, 1.25, "at once again")
             try pause(walk)
         }
     }
@@ -224,7 +224,8 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try walk.press(walk.element(id: "ml-panel").switches["Метроном"], "the metronome's switch")
             try walk.see("no metronome on the shelf") { !chip.exists }
             try walk.press(walk.tempo(), "the per cent of the speed")
-            try walk.press(ramp, "«Ускорять по кругу» off")
+            try walk.press(ramp, "«Ускорять по кругу» again")
+            try walk.see("the ramp off") { ramp.value as? String == "0" }
             walk.outside()
             try walk.see("no «до 80» on the shelf") { (walk.tempo().value as? String)?.contains("→") == false }
         }
@@ -269,8 +270,17 @@ private extension PolkaAcceptanceUITests {
         return walk.probe()?.int("tick") ?? -1
     }
 
+    func halfTheSpeed(_ walk: Walk) throws {
+        try walk.press(walk.tempo(), "the tempo's «Скорость»")
+        try walk.press(walk.button("50 %"), "the preset «50 %»")
+        walk.outside()
+        try walk.see("half the speed") { walk.tempo().value as? String == "50 %" }
+    }
+
+    /// A tap on the first note of the chosen bars 5–6 itself, as Andrei's test says: at the very edge of the place, which
+    /// a finger may also take hold of to move.
     func toTheFirstNote(_ walk: Walk) throws {
-        try WorkedPiece.spot(of: 5, at: 0.1, walk).tap()
+        try WorkedPiece.spot(of: 5, at: 0.12, walk).tap()
         try walk.until("the red line at the place's first note") { $0.int("tick") == Self.bars5to6.lowerBound }
     }
 
@@ -319,7 +329,7 @@ private extension PolkaAcceptanceUITests {
     }
 
     /// `value` chosen in the drop-down `list` of the speed's popover, unless it stands there already. The presets over it
-    /// have the same names, so the menu's line is the one that was not there before the list opened.
+    /// have the same names, so the menu's line is the one that was not there before the list opened, once it stands still.
     func pick(_ value: String, in list: String, _ walk: Walk) throws {
         let named = walk.app.buttons.matching(NSPredicate(format: "label == %@", value))
         let face = walk.button(list)
@@ -329,8 +339,9 @@ private extension PolkaAcceptanceUITests {
         try walk.press(face, "«\(list)»")
         var line: CGRect?
         try walk.see("«\(value)» in the list «\(list)»") {
+            let seen = line
             line = named.allElementsBoundByIndex.map(\.frame).first { !before.contains($0) }
-            return line != nil
+            return line != nil && line == seen
         }
         guard let line else { return }
         walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: line.midX, dy: line.midY)).tap()

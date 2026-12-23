@@ -29,6 +29,7 @@ struct Rounds {
         var began: [Date] = []
         var last = place.lowerBound
         let limit = Double(count + 1) * seconds(place.count, at: percent) + 15
+        try walk.until("the place sounds") { $0.on("playing") }
         let start = Date()
         while began.count < count {
             let round = "round \(began.count + 1) of \(place)"
