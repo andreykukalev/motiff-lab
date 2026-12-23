@@ -252,7 +252,7 @@ struct PolkaPieceNotes: View {
             return
         }
         let room = CGRect(origin: .zero, size: score.webView.bounds.size)
-        bars = await session.barFrames().compactMap { bar in
+        bars = await PolkaPieceBarFrame.all(in: session.score).compactMap { bar in
             guard bar.frame.intersects(room), let number = session.player.barNumber(at: bar.tick) else { return nil }
             return SpokenBar(id: bar.tick, number: number, frame: bar.frame)
         }

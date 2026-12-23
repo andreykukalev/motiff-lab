@@ -3,50 +3,26 @@ import XCTest
 @testable import MotiffLab
 
 /// Walking a label on the piece's screen (kit «Полка», «Метки приёмов»; brief 4.11.11; canvas T-04; review of #1077):
-/// the place a walk comes to is a new place with its way back in the open strip, and the walk changes neither the
-/// place the piece was left at (PolkaPieceLife `leavingNow`) nor the phrase for «Продолжить с фразы N»
-/// (`rememberPlace`); a place the musician makes ends the walk, and both are kept again. And a labelled place's
+/// the place a walk comes to is a new place with its way back in the open strip, and the walk does not change the
+/// place the piece was left at (PolkaPieceLife `leavingNow`); a place the musician makes ends the walk, and is kept
+/// again. And a labelled place's
 /// element for VoiceOver opens its sign's menu as a tap on the sign does. The kit's piece, its phrases marked
 /// (KitPiece.phraseEnds), on a session wired as the screen wires it.
 @MainActor
 final class PolkaLabelWalkTests: XCTestCase {
-    private var folder: URL?
-    private var session: PolkaPieceSession?
+    private var kit: OpenedKitSession?
 
     override func tearDown() async throws {
-        if let session {
-            session.player.shutdown()
-            _ = MusicCore.close(piece: session.piece.id)
-        }
-        if let folder { try? FileManager.default.removeItem(at: folder) }
-        session = nil
-        folder = nil
+        kit?.close()
+        kit = nil
         try await super.tearDown()
     }
 
-    /// The kit's piece saved to a project file and open on a session, its three phrases read; the phrase to go on
-    /// from is kept from now on, as once the screen has opened.
+    /// The kit's piece open on a session, its three phrases read.
     private func opened() async throws -> (session: PolkaPieceSession, units: [PhraseUnit]) {
-        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
-        var piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        self.folder = folder
-        let url = ProjectFiles.newURL(for: example.title, in: folder)
-        try await ProjectFiles.save(piece: piece.id, to: url)
-        piece.file = url
-        KitPiece.markPhrases(of: piece.id)
-        let session = PolkaPieceSession(piece: piece)
-        self.session = session
-        session.score.scorePage = RecordingScorePage()
-        session.score.show(piece, dark: false)
-        await session.player.load(piece: piece.id)
-        session.wire()
-        await session.score.selectionModel.loadPhrases(of: piece.id)
-        session.phrases.pieceOpened(in: try XCTUnwrap(UserDefaults(suiteName: "PolkaLabelWalkTests")))
-        let units = try XCTUnwrap(session.score.selectionModel.phrases?.units)
-        XCTAssertEqual(units.count, 3, "the kit's three phrases")
-        return (session, units)
+        let kit = try await OpenedKitSession.open()
+        self.kit = kit
+        return (kit.session, kit.units)
     }
 
     /// A walk along «сексты» that stands at the phrase `unit`, the place a tap on its number selects.
@@ -57,61 +33,28 @@ final class PolkaLabelWalkTests: XCTestCase {
     }
 
     /// Waits until `holds`, for what a touch starts and a task finishes; fails with `what` after five seconds.
-    private func eventually(_ what: String, _ holds: () -> Bool) async throws {
-        for _ in 0..<200 where !holds() {
-            try await Task.sleep(for: .milliseconds(25))
-        }
+    private func eventually(_ what: String, _ holds: @escaping () -> Bool) async throws {
+        await until { holds() }
         XCTAssertTrue(holds(), what)
-    }
-
-    /// The place the piece was left at, as music-core keeps it; nil with none.
-    private func leftAt(_ piece: Int32) async -> Range<Double>? {
-        let answer = await MusicCore.run { PieceCore(piece: piece).send(.resume) }
-        return ResumePlace(answer: answer)?.passage
-    }
-
-    /// Leaves the screen and waits for the piece's file to be written.
-    private func leave(_ session: PolkaPieceSession) async {
-        let written = expectation(description: "the file written as the screen went")
-        session.disappeared { _ in written.fulfill() }
-        await fulfillment(of: [written], timeout: 10)
-    }
-
-    func testAWalkKeepsThePhraseToGoOnFrom() async throws {
-        let (session, units) = try await opened()
-        await session.score.selectionModel.rememberPhrase(in: session.piece.id, at: units[0].onset)
-        XCTAssertEqual(session.score.selectionModel.phrases?.rememberedPlace?.unit.number, 1)
-
-        await session.labels.arrive(at: walk(to: units[1]))
-        XCTAssertNotNil(session.labels.heldWalk, "the walk holds the place it came to")
-        XCTAssertEqual(session.phrases.place?.unit.number, 2, "which is an own phrase")
-        XCTAssertTrue(session.strip.isOpen, "the strip opens with the walk's ways on")
-        // What would keep the phrase is a task of its own: given its time, then the phrases read again.
-        try await Task.sleep(for: .milliseconds(300))
-        await session.score.selectionModel.loadPhrases(of: session.piece.id)
-        XCTAssertEqual(session.score.selectionModel.phrases?.rememberedPlace?.unit.number, 1, "«Продолжить с фразы 1» stays")
     }
 
     func testAWalkKeepsThePlaceThePieceWasLeftAt() async throws {
         let (session, units) = try await opened()
-        let id = session.piece.id
         let before = PhrasePlace(unit: units[0]).span
-        let request = ResumePlace.saveRequest(id: nil, passage: before, at: before.lowerBound, focused: false, tempoPercent: 100,
-                                              hands: nil, loop: true, now: Date())
-        _ = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
-        let kept = await leftAt(id)
+        await kit?.leave(passage: before, at: before.lowerBound)
+        let kept = await kit?.left()?.passage
         XCTAssertEqual(kept, before)
 
         await session.labels.arrive(at: walk(to: units[1]))
-        XCTAssertNotNil(session.labels.heldWalk)
+        XCTAssertNotNil(session.labels.heldWalk, "the walk holds the place it came to")
+        XCTAssertEqual(session.strip.opening, .held(.walk), "the strip opens with the walk's ways on")
         await leave(session)
-        let after = await leftAt(id)
+        let after = await kit?.left()?.passage
         XCTAssertEqual(after, before, "the piece opens next time where the musician worked on it themself")
     }
 
     func testAPlaceOfTheMusiciansOwnEndsTheWalkAndIsKeptAgain() async throws {
         let (session, units) = try await opened()
-        let id = session.piece.id
         await session.labels.arrive(at: walk(to: units[1]))
         XCTAssertNotNil(session.labels.heldWalk)
 
@@ -120,12 +63,9 @@ final class PolkaLabelWalkTests: XCTestCase {
         try await eventually("the phrase chosen is the place") { session.phrases.place == own }
         XCTAssertNil(session.labels.heldWalk, "a place the musician makes is theirs")
         XCTAssertFalse(session.labels.walkBringsBack)
-        try await eventually("the phrase to go on from is kept again") {
-            session.score.selectionModel.phrases?.rememberedPlace?.unit.number == 3
-        }
         await leave(session)
-        let after = await leftAt(id)
-        XCTAssertEqual(after, own.span, "and so is the place the piece was left at")
+        let after = await kit?.left()?.passage
+        XCTAssertEqual(after, own.span, "and the piece is left at it")
     }
 
     func testTheStripBringsBackThePlaceBeforeTheWalk() async throws {

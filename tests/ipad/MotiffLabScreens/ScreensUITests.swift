@@ -23,6 +23,8 @@ final class ScreensUITests: XCTestCase {
     }
 
     static let resume = Journey(name: "resume", protects: ["LIBR-02", "PLACE-06"], run: { try $0.resume($1) })
+    static let goOn = Journey(name: "continue", protects: [], run: { try $0.goOn($1) })
+    static let comeBack = Journey(name: "return", protects: [], run: { try $0.comeBack($1) })
     static let turn = Journey(name: "turn", protects: ["FRAME-02", "FRAME-03", "FRAME-04"], run: { try $0.turn($1) })
     static let half = Journey(name: "half-page", protects: ["READ-04", "VIEW-13"], orientation: .portrait,
                               arguments: [Walk.halfAhead, "<true/>"], run: { try $0.halfPage($1) })
@@ -34,6 +36,10 @@ final class ScreensUITests: XCTestCase {
         try Walk.picturesAsked()
         try walk(Self.resume, dark: true)
     }
+
+    func testContinueFromTheLaunch() throws { try walk(Self.goOn) }
+
+    func testReturnAfterAnotherPiece() throws { try walk(Self.comeBack) }
 
     func testTurnKeepsPlacePageAndPanel() throws { try walk(Self.turn) }
 
@@ -61,7 +67,8 @@ final class ScreensUITests: XCTestCase {
     // MARK: - Journeys
 
     /// A bar chosen on Für Elise, the library by «Библиотека» with the piece on «Недавние» and «Продолжить» (B-12); the
-    /// piece opened again by it comes back with the same place and says so (B-105).
+    /// piece opened again by it comes back with the same place, and the open strip says so (F-08) with «С начала пьесы»,
+    /// which clears the place, and then «Вернуть прежнее», which brings it back (Andrei's answer 5 of 23.12).
     private func resume(_ walk: Walk) throws {
         try walk.openFurElise()
         try walk.need(walk.element(id: "ml-shelf"), "the shelf")
@@ -70,10 +77,59 @@ final class ScreensUITests: XCTestCase {
         try walk.press(walk.button("Библиотека"), "«Библиотека»")
         try walk.need(walk.element(id: "ml-library-sections"), "the library's column", timeout: 10)
         try walk.press(walk.button("Продолжить: Für Elise"), "«Продолжить» on «Недавние»", timeout: 10)
-        try walk.need(walk.said("Как в прошлый раз"), "the notice of the visit resumed", timeout: 20)
+        try walk.need(walk.said("Как вы оставили"), "the open strip of the piece as it was left", timeout: 20)
         walk.shot("walk-resumed", settle: 0)
         try walk.until("the place back", timeout: 20) { $0.screen == "score" && $0.ready && $0.span("sel") == place }
         try walk.need(walk.button("Слушать место"), "Play of the place back")
+        try walk.press(walk.button("С начала пьесы"), "«С начала пьесы»")
+        try walk.until("no place") { $0.ready && $0.span("sel") == nil }
+        try walk.press(walk.button("Вернуть прежнее"), "«Вернуть прежнее» in the strip")
+        try walk.until("the place back again") { $0.ready && $0.span("sel") == place }
+    }
+
+    /// «Продолжить» (Andrei's scenario of 1.25): from the app's launch to the sound where the musician stopped in at most
+    /// two touches, not from the piece's start and with nothing asked on the way. The app opens on the piece left, so it is
+    /// one, Play.
+    private func goOn(_ walk: Walk) throws {
+        try walk.openFurElise()
+        let place = try choosePlace(walk)
+        try walk.press(walk.button("Библиотека"), "«Библиотека»")
+        try walk.need(walk.button("Продолжить: Für Elise"), "the piece left, on «Недавние»", timeout: 10)
+        // The piece's file is written as its screen goes, after the library shows.
+        walk.pause(2)
+        walk.launch([])
+        try walk.until("the piece left, on the launch, with its place", timeout: 40) { $0.screen == "score" && $0.ready && $0.span("sel") == place }
+        let play = try walk.need(walk.button("Слушать место"), "Play of the place", timeout: 20)
+        try walk.see("Play ready with the sound", timeout: 30) { play.isEnabled }
+        try walk.press(play, "Play, the one touch")
+        try walk.until("the sound inside the place left") { probe in
+            probe.on("playing") && place.map { $0.contains(probe.int("tick") ?? -1) } == true
+        }
+    }
+
+    /// «Вернуться» (Andrei's scenario of 1.25): out to the library, another piece opened, and back: the place, the tempo, the
+    /// hand and the repeat are as they were.
+    private func comeBack(_ walk: Walk) throws {
+        try walk.openFurElise()
+        let place = try choosePlace(walk)
+        let hand = try walk.need(walk.element(id: "ml-hand"), "the hand on the shelf")
+        try walk.see("the hand ready with the sound", timeout: 30) { hand.isEnabled }
+        try walk.press(hand, "the hand")
+        try walk.need(walk.tempo(), "the shelf's tempo").coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
+        try walk.see("a step slower") { walk.tempo().value as? String == "95 %" }
+        try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор», off")
+        try walk.until("the repeat off") { !$0.on("loop") }
+
+        try walk.press(walk.button("Библиотека"), "«Библиотека»")
+        try walk.press(walk.button(beginning: "Все пьесы"), "«Все пьесы»", timeout: 10)
+        try walk.press(walk.button(beginning: "Менуэт соль мажор"), "another piece", timeout: 10)
+        try walk.until("the other piece, at its own pace and with no place", timeout: 30) { $0.screen == "score" && $0.ready && $0.span("sel") == nil }
+        try walk.press(walk.button("Библиотека"), "«Библиотека» again", timeout: 10)
+        try walk.press(walk.button(beginning: "Für Elise"), "the first piece again", timeout: 10)
+
+        try walk.until("the place back, the repeat off", timeout: 30) { $0.ready && $0.span("sel") == place && !$0.on("loop") }
+        try walk.see("the tempo back", timeout: 20) { walk.tempo().value as? String == "95 %" }
+        try walk.see("the left hand back", timeout: 20) { walk.element(id: "ml-hand").label == "Руки: Левая. Сменить" }
     }
 
     /// A bar chosen, the next page turned to, the speed's popover opened; the iPad turned to portrait and back keeps all

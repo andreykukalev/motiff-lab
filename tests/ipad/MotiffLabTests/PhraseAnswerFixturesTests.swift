@@ -50,10 +50,8 @@ final class PhraseAnswerFixturesTests: FacadeFixturesCase {
         XCTAssertEqual(read[6].unit(2)?.name, "Ответ", "its name went with it")
         XCTAssertEqual(read[6].previous?.ends, [2880, 5760])
 
-        XCTAssertEqual(read[7].remembered, PhrasesAnswer.Remembered(onset: 4320, end: 5760, phrase: 2, part: 1), "«Продолжить с фразы 2b»")
-        XCTAssertEqual(read[7].state.remembered, 4320)
+        XCTAssertEqual(read[7].state.remembered, 4320, "the place an earlier version kept goes with the state")
         XCTAssertEqual(read[8].unit(2)?.parts, [], "the part's boundary removed")
-        XCTAssertEqual(read[8].remembered, PhrasesAnswer.Remembered(onset: 2520, end: 5760, phrase: 2, part: nil), "the phrase that holds it now")
 
         let asked = try XCTUnwrap(FacadeAnswerFixturesTests.answers("phrases.marks", call: "phrases.neighbour").first)
         let neighbour = try XCTUnwrap(FacadeAnswer.decode(PhraseNeighbourAnswer.self, asked.text, of: "phrases.neighbour"), "\(reported)")

@@ -21,7 +21,7 @@ public enum Overlay
 /// <remarks>Times are passed in, never read from a clock, so building a resume point is pure.</remarks>
 /// <param name="Id">Stable for the life of the project, for example "r_0001".</param>
 /// <param name="Name">The player's name for it, trimmed, or null.</param>
-/// <param name="At">The position the view was at: the start of the bar at the top of the page or strip.</param>
+/// <param name="At">Where the cursor stood, inside the passage or outside it; in a point saved before 1.25 the passage's start, or with none the start of the bar at the top of the page.</param>
 /// <param name="Passage">The selection, or the focused phrase, or null when nothing was selected.</param>
 /// <param name="Focused">Whether the passage was open in phrase focus.</param>
 /// <param name="Overlays">The overlays that were open, each once.</param>

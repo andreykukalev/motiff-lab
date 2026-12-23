@@ -10,11 +10,10 @@ struct PolkaPieceBarFrame: Equatable {
     let tick: Double
     let line: Int?
     let frame: CGRect
-}
 
-extension PolkaPieceSession {
-    /// Every bar's frame in the notes' view now; none before the page has drawn them.
-    func barFrames() async -> [PolkaPieceBarFrame] {
+    /// Every bar of the `score`; none before the page has drawn them.
+    @MainActor
+    static func all(in score: ScoreController) async -> [PolkaPieceBarFrame] {
         guard let frames = try? await score.scorePage.call(.frames) as? [[String: Any]] else { return [] }
         return frames.compactMap { frame in
             func number(_ key: String) -> CGFloat? { (frame[key] as? NSNumber).map { CGFloat($0.doubleValue) } }
@@ -24,11 +23,13 @@ extension PolkaPieceSession {
             return PolkaPieceBarFrame(tick: tick, line: (frame["line"] as? NSNumber)?.intValue, frame: drawn)
         }
     }
+}
 
+extension PolkaPieceSession {
     /// The system the place starts on, or with no place the first one in view (E-polka-panel-1), as the frame round all
     /// its bars in the notes' view; nil before the page has drawn them.
     func placeLine() async -> CGRect? {
-        let bars = await barFrames()
+        let bars = await PolkaPieceBarFrame.all(in: score)
         let room = CGRect(origin: .zero, size: score.webView.bounds.size)
         let first = score.selectionModel.selection.flatMap { place in bars.filter { $0.tick <= place.onset }.max { $0.tick < $1.tick } }
             ?? bars.first { $0.frame.intersects(room) }
