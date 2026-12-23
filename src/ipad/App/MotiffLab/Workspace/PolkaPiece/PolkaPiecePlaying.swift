@@ -23,9 +23,14 @@ extension PolkaPieceSession {
 
     // MARK: - Repeat and what sounds
 
-    /// «Повтор»: the place loops, or plays once and stops at its end.
+    /// «Повтор»: the place loops, or plays once and stops at its end. In «Крупно» it always loops (brief 4.4.10), so
+    /// there a notice says that instead.
     func toggleRepeat() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        guard !tools.rhythm.open else {
+            show(PolkaSessionNotice(text: text["polkaPiece.large.repeats"]))
+            return
+        }
         player.apply(.cycle)
     }
 

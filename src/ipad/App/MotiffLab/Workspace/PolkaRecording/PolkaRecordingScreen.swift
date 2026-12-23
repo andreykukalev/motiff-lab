@@ -95,7 +95,7 @@ struct PolkaRecordingHeader: View {
     var body: some View {
         let text = session.text
         PolkaPieceTopBar(title: details?.title ?? session.piece.title,
-                         badge: text["polkaRecording.badge"],
+                         plate: text["polkaRecording.badge"],
                          back: PolkaAction(title: text[materials == nil ? "polkaPiece.library" : "polkaPiece.materials.toNotes"], perform: back)) {
             if let materials { PolkaMaterialsButton(materials: materials) }
             if let open = details?.open {
