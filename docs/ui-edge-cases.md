@@ -3297,9 +3297,9 @@ Andrei, 23.12 09:03Z, item 4 («0.3–4.2», «4.3–8», «9–15.2»); brief 4
   to eighths, thirds and sixths; never the beat's own line, which it is not on; the time stays exact · as notation programs
   show a position between grid lines · the table's "rounded" case
 - `E-edge-4` · «Начало раньше», «Конец позже» of the handles for VoiceOver and a pointer on a place that starts or ends
-  inside a bar · the edge goes to the start (the end) of the bar next to its own, as «+1 после места» does; the other edge
-  stays where it is, inside its bar too (it went to its bar's line before) · 4.3.13's «начало не меняется» ·
-  `PolkaPieceJoinTests.testAHandlesButtonMovesItsEdgeByABar`
+  inside a bar · the edge goes to the start (the end) of the bar next to its own, as «+1 после места» does, in the
+  piece's first (last) bar to the piece's own start (end); the other edge stays where it is, inside its bar too (it went to its bar's line before) · 4.3.13's «начало не меняется» ·
+  `PolkaPieceJoinTests.testAHandlesButtonMovesItsEdgeByABar`, `testAHandlesButtonReachesThePiecesStartAndEnd`
 - `E-edge-5` · A question to the assistant that names a place inside a bar, «что в 4.3–8?» · the notes sent are of its whole
   bars, 4 to 8, and a mark asked for there may stand at the beat named; a number with more points, a date, is no place ·
   decision record 0045: the places a question names go by bars · `QuestionPlacesTests`, `NamedNumbersTests`

@@ -84,12 +84,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
     private func show(_ answer: PieceLabelsAnswer, kept state: [PlaceLabelEntry]) {
         places = answer
         kept = state
-        drawSigns()
-    }
-
-    /// The signs drawn over the notes, each with its place's address as the piece's beats tell it now. Changes the page's signs.
-    func drawSigns() {
-        score.labelSigns.show(places.places.map { place in
+        score.labelSigns.show(answer.places.map { place in
             ScoreLabelMark(place: place.ticks, text: PolkaLabelWords.sign(place.names), spoken: spoken(place))
         })
     }

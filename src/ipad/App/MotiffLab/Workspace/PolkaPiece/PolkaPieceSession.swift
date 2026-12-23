@@ -176,7 +176,6 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     func applyModel() {
         score.setBeatLines(player.beatLines)
         score.phraseSigns.setBarBeats(player.barBeats)
-        labels.drawSigns()
         tools.rhythm.nameBars(by: player.barBeats)
         pieceEnd = player.barBeats.marks.last?.at ?? 0
         if score.holdsSelection { player.hold(selection: whatSounds) }
@@ -267,11 +266,15 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// The `place` with its start at the start of the bar `by` from the one it starts in, or its end at the end of the one
-    /// `by` from the one it ends in (E-edge-4); nil where the piece or the place has no such bar.
+    /// `by` from the one it ends in (E-edge-4); in the piece's first (last) bar, out to that bar's own start (end), as
+    /// «+1 после места» goes. nil where the edge has nowhere to go.
     nonisolated static func moved(_ place: ScoreSelection, start: Bool, by: Int, beats: BarBeats) -> Range<Double>? {
-        let bar = (start ? place.firstBar : place.lastBar) + by
+        let own = start ? place.firstBar : place.lastBar
+        let outermost = start ? by < 0 && own == beats.bars.first?.number : by > 0 && own == beats.bars.last?.number
+        let bar = outermost ? own : own + by
         guard start ? bar <= place.lastBar : bar >= place.firstBar, let whole = beats.span(bars: bar...bar) else { return nil }
-        return start ? whole.lowerBound..<place.end : place.onset..<whole.upperBound
+        let moved = start ? whole.lowerBound..<place.end : place.onset..<whole.upperBound
+        return moved == place.onset..<place.end ? nil : moved
     }
 
     /// The place cleared: a notice with the way back, for the kit's time or until it is closed while VoiceOver runs

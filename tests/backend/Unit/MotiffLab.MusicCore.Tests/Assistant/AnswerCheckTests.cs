@@ -296,6 +296,15 @@ public class AnswerCheckTests
         // From an edge inside a bar it plays from there (canvas B-24f, «Сыграть 0.3–4.2»).
         AnswerAction inside = Assert.Single(Check("Суть.\n## Часть {reading}\nВ [[bars:4.3-8]].").Parts[0].Actions);
         Assert.Equal(("Сыграть 4.3–8", new AnswerPlace(4, 8) { FromBeat = 3 }), (inside.Label, inside.Bars));
+        // A place from the pickup is one place, written with the pickup's beat or without it, and offered once.
+        Assert.Equal(["Сыграть 0.3–4", ""], Check("""
+            Суть.
+            ## Первая {reading}
+            В [[bars:0.3-4]].
+
+            ## Вторая {reading}
+            Снова [[bars:0-4]].
+            """).Parts.Select(static part => string.Join(", ", part.Actions.Select(static action => action.Label))));
         Assert.Equal("Play 4–5", AnswerCheck.Check("So.\n## One {reading}\nIn [[bars:5]].", s_context, [], Words.English)!.Answer.Parts[0].Actions[0].Label);
     }
 
