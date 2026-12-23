@@ -33,11 +33,14 @@ public partial class FacadeAnswersContractTests
     /// <summary>The playlists file the playlists' requests send as "&lt;playlists&gt;", as the text of a JSON string: "Бах" with two pieces.</summary>
     private static readonly string s_playlistsFile = JsonEncodedText.Encode("""{"format":"motiff-lab-playlists","version":1,"minReader":1,"playlists":[{"id":"list_0001","name":"Бах","pieces":["p_answers","p_other"]}]}""", JavaScriptEncoder.UnsafeRelaxedJsonEscaping).ToString();
 
+    /// <summary>The musician's own observations their requests send as "&lt;observations&gt;", as the text of a JSON string: two of them.</summary>
+    private static readonly string s_observationsFile = JsonEncodedText.Encode("""{"format":"motiff-lab-observations","version":1,"minReader":1,"observations":[{"id":"obs_0001","text":"В миноре перед тоникой часто E7.","createdAt":"2026-12-19T10:00:00Z","updatedAt":"2026-12-19T10:00:00Z"},{"id":"obs_0002","text":"Бас стоит, мелодия качается.","createdAt":"2026-12-22T10:00:00Z","updatedAt":"2026-12-22T10:00:00Z"}]}""", JavaScriptEncoder.UnsafeRelaxedJsonEscaping).ToString();
+
     /// <summary>Calls whose answer the file does not keep, only their request: those that only build a file's state (another answer's).</summary>
     private static readonly HashSet<string> s_steps = ["performance.add", "performance.take"];
 
     /// <summary>Calls made on piece 0, with no piece, beside those on the piece open.</summary>
-    private static readonly HashSet<string> s_withoutPiece = ["project.drafts", "scan.join", "catalogue", "metronome.clicks", "reference.key", "reference.scale", "reference.chord", "reference.explorer", "settings.state", "library.plan", "playlists.migrate", "playlists", "playlists.create", "playlists.move", "playlists.resolve", "project.card"];
+    private static readonly HashSet<string> s_withoutPiece = ["project.drafts", "scan.join", "catalogue", "metronome.clicks", "reference.key", "reference.scale", "reference.chord", "reference.explorer", "settings.state", "library.plan", "playlists.migrate", "playlists", "playlists.create", "playlists.move", "playlists.resolve", "observations", "observations.add", "observations.edit", "observations.delete", "observations.restore", "project.card"];
 
     /// <summary>The files whose answers tell the project's times: the piece is opened at a fixed time, so they read the same tomorrow.</summary>
     private static readonly HashSet<string> s_dated = ["open", "marks", "document.marks"];
@@ -204,8 +207,9 @@ public partial class FacadeAnswersContractTests
     /// The request as it is sent: the file keeps "&lt;pdf&gt;", "&lt;otherPdf&gt;" and "&lt;scan&gt;" in place of the bytes
     /// (base64) of two small PDFs and of the notes the scan server read from the example's first page, and "&lt;played&gt;"
     /// in place of a MIDI file of the example played with three notes more in bar 5; "&lt;homrPage&gt;" and
-    /// "&lt;copisteriaPage&gt;" in place of the MusicXML text the two engines read from the example's first page; "&lt;playlists&gt;" in
-    /// place of a playlists file's text; "&lt;stoppedAt…&gt;" in place of a project file's text (<see cref="StoppedAt"/>).
+    /// "&lt;copisteriaPage&gt;" in place of the MusicXML text the two engines read from the example's first page; "&lt;playlists&gt;" and
+    /// "&lt;observations&gt;" in place of a playlists file's text and an observations file's;
+    /// "&lt;stoppedAt…&gt;" in place of a project file's text (<see cref="StoppedAt"/>).
     /// </summary>
     private static string? WithBytes(string? request) => request?
         .Replace("<pdf>", Convert.ToBase64String(Encoding.ASCII.GetBytes(Pdf)), StringComparison.Ordinal)
@@ -216,6 +220,7 @@ public partial class FacadeAnswersContractTests
         .Replace("<played>", request.Contains("<played>", StringComparison.Ordinal) ? Played() : "", StringComparison.Ordinal)
         .Replace("<pieceA>", request.Contains("<pieceA>", StringComparison.Ordinal) ? PieceA() : "", StringComparison.Ordinal)
         .Replace("<playlists>", s_playlistsFile, StringComparison.Ordinal)
+        .Replace("<observations>", s_observationsFile, StringComparison.Ordinal)
         .Replace("<stoppedAtPhrase>", StoppedAt(request, "<stoppedAtPhrase>", 0, 2880), StringComparison.Ordinal)
         .Replace("<stoppedAtPart>", StoppedAt(request, "<stoppedAtPart>", 2880, 4320), StringComparison.Ordinal)
         .Replace("<stoppedAtBars>", StoppedAt(request, "<stoppedAtBars>", 720, 2160), StringComparison.Ordinal);

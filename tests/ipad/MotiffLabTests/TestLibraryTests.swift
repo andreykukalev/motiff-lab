@@ -78,6 +78,7 @@ final class TestLibraryTests: XCTestCase {
             support.appendingPathComponent("sync-test-playlists.json"), support.appendingPathComponent("sync-playlists.json"),
             test.appendingPathComponent("Playlists.json"), documents.appendingPathComponent("Playlists.json"),
             test.appendingPathComponent(PlaylistsRecord.movedName), documents.appendingPathComponent(PlaylistsRecord.movedName),
+            test.appendingPathComponent(ObservationsRecord.fileName), documents.appendingPathComponent(ObservationsRecord.fileName),
         ]
         for file in files { try Data("{}".utf8).write(to: file) }
 
@@ -86,7 +87,8 @@ final class TestLibraryTests: XCTestCase {
         XCTAssertEqual(done.pieces, 2)
         XCTAssertEqual(done.failed, 0)
         let left = files.filter { FileManager.default.fileExists(atPath: $0.path) }.map(\.lastPathComponent)
-        XCTAssertEqual(left, ["player.pdf", "Main.motiff.json", "sync.json", "folders.json", "p_2.json", "sync-playlists.json", "Playlists.json", ".Playlists-moved.json"], "Main's playlists files stay, Test's go")
+        XCTAssertEqual(left, ["player.pdf", "Main.motiff.json", "sync.json", "folders.json", "p_2.json", "sync-playlists.json", "Playlists.json", ".Playlists-moved.json", "Observations.json"],
+                       "Main's playlists and observations stay, Test's go")
         XCTAssertFalse(FileManager.default.fileExists(atPath: support.appendingPathComponent("LibraryImport/test").path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: test.path), "the folder itself stays, empty of pieces")
     }

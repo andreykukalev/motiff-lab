@@ -29,16 +29,15 @@ enum PolkaLabelWords {
         names.count == 1 ? text["polkaPiece.label.remove"] : text.format("polkaPiece.label.remove.named", name)
     }
 
-    /// «отмечено 14 дек.»'s date: the day and the short month of when a label was put (music-core's ISO 8601 `at`,
-    /// read without its fractions of a second), in the interface's language and the device's time zone unless one is
+    /// «отмечено 14 дек.»'s date: the day and the short month (or what `template` names) of when a label was put
+    /// (`at`, as music-core writes a time), in the interface's language and the device's time zone unless one is
     /// given; nil for a date that does not read.
-    static func day(_ at: String, language: String, zone: TimeZone = .current) -> String? {
-        let whole = at.replacingOccurrences(of: #"\.\d+"#, with: "", options: .regularExpression)
-        guard let date = ISO8601DateFormatter().date(from: whole) else { return nil }
+    static func day(_ at: String, language: String, zone: TimeZone = .current, template: String = "dMMM") -> String? {
+        guard let date = VersionEntry.date(at) else { return nil }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: language)
         formatter.timeZone = zone
-        formatter.setLocalizedDateFormatFromTemplate("dMMM")
+        formatter.setLocalizedDateFormatFromTemplate(template)
         return formatter.string(from: date)
     }
 }

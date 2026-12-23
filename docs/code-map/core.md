@@ -81,7 +81,7 @@ through the facade; the API references it.
   (`PieceOriginals`, also the provenance the data shows), parts, `ProjectSync` (its `Resolve` merges two copies per
   entity by `ProjectMerge` over the file's JSON, with `SourcesMerge` for Notes, corrections, versions and drafts, and records
   `MergeConflict`s; `MergeRules` says how each part of the file merges, `MergeCheck` is the merge's self-check, c-17a; a guitar draft's «другая струна» of both copies joined, v1.9 я-2), `PieceDetails`, `PieceOrigin`;
-  `Projects.Playlists` (version 1.7): the library's playlists, a file of their own (`PlaylistsFile`, docs/playlists-file.md; `PlaylistsEnvelope`, the public envelope the API checks), `LibraryPlaylists` (the edits, `Moved` from the pieces' `metadata.playlists` into the playlists there, `Joined`: one playlist a name), `PlaylistsMerge` (three-way by playlist id, `Resolve` the copy saved last winning);
+  `Projects.Playlists` (version 1.7): the library's playlists, a file of their own (`PlaylistsFile`, docs/playlists-file.md; its envelope, and how a file is refused, are `Projects/LibraryFile`, shared with the observations' file; `PlaylistsEnvelope`, the public envelope the API checks), `LibraryPlaylists` (the edits, `Moved` from the pieces' `metadata.playlists` into the playlists there, `Joined`: one playlist a name), `PlaylistsMerge` (three-way by playlist id, `Resolve` the copy saved last winning);
   `ProjectFile` (`Read`, `Write`, `Save`: refuses a file of a later version, `NewerFile` on `Project.Newer`, opened
   read-only since version 18; version 21 since 1.9, with a guitar draft (0038 section 8); version 20 since 1.8, with a recording's frame from the Notes (a Notes' `frameReference`, `frameEntered`; 0037); version 19 since 1.7, with the piece's «Ноты крупнее» step `Project.LargerNotes`, its
   rule in `LargerNotes`: 0 to 10 steps of 10 %, clamped on reading) over `Projects.File` (a `*Codec` per part, `UnknownEntities` with `Unknowns`, which also
@@ -98,6 +98,7 @@ through the facade; the API references it.
   draft: `DraftScope`, `DraftTools`, `DraftProposal`), `Analytics`
   (`AnalyticsCatalogue`), `Settings` (`SettingsCatalogue`), `Accounts`, `Invitations`, `Assembly`, `Export`;
   `Words.cs`: the sentences in both languages, with `Words.Music.cs` the one module of the words they share (W1.8, v1.6 c-12: bars, their cases and runs, intervals, key signatures, the English article and count, a list cut short; internal); `JsonWrite.cs`: the JSON primitives of the answers and the file (D16).
+- `Assistant.Observations` (2.0, 0045 section 7): the musician's own observations about music, a file of the library (`ObservationsFile`, docs/observations-file.md) and its pure edits (`OwnObservations`); works with no AI, asks nothing of the rest of `Assistant`.
 - `Facade`: `MusicCoreFacade` (0020), the one entry point: `Open`, `Call(piece, name, json)`, `Close`, `Version`,
   `Contract`; made with the `IdSource` its pieces take ids from (`OpenPiece.Ids`, `OpenDocument.Ids`, `SessionPiece.Ids`), and `open` with "onlineIds" re-keys a numbered project not saved online. `Call` dispatches by `CallRegistry` alone: each call's name, handler (`FacadeCall<T>`) and `CallFlags`,
   gathered from the `…Calls` lists each feature keeps beside its handlers (the piece's in `OpenPiece.Calls`, a nested
@@ -126,6 +127,7 @@ through the facade; the API references it.
   "key"; a draft open to be shown writes its moved notes by `DraftMusic.Spelling` (`OpenPiece.ShownSpelling`); the
   whole-piece draft in a key is `drafts.newInKey` (`DraftRequest.NewInKey`: `Started(whole, semitones)`, a `transpose`
   step, named by `DraftLabels.InKey`), as drafts.newGuitar with "semitones";
+  the musician's own observations on piece 0: `ObservationsRequest` (`observations.*`);
   the playlists on piece 0: `PlaylistsRequest` (`playlists.*`, its `Calls` in `CallRegistry.WithoutPiece`; ids from `MusicCoreFacade.Ids`);
   the time of a call is read once, `Request.Now` («now», else the clock) and `Request.SentNow` (project.save), by the
   adapters only (D15); the one exception is sync.online's «now», read as its other times are (`SyncRequest.Time`);

@@ -3161,3 +3161,32 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   the title, its bars at the end with how they were played, «1–8 · 70 % · повтор»; without a name «Фраза 3», «Часть
   2а» beside the title in the caption's face; any other place at the end alone · canvas B-12, one rule with the cards ·
   `PolkaLibraryPlaceTests.testContinueHasThePhraseBesideTheTitleAndTheBarsAtTheEnd`
+
+## «Мои наблюдения», of 2.0 «Полка» (assistant step A6)
+
+Brief 4.14.9 and rule 20; decision record 0045, section 7; canvas B-155; kit «Ассистент в полную силу»; rule 19 for what is
+missing.
+
+- `E-observations-1` · No observation yet · the one line «Наблюдений нет» with the two ways to write right under it,
+  centred, and no buttons beside the title meanwhile; nothing explains what an observation is · rule 19; the canvas draws
+  no empty state · device check
+- `E-observations-2` · The observations' file cannot be read, or a later build saved it · the first is said in one line
+  and nothing is offered, so nothing is written over it; the second is listed without «⋯» and without «Записать» · the
+  playlists' E-playlists-6 · `PolkaLibraryObservationsTests` (both)
+- `E-observations-3` · A touch beside the dialog, or VoiceOver's escape, while words are written or changed · the dialog
+  stays, so the words are not lost by accident; «Отмена» drops them; with nothing changed the touch closes it as any
+  dialog · the canvas draws no dialog; the kit's dialogs close by a touch outside · device check
+- `E-observations-4` · The words could not be kept (no room, a file that broke meanwhile) · the dialog stays open with
+  the words and says «Наблюдение не записалось. Ваши слова остались здесь.» · rule 13 ·
+  `PolkaLibraryObservationsTests.testWordsThatWereNotKeptLeaveTheDialogOpen`
+- `E-observations-5` · «Записать голосом» where the iPad cannot recognise the language itself, or the microphone is not
+  allowed · the dialog opens all the same and the reason stands under the field (for the microphone with «Открыть
+  Настройки»); the words can be typed. Typing while it hears stops the dictation, and the words stay as typed · brief
+  4.14.9 («по голосу»), dictation on the device only ·
+  `PolkaLibraryObservationsTests.testEveryDictationProblemHasItsWords`, `DictationTests`
+- `E-observations-6` · «Удалить» asks nothing: the observation goes at once, the notice «Наблюдение удалено» has
+  «Вернуть», which puts it back whole in its place, and is offered again if that failed · the kit's undo in a notice ·
+  `PolkaLibraryObservationsTests.testADeletedObservationIsPutBackWhereItWas`
+- `E-observations-7` · The day of an observation of another year · with its year, «5 декабря 2025 г.»; this year's
+  without it, as B-155 · B-155 shows this year's alone ·
+  `PolkaLibraryObservationsTests.testTheDayHasItsYearOnlyInAnotherYear`
