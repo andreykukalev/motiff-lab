@@ -63,7 +63,8 @@ internal static partial class StructureAnalyzer
         {
             return new MotifFact("structure.recurrences", FactLens.Structure, certainty, w.T(
                 "The motif is not heard anywhere else, at the same pitch or another.",
-                "Мотив больше нигде не звучит, ни на той же высоте, ни на другой."), lineBasis + rule);
+                "Мотив больше нигде не звучит, ни на той же высоте, ни на другой."), lineBasis + rule)
+            { OfWholePiece = true };
         }
 
         // "in bar 2 at the same pitch", "in bar 4 a perfect 4th higher": the same words for the pitch as the count before them.

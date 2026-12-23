@@ -6847,9 +6847,9 @@
        "id": "harmony.motion",
        "lens": "harmony",
        "certainty": "inferred",
-       "text": "Harmony: Am → E → Am, i → V → i (tonic → dominant → tonic). It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
-       "brief": "The harmony goes i → V → i. It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
-       "basis": "Inferred from the chords read from the notes, as steps of A minor: the first step is the tonic, the fourth and second the subdominant, the fifth and the leading note's chord the dominant; a chord with a note outside the key has no function. The last two chords name the cadence.",
+       "text": "Harmony: Am → E → Am, i → V → i (tonic → dominant → tonic). The dominant pulls to the tonic and resolves into it.",
+       "brief": "The harmony goes i → V → i. The dominant pulls to the tonic and resolves into it.",
+       "basis": "Inferred from the chords read from the notes, as steps of A minor: the first step is the tonic, the fourth and second the subdominant, the fifth and the leading note's chord the dominant; a chord with a note outside the key has no function. The last two chords say where the harmony goes.",
        "places": [
         {
          "label": "Am (i, tonic), from bar 2",
@@ -8078,7 +8078,7 @@
        "fromSelection": true,
        "title": "Your selection, bars 1–4",
        "name": "",
-       "summary": "Heard again 9 times: 5 exact and 4 transposed.",
+       "summary": "Heard again 9 times: 5 exact and 4 changed.",
        "passage": {
         "onset": 240,
         "end": 3120,

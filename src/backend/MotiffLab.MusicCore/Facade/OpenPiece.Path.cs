@@ -15,5 +15,5 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>"path": the places worked at (<see cref="PathAnswer.Places"/>).</summary>
-    private string PathPlaces(Request request) => PathAnswer.Places(request, Project, Structure.Sections, Piece.Meter, Words);
+    private string PathPlaces(Request request) => PathAnswer.Places(request, Project, Structure.Own, Piece.Meter, Words);
 }

@@ -2,7 +2,8 @@
 
 Status: proposed (version 1.16, lane `path`, item 4 of the 1.16 plan), 2026-12-08. Andrei's go of 2026-12-08 01:03 UTC on
 the 1.16 plan («1.16 давай»); the plan's lead decision 1 sets where the memory lives and how it merges. Amended
-2026-12-08 (version 1.18, lane `self`, issue #977): the door «Сам» and project file version 23 (section 10).
+2026-12-08 (version 1.18, lane `self`, issue #977): the door «Сам» and project file version 23 (section 10). Amended 2026-12-23
+(version 2.0, stage 4): the names of section 3 are the musician's own, else the bars.
 
 ## Context
 
@@ -22,11 +23,10 @@ the player uses, without ever judging how well the player did.
    (`listen`, `howToPlay`, `understand`, `own`, `next`), the one passed last and when (`Projects.PathMemory`,
    `PathPlace`). «Послушать» counts once the place sounded whole. Only that a door was passed is kept: no score,
    grade, count or percentage.
-3. **Names are never kept.** music-core names a place by its role in the form each time it is shown (`FormPlaces`:
-   «Середина раздела A», in a line «середина раздела A», short «середина A»), its bars small and after; the iPad never
-   makes one up. The lead's decision of 2026-12-08: the shelf's door keeps the short place, «Продолжить · середина A»
-   (the shelf has little room); its VoiceOver label says the full name, «Продолжить · середина раздела A» (music-core's
-   `nameInLine`), and the library card's line keeps the full name too.
+3. **Names are never kept.** music-core names a place each time it is shown: by the name the musician gave the phrase or
+   part that holds it whole (`OwnPhrases.NameOf`), else by its bars; the iPad never makes one up. Until 2026-12-23 it was
+   named by its role in the app's form («Середина раздела A»), whose letters are said now only where the musician asks
+   for the app's version of the form (stage 4 of 2.0).
 4. **At most 200 places** a piece; a step past that drops the place passed longest ago, never the one just worked.
    A merge does not apply the cap: two devices that each kept 200 different places merge to up to 400, until the next
    step kept trims them. Trimming in the merge would drop a place one copy passed since the base, and `MergeCheck` (the
