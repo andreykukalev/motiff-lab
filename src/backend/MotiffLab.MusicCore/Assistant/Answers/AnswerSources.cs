@@ -68,20 +68,20 @@ internal static partial class AnswerSources
     }
 
     /// <summary>A mark in braces, with the comma to the next one or the point that ends the line after it.</summary>
-    [GeneratedRegex(@"(?<!\s)\s*\{(?<names>[^{}\n]{1,80})\}(?:\s*[,;]\s*(?=\{)|[.:]\s*$)?", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"(?<!\s)\s*\{(?<names>[^{}\n]{1,80})\}(?:\s*[,;](?=\s*\{)|[.:]\s*$)?", RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex Braced();
 
-    [GeneratedRegex(@"(?:\{(?<names>[^{}\n]{1,80})\}|\((?<names>[^()\n]{1,80})\)|(?<!\[)\[(?<names>[^\[\]\n]{1,80})\](?!\]))[.:]?\s*$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"(?:\{(?<names>[^{}\n]{1,80})\}|\((?<names>[^()\n]{1,80})\)|(?<!\[)\[(?<names>[^\[\]\n]{1,80})\](?!\]))[.:]?\s*$", RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex Trailing();
 
     /// <summary>A mark of the model's own making: one word like the real ones, never a list of notes.</summary>
-    [GeneratedRegex(@"^\s*[A-Za-z]{4,}\s*$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^\s*[A-Za-z]{4,}\s*$", RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex Unknown();
 
-    [GeneratedRegex(@"^(?:источники?|sources?)\s*:\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"^(?:источники?|sources?)\s*:\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex Label();
 
-    [GeneratedRegex(@"[,;+/·|]|\s(?:и|and)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"[,;+/·|]|\s(?:и|and)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, AnswerMarkup.PatternLimit)]
     private static partial Regex Separators();
 }
 
