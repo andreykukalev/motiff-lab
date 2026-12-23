@@ -156,9 +156,10 @@ public sealed partial record NoteEditLog
                 ? note with { Pitch = values.Pitch, Span = Shifted(values, shift).Span, Velocity = values.Velocity, Attribution = Attribution.UserEdited }
                 : null;
         }
-
-        private static NoteValues Shifted(NoteValues values, long shift) => shift == 0
-            ? values
-            : values with { Span = new TickSpan(new Tick(Math.Max(0, values.Span.Onset.Value + shift)), values.Span.Duration) };
     }
+
+    /// <summary>The values of a correction moved to another note's place, <paramref name="shift"/> ticks away.</summary>
+    internal static NoteValues Shifted(NoteValues values, long shift) => shift == 0
+        ? values
+        : values with { Span = new TickSpan(new Tick(Math.Max(0, values.Span.Onset.Value + shift)), values.Span.Duration) };
 }

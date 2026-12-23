@@ -43,6 +43,19 @@ public class EditsLayerFacadeTests
             .. project.Variations.Select(variation => $"{variation.Id} {variation.MotifId} {variation.Steps.Count} {variation.Pending is not null}")];
     }
 
+    /// <summary>The assistant is told a correction only while it is laid over the notes.</summary>
+    [Fact]
+    public void The_assistant_is_told_no_correction_while_they_are_off()
+    {
+        (MusicCoreFacade facade, _) = OpenFile(Worked(), """{"edits": "on"}""");
+        string Corrections() => Call(facade, "assistant.context", """{"wholePiece": true, "question": "Что в такте 1?"}""").GetProperty("context").GetProperty("layers")
+            .GetProperty("musician").EnumerateArray().Single(part => part.GetProperty("part").GetString() == "corrections").GetProperty("state").GetString()!;
+
+        Assert.Equal("given", Corrections());
+        Call(facade, "corrections.layer", """{"bar": 1, "on": false}""");
+        Assert.Equal("none", Corrections());
+    }
+
     [Fact]
     public void Off_then_saved_then_on_keeps_the_motif_its_variation_and_the_corrections()
     {

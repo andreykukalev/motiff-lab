@@ -109,14 +109,14 @@ internal sealed class FingersPart() : ContextPart("fingers", ContextLayer.Musici
     }
 }
 
-/// <summary>The notes the musician corrected among those the question gives.</summary>
+/// <summary>The notes the musician corrected among those the question gives, as the corrections are laid now: none while they are off, nor one that does not fit.</summary>
 internal sealed class CorrectionsPart() : ContextPart("corrections", ContextLayer.Musician, ConsentItem.PlaceNotes,
     "What the musician corrected in the notes the notes layer gives, which already has the corrections: \"note\" is the address now, \"was\" the pitch before; a note added has no \"was\", a note removed no \"note\". \"left\" counts corrections of notes not given.")
 {
     protected override PartItems Of(ContextQuestion question)
     {
         AssistantPiece piece = question.Piece;
-        return PartItems.OfNotes(question, (piece.Project?.Edits.Edits ?? [])
+        return PartItems.OfNotes(question, (piece.Project is { } project && piece.Edits is { } laid ? laid.Laid(project.Edits) : [])
             .GroupBy(static edit => edit.NoteId, StringComparer.Ordinal)
             .Select(static edits => (Id: edits.Key, Was: edits.First().Before, Now: edits.Last().After))
             .Where(static edit => edit.Was is not null || edit.Now is not null)
