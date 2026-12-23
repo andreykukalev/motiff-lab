@@ -389,7 +389,7 @@ export class PlaceLayer {
         if (drag === null || event.pointerId !== drag.pointerId) {
             return;
         }
-        const clickless = this.touches.liftedClickless();
+        const clickless = this.touches.liftedClickless(event.pointerType);
         const end = placeEnded(drag.gesture);
         // A passage chosen stays shown until the owner's selection replaces it (`settled`), so the band never jumps back.
         const keep = (end === "edge" || end === "extend" || end === "draw" || end === "bar") && drag.preview !== null && !same(drag.preview, drag.selection);
@@ -405,8 +405,6 @@ export class PlaceLayer {
         this.finish(drag, end, this.point(event.clientX, event.clientY), event.timeStamp);
         if (end === "touchTap" && clickless && !this.swallowNextClick) {
             this.host.tapped?.(event);
-            // Were a click to come after all, the tap has been acted on.
-            this.swallowNextClick = true;
         }
     };
 

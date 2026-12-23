@@ -18,9 +18,11 @@ export interface TouchHost {
 }
 
 export class PlaceTouches {
-    /** Whether the touch down now was kept from its start, and whether it is the stylus'. */
-    private clickless = false;
-    private stylus = false;
+    /**
+     * Whether the stylus' touch, and a lone finger's, was kept from its start. Apart, as a hand rests beside the stylus: it
+     * takes nothing from the stylus' tap, and nothing of the stylus' is a finger's.
+     */
+    private readonly clickless = { stylus: false, finger: false };
 
     constructor(
         private readonly root: HTMLElement,
@@ -35,25 +37,25 @@ export class PlaceTouches {
         this.root.removeEventListener("touchmove", this.onMove);
     }
 
-    /** Whether the touch lifted now was kept from its start, so that no click follows; asked once, it forgets it. */
-    liftedClickless(): boolean {
-        const clickless = this.clickless;
-        this.clickless = false;
+    /** Whether the touch of this pointer, lifted now, was kept from its start, so that no click follows; asked once, it forgets it. */
+    liftedClickless(pointerType: string): boolean {
+        const kind = pointerType === "pen" ? "stylus" : "finger";
+        const clickless = this.clickless[kind];
+        this.clickless[kind] = false;
         return clickless;
     }
 
     private readonly onStart = (event: TouchEvent): void => {
-        const kept = event.cancelable && this.host.on() && (stylusTouch(event) || this.edgeTouch(event)) && !this.host.own(event.target);
+        const stylus = stylusTouch(event);
+        const kept = event.cancelable && this.host.on() && (stylus || this.edgeTouch(event)) && !this.host.own(event.target);
         if (kept) {
             event.preventDefault();
         }
-        if (event.touches.length <= 1) {
-            this.clickless = kept;
-            this.stylus = stylusTouch(event);
-        } else if (!this.stylus) {
-            // Two fingers are no tap, wherever each lands; a hand that comes down beside the stylus takes nothing from its tap.
-            this.clickless = false;
+        if (stylus) {
+            this.clickless.stylus = kept;
         }
+        // Two fingers are no tap, wherever each lands.
+        this.clickless.finger = kept && !stylus && event.touches.length <= 1;
     };
 
     private edgeTouch(event: TouchEvent): boolean {

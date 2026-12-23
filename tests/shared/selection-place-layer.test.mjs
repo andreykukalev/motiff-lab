@@ -5,6 +5,7 @@
 // v0.6.3 (#608) a new passage is drawn with a dashed rectangle, from the margin too, and the stylus' touches never move the
 // page while the rule is on.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 class FakeElement {
@@ -348,6 +349,7 @@ test("while the rule is on the stylus' touches never move the page; a finger's d
     const bookmark = touch("stylus", new FakeElement(true));
     root.listeners.touchstart(bookmark);
     assert.equal(bookmark.defaultPrevented, false);
+    assert.match(readFileSync(new URL("../../src/shared/Scripts/score/selection-place-layer.ts", import.meta.url), "utf8"), /OWN_TARGETS = "#ahead, /, "the next page's half takes its own tap (E-score-22)");
     const off = page({ on: false });
     const navigate = touch("stylus");
     off.root.listeners.touchstart(navigate);
@@ -369,7 +371,7 @@ test("under the kit's touch a tap on an edge, its ring too, is the page's tap; o
         root.listeners.pointerup(event(points.at(-1)));
         return { kept: start.defaultPrevented, tapped: said.filter((step) => step.tapped !== undefined).length, chosen: said.find((step) => step.chosen)?.chosen, swallows: layer.swallowsClick() };
     };
-    const tap = { kept: true, tapped: 1, chosen: undefined, swallows: true };
+    const tap = { kept: true, tapped: 1, chosen: undefined, swallows: false };
     assert.deepEqual(press([[305, 140]]), tap, "the start edge, inside the place");
     assert.deepEqual(press([[290, 140]]), tap, "the start edge, from the bar beside it");
     assert.deepEqual(press([[495, 140]]), tap, "the end edge");
@@ -381,25 +383,63 @@ test("under the kit's touch a tap on an edge, its ring too, is the page's tap; o
     assert.deepEqual([moved.tapped, moved.chosen], [0, { start: BAR, end: 3 * BAR }], "led on, the edge moves");
 });
 
-test("two fingers are no tap, on an edge or beside it; a hand that comes down beside the stylus takes nothing from its tap", () => {
-    const taps = (first, second, type = "direct") => {
-        const { root, said } = page({ rule: () => "touch" });
-        const down = (pointerId, pointerType, touchType, [clientX, clientY], touches) => {
-            const event = { pointerId, pointerType, isPrimary: pointerId === 1, button: 0, clientX, clientY, target: null, timeStamp: 100 };
-            root.listeners.pointerdown(event);
-            root.listeners.touchstart({ ...touch(touchType), touches, changedTouches: [{ touchType, clientX, clientY }] });
-            return event;
-        };
-        const held = down(1, type === "stylus" ? "pen" : "touch", type, first, [{}]);
-        const other = down(2, "touch", "direct", second, [{}, {}]);
-        root.listeners.pointerup(held);
-        root.listeners.pointerup(other);
-        return said.filter((step) => step.tapped !== undefined).length;
+/** Fingers and the stylus on one page, each a pointer of its own; `down` takes the points of the pointers that land at once. */
+function hands() {
+    const { root, said } = page({ rule: () => "touch" });
+    const held = new Map();
+    const send = (name, id) => root.listeners[name](held.get(id));
+    const down = (...landed) => {
+        for (const [pointerId, clientX, clientY, pointerType = "touch"] of landed) {
+            held.set(pointerId, { pointerId, pointerType, isPrimary: held.size === 0 || pointerType === "pen", button: 0, clientX, clientY, target: null, timeStamp: pointerId * 1000 });
+            send("pointerdown", pointerId);
+        }
+        const changedTouches = landed.map(([, clientX, clientY, type]) => ({ touchType: type === "pen" ? "stylus" : "direct", clientX, clientY }));
+        root.listeners.touchstart({ ...touch("direct"), touches: [...held.keys()], changedTouches });
     };
-    assert.equal(taps([400, 140], [495, 140]), 0, "the second finger on an edge");
-    assert.equal(taps([305, 140], [495, 140]), 0, "one on each edge");
-    assert.equal(taps([305, 140], [400, 140]), 0, "the first on an edge");
-    assert.equal(taps([400, 140], [600, 280], "stylus"), 1);
+    const lift = (id) => {
+        send("pointerup", id);
+        held.delete(id);
+    };
+    const slide = (id, clientX, clientY) => {
+        Object.assign(held.get(id), { clientX, clientY });
+        send("pointermove", id);
+    };
+    return { down, lift, slide, taps: () => said.filter((step) => step.tapped !== undefined).map((step) => step.tapped) };
+}
+
+test("two fingers are no tap, wherever each lands", () => {
+    for (const [first, second] of [[[400, 140], [495, 140]], [[305, 140], [495, 140]], [[305, 140], [400, 140]]]) {
+        const { down, lift, taps } = hands();
+        down([1, ...first]);
+        down([2, ...second]);
+        lift(1);
+        lift(2);
+        assert.deepEqual(taps(), [], `${first} and ${second}`);
+    }
+});
+
+test("a hand beside the stylus takes nothing from its taps, and the stylus leaves nothing to two fingers", () => {
+    const resting = hands();
+    resting.down([1, 400, 140]);
+    resting.slide(1, 420, 150);
+    resting.down([2, 350, 140, "pen"]);
+    resting.lift(2);
+    assert.deepEqual(resting.taps(), [350], "the hand first, slid a little");
+    const during = hands();
+    during.down([1, 350, 140, "pen"]);
+    during.down([2, 600, 280]);
+    during.lift(1);
+    during.down([3, 360, 140, "pen"]);
+    during.lift(3);
+    assert.deepEqual(during.taps(), [350, 360], "the hand comes down during the first tap and stays for the second");
+    const after = hands();
+    after.down([1, 400, 140, "pen"]);
+    after.slide(1, 440, 140);
+    after.lift(1);
+    after.down([2, 350, 140], [3, 450, 140]);
+    after.lift(2);
+    after.lift(3);
+    assert.deepEqual(after.taps(), []);
 });
 
 test("a double tap on an edge chooses the bar, and its second tap is not the page's", () => {

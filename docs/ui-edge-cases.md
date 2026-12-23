@@ -2591,7 +2591,8 @@ Format: id · the case · what the app does · source · tests.
 - `E-pagecursor-7` · A tap, with no move, on an edge of the place or its ring, the first note of the place among them · an
   ordinary tap: the cursor goes to the beat under it, the place stays; two taps choose the bar; the edge moves only once
   the finger has moved 6 pt (`DRAG_DISTANCE`). The same for the Pencil anywhere on the notes, whose touch the page also
-  keeps from the browser. Two fingers are no tap; a mouse or a trackpad still selects by its own rule, and its click on an
+  keeps from the browser. Two fingers are no tap; a hand resting beside the Pencil takes
+  nothing from the Pencil's tap once the page has let the hand go; a mouse or a trackpad still selects by its own rule, and its click on an
   edge does nothing · kit rules, «Курсор звука, место и что звучит» («Лёгкое касание: только курсор»); the lead's
   decision, 2026-12-23 ·
   `selection-place-layer.test.mjs`
