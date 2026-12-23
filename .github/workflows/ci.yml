@@ -44,9 +44,9 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
-# The checks run in two jobs side by side, so a pull request has its answer in about three minutes instead of more than
-# four (Andrei, 2026-12-23, «Спринты и быстрый CI»), and `build-test`, the required check, reports them both. On a public
-# repository a second machine costs nothing.
+# The checks run in three jobs side by side, so a pull request has its answer in about three minutes instead of more than
+# four (Andrei, 2026-12-23, «Спринты и быстрый CI»), and `build-test`, the required check, reports them all. On a public
+# repository more machines cost nothing.
 jobs:
   # What the pull request or push touches; the jobs below run only for that.
   changes:
@@ -98,7 +98,8 @@ jobs:
           echo "scan=$scan" >> "$GITHUB_OUTPUT"
           echo "code=$code scan=$scan"
 
-  # The solution: C# built and tested, and the code quality checks, which read that build's log. The scan server too.
+  # The solution: C# built, its tests but music-core's, and the code quality checks, which read that build's log. The
+  # scan server too.
   build:
     name: build
     needs: changes
@@ -135,9 +136,10 @@ jobs:
           dotnet build MotiffLab.slnx --configuration Release --no-restore -p:QualityMetrics=true \
             "-flp1:logfile=artifacts/quality/dotnet-build.log;warningsonly"
 
+      # Music-core's own tests, over a minute, run in the job `core`; the filter names them, so a new test project runs here.
       - name: Test
         if: needs.changes.outputs.code == 'true'
-        run: dotnet test MotiffLab.slnx --configuration Release --no-build
+        run: dotnet test MotiffLab.slnx --configuration Release --no-build --filter "FullyQualifiedName!~MotiffLab.MusicCore.Tests"
 
       - uses: actions/setup-node@v4
         if: needs.changes.outputs.code == 'true' || needs.changes.outputs.scan == 'true'
@@ -182,6 +184,30 @@ jobs:
         run: |
           pip install -r requirements-test.txt
           python -m pytest -q
+
+  # Music-core's tests, the longest suite: the project and music-core built alone, then its tests.
+  core:
+    name: core
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Read only: the job `build` restores the whole solution and saves the cache.
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Test music-core
+        run: dotnet test tests/backend/Unit/MotiffLab.MusicCore.Tests --configuration Release
 
   # The shared TypeScript, the iPad's pages in Chromium, the agents' guards and whitespace: what needs no solution build.
   pages:
@@ -238,7 +264,7 @@ jobs:
         run: node --test "governance/tests/*.test.mjs"
 
   # The job name is the required check (the ruleset on main, infra/github/protect.ps1), so it is fixed text and
-  # the job always runs and reports the two jobs above; what it skips it skips by step.
+  # the job always runs and reports the jobs above; what it skips it skips by step.
   #
   # Adding or removing a label starts a run too (GitHub cannot filter label events by name), and the pull
   # request shows build-test from the newest CI run on its commit. A label run that skipped the job, or reported
@@ -250,7 +276,7 @@ jobs:
   # re-run the build, then the newest run (or push).
   build-test:
     name: build-test
-    needs: [changes, build, pages]
+    needs: [changes, build, core, pages]
     # always(): a skipped required check counts as passed on GitHub, so a failed or cancelled job must be reported here.
     if: always() && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
@@ -316,11 +342,12 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           BUILD: ${{ needs.build.result }}
+          CORE: ${{ needs.core.result }}
           PAGES: ${{ needs.pages.result }}
         run: |
-          echo "changes: $CHANGES, build: $BUILD, pages: $PAGES"
-          if [[ "$CHANGES" != success || ! "$BUILD" =~ ^(success|skipped)$ || ! "$PAGES" =~ ^(success|skipped)$ ]]; then
-            echo "::error::A job of this run did not pass (changes: $CHANGES, build: $BUILD, pages: $PAGES)."
+          echo "changes: $CHANGES, build: $BUILD, core: $CORE, pages: $PAGES"
+          if [[ "$CHANGES" != success || ! "$BUILD" =~ ^(success|skipped)$ || ! "$CORE" =~ ^(success|skipped)$ || ! "$PAGES" =~ ^(success|skipped)$ ]]; then
+            echo "::error::A job of this run did not pass (changes: $CHANGES, build: $BUILD, core: $CORE, pages: $PAGES)."
             exit 1
           fi
 

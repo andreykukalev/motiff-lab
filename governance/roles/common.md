@@ -104,7 +104,8 @@ Andrei, 2026-11-26).
 ## CI and heavy checks
 
 - `build-test` runs on every pull request and stays quick (a few minutes): whitespace, build, unit, TypeScript, guard
-  tests, code quality. Its work is two jobs side by side, `build` and `pages`; the check to wait for is `build-test`.
+  tests, code quality. Its work is three jobs side by side, `build`, `core` and `pages`; the check to wait for is
+  `build-test`.
 - A pull request that touches what the iPad app is built from (`src/ipad`, `tests/ipad`, `src/shared`, music-core,
   `tests/contracts`, `tests/pages`, `global.json`, `Directory.Build.props`) runs the Swift tests in the
   iPad simulator and compiles the walk of the screens (`tests/ipad/MotiffLabScreens`) on every push (the `iPad`

@@ -197,8 +197,9 @@ jobs:
           path: src/ipad/build/MotiffLabCore.xcframework
           key: core-${{ env.FULL == 'true' && 'ios' || 'iossimulator' }}-${{ hashFiles('src/backend/MotiffLab.MusicCore/**', 'src/ipad/Core/**', 'global.json', 'Directory.Build.props') }}
 
+      # Andrei's Mac keeps the NuGet packages on its own disk between runs; unpacking 638 MB over them took 70 seconds.
       - uses: actions/cache@v4
-        if: steps.core.outputs.cache-hit != 'true'
+        if: runner.environment != 'self-hosted' && steps.core.outputs.cache-hit != 'true'
         with:
           path: ~/.nuget/packages
           key: nuget-macos-${{ hashFiles('src/backend/MotiffLab.MusicCore/*.csproj', 'src/ipad/Core/*.csproj', 'Directory.Build.props', 'global.json') }}
