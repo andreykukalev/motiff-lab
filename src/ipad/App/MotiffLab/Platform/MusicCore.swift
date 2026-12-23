@@ -30,12 +30,15 @@ enum MusicCore {
 
     /// Runs one call by name on an open piece, or on piece 0 for the calls that need none. The calls and where each is
     /// answered: docs/facade-contract.md (music-core's call registry), checked against tests/contracts/facade-calls.json.
+    /// A change it made to the piece's work is counted, and its file written after it (`PieceEdits`).
     static func call(piece: Int32, _ name: String, _ request: String? = nil) -> String {
-        withOptionalCString(request) { requestPointer in
+        let answer = withOptionalCString(request) { requestPointer in
             name.withCString { namePointer in
                 take(ml_call(piece, namePointer, requestPointer))
             }
         }
+        PieceEdits.shared.answered(name, on: piece, answer)
+        return answer
     }
 
     /// Forgets an open piece; false when it was not open.

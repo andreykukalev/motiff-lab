@@ -1,0 +1,126 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// The one writer of the open pieces' files (PieceFileKeeper; the 1.25 breakage test): one write of a file at a time,
+/// changes in a row in one more write, the last one kept, none for a piece that has no file to change. The writes here
+/// go to a stand-in that counts them; what goes to a real file is PolkaPieceKeptAtOnceTests'.
+@MainActor
+final class PieceFileKeeperTests: XCTestCase {
+    private let edits = PieceEdits()
+    private let file = URL(fileURLWithPath: "/tmp/keeper/elise.motiff.json")
+
+    /// What the writes met: how many began and at most how many at once, the pieces written, and the changes made by
+    /// the time each began.
+    private actor Disk {
+        private(set) var pieces: [Int32] = []
+        private(set) var changes: [Int] = []
+        private(set) var most = 0
+        private var running = 0
+        private var failures: Int
+
+        init(failures: Int = 0) { self.failures = failures }
+
+        func write(_ piece: Int32, _ made: Int) async throws {
+            pieces.append(piece)
+            changes.append(made)
+            running += 1
+            most = max(most, running)
+            try? await Task.sleep(for: .milliseconds(30))
+            running -= 1
+            if failures > 0 {
+                failures -= 1
+                throw ProjectError(.notSaved)
+            }
+        }
+    }
+
+    private func writing(to disk: Disk) -> PieceFileKeeper {
+        PieceFileKeeper(edits: edits) { [edits] piece, _, _ in try await disk.write(piece, edits.count(of: piece)) }
+    }
+
+    private func open(_ id: Int32, readOnly: Bool = false) -> OpenPiece {
+        var piece = OpenPiece(id: id, title: "Elise", pages: [], timemap: "", file: file)
+        if readOnly {
+            piece.own = PieceSummary(answer: #"{"project": {"id": "p-1"}}"#)
+            piece.own?.readOnly = true
+        }
+        return piece
+    }
+
+    /// A phrase's edit made by music-core, as `MusicCore.call` tells it.
+    private func edit(_ piece: Int32, _ keeper: PieceFileKeeper) {
+        edits.answered("phrases.edit", on: piece, "{}")
+        keeper.edited(piece)
+    }
+
+    func testChangesInARowAreOneMoreWriteThatHoldsTheLast() async {
+        let disk = Disk()
+        let keeper = writing(to: disk)
+        keeper.keep(open(9_100_001))
+        edit(9_100_001, keeper)
+        try? await Task.sleep(for: .milliseconds(10))
+        for _ in 0..<20 { edit(9_100_001, keeper) }
+        await keeper.settled(9_100_001)
+        let (written, most) = await (disk.changes, disk.most)
+        XCTAssertEqual(written.last, 21, "the last change is in the file")
+        XCTAssertLessThanOrEqual(written.count, 3, "not a write for each")
+        XCTAssertEqual(most, 1, "one write of the file at a time")
+        await keeper.settled(9_100_001)
+        let again = await disk.changes.count
+        XCTAssertEqual(again, written.count, "nothing changed since: nothing is written")
+    }
+
+    /// A caller's own save beside the piece's changes (its details, the screen as it goes) waits its turn too.
+    func testASaveAskedForBesideTheChangesNeverRunsWithAnother() async throws {
+        let disk = Disk()
+        let keeper = writing(to: disk)
+        keeper.keep(open(9_100_002))
+        let saves = (0..<5).map { _ in
+            edit(9_100_002, keeper)
+            return Task { try await keeper.save(9_100_002, to: self.file) }
+        }
+        for save in saves { try await save.value }
+        let most = await disk.most
+        XCTAssertEqual(most, 1)
+    }
+
+    func testAWriteThatFailedIsMadeAgainAsTheAppIsLeft() async {
+        let disk = Disk(failures: 1)
+        let keeper = writing(to: disk)
+        keeper.keep(open(9_100_003))
+        edit(9_100_003, keeper)
+        await keeper.settled(9_100_003)
+        let written = await disk.changes
+        XCTAssertEqual(written, [1, 1])
+    }
+
+    func testAReadOnlyPieceARefusalAndAReadingWriteNothing() async {
+        let disk = Disk()
+        let keeper = writing(to: disk)
+        keeper.keep(open(9_100_004, readOnly: true))
+        edit(9_100_004, keeper)
+        await keeper.settled(9_100_004)
+        keeper.keep(open(9_100_005))
+        edits.answered("phrases.edit", on: 9_100_005, #"{"error":"badRequest","message":"No."}"#)
+        edits.answered("phrases", on: 9_100_005, "{}")
+        keeper.edited(9_100_005)
+        await keeper.settled(9_100_005)
+        let written = await disk.pieces
+        XCTAssertEqual(written, [])
+    }
+
+    /// The piece opened again from its file: a change that comes late to the one closed is not written over it.
+    func testAFileBelongsToThePieceThatOpenedItLast() async {
+        let disk = Disk()
+        let keeper = writing(to: disk)
+        keeper.keep(open(9_100_006))
+        keeper.keep(open(9_100_007))
+        edit(9_100_006, keeper)
+        await keeper.settled(9_100_006)
+        edit(9_100_007, keeper)
+        await keeper.settled(9_100_007)
+        let written = await disk.pieces
+        XCTAssertEqual(written, [9_100_007])
+    }
+}

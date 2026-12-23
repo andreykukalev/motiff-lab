@@ -3,7 +3,8 @@ import SwiftUI
 /// The piece screen's life (docs/v20-kept-layer.md, «UI, deleted at the cutover, and what they leave behind»: the new
 /// screen re-homes the resume point and saving from the old screen's ScoreWorkspaceLife, which goes at the cutover): the
 /// sound loaded and the musician back where they stopped as it opens (PolkaPieceAsLeft); the resume point
-/// (PolkaPieceResume) and the project file written as the app leaves the screen and as it goes. Music-core runs off the main thread (`MusicCore.run`).
+/// (PolkaPieceResume) followed from there, and kept as the app is left and as the screen goes. Every change of the piece is
+/// written to its file as it is made (PieceFileKeeper). Music-core runs off the main thread (`MusicCore.run`).
 extension PolkaPieceSession {
     /// The callbacks, the sound and the model, then back where the musician stopped, then, for a piece opened from a
     /// label, the label's place (`walk`), as a new place over the one it was left at. The screen's `.task`; once, though
@@ -14,6 +15,7 @@ extension PolkaPieceSession {
         await player.load(piece: piece.id, key: piece.own?.id)
         applyModel()
         await offers.asLeft.resume(landed: piece.landing != nil)
+        offers.asLeft.point.follow { [weak self] in self?.leavingNow() }
         tools.rhythm.falling.prepare()
         // The piece stands as it was left: the strip says so (Andrei's answer 5 of 23.12; E-phrase-open-2: a piece at its
         // start with no place has it thin). A label's walk opens it with its own ways on.
@@ -25,10 +27,11 @@ extension PolkaPieceSession {
     }
 
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
-    /// deleted from its details while on the screen, `ProjectFiles.discard`), then `saved` is told the file. The library's
+    /// deleted from its details while on the screen, `PieceFileKeeper.discard`), then `saved` is told the file. The library's
     /// cards are on the screen before the file is written, so it reads the piece's card again then (B1 of the 1.22 check).
     func disappeared(saved: @escaping @MainActor (URL) -> Void) {
-        let now = leavingNow()
+        let point = offers.asLeft.point
+        point.leave(leavingNow())
         Metronome.shared.stop()
         tools.takes.leave()
         tools.assistant.desk.leave()
@@ -36,7 +39,7 @@ extension PolkaPieceSession {
         let id = piece.id
         let file = piece.file
         Task {
-            if let now { await offers.asLeft.point.keep(now) }
+            await point.allKept()
             guard let file, (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
             saved(file)
         }
@@ -69,17 +72,17 @@ extension PolkaPieceSession {
         player.apply(.press, counted: false)
     }
 
-    /// The app leaves the screen: the project file is written, so nothing waits for a Save button; back, the iPad's
+    /// The app is no longer the active one (in a window it may stay in view and be closed from there) or has left the
+    /// screen: where the musician is is kept, and iPadOS gives the time to write every change made; back, the iPad's
     /// setting «Only draw with Apple Pencil» may have changed.
     func scenePhaseChanged(_ phase: ScenePhase) {
-        if phase == .active { score.applyInput() }
+        guard phase != .active else { return score.applyInput() }
         if phase == .background { tools.takes.leave() }
-        guard phase == .background, let file = piece.file else { return }
-        let id = piece.id
-        let now = leavingNow()
-        BackgroundTime.run { [self] in
-            if let now { await offers.asLeft.point.keep(now) }
-            try? await ProjectFiles.save(piece: id, to: file)
+        let (point, id) = (offers.asLeft.point, piece.id)
+        point.keep(leavingNow())
+        BackgroundTime.run {
+            await point.allKept()
+            await PieceFileKeeper.shared.settled(id)
         }
     }
 
@@ -87,8 +90,8 @@ extension PolkaPieceSession {
     /// (`PolkaPieceAsLeft.leaving`) and while the place is one a label's walk came to, which does not change where the piece
     /// was left (kit «Метки приёмов»; brief 4.11.11). «Крупно» open repeats the place whatever the musician's «Повтор» is,
     /// so theirs is kept (E-large-9).
-    private func leavingNow() -> ResumePlace.Now? {
-        guard labels.heldWalk == nil, var now = offers.asLeft.leaving else { return nil }
+    func leavingNow() -> ResumePlace.Now? {
+        guard !labels.walking, var now = offers.asLeft.leaving else { return nil }
         now.loop = tools.ownRepeat ?? now.loop
         return now
     }

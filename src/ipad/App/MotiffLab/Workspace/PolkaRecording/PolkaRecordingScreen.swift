@@ -57,7 +57,7 @@ struct PolkaRecordingScreen: View {
         }
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
-        .onChange(of: scenePhase) { _, phase in if phase == .background { session.wentToBackground() } }
+        .onChange(of: scenePhase) { _, phase in if phase != .active { session.leftActive() } }
         .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»).
         .onChange(of: panel != nil, initial: true) { _, open in session.strip.panel(open: open) }
