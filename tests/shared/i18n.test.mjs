@@ -69,6 +69,7 @@ const NOT_TEXT = [
     [/^(?:harmony\.(?:chords|motion)|guitar\.(?:capo|positions)|structure\.recurrences|character\.(?:texture|figures|work)|tryFirst\.(?:contour|firstNotes|key|chords))$/, "a music-core fact id"],
     [/^play\.sound$/, "a speed mark's name (os_signpost, Platform/PolkaSpeed.swift)"],
     [/^lab\.motiff$/, "the speed marks' subsystem (os_signpost, Platform/PolkaSpeed.swift)"],
+    [/^(?:app\.(?:choose|goTo|play|stop|speed|repeat|hands|sideBySide)|mark\.(?:label|boundary))$/, "an action of music-core's assistant catalogue (AssistantTools, docs/facade-contract.md)"],
     [/^v\d+\.[a-z]+$/, "a Try chip id of music-core's catalogue (TryChips): the map's «Сыграть сразу» (DnaIntro)"],
 ];
 /** An id listed as no text, unless the app also looks it up as a text (`lookedUp`), whatever else it coincides with. */

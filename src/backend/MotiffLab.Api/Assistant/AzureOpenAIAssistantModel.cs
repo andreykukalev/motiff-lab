@@ -1,5 +1,4 @@
 using System.ClientModel;
-using System.Text;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Assistant.Conversation;
@@ -16,21 +15,28 @@ internal sealed record AzureOpenAISettings(string Name, string Deployment, Respo
 /// v1 Responses API (0028 section 4). One turn is one stateless Responses request (store false, no previous response): the
 /// instructions, the tools as strict function tools; the question's context and the history as
 /// input items, tool calls as function_call items and their results as function_call_output items. Effort is a setting. A
-/// refused or incomplete response (the token limit, the content filter) answers why instead of a text, never the
-/// model's refusal. It logs only the status and the error's type, never the turn's content.
+/// refused or incomplete response (the token limit, the content filter) answers why, never with the model's refusal. The
+/// response is always read as a stream. It logs only the status and the error's type, never the turn's content.
 /// </summary>
 internal sealed class AzureOpenAIAssistantModel(ResponsesClient client, AzureOpenAISettings settings, ILogger logger) : IAssistantModel
 {
     public string Name => settings.Name;
 
-    public async Task<ModelReply> NextAsync(ModelTurn turn, CancellationToken cancel)
+    public async Task<ModelReply> NextAsync(ModelTurn turn, Func<string, ValueTask> written, CancellationToken cancel)
     {
         ArgumentNullException.ThrowIfNull(turn);
+        ArgumentNullException.ThrowIfNull(written);
         var names = ToolNames.From(turn.Tools);
         ResponseResult response;
         try
         {
-            response = await client.CreateResponseAsync(AzureOpenAIRequest.Build(turn, settings, names), cancel);
+            response = await ReadAsync(AzureOpenAIRequest.Build(turn, settings, names), written, cancel);
+        }
+        catch (IOException error)
+        {
+            cancel.ThrowIfCancellationRequested();
+            logger.LogWarning("The model provider broke the turn off: {Error}.", error.GetType().Name);
+            throw new HttpRequestException($"The model provider broke the turn off ({error.GetType().Name}).", error);
         }
         catch (ClientResultException error)
         {
@@ -39,13 +45,42 @@ internal sealed class AzureOpenAIAssistantModel(ResponsesClient client, AzureOpe
             if (error.Status == 400 && error.Message.Contains("content_filter", StringComparison.Ordinal))
             {
                 // Azure's filter refuses a question before the model reads it, as an error and not as an incomplete response.
-                return new ModelReply([], null) { NoAnswer = UnansweredReason.Declined };
+                return new ModelReply([]) { NoAnswer = UnansweredReason.Declined };
             }
 
             throw new HttpRequestException($"The model provider failed the turn ({error.GetType().Name} {error.Status}).", error);
         }
 
         return AzureOpenAIReply.Read(response, names, logger);
+    }
+
+    /// <summary>The response as its last event holds it, its text handed on as it comes.</summary>
+    private async Task<ResponseResult> ReadAsync(CreateResponseOptions request, Func<string, ValueTask> written, CancellationToken cancel)
+    {
+        ResponseResult? ended = null;
+        await foreach (StreamingResponseUpdate update in (await client.CreateResponseStreamingAsync(request, cancel)).WithCancellation(cancel))
+        {
+            switch (update)
+            {
+                case StreamingResponseOutputTextDeltaUpdate text:
+                    await written(text.Delta);
+                    break;
+                case StreamingResponseCompletedUpdate completed:
+                    ended = completed.Response;
+                    break;
+                case StreamingResponseIncompleteUpdate incomplete:
+                    ended = incomplete.Response;
+                    break;
+                case StreamingResponseFailedUpdate failed:
+                    ended = failed.Response;
+                    break;
+                case StreamingResponseErrorUpdate error:
+                    logger.LogWarning("The model provider failed the turn as it wrote: {Code}.", error.Code);
+                    throw new HttpRequestException($"The model provider failed the turn ({error.Code}).");
+            }
+        }
+
+        return ended ?? throw new HttpRequestException("The model provider's reply ended without its last event.");
     }
 }
 
@@ -59,6 +94,7 @@ internal static class AzureOpenAIRequest
             Model = settings.Deployment,
             Instructions = turn.Instructions,
             StoredOutputEnabled = false,
+            StreamingEnabled = true,
             MaxOutputTokenCount = settings.MaxTokens,
             ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = settings.Effort },
             ToolChoice = turn.MayCallTools ? ResponseToolChoice.CreateAutoChoice() : ResponseToolChoice.CreateNoneChoice(),
@@ -106,8 +142,8 @@ internal static class AzureOpenAIRequest
     private static IEnumerable<ResponseItem> Items(TurnEntry entry, ToolNames names) => entry.Kind switch
     {
         TurnEntryKind.Question => Message(entry.Asked, static text => ResponseItem.CreateUserMessageItem(text)),
-        TurnEntryKind.ToolCalls => entry.Calls.Select(call => (ResponseItem)ResponseItem.CreateFunctionCallItem(
-            call.Id, names.Wire(call.Name), BinaryData.FromString(call.Arguments.ValueKind == JsonValueKind.Object ? call.Arguments.GetRawText() : "{}"))),
+        TurnEntryKind.ToolCalls => Message(entry.Text, static text => ResponseItem.CreateAssistantMessageItem(text)).Concat(entry.Calls.Select(call => (ResponseItem)ResponseItem.CreateFunctionCallItem(
+            call.Id, names.Wire(call.Name), BinaryData.FromString(call.Arguments.ValueKind == JsonValueKind.Object ? call.Arguments.GetRawText() : "{}")))),
         TurnEntryKind.ToolResults => entry.Results.Select(static result => (ResponseItem)ResponseItem.CreateFunctionCallOutputItem(result.Id, result.Content.GetRawText())),
         _ => Message(entry.Text, static text => ResponseItem.CreateAssistantMessageItem(text)),
     };
@@ -116,7 +152,7 @@ internal static class AzureOpenAIRequest
         string.IsNullOrWhiteSpace(text) ? [] : [create(text)];
 }
 
-/// <summary>The response as the relay takes it: its function calls, else its text; and the tokens it cost.</summary>
+/// <summary>The whole response as the relay takes it: its function calls, or why it is no answer; and the tokens it cost.</summary>
 internal static class AzureOpenAIReply
 {
     public static ModelReply Read(ResponseResult response, ToolNames names, ILogger logger)
@@ -127,30 +163,24 @@ internal static class AzureOpenAIReply
         if (response.Status != ResponseStatus.Completed)
         {
             logger.LogWarning("The model gave no usable answer: status {Status}, {Reason}.", response.Status, response.IncompleteStatusDetails?.Reason);
-            return new ModelReply([], null, input, output) { NoAnswer = NoAnswer(response.IncompleteStatusDetails?.Reason) };
+            return new ModelReply([], input, output) { NoAnswer = NoAnswer(response.IncompleteStatusDetails?.Reason) };
         }
 
         var calls = new List<ToolCall>();
-        var text = new StringBuilder();
         foreach (ResponseItem item in response.OutputItems)
         {
             if (item is FunctionCallResponseItem call)
             {
                 calls.Add(new ToolCall(call.CallId, names.Catalogue(call.FunctionName), Arguments(call.FunctionArguments)));
             }
-            else if (item is MessageResponseItem message)
+            else if (item is MessageResponseItem message && message.Content.Any(static part => part.Kind == ResponseContentPartKind.Refusal))
             {
-                if (message.Content.Any(static part => part.Kind == ResponseContentPartKind.Refusal))
-                {
-                    logger.LogWarning("The model gave no usable answer: refusal.");
-                    return new ModelReply([], null, input, output) { NoAnswer = UnansweredReason.Declined };
-                }
-
-                text.AppendJoin("", message.Content.Where(static part => part.Kind == ResponseContentPartKind.OutputText).Select(static part => part.Text));
+                logger.LogWarning("The model gave no usable answer: refusal.");
+                return new ModelReply([], input, output) { NoAnswer = UnansweredReason.Declined };
             }
         }
 
-        return calls.Count > 0 ? new ModelReply(calls, null, input, output) : new ModelReply([], text.ToString(), input, output);
+        return new ModelReply(calls, input, output);
     }
 
     /// <summary>Why a response that did not complete has no answer: the token limit, the content filter, or a failure.</summary>

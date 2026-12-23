@@ -61,8 +61,8 @@ public sealed record AssistantSession(IReadOnlyList<TurnEntry> History, IReadOnl
         return Waiting ? throw new InvalidOperationException("The last question is still being answered.") : this with { History = [.. History, TurnEntry.Question(question.Trim(), about)] };
     }
 
-    /// <summary>The session with the model's tool calls, to run on the device.</summary>
-    public AssistantSession Called(IReadOnlyList<ToolCall> calls) => this with { History = [.. History, TurnEntry.Called(calls)] };
+    /// <summary>The session with the model's tool calls, to run on the device, and what was shown of its answer before them, as the reply gave it.</summary>
+    public AssistantSession Called(IReadOnlyList<ToolCall> calls, string? shown = null) => this with { History = [.. History, TurnEntry.Called(calls, shown)] };
 
     /// <summary>The session with the device's results; every draft a result offers is kept as proposed.</summary>
     public AssistantSession Resulted(IReadOnlyList<ToolOutcome> results)

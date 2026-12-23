@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Assistant.Observations;
+using MotiffLab.MusicCore.Projects;
 
 namespace MotiffLab.MusicCore.Facade;
 
@@ -56,6 +57,22 @@ internal static class ObservationsRequest
             ? Answered(In(fields).Restored(ObservationsFile.ReadEntry(observation)), saved: true)
             : throw FacadeException.BadRequest("\"observation\" must be an object.");
 
+    /// <summary>
+    /// The observations a question's context tells: "observations", their file's text, or none. A file that cannot be read
+    /// stops no question: it goes without them.
+    /// </summary>
+    internal static OwnObservations Told(Request question)
+    {
+        try
+        {
+            return In(question, "observations");
+        }
+        catch (ProjectFileException)
+        {
+            return OwnObservations.None;
+        }
+    }
+
     /// <summary>The observations and the file to keep: saved (refused when read-only) after an edit, written as they came when only read.</summary>
     private static string Answered(OwnObservations observations, bool saved, Action<Utf8JsonWriter>? more = null)
     {
@@ -75,7 +92,7 @@ internal static class ObservationsRequest
         });
     }
 
-    private static OwnObservations In(Request fields) => fields.Text("file") is { } file ? ObservationsFile.Read(Encoding.UTF8.GetBytes(file)) : OwnObservations.None;
+    private static OwnObservations In(Request fields, string name = "file") => fields.Text(name) is { } file ? ObservationsFile.Read(Encoding.UTF8.GetBytes(file)) : OwnObservations.None;
 
     private static OwnObservation Named(OwnObservations observations, Request fields)
     {

@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace MotiffLab.MusicCore.Assistant;
 
-/// <summary>What a tool does (the AI companion study, section 4.2). None of them changes the piece.</summary>
+/// <summary>What a tool does (the AI companion study, section 4.2; decision record 0045, section 5). None of them changes the piece in music-core.</summary>
 public enum ToolKind
 {
     /// <summary>Reads what music-core found: notes, facts, chords, Check flags.</summary>
@@ -13,6 +13,15 @@ public enum ToolKind
 
     /// <summary>Checks a proposal against the rules and the Keep choices, without making a draft.</summary>
     Check,
+
+    /// <summary>Asks the device to do at once what changes nothing in the piece: choose, play, repeat.</summary>
+    Act,
+
+    /// <summary>Asks the device to put a mark at once at a place the musician named: a label, a phrase boundary.</summary>
+    Mark,
+
+    /// <summary>Asks the device to show the musician their own words to keep, which only they write down.</summary>
+    Offer,
 }
 
 /// <summary>
@@ -37,6 +46,9 @@ public sealed record ToolResult
     /// <summary>What a draft's tool proposes (decision record 0034, section 6), written as the one entry of "drafts"; null otherwise.</summary>
     public Drafts.DraftProposal? Proposal { get; private init; }
 
+    /// <summary>What the device is asked to do, the call checked (<see cref="ToolKind.Act"/>, <see cref="ToolKind.Mark"/>, <see cref="ToolKind.Offer"/>); null otherwise.</summary>
+    internal Actions.AssistantAction? Action { get; private init; }
+
     /// <summary>Why a proposing tool made no draft although it ran, such as a Check reason with no safe repair; null otherwise.</summary>
     public string? NoDraftReason { get; init; }
 
@@ -50,6 +62,8 @@ public sealed record ToolResult
     internal static ToolResult Read(Action<Utf8JsonWriter> body) => new() { Body = body };
 
     public static ToolResult Proposed(IReadOnlyList<AssistantDraft> drafts, Action<Utf8JsonWriter>? body = null) => new() { Drafts = drafts, Body = body };
+
+    internal static ToolResult Acting(Actions.AssistantAction action) => new() { Action = action };
 
     internal static ToolResult Proposing(Drafts.DraftProposal proposal) => new() { Proposal = proposal };
 }
@@ -81,8 +95,8 @@ internal static class AssistantTools
     /// <summary>The velocity of an added note when the call gives none.</summary>
     public const int AddedVelocity = 80;
 
-    /// <summary>Every tool of a piece, in the order of the catalogue: reading, proposing, checking.</summary>
-    public static IReadOnlyList<AssistantTool> All => s_all ??= [.. ReadingTools.All(), .. VariationTools.All(), .. NoteTools.All(), .. TieTools.All(), .. Repairs.RepairTools.All()];
+    /// <summary>Every tool of a piece, in the order of the catalogue: reading, proposing, checking, acting.</summary>
+    public static IReadOnlyList<AssistantTool> All => s_all ??= [.. ReadingTools.All(), .. VariationTools.All(), .. NoteTools.All(), .. TieTools.All(), .. Repairs.RepairTools.All(), .. Actions.AppActions.All(), .. Actions.MarkActions.All(), .. Actions.ObservationActions.All()];
 
     /// <summary>The tools of a draft's place (decision record 0034, section 6), which run only on a piece in a draft (<see cref="AssistantPiece.Draft"/>).</summary>
     public static IReadOnlyList<AssistantTool> InDraft => s_inDraft ??= [.. Drafts.DraftTools.All()];
@@ -144,7 +158,7 @@ internal static class AssistantTools
         json.WriteEndArray();
     }
 
-    /// <summary>Writes a tool's answer: "tool", "kind", "ok", then "refusal", or "result" and "drafts".</summary>
+    /// <summary>Writes a tool's answer: "tool", "kind", "ok", then "refusal", or "result" and "drafts", or the "action" the device carries out.</summary>
     public static void WriteResult(Utf8JsonWriter json, AssistantPiece piece, string name, ToolResult result)
     {
         ArgumentNullException.ThrowIfNull(json);
@@ -168,6 +182,8 @@ internal static class AssistantTools
             json.WritePropertyName("result");
             body(json);
         }
+
+        result.Action?.Write(json);
 
         if (result.Drafts.Count > 0 || result.Proposal is not null || result.NoDraftReason is not null || Find(name)?.Kind == ToolKind.ProposeDraft)
         {

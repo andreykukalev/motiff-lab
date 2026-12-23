@@ -47,9 +47,6 @@ public static class AssistantContext
     public static JsonElement? OfQuestion(AssistantPiece piece, TickSpan? selection, AskScope scope, string? question = null) =>
         ContextQuestion.About(piece, selection, scope, question) is { } asked ? Of(asked) : null;
 
-    /// <summary>The context of a question in a draft's place of the open <paramref name="piece"/>, at most 32 bars of the base and of the take each (<see cref="DraftScope.Of"/>).</summary>
-    public static JsonElement OfDraft(AssistantPiece piece, DraftScope scope) => Of(ContextQuestion.InDraft(piece, scope));
-
     /// <summary>Why <paramref name="context"/> may not go to the model, in English, or null: another version, a field or a part the consent does not cover.</summary>
     internal static string? Refusal(JsonElement context)
     {

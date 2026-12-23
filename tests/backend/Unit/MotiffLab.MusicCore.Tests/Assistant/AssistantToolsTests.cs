@@ -39,7 +39,7 @@ public class AssistantToolsTests
         Assert.Contains("harmony.chords", names);
         Assert.Contains("check.flags", names);
         Assert.Contains("notes.edit", names);
-        Assert.Equal([ToolKind.Read, ToolKind.ProposeDraft, ToolKind.Check], AssistantTools.All.Select(tool => tool.Kind).Distinct().Order());
+        Assert.Equal([ToolKind.Read, ToolKind.ProposeDraft, ToolKind.Check, ToolKind.Act, ToolKind.Mark, ToolKind.Offer], AssistantTools.All.Select(tool => tool.Kind).Distinct().Order());
         Assert.All(AssistantTools.All.Where(tool => tool.Name.StartsWith("variation.", StringComparison.Ordinal)), tool => Assert.Equal(ToolKind.ProposeDraft, tool.Kind));
     }
 

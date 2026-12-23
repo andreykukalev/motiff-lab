@@ -9,6 +9,8 @@ struct PolkaAssistantAnswer: View {
     /// The exchange the answer is of, which its actions are named by and its compared drafts kept in.
     let exchange: AssistantExchange
     let answer: AssistantAnswer
+    /// Nothing of it is still to come or missing: only then is an answer with no parts one short paragraph, not a point.
+    let isWhole: Bool
     /// «Указать композитора»; nil where the screen has no way to it.
     let details: (() -> Void)?
 
@@ -22,7 +24,7 @@ struct PolkaAssistantAnswer: View {
                     Text(text["polkaPiece.assistant.offSubject"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    PolkaAnswerText(words: words, inlines: answer.lead, style: answer.parts.isEmpty ? PolkaType.body : PolkaType.answerLead,
+                    PolkaAnswerText(words: words, inlines: answer.lead, style: isWhole && answer.parts.isEmpty ? PolkaType.body : PolkaType.answerLead,
                                     show: show)
                     blocks(answer.more)
                     if answer.missing.contains(.composer) {
@@ -67,8 +69,10 @@ struct PolkaAssistantAnswer: View {
         .padding(.top, PolkaSpace.xs)
     }
 
+    /// Empty for words that go on after a tool with no heading of their own.
     private func heading(_ part: AssistantAnswer.Part) -> some View {
         Text(part.heading).polkaText(PolkaType.answerHead).foregroundStyle(PolkaColor.ink).accessibilityAddTraits(.isHeader)
+            .accessibilityHidden(part.heading.isEmpty)
     }
 
     /// «Приложение этого не определило» (canvas B-24i).

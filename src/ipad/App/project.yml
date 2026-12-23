@@ -19,7 +19,7 @@ options:
 packages:
   MSAL:
     url: https://github.com/AzureAD/microsoft-authentication-library-for-objc
-    from: 2.19.2
+    exactVersion: 2.19.2
 configFiles:
   Debug: Config/Base.xcconfig
   Release: Config/Base.xcconfig

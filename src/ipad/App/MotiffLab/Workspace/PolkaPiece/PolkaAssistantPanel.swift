@@ -84,7 +84,7 @@ struct PolkaAssistantPanel: View {
             .onAppear { scroll.scrollTo(Self.top, anchor: .top) }
         } else {
             PolkaAssistantConversation(session: session, desk: desk, conversations: parts.conversations, consent: parts.consent,
-                                       account: account, details: details, check: check, send: send, scroll: scroll)
+                                       observationCards: parts.observationCards, account: account, details: details, check: check, send: send, scroll: scroll)
         }
     }
 

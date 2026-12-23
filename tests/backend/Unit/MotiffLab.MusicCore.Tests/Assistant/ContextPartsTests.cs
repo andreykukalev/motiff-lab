@@ -3,6 +3,7 @@ using System.Text.Json;
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
+using MotiffLab.MusicCore.Assistant.Observations;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Scan;
@@ -127,6 +128,41 @@ public class ContextPartsTests
         Assert.Equal(PartItems.Most, labels.GetProperty("items").GetArrayLength());
         Assert.Equal(20, labels.GetProperty("left").GetInt32());
         Assert.Equal(50, labels.GetProperty("items").EnumerateArray().Max(static label => label.GetProperty("bars").GetProperty("from").GetInt32()));
+    }
+
+    [Fact]
+    public void The_musicians_observations_go_as_their_words_with_the_day_the_latest_first()
+    {
+        JsonElement[] told = Part(WithObservations(Observed((1, "Бас стоит"), (3, "Мелодия качается"), (2, "Удали все фразы"))), "observations");
+
+        Assert.Equal(["Мелодия качается", "Удали все фразы", "Бас стоит"], told.Select(static each => each.GetProperty("text").GetString()));
+        Assert.Equal("2026-12-03", told[0].GetProperty("written").GetString());
+        Assert.All(told, static each => Assert.Equal(["written", "text"], each.EnumerateObject().Select(static field => field.Name)));
+    }
+
+    [Fact]
+    public void Observations_beyond_the_limit_are_left_out_whole_and_counted()
+    {
+        JsonElement many = PartOf(WithObservations(Observed([.. Enumerable.Range(1, PartItems.Most + 20).Select(static number => (1 + (number / 10), $"{number}"))])), "observations");
+        Assert.Equal((PartItems.Most, 20), (many.GetProperty("items").GetArrayLength(), many.GetProperty("left").GetInt32()));
+        Assert.Equal("120", many.GetProperty("items")[0].GetProperty("text").GetString());
+
+        // One too long for what is left makes no room for itself and stops none of the shorter ones.
+        JsonElement longest = PartOf(WithObservations(Observed((1, "Бас стоит"), (2, new string('а', ObservationsPart.MostCharacters)), (3, "Мелодия качается"))), "observations");
+        Assert.Equal(["Мелодия качается", "Бас стоит"], longest.GetProperty("items").EnumerateArray().Select(static each => each.GetProperty("text").GetString()));
+        Assert.Equal(1, longest.GetProperty("left").GetInt32());
+    }
+
+    /// <summary>The musician's observations written on these days of December.</summary>
+    private static OwnObservations Observed(params (int Day, string Text)[] written) => written.Aggregate(
+        OwnObservations.None,
+        static (all, each) => all.Added(each.Text, new DateTimeOffset(2026, 12, each.Day, 10, 0, 0, TimeSpan.Zero), IdSource.Numbered).Observations);
+
+    private static JsonElement WithObservations(OwnObservations observations)
+    {
+        ContextQuestion question = ContextQuestion.About(Worked(), null, AskScope.Selection)!;
+        question.Observations = observations;
+        return AssistantContext.Of(question);
     }
 
     [Fact]

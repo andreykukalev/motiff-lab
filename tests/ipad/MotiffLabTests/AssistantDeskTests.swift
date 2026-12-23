@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 
 @testable import MotiffLab
@@ -6,38 +7,7 @@ import XCTest
 /// the field in every one of them and is never sent by itself, and an answer finds its conversation wherever the
 /// musician is by then. Over the music-core of the tests and a pretend API (`AssistantStub`), no network.
 @MainActor
-final class AssistantDeskTests: XCTestCase {
-    private var made: [AssistantFixture] = []
-    private var opened: [Int32] = []
-
-    override func setUp() async throws {
-        AssistantStub.answers = [:]
-        AssistantStub.turns = []
-    }
-
-    override func tearDown() async throws {
-        for piece in opened { MusicCore.close(piece: piece) }
-        for fixture in made { fixture.remove() }
-        opened = []
-        made = []
-        AssistantStub.answers = [:]
-        AssistantStub.turns = []
-    }
-
-    private func make(consent: Bool = true) async -> AssistantFixture {
-        let fixture = await AssistantFixture.opened(consent: consent)
-        made.append(fixture)
-        return fixture
-    }
-
-    /// A question about the whole of the kit's piece, open in music-core.
-    private func aboutThePiece() async throws -> AssistantAsk {
-        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
-        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
-        opened.append(piece.id)
-        return AssistantAsk(piece: piece.id, selection: nil, wholePiece: true, scope: "The whole piece", language: "en", relay: AssistantFixture.relay())
-    }
-
+final class AssistantDeskTests: AssistantTestCase {
     private func status(configured: Bool = true, allowed: Bool = true, pro: Bool = true, left: Int = 5) -> (Int, Data) {
         (200, Data(#"{"configured": \#(configured), "allowed": \#(allowed), "pro": \#(pro), "left": \#(left)}"#.utf8))
     }
@@ -202,16 +172,15 @@ final class AssistantDeskTests: XCTestCase {
     /// `letGo`, has been taken.
     private func held(_ question: String, _ desk: AssistantDesk, _ ask: AssistantAsk) async throws -> Task<Void, Never> {
         AssistantStub.answers = ["status": status(), "turn": answer]
-        AssistantStub.holdTurn = true
+        AssistantStub.begun = Data()
         desk.question.text = question
         let sending = Task { await desk.send(about: ask) }
-        for _ in 0..<500 where !AssistantStub.inTurn { try await Task.sleep(for: .milliseconds(10)) }
-        XCTAssertTrue(AssistantStub.inTurn, "the question is on its way")
+        for _ in 0..<500 where !AssistantStub.asked.contains("turn") { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(AssistantStub.asked.contains("turn"), "the question is on its way")
         return sending
     }
 
     private func letGo() {
-        AssistantStub.holdTurn = false
         AssistantStub.release.signal()
     }
 
@@ -235,41 +204,132 @@ final class AssistantDeskTests: XCTestCase {
         XCTAssertEqual(desk.question.text, "And then?")
     }
 
-    /// E-assistant-13: a piece closed while an answer is on its way keeps the question, and the answer takes its place.
-    func testAPieceClosedMeanwhileKeepsTheQuestionAndThenItsAnswer() async throws {
-        let fixture = await make()
-        let desk = fixture.desk
-        let sending = try await held("Why?", desk, try await aboutThePiece())
-        desk.leave()
-        let kept = await fixture.store.read("p1").list
-        XCTAssertEqual(kept.first?.exchanges.map(\.note), ["mentor.closed"], "kept at once, whatever becomes of the app")
-        letGo()
-        await sending.value
-        let answered = await fixture.store.read("p1").list
-        XCTAssertEqual(answered.first?.exchanges.map(\.question), ["Why?"], "once")
-        XCTAssertNotNil(answered.first?.exchanges.first?.reply)
-        XCTAssertNil(answered.first?.exchanges.first?.note)
-        XCTAssertEqual(answered.first?.history.map(\.kind), [.question, .answer], "the next question has it")
+    // MARK: - An answer as it is written
+
+    /// Sends a question whose answer has begun with one part shown; its task ends once `letGo` or a stop has ended it.
+    private func begun(_ desk: AssistantDesk) async throws -> Task<Void, Never> {
+        AssistantStub.answers = ["status": status()]
+        AssistantStub.begun = AssistantEvents.stream(AssistantEvents.reply("answering", parts: 0), AssistantEvents.reply("answering", parts: 1))
+        desk.question.text = "Why?"
+        let ask = try await aboutThePiece()
+        let sending = Task { await desk.send(about: ask) }
+        for _ in 0..<500 where desk.askedHere?.reply?.parts.count != 1 { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(desk.askedHere?.reply?.parts.map(\.heading), ["Part 1"], "read before the rest is written")
+        XCTAssertEqual(desk.phase, .answering)
+        XCTAssertEqual(desk.question.text, "Why?", "until it is whole")
+        return sending
     }
 
-    /// E-assistant-13: the piece opened again before the answer came does not hear of it. «Спросить ещё раз» then shows the
-    /// answer kept and takes nothing back.
-    func testAnAnswerThatCameMeanwhileIsShownNotAskedAgain() async throws {
+    /// The panel scrolls to the line that says where the question is, so no moment has the question without it.
+    func testAQuestionIsNeverOnItsWayWithNoPhase() async throws {
+        let desk = await make().desk
+        AssistantStub.answers = ["status": status()]
+        desk.question.text = "Why?"
+        let ask = try await aboutThePiece()
+        var phases: [AssistantPhase] = []
+        let watching = desk.$asked.sink { if $0 != nil { phases.append(desk.phase) } }
+        await desk.send(about: ask)
+        watching.cancel()
+        XCTAssertEqual(phases.first, .sending)
+    }
+
+    /// Whatever ends it, the parts shown stay with one line that says why, and the question can be asked again (the same
+    /// rule for an answer cut at its length); of a declined one nothing stays.
+    func testAnAnswerGrowsAndHoweverItBreaksOffItsPartsStay() async throws {
+        let ends: [(rest: Data?, parts: Int?, note: String?)] = [
+            (AssistantEvents.stream(AssistantEvents.reply("answering", parts: 2), AssistantEvents.reply("answer", parts: 3)), 3, nil),
+            (AssistantEvents.stream(AssistantEvents.reply("unanswered", parts: 2, reason: "cutOff")), 2, "mentor.reason.cutOff"),
+            (AssistantEvents.stream(AssistantEvents.reply("unanswered", parts: 1, reason: "timeout")), 1, "mentor.reason.timeout"),
+            (nil, 1, "mentor.unreachable"),
+            (Data(), 1, "padAssistant.serverError"),
+            (AssistantEvents.stream(#"{"kind": "unanswered", "reason": "declined"}"#), nil, "mentor.reason.declined"),
+        ]
+        for (rest, parts, note) in ends {
+            let fixture = await make()
+            let desk = fixture.desk
+            let sending = try await begun(desk)
+            let id = desk.askedHere?.id
+            AssistantStub.answers["turn"] = rest.map { (200, $0) }
+            letGo()
+            await sending.value
+            XCTAssertNil(desk.asked)
+            XCTAssertEqual(desk.phase, .idle)
+            let kept = await fixture.store.read("p1").list.first
+            guard let parts else {
+                XCTAssertNil(kept, "nothing of it stands")
+                XCTAssertEqual(desk.standing, note)
+                XCTAssertEqual(desk.question.text, "Why?")
+                continue
+            }
+            XCTAssertNil(desk.standing)
+            XCTAssertEqual(desk.question.text, "", "it is in the conversation")
+            XCTAssertEqual(kept?.exchanges.map(\.id), [try XCTUnwrap(id)], "the answer shown, not another")
+            XCTAssertEqual(kept?.exchanges.first?.reply?.parts.count, parts)
+            XCTAssertEqual(kept?.exchanges.first?.note, note)
+            XCTAssertEqual(kept?.history.map(\.text), ["Why?", "A minor, \(parts)"], "the next question goes on from what stands")
+        }
+    }
+
+    /// E-assistant-15: the panel closed stops the model; the parts shown stay, and with none the question is in the field.
+    func testClosingThePanelStopsTheModel() async throws {
+        let fixture = await make()
+        let desk = fixture.desk
+        let sending = try await begun(desk)
+        desk.stop()
+        XCTAssertNil(desk.asked)
+        XCTAssertEqual(desk.phase, .idle)
+        let kept = fixture.conversations.current?.exchanges.first
+        XCTAssertEqual(kept?.reply?.parts.count, 1)
+        XCTAssertEqual(kept?.note, RelayProblem.closed.note)
+        XCTAssertEqual(desk.question.text, "")
+        await sending.value
+        for _ in 0..<500 where !AssistantStub.stopped { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(AssistantStub.stopped, "the connection is closed, which stops the provider's request")
+        letGo()
+        XCTAssertEqual(fixture.conversations.current?.exchanges.count, 1, "once")
+
+        let another = try await held("And then?", desk, try await aboutThePiece())
+        desk.stop()
+        letGo()
+        await another.value
+        XCTAssertNil(desk.standing)
+        XCTAssertEqual(desk.question.text, "And then?")
+        XCTAssertEqual(fixture.conversations.current?.exchanges.map(\.question), ["Why?"])
+    }
+
+    /// E-assistant-13: a piece closed while an answer is on its way keeps the parts shown; with none, the question.
+    func testAPieceClosedMeanwhileKeepsWhatWasShownOrTheQuestion() async throws {
+        let shown = await make()
+        let begun = try await begun(shown.desk)
+        shown.desk.leave()
+        let parts = await shown.store.read("p1").list
+        XCTAssertEqual(parts.first?.exchanges.map { $0.reply?.parts.count }, [1], "kept at once, whatever becomes of the app")
+        letGo()
+        await begun.value
+
         let fixture = await make()
         let sending = try await held("Why?", fixture.desk, try await aboutThePiece())
         fixture.desk.leave()
-        let reopened = AssistantController(store: fixture.store, consent: fixture.assistant.consent)
-        await reopened.conversations.load(piece: "p1")
-        let unanswered = try XCTUnwrap(reopened.conversations.current?.exchanges.first)
-        XCTAssertEqual(unanswered.note, "mentor.closed")
         letGo()
         await sending.value
-        XCTAssertNotNil(reopened.conversations.current?.exchanges.first?.note, "read before the answer came")
-        await reopened.desk.takeBack(unanswered)
-        XCTAssertEqual(reopened.desk.question.text, "")
-        XCTAssertNotNil(reopened.conversations.current?.exchanges.first?.reply)
         let kept = await fixture.store.read("p1").list
-        XCTAssertNotNil(kept.first?.exchanges.first?.reply)
+        XCTAssertEqual(kept.first?.exchanges.map(\.question), ["Why?"])
+        XCTAssertEqual(kept.first?.exchanges.map(\.note), ["mentor.closed"], "no answer comes after")
+        XCTAssertEqual(kept.first?.history, [])
+    }
+
+    /// A question whose answer broke off is written in the field again; its parts stay to be read.
+    func testAnAnswerThatBrokeOffStaysWhenItsQuestionIsAskedAgain() async throws {
+        let fixture = await make()
+        let desk = fixture.desk
+        let sending = try await begun(desk)
+        desk.stop()
+        letGo()
+        await sending.value
+        let broken = try XCTUnwrap(fixture.conversations.current?.exchanges.first)
+        desk.askAgain(broken)
+        XCTAssertEqual(desk.question.text, "Why?")
+        XCTAssertEqual(fixture.conversations.current?.exchanges, [broken])
     }
 
     /// A question left with no answer goes back to the field to be asked again, never over another one written there.
@@ -280,11 +340,11 @@ final class AssistantDeskTests: XCTestCase {
         failed.note = RelayProblem.closed.note
         fixture.conversations.join(failed, to: fixture.conversations.asking(), answer: nil)
         desk.question.text = "Another"
-        await desk.takeBack(failed)
+        desk.askAgain(failed)
         XCTAssertEqual(desk.question.text, "Another")
         XCTAssertEqual(fixture.conversations.chats.count, 1)
         desk.question.text = ""
-        await desk.takeBack(failed)
+        desk.askAgain(failed)
         XCTAssertEqual(desk.question.text, "Why?")
         XCTAssertEqual(fixture.conversations.chats, [], "with no other question, its conversation goes")
         XCTAssertNil(fixture.conversations.currentId)

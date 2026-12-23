@@ -78,6 +78,76 @@ final class AssistantTests: XCTestCase {
         XCTAssertGreaterThan(alone.data.count, AssistantChat.maxBytes, "a context too large alone is not cut: the turn says so")
     }
 
+    private func written(_ words: String) -> AssistantWritten {
+        AssistantWritten(text: "\(words) [[key]]", answer: answer(words))
+    }
+
+    /// docs/assistant-answer.md, "As it is written": what is ready, the parts that stand of a broken off answer, and what
+    /// was shown before a tool call, which goes back with it.
+    func testTheRepliesOfAnAnswerAsItIsWritten() throws {
+        func reply(_ json: String) throws -> AssistantReply? { AssistantReply(try XCTUnwrap(JSONValue.parse(json))) }
+        guard case let .answering(ready)? = try reply(AssistantEvents.reply("answering", parts: 2)) else { return XCTFail("not read") }
+        XCTAssertEqual(ready.text, "A minor, 2")
+        XCTAssertEqual(ready.answer.parts.map(\.heading), ["Part 1", "Part 2"])
+        XCTAssertEqual(try reply(AssistantEvents.reply("unanswered", parts: 2, reason: "cutOff")), .unanswered(reason: "cutOff", ready: ready))
+        let calls = [AssistantToolCall(id: "1", name: "notes.read", arguments: .object([:]))]
+        XCTAssertEqual(try reply(#"{"kind": "toolCalls", "entry": {"kind": "toolCalls", "text": "So far", "calls": [{"id": "1", "name": "notes.read", "arguments": {}}]}}"#),
+                       .toolCalls(calls, written: "So far"))
+        let entry = try JSONEncoder().encode(AssistantEntry.called(calls, written: "So far"))
+        XCTAssertEqual(JSONValue.parse(entry)?["text"], .string("So far"), "the entry goes back as it came")
+        XCTAssertNil(JSONValue.parse(try JSONEncoder().encode(AssistantEntry.called(calls)))?["text"])
+    }
+
+    /// Each time more of the answer is ready it is told, over a tool call too; what stands of one that breaks off is what
+    /// the last reply says, or with none what was shown.
+    func testAnAnswerGrowsAndWhatStandsOfOneThatBreaksOff() async {
+        let call = AssistantToolCall(id: "c1", name: "notes.read", arguments: .object([:]))
+        func ask(_ last: (AssistantReply?, RelayProblem?)) async -> (grown: [String], sent: [JSONValue], outcome: AssistantTurns.Outcome) {
+            var grown: [String] = []
+            var sent: [JSONValue] = []
+            let turns = AssistantTurns(
+                consent: AssistantAgreement(version: "2.0"),
+                send: { body, ready in
+                    sent.append(JSONValue.parse(body)!)
+                    if sent.count == 1 {
+                        await ready(self.written("One"))
+                        return (.toolCalls([call], written: "One [[key]]"), nil)
+                    }
+                    await ready(self.written("One, two"))
+                    return last
+                },
+                run: { _ in .object(["ok": .bool(true)]) },
+                grown: { _, ready in grown.append(ready.text) }
+            )
+            let outcome = await turns.ask("Why?", in: chat(), context: context, language: "en")
+            return (grown, sent, outcome)
+        }
+        let whole = await ask((.answer(written("One, two, three")), nil))
+        XCTAssertEqual(whole.grown, ["One [[key]]", "One, two [[key]]"])
+        XCTAssertEqual(whole.sent[1]["history"]?.items[1]["text"], .string("One [[key]]"), "the model goes on from what was shown")
+        guard case let .answered(_, reply) = whole.outcome else { return XCTFail("no answer") }
+        XCTAssertEqual(reply, answer("One, two, three"))
+
+        let cases: [(last: (AssistantReply?, RelayProblem?), stands: String?, note: String)] = [
+            ((.unanswered(reason: "cutOff", ready: written("One, two, half")), nil), "One, two, half", "mentor.reason.cutOff"),
+            ((.unanswered(reason: "declined"), nil), nil, "mentor.reason.declined"),
+            ((nil, .unreachable), "One, two", "mentor.unreachable"),
+        ]
+        for (last, stands, note) in cases {
+            switch await ask(last).outcome {
+            case let .brokenOff(chat, reply, why):
+                XCTAssertEqual(reply, stands.map(answer), note)
+                XCTAssertEqual(chat.history.last?.text, stands.map { "\($0) [[key]]" }, "the next question goes on from it")
+                XCTAssertEqual(why, note)
+            case let .unanswered(why):
+                XCTAssertNil(stands, note)
+                XCTAssertEqual(why, note)
+            case .answered:
+                XCTFail("not whole")
+            }
+        }
+    }
+
     func testTheRepliesAndProblemsAreTheWebAppsOnes() {
         XCTAssertEqual(AssistantReply(.object(["kind": .string("notConfigured")])), .notConfigured)
         XCTAssertEqual(AssistantReply(JSONValue.parse(#"{"kind": "unanswered", "reason": "timeout"}"#)!), .unanswered(reason: "timeout"))
@@ -103,7 +173,7 @@ final class AssistantTests: XCTestCase {
         let reasons = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError"]
         var notes: [String] = []
         for reason in reasons + ["somethingNew"] {
-            let turns = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _ in (.unanswered(reason: reason), nil) }, run: { _ in .null })
+            let turns = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _, _ in (.unanswered(reason: reason), nil) }, run: { _ in .null })
             let outcome = await turns.ask("Why?", in: chat(), context: context, language: "en")
             guard case let .unanswered(note) = outcome else { return XCTFail("no answer, no words in its place") }
             notes.append(note)
@@ -135,13 +205,13 @@ final class AssistantTests: XCTestCase {
         var ran: [String] = []
         let turns = AssistantTurns(
             consent: AssistantAgreement(version: "2.0"),
-            send: { body in
+            send: { body, _ in
                 let turn = JSONValue.parse(body)!
                 sent.append(turn)
                 if turn["history"]?.items.last?["kind"] == .string("question") {
                     return (.toolCalls([AssistantToolCall(id: "c1", name: "notes.read", arguments: .object(["from": .int(3), "to": .int(3)]))]), nil)
                 }
-                return (.answer(text: "Four notes in [[key]].", self.answer("Four notes")), nil)
+                return (.answer(AssistantWritten(text: "Four notes in [[key]].", answer: self.answer("Four notes"))), nil)
             },
             run: { call in
                 ran.append(call.name)
@@ -160,10 +230,10 @@ final class AssistantTests: XCTestCase {
     }
 
     func testAFailedTurnSendsNothingMoreAndChangesNothing() async {
-        let refused = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _ in (nil, .dailyCap) }, run: { _ in .null })
+        let refused = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _, _ in (nil, .dailyCap) }, run: { _ in .null })
         let outcome = await refused.ask("Why?", in: chat(), context: context, language: "en")
         XCTAssertEqual(outcome, .unanswered("mentor.dailyCap"))
-        let off = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _ in (.notConfigured, nil) }, run: { _ in .null })
+        let off = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _, _ in (.notConfigured, nil) }, run: { _ in .null })
         let none = await off.ask("Why?", in: chat(), context: context, language: "en")
         XCTAssertEqual(none, .unanswered("mentor.notConfigured"))
     }
@@ -172,9 +242,9 @@ final class AssistantTests: XCTestCase {
         var ran = 0
         let turns = AssistantTurns(
             consent: AssistantAgreement(version: "2.0"),
-            send: { body in
+            send: { body, _ in
                 let turn = JSONValue.parse(body)!
-                if (turn["history"]?.items.count ?? 0) > 1 { return (.answer(text: "Done [[key]]", self.answer("Done")), nil) }
+                if (turn["history"]?.items.count ?? 0) > 1 { return (.answer(self.written("Done")), nil) }
                 let calls = (1...10).map { AssistantToolCall(id: "c\($0)", name: "notes.read", arguments: .object([:])) }
                 return (.toolCalls(calls), nil)
             },

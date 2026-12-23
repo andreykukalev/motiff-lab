@@ -4,8 +4,8 @@ import Foundation
 /// Stage 3's tools of one open piece, each the one owner of its state: «Крупно», the lanes and the place's rhythm
 /// (PolkaRhythmModel), how that rhythm is made (PolkaRhythmFindings), «Спрятать ноты» for the chosen place and what
 /// ends it (PolkaHiddenNotes), the musician's takes of the place (PolkaTakes), «Аккорды по кругу» (PolkaChordRound),
-/// the trace of the musician's work (PolkaWorkTrace), the piece's assistant (AssistantController) and what its answers
-/// let hear (PolkaHeardAlone). Made with the session (PolkaPieceSession), which holds no tool's state: this makes them,
+/// the trace of the musician's work (PolkaWorkTrace), the piece's assistant (AssistantController), what its answers let
+/// hear (PolkaHeardAlone) and what it does by the musician's words (PolkaAssistantActs). Made with the session (PolkaPieceSession), which holds no tool's state: this makes them,
 /// wires them to the piece and to each other, and tells them what the screen does to all of them.
 @MainActor
 final class PolkaPieceTools {
@@ -18,6 +18,7 @@ final class PolkaPieceTools {
     let assistant: AssistantController
     /// The answer's action that sounds («Сыграть 1–8», «Сыграть оба варианта»), by its place in the conversation.
     let answersSound: PolkaHeardAlone<String>
+    let acts = PolkaAssistantActs()
     private let piece: OpenPiece
     private let score: ScoreController
     private let player: Player

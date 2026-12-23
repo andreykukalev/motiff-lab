@@ -47,7 +47,8 @@ struct PolkaPieceAssistant {
     /// Sends the question in the field, with time asked for its answer should the app leave the screen meanwhile.
     func send(through relay: AssistantRelay) {
         let ask = AssistantAsk(piece: session.piece.id, selection: selection, wholePiece: place == nil, scope: about.said,
-                               language: session.text.language, relay: relay)
+                               language: session.text.language, relay: relay, acts: session.tools.acts)
+        session.tools.acts.session = session
         let desk = assistant.desk
         BackgroundTime.run { await desk.send(about: ask) }
     }

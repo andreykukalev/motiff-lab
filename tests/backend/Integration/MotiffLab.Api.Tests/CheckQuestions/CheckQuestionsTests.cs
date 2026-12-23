@@ -38,7 +38,7 @@ public sealed class CheckQuestionsTests(CheckQuestionsTests.WithFakeModel api) :
         CheckQuestion question = CheckQuestionSet.Named(id);
         string[] given = [.. Facts(CheckQuestionSet.Context(CheckQuestionSet.Piece(question), question))];
         string fact = given.First(given => question.Near.Count == 0 || question.Near.Any(prefix => given.StartsWith(prefix, StringComparison.Ordinal)));
-        api.Model.Script(question.Question, new ModelReply([], $"OK [[{fact}|this]].\n\n{{notes}}"));
+        api.Model.Script(question.Question, $"OK [[{fact}|this]].\n\n{{notes}}");
 
         CheckRun run = await CheckQuestionSet.RunAsync(CheckQuestionSet.Client(api), api.Logs, question);
 

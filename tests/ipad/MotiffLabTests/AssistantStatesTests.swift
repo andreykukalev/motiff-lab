@@ -31,7 +31,7 @@ final class AssistantStatesTests: XCTestCase {
         let reasons = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", nil].map { AssistantReply.note(unanswered: $0) }
         let notes = problems.map(\.note) + reasons + ["mentor.notConfigured", "mentor.tooManyBars", "mentor.noNotes", "mentor.outdated"]
         let lines = notes.flatMap { [AssistantStanding.line($0, question: true), AssistantStanding.line($0, question: false)] }.compactMap { $0 }
-        let keys = notes + lines + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key)
+        let keys = notes + notes.map(AssistantBrokenOff.line) + lines + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key)
         XCTAssertNil(AssistantPhase.idle.key)
         for language in ["en", "ru"] {
             let text = UIText(language: language)
@@ -76,17 +76,17 @@ final class AssistantStatesTests: XCTestCase {
         XCTAssertEqual(AssistantStanding.note(status: offline.0, problem: offline.1), "mentor.offline", "no connection")
 
         AssistantStub.answers = ["turn": (503, Data("Service Unavailable".utf8))]
-        let failed = await relay.turn(Data("{}".utf8))
+        let failed = await relay.turn(Data("{}".utf8)) { _ in }
         XCTAssertNil(failed.0)
         XCTAssertEqual(failed.1, .server)
         AssistantStub.answers = ["turn": (200, Data(#"{"kind": "something else"}"#.utf8))]
-        let unread = await relay.turn(Data("{}".utf8))
+        let unread = await relay.turn(Data("{}".utf8)) { _ in }
         XCTAssertEqual(unread.1, .server, "an answer the iPad cannot read is the server's error")
         AssistantStub.answers = ["turn": (200, Data(AssistantStub.answer.utf8))]
-        let answered = await relay.turn(Data("{}".utf8))
-        guard case let .answer(text, shown)? = answered.0 else { return XCTFail("answered") }
-        XCTAssertEqual(text, "A minor [[key]]")
-        XCTAssertEqual(shown.lead.map(\.text), ["A minor"])
+        let answered = await relay.turn(Data("{}".utf8)) { _ in }
+        guard case let .answer(shown)? = answered.0 else { return XCTFail("answered") }
+        XCTAssertEqual(shown.text, "A minor [[key]]")
+        XCTAssertEqual(shown.answer.lead.map(\.text), ["A minor"])
         XCTAssertNil(answered.1)
     }
 
@@ -96,7 +96,7 @@ final class AssistantStatesTests: XCTestCase {
             .asking("What key is it in?")
             .answered("A minor [[key]]")
         var sent: JSONValue?
-        let turns = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { body in
+        let turns = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { body, _ in
             sent = JSONValue.parse(body)
             return (JSONValue.parse(AssistantStub.answer).flatMap { AssistantReply($0) }, nil)
         }, run: { _ in .null })

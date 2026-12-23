@@ -8,20 +8,31 @@ namespace MotiffLab.MusicCore.Assistant.Answers;
 /// </summary>
 internal static class AnswerMarkupWriter
 {
-    public static string Write(AssistantAnswer answer)
+    /// <param name="goesOn">Whether more of the answer follows, so that an opening without sources does not yet say it needs none.</param>
+    public static string Write(AssistantAnswer answer, bool goesOn = false)
     {
         if (answer.OffSubject)
         {
             return "[[offSubject]]";
         }
 
-        List<string> blocks = answer.Lead.Count > 0 ? [Line(answer.Lead)] : [];
+        if (answer is { Done: true, IsEmpty: true })
+        {
+            return "[[done]]";
+        }
+
+        List<string> blocks = answer.Done ? ["[[done]]"] : [];
+        if (answer.Lead.Count > 0)
+        {
+            blocks.Add(Line(answer.Lead));
+        }
+
         blocks.AddRange(answer.More.Select(Block));
         if (answer.Sources.Count > 0)
         {
             blocks.Add($"{{{string.Join(", ", answer.Sources.Select(Name))}}}");
         }
-        else if (answer.Parts.Count == 0)
+        else if (answer.Parts.Count == 0 && !goesOn)
         {
             blocks.Add($"{{{AnswerSources.Plain}}}");
         }
@@ -48,7 +59,10 @@ internal static class AnswerMarkupWriter
             blocks.Add($"[[undetermined:{part.Undetermined}]]");
         }
 
-        return $"## {Line(part.Heading)} {{{Name(part.Source)}}}\n{string.Join("\n\n", blocks)}";
+        // A part without a heading, which goes on after a tool, has its source on a line of its own.
+        return part.Heading.Count == 0
+            ? string.Join("\n\n", [.. blocks, $"{{{Name(part.Source)}}}"])
+            : $"## {Line(part.Heading)} {{{Name(part.Source)}}}\n{string.Join("\n\n", blocks)}";
     }
 
     private static string Block(AnswerBlock block)

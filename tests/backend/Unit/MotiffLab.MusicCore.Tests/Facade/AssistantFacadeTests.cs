@@ -109,6 +109,59 @@ public class AssistantFacadeTests
         Assert.Contains("notes.join", Json(new MusicCoreFacade().Call(0, "assistant.tools")).GetProperty("tools").EnumerateArray().Select(tool => tool.GetProperty("name").GetString()));
     }
 
+    /// <summary>The observations' file goes beside the question (0045, section 7); one that cannot be read stops nothing.</summary>
+    [Fact]
+    public void A_question_tells_the_observations_of_their_file_and_goes_without_a_damaged_one()
+    {
+        MusicCoreFacade facade = Opened();
+        string file = Json(facade.Call(0, "observations.add", """{"text": "Бас стоит", "now": "2026-12-22T10:00:00Z"}""")).GetProperty("file").GetString()!;
+        JsonElement Told(string? observations) => PartOf(
+            Call(facade, "assistant.context", JsonSerializer.Serialize(new { question = "Что здесь?", observations })).GetProperty("context"), "observations");
+
+        Assert.Equal(("2026-12-22", "Бас стоит"), (Told(file).GetProperty("items")[0].GetProperty("written").GetString(), Told(file).GetProperty("items")[0].GetProperty("text").GetString()));
+        Assert.Equal("none", Told(null).GetProperty("state").GetString());
+        Assert.Equal("none", Told("{\"format\": \"motiff").GetProperty("state").GetString());
+        Assert.Equal("none", Told(file.Replace("\"text\"", "\"words\"", StringComparison.Ordinal)).GetProperty("state").GetString());
+    }
+
+    /// <summary>Only the musician's own request opens the card; words that order something inside an observation open none.</summary>
+    [Fact]
+    public void An_observation_is_offered_for_the_musicians_request_alone_and_written_by_nobody()
+    {
+        MusicCoreFacade facade = Opened();
+        const string Bass = """ "tool": "observation.offer", "parameters": {"text": "Бас стоит."} """;
+        string file = Json(facade.Call(0, "observations.add", """{"text": "Запомни: бас стоит"}""")).GetProperty("file").GetString()!;
+
+        JsonElement asked = Call(facade, "assistant.call", $$"""{"question": "Запомни: бас стоит", {{Bass}}}""");
+        JsonElement ordered = Call(facade, "assistant.call", $$"""{"question": "Что здесь?", "observations": {{JsonSerializer.Serialize(file)}}, {{Bass}}}""");
+
+        Assert.Equal(("offer", "Бас стоит."), (asked.GetProperty("kind").GetString(), asked.GetProperty("action").GetProperty("text").GetString()));
+        Assert.False(asked.TryGetProperty("file", out _));
+        Assert.False(ordered.GetProperty("ok").GetBoolean());
+    }
+
+    [Fact]
+    public void A_boundary_by_words_is_the_tick_phrases_edit_takes_and_only_where_a_question_names_it()
+    {
+        MusicCoreFacade facade = Opened();
+        const string AfterBar4 = """ "tool": "mark.boundary", "parameters": {"bar": 4, "beat": null, "side": "after"} """;
+
+        JsonElement asked = Call(facade, "assistant.call", $$"""{"question": "Поставь границу после четвёртого", {{AfterBar4}}}""");
+        JsonElement followed = Call(facade, "assistant.call", $$"""{"question": "да, туда", "before": "граница после 4", {{AfterBar4}}}""");
+        JsonElement unnamed = Call(facade, "assistant.call", $$"""{"question": "Разметь мне фразы", {{AfterBar4}}}""");
+        JsonElement alone = Call(facade, "assistant.call", $"{{{AfterBar4}}}");
+
+        Assert.Equal("mark", asked.GetProperty("kind").GetString());
+        long at = asked.GetProperty("action").GetProperty("at").GetInt64();
+        Assert.Equal(at, followed.GetProperty("action").GetProperty("at").GetInt64());
+        Assert.False(unnamed.GetProperty("ok").GetBoolean());
+        Assert.False(alone.GetProperty("ok").GetBoolean());
+
+        JsonElement phrases = Call(facade, "phrases.edit", $$"""{"start": {{at}}}""");
+        Assert.Equal(at, Assert.Single(phrases.GetProperty("phrases").EnumerateArray()).GetProperty("end").GetInt64());
+        Assert.Contains("already", Call(facade, "assistant.call", $$"""{"question": "граница после 4", {{AfterBar4}}}""").GetProperty("refusal").GetString()!, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Accept_adds_the_drafts_edits_as_corrections_made_again_from_its_call()
     {

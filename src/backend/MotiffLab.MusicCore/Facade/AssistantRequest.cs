@@ -48,7 +48,8 @@ internal static class AssistantRequest
     /// assistant.call {"tool", "parameters"}: the tool's answer, {"tool", "kind", "ok"} with "refusal" or "result" and
     /// "drafts". A refusal is an answer, not an error: it is what a model is told back. A call that says what a question was
     /// asked about, as assistant.context takes it ("selection", "wholePiece", "question"), is the model's and reads only as
-    /// far as that question does (<see cref="ToolReach"/>).
+    /// far as that question does (<see cref="ToolReach"/>); a mark goes only where that question, or the one "before" it in
+    /// the conversation, names (<see cref="MotiffLab.MusicCore.Assistant.Actions.MusicianSaid"/>). An action is not carried out here: its "action" is for the device.
     /// </summary>
     private static string Run(Request request, AssistantPiece piece)
     {
@@ -113,12 +114,14 @@ internal static class AssistantRequest
 
     /// <summary>
     /// assistant.context {"selection": {"onset", "end"} in ticks, or absent for nothing selected; "wholePiece": the player
-    /// chose the whole piece for this selection; "question": its words}: {"context": …}, what a turn sends as its "context"
+    /// chose the whole piece for this selection; "question": its words; "observations"?: the
+    /// text of the musician's observations' file}: {"context": …}, what a turn sends as its "context"
     /// (<see cref="AssistantContext"/>); an error when the selection spans more bars than a place may hold.
     /// </summary>
     private static string Context(Request request, AssistantPiece piece)
     {
         ContextQuestion question = Asked(request, piece);
+        question.Observations = ObservationsRequest.Told(request);
         return Answer.Write(json =>
         {
             json.WritePropertyName("context");
@@ -148,7 +151,7 @@ internal static class AssistantRequest
             selection = TickSpan.FromBounds(new Tick(onset), new Tick(end));
         }
 
-        return ContextQuestion.About(piece, selection, AskScope.Choose(request.Bool("wholePiece") ?? false, selection), request.Text("question"))
+        return ContextQuestion.About(piece, selection, AskScope.Choose(request.Bool("wholePiece") ?? false, selection), request.Text("question"), request.Text("before"))
             ?? throw FacadeException.BadRequest(piece.Words.T("Select fewer bars: a question takes at most 32.", "Выделите меньше тактов: вопрос берёт не больше 32."));
     }
 

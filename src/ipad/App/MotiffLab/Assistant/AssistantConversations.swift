@@ -1,8 +1,7 @@
 import Foundation
 
 /// The open piece's conversations with the assistant (brief 4.14.5; canvas B-132) and the one open in the panel. Each
-/// change is made to the list and to the file alike (`AssistantStore.change`), so an answer that comes after its piece
-/// has closed joins what is kept by then.
+/// change is made to the list and to the file alike (`AssistantStore.change`).
 @MainActor
 final class AssistantConversations: ObservableObject {
     /// The piece's conversations, the newest first.
@@ -52,11 +51,6 @@ final class AssistantConversations: ObservableObject {
         if first, currentId == nil { currentId = chats.first?.id }
     }
 
-    /// What is kept by now, read again: an answer may have come for a question asked before the piece was opened again.
-    func refresh() async {
-        await load(piece: piece)
-    }
-
     /// «Новый разговор»: empty until its first question.
     func startNew() {
         currentId = nil
@@ -81,7 +75,7 @@ final class AssistantConversations: ObservableObject {
     }
 
     /// A question's exchange joins its conversation, which stays open or closed as it is (E-assistant-1). `answer` is the
-    /// text the next question sends with it; nil for a question with no answer.
+    /// text the next question sends with it, or that of the parts of one that broke off; nil for a question with none.
     func join(_ exchange: AssistantExchange, to chat: AssistantChat, answer: String?) {
         let now = Date()
         change { chats in
@@ -91,27 +85,13 @@ final class AssistantConversations: ObservableObject {
         }
     }
 
-    /// The answer to a question whose piece had closed: it takes the place of the question kept with no answer, and goes
-    /// when that question is no longer there (taken back to the field meanwhile, or its conversation deleted).
-    func arrived(_ exchange: AssistantExchange, in chat: AssistantChat, answer: String) { // E-assistant-13
-        let now = Date()
+    /// The question of `exchange`, kept with no answer, leaves its conversation to be asked again.
+    func takeBack(_ exchange: AssistantExchange) {
         change { chats in
-            guard var joined = chats.first(where: { $0.id == chat.id }), joined.exchanges.contains(where: { $0.id == exchange.id }) else { return }
-            joined.join(exchange, answer: answer, at: now)
-            Self.put(joined, in: &chats)
-        }
-    }
-
-    /// The question of `exchange` leaves its conversation to be asked again, while it still has no answer there; whether
-    /// it left. An answer kept by then stays, in the file too (E-assistant-13).
-    func takeBack(_ exchange: AssistantExchange) -> Bool {
-        guard chats.contains(where: { chat in chat.exchanges.contains { $0.id == exchange.id && $0.note != nil } }) else { return false }
-        change { chats in
-            for index in chats.indices { chats[index].exchanges.removeAll { $0.id == exchange.id && $0.note != nil } }
+            for index in chats.indices { chats[index].exchanges.removeAll { $0.id == exchange.id } }
             chats.removeAll { $0.exchanges.isEmpty }
         }
         if current == nil { currentId = nil }
-        return true
     }
 
     /// «Переименовать»: the conversation's own name; an empty one gives its first question back as its title.
@@ -144,6 +124,24 @@ final class AssistantConversations: ObservableObject {
         change { chats in
             for chat in chats.indices {
                 for exchange in chats[chat].exchanges.indices { chats[chat].exchanges[exchange].mark(draft, state, problem: problem) }
+            }
+        }
+    }
+
+    /// The card of an observation as it is kept now; nil once its conversation is gone.
+    func observation(_ id: String) -> AssistantObservationOffer? {
+        chats.flatMap(\.exchanges).flatMap { $0.observations ?? [] }.first { $0.id == id }
+    }
+
+    /// An observation's card as it stands now, in a conversation deleted meanwhile too, which «Вернуть» may bring back.
+    func put(_ offer: AssistantObservationOffer) {
+        if var chat = deleted?.chat {
+            for exchange in chat.exchanges.indices { chat.exchanges[exchange].put(offer) }
+            deleted?.chat = chat
+        }
+        change { chats in
+            for chat in chats.indices {
+                for exchange in chats[chat].exchanges.indices { chats[chat].exchanges[exchange].put(offer) }
             }
         }
     }
