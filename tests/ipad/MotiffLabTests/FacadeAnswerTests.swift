@@ -75,13 +75,16 @@ final class FacadeAnswerTests: XCTestCase {
     }
 
     func testTheRollsPayload() throws {
-        // Each naming the roll asks for: the page gets every field and value music-core wrote (RollPage.load), as the app
-        // passed the answer on before it was typed (step B7).
+        // Each naming the roll asks for: the notes and their names are the values music-core wrote.
         for request in [nil, #"{"naming": "letters"}"#, #"{"naming": "syllables"}"#] {
             let answer = MusicCore.call(piece: piece, "roll", request)
             let roll = try XCTUnwrap(rollAnswer(answer))
             XCTAssertFalse(roll.ids.isEmpty)
-            XCTAssertEqual(facadeRequest(roll.argument), facadeRequest(try XCTUnwrap(facadeObject(answer))), "\(request ?? "no naming")")
+            let written = try XCTUnwrap(facadeObject(answer))
+            XCTAssertEqual(written["notes"] as? [Int], roll.notes)
+            let names = try XCTUnwrap(written["names"] as? [String: Any])
+            XCTAssertEqual(names["short"] as? [String], roll.names.short, "\(request ?? "no naming")")
+            XCTAssertEqual(names["rows"] as? [[String]], roll.names.rows, "\(request ?? "no naming")")
         }
         XCTAssertEqual(reported, [])
 

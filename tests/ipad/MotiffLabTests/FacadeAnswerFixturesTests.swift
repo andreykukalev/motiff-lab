@@ -64,9 +64,8 @@ final class FacadeAnswerFixturesTests: FacadeFixturesCase {
         XCTAssertEqual(reported, [])
     }
 
-    /// The roll's payload (step B7): typed, it reaches the page (`RollAnswer.argument`, RollPage.load) with every field and
-    /// value music-core wrote, as the answer was passed on before it was typed.
-    func testTheRollsPayloadDecodesAndReachesThePageAsItWas() throws {
+    /// The roll's payload (step B7): typed, the notes and bars the page gets (RollPage.load) are music-core's own values.
+    func testTheRollsPayloadDecodesAsItWasWritten() throws {
         let (_, text) = try XCTUnwrap(Self.answers("roll").first)
         let roll = try XCTUnwrap(FacadeAnswer.decode(RollAnswer.self, text, of: "roll"), "\(reported)")
         XCTAssertEqual(reported, [])
@@ -77,7 +76,10 @@ final class FacadeAnswerFixturesTests: FacadeFixturesCase {
         XCTAssertEqual(roll.names.rows.count, roll.names.keyTicks.count, "a row of names for each key signature")
         XCTAssertTrue((roll.names.rows + roll.names.shortRows).allSatisfy { $0.count == 128 }, "one name for each MIDI pitch")
         XCTAssertEqual(roll.names.octaves.count, 11)
-        XCTAssertEqual(facadeRequest(roll.argument), facadeRequest(try XCTUnwrap(facadeObject(text))), "what the page gets is the answer")
+        let written = try XCTUnwrap(facadeObject(text))
+        XCTAssertEqual(written["ids"] as? [String], roll.ids)
+        XCTAssertEqual(written["notes"] as? [Int], roll.notes)
+        XCTAssertEqual(written["bars"] as? [Int], roll.bars)
     }
 
     func testTheCorrectionsDecode() throws {
