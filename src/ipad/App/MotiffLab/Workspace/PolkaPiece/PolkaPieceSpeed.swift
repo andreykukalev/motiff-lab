@@ -88,7 +88,7 @@ struct PolkaPieceSpeed: View {
         return PolkaDropdown(caption: text[caption], options: choices.map { PolkaOption(value: $0, title: say($0)) },
                              selection: Binding(get: { tempo.rampNumbers[keyPath: value] },
                                                 set: { tempo.rampNumbers = change(tempo.rampNumbers, $0) }),
-                             tight: true)
+                             fitsAll: true, tight: true)
     }
 
     /// Under the ramp's name: «сейчас круг 3, быстрее после 4-го» while it runs, «сейчас круг 13, скорость больше не

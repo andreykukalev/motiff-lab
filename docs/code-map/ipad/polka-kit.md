@@ -33,8 +33,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   The faces: `src/ipad/App/PolkaFonts` (SIL OFL, each family's licence beside them), registered by `Info.plist`'s
   `UIAppFonts`.
 - `PolkaTheme.swift`: `PolkaAppearance` (the device's, light or dark), `PolkaControlState`, `PolkaStateReader`, `PolkaPressStyle` (every control stands on paper, the light shelf included: `surface-2` while pressed), the focus ring (the
-  system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `polkaOnSelected` (what
-  stands on `surface-selected`, which has no dark value, in the light theme's colours in both themes), `PolkaAction`,
+  system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
   screen or in a panel), `PolkaShelfLayout.swift` (`PolkaShelfRows`, the light shelf itself of either

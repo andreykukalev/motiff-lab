@@ -4,7 +4,8 @@ import XCTest
 @testable import MotiffLab
 
 /// Words in a narrow row are never cut and never touch its edges (E-notice-1, E-row-1 to 3): a notice's action, a
-/// row of the place's panel, a take's row, the plate of the place's block, and the switch inside its frame.
+/// row of the place's panel, a take's row, the plate of the place's block, the switch inside its frame, the numbers of
+/// «Ускорять по кругу» (E-ramp-10).
 @MainActor
 final class PolkaNarrowRowsTests: XCTestCase {
     private let sizes: [DynamicTypeSize] = [.large, .xxxLarge, .accessibility1, .accessibility5]
@@ -65,6 +66,52 @@ final class PolkaNarrowRowsTests: XCTestCase {
                                             panel: PolkaAction(title: "") {}, state: state, width: PolkaPlaceBlock.notesWidth)
                 XCTAssertEqual(OfferedSize.of(block, width: nil).height, PolkaSize.reach, accuracy: 1, state)
             }
+        }
+    }
+
+    /// The four numbers keep their words whole and on their lines however little width each is offered, so they are of one
+    /// height; at the ordinary text size all four stand side by side in the speed's popover (B-65).
+    func testTheRampsNumbersAreNeverCut() {
+        for language in ["ru", "en"] {
+            let text = UIText.of(language)
+            let step = { (value: Int) in text.format("polkaPiece.ramp.stepValue", String(value)) }
+            let numbers: [(caption: String, values: [String])] = [
+                ("polkaPiece.ramp.from", TempoRamp.fromChoices.map(text.percent)), ("polkaPiece.ramp.to", TempoRamp.toChoices.map(text.percent)),
+                ("polkaPiece.ramp.step", TempoRamp.stepChoices.map(step)),
+                ("polkaPiece.ramp.every", TempoRamp.everyChoices.map { text.count("polkaPiece.laps", $0) })
+            ]
+            for size in sizes {
+                let faces = numbers.map { PolkaDropdownFace(caption: text[$0.caption], value: $0.values[0], marked: false, widest: $0.values, tight: true) }
+                let own = faces.map { OfferedSize.of($0, width: nil, at: size) }
+                for (face, whole) in zip(faces, own) {
+                    let squeezed = OfferedSize.of(face, width: 0, at: size)
+                    XCTAssertEqual(squeezed.width, whole.width, accuracy: 1, "\(face.caption) at \(size)")
+                    XCTAssertEqual(squeezed.height, own[0].height, accuracy: 1, "\(face.caption) at \(size)")
+                }
+                guard size == .large else { continue }
+                let room = PolkaSize.speedPopover - 4 * PolkaSpace.sm
+                XCTAssertLessThanOrEqual(own.map(\.width).reduce(3 * PolkaSpace.sm, +), room, language)
+            }
+        }
+    }
+
+    /// What stands on a chosen card is drawn in the theme of the screen, as the card's own dark `surface-selected` is.
+    func testAChosenCardKeepsTheScreensTheme() {
+        for scheme in [ColorScheme.light, .dark] {
+            var seen: ColorScheme?
+            let card = SchemeProbe { seen = $0 }.polkaChoiceCard(chosen: true).environment(\.colorScheme, scheme)
+            _ = OfferedSize.of(card, width: nil)
+            XCTAssertEqual(seen, scheme)
+        }
+    }
+
+    private struct SchemeProbe: View {
+        let report: (ColorScheme) -> Void
+        @Environment(\.colorScheme) private var scheme
+
+        var body: some View {
+            report(scheme)
+            return Color.clear.frame(width: PolkaSize.control, height: PolkaSize.control)
         }
     }
 
