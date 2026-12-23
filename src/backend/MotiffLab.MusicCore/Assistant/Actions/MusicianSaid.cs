@@ -14,16 +14,19 @@ namespace MotiffLab.MusicCore.Assistant.Actions;
 /// can come of it, and neither can one come of words inside a phrase's name or of a number that counts. It stops a place
 /// nobody named; the model answers for which of the named ones was meant.
 /// </summary>
-/// <param name="Words">The words, with spaces for everything between them.</param>
+/// <param name="Text">As they wrote it, the question before on a line of its own.</param>
 /// <param name="Numbers">The bars and phrases named by number.</param>
 /// <param name="Asked">The place the question is about; null for the whole piece.</param>
-internal sealed partial record MusicianSaid(string Words, NamedNumbers Numbers, TickSpan? Asked)
+internal sealed partial record MusicianSaid(string Text, NamedNumbers Numbers, TickSpan? Asked)
 {
+    /// <summary>The words, with spaces for everything between them.</summary>
+    public string Words { get; } = Plain(Text);
+
     /// <summary>No question was asked: no place is named.</summary>
     public static MusicianSaid Nothing { get; } = new("", NamedNumbers.Of(null, null), null);
 
     /// <summary>What was said with the question <paramref name="question"/> about <paramref name="asked"/>, <paramref name="before"/> it in the conversation.</summary>
-    public static MusicianSaid Of(string? question, string? before, TickSpan? asked) => new(Plain($"{before} {question}"), NamedNumbers.Of(question, before), asked);
+    public static MusicianSaid Of(string? question, string? before, TickSpan? asked) => new($"{before}\n{question}", NamedNumbers.Of(question, before), asked);
 
     /// <summary>Why nothing may be marked at <paramref name="place"/>, which nobody named; null when the musician did.</summary>
     public string? PlaceRefusal(AssistantPiece piece, ActionPlace place)
