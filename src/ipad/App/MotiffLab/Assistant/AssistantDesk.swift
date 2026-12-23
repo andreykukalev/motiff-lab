@@ -113,20 +113,24 @@ final class AssistantDesk: ObservableObject {
     /// question as what was done before (E-assistant-19), and the question is not left to do it twice, in the field or
     /// sent again already and waiting.
     private func finishedLate(_ exchange: AssistantExchange, _ answer: String?, in chat: AssistantChat) {
-        guard let answer, let done = exchange.done else { return }
+        let kept = conversations.kept(exchange.id)
+        // With the same line there already, nothing was done since: the question asked once more is a new one.
+        guard let answer, let done = exchange.done, kept?.done != done else { return }
         if let again = asked, again.exchange.question == exchange.question, again.exchange.scope == exchange.scope {
             asking?.cancel()
             asked = nil
             phase = .idle
             conversations.dropped(again.chat)
         }
-        if let kept = conversations.kept(exchange.id), kept.reply != nil || kept.done != nil {
+        if let kept, kept.reply != nil || kept.done != nil {
             // Its parts and its cards stay as they are: the musician may have touched one since.
             conversations.finished(exchange.id, done)
         } else if chat.exchanges.isEmpty || conversations.chats.contains(where: { $0.id == chat.id }) {
-            conversations.takeBack(exchange)
-            conversations.join(exchange, to: chat, answer: answer)
-            if conversations.currentId == nil { conversations.open(chat.id) }
+            if kept != nil { conversations.takeBack(exchange) }
+            // The first of a new conversation, as is the question that waits: one conversation, which stays open.
+            let next = asked.flatMap { chat.exchanges.isEmpty && $0.chat.exchanges.isEmpty ? $0.chat : nil }
+            conversations.join(exchange, to: next ?? chat, answer: answer)
+            if asked == nil, conversations.currentId == nil { conversations.open(chat.id) }
         }
         // Another question on its way keeps its words in the field until it is answered.
         guard asked == nil else { return }

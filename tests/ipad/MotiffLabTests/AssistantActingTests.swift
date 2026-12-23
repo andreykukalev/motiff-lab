@@ -171,10 +171,10 @@ final class AssistantActingTests: XCTestCase {
         XCTAssertEqual(kept.first?.exchanges.map { $0.done?.shown }, ["Звучит на 60 %."], "in the file too")
     }
 
-    /// Asks for an action after a part of the answer, closes the panel while it is done, and then does `meanwhile`.
-    private func stopped(_ fixture: AssistantFixture, _ ask: AssistantAsk, _ meanwhile: @escaping () async -> Void) async {
+    /// Asks for an action, by `first` after a part of the answer, closes the panel while it is done, and then does `meanwhile`.
+    private func stopped(_ fixture: AssistantFixture, _ ask: AssistantAsk, first: Data? = nil, _ meanwhile: @escaping () async -> Void) async {
         AssistantStub.answers = ["status": AssistantFixture.ready]
-        AssistantStub.turns = [partThenActs, partThenActs, done]
+        AssistantStub.turns = [first ?? partThenActs, partThenActs, done]
         piece.meanwhile = { [piece] in
             piece.meanwhile = {}
             fixture.desk.stop()
@@ -227,19 +227,46 @@ final class AssistantActingTests: XCTestCase {
         }
     }
 
-    /// Another question goes once the one before it is over, and the assistant reads what was said till then.
+    /// Another question goes once the one before it is over, in one conversation with it whether a part of its answer was
+    /// shown or not, and the assistant reads what was said till then.
     func testAnotherQuestionGoesAfterwards() async throws {
         let (fixture, ask) = try await start()
-        var waiting: Task<Void, Never>?
-        await stopped(fixture, ask) {
-            AssistantStub.turns = [self.done]
-            fixture.desk.question.text = "А здесь?"
-            waiting = Task { await fixture.desk.send(about: ask) }
-            await self.until { fixture.desk.asked != nil }
+        for (count, first) in [partThenActs, slower].enumerated() {
+            fixture.conversations.startNew()
+            var waiting: Task<Void, Never>?
+            await stopped(fixture, ask, first: first) {
+                AssistantStub.turns = [self.done]
+                fixture.desk.question.text = "А здесь?"
+                waiting = Task { await fixture.desk.send(about: ask) }
+                await self.until { fixture.desk.asked != nil }
+            }
+            await waiting?.value
+            XCTAssertEqual(fixture.conversations.chats.count, count + 1)
+            XCTAssertEqual(fixture.conversations.current?.exchanges.map(\.question), ["Запомни: бас стоит. И помедленнее", "А здесь?"])
+            XCTAssertNotNil(fixture.conversations.current?.exchanges.first?.done)
+            XCTAssertEqual(AssistantStub.sent.last?.text.contains("И помедленнее"), true)
+            XCTAssertEqual(fixture.desk.question.text, "")
         }
-        await waiting?.value
-        XCTAssertEqual(fixture.conversations.current?.exchanges.map(\.question), ["Запомни: бас стоит. И помедленнее", "А здесь?"])
-        XCTAssertNotNil(fixture.conversations.current?.exchanges.first?.done)
+    }
+
+    /// Done and said before the panel closed: the same words sent after it ask for it once more, and go.
+    func testTheSameQuestionAfterItsLineGoes() async throws {
+        let (fixture, ask) = try await start()
+        AssistantStub.answers = ["status": AssistantFixture.ready, "turn": (200, done)]
+        AssistantStub.turns = [slower]
+        AssistantStub.begun = Data()
+        fixture.desk.question.text = "Помедленнее"
+        let sending = Task { await fixture.desk.send(about: ask) }
+        await until { AssistantStub.asked.filter { $0 == "turn" }.count == 2 }
+        XCTAssertNotNil(fixture.desk.askedHere?.done)
+        fixture.desk.stop()
+        AssistantStub.begun = nil
+        fixture.desk.question.text = "Помедленнее"
+        await fixture.desk.send(about: ask)
+        AssistantStub.release.signal()
+        await sending.value
+        XCTAssertEqual(fixture.conversations.current?.exchanges.map(\.note), [RelayProblem.closed.note, nil])
+        XCTAssertNotNil(fixture.conversations.current?.exchanges.last?.reply)
         XCTAssertEqual(fixture.desk.question.text, "")
     }
 
