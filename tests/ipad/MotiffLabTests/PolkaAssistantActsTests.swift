@@ -219,9 +219,7 @@ final class PolkaAssistantActsTests: XCTestCase {
 
     /// Every tool of music-core that asks something of the app is one the app does, and nothing else is.
     func testTheAppDoesEachActionOfTheCatalogueAndNoOther() async throws {
-        let (session, _) = try await open()
-        let id = session.piece.id
-        let answer = await MusicCore.run { MusicCore.call(piece: id, "assistant.tools", "{}") }
+        let answer = await MusicCore.run { MusicCore.call(piece: 0, "assistant.tools", "{}") }
         let tools = try XCTUnwrap(JSONValue.parse(answer)?["tools"]?.items)
         let acting = tools.filter { ["act", "mark"].contains($0["kind"]?.string) }.compactMap { $0["name"]?.string }
         XCTAssertEqual(Set(acting), Set(PolkaAssistantActs.all.keys))
