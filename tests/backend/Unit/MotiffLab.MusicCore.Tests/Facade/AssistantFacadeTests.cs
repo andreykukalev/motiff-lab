@@ -110,6 +110,28 @@ public class AssistantFacadeTests
     }
 
     [Fact]
+    public void A_boundary_by_words_is_the_tick_phrases_edit_takes_and_only_where_a_question_names_it()
+    {
+        MusicCoreFacade facade = Opened();
+        const string AfterBar4 = """ "tool": "mark.boundary", "parameters": {"bar": 4, "beat": null, "side": "after"} """;
+
+        JsonElement asked = Call(facade, "assistant.call", $$"""{"question": "Поставь границу после четвёртого", {{AfterBar4}}}""");
+        JsonElement followed = Call(facade, "assistant.call", $$"""{"question": "да, туда", "before": "граница после 4", {{AfterBar4}}}""");
+        JsonElement unnamed = Call(facade, "assistant.call", $$"""{"question": "Разметь мне фразы", {{AfterBar4}}}""");
+        JsonElement alone = Call(facade, "assistant.call", $"{{{AfterBar4}}}");
+
+        Assert.Equal("mark", asked.GetProperty("kind").GetString());
+        long at = asked.GetProperty("action").GetProperty("at").GetInt64();
+        Assert.Equal(at, followed.GetProperty("action").GetProperty("at").GetInt64());
+        Assert.False(unnamed.GetProperty("ok").GetBoolean());
+        Assert.False(alone.GetProperty("ok").GetBoolean());
+
+        JsonElement phrases = Call(facade, "phrases.edit", $$"""{"start": {{at}}}""");
+        Assert.Equal(at, Assert.Single(phrases.GetProperty("phrases").EnumerateArray()).GetProperty("end").GetInt64());
+        Assert.Contains("already", Call(facade, "assistant.call", $$"""{"question": "граница после 4", {{AfterBar4}}}""").GetProperty("refusal").GetString()!, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Accept_adds_the_drafts_edits_as_corrections_made_again_from_its_call()
     {
         MusicCoreFacade facade = Opened();

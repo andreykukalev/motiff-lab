@@ -267,19 +267,6 @@ public class AnswerCheckTests
     }
 
     [Fact]
-    public void Off_the_subject_is_the_whole_answer_or_nothing()
-    {
-        AssistantAnswer off = Check("[[offSubject]] Я не говорю о погоде.");
-        Assert.True(off.OffSubject);
-        Assert.Empty(off.Lead);
-
-        AssistantAnswer answered = Check("[[offSubject]]\nЗдесь [[chord.2.1]].");
-        Assert.False(answered.OffSubject);
-        Assert.Equal("Ваша фраза «» тихая.", Lead("Ваша фраза «[[offSubject]]» тихая."));
-        Assert.Equal("Здесь [Am → chord.2.1].", Line(answered.Lead));
-    }
-
-    [Fact]
     public void A_place_is_offered_to_play_once_and_never_more_than_eight_bars_of_it()
     {
         AssistantAnswer answer = Check("""

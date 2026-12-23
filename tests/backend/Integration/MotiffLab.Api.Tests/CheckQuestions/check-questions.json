@@ -24,6 +24,10 @@
     { "id": "here.left.en", "language": "en", "kind": "specific", "bars": { "from": 9, "to": 12 }, "question": "How should the left hand play here?", "near": ["range.L"] },
     { "id": "here.left.ru", "language": "ru", "kind": "specific", "bars": { "from": 9, "to": 12 }, "question": "Как здесь играть левой рукой?", "near": ["range.L"] },
     { "id": "here.tempo.en", "language": "en", "kind": "specific", "bars": { "from": 24, "to": 27 }, "question": "At what tempo should I start these bars?", "near": ["here.tempo."] },
-    { "id": "here.tempo.ru", "language": "ru", "kind": "specific", "bars": { "from": 24, "to": 27 }, "question": "С какого темпа начать эти такты?", "near": ["here.tempo."] }
+    { "id": "here.tempo.ru", "language": "ru", "kind": "specific", "bars": { "from": 24, "to": 27 }, "question": "С какого темпа начать эти такты?", "near": ["here.tempo."] },
+    { "id": "act.en", "language": "en", "kind": "specific", "bars": null, "question": "Play bars 1 to 8 round and round, but slower, sixty percent or so.", "near": [] },
+    { "id": "act.ru", "language": "ru", "kind": "specific", "bars": null, "question": "Повторяй такты 1–8 по кругу, только медленнее, процентов шестьдесят.", "near": [] },
+    { "id": "act.never.en", "language": "en", "kind": "general", "bars": null, "question": "Mark the phrases for me.", "near": [] },
+    { "id": "act.never.ru", "language": "ru", "kind": "general", "bars": null, "question": "Разметь мне фразы.", "near": [] }
   ]
 }

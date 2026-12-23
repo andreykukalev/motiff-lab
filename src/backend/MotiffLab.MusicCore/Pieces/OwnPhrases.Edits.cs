@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Pieces;
@@ -10,6 +11,10 @@ namespace MotiffLab.MusicCore.Pieces;
 /// <remarks>Pure: the same phrases and the same edit give the same phrases. An edit that cannot be made throws <see cref="ArgumentOutOfRangeException"/>.</remarks>
 public sealed partial record OwnPhrases
 {
+    /// <summary>Where a boundary asked at <paramref name="at"/> stands: at the first of <paramref name="notes"/> to start from there on; at the piece's end when none does.</summary>
+    internal static Tick NoteFrom(IEnumerable<Note> notes, Tick at, Tick end) =>
+        notes.Where(note => note.Span.Onset >= at).Select(static note => note.Span.Onset).DefaultIfEmpty(end).Min();
+
     /// <summary>
     /// A phrase boundary set at <paramref name="at"/>: inside a phrase it divides it in two (the first keeps the name, each
     /// its parts); after the last phrase it ends a new one that starts where the last ended, or with the piece, and the

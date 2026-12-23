@@ -1,0 +1,111 @@
+using System.Text.Json;
+
+using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Time;
+
+namespace MotiffLab.MusicCore.Assistant.Actions;
+
+/// <summary>
+/// The marks put at a place the musician named (decision record 0045, section 5): a label of a приём and a phrase boundary.
+/// Only the musician marks their piece (rule 4), so a place or a label's word they did not say
+/// (<see cref="MusicianSaid"/>) is refused whatever the model asks for. Nothing here takes a mark away.
+/// </summary>
+internal static class MarkActions
+{
+    internal static IEnumerable<AssistantTool> All()
+    {
+        yield return new AssistantTool(
+            "mark.label",
+            ToolKind.Mark,
+            "Puts a label on a place the musician named, in the words they said. Never choose the place or the words yourself.",
+            ToolSchema.Object(
+                ("place", ToolSchema.OrNull(ActionPlace.Schema), "The place; null for exactly the place the question is about."),
+                ("name", ToolSchema.Text(@"^\S.{0,59}$"), "The label, as the musician said it, in the form a label has: \"скачки\" for «пометь скачками».")),
+            Label);
+        yield return new AssistantTool(
+            "mark.boundary",
+            ToolKind.Mark,
+            "Sets one boundary of the musician's phrases at a bar they named: the phrase before it ends there and the next one starts. A phrase over bars 5 to 8 is two calls: before bar 5 and after bar 8. Never choose where phrases go yourself.",
+            ToolSchema.Object(
+                ("bar", ToolSchema.Integer(0, AssistantTools.MaxBarNumber), "The bar."),
+                ("beat", ToolSchema.OrNull(ToolSchema.Integer(1, 64)), "The beat, when the musician named one; null for the bar's own line."),
+                ("side", ToolSchema.Choice("before", "after"), "Whether it stands before the bar (or the beat) or after it.")),
+            Boundary);
+    }
+
+    private static ToolResult Label(AssistantPiece piece, JsonElement parameters)
+    {
+        JsonElement named = parameters.GetProperty("place");
+        (ActionPlace? place, string? refusal) = named.ValueKind != JsonValueKind.Null
+            ? ActionPlace.Of(piece, named)
+            : piece.Said.Asked is { } asked
+                ? (new ActionPlace(asked, piece.OwnPhrases.Matching(asked)), null)
+                : (null, piece.Words.T("The question is about no place: ask the musician which.", "Вопрос задан не о месте: спросите у музыканта, о каком."));
+        if (place is null)
+        {
+            return ToolResult.Refused(refusal!);
+        }
+
+        string name = PlaceLabels.Clean(parameters.GetProperty("name").GetString())!;
+        IReadOnlyList<PlaceLabel> labels = piece.Project?.Labels ?? [];
+        if ((piece.Said.PlaceRefusal(piece, place) ?? piece.Said.NameRefusal(name, labels, piece.Words)) is { } unsaid)
+        {
+            return ToolResult.Refused(unsaid);
+        }
+
+        return PlaceLabels.At(labels, place.Span).Any(label => PlaceLabels.Same(label.Name, name))
+            ? ToolResult.Refused(piece.Words.T($"The place has the label \"{name}\" already.", $"На этом месте уже есть метка «{name}»."))
+            : ToolResult.Acting(new(json =>
+            {
+                place.Write(json, "place", piece);
+                json.WriteString("name", name);
+            }));
+    }
+
+    private static ToolResult Boundary(AssistantPiece piece, JsonElement parameters)
+    {
+        Words w = piece.Words;
+        int number = parameters.GetProperty("bar").GetInt32();
+        if (piece.OutsideRefusal(number, number) is { } outside)
+        {
+            return ToolResult.Refused(outside);
+        }
+
+        Bar bar = piece.Meter.GetBar(number);
+        bool after = string.Equals(parameters.GetProperty("side").GetString(), "after", StringComparison.OrdinalIgnoreCase);
+        Tick asked = after ? bar.Span.End : bar.Span.Onset;
+        if (parameters.GetProperty("beat").ValueKind != JsonValueKind.Null)
+        {
+            long beat = parameters.GetProperty("beat").GetInt32();
+            asked = new Tick(Math.Max(0, bar.Origin + ((after ? beat : beat - 1) * bar.Signature.BeatTicks)));
+            if (beat > bar.Signature.Numerator || asked < bar.Span.Onset || asked > bar.Span.End)
+            {
+                return ToolResult.Refused(w.T($"Bar {number} has no beat {beat}.", $"В такте {number} нет доли {beat}."));
+            }
+        }
+
+        Tick end = piece.Piece.End;
+        Tick at = asked >= end ? end : OwnPhrases.NoteFrom(piece.Notes, asked, end);
+        if (at == Tick.Zero || !piece.Notes.Any(note => note.Span.Onset < at))
+        {
+            return ToolResult.Refused(w.T("The first phrase starts with the piece: no boundary is set there.", "Первая фраза начинается вместе с пьесой: там граница не ставится."));
+        }
+
+        if (piece.Said.BoundaryRefusal(piece, asked, at) is { } unsaid)
+        {
+            return ToolResult.Refused(unsaid);
+        }
+
+        return piece.OwnPhrases.Ends.Contains(at)
+            ? ToolResult.Refused(w.T("There is a phrase boundary there already.", "Там уже стоит граница фразы."))
+            : ToolResult.Acting(new(json =>
+            {
+                MetricPosition position = piece.Meter.ToPosition(at);
+                json.WriteNumber("at", at.Value);
+                json.WriteBoolean("atEnd", at == end);
+                json.WriteNumber("bar", position.Bar);
+                json.WriteNumber("beat", position.Beat);
+            }));
+    }
+}

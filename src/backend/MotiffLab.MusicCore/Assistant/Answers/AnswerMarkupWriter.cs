@@ -15,7 +15,17 @@ internal static class AnswerMarkupWriter
             return "[[offSubject]]";
         }
 
-        List<string> blocks = answer.Lead.Count > 0 ? [Line(answer.Lead)] : [];
+        if (answer is { Done: true, IsEmpty: true })
+        {
+            return "[[done]]";
+        }
+
+        List<string> blocks = answer.Done ? ["[[done]]"] : [];
+        if (answer.Lead.Count > 0)
+        {
+            blocks.Add(Line(answer.Lead));
+        }
+
         blocks.AddRange(answer.More.Select(Block));
         if (answer.Sources.Count > 0)
         {
