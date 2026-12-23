@@ -5,12 +5,13 @@
 #   app is built from (its list); only then does the job `ipad` build the app and run the Swift tests in the simulator,
 #   on every push. The job `gate` (check `ipad-gate`) reports on every pull request, so the develop ruleset can require it
 #   (infra/github/protect.ps1): it passes when nothing of the app changed, and otherwise only when `ipad` passed.
-# - Every push to develop (a merge) that touches the same inputs: the build for a real iPad, and the core's framework,
-#   built there on a change, is the cache that pull requests to develop read. The Swift tests and the walk's compile do
-#   not run again there: the pull request ran them on its merge commit (Andrei, 2026-11-18: fewer Mac runs); two pull
-#   requests green apart and red together show in the next run by hand (the lead's daily walk and switch test on
-#   develop), on the tag, and nightly once the schedule is on main.
-# - Every version tag (version.yml starts it by hand on the tag) and by hand from the Actions tab: everything, with the
+#   Its answer comes fast (Andrei, 2026-12-23, «Спринты и быстрый CI»): the core is built for the simulator alone, and the
+#   slow test suites run only when the change touches their area (tools/ipad/slow-suites.mjs).
+# - Every push to develop (a merge) that touches the same inputs: the same fast run on the merged code, so two pull
+#   requests green apart and red together show within minutes. Merges that come while one runs are tested together in the
+#   next run. The core's framework, built there on a change, is the cache that pull requests to develop read.
+# - Every version tag (version.yml starts it by hand on the tag) and by hand from the Actions tab: everything (every
+#   test, the core's C functions, the build for a real iPad), with the
 #   walk of the screens' journeys (on a tag, or with Walk ticked: asserting, one appearance, a few minutes), the
 #   pictures for the mockups (only with Screenshots ticked: every appearance, about an hour, during which the Mac
 #   takes no other run and pull requests queue behind it), the switch test (ticked) and the speed test (ticked;
@@ -28,7 +29,7 @@ run-name: >-
   github.event_name == 'pull_request' && format('PR #{0} {1}', github.event.pull_request.number, github.event.pull_request.title)
   || github.event_name == 'schedule' && 'start the nightly run of develop'
   || startsWith(github.ref, 'refs/tags/') && format('tag {0}', github.ref_name)
-  || github.event_name == 'push' && format('push to {0} (build only, no tests)', github.ref_name)
+  || github.event_name == 'push' && format('push to {0} (merged code)', github.ref_name)
   || format('by hand on {0}', github.ref_name),
   format('{0}{1}', inputs.walk && ' + walk' || '', inputs.screenshots && ' + screenshots' || ''),
   format('{0}{1}', inputs.switch_test && ' + switch test' || '', inputs.speed_test && ' + speed test' || '')) }}
@@ -78,25 +79,31 @@ permissions:
   contents: read
 
 # A newer push cancels the run under way on the same pull request; its ipad-gate then fails for the superseded commit
-# (see the job), never passes. Every other run (develop, a tag, by hand, nightly) gets a group of its own: in a shared
-# group GitHub keeps at most one pending run and cancels it when a newer one arrives, even without cancel-in-progress,
-# so of three quick merges the middle one would never be tested on develop. They wait for the runner instead.
+# (see the job), never passes. Merges to develop share a group: GitHub keeps at most one pending run there and cancels it
+# when a newer one arrives, so merges that pile up are tested once, together (the job `changes` compares with the last
+# green run of develop, so nothing a cancelled run would have tested is missed). A tag, a run by hand and the nightly
+# one get a group of their own.
 concurrency:
-  group: ipad-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  group: ipad-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/') && github.ref_name || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Whether the app's inputs changed. A pull request: its merge commit against that commit's first parent, the base it
-  # merges into; a push to develop: against the commit before the push. A tag or a run by hand: always. Any doubt (no
-  # merge commit, a commit that cannot be fetched) runs the tests. --no-renames lists a file moved out of an input
-  # under its old path too.
+  # Whether the app's inputs changed, and which slow suites the change can leave to the nightly run. A pull request: its
+  # merge commit against that commit's first parent, the base it merges into; a push to develop: against the last commit
+  # of develop whose run was green. A tag or a run by hand: always, with every suite. Any doubt (no merge commit, no green
+  # run, a commit that cannot be fetched) runs everything. --no-renames lists a file moved out of an input under its old
+  # path too.
   changes:
     name: changes
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read # the last green run of develop
+      contents: read
     outputs:
       run: ${{ steps.decide.outputs.run }}
+      skip: ${{ steps.decide.outputs.skip }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -107,14 +114,16 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
-          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           base=
+          skip=
           if [[ "$EVENT" == pull_request ]]; then
             if [[ "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 3 ]]; then base="$(git rev-parse HEAD^1)"; fi
-          elif [[ "$EVENT" == push && "$REF" == refs/heads/* && -n "$BEFORE" && "$BEFORE" != 0000000000000000000000000000000000000000 ]] \
-            && git fetch --depth=1 --no-tags origin "$BEFORE" 2>/dev/null; then
-            base="$BEFORE"
+          elif [[ "$EVENT" == push && "$REF" == refs/heads/* ]]; then
+            green="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ipad.yml/runs?event=push&branch=${REF#refs/heads/}&status=success&per_page=1" \
+              --jq '.workflow_runs[0].head_sha // empty' || true)"
+            if [[ -n "$green" ]] && git fetch --depth=1 --no-tags origin "$green" 2>/dev/null; then base="$green"; fi
           fi
           run=true
           if [[ -n "$base" ]] && changed="$(git diff --name-only --no-renames "$base" HEAD)"; then
@@ -126,16 +135,19 @@ jobs:
             while IFS= read -r f; do
               case "$f" in
                 *.md) ;;
-                src/ipad/*|tests/ipad/*|src/shared/*|src/backend/MotiffLab.MusicCore/*|tests/contracts/*|tests/pages/*|global.json|Directory.Build.props|.github/workflows/ipad.yml)
+                src/ipad/*|tests/ipad/*|src/shared/*|src/backend/MotiffLab.MusicCore/*|tests/contracts/*|tests/pages/*|global.json|Directory.Build.props|.github/workflows/ipad.yml|tools/ipad/*)
                   echo "An input of the app: $f"
                   run=true ;;
               esac
             done <<< "$changed"
             [[ "$run" == true ]] || echo "Nothing the app is built from changed against ${base::7}."
+            skip="$(node tools/ipad/slow-suites.mjs <<< "$changed")"
           else
             echo "$EVENT on $REF: the tests run."
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "Slow suites left to the nightly run: ${skip:-none}"
 
   ipad:
     needs: changes
@@ -147,6 +159,9 @@ jobs:
     # alone take about an hour and three quarters since 1.15's journeys (four appearances of 25–27 minutes each; run
     # 47957492945 hit the old step limit of 90 minutes in the fourth).
     timeout-minutes: ${{ inputs.screenshots && 150 || 90 }}
+    env:
+      # A tag, a run by hand or the nightly one: everything. A pull request and a merge to develop: the fast run (the header).
+      FULL: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -161,10 +176,8 @@ jobs:
           xcodebuild -version
           dotnet --version
 
-      # The simulator boots while the frameworks build, instead of inside the test step. Not on a push to develop: no
-      # test runs there (the header).
+      # The simulator boots while the frameworks build, instead of inside the test step.
       - name: Start the iPad simulator
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) }}
         run: |
           id=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
@@ -175,17 +188,18 @@ jobs:
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id" || true
 
-      # The core changes in few pull requests, and its three NativeAOT builds take 8-10 minutes: a build of the same
-      # sources is taken from the cache, and its check with it. The run on develop after a merge saves it there, where
-      # every pull request to develop reads it.
+      # A build of the core from the same sources is taken from the cache. The run on develop after a merge saves it there,
+      # where every pull request to develop reads it. The fast run builds it for the simulator alone; a full run for the
+      # iPad too, with the check of its C functions, so the two are kept under different keys.
       - uses: actions/cache/restore@v4
         id: core
         with:
           path: src/ipad/build/MotiffLabCore.xcframework
-          key: core-ios-${{ hashFiles('src/backend/MotiffLab.MusicCore/**', 'src/ipad/Core/**', 'global.json', 'Directory.Build.props') }}
+          key: core-${{ env.FULL == 'true' && 'ios' || 'iossimulator' }}-${{ hashFiles('src/backend/MotiffLab.MusicCore/**', 'src/ipad/Core/**', 'global.json', 'Directory.Build.props') }}
 
+      # Andrei's Mac keeps the NuGet packages on its own disk between runs; unpacking 638 MB over them took 70 seconds.
       - uses: actions/cache@v4
-        if: steps.core.outputs.cache-hit != 'true'
+        if: runner.environment != 'self-hosted' && steps.core.outputs.cache-hit != 'true'
         with:
           path: ~/.nuget/packages
           key: nuget-macos-${{ hashFiles('src/backend/MotiffLab.MusicCore/*.csproj', 'src/ipad/Core/*.csproj', 'Directory.Build.props', 'global.json') }}
@@ -193,16 +207,16 @@ jobs:
 
       - name: Build MotiffLabCore.xcframework
         if: steps.core.outputs.cache-hit != 'true'
-        run: src/ipad/Core/build.sh | tee core.log
+        run: src/ipad/Core/build.sh ${{ env.FULL != 'true' && 'simulator' || '' }} | tee core.log
 
       # The core as a macOS library, called through its C functions as the app calls it.
       - name: Check the core's C functions
-        if: steps.core.outputs.cache-hit != 'true'
+        if: env.FULL == 'true' && steps.core.outputs.cache-hit != 'true'
         run: |
           dotnet publish src/ipad/Core -c Release -r osx-arm64 -o "$RUNNER_TEMP/core" -warnaserror | tail -1
           python3 src/ipad/Core/check.py "$RUNNER_TEMP/core/MotiffLabCore.dylib"
 
-      # Saved only once the check passed, so a broken core is never reused.
+      # A full run saves it only once the check passed; the fast run's build, unchecked, has a key of its own.
       - uses: actions/cache/save@v4
         if: steps.core.outputs.cache-hit != 'true'
         with:
@@ -255,26 +269,49 @@ jobs:
         run: |
           rm -rf src/ipad/build/packages
           rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/MotiffLab-*/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+      # Andrei's Mac keeps a clean copy on its own disk, one per version of the packages, instead of downloading 448 MB on
+      # every run (about 50 seconds of its queue). They are fetched into the working folder, whose path Xcode writes into
+      # them, and the copy takes its name only once it is whole. `cp -c` clones: it takes no room and a second or two.
+      - name: Swift packages from the Mac's own disk
+        if: runner.environment == 'self-hosted'
+        run: |
+          set -o pipefail
+          kept="$RUNNER_TOOL_CACHE/motifflab-swift-packages"
+          copy="$kept/$(sed -n '/^packages:/,/^[a-zA-Z]/p' src/ipad/App/project.yml | shasum -a 256 | cut -c1-16)"
+          mkdir -p "$kept" src/ipad/build
+          if [[ -d "$copy" ]]; then
+            cp -Rcp "$copy" src/ipad/build/packages
+          else
+            xcodebuild -resolvePackageDependencies -project src/ipad/App/MotiffLab.xcodeproj -scheme MotiffLab \
+              -clonedSourcePackagesDirPath src/ipad/build/packages | tail -5
+            rm -rf "$copy.new"
+            cp -Rcp src/ipad/build/packages "$copy.new"
+            mv "$copy.new" "$copy"
+          fi
+          touch "$copy"
+          find "$kept" -mindepth 1 -maxdepth 1 -mtime +30 -exec rm -rf {} +
       - uses: actions/cache@v4
+        if: runner.environment != 'self-hosted'
         with:
           path: src/ipad/build/packages
           key: ipad-packages-${{ hashFiles('src/ipad/App/project.yml') }}
 
       - name: Test in the iPad simulator
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) }}
         working-directory: src/ipad/App
+        env:
+          SKIP: ${{ needs.changes.outputs.skip }} # xcodebuild's flags, split into words below
         run: |
           xcrun simctl bootstatus "$SIMULATOR" -b > /dev/null
           set -o pipefail
-          xcodebuild test -project MotiffLab.xcodeproj -scheme MotiffLab -destination "id=$SIMULATOR" \
+          xcodebuild test -project MotiffLab.xcodeproj -scheme MotiffLab -destination "id=$SIMULATOR" $SKIP \
             -clonedSourcePackagesDirPath ../build/packages CODE_SIGNING_ALLOWED=NO | tee test.log | grep -E "Test Case|error:|OPEN-AND-ENGRAVE|MSAL-CLIENT|\*\* TEST" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" test.log
 
-      # The walk's Swift (tests/ipad/MotiffLabScreens, the Screens scheme) is in no target of the MotiffLab scheme: on a
-      # pull request it is compiled here, not run, so a walk that no longer compiles shows before the merge.
+      # The walk's Swift (tests/ipad/MotiffLabScreens, the Screens scheme) is in no target of the MotiffLab scheme: in the
+      # fast run it is compiled here, not run, so a walk that no longer compiles shows before the merge.
       # Same destination and derived data as the tests above, so only the UI-test bundle is built.
       - name: Compile the walk
-        if: github.event_name == 'pull_request'
+        if: env.FULL != 'true'
         working-directory: src/ipad/App
         run: |
           set -o pipefail
@@ -406,9 +443,9 @@ jobs:
           path: ${{ runner.temp }}/screens
           if-no-files-found: ignore
 
-      # Not on a pull request: its Swift is already compiled for the simulator.
+      # Not in the fast run: its Swift is already compiled for the simulator.
       - name: Build for a real iPad (unsigned)
-        if: github.event_name != 'pull_request'
+        if: env.FULL == 'true'
         working-directory: src/ipad/App
         run: |
           set -o pipefail
@@ -420,6 +457,8 @@ jobs:
 
       - name: Summary
         if: always()
+        env:
+          SKIP: ${{ needs.changes.outputs.skip }}
         run: |
           {
             echo "## iPad app"
@@ -428,6 +467,7 @@ jobs:
             grep -E '^ios|^iossim' core.log 2>/dev/null || echo "core: from the cache"
             grep -E '^verovio' verovio.log 2>/dev/null || echo "verovio: from the cache"
             echo "Device app (Release, unsigned): ${APP_SIZE:-not built}"
+            echo "Slow suites left to the nightly run: ${SKIP:-none}"
             echo "Screenshots: ${SCREENS:-not taken}"
             grep -h 'OPEN-AND-ENGRAVE' src/ipad/App/test.log 2>/dev/null || true
             grep -hE "Executed [0-9]+ tests" src/ipad/App/test.log 2>/dev/null | tail -1 || true

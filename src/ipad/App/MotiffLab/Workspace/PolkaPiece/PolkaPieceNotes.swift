@@ -36,6 +36,12 @@ struct PolkaPieceNotes: View {
         let frame: CGRect
     }
 
+    /// What the bars in view are read by: the pages in view, and whether the sound is ready, which brings their numbers.
+    private struct Reading: Equatable {
+        let pages: ScoreController.PagesInView
+        let numbered: Bool
+    }
+
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var score: ScoreController
@@ -73,7 +79,7 @@ struct PolkaPieceNotes: View {
         PolkaPieceWebView(score: session.score, piece: session.piece, dark: dark)
             .accessibilityHidden(true)
             .overlay { if spoken { elements } }
-            .task(id: voiceOver ? score.pages : nil) { await readBars() }
+            .task(id: voiceOver ? Reading(pages: score.pages, numbered: session.ready) : nil) { await readBars() }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
                 voiceOver = Self.speaks
             }

@@ -94,16 +94,21 @@ there, except in a task whose `allowed_paths` name `archive/`. Bringing a part b
   `global.json`, `Directory.Build.props`), and only then are the app built, the Swift tests run in the simulator and the
   walk's UI tests compiled (not run), on every push.
   Its job `ipad-gate` reports on every pull request and is a required check on `develop` (`infra/github/protect.ps1`).
-  On `develop` after a merge that touches those inputs, the run builds the app for a real iPad (and music-core's cache,
-  below) without running the Swift tests again: the pull request ran them on its merge commit. The tests run on every
-  version tag and by hand (nightly once the schedule below is on `main`). The walk
+  This is the fast run (Andrei, 2026-12-23): the core is built for the simulator alone, and eight slow test suites run
+  only when the change touches their area (`tools/ipad/slow-suites.mjs`). On `develop` after a merge that touches those
+  inputs the same fast run tests the merged code; merges that come while one runs are tested together in the next one.
+  A full run (every version tag, by hand, nightly) has every test, the check of the core's C functions and the build for
+  a real iPad. The walk
   of the screens' journeys (`tests/ipad/MotiffLabScreens`, asserting, one appearance, a few minutes) runs on tags,
   nightly and with Walk ticked; the pictures for the mockups only with Screenshots ticked (every appearance, about half
   an hour, during which the Mac takes no other run and pull requests queue behind it). Either fails its run when the
   walk fails. A scheduled job starts the walk and the switch test on `develop` each night it changed; a schedule runs
   the default branch's copy of the workflow, so it works once the workflow is released to `main`.
-- music-core's framework is cached by the hash of its sources. The `iPad` run on `develop` after a change saves it, so
-  pull requests to `develop` take it from the cache instead of three NativeAOT builds.
+- music-core's framework is cached by the hash of its sources, one cache for the fast run and one for the full run. The
+  `iPad` run on `develop` after a change saves it, so pull requests to `develop` take it from the cache. The Swift
+  packages (448 MB) are not downloaded on Andrei's Mac: a clean copy stays in the runner's own tools folder
+  (`_work/_tool/motifflab-swift-packages`), one per version of the packages; deleting it only makes the next run fetch
+  them again.
 - It runs on GitHub's macOS, or on Andrei's Mac as a self-hosted runner when the repository variable `IPAD_RUNNER`
   names its label (`motiff-mac`). A pull request from a fork always runs on GitHub's machines; outside collaborators'
   runs need approval (Settings → Actions → General). Removing the variable moves the runs back to GitHub.
