@@ -43,8 +43,8 @@ final class TakeRun: ObservableObject {
     private var keeper: EngineKeeper?
     private var following: Task<Void, Never>?
 
-    init(recorder: any TakeMicrophone = TakeRecorder()) {
-        self.recorder = recorder
+    init(recorder: (any TakeMicrophone)? = nil) {
+        self.recorder = recorder ?? TakeRecorder()
     }
 
     var since: Date? {
