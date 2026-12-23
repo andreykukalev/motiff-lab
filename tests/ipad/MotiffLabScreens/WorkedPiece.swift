@@ -40,9 +40,15 @@ struct WorkedPiece {
                         _ body: (WorkedPiece) throws -> Void) throws {
         try launched(name, look, of: test, ["-ml-screens-worked"] + arguments) { walk in
             try walk.openNotes("К Элизе")
-            try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 30)
+            try soundReady(walk)
             try body(WorkedPiece(walk: walk, look: look))
         }
+    }
+
+    /// The open piece's sound loaded: until then «Повтор» takes no touch and the trace has no bars to lie under.
+    static func soundReady(_ walk: Walk) throws {
+        let play = try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 30)
+        try walk.see("the sound ready", timeout: 30) { play.isEnabled }
     }
 
     /// The app launched on a library cleared by the walk, with the sheet's elements to touch it by (`-ml-screens-spoken`).

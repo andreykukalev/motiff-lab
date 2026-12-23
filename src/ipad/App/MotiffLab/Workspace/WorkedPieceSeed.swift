@@ -5,7 +5,8 @@ import Foundation
 /// gets «К Элизе» as a pianist has it after some work: the example piece with the musician's own phrases, «тема»
 /// (0.3–4.2), 4.3–8, 9–15.2 in two parts (9–11, 12–15.2), «тема снова» (15.3–19.2) and 19.3–23, each set by the
 /// request the pencil and the open strip send (`phrases.edit`), so the walk starts where that work left off. What the
-/// walk then does to them it does by touch. The ticks are the example's: `WorkedPiece` of the walk knows the same.
+/// walk then does to them it does by touch. The ticks are the example's: `WorkedPiece` of the walk knows the same. With
+/// `-ml-screens-takes` its musician recorded themselves too (`WorkedTakesSeed`).
 enum WorkedPieceSeed {
     static let title = "К Элизе"
     @MainActor private static var used = false
@@ -31,6 +32,7 @@ enum WorkedPieceSeed {
             return piece.send(.projectMetadata, facadeRequest(["title": title]))
         }
         _ = await ProjectFiles.saveNew(piece: opened.id, title: title)
+        if arguments.contains("-ml-screens-takes"), let project = opened.own?.id { await WorkedTakesSeed.make(of: project) }
     }
 }
 #endif
