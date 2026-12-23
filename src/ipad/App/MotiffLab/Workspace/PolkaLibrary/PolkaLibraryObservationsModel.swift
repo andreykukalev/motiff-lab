@@ -21,10 +21,13 @@ final class PolkaLibraryObservationsModel: ObservableObject {
 
     @Published private(set) var shown = Shown.loading
     @Published var writing: Writing?
+    /// The words the dialog opens with when they were left unsaved (`PolkaLibraryObservationDraft`); nil otherwise.
+    private(set) var unsaved: String?
     /// The notice over the list.
     let told = PolkaTold()
 
     private let text: UIText
+    private let defaults: UserDefaults
     /// The record of the environment's folder now (Main's or Test's).
     private let record: @MainActor () -> ObservationsRecord
     /// The observation deleted last, whole, and the notice whose «Вернуть» puts it back.
@@ -32,8 +35,9 @@ final class PolkaLibraryObservationsModel: ObservableObject {
     /// How many edits were made: a reading begun before one is out of date after it.
     private var edits = 0
 
-    init(text: UIText, record: @escaping @MainActor () -> ObservationsRecord = { ObservationsRecord(folder: ProjectFiles.folder) }) {
+    init(text: UIText, defaults: UserDefaults = .standard, record: @escaping @MainActor () -> ObservationsRecord = { ObservationsRecord(folder: ProjectFiles.folder) }) {
         self.text = text
+        self.defaults = defaults
         self.record = record
     }
 
@@ -42,6 +46,29 @@ final class PolkaLibraryObservationsModel: ObservableObject {
         let read = await record().observations()
         guard edits == before else { return }
         shown = read.map { Shown.list($0.observations, readOnly: $0.readOnly) } ?? .unreadable
+        if let read, !read.readOnly { writeOn(read.observations) }
+    }
+
+    /// The dialog opens again with the words left unsaved; those of an observation no longer there are a new one's.
+    private func writeOn(_ observations: [OwnObservation]) {
+        guard writing == nil, let draft = PolkaLibraryObservationDraft.kept(in: defaults) else { return }
+        unsaved = draft.words
+        writing = observations.first { $0.id == draft.id }.map(Writing.edit) ?? .new(byVoice: false)
+    }
+
+    /// The dialog's words as they change, kept until they are saved or dropped; those that change nothing are not.
+    func keep(_ words: String) {
+        var edited: OwnObservation?
+        if case .edit(let observation) = writing { edited = observation }
+        let changed = Self.writes(words) && words != edited?.text
+        PolkaLibraryObservationDraft.keep(changed ? PolkaLibraryObservationDraft(id: edited?.id, words: words) : nil, in: defaults)
+    }
+
+    /// The dialog closed, its words saved or dropped.
+    func close() {
+        PolkaLibraryObservationDraft.keep(nil, in: defaults)
+        unsaved = nil
+        writing = nil
     }
 
     /// Whether `words` are something to write.
@@ -59,7 +86,7 @@ final class PolkaLibraryObservationsModel: ObservableObject {
         }
         guard let list else { return false }
         take(list)
-        writing = nil
+        close()
         return true
     }
 

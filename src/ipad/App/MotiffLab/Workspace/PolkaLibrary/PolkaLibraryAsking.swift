@@ -12,8 +12,8 @@ enum PolkaLibraryAsking: Equatable {
     case removeTag(String)
     case newPlaylist
     case saveSelection
-    /// «Настройки» at the column's foot.
-    case settings
+    /// «Настройки», opened on a part.
+    case settings(PolkaSettingsSection)
 }
 
 /// The dialog of what is asked, and what its answer does: the library's kept paths, the browser's selections and
@@ -58,8 +58,8 @@ struct PolkaLibraryAskingDialog: View {
             PolkaNameDialog(title: text["polkaLibrary.selections.save"], placeholder: text["polkaLibrary.selections.name"],
                             action: text["polkaLibrary.selections.save"], text: text,
                             line: text["polkaLibrary.selections.save.line"], save: browser.saveSelection, close: close)
-        case .settings:
-            PolkaSettings(library: library, text: text, close: close)
+        case .settings(let section):
+            PolkaSettings(section: section, library: library, text: text, close: close)
         }
     }
 

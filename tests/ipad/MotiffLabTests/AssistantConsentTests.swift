@@ -77,12 +77,75 @@ final class AssistantConsentTests: XCTestCase {
         await consent.refresh()
         let list = try XCTUnwrap(consent.list)
         let around = ["title", "titleMore", "new", "asBefore", "never", "never.line", "never.files", "never.sound", "never.ink", "elsewhere", "agree", "notNow", "waits",
-                      "given", "given.line", "withdraw", "receives", "withdrawn", "withdrawn.line", "give", "wouldReceive"].map { AssistantConsentList.words + $0 }
+                      "none", "none.line", "given", "given.line", "withdraw", "receives", "withdrawn", "withdrawn.line",
+                      "outdated", "outdated.line", "give", "wouldReceive"].map { AssistantConsentList.words + $0 }
         for language in ["en", "ru"] {
             let text = UIText(language: language)
             for key in list.items.map(\.key) + around { XCTAssertNotEqual(text[key], key, "\(key) in \(language)") }
             XCTAssertFalse(list.goes(text).hasPrefix("padAssistant"))
         }
         XCTAssertEqual(list.goes(UIText(language: "ru")), "Идёт на сервер приложения, а с него модели ИИ.", "no company until it is chosen")
+    }
+
+    // MARK: - The page «ИИ» (canvas B-98, B-160)
+
+    func testThePageSaysHowTheConsentStands() async throws {
+        let text = UIText(language: "ru")
+        let zone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        let day = try XCTUnwrap(VersionEntry.date("2026-12-22T10:00:00Z"))
+        let consent = AssistantConsent(defaults: try settings())
+        XCTAssertNil(consent.status, "nothing is said before the list is read")
+        await consent.refresh()
+        var status = try XCTUnwrap(consent.status)
+        XCTAssertEqual(status, .never)
+        XCTAssertEqual(status.title(text), "Согласие не дано")
+        XCTAssertEqual(status.action(text), "Дать согласие")
+        XCTAssertEqual(status.heading(text), "Получит после согласия")
+
+        await consent.agree(at: day)
+        status = try XCTUnwrap(consent.status)
+        XCTAssertEqual(status, .given(day))
+        XCTAssertEqual(status.title(text, now: day, zone: zone), "Согласие дано 22 декабря")
+        XCTAssertEqual(status.action(text), "Отозвать согласие")
+        XCTAssertEqual(status.heading(text), "Ассистент получает")
+
+        consent.withdraw(at: day)
+        status = try XCTUnwrap(consent.status)
+        XCTAssertEqual(status, .withdrawn(day))
+        XCTAssertEqual(status.title(text, now: day, zone: zone), "Согласие отозвано 22 декабря")
+        XCTAssertEqual(status.action(text), "Дать согласие")
+        XCTAssertEqual(status.heading(text), "Получит после согласия")
+
+        await consent.agree(at: day)
+        XCTAssertEqual(consent.status, .given(day), "given again")
+    }
+
+    /// A consent of 1.x covers nothing: the page asks for a new one, says what is new and names no day it does not know.
+    func testThePageAsksAConsentOf1xAgain() async throws {
+        let defaults = try settings()
+        defaults.set("v1.2", forKey: AssistantConsent.key)
+        let consent = AssistantConsent(defaults: defaults)
+        await consent.refresh()
+        XCTAssertEqual(consent.status, .outdated)
+        XCTAssertEqual(consent.status?.title(UIText(language: "ru")), "Нужно новое согласие")
+        XCTAssertEqual(consent.status?.action(UIText(language: "ru")), "Дать согласие")
+        XCTAssertEqual(consent.list?.added.isEmpty, false)
+        await consent.agree()
+        XCTAssertEqual(consent.status?.isGiven, true)
+        XCTAssertEqual(consent.list?.added, [], "nothing is new once agreed to")
+    }
+
+    func testWithdrawingLeavesTheConversations() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-consent-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AssistantStore(files: ConversationFiles(folder: folder))
+        var chat = AssistantChat(id: "c1", started: Date(timeIntervalSince1970: 0), updated: Date(timeIntervalSince1970: 0), role: "mentor")
+        chat.exchanges = [AssistantExchange(id: "e1", question: "Почему?", scope: "piece")]
+        store.keep([chat], of: "p1")
+        let consent = AssistantConsent(defaults: try settings())
+        await consent.refresh()
+        await consent.agree()
+        consent.withdraw()
+        XCTAssertEqual(store.chats(of: "p1").map(\.id), ["c1"])
     }
 }

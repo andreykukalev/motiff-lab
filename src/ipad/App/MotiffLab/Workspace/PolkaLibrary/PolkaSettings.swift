@@ -4,18 +4,20 @@ import SwiftUI
 /// «Ответы разработчику об ассистенте, 23.12»): the rest come at stage 10, each as a case with its name, its icon and
 /// its page in `PolkaSettings`.
 enum PolkaSettingsSection: CaseIterable {
-    /// «Учётная запись и тариф».
-    case account
+    /// «Учётная запись и тариф», «ИИ».
+    case account, ai
 
     var icon: PolkaIconName {
         switch self {
         case .account: .user
+        case .ai: .spark
         }
     }
 
     func title(_ text: UIText) -> String {
         switch self {
         case .account: text["polkaSettings.account"]
+        case .ai: text["polkaSettings.ai"]
         }
     }
 }
@@ -28,7 +30,8 @@ struct PolkaSettings: View {
     let text: UIText
     let close: () -> Void
 
-    @State private var section = PolkaSettingsSection.account
+    /// The part shown; `PolkaSettings(section:)` is the one it opens on.
+    @State private var section: PolkaSettingsSection
     @State private var sectionsOpen = false
     @State private var asking: PolkaAccountAsking?
     /// The forms of signing in while they are open, in the page's place.
@@ -36,6 +39,13 @@ struct PolkaSettings: View {
     /// The screen wider than high, measured under the keyboard too, as the library's (`PolkaLibraryScreen.wideScreen`).
     @State private var wide = true
     @EnvironmentObject private var account: Account
+
+    init(section: PolkaSettingsSection, library: LibraryModel, text: UIText, close: @escaping () -> Void) {
+        _section = State(initialValue: section)
+        self.library = library
+        self.text = text
+        self.close = close
+    }
 
     var body: some View {
         ZStack {
@@ -124,6 +134,7 @@ struct PolkaSettings: View {
         } content: {
             switch section {
             case .account: PolkaAccountPage(library: library, text: text, signIn: signIn) { asking = $0 }
+            case .ai: PolkaAssistantPage(text: text)
             }
         }
     }

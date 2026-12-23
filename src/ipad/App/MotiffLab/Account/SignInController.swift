@@ -83,6 +83,15 @@ final class SignInController: ObservableObject {
         sentAgain = false
     }
 
+    /// What is wrong with a mail before the service is asked; it answers one that is no mail with no reason told.
+    private static func problem(ofMail mail: String) -> SignInProblem? {
+        guard !mail.isEmpty else { return .mailMissing }
+        let parts = mail.split(separator: "@", omittingEmptySubsequences: false)
+        guard parts.count == 2, !parts[0].isEmpty, !mail.contains(where: \.isWhitespace) else { return .badMail }
+        let domain = parts[1].split(separator: ".", omittingEmptySubsequences: false)
+        return domain.count > 1 && !domain.contains(where: \.isEmpty) ? nil : .badMail
+    }
+
     // MARK: - The steps
 
     /// The main button of the form open.
@@ -99,7 +108,7 @@ final class SignInController: ObservableObject {
     /// whatever was typed, so an empty password is told only when the service asks for it (E-account-5).
     private func signIn() async {
         let (mail, password) = (typedMail, self.password)
-        guard !mail.isEmpty else { problem = .mailMissing; return }
+        if let wrong = Self.problem(ofMail: mail) { problem = wrong; return }
         let mine = asks + 1
         await step(codeOn: .signInCode) {
             let answer = await service.signIn(mail)
@@ -112,20 +121,21 @@ final class SignInController: ObservableObject {
     /// «Создать учётную запись»: the code to the mail first; a password the service refused after it is given again alone.
     private func create() async {
         let (mail, password) = (typedMail, self.password)
-        guard !mail.isEmpty else { problem = .mailMissing; return }
+        if let wrong = Self.problem(ofMail: mail) { problem = wrong; return }
         guard !password.isEmpty else { problem = .passwordMissing; return }
         let taken = codeTaken == mail
         let mine = asks + 1
         await step(codeOn: .createCode) {
             let answer = taken ? .password : await service.create(mail)
-            return answer == .password && asks == mine ? await service.submit(password: password) : answer
+            guard answer == .password, asks == mine else { return answer }
+            return await service.submit(password: password).unexplained(as: .newPasswordNotTaken)
         }
     }
 
     /// «Забыли пароль?»: the code goes to the mail typed at once (kit rules).
     func forgot() async {
         let mail = typedMail
-        guard !mail.isEmpty else { problem = .mailMissing; return }
+        if let wrong = Self.problem(ofMail: mail) { problem = wrong; return }
         await step(codeOn: .reset) { await service.resetPassword(mail) }
         if form == .reset { password = "" }
     }
@@ -140,11 +150,12 @@ final class SignInController: ObservableObject {
         guard form == .signInCode || !password.isEmpty else { problem = .passwordMissing; return }
         let mine = asks + 1
         await step(codeOn: form) {
-            let answer = taken ? .password : await service.submit(code: code)
+            let answer = taken ? .password : await service.submit(code: code).unexplained(as: .codeNotTaken)
             // Left meanwhile: a new account is not finished behind the player's back (E-account-8).
             guard answer == .password, asks == mine else { return answer }
             codeTaken = mail
-            return await service.submit(password: password)
+            let refused = form == .signInCode ? SignInProblem.unavailable : .newPasswordNotTaken
+            return await service.submit(password: password).unexplained(as: refused)
         }
     }
 
@@ -189,8 +200,8 @@ final class SignInController: ObservableObject {
             problem = .unavailable
         case .refused(let problem):
             // The password of a new account stands on the form before the code.
-            if problem == .passwordRule, form == .createCode { form = .create }
-            if problem == .unavailable, codeTaken != nil {
+            if problem == .passwordRule || problem == .newPasswordNotTaken, form == .createCode { form = .create }
+            if problem == .unavailable || problem == .newPasswordNotTaken, codeTaken != nil {
                 codeTaken = nil
                 code = ""
                 flowLost = true

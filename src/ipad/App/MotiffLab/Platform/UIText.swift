@@ -98,3 +98,16 @@ extension UIText {
     /// and the library's batch say it; the PDF's panel says its first half, with a button that goes there.
     var noScanServer: String { self["import.scanSetUp"] + " " + self["scan.whereAddress"] }
 }
+
+extension UIText {
+    /// A day in the interface's language, «22 декабря», with its year once that is not this one.
+    func day(_ date: Date, now: Date = Date(), zone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: language)
+        formatter.timeZone = zone
+        formatter.setLocalizedDateFormatFromTemplate(calendar.isDate(date, equalTo: now, toGranularity: .year) ? "dMMMM" : "dMMMMy")
+        return formatter.string(from: date)
+    }
+}

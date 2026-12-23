@@ -9,7 +9,7 @@ final class PolkaAccountTests: XCTestCase {
     private let english = PolkaAccountWords(text: UIText(language: "en"))
 
     func testTheListHoldsOnlyThePartsThatAreDone() {
-        XCTAssertEqual(PolkaSettingsSection.allCases.map { $0.title(UIText(language: "ru")) }, ["Учётная запись и тариф"])
+        XCTAssertEqual(PolkaSettingsSection.allCases.map { $0.title(UIText(language: "ru")) }, ["Учётная запись и тариф", "ИИ"])
     }
 
     func testThePlayerIsNamedOverTheirEmail() {
@@ -29,10 +29,11 @@ final class PolkaAccountTests: XCTestCase {
     func testThePlanIsNeverGuessed() {
         let free = AccountPlan(plan: .free, isTester: false, chosen: nil, features: [])
         let pro = AccountPlan(plan: .pro, isTester: false, chosen: nil, features: [])
-        XCTAssertEqual(russian.plan(free, failed: false), "Тариф: бесплатный")
-        XCTAssertEqual(russian.plan(pro, failed: false), "Тариф: Pro")
-        XCTAssertEqual(russian.plan(nil, failed: false), "Тариф: спрашиваю сервер…")
-        XCTAssertEqual(russian.plan(nil, failed: true), "Тариф неизвестен: сервер не ответил")
+        XCTAssertEqual(russian.plan(free, failed: false, expired: false), "Тариф: бесплатный")
+        XCTAssertEqual(russian.plan(pro, failed: false, expired: false), "Тариф: Pro")
+        XCTAssertEqual(russian.plan(nil, failed: false, expired: false), "Тариф: спрашиваю сервер…")
+        XCTAssertEqual(russian.plan(nil, failed: true, expired: false), "Тариф неизвестен: сервер не ответил")
+        XCTAssertEqual(russian.plan(nil, failed: false, expired: true), "Тариф неизвестен: войдите снова", "never as a server that did not answer")
     }
 
     func testTheSavingSaysHowItIs() {
@@ -45,18 +46,22 @@ final class PolkaAccountTests: XCTestCase {
         XCTAssertEqual(said(russian, kept, pro: true), "Сохранено 214 · последнее только что")
         XCTAssertEqual(said(russian, .pieces(214, listed: now.addingTimeInterval(-600))),
                        "Сохранено 214 из 300 бесплатных · последнее 10 минут назад")
-        XCTAssertEqual(said(russian, on: false, kept), "Выключено: пьесы остаются только на этом iPad")
+        XCTAssertEqual(said(russian, on: false, kept), "Выключено: изменения остаются только на этом iPad")
         XCTAssertEqual(said(russian, syncing: true, kept), "Сохраняю…")
         XCTAssertEqual(said(russian, .unreachable), "Не получилось: нет сети или сервер не ответил")
+        XCTAssertEqual(said(russian, .signInExpired), "Не сохраняется: войдите снова")
         XCTAssertTrue(said(russian, .pieces(300, listed: now), over: 2).hasSuffix("2 пьесы только на этом iPad: бесплатное место онлайн заполнено"))
         XCTAssertEqual(said(english, kept), "214 of 300 free ones saved · last just now")
     }
 
     /// A line that would name nothing is not there (kit: «строки с нулём не показываются»).
     func testWhatGoesNamesOnlyWhatThereIs() {
-        XCTAssertEqual(russian.erased(others: 211, missing: 3), ["онлайн-копии остальных 211 пьес", "имя и фото"])
-        XCTAssertEqual(russian.erased(others: 5, missing: 0), ["онлайн-копии 5 пьес", "имя и фото"])
-        XCTAssertEqual(russian.erased(others: 0, missing: 3), ["имя и фото"])
+        let always = "имя, фото и онлайн-копия плейлистов"
+        XCTAssertEqual(russian.erased(others: 211, missing: 3, edited: 0), ["онлайн-копии остальных 211 пьес", always])
+        XCTAssertEqual(russian.erased(others: 5, missing: 0, edited: 0), ["онлайн-копии 5 пьес", always])
+        XCTAssertEqual(russian.erased(others: 0, missing: 3, edited: 0), [always])
+        XCTAssertEqual(russian.erased(others: 5, missing: 0, edited: 2),
+                       ["онлайн-версии 2 пьес: в них могут быть правки, которых нет на этом iPad", "онлайн-копии 5 пьес", always], "what is nowhere else comes first")
         XCTAssertEqual(russian.text.count("polkaSettings.delete.missing", 3), "3 пьесы пропадут целиком: их нет на этом iPad")
         XCTAssertEqual(russian.text.count("polkaSettings.delete.missing", 1), "1 пьеса пропадёт целиком: её нет на этом iPad")
     }
@@ -65,6 +70,7 @@ final class PolkaAccountTests: XCTestCase {
     private final class Online {
         var kept: Int?
         var missing: Int
+        var edited = 0
         /// The pieces that come of those asked for.
         var comes: Int
         var outcome: Account.OnlineDeletion
@@ -78,7 +84,7 @@ final class PolkaAccountTests: XCTestCase {
         }
 
         @MainActor var deletion: PolkaAccountDeletion {
-            PolkaAccountDeletion(.init(read: { self.kept.map { (kept: $0, missing: self.missing) } },
+            PolkaAccountDeletion(.init(read: { self.kept.map { (kept: $0, missing: self.missing, edited: self.edited) } },
                                        getMissing: { self.missing -= self.comes },
                                        delete: {
                                            self.deletions += 1
@@ -132,6 +138,7 @@ final class PolkaAccountTests: XCTestCase {
         var deleted = await deletion.delete()
         XCTAssertFalse(deleted)
         XCTAssertEqual(deletion.problem, .notDeleted)
+        XCTAssertEqual(deletion.step, .asking)
         online.outcome = .readOnly
         deleted = await deletion.delete()
         XCTAssertFalse(deleted)
@@ -140,5 +147,35 @@ final class PolkaAccountTests: XCTestCase {
         deleted = await deletion.delete()
         XCTAssertTrue(deleted)
         XCTAssertNil(deletion.problem)
+    }
+    /// E-account-3: a deleting that was not confirmed may have erased a part, so what is left online is read again.
+    func testAfterADeletingNotConfirmedWhatIsOnlineIsReadAgain() async {
+        let online = Online(kept: 214, missing: 3, outcome: .failed)
+        online.edited = 2
+        let deletion = online.deletion
+        await deletion.read()
+        XCTAssertEqual(deletion.edited, 2)
+        online.kept = 100
+        online.missing = 0
+        online.edited = 0
+        _ = await deletion.delete()
+        XCTAssertEqual(deletion.others, 100)
+        XCTAssertEqual(deletion.missing, 0)
+        XCTAssertEqual(deletion.edited, 0)
+        XCTAssertEqual(deletion.problem, .notDeleted)
+        online.kept = nil
+        _ = await deletion.delete()
+        XCTAssertEqual(deletion.step, .unread)
+        XCTAssertEqual(deletion.problem, .notDeleted, "still said")
+    }
+
+    /// E-account-11: the name saved here takes off no photo set on another device meanwhile, and a photo no name.
+    func testOnlyWhatWasEditedIsSavedOverTheProfile() {
+        let opened = PlayerProfile(name: "Анна", photo: nil)
+        let now = PlayerProfile(name: "Анна", photo: "data:new")
+        XCTAssertEqual(PlayerProfile(name: "Аня", photo: nil).over(now, since: opened), PlayerProfile(name: "Аня", photo: "data:new"))
+        XCTAssertEqual(PlayerProfile(name: "Анна", photo: "data:mine").over(PlayerProfile(name: "Анна П.", photo: nil), since: opened),
+                       PlayerProfile(name: "Анна П.", photo: "data:mine"))
+        XCTAssertEqual(PlayerProfile(name: nil, photo: nil).over(now, since: now), PlayerProfile(name: nil, photo: nil), "both taken off")
     }
 }
