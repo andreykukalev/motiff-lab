@@ -1,0 +1,204 @@
+import Foundation
+
+/// A checked answer of the assistant as the app draws it (docs/assistant-answer.md; ADR 0045, section 6): the point, its
+/// parts with their sources, tables, links and actions. Read from the reply and kept with the conversation in the same
+/// shape; a block, an action or a source this iPad does not know is left out, the rest of the answer stays.
+struct AssistantAnswer: Codable, Equatable, Sendable {
+    /// What a part rests on: «Из нот», «Прочтение», «Общие знания».
+    enum Source: String, Codable, Equatable, Sendable {
+        case notes, reading, knowledge
+    }
+
+    /// The app's own sentence said instead of an answer.
+    enum Said: String, Codable, Equatable, Sendable {
+        /// «Я здесь только для музыки и этой пьесы.»
+        case offSubject
+    }
+
+    /// What the piece lacks for the answer, said on a line of its own with its action.
+    enum Missing: String, Codable, Equatable, Sendable {
+        /// «Композитор не указан», «Указать композитора».
+        case composer
+    }
+
+    /// Bars as numbered in the notes, a pickup as 0, with the beats the answer names.
+    struct Place: Codable, Equatable, Sendable {
+        struct Beats: Codable, Equatable, Sendable {
+            var from: Int?
+            var to: Int?
+        }
+
+        var from: Int
+        var to: Int
+        var beats: Beats?
+
+        /// The bars shown in the notes; nil when they are none (a reply no version of music-core writes).
+        var range: ClosedRange<Int>? { from <= to ? from...to : nil }
+    }
+
+    /// Words of the answer, with at most one link.
+    struct Inline: Codable, Equatable, Sendable {
+        var text: String
+        /// An app's fact, by its id in `facts`.
+        var fact: String?
+        /// A glossary term, by its id in `terms`.
+        var term: String?
+        /// A place in the notes; VoiceOver says it from these numbers, not from `text`.
+        var bars: Place?
+    }
+
+    struct Table: Codable, Equatable, Sendable {
+        /// The head; its first is empty when the first column names the rows.
+        var columns: [String]
+        /// Each row as long as `columns`.
+        var rows: [[[Inline]]]
+    }
+
+    enum Block: Codable, Equatable, Sendable {
+        case text([Inline])
+        case table(Table)
+    }
+
+    enum Action: Codable, Equatable, Sendable {
+        /// Plays the bars from the notes.
+        case play(label: String, bars: Place)
+        /// Plays the bars as written, then as the draft has them; that draft is not offered for acceptance.
+        case compare(label: String, bars: Place, draft: Draft)
+    }
+
+    /// The entry `index` of "drafts" in the result of the tool call `call`, among the calls of the question.
+    struct Draft: Codable, Equatable, Sendable {
+        var call: String
+        var index: Int
+    }
+
+    struct Part: Codable, Equatable, Sendable {
+        var heading: String
+        var source: Source
+        /// What the part states and the app did not determine ("chord"): the line «Приложение этого не определило».
+        var undetermined: String?
+        var blocks: [Block]
+        var actions: [Action]
+    }
+
+    var said: Said?
+    var lead: [Inline]
+    var more: [Block]
+    var sources: [Source]
+    var missing: [Missing]
+    var parts: [Part]
+    /// The context's facts the answer links, as music-core wrote them.
+    var facts: [JSONValue]
+    /// The glossary terms it links.
+    var terms: [JSONValue]
+
+    /// What a tap on the words opens: the fact's chord, key or place, or the term's line; nil for plain words, a place
+    /// (its bars are in the words) and a fact with nothing to open.
+    func link(of inline: Inline) -> AnswerLink? {
+        if let id = inline.fact { return facts.first { $0["id"]?.string == id }.flatMap { AnswerLink($0) } }
+        if let id = inline.term { return terms.first { $0["id"]?.string == id }.flatMap { AnswerLink(term: $0, said: inline.text) } }
+        return nil
+    }
+
+    /// The drafts the answer compares with the notes, which are heard and not accepted.
+    var compared: [Draft] {
+        parts.flatMap(\.actions).compactMap { if case let .compare(_, _, draft) = $0 { draft } else { nil } }
+    }
+}
+
+// Reading: a list's element of a kind this iPad does not know is left out, so a later music-core may add one.
+extension AssistantAnswer {
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        said = try? fields.decodeIfPresent(Said.self, forKey: .said)
+        lead = try fields.decode([Inline].self, forKey: .lead)
+        more = try fields.decode(KnownOnly<Block>.self, forKey: .more).elements
+        sources = try fields.decode(KnownOnly<Source>.self, forKey: .sources).elements
+        missing = try fields.decode(KnownOnly<Missing>.self, forKey: .missing).elements
+        parts = try fields.decode([Part].self, forKey: .parts)
+        facts = try fields.decode([JSONValue].self, forKey: .facts)
+        terms = try fields.decode([JSONValue].self, forKey: .terms)
+    }
+}
+
+extension AssistantAnswer.Part {
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        heading = try fields.decode(String.self, forKey: .heading)
+        // A source this iPad does not know promises nothing: the weakest claim about the notes is the assistant's reading.
+        source = (try? fields.decode(AssistantAnswer.Source.self, forKey: .source)) ?? .reading
+        undetermined = try fields.decodeIfPresent(String.self, forKey: .undetermined)
+        blocks = try fields.decode(KnownOnly<AssistantAnswer.Block>.self, forKey: .blocks).elements
+        actions = try fields.decode(KnownOnly<AssistantAnswer.Action>.self, forKey: .actions).elements
+    }
+}
+
+extension AssistantAnswer.Block {
+    private enum CodingKeys: String, CodingKey { case kind, inlines }
+    private enum Kind: String, Codable { case text, table }
+
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        switch try fields.decode(Kind.self, forKey: .kind) {
+        case .text: self = .text(try fields.decode([AssistantAnswer.Inline].self, forKey: .inlines))
+        case .table: self = .table(try AssistantAnswer.Table(from: decoder))
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case let .text(inlines):
+            try fields.encode(Kind.text, forKey: .kind)
+            try fields.encode(inlines, forKey: .inlines)
+        case let .table(table):
+            try fields.encode(Kind.table, forKey: .kind)
+            try table.encode(to: encoder)
+        }
+    }
+}
+
+extension AssistantAnswer.Action {
+    private enum CodingKeys: String, CodingKey { case kind, label, bars, draft }
+    private enum Kind: String, Codable { case play, compare }
+
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        let label = try fields.decode(String.self, forKey: .label)
+        let bars = try fields.decode(AssistantAnswer.Place.self, forKey: .bars)
+        switch try fields.decode(Kind.self, forKey: .kind) {
+        case .play: self = .play(label: label, bars: bars)
+        case .compare: self = .compare(label: label, bars: bars, draft: try fields.decode(AssistantAnswer.Draft.self, forKey: .draft))
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case let .play(label, bars):
+            try fields.encode(Kind.play, forKey: .kind)
+            try fields.encode(label, forKey: .label)
+            try fields.encode(bars, forKey: .bars)
+        case let .compare(label, bars, draft):
+            try fields.encode(Kind.compare, forKey: .kind)
+            try fields.encode(label, forKey: .label)
+            try fields.encode(bars, forKey: .bars)
+            try fields.encode(draft, forKey: .draft)
+        }
+    }
+}
+
+/// A list read without the elements this iPad cannot read.
+private struct KnownOnly<Element: Decodable>: Decodable {
+    private struct Entry: Decodable {
+        let element: Element?
+
+        init(from decoder: Decoder) throws { element = try? Element(from: decoder) }
+    }
+
+    let elements: [Element]
+
+    init(from decoder: Decoder) throws {
+        elements = try [Entry](from: decoder).compactMap(\.element)
+    }
+}

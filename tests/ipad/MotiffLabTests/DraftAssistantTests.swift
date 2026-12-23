@@ -48,7 +48,7 @@ final class DraftAssistantTests: XCTestCase {
 
     func testAStepProposedInAPlaceKeepsTheCallThatMakesItAgain() throws {
         let arguments = JSONValue.object(["techniques": .array([.int(1)]), "bar": .null])
-        let chat = AssistantChat(id: "c1", started: Date(), updated: Date(), role: AssistantDraftPlace.role)
+        let chat = AssistantChat(id: "c1", started: Date(), updated: Date())
             .asking("Assemble the place")
             .called([AssistantToolCall(id: "t1", name: "place.take", arguments: arguments)])
             .resulted([AssistantToolOutcome(id: "t1", name: "place.take", content: takeResult)])
@@ -56,7 +56,6 @@ final class DraftAssistantTests: XCTestCase {
         let proposal = try XCTUnwrap(AssistantPlaceProposal.offers(in: chat).first)
         XCTAssertEqual(proposal.tool, "place.take")
         XCTAssertEqual(proposal.parameters, arguments)
-        XCTAssertEqual(proposal.role, "placeAssembler", "music-core checks the call against the turn's role again")
         XCTAssertEqual(proposal.draft, "d_0001")
         XCTAssertEqual(proposal.place, "pl_0001")
         XCTAssertEqual(proposal.title, "Take technique 1")
@@ -67,7 +66,7 @@ final class DraftAssistantTests: XCTestCase {
         XCTAssertEqual(proposal.callFields["place"] as? String, "pl_0001")
         XCTAssertEqual((proposal.callFields["parameters"] as? [String: Any])?["techniques"] as? [Int], [1])
         XCTAssertEqual(AssistantDraftOffer.offers(in: chat), [], "a step in a draft is no draft of the notes")
-        let mentor = AssistantChat(id: "c2", started: Date(), updated: Date(), role: "mentor").asking("Why?").answered("Because")
+        let mentor = AssistantChat(id: "c2", started: Date(), updated: Date()).asking("Why?").answered("Because")
         XCTAssertEqual(AssistantPlaceProposal.offers(in: mentor), [], "no tool call, no proposal")
     }
 
@@ -83,8 +82,8 @@ final class DraftAssistantTests: XCTestCase {
         await assistant.consent.refresh()
         await assistant.consent.agree()
         assistant.load(piece: "p_screens", score: ScoreController())
-        let ask = AssistantAsk(piece: piece.id, selection: nil, wholePiece: true, scope: "The whole piece", language: "en", role: "mentor", relay: stubbed())
-        AssistantStub.answers = ["status": allowed, "turn": (200, Data(#"{"kind": "answer", "text": "It is in A minor", "fallback": false}"#.utf8))]
+        let ask = AssistantAsk(piece: piece.id, selection: nil, wholePiece: true, scope: "The whole piece", language: "en", relay: stubbed())
+        AssistantStub.answers = ["status": allowed, "turn": (200, Data(AssistantStub.answer.utf8))]
         AssistantStub.holdTurn = true
         defer { AssistantStub.holdTurn = false }
         let before = Task { await assistant.ask("Before", about: ask) }

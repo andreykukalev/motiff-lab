@@ -33,7 +33,7 @@ final class AssistantStatesTests: XCTestCase {
     }
 
     private func ask(_ relay: AssistantRelay, selection: ScoreSelection? = nil) -> AssistantAsk {
-        AssistantAsk(piece: 0, selection: selection, wholePiece: selection == nil, scope: "Bar 3", language: "en", role: "mentor", relay: relay)
+        AssistantAsk(piece: 0, selection: selection, wholePiece: selection == nil, scope: "Bar 3", language: "en", relay: relay)
     }
 
     /// Andrei, 2026-11-18: picking the selected bars in the panel scrolls the score to them (the page's `reveal`, the one
@@ -62,7 +62,7 @@ final class AssistantStatesTests: XCTestCase {
     func testEachProblemSaysWhatToDo() {
         XCTAssertEqual(AssistantRecovery.of("mentor.signIn"), .signIn)
         XCTAssertEqual(AssistantRecovery.shown("mentor.signIn"), "padAssistant.signIn")
-        for retried in ["mentor.unreachable", "padAssistant.serverError", "mentor.notConfigured"] {
+        for retried in ["mentor.unreachable", "padAssistant.serverError", "mentor.notConfigured", "mentor.reason.timeout"] {
             XCTAssertEqual(AssistantRecovery.of(retried), .retry, retried)
         }
         for said in ["mentor.pro", "mentor.notAllowed", "mentor.dailyCap", "mentor.tooLarge", "mentor.tooManyBars", "mentor.refused"] {
@@ -170,24 +170,26 @@ final class AssistantStatesTests: XCTestCase {
         AssistantStub.answers = ["turn": (200, Data(#"{"kind": "something else"}"#.utf8))]
         let unread = await relay.turn(Data("{}".utf8))
         XCTAssertEqual(unread.1, .server, "an answer the iPad cannot read is the server's error")
-        AssistantStub.answers = ["turn": (200, Data(#"{"kind": "answer", "text": "A minor [[key]]", "fallback": false}"#.utf8))]
+        AssistantStub.answers = ["turn": (200, Data(AssistantStub.answer.utf8))]
         let answered = await relay.turn(Data("{}".utf8))
-        XCTAssertEqual(answered.0, .answer(text: "A minor [[key]]", fallback: false))
+        guard case let .answer(text, shown)? = answered.0 else { return XCTFail("answered") }
+        XCTAssertEqual(text, "A minor [[key]]")
+        XCTAssertEqual(shown.lead.map(\.text), ["A minor"])
         XCTAssertNil(answered.1)
     }
 
     func testTheNextQuestionSendsTheConversationBeforeIt() async {
         let context = JSONValue.parse(#"{"digest": {"ids": ["key"], "items": [{"id": "key", "kind": "key", "text": "A minor"}]}}"#)!
-        let before = AssistantChat(id: "c1", started: Date(timeIntervalSince1970: 0), updated: Date(timeIntervalSince1970: 0), role: "mentor")
+        let before = AssistantChat(id: "c1", started: Date(timeIntervalSince1970: 0), updated: Date(timeIntervalSince1970: 0))
             .asking("What key is it in?")
             .answered("A minor [[key]]")
         var sent: JSONValue?
         let turns = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { body in
             sent = JSONValue.parse(body)
-            return (.answer(text: "It stays in A minor [[key]]", fallback: false), nil)
+            return (JSONValue.parse(AssistantStub.answer).flatMap { AssistantReply($0) }, nil)
         }, run: { _ in .null })
         let outcome = await turns.ask("Does it change?", in: before, context: context, language: "en")
-        guard case let .answered(answered, _, _, _, _) = outcome else { return XCTFail("answered") }
+        guard case let .answered(answered, _) = outcome else { return XCTFail("answered") }
         guard case let .array(history)? = sent?["history"] else { return XCTFail("a history") }
         XCTAssertEqual(history.count, 3, "the first question, its answer and the new question")
         XCTAssertEqual(sent?["context"], context, "the question's context goes with every turn")
@@ -202,6 +204,11 @@ final class AssistantStub: URLProtocol {
         didSet { asked = [] }
     }
     static var asked: [String] = []
+    /// A checked answer as the API sends it.
+    static let answer = #"""
+        {"kind": "answer", "text": "A minor [[key]]", "answer": {"lead": [{"text": "A minor"}], "more": [], "sources": ["reading"],
+         "missing": [], "parts": [], "facts": [], "terms": []}}
+        """#
     /// Turns answered one after another before `answers["turn"]`, each 200: a question's tool calls, then its answer.
     static var turns: [Data] = []
     /// While true, a turn waits (`inTurn`) until `release` lets it go: a question kept on its way.

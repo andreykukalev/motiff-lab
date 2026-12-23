@@ -1,7 +1,7 @@
 import Foundation
 
-/// One question's turns (0028 section 4), as the web app's mentor runs them: the device sends the turn, runs the tool
-/// calls that come back in music-core and sends their results, until the answer. Nothing is applied to the piece; a draft
+/// One question's turns (0028 section 4): the device sends the turn, runs the tool calls that come back in music-core and
+/// sends their results, until the answer. Nothing is applied to the piece; a draft
 /// a tool made waits in its result for the player. The conversation keeps the question only once it is answered, so a
 /// turn that fails leaves it as it was. The sending and the running are given, so the rule is tested without a server.
 struct AssistantTurns {
@@ -13,9 +13,8 @@ struct AssistantTurns {
     var run: (AssistantToolCall) async -> JSONValue
 
     enum Outcome: Equatable {
-        /// The conversation with the question and its answer, the answer's text (citing facts as [[id]]), whether it is
-        /// the engine's template and why, when the API says, and its questions to ask next and actions (`AnswerExtras`).
-        case answered(AssistantChat, text: String, fallback: Bool, reason: String?, extras: AnswerExtras = AnswerExtras())
+        /// The conversation with the question and its answer, and the answer as the app draws it.
+        case answered(AssistantChat, AssistantAnswer)
         /// Why there is no answer, as a UI text key; nothing changed.
         case unanswered(String)
     }
@@ -45,8 +44,10 @@ struct AssistantTurns {
                     results.append(AssistantToolOutcome(id: call.id, name: call.name, content: content))
                 }
                 session = session.called(calls).resulted(results)
-            case let .answer(text, fallback, reason, extras)?:
-                return .answered(session.answered(text), text: text, fallback: fallback, reason: reason, extras: extras)
+            case let .unanswered(reason)?:
+                return .unanswered(AssistantReply.note(unanswered: reason))
+            case let .answer(text, answer)?:
+                return .answered(session.answered(text), answer)
             }
         }
         return .unanswered("mentor.unreachable")

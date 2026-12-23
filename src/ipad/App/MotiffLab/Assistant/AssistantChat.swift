@@ -93,28 +93,6 @@ enum JSONValue: Codable, Equatable, Sendable {
         guard let from = self["from"]?.int, let to = self["to"]?.int, from <= to else { return nil }
         return from...to
     }
-
-    /// The first object anywhere in the value with this "id" and a "text": a fact of a digest or of a tool result,
-    /// which a citation names, with the object itself (its "shows", "chord" and "key" since the Assistant links).
-    func fact(_ id: String) -> (text: String, bars: ClosedRange<Int>?, item: JSONValue)? {
-        switch self {
-        case let .object(object):
-            if object["id"]?.string == id, let text = object["text"]?.string {
-                return (text, object["bars"]?.bars, self)
-            }
-            for key in object.keys.sorted() {
-                if let found = object[key]?.fact(id) { return found }
-            }
-            return nil
-        case let .array(array):
-            for item in array {
-                if let found = item.fact(id) { return found }
-            }
-            return nil
-        default:
-            return nil
-        }
-    }
 }
 
 /// A tool call of the model, to run on the device, and what it answered (music-core's ToolCall and ToolOutcome).
@@ -155,11 +133,12 @@ struct AssistantEntry: Codable, Equatable, Sendable {
     static func answered(_ text: String) -> AssistantEntry { AssistantEntry(kind: .answer, text: text) }
 }
 
-/// The server's reply to a turn (music-core's TurnReply): tool calls to run here, the checked answer, or no model. A
-/// fallback answer says why the model's answer was not shown (`reason`, v1.2: AnswerCheck's reasons), when the API names it.
+/// The server's reply to a turn (music-core's TurnReply): tool calls to run here, the checked answer with its text as the
+/// history keeps it, why there is none (`AssistantAnswer`'s contract, "The reply"), or no model.
 enum AssistantReply: Equatable, Sendable {
     case toolCalls([AssistantToolCall])
-    case answer(text: String, fallback: Bool, reason: String? = nil, extras: AnswerExtras = AnswerExtras())
+    case answer(text: String, AssistantAnswer)
+    case unanswered(reason: String?)
     case notConfigured
 
     init?(_ json: JSONValue) {
@@ -167,9 +146,11 @@ enum AssistantReply: Equatable, Sendable {
         case "notConfigured":
             self = .notConfigured
         case "answer":
-            guard let text = json["text"]?.string else { return nil }
-            let fallback = json["fallback"]?.isTrue ?? false
-            self = .answer(text: text, fallback: fallback, reason: fallback ? json["reason"]?.string : nil, extras: AnswerExtras(json))
+            guard let text = json["text"]?.string, let shape = json["answer"],
+                  let answer = try? JSONDecoder().decode(AssistantAnswer.self, from: shape.data) else { return nil }
+            self = .answer(text: text, answer)
+        case "unanswered":
+            self = .unanswered(reason: json["reason"]?.string)
         case "toolCalls":
             guard let entry = json["entry"], entry["kind"]?.string == "toolCalls" else { return nil }
             let calls = entry["calls"]?.items.compactMap { call -> AssistantToolCall? in
@@ -182,20 +163,12 @@ enum AssistantReply: Equatable, Sendable {
             return nil
         }
     }
-}
 
-/// A piece of an answer: its words, and the fact it cites (its id and the engine's line for it) where it is a citation;
-/// where the piece opens something (a chord, a key, a place, a term: the Assistant links, 2026-12-09), its link.
-struct AnswerPiece: Codable, Equatable, Sendable {
-    var text: String
-    var cites: String?
-    /// The bars the cited fact names, when it names some.
-    var bars: ClosedRange<Int>?
-    /// What the piece opens; nil for plain words and a fact with nothing to open (an answer kept from before too).
-    var link: AnswerLink?
-
-    /// The words the answer shows for the piece: a link's own words, else the text.
-    var shown: String { link?.title ?? text }
+    /// The UI text key that says why the model gave no answer; a reason this iPad does not know, in general words.
+    static func note(unanswered reason: String?) -> String {
+        let known = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError"]
+        return "mentor.reason.\(reason.flatMap { known.contains($0) ? $0 : nil } ?? "other")"
+    }
 }
 
 /// A question and what came of it, as the conversation shows it.
@@ -204,50 +177,50 @@ struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
     var question: String
     /// What it looked at: "This selection · bars 3–4" or "The whole piece".
     var scope: String
-    var answer: [AnswerPiece] = []
-    /// The answer is the engine's template, the model's having failed the check.
-    var fallback = false
-    /// Why it is the template, as the API names it (`AssistantReply.answer`); nil when it named none or the model's answer
-    /// was shown.
-    var reason: String?
+    /// The checked answer; nil when there is none (`note`), and for one kept by 1.x (`earlier`).
+    var reply: AssistantAnswer?
+    /// The words of an answer kept by 1.x, which had no parts: Andrei, 2026-12-22, every conversation stays.
+    var earlier: String?
     /// Why there is no answer, as a UI text key ("mentor.signIn"); nil once answered.
     var note: String?
     /// Moved here from the assistant at the selection («Продолжить в чате»), not asked here.
     var added = false
     /// The drafts the question's tool calls made (#582 item 17.3), to accept or cancel; nil when none.
     var drafts: [AssistantDraftOffer]?
-    /// The practice actions its tool calls suggested (`practice.suggest`, v1.2), one button each; nil when none.
-    var practice: [AssistantPracticeOffer]?
     /// The steps its tool calls proposed in a draft's place (v1.2 step 8), to hear and accept or refuse; nil when none.
     var proposals: [AssistantPlaceProposal]?
-    /// The questions to ask next and the engine's actions under the answer (the Assistant links); nil when none.
-    var asks: [String]?
-    var actions: [AnswerActionOffer]?
-
-    /// The text key that says in words why the answer is the engine's template (v1.2, assistant option A item 4): one for
-    /// each reason the API names, a general one for a reason this iPad does not know; nil when there is no fallback or the
-    /// API named no reason (an answer kept from before).
-    var reasonKey: String? {
-        guard fallback, let reason else { return nil }
-        switch reason {
-        case "empty": return "mentor.reason.empty"
-        case "tooLong": return "mentor.reason.tooLong"
-        case "noCitation": return "mentor.reason.noCitation"
-        case "unknownFact": return "mentor.reason.unknownFact"
-        case "timeout": return "mentor.reason.timeout"
-        case "modelError": return "mentor.reason.modelError"
-        case "toolNotAllowed": return "mentor.reason.toolNotAllowed"
-        case "badArguments": return "mentor.reason.badArguments"
-        case "tooManyCalls": return "mentor.reason.tooManyCalls"
-        default: return "mentor.reason.other"
-        }
-    }
 
     /// The exchange with the player's decision on one of its drafts, and why it could not be accepted when it could not.
     mutating func mark(_ draft: String, _ state: AssistantDraftOffer.Decision, problem: String? = nil) {
         guard let index = drafts?.firstIndex(where: { $0.id == draft }) else { return }
         drafts?[index].state = state
         drafts?[index].problem = problem
+    }
+}
+
+extension AssistantExchange {
+    private enum KeptBefore: String, CodingKey { case answer }
+    private struct Piece: Decodable {
+        struct Link: Decodable { var title: String }
+        var text: String
+        var link: Link?
+    }
+
+    /// Kept by this version, or by 1.x, whose answer was a list of pieces of text.
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        id = try fields.decode(String.self, forKey: .id)
+        question = try fields.decode(String.self, forKey: .question)
+        scope = try fields.decode(String.self, forKey: .scope)
+        reply = try fields.decodeIfPresent(AssistantAnswer.self, forKey: .reply)
+        earlier = try fields.decodeIfPresent(String.self, forKey: .earlier)
+        note = try fields.decodeIfPresent(String.self, forKey: .note)
+        added = try fields.decodeIfPresent(Bool.self, forKey: .added) ?? false
+        drafts = try fields.decodeIfPresent([AssistantDraftOffer].self, forKey: .drafts)
+        proposals = try fields.decodeIfPresent([AssistantPlaceProposal].self, forKey: .proposals)
+        if let pieces = try decoder.container(keyedBy: KeptBefore.self).decodeIfPresent([Piece].self, forKey: .answer), !pieces.isEmpty {
+            earlier = pieces.map { $0.link?.title ?? $0.text }.joined()
+        }
     }
 }
 
@@ -258,14 +231,12 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
     /// The most entries one turn sends, and the largest turn in bytes (music-core's TurnRequest).
     static let maxEntries = 40
     static let maxBytes = 256 * 1024
-    /// The most tool calls for one question (AssistantRoles.MostToolCalls).
+    /// The most tool calls for one question (OfferedTools.MostToolCalls).
     static let mostToolCalls = 8
 
     var id: String
     var started: Date
     var updated: Date
-    /// "mentor" or "proposer" (the assistant edits the notes).
-    var role: String
     var history: [AssistantEntry] = []
     var exchanges: [AssistantExchange] = []
 
@@ -282,7 +253,7 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
         history[lastQuestion...].flatMap { $0.calls ?? [] }
     }
 
-    /// The tool results since the last question: with the context, where an answer's citations are found.
+    /// The tool results since the last question.
     var resultsInQuestion: [AssistantToolOutcome] {
         history[lastQuestion...].flatMap { $0.results ?? [] }
     }
@@ -329,7 +300,7 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
         return next
     }
 
-    /// The turn's body (format v2): the consent it goes under, the role, the language, the context and the history, the
+    /// The turn's body (format v2): the consent it goes under, the language, the context and the history, the
     /// oldest finished exchanges left out, and counted for the model ("leftOut"), while there are more than `maxEntries`
     /// entries or (v1.4) while the body is larger than a turn takes (`maxBytes`), so a long conversation goes on and only a
     /// question whose context alone is too large is refused.
@@ -337,7 +308,7 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
         var sent = history
         var left = 0
         var fields: [String: JSONValue] = [
-            "version": .int(2), "consent": consent.json, "role": .string(role), "language": .string(language), "context": context,
+            "version": .int(2), "consent": consent.json, "language": .string(language), "context": context,
             "history": Self.entries(sent),
         ]
         while sent.count > Self.maxEntries || JSONValue.object(fields).data.count > Self.maxBytes,
@@ -365,30 +336,5 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
         if let answered { history = answered.history }
         exchanges.append(exchange)
         updated = Date()
-    }
-
-    /// An answer as the conversation shows it: its words and each [[id]] it cites, found where the turn gave it (the
-    /// context's digest or a tool result), as the engine's line for that fact with what it opens (`AnswerLink`); an id
-    /// found nowhere is left out. A [[term.id|words]] is its words, linked to the term the context lists. Where the words
-    /// just before a citation already name what it shows ("Am [[chord.5.1]]"), they are not said twice.
-    static func pieces(of answer: String, context: JSONValue, results: [AssistantToolOutcome]) -> [AnswerPiece] {
-        var pieces: [AnswerPiece] = []
-        var rest = Substring(answer)
-        while let open = rest.range(of: "[["), let close = rest.range(of: "]]", range: open.upperBound..<rest.endIndex) {
-            if open.lowerBound > rest.startIndex { pieces.append(AnswerPiece(text: String(rest[..<open.lowerBound]))) }
-            let id = String(rest[open.upperBound..<close.lowerBound])
-            if AnswerLink.isTerm(id) {
-                pieces.append(AnswerLink.term(id, in: context))
-            } else if let fact = context.fact(id) ?? results.lazy.compactMap({ $0.content.fact(id) }).first {
-                let link = AnswerLink(fact.item)
-                if let link, let last = pieces.last, last.cites == nil, last.link == nil, let said = AnswerLink.saying(link.title, before: last.text) {
-                    pieces[pieces.count - 1].text = said
-                }
-                pieces.append(AnswerPiece(text: fact.text, cites: id, bars: fact.bars, link: link))
-            }
-            rest = rest[close.upperBound...]
-        }
-        if !rest.isEmpty { pieces.append(AnswerPiece(text: String(rest))) }
-        return pieces
     }
 }

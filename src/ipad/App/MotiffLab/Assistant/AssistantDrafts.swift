@@ -48,9 +48,12 @@ struct AssistantDraftOffer: Codable, Equatable, Sendable, Identifiable {
     private var bars: [Int] { edits.flatMap { [$0.before?.bar, $0.after?.bar].compactMap { $0 } } }
 
     /// The drafts the question's tool calls made, in the order the calls came, each with the call it was made by, as
-    /// music-core's AssistantSession.Resulted keeps them; a draft that changes nothing is left out.
-    static func offers(in chat: AssistantChat) -> [AssistantDraftOffer] {
-        chat.proposedInQuestion.compactMap { offer($0.draft, call: $0.call, index: $0.index) }
+    /// music-core's AssistantSession.Resulted keeps them; a draft that changes nothing, or that the answer only compares
+    /// with the notes (`compared`), is left out.
+    static func offers(in chat: AssistantChat, compared: [AssistantAnswer.Draft] = []) -> [AssistantDraftOffer] {
+        chat.proposedInQuestion.compactMap { made in
+            compared.contains(AssistantAnswer.Draft(call: made.call.id, index: made.index)) ? nil : offer(made.draft, call: made.call, index: made.index)
+        }
     }
 
     static func offer(_ draft: JSONValue, call: AssistantToolCall, index: Int) -> AssistantDraftOffer? {
