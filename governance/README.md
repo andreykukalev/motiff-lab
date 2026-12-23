@@ -77,10 +77,8 @@ On GitHub (Andrei, 2026-12-23: every agent gets the same context, and he can loo
   pull requests in the issue; it stays open until Andrei has passed its test on the iPad, and the lead closes it then.
   A test that fails puts the issue back in work; a new bug gets an issue in its own milestone, which says so if it
   holds another version back.
-- **The acceptance test** is in every issue: first of all the actions, each saying literally what to tap, and the
-  result to see or hear after it (Andrei, 2026-12-23), in plain words and none from the code, so that a person with an
-  iPad at the instrument can do it. Piece and bar are named only where the result depends on them. The template and
-  its rules, the same for every milestone: `acceptance-tests.md`.
+- **The acceptance test** is in every issue: the actions, each saying literally what to tap, and the result to see or
+  hear after it (Andrei, 2026-12-23). The template and its rules, the same for every milestone: `acceptance-tests.md`.
 
 ## Versions
 
