@@ -18,10 +18,10 @@ internal static class Signatures
     {
         double space = staff.Space;
         var run = new List<PlacedGlyph>();
-        foreach (PlacedGlyph glyph in accidentals.Where(glyph => glyph.X > start - (0.2 * space)).OrderBy(glyph => glyph.X))
+        foreach (PlacedGlyph glyph in accidentals.Where(glyph => glyph.X > start - (0.2 * space) && glyph.Y > staff.Top - space && glyph.Y < staff.Bottom + space).OrderBy(glyph => glyph.X))
         {
             double previous = run.Count == 0 ? start : run[^1].Right;
-            if (glyph.X - previous > (run.Count == 0 ? 3 : 1.2) * space || Touches(glyph, heads, space))
+            if (glyph.X - previous > (run.Count == 0 ? 5 : 1.2) * space || Touches(glyph, heads, space))
             {
                 break;
             }

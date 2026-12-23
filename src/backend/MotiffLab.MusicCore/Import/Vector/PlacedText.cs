@@ -28,5 +28,5 @@ internal sealed record PlacedNumber(int Value, double X, double Right, double Y,
     }
 }
 
-/// <summary>A letter printed in a text font: its left edge and baseline.</summary>
+/// <summary>A letter or sign, no digit, printed in a text font: its left edge and baseline.</summary>
 internal readonly record struct PlacedLetter(char Value, double X, double Y);

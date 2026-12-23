@@ -40,16 +40,19 @@ internal static class Ottavas
 
     /// <summary>
     /// The staff of the system an octave line's number is of, by its place there: the nearest on the side its letters name.
+    /// Under the last staff some print "8va" for the octave below, so there the other side counts too, at twice its distance.
     /// Null for a number too near or too far from it, or nearer another system's.
     /// </summary>
     private static int? StaffOf(PlacedNumber number, VectorPage page, VectorSystem system, IReadOnlyList<VectorStaff> staves)
     {
         double space = system.Space;
         int side = Side(page, number, space);
-        double Away(VectorStaff staff) => (side > 0 && staff.Bottom < number.Middle) || (side < 0 && staff.Top > number.Middle) ? double.MaxValue : Distance(staff, number.Middle);
+        double other = number.Middle > system.Staves[0].Bottom && number.Middle < system.Staves[^1].Top ? double.PositiveInfinity : 2;
+        double Away(VectorStaff staff) => Distance(staff, number.Middle)
+            * ((side > 0 && staff.Bottom < number.Middle) || (side < 0 && staff.Top > number.Middle) ? other : 1);
         int staff = Enumerable.Range(0, system.Staves.Count).MinBy(index => Away(system.Staves[index]));
         double distance = Away(system.Staves[staff]);
-        return distance < 0.5 * space || distance > (side == 0 ? 8 : 14) * space || staves.Any(other => Away(other) < distance) ? null : staff;
+        return distance < 0.5 * space || distance > (side == 0 ? 8 : 14) * space || staves.Any(near => Away(near) < distance) ? null : staff;
     }
 
     /// <summary>What the letters after the number say: 1 for "va" over the notes, -1 for "vb" (or "va bassa") under them, 0 for none.</summary>

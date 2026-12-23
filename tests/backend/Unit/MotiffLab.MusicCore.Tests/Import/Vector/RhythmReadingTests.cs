@@ -42,6 +42,57 @@ public class RhythmReadingTests
     }
 
     [Fact]
+    public void One_dot_on_a_head_two_voices_share_is_of_both_alike_and_of_the_longer_otherwise()
+    {
+        var page = new DrawnPage(right: 440);
+        page.BarLine(200, 440);
+        page.Note(60, up: true, [4], MusicGlyph.NoteheadHalf);
+        page.Page.Vertical.Add(new Stroke(60, page.Y(4), 60, page.Y(-3)));
+        page.Glyph(MusicGlyph.AugmentationDot, 68.5, 5);
+        page.Note(160, up: true, [5]);
+        page.Note(160, up: false, [1]);
+        // Three quavers up, the first head a dotted crotchet's too, its stem down.
+        page.Beamed(220, 25, [2, 4, 6]);
+        page.Page.Vertical.Add(new Stroke(220, page.Y(2), 220, page.Y(-5)));
+        page.Glyph(MusicGlyph.AugmentationDot, 228.5, 3);
+        page.Glyph(MusicGlyph.Rest8th, 300, 4);
+        page.Glyph(MusicGlyph.RestHalf, 340, 4);
+
+        Assert.Equal("0:B4/1440 0:B4/1440 1440:F4/480 1440:C5/480 1920:G4/240 1920:G4/720 2160:B4/240 2400:D5/240", page.Notes());
+    }
+
+    [Fact]
+    public void Two_heads_of_one_note_side_by_side_are_each_on_their_own_stem()
+    {
+        // As LilyPond prints a quaver and a dotted crotchet in unison: both stems stand between the heads.
+        var page = new DrawnPage(right: 300);
+        page.BarLine(300);
+        page.Beamed(60, 25, [2, 4, 6]);
+        page.Glyph(MusicGlyph.NoteheadBlack, 66.3, 2);
+        page.Page.Vertical.Add(new Stroke(66.9, page.Y(2), 66.9, page.Y(-5)));
+        page.Glyph(MusicGlyph.AugmentationDot, 75, 3);
+        page.Glyph(MusicGlyph.Rest8th, 140, 4);
+        page.Glyph(MusicGlyph.RestHalf, 180, 4);
+
+        Assert.Equal("0:G4/240 0:G4/720 240:B4/240 480:D5/240", page.Notes());
+    }
+
+    [Fact]
+    public void A_dot_beside_the_stem_of_the_other_voice_is_no_staccato()
+    {
+        var page = new DrawnPage(right: 340);
+        page.BarLine(340);
+        page.Note(60, up: true, [7], MusicGlyph.NoteheadHalf);
+        page.Glyph(MusicGlyph.AugmentationDot, 68.5, 7);
+        page.Beamed(60, 9.5, [2, 1, 2, 3], up: false, beams: 2);
+        page.Note(120, up: false, [2], MusicGlyph.NoteheadHalf);
+        page.Note(220, up: true, [7]);
+        page.Note(220, up: false, [1]);
+
+        Assert.Contains("0:E5/1440", page.Notes(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_staccato_dot_and_the_dots_of_a_repeat_lengthen_nothing()
     {
         var page = new DrawnPage(right: 300);
@@ -72,6 +123,41 @@ public class RhythmReadingTests
         page.Figure("3", 86, 15);
 
         Assert.Equal("0:G4/240 240:A4/240 480:B4/240 720:G4/720", page.Notes());
+    }
+
+    [Fact]
+    public void A_1_that_is_no_finger_leaves_the_tuplets_of_its_letters_tuplets()
+    {
+        var page = new DrawnPage(right: 300);
+        page.BarLine(300);
+        page.Beamed(60, 14, [2, 3, 4, 5, 4], beams: 2);
+        page.Figure("5", 90, 15, "Italic");
+        page.Quarters(180, 40, [2, 3, 4]);
+        // "Tempo 1" over a note, and a page's number far from any.
+        page.Page.Text.Add(new PlacedLetter('o', 176, page.Y(15) + (0.35 * 8)));
+        page.Figure("1", 182, 15, "Italic");
+        page.Figure("1", 45, 40, "Italic");
+
+        Assert.StartsWith("0:G4/96 96:A4/96 192:B4/96 288:C5/96 384:B4/96 480:G4/480", page.Notes(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_voice_may_enter_inside_a_sextuplet_with_no_rest_before_it()
+    {
+        // The left hand in sextuplets, the melody's quaver on the fourth note of each: its rests are not printed.
+        var page = new DrawnPage(right: 500, staves: 2);
+        page.BarLine(500);
+        for (int beat = 0; beat < 4; beat++)
+        {
+            double x = 60 + (beat * 105);
+            page.Beamed(x, 15, [0, 2, 4, 7, 4, 2], beams: 2, staff: 1);
+            page.Figure("6", x + 40, 17, "Italic", staff: 1);
+            Stroke stem = page.Note(x + 45, up: true, [2 + beat]);
+            page.Page.Glyphs.Add(new PlacedGlyph(MusicGlyph.Flag8thUp, stem.X0, stem.Y0, 20, stem.X0 + 5));
+        }
+
+        string notes = $" {page.Notes()} ";
+        Assert.All(["240:G4/240", "720:A4/240", "1200:B4/240", "1680:C5/240"], note => Assert.Contains($" {note} ", notes, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -178,6 +264,20 @@ public class RhythmReadingTests
         page.Whole(200, 4, staff: 1);
 
         Assert.Equal(2, page.Read().Bars);
+    }
+
+    [Fact]
+    public void A_grace_note_that_reaches_into_a_beam_stays_a_grace_note()
+    {
+        var page = new DrawnPage(right: 300);
+        page.BarLine(300);
+        page.Beamed(60, 25, [2, 3, 2, 3]);
+        Stroke stem = page.Note(104, up: true, [6], size: 0.65);
+        page.Page.Glyphs.Add(new PlacedGlyph(MusicGlyph.Flag8thUp, stem.X0, stem.Y0, 13, stem.X0 + 3));
+        page.Note(180, up: true, [2], MusicGlyph.NoteheadHalf);
+
+        Assert.Empty(page.Read().Doubtful);
+        Assert.Single(page.Piece().MusicXml!.GraceNotes);
     }
 
     [Fact]

@@ -51,6 +51,40 @@ public class PageAnswerTests
     }
 
     [Fact]
+    public void A_bar_where_a_staff_is_silent_with_no_rest_is_doubtful()
+    {
+        // The upper staff's second quarter stands with its first, so its third beat has nothing: the sums alone would not tell.
+        var page = new DrawnPage(right: 440, staves: 2);
+        page.BarLine(140, 440);
+        page.Whole(60, 4);
+        page.Whole(60, 4, staff: 1);
+        page.Quarters(160, 60, [2, 3, 4, 5], staff: 1);
+        page.Note(160, up: true, [4]);
+        page.Note(220, up: true, [4]);
+        page.Note(340, up: true, [4]);
+
+        Assert.Equal([2], page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void Heads_left_out_are_counted_whatever_heads_two_voices_share()
+    {
+        var page = new DrawnPage(right: 440);
+        page.BarLine(140, 240, 340, 440);
+        foreach (double x in new[] { 45.0, 145, 245, 345 })
+        {
+            // The first head hangs on a stem of each voice.
+            page.Quarters(x, 24, [2, 3, 4, 5]);
+            page.Page.Vertical.Add(new Stroke(x, page.Y(2), x, page.Y(-5)));
+        }
+
+        page.Glyph(MusicGlyph.NoteheadBlack, 55, -4);
+        page.Glyph(MusicGlyph.NoteheadBlack, 80, -4);
+
+        Assert.Equal(VectorPageReason.Unsure, page.Read().Reason);
+    }
+
+    [Fact]
     public void A_page_that_does_not_add_up_is_not_read_and_says_so()
     {
         DrawnPage page = FourBars();

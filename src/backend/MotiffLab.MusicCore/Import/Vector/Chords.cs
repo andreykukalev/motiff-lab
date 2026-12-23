@@ -58,7 +58,8 @@ internal sealed class Chords(VectorPage page, VectorStaff staff, int index, IRea
         (int beams, int beam) = Beams(stem.X0, tip, up);
         foreach (PlacedGlyph flag in flags.Where(flag => Math.Abs(flag.X - stem.X0) < 0.5 * _space && Math.Abs(flag.Y - tip) < 1.2 * _space))
         {
-            beams = Math.Max(beams, flag.Glyph.FlagCount());
+            // A stem with a flag is on no beam: a grace note's may reach the beam of the notes it stands among.
+            (beams, beam) = (Math.Max(beam < 0 ? beams : 0, flag.Glyph.FlagCount()), -1);
         }
 
         VectorEvent note = Note(heads[0].Glyph, heads, up, beams);

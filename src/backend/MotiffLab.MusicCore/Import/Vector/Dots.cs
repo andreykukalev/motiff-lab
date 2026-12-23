@@ -11,7 +11,8 @@ internal sealed class Dots(VectorStaff staff, IReadOnlyList<double> barLines)
     /// <summary>
     /// Gives the dots to the notes and rests they follow, a column of dots at a time from the left. In a column each head
     /// takes one dot at most, the one at its height before one half a space off it, so where the heads of two voices
-    /// stand together each voice gets its own: Sibelius prints a dot a head there, two in one place for a unison.
+    /// stand together each voice gets its own: Sibelius prints a dot a head there, two in one place for a unison. The one
+    /// dot of a head two voices share is of both when they write it alike, else of the longer note.
     /// </summary>
     public void Assign(IReadOnlyList<PlacedGlyph> glyphs, IReadOnlyList<VectorEvent> events)
     {
@@ -26,6 +27,14 @@ internal sealed class Dots(VectorStaff staff, IReadOnlyList<double> barLines)
                 {
                     column.Remove(dot);
                     dotted[item] = Math.Max(dot.Right, dotted.GetValueOrDefault(item));
+                }
+            }
+
+            foreach (VectorEvent other in events.Where(other => !dotted.ContainsKey(other)).ToList())
+            {
+                if (dotted.Keys.FirstOrDefault(item => item.Written == other.Written && item.Heads.Exists(head => other.Heads.Exists(own => own.IsAt(head, 0.2 * _space)))) is { } shared)
+                {
+                    dotted[other] = dotted[shared];
                 }
             }
 
@@ -47,7 +56,7 @@ internal sealed class Dots(VectorStaff staff, IReadOnlyList<double> barLines)
             .Select(pair => (Pair: pair, Off: Math.Abs((pair.Head?.Y ?? pair.Item.RestY) - pair.Dot.Y) / _space))
             .Where(option => option.Off < (option.Pair.Head is null ? 1.0 : 0.7))
             .OrderBy(option => option.Pair.Item.Grace ? 1 : 0).ThenBy(option => option.Off < 0.25 ? 0 : 1)
-            .ThenBy(option => option.Pair.Dot.X - option.Pair.Item.Right)
+            .ThenBy(option => Math.Round((option.Pair.Dot.X - option.Pair.Item.Right) / _space, 1)).ThenByDescending(option => option.Pair.Item.Written)
             .Select(option => option.Pair)];
 
     /// <summary>Whether a dot stands close after a note or rest, or close after the dot it already has.</summary>
@@ -77,12 +86,15 @@ internal sealed class Dots(VectorStaff staff, IReadOnlyList<double> barLines)
         barLines.Any(x => Math.Abs(dot.X - x) < 1.2 * _space) && Math.Abs(Math.Abs(dot.Y - staff.Lines[2]) - (_space / 2)) < 0.2 * _space
         && dots.Any(other => Math.Abs(other.X - dot.X) < 0.1 * _space && Math.Abs(Math.Abs(other.Y - dot.Y) - _space) < 0.2 * _space);
 
-    /// <summary>Whether a dot stands over or under a note, at the middle of a head or at the stem, clear of the heads.</summary>
+    /// <summary>Whether a dot stands over or under a note, at the middle of a head or past the stem's tip, clear of the heads.</summary>
     private bool IsStaccato(PlacedGlyph dot, IReadOnlyList<VectorEvent> events)
     {
         double middle = (dot.X + dot.Right) / 2;
         return events.Any(item => !item.Rest
-            && (item.Heads.Any(head => Math.Abs(((head.X + head.Right) / 2) - middle) < 0.35 * _space) || (item.StemX is { } stem && Math.Abs(stem - middle) < 0.2 * _space))
+            && (item.Heads.Any(head => Math.Abs(((head.X + head.Right) / 2) - middle) < 0.35 * _space) || (item.StemX is { } stem && Math.Abs(stem - middle) < 0.2 * _space && IsPastTip(dot, item)))
             && item.Heads.Min(head => Math.Abs(head.Y - dot.Y)) > 0.7 * _space);
     }
+
+    /// <summary>Whether a dot stands beyond the tip of a note's stem; one beside the stem, or over the head, is another voice's.</summary>
+    private static bool IsPastTip(PlacedGlyph dot, VectorEvent item) => item.StemUp == true ? dot.Y < item.Tip : dot.Y > item.Tip;
 }

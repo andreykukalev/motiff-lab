@@ -29,9 +29,10 @@ internal sealed class Stems(VectorPage page, VectorStaff staff, IReadOnlyList<do
     }
 
     /// <summary>
-    /// The stem of a head, the nearest at its left or right edge that reaches it. Where one stem goes up from its right edge
-    /// and another down from its left, two voices meet in unison: one head printed for both hangs on both, and of two heads
-    /// printed in one place each voice has one.
+    /// The stem of a head: one that ends at it, up from its right edge or down from its left, before the nearest that passes
+    /// it, as two voices' heads in unison may stand side by side with both stems between them. Where one stem goes up from
+    /// its right edge and another down from its left, two voices meet in unison: one head printed for both hangs on both, and
+    /// of two heads printed in one place each voice has one.
     /// </summary>
     private Stroke[] StemsOf(PlacedGlyph head, IReadOnlyList<PlacedGlyph> heads)
     {
@@ -43,10 +44,10 @@ internal sealed class Stems(VectorPage page, VectorStaff staff, IReadOnlyList<do
         Stroke[] down = [.. near.Where(line => Math.Abs(line.X0 - head.X) < 0.2 * _space && Math.Abs(line.Y0 - head.Y) < 0.5 * _space).Take(1)];
         if (up.Length == 0 || down.Length == 0)
         {
-            return [.. near.Take(1)];
+            return [.. up.Concat(down).Concat(near).Take(1)];
         }
 
-        PlacedGlyph[] together = [.. heads.Where(other => Math.Abs(other.X - head.X) < 0.2 * _space && Math.Abs(other.Y - head.Y) < 0.2 * _space)];
+        PlacedGlyph[] together = [.. heads.Where(other => other.IsAt(head, 0.2 * _space))];
         return together.Length == 1 ? [.. up, .. down] : ReferenceEquals(together[0], head) ? up : down;
     }
 

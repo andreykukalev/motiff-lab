@@ -14,8 +14,11 @@ internal static class BarTiming
     /// Times the bar and numbers its voices, four a staff (staff 1 has voices 1 to 4, staff 2 from 5). A whole rest that
     /// fills the bar lasts as long as the bar is read on the other staves, or its meter when it is alone.
     /// </summary>
+    /// <param name="bar">The bar.</param>
+    /// <param name="space">The staff space.</param>
+    /// <param name="runs">Whether its runs are timed each on its own, not column by column with the other notes.</param>
     /// <returns>Where each staff's longest voice ends: how long the bar is on that staff, 0 for an empty one.</returns>
-    public static int[] Place(VectorBar bar, double space)
+    public static int[] Place(VectorBar bar, double space, bool runs = false)
     {
         List<VectorEvent> all = [.. bar.Staves.SelectMany(events => events)];
         // What a tuplet's notes leave of a tick goes on to the next, so that seven in the time of four last exactly four.
@@ -28,9 +31,9 @@ internal static class BarTiming
             item.Onset = 0;
         }
 
-        List<VectorEvent[]> runs = Runs(all);
-        int read = Sweep(Columns([.. all.Except(runs.SelectMany(run => run.Skip(1)))], space), runs.ToDictionary(run => run[0], run => run.Sum(item => item.Ticks)));
-        foreach (VectorEvent[] run in runs)
+        List<VectorEvent[]> apart = runs ? Runs(all) : [];
+        int read = Sweep(Columns([.. all.Except(apart.SelectMany(run => run.Skip(1)))], space), apart.ToDictionary(run => run[0], run => run.Sum(item => item.Ticks)));
+        foreach (VectorEvent[] run in apart)
         {
             for (int index = 1; index < run.Length; index++)
             {

@@ -113,16 +113,27 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             bounds.Add(system.Right);
         }
 
-        bool Holds(int bar, Func<MusicGlyph, bool> kind) => glyphsByStaff.Any(glyphs => glyphs.Any(glyph => glyph.X > bounds[bar] && glyph.X < bounds[bar + 1] && kind(glyph.Glyph)));
         for (int bar = bounds.Count - 2; bar > 0; bar--)
         {
-            if (!Holds(bar, glyph => glyph.IsNotehead() || glyph.IsRest()) && (bounds[bar + 1] == system.Right || Holds(bar, glyph => glyph.IsAccidental())))
+            if (OnlySigns(glyphsByStaff, bounds[bar], bounds[bar + 1], last: bar == bounds.Count - 2))
             {
                 bounds.RemoveAt(bar + 1);
             }
         }
 
         return bounds;
+    }
+
+    /// <summary>
+    /// Whether all between two bar lines is a key, or after the last one a key, a meter or a clef, up to the next line. In a
+    /// wider cell something stands that is not read, a repeated bar's sign say: that is a bar, and an empty one is doubted.
+    /// </summary>
+    private bool OnlySigns(IReadOnlyList<List<PlacedGlyph>> glyphsByStaff, double from, double to, bool last)
+    {
+        List<PlacedGlyph> inside = [.. glyphsByStaff.SelectMany(glyphs => glyphs).Where(glyph => glyph.X > from && glyph.X < to)];
+        double end = inside.Where(glyph => glyph.Glyph.IsAccidental() || (last && (glyph.Glyph.IsClef() || glyph.Glyph.IsMeter())))
+            .Select(glyph => glyph.Right).DefaultIfEmpty(double.MinValue).Max();
+        return !inside.Any(glyph => glyph.Glyph.IsNotehead() || glyph.Glyph.IsRest()) && to - end < 5 * _space;
     }
 
     private void ReadStaff(int index, List<PlacedGlyph> glyphs, List<double> bounds, List<VectorBar> bars, List<Ottava> ottavas)
@@ -143,9 +154,8 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         {
             double start = bar == 0 ? StartOfSystem(glyphs, clefs, events) : bounds[bar];
             double firstEvent = events.Where(item => item.X >= bounds[bar]).Select(item => item.X).DefaultIfEmpty(bounds[bar + 1]).First();
-            // Inside a system a lone accidental after a bar line is a note's (in a chord, set apart) when a note stands at its height.
             if (Signatures.Key(accidentals.Where(glyph => glyph.X < firstEvent), heads, staff, ClefAt(start), start) is { } key
-                && (bar == 0 || key.Glyphs.Count > 1 || HeadOf(key.Glyphs[0], heads) is null))
+                && (bar == 0 || key.Glyphs.Count > 1 || !IsNotes(key.Glyphs[0], heads, accidentals)))
             {
                 keys.Add((bar, key.Fifths));
                 used.UnionWith(key.Glyphs);
@@ -205,6 +215,16 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
     private PlacedGlyph? HeadOf(PlacedGlyph accidental, IEnumerable<PlacedGlyph> heads) =>
         heads.Where(head => Math.Abs(head.Y - accidental.Y) < 0.3 * _space && head.X - accidental.Right > -0.3 * _space && head.X - accidental.Right < 5 * _space)
             .OrderBy(head => head.X - accidental.Right).FirstOrDefault();
+
+    /// <summary>
+    /// Whether a lone accidental after a bar line is a note's and no key: a note stands at its height, and the notes, or the
+    /// other accidentals of its chord, begin close after it. A key stands two spaces and more clear of them.
+    /// </summary>
+    private bool IsNotes(PlacedGlyph sign, List<PlacedGlyph> heads, List<PlacedGlyph> accidentals)
+    {
+        double next = heads.Concat(accidentals).Where(glyph => glyph != sign && glyph.X > sign.X).Select(glyph => glyph.X).DefaultIfEmpty(double.MaxValue).Min();
+        return next - sign.Right < _space && HeadOf(sign, heads) is not null;
+    }
 
     private void PlaceMeters(List<(double X, VectorMeter Meter)> meters, List<double> bounds, List<VectorBar> bars)
     {

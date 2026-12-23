@@ -23,12 +23,12 @@ internal static class Tuplets
         double space = system.Space;
         double top = system.Staves[0].Top - (8 * space), bottom = system.Staves[^1].Bottom + (8 * space);
         IReadOnlyList<PlacedNumber> figures = PlacedNumber.Joined(page.Numbers);
-        // A lone 1 is no tuplet's number, so the letters it is printed in are the fingerings'.
-        HashSet<(string, double)> fingerings = [.. figures.Where(figure => figure.Value == 1).Select(Letters)];
-        foreach (PlacedNumber number in figures.Where(number => number.Value is >= 2 and <= 64 && !fingerings.Contains(Letters(number)) && number.Middle > top && number.Middle < bottom
+        HashSet<(string, double)> fingerings = [.. figures.Where(figure => IsFirstFinger(page, figure, space)).Select(Letters)];
+        foreach (PlacedNumber number in figures.Where(number => number.Value is >= 2 and <= 64 && number.Middle > top && number.Middle < bottom
             && number.X > system.Left && number.X < system.Right))
         {
-            List<VectorEvent> group = Bracketed(page, number, events, space) ?? Beamed(page, number, events, space);
+            List<VectorEvent> group = Bracketed(page, number, events, space)
+                ?? (fingerings.Contains(Letters(number)) ? [] : Beamed(page, number, events, space));
             if (number.Value >= 5 && group.Count == number.Value && group.All(item => item.Grace))
             {
                 // A run printed small with its number is played in time.
@@ -43,6 +43,14 @@ internal static class Tuplets
     }
 
     private static (string Font, double Size) Letters(PlacedNumber number) => (number.Font, Math.Round(number.Size, 1));
+
+    /// <summary>
+    /// Whether a figure is a 1 over or under a notehead with no letter or full stop beside it. No tuplet has that number, so
+    /// it is a finger's, and the letters it is printed in are the fingerings'.
+    /// </summary>
+    private static bool IsFirstFinger(VectorPage page, PlacedNumber figure, double space) => figure.Value == 1
+        && page.Glyphs.Any(glyph => glyph.Glyph.IsNotehead() && figure.X < glyph.Right && figure.Right > glyph.X && Math.Abs(glyph.Y - figure.Middle) < 8 * space)
+        && !page.Text.Any(letter => Math.Abs(letter.Y - figure.Y) < 0.5 * space && letter.X > figure.X - (2 * space) && letter.X < figure.Right + space);
 
     /// <summary>The notes under a bracket the number stands in: a line ending just before it and one starting just after it.</summary>
     private static List<VectorEvent>? Bracketed(VectorPage page, PlacedNumber number, List<VectorEvent> events, double space)

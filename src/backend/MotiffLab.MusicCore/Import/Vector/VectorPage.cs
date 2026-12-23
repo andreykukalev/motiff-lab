@@ -1,3 +1,5 @@
+using System.Text;
+
 using PigDocument = UglyToad.PdfPig.PdfDocument;
 
 using UglyToad.PdfPig.Content;
@@ -14,7 +16,11 @@ namespace MotiffLab.MusicCore.Import.Vector;
 /// <param name="Y">The glyph's origin on its baseline: a notehead's centre line, an accidental's or a clef's reference line.</param>
 /// <param name="Size">The font size it is printed at; a grace note's or a cue note's is smaller.</param>
 /// <param name="Right">The right edge of its advance; of the glyph drawn, in a legacy font (<see cref="VectorPage.Placed"/>).</param>
-internal sealed record PlacedGlyph(MusicGlyph Glyph, double X, double Y, double Size, double Right);
+internal sealed record PlacedGlyph(MusicGlyph Glyph, double X, double Y, double Size, double Right)
+{
+    /// <summary>Whether the other is printed in the same place, as two voices' heads in unison are.</summary>
+    public bool IsAt(PlacedGlyph other, double within) => Math.Abs(X - other.X) < within && Math.Abs(Y - other.Y) < within;
+}
 
 /// <summary>A straight stroke or the axis of a thin filled bar, y measured down: a staff line, a stem, a bar line.</summary>
 internal readonly record struct Stroke(double X0, double Y0, double X1, double Y1)
@@ -23,7 +29,7 @@ internal readonly record struct Stroke(double X0, double Y0, double X1, double Y
 }
 
 /// <summary>The box around a curve, y measured down, and the height its two ends are at: a tie or a slur.</summary>
-internal readonly record struct Curve(double Left, double Right, double Top, double Bottom, double Ends)
+internal readonly record struct Curve(double Left, double Right, double Top, double Bottom, double Ends, double Rise)
 {
     /// <summary>Whether the other is this curve drawn once more: MuseScore fills a tie and draws its edge over it.</summary>
     public bool IsSame(Curve other, double within) =>
@@ -139,7 +145,7 @@ internal sealed class VectorPage
             return;
         }
 
-        int code = char.ConvertToUtf32(letter.Value, 0);
+        int code = Rune.TryGetRuneAt(letter.Value, 0, out Rune rune) ? rune.Value : letter.Value[0];
         if (OctaveSigns.Of(family, code, macRoman) is { } sign)
         {
             // The figure stands about as high as one of a text font six tenths the size.
@@ -169,7 +175,7 @@ internal sealed class VectorPage
         }
     }
 
-    /// <summary>Keeps the digits and letters one printed character shows, side by side over its advance.</summary>
+    /// <summary>Keeps the digits and the letters or signs one printed character shows, side by side over its advance.</summary>
     private void AddText(string shown, Letter letter, double size)
     {
         double y = Height - letter.StartBaseLine.Y, width = (letter.EndBaseLine.X - letter.StartBaseLine.X) / shown.Length;
@@ -180,7 +186,7 @@ internal sealed class VectorPage
             {
                 Numbers.Add(new PlacedNumber(shown[index] - '0', x, x + width, y, size, letter.FontName ?? ""));
             }
-            else if (char.IsLetter(shown[index]))
+            else if (!char.IsWhiteSpace(shown[index]))
             {
                 Text.Add(new PlacedLetter(shown[index], x, y));
             }
@@ -194,6 +200,10 @@ internal sealed class VectorPage
     internal static PlacedGlyph Placed(MusicGlyph glyph, MusicFonts.Family family, Letter letter, double height) =>
         new(glyph, letter.StartBaseLine.X, height - letter.StartBaseLine.Y, letter.PointSize,
             family.HasWideAdvance() ? letter.BoundingBox.Right : letter.EndBaseLine.X);
+
+    /// <summary>How far a curve bows from the line between its ends: three quarters of its control points' height, for both alike.</summary>
+    private static double Rise(PdfSubpath curve) => curve.Commands.OfType<PdfSubpath.CubicBezierCurve>()
+        .Select(piece => Math.Abs(piece.FirstControlPoint.Y + piece.SecondControlPoint.Y - piece.StartPoint.Y - piece.EndPoint.Y) * 3 / 8).DefaultIfEmpty(0).Max();
 
     private void Add(PdfPath path)
     {
@@ -209,7 +219,7 @@ internal sealed class VectorPage
             {
                 PdfPoint[] joints = [.. subpath.Commands.OfType<PdfSubpath.BezierCurve>().SelectMany(piece => new[] { piece.StartPoint, piece.EndPoint })];
                 Curves.Add(new Curve(box.Left, box.Right, Height - box.Top, Height - box.Bottom,
-                    Height - ((joints.MinBy(point => point.X).Y + joints.MaxBy(point => point.X).Y) / 2)));
+                    Height - ((joints.MinBy(point => point.X).Y + joints.MaxBy(point => point.X).Y) / 2), Rise(subpath)));
             }
 
             if (curved || points.Count < 2)

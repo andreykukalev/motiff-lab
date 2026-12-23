@@ -20,9 +20,10 @@ internal static class BarCheck
             int[] ends = BarTiming.Place(bar, space);
             if (!Agree(ends, out _) || ends.Max() > wanted)
             {
-                if (RunsInTheTimeLeft(bar, space, wanted))
+                if (RunsApart(bar, space, wanted) is { } apart)
                 {
-                    ends = BarTiming.Place(bar, space);
+                    issues.Add($"bar {index + 1}: its runs were timed on their own, in the time the bar leaves them");
+                    ends = apart;
                 }
                 else if (UnmarkedTriplets(bar, space, wanted))
                 {
@@ -59,7 +60,7 @@ internal static class BarCheck
 
         if (length == wanted || length + (state.Pickup ?? 0) == wanted)
         {
-            return null;
+            return bar.Staves.Any(IsBroken) && !CrossesStaves(bar) ? "~adds up, but a staff has neither a note nor a rest for a while" : null;
         }
 
         // Every staff alike at a whole number of beats: a bar made longer or shorter on purpose.
@@ -68,6 +69,27 @@ internal static class BarCheck
             ? $"~is printed {length} ticks long, every staff alike, where its meter needs {wanted}"
             : $"adds up to {length} ticks where its meter needs {wanted}";
     }
+
+    /// <summary>Whether a staff is silent somewhere with no rest printed: a note there may have been read too early or too short.</summary>
+    private static bool IsBroken(List<VectorEvent> events)
+    {
+        int end = 0;
+        foreach (VectorEvent item in events.Where(item => !item.Grace).OrderBy(item => item.Onset))
+        {
+            if (item.Onset > end)
+            {
+                return true;
+            }
+
+            end = Math.Max(end, item.Onset + item.Ticks);
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether a beam of the bar has notes on two staves: such a voice leaves the one staff silent while it is on the other.</summary>
+    private static bool CrossesStaves(VectorBar bar) => bar.Staves.SelectMany(events => events).Where(item => item.Beam >= 0)
+        .GroupBy(item => item.Beam).Any(beam => beam.Any(item => item.Staff != beam.First().Staff));
 
     /// <summary>Whether every staff with notes lasts as long; the length they share.</summary>
     private static bool Agree(int[] ends, out int length)
@@ -78,25 +100,28 @@ internal static class BarCheck
     }
 
     /// <summary>
-    /// Reads a bar again with its longer tuplets in half or twice the time their number usually takes: an engraver may write
-    /// a run of thirteen in the time of four as quavers, not semiquavers. Kept only when the bar then adds up on every staff.
+    /// Reads a bar again with each run timed on its own, where its notes stand too close to the other staff's to tell which
+    /// start together; also in half or twice the time its number usually takes, as an engraver may write a run of thirteen
+    /// in the time of four as quavers, not semiquavers. Kept only when the bar then adds up on every staff.
     /// </summary>
-    private static bool RunsInTheTimeLeft(VectorBar bar, double space, int wanted)
+    /// <returns>Where the staves end, null when the bar does not add up so either.</returns>
+    private static int[]? RunsApart(VectorBar bar, double space, int wanted)
     {
         List<(VectorEvent Item, (int Actual, int Normal) Usual)> runs = [.. bar.Staves.SelectMany(events => events)
             .Where(item => item.Tuplet.Actual >= 5).Select(item => (item, item.Tuplet))];
-        foreach ((int times, int over) in runs.Count == 0 ? [] : new[] { (1, 2), (2, 1) })
+        foreach ((int times, int over) in runs.Count == 0 ? [] : new[] { (1, 1), (1, 2), (2, 1) })
         {
             runs.ForEach(run => run.Item.Tuplet = (run.Usual.Actual, run.Usual.Normal * times / over));
-            if (Agree(BarTiming.Place(bar, space), out int length) && length == wanted)
+            int[] ends = BarTiming.Place(bar, space, runs: true);
+            if (Agree(ends, out int length) && length == wanted)
             {
-                return true;
+                return ends;
             }
         }
 
         runs.ForEach(run => run.Item.Tuplet = run.Usual);
         BarTiming.Place(bar, space);
-        return false;
+        return null;
     }
 
     /// <summary>

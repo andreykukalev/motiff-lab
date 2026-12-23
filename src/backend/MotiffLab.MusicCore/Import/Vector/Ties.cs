@@ -64,7 +64,7 @@ internal static class Ties
             && curve.Bottom > staff.Top - (6 * space) && curve.Top < staff.Bottom + (6 * space)))
         {
             List<Tie> drawn = Between(curve, heads, head => dotted.GetValueOrDefault(head, head.Right), space, bars[^1]);
-            drawn.RemoveAll(tie => OverNotes(tie, heads, events, bars));
+            drawn.RemoveAll(tie => OverNotes(tie, events, bars));
             int chord = together.FindIndex(group => group.Ties.Any(drawn.Contains));
             if (chord >= 0 && together[chord].Curves.Exists(other => curve.IsSame(other, 0.1 * space)))
             {
@@ -113,9 +113,10 @@ internal static class Ties
 
     /// <summary>
     /// Whether a tie would run over a note that ends the one it starts from, so the curve is a slur: the same note struck
-    /// again, or in one bar a note further along its beam. Over the bar line a beamed note may be held under the next ones.
+    /// again, or in one bar a note further along its beam. Over the bar line a beamed note may be held under the next ones,
+    /// and over a note of the other voice, its stem the other way, any note may.
     /// </summary>
-    private static bool OverNotes(Tie tie, List<PlacedGlyph> heads, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars)
+    private static bool OverNotes(Tie tie, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars)
     {
         if (tie is not { From: { } from, To: { } to })
         {
@@ -124,15 +125,17 @@ internal static class Ties
 
         bool Between(double x) => x > from.Right && x < to.X;
         VectorEvent? start = events.FirstOrDefault(item => item.Heads.Contains(from));
-        return heads.Any(head => Math.Abs(head.Y - from.Y) < 0.2 * (from.Right - from.X) && Between(head.X))
+        bool OwnVoice(VectorEvent item) => item.Grace || item.StemUp is null || start?.StemUp is null || item.StemUp == start.StemUp;
+        return events.Any(item => OwnVoice(item) && item.Heads.Any(head => Math.Abs(head.Y - from.Y) < 0.2 * (from.Right - from.X) && Between(head.X)))
             || (start is { Beam: >= 0 } && !bars.Any(Between) && events.Any(item => item.Beam == start.Beam && !item.Grace && Between(item.X)));
     }
 
     /// <summary>
-    /// Whether the only curve over two chords is a slur: it starts over the head, where a chord's tie starts beside it.
+    /// Whether the only curve over two chords is a slur: it starts over the head, and bows higher than a tie does. LilyPond
+    /// starts a chord's outer tie over the head too, but bows no tie more than three quarters of a space.
     /// </summary>
     private static bool IsSlur(List<Curve> curves, List<Tie> ties, IReadOnlyList<VectorEvent> events, double space) =>
-        curves.Count == 1 && ties.All(tie => tie is { From: { } from, To: { } to } && curves[0].Left < from.Right - (0.25 * space)
+        curves.Count == 1 && curves[0].Rise > 0.75 * space && ties.All(tie => tie is { From: { } from, To: { } to } && curves[0].Left < from.Right - (0.25 * space)
             && events.FirstOrDefault(item => item.Heads.Contains(from)) is { Heads.Count: > 1 } && events.FirstOrDefault(item => item.Heads.Contains(to)) is { Heads.Count: > 1 });
 
     /// <summary>The tie each curve draws, both in order from the top, so that the curves stand as near their notes as they can.</summary>

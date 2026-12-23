@@ -88,10 +88,48 @@ public class PitchReadingTests
         DrawnPage own = TwoBars();
         own.Whole(80, 3);
         own.Glyph(MusicGlyph.AccidentalFlat, 176, 4);
-        own.Whole(200, 4);
+        own.Whole(183, 4);
 
         Assert.Equal([0, -1], page.Piece().Keys.Select(key => key.Fifths));
         Assert.Equal([0], own.Piece().Keys.Select(key => key.Fifths));
+    }
+
+    [Fact]
+    public void One_sign_well_clear_of_the_first_note_is_a_key_though_the_note_is_at_its_height()
+    {
+        // C to F, the bar starting on B flat: LilyPond leaves two and a half spaces after a key.
+        DrawnPage page = TwoBars();
+        page.Whole(80, 3);
+        page.Glyph(MusicGlyph.AccidentalFlat, 176, 4);
+        page.Whole(193, 4);
+
+        Assert.Equal([0, -1], page.Piece().Keys.Select(key => key.Fifths));
+    }
+
+    [Fact]
+    public void A_natural_printed_over_the_staff_is_no_key()
+    {
+        DrawnPage page = TwoBars();
+        Key(page, 45, MusicGlyph.AccidentalFlat, 4, 7, 3);
+        page.Whole(80, 3);
+        page.Glyph(MusicGlyph.AccidentalNatural, 180, 12, size: 0.7);
+        page.Whole(190, 4);
+
+        Assert.Equal([-3], page.Piece().Keys.Select(key => key.Fifths));
+    }
+
+    [Fact]
+    public void A_last_bar_with_a_sign_not_read_is_still_a_bar()
+    {
+        // A repeated bar's sign, say, which the reader does not know: the bar stands empty.
+        var page = new DrawnPage(right: 440);
+        page.BarLine(140, 240, 340, 440);
+        foreach (double x in new[] { 60.0, 160, 260 })
+        {
+            page.Whole(x, 4);
+        }
+
+        Assert.Equal(4, page.Read().Bars);
     }
 
     [Fact]
@@ -158,10 +196,53 @@ public class PitchReadingTests
         DrawnPage page = TwoBars();
         page.Note(60, up: false, [2, 4], MusicGlyph.NoteheadHalf);
         page.Note(120, up: false, [2, 4], MusicGlyph.NoteheadHalf);
-        page.Curve(63, 123, 5);
+        page.Curve(63, 123, 5, rise: 1.2);
         page.Whole(200, 4);
 
         Assert.Equal("0:G4/960 0:B4/960 960:G4/960 960:B4/960 1920:B4/1920", page.Notes());
+    }
+
+    [Fact]
+    public void A_chords_outer_ties_that_start_over_its_heads_are_ties()
+    {
+        // An octave, as LilyPond ties it: each tie starts over its head, and bows little.
+        DrawnPage page = TwoBars();
+        page.Note(60, up: true, [0, 7], MusicGlyph.NoteheadHalf);
+        page.Note(120, up: true, [0, 7], MusicGlyph.NoteheadHalf);
+        page.Curve(63, 123, -2);
+        page.Curve(63, 123, 9);
+        page.Whole(200, 4);
+
+        Assert.Equal("0:E4/1920 0:E5/1920 1920:B4/1920", page.Notes());
+    }
+
+    [Fact]
+    public void A_tie_may_run_over_the_same_note_of_the_other_voice()
+    {
+        DrawnPage page = TwoBars();
+        page.Note(60, up: true, [6], MusicGlyph.NoteheadHalf);
+        page.Note(110, up: true, [4], MusicGlyph.NoteheadHalf);
+        page.Note(60, up: false, [1], MusicGlyph.NoteheadHalf);
+        page.Note(110, up: false, [1]);
+        page.Note(140, up: false, [4]);
+        page.Whole(200, 4);
+        page.Curve(117, 199, 5.5);
+
+        Assert.Contains("960:B4/2880", page.Notes(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_octave_line_under_the_last_staff_is_an_octave_lower_whatever_its_letters()
+    {
+        var page = new DrawnPage(right: 300, staves: 2);
+        page.BarLine(170, 300);
+        page.Whole(80, 2);
+        page.Whole(80, 1, staff: 1);
+        page.Whole(200, 2);
+        page.Whole(200, 1, staff: 1);
+        page.OctaveLine("va", 70, 165, -6, staff: 1);
+
+        Assert.Equal("0:A1/1920 0:G4/1920 1920:A2/1920 1920:G4/1920", page.Notes());
     }
 
     [Theory]

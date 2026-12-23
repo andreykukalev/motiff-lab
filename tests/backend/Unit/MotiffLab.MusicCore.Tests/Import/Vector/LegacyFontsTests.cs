@@ -88,7 +88,7 @@ public class LegacyFontsTests
         // Two whole notes on the middle line; the curve below them starts two spaces after the first head, past its dot.
         PlacedGlyph first = new(MusicGlyph.NoteheadWhole, 60, 108, 16, 66), second = new(MusicGlyph.NoteheadWhole, 120, 108, 16, 126);
         PlacedGlyph dot = new(MusicGlyph.AugmentationDot, 67.5, 106, 16, 68.7);
-        Curve tie = new(Left: 71.5, Right: 121, Top: 110, Bottom: 113, Ends: 110);
+        Curve tie = new(Left: 71.5, Right: 121, Top: 110, Bottom: 113, Ends: 110, Rise: 3);
 
         Assert.Equal(first, TiesOf(tie, first, second, dot).Back.GetValueOrDefault(second));
         // The same curve from an undotted note starts too far from it to be its tie.
