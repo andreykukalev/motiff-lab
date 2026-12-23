@@ -11,12 +11,12 @@ internal sealed record MarkedText(string Text) : MarkedBlock;
 internal sealed record MarkedTable(IReadOnlyList<IReadOnlyList<string>> Rows) : MarkedBlock;
 
 /// <summary>What stands under one heading, or before the first one.</summary>
-internal sealed class MarkedPart(string heading, SourceMark? mark)
+internal sealed class MarkedPart(string heading)
 {
     public string Heading { get; } = heading;
 
-    /// <summary>The source mark, the first one written; null when there is none.</summary>
-    public SourceMark? Mark { get; set; } = mark;
+    /// <summary>Every source the marks in the part name; null when there is none.</summary>
+    public SourceMark? Mark { get; private set; }
 
     public List<MarkedBlock> Blocks { get; } = [];
 
@@ -25,6 +25,9 @@ internal sealed class MarkedPart(string heading, SourceMark? mark)
 
     /// <summary>Whether [[compare]] stands in the part.</summary>
     public bool Compares { get; set; }
+
+    /// <summary>Adds a mark to those the part has: none replaces another, so a weaker source is never lost behind a stronger one.</summary>
+    public void AddMark(SourceMark? mark) => Mark = mark?.With(Mark) ?? Mark;
 }
 
 /// <summary>
@@ -39,7 +42,7 @@ internal sealed partial class AnswerMarkup
 
     private readonly List<string> _paragraph = [];
     private readonly List<IReadOnlyList<string>> _table = [];
-    private MarkedPart _part = new("", null);
+    private MarkedPart _part = new("");
 
     private AnswerMarkup() => Opening = _part;
 
@@ -48,7 +51,7 @@ internal sealed partial class AnswerMarkup
 
     public List<MarkedPart> Parts { get; } = [];
 
-    /// <summary>Whether [[offSubject]] stands anywhere.</summary>
+    /// <summary>Whether a line starts with [[offSubject]]; in the middle of one it is a name the model quotes.</summary>
     public bool OffSubject { get; private set; }
 
     /// <summary>Whether [[noComposer]] stands anywhere.</summary>
@@ -95,16 +98,15 @@ internal sealed partial class AnswerMarkup
         else if (HeadingOf(written, line) is { } heading)
         {
             EndBlock();
-            (string words, SourceMark? mark) = AnswerSources.Take(heading);
+            (string words, SourceMark? mark) = AnswerSources.Take(heading, isPlace: true);
             if (words.Length > 0)
             {
-                _part = new MarkedPart(words, mark ?? AnswerSources.Line(words));
+                _part = new MarkedPart(words);
                 Parts.Add(_part);
+                mark ??= AnswerSources.Line(words);
             }
-            else
-            {
-                _part.Mark ??= mark;
-            }
+
+            _part.AddMark(mark);
         }
         else
         {
@@ -116,13 +118,8 @@ internal sealed partial class AnswerMarkup
     private void Words(string line)
     {
         EndTable();
-        (string words, SourceMark? mark) = AnswerSources.Take(line);
-        if (words.Length > 0 && mark is null && AnswerSources.Line(words) is { } alone)
-        {
-            (words, mark) = ("", alone);
-        }
-
-        _part.Mark ??= mark;
+        (string words, SourceMark? mark) = AnswerSources.Line(line) is { } alone ? ("", alone) : AnswerSources.Take(line, isPlace: false);
+        _part.AddMark(mark);
         Match item = Item().Match(words);
         if (item.Success)
         {
@@ -143,7 +140,7 @@ internal sealed partial class AnswerMarkup
         switch (mark.Groups["name"].Value.ToLowerInvariant())
         {
             case "offsubject":
-                OffSubject = true;
+                OffSubject |= mark.Index == 0;
                 break;
             case "nocomposer":
                 NoComposer = true;
@@ -211,15 +208,25 @@ internal sealed partial class AnswerMarkup
         // A bar inside a table's link comes escaped, as Markdown wants it.
         string plain = Fence().Replace(line, "").Replace("\\|", "|", StringComparison.Ordinal);
         plain = Quote().Replace(plain, "");
-        plain = Address().Replace(plain, "$1");
-        plain = Strong().Replace(plain, "$2");
-        return Emphasis().Replace(plain, "$1").Replace("`", "", StringComparison.Ordinal).Trim();
+        try
+        {
+            plain = Address().Replace(plain, "$1");
+            plain = Strong().Replace(plain, "$2");
+            plain = Emphasis().Replace(plain, "$1");
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            // Hundreds of asterisks that close nothing: the line keeps them, and the answer is not lost for them.
+        }
+
+        return plain.Replace("`", "", StringComparison.Ordinal).Trim();
     }
 
     [GeneratedRegex(@"\[\[\s*(?:(?<name>offSubject|noComposer|compare)|(?<name>undetermined)\s*:\s*(?<kind>[A-Za-z]{1,20}))\s*\]\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
     private static partial Regex Mark();
 
-    [GeneratedRegex(@"^#{1,6}\s*(?<words>[^#\s].*?)\s*#*$", RegexOptions.CultureInvariant, 100)]
+    /// <summary>The # that open and close a heading stand apart from its words: «D#» and «#5» are notes.</summary>
+    [GeneratedRegex(@"^#{1,6}\s+(?<words>\S.*?)(?:\s+#+)?$", RegexOptions.CultureInvariant, 100)]
     private static partial Regex Heading();
 
     /// <summary>A whole line in bold, a source mark after it or in it.</summary>
@@ -235,8 +242,8 @@ internal sealed partial class AnswerMarkup
     [GeneratedRegex(@"^:?-+:?$", RegexOptions.CultureInvariant, 100)]
     private static partial Regex Separator();
 
-    /// <summary>A bar that is not inside a [[…]].</summary>
-    [GeneratedRegex(@"\|(?![^\[\]\n]*\]\])", RegexOptions.CultureInvariant, 100)]
+    /// <summary>A bar that is not inside a [[…]], whose words are at most as long as a link's.</summary>
+    [GeneratedRegex(@"\|(?![^\[\]\n]{0,300}\]\])", RegexOptions.CultureInvariant, 100)]
     private static partial Regex CellBars();
 
     [GeneratedRegex(@"^```\w*$", RegexOptions.CultureInvariant, 100)]

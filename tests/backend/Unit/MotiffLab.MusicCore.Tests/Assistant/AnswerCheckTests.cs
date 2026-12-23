@@ -2,6 +2,7 @@ using System.Text.Json;
 
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Assistant.Answers;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 
 using static MotiffLab.MusicCore.Tests.Assistant.AssistantScores;
@@ -51,6 +52,7 @@ public class AnswerCheckTests
     [InlineData("Труднее всего [[density.7|такт 9]].", "Труднее всего [7. → density.7].")]
     [InlineData("Мотив звучит [[structure.recurrences|ещё два раза]].", "Мотив звучит [ещё два раза → structure.recurrences].")]
     [InlineData("Мотив возвращается [[structure.recurrences]].", "Мотив [возвращается → structure.recurrences].")]
+    [InlineData("Здесь покой. [[structure.recurrences]]", "Здесь покой. [Мотив звучит ещё 2 раза. → structure.recurrences]")]
     public void A_known_fact_is_linked_by_the_apps_name_for_it(string written, string shown) => Assert.Equal(shown, Lead(written));
 
     [Theory]
@@ -84,6 +86,9 @@ public class AnswerCheckTests
     [InlineData("## Что здесь {facts}\nЕсть [[chord.2.1]].", AnswerSource.Reading)]
     [InlineData("## Что здесь\nЕсть [[chord.2.1]].", AnswerSource.Reading)]
     [InlineData("## Что здесь {notes, knowledge}\nЕсть [[chord.2.1]].", AnswerSource.Knowledge)]
+    [InlineData("## Что здесь {notes}\nЕсть [[chord.2.1]].\n{knowledge}", AnswerSource.Knowledge)]
+    [InlineData("## Что здесь {notes}\n{knowledge}\nЕсть [[chord.2.1]].", AnswerSource.Knowledge)]
+    [InlineData("## Что здесь {knowledge}\nЕсть [[chord.2.1]].\n{notes}", AnswerSource.Knowledge)]
     public void A_part_keeps_its_text_and_only_the_mark_it_earns(string written, AnswerSource source)
     {
         AssistantAnswer answer = Check($"Суть.\n\n{written}");
@@ -102,6 +107,10 @@ public class AnswerCheckTests
     [InlineData("Коротко.\n\n{notes, reading}", "Reading")]
     [InlineData("Выделите не больше 32 тактов.\n\n{plain}", "")]
     [InlineData("Есть [[chord.2.1]].\n\n{plain}", "Reading")]
+    [InlineData("Держится на [[chord.2.1]]. {notes}\n\nБах писал такое часто. {knowledge}", "Notes, Knowledge")]
+    [InlineData("Держится на [[chord.2.1]]. {notes}\n\n## {knowledge}\n\nБах писал такое часто.", "Notes, Knowledge")]
+    [InlineData("## Это ля минор {notes}\nЕсть [[chord.2.1]].", "Notes")]
+    [InlineData("Коротко.\n\n{knowledge}\n\n{plain}", "Knowledge")]
     public void A_short_answer_names_its_sources_on_a_line(string written, string sources)
     {
         AssistantAnswer answer = Check(written);
@@ -109,6 +118,50 @@ public class AnswerCheckTests
         Assert.Equal(sources, string.Join(", ", answer.Sources));
         Assert.Empty(answer.Parts);
         Assert.DoesNotContain("{", Line(answer.Lead), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Аккорд состоит из звуков {до, ми, соль}", "Аккорд состоит из звуков {до, ми, соль}", "Reading")]
+    [InlineData("Звуки {до, ми, соль}\n\n{knowledge}", "Звуки {до, ми, соль}", "Knowledge")]
+    [InlineData("Откройте вкладку (ноты)", "Откройте вкладку (ноты)", "Reading")]
+    [InlineData("Есть [[chord.2.1]].\n\n(ноты)", "Есть [Am → chord.2.1].", "Notes")]
+    [InlineData("#5 в басу держит ход.", "#5 в басу держит ход.", "Reading")]
+    [InlineData("## Коротко: это ля минор {notes}", "Коротко: это ля минор", "Reading")]
+    [InlineData("## Почему здесь D# {knowledge}", "Почему здесь D#", "Knowledge")]
+    [InlineData("## Разбор ##\nТихо.", "Разбор | Тихо.", "Reading")]
+    [InlineData("## Коротко\nТихо.", "Тихо.", "Reading")]
+    public void Words_that_only_look_like_a_mark_stay(string written, string shown, string sources)
+    {
+        AssistantAnswer answer = Check(written);
+
+        Assert.Equal(shown, string.Join(" | ", answer.More.Select(static block => Line(block.Inlines)).Prepend(Line(answer.Lead))));
+        Assert.Equal(sources, string.Join(", ", answer.Sources));
+        Assert.Empty(answer.Parts);
+    }
+
+    [Fact]
+    public void A_heading_with_nothing_under_it_is_kept()
+    {
+        AssistantAnswer answer = Check("Суть.\n\n## Что здесь {notes}\nЕсть [[chord.2.1]].\n\n**Вывод: не спешите в [[bars:3]].**\n\n## [[no.such]]");
+
+        Assert.Equal(["Есть [Am → chord.2.1].", ""], answer.Parts.Select(static part => string.Concat(part.Blocks.Select(static block => Line(block.Inlines)))));
+        Assert.Equal("Вывод: не спешите в [3. → 3-3]", Line(answer.Parts[1].Heading));
+        Assert.Equal((AnswerSource.Notes, AnswerSource.Reading), (answer.Parts[0].Source, answer.Parts[1].Source));
+    }
+
+    /// <summary>Digits of another script, a number that is none and asterisks without an end once ended the reply in an error.</summary>
+    [Fact]
+    public void Nothing_a_model_or_a_tool_writes_breaks_the_check()
+    {
+        Assert.Equal("В тихо.", Lead("В [[٣]] тихо."));
+        Assert.StartsWith("**а", Lead(string.Concat(Enumerable.Repeat("**а ", 20000))), StringComparison.Ordinal);
+        Assert.NotEmpty(Check(new string('|', 20000) + "\nТихо.").Lead);
+
+        ToolOutcome drafted = new("c1", "notes.edit", Json("""{"drafts": [{"edits": [{"before": {"bar": null}, "after": {"bar": "3"}}, {"before": 1}]}]}"""));
+        Assert.Equal("Готово.", Line(Check("Готово.\n\n[[compare]]", drafted).Lead));
+
+        JsonElement odd = ContextOf("""{"id": "key.1", "kind": "key", "certainty": "inferred", "text": "ля минор", "bars": {"from": "1", "to": null}}""");
+        Assert.NotNull(AnswerCheck.Check("Суть.\n## Часть\nВ [[bars:2]].\n[[undetermined:key]]", odd, [], Words.Russian));
     }
 
     [Fact]
@@ -143,8 +196,8 @@ public class AnswerCheckTests
             """);
 
         Assert.Equal("Держится на двух аккордах, и только.", Line(answer.Lead));
-        AnswerPart part = Assert.Single(answer.Parts);
-        Assert.Equal("Аккорды", part.Title);
+        Assert.Equal(["Аккорды", "Пусто"], answer.Parts.Select(static part => part.Title));
+        AnswerPart part = answer.Parts[0];
         Assert.Equal(["Am тихо", "[E → chord.3.1] громче", "1. Первый шаг цитата"], part.Blocks.Select(static block => Line(block.Inlines)));
     }
 
@@ -211,6 +264,7 @@ public class AnswerCheckTests
 
         AssistantAnswer answered = Check("[[offSubject]]\nЗдесь [[chord.2.1]].");
         Assert.False(answered.OffSubject);
+        Assert.Equal("Ваша фраза «» тихая.", Lead("Ваша фраза «[[offSubject]]» тихая."));
         Assert.Equal("Здесь [Am → chord.2.1].", Line(answered.Lead));
     }
 
@@ -289,6 +343,34 @@ public class AnswerCheckTests
 
         Assert.Equal($"Здесь [{told.GetProperty("shows").GetString()} → {id}].", Line(answer.Lead));
         Assert.Equal(id, Assert.Single(answer.Facts).GetProperty("id").GetString());
+    }
+
+    /// <summary>«Сравни с тактами 5–8»: both places have a range, a harmony and a melody of their own.</summary>
+    [Fact]
+    public void A_fact_of_another_place_or_hand_opens_that_places_fact()
+    {
+        AssistantPiece piece = Open(FurElise(), words: Words.Russian);
+        JsonElement context = AssistantContext.OfRange(piece, 1, 4, "Сравни с тактами 5–8");
+        ToolCall Read(string call, int from, int to, string hand) => new(call, "facts.get", Json($$"""{"bars": {"from": {{from}}, "to": {{to}}}, "hand": "{{hand}}"}"""));
+        ToolOutcome[] results = [.. TurnRunner.Run(piece, [Read("c1", 5, 8, "both"), Read("c2", 1, 4, "left")], 0)];
+        string Told(string id, IEnumerable<JsonElement> items) => items.Single(item => item.GetProperty("id").GetString() == id).GetProperty("text").GetString()!;
+        JsonElement[] Items(int result) => [.. results[result].Content.GetProperty("result").GetProperty("items").EnumerateArray()];
+
+        AssistantAnswer answer = AnswerCheck.Check("Здесь [[range.R|высоко]], там [[5-8.range.R|выше]], слева [[1-4.L.range.L|так]].", context, results, Words.Russian)!.Answer;
+
+        Assert.Equal(
+            [Told("range.R", Part(context, "place.facts")), Told("5-8.range.R", Items(0)), Told("1-4.L.range.L", Items(1))],
+            answer.Facts.Select(static fact => fact.GetProperty("text").GetString()));
+        Assert.NotEqual(answer.Facts[0].GetProperty("text").GetString(), answer.Facts[1].GetProperty("text").GetString());
+    }
+
+    [Fact]
+    public void An_id_told_twice_of_different_things_links_nothing()
+    {
+        static ToolOutcome Told(string shows) => new("c1", "facts.get", Json($$"""{"items": [{"id": "chord.2.1", "kind": "chord", "certainty": "inferred", "text": "{{shows}}, такт 2, доля 1", "shows": "{{shows}}", "bars": {"from": 2, "to": 2} }], "ids": ["chord.2.1"]}"""));
+
+        Assert.Equal("Есть [Am → chord.2.1].", Line(Check("Есть [[chord.2.1]].", Told("Am")).Lead));
+        Assert.Equal("Есть аккорд.", Line(Check("Есть [[chord.2.1|аккорд]].", Told("Dm")).Lead));
     }
 
     /// <summary>A phrase's name is the musician's text: what it says is quoted, and a mark in it opens and claims nothing.</summary>

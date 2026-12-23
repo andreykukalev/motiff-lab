@@ -25,6 +25,9 @@ public static class AnswerCheck
         ["rhythm"] = "rhythm",
     };
 
+    /// <summary>Headings that only call the answer an answer: they say nothing, so one that opens the answer is not kept.</summary>
+    private static readonly HashSet<string> s_titles = new(["ответ", "коротко", "кратко", "answer", "short answer", "in short"], StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The kinds a part may name as undetermined: "key", "chord", "cadence", "return", "rhythm".</summary>
     public static IReadOnlyCollection<string> UndeterminedKinds => s_undetermined.Keys;
 
@@ -50,16 +53,20 @@ public static class AnswerCheck
     {
         List<AnswerBlock> opening = Blocks(markup.Opening, ground);
         List<(MarkedPart Marked, List<AnswerBlock> Blocks)> parts = [.. markup.Parts.Select(part => (part, Blocks(part, ground)))];
-        SourceMark? mark = markup.Opening.Mark;
-        AnswerText? lead = Take(opening);
-        if (lead is null && opening.Count == 0 && parts.Count > 0)
+        bool Compares(MarkedPart part) => part.Compares && ground.Compared is not null;
+        while (opening.Count == 0 && parts is [({ } first, [] or [AnswerText]), ..] && !Compares(first))
         {
-            // An answer that starts with a heading: its first paragraph is the point.
-            lead = Take(parts[0].Blocks);
-            mark = parts.Count == 1 && parts[0].Blocks.Count == 0 ? mark ?? parts[0].Marked.Mark : mark;
+            // An answer that starts with a heading and a line under it at most: both open it.
+            opening = [.. Titled(first, ground), .. parts[0].Blocks];
+            markup.Opening.AddMark(first.Mark);
+            parts.RemoveAt(0);
         }
 
-        parts.RemoveAll(part => part.Blocks.Count == 0 && !(part.Marked.Compares && ground.Compared is not null));
+        // Under a first heading with more, the first paragraph is the point.
+        AnswerText? lead = Take(opening) ?? (opening.Count == 0 && parts.Count > 0 ? Take(parts[0].Blocks) : null);
+
+        // A heading alone stays: it may be the conclusion, a last line in bold.
+        parts.RemoveAll(part => part.Blocks.Count == 0 && !Compares(part.Marked) && AnswerInlines.Of(part.Marked.Heading, ground).Count == 0);
         IReadOnlyList<AnswerPart> written = AnswerActions.Under(
             [.. parts.Select(part => Part(part.Marked, part.Blocks, ground))], index => parts[index].Marked.Compares, ground);
         var answer = new AssistantAnswer
@@ -73,11 +80,15 @@ public static class AnswerCheck
         AnswerInline[] inlines = [.. answer.Inlines];
         return answer with
         {
-            Sources = answer.Lead.Count + opening.Count == 0 ? [] : Sources(mark, linksFact, alone: written.Count == 0, ground.Drafted),
+            Sources = answer.Lead.Count + opening.Count == 0 ? [] : Sources(markup.Opening.Mark, linksFact, alone: written.Count == 0, ground.Drafted),
             Facts = [.. inlines.Select(static inline => inline.Fact).OfType<string>().Distinct(StringComparer.Ordinal).Select(id => ground.Facts[id])],
             Terms = [.. inlines.Select(static inline => inline.Term).OfType<string>().Distinct(StringComparer.Ordinal).Select(id => ground.Terms[id])],
         };
     }
+
+    /// <summary>The heading of an answer's first part as a paragraph of its opening; nothing for one that says nothing.</summary>
+    private static AnswerText[] Titled(MarkedPart part, AnswerGround ground) =>
+        !s_titles.Contains(part.Heading.TrimEnd(' ', '.', ':')) && AnswerInlines.Of(part.Heading, ground) is { Count: > 0 } words ? [new AnswerText(words)] : [];
 
     /// <summary>The first paragraph, taken out of <paramref name="blocks"/>; null when a table comes first or there is nothing.</summary>
     private static AnswerText? Take(List<AnswerBlock> blocks)
