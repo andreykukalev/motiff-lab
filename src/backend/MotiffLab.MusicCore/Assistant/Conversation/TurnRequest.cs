@@ -43,6 +43,9 @@ public sealed record TurnRequest(string Language, JsonElement Context, IReadOnly
     /// <summary>The results of the tools run since the last question: with the context, what its answer stands on.</summary>
     public IReadOnlyList<ToolOutcome> ResultsInQuestion => ResultsSinceQuestion(History);
 
+    /// <summary>What the model already told the musician for the last question before it called a tool, as checked; null when nothing.</summary>
+    public string? WrittenInQuestion => History.Skip(LastQuestion(History)).LastOrDefault(static entry => entry is { Kind: TurnEntryKind.ToolCalls, Text: not null })?.Text;
+
     public void Write(Utf8JsonWriter json)
     {
         ArgumentNullException.ThrowIfNull(json);

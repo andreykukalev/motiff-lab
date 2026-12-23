@@ -31,8 +31,16 @@ internal static class ModelTurns
     public static ModelTurn Turn() => new("You are the assistant.", "en", Tools(), s_context, History());
 
     /// <summary>The model the settings give, its provider's requests answered by <paramref name="provider"/>.</summary>
-    public static IAssistantModel? Model(Dictionary<string, string?> settings, FakeProvider? provider = null) =>
+    public static IAssistantModel? Model(Dictionary<string, string?> settings, HttpMessageHandler? provider = null) =>
         AssistantModels.Create(new ConfigurationBuilder().AddInMemoryCollection(settings).Build(), NullLogger.Instance, provider).Model;
+
+    /// <summary>The model's next step for <paramref name="turn"/>, and the text it wrote.</summary>
+    public static async Task<(ModelReply Reply, string Text)> StepAsync(this IAssistantModel model, ModelTurn? turn = null, CancellationToken cancel = default)
+    {
+        var text = new StringBuilder();
+        ModelReply reply = await model.NextAsync(turn ?? Turn(), piece => { text.Append(piece); return ValueTask.CompletedTask; }, cancel);
+        return (reply, text.ToString());
+    }
 
     private static IReadOnlyList<TurnEntry> History() =>
     [
@@ -55,7 +63,7 @@ internal static class ModelTurns
     }
 }
 
-/// <summary>A provider that answers every request with one reply and keeps the last request.</summary>
+/// <summary>A provider that answers every request with one reply, an event stream (<see cref="ProviderStreams"/>) or an error's JSON, and keeps the last request.</summary>
 internal sealed class FakeProvider(string reply, HttpStatusCode status = HttpStatusCode.OK) : HttpMessageHandler
 {
     private readonly Dictionary<string, string> _headers = new(StringComparer.OrdinalIgnoreCase);
@@ -78,6 +86,6 @@ internal sealed class FakeProvider(string reply, HttpStatusCode status = HttpSta
         }
 
         Body = ModelTurns.Json(await request.Content!.ReadAsStringAsync(cancellationToken));
-        return new HttpResponseMessage(status) { Content = new StringContent(reply, Encoding.UTF8, "application/json") };
+        return new HttpResponseMessage(status) { Content = new StringContent(reply, Encoding.UTF8, status == HttpStatusCode.OK ? "text/event-stream" : "application/json") };
     }
 }

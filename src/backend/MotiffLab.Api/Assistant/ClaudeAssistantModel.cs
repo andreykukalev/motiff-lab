@@ -1,8 +1,8 @@
-using System.Text;
 using System.Text.Json;
 
 using Anthropic;
 using Anthropic.Exceptions;
+using Anthropic.Helpers;
 using Anthropic.Models.Beta;
 using Anthropic.Models.Beta.Messages;
 
@@ -19,23 +19,33 @@ internal sealed record ClaudeSettings(string Name, string Model, Effort Effort, 
 /// the instructions as the system prompt and the tools, both cached (they are the same for every turn over the piece, or in
 /// a draft, in a language); the question's context and the history as messages, tool calls as tool_use and their results as tool_result.
 /// Thinking is left to the model (adaptive) and effort is a setting. A declined request (stop reason "refusal"), one cut off
-/// by the token limit or one whose tool calls broke their schema answers why instead of a text, never the model's refusal. It logs only the
+/// by the token limit or one whose tool calls broke their schema answers why. The reply is always read as a stream. It logs only the
 /// stop reason and the error's type, never the turn's content, and stores nothing.
 /// </summary>
 internal sealed class ClaudeAssistantModel(AnthropicClient client, ClaudeSettings settings, ILogger logger) : IAssistantModel
 {
     public string Name => settings.Name;
 
-    public async Task<ModelReply> NextAsync(ModelTurn turn, CancellationToken cancel)
+    public async Task<ModelReply> NextAsync(ModelTurn turn, Func<string, ValueTask> written, CancellationToken cancel)
     {
         ArgumentNullException.ThrowIfNull(turn);
+        ArgumentNullException.ThrowIfNull(written);
         var names = ToolNames.From(turn.Tools);
         BetaMessage message;
         try
         {
-            message = await client.Beta.Messages.Create(ClaudeRequest.Build(turn, settings, names), cancel);
+            var whole = new BetaMessageContentAggregator();
+            await foreach (BetaRawMessageStreamEvent step in client.Beta.Messages.CreateStreaming(ClaudeRequest.Build(turn, settings, names), cancel).CollectAsync(whole))
+            {
+                if (step.TryPickContentBlockDelta(out BetaRawContentBlockDeltaEvent? part) && part.Delta.TryPickText(out BetaTextDelta? text))
+                {
+                    await written(text.Text);
+                }
+            }
+
+            message = whole.Message();
         }
-        catch (AnthropicException error)
+        catch (Exception error) when (error is AnthropicException or IOException or HttpRequestException)
         {
             cancel.ThrowIfCancellationRequested();
             logger.LogWarning("The model provider failed the turn: {Error}.", error.GetType().Name);
@@ -95,7 +105,7 @@ internal static class ClaudeRequest
                     messages.Add(Role.User, Text(entry.Asked));
                     break;
                 case TurnEntryKind.ToolCalls:
-                    messages.Add(Role.Assistant, [.. entry.Calls.Select(call => ToolUse(call, names))]);
+                    messages.Add(Role.Assistant, [.. Text(entry.Text), .. entry.Calls.Select(call => ToolUse(call, names))]);
                     break;
                 case TurnEntryKind.ToolResults:
                     messages.Add(Role.User, [.. entry.Results.Select(ToolResult)]);
@@ -163,7 +173,7 @@ internal static class ClaudeRequest
     }
 }
 
-/// <summary>Claude's answer as the relay takes it: its tool calls, else its text; and the tokens it cost.</summary>
+/// <summary>Claude's whole message as the relay takes it: its tool calls, or why it is no answer; and the tokens it cost.</summary>
 internal static class ClaudeReply
 {
     public static ModelReply Read(BetaMessage message, ToolNames names, ILogger logger)
@@ -174,24 +184,19 @@ internal static class ClaudeReply
         if (NoAnswer(stop) is { } reason)
         {
             logger.LogWarning("The model gave no usable answer: stop reason {Stop}.", stop);
-            return new ModelReply([], null, input, output) { NoAnswer = reason };
+            return new ModelReply([], input, output) { NoAnswer = reason };
         }
 
         var calls = new List<ToolCall>();
-        var text = new StringBuilder();
         foreach (BetaContentBlock block in message.Content)
         {
             if (block.TryPickToolUse(out BetaToolUseBlock? use))
             {
                 calls.Add(new ToolCall(use.ID, names.Catalogue(use.Name), JsonSerializer.SerializeToElement(use.Input)));
             }
-            else if (block.TryPickText(out BetaTextBlock? part))
-            {
-                text.Append(part.Text);
-            }
         }
 
-        return calls.Count > 0 ? new ModelReply(calls, null, input, output) : new ModelReply([], text.ToString(), input, output);
+        return new ModelReply(calls, input, output);
     }
 
     /// <summary>Why a reply that stopped this way is not to be used; null when it is.</summary>

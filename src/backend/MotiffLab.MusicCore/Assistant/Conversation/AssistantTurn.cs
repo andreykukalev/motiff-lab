@@ -27,7 +27,7 @@ public sealed record ToolOutcome(string Id, string Name, JsonElement Content);
 /// <summary>One entry of a conversation: a question, tool calls, their results, or an answer.</summary>
 public sealed record TurnEntry(TurnEntryKind Kind)
 {
-    /// <summary>The question's or the answer's text; null for calls and results.</summary>
+    /// <summary>The question's or the answer's text, or what the model told the musician before its calls (null when nothing); null for results.</summary>
     public string? Text { get; init; }
 
     /// <summary>What the question was asked about, in words («Фраза 2, такты 5–8»), as the device says it; null when it says nothing.</summary>
@@ -42,7 +42,7 @@ public sealed record TurnEntry(TurnEntryKind Kind)
 
     public static TurnEntry Question(string text, string? about = null) => new(TurnEntryKind.Question) { Text = text, About = about };
 
-    public static TurnEntry Called(IReadOnlyList<ToolCall> calls) => new(TurnEntryKind.ToolCalls) { Calls = calls };
+    public static TurnEntry Called(IReadOnlyList<ToolCall> calls, string? text = null) => new(TurnEntryKind.ToolCalls) { Calls = calls, Text = text };
 
     public static TurnEntry Resulted(IReadOnlyList<ToolOutcome> results) => new(TurnEntryKind.ToolResults) { Results = results };
 
@@ -55,6 +55,11 @@ public sealed record TurnEntry(TurnEntryKind Kind)
         switch (Kind)
         {
             case TurnEntryKind.ToolCalls:
+                if (Text is not null)
+                {
+                    json.WriteString("text", Text);
+                }
+
                 json.WriteStartArray("calls");
                 foreach (ToolCall call in Calls)
                 {
@@ -107,7 +112,7 @@ public sealed record TurnEntry(TurnEntryKind Kind)
         return read switch
         {
             TurnEntryKind.ToolCalls => Items(json, "calls") is { } calls && calls.All(static call => StringOf(call, "id") is not null && StringOf(call, "name") is not null && call.TryGetProperty("arguments", out _))
-                ? Called([.. calls.Select(static call => new ToolCall(StringOf(call, "id")!, StringOf(call, "name")!, call.GetProperty("arguments").Clone()))])
+                ? Called([.. calls.Select(static call => new ToolCall(StringOf(call, "id")!, StringOf(call, "name")!, call.GetProperty("arguments").Clone()))], StringOf(json, "text"))
                 : null,
             TurnEntryKind.ToolResults => Items(json, "results") is { } results && results.All(static result => StringOf(result, "id") is not null && StringOf(result, "name") is not null && result.TryGetProperty("content", out _))
                 ? Resulted([.. results.Select(static result => new ToolOutcome(StringOf(result, "id")!, StringOf(result, "name")!, result.GetProperty("content").Clone()))])

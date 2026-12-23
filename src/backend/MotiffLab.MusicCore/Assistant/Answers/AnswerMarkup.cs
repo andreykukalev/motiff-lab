@@ -49,8 +49,12 @@ internal sealed partial class AnswerMarkup
     private readonly List<string> _paragraph = [];
     private readonly List<IReadOnlyList<string>> _table = [];
     private MarkedPart _part = new("");
+    private bool _openingLacksComposer;
 
     private AnswerMarkup() => Opening = _part;
+
+    /// <summary>The heading of the part still being written, which is not among <see cref="Parts"/>; null when none is.</summary>
+    public string? Unfinished { get; private set; }
 
     /// <summary>What stands before the first heading.</summary>
     public MarkedPart Opening { get; }
@@ -73,6 +77,38 @@ internal sealed partial class AnswerMarkup
         }
 
         markup.EndBlock();
+        return markup;
+    }
+
+    /// <summary>
+    /// What of an answer still being written no later word can change: the paragraphs and tables that have ended, and the
+    /// parts after which another heading stands. A part's marks may come on its last line, so one still open is left out.
+    /// </summary>
+    public static AnswerMarkup ReadSettled(string text)
+    {
+        var markup = new AnswerMarkup();
+        string[] lines = [.. text.ReplaceLineEndings("\n").Split('\n').SkipLast(1).Select(static line => line.Trim())];
+        for (int index = 0; index < lines.Length; index++)
+        {
+            bool last = index + 1 == lines.Length;
+            if (last && lines[index].Contains('|', StringComparison.Ordinal))
+            {
+                // Whether it is the head of a table is told by the line after it.
+                break;
+            }
+
+            markup.Line(lines[index], last ? "" : lines[index + 1]);
+        }
+
+        if (markup.Parts.Count > 0)
+        {
+            markup.Unfinished = markup.Parts[^1].Heading;
+            markup.Parts.RemoveAt(markup.Parts.Count - 1);
+
+            // The app's line for it stands above the parts: named under one of them, it waits for the end.
+            markup.NoComposer = markup._openingLacksComposer;
+        }
+
         return markup;
     }
 
@@ -152,6 +188,7 @@ internal sealed partial class AnswerMarkup
                 break;
             case "nocomposer":
                 NoComposer = true;
+                _openingLacksComposer |= _part == Opening;
                 break;
             case "compare":
                 _part.Compares = true;

@@ -36,10 +36,14 @@ public static class AnswerCheck
     public static CheckedAnswer? Check(string? text, JsonElement context, IReadOnlyList<ToolOutcome> results, Words words)
     {
         ArgumentNullException.ThrowIfNull(results);
-        var ground = AnswerGround.Of(context, results, words);
-        AnswerMarkup markup = AnswerMarkup.Read(text ?? "");
+        return Check(AnswerMarkup.Read(text ?? ""), AnswerGround.Of(context, results, words));
+    }
+
+    /// <summary>What is read of an answer, whole or as far as it is settled, checked against <paramref name="ground"/>; null when it says nothing.</summary>
+    internal static CheckedAnswer? Check(AnswerMarkup markup, AnswerGround ground)
+    {
         AssistantAnswer answer = Checked(markup, ground);
-        if (markup.OffSubject && answer is { Parts.Count: 0, More.Count: 0 } && answer.Inlines.All(static inline => inline.IsPlain))
+        if (markup.OffSubject && !GoesOn(markup, ground) && answer is { Parts.Count: 0, More.Count: 0 } && answer.Inlines.All(static inline => inline.IsPlain))
         {
             answer = new AssistantAnswer { OffSubject = true };
         }
@@ -48,6 +52,10 @@ public static class AnswerCheck
             ? null
             : new CheckedAnswer(answer, AnswerMarkupWriter.Write(answer));
     }
+
+    /// <summary>Whether a part follows what is settled in <paramref name="markup"/>: its heading stands, so it will not fall out whatever comes under it.</summary>
+    internal static bool GoesOn(AnswerMarkup markup, AnswerGround ground) =>
+        markup.Unfinished is { } heading && AnswerInlines.Of(heading, ground).Count > 0;
 
     private static AssistantAnswer Checked(AnswerMarkup markup, AnswerGround ground)
     {
@@ -80,7 +88,7 @@ public static class AnswerCheck
         AnswerInline[] inlines = [.. answer.Inlines];
         return answer with
         {
-            Sources = answer.Lead.Count + opening.Count == 0 ? [] : Sources(markup.Opening.Mark, linksFact, alone: written.Count == 0, ground.Drafted),
+            Sources = answer.Lead.Count + opening.Count == 0 ? [] : Sources(markup.Opening.Mark, linksFact, alone: written.Count == 0 && !GoesOn(markup, ground), ground.Drafted),
             Facts = [.. inlines.Select(static inline => inline.Fact).OfType<string>().Distinct(StringComparer.Ordinal).Select(id => ground.Facts[id])],
             Terms = [.. inlines.Select(static inline => inline.Term).OfType<string>().Distinct(StringComparer.Ordinal).Select(id => ground.Terms[id])],
         };

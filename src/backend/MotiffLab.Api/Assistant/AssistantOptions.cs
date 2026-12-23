@@ -15,7 +15,7 @@ public sealed record AssistantOptions(IReadOnlySet<string> Allowed, int DailyReq
     /// <summary>A full answer with its thinking takes a model well over half a minute; the iPad waits a little longer than this.</summary>
     public const int DefaultTimeoutSeconds = 120;
 
-    /// <summary>A safety ceiling, not a length an answer aims at: about the most to ask for in one piece, without streaming.</summary>
+    /// <summary>A safety ceiling, not a length an answer aims at; thinking counts in it.</summary>
     public const int DefaultMaxTokens = 16_000;
 
     public static AssistantOptions From(IConfiguration config)
