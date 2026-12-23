@@ -94,6 +94,15 @@ final class AssistantConversations: ObservableObject {
         if current == nil { currentId = nil }
     }
 
+    /// What the app had done for the question `id` once it was over, on the exchange as it is kept.
+    func finished(_ id: String, _ done: SaidWords) {
+        change { chats in
+            for chat in chats.indices {
+                for exchange in chats[chat].exchanges.indices where chats[chat].exchanges[exchange].id == id { chats[chat].exchanges[exchange].done = done }
+            }
+        }
+    }
+
     /// «Переименовать»: the conversation's own name; an empty one gives its first question back as its title.
     func rename(_ id: String, _ name: String) {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -42,8 +42,8 @@ final class AssistantDesk: ObservableObject {
     private let consent: AssistantConsent
     private let conversations: AssistantConversations
     private let observations: @MainActor () -> ObservationsRecord
-    /// What takes the question on its way to its answer.
-    private var asking: Task<(exchange: AssistantExchange, answer: String?), Never>?
+    /// What takes the question on its way to its answer and keeps it; stopped, it is over once what the app was doing is.
+    private var asking: Task<Void, Never>?
 
     init(consent: AssistantConsent, conversations: AssistantConversations, observations: @escaping @MainActor () -> ObservationsRecord) {
         self.consent = consent
@@ -79,6 +79,8 @@ final class AssistantDesk: ObservableObject {
     /// «Отправить вопрос»: the question written goes, if nothing stands in its way; its answer joins the conversation it
     /// was asked in and the field is empty again. One at a time.
     func send(about ask: AssistantAsk) async {
+        // Of a question stopped a moment ago the app may still be doing something: the same one is then not to go again.
+        await asking?.value
         guard asked == nil, question.mayGo else { return }
         standing = nil
         let chat = conversations.asking()
@@ -94,21 +96,26 @@ final class AssistantDesk: ObservableObject {
             observations: observations,
             grown: { [weak self] in if isAsked() { self?.asked = Asked(chat: chat, exchange: $0, answer: $1) } }
         )
-        let asking = Task { await asker.exchange(sent.question, id: sent.id, in: chat, about: ask) }
+        let asking = Task {
+            let (exchange, answer) = await asker.exchange(sent.question, id: sent.id, in: chat, about: ask)
+            if isAsked() { ended(exchange, answer, in: chat) } else { finishedLate(exchange, answer, in: chat) }
+        }
         self.asking = asking
-        let (exchange, answer) = await asking.value
-        guard isAsked() else { return finishedLate(exchange, answer, in: chat) }
-        ended(exchange, answer, in: chat)
+        await asking.value
     }
 
     /// The question was stopped while the app was doing something for it, which is done by now: it stays with the
     /// question as what was done before (E-assistant-19), and the question is not left to do it twice.
     private func finishedLate(_ exchange: AssistantExchange, _ answer: String?, in chat: AssistantChat) {
-        let kept = conversations.chats.flatMap(\.exchanges).first { $0.id == exchange.id }
-        guard let answer, exchange.done != nil, kept?.done == nil, kept?.reply == nil else { return }
-        conversations.takeBack(exchange)
-        conversations.join(exchange, to: chat, answer: answer)
-        if conversations.currentId == nil { conversations.open(chat.id) }
+        guard let answer, let done = exchange.done else { return }
+        if let kept = conversations.chats.flatMap(\.exchanges).first(where: { $0.id == exchange.id }), kept.reply != nil || kept.done != nil {
+            // Its parts and its cards stay as they are: the musician may have touched one since.
+            conversations.finished(exchange.id, done)
+        } else {
+            conversations.takeBack(exchange)
+            conversations.join(exchange, to: chat, answer: answer)
+            if conversations.currentId == nil { conversations.open(chat.id) }
+        }
         if question.words == exchange.question { question.text = "" }
     }
 

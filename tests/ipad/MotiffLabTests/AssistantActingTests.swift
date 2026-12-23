@@ -138,6 +138,58 @@ final class AssistantActingTests: XCTestCase {
         XCTAssertEqual(fixture.conversations.current?.history.last, .answered("[[done]]"))
     }
 
+    /// A part of the answer is shown before the model calls for a card and for the action.
+    private let partThenActs = AssistantEvents.stream(AssistantEvents.reply("answering", parts: 1), #"""
+        {"kind": "toolCalls", "entry": {"kind": "toolCalls", "calls": [{"id": "c1", "name": "observation.offer", "arguments": {"text": "Бас стоит."}}, \#
+        {"id": "c2", "name": "app.speed", "arguments": {"percent": 60, "change": null}}]}}
+        """#)
+
+    /// The same with parts of the answer shown: they stay, and so does the card, as the musician has left it since.
+    func testThePanelClosedWhileItIsDoneKeepsTheShownPartsAndTheCard() async throws {
+        let (fixture, ask) = try await start()
+        AssistantStub.answers = ["status": AssistantFixture.ready]
+        AssistantStub.turns = [partThenActs, done]
+        piece.meanwhile = {
+            fixture.desk.stop()
+            guard let card = fixture.conversations.current?.exchanges.first?.observations?.first else { return XCTFail("no card") }
+            fixture.assistant.observationCards.decline(card.text, on: card.id)
+        }
+        fixture.desk.question.text = "Запомни: бас стоит. И помедленнее"
+        await fixture.desk.send(about: ask)
+        XCTAssertEqual(piece.asked, ["app.speed"])
+        XCTAssertEqual(fixture.desk.question.text, "")
+        let exchanges = try XCTUnwrap(fixture.conversations.current?.exchanges)
+        XCTAssertEqual(exchanges.map { $0.done?.shown }, ["Звучит на 60 %."], "with it «Спросить ещё раз» is not offered")
+        XCTAssertEqual(exchanges.first?.reply?.parts.count, 1)
+        XCTAssertEqual(exchanges.first?.note, RelayProblem.closed.note)
+        XCTAssertEqual(exchanges.first?.observations?.map(\.text), ["Бас стоит."])
+        XCTAssertEqual(exchanges.first?.observations?.map(\.state), [.declined])
+        let kept = await fixture.store.read("p1").list
+        XCTAssertEqual(kept.first?.exchanges.map { $0.done?.shown }, ["Звучит на 60 %."], "in the file too")
+    }
+
+    /// «Спросить ещё раз» and «Отправить вопрос» while the piece is still doing it: it is not done twice.
+    func testAQuestionAskedAgainWhileItIsDoneDoesNotGoAgain() async throws {
+        let (fixture, ask) = try await start()
+        AssistantStub.answers = ["status": AssistantFixture.ready]
+        AssistantStub.turns = [partThenActs, partThenActs, done]
+        var again: Task<Void, Never>?
+        piece.meanwhile = { [piece] in
+            piece.meanwhile = {}
+            fixture.desk.stop()
+            guard let kept = fixture.conversations.current?.exchanges.first else { return XCTFail("nothing kept") }
+            fixture.desk.askAgain(kept)
+            XCTAssertEqual(fixture.desk.question.text, kept.question)
+            again = Task { await fixture.desk.send(about: ask) }
+        }
+        fixture.desk.question.text = "Запомни: бас стоит. И помедленнее"
+        await fixture.desk.send(about: ask)
+        await again?.value
+        XCTAssertEqual(piece.asked, ["app.speed"], "once")
+        XCTAssertEqual(fixture.desk.question.text, "")
+        XCTAssertEqual(fixture.conversations.current?.exchanges.map { $0.done?.shown }, ["Звучит на 60 %."])
+    }
+
     func testNothingIsDoneOnceThePieceHasClosed() async throws {
         let (fixture, ask) = try await start()
         AssistantStub.answers = ["status": AssistantFixture.ready, "turn": (200, slower)]
