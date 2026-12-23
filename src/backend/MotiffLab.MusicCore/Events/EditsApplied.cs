@@ -63,6 +63,24 @@ public sealed record EditsApplied(IReadOnlyList<Note> Notes, IReadOnlyList<int> 
         return ids;
     }
 
+    /// <summary>
+    /// The corrections of <paramref name="log"/> laid on a note, in its order: each with that note's id and the place it was
+    /// laid at. None that did not fit.
+    /// </summary>
+    public IEnumerable<NoteEdit> Laid(NoteEditLog log)
+    {
+        ArgumentNullException.ThrowIfNull(log);
+        return Applied.Select(index => (Index: index, Edit: log.Edits[index]))
+            .Concat(Moved.Select(static moved => (moved.Index, Edit: moved.Edit with
+            {
+                NoteId = moved.NoteId,
+                Before = moved.Edit.Before is { } before ? NoteEditLog.Shifted(before, moved.Shift) : null,
+                After = moved.Edit.After is { } after ? NoteEditLog.Shifted(after, moved.Shift) : null,
+            })))
+            .OrderBy(static laid => laid.Index)
+            .Select(static laid => laid.Edit);
+    }
+
     /// <summary>The notes the log names whose corrections were laid on <paramref name="noteId"/>: it, and those moved onto it.</summary>
     public IReadOnlySet<string> NamedFor(string noteId)
     {

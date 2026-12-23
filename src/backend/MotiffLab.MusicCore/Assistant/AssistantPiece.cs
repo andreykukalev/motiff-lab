@@ -51,6 +51,9 @@ public sealed class AssistantPiece
     /// </summary>
     public Project? Project { get; init; }
 
+    /// <summary>The project's corrections as they are laid over <see cref="Notes"/>; null while they are off, or without a project.</summary>
+    public EditsApplied? Edits { get; init; }
+
     /// <summary>The musician's phrases as the piece shows them; none without a project.</summary>
     public OwnPhrases OwnPhrases => Project?.Phrases.In(Piece.End) ?? OwnPhrases.None;
 

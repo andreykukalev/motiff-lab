@@ -113,6 +113,9 @@ internal sealed class CorrectionsSession
         _ => piece.Project.Edits.Apply(piece.Piece.Notes),
     };
 
+    /// <summary>What became of each correction laid over the notes now; null while the layer is off.</summary>
+    public EditsApplied? InForce(SessionPiece piece) => Layer == EditsLayer.Off ? null : Layered(piece);
+
     /// <summary>The corrections the project file keeps: those the note editor's draft began from while it is open (testing item 15).</summary>
     public NoteEditLog Kept(SessionPiece piece) => _draftFrom ?? piece.Project.Edits;
 
