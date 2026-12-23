@@ -45,9 +45,9 @@ internal sealed class OwnSupports(OwnReading own, int? tempo, MeterMap meter, Wo
         return supports.Count == 0 ? fact : fact with { Supports = supports };
     }
 
-    /// <summary>What a stop at <paramref name="tick"/> stands on, with the musician's <paramref name="chord"/> named in its bar, if any.</summary>
-    public IReadOnlyList<FactSupport> At(Tick tick, OwnChord? chord) =>
-        [.. chord is null ? [] : new[] { Of(chord.Span) }, .. own.KeyAt(tick) is null ? [] : new[] { Key }];
+    /// <summary>What a stop at <paramref name="tick"/> stands on: the musician's chord under it and the one named in its bar (<paramref name="named"/>), then their key.</summary>
+    public IReadOnlyList<FactSupport> At(Tick tick, OwnChord? named) =>
+        [.. own.Chords.Where(chord => chord.Span.Contains(tick) || chord == named).Select(chord => Of(chord.Span)), .. own.KeyAt(tick) is null ? [] : new[] { Key }];
 
     private FactSupport Key => Whole(SupportKind.Key, words.T("your key", "ваша тональность"));
 

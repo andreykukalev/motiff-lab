@@ -83,7 +83,7 @@ public sealed class PhraseCloses
         ArgumentNullException.ThrowIfNull(notes);
         Note[] all = [.. notes];
         KeyReading key = MotifAnalyzer.ReadKey(all, signature);
-        return new PhraseCloses([.. phrases.Select(phrase => own?.KeyAt(phrase.Span.Onset) is { } named
+        return new PhraseCloses([.. phrases.Select(phrase => own?.KeyAt(new Tick(phrase.Span.End.Value - 1)) is { } named
             ? ReadClose(phrase, all, new KeyReading(named.Key, FactCertainty.Detected, null), words) with { OwnKey = named.Key }
             : ReadClose(phrase, all, key, words))], key, words);
     }

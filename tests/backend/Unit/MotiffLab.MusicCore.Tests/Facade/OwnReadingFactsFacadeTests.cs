@@ -101,6 +101,9 @@ public class OwnReadingFactsFacadeTests
         Edit("""{"clearKey": {}}""", Set("F", "major", 61));
         Assert.Contains((61, "full"), Stops(app));
         Assert.DoesNotContain((61, "full"), Stops(Call(_facade, "dna")));
+        Edit(Set("A", "minor", 61));
+        JsonElement stop = Assert.Single(Call(_facade, "dna").GetProperty("harmony").GetProperty("cadences").EnumerateArray(), static stop => stop.GetProperty("bar").GetInt32() == 61);
+        Assert.Equal(("full", "ваш аккорд, 61."), (stop.GetProperty("kind").GetString(), Assert.Single(Supports(stop))));
     }
 
     [Fact]
@@ -197,6 +200,23 @@ public class OwnReadingFactsFacadeTests
         Assert.Equal("Новое только в двух.", novelty.GetProperty("headline").GetString());
         Assert.Equal(["ваши разделы"], Supports(novelty));
         Assert.Equal([("Тема", "начало пьесы"), ("светлая середина", "все новые"), ("Тема", "повтор начала"), ("буря", "новые, 22 из 23"), ("Тема", "повтор начала")], Told(novelty));
+    }
+
+    [Fact]
+    public void The_same_is_said_in_English()
+    {
+        MusicCoreFacade english = Elise("en");
+        foreach (string edit in new[] { Set("E", "major", 13), Section(1, 23, "Theme"), Section(24, 39, null), Section(40, 61, "Theme"), Section(62, 84, "Storm"), Section(85, 105, null) })
+        {
+            Call(english, "ownReading.edit", edit);
+        }
+
+        JsonElement novelty = Call(english, "dna").GetProperty("newBySections");
+        Assert.Equal("Only two bring something new.", novelty.GetProperty("headline").GetString());
+        Assert.Equal(["the piece opens with it", "all new", "the opening again", "new, 22 of 23", "the opening again"], Told(novelty).Select(static told => told.Item2));
+        Assert.Equal(["your sections"], Supports(novelty));
+        Call(english, "select", """{"bars": {"first": 12, "last": 14} }""");
+        Assert.Equal(["your chord, 13."], Supports(Fact(Call(english, "understand"), "tryFirst.chords")));
     }
 
     [Fact]
