@@ -98,7 +98,8 @@ final class BarCaptionsTests: XCTestCase {
         while start < end {
             // The pickup holds only the beats of its full bar from the piece's start on.
             let missing = max(0, -start / beat)
-            bars.append(.init(number: number, onset: max(0, start), beatTicks: beat, beatsPerBar: meter[0], firstBeat: Int(missing) + 1))
+            bars.append(.init(number: number, onset: max(0, start), beatTicks: beat, beatsPerBar: meter[0], firstBeat: Int(missing) + 1, origin: start,
+                              countTicks: beat))
             for index in Int(missing.rounded(.up))..<Int(meter[0]) where start + Double(index) * beat < end {
                 marks.append(.init(at: start + Double(index) * beat, downbeat: index == 0, bar: number, beat: index + 1))
             }
