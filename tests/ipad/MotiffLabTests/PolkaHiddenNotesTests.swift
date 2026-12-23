@@ -57,10 +57,4 @@ final class PolkaHiddenNotesTests: XCTestCase {
         let chords = PolkaHiddenNotes.HintWords(try XCTUnwrap(TryFirst.words(.chords, understanding)))
         XCTAssertEqual([chords.shown, chords.spoken], ["Am → E → Am.", "Am → E → Am."], "sure of it: the hint alone")
     }
-
-    func testTheShelfShowsTheHintsAndTheWayOutWhileHiddenAndTheWayBackAfterATry() {
-        XCTAssertEqual(PolkaHiddenShelf.items(hidden: true, opened: false), [.hints, .show])
-        XCTAssertEqual(PolkaHiddenShelf.items(hidden: false, opened: true), [.again], "«Спрятать снова», one action (brief 6.8.8)")
-        XCTAssertEqual(PolkaHiddenShelf.items(hidden: false, opened: false), [], "nothing of it on the clean shelf")
-    }
 }

@@ -31,13 +31,16 @@ Rules revision 114 (2026-12-22, 22:26Z; revisions 109–113 included) adds Andre
 («Ответы разработчику об ассистенте»: one list of the consent and what is «новое» in it, places named in the question,
 «Приложение этого не определило», the source under a short answer, all conversations kept, the account's pages and «ИИ»
 early; 235 screens); no token, icon or behaviour changed.
-From rules revision 123 (2026-12-23) this copy takes the falling notes alone («Полосы на клавиатуре: ноты падают
-сверху на клавиши» and the line of the two hands on paper); the rest of revisions 115–122 comes with the work it is for.
+Rules revision 136 (2026-12-23, 09:03Z; revisions 115–135 included, with the falling notes of 123) adds «Семь правок после
+ревью глазами музыканта»: the shelf's six constant targets with Play in the middle, the hand always on it, its two rows
+in portrait and in half the screen, the place's panel, «Ещё» in groups, the count-in, a phrase's edge inside a bar and
+the opening; what of it is built is in the code maps. Tokens: `size.shelf-portrait` 152 (was 124). `behavior.ru.md` is the
+source's text of the same day; the icons did not change.
 
 | File | What it is |
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
-| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, dated; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
+| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2026-12-23; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
 | `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds, steps and times. Units are iOS points |
 | `icons/` | 81 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 
