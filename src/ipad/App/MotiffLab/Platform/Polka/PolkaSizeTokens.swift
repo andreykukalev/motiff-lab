@@ -69,8 +69,8 @@ enum PolkaSize {
     /// Пунктир «предположено» (аккорды, разделы, недочитанные такты)
     static let guessDash: [CGFloat] = [8, 5]
     static let guessDashCap: CGLineCap = .butt
-    /// Полка в книжной: два ряда
-    static let shelfPortrait: CGFloat = 124
+    /// Полка в книжной и в половине экрана: два ряда, 64 и 76 (23.12)
+    static let shelfPortrait: CGFloat = 152
     /// Нижняя панель в книжной, обычная высота (P-02)
     static let panelPortrait: CGFloat = 482
     /// Книжная, iPad 11"

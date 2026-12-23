@@ -76,11 +76,12 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   time (`take`, `tool(boundary:taking:)`; no state of its own: `PhraseSignsModel.tool` through `PolkaPiecePhrases.setPencil`,
   `FingeringModel.taking` through `ScoreFingering.take`); `putAway`, by «Крупно», sight-reading and a cover; `undo` and `canUndo`, the capsule's «Отменить» by tool),
   `PolkaPiecePanels.swift` (the open `Panel` as its view; the screen owns which panel is open and its height),
-  `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
+  `PolkaPieceMore.swift` («Ещё», B-102, two groups side by side, one under the other in a narrow window: `piece`, «Эта
+  пьеса», with a recording beside the notes «Запись пьесы» and «Материалы», which shows the shared `PolkaMaterialsList` in
+  the groups' place, «Записи себя» (the screen's `Panel.takes`) and «Сведения о пьесе»; `reading`, «Как читать»: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the
-  bars, the notes' size, «Игра с листа», «Сведения о пьесе», in a piece with a recording its sources (the shared
-  `PolkaMaterialsList`), «Что делает касание»; one grid, so the choices share a column, a
+  bars, the notes' size, «Игра с листа», «Что делает касание», «Настройки»; one grid, so the choices share a column, a
   rule over every row, in the shared `PolkaMoreButton`), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
   dialog over the screen, the shared `PolkaDialog`, listing `PolkaTouch`, the touches that act in this stage,
   each with B-70's sign (`PolkaSign`) and its words, the name over them in a narrow window (E-pupitr-rest-4); Space plays and stops, `ScoreController.playPressed`; a later stage adds its cases, and the stylus' modes theirs),
@@ -114,11 +115,14 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaStripWords`: the open strip's `line` in numerals, «10–13 · курсор 9.1 из 106», VoiceOver's value `spoken(pages:)` in words, the cursor before, inside or after what sounds), `PolkaPlaceWords.swift` (what the screen writes and VoiceOver says of a place by its bars, `session.placeWords`: `bars`, `spoken`, and the notices of a new place, a place cleared and a bar added, each with both; pure), `PolkaPieceShelf.swift` (kit «Лист на пюпитре», PS-01, PS-02, P-01:
   the light shelf in the kit's `PolkaShelfRows`; on the left the place block only while a place is chosen, named by
   the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8», a named one by its name alone, «тема»), any other place by its bars alone, «10–13» (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through `PolkaPiecePhrases.words(of:titled:)`), which opens
-  the place's panel (a popover from it in landscape, not modal); the centre the same in every state: the arrows with
-  Play, `PolkaShelfTransport`, «Повтор», the speed; on the right the chips of what is on in the panel, `leadBarShown`
-  and `handShown`, each opening it, then `PolkaPieceShelfTools`; `reserve`, the room the left group takes in any state),
-  `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64 with no second line: «Такт до места» as a switch with
-  its footnote in an (i), «Добавить такт N» with what the place becomes, the hands, «Назвать» only when the caller
+  the place's panel (a popover from it in landscape, not modal); after it `afterPlace`, «Метка»
+  or the hidden notes' hints; the set the same in every state, Play in the shelf's middle: the arrows with Play,
+  `PolkaShelfTransport`, «Повтор», the hand, the speed; `leadBarShown`; `reserve`, the room the left group takes in any
+  state), `PolkaPieceHandButton.swift` (the hand on the shelf: `next(after:)`, both, right, left, both, and `alone`, whose
+  letter it has),
+  `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64: «+1 перед местом» as a switch with its footnote in an (i)
+  or why it cannot act in its second line, «+1 после места» with what the place becomes and the button «До 5.»;
+  «Назвать» only when the caller
   gives it (`name`, for an own phrase or part: the screen's `Dialog.name`, the kit's `PolkaNameDialog`), «Метроном» as a switch with «›» to its panel
   (`metronomePanel`; it needs no place), «Снять место»; `popoverReach`, how far its popover
   reaches, for the notices beside it),
@@ -162,12 +166,12 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   read from `understand` and kept taken per place by `TryFirstMemory`, `take`, `show` (the path memory's step
   `tryFirst`), `hideAgain`, `toggleDiffers`; it ends with any other change of the place, sight-reading and a covered
   screen, `end`, said by the top bar's `plate` for the kit's notice time and to VoiceOver; only the shelf's arrow
-  takes it along, `carries`, set by `chooseNeighbour`), `PolkaHiddenShelf.swift` (what stands on the shelf's right
-  while hidden, `items`: «Подсказки» with its popover `PolkaHiddenHints`, the brass «Показать ноты», after a try
-  «Спрятать снова»; `PolkaBrassButtonStyle`; VoiceOver's «сыграл иначе» on a bar, `PolkaDiffersBar`),
-  `PolkaPieceShelfTools.swift` (the shelf's right after the chips: the hidden notes' part, the metronome's chip only
-  while it is on, `items(metronomeOn:)`, and the quiet icons «Инструменты» and «Спросить»; it alone observes the hiding and
-  `Metronome.shared`), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its
+  takes it along, `carries`, set by `chooseNeighbour`), `PolkaHiddenShelf.swift` (what stands in «Метка»'s
+  place while hidden: «Подсказки» with its popover `PolkaHiddenHints`, the hidden hand and the rhythm in sound over the
+  hints; after a try «Спрятать снова» is in the top bar; `PolkaBrassButtonStyle` of «Показать ноты»; VoiceOver's «сыграл иначе» on a bar, `PolkaDiffersBar`),
+  `PolkaPieceShelfTools.swift` (`PolkaPieceShelfSlots`, the two slots left of the arrows, `items(leadBar:metronome:)`,
+  which alone observes `Metronome.shared`; `PolkaPieceShelfTools`, the shelf's right: the quiet icons «Инструменты» and
+  «Спросить», or «Показать ноты» while hidden), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its
   signs and fingers, «Как отличить»; `PolkaSignsPanel`, B-107; `PolkaReadingRow`, `PolkaAppMark`),
   `PolkaNoPlaceLine.swift` (rule 19: «Место не выбрано», with «Выбрать фразу N» only while the cursor stands in an own phrase, `PolkaPiecePhrases.atCursor`, kit rules 108, the first
   line of every panel whose rows are the place's, tools, rhythm, reading, signs, chords, takes, fingers; `waits`, the
@@ -177,8 +181,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   свои», told by the session's notice), `PolkaFingersRow.swift` (B-93: the pencil's tool
   «пальцы» as the row in the strip's place, `PolkaPieceFoot`; `PolkaFingerDigits`, VoiceOver's «Нота» (`PolkaFingerNoteWords`), 1–5 and «Убрать цифру», in the row
   and under «Закрепить свой палец»; the models: [workspace-fingering](workspace-fingering.md)),
-  `PolkaToolsPanel.swift` (B-06: the rows built so far, «Полосы на клавиатуре», which opens «Крупно» with the lanes and waits for a place, «Ритм», the metronome's, «Спрятать ноты» with the
-  hidden hand under it, «Записать себя», «Аккорды по кругу» and «Помощь в чтении»; `open` opens another panel in its place; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
+  `PolkaToolsPanel.swift` (B-06: the rows built so far, «Полосы на клавиатуре», which opens «Крупно» with the lanes and waits for a place, «Ритм», the metronome's, «Спрятать ноты», «Записать себя», «Аккорды по кругу» and «Помощь в чтении»; `open` opens another panel in its place; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
   phrase, «10–13» for any other), `PolkaPieceTools.swift` (stage 3's tools of the open piece, the session's `tools`: it makes `rhythm`,
   `findings`, `hiding`, `takes`, `chords`, `trace`, `assistant` and `answersSound`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
   hidden notes end as the lanes come, the chords leave the notes while they are hidden) and ends the hiding, a take
@@ -266,7 +269,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top).
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place's block),
   `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-hide`, `ml-tools-show`, `ml-tools-hide-again`,
-  `ml-tools-hidden-hands` and `ml-tools-takes`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,
+  `ml-tools-takes`, `ml-hand` (the shelf's hand), `ml-lead-bar-chip` and `ml-metronome-chip` (its two slots), `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,
   `ml-hidden-again`, `ml-notes-plate`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-strip` (the strip's track; its value begins with the stretch in view), `ml-panel`, `ml-page` (the pages in view,
   in the open strip only; the notes' value says them always), the sources' rows `ml-materials-notes`
   and `ml-materials-recording` (in «Ещё» here; in the picker `ml-materials` of the recording's top bar).
@@ -297,7 +300,7 @@ the ramp `TempoSetting`'s. The place, the sound's position and the pages stay th
 
 None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume`, `turn` and `half-page` in
 `tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it. Speed: `SpeedUITests.swift`. Tests:
-`tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPieceJoinTests.swift` (the lead bar and the added bar), `PolkaShelfTests.swift` (the shelf's rows, the arrows' rule, the chips, the handles' rule, the bookmark's words), `PolkaStripWordsTests.swift` (the strip's words),
+`tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `PolkaShelfUITests.swift` (Play still in the middle, the hand always there), `MotiffLabTests/PolkaPieceJoinTests.swift` (the lead bar and the added bar), `PolkaShelfTests.swift` (where the shelf's groups stand, the arrows' rule, the two slots, the hand, the handles' rule, the bookmark's words), `PolkaStripWordsTests.swift` (the strip's words),
 `PolkaPhraseCueTests.swift` (the phrases' names and offers, the rows of «Фразы», the two marked, the bars that differ, an excerpt's request and page, the pencil's first-open line),
 `PolkaHiddenNotesTests.swift` (the plate, the own phrase's name, the hints offered, the shelf's items), `TakesStoreTests.swift` (the takes kept and how a row says when), `PolkaTakeGroupsTests.swift` (a place's own takes, those inside it and their captions),
 `PolkaChordRoundTests.swift` (the kept answer, the player's request, now and next, the page's marks, the panel's words), `PolkaWorkTraceTests.swift` (the kept path, the stretches, their lines with no count, the touch, heard whole),

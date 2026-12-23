@@ -1,17 +1,16 @@
 import SwiftUI
 
-/// The place's panel (kit rules, «Лист на пюпитре»; brief 6.8.4 item 13; canvas PS-04), opened from the place's block on
-/// the shelf: one level of rows 64 high between hairlines, with no second line of explanation (a row's footnote is
-/// folded into its (i)). «+1 перед местом», a switch in a `control-border` frame (brief 4.4.3; it cannot act where the
-/// place starts the piece, E-leadbar-1); «+1 после места» with what the place becomes as its value, «станет 5–9»
-/// (brief 4.3.13; it cannot act at the piece's end or at the longest place, E-addbar-1, E-addbar-2); VoiceOver's
-/// names are the same words, with the bars in words in the hints (kit, «Такты числами»); which hand sounds, where the piece's
-/// notes hold the hands apart; «Назвать», only for a place that is the musician's own phrase or part (`name`, Andrei's
-/// answer 8 of 21.12), which asks its name in the kit's dialog; the metronome, a switch and «›» to its panel (B-44; the
-/// stage 3 plan's question 1), which needs no place; and «Снять место».
-/// What is on here shows on the shelf as a chip while it is on (PolkaPieceShelf). In landscape it is a popover from the
-/// block, in portrait the kit's panel from the bottom (PolkaPieceScreen); while it is open the place's edges in the
-/// notes show their handles (`ScoreController.placeHandles`).
+/// The place's panel (kit rules, «Лист на пюпитре» and «Семь правок», 23.12; brief 6.8.4 item 13; canvas PS-04), opened
+/// from the place's block on the shelf: one level of rows 64 high between hairlines, and under them two buttons side by
+/// side. «+1 перед местом», a switch in a `control-border` frame (brief 4.4.3), dimmed where the place starts the piece,
+/// which its second line says (E-leadbar-1). «+1 после места» with what the place becomes in its second line, «место
+/// станет 0.3–5», and the button that names the result, «До 5.» (brief 4.3.13); at the piece's end or at the longest
+/// place there is no button and the second line says why (E-addbar-1, E-addbar-2). VoiceOver has the row's name on its
+/// control, with the bars in words in the hints (kit, «Такты числами»). The metronome, a switch and «›» to its panel
+/// (B-44), which needs no place. «Назвать», only for a place that is the musician's own phrase or part (`name`), which
+/// asks its name in the kit's dialog, and «Снять место». The hand that sounds is on the shelf, not here.
+/// In landscape it is a popover from the block, in portrait the kit's panel from the bottom (PolkaPieceScreen); while it
+/// is open the place's edges in the notes show their handles (`ScoreController.placeHandles`).
 struct PolkaPlacePanel: View {
     /// How far from the screen's left side its popover reaches (PolkaPopoverLayer: the kit's `sm` from the side and
     /// round its content), for what must stand beside it: the notices.
@@ -38,7 +37,7 @@ struct PolkaPlacePanel: View {
 
     private var text: UIText { session.text }
 
-    /// Why a row of the place cannot act: the sound waits, or there is no place (the panel opened from a chip).
+    /// Why a row of the place cannot act: the sound waits, or there is no place (as the panel goes with it).
     private var waits: String? {
         session.soundWaits ?? PolkaNoPlaceLine.waits(selection.selection, text)
     }
@@ -48,22 +47,23 @@ struct PolkaPlacePanel: View {
             leadBarRow
             PolkaRule(colour: PolkaColor.hair)
             addBarRow
-            if session.handsApart {
-                PolkaRule(colour: PolkaColor.hair)
-                handsRow
-            }
             PolkaRule(colour: PolkaColor.hair)
             metronomeRow
-            if let name, let own = selection.selection.flatMap({ selection.phrases?.place(selected: $0.onset..<$0.end) }) {
+            if let chosen = selection.selection {
                 PolkaRule(colour: PolkaColor.hair)
-                button(.pencil, text["polkaPiece.name"], value: own.name.isEmpty ? nil : own.name) { name(own) }
-            }
-            if selection.selection != nil {
-                PolkaRule(colour: PolkaColor.hair)
-                button(.x, text["polkaPiece.clear"]) { session.score.clearSelection() }
+                HStack(spacing: PolkaSpace.sm) {
+                    if let name, let own = selection.phrases?.place(selected: chosen.onset..<chosen.end) {
+                        foot(.pencil, text["polkaPiece.name"]) { name(own) }
+                    }
+                    foot(.x, text["polkaPiece.clear"]) { session.score.clearSelection() }
+                }
+                .padding(.horizontal, PolkaSpace.sm)
+                .padding(.top, PolkaSpace.md)
             }
         }
         .frame(width: popover ? min(PolkaSize.panelWidth, room ?? .infinity) : nil)
+        // A container of its own, else its id takes the place of the rows' (as PolkaToolsPanel).
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-place-panel")
     }
 
@@ -71,13 +71,14 @@ struct PolkaPlacePanel: View {
     /// in words, «Звучит с такта 9, место не меняется»): on only where it sounds a bar.
     private var leadBarRow: some View {
         let lead = selection.selection.flatMap { PolkaPieceSession.leadBar(before: $0.firstBar, in: session.player.barBeats) }
-        let why = waits ?? (lead == nil ? text["polkaPiece.leadBar.atStart"] : nil)
+        let starts = waits == nil && lead == nil ? text["polkaPiece.leadBar.atStart"] : nil
+        let why = waits ?? starts
         let title = text["polkaPiece.leadBar"]
         let note = text["polkaPiece.leadBar.note"]
         // The (i)'s footnote is VoiceOver's in the switch's hint, after what the switch does now (kit 21.12: «текст по
         // касанию и для VoiceOver»).
         let does = why ?? lead.map { text.format("polkaPiece.leadBar.hint", session.placeWords.spokenFrom($0)) }
-        return PolkaPlacePanelRow(icon: .ctx, title: title, note: note, enabled: why == nil) {
+        return PolkaPlacePanelRow(icon: .ctx, title: title, detail: starts, note: why == nil ? note : nil, enabled: why == nil) {
             PolkaSwitch(isOn: Binding(get: { session.leadBar && lead != nil }, set: { on in
                 if on != session.leadBar { session.toggleLeadBar() }
             }), name: title, hint: [does, note].compactMap { $0 }.joined(separator: ". "))
@@ -87,8 +88,8 @@ struct PolkaPlacePanel: View {
         }
     }
 
-    /// «+1 после места»: one bar at the place's end, its value what the place becomes («станет 5–9»); VoiceOver has
-    /// the title as its name and the place in words in its hint («Место станет тактами 5–9»), not the numerals.
+    /// «+1 после места»: the place to the end of the next bar. Its button is «До 5.» on the screen; VoiceOver has the
+    /// row's title as its name and the place in words in its hint («Место станет тактами 5–9»), not the numerals.
     @ViewBuilder private var addBarRow: some View {
         let title = text["polkaPiece.addBar"]
         let chosen = selection.selection
@@ -96,19 +97,38 @@ struct PolkaPlacePanel: View {
             session.pieceBars.map { PolkaPieceSession.growth(of: place.firstBar...place.lastBar, lastBar: $0.upperBound) }
         }
         if waits == nil, let chosen, case .adds(let bar)? = growth {
-            button(.join, title, value: text.format("polkaPiece.addBar.becomes", session.placeWords.bars(chosen.firstBar, bar)),
-                   valueSpoken: "", hint: addedHint(chosen.firstBar, bar), action: session.addBar)
+            let result = text.format("polkaPiece.addBar.upTo", session.placeWords.bars(bar, bar))
+            PolkaPlacePanelRow(icon: .plus, title: title,
+                               detail: text.format("polkaPiece.addBar.becomes", session.placeWords.bars(chosen.firstBar, bar))) {
+                Button(result, action: session.addBar)
+                    .buttonStyle(.polka(.normal))
+                    .fixedSize()
+                    .accessibilityLabel(title)
+                    .accessibilityInputLabels([title, result])
+                    .accessibilityHint(addedHint(chosen.firstBar, bar))
+            }
         } else {
-            button(.join, title, unavailable: waits ?? cannotAdd(growth), action: session.addBar)
+            let cannot = waits == nil ? cannotAdd(growth, chosen) : nil
+            PolkaPlacePanelRow(icon: .plus, title: title, detail: cannot?.shown, enabled: false) { EmptyView() }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isButton)
+                .polkaUnavailable(waits ?? cannot?.spoken ?? "")
         }
     }
 
-    /// Why «+1 после места» cannot act on a place that cannot grow; VoiceOver's hint, so in words.
-    private func cannotAdd(_ growth: PolkaPieceSession.Growth?) -> String? {
+    /// Why «+1 после места» cannot act on a place that cannot grow: on the screen with bars in numerals, to VoiceOver in
+    /// words.
+    private func cannotAdd(_ growth: PolkaPieceSession.Growth?, _ place: ScoreSelection?) -> (shown: String, spoken: String)? {
         switch growth {
-        case .atEnd?: text["polkaPiece.atEnd"]
-        case .longest?: text.format("polkaPiece.addBar.longest", text.count("polkaPiece.barCount", ScoreSelection.mostBars))
-        case .adds?, nil: nil
+        case .atEnd?:
+            return (text["polkaPiece.atEnd"], text["polkaPiece.atEnd"])
+        case .longest?:
+            let words = place.map { session.placeWords.bars($0.firstBar, $0.lastBar) } ?? ""
+            return (text.format("polkaPiece.addBar.longest", words),
+                    text.format("polkaPiece.addBar.longest", text.count("polkaPiece.barCount", ScoreSelection.mostBars)))
+        case .adds?, nil:
+            return nil
         }
     }
 
@@ -117,19 +137,6 @@ struct PolkaPlacePanel: View {
     private func addedHint(_ first: Int, _ last: Int) -> String {
         first == 0 ? text.format("polkaPiece.addBar.hintFrom", session.placeWords.spoken(first, last))
             : text.format("polkaPiece.addBar.hint", String(first), String(last))
-    }
-
-    /// Which hand sounds (B-105).
-    private var handsRow: some View {
-        PolkaPlacePanelRow(icon: .hand, title: text["polkaPiece.hands.row"], enabled: session.soundWaits == nil) {
-            PolkaSegments(name: text["polkaPiece.hands"], options: [
-                PolkaOption(value: PlayerHands.left, title: text["polkaPiece.hands.left"]),
-                PolkaOption(value: PlayerHands.both, title: text["polkaPiece.hands.both"]),
-                PolkaOption(value: PlayerHands.right, title: text["polkaPiece.hands.right"]),
-            ], selection: Binding(get: { session.hands }, set: { session.player.sound.hands = $0 }))
-            .fixedSize()
-            .polkaUnavailable(session.soundWaits)
-        }
     }
 
     /// The metronome (brief 4.4.8; PS-04): its switch starts and stops it at once, with or without a place and while
@@ -154,28 +161,27 @@ struct PolkaPlacePanel: View {
         }
     }
 
-    /// A row that is one button: its icon, its name and, at its end, its value. `spoken` is VoiceOver's name where the
-    /// row's is numerals; its hint then says the value in words, so the value is not read as written.
-    private func button(_ icon: PolkaIconName, _ title: String, value: String? = nil, valueSpoken: String? = nil, hint: String = "",
-                        unavailable: String? = nil, action: @escaping () -> Void) -> some View {
+    /// A button at the panel's foot (PS-04): its icon and its words, as wide as its neighbour.
+    private func foot(_ icon: PolkaIconName, _ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            PolkaPlacePanelRow(icon: icon, title: title, enabled: unavailable == nil) {
-                if let value { Text(value).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted) }
+            HStack(spacing: PolkaSpace.sm) {
+                PolkaIcon(icon, size: PolkaMeasure.iconSmall).accessibilityHidden(true)
+                Text(title)
             }
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-        .polkaUnavailable(unavailable, hint: hint)
-        .accessibilityLabel(title)
-        .accessibilityValue(valueSpoken ?? value ?? "")
+        .buttonStyle(.polka(.normal))
     }
 }
 
-/// A row of the place's panel, and of «Ритм» (PolkaRhythmPanel): 64 high, an icon of 22, its name in `label` and its control at its end. Its footnote
+/// A row of the place's panel, and of «Ритм» (PolkaRhythmPanel): 64 high, an icon of 22, its name in `label` over a
+/// second line where it has one (`detail`, what it makes or why it cannot act), and its control at its end. Its footnote
 /// (`note`) is folded into an (i) beside the name: a touch shows it under the row, and VoiceOver has it as the
 /// control's hint, so the (i) is not VoiceOver's.
 struct PolkaPlacePanelRow<Control: View>: View {
     let icon: PolkaIconName
     let title: String
+    var detail: String?
     var note: String?
     var enabled = true
     @ViewBuilder let control: () -> Control
@@ -185,7 +191,7 @@ struct PolkaPlacePanelRow<Control: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(icon, size: PolkaMeasure.iconLarge).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
-                PolkaTitleAndDetail(title: title, detail: nil, enabled: enabled).accessibilityHidden(true)
+                PolkaTitleAndDetail(title: title, detail: detail, enabled: enabled).accessibilityHidden(true)
                 if let note { PolkaInfoButton(detail: note, shown: $noteShown) }
                 Spacer(minLength: PolkaSpace.md)
                 control()
