@@ -60,9 +60,12 @@ final class PolkaActWordsTests: XCTestCase {
 
     // MARK: - What goes back
 
-    private func changes(_ steps: [(from: [PolkaActPart: PolkaActValue], to: [PolkaActPart: PolkaActValue])]) -> PolkaActChanges {
+    private func changes(_ steps: [(from: [PolkaActPart: PolkaActValue], to: [PolkaActPart: PolkaActValue])],
+                         cursorAsked: Bool = false) -> PolkaActChanges {
         var changes = PolkaActChanges()
-        for step in steps { changes.note(PolkaActNow(values: step.from, cursor: 0), PolkaActNow(values: step.to, cursor: 0), cursor: 480) }
+        for step in steps {
+            changes.note(PolkaActNow(values: step.from, cursor: 0), PolkaActNow(values: step.to, cursor: 0), cursor: 480, cursorAsked: cursorAsked)
+        }
         return changes
     }
 
@@ -86,7 +89,7 @@ final class PolkaActWordsTests: XCTestCase {
         XCTAssertTrue(jumped.any)
         XCTAssertEqual(jumped.toPutBack([.cursor: .cursor(3400, playing: true)]), [.cursor: .cursor(0, playing: true)])
         XCTAssertEqual(jumped.toPutBack([.cursor: .cursor(3400, playing: false)]), [.cursor: .cursor(0, playing: true)])
-        let shown = changes([([.cursor: .cursor(0, playing: false)], [.cursor: .cursor(2880, playing: false)])])
+        let shown = changes([([.cursor: .cursor(0, playing: false)], [.cursor: .cursor(2880, playing: false)])], cursorAsked: true)
         XCTAssertNil(shown.toPutBack([.cursor: .cursor(480, playing: false)]), "the musician put it elsewhere")
         let shownAndPlayed = changes([([.cursor: .cursor(0, playing: false)], [.cursor: .cursor(2880, playing: false)]),
                                       ([.sound: .sound(false), .cursor: .cursor(2880, playing: false)], [.sound: .sound(true), .cursor: .cursor(2890, playing: true)])])
@@ -96,5 +99,13 @@ final class PolkaActWordsTests: XCTestCase {
                                [.place: .place(SelectionSpan(onset: 480, end: 960)), .sound: .sound(true), .cursor: .cursor(480, playing: true)])])
         XCTAssertEqual(chosen.toPutBack([.place: .place(SelectionSpan(onset: 480, end: 960)), .sound: .sound(true), .cursor: .cursor(700, playing: true)]),
                        [.place: .place(nil), .sound: .sound(false)], "the cursor goes back with the place")
+    }
+
+    /// «Включи повтор» takes the cursor to the place's start; the musician then plays: only the repeat goes back.
+    func testACursorThatOnlyWentAlongKeepsNothingFromGoingBack() {
+        let repeats = changes([([.repeats: .repeats(false), .cursor: .cursor(0, playing: false)], [.repeats: .repeats(true), .cursor: .cursor(2880, playing: false)])])
+        XCTAssertEqual(repeats.toPutBack([.repeats: .repeats(true), .cursor: .cursor(3400, playing: false)]), [.repeats: .repeats(false)])
+        XCTAssertEqual(repeats.toPutBack([.repeats: .repeats(true), .cursor: .cursor(2880, playing: false)]),
+                       [.repeats: .repeats(false), .cursor: .cursor(0, playing: false)])
     }
 }

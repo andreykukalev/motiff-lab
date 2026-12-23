@@ -50,7 +50,7 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
         var asked = self.asked[question] ?? Asked()
         let before = state.now(act.changes)
         let deed: PolkaDeed = if let closed = state.closed { .couldNot(closed) } else { await act.perform(action, in: state) }
-        asked.changes.note(before, state.now(act.changes), cursor: before.cursor)
+        asked.changes.note(before, state.now(act.changes), cursor: before.cursor, cursorAsked: act.asksCursor)
         asked.deeds.append(deed)
         asked.sounding = state.sounding
         self.asked[question] = asked

@@ -137,6 +137,20 @@ final class PolkaAssistantActsTests: XCTestCase {
         await acts.takeBack("q9")
         XCTAssertEqual(acts.backs["q9"], .done)
         XCTAssertFalse(session.player.cycle)
+
+        // The musician plays after «Включи повтор»: the repeat is still what it was left.
+        await until { session.player.state == .stopped }
+        session.player.apply(.place(0))
+        await until { session.player.tick < 1 }
+        try await ask(session, "app.repeat", #"{"on": true}"#, question: "q10")
+        _ = acts.told(for: "q10")
+        session.play()
+        await until { session.player.state == .playing && session.player.tick > units[1].onset + 10 }
+        session.stopSound()
+        await until { session.player.state == .stopped }
+        await acts.takeBack("q10")
+        XCTAssertEqual(acts.backs["q10"], .done)
+        XCTAssertFalse(session.player.cycle)
     }
 
     // MARK: - Each action

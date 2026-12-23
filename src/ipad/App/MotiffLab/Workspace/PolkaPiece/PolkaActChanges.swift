@@ -40,6 +40,9 @@ struct PolkaActChanges {
     private(set) var cursor: Double = 0
     private var before: [PolkaActPart: PolkaActValue] = [:]
     private var after: [PolkaActPart: PolkaActValue] = [:]
+    /// Whether the cursor was what one of them was asked to move («Покажи 12»); else it only went along, with a place, the
+    /// sound or «Повтор».
+    private var cursorAsked = false
     /// Between two of them the musician changed what both did.
     private var broken = false
 
@@ -49,11 +52,12 @@ struct PolkaActChanges {
     var any: Bool { before.contains { part, value in after[part].map { !value.isSame($0) } ?? false } }
 
     /// One action done: how the parts it changes stood `from` and `to`, and the cursor before it.
-    mutating func note(_ from: PolkaActNow, _ to: PolkaActNow, cursor: Double) {
+    mutating func note(_ from: PolkaActNow, _ to: PolkaActNow, cursor: Double, cursorAsked: Bool = false) {
         if before.isEmpty { self.cursor = cursor }
+        if cursorAsked { self.cursorAsked = true }
         for (part, value) in from.values {
             if let left = after[part] {
-                if !left.stands(value) { broken = true }
+                if !left.stands(value), part != .cursor || self.cursorAsked { broken = true }
             } else {
                 before[part] = value
             }
@@ -62,15 +66,18 @@ struct PolkaActChanges {
     }
 
     /// How the parts that still stand as the actions left them stood before: what is to be put back. Nothing for a part the
-    /// musician has put back already; nil when one is neither, as taking the rest back would undo the musician's own.
-    /// The cursor goes back with a place that does.
+    /// musician has put back already, nor for a cursor that only went along and is elsewhere by now; nil when
+    /// one is neither, as taking the rest back would undo the musician's own. The cursor goes back with a place that does.
     func toPutBack(_ now: [PolkaActPart: PolkaActValue]) -> [PolkaActPart: PolkaActValue]? {
         guard !broken else { return nil }
         var back: [PolkaActPart: PolkaActValue] = [:]
         for (part, value) in before {
             guard let left = after[part], let here = now[part], !value.isSame(left), !value.isSame(here) else { continue }
-            guard left.stands(here) || part == .cursor && movesPlace else { return nil }
-            back[part] = value
+            if left.stands(here) {
+                back[part] = value
+            } else if part != .cursor || (cursorAsked && !movesPlace) {
+                return nil
+            }
         }
         if back[.place] != nil { back[.cursor] = nil }
         return back

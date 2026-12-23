@@ -27,6 +27,7 @@ struct PolkaChooseAct: PolkaAct {
 /// The notes and the cursor go to the place, as a touch of the strip and a tap there take them; the chosen place stays.
 struct PolkaGoToAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.cursor, .beside]
+    let asksCursor = true
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         guard let asked = PolkaAskedPlace(action["place"], in: piece) else { return .couldNot(.unknown) }

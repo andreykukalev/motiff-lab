@@ -1481,7 +1481,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   shows it and takes nothing back. v2.0 A4 (`AssistantDeskTests`, `AssistantConversationsTests`).
 - **E-assistant-14** · «Вернуть как было» after the musician changed the same thing (another speed, another place, a label) ·
   nothing of the request goes back and the app says so; what the musician has already put back themselves is no obstacle, and
-  neither is the cursor of a piece that plays, which moves by itself. v2.0 A5 (`PolkaActWordsTests`,
+  neither is the cursor of a piece that plays, which moves by itself, or one that a new place, the sound or «Повтор» only took
+  along: it stays where the musician left it. v2.0 A5 (`PolkaActWordsTests`,
   `PolkaAssistantActsTests`).
 - **E-assistant-15** · An action that cannot be done or seen (a recording over the notes, sight-reading, «Повтор» with no
   place, one hand where the notes do not tell them apart, a speed at its end, a place longer than 32 bars, the sound not
@@ -1499,8 +1500,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-19** · Two places side by side, or a place to be shown, while «Крупно» is open · not done, and the line says
   to close it: it shows the chosen place alone. v2.0 A5.
 - **E-assistant-20** · A number in a request to mark («раздели на 4 фразы», «по четыре такта», «сыграй на 20 %») · names no
-  bar: a mark goes only at a bar or a phrase named beside its word, after a preposition («после 20») or as the whole answer
-  to the assistant's question; in doubt it asks which bars. v2.0 A5 (`NamedNumbersTests`, `AssistantActionsTests`).
+  bar: a mark goes only at a bar or a phrase named beside its word, after a preposition of a place («после 20», «с 5 по 8»),
+  beside the mark asked for («метка на 7», «пометь 5–8», «фразы: 1–8, 9–16») or as the whole answer to the assistant's
+  question. «На 60» beside anything else («метроном на 60», «убавь на 20») is no bar; in doubt it asks which bars. v2.0 A5 (`NamedNumbersTests`, `AssistantActionsTests`).
 
 ## Assistant links (2026-12-09)
 

@@ -6,8 +6,14 @@ import SwiftUI
 protocol PolkaAct {
     /// What it changes, which «Вернуть как было» puts back.
     var changes: Set<PolkaActPart> { get }
+    /// Whether the cursor is what it is asked to move; others only take it along.
+    var asksCursor: Bool { get }
     /// Does `action` as music-core wrote it (docs/facade-contract.md, step A5): what was done, or why it could not be.
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed
+}
+
+extension PolkaAct {
+    var asksCursor: Bool { false }
 }
 
 /// The place an action names: bars, or one of the musician's own phrases or parts.
