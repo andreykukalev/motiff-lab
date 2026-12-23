@@ -74,8 +74,14 @@ export class FallZoom {
         this.openTime();
     }
 
-    /** The lanes' height: the scale stays, and only an opening not measured yet takes its own from it. */
-    resize(height: number): void {
+    /**
+     * The lanes' height: the scale stays, and only an opening takes its own from it: one not measured yet, or one still
+     * `opening`, whose view is only now given its size, unless the musician chose the scale.
+     */
+    resize(height: number, opening = false): void {
+        if (opening && !this.choseTime && height !== this.height) {
+            this.shownScale = 0;
+        }
         this.height = height;
         this.openTime();
     }

@@ -36,8 +36,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             sendMode()
         }
     }
-    /// Whether the roll is in Edit notes: then Undo is the note edits' (#521 9).
-    var rollEditing: (@MainActor () -> Bool)?
     /// A tap on a beat under the modes, from its beat line to the next: a playhead goes there.
     var placeTapped: (@MainActor (Range<Double>) -> Void)?
     /// A playhead's handle taken, dragged or let go on the page (#495 UX-08): the player runs the model (PlayheadDrag.swift).

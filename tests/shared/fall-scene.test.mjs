@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { KeyLayout } from "../../src/shared/wwwroot/js/roll/fall-keys.js";
-import { fallScene, openingScale, placeNames } from "../../src/shared/wwwroot/js/roll/fall-scene.js";
+import { fallScene, openingScale, placeNames, placeNumbers } from "../../src/shared/wwwroot/js/roll/fall-scene.js";
 import { rollOf } from "./roll-notes.mjs";
 
 const keys = new KeyLayout({ low: 36, high: 79 }, 32, 1162);
@@ -76,4 +76,13 @@ test("a reference note's name stands on its lane's right, on the left where that
     const [c] = placeNames(lanes, new Map([["c", "си"]]), room);
     assert.equal(c.x, of("c").left - 6 - 16, "the next key's lane is on the right");
     assert.deepEqual(placeNames(lanes, new Map([["a", "до¹"]]), room), [], "lanes on both sides");
+});
+
+test("the bars' numbers stand over their lines and never on each other", () => {
+    const room = { lift: 11, top: 30, apart: 18 };
+    const numbers = (bars) => placeNumbers(bars.map(([number, y]) => ({ number, y })), room).map((each) => [each.number, each.y]);
+    assert.deepEqual(numbers([[1, 400], [2, 200], [3, 5]]), [[1, 389], [2, 189], [3, 30]], "the highest is moved down into view");
+    assert.deepEqual(numbers([[15, 60], [16, 32], [1, 4]]), [[15, 49], [16, 30]], "one that would meet the next is left out");
+    assert.deepEqual(numbers([[8, 100], [9, 90], [10, 80], [11, 70], [12, 60], [13, 50]]), [[9, 79], [11, 59], [13, 39]], "close lines: every second bar");
+    assert.deepEqual(numbers([[null, 400], [2, 300]]), [[2, 289]]);
 });

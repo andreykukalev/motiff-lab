@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { scrollToShow } from "../../src/shared/wwwroot/js/layout/in-view.js";
+import { Following, scrollToShow } from "../../src/shared/wwwroot/js/layout/in-view.js";
 
 test("a part wholly seen leaves the scroll as the musician has it", () => {
     assert.equal(scrollToShow({ top: 100, bottom: 200 }, 0, 200), undefined);
@@ -19,4 +19,13 @@ test("a part cut at the foot, or scrolled past, comes to the top", () => {
 
 test("a part higher than the view shows its top", () => {
     assert.equal(scrollToShow({ top: 300, bottom: 900 }, 0, 200), 300);
+});
+
+test("following the sound the view moves once for a part, and again when it has another room", () => {
+    const following = new Following();
+    const system = { top: 200, bottom: 350 };
+    assert.equal(following.to(system, 0, 400), undefined, "wholly seen");
+    assert.equal(following.to(system, 0, 300), undefined, "the musician scrolls it away: it stays so");
+    following.forget();
+    assert.equal(following.to(system, 0, 300), 200, "the room became lower");
 });

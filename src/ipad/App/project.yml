@@ -63,7 +63,7 @@ targets:
       - path: ../../shared/wwwroot/js/score
         type: folder
         buildPhase: resources
-      # The piano roll in the drawer is shared too (src/shared/Scripts/roll), with the token and theme modules it reads
+      # The falling notes are shared too (src/shared/Scripts/roll), with the token and theme modules it reads
       # (Scripts/layout, Scripts/storage).
       - path: ../../shared/wwwroot/js/roll
         type: folder

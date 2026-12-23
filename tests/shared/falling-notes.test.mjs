@@ -159,3 +159,29 @@ test("a tap while the sound stands lets the notes glide there; under Reduce Moti
         assert.equal(fall.lanes.log.length > 0, frames === 2, `reduced: ${reduced}`);
     }
 });
+
+test("led while the sound goes, the lanes go on with it from where they were let go", () => {
+    const fall = opened({ playing: true, tick: 960 });
+    fall.down(1, 600, 100);
+    fall.move(1, 600, 110);
+    fall.move(1, 600, 110 + 500 * fall.view.scale);
+    page.frame();
+    fall.up(1, 600, 110 + 500 * fall.view.scale);
+    fall.view.position({ tick: 2880, playing: true, at: page.now });
+    fall.told.length = 0;
+    fall.down(1, 600, LINE - 1);
+    fall.up(1, 600, LINE - 1);
+    assert.deepEqual(fall.told, [["seek", 2880]], "the place at the line is the player's, already past the one let go at");
+});
+
+test("opened again after a turn of the iPad, the lanes take two bars of the room they are given", () => {
+    const fall = opened();
+    const bars = () => fall.told.filter(([kind]) => kind === "zoom").at(-1)?.[1].bars;
+    fall.view.setPassage(null);
+    fall.view.setPassage({ start: 0, end: 3840 });
+    page.resize(834, 972);
+    assert.equal(bars(), 2);
+    page.frame(1000);
+    page.resize(1194, 492);
+    assert.equal(bars(), 400 / 880 * 2, "a turn while they are open leaves the scale");
+});

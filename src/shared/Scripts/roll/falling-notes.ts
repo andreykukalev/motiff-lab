@@ -25,6 +25,8 @@ export interface FallingHost {
 
 /** How long the lanes take to a place tapped while the sound stands, in ms; none under Reduce Motion. */
 const GLIDE_MS = 200;
+/** How long after the lanes open a new size is still the opening's, in ms: Swift says the place before the view has its room. */
+const OPENING_MS = 500;
 
 export class FallingNotes implements LaneTarget {
     private readonly painter = new FallPainter();
@@ -36,6 +38,7 @@ export class FallingNotes implements LaneTarget {
     private middleC = "";
     private names: ReadonlyMap<string, string> = new Map();
     private span: Span | null = null;
+    private openedAt = -OPENING_MS;
     private layout: FallLayout | null = null;
     /** The tick at the line as the lanes were taken. */
     private takenAt = 0;
@@ -73,6 +76,9 @@ export class FallingNotes implements LaneTarget {
     setPassage(span: Span | null): void {
         this.input.cancel();
         this.glide = null;
+        if (this.span === null) {
+            this.openedAt = performance.now();
+        }
         this.span = span;
         this.clock.repeat(span ?? { start: 0, end: 0 });
         this.zoom.show(this.placeOf(span));
@@ -83,6 +89,7 @@ export class FallingNotes implements LaneTarget {
         this.clock.hear(word, performance.now());
         if (word.playing) {
             this.glide = null;
+            this.drag.resumed();
         }
         this.wake();
     }
@@ -158,7 +165,7 @@ export class FallingNotes implements LaneTarget {
         }
         const from = this.tickNow();
         const touched = from + (layout.line - y) / this.scale;
-        // Above the place's end its start comes again: the lanes go on down to it, never back.
+        // Above the place's end its start comes again: the lanes go on down to it, never back (E-fall-2).
         const laps = Math.floor((touched - span.start) / (span.end - span.start)) * (span.end - span.start);
         const to = this.snapped(touched - laps);
         this.host.seek(to);
@@ -204,7 +211,7 @@ export class FallingNotes implements LaneTarget {
             this.layout = null;
             return;
         }
-        this.zoom.resize(line);
+        this.zoom.resize(line, performance.now() - this.openedAt < OPENING_MS);
         this.layout = { width, height, line, keys: new KeyLayout(this.zoom.range, measures.laneMargin, width - measures.laneMargin) };
         this.painter.drawGround(this.layout, this.middleC);
         this.marked = "";

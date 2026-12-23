@@ -5,7 +5,7 @@
 
 import type { KeyBox, KeyLayout } from "./fall-keys.js";
 import type { FallScene, Lane } from "./fall-scene.js";
-import { placeNames } from "./fall-scene.js";
+import { placeNames, placeNumbers } from "./fall-scene.js";
 import { HAND_LEFT } from "./roll-model.js";
 import { measures, palette, prepare } from "./roll-palette.js";
 
@@ -33,6 +33,8 @@ const MIDDLE_C = 60;
 /** A bar's number stands this much over its line, and never higher than this under the view's top. */
 const NUMBER_LIFT = 11;
 const NUMBER_TOP = 30;
+/** The least from one number to the next: their type's height and a little air. */
+const NUMBER_APART = 18;
 
 /** Where the keys lie under the line, and how long the black ones are. */
 export function keysAt(layout: FallLayout): { top: number; length: number; black: number } {
@@ -82,13 +84,13 @@ export class FallPainter {
         context.font = palette.numberFont;
         context.textAlign = "right";
         context.textBaseline = "middle";
+        context.fillStyle = palette.barLine;
         for (const bar of scene.bars) {
-            context.fillStyle = palette.barLine;
             context.fillRect(keys.left, Math.round(bar.y), keys.right - keys.left, 1);
-            if (bar.number !== null) {
-                context.fillStyle = palette.muted;
-                context.fillText(String(bar.number), keys.left - measures.laneNameGap, Math.max(bar.y - NUMBER_LIFT, NUMBER_TOP));
-            }
+        }
+        context.fillStyle = palette.muted;
+        for (const { number, y } of placeNumbers(scene.bars, { lift: NUMBER_LIFT, top: NUMBER_TOP, apart: NUMBER_APART })) {
+            context.fillText(String(number), keys.left - measures.laneNameGap, y);
         }
         for (const lane of scene.lanes) {
             drawLane(context, lane);

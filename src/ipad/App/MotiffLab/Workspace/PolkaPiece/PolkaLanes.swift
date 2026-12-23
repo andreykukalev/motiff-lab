@@ -88,12 +88,10 @@ private struct PolkaLanesLegend: View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
             HStack(spacing: PolkaSpace.md) {
                 swatch(PolkaColor.ink, text["polkaPiece.lanes.right"])
+                swatch(PolkaMeasure.laneLeft, text["polkaPiece.lanes.left"])
                 if rhythm.lanes == .hands {
-                    swatch(PolkaColor.brass, text["polkaPiece.lanes.left"])
                     swatch(PolkaColor.ink, text["polkaPiece.lanes.together"], upright: true)
                     swatch(PolkaColor.textMuted, text["polkaPiece.lanes.beats"], dot: true)
-                } else {
-                    swatch(PolkaMeasure.laneLeft, text["polkaPiece.lanes.left"])
                 }
             }
             if rhythm.handsInferred {
@@ -190,6 +188,7 @@ private struct PolkaLaneSoundElement: View {
     let falling: PolkaLanesModel
     let text: UIText
     let move: (_ bars: Int) -> Void
+    @Environment(\.accessibilityVoiceOverEnabled) private var spoken
 
     var body: some View {
         Color.clear
@@ -198,7 +197,8 @@ private struct PolkaLaneSoundElement: View {
             .allowsHitTesting(false)
             .accessibilityElement()
             .accessibilityLabel(text["polkaPiece.lanes.sound"])
-            .accessibilityValue(falling.sounding(text))
+            // Worked out only for VoiceOver: the player reports about thirty times a second.
+            .accessibilityValue(spoken ? falling.sounding(text) : "")
             .accessibilityHint(text["polkaPiece.sound.hint"])
             .accessibilityAdjustableAction { direction in move(direction == .increment ? 1 : -1) }
             .accessibilityIdentifier("ml-lanes-sound")

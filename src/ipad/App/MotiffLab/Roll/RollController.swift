@@ -35,6 +35,9 @@ final class RollController: NSObject, ObservableObject {
     private var pageReady = false
     /// What the page shows and is told again on a load.
     private var shown = RollShown()
+    /// What the musician holds on the page: keys pressed, the lanes led.
+    private var keysHeld: Set<Int> = []
+    private var lanesHeld = false
 
     override init() {
         ProbeCounts.shared.add("roll")
@@ -53,10 +56,15 @@ final class RollController: NSObject, ObservableObject {
         webView.load(URLRequest(url: BundleSchemeHandler.url("Web/roll.html")))
     }
 
-    /// The web view's process ended: the notes are loaded again once its page is ready.
-    private func pageLost() {
+    /// The web view's process ended: what was held on its page is let go, as the page can no longer say so, and the notes
+    /// are loaded again once its page is ready (E-fall-5).
+    func pageLost() {
         pageReady = false
         loaded = false
+        for pitch in keysHeld { keyPressed?(pitch, false) }
+        keysHeld = []
+        if lanesHeld { playheadGestured?(.release) }
+        lanesHeld = false
     }
 
     deinit {
@@ -118,14 +126,19 @@ final class RollController: NSObject, ObservableObject {
     }
 
     /// What the page posted (RollEvent.swift decodes it).
-    fileprivate func received(_ events: [RollEvent]) {
+    func received(_ events: [RollEvent]) {
         for event in events {
             switch event {
             case .zoom(let read): if read != zoom { zoom = read }
             case .space: spacePressed?()
             case .seek(let tick): playheadMoved?(tick)
-            case .drag(let fields): if let gesture = PlayheadGesture(message: fields) { playheadGestured?(gesture) }
-            case .key(let pitch, let down): keyPressed?(pitch, down)
+            case .drag(let fields):
+                guard let gesture = PlayheadGesture(message: fields) else { continue }
+                lanesHeld = gesture != .release
+                playheadGestured?(gesture)
+            case .key(let pitch, let down):
+                if down { keysHeld.insert(pitch) } else { keysHeld.remove(pitch) }
+                keyPressed?(pitch, down)
             }
         }
     }

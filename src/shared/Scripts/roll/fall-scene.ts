@@ -2,7 +2,7 @@
 // клавиши»): each note of the stretch that sounds as a lane over its key, its lower edge at the line of the sound as the
 // note starts and its upper one as it ends, the bar lines with their numbers, and the keys the lanes touch. After the
 // stretch's end its start follows without a gap, as the sound repeats it. A note held past the stretch's end is cut there,
-// and one that started before it does not sound, so it is not shown. Pure geometry: the painter draws it, Node tests it.
+// and one that started before it does not sound, so it is not shown (E-fall-3). Pure geometry: the painter draws it, Node tests it.
 
 import type { Span } from "../playback/playback-model.js";
 import type { KeyLayout } from "./fall-keys.js";
@@ -104,6 +104,35 @@ function addBars(bars: FallBar[], model: RollModel, view: FallView, lap: number)
     }
 }
 
+/** A bar's number and the middle of its height. */
+export interface PlacedNumber {
+    number: number;
+    y: number;
+}
+
+/**
+ * The bars' numbers over their lines by `lift`, the highest one no higher than `top`, each at least `apart` from the next:
+ * where the lines stand closer, only every second, fourth… bar keeps its number, so that it is the same bars' as they fall (E-fall-4).
+ */
+export function placeNumbers(bars: readonly FallBar[], room: { lift: number; top: number; apart: number }): PlacedNumber[] {
+    const lines = [...bars].sort((a, b) => b.y - a.y);
+    // The widest: a short bar at the place's end does not take the others' numbers.
+    const widest = Math.max(0, ...lines.slice(1).map((bar, index) => lines[index].y - bar.y));
+    let every = 1;
+    while (widest > 0 && widest * every < room.apart && every < lines.length) {
+        every *= 2;
+    }
+    const placed: PlacedNumber[] = [];
+    for (const { y, number } of lines) {
+        const at = Math.max(y - room.lift, room.top);
+        const under = placed.at(-1);
+        if (number !== null && (number - 1) % every === 0 && (under === undefined || under.y - at >= room.apart)) {
+            placed.push({ number, y: at });
+        }
+    }
+    return placed;
+}
+
 /** A name beside its lane: its left edge and the baseline's y. */
 export interface PlacedName {
     text: string;
@@ -113,7 +142,7 @@ export interface PlacedName {
 
 /**
  * The reference notes' names (brief 4.4.9, 4.5.9: only theirs) beside their lanes' lower ends: on the right, or on the left
- * where another lane or the view's edge (`right`) is in the way; a name with no room on either side is left out.
+ * where another lane or the view's edge (`right`) is in the way; a name with no room on either side is left out (E-fall-4).
  */
 export function placeNames(lanes: readonly Lane[], names: ReadonlyMap<string, string>, room: { left: number; right: number; line: number; gap: number; height: number; width: (text: string) => number }): PlacedName[] {
     const placed: PlacedName[] = [];

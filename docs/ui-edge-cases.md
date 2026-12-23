@@ -3217,3 +3217,23 @@ missing.
 - `E-observations-7` · The day of an observation of another year · with its year, «5 декабря 2025 г.»; this year's
   without it, as B-155 · B-155 shows this year's alone ·
   `PolkaLibraryObservationsTests.testTheDayHasItsYearOnlyInAnotherYear`
+
+## The falling notes, of 2.0 «Полка» («Полосы на клавиатуре»)
+
+Brief 4.4.9; kit revision 123, «Полосы на клавиатуре: ноты падают сверху на клавиши»; canvas B-08, B-08b.
+
+- `E-fall-1` · The sound is outside the place as the lanes open, or plays towards it · the lanes stand at the place's
+  start, as the cursor on the notes' card above them does, and go on as the sound comes in · «Курсор в нотах над полосами
+  всегда показывает тот же момент» · `fall-clock.test.mjs`
+- `E-fall-2` · A tap over the place's end, where the next time round already comes down · the sound goes to that note, and
+  the lanes on down to it, never back · «Направление не меняется» · `falling-notes.test.mjs`
+- `E-fall-3` · A note held into the place from before it, and one held past its end · the first is not shown, as it does
+  not sound; the second is cut at the end · the lanes show what is heard · `fall-scene.test.mjs`
+- `E-fall-4` · A reference note's name with a lane or the edge on both sides of its lane; a bar's number with no room over
+  the one below · left out rather than laid over something; far out only every second, fourth… bar has its number ·
+  `fall-scene.test.mjs`
+- `E-fall-5` · iPadOS ends the page's process · a key held is let go and the sound led goes on, the notes come back by
+  themselves, and the scale opens anew: the page alone keeps it, and it is a tap away in «Масштаб» · ROLL-01's one
+  exception · `RollLoadTests.testWhatIsHeldIsLetGoWhenThePageIsLost`
+- `E-fall-6` · The lanes could not be loaded · «Полосы не удалось показать.» with «Показать ещё раз» in their place; the
+  notes above stay · rule 13 · `RollLoadTests.testAFailedLoadSaysSoAndALoadThatShowsNotesTakesItAway`

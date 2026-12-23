@@ -57,6 +57,32 @@ test("paused it stands where the player said, and a place chosen shows at once",
     clock.hear({ tick: 513, playing: true, at: 5033 }, 5033);
     clock.hear({ tick: 1920, playing: true, at: 5066 }, 5066);
     assert.equal(clock.at(5066), 1920, "no gliding over the music between");
+    assert.ok(clock.at(5082) < 1960 && clock.at(5082) >= 1920, "and the jump is not taken for the pace");
+    clock.hear({ tick: 1953, playing: true, at: 5099 }, 5099);
+    assert.ok(Math.abs(clock.at(5115) - 1969) < 8);
+});
+
+test("Play told as two words at once does not throw the lanes ahead", () => {
+    const clock = new SoundClock();
+    clock.hear({ tick: 1000, playing: false, at: 0 }, 0);
+    clock.hear({ tick: 1000, playing: true, at: 100 }, 100);
+    clock.hear({ tick: 1012, playing: true, at: 100.05 }, 100);
+    for (const now of [108, 116, 132]) {
+        assert.ok(clock.at(now) >= 1000 && clock.at(now) < 1050, `${clock.at(now)} at ${now}`);
+    }
+    clock.hear({ tick: 1045, playing: true, at: 133 }, 133);
+    assert.ok(Math.abs(clock.at(149) - 1061) < 40, "and takes the small lag up over a moment");
+});
+
+test("a sound outside the place stands at the place's start, as the cursor in the notes does", () => {
+    const clock = new SoundClock();
+    clock.repeat({ start: 1920, end: 3840 });
+    for (const playing of [false, true]) {
+        for (const tick of [480, 3840, 5000]) {
+            clock.hear({ tick, playing, at: 0 }, 0);
+            assert.equal(clock.at(16), 1920, `${tick}, playing: ${playing}`);
+        }
+    }
 });
 
 test("a player gone silent does not let the notes run on", () => {

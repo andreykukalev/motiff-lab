@@ -38,6 +38,18 @@ test("opened again it starts anew, unless the musician chose the scale", () => {
     assert.equal(zoom.scale, chosen);
 });
 
+test("the size the view is given as it opens is the opening's; a scale the musician chose stays", () => {
+    const zoom = opened();
+    zoom.show(null);
+    zoom.show(place);
+    zoom.resize(800, true);
+    assert.equal(zoom.scale, 800 / 1440, "two bars in the room it has now");
+    zoom.step("timeOut");
+    const chosen = zoom.scale;
+    zoom.resize(400, true);
+    assert.equal(zoom.scale, chosen);
+});
+
 test("the steps go by whole bars and by octaves, and say when there are no more", () => {
     const zoom = opened();
     const bars = () => zoom.report().bars;

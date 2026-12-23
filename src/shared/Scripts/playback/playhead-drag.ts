@@ -215,6 +215,11 @@ export class PlayheadDrag {
         return kept.tick;
     }
 
+    /** The player plays on from where the playhead was let go: its own place, already past that one, is shown again. */
+    resumed(): void {
+        this.kept = null;
+    }
+
     private flush(held: Held): void {
         held.waiting = false;
         const shown = held.shown;

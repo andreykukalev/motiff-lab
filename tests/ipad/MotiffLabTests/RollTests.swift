@@ -69,6 +69,22 @@ final class RollLoadTests: XCTestCase {
         try? await Task.sleep(for: .milliseconds(200))
     }
 
+    /// iPadOS ended the page's process under the fingers: a key pressed must not sound on, nor the player stay held.
+    func testWhatIsHeldIsLetGoWhenThePageIsLost() throws {
+        let roll = RollController()
+        var keys: [String] = []
+        var gestures: [PlayheadGesture] = []
+        roll.keyPressed = { pitch, down in keys.append("\(pitch) \(down)") }
+        roll.playheadGestured = { gestures.append($0) }
+        roll.received([.key(pitch: 60, down: true), .key(pitch: 64, down: true), .key(pitch: 64, down: false)])
+        roll.received([.drag(["phase": "grab", "handle": "black"]), .drag(["phase": "move", "handle": "black", "tick": 480])])
+        roll.pageLost()
+        XCTAssertEqual(keys, ["60 true", "64 true", "64 false", "60 false"])
+        XCTAssertEqual(gestures, [.grab(.black), .move(480), .release])
+        roll.pageLost()
+        XCTAssertEqual(gestures.count, 3, "nothing is held any more")
+    }
+
     func testAFailedLoadSaysSoAndALoadThatShowsNotesTakesItAway() async throws {
         let roll = RollController()
         await shown(roll)
