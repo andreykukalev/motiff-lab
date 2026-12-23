@@ -40,11 +40,8 @@ public sealed record TurnRequest(string Language, JsonElement Context, IReadOnly
     /// <summary>The tool calls made since the last question.</summary>
     public int ToolCallsInQuestion => CallsSinceQuestion(History);
 
-    /// <summary>The results of the tools run since the last question: with the context, what its answer stands on.</summary>
-    public IReadOnlyList<ToolOutcome> ResultsInQuestion => ResultsSinceQuestion(History);
-
-    /// <summary>What the model already told the musician for the last question before it called a tool, as checked; null when nothing.</summary>
-    public string? WrittenInQuestion => History.Skip(LastQuestion(History)).LastOrDefault(static entry => entry is { Kind: TurnEntryKind.ToolCalls, Text: not null })?.Text;
+    /// <summary>The last question and what followed it: the calls, with what was told before each, and their results.</summary>
+    public IReadOnlyList<TurnEntry> InQuestion => [.. History.Skip(LastQuestion(History))];
 
     public void Write(Utf8JsonWriter json)
     {

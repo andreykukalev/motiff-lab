@@ -187,9 +187,10 @@ is no length limit but a safety ceiling, no praise, no task and no next question
   device. The check answers for the links, not for every sentence: that a sentence says no more than its fact is asked
   of the model, not proven, and no screen claims otherwise.
 - **A part that fails loses its mark, not its text.** An unknown fact is shown as plain words, and a part «Из нот» with no
-  known fact becomes «Прочтение» (brief 4.14.3, 6.5). The engine's template no longer replaces an answer. When there is no
-  answer at all (refused, cut off, timed out), the app says that
-  and keeps the question.
+  known fact becomes «Прочтение» (brief 4.14.3, 6.5). The engine's template no longer replaces an answer. An answer
+  that breaks off (cut off, timed out) keeps the parts that were ready, with a line that says why it is not whole; when
+  nothing of one stands (declined, or nothing was ready), the app says that and keeps the question (note of 23 December
+  2026).
 - **The musician's work is never «Из нот»**, a corrected chord included. When the answer depends on it and the notes say
   otherwise, the assistant says so in the first paragraph, shows why, and says whether this is a matter of reading or a
   disagreement with the notes. It never checks the musician's work unasked, grades it or changes it.
@@ -328,7 +329,8 @@ place (section 7).
 `IAssistantModel.NextAsync` hands the model's text on as it is written, the only way through for every provider, and the
 relay sends each part once it is checked and can no longer change ([assistant-answer](../../assistant-answer.md), "As it is
 written"). An answer that breaks off keeps the parts that were ready and says why it is not whole; of a declined one nothing
-stands, as both providers ask. This replaces the rule that nothing of a cut answer is shown.
+stands, as both providers ask. This replaces the rule that nothing of a cut answer is shown; the 2.0 lead's brief
+asks for one rule for every way of breaking off, and Andrei is asked to confirm it (pull request 1100).
 
 ## What this record changes in earlier records
 

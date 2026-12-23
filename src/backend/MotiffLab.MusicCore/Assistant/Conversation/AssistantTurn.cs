@@ -27,7 +27,7 @@ public sealed record ToolOutcome(string Id, string Name, JsonElement Content);
 /// <summary>One entry of a conversation: a question, tool calls, their results, or an answer.</summary>
 public sealed record TurnEntry(TurnEntryKind Kind)
 {
-    /// <summary>The question's or the answer's text, or what the model told the musician before its calls (null when nothing); null for results.</summary>
+    /// <summary>The question's or the answer's text, or what of the answer was shown in the turn that ended with these calls (null when nothing); null for results.</summary>
     public string? Text { get; init; }
 
     /// <summary>What the question was asked about, in words («Фраза 2, такты 5–8»), as the device says it; null when it says nothing.</summary>

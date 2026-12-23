@@ -33,7 +33,8 @@ internal sealed class MarkedPart(string heading)
 /// <summary>
 /// The answer's markup read into its opening and parts (docs/assistant-answer.md, "What the model writes"). It is read
 /// loosely: a small model marks up badly, and a mark it gets wrong costs the mark, never the text. Nothing is judged here:
-/// links, sources and places are checked by <see cref="AnswerCheck"/>.
+/// links, sources and places are checked by <see cref="AnswerCheck"/>, which also tells whether a heading says anything: one
+/// that does not begins no part, so what stands under it belongs to the part above.
 /// </summary>
 internal sealed partial class AnswerMarkup
 {
@@ -46,15 +47,20 @@ internal sealed partial class AnswerMarkup
     /// </summary>
     internal const int PatternLimit = 2000;
 
+    private readonly Func<string, bool> _says;
     private readonly List<string> _paragraph = [];
     private readonly List<IReadOnlyList<string>> _table = [];
     private MarkedPart _part = new("");
     private bool _openingLacksComposer;
 
-    private AnswerMarkup() => Opening = _part;
+    private AnswerMarkup(Func<string, bool> says)
+    {
+        _says = says;
+        Opening = _part;
+    }
 
-    /// <summary>The heading of the part still being written, which is not among <see cref="Parts"/>; null when none is.</summary>
-    public string? Unfinished { get; private set; }
+    /// <summary>Whether a heading stands after all that is read here: a part follows it, whatever comes under that heading.</summary>
+    public bool GoesOn { get; private set; }
 
     /// <summary>What stands before the first heading.</summary>
     public MarkedPart Opening { get; }
@@ -67,9 +73,11 @@ internal sealed partial class AnswerMarkup
     /// <summary>Whether [[noComposer]] stands anywhere.</summary>
     public bool NoComposer { get; private set; }
 
-    public static AnswerMarkup Read(string text)
+    /// <param name="says">Whether a heading's words say anything (<see cref="AnswerGround.Says"/>).</param>
+    /// <param name="goesOn">Whether <paramref name="text"/> is what was shown of an answer that goes on.</param>
+    public static AnswerMarkup Read(string text, Func<string, bool> says, bool goesOn = false)
     {
-        var markup = new AnswerMarkup();
+        var markup = new AnswerMarkup(says) { GoesOn = goesOn };
         string[] lines = text.ReplaceLineEndings("\n").Split('\n');
         for (int index = 0; index < lines.Length; index++)
         {
@@ -84,9 +92,9 @@ internal sealed partial class AnswerMarkup
     /// What of an answer still being written no later word can change: the paragraphs and tables that have ended, and the
     /// parts after which another heading stands. A part's marks may come on its last line, so one still open is left out.
     /// </summary>
-    public static AnswerMarkup ReadSettled(string text)
+    public static AnswerMarkup ReadSettled(string text, Func<string, bool> says)
     {
-        var markup = new AnswerMarkup();
+        var markup = new AnswerMarkup(says);
         string[] lines = [.. text.ReplaceLineEndings("\n").Split('\n').SkipLast(1).Select(static line => line.Trim())];
         for (int index = 0; index < lines.Length; index++)
         {
@@ -102,7 +110,7 @@ internal sealed partial class AnswerMarkup
 
         if (markup.Parts.Count > 0)
         {
-            markup.Unfinished = markup.Parts[^1].Heading;
+            markup.GoesOn = true;
             markup.Parts.RemoveAt(markup.Parts.Count - 1);
 
             // The app's line for it stands above the parts: named under one of them, it waits for the end.
@@ -143,7 +151,7 @@ internal sealed partial class AnswerMarkup
         {
             EndBlock();
             (string words, SourceMark? mark) = AnswerSources.Take(heading, isPlace: true);
-            if (words.Length > 0)
+            if (_says(words))
             {
                 _part = new MarkedPart(words);
                 Parts.Add(_part);
@@ -272,8 +280,8 @@ internal sealed partial class AnswerMarkup
     [GeneratedRegex(@"\[\[\s*(?:(?<name>offSubject|noComposer|compare)|(?<name>undetermined)\s*:\s*(?<kind>[A-Za-z]{1,20}))\s*\]\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Mark();
 
-    /// <summary>The # that open and close a heading stand apart from its words: «D#» and «#5» are notes.</summary>
-    [GeneratedRegex(@"^#{1,6}\s+(?<words>\S.*)$", RegexOptions.CultureInvariant, PatternLimit)]
+    /// <summary>The # that open and close a heading stand apart from its words: «D#» and «#5» are notes. It may have no words.</summary>
+    [GeneratedRegex(@"^#{1,6}(?:\s+(?<words>\S.*))?$", RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Heading();
 
     /// <summary>A whole line in bold, source marks after it or in it.</summary>
