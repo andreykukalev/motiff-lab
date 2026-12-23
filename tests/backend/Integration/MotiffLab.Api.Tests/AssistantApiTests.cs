@@ -195,13 +195,13 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
             string question = turn.History[turn.ContextAt].Text!;
             _seen[question] = turn;
             (string text, Task wait, ModelReply? reply) = _next[question];
-            foreach (char[] piece in text.Chunk(7))
-            {
-                await written(new string(piece));
-            }
-
             try
             {
+                foreach (char[] piece in text.Chunk(7))
+                {
+                    await written(new string(piece));
+                }
+
                 await wait.WaitAsync(cancel);
             }
             catch (OperationCanceledException)
