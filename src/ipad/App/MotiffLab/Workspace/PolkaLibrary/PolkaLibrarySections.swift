@@ -6,8 +6,8 @@ import SwiftUI
 /// an `edge` frame, its words still `ink`, and read as selected. Under the playlists «Новый плейлист»
 /// (B-99); «Места» with «Метки приёмов» (T-03), apart from the tags; of the tags the three most used (`LibraryShelf.columnTags`; brief 7.22, item 5) and under them «Все теги · 14:
 /// переименовать, слить» (B-58), then the saved selections («Подборки», each
-/// deleted from its context menu) and «Не пьесы»: «Мои наблюдения» (B-155), and «Справка» and «Играть поверх», which
-/// open screens of later stages and do nothing yet; at the foot «Настройки» (PolkaSettings, B-97). In portrait the same
+/// deleted from its context menu) and «Не пьесы»: «Мои наблюдения» (B-155), «Справка» and «Играть поверх» coming
+/// with their screens; at the foot «Настройки» (PolkaSettings, B-97). In portrait the same
 /// column opens from «Разделы» (P-05).
 struct PolkaLibrarySections: View {
     @ObservedObject var library: LibraryModel
@@ -96,12 +96,10 @@ struct PolkaLibrarySections: View {
         }
     }
 
-    /// «Не пьесы» (B-58, B-155): «Справка» and «Играть поверх», whose screens are later stages', and «Мои наблюдения»,
-    /// with no number beside it.
+    /// «Не пьесы» (B-58, B-155): «Мои наблюдения», with no number beside it. «Справка» and «Играть поверх» of the canvas
+    /// are not here until their screens are: a row always opens something.
     @ViewBuilder private var notPieces: some View {
         overline(text["polkaLibrary.notPieces"])
-        row(.info, text["polkaLibrary.help"], count: nil, chosen: false) {}
-        row(.loop, text["polkaLibrary.playAlong"], count: nil, chosen: false) {}
         row(.draft, text["polkaLibrary.observations"], count: nil, chosen: browser.observationsShown) { browser.showObservations() }
     }
 
