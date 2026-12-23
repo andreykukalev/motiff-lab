@@ -18,7 +18,9 @@ export interface TouchHost {
 }
 
 export class PlaceTouches {
+    /** Whether the touch down now was kept from its start, and whether it is the stylus'. */
     private clickless = false;
+    private stylus = false;
 
     constructor(
         private readonly root: HTMLElement,
@@ -41,9 +43,16 @@ export class PlaceTouches {
     }
 
     private readonly onStart = (event: TouchEvent): void => {
-        this.clickless = event.cancelable && this.host.on() && (stylusTouch(event) || this.edgeTouch(event)) && !this.host.own(event.target);
-        if (this.clickless) {
+        const kept = event.cancelable && this.host.on() && (stylusTouch(event) || this.edgeTouch(event)) && !this.host.own(event.target);
+        if (kept) {
             event.preventDefault();
+        }
+        if (event.touches.length <= 1) {
+            this.clickless = kept;
+            this.stylus = stylusTouch(event);
+        } else if (!this.stylus) {
+            // Two fingers are no tap, wherever each lands; a hand that comes down beside the stylus takes nothing from its tap.
+            this.clickless = false;
         }
     };
 

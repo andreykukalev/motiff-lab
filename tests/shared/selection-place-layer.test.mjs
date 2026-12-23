@@ -328,7 +328,7 @@ test("the same stroke gives the same passage every time", () => {
 });
 
 function touch(type, target = new FakeElement()) {
-    const event = { cancelable: true, target, changedTouches: [{ touchType: type }], defaultPrevented: false };
+    const event = { cancelable: true, target, touches: [{}], changedTouches: [{ touchType: type }], defaultPrevented: false };
     event.preventDefault = () => (event.defaultPrevented = true);
     return event;
 }
@@ -379,6 +379,27 @@ test("under the kit's touch a tap on an edge, its ring too, is the page's tap; o
     assert.deepEqual(press([[400, 140]]), { kept: false, tapped: 0, chosen: undefined, swallows: false }, "inside, the browser's own click brings the tap");
     const moved = press([[495, 140], [700, 140]]);
     assert.deepEqual([moved.tapped, moved.chosen], [0, { start: BAR, end: 3 * BAR }], "led on, the edge moves");
+});
+
+test("two fingers are no tap, on an edge or beside it; a hand that comes down beside the stylus takes nothing from its tap", () => {
+    const taps = (first, second, type = "direct") => {
+        const { root, said } = page({ rule: () => "touch" });
+        const down = (pointerId, pointerType, touchType, [clientX, clientY], touches) => {
+            const event = { pointerId, pointerType, isPrimary: pointerId === 1, button: 0, clientX, clientY, target: null, timeStamp: 100 };
+            root.listeners.pointerdown(event);
+            root.listeners.touchstart({ ...touch(touchType), touches, changedTouches: [{ touchType, clientX, clientY }] });
+            return event;
+        };
+        const held = down(1, type === "stylus" ? "pen" : "touch", type, first, [{}]);
+        const other = down(2, "touch", "direct", second, [{}, {}]);
+        root.listeners.pointerup(held);
+        root.listeners.pointerup(other);
+        return said.filter((step) => step.tapped !== undefined).length;
+    };
+    assert.equal(taps([400, 140], [495, 140]), 0, "the second finger on an edge");
+    assert.equal(taps([305, 140], [495, 140]), 0, "one on each edge");
+    assert.equal(taps([305, 140], [400, 140]), 0, "the first on an edge");
+    assert.equal(taps([400, 140], [600, 280], "stylus"), 1);
 });
 
 test("a double tap on an edge chooses the bar, and its second tap is not the page's", () => {
