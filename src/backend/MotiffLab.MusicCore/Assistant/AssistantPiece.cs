@@ -2,7 +2,9 @@ using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Motifs;
+using MotiffLab.MusicCore.Notation;
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Assistant;
@@ -23,8 +25,8 @@ public sealed class AssistantPiece
     /// <param name="check">The piece's Check flags, open and resolved.</param>
     /// <param name="words">The language of everything the tools write.</param>
     /// <param name="structure">
-    /// The form and the closes the tools tell, read over phrases; null for none. The open piece gives none: the musician's
-    /// phrases do not go to the assistant until the consent names them (decision record 0043, section 5).
+    /// The form and the closes the tools tell, read over phrases; null for none. The open piece gives none: what is read
+    /// over the musician's phrases is not told until the app reads it from the notes (decision records 0043 and 0045).
     /// </param>
     public AssistantPiece(ImportedPiece piece, IReadOnlyList<Note> notes, IReadOnlyList<CheckFlag> check, Words words = default, PieceStructure? structure = null)
     {
@@ -42,6 +44,24 @@ public sealed class AssistantPiece
     public IReadOnlyList<CheckFlag> Check { get; }
 
     public Words Words { get; }
+
+    /// <summary>
+    /// The open project, whose title and musician's work a question's context tells (decision record 0045, section 3); null
+    /// for a piece read on its own, such as a take in a draft, which has none.
+    /// </summary>
+    public Project? Project { get; init; }
+
+    /// <summary>The project's corrections as they are laid over <see cref="Notes"/>; null while they are off, or without a project.</summary>
+    public EditsApplied? Edits { get; init; }
+
+    /// <summary>The musician's phrases as the piece shows them; none without a project.</summary>
+    public OwnPhrases OwnPhrases => Project?.Phrases.In(Piece.End) ?? OwnPhrases.None;
+
+    /// <summary>
+    /// How far the model's tools read for the question being answered, set by <see cref="Context.ContextQuestion.About"/>;
+    /// null where the player calls a tool, such as the draft made again for their «Принять».
+    /// </summary>
+    public ToolReach? Reach { get; internal set; }
 
     public MeterMap Meter => Piece.Meter;
 
@@ -108,6 +128,13 @@ public sealed class AssistantPiece
         TickSpan span = TickSpan.FromBounds(Meter.GetBar(from).Span.Onset, Meter.GetBar(to).Span.End);
         MotifSelection selection = MotifSelector.Select(Notes, Meter, span, hand is { } only ? SelectionFilter.ForHand(only) : SelectionFilter.All);
         return _readings[(from, to, hand)] = RangeReading.Of(this, selection);
+    }
+
+    /// <summary>The bars <paramref name="span"/> touches.</summary>
+    internal (int From, int To) BarsOf(TickSpan span)
+    {
+        BarRange bars = BarRange.Of(Meter, span);
+        return (bars.FirstBar, bars.LastBar);
     }
 
     private static Tick Later(Tick a, Tick b) => a > b ? a : b;

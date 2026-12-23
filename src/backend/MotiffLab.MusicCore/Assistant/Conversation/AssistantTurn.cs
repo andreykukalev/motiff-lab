@@ -30,11 +30,17 @@ public sealed record TurnEntry(TurnEntryKind Kind)
     /// <summary>The question's or the answer's text; null for calls and results.</summary>
     public string? Text { get; init; }
 
+    /// <summary>What the question was asked about, in words («Фраза 2, такты 5–8»), as the device says it; null when it says nothing.</summary>
+    public string? About { get; init; }
+
+    /// <summary>The question as the model reads it: what it was asked about, then its words.</summary>
+    public string? Asked => About is null ? Text : $"({About}) {Text}";
+
     public IReadOnlyList<ToolCall> Calls { get; init; } = [];
 
     public IReadOnlyList<ToolOutcome> Results { get; init; } = [];
 
-    public static TurnEntry Question(string text) => new(TurnEntryKind.Question) { Text = text };
+    public static TurnEntry Question(string text, string? about = null) => new(TurnEntryKind.Question) { Text = text, About = about };
 
     public static TurnEntry Called(IReadOnlyList<ToolCall> calls) => new(TurnEntryKind.ToolCalls) { Calls = calls };
 
@@ -78,6 +84,11 @@ public sealed record TurnEntry(TurnEntryKind Kind)
                 break;
             default:
                 json.WriteString("text", Text);
+                if (About is not null)
+                {
+                    json.WriteString("about", About);
+                }
+
                 break;
         }
 
@@ -101,7 +112,7 @@ public sealed record TurnEntry(TurnEntryKind Kind)
             TurnEntryKind.ToolResults => Items(json, "results") is { } results && results.All(static result => StringOf(result, "id") is not null && StringOf(result, "name") is not null && result.TryGetProperty("content", out _))
                 ? Resulted([.. results.Select(static result => new ToolOutcome(StringOf(result, "id")!, StringOf(result, "name")!, result.GetProperty("content").Clone()))])
                 : null,
-            _ => StringOf(json, "text") is { } text ? new TurnEntry(read) { Text = text } : null,
+            _ => StringOf(json, "text") is { } text ? new TurnEntry(read) { Text = text, About = read == TurnEntryKind.Question ? StringOf(json, "about") : null } : null,
         };
     }
 

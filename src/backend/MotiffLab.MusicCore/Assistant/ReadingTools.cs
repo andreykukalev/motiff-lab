@@ -29,53 +29,62 @@ internal static class ReadingTools
             ToolKind.Read,
             "The facts digest of a range: meter and key, the strongest facts music-core found with their certainty and places (note addresses), the chords, the Check flags and each hand's range. Cite only the ids it lists.",
             range,
-            static (piece, parameters) => Ranged(piece, parameters, (from, to) => ToolResult.Read(json => FactsDigest.OfRange(piece, from, to, HandOf(parameters)).Write(json))));
+            static (piece, parameters) => Ranged(piece, parameters, notes: true, (from, to) => ToolResult.Read(json => FactsDigest.OfRange(piece, from, to, HandOf(parameters)).Write(json))));
         yield return new AssistantTool(
             "notes.list",
             ToolKind.Read,
             "The notes of a range, each by its address (bar.hand.index, such as 7.R.4), with pitch, where it starts in its bar and its length (fractions of a whole note), velocity and whether it was recognised or imported.",
             range,
-            static (piece, parameters) => Ranged(piece, parameters, (from, to) => ToolResult.Read(json => WriteNotes(json, piece, piece.Read(from, to, HandOf(parameters))))));
+            static (piece, parameters) => Ranged(piece, parameters, notes: true, (from, to) => ToolResult.Read(json => WriteNotes(json, piece, piece.Read(from, to, HandOf(parameters))))));
         yield return new AssistantTool(
             "harmony.chords",
             ToolKind.Read,
             "The chords music-core reads in a range, in time order, with their place, confidence (0-100), alternatives and the notes (addresses) they rest on. Chords are inferred, never imported.",
             bars,
-            static (piece, parameters) => Ranged(piece, parameters, (from, to) => ToolResult.Read(json => WriteChords(json, piece, piece.Read(from, to)))));
+            static (piece, parameters) => Ranged(piece, parameters, notes: false, (from, to) => ToolResult.Read(json => WriteChords(json, piece, piece.Read(from, to)))));
         yield return new AssistantTool(
             "check.flags",
             ToolKind.Read,
             "The Check flags of a range: the bars worth checking against the page or the recording, why, and whether the player resolved them. Only the player resolves a flag.",
             bars,
-            static (piece, parameters) => Ranged(piece, parameters, (from, to) => ToolResult.Read(json => WriteFlags(json, piece, from, to))));
+            static (piece, parameters) => Ranged(piece, parameters, notes: false, (from, to) => ToolResult.Read(json => WriteFlags(json, piece, from, to))));
     }
 
-    internal static void WriteNotes(Utf8JsonWriter json, AssistantPiece piece, RangeReading reading)
+    private static void WriteNotes(Utf8JsonWriter json, AssistantPiece piece, RangeReading reading)
     {
         json.WriteStartObject();
         json.WriteStartArray("notes");
-        foreach (Note note in reading.NotesOf(piece.Notes)
-            .OrderBy(note => piece.Addresses.AddressOf(note.Id)!.Value.Bar)
-            .ThenBy(note => piece.Addresses.AddressOf(note.Id)!.Value.Line, StringComparer.Ordinal)
-            .ThenBy(note => piece.Addresses.AddressOf(note.Id)!.Value.Index))
+        foreach (Note note in InOrder(piece, reading))
         {
-            json.WriteStartObject();
-            json.WriteString("address", piece.Addresses.TextOf(note.Id));
-            json.WriteString("pitch", note.Pitch.ToString());
-            json.WriteNumber("midi", note.Pitch.MidiNumber);
-            json.WriteString("at", NoteAddressBook.Fraction(piece.Addresses.InBar(note.Span.Onset)));
-            json.WriteString("length", NoteAddressBook.Fraction(note.Span.Duration));
-            json.WriteNumber("velocity", note.Velocity);
-            json.WriteString("provenance", ToolSchema.Camel(note.Attribution.Provenance.ToString()));
-            if (note.Hand is { Attribution.Provenance: Provenance.Inferred })
-            {
-                json.WriteBoolean("handInferred", true);
-            }
-
-            json.WriteEndObject();
+            WriteNote(json, piece, note);
         }
 
         json.WriteEndArray();
+        json.WriteEndObject();
+    }
+
+    /// <summary>The range's notes by their addresses: bar, hand, place in the bar.</summary>
+    internal static IEnumerable<Note> InOrder(AssistantPiece piece, RangeReading reading) => reading.NotesOf(piece.Notes)
+        .OrderBy(note => piece.Addresses.AddressOf(note.Id)!.Value.Bar)
+        .ThenBy(note => piece.Addresses.AddressOf(note.Id)!.Value.Line, StringComparer.Ordinal)
+        .ThenBy(note => piece.Addresses.AddressOf(note.Id)!.Value.Index);
+
+    /// <summary>One note as the model is given it: its address, pitch, place in its bar, length, velocity and provenance.</summary>
+    internal static void WriteNote(Utf8JsonWriter json, AssistantPiece piece, Note note)
+    {
+        json.WriteStartObject();
+        json.WriteString("address", piece.Addresses.TextOf(note.Id));
+        json.WriteString("pitch", note.Pitch.ToString());
+        json.WriteNumber("midi", note.Pitch.MidiNumber);
+        json.WriteString("at", NoteAddressBook.Fraction(piece.Addresses.InBar(note.Span.Onset)));
+        json.WriteString("length", NoteAddressBook.Fraction(note.Span.Duration));
+        json.WriteNumber("velocity", note.Velocity);
+        json.WriteString("provenance", ToolSchema.Camel(note.Attribution.Provenance.ToString()));
+        if (note.Hand is { Attribution.Provenance: Provenance.Inferred })
+        {
+            json.WriteBoolean("handInferred", true);
+        }
+
         json.WriteEndObject();
     }
 

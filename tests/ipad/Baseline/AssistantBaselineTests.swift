@@ -25,7 +25,7 @@ final class AssistantBaselineTests: XCTestCase {
     private func assistant(over defaults: UserDefaults) -> AssistantController {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-baseline-\(UUID().uuidString)")
         folders.append(folder)
-        return AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
+        return AssistantController(store: AssistantStore(files: ConversationFiles(folder: folder)), defaults: defaults)
     }
 
     /// ASST-01: a template answer in the model's place says why under «Факты приложения · ответ не удалось проверить», in
@@ -45,19 +45,20 @@ final class AssistantBaselineTests: XCTestCase {
         XCTAssertNil(exchange.reasonKey, "the model's answer shown: no reason")
     }
 
-    /// ASST-03: the consent lists what a question sends, now with the piece's counted facts; a player who agreed to the
-    /// earlier list is asked once more, the consent saying why; agreed again, they are not asked a third time; it covers no
-    /// draft, which asks its own.
-    func testASST03AConsentToTheEarlierListIsAskedOnceMore() throws {
+    /// ASST-03: one consent for the piece and its drafts lists what a question sends (2.0's list); a player who agreed to a
+    /// list of 1.x is asked again, with what is new; agreed, they are not asked again until the list or the company changes.
+    func testASST03AConsentToTheEarlierListIsAskedOnceMore() async throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "assistant-baseline-\(UUID().uuidString)"))
-        defaults.set("yes", forKey: AssistantController.consentKey)
-        let earlier = assistant(over: defaults)
-        XCTAssertFalse(earlier.consentGiven, "the consent to the earlier list does not cover the new one")
-        XCTAssertTrue(earlier.consentAskedAgain, "so it is asked again, saying why")
-        earlier.consent(true)
-        let later = assistant(over: defaults)
-        XCTAssertTrue(later.consentGiven, "asked once")
-        XCTAssertFalse(later.consentAskedAgain)
-        XCTAssertFalse(later.draftConsentGiven, "a question in a draft asks its own")
+        defaults.set("v1.2", forKey: AssistantConsent.key)
+        let earlier = assistant(over: defaults).consent
+        let before = await earlier.covering()
+        XCTAssertNil(before, "the consent to the earlier list does not cover the new one")
+        XCTAssertEqual(earlier.list?.state, .again)
+        XCTAssertEqual(earlier.list?.added.isEmpty, false, "so it is asked again, saying what is new")
+        await earlier.agree()
+        let later = assistant(over: defaults).consent
+        let after = await later.covering()
+        XCTAssertNotNil(after, "asked once, for the piece and its drafts alike")
+        XCTAssertEqual(later.list?.added, [])
     }
 }

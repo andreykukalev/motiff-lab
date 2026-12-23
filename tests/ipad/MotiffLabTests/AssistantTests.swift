@@ -37,12 +37,13 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(fromTool, [AnswerPiece(text: "Four notes", cites: "n1")])
     }
 
-    func testTheTurnIsFormatOneAndLeavesOutTheOldestExchangesBeyondForty() {
+    func testTheTurnIsFormatTwoAndLeavesOutTheOldestExchangesBeyondForty() {
         var long = chat()
         for index in 0..<25 { long = long.asking("Q\(index)").answered("A\(index) [[key]]") }
         long = long.asking("Last")
-        let turn = long.request(language: "ru", context: context)
-        XCTAssertEqual(turn["version"], .int(1))
+        let turn = long.request(language: "ru", context: context, consent: AssistantAgreement(version: "2.0"))
+        XCTAssertEqual(turn["version"], .int(2))
+        XCTAssertEqual(turn["consent"], .object(["version": .string("2.0"), "provider": .null]), "the consent it goes under")
         XCTAssertEqual(turn["role"], .string("mentor"))
         XCTAssertEqual(turn["language"], .string("ru"))
         XCTAssertEqual(turn["context"], context)
@@ -51,6 +52,22 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(history.first?["kind"], .string("question"), "it starts on a question")
         XCTAssertEqual(history.last?["text"], .string("Last"))
         XCTAssertNil(history.first?["calls"], "no empty fields are sent")
+        XCTAssertEqual(turn["leftOut"], .int(6), "the model is told how many questions went")
+        XCTAssertNil(chat().asking("Why?").request(language: "ru", context: context, consent: AssistantAgreement(version: "2.0"))["leftOut"])
+    }
+
+    /// ADR 0045 section 2: an earlier question goes as its words, what it was asked about and its answer; its tools read the
+    /// piece as it was then, so neither their calls nor their results go again.
+    func testAnEarlierQuestionGoesWithoutItsToolCalls() throws {
+        let call = AssistantToolCall(id: "c1", name: "notes.list", arguments: .object([:]))
+        let next = chat().asking("What is in bar 3?", about: "Phrase 1").called([call])
+            .resulted([AssistantToolOutcome(id: "c1", name: "notes.list", content: .object([:]))]).answered("Four notes [[key]]")
+            .asking("And after it?", about: String(repeating: "x", count: 300))
+        XCTAssertEqual(next.history.map(\.kind), [.question, .answer, .question])
+        XCTAssertEqual(next.history.first?.about, "Phrase 1")
+        XCTAssertEqual(next.history.last?.about?.count, AssistantEntry.longestAbout, "no longer than a turn takes")
+        let kept = try JSONDecoder().decode([AssistantEntry].self, from: Data(#"[{"kind": "question", "text": "Kept by 1.x"}]"#.utf8))
+        XCTAssertEqual(kept, [.question("Kept by 1.x")], "a conversation of 1.x still opens")
     }
 
     /// v1.4 (a conversation in a draft, the plan's answer 8): a long conversation goes on, the oldest finished exchanges
@@ -60,13 +77,13 @@ final class AssistantTests: XCTestCase {
         var talk = chat(role: "explainer")
         for index in 0..<6 { talk = talk.asking("Q\(index)").answered(long) }
         talk = talk.asking("Last")
-        let turn = talk.request(language: "en", context: context)
+        let turn = talk.request(language: "en", context: context, consent: AssistantAgreement(version: "2.0"))
         XCTAssertLessThanOrEqual(turn.data.count, AssistantChat.maxBytes, "it fits a turn")
         let history = turn["history"]?.items ?? []
         XCTAssertEqual(history.first?["kind"], .string("question"), "it starts on a question")
         XCTAssertEqual(history.last?["text"], .string("Last"), "the question asked is always there")
         XCTAssertGreaterThan(history.count, 1, "with the latest exchanges before it")
-        let alone = chat().asking("Last").request(language: "en", context: .string(String(repeating: "x", count: AssistantChat.maxBytes)))
+        let alone = chat().asking("Last").request(language: "en", context: .string(String(repeating: "x", count: AssistantChat.maxBytes)), consent: AssistantAgreement(version: "2.0"))
         XCTAssertGreaterThan(alone.data.count, AssistantChat.maxBytes, "a context too large alone is not cut: the turn says so")
     }
 
@@ -77,6 +94,7 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(called, .toolCalls([AssistantToolCall(id: "1", name: "notes.read", arguments: .object(["from": .int(3), "to": .int(4)]))]))
         XCTAssertNil(AssistantReply(.object(["kind": .string("other")])))
         XCTAssertEqual(RelayProblem.of(status: 403, body: Data(#"{"code": "pro"}"#.utf8)), .pro)
+        XCTAssertEqual(RelayProblem.of(status: 403, body: Data(#"{"code": "consent"}"#.utf8)), .consent)
         XCTAssertEqual(RelayProblem.of(status: 429, body: Data(#"{"code": "dailyCap"}"#.utf8)), .dailyCap)
         XCTAssertEqual(RelayProblem.of(status: 401, body: Data()), .notSignedIn)
         XCTAssertEqual(RelayProblem.of(status: 500, body: Data()), .server, "the server's own error is tried again")
@@ -98,7 +116,7 @@ final class AssistantTests: XCTestCase {
         let shown = AssistantReply(JSONValue.parse(#"{"kind": "answer", "text": "x [[key]]", "fallback": false, "reason": "noCitation"}"#)!)
         XCTAssertEqual(shown, .answer(text: "x [[key]]", fallback: false), "a reason counts only with the template")
 
-        let turns = AssistantTurns(send: { _ in (.answer(text: "A minor [[key]]", fallback: true, reason: "timeout"), nil) }, run: { _ in .null })
+        let turns = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _ in (.answer(text: "A minor [[key]]", fallback: true, reason: "timeout"), nil) }, run: { _ in .null })
         let outcome = await turns.ask("Why?", in: chat(), context: context, language: "en")
         guard case let .answered(_, _, fallback, reason, _) = outcome else { return XCTFail("no answer") }
         XCTAssertTrue(fallback)
@@ -153,6 +171,7 @@ final class AssistantTests: XCTestCase {
         var sent: [JSONValue] = []
         var ran: [String] = []
         let turns = AssistantTurns(
+            consent: AssistantAgreement(version: "2.0"),
             send: { body in
                 let turn = JSONValue.parse(body)!
                 sent.append(turn)
@@ -178,10 +197,10 @@ final class AssistantTests: XCTestCase {
     }
 
     func testAFailedTurnSendsNothingMoreAndChangesNothing() async {
-        let refused = AssistantTurns(send: { _ in (nil, .dailyCap) }, run: { _ in .null })
+        let refused = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _ in (nil, .dailyCap) }, run: { _ in .null })
         let outcome = await refused.ask("Why?", in: chat(), context: context, language: "en")
         XCTAssertEqual(outcome, .unanswered("mentor.dailyCap"))
-        let off = AssistantTurns(send: { _ in (.notConfigured, nil) }, run: { _ in .null })
+        let off = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _ in (.notConfigured, nil) }, run: { _ in .null })
         let none = await off.ask("Why?", in: chat(), context: context, language: "en")
         XCTAssertEqual(none, .unanswered("mentor.notConfigured"))
     }
@@ -189,6 +208,7 @@ final class AssistantTests: XCTestCase {
     func testCallsPastTheCapAreRefusedHereAsMusicCoreRefusesThem() async {
         var ran = 0
         let turns = AssistantTurns(
+            consent: AssistantAgreement(version: "2.0"),
             send: { body in
                 let turn = JSONValue.parse(body)!
                 if (turn["history"]?.items.count ?? 0) > 1 { return (.answer(text: "Done [[key]]", fallback: false), nil) }
@@ -218,7 +238,7 @@ final class AssistantTests: XCTestCase {
     func testThePiecesConversationsStayOnTheIPadNewestFirst() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
-        let store = AssistantStore(folder: folder)
+        let store = AssistantStore(files: ConversationFiles(folder: folder))
         XCTAssertEqual(store.chats(of: "p1"), [])
         var older = chat()
         older.exchanges = [AssistantExchange(id: "e1", question: "First?", scope: "The whole piece")]
@@ -229,6 +249,80 @@ final class AssistantTests: XCTestCase {
         store.keep([older, newer, empty], of: "piece/1 é")
         XCTAssertEqual(store.chats(of: "piece/1 é").map(\.id), ["c2", "c1"], "newest first, an empty one not kept")
         XCTAssertEqual(store.chats(of: "p1"), [], "another piece has its own")
-        XCTAssertEqual(store.file(of: "a/b").lastPathComponent, "a_b.json")
+        XCTAssertEqual(store.files.file(of: "a/b").lastPathComponent, "a_b.json")
+    }
+
+    /// Andrei, 2026-12-22, answer 6: every conversation stays until the musician deletes it or its piece; nothing goes silently.
+    func testEveryConversationIsKeptUntilItsPieceIsDeleted() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AssistantStore(files: ConversationFiles(folder: folder))
+        let many = (0..<45).map { index in
+            var one = chat()
+            one.id = "c\(index)"
+            one.exchanges = [AssistantExchange(id: "e\(index)", question: "Q\(index)", scope: "Bar 3")]
+            return one
+        }
+        store.keep(many, of: "p1")
+        store.keep([many[0]], of: "p2")
+        XCTAssertEqual(store.chats(of: "p1").count, 45)
+        store.files.removeAll(of: "p1")
+        XCTAssertEqual(store.chats(of: "p1"), [])
+        XCTAssertEqual(store.chats(of: "p2").count, 1, "another piece's stay")
+    }
+
+    private func asked(_ id: String, _ questions: String...) -> AssistantChat {
+        var one = chat()
+        one.id = id
+        one.exchanges = questions.map { AssistantExchange(id: $0, question: $0, scope: "Bar 3") }
+        return one
+    }
+
+    /// Each write is made over what is on the iPad, one after another, so no conversation is lost to another's.
+    func testAConversationKeptLeavesTheOthersAndTheLastOneWrittenStays() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AssistantStore(files: ConversationFiles(folder: folder))
+        store.keep([asked("c1", "Old?")], of: "p1")
+        store.keep([asked("c2", "First?")], of: "p1")
+        store.keep([asked("c2", "First?", "Second?")], of: "p1")
+        let kept = store.chats(of: "p1")
+        XCTAssertEqual(Set(kept.map(\.id)), ["c1", "c2"])
+        XCTAssertEqual(kept.first { $0.id == "c2" }?.exchanges.count, 2)
+        store.keep([asked("c1")], of: "p1")
+        XCTAssertEqual(store.chats(of: "p1").map(\.id), ["c2"], "one left with no question goes")
+    }
+
+    func testADamagedFileIsSetAsideNeverWrittenOverAndGoesWithItsPiece() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let store = AssistantStore(files: ConversationFiles(folder: folder))
+        let damaged = Data("[{\"id\": \"c0\"".utf8)
+        try damaged.write(to: store.files.file(of: "p1"))
+        XCTAssertEqual(store.here(of: "p1"), .damaged)
+        XCTAssertEqual(store.here(of: "p2"), .absent)
+
+        store.keep([asked("c1", "Why?")], of: "p1")
+
+        XCTAssertEqual(store.chats(of: "p1").map(\.id), ["c1"])
+        let aside = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter { $0.lastPathComponent != "p1.json" }
+        XCTAssertEqual(aside.count, 1)
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(aside.first)), damaged)
+        store.files.removeAll(of: "p1")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [])
+    }
+
+    func testNothingIsWrittenOverAFileThatCannotBeReadNow() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("assistant-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AssistantStore(files: ConversationFiles(folder: folder))
+        // A folder in the file's place is there and gives no data, as the file does while the iPad is locked.
+        try FileManager.default.createDirectory(at: store.files.file(of: "p1"), withIntermediateDirectories: true)
+
+        store.keep([asked("c1", "Why?")], of: "p1")
+
+        XCTAssertEqual(store.here(of: "p1"), .unreadable)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["p1.json"])
     }
 }

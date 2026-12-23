@@ -130,8 +130,8 @@ arrow goes to. `phrases.reattach` is removed. `understand` answers `phrase` in p
 ### 5. The assistant does not get the phrases
 
 **Replaced by [0045](0045-assistant-full-strength.md) (2026-12-22; Andrei, the same day, 13:03 UTC):** the phrases and
-their parts go to the assistant with their names, once the new consent names them. What is read over them (form, closes,
-ideas) still does not. Until that step is built, the code does what this section says.
+their parts go to the assistant with their names, under the consent that names them (built in assistant step A2). What is
+read over them (form, closes, ideas) still does not. The rest of this section is what held before.
 
 Sending the musician's phrases to the assistant and the consent text that names them come together (brief 4.14.6;
 Andrei's answer 4 of 2026-12-22). Until then the assistant is given nothing of them: the open piece's
@@ -158,7 +158,7 @@ consent is asked again, as its list changed.
 3. Boundaries the musician set or moved in 1.x become phrases, the found ones go, the old phrasing is kept (section 3).
 4. Anchors are dropped; ideas and resume points keep their span.
 5. `minReader` 25, with the copy of the 1.x file and the check of what 1.x does (section 3).
-6. The assistant gets no phrases until the consent names them (section 5).
+6. The assistant gets no phrases until the consent names them (section 5; it does since 0045).
 7. Cadences, repetitions and returns must not depend on the musician's phrases (brief 4.6.1, 4.7.12): they will be
    read from the notes in the stage «понять место и пьесу», and form sections are set by the musician. Until then no
    2.0 screen shows the closes, the form or the ideas read over the phrases (section 2's table), and none says there

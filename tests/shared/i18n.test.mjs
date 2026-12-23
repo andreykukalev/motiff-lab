@@ -67,7 +67,6 @@ const NOT_TEXT = [
     [/\.(?:json|musicxml|css|js)$/, "a file name"],
     [/^com\./, "a bundle or file provider id"],
     [/^(?:harmony\.(?:chords|motion)|guitar\.(?:capo|positions)|structure\.recurrences|character\.(?:texture|figures|work)|tryFirst\.(?:contour|firstNotes|key|chords))$/, "a music-core fact id"],
-    [/^v\d+\.\d+$/, "a version marker: the assistant's consent list agreed to (AssistantController.consented)"],
     [/^play\.sound$/, "a speed mark's name (os_signpost, Platform/PolkaSpeed.swift)"],
     [/^lab\.motiff$/, "the speed marks' subsystem (os_signpost, Platform/PolkaSpeed.swift)"],
     [/^v\d+\.[a-z]+$/, "a Try chip id of music-core's catalogue (TryChips): the map's «Сыграть сразу» (DnaIntro)"],

@@ -9,8 +9,8 @@ namespace MotiffLab.MusicCore.Assistant;
 /// <summary>
 /// The digest of the whole piece (assistant option A, item 2): the facts music-core already computed for the piece, each with
 /// an id an answer can cite and the bars it is about, so a question about the piece is answered from them without reading
-/// it in ranges. Only the engine's facts: no notes, and none of the musician's phrases, their numbers, bars or names
-/// (they go only with a consent that names them, decision record 0043, section 5).
+/// it in ranges. Only the engine's facts: no notes, and nothing of the musician's phrases, which the context tells as theirs
+/// (decision record 0045, section 3).
 /// </summary>
 public sealed partial class FactsDigest
 {
@@ -31,7 +31,7 @@ public sealed partial class FactsDigest
         Words w = piece.Words;
         PieceDna dna = piece.Doubt.On(PieceDna.Build(piece.Notes, piece.Meter, piece.Piece.Keys, piece.Piece.End, null, null, w, piece.Structure));
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        List<DigestItem> items = [.. MapItems(dna, ids, w), .. TempoItems(piece, ids), .. Lines(piece.Notes, ids, w), .. DenseItems(dna.Density, ids, w)];
+        List<DigestItem> items = [.. MapItems(dna, ids, w), .. TempoItems(piece, ids), .. Lines(piece.Notes, ids, w, "piece."), .. DenseItems(dna.Density, ids, w)];
         items.AddRange(NewMaterialItems(dna.NewMaterialBars, ids, w));
         items.AddRange(ChordItems(dna, ids, w));
         items.AddRange(dna.Cadences.Select(cadence => CadenceItem(cadence.Bar, cadence.Kind == CloseKind.Full, ids, w)));

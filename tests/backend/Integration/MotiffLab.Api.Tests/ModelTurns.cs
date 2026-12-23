@@ -13,11 +13,19 @@ namespace MotiffLab.Api.Tests;
 /// <summary>What the model adapters' tests share: a mentor's turn with a refused tool call in its history, and the model the settings give.</summary>
 internal static class ModelTurns
 {
-    private static readonly JsonElement s_context = Json("""
-        {"digest": {"scope": "range", "items": [{"id": "chord.6.1", "text": "Am, bar 6, beat 1"}], "ids": ["chord.6.1"]}}
-        """);
+    private static readonly JsonElement s_context = Json(Context("""{"id": "chord.6.1", "text": "Am, bar 6, beat 1"}"""));
 
     public static JsonElement Json(string json) => JsonDocument.Parse(json).RootElement.Clone();
+
+    /// <summary>A context whose app layer holds these facts (JSON objects) and nothing else.</summary>
+    public static string Context(string facts) => $$"""
+        {"version": 3, "question": {"about": "piece"}, "title": null, "composer": null,
+         "layers": {"notes": [], "app": [{"part": "piece.facts", "about": "", "state": "given", "items": [{{facts}}] }], "musician": [] } }
+        """;
+
+    /// <summary>The items of a context's part.</summary>
+    public static JsonElement[] Part(JsonElement context, string name) =>
+        [.. context.GetProperty("layers").EnumerateObject().SelectMany(static layer => layer.Value.EnumerateArray()).Single(part => part.GetProperty("part").GetString() == name).GetProperty("items").EnumerateArray()];
 
     /// <summary>The mentor's turn: the question, a call of harmony.chords and its refused result.</summary>
     public static ModelTurn Turn() => new("You are the mentor.", "en", Tools(AssistantRole.Mentor), s_context, History());

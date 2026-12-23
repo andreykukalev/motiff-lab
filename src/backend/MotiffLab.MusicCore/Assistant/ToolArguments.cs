@@ -28,17 +28,24 @@ internal static class ToolArguments
         _ => null,
     };
 
-    /// <summary>The range's refusal, or null; then <see cref="AssistantPiece.Read"/> may run.</summary>
+    /// <summary>Why the notes of the call's bars may not be read, or null; then <see cref="AssistantPiece.Read"/> may run.</summary>
     internal static string? RangeRefusal(AssistantPiece piece, JsonElement parameters)
     {
         (int from, int to) = BarsOf(parameters);
-        return piece.RangeRefusal(from, to);
+        return Refusal(piece, from, to, notes: true);
     }
 
-    /// <summary>Refuses a range the piece does not have; otherwise runs <paramref name="run"/> on it.</summary>
-    internal static ToolResult Ranged(AssistantPiece piece, JsonElement parameters, Func<int, int, ToolResult> run)
+    /// <summary>
+    /// Refuses a range the piece does not have, or one beyond the question's reach (<see cref="ToolReach"/>); otherwise runs
+    /// <paramref name="run"/> on it. With <paramref name="notes"/> the tool answers notes, else only what music-core found.
+    /// </summary>
+    internal static ToolResult Ranged(AssistantPiece piece, JsonElement parameters, bool notes, Func<int, int, ToolResult> run)
     {
         (int from, int to) = BarsOf(parameters);
-        return piece.RangeRefusal(from, to) is { } refusal ? ToolResult.Refused(refusal) : run(from, to);
+        return Refusal(piece, from, to, notes) is { } refusal ? ToolResult.Refused(refusal) : run(from, to);
     }
+
+    /// <summary>Why bars <paramref name="from"/> to <paramref name="to"/> may not be read for the question, or null.</summary>
+    internal static string? Refusal(AssistantPiece piece, int from, int to, bool notes) =>
+        piece.RangeRefusal(from, to) ?? piece.Reach?.Refusal(from, to, notes, piece.Words);
 }

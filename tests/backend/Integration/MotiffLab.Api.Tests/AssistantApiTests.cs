@@ -20,10 +20,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
 {
     private const string Question = "Why does bar 6 sound so dark?";
 
-    private static readonly string s_context = """
-        {"digest": {"scope": "range", "items": [{"id": "chord.6.1", "kind": "chord", "certainty": "inferred", "text": "Am, bar 6, beat 1"}], "ids": ["chord.6.1"]},
-         "notes": {"notes": [{"address": "6.R.1", "pitch": "A4"}]}}
-        """;
+    private static readonly string s_context = ModelTurns.Context("""{"id": "chord.6.1", "kind": "chord", "certainty": "inferred", "text": "Am, bar 6, beat 1"}""");
 
     private readonly WithModel _api;
     private readonly WithoutModel _bare;
@@ -37,7 +34,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
     private static string Turn(string question = Question) => Raw($$"""{"kind": "question", "text": "{{question}}"}""");
 
     private static string Raw(string history) =>
-        $$"""{"version": 1, "role": "mentor", "language": "en", "context": {{s_context}}, "history": [{{history}}]}""";
+        $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "role": "mentor", "language": "en", "context": {{s_context}}, "history": [{{history}}]}""";
 
     private static StringContent Body(string json) => new(json, Encoding.UTF8, "application/json");
 
@@ -70,6 +67,28 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
 
         HttpResponseMessage free = await Client(_api, "allowed-free", roles: []).PostAsync("/assistant/turn", Body(Turn()));
         Assert.Equal("pro", (await JsonOf(free)).GetProperty("code").GetString());
+    }
+
+    [Theory]
+    [InlineData("\"version\": \"2.0\"", "\"version\": \"1\"")]
+    [InlineData("\"provider\": null", "\"provider\": \"Another company\"")]
+    [InlineData("\"consent\"", "\"agreed\"")]
+    public async Task A_turn_under_another_consent_or_none_is_refused_before_the_model(string now, string other)
+    {
+        const string asked = "Is this sent?";
+        HttpResponseMessage refused = await Client(_api, "allowed-6").PostAsync("/assistant/turn", Body(Turn(asked).Replace(now, other, StringComparison.Ordinal)));
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal("consent", (await JsonOf(refused)).GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task A_context_with_a_part_the_consent_does_not_cover_is_refused()
+    {
+        HttpResponseMessage refused = await Client(_api, "allowed-6").PostAsync("/assistant/turn", Body(Turn().Replace("\"piece.facts\"", "\"ink\"", StringComparison.Ordinal)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("ink", (await JsonOf(refused)).GetProperty("message").GetString(), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -212,6 +212,26 @@ final class LibraryPlaylistsTests: XCTestCase {
         XCTAssertEqual(pieces(library, "Exam"), [], "the playlist stays, empty")
     }
 
+    /// Andrei, 2026-12-22, answer 6: a piece's conversations with the assistant go with it, and only with it.
+    func testAPieceDeletedTakesItsConversationsWithTheAssistant() async throws {
+        let (gone, stays) = ("p_\(UUID().uuidString)", "p_\(UUID().uuidString)")
+        let first = try piece("A waltz", id: gone)
+        try piece("B minuet", id: stays)
+        let store = AssistantStore.standard
+        defer { store.files.removeAll(of: stays) }
+        var chat = AssistantChat(id: "c1", started: Date(), updated: Date(), role: "mentor")
+        chat.exchanges = [AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3")]
+        for id in [gone, stays] { store.keep([chat], of: id) }
+        let library = model()
+        await library.reload()
+
+        await library.delete(first)
+        await until { store.chats(of: gone).isEmpty }
+
+        XCTAssertEqual(store.chats(of: gone), [])
+        XCTAssertEqual(store.chats(of: stays).count, 1)
+    }
+
     func testThePropertiesCheckmarksPutThePieceOnAndOffAndANewNameMakesAPlaylist() async throws {
         let first = try piece("A waltz", id: "p_a", on: ["Recital", "Exam"])
         try piece("B minuet", id: "p_b", on: ["Exam"])

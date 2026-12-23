@@ -95,7 +95,7 @@ internal static class ClaudeRequest
             switch (entry.Kind)
             {
                 case TurnEntryKind.Question:
-                    messages.Add(Role.User, Text(entry.Text));
+                    messages.Add(Role.User, Text(entry.Asked));
                     break;
                 case TurnEntryKind.ToolCalls:
                     messages.Add(Role.Assistant, [.. entry.Calls.Select(call => ToolUse(call, names))]);

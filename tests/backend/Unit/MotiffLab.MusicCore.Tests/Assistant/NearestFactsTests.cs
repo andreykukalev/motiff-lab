@@ -1,6 +1,7 @@
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 
 using static MotiffLab.MusicCore.Tests.Assistant.AssistantScores;
@@ -49,20 +50,20 @@ public class NearestFactsTests
     {
         JsonElement context = AssistantContext.OfPiece(s_russian);
 
-        Assert.Equal(["form.section_1", "piece.tempo.profile", "range.L", "density.32"], Cited(context, Words.Russian, "Порекомендуй, как разучить пьесу"));
-        Assert.Equal(["form.section_1", "piece.tempo.profile", "range.L", "density.32"], Cited(AssistantContext.OfPiece(s_english), Words.English, "How should I practise this piece?"));
+        Assert.Equal(["form.section_1", "piece.tempo.profile", "piece.range.L", "density.32"], Cited(context, Words.Russian, "Порекомендуй, как разучить пьесу"));
+        Assert.Equal(["form.section_1", "piece.tempo.profile", "piece.range.L", "density.32"], Cited(AssistantContext.OfPiece(s_english), Words.English, "How should I practise this piece?"));
         Assert.Equal("piece.tempo.profile", Cited(context, Words.Russian, "В каком темпе играть?")[0]);
     }
 
     [Fact]
-    public void A_passage_answers_with_its_own_facts_of_the_kind_asked_and_a_question_without_cues_with_the_digest_in_order()
+    public void A_passage_answers_with_the_facts_over_its_bars_of_the_kind_asked_and_a_question_without_cues_with_the_digest_in_order()
     {
         JsonElement passage = AssistantContext.OfRange(s_russian, 1, 8);
         JsonElement piece = AssistantContext.OfPiece(s_russian);
 
         IReadOnlyList<string> chords = Cited(passage, Words.Russian, "Какие здесь аккорды?");
-        Assert.Equal("harmony.motion", chords[0]);
-        Assert.All(chords.Skip(1), id => Assert.StartsWith("chord.", id, StringComparison.Ordinal));
+        // The place's own chords, and the chords of the section it lies in: both meet its bars.
+        Assert.Equal(["harmony.motion", "chord.2.1", "chords.section_1", "chord.3.1"], chords);
         Assert.Equal(["key.1", "summary", "form.section_1", "piece.tempo.profile"], Cited(piece, Words.Russian, "Расскажи что-нибудь"));
         Assert.Equal(Cited(piece, Words.Russian, null), Cited(piece, Words.Russian, "Расскажи что-нибудь"));
         Assert.Equal(Cited(passage, Words.Russian, "Какие здесь аккорды?"), Cited(passage, Words.Russian, "Какие здесь аккорды?"));

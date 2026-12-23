@@ -79,6 +79,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaLibraryAsk.swift`: a confirmation (`PolkaLibraryConfirm`). The dialog's frame, its buttons and a name asked
   for are the shared `PolkaDialog`, `PolkaDialogButtons` and `PolkaNameDialog` ([polka-shared](polka-shared.md)).
 - `PolkaLibraryAsking.swift`: `PolkaLibraryAsking` (what the screen asks) and its dialog, which acts on the answer.
+  `PolkaLibraryDeleting.swift`: `PolkaLibraryDeletion`, what goes with the pieces deleted, said whole (their
+  conversations with the assistant by number, none not shown; B-141), and its dialog, which counts them first.
   `PolkaLibraryChoosing.swift`: the choosing bar, «Поставить тег» and «Добавить в плейлист» for the pieces ticked.
   `PolkaLibraryTagsDialog.swift`: «Все теги» (rename, merge, delete). It wraps
   `PolkaLibraryNamesDialog`, the library's names of one kind renamed and deleted in one place (the labels' too). `PolkaLibraryTagEdits.swift`:

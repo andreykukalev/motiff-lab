@@ -1,14 +1,16 @@
 # 0045 · The assistant at full strength: one live context per piece, in layers
 
-Status: proposed, 2026-12-22 (version 2.0 «Полка», assistant step A0; Andrei's merge of this record accepts it). Andrei's
-decisions of 2026-12-22: the assistant answers at full strength (13:03 UTC), the frame first and then each stage adds its
-part (13:20), labels, bookmarks and boundaries by words (13:42), no evaluation for now (17:27). The brief for the
-implementation: rule 20 of 7.1, 4.14 with 4.14.1 to 4.14.9, 7.3, 7.35; the kit: «Ассистент в полную силу»
-(`design/polka/kit-rules.ru.md`); the canvas: B-24 to B-24h, B-98, B-155.
+Status: accepted, 2026-12-22 (version 2.0 «Полка», assistant step A0, PR #1086; Andrei's answers of 22:26 UTC to its seven
+questions: «С A2 можно начинать»). Andrei's decisions of 2026-12-22: the assistant answers at full strength (13:03 UTC), the frame first and then each stage adds its
+part (13:20), labels, bookmarks and boundaries by words (13:42), no evaluation for now (17:27), and his answers to the
+seven questions this record asked (22:26, in the table near the end). The brief for the implementation: rule 20 of 7.1,
+4.14 with 4.14.1 to 4.14.9, 7.3, 7.35; the kit: «Ассистент в полную силу» and «Ответы разработчику об ассистенте»
+(`design/polka/kit-rules.ru.md`); the canvas: B-24 to B-24k, B-98, B-118, B-141, B-155 to B-161.
 
 It amends [0028](0028-ai-bar-edits.md), [0034](0034-drafts.md), [0043](0043-own-phrases.md) and
-[0044](0044-place-labels.md) as the last section says. Nothing here is built yet: until the step that builds a part
-merges, the code does what those records say. What is not decided stands under "Questions for Andrei".
+[0044](0044-place-labels.md) as the last section says. Built: step A2, which is sections 2 and 3, section 4 but for its
+screens, and section 8's keeping and deleting with the piece. The rest comes with the steps named under "The order"; until
+then the code does there what those records say, and no 2.0 screen opens the assistant.
 
 ## Context
 
@@ -33,8 +35,10 @@ not allow it (checked on `develop` `54d43223`):
 
 The assistant exists only in an open piece, its drafts included. It has one name and one behaviour wherever it is asked
 from, one consent and one list of conversations per piece. The roles of 0028 and 0034 become one role; what it may call
-depends only on where the question is asked (a draft's place adds the draft's tools). The library, the Reference, the
-settings, the musician's own chord progression and an accompaniment pattern as material have no «Спросить».
+depends only on where the question is asked (a draft's place adds the draft's tools). Only a piece with notes has it: one
+that is only a PDF or a recording has no «Спросить» until it has notes (B-118), and music-core gives no context for it.
+The library, the Reference, the settings, the musician's own chord progression and an accompaniment pattern as material
+have no «Спросить».
 
 Pieces never mix: the assistant sees no other piece and no other piece's conversations. The one thing shared is the
 musician's own observations (section 7). A variant in a draft that came from another piece is this piece's material, a
@@ -59,9 +63,9 @@ The context has a header and three layers. The model is told what each layer is 
 
 | Layer | What it holds | How far it is trusted |
 | --- | --- | --- |
-| **Notes** | the notes of the place, with the musician's corrections of recognition; meter and key signature as written; which notes were recognised with doubt | the highest: when layers disagree, the notes win, except where they are in doubt themselves |
+| **Notes** | the notes of the place, and apart from them those of the places the question names, with the musician's corrections of recognition; meter and key signature as written; which notes were recognised with doubt | the highest: when layers disagree, the notes win, except where they are in doubt themselves |
 | **App** | what music-core worked out: chords, keys, rhythm, returns, each fact with an id and marked detected, inferred or uncertain | a fact of the app, as sure as its mark says |
-| **Musician** | their phrases and parts with names, labels, notes in words, fingers, later sections and corrected chords; their own observations | the musician's view of the piece: used and named as theirs, never as fact |
+| **Musician** | their phrases and parts with names, labels, bookmarks, fingers, the key, meter and tempo they named, later notes in words, sections and corrected chords; what they corrected in the notes; their own observations | the musician's view of the piece: used and named as theirs, never as fact |
 
 The **header** says what the question is about: the title the library shows, the composer or that none is given, the
 place in numerals with its own name («Фраза 2 · тема», 5–8), whether it is a draft's place or the whole piece.
@@ -73,12 +77,12 @@ place in numerals with its own name («Фраза 2 · тема», 5–8), wheth
   "part": "labels",                 // its name, one per kind of data
   "about": "The musician's own words on places.",   // one line for the model: what this is and how to read it
   "state": "given",                 // "given", "none" (the musician made none; the composer is not set)
-  "items": [ { "id": "label.1", "bars": "4.", "text": "растяжка" } ],
+  "items": [ { "bars": { "from": 4, "to": 4 }, "text": "растяжка" } ],
   "left": 12                        // optional: how many items did not fit, so the model never takes a part for the whole
 }
 ```
 
-In music-core a part is one small type behind one interface, listed in one table (`CLAUDE.md`, rule 12). It says:
+In music-core a part is one small type (`ContextPart`), listed in one table (`ContextParts`). It says:
 
 1. its **name** and its **layer**;
 2. which **item of the consent's list** covers it;
@@ -89,8 +93,8 @@ What follows from the contract:
 
 - A stage adds a part by adding a type and a line in the table. The other parts, the request, the relay and the
   instructions do not change, as the instructions teach the three layers and each part explains itself.
-- **A part cannot be sent unnoticed.** A test fails when a part names no item of the consent's list, and when the list's
-  items change without a new consent version.
+- **A part cannot be sent unnoticed.** Tests fail when the notes of a part are covered by an item for something else, when
+  an item of the list covers nothing that goes, and when the list's items change without a new consent version.
 - A part joins once a 2.0 screen shows the musician what it sends, so nothing goes that they cannot see.
 - "None" is said, not left out: the model can tell «своих фраз нет» from something it was not given.
 - An app fact read from the musician's work names it as its **basis** (a fact over a corrected chord, later a named
@@ -109,15 +113,23 @@ After the consent, for a question the musician asks and only then (brief 4.14.6)
 | --- | --- |
 | the piece's title and composer | files: PDF, photos, recordings, project files |
 | the notes of the chosen place, at most 32 bars; for a question in a draft, the notes of that place's base and variant, at most 32 bars each | sound, the musician's takes included |
+| the notes of the places the musician names in the question, together at most 32 bars on top of the chosen place | the notes of the rest of the piece |
 | facts about the place and about the whole piece | drawings by hand: ink and highlighter strokes |
-| the musician's work on the piece: phrases and their parts with names, sections of the form, notes in words, labels, finger numbers, corrected chords | the notes of the rest of the piece |
-| the musician's own observations | another piece's title, conversations or material, except a fragment the musician put in this piece's draft |
-| the question and the conversation | the account: the relay does not pass it to the model |
+| the key, the meter and the tempo the musician named | another piece's title, conversations or material, except a fragment the musician put in this piece's draft |
+| the musician's work on the piece: phrases and their parts with names, sections of the form, notes in words, labels, bookmarks, finger numbers, corrected chords | the account: the relay does not pass it to the model |
+| the musician's own observations | |
+| the question and the conversation | |
 
 - **The title is the one the library shows.** For a piece nobody named, that is its file's name, tidied and without the extension.
   0028 kept the title and the file's name back; the title now goes, the file never.
-- **A question about the whole piece sends facts, not notes.** The reading tools refuse the notes of bars outside the
-  place, in music-core, so the limit does not depend on the model's good behaviour.
+- **A question about the whole piece sends facts, not notes,** but for the places it names. The reading tools refuse the
+  notes of bars outside the place and the places named, in music-core (`ToolReach`), and a range's facts there too, as they
+  name single notes, so the limit does not depend on the model's good behaviour.
+- **The places a question names** (`QuestionPlaces`) are read from its words by a fixed rule: bars by number, the
+  musician's phrases and parts by number or name, bookmarks by title. A number that may count something else (beats,
+  fingers, degrees, times) names no place. They are counted apart from the chosen place. More
+  than 32 bars together are not cut: none of their notes go, the context says that they are too long, and the assistant
+  asks for a shorter place. The assistant itself asks for no other place's notes.
 - **What is not on the list is not sent**, though the piece holds it: the trace of the work, takes, tags, playlists. When
   «медленнее» needs the present speed, the action takes a relative step and the device works out the number, so the state
   of the sound does not go either.
@@ -129,6 +141,10 @@ their words in Russian and English. It is asked before the first question, and a
 «новое» at what was added since the version agreed to. Anyone who agreed to a 1.x list is asked again. The question waits
 in the field and nothing of it has gone; «Согласиться» and «Не сейчас» are the same size. The device keeps the version
 and the date. Withdrawn, no question goes; the conversations stay on the iPad.
+
+**The company whose model answers is part of the consent.** It is written into the consent, and into music-core beside the
+list (`AssistantConsent.Provider`), when the model is chosen, before the release; until then the consent names none. When
+it changes, the consent is asked again.
 
 **New sending and the new consent arrive in one version, never apart.** Each turn carries the version agreed to, and the
 API, reading the same list from music-core, refuses a turn that holds a part this version does not name: a second lock
@@ -171,13 +187,18 @@ is no length limit but a safety ceiling, no praise, no task and no next question
   device. The check answers for the links, not for every sentence: that a sentence says no more than its fact is asked
   of the model, not proven, and no screen claims otherwise.
 - **A part that fails loses its mark, not its text.** An unknown fact is shown as plain words, and a part «Из нот» with no
-  known fact becomes «Прочтение»; the answer says that it could not be checked and why (brief 4.14.3, 6.5). The engine's
-  template no longer replaces an answer. When there is no answer at all (refused, cut off, timed out), the app says that
+  known fact becomes «Прочтение» (brief 4.14.3, 6.5). The engine's template no longer replaces an answer. When there is no
+  answer at all (refused, cut off, timed out), the app says that
   and keeps the question.
 - **The musician's work is never «Из нот»**, a corrected chord included. When the answer depends on it and the notes say
   otherwise, the assistant says so in the first paragraph, shows why, and says whether this is a matter of reading or a
   disagreement with the notes. It never checks the musician's work unasked, grades it or changes it.
 - Marks of inferred facts stay: a linked fact says when it is opened whether it is detected, inferred or in doubt.
+- **The source of a one-paragraph answer** stands on a line under the paragraph, with the same mark; when there are two
+  sources, both are named (B-24j).
+- **«Приложение этого не определило»** is one muted line under a part «Прочтение», shown only when the part states what the
+  app usually works out itself (a key, a chord, a cadence, a return, a rhythm) and did not here (B-24i). Any other
+  «Прочтение» has no such line: the mark already says that this is not the app's calculation.
 - Under a part stand only actions that show what it says. music-core derives them from what the part links, as
   `AnswerActions` does now. A comparison («Как написано / Если бы…») is heard from notes music-core's tools make, which
   are not offered for acceptance.
@@ -215,8 +236,9 @@ An idea kept in a piece is already called `Observation` in the code; the new typ
 
 ### 8. Conversations
 
-They stay on the iPad, one file per piece, never in the project file and never online (`AssistantStore`). They are found
-only from their piece: there is no common list. A conversation can be named and deleted. A question asked in a draft
+They stay on the iPad, one file per piece, never in the project file and never online (`AssistantStore`). All of them are
+kept until the musician deletes them, or deletes their piece, whose warning says how many go with it (B-141): nothing
+disappears silently. They are found only from their piece: there is no common list. A conversation can be named and deleted. A question asked in a draft
 belongs to the same list; until now a draft's conversation was dropped with the visit. Conversations kept by 1.x open as
 their words and can go on; their tool calls are not used again.
 
@@ -241,7 +263,8 @@ build that uses develop's server can no longer ask. The stable server on `main` 
 ## The order, and what every later stage adds
 
 A0 this record; A2 the context, the consent and the API's lock; A3 the instructions, the check and the model's settings;
-A4 the conversation on the piece's screen, the first step that can send anything; A5 actions; A6 observations. The set of
+A4 the conversation on the piece's screen, the first step that can send anything, and with it the settings' two pages
+«Учётная запись и тариф» and «ИИ» (B-24k, B-98, B-156 to B-161), the rest of the settings staying in stage 10; A5 actions; A6 observations. The set of
 questions, the comparison with other assistants and the choice of the model and its hosting (A1) wait for a late stage.
 Before A3, Andrei is asked about the provider's key, with the expected cost.
 
@@ -254,9 +277,9 @@ only when its pull requests also bring, where they apply:
 
 | Stage | Parts | Actions |
 | --- | --- | --- |
-| Built already, taken by A2 and A5 | place notes and doubt; facts of the place and the piece; phrases, parts, labels, finger numbers | choose, go, play, repeat, speed, hands, two places side by side, boundaries, labels; the rest of the brief's list as its screens come |
+| Built already, taken by A2 and A5 | place notes and doubt; the notes of the places a question names; facts of the place and the piece; phrases, parts, labels, bookmarks, finger numbers; the key, meter and tempo named; corrected notes | choose, go, play, repeat, speed, hands, two places side by side, boundaries, labels; the rest of the brief's list as its screens come |
 | 4 «Понять место и пьесу» | corrected chords, sections of the musician, facts of harmony and form | open the analysis |
-| 5 «Пометки и стилус» | notes in words, bookmarks (question 1) | set a bookmark |
+| 5 «Пометки и стилус» | notes in words | set a bookmark |
 | 6 «Сделать своим» | the take in a draft | change notes, put in an accompaniment, after consent |
 | 7 «Материалы пьесы» | the doubt of newly recognised notes, as it is checked | none |
 | 8 «Справка» | none | open a chord, a key or a term |
@@ -278,32 +301,25 @@ only when its pull requests also bring, where they apply:
 - Two entries of the UX baseline protect what goes: ASST-01 (the template shown in the model's place) and ASST-03 (the
   consents of 1.x). The pull requests that change them (A2, A3) are merged by Andrei.
 
-## Questions for Andrei
+## Andrei's answers to the seven questions
 
-Until answered, the first version does what "Until then" says.
+2026-12-22, 22:26 UTC. The sections above say what follows from them.
 
-1. **Bookmarks, and the key, meter and tempo the musician names,** are the musician's work by rule 19 but are not on the
-   list of 4.14.6. Recommended: add both to the consent before it is first shown, or it will be asked again in stage 4.
-   Until then: they do not go.
-2. **The notes of a second place.** «Чем это отличается от 17–20?» needs notes the list does not allow. Recommended: the
-   notes of a place the musician names in the question count as chosen, 32 bars in all. Until then: only the chosen
-   place's notes go, and other places are told by the app's facts.
-3. **A piece with no notes** (only a PDF or a recording). 7.35 has the assistant wherever a piece or its sources are open;
-   4.13.10 says a recording has no assistant's answers. Recommended: «Спросить» only where the piece has notes. Until then:
-   so.
-4. **How the answer says that a part could not be checked.** The brief asks for it with the reason; the kit and the canvas
-   do not draw it. Recommended: the part is marked «Прочтение», with one muted line under it: «Не сверено: такого факта у
-   приложения нет».
-5. **The source of a short answer.** The mark stands beside a part's heading, and a one-paragraph answer has none.
-   Recommended: the same mark on a line under the paragraph.
-6. **Conversations that disappear.** Now the app keeps 30 per piece and drops the oldest without a word. Recommended: keep
-   all until the musician deletes them, and delete them with their piece.
-7. **Sign-in and withdrawing the consent.** «Настройки» does nothing in 2.0 until stage 10, yet from A4 the assistant
-   needs a sign-in, and a consent must have a way back. Recommended: A4 brings the settings' two pages «Учётная запись и
-   тариф» and «ИИ» (B-98); the rest stay in stage 10.
+| Asked | Answer | Where |
+| --- | --- | --- |
+| 1. Bookmarks, and the key, meter and tempo the musician names | they go, on the consent's list; the other list is headed «Ассистент не получает никогда», as scanning and saving online do send files | section 4 |
+| 2. The notes of a second place | the places the musician names in the question, together up to 32 bars on top of the chosen place; the assistant asks for no other place; never the notes of the whole piece | section 4 |
+| 3. A piece with no notes | no «Спросить» until it has notes | section 1 |
+| 4. A part that could not be checked | no line under every «Прочтение»; «Приложение этого не определило» only where the answer states what the app usually works out itself and did not here | section 6 |
+| 5. The source of a short answer | a line under the paragraph; two sources are both named | section 6 |
+| 6. Conversations that disappear | all are kept until the musician deletes them, or their piece; the piece's delete warning names them | section 8 |
+| 7. Sign-in and withdrawing the consent | with the assistant's panel come the pages «Учётная запись и тариф» and «ИИ»: sign-in, a new account, a new password, withdrawing the consent, deleting the account, with a warning first about the pieces that are not on this iPad and an offer to download them; the other settings stay in stage 10 | the order |
 
-Not asked here, left open by Andrei: whether observations go to the musician's other iPads, and whether they remember
-their piece and place (section 7).
+He added that before the release the consent names the company whose model answers, and is asked again if it changes
+(section 4).
+
+Left open by Andrei: whether observations go to the musician's other iPads, and whether they remember their piece and
+place (section 7).
 
 ## What this record changes in earlier records
 
