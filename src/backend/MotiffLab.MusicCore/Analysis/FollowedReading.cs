@@ -5,8 +5,8 @@ namespace MotiffLab.MusicCore.Analysis;
 /// <summary>
 /// The musician's own reading placed in other notes, or in the same with a page put in (decision record 0046): each chord
 /// and section over those of its bars that are there, each key from the first bar it held that is. One none of whose bars
-/// is there is kept by the music before it; places never overlap, so it gets only the room the others leave before the
-/// notes end, and one left with none goes and is counted, for the musician to be told. Pure.
+/// is there is kept by the music before it, past the notes' end when that is where it comes; places never overlap, so it
+/// gets only the room the others leave, and one left with none goes and is counted, for the musician to be told. Pure.
 /// </summary>
 /// <param name="Near">Where those now are that began or ended in a bar that is not there.</param>
 /// <param name="Gone">How many had no room.</param>
@@ -19,7 +19,7 @@ internal sealed record FollowedReading(OwnReading Reading, IReadOnlyList<Tick> N
     /// <param name="music">Where the bars of a span that are there lie; null when none is.</param>
     /// <param name="span">Where a span lies by its ends, and whether the bars of both are there.</param>
     /// <param name="at">Where a tick lies, and whether its bar is there.</param>
-    /// <param name="end">Where the notes end; nothing kept by the music before it lies past that. Null when every bar is there.</param>
+    /// <param name="end">Where the notes end; nothing kept by the music before it runs over that. Null when every bar is there.</param>
     public static FollowedReading Of(
         OwnReading own, Func<TickSpan, TickSpan?> music, Func<TickSpan, (TickSpan Span, bool Matched)> span, Func<Tick, (Tick At, bool Matched)> at, Tick? end = null)
     {
@@ -46,11 +46,11 @@ internal sealed record FollowedReading(OwnReading Reading, IReadOnlyList<Tick> N
 
         public int Gone { get; private set; }
 
-        /// <summary>The chords or the sections.</summary>
+        /// <summary>The chords or the sections; one none of whose bars is there keeps its length.</summary>
         public List<T> Places<T>(IReadOnlyList<T> places)
             where T : class, IOwnPlace<T> =>
             Laid(places.Select(place => (Place: place, Heard: music(place.Span), Near: span(place.Span)))
-                .Select(static each => (each.Place.On(each.Heard ?? each.Near.Span), each.Heard is not null, each.Near.Matched)));
+                .Select(static each => (each.Place.On(each.Heard ?? new TickSpan(each.Near.Span.Onset, each.Place.Span.Duration)), each.Heard is not null, each.Near.Matched)));
 
         /// <summary>The keys, each heard until the next: one named from the start stays the start's, unless another key's music now starts the piece.</summary>
         public List<OwnKey> Keys(IReadOnlyList<OwnKey> keys)
@@ -75,9 +75,10 @@ internal sealed record FollowedReading(OwnReading Reading, IReadOnlyList<Tick> N
         {
             List<T> laid = [];
             (T Place, bool Heard, bool Whole)[] order = [.. places.OrderByDescending(static each => each.Heard)];
-            foreach (((_, bool heard, bool whole), IReadOnlyList<T> room) in order.Zip(OwnPlaces.Laid(order.Select(static each => each.Place))))
+            foreach (((T place, bool heard, bool whole), IReadOnlyList<T> room) in order.Zip(OwnPlaces.Laid(order.Select(static each => each.Place))))
             {
-                IReadOnlyList<T> left = heard || end is not { } last ? room : [.. room.SelectMany(part => OwnPlaces.Outside(part, new TickSpan(last, ToTheEnd)))];
+                // One on an ending that is not there waits past the notes' end, as a bookmark there does, for the notes that have it.
+                IReadOnlyList<T> left = heard || end is not { } last || place.Span.Onset >= last ? room : [.. room.SelectMany(part => OwnPlaces.Outside(part, new TickSpan(last, ToTheEnd)))];
                 laid.AddRange(left);
                 if (left.Count == 0)
                 {

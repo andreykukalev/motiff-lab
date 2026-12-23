@@ -77,7 +77,8 @@ section 4), so its version stays.
   section lies over those of its bars the new notes have, a key holds from the first of its bars they have, and one at
   the piece's start stays there unless none of its bars is there and another key's now starts the piece. One none of
   whose bars is there is kept by the music before it, as a bookmark, but only in the room the others leave, for these
-  places never overlap; with none left it goes. The toast counts those that began or ended in a bar that is not there
+  places never overlap; with none left it goes. One on an ending that is not there waits past the notes' end and comes
+  back with them. The toast counts those that began or ended in a bar that is not there
   and says how many went, and its Undo brings the file back (`FollowedReading`; open question 3).
 - In another key («Другая тональность») chords and keys are shown moved and kept as the piece has them.
 - Nothing of it goes to analytics.
