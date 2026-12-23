@@ -2,11 +2,13 @@ import Foundation
 
 /// A playhead held by the pen or a finger (v0.5.2, #495 UX-08 and UX-10, the architect's design playback-model-v0.5.2, slice
 /// I3): which one, whether playback played as it was taken, so it plays on when it is let go (T16), and the place it was
-/// last dragged to, which the release rules read before the engine has reported it.
+/// last dragged to, which the release rules read before the engine has reported it. Taken while a count went before the
+/// music, the count goes again from where it is let go (brief 4.4.16).
 struct PlayheadDrag: Equatable {
     var handle: PlaybackModel.Handle
     var resume: Bool
     var last: Double
+    var counted = false
 }
 
 /// What the score (its page) and the roll (roll.js) report of a playhead's handle: `{ drag: { phase, handle, tick } }`. The
@@ -48,7 +50,7 @@ extension Player {
         switch gesture {
         case .grab(let which):
             if drag != nil { self.handle(.release) }
-            drag = PlayheadDrag(handle: which, resume: PlaybackModel.playing(state), last: tick)
+            drag = PlayheadDrag(handle: which, resume: PlaybackModel.playing(state), last: tick, counted: counting.shown != nil)
             apply(.grab)
         case .move(let at), .place(let at):
             guard var held = drag else { return }
@@ -58,7 +60,7 @@ extension Player {
         case .release:
             guard let held = drag else { return }
             drag = nil
-            apply(.release(held.handle, resume: held.resume), from: heldState(held))
+            apply(.release(held.handle, resume: held.resume), from: heldState(held), counted: held.counted)
         }
     }
 
