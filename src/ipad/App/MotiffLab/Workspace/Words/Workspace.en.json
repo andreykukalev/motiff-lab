@@ -1130,6 +1130,8 @@
   "polkaPiece.assistant.checkAgain": "Check again",
   "polkaPiece.assistant.sendAgain": "Send again",
   "polkaPiece.assistant.askAgain": "Ask again",
+  "polkaPiece.assistant.begun": "The answer has begun.",
+  "polkaPiece.assistant.whole": "The answer is complete.",
   "polkaPiece.assistant.source.notes": "From the notes",
   "polkaPiece.assistant.source.notes.spoken": "Facts: worked out by the app from the piece's notes",
   "polkaPiece.assistant.source.reading": "Reading",

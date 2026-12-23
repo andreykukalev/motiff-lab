@@ -64,8 +64,9 @@ struct PolkaAnswerWords {
         return text.format("polkaPiece.assistant.place.spoken", first, end(place.to, beats.to))
     }
 
-    /// What VoiceOver is told once the answer has come: its point.
-    var announced: String {
-        answer.said == .offSubject ? text["polkaPiece.assistant.offSubject"] : spoken(answer.lead)
+    /// What VoiceOver is told once the answer has come at once: its point, and that it broke off when its `note` says so.
+    func announced(note: String?) -> String {
+        let point = answer.said == .offSubject ? text["polkaPiece.assistant.offSubject"] : spoken(answer.lead)
+        return ([point] + (note.map { [text[AssistantBrokenOff.line($0)]] } ?? [])).joined(separator: " ")
     }
 }

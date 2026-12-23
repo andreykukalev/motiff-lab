@@ -23,6 +23,7 @@ final class AssistantObservationTests: AssistantTestCase {
     /// The piece's side, which has done something for every question.
     private final class Done: AssistantActing {
         func act(_ tool: String, _ action: JSONValue, for question: String) async -> Bool { true }
+        func did(for question: String) -> Bool { true }
         func told(for question: String) -> SaidWords? { SaidWords(shown: "Звучит.", spoken: "Звучит.") }
     }
 
@@ -186,6 +187,21 @@ final class AssistantObservationTests: AssistantTestCase {
         try await ask("Запомни: бас стоит", fixture, acts: Done())
         let exchange = try XCTUnwrap(fixture.conversations.current?.exchanges.first)
         XCTAssertEqual(exchange.note, "mentor.offline")
+        XCTAssertEqual(exchange.observations?.map(\.text), ["Бас стоит."])
+    }
+
+    /// The panel closed while the answer grows: its card stays with the parts shown.
+    func testAnAnswerClosedMidwayKeepsItsCard() async throws {
+        let fixture = await ready()
+        AssistantStub.turns = [called]
+        AssistantStub.begun = AssistantEvents.stream(AssistantEvents.reply("answering", parts: 1))
+        let asking = Task { try await ask("Запомни: бас стоит", fixture) }
+        await until { fixture.desk.askedHere?.reply != nil }
+        fixture.desk.stop()
+        AssistantStub.release.signal()
+        try await asking.value
+        let exchange = try XCTUnwrap(fixture.conversations.current?.exchanges.first)
+        XCTAssertEqual(exchange.reply?.parts.count, 1)
         XCTAssertEqual(exchange.observations?.map(\.text), ["Бас стоит."])
     }
 

@@ -20,39 +20,44 @@ stands in the way, the conversations, the consent and its card. The panel that d
   `PolkaLibraryRoot`'s, given to the piece's assistant by `PolkaAssistantLinks`.
 - `AssistantController.swift`: the assistant of one open piece: makes `conversations`, `desk` and `observationCards` over the consent, no
   state of its own. A new concern is a type it makes, never a member of it (0045 section 9).
-- `AssistantDesk.swift`: `AssistantDesk`, the panel's question on its way: `scope` (`choose`), `asked` (`askedHere` under
-  its own conversation only, E-assistant-1), `phase`, `standing` (why there is no answer now), `hasPro`; `opened` and
-  `check` (`/assistant/status`; a gate is said only once a question is sent, E-assistant-12), `send`, `agree`, `notNow`,
-  `takeBack`, `leave` (the piece closes, E-assistant-13). `AssistantQuestion`: the field's words, up to 1000, which leave
-  it only when they are answered.
+- `AssistantDesk.swift`: `AssistantDesk`, the panel's question on its way: `scope` (`choose`), `asked` (`askedHere`
+  under its own conversation only, E-assistant-1; it grows with the answer's parts), `phase`, `standing` (why there is
+  no answer now), `hasPro`; `opened` and `check` (`/assistant/status`; a gate is said only once a question is sent,
+  E-assistant-12), `send`, `agree`, `notNow`, `stop` (the panel closes, E-assistant-15), `leave` (the piece closes,
+  E-assistant-13), `askAgain`. `AssistantQuestion`: the field's words, up to 1000, which leave it only when they are
+  answered.
 - `AssistantConversations.swift`: the piece's conversations and the one open: `load`, `startNew`, `open`, `join`,
-  `arrived` (an answer after its piece closed), `rename`, `delete` and `putBack`, `decide` on a draft, `unread` (the file
-  is there and not read). Each change is made
-  to the list and to the file alike.
+  `takeBack` (a question kept with no answer), `rename`, `delete` and `putBack`, `decide` on a draft, `unread` (the file
+  is there and not read). Each change is made to the list and to the file alike.
 - `AssistantObservationOffer.swift`, `AssistantObservationCards.swift` (v2.0 A6, canvas B-24h): what the musician asked to
   remember, kept with its exchange (`offered`, `declined`, `written` with the observation's id), and what they do with its
   card: `write`, `decline`, `takeBack`, `keep` of words corrected and not written. Only these write an observation for the
   assistant, through `Platform/ObservationsRecord`; the card is `Workspace/PolkaPiece/PolkaAssistantObservationCard`.
-- `AssistantAsker.swift`: `AssistantAsker`, one question taken to its answer in the order of brief 4.14.6 (status, consent,
-  `assistant.context` with the musician's observations read from their file, turns), for the desk and a draft's place alike; `AssistantAsk`, what a question is asked about, said
-  to music-core by `fields` with the question's words, which may name other places.
+- `AssistantAsker.swift`: `AssistantAsker`, one question taken to its answer in the order of brief 4.14.6 (status,
+  consent, `assistant.context` with the musician's observations read from their file, turns), for the desk and a draft's place alike, telling `grown` what the app did and the
+  parts as they are ready; cancelled, it stops the relay's request; `AssistantAsk`, what a question is asked about, said to music-core by
+  `fields` with the question's words, which may name other places.
 - `AssistantDraftTalk.swift`: the assistant in a draft's place, its conversation never kept, and `accept` or `refuse` of a
   step proposed there. `AssistantNoteDrafts.swift`: Accept, Undo and Cancel of a draft of the notes. Both wait for stage
   6's screens.
-- `AssistantTurns.swift`: one question's turns, tool calls run by `assistant.call`, all under one agreement.
+- `AssistantTurns.swift`: one question's turns, tool calls run by `assistant.call`, all under one agreement; an answer
+  that breaks off keeps what was shown (`Outcome.brokenOff`, E-assistant-9).
 - `AssistantActing.swift` (0045 section 5): `AssistantActing`, what the screen of the piece gives a question so that it can
   act (`act`, then `told`, the app's line of what was done, kept as `AssistantExchange.done`); `AssistantActCall`, a tool's
   answer that asks something of the app and what the model reads of it: done or not, never the app's state. No action runs
-  once the piece has closed; a question the app did something for leaves the field whatever came after it (E-assistant-17).
-  The piece's side is `PolkaAssistantActs` ([polka-piece](polka-piece.md)).
-  `AssistantChat.swift`: `JSONValue`, the turn's format 2 (`request`: the consent, the context, the history with the
+  once the piece or the panel has closed; a question the app did something for leaves the field whatever came after it
+  (E-assistant-19). The piece's side is `PolkaAssistantActs` ([polka-piece](polka-piece.md)).
+- `AssistantChat.swift`: `JSONValue`, the turn's format 2 (`request`: the consent, the context, the history with the
   tool calls of this question only, and `leftOut`, the oldest questions left out beyond `maxEntries` or `maxBytes`),
-  `AssistantExchange` (a question with its answer or why there is none), `AssistantReply`.
-  `AssistantAnswer.swift`: the answer as it is drawn ([assistant-answer](../../assistant-answer.md)). `AssistantRelay.swift`: `/assistant/status`, `/assistant/turn`.
+  `AssistantExchange` (a question with its answer, why there is none, or both for one that broke off), `AssistantReply`
+  (`answering`: `AssistantWritten`, all that is ready). `AssistantAnswer.swift`: the answer as it is drawn ([assistant-answer](../../assistant-answer.md)).
+  `AssistantRelay.swift`: `/assistant/status`, `/assistant/turn`, read as events while the model writes, or whole from
+  an API that does not send them.
 - `AssistantStore.swift`: the conversations by piece, all of them, in `ConversationFiles` ([platform](platform.md)); `change`
   edits what is kept by then, off the main thread, in order; a damaged file set aside, never written over (E-assistant-7).
-- `AssistantStates.swift`: `AssistantScope` (the core's AskScope), `AssistantPhase` (no streaming), `AssistantStanding`
-  (the note of what the API says, and the `line` under it), `AssistantRecovery` (what to do about a note; `isGate`).
+- `AssistantStates.swift`: `AssistantScope` (the core's AskScope), `AssistantPhase`, `AssistantStanding` (the note of
+  what the API says, and the `line` under it), `AssistantBrokenOff` (the line under the parts of an answer that broke
+  off), `AssistantRecovery` (what to do about a note; `isGate`).
 - `AnswerLinks.swift` (2026-12-09): `AnswerLink`, what a cited fact or a term opens (a chord, a key, a place, a term), by
   `AssistantAnswer.link(of:)`; the panel shows a term's line and a fact's bars, the chord's and the key's cards wait.
 - `AssistantDraftPlace.swift` (ADR 0034 section 6): `AssistantDraftPlace` (a draft's place; `AssistantAsk.place` sends

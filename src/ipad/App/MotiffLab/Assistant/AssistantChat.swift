@@ -128,29 +128,54 @@ struct AssistantEntry: Codable, Equatable, Sendable {
     static func question(_ text: String, about: String? = nil) -> AssistantEntry {
         AssistantEntry(kind: .question, text: text, about: about.map { String($0.prefix(longestAbout)) })
     }
-    static func called(_ calls: [AssistantToolCall]) -> AssistantEntry { AssistantEntry(kind: .toolCalls, calls: calls) }
+    /// `written`: what of the answer that turn showed before the model asked for the tools; the answer goes on below it.
+    static func called(_ calls: [AssistantToolCall], written: String? = nil) -> AssistantEntry { AssistantEntry(kind: .toolCalls, text: written, calls: calls) }
     static func resulted(_ results: [AssistantToolOutcome]) -> AssistantEntry { AssistantEntry(kind: .toolResults, results: results) }
     static func answered(_ text: String) -> AssistantEntry { AssistantEntry(kind: .answer, text: text) }
 }
 
-/// The server's reply to a turn (music-core's TurnReply): tool calls to run here, the checked answer with its text as the
-/// history keeps it, why there is none (`AssistantAnswer`'s contract, "The reply"), or no model.
+/// An answer, or its parts that are ready, as the app draws it, with its text as the history keeps it.
+struct AssistantWritten: Equatable, Sendable {
+    var text: String
+    var answer: AssistantAnswer
+
+    /// The "text" and "answer" of a reply; nil when it has none.
+    init?(_ json: JSONValue) {
+        guard let text = json["text"]?.string, let shape = json["answer"],
+              let answer = try? JSONDecoder().decode(AssistantAnswer.self, from: shape.data) else { return nil }
+        self.init(text: text, answer: answer)
+    }
+
+    init(text: String, answer: AssistantAnswer) {
+        self.text = text
+        self.answer = answer
+    }
+}
+
+/// The server's reply to a turn (music-core's TurnReply; `AssistantAnswer`'s contract, "The reply"): tool calls to run
+/// here, what is ready of an answer still being written, the whole one, why there is none, or no model.
 enum AssistantReply: Equatable, Sendable {
-    case toolCalls([AssistantToolCall])
-    case answer(text: String, AssistantAnswer)
-    case unanswered(reason: String?)
+    /// `written`: what of the answer this turn showed before the model asked for the tools; it goes back as it came.
+    case toolCalls([AssistantToolCall], written: String? = nil)
+    /// Everything that is ready so far; another reply follows.
+    case answering(AssistantWritten)
+    case answer(AssistantWritten)
+    /// `ready`: the parts that stand of an answer that broke off.
+    case unanswered(reason: String?, ready: AssistantWritten? = nil)
     case notConfigured
 
     init?(_ json: JSONValue) {
         switch json["kind"]?.string {
         case "notConfigured":
             self = .notConfigured
+        case "answering":
+            guard let ready = AssistantWritten(json) else { return nil }
+            self = .answering(ready)
         case "answer":
-            guard let text = json["text"]?.string, let shape = json["answer"],
-                  let answer = try? JSONDecoder().decode(AssistantAnswer.self, from: shape.data) else { return nil }
-            self = .answer(text: text, answer)
+            guard let written = AssistantWritten(json) else { return nil }
+            self = .answer(written)
         case "unanswered":
-            self = .unanswered(reason: json["reason"]?.string)
+            self = .unanswered(reason: json["reason"]?.string, ready: AssistantWritten(json))
         case "toolCalls":
             guard let entry = json["entry"], entry["kind"]?.string == "toolCalls" else { return nil }
             let calls = entry["calls"]?.items.compactMap { call -> AssistantToolCall? in
@@ -158,7 +183,7 @@ enum AssistantReply: Equatable, Sendable {
                 return AssistantToolCall(id: id, name: name, arguments: arguments)
             } ?? []
             guard !calls.isEmpty else { return nil }
-            self = .toolCalls(calls)
+            self = .toolCalls(calls, written: entry["text"]?.string)
         default:
             return nil
         }
@@ -177,11 +202,12 @@ struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
     var question: String
     /// What it looked at: "This selection · bars 3–4" or "The whole piece".
     var scope: String
-    /// The checked answer; nil when there is none (`note`), and for one kept by 1.x (`earlier`).
+    /// The checked answer, or the parts of one that broke off (`note` says why); nil when there is none, and for one kept
+    /// by 1.x (`earlier`).
     var reply: AssistantAnswer?
     /// The words of an answer kept by 1.x, which had no parts: Andrei, 2026-12-22, every conversation stays.
     var earlier: String?
-    /// Why there is no answer, as a UI text key ("mentor.signIn"); nil once answered.
+    /// Why there is no answer, or no more of it, as a UI text key ("mentor.signIn"); nil once answered whole.
     var note: String?
     /// The app's own line of what it did for the question, in the words of the time (canvas B-24e); nil when nothing.
     var done: SaidWords?
@@ -238,7 +264,8 @@ extension AssistantExchange {
 
 /// A conversation with the assistant about one piece, as the device keeps it (the lead's decision 4; music-core's
 /// AssistantSession, 0028 section 4): the history the next turn sends and the exchanges it shows. The server keeps
-/// nothing between turns. The history holds only answered questions: a turn that fails leaves it as it was.
+/// nothing between turns. The history holds only questions with an answer, or with the parts of one that broke off: a
+/// question with none leaves it as it was.
 struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
     /// The most entries one turn sends, and the largest turn in bytes (music-core's TurnRequest).
     static let maxEntries = 40
@@ -297,9 +324,9 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
         return next
     }
 
-    func called(_ calls: [AssistantToolCall]) -> AssistantChat {
+    func called(_ calls: [AssistantToolCall], written: String? = nil) -> AssistantChat {
         var next = self
-        next.history.append(.called(calls))
+        next.history.append(.called(calls, written: written))
         return next
     }
 
@@ -345,16 +372,11 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
         history.indices.dropFirst().first { history[$0].kind == .question }
     }
 
-    /// The conversation with a question's exchange joined: last, or in the place of the same question kept with no answer
-    /// yet. Answered, the question and its `answer` (as the next turn sends it) join the history after what is there now;
-    /// with no answer the history stays as it was.
+    /// The conversation with a question's exchange joined. With an answer, or the parts of one that broke off, the
+    /// question and its `answer` (as the next turn sends it) join the history too; with none it stays as it was.
     mutating func join(_ exchange: AssistantExchange, answer: String?, at now: Date = Date()) {
         if let answer { self = asking(exchange.question, about: exchange.scope).answered(answer) }
-        if let index = exchanges.firstIndex(where: { $0.id == exchange.id }) {
-            exchanges[index] = exchange
-        } else {
-            exchanges.append(exchange)
-        }
+        exchanges.append(exchange)
         updated = now
     }
 }

@@ -123,37 +123,6 @@ final class AssistantConversationsTests: XCTestCase {
         XCTAssertEqual(fixture.conversations.current?.title, "Why?")
     }
 
-    /// An answer that comes after its conversation was deleted, or its question taken back, brings neither back.
-    func testALateAnswerJoinsOnlyTheQuestionStillThere() async {
-        let fixture = await make()
-        let conversations = fixture.conversations
-        let chat = conversations.asking()
-        var waiting = AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3")
-        waiting.note = RelayProblem.closed.note
-        conversations.join(waiting, to: chat, answer: nil)
-        conversations.delete(chat.id)
-        conversations.arrived(AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3"), in: chat, answer: "Because")
-        XCTAssertEqual(conversations.chats, [])
-        let kept = await fixture.store.read("p1").list
-        XCTAssertEqual(kept, [])
-    }
-
-    /// Of two panels over one file, one that has not read the answer yet cannot take it off the file (E-assistant-13).
-    func testTakingAQuestionBackLeavesAnAnswerKeptMeanwhile() async {
-        let fixture = await make()
-        var waiting = AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3")
-        waiting.note = RelayProblem.closed.note
-        let chat = fixture.conversations.asking()
-        fixture.conversations.join(waiting, to: chat, answer: nil)
-        let stale = AssistantConversations(store: fixture.store)
-        await stale.load(piece: "p1")
-        fixture.conversations.arrived(AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3"), in: chat, answer: "Because")
-        XCTAssertTrue(stale.takeBack(waiting))
-        let kept = await fixture.store.read("p1").list
-        XCTAssertEqual(kept.first?.exchanges.map(\.id), ["e1"])
-        XCTAssertFalse(fixture.conversations.takeBack(waiting), "answered here already")
-    }
-
     func testARowSaysWhenAndHowManyQuestions() {
         var chat = AssistantChat(id: "c1", started: Date(), updated: Date())
         chat.exchanges = (1...4).map { AssistantExchange(id: "e\($0)", question: "Why?", scope: "Bar 3") }

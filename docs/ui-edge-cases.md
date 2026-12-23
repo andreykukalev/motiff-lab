@@ -1452,7 +1452,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   list saying what is new since the one agreed to; a consent to a draft's list of 1.x alone counts as none (the first card).
   v2.0 A2 (`AssistantConsentTests`).
 - **E-assistant-3** · The consent withdrawn while the model is answering · no further turn goes; the question stays with
-  «mentor.noConsent». v2.0 A2.
+  «mentor.noConsent», and parts already shown stay as in E-assistant-9. v2.0 A2, A3.
 - **E-assistant-4** · The question names more than 32 bars beyond the chosen place · none of their notes go and the context
   says they are too long, never a part of them; bars the piece does not have are not places, nor a number that may count
   something else («на долях 2–3», «такты 5–8, 10 раз» names 5–8). v2.0 A2 (`QuestionPlacesTests`).
@@ -1466,8 +1466,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-8** · The model marks its answer badly (no source, a source nobody knows, a broken table or link) · the
   text stays whole and only the mark goes: a part without a source is «Прочтение», a broken link its words. v2.0 A3
   (`AnswerCheckTests`).
-- **E-assistant-9** · An answer broken off at the model's limit · not shown as an answer, since its end is missing: the app
-  says so and keeps the question. v2.0 A3 (`AssistantAnswerTests`).
+- **E-assistant-9** · An answer that breaks off (the model's limit, its time, its failure, the connection) · the parts shown
+  stay in the conversation and one line under them says that it broke off and why; «Спросить ещё раз» writes the question
+  in the field again and leaves them. With nothing shown the app says why and keeps the question, and of a declined answer
+  nothing stays. v2.0 A3 (`AssistantStreamTests`, `AssistantDeskTests`).
 - **E-assistant-10** · A part names one bar · «Сыграть» plays it with the bar before it, so it is heard in its place; a
   place longer than eight bars gets no button. v2.0 A3 (`AnswerCheckTests`).
 - **E-assistant-11** · An answer about a draft's place · its bars are counted from the place's first and lead nowhere in
@@ -1475,32 +1477,40 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-12** · The panel opened signed out, without Pro or without the consent · it opens on its field; the gate
   is said once a question is sent, and the question waits in the field. No network, a used-up day or a server's error is
   said at once, as typing changes nothing there. v2.0 A4 (`AssistantDeskTests`).
-- **E-assistant-13** · The piece closed while an answer is on its way · the question is kept in its conversation with «Пьеса
-  закрылась раньше, чем пришёл ответ.»; the answer, if it still comes, takes its place there, and is dropped when the
-  question or its conversation is gone by then; no further turn goes and no tool runs. «Спросить ещё раз» after it came
-  shows it and takes nothing back. v2.0 A4 (`AssistantDeskTests`, `AssistantConversationsTests`).
-- **E-assistant-14** · «Вернуть как было» after the musician changed the same thing (another speed, another place, a label) ·
+- **E-assistant-13** · The piece closed while an answer is on its way · the model is stopped, no further turn goes and no
+  tool runs. The parts shown stay in the conversation (E-assistant-9); with none shown the question is kept there with
+  «Пьеса закрылась раньше, чем пришёл ответ.» v2.0 A4 (`AssistantDeskTests`).
+- **E-assistant-14** · An answer that grows while it is read · each part appears below the ones shown, which keep their words
+  and marks; the page scrolls once, to the answer's start, and never follows it; a conversation opened again meanwhile
+  shows that answer from its start. VoiceOver says once that the answer has begun and once that it is whole or broke off;
+  of one that came at once, its point and, broken off, why. v2.0 A3 (`AssistantDeskTests`, `AnswerAsWrittenTests`,
+  `PolkaAssistantTests`).
+- **E-assistant-15** · The assistant's panel closed while an answer is on its way · the model is stopped; the parts shown stay
+  in the conversation, and with none shown the question is in the field again. v2.0 A3 (`AssistantDeskTests`).
+- **E-assistant-16** · «Вернуть как было» after the musician changed the same thing (another speed, another place, a label) ·
   nothing of the request goes back and the app says so; what the musician has already put back themselves is no obstacle, and
-  neither is the cursor of a piece that plays, which moves by itself. v2.0 A5 (`PolkaActWordsTests`,
-  `PolkaAssistantActsTests`).
-- **E-assistant-15** · An action that cannot be done or seen (a recording over the notes, sight-reading, «Повтор» with no
+  neither is the cursor of a piece that plays, which moves by itself, or one that a new place, the sound or «Повтор» only
+  took along: it stays where the musician left it. v2.0 A5 (`PolkaActWordsTests`, `PolkaAssistantActsTests`).
+- **E-assistant-17** · An action that cannot be done or seen (a recording over the notes, sight-reading, «Повтор» with no
   place, one hand where the notes do not tell them apart, a speed at its end, a place longer than 32 bars, the sound not
   loaded, the app left meanwhile) · nothing changes and the app's line says why; the request's other actions are done. v2.0
   A5 (`PolkaAssistantActsTests`).
-- **E-assistant-16** · A step of the speed («ещё медленнее») · from the speed there is, which only the iPad knows, up to the
+- **E-assistant-18** · A step of the speed («ещё медленнее») · from the speed there is, which only the iPad knows, up to the
   end of the range; «Повтор», the way back and the line of a chosen place are those of the place there is. v2.0 A5
   (`PolkaAssistantActsTests`).
-- **E-assistant-17** · The app did what was asked and then the answer was lost · the question stays in the conversation with
+- **E-assistant-19** · The app did what was asked and then the answer was lost, or the panel was closed · the question stays in the conversation with
   the app's line, its way back and why there is no answer, without «Спросить ещё раз», which would do it twice; where
   nothing was done, it waits in the field as any question without an answer. No action is
   done once the piece has closed. v2.0 A5 (`AssistantActingTests`).
-- **E-assistant-18** · The piece closed and opened again · the line of what was done stays in the conversation, «Вернуть как
+- **E-assistant-20** · The piece closed and opened again · the line of what was done stays in the conversation, «Вернуть как
   было» does not: the place, the speed and the sound of the last session are not there to go back to. v2.0 A5.
-- **E-assistant-19** · Two places side by side, or a place to be shown, while «Крупно» is open · not done, and the line says
+- **E-assistant-21** · Two places side by side, or a place to be shown, while «Крупно» is open · not done, and the line says
   to close it: it shows the chosen place alone. v2.0 A5.
-- **E-assistant-20** · A number in a request to mark («раздели на 4 фразы», «по четыре такта», «сыграй на 20 %») · names no
-  bar: a mark goes only at a bar or a phrase named beside its word, after a preposition («после 20») or as the whole answer
-  to the assistant's question; in doubt it asks which bars. v2.0 A5 (`NamedNumbersTests`, `AssistantActionsTests`).
+- **E-assistant-22** · A number in a request to mark («раздели на 4 фразы», «по четыре такта», «сыграй на 20 %») · names no
+  bar: a mark goes only at a bar or a phrase named beside its word, after a preposition of a place («после 20», «с 5 по 8»),
+  beside the mark asked for («метка на 7», «пометь 5–8», «фразы: 1–8, 9–16») or as the whole answer to the assistant's
+  question. «На 60» beside anything else («метроном на 60», «убавь на 20») is no bar; in doubt it asks which bars. v2.0
+  A5 (`NamedNumbersTests`, `AssistantActionsTests`).
 
 ## Assistant links (2026-12-09)
 
@@ -3298,6 +3308,9 @@ missing.
   «Наблюдение не записалось…» · B-24e's way back; the canvas draws no state after «Записать» ·
   `AssistantObservationTests.testTheWordsOfTheFieldAreWrittenOnceAndTakenBack`, `testWordsThatCannotBeKeptStayOnTheCard`,
   `testAnAnswerLostAfterwardsLeavesTheCardWhereTheQuestionStays`, `testACardWrittenInAConversationBeingDeletedComesBackWritten`
+- `E-observations-14` · «Запомни это» while the answer is still being written · the card stands under the answer once it is
+  over; closed or broken off midway, it stays with the parts shown, and with no part yet the question is back in the field ·
+  E-assistant-15 · `AssistantObservationTests.testAnAnswerClosedMidwayKeepsItsCard`
 - `E-observations-11` · «Вернуть как было» for an observation the musician has since changed in the library · it stays, and
   the card says so and where it can be deleted; one deleted there is simply gone · the musician's later words are never
   undone by the assistant's card · `AssistantObservationTests.testAnObservationChangedInTheLibraryStaysThere`
