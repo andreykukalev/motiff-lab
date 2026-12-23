@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Time;
 
@@ -81,7 +82,7 @@ public class ActionToolsTests
     [Fact]
     public void An_answer_about_a_draft_may_cite_no_fact_but_never_an_unknown_one()
     {
-        System.Text.Json.JsonElement context = Json("""{"digest": {"items": [{"id": "x.1", "text": "A fact"}], "ids": ["x.1"]}}""");
+        System.Text.Json.JsonElement context = Contexts.ContextOf("""{"id": "x.1", "text": "A fact"}""");
         var known = new HashSet<string>(["x.1"], StringComparer.Ordinal);
         Assert.True(AnswerCheck.Check("I tied the two Cs.", known, context, Words.English).FellBack);
         Assert.False(AnswerCheck.Check("I tied the two Cs.", known, context, Words.English, drafted: true).FellBack);

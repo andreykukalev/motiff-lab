@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Events;
 
 namespace MotiffLab.MusicCore.Assistant.Conversation;
@@ -28,10 +29,7 @@ public sealed record AnswerAction(AnswerActionKind Kind, string Label, (int From
         json.WriteString("label", Label);
         if (Bars is { } bars)
         {
-            json.WriteStartObject("bars");
-            json.WriteNumber("from", bars.From);
-            json.WriteNumber("to", bars.To);
-            json.WriteEndObject();
+            JsonBars.Write(json, bars);
         }
 
         if (Key is { } key)
@@ -63,11 +61,11 @@ public static class AnswerActions
 
     private static readonly HashSet<string> s_mapKinds = new(StringComparer.Ordinal) { "form", "chords", "cadence", "newMaterial", "summary", "key", "sentence" };
 
-    /// <summary>The actions of an answer citing <paramref name="cited"/>, the facts found in <paramref name="context"/>'s digest.</summary>
+    /// <summary>The actions of an answer citing <paramref name="cited"/>, the facts found in <paramref name="context"/>.</summary>
     public static IReadOnlyList<AnswerAction> Of(IReadOnlyList<string> cited, JsonElement context, Words words)
     {
         ArgumentNullException.ThrowIfNull(cited);
-        JsonElement[] items = [.. cited.Select(id => Item(context, id)).OfType<JsonElement>()];
+        JsonElement[] items = [.. cited.Select(id => ContextFacts.Find(context, id)).OfType<JsonElement>()];
         var actions = new List<AnswerAction>();
         if (Listen(items, words) is { } listen)
         {
@@ -93,7 +91,7 @@ public static class AnswerActions
     /// </summary>
     private static AnswerAction? Listen(JsonElement[] items, Words words)
     {
-        (JsonElement Item, int From, int To)[] placed = [.. items.Select(item => (item, Bars(item))).Where(static item => item.Item2 is not null)
+        (JsonElement Item, int From, int To)[] placed = [.. items.Select(item => (item, JsonBars.Read(item))).Where(static item => item.Item2 is not null)
             .Select(static item => (item.item, item.Item2!.Value.From, item.Item2!.Value.To))];
         if (placed.Length == 0)
         {
@@ -125,33 +123,6 @@ public static class AnswerActions
             : null;
     }
 
-    private static (int From, int To)? Bars(JsonElement item) =>
-        item.TryGetProperty("bars", out JsonElement bars) && bars.ValueKind == JsonValueKind.Object
-        && bars.TryGetProperty("from", out JsonElement from) && from.TryGetInt32(out int first)
-        && bars.TryGetProperty("to", out JsonElement to) && to.TryGetInt32(out int last) && first <= last
-            ? (first, last)
-            : null;
-
     private static string? Text(JsonElement item, string name) =>
         item.ValueKind == JsonValueKind.Object && item.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
-
-    /// <summary>The digest item with <paramref name="id"/>, or null.</summary>
-    private static JsonElement? Item(JsonElement context, string id)
-    {
-        if (context.ValueKind != JsonValueKind.Object || !context.TryGetProperty("digest", out JsonElement digest)
-            || !digest.TryGetProperty("items", out JsonElement items) || items.ValueKind != JsonValueKind.Array)
-        {
-            return null;
-        }
-
-        foreach (JsonElement item in items.EnumerateArray())
-        {
-            if (string.Equals(Text(item, "id"), id, StringComparison.Ordinal))
-            {
-                return item;
-            }
-        }
-
-        return null;
-    }
 }

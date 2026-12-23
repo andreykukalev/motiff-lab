@@ -53,12 +53,12 @@ public sealed record AssistantSession(AssistantRole Role, IReadOnlyList<TurnEntr
     /// <summary>The questions and answers, in order, for the conversation's view.</summary>
     public IEnumerable<TurnEntry> Exchanges => History.Where(static entry => entry.Kind is TurnEntryKind.Question or TurnEntryKind.Answer);
 
-    /// <summary>The session with the player's question.</summary>
+    /// <summary>The session with the player's question, and what it is asked about in words.</summary>
     /// <exception cref="InvalidOperationException">The last question is still being answered.</exception>
-    public AssistantSession Ask(string question)
+    public AssistantSession Ask(string question, string? about = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(question);
-        return Waiting ? throw new InvalidOperationException("The last question is still being answered.") : this with { History = [.. History, TurnEntry.Question(question.Trim())] };
+        return Waiting ? throw new InvalidOperationException("The last question is still being answered.") : this with { History = [.. History, TurnEntry.Question(question.Trim(), about)] };
     }
 
     /// <summary>The session with the model's tool calls, to run on the device.</summary>
@@ -97,18 +97,21 @@ public sealed record AssistantSession(AssistantRole Role, IReadOnlyList<TurnEntr
         this with { Drafts = [.. Drafts.Select(draft => draft.Id == draftId ? draft with { State = state } : draft)] };
 
     /// <summary>
-    /// The next turn: the role, the language, the context and the history, the oldest finished exchanges left out when there are
-    /// more than <see cref="TurnRequest.MaxEntries"/> entries.
+    /// The next turn: the role, the language, the context and the history, earlier questions as their words and answers
+    /// alone, the oldest left out (and counted) when there are more than <see cref="TurnRequest.MaxEntries"/> entries.
     /// </summary>
     public TurnRequest Request(string language, JsonElement context)
     {
-        IReadOnlyList<TurnEntry> history = History;
+        int asked = TurnRequest.LastQuestion(History);
+        IReadOnlyList<TurnEntry> history = [.. History.Where((entry, index) => index >= asked || entry.Kind is TurnEntryKind.Question or TurnEntryKind.Answer)];
+        int left = 0;
         while (history.Count > TurnRequest.MaxEntries && NextQuestion(history) is int next)
         {
             history = [.. history.Skip(next)];
+            left++;
         }
 
-        return new TurnRequest(Role, language, context, history);
+        return new TurnRequest(Role, language, context, history) { LeftOut = left };
     }
 
     public void Write(Utf8JsonWriter json)

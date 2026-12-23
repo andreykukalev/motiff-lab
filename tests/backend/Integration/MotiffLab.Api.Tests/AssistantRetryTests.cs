@@ -16,14 +16,13 @@ namespace MotiffLab.Api.Tests;
 /// </summary>
 public sealed class AssistantRetryTests(AssistantRetryTests.WithQuickModel api) : IClassFixture<AssistantRetryTests.WithQuickModel>
 {
-    private static readonly string s_context = """
-        {"digest": {"scope": "piece", "items": [{"id": "density.32", "kind": "density", "certainty": "detected", "text": "Bar 32, the densest: 7 notes per beat", "bars": {"from": 32, "to": 32}},
-                                                {"id": "phrase.7", "kind": "phrase", "certainty": "inferred", "text": "Phrase 7, bars 32–35", "bars": {"from": 32, "to": 35}}],
-                    "ids": ["density.32", "phrase.7"]}}
-        """;
+    private static readonly string s_context = ModelTurns.Context("""
+        {"id": "density.32", "kind": "density", "certainty": "detected", "text": "Bar 32, the densest: 7 notes per beat", "bars": {"from": 32, "to": 32}},
+        {"id": "phrase.7", "kind": "phrase", "certainty": "inferred", "text": "Phrase 7, bars 32–35", "bars": {"from": 32, "to": 35}}
+        """);
 
     private static StringContent Turn(string question, string role = "proposer", string language = "en") =>
-        new($$"""{"version": 1, "role": "{{role}}", "language": "{{language}}", "context": {{s_context}}, "history": [{"kind": "question", "text": "{{question}}"}]}""", Encoding.UTF8, "application/json");
+        new($$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "role": "{{role}}", "language": "{{language}}", "context": {{s_context}}, "history": [{"kind": "question", "text": "{{question}}"}]}""", Encoding.UTF8, "application/json");
 
     private static ModelReply Says(string text) => new([], text, InputTokens: 100, OutputTokens: 10);
 

@@ -6,8 +6,8 @@ form.section_3 | form | inferred | A, bars 39–60, shares material with A (bars
 form.section_4 | form | inferred | C, bars 61–83 | 61–83
 form.section_5 | form | inferred | A, bars 84–105, shares material with A (bars 0–23) and A (bars 39–60) | 84–105
 piece.tempo.profile | tempo | detected | Tempo: a quarter at 72 BPM throughout.
-range.L | range | detected | L: 388 notes from A1 to E5
-range.R | range | detected | R: 514 notes from A3 to E7
+piece.range.L | range | detected | L: 388 notes from A1 to E5
+piece.range.R | range | detected | R: 514 notes from A3 to E7
 density.32 | density | detected | Bar 32, the densest: 7 notes per beat | 32–32
 density.34 | density | detected | Bar 34, among the 5 densest: 6.7 notes per beat | 34–34
 density.33 | density | detected | Bar 33, among the 5 densest: 6.3 notes per beat | 33–33

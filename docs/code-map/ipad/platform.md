@@ -97,6 +97,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)`,
   `PageTurnGestures.attach(to:swipes:edgeZone:)` take the interface's measures; the old interface's are
   `PlatformMeasures.swift` (`Room.docked`, set by `MotiffLabApp`) and `TypingFocus.swift` (`PageTurnKey()`).
+- `ConversationFiles.swift` (v2.0 A2): where a piece's conversations with the assistant are kept on this iPad, and that
+  they go with it (`removeAll`), read and written on its one `queue`; what is in a file is `Assistant/AssistantStore`'s.
 - Settings and words. `DeviceSettings.swift` (v1.6 i-14, out of `Account/SettingsView.swift`): the player's settings on
   this iPad, music-core's `settings.state` from the values kept in `motiff.settings`, each change after the one before
   (`queueChange`, E-settings-1); `resolved(overrides:)` lays a piece's own over them; read by the score, the roll, the

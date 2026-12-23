@@ -33,7 +33,7 @@ struct AssistantStatus: Equatable, Sendable {
 
 /// Why the API did not answer, as the conversation says it (the web app's RelayProblem).
 enum RelayProblem: String, Equatable, Sendable {
-    case notSignedIn, unreachable, notAllowed, pro, tooLarge, dailyCap, refused, server
+    case notSignedIn, unreachable, notAllowed, pro, consent, tooLarge, dailyCap, refused, server
 
     /// The UI text key that says it; every one ends with what was (not) sent.
     var note: String {
@@ -41,6 +41,7 @@ enum RelayProblem: String, Equatable, Sendable {
         case .notSignedIn: "mentor.signIn"
         case .notAllowed: "mentor.notAllowed"
         case .pro: "mentor.pro"
+        case .consent: "mentor.noConsent"
         case .tooLarge: "mentor.tooLarge"
         case .dailyCap: "mentor.dailyCap"
         case .refused: "mentor.refused"
@@ -55,6 +56,7 @@ enum RelayProblem: String, Equatable, Sendable {
         switch JSONValue.parse(body)?["code"]?.string {
         case "notAllowed": .notAllowed
         case "pro": .pro
+        case "consent": .consent
         case "tooLarge": .tooLarge
         case "dailyCap": .dailyCap
         default: status == 401 ? .notSignedIn : status == 413 ? .tooLarge : status >= 500 ? .server : .refused

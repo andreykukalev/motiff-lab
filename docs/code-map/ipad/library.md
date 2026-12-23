@@ -19,7 +19,7 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   them (`entries`, `composers`, `tags`, `tagsByUse` for the column's three most used, `playlists`, `query`, `picked`, and `tab`, kept in `library.tab`: another tab
   forgets the playlist picked and starts from A), the piece on screen (`piece`, which calls `pieceLeft` as it gives way
   to the library or another piece, where sight-reading ends, E-concert-8, and puts it first in `recent`), the pieces opened last (`recent`,
-  `delete` (the one way a piece is deleted: its file, its line, its place on the playlists and its takes on this iPad, `TakesStore.removeAll`),
+  `delete` (the one way a piece is deleted: its file, its line, its place on the playlists, its takes and its conversations with the assistant on this iPad, `TakesStore` and `ConversationFiles`, `removeAll`),
   `continuing` for «Продолжить», `lastPiece` and `reopenLast` for the launch; a deleted piece or a file gone leaves them
   with its picture), a PDF not
   found where it lies (`away`), the line under the header (`failure`, a `LibraryProblem`, and `showProblem`) and

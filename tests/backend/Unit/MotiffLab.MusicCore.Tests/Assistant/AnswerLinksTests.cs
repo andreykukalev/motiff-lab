@@ -3,10 +3,12 @@ using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Assistant;
+using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Events;
 
 using static MotiffLab.MusicCore.Tests.Assistant.AssistantScores;
+using static MotiffLab.MusicCore.Tests.Assistant.Contexts;
 
 namespace MotiffLab.MusicCore.Tests.Assistant;
 
@@ -16,16 +18,14 @@ public class AnswerLinksTests
     private static readonly IReadOnlySet<string> s_known = new HashSet<string> { "chord.1.1", "chord.2.1", "form.a", "key.1" };
 
     /// <summary>A context with two chords in A minor, a section and a key, as the digest writes them, and the terms.</summary>
-    private static JsonElement Context(bool terms = true) => Json("""
-        {"digest": {"items": [
+    private static JsonElement Context(bool terms = true) => ContextOf("""
           {"id": "chord.1.1", "kind": "chord", "certainty": "inferred", "text": "Am, bar 1, beat 1", "shows": "Am", "bars": {"from": 1, "to": 1},
            "chord": {"step": 5, "alter": 0, "type": "minor", "key": {"fifths": 0, "mode": "minor"}, "numeral": "i", "function": "tonic"}},
           {"id": "chord.2.1", "kind": "chord", "certainty": "inferred", "text": "E, bar 2, beat 1", "shows": "E", "bars": {"from": 2, "to": 2},
            "chord": {"step": 2, "alter": 0, "type": "major", "key": {"fifths": 0, "mode": "minor"}, "numeral": "V", "function": "dominant"}},
           {"id": "form.a", "kind": "form", "certainty": "inferred", "text": "A, bars 1–16", "shows": "section A", "bars": {"from": 1, "to": 16}},
           {"id": "key.1", "kind": "key", "certainty": "detected", "text": "A minor, bars 1–16", "shows": "A minor", "bars": {"from": 1, "to": 16}, "key": {"fifths": 0, "mode": "minor"}}
-        ], "ids": ["chord.1.1", "chord.2.1", "form.a", "key.1"]}
-        """ + (terms ? ", " + Terms(Words.Russian)[1..^1] : "") + "}");
+        """, terms ? ", " + Terms(Words.Russian)[1..^1] : "");
 
     private static string Terms(Words words) => Written(json =>
     {
@@ -126,7 +126,7 @@ public class AnswerLinksTests
         AssistantPiece piece = Open(FurElise(), words: Words.Russian);
         JsonElement context = AssistantContext.OfRange(piece, 1, 8);
 
-        JsonElement chord = context.GetProperty("digest").GetProperty("items").EnumerateArray().First(item => item.GetProperty("kind").GetString() == "chord");
+        JsonElement chord = Part(context, "place.facts").First(item => item.GetProperty("kind").GetString() == "chord");
 
         string shows = chord.GetProperty("shows").GetString()!;
         Assert.StartsWith(shows, chord.GetProperty("text").GetString(), StringComparison.Ordinal);
@@ -154,13 +154,13 @@ public class AnswerLinksTests
     [Fact]
     public void The_piece_digest_shows_a_key_and_a_section_by_their_names()
     {
-        JsonElement items = AssistantContext.OfPiece(Open(FurElise(), words: Words.Russian)).GetProperty("digest").GetProperty("items");
+        JsonElement[] items = Part(AssistantContext.OfPiece(Open(FurElise(), words: Words.Russian)), "piece.facts");
 
-        JsonElement key = items.EnumerateArray().First(item => item.GetProperty("kind").GetString() == "key");
+        JsonElement key = items.First(item => item.GetProperty("kind").GetString() == "key");
         Assert.Equal("ля минор", key.GetProperty("shows").GetString());
         Assert.Equal((0, "minor"), (key.GetProperty("key").GetProperty("fifths").GetInt32(), key.GetProperty("key").GetProperty("mode").GetString()));
-        Assert.StartsWith("часть ", items.EnumerateArray().First(item => item.GetProperty("kind").GetString() == "form").GetProperty("shows").GetString(), StringComparison.Ordinal);
-        Assert.False(items.EnumerateArray().First(item => item.GetProperty("kind").GetString() == "summary").TryGetProperty("shows", out _));
+        Assert.StartsWith("часть ", items.First(item => item.GetProperty("kind").GetString() == "form").GetProperty("shows").GetString(), StringComparison.Ordinal);
+        Assert.False(items.First(item => item.GetProperty("kind").GetString() == "summary").TryGetProperty("shows", out _));
     }
 
     private static string Written(Action<Utf8JsonWriter> write)

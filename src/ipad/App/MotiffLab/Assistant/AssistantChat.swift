@@ -130,8 +130,8 @@ struct AssistantToolOutcome: Codable, Equatable, Sendable {
     var content: JSONValue
 }
 
-/// One entry of the history a turn sends (format v1, music-core's TurnEntry): a question, the model's tool calls, the
-/// device's results, or an answer.
+/// One entry of the history a turn sends (format v2, music-core's TurnEntry): a question with what it was asked about, the
+/// model's tool calls, the device's results, or an answer.
 struct AssistantEntry: Codable, Equatable, Sendable {
     enum Kind: String, Codable, Sendable {
         case question, toolCalls, toolResults, answer
@@ -139,10 +139,17 @@ struct AssistantEntry: Codable, Equatable, Sendable {
 
     var kind: Kind
     var text: String?
+    /// What a question was asked about, in words («Фраза 2»); nil for the other kinds and in a conversation kept by 1.x.
+    var about: String?
     var calls: [AssistantToolCall]?
     var results: [AssistantToolOutcome]?
 
-    static func question(_ text: String) -> AssistantEntry { AssistantEntry(kind: .question, text: text) }
+    /// The longest `about` a turn takes (music-core's TurnRequest.MaxAbout).
+    static let longestAbout = 200
+
+    static func question(_ text: String, about: String? = nil) -> AssistantEntry {
+        AssistantEntry(kind: .question, text: text, about: about.map { String($0.prefix(longestAbout)) })
+    }
     static func called(_ calls: [AssistantToolCall]) -> AssistantEntry { AssistantEntry(kind: .toolCalls, calls: calls) }
     static func resulted(_ results: [AssistantToolOutcome]) -> AssistantEntry { AssistantEntry(kind: .toolResults, results: results) }
     static func answered(_ text: String) -> AssistantEntry { AssistantEntry(kind: .answer, text: text) }
@@ -250,7 +257,7 @@ struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
 struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
     /// The most entries one turn sends, and the largest turn in bytes (music-core's TurnRequest).
     static let maxEntries = 40
-    static let maxBytes = 128 * 1024
+    static let maxBytes = 256 * 1024
     /// The most tool calls for one question (AssistantRoles.MostToolCalls).
     static let mostToolCalls = 8
 
@@ -295,10 +302,12 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
         history.lastIndex { $0.kind == .question } ?? history.count
     }
 
-    /// The conversation with the question asked; the history keeps it once it is answered (`answered`).
-    func asking(_ question: String) -> AssistantChat {
+    /// The conversation with the question asked; the history keeps it once it is answered (`answered`). An earlier question
+    /// goes on as its words and its answer: its tools read the piece as it was then (ADR 0045 section 2).
+    func asking(_ question: String, about: String? = nil) -> AssistantChat {
         var next = self
-        next.history.append(.question(question))
+        next.history.removeAll { $0.kind == .toolCalls || $0.kind == .toolResults }
+        next.history.append(.question(question, about: about))
         return next
     }
 
@@ -320,27 +329,29 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
         return next
     }
 
-    /// The turn's body (format v1): the role, the language, the context and the history, the oldest finished exchanges
-    /// left out while there are more than `maxEntries` entries or (v1.4) while the body is larger than a turn takes
-    /// (`maxBytes`), so a long conversation goes on and only a question whose context alone is too large is refused.
-    func request(language: String, context: JSONValue) -> JSONValue {
-        var history = history
-        while history.count > Self.maxEntries, let next = Self.nextQuestion(in: history) {
-            history = Array(history[next...])
+    /// The turn's body (format v2): the consent it goes under, the role, the language, the context and the history, the
+    /// oldest finished exchanges left out, and counted for the model ("leftOut"), while there are more than `maxEntries`
+    /// entries or (v1.4) while the body is larger than a turn takes (`maxBytes`), so a long conversation goes on and only a
+    /// question whose context alone is too large is refused.
+    func request(language: String, context: JSONValue, consent: AssistantAgreement) -> JSONValue {
+        var sent = history
+        var left = 0
+        var fields: [String: JSONValue] = [
+            "version": .int(2), "consent": consent.json, "role": .string(role), "language": .string(language), "context": context,
+            "history": Self.entries(sent),
+        ]
+        while sent.count > Self.maxEntries || JSONValue.object(fields).data.count > Self.maxBytes,
+              let next = Self.nextQuestion(in: sent) {
+            sent = Array(sent[next...])
+            left += 1
+            fields["history"] = Self.entries(sent)
+            fields["leftOut"] = .int(left)
         }
-        var body = request(language: language, context: context, history: history)
-        while body.data.count > Self.maxBytes, let next = Self.nextQuestion(in: history) {
-            history = Array(history[next...])
-            body = request(language: language, context: context, history: history)
-        }
-        return body
+        return .object(fields)
     }
 
-    private func request(language: String, context: JSONValue, history: [AssistantEntry]) -> JSONValue {
-        let entries = (JSONValue.parse((try? JSONEncoder().encode(history)) ?? Data()) ?? .array([]))
-        return .object([
-            "version": .int(1), "role": .string(role), "language": .string(language), "context": context, "history": entries,
-        ])
+    private static func entries(_ history: [AssistantEntry]) -> JSONValue {
+        JSONValue.parse((try? JSONEncoder().encode(history)) ?? Data()) ?? .array([])
     }
 
     /// Where the question after the first one starts; nil when the history holds no other.

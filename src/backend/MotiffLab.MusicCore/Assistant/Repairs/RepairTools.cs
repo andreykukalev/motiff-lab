@@ -30,6 +30,11 @@ internal static class RepairTools
                 $"У такта {bar} нет флажка «{CheckFlag.NameOf(reason, piece.Words)}»."));
         }
 
+        if (piece.Reach?.Refusal(bar, bar, notes: true, piece.Words) is { } refusal)
+        {
+            return ToolResult.Refused(refusal);
+        }
+
         RepairOptions options = CheckRepairs.For(piece, flag);
         return ToolResult.Proposed([.. options.Candidates.Select(static candidate => candidate.Draft)]) with { NoDraftReason = options.NoneReason };
     }

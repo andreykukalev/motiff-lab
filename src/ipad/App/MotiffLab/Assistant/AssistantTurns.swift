@@ -5,7 +5,9 @@ import Foundation
 /// a tool made waits in its result for the player. The conversation keeps the question only once it is answered, so a
 /// turn that fails leaves it as it was. The sending and the running are given, so the rule is tested without a server.
 struct AssistantTurns {
-    /// Sends a turn's body (JSON, format v1): the reply, or the problem.
+    /// The consent the turns go under, which each names.
+    var consent: AssistantAgreement
+    /// Sends a turn's body (JSON, format v2): the reply, or the problem.
     var send: (Data) async -> (AssistantReply?, RelayProblem?)
     /// Runs one tool call on the device (facade `assistant.call`): what the tool answered.
     var run: (AssistantToolCall) async -> JSONValue
@@ -18,10 +20,11 @@ struct AssistantTurns {
         case unanswered(String)
     }
 
-    func ask(_ question: String, in chat: AssistantChat, context: JSONValue, language: String) async -> Outcome {
-        var session = chat.asking(question)
+    /// `about`: what the question is asked about, in words, which a later question sends with it.
+    func ask(_ question: String, about: String? = nil, in chat: AssistantChat, context: JSONValue, language: String) async -> Outcome {
+        var session = chat.asking(question, about: about)
         for _ in 0...(AssistantChat.mostToolCalls + 1) {
-            let body = session.request(language: language, context: context).data
+            let body = session.request(language: language, context: context, consent: consent).data
             if body.count > AssistantChat.maxBytes { return .unanswered("mentor.tooLarge") }
             let (reply, problem) = await send(body)
             switch reply {

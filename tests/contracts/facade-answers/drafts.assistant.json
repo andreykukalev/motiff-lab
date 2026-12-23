@@ -183,523 +183,937 @@
    },
    "answer": {
     "context": {
-     "digest": {
-      "scope": "draftPlace",
-      "bars": {
-       "from": 1,
-       "to": 4
-      },
-      "hand": "both",
-      "meter": "3/8",
-      "key": "A minor",
-      "items": [
+     "version": 3,
+     "question": {
+      "about": "draft"
+     },
+     "title": "Für Elise",
+     "composer": "Ludwig van Beethoven",
+     "layers": {
+      "notes": [
        {
-        "id": "place",
-        "kind": "place",
-        "certainty": "imported",
-        "text": "① Notes 1–4 · 2 variants: bars 1–4",
-        "bars": {
-         "from": 1,
-         "to": 4
-        }
+        "part": "place.notes",
+        "about": "The notes of the place the question is about, as they are now with the musician's corrections; in a draft, the notes of the place's base, in its own bars from 1. Each by its address, bar.hand.index. A question about the whole piece gives none: say so rather than guess notes.",
+        "state": "given",
+        "items": [
+         {
+          "address": "1.R.1",
+          "pitch": "E5",
+          "midi": 76,
+          "at": "0",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "1.R.2",
+          "pitch": "D♯5",
+          "midi": 75,
+          "at": "1/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "1.R.3",
+          "pitch": "E5",
+          "midi": 76,
+          "at": "1/8",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "1.R.4",
+          "pitch": "B4",
+          "midi": 71,
+          "at": "3/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "1.R.5",
+          "pitch": "D5",
+          "midi": 74,
+          "at": "1/4",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "1.R.6",
+          "pitch": "C5",
+          "midi": 72,
+          "at": "5/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.L.1",
+          "pitch": "A2",
+          "midi": 45,
+          "at": "0",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.L.2",
+          "pitch": "E3",
+          "midi": 52,
+          "at": "1/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.L.3",
+          "pitch": "A3",
+          "midi": 57,
+          "at": "1/8",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.R.1",
+          "pitch": "A4",
+          "midi": 69,
+          "at": "0",
+          "length": "1/8",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.R.2",
+          "pitch": "C4",
+          "midi": 60,
+          "at": "3/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.R.3",
+          "pitch": "E4",
+          "midi": 64,
+          "at": "1/4",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.R.4",
+          "pitch": "A4",
+          "midi": 69,
+          "at": "5/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.L.1",
+          "pitch": "E2",
+          "midi": 40,
+          "at": "0",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.L.2",
+          "pitch": "E3",
+          "midi": 52,
+          "at": "1/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.L.3",
+          "pitch": "G♯3",
+          "midi": 56,
+          "at": "1/8",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.R.1",
+          "pitch": "B4",
+          "midi": 71,
+          "at": "0",
+          "length": "1/8",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.R.2",
+          "pitch": "E4",
+          "midi": 64,
+          "at": "3/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.R.3",
+          "pitch": "G♯4",
+          "midi": 68,
+          "at": "1/4",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.R.4",
+          "pitch": "B4",
+          "midi": 71,
+          "at": "5/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.L.1",
+          "pitch": "A2",
+          "midi": 45,
+          "at": "0",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.L.2",
+          "pitch": "E3",
+          "midi": 52,
+          "at": "1/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.L.3",
+          "pitch": "A3",
+          "midi": 57,
+          "at": "1/8",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.R.1",
+          "pitch": "C5",
+          "midi": 72,
+          "at": "0",
+          "length": "1/8",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.R.2",
+          "pitch": "E4",
+          "midi": 64,
+          "at": "3/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.R.3",
+          "pitch": "E5",
+          "midi": 76,
+          "at": "1/4",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.R.4",
+          "pitch": "D♯5",
+          "midi": 75,
+          "at": "5/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         }
+        ]
        },
        {
-        "id": "source.base",
-        "kind": "source",
-        "certainty": "imported",
-        "text": "Notes 1–4"
+        "part": "question.notes",
+        "about": "The notes of other places the musician named in the question, each stretch with its bars; bars also in place.notes are not repeated. \"tooLong\" with no notes: the named places are longer than 32 bars together, so their notes were not sent; tell the musician so and ask for a shorter place.",
+        "state": "none",
+        "items": []
        },
        {
-        "id": "source.variant",
-        "kind": "source",
-        "certainty": "imported",
-        "text": "Notes 5–8"
+        "part": "draft.notes",
+        "about": "In a draft: the notes of the take the musician is building the place from, in its own bars from 1.",
+        "state": "given",
+        "items": [
+         {
+          "address": "1.R.1",
+          "pitch": "E5",
+          "midi": 76,
+          "at": "0",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "1.R.2",
+          "pitch": "D♯5",
+          "midi": 75,
+          "at": "1/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "1.R.3",
+          "pitch": "E5",
+          "midi": 76,
+          "at": "1/8",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "1.R.4",
+          "pitch": "B4",
+          "midi": 71,
+          "at": "3/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "1.R.5",
+          "pitch": "D5",
+          "midi": 74,
+          "at": "1/4",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "1.R.6",
+          "pitch": "C5",
+          "midi": 72,
+          "at": "5/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.L.1",
+          "pitch": "A2",
+          "midi": 45,
+          "at": "0",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.L.2",
+          "pitch": "E3",
+          "midi": 52,
+          "at": "1/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.L.3",
+          "pitch": "A3",
+          "midi": 57,
+          "at": "1/8",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.R.1",
+          "pitch": "A4",
+          "midi": 69,
+          "at": "0",
+          "length": "1/8",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.R.2",
+          "pitch": "C4",
+          "midi": 60,
+          "at": "3/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.R.3",
+          "pitch": "E4",
+          "midi": 64,
+          "at": "1/4",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "2.R.4",
+          "pitch": "A4",
+          "midi": 69,
+          "at": "5/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.L.1",
+          "pitch": "E2",
+          "midi": 40,
+          "at": "0",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.L.2",
+          "pitch": "E3",
+          "midi": 52,
+          "at": "1/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.L.3",
+          "pitch": "G♯3",
+          "midi": 56,
+          "at": "1/8",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.R.1",
+          "pitch": "B4",
+          "midi": 71,
+          "at": "0",
+          "length": "1/8",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.R.2",
+          "pitch": "E4",
+          "midi": 64,
+          "at": "3/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.R.3",
+          "pitch": "C5",
+          "midi": 72,
+          "at": "1/4",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "3.R.4",
+          "pitch": "B4",
+          "midi": 71,
+          "at": "5/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.L.1",
+          "pitch": "A2",
+          "midi": 45,
+          "at": "0",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.L.2",
+          "pitch": "E3",
+          "midi": 52,
+          "at": "1/16",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.L.3",
+          "pitch": "A3",
+          "midi": 57,
+          "at": "1/8",
+          "length": "1/16",
+          "velocity": 80,
+          "provenance": "imported"
+         },
+         {
+          "address": "4.R.1",
+          "pitch": "A4",
+          "midi": 69,
+          "at": "0",
+          "length": "1/4",
+          "velocity": 80,
+          "provenance": "imported"
+         }
+        ]
        },
        {
-        "id": "technique.1",
-        "kind": "technique",
-        "certainty": "inferred",
-        "text": "Technique 1: simplification, bar 4 · 75 % · sure · open",
-        "bars": {
-         "from": 4,
-         "to": 4
-        }
+        "part": "written",
+        "about": "The time signature and the key signature as the notes write them, each from its bar on: \"fifths\" is sharps, or flats below 0. With no key signature the piece states none.",
+        "state": "given",
+        "items": [
+         {
+          "fromBar": 1,
+          "meter": "3/8"
+         },
+         {
+          "fromBar": 1,
+          "fifths": 0
+         }
+        ]
+       },
+       {
+        "part": "doubt",
+        "about": "Bars whose notes were recognised from a page or a recording and are still to check: what rests on them is less sure. In a draft none is told.",
+        "state": "none",
+        "items": []
        }
       ],
-      "ids": [
-       "place",
-       "source.base",
-       "source.variant",
-       "technique.1"
-      ]
-     },
-     "notes": {
-      "notes": [
+      "app": [
        {
-        "address": "1.R.1",
-        "pitch": "E5",
-        "midi": 76,
-        "at": "0",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
+        "part": "place.facts",
+        "about": "What the app found in the place the question is about, each fact with an id to link and how sure it is (detected, inferred, uncertain). In a draft: where the base and the take came from, the techniques of the take against the base and the seams, in the place's own bars from 1.",
+        "state": "given",
+        "items": [
+         {
+          "id": "place",
+          "kind": "place",
+          "certainty": "imported",
+          "text": "① Notes 1–4 · 2 variants: bars 1–4",
+          "bars": {
+           "from": 1,
+           "to": 4
+          }
+         },
+         {
+          "id": "source.base",
+          "kind": "source",
+          "certainty": "imported",
+          "text": "Notes 1–4"
+         },
+         {
+          "id": "source.variant",
+          "kind": "source",
+          "certainty": "imported",
+          "text": "Notes 5–8"
+         },
+         {
+          "id": "technique.1",
+          "kind": "technique",
+          "certainty": "inferred",
+          "text": "Technique 1: simplification, bar 4 · 75 % · sure · open",
+          "bars": {
+           "from": 4,
+           "to": 4
+          }
+         }
+        ]
        },
        {
-        "address": "1.R.2",
-        "pitch": "D♯5",
-        "midi": 75,
-        "at": "1/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
+        "part": "piece.facts",
+        "about": "What the app found in the whole piece, each fact with an id to link, how sure it is and the piece's bars it is about. It gives no notes.",
+        "state": "given",
+        "items": [
+         {
+          "id": "key.1",
+          "kind": "key",
+          "certainty": "detected",
+          "text": "A minor, bars 0–105",
+          "shows": "A minor",
+          "key": {
+           "fifths": 0,
+           "mode": "minor"
+          },
+          "bars": {
+           "from": 0,
+           "to": 105
+          }
+         },
+         {
+          "id": "summary",
+          "kind": "summary",
+          "certainty": "inferred",
+          "text": "A minor · busiest in bar 32"
+         },
+         {
+          "id": "piece.tempo.profile",
+          "kind": "tempo",
+          "certainty": "detected",
+          "text": "Tempo: a quarter at 72 BPM throughout."
+         },
+         {
+          "id": "piece.range.L",
+          "kind": "range",
+          "certainty": "detected",
+          "text": "L: 388 notes from A1 to E5"
+         },
+         {
+          "id": "piece.range.R",
+          "kind": "range",
+          "certainty": "detected",
+          "text": "R: 514 notes from A3 to E7"
+         },
+         {
+          "id": "density.32",
+          "kind": "density",
+          "certainty": "detected",
+          "text": "Bar 32, the densest: 7 notes per beat",
+          "shows": "bar 32",
+          "bars": {
+           "from": 32,
+           "to": 32
+          }
+         },
+         {
+          "id": "density.34",
+          "kind": "density",
+          "certainty": "detected",
+          "text": "Bar 34, among the 5 densest: 6.7 notes per beat",
+          "shows": "bar 34",
+          "bars": {
+           "from": 34,
+           "to": 34
+          }
+         },
+         {
+          "id": "density.33",
+          "kind": "density",
+          "certainty": "detected",
+          "text": "Bar 33, among the 5 densest: 6.3 notes per beat",
+          "shows": "bar 33",
+          "bars": {
+           "from": 33,
+           "to": 33
+          }
+         },
+         {
+          "id": "density.35",
+          "kind": "density",
+          "certainty": "detected",
+          "text": "Bar 35, among the 5 densest: 6.3 notes per beat",
+          "shows": "bar 35",
+          "bars": {
+           "from": 35,
+           "to": 35
+          }
+         },
+         {
+          "id": "density.24",
+          "kind": "density",
+          "certainty": "detected",
+          "text": "Bar 24, among the 5 densest: 6 notes per beat",
+          "shows": "bar 24",
+          "bars": {
+           "from": 24,
+           "to": 24
+          }
+         },
+         {
+          "id": "new.0",
+          "kind": "newMaterial",
+          "certainty": "inferred",
+          "text": "new material in bars 0–4",
+          "shows": "bars 0–4",
+          "bars": {
+           "from": 0,
+           "to": 4
+          }
+         },
+         {
+          "id": "new.7",
+          "kind": "newMaterial",
+          "certainty": "inferred",
+          "text": "new material in bars 7–15",
+          "shows": "bars 7–15",
+          "bars": {
+           "from": 7,
+           "to": 15
+          }
+         },
+         {
+          "id": "new.24",
+          "kind": "newMaterial",
+          "certainty": "inferred",
+          "text": "new material in bars 24–33",
+          "shows": "bars 24–33",
+          "bars": {
+           "from": 24,
+           "to": 33
+          }
+         },
+         {
+          "id": "new.36",
+          "kind": "newMaterial",
+          "certainty": "inferred",
+          "text": "new material in bars 36–37",
+          "shows": "bars 36–37",
+          "bars": {
+           "from": 36,
+           "to": 37
+          }
+         },
+         {
+          "id": "new.61",
+          "kind": "newMaterial",
+          "certainty": "inferred",
+          "text": "new material in bars 61–68",
+          "shows": "bars 61–68",
+          "bars": {
+           "from": 61,
+           "to": 68
+          }
+         },
+         {
+          "id": "new.74",
+          "kind": "newMaterial",
+          "certainty": "inferred",
+          "text": "new material in bars 74–79",
+          "shows": "bars 74–79",
+          "bars": {
+           "from": 74,
+           "to": 79
+          }
+         },
+         {
+          "id": "new.82",
+          "kind": "newMaterial",
+          "certainty": "inferred",
+          "text": "new material in bar 82",
+          "shows": "bar 82",
+          "bars": {
+           "from": 82,
+           "to": 82
+          }
+         },
+         {
+          "id": "chords.piece",
+          "kind": "chords",
+          "certainty": "inferred",
+          "text": "Chords of the piece (bars 0–105), bars each: Am (i) 33, E (V) 22, C (III) 5, Dm/A (iv) 4, G (VII) 3, F (VI) 2, and 14 more",
+          "bars": {
+           "from": 0,
+           "to": 105
+          }
+         }
+        ]
+       }
+      ],
+      "musician": [
+       {
+        "part": "named",
+        "about": "The key signature (\"fifths\": sharps, or flats below 0), the time signature and the tempo (quarter notes a minute) the musician named themselves, each from its bar on. The meter and key are what they say the page prints.",
+        "state": "none",
+        "items": []
        },
        {
-        "address": "1.R.3",
-        "pitch": "E5",
-        "midi": 76,
-        "at": "1/8",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
+        "part": "phrases",
+        "about": "The musician's own phrases, numbered in order, with their parts by letter and the names they gave. The app sets none: where they end is the musician's reading, not a fact. None: they have marked none.",
+        "state": "none",
+        "items": []
        },
        {
-        "address": "1.R.4",
-        "pitch": "B4",
-        "midi": 71,
-        "at": "3/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
+        "part": "labels",
+        "about": "The musician's own words on places, such as the technique a place needs from them.",
+        "state": "none",
+        "items": []
        },
        {
-        "address": "1.R.5",
-        "pitch": "D5",
-        "midi": 74,
-        "at": "1/4",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
+        "part": "bookmarks",
+        "about": "The musician's bookmarks: places of the piece with the titles they gave.",
+        "state": "none",
+        "items": []
        },
        {
-        "address": "1.R.6",
-        "pitch": "C5",
-        "midi": 72,
-        "at": "5/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
+        "part": "fingers",
+        "about": "The fingers (1 to 5) the musician wrote over notes given in the notes layer, by address; \"left\" counts those over notes not given.",
+        "state": "none",
+        "items": []
        },
        {
-        "address": "2.L.1",
-        "pitch": "A2",
-        "midi": 45,
-        "at": "0",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
+        "part": "corrections",
+        "about": "What the musician corrected in the notes the notes layer gives, which already has the corrections: \"note\" is the address now, \"was\" the pitch before; a note added has no \"was\", a note removed no \"note\". \"left\" counts corrections of notes not given.",
+        "state": "none",
+        "items": []
        },
        {
-        "address": "2.L.2",
-        "pitch": "E3",
-        "midi": 52,
-        "at": "1/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.L.3",
-        "pitch": "A3",
-        "midi": 57,
-        "at": "1/8",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.R.1",
-        "pitch": "A4",
-        "midi": 69,
-        "at": "0",
-        "length": "1/8",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.R.2",
-        "pitch": "C4",
-        "midi": 60,
-        "at": "3/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.R.3",
-        "pitch": "E4",
-        "midi": 64,
-        "at": "1/4",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.R.4",
-        "pitch": "A4",
-        "midi": 69,
-        "at": "5/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.L.1",
-        "pitch": "E2",
-        "midi": 40,
-        "at": "0",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.L.2",
-        "pitch": "E3",
-        "midi": 52,
-        "at": "1/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.L.3",
-        "pitch": "G♯3",
-        "midi": 56,
-        "at": "1/8",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.R.1",
-        "pitch": "B4",
-        "midi": 71,
-        "at": "0",
-        "length": "1/8",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.R.2",
-        "pitch": "E4",
-        "midi": 64,
-        "at": "3/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.R.3",
-        "pitch": "G♯4",
-        "midi": 68,
-        "at": "1/4",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.R.4",
-        "pitch": "B4",
-        "midi": 71,
-        "at": "5/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.L.1",
-        "pitch": "A2",
-        "midi": 45,
-        "at": "0",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.L.2",
-        "pitch": "E3",
-        "midi": 52,
-        "at": "1/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.L.3",
-        "pitch": "A3",
-        "midi": 57,
-        "at": "1/8",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.R.1",
-        "pitch": "C5",
-        "midi": 72,
-        "at": "0",
-        "length": "1/8",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.R.2",
-        "pitch": "E4",
-        "midi": 64,
-        "at": "3/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.R.3",
-        "pitch": "E5",
-        "midi": 76,
-        "at": "1/4",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.R.4",
-        "pitch": "D♯5",
-        "midi": 75,
-        "at": "5/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
+        "part": "observations",
+        "about": "The musician's own observations about music, common to all their pieces: their words, never a fact.",
+        "state": "none",
+        "items": []
        }
       ]
      },
-     "variantNotes": {
-      "notes": [
-       {
-        "address": "1.R.1",
-        "pitch": "E5",
-        "midi": 76,
-        "at": "0",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "1.R.2",
-        "pitch": "D♯5",
-        "midi": 75,
-        "at": "1/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "1.R.3",
-        "pitch": "E5",
-        "midi": 76,
-        "at": "1/8",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "1.R.4",
-        "pitch": "B4",
-        "midi": 71,
-        "at": "3/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "1.R.5",
-        "pitch": "D5",
-        "midi": 74,
-        "at": "1/4",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "1.R.6",
-        "pitch": "C5",
-        "midi": 72,
-        "at": "5/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.L.1",
-        "pitch": "A2",
-        "midi": 45,
-        "at": "0",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.L.2",
-        "pitch": "E3",
-        "midi": 52,
-        "at": "1/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.L.3",
-        "pitch": "A3",
-        "midi": 57,
-        "at": "1/8",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.R.1",
-        "pitch": "A4",
-        "midi": 69,
-        "at": "0",
-        "length": "1/8",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.R.2",
-        "pitch": "C4",
-        "midi": 60,
-        "at": "3/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.R.3",
-        "pitch": "E4",
-        "midi": 64,
-        "at": "1/4",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "2.R.4",
-        "pitch": "A4",
-        "midi": 69,
-        "at": "5/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.L.1",
-        "pitch": "E2",
-        "midi": 40,
-        "at": "0",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.L.2",
-        "pitch": "E3",
-        "midi": 52,
-        "at": "1/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.L.3",
-        "pitch": "G♯3",
-        "midi": 56,
-        "at": "1/8",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.R.1",
-        "pitch": "B4",
-        "midi": 71,
-        "at": "0",
-        "length": "1/8",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.R.2",
-        "pitch": "E4",
-        "midi": 64,
-        "at": "3/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.R.3",
-        "pitch": "C5",
-        "midi": 72,
-        "at": "1/4",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "3.R.4",
-        "pitch": "B4",
-        "midi": 71,
-        "at": "5/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.L.1",
-        "pitch": "A2",
-        "midi": 45,
-        "at": "0",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.L.2",
-        "pitch": "E3",
-        "midi": 52,
-        "at": "1/16",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.L.3",
-        "pitch": "A3",
-        "midi": 57,
-        "at": "1/8",
-        "length": "1/16",
-        "velocity": 80,
-        "provenance": "imported"
-       },
-       {
-        "address": "4.R.1",
-        "pitch": "A4",
-        "midi": 69,
-        "at": "0",
-        "length": "1/4",
-        "velocity": 80,
-        "provenance": "imported"
-       }
-      ]
-     }
+     "terms": [
+      {
+       "id": "circleOfFifths",
+       "name": "circle of fifths",
+       "line": "The keys in a ring, each a fifth from the next; neighbours share all their notes but one.",
+       "opens": "keys"
+      },
+      {
+       "id": "keySignature",
+       "name": "key signature",
+       "line": "The sharps or flats after the clef that hold for the whole piece.",
+       "opens": "keys"
+      },
+      {
+       "id": "relativeKey",
+       "name": "relative key",
+       "line": "A major and a minor key with the same key signature, like C major and A minor.",
+       "opens": "keys"
+      },
+      {
+       "id": "parallelKey",
+       "name": "parallel key",
+       "line": "A major and a minor key on the same tonic, like C major and C minor.",
+       "opens": "keys"
+      },
+      {
+       "id": "tonic",
+       "name": "tonic",
+       "line": "The home note and chord of the key: where the music comes to rest.",
+       "opens": "keys"
+      },
+      {
+       "id": "subdominant",
+       "name": "subdominant",
+       "line": "The chord on the fourth step: a move away from home, often before the dominant.",
+       "opens": "keys"
+      },
+      {
+       "id": "dominant",
+       "name": "dominant",
+       "line": "The chord on the fifth step: the tension that pulls back to the tonic.",
+       "opens": "keys"
+      },
+      {
+       "id": "triad",
+       "name": "triad",
+       "line": "Three notes stacked in thirds: the root, the third and the fifth.",
+       "opens": "chord",
+       "target": "major"
+      },
+      {
+       "id": "seventhChord",
+       "name": "seventh chord",
+       "line": "A triad with one more third on top: four notes.",
+       "opens": "chord",
+       "target": "dominant7"
+      },
+      {
+       "id": "dominantSeventh",
+       "name": "dominant seventh",
+       "line": "The seventh chord on the fifth step; it pulls to the tonic hardest.",
+       "opens": "chord",
+       "target": "dominant7"
+      },
+      {
+       "id": "inversion",
+       "name": "inversion",
+       "line": "The same chord with another of its notes in the bass.",
+       "opens": "chord",
+       "target": "major"
+      },
+      {
+       "id": "harmonicMinor",
+       "name": "harmonic minor",
+       "line": "Minor with a raised seventh step, which makes its dominant major.",
+       "opens": "scale",
+       "target": "harmonicMinor"
+      },
+      {
+       "id": "melodicMinor",
+       "name": "melodic minor",
+       "line": "Minor with the sixth and seventh steps raised on the way up.",
+       "opens": "scale",
+       "target": "melodicMinor"
+      },
+      {
+       "id": "arpeggio",
+       "name": "arpeggio",
+       "line": "A chord played one note after another.",
+       "opens": "explorer",
+       "target": "arpeggio"
+      },
+      {
+       "id": "albertiBass",
+       "name": "Alberti bass",
+       "line": "A left-hand figure: the low, high, middle and high notes of a chord, over and over.",
+       "opens": "explorer",
+       "target": "alberti"
+      },
+      {
+       "id": "cadence",
+       "name": "cadence",
+       "line": "The chords that close a phrase: a full close comes to the tonic, a half close stops on the dominant.",
+       "opens": "map"
+      },
+      {
+       "id": "modulation",
+       "name": "modulation",
+       "line": "A move into another key that the music settles in for a while.",
+       "opens": "map"
+      },
+      {
+       "id": "form",
+       "name": "form",
+       "line": "How the piece is built from its sections: what returns and what is new.",
+       "opens": "map"
+      },
+      {
+       "id": "motif",
+       "name": "motif",
+       "line": "The shortest recognisable musical idea, which the piece repeats and changes.",
+       "opens": "map"
+      },
+      {
+       "id": "sequence",
+       "name": "sequence",
+       "line": "The same figure repeated a step higher or lower.",
+       "opens": "none"
+      },
+      {
+       "id": "syncopation",
+       "name": "syncopation",
+       "line": "An accent on a weak beat or between beats, held over the strong one.",
+       "opens": "none"
+      },
+      {
+       "id": "anacrusis",
+       "name": "upbeat",
+       "line": "Notes before the first full bar that lead into it.",
+       "opens": "none"
+      },
+      {
+       "id": "pedalPoint",
+       "name": "pedal point",
+       "line": "A bass note held or repeated while the harmony above it changes.",
+       "opens": "none"
+      }
+     ]
     }
    }
   },

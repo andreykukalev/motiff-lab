@@ -6,6 +6,7 @@ using MotiffLab.MusicCore.Facade;
 using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Projects.Drafts;
 
+using static MotiffLab.MusicCore.Tests.Assistant.Contexts;
 using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
 
 namespace MotiffLab.MusicCore.Tests.Facade;
@@ -35,17 +36,16 @@ public class DraftAssistantFacadeTests
     private static Draft Saved(MusicCoreFacade facade) => ProjectFile.Read(Encoding.UTF8.GetBytes(facade.Call(1, "project.save"))).Drafts.Single();
 
     [Fact]
-    public void The_context_holds_the_place_its_two_variants_notes_and_the_techniques_and_no_name_or_file()
+    public void The_context_holds_the_place_its_two_variants_notes_and_the_techniques_and_no_file()
     {
         MusicCoreFacade facade = Drafted();
         JsonElement context = Call(facade, "drafts.context", $$"""{{{Place}}}""").GetProperty("context");
 
-        Assert.Equal(["place", "source.base", "source.variant", "technique.1"], context.GetProperty("digest").GetProperty("ids").EnumerateArray().Select(static id => id.GetString()));
-        Assert.NotEmpty(context.GetProperty("notes").GetProperty("notes").EnumerateArray());
-        Assert.NotEmpty(context.GetProperty("variantNotes").GetProperty("notes").EnumerateArray());
+        Assert.Equal(["place", "source.base", "source.variant", "technique.1"], Part(context, "place.facts").Select(static fact => fact.GetProperty("id").GetString()));
+        Assert.NotEmpty(Part(context, "place.notes"));
+        Assert.NotEmpty(Part(context, "draft.notes"));
         string sent = context.GetRawText();
         Assert.DoesNotContain("FurElise", sent, StringComparison.Ordinal);
-        Assert.DoesNotContain("Elise", sent, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("p_assist", sent, StringComparison.Ordinal);
         Assert.DoesNotContain(Saved(facade).Name, sent, StringComparison.Ordinal);
     }
