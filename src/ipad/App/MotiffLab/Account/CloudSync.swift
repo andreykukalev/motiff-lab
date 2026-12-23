@@ -219,10 +219,13 @@ struct CloudSync {
     /// The hash of the project file here and the copy of it that goes online (`project.online`: without the PDF); nil for a
     /// piece that is only a PDF, or a later build's.
     private static func sent(_ local: Local) async -> (hash: String, copy: String)? {
-        guard let data = local.data, let file = String(data: data, encoding: .utf8),
-              let copy = await PieceCore.answer(.projectOnline, ["file": file])?["file"] as? String
-        else { return nil }
+        guard let data = local.data, let copy = await onlineCopy(of: data) else { return nil }
         return (hash(data), copy)
+    }
+
+    static func onlineCopy(of data: Data) async -> String? {
+        guard let file = String(data: data, encoding: .utf8) else { return nil }
+        return await PieceCore.answer(.projectOnline, ["file": file])?["file"] as? String
     }
 
     /// Sends the copy without the PDF; a piece that is only a PDF is not sent.

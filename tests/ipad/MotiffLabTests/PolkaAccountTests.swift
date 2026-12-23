@@ -61,7 +61,7 @@ final class PolkaAccountTests: XCTestCase {
         XCTAssertEqual(russian.erased(others: 5, missing: 0, edited: 0), ["онлайн-копии 5 пьес", always])
         XCTAssertEqual(russian.erased(others: 0, missing: 3, edited: 0), [always])
         XCTAssertEqual(russian.erased(others: 5, missing: 0, edited: 2),
-                       ["правки 2 пьес с другого устройства: на этом iPad их нет", "онлайн-копии 5 пьес", always], "what is nowhere else comes first")
+                       ["онлайн-версии 2 пьес: в них могут быть правки, которых нет на этом iPad", "онлайн-копии 5 пьес", always], "what is nowhere else comes first")
         XCTAssertEqual(russian.text.count("polkaSettings.delete.missing", 3), "3 пьесы пропадут целиком: их нет на этом iPad")
         XCTAssertEqual(russian.text.count("polkaSettings.delete.missing", 1), "1 пьеса пропадёт целиком: её нет на этом iPad")
     }

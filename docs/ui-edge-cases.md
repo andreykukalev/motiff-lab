@@ -47,10 +47,11 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-account-8` · An answer that comes after the form was left · it changes no form and no password goes after it: a
   new account is not finished behind the player's back; a sign-in that did succeed stands · as the plan's latest ask wins
   (`Account.refreshPlan`) · `SignInControllerTests.testAnAnswerAfterLeavingChangesNothing`
-- `E-account-9` · «Удалить учётную запись…» while pieces that are on this iPad were changed on another device and those
-  changes did not come here (saving online off, a download that failed) · the first line of what goes for good counts
-  them; when that cannot be read, as E-account-1 · canvas B-161 names what would be lost ·
-  `SyncAccountsTests.testThePiecesChangedByAnotherDeviceAreCounted`
+- `E-account-9` · «Удалить учётную запись…» while pieces that are on this iPad may have been changed on another device and
+  those changes did not come here (saving online off, a download that failed) · the first line of what goes for good counts
+  them, by what this iPad last had online, or by comparing the two copies where it kept nothing of that; when that cannot be read, as E-account-1 · canvas B-161 names what would be lost ·
+  `SyncAccountsTests.testThePiecesChangedByAnotherDeviceAreCounted`,
+  `testAPieceDownloadedWithSavingOffCountsOnceItDiffersOnline`
 - `E-account-10` · An answer (the plan, the profile, an expired sign-in, the pieces online) comes when another account has
   signed in meanwhile · it is dropped, and no request made for one account goes with the other's token · as with the
   environment switched meanwhile · review of the code: MSAL's accounts cannot be made in a test

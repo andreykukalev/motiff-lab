@@ -63,7 +63,10 @@ final class LibrarySync: ObservableObject {
             let outcome = await CloudSync(online: account.online, folder: environment.projectsFolder, recordsURL: environment.syncRecordsURL, account: signedIn, playlists: playlists, inUse: inUse, copyTitle: copyTitle).run()
             syncing = false
             // Switched meanwhile, or another account signed in: the pass stopped, and what is chosen now gets one of its own.
-            guard environment == account.environment, signedIn == account.accountId else { return await refresh(account, library, syncOn: syncOn) }
+            guard environment == account.environment, signedIn == account.accountId else {
+                if outcome.changed { await library.reload() }
+                return await refresh(account, library, syncOn: syncOn)
+            }
             overQuota = outcome.overQuota
             // Kept until the player hides them or a later pass resolves others (E-sync-4).
             if !outcome.conflicts.isEmpty { conflicts = outcome.conflicts }
@@ -132,11 +135,11 @@ final class LibrarySync: ObservableObject {
         return left.isEmpty
     }
 
-    /// How many pieces here were changed online by another device and not taken here since (`OnlineEdits`); nil when that
+    /// How many pieces here may have changes of another device online that are not here (`OnlineEdits`); nil when that
     /// cannot be told.
     func editedElsewhere(_ account: Account, _ library: LibraryModel) async -> Int? {
         await OnlineEdits(online: account.online, recordsURL: account.environment.syncRecordsURL, account: account.accountId)
-            .notTaken(here: Set(library.summaries.values.compactMap(\.id)))
+            .notTaken(here: Dictionary(library.summaries.compactMap { file, summary in summary.id.map { ($0, file) } }, uniquingKeysWith: { first, _ in first }))
     }
 
     /// The conflicts' lines hidden by the player (E-sync-4).

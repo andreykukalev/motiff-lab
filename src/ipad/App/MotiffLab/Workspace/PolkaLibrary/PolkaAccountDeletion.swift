@@ -18,8 +18,8 @@ final class PolkaAccountDeletion: ObservableObject {
     enum Problem: Equatable { case notAllCame, notDeleted, readOnly }
 
     struct Steps {
-        /// How many pieces are online, how many of them are not on this iPad, and how many that are here were changed by
-        /// another device since (E-account-9); nil when that cannot be read (E-account-1).
+        /// How many pieces are online, how many of them are not on this iPad, and how many that are here may have
+        /// changes of another device online (E-account-9); nil when that cannot be read (E-account-1).
         let read: @MainActor () async -> (kept: Int, missing: Int, edited: Int)?
         let getMissing: @MainActor () async -> Void
         let delete: @MainActor () async -> Account.OnlineDeletion
@@ -29,7 +29,7 @@ final class PolkaAccountDeletion: ObservableObject {
     /// The pieces that would be lost whole, and the others online, which are here too.
     @Published private(set) var missing = 0
     @Published private(set) var others = 0
-    /// Of those, the ones changed by another device whose changes are not here.
+    /// Of those, the ones that may have changes of another device which are not here.
     @Published private(set) var edited = 0
     @Published private(set) var problem: Problem?
     private let steps: Steps

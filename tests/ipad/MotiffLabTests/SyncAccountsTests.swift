@@ -87,7 +87,8 @@ extension CloudSyncTests {
             try url("projects/p_sent"): .init(status: 200, body: Data("{}".utf8), headers: ["ETag": "\"3\""]),
         ])
         let edits = OnlineEdits(online: sync().online, recordsURL: records, account: "anna")
-        let here: Set = ["p_same", "p_changed", "p_sent"]
+        let file = folder.appendingPathComponent("Any.motiff.json")
+        let here = ["p_same": file, "p_changed": file, "p_sent": file]
 
         var count = await edits.notTaken(here: here)
         XCTAssertEqual(count, 1)
@@ -97,5 +98,26 @@ extension CloudSyncTests {
         StubAPI.reset()
         count = await edits.notTaken(here: here)
         XCTAssertNil(count)
+    }
+
+    /// Downloaded with saving online off, so this iPad keeps no record of it: its copies are compared.
+    func testAPieceDownloadedWithSavingOffCountsOnceItDiffersOnline() async throws {
+        let id = "p_" + String(repeating: "v", count: 32)
+        let file = folder.appendingPathComponent("Elise.motiff.json")
+        try Data(try projectFile(id: id).utf8).write(to: file)
+        let here = await CloudSync.onlineCopy(of: try Data(contentsOf: file))
+        let edits = OnlineEdits(online: sync().online, recordsURL: records, account: "anna")
+        StubAPI.reset(try listing(id, savedAt: "t1"))
+        StubAPI.answer([try url("projects/" + id): .init(status: 200, body: Data(try XCTUnwrap(here).utf8), headers: ["ETag": "\"1\""])])
+        var count = await edits.notTaken(here: [id: file])
+        XCTAssertEqual(count, 0)
+
+        let elsewhere = await CloudSync.onlineCopy(of: Data(try projectFile(id: id, tags: ["Elsewhere"]).utf8))
+        StubAPI.answer([try url("projects/" + id): .init(status: 200, body: Data(try XCTUnwrap(elsewhere).utf8), headers: ["ETag": "\"2\""])])
+        count = await edits.notTaken(here: [id: file])
+        XCTAssertEqual(count, 1)
+        StubAPI.answer([try url("projects/" + id): .init(status: 503, body: Data())])
+        count = await edits.notTaken(here: [id: file])
+        XCTAssertNil(count, "not known, so not promised")
     }
 }
