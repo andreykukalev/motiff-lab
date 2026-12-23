@@ -125,7 +125,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 The root: the library's model, the assistant's consent, the sync, the adding, the browser, the facts (kept while a piece is open). The browser:
 the section, the list, the groups folded, the saved selections (written to `UserDefaults`, key `motiff.polka.selections`)
 and the pieces ticked, «Подробно/Кратко» (key `motiff.polka.libraryLook`; both keys removed by the walk's reset, once a launch, with
-the assistant's consent and «Мои наблюдения»: `PolkaLibraryRoot.forgotten`, Debug).
+the assistant's consent, «Отсчёт» and «Мои наблюдения»: `PolkaLibraryRoot.forgotten`, Debug).
 The pieces' list: the group headers in view (`PolkaLibraryShownGroups`). The facts: the cards read. The screen: which dialog is open or what it asks, the way picked, the
 notice. The query stays
 `LibraryModel.query`; the piece open stays `LibraryModel.piece`.

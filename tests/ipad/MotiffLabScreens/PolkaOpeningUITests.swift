@@ -64,6 +64,7 @@ final class PolkaOpeningUITests: XCTestCase {
     private func line(_ look: ScreensLook) throws {
         try WorkedPiece.launched("no-place-line", look, of: self) { walk in
             try walk.openFurElise()
+            try WorkedPiece.soundReady(walk)
             try walk.press(walk.button("Повтор места. Место не выбрано"), "«Повтор» with no place", timeout: 30)
             try walk.need(walk.button(beginning: "Выбрать строку"), "«Выбрать строку N–M» in the strip")
             walk.shot("no-place-2-line")

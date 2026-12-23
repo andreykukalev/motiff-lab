@@ -36,7 +36,9 @@ final class PolkaPracticeUITests: XCTestCase {
             try piece.closePanel()
             try walk.press(walk.button("Слушать место"), "Play of the place", timeout: 30)
             walk.shot("practice-2-counting", settle: 0)
-            try walk.until("the place sounds after the count", timeout: 15) { $0.on("playing") }
+            try walk.until("the place sounds after the count", timeout: 15) {
+                $0.on("playing") && ($0.int("tick") ?? 0) > WorkedPiece.second.lowerBound
+            }
             try piece.pause()
 
             try walk.press(walk.tempo(), "the tempo's «Скорость»")
