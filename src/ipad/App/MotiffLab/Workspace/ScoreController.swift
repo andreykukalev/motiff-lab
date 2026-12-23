@@ -369,6 +369,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             ProbeCounts.shared.mark("p\(first)-\(last)")
         case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .phraseBoundary, .phraseMoved, .finger:
             markTapped(event)
+        case .labelSpots(let spots):
+            labelSigns.drawn(spots)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
         case let .place(start, end):

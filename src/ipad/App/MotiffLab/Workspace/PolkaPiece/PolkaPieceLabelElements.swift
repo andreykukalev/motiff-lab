@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The signs of the labels of приёмы as VoiceOver has them (kit «Полка», «Метки приёмов»; canvas T-02; brief
 /// 4.11.10; review of #1077, MUST 1). The notes' picture is hidden from VoiceOver (PolkaPieceNotes), so each labelled
-/// place in view is a button of its own over the bar it starts in, in the row of the phrases' elements, named as its
+/// place in view is a button of its own over its sign, where the page drew it (`LabelSignsModel.spots`), named as the
 /// sign («Метка: сексты, такты 10–13»). Its touch chooses the place and opens the sign's menu at it, as a tap on the
 /// sign does; its named actions are the menu's own, for each label of the place: «Все места «…»» and «Снять метку с
 /// этого места». Built by PolkaPieceNotes among the notes' elements; it only reads the labels and asks the session.
@@ -22,22 +22,15 @@ struct PolkaPieceLabelElements: View {
 
     let session: PolkaPieceSession
     @ObservedObject var labels: PolkaPieceLabelsModel
-    /// The bar in view that holds a tick; nil while it is out of view.
-    let bar: @MainActor (Double) -> PolkaPieceNotes.SpokenBar?
+    @ObservedObject var signs: LabelSignsModel
     /// «Все места «…»»: the library's list of the label's places; nil where the screen has no way there.
     let all: ((String) -> Void)?
 
-    /// The labelled places in view, each over the bar it starts in (`bar`): a touch target `side` large, past the
-    /// two targets a phrase's number and a part's letter take there, and past the places before it in the same bar.
-    @MainActor
-    static func spoken(_ places: [PieceLabelsAnswer.Place], bar: @MainActor (Double) -> PolkaPieceNotes.SpokenBar?,
-                       side: CGFloat = PolkaSize.touchMin) -> [Spoken] {
-        var taken: [Double: Int] = [:]
-        return places.compactMap { place in
-            guard let bar = bar(place.ticks.lowerBound) else { return nil }
-            let before = taken[bar.id, default: 0]
-            taken[bar.id] = before + 1
-            let frame = CGRect(x: bar.frame.minX + CGFloat(2 + before) * side, y: bar.frame.minY - side, width: side, height: side)
+    /// The labelled places whose sign is in the notes' `room`, each over its sign (`spots`, in the document's pixels;
+    /// `inView` says where such an area is on the screen now). A place the page drew no sign for has no element.
+    static func spoken(_ places: [PieceLabelsAnswer.Place], spots: [LabelSpot], room: CGRect, inView: (CGRect) -> CGRect) -> [Spoken] {
+        places.compactMap { place in
+            guard let frame = spots.first(where: { $0.place == place.ticks }).map({ inView($0.target) }), frame.intersects(room) else { return nil }
             return Spoken(id: "\(place.onset)-\(place.end)", place: place, frame: frame)
         }
     }
@@ -50,7 +43,9 @@ struct PolkaPieceLabelElements: View {
     }
 
     var body: some View {
-        ForEach(Self.spoken(labels.places.places, bar: bar)) { label in
+        let score = session.score
+        let room = CGRect(origin: .zero, size: score.webView.bounds.size)
+        ForEach(Self.spoken(labels.places.places, spots: signs.spots, room: room, inView: { score.inView($0) })) { label in
             Color.clear
                 .frame(width: label.frame.width, height: label.frame.height)
                 .offset(x: label.frame.minX, y: label.frame.minY)

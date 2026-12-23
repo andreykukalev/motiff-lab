@@ -6,7 +6,7 @@
 - `LabelSignsModel.swift` (2.0 PR 8): `ScoreLabelMark` and `LabelSignsModel`, a type of its own that
   `ScoreController` holds as `labelSigns` and serves through `LabelSignsScore` (the page, the piece): the signs of
   the labelled places given to the page (`show`, `draw`, the page's `labelMarks`), drawn again after each layout
-  (`ScoreRender`), none on a view only shown; a sign's tap (`tapped(_:)`, the page's `labelMark`, handed on by
+  (`ScoreRender`), none on a view only shown; where the page drew them (`spots`, the page's `labelSpots`); a sign's tap (`tapped(_:)`, the page's `labelMark`, handed on by
   `ScoreController.markTapped`) is told to the piece's screen (`signTapped`).
 - `PhraseSignsModel.swift` (the musician's own phrases on the sheet, 0043): `PhraseSignsModel`, a type of its own that
   `ScoreController` holds as `phraseSigns` and serves through `PhraseSignsScore` (the page, the piece, the selection
