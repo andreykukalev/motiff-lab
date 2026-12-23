@@ -1,5 +1,4 @@
-// What the score draws for selection by the place of the touch (v0.6.2, #601; the audit's W3.14), as the roll does in
-// roll-place-draw.ts: the selection's two edges over the band, each a mark the band's height that the stylesheet draws as
+// What the score draws for selection by the place of the touch (v0.6.2, #601; the audit's W3.14): the selection's two edges over the band, each a mark the band's height that the stylesheet draws as
 // the kit's corner bracket at its bottom and, while the handles show, its ring under its foot (score.css `.sel-edge`,
 // 17.12 and 21.12), and while a
 // gesture runs its overlays: the old selection

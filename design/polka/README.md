@@ -31,6 +31,8 @@ Rules revision 114 (2026-12-22, 22:26Z; revisions 109–113 included) adds Andre
 («Ответы разработчику об ассистенте»: one list of the consent and what is «новое» in it, places named in the question,
 «Приложение этого не определило», the source under a short answer, all conversations kept, the account's pages and «ИИ»
 early; 235 screens); no token, icon or behaviour changed.
+From rules revision 123 (2026-12-23) this copy takes the falling notes alone («Полосы на клавиатуре: ноты падают
+сверху на клавиши» and the line of the two hands on paper); the rest of revisions 115–122 comes with the work it is for.
 
 | File | What it is |
 | --- | --- |

@@ -202,14 +202,6 @@ final class StylusTests: XCTestCase {
         XCTAssertEqual((select.page["pen"] as? [String: Any])?["hold"] as? Bool, false)
     }
 
-    func testWhileThePenIsOnTheStylusChangesNoSelectionOnTheRoll() {
-        let on = RollInput(stylus: true, mode: .navigate, penOn: true, tool: .select)
-        XCTAssertFalse(on.selects(.stylus))
-        XCTAssertTrue(on.selects(.finger))
-        XCTAssertEqual(on.page["penSelects"] as? Bool, false)
-        XCTAssertEqual(RollInput(stylus: true, mode: .navigate).page["penSelects"] as? Bool, true)
-    }
-
     // MARK: - The stroke's outline
 
     func testThePressureSetsTheThicknessForThePencilOnly() {

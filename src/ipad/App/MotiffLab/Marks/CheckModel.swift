@@ -368,7 +368,7 @@ final class CheckModel: ObservableObject {
     }
 
     /// A note moved, added or taken out on the roll.
-    func editNote(_ edit: RollNoteEdit) {
+    func editNote(_ edit: NoteEdit) {
         guard noteEditor != nil else { return }
         switch edit {
         case let .change(id, onset, pitch, length):

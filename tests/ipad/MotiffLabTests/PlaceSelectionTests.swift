@@ -125,17 +125,4 @@ final class PlaceSelectionTests: XCTestCase {
         let old = try XCTUnwrap(ViewStates.notes("p_2", in: defaults)?.selection)
         XCTAssertEqual(old.span.request, #"{"empty":true,"span":{"end":1920,"onset":0}}"#)
     }
-
-    func testARollSpanIsReadAsDrawnAndTheTupletsAsBlocks() throws {
-        let span = try XCTUnwrap(RollSpan(["start": 600, "end": 840, "how": "replace", "gesture": "g1"]))
-        XCTAssertEqual(span.start, 600)
-        XCTAssertEqual(span.end, 840)
-        XCTAssertEqual(span.how, "replace")
-        XCTAssertEqual(span.gesture, "g1")
-        XCTAssertEqual(RollSpan(["start": 600, "end": 840])?.how, "create", "a span without how is a new one")
-        XCTAssertNil(RollSpan(["start": 600, "end": 600]), "never an empty stretch")
-        XCTAssertNil(RollSpan(["start": 600]))
-        let blocks = ScoreController.tuplets([["start": 0, "end": 480], ["start": 960], ["start": 960, "end": 960]])
-        XCTAssertEqual(blocks, [["start": 0, "end": 480]], "only groups with both ends")
-    }
 }

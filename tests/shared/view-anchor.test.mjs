@@ -1,4 +1,4 @@
-// Tests for where PDF | Notes brings each view back (#511 section 10; Scripts/score/view-anchor.ts, roll-view.ts frameOf),
+// Tests for where PDF | Notes brings each view back (#511 section 10; Scripts/score/view-anchor.ts),
 // run in Node on the compiled output: a place is a system or a page and a share of it, not pixels, so the same layout comes
 // back exactly, a new layout comes back on the same bar, the gap between two systems is kept, and going back and forth
 // does not drift. The iPad's PDF keeps the same rules in Swift (tests/ipad/MotiffLabTests/ViewStatesTests.swift).
@@ -6,7 +6,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { anchorAt, anchorOf, lineOf, systemSpans } from "../../src/shared/wwwroot/js/score/view-anchor.js";
-import { frameOf } from "../../src/shared/wwwroot/js/roll/roll-view.js";
 
 /** Three systems of 200 px with 40 px between them, starting at bars of 0, 3840 and 7680 ticks. */
 const systems = [
@@ -95,10 +94,3 @@ test("«По страницам»: the pages stand in one row, so the view is a 
     assert.equal(anchorAt(systemSpans(systems, bars, { first: 2, last: 3 }), 150).key, 1920, "two side by side: the left one, named first");
 });
 
-test("the roll's frame read back is four finite numbers, its zoom and rows above zero", () => {
-    assert.deepEqual(frameOf({ zoom: 40, rowScale: 1.5, scroll: 1920, pitchTop: 84 }), { zoom: 40, rowScale: 1.5, scroll: 1920, pitchTop: 84 });
-    assert.equal(frameOf({ zoom: 0, rowScale: 1, scroll: 0, pitchTop: 84 }), null);
-    assert.equal(frameOf({ zoom: 40, rowScale: 1, scroll: 0 }), null);
-    assert.equal(frameOf({ zoom: 40, rowScale: 1, scroll: Number.NaN, pitchTop: 84 }), null);
-    assert.equal(frameOf("40"), null);
-});

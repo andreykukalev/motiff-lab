@@ -193,10 +193,14 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaRhythmModel.swift` (stage 3 PR 2; brief 4.4.9 to 4.4.14, 4.6.9: the one owner of what the musician chose of
   «Крупно», the lanes and the place's rhythm, `PolkaPieceTools.rhythm`: `open` reads `FocusModel.focused`, `large` notes or
   lanes, `lanes` keyboard or the two hands, `alone` reads `PlayerSound.rhythm`, `counting`; it holds
-  the roll's one `RollController`, made with the session and loaded by `prepare()` once the piece is open, so «Полосы»
-  never waits for a web view, and its `RollRhythmStrip`; `enter`, `enterLanes`, `leave`, `soundAlone`, `count`; a place
+  the falling notes (`falling`) and the strip in their place (`RollRhythmStrip`), and tells both the place; `enter`, `enterLanes`, `leave`, `soundAlone`, `count`; a place
   taken away turns the rhythm alone and the count off; `rhythm.hands` and `rhythm.count` are read off the main
   thread; `PolkaLargeWords` is the card's words),
+  `PolkaLanesModel.swift` (brief 4.4.9: the owner of the falling notes' page, `RollController` ([roll](roll.md)), made
+  with the session and loaded by `prepare()` once the piece is open, so «Полосы» never waits for a web view: it tells
+  the page the stretch that sounds, the player's position with its time, the reference notes' names
+  (`PieceCore.anchors`) and the key shown, and gives the player what is led, tapped (`seekInLoop`) and pressed;
+  `sounding`, VoiceOver's words of the sound's position),
   `PolkaRhythmFindings.swift` (brief 4.6.9, B-45: the one owner of how the place's rhythm is made,
   `PolkaPieceTools.findings`: `facts`, music-core's `rhythm.place` read off the main thread by `read`, and `hearing`;
   `showInNotes` and `hear`, a finding's whole bars, `wholeBars`, once as their rhythm alone through its `alone`),
@@ -226,8 +230,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   musician's own put back as it closes, which `PolkaPieceTools.holdRepeat` asks; `PolkaCountAsk`, what a count was
   asked for, so a late answer is not drawn over another place, E-large-3),
   `PolkaLargeViews.swift` (B-08, B-42: `PolkaLargeHeader`, the top bar of «Крупно» in the usual one's place, «К нотам»,
-  the plate «Крупно», the place's bars and «Ноты крупно | Полосы»; `PolkaLanesOver`, the roll over the notes while the
-  lanes show, with the legend in words and «Что показывают полосы» at its foot),
+  the plate «Крупно», the place's bars and «Ноты крупно | Полосы»; `PolkaLanesUnder`, the place's notes in the
+  upper third with the lanes under them; the notes stay the same view),
+  `PolkaLanes.swift` (B-08, B-42: `PolkaLanes`, the row with the hands' colours in words, «Что показывают полосы» and
+  «Масштаб», whose popover has a button for every gesture on the lanes, over the falling notes or the hands' strip;
+  a load that failed with «Показать ещё раз»; the line of the sound as VoiceOver's adjustable element),
   `PolkaRhythmPanel.swift` (B-41, B-43: «Ритм» under «Услышать», «Увидеть», «Считать», «Разобрать»; the last only
   where `rhythm.place` has a finding; its headings are `PolkaPanelHeading`, [polka-shared](polka-shared.md)), `PolkaRhythmFacts.swift` (B-45: «Ритм места», the repeated figures and the syncopations, each a row that
   shows it in the notes and a round Play that sounds its bars as their rhythm alone; nothing where there is nothing

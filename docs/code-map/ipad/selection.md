@@ -28,7 +28,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Selection`.
 
 - `receivedPlace` (`chosen` with `places` → `chosenByPlace`, `picked`, `zoomSelection`); a refusal puts the band back
   and says `selection.tooLong` / `selection.noNotes` (`softlyRefused`). `ScoreController.select(request:...)` (music-core
-  `select`); `selectSpan`, `selectRollSpan`, `RollController.sharePlaces` (span and tuplets between the views).
+  `select`); `selectSpan`.
 - `InputRules.page` tells the page who selects, and the stylus mode (`stylus`: the stylus in Select selects on the black
   playhead's line, E-shelf-5); the Pencil's «switch to previous»: `StylusRules.selectTurn`,
   `toolBeforeSelect`. Kept on the device: `SelectionSpanKept` (`ViewStates`, optional fields).

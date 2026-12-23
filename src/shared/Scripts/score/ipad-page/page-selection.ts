@@ -128,12 +128,11 @@ function barStarts(): number[] | null {
 /**
  * Reads the tuplet groups of the engraved pages (Verovio's `g.tuplet` round its notes and rests), each one block from its
  * first start to its last end in the page's ticks (v0.6.4, Andrei 19:54Z: a tuplet is never split by a selection's edge),
- * and keeps them for the selection's grid, which is worked out again. Answers them.
+ * and keeps them for the selection's grid, which is worked out again.
  */
-export function keepTuplets(): GridSpan[] {
+export function keepTuplets(): void {
     tuplets = readTuplets();
     gridMemo.geometry = null;
-    return tuplets;
 }
 
 function readTuplets(): GridSpan[] {

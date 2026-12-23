@@ -159,7 +159,7 @@ struct PolkaPieceScreen: View {
                 }
             }
         } content: { layout, open in
-            PolkaLanesOver(rhythm: session.tools.rhythm, text: text) {
+            PolkaLanesUnder(rhythm: session.tools.rhythm, player: session.player, text: text) { session.moveSound(by: $0, inPlace: true) } notes: {
                 PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
@@ -224,7 +224,7 @@ struct PolkaPieceScreen: View {
         // An answer is written for who reads it: its panel closed, the model stops.
         .onChange(of: panel == .assistant) { _, open in if !open { session.tools.assistant.desk.stop() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
-        .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.rhythm.dark = scheme == .dark }
+        .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.rhythm.falling.dark = scheme == .dark }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
             showPageView()

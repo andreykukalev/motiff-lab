@@ -1,0 +1,186 @@
+// What a finger, the Pencil or a mouse does on the falling notes (brief 4.4.9, 6.8.4 item 10): dragging the lanes leads the
+// sound, down forward and up back; a tap puts the sound where it is; two fingers spread along the time or along the keys
+// change how much is in view, and moved together sideways take the keys along; a key pressed sounds while it is held, and
+// a finger slid along the keyboard plays the keys it comes to. The view answers through LaneTarget; the arithmetic of the
+// place and the zoom is there. Pointers come in as numbers, so Node tests this without a page.
+
+import type { KeyRange } from "./fall-keys.js";
+import { whitesOf } from "./fall-keys.js";
+
+/** A pointer on the view, in the view's own pixels. */
+export interface Pointer {
+    id: number;
+    x: number;
+    y: number;
+}
+
+export interface LaneTarget {
+    /** Whether a point is on the keyboard, under the line of the sound. */
+    onKeys(y: number): boolean;
+    keyAt(x: number, y: number): number | undefined;
+    key(pitch: number, down: boolean): void;
+    /** The lanes taken by a pointer, led `down` pixels from where they were taken, and let go. */
+    grab(pointer: number): void;
+    lead(pointer: number, down: number): void;
+    release(pointer: number): void;
+    tap(y: number): void;
+    readonly scale: number;
+    readonly range: KeyRange;
+    /** A white key's width. */
+    readonly white: number;
+    /** The pinch's new scale, or its keys: how many of them and how far moved from `from`, in white keys. */
+    pinchTime(scale: number): void;
+    pinchKeys(from: KeyRange, whites: number, by: number): void;
+}
+
+/** A finger this far from where it went down leads the lanes; nearer, it is a tap. */
+const SLOP = 6;
+/** Two fingers nearer than this are read as this far apart, so that a pinch from close together is no leap. */
+const NEAREST_FINGERS = 40;
+
+interface Pinch {
+    along: "time" | "keys";
+    apart: number;
+    middle: number;
+    scale: number;
+    range: KeyRange;
+    white: number;
+}
+
+export class FallInput {
+    /** The pointers on the lanes, where each is now. */
+    private readonly lanes = new Map<number, Pointer>();
+    /** The key each pointer on the keyboard holds. */
+    private readonly keys = new Map<number, number | undefined>();
+    /** The one pointer that may lead or tap: where it went down, and once it leads, where that began. */
+    private single: { id: number; x: number; y: number; from: number | null } | null = null;
+    private pinch: Pinch | null = null;
+
+    constructor(private readonly target: LaneTarget) {}
+
+    down(pointer: Pointer): void {
+        if (this.target.onKeys(pointer.y)) {
+            this.keys.set(pointer.id, undefined);
+            this.press(pointer);
+            return;
+        }
+        this.lanes.set(pointer.id, pointer);
+        if (this.lanes.size === 1) {
+            this.single = { id: pointer.id, x: pointer.x, y: pointer.y, from: null };
+        } else {
+            this.letGo();
+            this.pinch = this.lanes.size === 2 ? this.startPinch() : null;
+        }
+    }
+
+    move(pointer: Pointer): void {
+        if (this.keys.has(pointer.id)) {
+            this.press(pointer);
+            return;
+        }
+        if (!this.lanes.has(pointer.id)) {
+            return;
+        }
+        this.lanes.set(pointer.id, pointer);
+        if (this.pinch !== null) {
+            this.spread(this.pinch);
+        } else {
+            this.lead(pointer);
+        }
+    }
+
+    /** A pointer lifted; `cancelled` when the system took it, which is no tap. */
+    up(pointer: Pointer, cancelled = false): void {
+        if (this.keys.has(pointer.id)) {
+            this.hold(pointer.id, undefined);
+            this.keys.delete(pointer.id);
+            return;
+        }
+        if (!this.lanes.delete(pointer.id)) {
+            return;
+        }
+        const tapped = this.single?.id === pointer.id && this.single.from === null && !cancelled;
+        this.letGo();
+        this.pinch = null;
+        if (tapped) {
+            this.target.tap(pointer.y);
+        }
+    }
+
+    /** Everything held is let go: the view is going, or shows another piece. */
+    cancel(): void {
+        for (const id of this.keys.keys()) {
+            this.hold(id, undefined);
+        }
+        this.keys.clear();
+        this.lanes.clear();
+        this.letGo();
+        this.pinch = null;
+    }
+
+    private lead(pointer: Pointer): void {
+        const single = this.single;
+        if (single === null || single.id !== pointer.id) {
+            return;
+        }
+        if (single.from === null) {
+            if (Math.hypot(pointer.x - single.x, pointer.y - single.y) < SLOP) {
+                return;
+            }
+            single.from = pointer.y;
+            this.target.grab(pointer.id);
+        }
+        this.target.lead(pointer.id, pointer.y - single.from);
+    }
+
+    private letGo(): void {
+        const single = this.single;
+        this.single = null;
+        if (single !== null && single.from !== null) {
+            this.target.release(single.id);
+        }
+    }
+
+    private press(pointer: Pointer): void {
+        this.hold(pointer.id, this.target.keyAt(pointer.x, pointer.y));
+    }
+
+    /** The key a pointer holds is now this one; one held by two fingers sounds until both leave it. */
+    private hold(id: number, pitch: number | undefined): void {
+        const before = this.keys.get(id);
+        if (before === pitch) {
+            return;
+        }
+        const held = (key: number): boolean => [...this.keys].some(([other, down]) => other !== id && down === key);
+        if (before !== undefined && !held(before)) {
+            this.target.key(before, false);
+        }
+        this.keys.set(id, pitch);
+        if (pitch !== undefined && !held(pitch)) {
+            this.target.key(pitch, true);
+        }
+    }
+
+    private startPinch(): Pinch {
+        const [a, b] = [...this.lanes.values()];
+        const along = Math.abs(a.y - b.y) >= Math.abs(a.x - b.x) ? "time" : "keys";
+        const { scale, range, white } = this.target;
+        return { along, apart: this.apart(along), middle: (a.x + b.x) / 2, scale, range, white };
+    }
+
+    private spread(pinch: Pinch): void {
+        const factor = this.apart(pinch.along) / pinch.apart;
+        if (pinch.along === "time") {
+            this.target.pinchTime(pinch.scale * factor);
+            return;
+        }
+        const [a, b] = [...this.lanes.values()];
+        const whites = Math.round(whitesOf(pinch.range) / factor);
+        this.target.pinchKeys(pinch.range, whites, Math.round((pinch.middle - (a.x + b.x) / 2) / pinch.white));
+    }
+
+    private apart(along: "time" | "keys"): number {
+        const [a, b] = [...this.lanes.values()];
+        return Math.max(NEAREST_FINGERS, along === "time" ? Math.abs(a.y - b.y) : Math.abs(a.x - b.x));
+    }
+}

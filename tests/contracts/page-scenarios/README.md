@@ -64,9 +64,9 @@ A step is one of four kinds:
 **Time.** A scenario never races a timer of the page. Where the page gives a condition, a step waits for that: the
 replayer waits a frame after every call and every press, and a step sends the app's answer as a `call` (the position the
 player reports after a drag, the selection after a span) instead of waiting for a timeout. Where a real duration is the
-rule (a long press, a view that must stay put), the `hold` or `wait` is at least twice the page's timer, and its `note`
-says which timer: a hold is 900 ms against the pages' hold (`HOLD_MS` of `Scripts/selection/selection-gesture.ts`,
-450 ms), a wait to see that the roll's view stays is 640 ms against its glide (the kit's slow time, 320 ms).
+rule (a long press, a sound that must have settled), the `hold` or `wait` is at least twice the page's timer, and its
+`note` says which timer: a hold is 900 ms against the pages' hold (`HOLD_MS` of `Scripts/selection/selection-gesture.ts`,
+450 ms).
 
 Both runners time every press on the page's own clock (`performance.now()` when the page takes each pointer event). A
 press with no `hold` that the page felt held still for its `HOLD_MS` or more (or a hold it felt shorter) is reported as a
@@ -90,12 +90,8 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
   - `{"motif": 1, "of": 2}` is the centre of the touch target of motif 1's comma of phrase 2 on Expand's card, as the
     mark `motifTargets` reads them.
   - Each point may add `dx` and `dy` in pixels.
-- On the roll: `{"tick": 1920, "y": 0.7}` is a tick across the notes, and a fraction of the notes' height down. The x of a
-  tick comes from `roll.frame()` (zoom and scroll) and where the roll draws its playhead's control. `{"grip": "black"}`
-  is the centre of the playhead's handle in the strip under the bar numbers, where its control sits. It is read only
-  where the control stands at the tick the app last reported (`position`): after a drag the roll shows the place let go
-  until that report or its 800 ms timer, so a scenario sends the app's answer to a drag before it presses the grip, and a
-  grip pressed earlier stops the scenario.
+- On the falling notes (`roll`): `{"x": 0.5, "y": 0.7}` is a point across them and down from their top to the line of the
+  sound, as fractions; a `y` past 1 is on the keys. Each point may add `dx` and `dy` in pixels.
 
 **Expectations.**
 
@@ -142,8 +138,7 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
       stroked, marks}`, `stroked` whether the copy's first staff line is drawn (null with no staff in it), `marks` how
       many pencil marks its copy of the marks' layer holds; null when none shows.
   - roll:
-    - `frame`: `{zoom, rowScale, scroll, pitchTop}`, with zoom and rowScale to 0.01;
-    - `playhead`: the tick its control shows.
+    - `zoom`: `{bars, octaves}` in view, to 0.01, as the page last told the app.
 - **`returned`** is what the last `call` returned.
 - **The match is partial.** Only the keys an expectation names are compared, so it says no more than the rule needs. A
   list must have as many items as expected. Numbers match within `tolerance`, which is 1 by default. That absorbs the
@@ -193,8 +188,6 @@ the scenario's id and the entries it protects.
 
 These entries, or parts of them, are checked elsewhere or not at all:
 
-- **SEL-04 on the roll.** The roll draws its selection's handles on its canvas, so they are no element to read. The roll
-  scenarios check what it posts (`span`, `drag`), not the handles.
 - **VIEW-03's engraving options in Swift.** The scenario checks the paper and the margins the page draws, on a fixture
   engraved with `score-page.ts`'s options and kept fresh by the check above. The options Swift gives Verovio
   (`Engraver.swift`) are tied to `score-page.ts` by `tests/shared/score-pdf.test.mjs`; the iPad's Verovio is built

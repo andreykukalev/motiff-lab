@@ -6,6 +6,7 @@
 // passage (v0.6.4, spec 8: `drawCardHeads`), and a tap on a bar of the card puts it on the beat tapped (`place`). The
 // phrases' marks stand over its bars as over the pages (page-phrases.ts), only to read, with each motif's small comma,
 // which a tap selects (page-taps.ts).
+import { Following } from "../../layout/in-view.js";
 import { cardLayout } from "../phrase-card.js";
 import { readPage, staffFrames, type PageGeometry } from "../page-reader.js";
 import { ScoreGeometry, type Playhead } from "../score-geometry.js";
@@ -24,6 +25,9 @@ import { drawLeadBar } from "./page-lead-bar.js";
 import { placeCount } from "./page-count.js";
 import { forgetSounding, heard } from "./page-sounding.js";
 import { drawCardClosed } from "./page-closed.js";
+
+/** The system the card was last taken to (followCard). */
+const following = new Following();
 
 /** Only a change of the card's width beyond this engraves it again, as in the web app. */
 const RELAYOUT_THRESHOLD_PX = 24;
@@ -60,7 +64,7 @@ export const cardGrabs = new ScoreGrab({
     onsetOf: (id) => card.timeline?.onsetOf(id),
     selection: () => cardPassage(),
     // Nothing writes in Expand, and nothing selects: the Pencil and a finger both take the line, in Select too (the place
-    // layer is off in focus, so lineTakesHead's `selects` is false there, as on the roll in Expand).
+    // layer is off in focus, so lineTakesHead's `selects` is false there).
     takes: () => state.focus && state.heads !== null,
     point: (event) => cardPoint(event),
     moved: () => drawCardHeads(),
@@ -154,6 +158,7 @@ export function layoutCard(): void {
         }
     });
     card.geometry = new ScoreGeometry(card.pages, placements, (id) => timeline.measureOnset(id));
+    following.forget();
 }
 
 /** Draws the card's black playhead (Expand under the playback model), or hides it. */
@@ -164,7 +169,23 @@ export function drawCardHeads(): void {
     }
     const tick = cardGrabs.drag.heard(heard.tick - card.offset);
     const view = viewOf({ selection: cardPassage(), loop: true, tick, transport: heard.playing ? "playing" : "stopped" });
-    cardHeads.place({ global: view.blue ?? view.black, held: cardGrabs.held !== null });
+    const shown = view.blue ?? view.black;
+    cardHeads.place({ global: shown, held: cardGrabs.held !== null });
+    if (cardGrabs.held === null) {
+        followCard(shown);
+    }
+}
+
+/**
+ * Keeps the sound's cursor in view on the card (brief 4.4.9: the cursor in the notes shows the moment the lanes do): as
+ * the sound comes to a system not wholly seen, the card scrolls to it; in between it stays where the musician left it.
+ */
+function followCard(tick: number): void {
+    const at = cardPlayhead(tick);
+    const to = at === undefined ? undefined : following.to(at, cardScore.scrollTop, cardScore.clientHeight);
+    if (to !== undefined) {
+        cardScore.scrollTop = to;
+    }
 }
 
 /**

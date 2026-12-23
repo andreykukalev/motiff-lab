@@ -32,7 +32,7 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
 
 - `CheckModel.swift` (S6, ADR 0031 section 3, v1.6 i-8): `CheckModel`, Check's state and calls out of `ScoreController`:
   the shelf (`check`), the drawer open (`drawerOpen`), the scan's variants and crops, the variant chosen, Fix notes
-  (`corrections`), «Мои правки» (`editsLayer`, `editsOn`), the roll's note editor (`noteEditor`), the assistant's drafts
+  (`corrections`), «Мои правки» (`editsLayer`, `editsOn`), the note editor (`noteEditor`, `NoteEditing.swift`; its screen is B-31, a later stage), the assistant's drafts
   accepted or undone as corrections, and `editsKept`. It reads `SelectionModel` (the editor's bar), is given
   `ScanServer.jobs` (Import's) as `scanJobs`, calls music-core itself (`check`, `check.resolve`, `check.mark`,
   `check.unmark`, `corrections.*`; the three Check changes through `changeCheck`) and asks the root, through `CheckScore`,

@@ -1,8 +1,8 @@
 // The roll page's contract (decision record 0031, step 12; the v0.7 blueprint's B7): the functions src/ipad/App/Web/roll.js
-// offers the iPad app (window.roll), the fields each reads from its argument and answers, the messages it posts with their
-// fields, and the host callbacks of PianoRoll it passes on, are exactly what tests/contracts/roll-page.json lists; the
-// app's RollPage (Platform/RollPage.swift), the one place that builds the roll's calls, is checked against the same file
-// by RollPageContractTests on macOS.
+// offers the iPad app (window.roll), the fields each reads from its argument, the messages it posts with their fields, and
+// the steps of the scale, are exactly what tests/contracts/roll-page.json lists; the app's RollPage
+// (Platform/RollPage.swift), the one place that builds the roll's calls, is checked against the same file by
+// RollPageContractTests on macOS.
 //   node --test tests/shared   (needs no build: it reads the page's source)
 
 import assert from "node:assert/strict";
@@ -13,11 +13,7 @@ import { fieldPaths, keysOf, offered, postedObjects, posted, readPaths, returned
 const root = new URL("../../", import.meta.url);
 const contract = JSON.parse(readFileSync(new URL("tests/contracts/roll-page.json", root), "utf8"));
 const page = readFileSync(new URL("src/ipad/App/Web/roll.js", root), "utf8");
-const roll = readFileSync(new URL("src/shared/Scripts/roll/piano-roll.ts", root), "utf8");
-/** PianoRoll and every part of the roll that may call its host for it. */
-const rollFolder = new URL("src/shared/Scripts/roll/", root);
-const callers = readdirSync(rollFolder).filter((file) => file.endsWith(".ts")).map((file) => readFileSync(new URL(file, rollFolder), "utf8")).join("\n");
-const viewport = readFileSync(new URL("src/shared/Scripts/roll/roll-viewport.ts", root), "utf8");
+const zooming = readFileSync(new URL("src/shared/Scripts/roll/fall-zoom.ts", root), "utf8");
 
 const sorted = (list) => [...list].sort();
 const kindOf = (message) => Object.keys(message)[0];
@@ -38,20 +34,13 @@ test("every function has an example argument, with exactly the fields the page r
         for (const read of reads.filter((path) => path !== "")) {
             assert.ok(fields.includes(read), `${name} reads ${read}, which its example lacks`);
         }
-        // A field is read, or lies under one the page reads and passes on whole (the labels, the frame, the tuplets).
+        // A field is read, or lies under one the page reads and passes on whole (the rhythm, the packed notes).
         const whole = reads.filter((read) => !reads.some((other) => below(other, read)));
         for (const field of fields) {
             const read = reads.includes(field) || reads.some((path) => below(path, field)) || whole.some((path) => below(field, path));
             assert.ok(read, `${name}'s example has ${field}, which the page does not read`);
         }
     }
-});
-
-test("the answers kept are of the page's functions, and load answers the fields it returns", () => {
-    for (const name of Object.keys(contract.answers)) {
-        assert.ok(contract.commands.includes(name), `${name} answers`);
-    }
-    assert.deepEqual(sorted(Object.keys(contract.answers.load)), sorted(returnedKeys(page, "load")));
 });
 
 test("the page posts only the message kinds the app's RollEvent decodes, and every one of them", () => {
@@ -80,19 +69,14 @@ test("every message kind has an example, and each message the page writes out ha
     }
 });
 
-test("the zoom's example has the fields PianoRoll reports (OnRollZoom, passed on as it is)", () => {
-    assert.match(roll, /const now: AxisZoom = this\.view\.axisZoom\(/, "piano-roll.ts reports the viewport's axisZoom as `now`");
-    const at = /axisZoom\([^)]*\): AxisZoom \{[^]*?return \{/.exec(viewport);
-    assert.ok(at, "roll-viewport.ts's axisZoom returns the zoom as an object");
+test("the zoom's example has the fields FallZoom reports, and the steps are those it takes", () => {
+    const at = /report\(\): ZoomReport \| null \{[^]*?return \{/.exec(zooming);
+    assert.ok(at, "fall-zoom.ts's report returns the zoom as an object");
     const zoom = contract.messages.find((message) => kindOf(message) === "zoom").zoom;
-    assert.deepEqual(sorted(Object.keys(zoom)), sorted(keysOf(viewport, at.index + at[0].length - 1)));
-});
-
-test("roll.js passes on the host callbacks the contract lists and drops only the listed ones", () => {
-    const passedOn = [...page.matchAll(/case\s+"(On\w+)"/g)].map((m) => m[1]);
-    assert.deepEqual(sorted(passedOn), sorted(contract.hostCallbacks.passedOn));
-    const called = new Set([...callers.matchAll(/(?:invokeMethodAsync|host\.post)\("(\w+)"/g)].map((m) => m[1]));
-    assert.deepEqual(sorted(called), sorted([...contract.hostCallbacks.passedOn, ...contract.hostCallbacks.dropped]));
+    assert.deepEqual(sorted(Object.keys(zoom)), sorted(keysOf(zooming, at.index + at[0].length - 1)));
+    const steps = /export type ZoomStep = ([^;]+);/.exec(zooming)[1];
+    assert.deepEqual(contract.zoomSteps, [...steps.matchAll(/"(\w+)"/g)].map((match) => match[1]));
+    assert.ok(contract.zoomSteps.includes(contract.arguments.zoom));
 });
 
 test("only RollPage builds a call of the roll's page", () => {

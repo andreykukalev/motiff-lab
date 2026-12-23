@@ -46,7 +46,7 @@ enum PlaybackModel {
         /// T12 on the iPad's score (Andrei's answers 14 and 16, 2026-11-18): a tap on a beat, or the position kept with the
         /// notes' view put back, moves the black playhead and leaves Цикл as it is.
         case place(Double)
-        /// T13: a tap on the roll's loop strip moves both playheads inside the selection.
+        /// T13: a tap on the falling notes, or VoiceOver's step there, moves the position inside the selection.
         case seekInLoop(Double)
         /// T14: a playhead's handle taken by the pen or a finger: playback stands while it is held.
         case grab
@@ -257,7 +257,7 @@ enum PlaybackModel {
         return (after, [.seek(to)])
     }
 
-    /// T13: the loop strip moves the position inside the selection only, so Цикл stays as it is.
+    /// T13: the falling notes move the position inside the selection only, so Цикл stays as it is.
     private static func seekInLoop(_ state: State, to at: Double) -> Decision {
         guard let selection = state.selection else { return (state, []) }
         let to = min(max(at, selection.lowerBound), max(selection.lowerBound, selection.upperBound - 1))

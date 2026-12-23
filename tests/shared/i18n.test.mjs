@@ -93,14 +93,6 @@ function bracketed(source, open) {
 }
 
 const words = (list) => [...list.matchAll(/"(\w+)"/g)].map((match) => match[1]);
-/** The words of a Swift list `let name = [...]` in a file: strings, or an enum's cases (`[.navigate, .select]`). */
-function swiftList(file, name) {
-    const source = swift(file);
-    const declared = new RegExp(String.raw`\b(?:let|var)\s+${name}\b[^=\n]*=\s*\[`).exec(source);
-    assert.ok(declared, `no list ${name} in ${file}`);
-    const list = bracketed(source, declared.index + declared[0].length - 1);
-    return [...list.matchAll(/"(\w+)"|\.(\w+)/g)].map((match) => match[1] ?? match[2]);
-}
 /** The cases of a Swift `enum Name: String`, by raw value. */
 function swiftEnum(name) {
     for (const file of swiftFiles) {
@@ -143,7 +135,6 @@ function listedFamilies() {
     const families = [
         // "none" names no function: the chord's name leaves it out (DnaModel.swift).
         ["dna.fnName.", "", csharpEnum("Analysis/Harmony.Motion.cs", "HarmonicFunction").filter((one) => one !== "none")],
-        ["roll.js.", "", swiftList("Roll/RollController.swift", "names")],
     ];
     for (const file of swiftFiles) {
         const source = swift(file);

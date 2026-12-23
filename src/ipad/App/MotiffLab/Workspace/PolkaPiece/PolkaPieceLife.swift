@@ -14,7 +14,7 @@ extension PolkaPieceSession {
         await player.load(piece: piece.id, key: piece.own?.id)
         applyModel()
         await resume()
-        tools.rhythm.prepare()
+        tools.rhythm.falling.prepare()
         // The piece opened: with a phrase stopped at the strip is open, for «Продолжить с фразы N» and «С начала»
         // (kit «Лист на пюпитре»; Andrei's answer 6 of 21.12; E-phrase-open-2: with nothing to go on from it stays thin).
         if score.selectionModel.phrases?.rememberedPlace != nil { strip.take(.pieceOpened) }

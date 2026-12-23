@@ -17,7 +17,7 @@ enum InteractionMode: String, CaseIterable, Sendable {
         }
     }
 
-    /// The modes in the iPad's bar: Edit notes is not one of them, as notes are edited only in the piano roll, which has
-    /// its own Navigate and Edit notes (RollMode, #479 item 23). The web keeps all four.
+    /// The modes in the iPad's bar: Edit notes is not one of them, as notes are edited only in the note editor
+    /// (#479 item 23). The web keeps all four.
     static let inBar: [InteractionMode] = [.navigate, .select, .pen]
 }

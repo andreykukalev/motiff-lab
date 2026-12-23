@@ -313,46 +313,25 @@ final class PencilTests: XCTestCase {
         XCTAssertEqual(gone, true)
     }
 
-    func testThePianoRollDrawsMusicCoresNotesAndPicksBars() async throws {
-        let view = try await webPage("Web/roll.html", ready: "window.roll")
+    func testTheFallingNotesDrawMusicCoresNotes() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         defer { _ = MusicCore.close(piece: piece.id) }
-        let roll = try XCTUnwrap(facadeObject(MusicCore.call(piece: piece.id, "roll")))
-        XCTAssertEqual((roll["ids"] as? [Any])?.count, (roll["notes"] as? [Any]).map { $0.count / 7 })
+        let roll = try XCTUnwrap(FacadeAnswer.decode(RollAnswer.self, MusicCore.call(piece: piece.id, "roll"), of: "roll"))
+        XCTAssertEqual(roll.ids.count, roll.notes.count / RollAnswer.noteFields)
 
-        let loaded = try await view.callAsyncJavaScript(
-            "return roll.load(data)", arguments: ["data": ["roll": roll, "labels": RollController.labels(UIText(language: "en")), "noteNames": true, "dark": false]], contentWorld: .page
-        )
-        let shown = try XCTUnwrap(loaded as? [String: Any])
-        XCTAssertEqual(shown["colourBy"] as? String, "hand", "Für Elise has two hands")
-        let canvases = try await view.evaluateJavaScript("document.querySelectorAll('#roll > canvas.roll-notes, #roll > canvas.roll-keys').length") as? NSNumber
-        XCTAssertEqual(canvases?.intValue, 2, "the notes and the keyboard")
-        let zoom = try await view.evaluateJavaScript("document.querySelector('#roll > .roll-zoom')?.textContent ?? ''") as? String
-        XCTAssertEqual(zoom?.contains("100 %"), true, "the floating zoom over the notes")
-        // The zoom is the player's (#511 section 5): a new selection leaves it at 100 %, and only Fit lays the selection
-        // across the roll; a selection after Fit leaves Fit's zoom as it is.
-        let firstBar: [String: Any] = ["selected": ["start": 0, "end": 1440, "ids": Array((roll["ids"] as? [String] ?? []).prefix(4))]]
-        _ = try await view.callAsyncJavaScript("return roll.selection(data)", arguments: ["data": firstBar], contentWorld: .page)
+        let view = try await webPage("Web/roll.html", ready: "window.roll")
+        let page = RollPage(view)
+        try await page.load(roll, dark: false)
+        await page.passage(0..<5760)
+        await page.position(RollPosition(tick: 0, playing: false, at: 0))
         try await Task.sleep(nanoseconds: 300_000_000)
-        let selected = try await view.evaluateJavaScript("document.querySelector('#roll .roll-zoom-level')?.textContent ?? ''") as? String
-        XCTAssertEqual(selected?.contains("100 %"), true, "a new selection never fits the roll")
-        _ = try await view.callAsyncJavaScript("return roll.zoom(data)", arguments: ["data": ["axis": "fit", "direction": 1]], contentWorld: .page)
-        try await Task.sleep(nanoseconds: 700_000_000)
-        let fitted = try await view.evaluateJavaScript("document.querySelector('#roll .roll-zoom-level')?.textContent ?? ''") as? String
-        XCTAssertNotEqual(fitted?.contains("100 %"), true, "Fit lays the selection across the roll")
-        let twoBars: [String: Any] = ["selected": ["start": 0, "end": 2880, "ids": Array((roll["ids"] as? [String] ?? []).prefix(8))]]
-        _ = try await view.callAsyncJavaScript("return roll.selection(data)", arguments: ["data": twoBars], contentWorld: .page)
-        try await Task.sleep(nanoseconds: 300_000_000)
-        let kept = try await view.evaluateJavaScript("document.querySelector('#roll .roll-zoom-level')?.textContent ?? ''") as? String
-        XCTAssertEqual(kept, fitted, "a selection after Fit keeps Fit's zoom")
-        let colour = try await view.callAsyncJavaScript("return roll.nextColour()", contentWorld: .page) as? String
-        XCTAssertNotNil(colour)
-
-        // The places of a fact chosen in Insights light on the roll too.
-        let place: [String: Any] = ["onset": 0, "end": 1440, "noteIds": Array((roll["ids"] as? [String] ?? []).prefix(4))]
-        _ = try await view.callAsyncJavaScript("return roll.highlight(data)", arguments: ["data": ["places": [place]]], contentWorld: .page)
-        _ = try await view.callAsyncJavaScript("return roll.highlight(data)", arguments: ["data": ["places": [Any]()]], contentWorld: .page)
+        let inked = """
+            return [...document.querySelectorAll("#lanes > canvas")].filter((canvas) => canvas.width > 0
+                && canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value > 0)).length
+            """
+        let drawn = try await view.callAsyncJavaScript(inked, contentWorld: .page) as? NSNumber
+        XCTAssertEqual(drawn?.intValue, 3, "the keyboard, the lanes and the line of the sound")
     }
 
     func testAFactRingsItsPlacesOnTheScore() async throws {

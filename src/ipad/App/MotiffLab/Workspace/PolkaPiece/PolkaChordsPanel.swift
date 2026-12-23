@@ -74,16 +74,9 @@ struct PolkaChordsPanel: View {
         let kinds: [(state: ChordRoundAnswer.Bar.State, key: String)] = [(.silent, "polkaPiece.chords.silentIn"), (.unnamed, "polkaPiece.chords.unnamedIn")]
         let sentences = kinds.compactMap { kind -> String? in
             let numbers = bars.filter { $0.state == kind.state }.map { $0.bar == 0 ? text["polkaPiece.chords.inPickup"] : barsSpan($0.bar, $0.bar, pickupBeat: nil) }
-            return numbers.isEmpty ? nil : text.format(kind.key, listed(numbers, text))
+            return numbers.isEmpty ? nil : text.format(kind.key, text.listed(numbers))
         }
         return sentences.isEmpty ? nil : sentences.joined(separator: " ")
-    }
-
-    /// «1., 5. и 8.», in the interface's language.
-    private nonisolated static func listed(_ items: [String], _ text: UIText) -> String {
-        let formatter = ListFormatter()
-        formatter.locale = Locale(identifier: text.language == "ru" ? "ru_RU" : "en_GB")
-        return formatter.string(from: items) ?? items.joined(separator: ", ")
     }
 }
 
