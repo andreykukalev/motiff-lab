@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
@@ -18,10 +19,10 @@ internal sealed record OwnChord(TickSpan Span, SpelledName Root, ChordQuality Qu
 
     public OwnChord On(TickSpan span) => this with { Span = span };
 
-    /// <summary>The chord once its notes move by <paramref name="semitones"/>, its letter as far as the notes' letters go; one that would take a double accidental is written on the plainer letter.</summary>
-    public OwnChord Moved(int semitones)
+    /// <summary>The chord once its notes move by <paramref name="semitones"/> and their letters by <paramref name="letters"/>; one that would take a double accidental is written on the plainer letter.</summary>
+    public OwnChord Moved(int semitones, int letters)
     {
-        var root = SpelledName.On(Root.Step + Transposition.Letters(semitones, Transposition.Moved(0, semitones)), Root.PitchClass + semitones);
+        var root = SpelledName.On(Root.Step + letters, Root.PitchClass + semitones);
         return this with { Root = Math.Abs(root.Alter) <= 1 ? root : KeyReference.Roots.First(plain => plain.PitchClass == root.PitchClass) };
     }
 
@@ -115,10 +116,13 @@ internal sealed record OwnReading
     /// <summary>Without <paramref name="section"/>.</summary>
     public OwnReading WithoutSection(OwnSection section) => this with { Sections = [.. Sections.Where(each => each != section)] };
 
-    /// <summary>The reading of the piece shown in another key, <paramref name="semitones"/> away; the piece keeps the one of its own key.</summary>
-    public OwnReading Moved(int semitones) => semitones == 0 ? this : this with
+    /// <summary>
+    /// The reading of the piece shown in another key, <paramref name="semitones"/> away and written as <paramref name="spelling"/>
+    /// writes the notes (null when nothing moved); the piece keeps the one of its own key.
+    /// </summary>
+    public OwnReading Moved(int semitones, TransposedSpelling? spelling) => spelling is null ? this : this with
     {
-        Chords = [.. Chords.Select(chord => chord.Moved(semitones))],
+        Chords = [.. Chords.Select(chord => chord.Moved(semitones, spelling.LettersAt(chord.Span.Onset)))],
         Keys = [.. Keys.Select(key => key.Moved(semitones))],
     };
 

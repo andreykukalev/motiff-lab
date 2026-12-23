@@ -238,6 +238,23 @@ public class OwnReadingFormatTests
     }
 
     [Fact]
+    public void What_is_set_on_an_ending_the_new_notes_have_not_waits_past_their_end_and_comes_back()
+    {
+        Project project = FollowedWorkTests.Piece(
+            "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | F4 E4 D4 B3 | G4 G4 A4 A4 | E5 D5 C5 B4", "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5") with
+        {
+            OwnReading = OwnReading.Of(
+                [Chord(4 * Bar, 5 * Bar, 'D')], [new OwnKey(new Tick(3 * Bar), new MusicalKey(0, KeyMode.Minor))], [Section(3 * Bar, 6 * Bar, "Coda")]),
+        };
+
+        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
+
+        Assert.Equal((3, 0), (followed!.Near, followed.Gone));
+        Assert.All(swapped.OwnReading.Sections, static section => Assert.True(section.Span.Onset.Value >= 3 * Bar));
+        Assert.Equal(project.OwnReading, swapped.MakeWorking("n_1", out _).OwnReading);
+    }
+
+    [Fact]
     public void The_whole_pieces_key_stays_at_its_start_unless_the_music_of_another_key_now_starts_it()
     {
         var minor = new MusicalKey(0, KeyMode.Minor);

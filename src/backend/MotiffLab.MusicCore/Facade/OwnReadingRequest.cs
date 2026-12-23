@@ -18,8 +18,8 @@ internal static class OwnReadingRequest
 {
     public static readonly FacadeCall<OpenPiece>[] Calls =
     [
-        new("ownReading", static (piece, request) => Answer.Write(json => OwnReadingAnswer.Write(json, piece.State, OpenPiece.SemitonesOf(request))), CallFlags.OpenFirst),
-        new("ownReading.chord", static (piece, request) => ChordAt(piece.State, request)),
+        new("ownReading", static (piece, request) => Answer.Write(json => OwnReadingAnswer.Write(json, piece.State, piece.InKey(request))), CallFlags.OpenFirst),
+        new("ownReading.chord", static (piece, request) => ChordAt(piece.State, piece.InKey(request), request)),
         new("ownReading.edit", static (piece, request) => Edit(piece, request)),
     ];
 
@@ -40,24 +40,24 @@ internal static class OwnReadingRequest
     private static string Edit(OpenPiece piece, Request request)
     {
         OwnReading before = piece.Project.OwnReading;
-        int semitones = OpenPiece.SemitonesOf(request);
-        (OwnReading after, IReadOnlyList<GivenWay> gaveWay) = Edited(before, request, semitones, piece.Piece.End, piece.Words);
+        KeyView view = piece.InKey(request);
+        (OwnReading after, IReadOnlyList<GivenWay> gaveWay) = Edited(before, request, view, piece.Piece.End, piece.Words);
         piece.Keep(after);
         return Answer.Write(json =>
         {
-            OwnReadingAnswer.Write(json, piece.State, semitones);
-            OwnReadingAnswer.GaveWay(json, piece.State, gaveWay, semitones);
+            OwnReadingAnswer.Write(json, piece.State, view);
+            OwnReadingAnswer.GaveWay(json, piece.State, gaveWay, view);
             OwnReadingAnswer.State(json, "previous", before);
         });
     }
 
-    private static (OwnReading After, IReadOnlyList<GivenWay> GaveWay) Edited(OwnReading own, Request request, int semitones, Tick end, Words words)
+    private static (OwnReading After, IReadOnlyList<GivenWay> GaveWay) Edited(OwnReading own, Request request, KeyView view, Tick end, Words words)
     {
         if (request.Has("chord"))
         {
             Request chord = request.Object("chord");
             TickSpan[] places = [.. chord.Elements("places").Select(place => Within(Fields(place), end))];
-            OwnChord[] set = places.Length > 0 ? [.. places.Select(place => ChordIn(chord, place, request.Now()).Moved(-semitones))] : throw FacadeException.BadRequest("\"chord\" needs \"places\", each {onset, end}.");
+            OwnChord[] set = places.Length > 0 ? [.. places.Select(place => view.Back(ChordIn(chord, place, request.Now())))] : throw FacadeException.BadRequest("\"chord\" needs \"places\", each {onset, end}.");
             return (set.Aggregate(own, static (reading, each) => reading.WithChord(each)), GivenWay.Under(own.Chords.Where(chord => !places.Contains(chord.Span)), places));
         }
 
@@ -67,7 +67,7 @@ internal static class OwnReadingRequest
         }
 
         OwnReading after = request.Has("clearChord") ? own.WithoutChords(Within(request.Object("clearChord"), end))
-            : request.Has("key") ? Key(own, request.Object("key"), semitones, end)
+            : request.Has("key") ? Key(own, request.Object("key"), view.Semitones, end)
             : request.Has("clearKey") ? own.WithoutKey(request.Object("clearKey").Long("from") is long from ? KeyNamedAt(own, from).From : null)
             : request.Long("removeSection") is long at ? own.WithoutSection(SectionFrom(own, at))
             : request.Has("restore") ? Restored(own, request, words)
@@ -133,19 +133,20 @@ internal static class OwnReadingRequest
     /// <summary>
     /// ownReading.chord: what the sheet of a chord shows for "place" {onset, end}: {"notes": [{"pitchClass", "name"}] that sound
     /// there, from the lowest up; "app": the chord the app reads there ("E"), or null when it names none; "own": the
-    /// musician's chord on the place, or null; "same": the other places with exactly these notes (<see cref="SameNotes"/>),
-    /// each {onset, end, firstBar, lastBar, "app"}, but those that say this chord already: an offer, which changes nothing
+    /// musician's chord on the place (the first, where it holds several), or null; "same": the other places with exactly these notes (<see cref="SameNotes"/>),
+    /// each {onset, end, firstBar, lastBar, "app", "own" (the symbol of theirs there, or null)}, but those whose chord, theirs
+    /// or else the app's, is this one already: an offer, which changes nothing
     /// until "chord" is sent with the places the musician tapped}.
     /// </summary>
-    private static string ChordAt(SessionPiece state, Request request)
+    private static string ChordAt(SessionPiece state, KeyView view, Request request)
     {
-        int semitones = OpenPiece.SemitonesOf(request);
+        int semitones = view.Semitones;
         TickSpan place = Within(request.Object("place"), state.Piece.End);
         OwnReading own = state.Project.OwnReading;
         PieceDna harmony = state.Doubt().On(PieceDna.HarmonyOf(state.Notes, state.Piece.Meter, state.Piece.Keys, state.Piece.End));
-        OwnChord? chord = own.Chords.FirstOrDefault(each => each.Span.Overlaps(place));
+        OwnChord? chord = OwnAt(place);
         TickSpan[] same = [.. SameNotes.Elsewhere(state.Notes, state.Piece.Meter, place, state.Piece.End)
-            .Where(other => !own.Chords.Any(each => each.Span.Overlaps(other)) && (chord is null || AppChord(harmony, state.Piece.Meter, other)?.Chord != chord.Chord))];
+            .Where(other => chord is null || Said(other) != chord.Chord)];
         int fifths = Transposition.Moved((own.KeyAt(place.Onset)?.Key ?? harmony.Keys.LastOrDefault(key => key.Span.Onset <= place.Onset)?.Key ?? MusicalKey.CMajor).Fifths, semitones);
         return Answer.Write(json =>
         {
@@ -168,7 +169,7 @@ internal static class OwnReadingRequest
             {
                 json.WriteStartObject("own");
                 OwnReadingAnswer.Place(json, chord.Span, state.Piece.Meter);
-                OwnReadingAnswer.Chord(json, chord.Moved(semitones), state.Words);
+                OwnReadingAnswer.Chord(json, view.Moved(chord), state.Words);
                 json.WriteEndObject();
             }
 
@@ -178,11 +179,17 @@ internal static class OwnReadingRequest
                 json.WriteStartObject();
                 OwnReadingAnswer.Place(json, other, state.Piece.Meter);
                 App(json, harmony, other);
+                json.WriteString("own", OwnAt(other) is { } theirs ? view.Moved(theirs).Symbol : null);
                 json.WriteEndObject();
             }
 
             json.WriteEndArray();
         });
+
+        OwnChord? OwnAt(TickSpan at) => own.Chords.FirstOrDefault(each => each.Span.Overlaps(at));
+
+        // The musician's word on a place comes before the app's.
+        ChordLabel? Said(TickSpan at) => OwnAt(at) is { } theirs ? theirs.Chord : AppChord(harmony, state.Piece.Meter, at)?.Chord;
 
         void App(Utf8JsonWriter json, PieceDna read, TickSpan at) => json.WriteString("app", AppChord(read, state.Piece.Meter, at) is { } named
             ? $"{new MusicalKey(Transposition.Moved(named.Key.Fifths, semitones), named.Key.Mode).SpellClass(named.Chord.Root + semitones)}{ChordReference.Suffix(named.Chord.Type)}"

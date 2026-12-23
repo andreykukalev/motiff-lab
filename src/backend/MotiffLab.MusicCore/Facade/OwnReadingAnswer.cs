@@ -17,11 +17,11 @@ internal static class OwnReadingAnswer
     /// {"from", "bar", "whole" (it holds the whole piece), "fifths", "mode", "name"}, holding until the next; "sections": each
     /// place with its "name" or null; "meters": each {"bar", "value"} the musician said the page prints or gave for a
     /// recording's bars (kept with the scan and the recording, read here); "tempo": the one they set, or null; and "state",
-    /// what the piece keeps (<see cref="State"/>). Chords and keys in the key shown, <paramref name="semitones"/> away.
+    /// what the piece keeps (<see cref="State"/>). Chords and keys in the key shown, <paramref name="view"/>.
     /// </summary>
-    public static void Write(Utf8JsonWriter json, SessionPiece state, int semitones)
+    public static void Write(Utf8JsonWriter json, SessionPiece state, KeyView view)
     {
-        OwnReading own = state.Project.OwnReading.Moved(semitones);
+        OwnReading own = view.Moved(state.Project.OwnReading);
         MeterMap meter = state.Piece.Meter;
         List(json, "chords", own.Chords, chord =>
         {
@@ -76,24 +76,24 @@ internal static class OwnReadingAnswer
     /// "gaveWay": each older chord or section the edit's place was laid over, {"kind": "chord" or "section", "onset", "end",
     /// "left": what stays of it, [{"onset", "end"}], "text", "spoken": the sentence that says so}; empty when none was.
     /// </summary>
-    public static void GaveWay(Utf8JsonWriter json, SessionPiece state, IReadOnlyList<GivenWay> given, int semitones)
+    public static void GaveWay(Utf8JsonWriter json, SessionPiece state, IReadOnlyList<GivenWay> given, KeyView view)
     {
         List(json, "gaveWay", given, place =>
         {
             json.WriteString("kind", place.Chord is null ? "section" : "chord");
             Span(json, place.Span);
             List(json, "left", place.Left, left => Span(json, left));
-            json.WriteString("text", Said(place, state, semitones, BarText.OnScreen(state.Words, state.Piece.Meter)));
-            json.WriteString("spoken", Said(place, state, semitones, BarText.Spoken(state.Words)));
+            json.WriteString("text", Said(place, state, view, BarText.OnScreen(state.Words, state.Piece.Meter)));
+            json.WriteString("spoken", Said(place, state, view, BarText.Spoken(state.Words)));
         });
     }
 
     /// <summary>«Раздел «Тема» уступил место новому и остался в 1–22.», «Аккорд Am в 8. заменён новым.»</summary>
-    private static string Said(GivenWay place, SessionPiece state, int semitones, BarText text)
+    private static string Said(GivenWay place, SessionPiece state, KeyView view, BarText text)
     {
         Words words = state.Words;
         string where = text.In(OwnPlaces.Bars(state.Piece.Meter, place.Span), 3);
-        string what = place.Chord is { } chord ? words.T($"The chord {chord.Moved(semitones).Symbol}", $"Аккорд {chord.Moved(semitones).Symbol}")
+        string what = place.Chord is { } chord ? words.T($"The chord {view.Moved(chord).Symbol}", $"Аккорд {view.Moved(chord).Symbol}")
             : place.Name is { } name ? words.T($"The section “{name}”", $"Раздел «{name}»")
             : words.T("The section", "Раздел");
         return BarText.Ended(place.Left.Count == 0
