@@ -31,6 +31,7 @@ final class AssistantActingTests: XCTestCase {
     override func setUp() async throws {
         AssistantStub.answers = [:]
         AssistantStub.turns = []
+        AssistantStub.begun = nil
     }
 
     override func tearDown() async throws {
@@ -38,6 +39,7 @@ final class AssistantActingTests: XCTestCase {
         fixture?.remove()
         AssistantStub.answers = [:]
         AssistantStub.turns = []
+        AssistantStub.begun = nil
     }
 
     private func start() async throws -> (AssistantFixture, AssistantAsk) {
@@ -100,16 +102,34 @@ final class AssistantActingTests: XCTestCase {
         XCTAssertNil(fixture.conversations.current?.history.last { $0.text == "[[done]]" })
     }
 
-    func testNothingIsDoneOnceThePieceHasClosed() async throws {
+    /// The panel closed once the piece did it: that stays with the question, which would do it twice from the field.
+    func testClosingThePanelKeepsWhatWasDone() async throws {
         let (fixture, ask) = try await start()
         AssistantStub.answers = ["status": AssistantFixture.ready]
-        AssistantStub.turns = [slower, done]
-        AssistantStub.holdTurn = true
+        AssistantStub.turns = [slower]
+        AssistantStub.begun = Data()
         fixture.desk.question.text = "Помедленнее"
         let sending = Task { await fixture.desk.send(about: ask) }
-        await until { AssistantStub.inTurn }
+        await until { fixture.desk.askedHere?.done != nil }
+        XCTAssertEqual(fixture.desk.askedHere?.done?.shown, "Звучит на 60 %.", "told at once, not with the answer")
+        fixture.desk.stop()
+        AssistantStub.release.signal()
+        await sending.value
+        XCTAssertEqual(fixture.desk.question.text, "")
+        let exchange = try XCTUnwrap(fixture.conversations.current?.exchanges.first)
+        XCTAssertNotNil(exchange.done)
+        XCTAssertEqual(exchange.note, RelayProblem.closed.note)
+        XCTAssertEqual(fixture.conversations.current?.history.last, .answered("[[done]]"))
+    }
+
+    func testNothingIsDoneOnceThePieceHasClosed() async throws {
+        let (fixture, ask) = try await start()
+        AssistantStub.answers = ["status": AssistantFixture.ready, "turn": (200, slower)]
+        AssistantStub.begun = Data()
+        fixture.desk.question.text = "Помедленнее"
+        let sending = Task { await fixture.desk.send(about: ask) }
+        await until { fixture.desk.phase == .answering }
         fixture.desk.leave()
-        AssistantStub.holdTurn = false
         AssistantStub.release.signal()
         await sending.value
         XCTAssertEqual(piece.asked, [])

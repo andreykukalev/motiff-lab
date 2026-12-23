@@ -14,8 +14,8 @@ final class PolkaAssistantTests: XCTestCase {
             .appendingPathComponent("contracts/assistant-answers.json")
         let cases = try XCTUnwrap(JSONValue.parse(Data(contentsOf: file)))["cases"]?.items ?? []
         return try Dictionary(uniqueKeysWithValues: cases.map { one -> (String, AssistantAnswer) in
-            guard case let .answer(_, answer)? = try AssistantReply(XCTUnwrap(one["reply"])) else { throw CocoaError(.coderReadCorrupt) }
-            return (try XCTUnwrap(one["id"]?.string), answer)
+            guard case let .answer(read)? = try AssistantReply(XCTUnwrap(one["reply"])) else { throw CocoaError(.coderReadCorrupt) }
+            return (try XCTUnwrap(one["id"]?.string), read.answer)
         })
     }
 
@@ -82,9 +82,13 @@ final class PolkaAssistantTests: XCTestCase {
 
         let answers = try self.answers()
         let undetermined = PolkaAnswerWords(answer: try XCTUnwrap(answers["undetermined"]), text: russian)
-        XCTAssertEqual(undetermined.announced, "Слышится ля минор, но в самих нотах он не дописан: в такт 8 нет терции.")
+        XCTAssertEqual(undetermined.announced(note: nil), "Слышится ля минор, но в самих нотах он не дописан: в такт 8 нет терции.")
+        XCTAssertEqual(
+            undetermined.announced(note: "mentor.reason.timeout"),
+            "Слышится ля минор, но в самих нотах он не дописан: в такт 8 нет терции. Ответ оборвался: модель не дописала его вовремя."
+        )
         let offSubject = PolkaAnswerWords(answer: try XCTUnwrap(answers["offSubject"]), text: russian)
-        XCTAssertEqual(offSubject.announced, "Я здесь только для музыки и этой пьесы.")
+        XCTAssertEqual(offSubject.announced(note: nil), "Я здесь только для музыки и этой пьесы.")
     }
 
     // MARK: - The keyboard

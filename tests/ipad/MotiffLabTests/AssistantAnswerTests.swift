@@ -14,11 +14,11 @@ final class AssistantAnswerTests: XCTestCase {
     }
 
     private func answer(_ example: String) throws -> AssistantAnswer {
-        guard case let .answer(_, answer)? = AssistantReply(try XCTUnwrap(try examples()[example]?["reply"])) else {
+        guard case let .answer(read)? = AssistantReply(try XCTUnwrap(try examples()[example]?["reply"])) else {
             struct NotRead: Error { let example: String }
             throw NotRead(example: example)
         }
-        return answer
+        return read.answer
     }
 
     /// The smallest answer a reply may hold, with the lists the test names.
@@ -31,9 +31,9 @@ final class AssistantAnswerTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(examples.count, 8)
         for (id, example) in examples {
             let shape = try XCTUnwrap(example["reply"]?["answer"], id)
-            guard case let .answer(text, answer)? = AssistantReply(example["reply"]!) else { return XCTFail("\(id) is not read") }
-            XCTAssertEqual(text, example["reply"]?["text"]?.string, id)
-            XCTAssertEqual(JSONValue.parse(try JSONEncoder().encode(answer)), shape, "\(id): nothing left out, nothing added")
+            guard case let .answer(read)? = AssistantReply(example["reply"]!) else { return XCTFail("\(id) is not read") }
+            XCTAssertEqual(read.text, example["reply"]?["text"]?.string, id)
+            XCTAssertEqual(JSONValue.parse(try JSONEncoder().encode(read.answer)), shape, "\(id): nothing left out, nothing added")
         }
     }
 
@@ -76,7 +76,8 @@ final class AssistantAnswerTests: XCTestCase {
             {"kind": "score", "bars": 3}, {"kind": "text", "inlines": [{"text": "words", "colour": "red"}]}],
             "actions": [{"kind": "dance", "label": "?"}, {"kind": "play", "label": "Play 7–8", "bars": {"from": 7, "to": 8}}]}]
         """#)
-        guard case let .answer(_, answer)? = AssistantReply(newer) else { return XCTFail("read") }
+        guard case let .answer(read)? = AssistantReply(newer) else { return XCTFail("read") }
+        let answer = read.answer
         XCTAssertNil(answer.said)
         XCTAssertEqual(answer.sources, [.notes])
         XCTAssertEqual(answer.parts.first?.source, .reading, "an unknown source promises nothing")
