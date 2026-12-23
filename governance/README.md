@@ -75,7 +75,8 @@ On GitHub (Andrei, 2026-12-23: every agent gets the same context, and he can loo
   musician's words, not a function or a pull request. Only issues carry the milestone; a pull request names its issue
   («Part of #1115»), never with a word that closes it. Whoever merges the last part writes «State: built» with the
   pull requests in the issue; it stays open until Andrei has passed its test on the iPad, and the lead closes it then.
-  A test that fails puts the issue back in work; a new bug gets an issue in the milestone it blocks.
+  A test that fails puts the issue back in work; a new bug gets an issue in its own milestone, which says so if it
+  holds another version back.
 - **The acceptance test** is in every issue: the piece and the place; where I start; what I do, step by step; what I
   hear and see; what must not happen. No words from the code: a person with an iPad at the instrument can do it.
 
