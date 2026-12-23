@@ -36,8 +36,9 @@ struct WorkedPiece {
 
     /// A journey that starts with the piece open on its notes, the iPad turned as `look` has it; a step that does not
     /// hold leaves its picture and ends it.
-    static func journey(_ name: String, _ look: ScreensLook, of test: XCTestCase, _ body: (WorkedPiece) throws -> Void) throws {
-        try launched(name, look, of: test, ["-ml-screens-worked"]) { walk in
+    static func journey(_ name: String, _ look: ScreensLook, of test: XCTestCase, _ arguments: [String] = [],
+                        _ body: (WorkedPiece) throws -> Void) throws {
+        try launched(name, look, of: test, ["-ml-screens-worked"] + arguments) { walk in
             try walk.openNotes("К Элизе")
             try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 30)
             try body(WorkedPiece(walk: walk, look: look))
@@ -112,9 +113,9 @@ struct WorkedPiece {
     }
 
     /// The open panel at its high height in portrait, once: the screen keeps it.
-    func raise() throws {
+    func raise(_ id: String = "ml-panel") throws {
         guard !look.wide else { return }
-        let panel = walk.element(id: "ml-panel")
+        let panel = walk.element(id: id)
         let low = try walk.settled(panel, "the panel")
         guard low.height < walk.app.frame.height / 2 else { return }
         try walk.press(walk.button(beginning: "Панель выше или ниже"), "«Выше или ниже»")
@@ -160,9 +161,17 @@ struct WorkedPiece {
         }
     }
 
-    func closePanel() throws {
+    func closePanel(_ id: String = "ml-panel") throws {
         try walk.press(walk.button("Закрыть панель"), "the panel's close")
-        try walk.see("the panel gone") { !walk.element(id: "ml-panel").exists }
+        try walk.see("the panel gone") { !walk.element(id: id).exists }
+    }
+
+    // MARK: - The library
+
+    /// A section of the library, by the start of its name; in portrait they wait behind «Разделы».
+    func section(_ name: String) throws {
+        if !look.wide { try walk.press(walk.button("Разделы"), "«Разделы»", timeout: 10) }
+        try walk.press(walk.button(beginning: name), "«\(name)» of the library", timeout: 10)
     }
 
     // MARK: - The sound
