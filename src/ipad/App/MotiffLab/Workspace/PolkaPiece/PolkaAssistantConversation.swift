@@ -40,8 +40,12 @@ struct PolkaAssistantConversation: View {
             }
         }
         .onAppear {
-            guard let last = exchanges.last else { return }
-            scroll.scrollTo(last.id, anchor: .top)
+            // The question on its way first: with no answer yet, the line that says where it is.
+            if let here = desk.askedHere, here.reply == nil {
+                scroll.scrollTo(Self.waiting, anchor: .bottom)
+            } else if let last = desk.askedHere ?? exchanges.last {
+                scroll.scrollTo(last.id, anchor: .top)
+            }
         }
         .onChange(of: asked?.id) { _, now in
             if now != nil { scroll.scrollTo(Self.waiting, anchor: .bottom) }
@@ -65,7 +69,7 @@ struct PolkaAssistantConversation: View {
         } else if let exchange = exchanges.first(where: { $0.id == asked.id }), let reply = exchange.reply {
             if asked.reply == nil {
                 scroll.scrollTo(exchange.id, anchor: .top)
-                announce(PolkaAnswerWords(answer: reply, text: text).announced)
+                announce(PolkaAnswerWords(answer: reply, text: text).announced(note: exchange.note))
             } else {
                 announce(text[exchange.note.map(AssistantBrokenOff.line) ?? "polkaPiece.assistant.whole"])
             }

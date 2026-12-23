@@ -82,9 +82,13 @@ final class PolkaAssistantTests: XCTestCase {
 
         let answers = try self.answers()
         let undetermined = PolkaAnswerWords(answer: try XCTUnwrap(answers["undetermined"]), text: russian)
-        XCTAssertEqual(undetermined.announced, "Слышится ля минор, но в самих нотах он не дописан: в такт 8 нет терции.")
+        XCTAssertEqual(undetermined.announced(note: nil), "Слышится ля минор, но в самих нотах он не дописан: в такт 8 нет терции.")
+        XCTAssertEqual(
+            undetermined.announced(note: "mentor.reason.timeout"),
+            "Слышится ля минор, но в самих нотах он не дописан: в такт 8 нет терции. Ответ оборвался: модель не дописала его вовремя."
+        )
         let offSubject = PolkaAnswerWords(answer: try XCTUnwrap(answers["offSubject"]), text: russian)
-        XCTAssertEqual(offSubject.announced, "Я здесь только для музыки и этой пьесы.")
+        XCTAssertEqual(offSubject.announced(note: nil), "Я здесь только для музыки и этой пьесы.")
     }
 
     // MARK: - The keyboard

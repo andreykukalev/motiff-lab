@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 
 @testable import MotiffLab
@@ -252,6 +253,19 @@ final class AssistantDeskTests: XCTestCase {
         XCTAssertEqual(desk.phase, .answering)
         XCTAssertEqual(desk.question.text, "Why?", "until it is whole")
         return sending
+    }
+
+    /// The panel scrolls to the line that says where the question is, so no moment has the question without it.
+    func testAQuestionIsNeverOnItsWayWithNoPhase() async throws {
+        let desk = await make().desk
+        AssistantStub.answers = ["status": status()]
+        desk.question.text = "Why?"
+        let ask = try await aboutThePiece()
+        var phases: [AssistantPhase] = []
+        let watching = desk.$asked.sink { if $0 != nil { phases.append(desk.phase) } }
+        await desk.send(about: ask)
+        watching.cancel()
+        XCTAssertEqual(phases.first, .sending)
     }
 
     /// Whatever ends it, the parts shown stay with one line that says why, and the question can be asked again (the same

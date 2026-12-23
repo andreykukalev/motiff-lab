@@ -1452,7 +1452,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   list saying what is new since the one agreed to; a consent to a draft's list of 1.x alone counts as none (the first card).
   v2.0 A2 (`AssistantConsentTests`).
 - **E-assistant-3** · The consent withdrawn while the model is answering · no further turn goes; the question stays with
-  «mentor.noConsent». v2.0 A2.
+  «mentor.noConsent», and parts already shown stay as in E-assistant-9. v2.0 A2, A3.
 - **E-assistant-4** · The question names more than 32 bars beyond the chosen place · none of their notes go and the context
   says they are too long, never a part of them; bars the piece does not have are not places, nor a number that may count
   something else («на долях 2–3», «такты 5–8, 10 раз» names 5–8). v2.0 A2 (`QuestionPlacesTests`).
@@ -1481,8 +1481,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   tool runs. The parts shown stay in the conversation (E-assistant-9); with none shown the question is kept there with
   «Пьеса закрылась раньше, чем пришёл ответ.» v2.0 A4 (`AssistantDeskTests`).
 - **E-assistant-14** · An answer that grows while it is read · each part appears below the ones shown, which keep their words
-  and marks; the page scrolls once, to the answer's start, and never follows it. VoiceOver says once that the answer has
-  begun and once that it is whole or broke off. v2.0 A3 (`AssistantDeskTests`, `AnswerAsWrittenTests`).
+  and marks; the page scrolls once, to the answer's start, and never follows it; a conversation opened again meanwhile
+  shows that answer from its start. VoiceOver says once that the answer has begun and once that it is whole or broke off;
+  of one that came at once, its point and, broken off, why. v2.0 A3 (`AssistantDeskTests`, `AnswerAsWrittenTests`,
+  `PolkaAssistantTests`).
 - **E-assistant-15** · The assistant's panel closed while an answer is on its way · the model is stopped; the parts shown stay
   in the conversation, and with none shown the question is in the field again. v2.0 A3 (`AssistantDeskTests`).
 

@@ -81,6 +81,8 @@ final class AssistantDesk: ObservableObject {
         standing = nil
         let chat = conversations.asking()
         let sent = AssistantExchange(id: UUID().uuidString, question: question.words, scope: ask.scope)
+        // At once, not when the asker starts: the panel scrolls to the line that says it as the question shows.
+        phase = .sending
         asked = Asked(chat: chat, exchange: sent)
         // Stopped, it says nothing more here: another question may be on its way by then.
         let isAsked = { [weak self] in self?.asked?.exchange.id == sent.id }
