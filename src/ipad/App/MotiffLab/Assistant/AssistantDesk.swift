@@ -91,8 +91,8 @@ final class AssistantDesk: ObservableObject {
         let asker = AssistantAsker(
             consent: consent,
             step: { [weak self] in if isAsked() { self?.phase = $0 } },
-            grown: { [weak self] in if isAsked() { self?.asked = Asked(chat: chat, exchange: $0, answer: $1) } },
-            observations: observations
+            observations: observations,
+            grown: { [weak self] in if isAsked() { self?.asked = Asked(chat: chat, exchange: $0, answer: $1) } }
         )
         let asking = Task { await asker.exchange(sent.question, id: sent.id, in: chat, about: ask) }
         self.asking = asking
