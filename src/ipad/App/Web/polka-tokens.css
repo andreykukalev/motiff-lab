@@ -141,7 +141,7 @@
   --polka-size-line-width: 1px;
   --polka-size-guess-dash: 8px 5px;
   --polka-size-guess-dash-cap: butt;
-  --polka-size-shelf-portrait: 124px;
+  --polka-size-shelf-portrait: 152px;
   --polka-size-panel-portrait: 482px;
   --polka-size-strip-readout: 292px;
   --polka-size-strip-slot: 206px;
@@ -199,6 +199,7 @@
   --polka-measure-touch-guide-row: 62px;
   --polka-measure-touch-sign-width: 60px;
   --polka-measure-touch-sign-height: 44px;
+  --polka-measure-more-piece-width: 300px;
   --polka-measure-more-icon-tile: 28px;
   --polka-measure-more-icon: 16px;
   --polka-measure-library-search-width: 300px;
@@ -252,6 +253,7 @@
   --polka-measure-library-narrow: 640px;
   --polka-measure-video-dialog-width: 900px;
   --polka-measure-shelf-place-width: 176px;
+  --polka-measure-shelf-place-block-width: 172px;
   --polka-measure-place-name-long: 11;
   --polka-measure-shelf-icon-button-width: 52px;
   --polka-measure-icon-shelf-quiet: 24px;
@@ -263,7 +265,7 @@
   --polka-measure-wave-loupe-width: 360px;
   --polka-measure-wave-loupe-height: 160px;
   --polka-measure-wave-loupe-second: 150px;
-  --polka-measure-shelf-speed-value-width: 88px;
+  --polka-measure-shelf-speed-value-width: 76px;
   --polka-measure-strip-phrase-line: 3px;
   --polka-measure-strip-place-line: 6px;
   --polka-measure-strip-mark: 12px;

@@ -1,21 +1,23 @@
 import SwiftUI
 
-/// The notes' shelf (kit rules, «Лист на пюпитре»; brief 6.8.4 item 13; canvas PS-01, PS-02, PS-04, P-01): light, with
-/// no words. Its centre is the same in every state: the phrase before, Play, the phrase after (PolkaShelfTransport: the
-/// arrows choose the neighbouring own phrase, and with no own phrases are dimmed and say so, Andrei's answer 2 of
-/// 21.12), «Повтор» (which waits for a place) and the speed (PolkaSpeedControl: its number opens the speed's popover).
-/// On the left the place's block, only while a place is chosen, with the cross that takes it off; a touch of the block
-/// opens the place's panel (PolkaPlacePanel), a popover from the block in landscape and the screen's panel from the
-/// bottom in portrait (`placePanel`, the screen's). «+1 перед местом» and the hand that sounds live in that panel and show
-/// on the shelf only while they are on, as chips on the right that open it; after them, while the place's notes are
-/// hidden, their hints and «Показать ноты», the metronome's chip while it is on, and «Инструменты»
-/// (PolkaPieceShelfTools). While «Ритм без высоты» or «Аккорды по кругу» is on the block says «звучит только ритм»
-/// (B-41) or «звучат аккорды» (B-49, PolkaPieceShelfPlace). While the sound loads (B-14) what needs it cannot act and
-/// says why; with no place Play plays the piece from the cursor. Right after the place's block, the kit's 20 from its
-/// cross, «Метка» (PolkaPieceLabelButton; kit «Метки приёмов», canvas T-01), only while a place is chosen.
+/// The notes' shelf (kit rules, «Лист на пюпитре» and «Семь правок», 23.12; brief 6.8.4 item 13; canvas PS-01, PS-02,
+/// PS-04, PS-08, P-01): light, with no words. Its set is the same six targets in every state, Play exactly in the middle
+/// (PolkaShelfLayout): the phrase before, Play, the phrase after (PolkaShelfTransport: the arrows choose the
+/// neighbouring own phrase, and with no own phrases are dimmed and say so), «Повтор» (which waits for a place), the hand
+/// that sounds (PolkaPieceHandButton) and the speed (PolkaSpeedControl: its number opens the speed's popover). On the
+/// left the place's block, one width whatever it says, only while a place is chosen, with the cross that takes it off; a
+/// touch of the block opens the place's panel (PolkaPlacePanel), a popover from the block in landscape and the screen's
+/// panel from the bottom in portrait (`placePanel`, the screen's); after it «Метка» (PolkaPieceLabelButton), and in its
+/// place, while the place's notes are hidden or open after a try, what belongs to them (PolkaHiddenShelf). Left of the
+/// arrows the two slots of what is on, «+1 перед местом» and the metronome (PolkaPieceShelfSlots); on the right
+/// «Инструменты» and «Спросить» (PolkaPieceShelfTools). While «Ритм без высоты» or «Аккорды по кругу» is on the block
+/// says «звучит только ритм» (B-41) or «звучат аккорды» (B-49, PolkaPieceShelfPlace). While the sound loads (B-14) what
+/// needs it cannot act and says why; with no place Play plays the piece from the cursor.
 struct PolkaPieceShelf: View {
-    /// The most the left group takes: the block at its least, its cross and «Метка» (PolkaShelfLayout).
-    static let reserve = 2 * PolkaSize.reach + PolkaMeasure.shelfIconButtonWidth + PolkaPieceLabelButton.width
+    /// The place's block with its cross, one width whatever the place is called.
+    static let blockWidth = PolkaMeasure.shelfPlaceBlockWidth + PolkaMeasure.shelfIconButtonWidth
+    /// The least room the left group needs in any state: the block, its cross and what stands after them.
+    static let reserve = blockWidth + PolkaSpace.sm + PolkaSize.reach
 
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -56,17 +58,21 @@ struct PolkaPieceShelf: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        PolkaShelfRows(reserve: Self.reserve) {
+        PolkaShelfRows(middle: .firstGroup, reserve: Self.reserve) {
             place
-            if selection.selection != nil, let catalogue = session.labels.catalogue {
-                PolkaPieceLabelButton(session: session, catalogue: catalogue, open: $labelPicker, write: writeLabel)
-            }
+            if selection.selection != nil { afterPlace }
+        } held: {
+            PolkaPieceShelfSlots(leadBar: Self.leadBarShown(on: session.leadBar, placeStart: selection.selection?.firstBar,
+                                                            beats: session.player.barBeats),
+                                 text: text, openPlace: { placePanel = true }, openMetronome: { panel = .metronome })
         } centre: {
             transport
             repeatButton
-            tempoControl
+            HStack(spacing: 0) {
+                PolkaPieceHandButton(session: session)
+                tempoControl
+            }
         } trailing: {
-            chips
             PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel)
         }
         // «Снять место» is the way back to the clean sheet: the place's panel and «Метка приёма» go with the place.
@@ -92,6 +98,18 @@ struct PolkaPieceShelf: View {
                       modal: false) {
             PolkaPlacePanel(session: session, popover: true, name: name) { panel = .metronome }
         }
+    }
+
+    /// After the place's block, one target in one place: «Метка», or what the hidden notes need there (PolkaHiddenShelf).
+    private var afterPlace: some View {
+        PolkaHiddenShelf(hiding: session.tools.hiding, rhythm: rhythm, text: text) {
+            if let catalogue = session.labels.catalogue {
+                PolkaPieceLabelButton(session: session, catalogue: catalogue, open: $labelPicker, write: writeLabel)
+            }
+        }
+        // The kit's 20 from the cross where the shelf has the room, less beside the slots.
+        .padding(.leading, PolkaSpace.sm)
+        .frame(idealWidth: PolkaSpace.xl + PolkaSize.reach, maxWidth: PolkaSpace.xl + PolkaSize.reach, alignment: .trailing)
     }
 
     private func togglePanel() {
@@ -134,32 +152,9 @@ struct PolkaPieceShelf: View {
         }
     }
 
-    /// What is on in the place's panel, each a chip that opens it (brief 6.8.4 item 13: on, they show on the shelf; off,
-    /// they live only in the panel): «+1 перед местом» while it sounds a bar (VoiceOver: «Такт до места включён»), and
-    /// the one hand that sounds.
-    @ViewBuilder private var chips: some View {
-        if Self.leadBarShown(on: session.leadBar, placeStart: selection.selection?.firstBar, beats: session.player.barBeats) {
-            chip(.ctx, text["polkaPiece.leadBar.chip"], pointerHint: text["polkaPiece.leadBar"])
-        }
-        if let hand = Self.handShown(session.hands, apart: session.handsApart) {
-            chip(.hand, text[hand == .left ? "polkaPiece.hands.chip.left" : "polkaPiece.hands.chip.right"])
-        }
-    }
-
     /// Whether «+1 перед местом» shows on the shelf: on, with a place that has a bar before it.
     nonisolated static func leadBarShown(on: Bool, placeStart: Int?, beats: BarBeats) -> Bool {
         on && placeStart.flatMap { PolkaPieceSession.leadBar(before: $0, in: beats) } != nil
-    }
-
-    /// The hand that shows on the shelf: the one that sounds alone, where the hands can be heard apart; nil for both.
-    nonisolated static func handShown(_ hands: PlayerHands, apart: Bool) -> PlayerHands? {
-        apart && hands != .both ? hands : nil
-    }
-
-    private func chip(_ icon: PolkaIconName, _ title: String, pointerHint: String? = nil) -> some View {
-        PolkaShelfIconButton(icon: icon, title: title, hint: text["polkaPiece.place.open"], selected: true, pointerHint: pointerHint,
-                             size: CGSize(width: PolkaSize.touchMin, height: PolkaSize.touchMin),
-                             iconSize: PolkaMeasure.iconLarge) { placePanel = true }
     }
 
     private var playTitle: String {
@@ -190,6 +185,6 @@ private struct PolkaPieceShelfPlace: View {
                         spoken: [place, sounding].compactMap { $0 }.joined(separator: ", "),
                         clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                         panel: PolkaAction(title: text["polkaPiece.place.open"], perform: toggle),
-                        panelOpen: panelOpen, state: sounding)
+                        panelOpen: panelOpen, state: sounding, width: PolkaPieceShelf.blockWidth)
     }
 }

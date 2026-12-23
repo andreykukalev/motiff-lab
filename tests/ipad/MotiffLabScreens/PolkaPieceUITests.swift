@@ -7,7 +7,7 @@ import XCTest
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
 /// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel. With a
 /// place, the shelf's items act once the sound has loaded (B-62 to B-65, C-04, C-05: «Повтор», the arrows that say «Своих фраз нет»
-/// without an own phrase, the place's panel with «+1 перед местом» and «+1 после места» with «Убрать такт N», the tempo's popover), the overview strip scrolls the notes and leaves the place and the cursor (C-07), the one cursor follows a new place and «Вернуть» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
+/// without an own phrase, the hand that goes round its three states, the place's panel with «+1 перед местом» and «+1 после места» with «Убрать такт N», the tempo's popover), the overview strip scrolls the notes and leaves the place and the cursor (C-07), the one cursor follows a new place and «Вернуть» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
 /// its exit slider is slid to its end (D-01…D-03; a tap or a drag halfway does not leave) and «Что делает касание» opens over the piece (B-70);
 /// portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR).
 @MainActor
@@ -70,6 +70,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
         try walk.need(walk.said("Своих фраз нет"), "the notice of the arrow")
         walk.shot(name)
+        try hand(walk)
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.45 : 0.6)
         // The place's panel, from its block: a popover in landscape, the screen's panel from the bottom in portrait.
         let block = walk.element(id: "ml-place")
@@ -111,6 +112,16 @@ final class PolkaPieceUITests: XCTestCase {
         XCTAssertFalse(walk.button("Библиотека").exists, "a drag halfway springs back")
         handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.maxX + 20, dy: slider.midY)))
         try walk.need(walk.button("Библиотека"), "the screen back after the slider was slid to its end", timeout: 6)
+    }
+
+    /// The hand on the shelf (kit of 23.12): each touch goes to the next one, both, right, left, both, and its name says
+    /// which sounds.
+    private func hand(_ walk: Walk) throws {
+        let hand = try walk.need(walk.element(id: "ml-hand"), "the hand on the shelf")
+        for next in ["Правая", "Левая", "Обе"] {
+            try walk.press(hand, "the hand")
+            try walk.see("the hand «\(next)»") { hand.label == "Руки: \(next). Сменить" }
+        }
     }
 
     /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state

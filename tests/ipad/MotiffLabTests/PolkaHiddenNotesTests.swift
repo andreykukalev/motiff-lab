@@ -58,9 +58,9 @@ final class PolkaHiddenNotesTests: XCTestCase {
         XCTAssertEqual([chords.shown, chords.spoken], ["Am → E → Am.", "Am → E → Am."], "sure of it: the hint alone")
     }
 
-    func testTheShelfShowsTheHintsAndTheWayOutWhileHiddenAndTheWayBackAfterATry() {
-        XCTAssertEqual(PolkaHiddenShelf.items(hidden: true, opened: false), [.hints, .show])
-        XCTAssertEqual(PolkaHiddenShelf.items(hidden: false, opened: true), [.again], "«Спрятать снова», one action (brief 6.8.8)")
-        XCTAssertEqual(PolkaHiddenShelf.items(hidden: false, opened: false), [], "nothing of it on the clean shelf")
+    func testTheShelfShowsTheHintsWhileHiddenAndTheWayBackAfterATry() {
+        XCTAssertEqual(PolkaHiddenShelfItem(hidden: true, opened: false), .hints)
+        XCTAssertEqual(PolkaHiddenShelfItem(hidden: false, opened: true), .again, "«Спрятать снова», one action (brief 6.8.8)")
+        XCTAssertEqual(PolkaHiddenShelfItem(hidden: false, opened: false), .usual, "«Метка»")
     }
 }

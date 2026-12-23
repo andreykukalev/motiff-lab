@@ -155,7 +155,7 @@ struct PolkaPieceScreen: View {
                     PolkaPieceLabelCompare.header(pair, text: text) { links?.list(pair.label) }
                 case nil:
                     PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: wide, details: details, materials: materials,
-                                     touches: openTouchGuide, pencil: turnPencil, back: back)
+                                     takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
                 }
             }
         } content: { layout, open in
@@ -337,6 +337,13 @@ struct PolkaPieceScreen: View {
 
     private func enterOwnTempo() {
         dialog = session.player.tempo.reading.map(Dialog.ownTempo)
+    }
+
+    /// «Записи себя» in «Ещё»: the takes' panel, in place of any other; the pencil's lens goes.
+    private func openTakes() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+        PolkaPencil(session).take(nil)
+        panel = .takes
     }
 
     private func openTouchGuide() {

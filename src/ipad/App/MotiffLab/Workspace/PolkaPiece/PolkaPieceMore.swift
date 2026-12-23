@@ -1,22 +1,20 @@
 import SwiftUI
 
-/// «Ещё» at the top bar's end (canvas B-102): «Как читать», the pages turned one at a time or the piece as one scroll,
-/// under that choice «Размер» (Andrei, 2026-12-17: a page whole or across the width, in landscape two side by side too,
-/// kept for each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4, the
-/// owner's answer 1 of 7.22: off until turned on here; shown only where a half page comes, answer 7 of 1.20), the
-/// bars even or dense and the notes' size, «Игра с листа», and «Сведения о пьесе» (Andrei, 2026-12-16: the details open
-/// from here too; the canvas does not draw the row, so it stands after «Игра с листа») and «Что делает касание» (brief
-/// 4.2.15, the owner's answer 10 of 7.22; not drawn either, so it stands last); before it, once the musician has
-/// worked somewhere in the piece, «Где вы работали» (brief 4.3.16, 7.34: the trace of the work shows in the notes only
-/// on request; the canvas draws no way in, so it stands here; PolkaWorkTrace), «Убрать след работы» while it shows,
-/// and, in a piece with a recording beside its notes, the piece's sources (PolkaMaterialsList; PS-01's «Ещё: о пьесе,
-/// источники нот, настройки»). Its other rows (what shows in the
-/// notes, another key, the settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's
-/// settings, the piece's step of «Ноты крупнее»; this only shows and asks them. As B-102 draws it: a hair rule over
-/// every row, the names in one column and the choices in the other (the two groups of segments as wide as each other),
-/// every row's words starting at one inset, and at a row that opens something its sign in a round tile at its start and
-/// an arrow at its end (answer 5 of 18.12): «Игра с листа» B-102's own sign (the kit has none), the others the kit's
-/// `info` and `finger`, which the canvas does not draw.
+/// «Ещё» at the top bar's end (canvas B-102; kit rules, «Семь правок», 23.12), in its groups. «Эта пьеса»: «Запись
+/// пьесы», first and only with a recording beside the notes, opens it; «Материалы», then too, shows the piece's sources
+/// here in place of the groups (PolkaMaterialsList, the part of B-75 that is built); «Записи себя» (the takes' panel,
+/// O-03) and «Сведения о пьесе». «Как читать»: the pages turned one at a time or the piece as one scroll, under that
+/// choice «Размер» (Andrei, 2026-12-17: a page whole or across the width, in landscape two side by side too, kept for
+/// each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4: off until turned
+/// on here; shown only where a half page comes, answer 7 of 1.20), the bars' density and the notes' size, «Игра с
+/// листа», once the musician has worked somewhere in the piece «Где вы работали» (brief 4.3.16: the trace of the work
+/// shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, and «Что делает касание»
+/// (brief 4.2.15); the canvas draws neither, so they stand last. A row whose screen is a later stage's is not shown: the
+/// contents, the drafts, what shows in the notes, another key, the settings. Every choice is its owner's: PageViewModel,
+/// the device's settings, the piece's step of «Ноты крупнее»; this only shows and asks them. As B-102 draws it: the two
+/// groups side by side, in a narrow window one under the other; a hair rule over every row, the names in one column and
+/// the choices in the other, and at a row that opens something its sign in a round tile and an arrow (answer 5 of 18.12):
+/// «Игра с листа» B-102's own sign (the kit has none).
 struct PolkaPieceMore: View {
     let session: PolkaPieceSession
     /// The screen's shape, which «Размер» is chosen for.
@@ -26,6 +24,8 @@ struct PolkaPieceMore: View {
     @ObservedObject var materials: PolkaPieceMaterials
     /// Opens «Сведения о пьесе»; nil for a piece the library has no line for.
     let details: (() -> Void)?
+    /// Opens «Записи себя», the takes' panel.
+    let takes: () -> Void
     /// Opens «Что делает касание».
     let touches: () -> Void
     let close: () -> Void
@@ -33,13 +33,17 @@ struct PolkaPieceMore: View {
     @ObservedObject private var settings = DeviceSettings.shared
     @ObservedObject private var largerNotes: LargerNotesModel
     @ObservedObject private var trace: PolkaWorkTrace
+    /// «Материалы» was touched: the piece's sources show in place of the groups.
+    @State private var sources = false
+    @Environment(\.polkaPopoverWidth) private var room
 
     init(session: PolkaPieceSession, landscape: Bool, materials: PolkaPieceMaterials, details: (() -> Void)? = nil,
-         touches: @escaping () -> Void, close: @escaping () -> Void) {
+         takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
         self.session = session
         self.landscape = landscape
         self.materials = materials
         self.details = details
+        self.takes = takes
         self.touches = touches
         self.close = close
         largerNotes = session.score.largerNotes
@@ -48,7 +52,52 @@ struct PolkaPieceMore: View {
 
     private var text: UIText { session.text }
 
+    /// The two groups side by side: each its own width with the kit's gap on both sides of the rule between them.
+    private static let wide = PolkaMeasure.morePieceWidth + 2 * PolkaSpace.sm + PolkaSize.lineWidth + PolkaSize.panelWidth
+
     var body: some View {
+        Group {
+            if sources {
+                PolkaMaterialsList(materials: materials, close: close).frame(width: PolkaSize.panelWidth)
+            } else if (room ?? 0) >= Self.wide {
+                HStack(alignment: .top, spacing: PolkaSpace.sm) {
+                    piece.frame(width: PolkaMeasure.morePieceWidth)
+                    reading.frame(width: PolkaSize.panelWidth)
+                        .padding(.leading, PolkaSpace.sm + PolkaSize.lineWidth)
+                        .overlay(alignment: .leading) {
+                            Rectangle().fill(PolkaColor.hair).frame(width: PolkaSize.lineWidth).accessibilityHidden(true)
+                        }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: PolkaSpace.lg) {
+                    piece
+                    reading
+                }
+                .frame(width: min(PolkaSize.panelWidth, room ?? .infinity))
+            }
+        }
+        // What was worked at since the piece opened (a take, a try) is read as «Ещё» opens.
+        .task { await trace.read() }
+    }
+
+    /// «Эта пьеса» (B-102): what the piece has besides its notes.
+    private var piece: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+            PolkaMoreHeading(words: text["polkaPiece.more.piece"])
+            if let recording = materials.recordings.first {
+                item(text["polkaPiece.more.recording"], sign: .icon(.wave)) { materials.show(recording: recording.id) }
+                    .accessibilityIdentifier("ml-materials-recording")
+                PolkaRule()
+                PolkaMoreItem(title: text["polkaPiece.more.materials"], sign: .icon(.layers), close: {}) { sources = true }
+                    .accessibilityIdentifier("ml-more-materials")
+            }
+            item(text["polkaPiece.more.takes"], sign: .icon(.mic), action: takes)
+            if let details { item(text["polkaLibrary.details"], sign: .icon(.info), action: details) }
+        }
+    }
+
+    /// «Как читать» (B-102): how the notes lie on the screen, and the two ways of seeing them.
+    private var reading: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaMoreHeading(words: text["polkaPiece.more.reading"])
             Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: PolkaSpace.sm) {
@@ -93,19 +142,11 @@ struct PolkaPieceMore: View {
             item(text["polkaPiece.sightReading"], sign: .canvas(.sightReading)) {
                 session.startSightReading()
             }
-            if let details { item(text["polkaLibrary.details"], sign: .icon(.info), action: details) }
             if !trace.places.isEmpty {
                 item(text[trace.shown ? "polkaPiece.trace.hide.row" : "polkaPiece.trace.show"], sign: .icon(.place)) { trace.show(!trace.shown) }
             }
-            if materials.offered {
-                PolkaRule()
-                PolkaMaterialsList(materials: materials, close: close)
-            }
             item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
         }
-        .frame(width: PolkaSize.panelWidth)
-        // What was worked at since the piece opened (a take, a try) is read as «Ещё» opens.
-        .task { await trace.read() }
     }
 
     /// Whether the size chosen changes what shows: only while the pages turn (the scroll lays every page at one size,
@@ -129,7 +170,7 @@ struct PolkaPieceMore: View {
         PolkaMoreItem(title: title, sign: sign, close: close, action: action)
     }
 
-    /// A row of «Как читать»: its name in the first column, its choice in the second, at the row's end.
+    /// A row of «Как читать» with a choice: its name in the first column, its choice in the second, at the row's end.
     private func row<Choice: View>(_ name: String, @ViewBuilder choice: () -> Choice) -> some View {
         GridRow {
             Text(name).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)

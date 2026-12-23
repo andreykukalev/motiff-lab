@@ -21,6 +21,8 @@ struct PolkaPieceHeader: View {
     let landscape: Bool
     let details: PolkaPieceDetails?
     let materials: PolkaPieceMaterials
+    /// Opens «Записи себя», the takes' panel.
+    let takes: () -> Void
     /// Opens «Что делает касание» over the screen.
     let touches: () -> Void
     /// The pencil taken with a tool, or put away (nil): the screen closes its panel first.
@@ -28,7 +30,7 @@ struct PolkaPieceHeader: View {
     let back: () -> Void
 
     init(session: PolkaPieceSession, hiding: PolkaHiddenNotes, landscape: Bool, details: PolkaPieceDetails?, materials: PolkaPieceMaterials,
-         touches: @escaping () -> Void, pencil: @escaping (PolkaPencilTool?) -> Void, back: @escaping () -> Void) {
+         takes: @escaping () -> Void, touches: @escaping () -> Void, pencil: @escaping (PolkaPencilTool?) -> Void, back: @escaping () -> Void) {
         self.session = session
         self.hiding = hiding
         signs = session.score.phraseSigns
@@ -37,6 +39,7 @@ struct PolkaPieceHeader: View {
         self.landscape = landscape
         self.details = details
         self.materials = materials
+        self.takes = takes
         self.touches = touches
         self.pencil = pencil
         self.back = back
@@ -62,7 +65,7 @@ struct PolkaPieceHeader: View {
             .polkaSelected(lens)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open,
-                               touches: touches, close: close)
+                               takes: takes, touches: touches, close: close)
             }
         }
     }
