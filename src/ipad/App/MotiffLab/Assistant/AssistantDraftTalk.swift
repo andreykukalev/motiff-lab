@@ -21,18 +21,18 @@ final class AssistantDraftTalk: ObservableObject {
         self.consent = consent
     }
 
-    /// «С ассистентом · Pro» on a place of the draft: the assistant opens there, empty, in `role` (the place assembler's
-    /// unless said); whatever was open in another place goes.
-    func open(on place: AssistantDraftPlace, role: String = AssistantDraftPlace.role) {
+    /// «С ассистентом · Pro» on a place of the draft: the assistant opens there, empty; whatever was open in
+    /// another place goes.
+    func open(on place: AssistantDraftPlace) {
         guard talk?.place != place else { return }
-        talk = AssistantInDraft(place: place, chat: Self.chat(role))
+        talk = AssistantInDraft(place: place, chat: Self.newChat())
     }
 
-    /// A new conversation in the place the assistant is open on, in `role` (a role chosen, or «Новый разговор»): the one
-    /// before goes, as it is never kept. Nothing while a question is on its way.
-    func start(role: String) {
+    /// A new conversation in the place the assistant is open on («Новый разговор»): the one before goes, as it is never
+    /// kept. Nothing while a question is on its way.
+    func start() {
         guard !busy, talk?.asking == nil, talk != nil else { return }
-        talk?.chat = Self.chat(role)
+        talk?.chat = Self.newChat()
     }
 
     func close() {
@@ -52,8 +52,8 @@ final class AssistantDraftTalk: ObservableObject {
         unsent = talk == nil ? "" : typed
     }
 
-    /// A question about the place the assistant is open on (`ask.place`), in its conversation's role, with the questions
-    /// before it; its answer, with the steps it proposes, joins the conversation. One at a time.
+    /// A question about the place the assistant is open on (`ask.place`), with the questions before it; its answer, with
+    /// the steps it proposes, joins the conversation. One at a time.
     func ask(_ question: String, about ask: AssistantAsk) async {
         guard !busy, let asked = talk, asked.asking == nil else { return }
         busy = true
@@ -107,8 +107,8 @@ final class AssistantDraftTalk: ObservableObject {
         mark(proposal.id, .cancelled)
     }
 
-    private static func chat(_ role: String) -> AssistantChat {
-        AssistantChat(id: UUID().uuidString, started: Date(), updated: Date(), role: role)
+    private static func newChat() -> AssistantChat {
+        AssistantChat(id: UUID().uuidString, started: Date(), updated: Date())
     }
 
     private func mark(_ proposal: String, _ state: AssistantDraftOffer.Decision, problem: String? = nil) {

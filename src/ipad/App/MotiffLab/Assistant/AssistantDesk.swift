@@ -78,7 +78,7 @@ final class AssistantDesk: ObservableObject {
     func send(about ask: AssistantAsk) async {
         guard asked == nil, question.mayGo else { return }
         standing = nil
-        let chat = conversations.asking(role: ask.role)
+        let chat = conversations.asking()
         let sent = Asked(id: UUID().uuidString, question: question.words, scope: ask.scope, chat: chat)
         asked = sent
         let asker = AssistantAsker(consent: consent, step: { [weak self] in self?.phase = $0 }, isOpen: { [weak self] in self?.left == false })

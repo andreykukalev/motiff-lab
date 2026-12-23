@@ -44,8 +44,9 @@ enum AssistantPhase: Equatable, Sendable {
 }
 
 /// What the musician can do about a question with no answer (brief 4.14.6), by the note that says why: pass a gate (sign
-/// in, Pro, the consent), look again whether the network is back, send it again after a server's error, or only read why
-/// (the account not on the list, the day's questions used, a passage too long, an app too old).
+/// in, Pro, the consent), look again whether the network is back, send it again after a server's error or a model that
+/// gave none, or only read why (the account not on the list, the day's questions used, a passage too long, a question the
+/// model declined, an app too old).
 enum AssistantRecovery: Equatable, Sendable {
     case signIn, pro, consent, checkAgain, sendAgain, nothing
 
@@ -56,6 +57,8 @@ enum AssistantRecovery: Equatable, Sendable {
         case "mentor.noConsent": .consent
         case "mentor.offline", "mentor.unreachable", "mentor.notConfigured": .checkAgain
         case "padAssistant.serverError": .sendAgain
+        case "mentor.reason.declined": .nothing
+        case let note where note.hasPrefix("mentor.reason."): .sendAgain
         default: .nothing
         }
     }

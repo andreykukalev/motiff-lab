@@ -13,26 +13,20 @@ struct AssistantAsker {
     /// Whether the piece asked about is still open: once it is not, no further turn goes and no tool runs.
     var isOpen: () -> Bool = { true }
 
-    /// The exchange a question makes in `chat`, by `id`: its answer, or why there is none (`note`); with the answer's text
-    /// as the next question sends it.
+    /// The exchange a question makes in `chat`, by `id`: its answer and the drafts its tool calls made, or why there is
+    /// none (`note`); with the answer's text as the next question sends it.
     func exchange(_ question: String, id: String = UUID().uuidString, in chat: AssistantChat, about ask: AssistantAsk) async -> (exchange: AssistantExchange, answer: String?) {
         var exchange = AssistantExchange(id: id, question: question, scope: ask.scope)
         step(.sending)
         defer { step(.idle) }
         switch await answer(question, in: chat, about: ask) {
-        case let .answered(answered, text, fallback, reason, extras, context):
-            exchange.answer = AssistantChat.pieces(of: text, context: context, results: answered.resultsInQuestion)
-            exchange.fallback = fallback
-            exchange.reason = reason
-            exchange.asks = extras.asks.isEmpty ? nil : extras.asks
-            exchange.actions = extras.actions.isEmpty ? nil : extras.actions
-            let drafts = AssistantDraftOffer.offers(in: answered)
+        case let .answered(answered, reply):
+            exchange.reply = reply
+            let drafts = AssistantDraftOffer.offers(in: answered, compared: reply.compared)
             exchange.drafts = drafts.isEmpty ? nil : drafts
-            let practice = AssistantPracticeOffer.offers(in: answered)
-            exchange.practice = practice.isEmpty ? nil : practice
             let proposals = AssistantPlaceProposal.offers(in: answered)
             exchange.proposals = proposals.isEmpty ? nil : proposals
-            return (exchange, text)
+            return (exchange, answered.history.last?.text)
         case let .unanswered(note):
             exchange.note = note
             return (exchange, nil)
@@ -40,7 +34,7 @@ struct AssistantAsker {
     }
 
     private enum Answer {
-        case answered(AssistantChat, text: String, fallback: Bool, reason: String?, extras: AnswerExtras, context: JSONValue)
+        case answered(AssistantChat, AssistantAnswer)
         case unanswered(String)
     }
 
@@ -62,15 +56,15 @@ struct AssistantAsker {
                 step(.answering)
                 return await ask.relay.turn(body)
             },
-            run: { [role = chat.role] call in
+            run: { call in
                 guard isOpen() else { return .null }
                 step(.lookingUp)
-                return await Self.run(call, role: role, asked: asked, place: place, piece: ask.piece)
+                return await Self.run(call, asked: asked, place: place, piece: ask.piece)
             }
         )
         switch await turns.ask(question, about: ask.scope, in: chat, context: context, language: ask.language) {
-        case let .answered(answered, text, fallback, reason, extras):
-            return .answered(answered, text: text, fallback: fallback, reason: reason, extras: extras, context: context)
+        case let .answered(answered, reply):
+            return .answered(answered, reply)
         case .unanswered(RelayProblem.consent.note) where consent.isGiven:
             // The API asks a consent to another list than this app has: only a newer app can show it.
             return .unanswered("mentor.outdated")
@@ -82,11 +76,10 @@ struct AssistantAsker {
         }
     }
 
-    /// A tool call run on the iPad in music-core, with the turn's role, which music-core checks it against as the relay
-    /// does before it runs it: on the piece (`assistant.call`), reading as far as the question `asked` does, or in a draft's
-    /// `place` on that place (`drafts.call`); what the tool answered, or a refusal the model reads.
-    static func run(_ call: AssistantToolCall, role: String, asked: [String: JSONValue], place: AssistantDraftPlace?, piece: Int32) async -> JSONValue {
-        let fields: [String: JSONValue] = ["tool": .string(call.name), "parameters": call.arguments, "role": .string(role)]
+    /// A tool call run on the iPad in music-core: on the piece (`assistant.call`), reading as far as the question `asked`
+    /// does, or in a draft's `place` on that place (`drafts.call`); what the tool answered, or a refusal the model reads.
+    static func run(_ call: AssistantToolCall, asked: [String: JSONValue], place: AssistantDraftPlace?, piece: Int32) async -> JSONValue {
+        let fields: [String: JSONValue] = ["tool": .string(call.name), "parameters": call.arguments]
         let request = JSONValue.object(fields.merging(place?.fields ?? asked) { $1 }).text
         let name: PieceCore.Call = place == nil ? .assistantCall : .draftsCall
         let answer = await MusicCore.run { PieceCore(piece: piece).send(name, request) }
@@ -115,15 +108,13 @@ struct AssistantAsker {
 }
 
 /// What a question is asked about: the piece open in music-core, the selection (nil for none), whether the whole piece is
-/// asked about, the scope in words, the language, the role and the relay.
+/// asked about, the scope in words, the language and the relay.
 struct AssistantAsk {
     var piece: Int32
     var selection: ScoreSelection?
     var wholePiece: Bool
     var scope: String
     var language: String
-    /// "mentor", or a draft's place's (`AssistantDraftPlace.roles`).
-    var role: String
     var relay: AssistantRelay
     /// The draft's place it is asked about (v1.2); nil for the piece.
     var place: AssistantDraftPlace?

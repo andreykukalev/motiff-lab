@@ -54,9 +54,9 @@ final class AssistantConversations: ObservableObject {
     }
 
     /// The conversation a question is asked in: the open one, or a new one named from now on (E-assistant-1).
-    func asking(role: String) -> AssistantChat {
+    func asking() -> AssistantChat {
         if let current { return current }
-        let new = AssistantChat(id: UUID().uuidString, started: Date(), updated: Date(), role: role)
+        let new = AssistantChat(id: UUID().uuidString, started: Date(), updated: Date())
         currentId = new.id
         return new
     }

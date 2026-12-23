@@ -77,8 +77,9 @@ struct AssistantRelay {
     /// Why there was no request: nobody is signed in, or the player is and their token could not be had now.
     var noRequest: () async -> RelayProblem = { .notSignedIn }
 
-    /// How long a turn may take: the model's answer, after a cold start of the API.
-    static let answerWithin: TimeInterval = 60
+    /// How long a turn may take: the model's answer (the API gives it two minutes, `Assistant:TimeoutSeconds`), after a cold
+    /// start of the API.
+    static let answerWithin: TimeInterval = 150
 
     func status() async -> (AssistantStatus?, RelayProblem?) {
         guard let request = await self.request("assistant/status") else { return (nil, await noRequest()) }

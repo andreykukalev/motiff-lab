@@ -219,7 +219,7 @@ final class LibraryPlaylistsTests: XCTestCase {
         try piece("B minuet", id: stays)
         let store = AssistantStore.standard
         defer { store.files.removeAll(of: stays) }
-        var chat = AssistantChat(id: "c1", started: Date(), updated: Date(), role: "mentor")
+        var chat = AssistantChat(id: "c1", started: Date(), updated: Date())
         chat.exchanges = [AssistantExchange(id: "e1", question: "Why?", scope: "Bar 3")]
         for id in [gone, stays] { store.keep([chat], of: id) }
         let library = model()
