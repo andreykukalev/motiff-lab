@@ -194,6 +194,50 @@ public class OwnReadingFormatTests
     }
 
     [Fact]
+    public void A_place_of_several_bars_lies_over_those_of_them_the_new_notes_have()
+    {
+        // Of A's bars 2 to 4 none is there, of B's bars 5 and 6 the first: that bar is B's, and nothing lies past it.
+        Project project = FollowedWorkTests.Piece("C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | F4 E4 D4 B3 | G4 G4 A4 A4 | E5 D5 C5 B4", "C4 C4 C4 C4 | G4 G4 A4 A4") with
+        {
+            OwnReading = OwnReading.Of(
+                [Chord(Bar, 4 * Bar, 'D'), Chord(4 * Bar, 6 * Bar, 'F')], [], [Section(Bar, 4 * Bar, "A"), Section(4 * Bar, 6 * Bar, "B")]),
+        };
+
+        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
+
+        Assert.Equal(OwnReading.Of([Chord(Bar, 2 * Bar, 'F')], [], [Section(Bar, 2 * Bar, "B")]), swapped.OwnReading);
+        Assert.Equal((2, 2), (followed!.Near, followed.Gone));
+
+        // The last bar of each half is not there: the halves meet where their music does, and neither runs past the end.
+        project = FollowedWorkTests.Piece(
+            "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | F4 E4 D4 B3 | G4 G4 A4 A4 | E5 D5 C5 B4 | A3 B3 C4 D4 | F5 F5 E5 E5",
+            "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | G4 G4 A4 A4 | E5 D5 C5 B4 | A3 B3 C4 D4") with
+        {
+            OwnReading = OwnReading.Of([], [], [Section(0, 4 * Bar, "A"), Section(4 * Bar, 8 * Bar, "B")]),
+        };
+
+        swapped = project.MakeWorking("n_2", out followed);
+
+        Assert.Equal([Section(0, 3 * Bar, "A"), Section(3 * Bar, 6 * Bar, "B")], swapped.OwnReading.Sections);
+        Assert.Equal((2, 0), (followed!.Near, followed.Gone));
+    }
+
+    [Fact]
+    public void A_key_whose_first_bar_the_new_notes_have_not_holds_from_the_next_of_its_bars_they_have()
+    {
+        var minor = new OwnKey(Tick.Zero, new MusicalKey(0, KeyMode.Minor));
+        var major = new MusicalKey(0, KeyMode.Major);
+        Project project = FollowedWorkTests.Piece("C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | G4 G4 A4 A4", "B4 C5 D5 E5 | G4 G4 A4 A4") with
+        {
+            OwnReading = OwnReading.Of([], [minor, new OwnKey(new Tick(Bar), major)], []),
+        };
+
+        // Bar 1 went with the minor key, so the piece starts in the other.
+        Assert.Equal([new OwnKey(Tick.Zero, major)], project.MakeWorking("n_2", out FollowedWork? followed).OwnReading.Keys);
+        Assert.Equal((1, 1), (followed!.Near, followed.Gone));
+    }
+
+    [Fact]
     public void The_whole_pieces_key_stays_at_its_start_unless_the_music_of_another_key_now_starts_it()
     {
         var minor = new MusicalKey(0, KeyMode.Minor);
