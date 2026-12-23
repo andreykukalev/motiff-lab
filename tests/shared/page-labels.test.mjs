@@ -79,9 +79,14 @@ function signedDocument() {
 /**
  * Runs `check` on a page of two close systems, the second one's top line 55 under the first one's foot, its first bar
  * ending at `barline`: with the page's commands and `box`, where the sign or target of a kind with these data lies.
+ * `hanging` are the boxes of the first system's notes.
  */
-async function onCloseSystems(barline, check) {
+async function onCloseSystems(barline, check, hanging = []) {
     const document = signedDocument();
+    const drawn = document.querySelector;
+    const notes = hanging.map((box) => ({ getBoundingClientRect: () => ({ ...box, width: box.right - box.left, height: box.bottom - box.top }) }));
+    const above = { querySelectorAll: (selector) => selector.includes("g.note") ? notes : [] };
+    document.querySelector = (selector) => selector.includes('[id="a"]') ? { closest: () => above } : drawn(selector);
     const kit = { ...measures, "--polka-measure-label-sign-above": "58px", "--polka-measure-label-sign-icon": "15px", "--polka-measure-phrase-number-above": "50px", "--polka-measure-phrase-number": "28px" };
     const systems = [
         { id: "a", tick: 0, end: 1920, system: 0, left: 100, right: 500, staves: [{ top: 100, bottom: 120 }, { top: 150, bottom: 170 }] },
@@ -151,3 +156,11 @@ test("a label shorter than its phrase, between close systems, moves the phrase's
         labelMarks({ labels: [] });
         assert.deepEqual(box("name"), whole, "back beside its number");
     }));
+
+test("a low note of the system above does not take the name away: it moves after the icon, as its phrase would draw it", () =>
+    onCloseSystems(160, ({ labelMarks, phraseMarks, box }) => {
+        phraseMarks({ end: 5760, phrases: [threePhrases[0], { ...threePhrases[1], end: 5760 }] });
+        const whole = box("name");
+        labelMarks({ labels: [{ onset: 1920, end: 3840, text: "арпеджио", label: "Метка" }] });
+        assert.deepEqual([box("name")?.left, box("name")?.width], [box("label-sign").right + 8, whole.width]);
+    }, [{ left: 165, top: 150, right: 490, bottom: 180 }]));

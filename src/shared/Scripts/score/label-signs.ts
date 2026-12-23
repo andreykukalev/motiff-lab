@@ -4,8 +4,8 @@
 // them, as a phrase's number does (phrase-signs.ts `clearOf`), while it still starts in the place's first bar, else it
 // stands a row higher, over them, and is its icon alone where there is no room for words. It never rises into the system
 // above, whose notes are another place's: between close systems the icon stands in the numbers' row, after the number
-// and its name. Its touch target keeps off those of the phrases' numbers, or shares the room with them. Kept free of the DOM, so Node tests the rule
-// (tests/shared/label-signs.test.mjs); the iPad's page draws by it (ipad-page/page-labels.ts).
+// and its name. Its touch target keeps off those of the phrases' numbers, or shares the room with them. Kept free of the
+// DOM, so Node tests the rule (tests/shared/label-signs.test.mjs); the iPad's page draws by it (ipad-page/page-labels.ts).
 import type { Rect } from "./page-reader.js";
 import { centre, clearOf, targetOver } from "./phrase-signs.js";
 

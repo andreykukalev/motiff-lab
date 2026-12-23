@@ -61,7 +61,7 @@ function endOn(geometry: ScoreGeometry, system: number, end: number, measures: L
 }
 
 /** The names once those that reach under the icon `placed` gave way to it; their numbers' `targets` give up the same room. */
-function namesBeside(placed: PlacedLabel, names: ReturnType<typeof phraseNames>, around: LabelAround, targets: Rect[], limit: number, measures: LabelSizes): ReturnType<typeof phraseNames> {
+function namesBeside(placed: PlacedLabel, names: ReturnType<typeof phraseNames>, around: Pick<LabelAround, "printed" | "written">, targets: Rect[], limit: number, measures: LabelSizes): ReturnType<typeof phraseNames> {
     const reach = { ...placed.target, right: placed.left + placed.width };
     return names.flatMap((each) => {
         if (!meet(each.box, reach)) {
@@ -122,7 +122,8 @@ export function placeLabels(): void {
         const around = { printed: marks, written, names: names.map(({ box }) => box), targets };
         const placed = placeLabel(anchor, width, height, around, measures);
         if (placed.movesNames === true) {
-            names = namesBeside(placed, names, around, targets, anchor.limit, measures);
+            // A name keeps clear of its own system's print alone, as where its phrase drew it.
+            names = namesBeside(placed, names, { written, printed: printedOn(start.bar, printed) }, targets, anchor.limit, measures);
         }
         moveTo(sign, placed.left, placed.top);
         if (placed.width < width) {
