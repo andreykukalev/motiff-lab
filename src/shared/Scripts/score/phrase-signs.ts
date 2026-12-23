@@ -148,7 +148,8 @@ export function splitTargets(targets: readonly { rect: Rect; system: number }[])
     });
 }
 
-function centre(rect: Rect): number {
+/** The middle of a box across. */
+export function centre(rect: Rect): number {
     return (rect.left + rect.right) / 2;
 }
 
