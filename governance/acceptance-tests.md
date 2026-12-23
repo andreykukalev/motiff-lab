@@ -23,9 +23,21 @@ that of an ordinary manual test case, with the fields a small team needs
 ```
 
 The document for Andrei adds, once, before the tests: a table of the tests with a status each (not checked, passed, not
-passed, could not check) and room for the number of the step that failed; how to prepare the iPad; a picture of the
-screen with every button without a caption named; the actions most tests share (choosing bars, clearing them, setting
+passed, could not check) and room for the number of the step that failed; how to prepare the iPad; what is new; a
+picture of the screen with every button named and explained; the actions most tests share (choosing bars, clearing them, setting
 a phrase's edge). What agents decided without him stands after the tests, never inside one.
+
+## The document is a manual too
+
+Andrei also learns from it what the screen has (2026-12-23): he sees a button and must be able to find out what it is.
+
+1. **What is new** in the build stands at the start, each item with the test that checks it.
+2. **Every test has a picture** of the screen at the step that shows the main thing.
+3. **Every button on the screen is explained**, also one that no test touches: what it is, what it does, which test
+   checks it. The numbers on the picture lead to the rows of a table; the panels stand after the tests.
+4. **A button that does nothing yet**, or is accepted in a later milestone, is said to be so.
+5. **The pictures match the build.** A screenshot of the build is best; until there is one, a mockup checked against the
+   code stands in, is captioned as a mockup, and is replaced when the screenshot comes.
 
 ## Rules
 
