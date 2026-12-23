@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 
 namespace MotiffLab.MusicCore.Assistant;
@@ -11,6 +13,21 @@ internal static class ToolArguments
     internal static ToolSchema BarsSchema => ToolSchema.Object(
         ("from", ToolSchema.Integer(0, AssistantTools.MaxBarNumber), "The first bar, as the score numbers it (the pickup is bar 0)."),
         ("to", ToolSchema.Integer(0, AssistantTools.MaxBarNumber), "The last bar, inclusive."));
+
+    /// <summary>A beat as an address writes it after the bar: "3", or "2½" for a position between two beats.</summary>
+    internal static ToolSchema BeatSchema => ToolSchema.Text($"^[1-9][0-9]?[{BeatPart.Signs}]?$");
+
+    /// <summary>The beat (<see cref="BeatSchema"/>) of <paramref name="bar"/> under <paramref name="name"/>; null when it is null.</summary>
+    internal static BeatPlace? BeatOf(JsonElement parameters, string name, int bar)
+    {
+        if (parameters.GetProperty(name).GetString() is not { } written)
+        {
+            return null;
+        }
+
+        BeatPart? part = BeatPart.Signed(written[^1]);
+        return new BeatPlace(bar, int.Parse(part is null ? written : written[..^1], CultureInfo.InvariantCulture), part);
+    }
 
     /// <summary>"both", "right" or "left".</summary>
     internal static ToolSchema HandSchema => ToolSchema.Choice("both", "right", "left");

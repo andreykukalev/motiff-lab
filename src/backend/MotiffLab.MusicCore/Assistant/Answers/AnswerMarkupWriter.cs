@@ -93,8 +93,8 @@ internal static class AnswerMarkupWriter
 
     private static string Bars(AnswerPlace place)
     {
-        string from = place.FromBeat is { } first ? $"{place.From}.{first}" : $"{place.From}";
-        string to = place.ToBeat is { } last ? $"{place.To}.{last}" : $"{place.To}";
+        string from = place.FromBeat is { } first ? $"{place.From}.{first}{place.FromPart}" : $"{place.From}";
+        string to = place.ToBeat is { } last ? $"{place.To}.{last}{place.ToPart}" : $"{place.To}";
         return place.From == place.To && place.ToBeat is null ? from : $"{from}-{to}";
     }
 

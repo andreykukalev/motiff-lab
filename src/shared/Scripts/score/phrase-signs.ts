@@ -7,7 +7,7 @@
 // there; a boundary dragged goes to another one; the piece's last barline is the stop that closes the last phrase. Kept free of the DOM, so Node tests the rules
 // (tests/shared/phrase-signs.test.mjs); the iPad's page draws by them (ipad-page/page-phrases.ts).
 import type { Rect } from "./page-reader.js";
-import { barsSpan } from "./bar-numerals.js";
+import { type NumberedBar, stretchSpan } from "./bar-numerals.js";
 import { tickInBar } from "./score-geometry.js";
 
 /** The signs' measures, the kit's (`--polka-measure-phrase-*`), in pixels. */
@@ -177,35 +177,11 @@ export function boundaryDrop(around: readonly number[], from: number, to: number
     return to > around[index - 1] && to < around[index + 1] ? to : null;
 }
 
-/** A bar's start with the number printed on it, for the words of a dragged boundary. */
-export interface NumberedBar {
-    at: number;
-    bar: number;
-}
-
 /**
- * The two phrases a boundary at `to` would make between `before` and `after`, as B-17 writes them: «1–4 · 5–8», each
- * by the printed numbers of the bars it touches (`bars` in time order) as the screen writes bars (`barsSpan`: one bar
- * «4.», from a pickup that starts on beat `pickupBeat` «0.3–4»); "" while the bars are not known.
+ * The two phrases a boundary at `to` would make between `before` and `after`, as B-17 writes them: «0.3–4.2 · 4.3–8», each
+ * as the screen writes a stretch (`stretchSpan`); "" while the bars are not known.
  */
-export function boundaryCaption(bars: readonly NumberedBar[], before: number, to: number, after: number, pickupBeat: number | null = null): string {
-    const span = (start: number, end: number): string | null => {
-        const first = barOf(bars, start);
-        const last = barOf(bars, end - 1);
-        return first === null || last === null ? null : barsSpan(first, last, pickupBeat);
-    };
-    const parts = [before < to ? span(before, to) : null, to < after ? span(to, after) : null].filter((part) => part !== null);
-    return parts.join(" · ");
-}
-
-/** The printed number of the bar that holds `tick`: the last that starts at or before it; null before the first. */
-function barOf(bars: readonly NumberedBar[], tick: number): number | null {
-    let found: number | null = null;
-    for (const bar of bars) {
-        if (bar.at > tick) {
-            break;
-        }
-        found = bar.bar;
-    }
-    return found;
+export function boundaryCaption(bars: readonly NumberedBar[], before: number, to: number, after: number, pieceEnd: number | null): string {
+    const parts = [before < to ? stretchSpan(bars, before, to, pieceEnd) : "", to < after ? stretchSpan(bars, to, after, pieceEnd) : ""];
+    return parts.filter((part) => part !== "").join(" · ");
 }

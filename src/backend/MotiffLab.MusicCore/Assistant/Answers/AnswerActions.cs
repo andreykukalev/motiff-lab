@@ -13,15 +13,15 @@ public enum AnswerActionKind
 }
 
 /// <summary>An action under a part of an answer: its button's words, the bars it plays and, to compare, the draft.</summary>
-public sealed record AnswerAction(AnswerActionKind Kind, string Label, (int From, int To) Bars, AnswerDraft? Draft = null)
+public sealed record AnswerAction(AnswerActionKind Kind, string Label, AnswerPlace Bars, AnswerDraft? Draft = null)
 {
-    /// <summary>{"kind", "label", "bars": {"from", "to"}, "draft"?: {"call", "index"}}.</summary>
+    /// <summary>{"kind", "label", "bars": {"from", "to", "beats"?}, "draft"?: {"call", "index"}}.</summary>
     internal void Write(Utf8JsonWriter json)
     {
         json.WriteStartObject();
         json.WriteString("kind", ToolSchema.Camel(Kind.ToString()));
         json.WriteString("label", Label);
-        JsonBars.Write(json, Bars);
+        Bars.Write(json);
         if (Draft is { } draft)
         {
             json.WriteStartObject("draft");
@@ -49,20 +49,20 @@ internal static class AnswerActions
     /// <param name="compares">Whether the part of this number asks to compare the question's draft with the notes.</param>
     public static IReadOnlyList<AnswerPart> Under(IReadOnlyList<AnswerPart> parts, Func<int, bool> compares, AnswerGround ground, IReadOnlyList<AnswerPart> above)
     {
-        HashSet<(int, int)> played = [.. above.SelectMany(static part => part.Actions).Where(static action => action.Kind == AnswerActionKind.Play).Select(static action => action.Bars)];
+        HashSet<AnswerPlace> played = [.. above.SelectMany(static part => part.Actions).Where(static action => action.Kind == AnswerActionKind.Play).Select(static action => action.Bars)];
         var acting = new List<AnswerPart>();
         foreach ((AnswerPart part, int index) in parts.Select(static (part, index) => (part, index)))
         {
             var actions = new List<AnswerAction>();
             if (!ground.InDraft && Heard(part, ground) is { } bars && played.Add(bars))
             {
-                string place = ground.Bars.Numerals(new AnswerPlace(bars.From, bars.To));
+                string place = ground.Bars.Numerals(bars);
                 actions.Add(new AnswerAction(AnswerActionKind.Play, ground.Words.T($"Play {place}", $"Сыграть {place}"), bars));
             }
 
             if (compares(index) && ground.Compared is { } draft)
             {
-                actions.Add(new AnswerAction(AnswerActionKind.Compare, ground.Words.T("Play both versions", "Сыграть оба варианта"), Led((draft.From, draft.To), ground), draft));
+                actions.Add(new AnswerAction(AnswerActionKind.Compare, ground.Words.T("Play both versions", "Сыграть оба варианта"), Led(new AnswerPlace(draft.From, draft.To), ground), draft));
             }
 
             acting.Add(part with { Actions = actions });
@@ -72,10 +72,9 @@ internal static class AnswerActions
     }
 
     /// <summary>The bars of the part to play: its first place that is short enough, else its chords together.</summary>
-    private static (int From, int To)? Heard(AnswerPart part, AnswerGround ground)
+    private static AnswerPlace? Heard(AnswerPart part, AnswerGround ground)
     {
-        (int From, int To)? place = part.Inlines.Select(static inline => inline.Bars).OfType<AnswerPlace>()
-            .Select(static bars => ((int From, int To)?)(bars.From, bars.To)).FirstOrDefault(static bars => bars!.Value.To - bars.Value.From < MaxBars);
+        AnswerPlace? place = part.Inlines.Select(static inline => inline.Bars).OfType<AnswerPlace>().FirstOrDefault(static bars => bars.To - bars.From < MaxBars);
         if (place is { } named)
         {
             return Led(named, ground);
@@ -88,11 +87,11 @@ internal static class AnswerActions
             return null;
         }
 
-        (int From, int To) run = (chords.Min(static chord => chord.From), chords.Max(static chord => chord.To));
+        var run = new AnswerPlace(chords.Min(static chord => chord.From), chords.Max(static chord => chord.To));
         return run.To - run.From < MaxBars ? Led(run, ground) : null;
     }
 
-    /// <summary>A bar alone is heard with the one before it, which leads into it.</summary>
-    private static (int From, int To) Led((int From, int To) bars, AnswerGround ground) =>
-        bars.From == bars.To && ground.Bars.Holds(bars.From - 1) ? (bars.From - 1, bars.To) : bars;
+    /// <summary>A bar alone, or beats of it, is heard with the bar before it, which leads into it.</summary>
+    private static AnswerPlace Led(AnswerPlace bars, AnswerGround ground) =>
+        bars.From == bars.To && ground.Bars.Holds(bars.From - 1) ? new AnswerPlace(bars.From - 1, bars.To) : bars;
 }

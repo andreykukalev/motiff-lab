@@ -220,7 +220,10 @@ public class ConversationTests
 
         // The context of a question about the selection is its bars, read whole: their facts and their notes.
         JsonElement context = AssistantContext.OfQuestion(piece, TickSpan.FromBounds(new Tick(bars3To4.Onset.Value + 120), new Tick(bars3To4.End.Value - 120)), opened)!.Value;
-        Assert.Equal("""{"about":"place","bars":{"from":3,"to":4}}""", context.GetProperty("question").GetRawText());
+        Assert.Equal(("place", """{"from":3,"to":4}""", "3.1½–4.3½"), (
+            context.GetProperty("question").GetProperty("about").GetString(),
+            context.GetProperty("question").GetProperty("bars").GetRawText(),
+            context.GetProperty("question").GetProperty("address").GetString()));
         string[] addresses = [.. Part(context, "place.notes").Select(note => note.GetProperty("address").GetString()!)];
         Assert.NotEmpty(addresses);
         Assert.All(addresses, address => Assert.Matches(@"^[34]\.", address));
