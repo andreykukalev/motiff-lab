@@ -14,8 +14,8 @@ final class PolkaAssistantTests: XCTestCase {
             .appendingPathComponent("contracts/assistant-answers.json")
         let cases = try XCTUnwrap(JSONValue.parse(Data(contentsOf: file)))["cases"]?.items ?? []
         return try Dictionary(uniqueKeysWithValues: cases.map { one -> (String, AssistantAnswer) in
-            guard case let .answer(_, answer)? = try AssistantReply(XCTUnwrap(one["reply"])) else { throw CocoaError(.coderReadCorrupt) }
-            return (try XCTUnwrap(one["id"]?.string), answer)
+            guard case let .answer(read)? = try AssistantReply(XCTUnwrap(one["reply"])) else { throw CocoaError(.coderReadCorrupt) }
+            return (try XCTUnwrap(one["id"]?.string), read.answer)
         })
     }
 
