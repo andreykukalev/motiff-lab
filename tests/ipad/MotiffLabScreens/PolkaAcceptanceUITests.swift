@@ -119,7 +119,9 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try walk.until("the piece again", timeout: 40) { $0.screen == "score" && $0.ready }
             try WorkedPiece.soundReady(walk)
 
-            try walk.press(walk.button(beginning: "Фраза 1"), "number 1 over the notes")
+            // The number the page draws: after a launch the app's own element for it may stand 38 points aside (run 51461049191).
+            let drawn = walk.app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Фраза 1")).firstMatch
+            try walk.press(drawn, "number 1 over the notes")
             try walk.until("the first phrase the place") { $0.span("sel") == first }
             try walk.press(walk.button("Слушать место"), "Play of the phrase")
             try walk.until("the first phrase sounds") { $0.on("playing") && first.contains($0.int("tick") ?? -1) }
