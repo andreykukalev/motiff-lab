@@ -5,7 +5,13 @@ namespace MotiffLab.MusicCore.Pieces;
 /// <summary>A part of one of the musician's phrases (brief 4.3.19): from its start to the next part's, or the phrase's end.</summary>
 /// <param name="Index">0 for the phrase's first part, then in order; its letter is <see cref="OwnPhrases.Letter"/>.</param>
 /// <param name="Name">The name the musician gave it, or null.</param>
-public sealed record OwnPart(int Index, TickSpan Span, string? Name);
+public sealed record OwnPart(int Index, TickSpan Span, string? Name)
+{
+    /// <summary>Whether <paramref name="letter"/> is the part's, in either alphabet.</summary>
+    internal bool IsNamed(string letter) =>
+        string.Equals(OwnPhrases.Letter(Index, russian: true), letter, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(OwnPhrases.Letter(Index, russian: false), letter, StringComparison.OrdinalIgnoreCase);
+}
 
 /// <summary>One of the musician's phrases: from where it starts to the boundary that ends it.</summary>
 /// <param name="Number">1 for the first phrase of the piece, then in order: never kept, always counted.</param>

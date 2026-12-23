@@ -1697,6 +1697,105 @@
    }
   },
   {
+   "id": "playSlower",
+   "board": "B-24e",
+   "question": "Повторяй Тему по кругу, только медленнее, процентов шестьдесят",
+   "context": {
+    "version": 3,
+    "question": {
+     "about": "piece"
+    },
+    "title": "К Элизе",
+    "composer": "Людвиг ван Бетховен",
+    "bars": {
+     "from": 0,
+     "to": 105,
+     "pickup": 3,
+     "beats": [
+      {
+       "fromBar": 0,
+       "beats": 3
+      }
+     ]
+    },
+    "layers": {
+     "notes": [],
+     "app": [],
+     "musician": []
+    },
+    "terms": []
+   },
+   "results": [
+    {
+     "id": "c1",
+     "name": "app.choose",
+     "content": {
+      "tool": "app.choose",
+      "kind": "act",
+      "ok": true,
+      "action": {
+       "place": {
+        "onset": 0,
+        "end": 5760,
+        "from": 0,
+        "to": 8,
+        "phrase": 1
+       }
+      }
+     }
+    },
+    {
+     "id": "c2",
+     "name": "app.speed",
+     "content": {
+      "tool": "app.speed",
+      "kind": "act",
+      "ok": true,
+      "action": {
+       "percent": 60
+      }
+     }
+    },
+    {
+     "id": "c3",
+     "name": "app.repeat",
+     "content": {
+      "tool": "app.repeat",
+      "kind": "act",
+      "ok": true,
+      "action": {
+       "on": true
+      }
+     }
+    },
+    {
+     "id": "c4",
+     "name": "app.play",
+     "content": {
+      "tool": "app.play",
+      "kind": "act",
+      "ok": true,
+      "action": {}
+     }
+    }
+   ],
+   "model": "[[done]]",
+   "reply": {
+    "kind": "answer",
+    "text": "[[done]]",
+    "answer": {
+     "said": "done",
+     "lead": [],
+     "more": [],
+     "sources": [],
+     "missing": [],
+     "parts": [],
+     "facts": [],
+     "terms": []
+    }
+   }
+  },
+  {
    "id": "offSubject",
    "board": "B-24g",
    "question": "Кстати, какой пирог испечь к выходным?",

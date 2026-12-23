@@ -45,6 +45,9 @@ internal sealed class AnswerGround
     /// <summary>Whether a tool made a draft or a proposal for the question.</summary>
     public bool Drafted { get; }
 
+    /// <summary>Whether the app was asked to do something for the question, done or not: it says which itself.</summary>
+    public bool Acted { get; private init; }
+
     /// <summary>The last draft of notes made for the question; null without one.</summary>
     public AnswerDraft? Compared { get; private init; }
 
@@ -71,6 +74,7 @@ internal sealed class AnswerGround
         (string Call, int Index, JsonElement Draft)[] drafts = [.. results.SelectMany(static result => List(result.Content, "drafts").Select((draft, index) => (result.Id, index, draft)))];
         return new AnswerGround(context, facts, [.. drafts.Select(static draft => draft.Draft)], words)
         {
+            Acted = results.Any(static result => Text(result.Content, "kind") is "act" or "mark"),
             Compared = drafts.Select(static draft => BarsOf(draft.Draft) is { } bars ? new AnswerDraft(draft.Call, draft.Index, bars.From, bars.To) : null).LastOrDefault(static draft => draft is not null),
         };
     }

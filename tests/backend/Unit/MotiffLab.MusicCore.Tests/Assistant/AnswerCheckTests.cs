@@ -34,10 +34,6 @@ public class AnswerCheckTests
 
     private static AssistantAnswer Check(string text, params ToolOutcome[] results) => AnswerCheck.Check(text, s_context, results, Words.Russian)!.Answer;
 
-    /// <summary>The words of a line, each link as [words → what it links].</summary>
-    private static string Line(IEnumerable<AnswerInline> inlines) => string.Concat(inlines.Select(static inline =>
-        inline.IsPlain ? inline.Text : $"[{inline.Text} → {inline.Fact ?? inline.Term ?? $"{inline.Bars!.From}-{inline.Bars.To}"}]"));
-
     private static string Lead(string text) => Line(Check(text).Lead);
 
     [Theory]
@@ -262,19 +258,6 @@ public class AnswerCheckTests
 
         Assert.True(Check("Не знаю, чьё это.\n[[noComposer]]").NoComposer);
         Assert.False(AnswerCheck.Check("Не знаю, чьё это.\n[[noComposer]]", named, [], Words.Russian)!.Answer.NoComposer);
-    }
-
-    [Fact]
-    public void Off_the_subject_is_the_whole_answer_or_nothing()
-    {
-        AssistantAnswer off = Check("[[offSubject]] Я не говорю о погоде.");
-        Assert.True(off.OffSubject);
-        Assert.Empty(off.Lead);
-
-        AssistantAnswer answered = Check("[[offSubject]]\nЗдесь [[chord.2.1]].");
-        Assert.False(answered.OffSubject);
-        Assert.Equal("Ваша фраза «» тихая.", Lead("Ваша фраза «[[offSubject]]» тихая."));
-        Assert.Equal("Здесь [Am → chord.2.1].", Line(answered.Lead));
     }
 
     [Fact]

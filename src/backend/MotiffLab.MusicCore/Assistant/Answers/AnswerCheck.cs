@@ -39,14 +39,18 @@ public static class AnswerCheck
         var ground = AnswerGround.Of(context, results, words);
         AnswerMarkup markup = AnswerMarkup.Read(text ?? "");
         AssistantAnswer answer = Checked(markup, ground);
-        if (markup.OffSubject && answer is { Parts.Count: 0, More.Count: 0 } && answer.Inlines.All(static inline => inline.IsPlain))
+        bool line = answer is { Parts.Count: 0, More.Count: 0 } && answer.Inlines.All(static inline => inline.IsPlain);
+        if (markup.OffSubject && line)
         {
             answer = new AssistantAnswer { OffSubject = true };
         }
+        else if (markup.Done && ground.Acted)
+        {
+            // A plain sentence that names no source is the model saying what the app says itself.
+            answer = line && markup.Opening.Mark is null or { Plain: true } ? new AssistantAnswer { Done = true } : answer with { Done = true };
+        }
 
-        return answer is { OffSubject: false, NoComposer: false, Lead.Count: 0, More.Count: 0, Parts.Count: 0 }
-            ? null
-            : new CheckedAnswer(answer, AnswerMarkupWriter.Write(answer));
+        return answer is { OffSubject: false, Done: false, IsEmpty: true } ? null : new CheckedAnswer(answer, AnswerMarkupWriter.Write(answer));
     }
 
     private static AssistantAnswer Checked(AnswerMarkup markup, AnswerGround ground)

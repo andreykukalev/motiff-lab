@@ -1,0 +1,53 @@
+using System.Text.Json;
+
+using MotiffLab.MusicCore.Assistant.Answers;
+using MotiffLab.MusicCore.Assistant.Conversation;
+
+using static MotiffLab.MusicCore.Tests.Assistant.AssistantScores;
+using static MotiffLab.MusicCore.Tests.Assistant.Contexts;
+
+namespace MotiffLab.MusicCore.Tests.Assistant;
+
+/// <summary>The sentences of an answer that are the app's own, where the model only marks that they stand (decision record 0045, sections 5 and 6).</summary>
+public class AnswerSaidTests
+{
+    private static readonly JsonElement s_context = ContextOf("""{"id": "chord.2.1", "kind": "chord", "certainty": "inferred", "text": "Am, такт 2, доля 1", "shows": "Am", "bars": {"from": 2, "to": 2}}""");
+
+    private static AssistantAnswer Check(string text, params ToolOutcome[] results) => AnswerCheck.Check(text, s_context, results, Words.Russian)!.Answer;
+
+    [Fact]
+    public void Off_the_subject_is_the_whole_answer_or_nothing()
+    {
+        AssistantAnswer off = Check("[[offSubject]] Я не говорю о погоде.");
+        Assert.True(off.OffSubject);
+        Assert.Empty(off.Lead);
+
+        AssistantAnswer answered = Check("[[offSubject]]\nЗдесь [[chord.2.1]].");
+        Assert.False(answered.OffSubject);
+        Assert.Equal("Ваша фраза «» тихая.", Line(Check("Ваша фраза «[[offSubject]]» тихая.").Lead));
+        Assert.Equal("Здесь [Am → chord.2.1].", Line(answered.Lead));
+    }
+
+    [Fact]
+    public void What_was_done_is_the_apps_line_and_stands_only_where_an_action_was_asked_for()
+    {
+        ToolOutcome acted = new("c1", "app.play", Json("""{"tool": "app.play", "kind": "act", "ok": true, "action": {}}"""));
+        ToolOutcome refused = new("c1", "mark.boundary", Json("""{"tool": "mark.boundary", "kind": "mark", "ok": false, "refusal": "Там уже стоит граница фразы."}"""));
+
+        // The model's own sentence for it is not kept.
+        Assert.Equal("", Line(Check("[[done]] Готово, играю.", acted).Inlines));
+        Assert.True(Check("[[done]]", acted).Done);
+        Assert.True(Check("[[done]]", refused).Done);
+
+        // Nothing was asked of the app: it did nothing, whatever the model says.
+        Assert.Null(AnswerCheck.Check("[[done]]", s_context, [], Words.Russian));
+        Assert.False(Check("[[done]]\nГотово.").Done);
+
+        // A question beside the request is answered after it.
+        AssistantAnswer both = Check("[[done]]\n\nЭто [[chord.2.1]].\n\n{notes}", acted);
+        Assert.True(both.Done);
+        Assert.Equal("Это [Am → chord.2.1].", Line(both.Lead));
+        AssistantAnswer known = Check("[[done]]\n\nСпокойным шагом.\n\n{knowledge}", acted);
+        Assert.Equal((true, "Спокойным шагом."), (known.Done, Line(known.Lead)));
+    }
+}

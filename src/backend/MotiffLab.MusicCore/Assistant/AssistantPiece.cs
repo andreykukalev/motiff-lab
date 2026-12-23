@@ -63,6 +63,12 @@ public sealed class AssistantPiece
     /// </summary>
     public ToolReach? Reach { get; internal set; }
 
+    /// <summary>
+    /// What the musician said for the question being answered, which a mark's place and words are checked against; set with
+    /// <see cref="Reach"/>. Nothing until a question is asked, so no mark can be put.
+    /// </summary>
+    internal Actions.MusicianSaid Said { get; set; } = Actions.MusicianSaid.Nothing;
+
     public MeterMap Meter => Piece.Meter;
 
     /// <summary>
@@ -94,20 +100,21 @@ public sealed class AssistantPiece
     public NoteDoubt Doubt => NoteDoubt.Of(Notes, Meter, CheckFlag.DoubtfulBars(Check), Words);
 
     /// <summary>Why bars <paramref name="from"/> to <paramref name="to"/> cannot be read, or null when they can.</summary>
-    public string? RangeRefusal(int from, int to)
+    public string? RangeRefusal(int from, int to) => OutsideRefusal(from, to)
+        ?? (to - from + 1 > MotifSelection.MaxBars
+            ? Words.T($"A range spans at most {MotifSelection.MaxBars} bars.", $"Диапазон — не больше {MotifSelection.MaxBars} тактов.")
+            : null);
+
+    /// <summary>Why the piece has no bars <paramref name="from"/> to <paramref name="to"/>, however many they are; null when it has.</summary>
+    internal string? OutsideRefusal(int from, int to)
     {
         if (from > to)
         {
             return Words.T($"The range starts at bar {from}, after its end at bar {to}.", $"Диапазон начинается с такта {from}, позже своего конца (такт {to}).");
         }
 
-        if (from < FirstBar || to > LastBar)
-        {
-            return Words.T($"The piece has bars {FirstBar} to {LastBar}.", $"В пьесе такты с {FirstBar} по {LastBar}.");
-        }
-
-        return to - from + 1 > MotifSelection.MaxBars
-            ? Words.T($"A range spans at most {MotifSelection.MaxBars} bars.", $"Диапазон — не больше {MotifSelection.MaxBars} тактов.")
+        return from < FirstBar || to > LastBar
+            ? Words.T($"The piece has bars {FirstBar} to {LastBar}.", $"В пьесе такты с {FirstBar} по {LastBar}.")
             : null;
     }
 

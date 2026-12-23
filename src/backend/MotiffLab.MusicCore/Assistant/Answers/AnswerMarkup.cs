@@ -54,6 +54,9 @@ internal sealed partial class AnswerMarkup
     /// <summary>Whether a line starts with [[offSubject]]; in the middle of one it is a name the model quotes.</summary>
     public bool OffSubject { get; private set; }
 
+    /// <summary>Whether a line starts with [[done]]; in the middle of one it is quoted words.</summary>
+    public bool Done { get; private set; }
+
     /// <summary>Whether [[noComposer]] stands anywhere.</summary>
     public bool NoComposer { get; private set; }
 
@@ -144,6 +147,9 @@ internal sealed partial class AnswerMarkup
             case "offsubject":
                 OffSubject |= mark.Index == 0;
                 break;
+            case "done":
+                Done |= mark.Index == 0;
+                break;
             case "nocomposer":
                 NoComposer = true;
                 break;
@@ -226,7 +232,7 @@ internal sealed partial class AnswerMarkup
         return plain.Replace("`", "", StringComparison.Ordinal).Trim();
     }
 
-    [GeneratedRegex(@"\[\[\s*(?:(?<name>offSubject|noComposer|compare)|(?<name>undetermined)\s*:\s*(?<kind>[A-Za-z]{1,20}))\s*\]\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"\[\[\s*(?:(?<name>offSubject|done|noComposer|compare)|(?<name>undetermined)\s*:\s*(?<kind>[A-Za-z]{1,20}))\s*\]\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
     private static partial Regex Mark();
 
     /// <summary>The # that open and close a heading stand apart from its words: «D#» and «#5» are notes.</summary>
