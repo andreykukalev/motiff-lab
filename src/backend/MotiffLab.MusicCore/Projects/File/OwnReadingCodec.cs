@@ -1,0 +1,122 @@
+using System.Globalization;
+using System.Text.Json;
+
+using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Time;
+
+using static MotiffLab.MusicCore.Projects.File.JsonRead;
+using static MotiffLab.MusicCore.Projects.File.UnknownEntities;
+
+namespace MotiffLab.MusicCore.Projects.File;
+
+/// <summary>
+/// "ownReading" of the workspace since version 26 (decision record 0046): {"chords": [{"onset", "duration", "step" (0 for C
+/// to 6 for B), "alter" (−1 to 1), "quality", "at"}], "keys": [{"from", "fifths", "mode"}], "sections": [{"onset",
+/// "duration", "name" (when they gave one)}]}, each list in time order; left out while the musician has set none of them.
+/// A chord or a key with a kind a later build added is kept whole as unknown, and so is a field this build does not read (0026 S6).
+/// </summary>
+internal static class OwnReadingCodec
+{
+    internal const string Field = "ownReading";
+
+    private const string Chords = "chords";
+    private const string Keys = "keys";
+    private const string Sections = "sections";
+
+    /// <summary>Where the object's unknown fields stand in <see cref="Project.UnknownFields"/>, and the prefix of its lists' unknown entities.</summary>
+    private const string FieldsAt = WorkspaceCodec.WorkspacePath + "/" + Field;
+
+    private static readonly HashSet<string> s_fields = new(StringComparer.Ordinal) { Chords, Keys, Sections };
+
+    private static string ListOf(string list) => $"{Field}.{list}";
+
+    internal static void WriteOwnReading(Utf8JsonWriter json, Project project)
+    {
+        OwnReading own = project.OwnReading;
+        IReadOnlyList<UnknownField> fields = project.UnknownFieldsAt(FieldsAt);
+        List<UnknownEntity> chords = KeptUnknown(project.Unknown, ListOf(Chords), [], null, out _);
+        List<UnknownEntity> keys = KeptUnknown(project.Unknown, ListOf(Keys), [], null, out _);
+        if (own.IsEmpty && fields.Count == 0 && chords.Count == 0 && keys.Count == 0)
+        {
+            return;
+        }
+
+        json.WriteStartObject(Field);
+        WriteList(json, Chords, own.Chords, chords, chord =>
+        {
+            json.WriteStartObject();
+            SpanCodec.WriteSpan(json, chord.Span);
+            json.WriteNumber("step", chord.Root.Step);
+            json.WriteNumber("alter", chord.Root.Alter);
+            json.WriteString("quality", chord.Quality.ToString());
+            json.WriteString("at", chord.At.ToString("O", CultureInfo.InvariantCulture));
+            json.WriteEndObject();
+        });
+        WriteList(json, Keys, own.Keys, keys, key =>
+        {
+            json.WriteStartObject();
+            json.WriteNumber("from", key.From.Value);
+            json.WriteNumber("fifths", key.Key.Fifths);
+            json.WriteString("mode", key.Key.Mode.ToString());
+            json.WriteEndObject();
+        });
+        WriteList(json, Sections, own.Sections, [], section =>
+        {
+            json.WriteStartObject();
+            SpanCodec.WriteSpan(json, section.Span);
+            if (section.Name is { } name)
+            {
+                json.WriteString("name", name);
+            }
+
+            json.WriteEndObject();
+        });
+        WriteUnknownFields(json, fields);
+        json.WriteEndObject();
+    }
+
+    /// <summary>
+    /// The project with the musician's reading its file keeps; none when "ownReading" is absent, as in every file before 26.
+    /// A place that is no span, a root or a key that is none, or a blank name is damage.
+    /// </summary>
+    internal static Project WithOwnReadingIn(this Project project, JsonElement work, int version, Unknowns unknowns)
+    {
+        if (version < 16 || !work.TryGetProperty(Field, out JsonElement own))
+        {
+            return project;
+        }
+
+        Expect(own, JsonValueKind.Object, Field);
+        if (unknowns.Tolerant)
+        {
+            KeepFields(unknowns.Fields, FieldsAt, own, s_fields);
+        }
+
+        List<T> Read<T>(string list, Func<JsonElement, T> read) =>
+            own.TryGetProperty(list, out _) ? ReadList(Property(own, list, JsonValueKind.Array), ListOf(list), read, unknowns) : [];
+        return project with { OwnReading = OwnReading.Of(Read(Chords, ReadChord), Read(Keys, ReadKey), Read(Sections, ReadSection)) };
+    }
+
+    private static OwnChord ReadChord(JsonElement chord)
+    {
+        TickSpan span = SpanCodec.ReadSpan(Expected(chord, Field), "chord");
+        var root = new SpelledName(Integer(chord, "step"), Integer(chord, "alter"));
+        return root is { Step: >= 0 and <= 6, Alter: >= -1 and <= 1 } ? new OwnChord(span, root, Name<ChordQuality>(chord, "quality"), JsonRead.Time(chord, "at")) : throw Damaged(Field);
+    }
+
+    private static OwnKey ReadKey(JsonElement key)
+    {
+        long from = Long(Expected(key, Field), "from");
+        int fifths = Integer(key, "fifths");
+        return from >= 0 && fifths is >= -7 and <= 7 ? new OwnKey(new Tick(from), new MusicalKey(fifths, Name<KeyMode>(key, "mode"))) : throw Damaged(Field);
+    }
+
+    private static OwnSection ReadSection(JsonElement section)
+    {
+        TickSpan span = SpanCodec.ReadSpan(Expected(section, Field), "section");
+        var read = new OwnSection(span, section.TryGetProperty("name", out _) ? Text(section, "name") : null);
+        return read.Name is not null || !section.TryGetProperty("name", out _) ? read : throw Damaged(Field);
+    }
+}
