@@ -75,7 +75,7 @@ struct PolkaRhythmPanel: View {
     /// A switch's row: its name, its footnote under the (i), and the switch, off and saying why while it cannot act.
     private func switchRow(_ icon: PolkaIconName, _ title: String, note: String, on: Bool, unavailable: String?,
                            set: @escaping (Bool) -> Void) -> some View {
-        PolkaPlacePanelRow(icon: icon, title: title, note: note, enabled: unavailable == nil) {
+        PolkaPlacePanelRow(sign: .icon(icon), title: title, note: note, enabled: unavailable == nil) {
             PolkaSwitch(isOn: Binding(get: { on }, set: set), name: title, hint: [unavailable, note].compactMap { $0 }.joined(separator: ". "))
                 .fixedSize()
                 .polkaSwitchFrame()

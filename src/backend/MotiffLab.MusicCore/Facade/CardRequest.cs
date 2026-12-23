@@ -129,10 +129,8 @@ internal static class CardRequest
             return;
         }
 
-        BarSpan place = BarSpan.Of(piece.Meter, piece.End, latest.Passage?.Span ?? piece.Meter.BarAt(latest.At).Span);
         json.WriteStartObject("stopped");
-        json.WriteString("address", BarText.OnScreen(words, piece.Meter).Span(place));
-        json.WriteString("addressSpoken", BarText.Spoken(words).Span(place));
+        PlaceAnswer.Address(json, latest.Passage?.Span ?? piece.Meter.BarAt(latest.At).Span, piece, words);
         json.WriteBoolean("start", latest.Passage is null && latest.At == Tick.Zero);
         // Null at the piece's own tempo, so a line says only how the musician played it differently.
         if (latest.TempoPercent == WholeTempo)

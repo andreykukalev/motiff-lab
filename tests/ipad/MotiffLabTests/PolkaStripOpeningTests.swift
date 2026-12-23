@@ -2,10 +2,11 @@ import XCTest
 
 @testable import MotiffLab
 
-/// When the whole-piece strip is open (kit rules, «Лист на пюпитре»; brief 6.8.4 item 13; Andrei's answer 6 of 21.12;
-/// PolkaStripOpening): thin at rest, open by a touch until a touch beside it or the kit's time; opened by the app (the
-/// piece opened, a jump from the strip) it stays until a choice, Play or a touch beside it; scrolling the cursor off
-/// the screen never opens it, and neither does anything while a panel is open.
+/// When the whole-piece strip is open (kit rules, «Лист на пюпитре»; brief 6.8.4 item 13; Andrei's answers 6 of 21.12 and
+/// 5 and 6 of 23.12; PolkaStripOpening): thin at rest, open by a touch until a touch beside it or the kit's time; opened
+/// by the app (a jump from the strip, a label's walk, «Место не выбрано») it stays until a choice, Play or a touch beside
+/// it, and as the piece opened until a choice or Play alone; scrolling the cursor off the screen never opens it, and
+/// neither does anything while a panel is open.
 final class PolkaStripOpeningTests: XCTestCase {
     private func after(_ event: PolkaStripOpening.Event, from state: PolkaStripOpening? = nil, panelOpen: Bool = false) -> PolkaStripOpening? {
         PolkaStripOpening.after(event, from: state, panelOpen: panelOpen)
@@ -21,15 +22,28 @@ final class PolkaStripOpeningTests: XCTestCase {
     func testOpenedByTheAppItDoesNotCloseByTime() {
         XCTAssertEqual(after(.pieceOpened), .held(.opening))
         XCTAssertEqual(after(.idle, from: .held(.opening)), .held(.opening))
-        XCTAssertEqual(after(.idle, from: .held(.away)), .held(.away))
+        XCTAssertEqual(after(.walked), .held(.walk))
+        XCTAssertEqual(after(.noPlace, from: .touched), .held(.noPlace), "«Повтор» with no place, whatever had it open")
+        for hold in [PolkaStripOpening.Hold.away, .walk, .noPlace] {
+            XCTAssertEqual(after(.idle, from: .held(hold)), .held(hold))
+        }
         XCTAssertEqual(after(.touch, from: .held(.opening)), .held(.opening), "a touch of it does not start the time")
     }
 
-    func testATouchBesidePlayAChoiceOrAPanelCloseItHoweverItOpened() {
-        for state in [PolkaStripOpening.touched, .held(.opening), .held(.away)] {
-            for event in [PolkaStripOpening.Event.outside, .play, .chose, .panel] {
+    func testPlayAChoiceAPanelOrVoiceOversCloseCloseItHoweverItOpened() {
+        for state in [PolkaStripOpening.touched, .held(.opening), .held(.walk), .held(.noPlace), .held(.away)] {
+            for event in [PolkaStripOpening.Event.play, .chose, .panel, .dismissed] {
                 XCTAssertNil(after(event, from: state), "\(event) from \(state)")
             }
+        }
+    }
+
+    /// Andrei's answer 5 of 23.12: the strip a piece opened with stays until something is chosen or played, so a touch of
+    /// the notes beside it leaves it; any other closes.
+    func testATouchBesideClosesItButAsThePieceOpened() {
+        XCTAssertEqual(after(.outside, from: .held(.opening)), .held(.opening))
+        for state in [PolkaStripOpening.touched, .held(.walk), .held(.noPlace), .held(.away)] {
+            XCTAssertNil(after(.outside, from: state), "\(state)")
         }
     }
 
@@ -54,6 +68,7 @@ final class PolkaStripOpeningTests: XCTestCase {
     func testWithAPanelOpenItStaysThin() {
         XCTAssertNil(after(.touch, panelOpen: true))
         XCTAssertNil(after(.pieceOpened, panelOpen: true))
+        XCTAssertNil(after(.noPlace, panelOpen: true))
     }
 
     @MainActor
@@ -67,9 +82,25 @@ final class PolkaStripOpeningTests: XCTestCase {
         model.take(.touch)
         XCTAssertFalse(model.isOpen, "thin while the panel is open")
         model.panel(open: false)
+        XCTAssertEqual(model.opening, .held(.opening), "nothing was chosen or played: it is open again as the panel closes")
+        model.take(.play)
+        model.panel(open: true)
+        model.panel(open: false)
+        XCTAssertFalse(model.isOpen, "after Play it is thin, a panel or not")
         model.take(.touch)
         XCTAssertEqual(model.opening, .touched)
         model.take(.outside)
         XCTAssertNil(model.opening)
+    }
+
+    /// A place chosen, or Play, while a panel has the strip thin: the strip the piece opened with does not come back.
+    @MainActor
+    func testAChoiceUnderAPanelEndsTheStripThePieceOpenedWith() {
+        let model = PolkaStripModel()
+        model.take(.pieceOpened)
+        model.panel(open: true)
+        model.take(.chose)
+        model.panel(open: false)
+        XCTAssertFalse(model.isOpen)
     }
 }

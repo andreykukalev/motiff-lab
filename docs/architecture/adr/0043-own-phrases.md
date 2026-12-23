@@ -44,7 +44,8 @@ nobody has marked has no phrases. The signs, the strip and the pencil are PR 5; 
   closed. The last boundary taken away or moved clears it; every other edit keeps it.
 - `Cuts`: the boundaries of parts, each strictly inside a phrase («3а», «3б»; the letter is counted, in the language).
 - `Names` and `PartNames`: a name by the tick its phrase or part starts at.
-- `Remembered`: the tick of the phrase or part the musician stopped at («Продолжить с фразы N»).
+- `Remembered`: the tick of the phrase or part the musician stopped at. Since 23.12 the app neither sets nor shows it
+  (Andrei cancelled «Продолжить с фразы N»); the field stays in the file as it is.
 
 The edits are pure functions on it (`OwnPhrases.Edits.cs`): start a phrase, divide one, remove a boundary, move one (a
 name and the remembered place go with it), name, remember. A boundary lands on a note's start (`phrases.edit` snaps

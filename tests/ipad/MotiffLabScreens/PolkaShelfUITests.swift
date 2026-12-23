@@ -3,7 +3,7 @@ import XCTest
 
 /// The notes' shelf in landscape (kit rules, «Семь правок», 23.12, «Полка»; canvas PS-01, PS-02), on Für Elise opened
 /// from a library cleared by the walk: Play stands in the middle of the shelf, at the same point with no place, with one
-/// and after its cross; the hand is there with no place too, and each touch goes on, both, right, left, both. Where the
+/// and after its cross; the hand is there with no place too, and each touch goes on, both, left, right, both. Where the
 /// groups stand at every width is `PolkaShelfTests`'.
 @MainActor
 final class PolkaShelfUITests: XCTestCase {
@@ -32,7 +32,7 @@ final class PolkaShelfUITests: XCTestCase {
     private func hand(_ walk: Walk) throws {
         let hand = try walk.need(walk.element(id: "ml-hand"), "the hand on the shelf")
         try walk.see("the hand ready with the sound", timeout: 30) { hand.isEnabled }
-        for next in ["Правая", "Левая", "Обе"] {
+        for next in ["Левая", "Правая", "Обе"] {
             try walk.press(hand, "the hand")
             try walk.see("the hand «\(next)»") { hand.label == "Руки: \(next). Сменить" }
         }

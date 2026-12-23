@@ -50,11 +50,11 @@ const NEVER = {
 /** Texts that keep such a word, with why. */
 const ALLOWED = new Map([
     ["polkaPiece.metronome.what", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.metronome.silence", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.silence.note", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
-    ["polkaPiece.metronome.clickBars.unit.one", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
-    ["polkaPiece.metronome.clickBars.unit.few", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
-    ["polkaPiece.metronome.clickBars.unit.many", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.metronome.clickBars.caption", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.takes.clickAt", "the metronome's own sound, not a mouse's word: the canvas's words (B-48)"],
     ["polkaPiece.takes.click", "the metronome's own sound, not a mouse's word: the brief's words (4.9.6; canvas B-48)"],
 ]);
 

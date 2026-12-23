@@ -28,7 +28,7 @@ final class LabelNotes: ObservableObject {
         guard !closed, asked.insert(file).inserted else { return }
         let language = language
         Task { [weak self] in
-            let places = await LabelCatalogue.places(in: file) ?? PieceLabelsAnswer()
+            let places = await LabelCatalogue.places(in: file, language: language) ?? PieceLabelsAnswer()
             let open = await Self.open(file, language: language)
             guard let self, !self.closed else {
                 if let open { _ = await MusicCore.run { MusicCore.close(piece: open) } }

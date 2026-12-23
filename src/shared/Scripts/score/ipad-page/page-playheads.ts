@@ -17,6 +17,7 @@ import { followAgain, heard } from "./page-sounding.js";
 import { besideView, showPlace } from "./page-turning.js";
 import { followTurnsAgain } from "./page-following.js";
 import { drawLeadBar } from "./page-lead-bar.js";
+import { cursorDrawn } from "./page-foot.js";
 
 /** The pill's room at the bottom of the view: a playhead under it is out of sight. */
 const PILL_ROOM_PX = 84;
@@ -189,6 +190,7 @@ export function placePlayhead(tick: number | null, resting = false): void {
 
 /** Keeps where the cursor is, for «Вернуться к курсору», and tells Swift when it is out of sight. */
 export function reportPlace(at: Playhead | undefined): void {
+    const another = at !== undefined && (at.top !== playhead.top || at.bar.page !== playhead.page);
     playhead.shown = at !== undefined;
     if (at !== undefined) {
         playhead.x = at.x;
@@ -198,6 +200,17 @@ export function reportPlace(at: Playhead | undefined): void {
         playhead.bar = at.bar.tick;
     }
     reportPlayheadAway();
+    cursorDrawn(another);
+}
+
+/** Where the cursor was last drawn, in the document's pixels, with its page and the tick of its bar; null while it is not. */
+export function cursorPlace(): { x: number; top: number; page: number; bar: number } | null {
+    return playhead.shown ? { x: playhead.x, top: playhead.top, page: playhead.page, bar: playhead.bar } : null;
+}
+
+/** Whether the cursor is held by a finger or the Pencil now. */
+export function cursorHeld(): boolean {
+    return grabs.held !== null;
 }
 
 /**

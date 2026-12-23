@@ -6,7 +6,7 @@ import XCTest
 /// note comes at the new rate, and the loop stays. The helpers are the engine tests' own.
 extension PlaybackEngineTests {
     /// The engine's last position report, after `takeReports` was emptied before the step.
-    private func lastPosition(_ engine: PlaybackEngine) -> PositionReport? {
+    func lastPosition(_ engine: PlaybackEngine) -> PositionReport? {
         engine.takeReports().compactMap { report -> PositionReport? in
             if case .position(let position) = report { return position }
             return nil

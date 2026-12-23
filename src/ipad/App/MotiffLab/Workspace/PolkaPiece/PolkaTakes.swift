@@ -2,8 +2,8 @@ import Combine
 import SwiftUI
 
 /// «Записать себя» on the piece screen (2.0 stage 3; brief 4.9.6; kit rules, «Самозапись (O-03)»; canvas O-03, B-20):
-/// the musician's takes of the chosen place, each recorded with the iPad's microphone (`TakeRecorder`), kept on this
-/// iPad only (`TakesStore`) and heard again with the recording's own player (`RecordingPlayer`, a take played once).
+/// the musician's takes of the chosen place, each recorded with the iPad's microphone after a count while «Отсчёт» is on
+/// (`TakeRun`), kept on this iPad only (`TakesStore`) and heard again with the recording's own player (`RecordingPlayer`, a take played once).
 /// A take belongs to the stretch it was begun at and shows there and at every place that holds that stretch whole; the
 /// new one and the one before it of the place's own stretch are heard one after the other; a take can be compared with
 /// the notes' sound (the take, then the place).
@@ -27,8 +27,8 @@ final class PolkaTakes: ObservableObject {
 
     /// The takes of the chosen place and of the stretches inside it, the newest first.
     @Published private(set) var takes: [Take] = []
-    /// When the take being recorded began; nil while none is.
-    @Published private(set) var recordingSince: Date?
+    /// The take being counted or recorded; its changes are told as this model's own.
+    let run = TakeRun()
     /// The take that sounds now, by its id.
     @Published private(set) var playing: String?
     @Published private(set) var problem: Problem?
@@ -37,20 +37,16 @@ final class PolkaTakes: ObservableObject {
     /// Stops the notes' sound, and plays the chosen place from its start: the session's.
     var stopNotes: () -> Void = {}
     var playPlace: () -> Void = {}
-    /// What the metronome clicks now, for a take that begins; nil while it does not click. The tests give their own.
-    var clicking: @MainActor () -> TakeClick? = { Metronome.shared.clicking.map { TakeClick($0) } }
+    /// The count to a take from a tick, at the metronome's beats a minute where it clicks; nil without one.
+    var count: @MainActor (_ tick: Double, _ beatsPerMinute: Int?) -> CountInReport? = { _, _ in nil }
 
     private let store: TakesStore
-    private let recorder = TakeRecorder()
     /// The piece's key in the store; nil for a view shown over the piece, which keeps no takes.
     private(set) var piece: String?
     /// The chosen place in whole ticks, and the place the take being recorded was begun at.
     private var place: Range<Int>?
     private var recordedPlace: Range<Int>?
-    /// What the metronome clicked as the take being recorded began.
-    private var recordedClick: TakeClick?
     private let clicks = TakeClicks()
-    private var starting = false
     private var player: RecordingPlayer?
     private var heard: AnyCancellable?
     /// The takes still to sound after the one that does, and whether the place's notes sound after them.
@@ -60,6 +56,15 @@ final class PolkaTakes: ObservableObject {
 
     init(store: TakesStore = .standard) {
         self.store = store
+        run.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &following)
+        run.count = { [weak self] beatsPerMinute in
+            guard let self, let place = self.place else { return nil }
+            return self.count(Double(place.lowerBound), beatsPerMinute)
+        }
+        // What the count comes to is the place chosen then.
+        run.$stage.sink { [weak self] stage in
+            if case .recording = stage { self?.recordedPlace = self?.place }
+        }.store(in: &following)
     }
 
     /// What follows the place. Once, from the session's `wire`.
@@ -77,7 +82,11 @@ final class PolkaTakes: ObservableObject {
 
     // MARK: - What the panel reads
 
+    /// When the take being recorded began; nil while none is.
+    var recordingSince: Date? { run.since }
     var recording: Bool { recordingSince != nil }
+    /// A count goes before the take: nothing is recorded yet.
+    var counting: Bool { run.stage == .counting }
 
     /// The two takes «Новый и прежний подряд» plays, the newest first; nil with fewer than two of the place's stretch.
     var newAndPrevious: [Take]? {
@@ -141,43 +150,35 @@ final class PolkaTakes: ObservableObject {
 
     // MARK: - Recording
 
-    /// The record button: starts a take of the chosen place, or stops and keeps the one being recorded. The first time
-    /// the iPad asks for the microphone. Stops every sound of the app while it records.
+    /// The record button: starts a take of the chosen place, after the count while «Отсчёт» is on; pressed during the
+    /// count it cancels it, then it stops and keeps the take. The first time the iPad asks for the microphone. Stops every
+    /// sound of the app while it records.
     func toggleRecording() {
-        if recording {
-            finish()
-        } else {
-            Task { await start() }
+        switch run.stage {
+        case .none: Task { await start() }
+        case .preparing, .counting: run.cancel()
+        case .recording: finish()
         }
     }
 
     private func start() async {
-        guard !starting, piece != nil, let place else { return }
-        starting = true
-        defer { starting = false }
+        guard piece != nil, place != nil else { return }
         stopPlaying()
         stopNotes()
         problem = nil
-        if let refused = await recorder.start() {
-            problem = refused == .denied ? .denied : .failed
-            return
-        }
-        recordedPlace = place
-        recordedClick = clicking()
-        recordingSince = Date()
+        if let refused = await run.start() { problem = refused == .denied ? .denied : .failed }
     }
 
     /// Stops the take and keeps it at the place it was begun at. Writes the take's file and the piece's list of takes.
     private func finish() {
-        let recorded = recorder.stop()
         let began = recordingSince
-        recordingSince = nil
+        let recorded = run.finish()
         guard let recorded, let piece, let at = recordedPlace else {
             if began != nil { problem = .failed }
             return
         }
         let store = store
-        let click = recordedClick
+        let click = run.click
         Task {
             let kept = await Task.detached(priority: .userInitiated) {
                 store.add(recorded.file, to: piece, place: at, milliseconds: recorded.milliseconds, recorded: began ?? Date(), click: click)
@@ -215,7 +216,7 @@ final class PolkaTakes: ObservableObject {
     }
 
     private func sound(_ takes: [Take], thenNotes: Bool) {
-        guard !recording else { return }
+        guard run.stage == .none else { return }
         stopPlaying()
         stopNotes()
         problem = nil
@@ -295,15 +296,17 @@ final class PolkaTakes: ObservableObject {
         }
     }
 
-    /// The notes' sound began: a take that sounds stops (one sound at a time).
+    /// The notes' sound began: a take that sounds stops, and one still counted goes (one sound at a time).
     func notesPlay() {
+        run.cancel()
         if playing != nil { stopPlaying() }
     }
 
-    /// The screen goes, the app leaves it or another view covers the notes: a take being recorded is kept as it is,
-    /// and nothing sounds on.
+    /// The screen goes, the app leaves it or another view covers the notes: a take being recorded is kept as it is, one
+    /// still counted goes, and nothing sounds on.
     func leave() {
         stopPlaying()
+        run.cancel()
         if recording { finish() }
     }
 
@@ -312,10 +315,11 @@ final class PolkaTakes: ObservableObject {
     }
 
     /// The place changed: its takes are read; a take that sounds stops, a take being recorded goes on, the earlier
-    /// place's.
+    /// place's; one still counted counts to the new place (`TakeRun`), or goes with no place.
     private func placeChanged(to place: Range<Int>?) {
         guard place != self.place else { return }
         self.place = place
+        if place == nil { run.cancel() }
         stopPlaying()
         takes = []
         Task { await read() }

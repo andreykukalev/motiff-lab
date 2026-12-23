@@ -44,7 +44,7 @@ enum PolkaLibraryFactsWords {
         guard let card else { return nil }
         var key = card.key
         if card.keyInferred { key = key.map { spoken ? text.format("polkaLibrary.key.inferred.spoken", $0) : approx + $0 } }
-        let tempo = card.tempo.map { TempoReading.mark(TempoReading.quarterNote, String($0)) }
+        let tempo = card.tempo.map { TempoReading.mark(CountedNote.quarter.sign, String($0)) }
         let parts = [key, card.meter, tempo].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: separator)
     }

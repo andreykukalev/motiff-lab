@@ -7,7 +7,11 @@ import UIKit
 /// (Config/Info.plist, UIAppFonts).
 @main
 struct MotiffLabApp: App {
+    #if DEBUG
+    @StateObject private var account = Account(session: ScreensServer.session)
+    #else
     @StateObject private var account = Account()
+    #endif
     /// The player's settings on this iPad: the score follows them, and so does the appearance.
     @StateObject private var settings = DeviceSettings.shared
     /// The interface's language: the screens are built again in a new one (InterfaceLanguage).

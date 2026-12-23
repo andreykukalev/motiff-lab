@@ -62,6 +62,10 @@ struct TempoRamp: Equatable, Codable, Sendable {
 
         /// The pace the ramp has come to.
         var pace: Int { ramp.pace(after: laps) }
+        /// The time round after which it goes faster («быстрее после 4-го»); nil once it holds its target.
+        var nextStep: Int? {
+            pace < ramp.target ? (laps / max(1, ramp.every) + 1) * max(1, ramp.every) : nil
+        }
     }
 
     /// A step the ramp took (`TempoSetting.stepped`): the pace it came to, and whether that is the pace it holds at.

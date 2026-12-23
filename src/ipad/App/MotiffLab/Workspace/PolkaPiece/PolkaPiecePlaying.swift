@@ -153,13 +153,6 @@ extension PolkaPieceSession {
         }
     }
 
-    /// «Повтор» touched with no place (kit rules 108, «Стрелки на полке»; Andrei's answer 2 of 22.12): «Место не
-    /// выбрано», with «Выбрать фразу N» only where the cursor stands in an own phrase. Shows a notice.
-    func tellNoPlace() {
-        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        show(.noPlace(text, phrase: phrases.atCursor.map { (number: $0.unit.number, title: $0.chooseTitle(text)) }))
-    }
-
     /// Why what needs the sound cannot act yet: it is loading, or it could not load.
     var soundWaits: String? {
         if soundFailed { return text["polkaPiece.soundFailed"] }
@@ -194,24 +187,5 @@ extension PolkaPieceSession {
             return
         }
         show(PolkaSessionNotice(text: text.format("polkaPiece.rampStopped", String(player.tempoPercent))))
-    }
-
-    // MARK: - Back where the musician stopped
-
-    /// The notice of a resumed visit (B-105): what came back, and that the sound waits for Play.
-    func tellResumed(_ place: ResumePlace) {
-        var parts = [text.percent(place.tempoPercent)]
-        if place.hands != .both, player.handsHeld.canSeparate {
-            parts.append(text[place.hands == .left ? "polkaPiece.resumed.left" : "polkaPiece.resumed.right"])
-        }
-        if place.loop, score.selectionModel.selection != nil { parts.append(text["polkaPiece.resumed.repeat"]) }
-        // The place in numerals, and in words for VoiceOver (kit, «Такты числами»).
-        let chosen = score.selectionModel.selection.map { address(of: $0) }
-        func more(_ written: (BarSpan) -> String) -> String {
-            let listed = (chosen.map { [written($0)] } ?? []) + parts
-            return text.format("polkaPiece.resumed.more", listed.joined(separator: ", "))
-        }
-        show(PolkaSessionNotice(text: text["polkaPiece.resumed"], detail: more(\.text),
-                                spoken: [text["polkaPiece.resumed"], more { $0.words(text) }].joined(separator: ". ")))
     }
 }

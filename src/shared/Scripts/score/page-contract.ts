@@ -241,6 +241,11 @@ export interface PageCommands {
     phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; boundary?: string }): number;
     /** Where «Разделить здесь» would set a part's boundary, dashed; no tick takes the line away. */
     phraseSplit(given: { tick?: number | null }): boolean;
+    /** The system «Место не выбрано» offers to choose, its edges dashed (page-place-offer.ts); null takes them away. */
+    placeOffer(given: { start: number; end: number } | null | undefined): boolean;
+    /** How far the open whole-piece strip rises over the notes' foot, 0 once it is thin (page-foot.ts); true when the notes
+     * scrolled for the line with the cursor to stand above it. */
+    stripFoot(strip: { height: number }): boolean;
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;

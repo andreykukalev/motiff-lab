@@ -144,7 +144,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   through `ScreensProbe.recording`, a closure, so Platform names no type above it, and the notes' sound, the one
   cursor, «Повтор» and the transport (`tick=`, `loop=`, `playing=`), through `ScreensProbe.sound`, the same way;
   `over=` and `first=`: the view controllers UIKit presents over the app's windows and the view with the keyboard); `ProbeCounts.swift` (what the probe counts, kept code too: the switch's phases,
-  the main thread's longest stall `stall=`, the files served `served=`; out of `ScreensHook` in v2.0 stage 0).
+  the main thread's longest stall `stall=`, the files served `served=`; out of `ScreensHook` in v2.0 stage 0);
+  `ScreensServer.swift` (Debug, `-ml-screens-server`: the Motiff Lab API pretended for the UI walk, given to `Account` as its session).
 
 ## The contract others may rely on
 
@@ -165,7 +166,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 The interface's language (`motiff.language`) and the device's settings (`motiff.settings`, `DeviceSettings.shared`,
 written only by its `set`, `apply(preset:)` and `update`). The rest: not recorded yet.
 - `TypedTempo.swift`: a tempo as a field takes it (digits, three at most; nil when empty or 0), for the recording's
-  frame (`FrameEntry.tempo(typed:)`) and «Свой темп» (`TempoReading.ownTempo`).
+  frame (`FrameEntry.tempo(typed:)`) and for «Свой темп» and «Темп пьесы» (`PolkaTempoDialog`).
 
 ## Baseline entries that protect it
 

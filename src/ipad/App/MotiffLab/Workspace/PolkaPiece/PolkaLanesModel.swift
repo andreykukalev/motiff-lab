@@ -48,7 +48,7 @@ final class PolkaLanesModel {
             moved()
         }
         roll.keyPressed = { [weak self] pitch, down in self?.player.press(pitch, down: down) }
-        roll.spacePressed = { [weak self] in _ = self?.player.apply(.press) }
+        roll.spacePressed = { [weak self] in self?.score.playPressed?() }
     }
 
     /// The notes loaded before the lanes are asked for, once the piece's own notes are on the screen.
