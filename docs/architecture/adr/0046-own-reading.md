@@ -78,12 +78,14 @@ section 4), so its version stays.
   Notes work: a chord or a section lies over those of its bars the new notes have, a key holds from the first of its
   bars they have, one at the piece's start from the start. What is not found, or finds no room beside the others, waits
   (`OwnReading.Waiting`), read by nothing, and is looked for again with the next notes; with the notes it was set on it
-  is back exactly as it was set. A bar is there only when its music is (`ReadingMatch.Music`), so nothing lies over music
-  it was not said of. The toast counts those that began or ended in a bar that is not there and those that now wait.
+  is back exactly as it was set. A bar is there only when its music is (`ReadingMatch.Music`: more than half its onsets at
+  the same place, or three quarters of them anywhere in it; a silent bar only as a silent one), so nothing lies over
+  music it was not said of. The toast counts those that began or ended in a bar that is not there and those that now wait.
 - A chord or a section changed in the other notes is one set there from then on. Deleting Notes takes what waits with
   them, as it takes their motifs; what of it was found stays where it lies.
 - Two devices with different working notes: the other copy's reading is placed in the notes of the copy saved last by
-  the same rule before the two are merged.
+  the same rule before the two are merged. What waits there with Notes one of them deleted goes with them, and the other
+  copy is kept beside when it had set it since.
 - In another key («Другая тональность») chords and keys are shown moved and kept as the piece has them.
 - Nothing of it goes to analytics.
 

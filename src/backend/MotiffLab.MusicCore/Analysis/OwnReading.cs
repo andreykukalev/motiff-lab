@@ -100,17 +100,17 @@ internal sealed record OwnReading
         ? this with { Keys = [.. Keys.Where(key => key.From != tick)] }
         : this with { Keys = [], Waiting = [.. Waiting.Where(static word => word is not OwnKey)] };
 
-    /// <summary>The reading once the Notes <paramref name="id"/> are deleted: what waits with them goes with them, what of theirs is found stays where it lies.</summary>
-    public OwnReading WithoutNotes(string id)
+    /// <summary>The reading once the Notes that are <paramref name="gone"/> are deleted: what waits with them goes with them, what of theirs is found stays where it lies.</summary>
+    public OwnReading WithoutNotes(Func<string, bool> gone)
     {
         T Settled<T>(T word, Func<T, T> here)
-            where T : IOwnWord => word.Home?.Notes == id ? here(word) : word;
+            where T : IOwnWord => word.Home is { } home && gone(home.Notes) ? here(word) : word;
         return this with
         {
             Chords = [.. Chords.Select(chord => Settled(chord, static each => each.On(each.Span)))],
             Keys = [.. Keys.Select(key => Settled(key, static each => each with { Home = null }))],
             Sections = [.. Sections.Select(section => Settled(section, static each => each.On(each.Span)))],
-            Waiting = [.. Waiting.Where(word => word.Home!.Notes != id)],
+            Waiting = [.. Waiting.Where(word => !gone(word.Home!.Notes))],
         };
     }
 

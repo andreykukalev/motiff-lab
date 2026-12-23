@@ -54,10 +54,9 @@ internal static class ProjectMerge
     {
         ArgumentNullException.ThrowIfNull(winner);
         ArgumentNullException.ThrowIfNull(loser);
-        loser = OwnReadingMerge.OnNotesOf(winner, loser);
-        @base = @base is null ? null : OwnReadingMerge.OnNotesOf(winner, @base);
         MergedProject sources = SourcesMerge.Merged(winner, loser, @base);
         List<MergeConflict> conflicts = [.. sources.Conflicts];
+        (loser, @base) = OwnReadingMerge.OnNotesOf(sources.Project, loser, @base, conflicts);
         Project withMarks = WithScanMarks(sources.Project, loser, @base, conflicts);
         // Version 22 (0040): the places of the path, place by place, the doors of one changed on both sides united.
         withMarks = withMarks with { PathPlaces = PathMemory.Merged(withMarks.PathPlaces, loser.PathPlaces, @base?.PathPlaces) };

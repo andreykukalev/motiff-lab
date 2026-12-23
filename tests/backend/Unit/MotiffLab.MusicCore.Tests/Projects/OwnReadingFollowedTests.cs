@@ -54,13 +54,13 @@ public class OwnReadingFollowedTests
     private static IEnumerable<int[]> Left(int bars) =>
         Enumerable.Range(1, (1 << bars) - 2).Select(chosen => Enumerable.Range(0, bars).Where(bar => (chosen >> bar & 1) == 1).ToArray());
 
-    /// <summary>The notes named by the letters of the bars they have, each pair matched once.</summary>
+    /// <summary>The notes named by a letter for each bar they have, each pair matched once.</summary>
     private sealed class Library(string[] song)
     {
         private readonly Dictionary<string, ImportedPiece> _pieces = new(StringComparer.Ordinal);
         private readonly Dictionary<(string, string), ReadingMatch> _matches = [];
 
-        public string Name(IEnumerable<int> bars) => string.Concat(bars);
+        public string Name(IEnumerable<int> bars) => string.Concat(bars.Select(static bar => (char)('0' + bar)));
 
         private ImportedPiece Piece(string name) => _pieces.TryGetValue(name, out ImportedPiece? piece) ? piece
             : _pieces[name] = Reading(Xml(name.Select(bar => song[bar - '0'])));
@@ -154,9 +154,72 @@ public class OwnReadingFollowedTests
                 OwnReading own = Tiled(edges, alike: false, insideTheBar);
                 OwnReading moved = library.Move(own, all, library.Name(left)).Reading;
                 Assert.True(Said(own).SetEquals(Said(moved)));
+                Assert.All(moved.Chords, chord => Assert.Contains(
+                    s_repeats[left[chord.Span.Onset.Value / Bar]], s_repeats.Where((_, bar) => chord.Home!.Span.Overlaps(Span(bar * Bar, (bar + 1) * Bar)))));
                 Back(own, library.Move(moved, library.Name(left), all).Reading, library.Name(left));
             }
         }
+    }
+
+    /// <summary>How many of the four quarters two bars have alike.</summary>
+    private static int Alike(string one, string other) => one.Split(' ').Zip(other.Split(' ')).Count(static quarters => quarters.First == quarters.Second);
+
+    [Fact]
+    public void Among_bars_that_share_notes_with_other_music_put_in_a_place_lies_on_its_own_bar_or_waits()
+    {
+        // The seed is fixed, so the pieces are the same every time.
+#pragma warning disable CA5394
+        var random = new Random(1);
+        string[] pitches = ["C4", "D4", "E4", "F4", "G4", "A4", "C5", "D5"];
+        string AnyBar() => random.Next(8) == 0 ? "- - - -" : string.Join(' ', Enumerable.Range(0, 4).Select(_ => pitches[random.Next(8)]));
+        int there = 0, found = 0;
+        for (int run = 0; run < 400; run++)
+        {
+            string[] song = [.. Enumerable.Range(0, 6).Select(_ => AnyBar())];
+            // Each bar stays, goes, or has other music in its place; one more at the end, so the notes are never silent.
+            string[] other = [.. song.Select(bar => random.Next(6) switch { 0 or 1 => null, 2 => AnyBar(), _ => bar }).OfType<string>().Append("F5 E5 F5 E5")];
+#pragma warning restore CA5394
+            var library = new Library([.. song, .. other]);
+            string first = "012345", second = library.Name(Enumerable.Range(song.Length, other.Length));
+            OwnReading own = OwnReading.Of(song.Select(static (_, bar) => Chord(bar * Bar, (bar + 1) * Bar, "CDEFGA"[bar])), [], []);
+
+            OwnReading moved = library.Move(own, first, second).Reading;
+
+            foreach (OwnChord chord in moved.Chords)
+            {
+                string its = song[chord.Home!.Span.Onset.Value / Bar], on = other[chord.Span.Onset.Value / Bar];
+                Assert.True(Alike(its, on) > 2 && (its == on || !other.Contains(its)), $"{its} lies on {on}: {Xml(song)} in {Xml(other)}");
+            }
+
+            // A bar of rests says little of where it is, so only bars with notes are counted.
+            bool Sounds(string bar) => bar[0] != '-' && other.Contains(bar);
+            there += song.Count(Sounds);
+            found += moved.Chords.Count(chord => Sounds(song[chord.Home!.Span.Onset.Value / Bar]));
+            Back(own, library.Move(moved, second, first).Reading, second);
+        }
+
+        Assert.True(found > there * 95 / 100, $"{found} found of {there}");
+    }
+
+    [Theory]
+    [InlineData("E4 D5 A4 C4 | C4 C5 F5 D5 | D5 A4 E4 E5 | C5 E4 C4 D5", "D5 A4 E4 E5", 3)]
+    [InlineData("C4 E4 G4 C5 | - - - - | B4 A4 G4 F4", "C4 E4 G4 C5 | F4 D4 F4 D4 | B4 A4 G4 F4", 1, 3)]
+    [InlineData("C4 E4 G4 C5 | - - - - | B4 A4 G4 F4", "C4 E4 G4 C5 | - - - - | B4 A4 G4 F4", 1, 2, 3)]
+    public void A_bar_that_is_there_is_its_own_places_and_one_that_is_not_gives_its_places_none(string song, string other, params int[] there)
+    {
+        int bars = song.Count(static letter => letter == '|') + 1;
+        Project project = FollowedWorkTests.Piece(song, other) with
+        {
+            OwnReading = OwnReading.Of(
+                Enumerable.Range(0, bars).Select(static bar => Chord(bar * Bar, (bar + 1) * Bar, "CDEF"[bar])), [],
+                Enumerable.Range(0, bars).Select(static bar => Section(bar * Bar, (bar + 1) * Bar, $"{bar + 1}"))),
+        };
+
+        OwnReading own = Swapped(project, out _);
+
+        Assert.Equal(there.Select(static bar => $"{bar}"), own.Sections.Select(static section => section.Name));
+        Assert.Equal(there.Select(static bar => $"{"CDEF"[bar - 1]}"), own.Chords.Select(static chord => chord.Symbol));
+        Assert.Equal(2 * (bars - there.Length), own.Waiting.Count);
     }
 
     /// <summary>The words of the reading said of these notes, whichever they were set on.</summary>

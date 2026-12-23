@@ -51,7 +51,7 @@ internal static class NotesOperations
             Motifs = [.. left.Motifs.Where(motif => !motifs.Contains(motif.Id))],
             Variations = [.. left.Variations.Where(variation => !motifs.Contains(variation.MotifId))],
             Observations = [.. left.Observations.Where(observation => observation.Notes != id)],
-            OwnReading = left.OwnReading.WithoutNotes(id),
+            OwnReading = left.OwnReading.WithoutNotes(gone => gone == id),
             UnknownFields = OriginalOperations.Without(left.UnknownFields, ProjectFile.NotesPath + id),
         };
     }

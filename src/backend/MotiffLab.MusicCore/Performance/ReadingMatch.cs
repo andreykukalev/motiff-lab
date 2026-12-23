@@ -103,15 +103,26 @@ internal sealed class ReadingMatch
     }
 
     /// <summary>
-    /// Whether two matched bars hold the same music: at least half the onsets of the one with fewer are the other's too, as in
-    /// a bar read badly, or one of them is silent.
+    /// Whether two matched bars hold the same music: of the onsets of the one with fewer, more than half are the other's at
+    /// the same place, as in a bar read badly, or three quarters wherever they stand (<see cref="Shared"/>). A silent bar's
+    /// music is a silent bar.
     /// </summary>
     private bool SameMusic(Bar earlier, Bar later)
     {
+        int before = Onsets(_before, earlier).Count, after = Onsets(_after, later).Count;
+        (int inPlace, int matched) = Shared(earlier, later);
+        int fewer = Math.Min(before, after);
+        return fewer == 0 ? before == after : 2 * inPlace > fewer || 4 * matched >= 3 * fewer;
+    }
+
+    /// <summary>How many onsets of two bars sound alike: those at the same place of their bars, and those matched wherever they stand, as a recording's may.</summary>
+    private (int InPlace, int Matched) Shared(Bar earlier, Bar later)
+    {
         Dictionary<long, int[]> before = Onsets(_before, earlier), after = Onsets(_after, later);
-        int same = _onsets.Count(pair => before.TryGetValue(pair.From, out int[]? from) && after.TryGetValue(pair.To, out int[]? to)
-            && PerformanceAlignment.Similarity(from, to) >= PerformanceAlignment.AnchorSimilarity);
-        return 2 * same >= Math.Min(before.Count, after.Count);
+        long on = later.Span.Onset.Value - earlier.Span.Onset.Value;
+        bool Alike(long from, long to) => before.TryGetValue(from, out int[]? one) && after.TryGetValue(to, out int[]? other)
+            && PerformanceAlignment.Similarity(one, other) >= PerformanceAlignment.AnchorSimilarity;
+        return (before.Keys.Count(from => Alike(from, from + on)), _onsets.Count(pair => Alike(pair.From, pair.To)));
     }
 
     /// <summary>The pitches that start together in a bar, by their tick.</summary>
@@ -120,14 +131,14 @@ internal sealed class ReadingMatch
 
     /// <summary>
     /// The earlier reading's bars with a match, by number, each with the bar of the later reading its music moved to
-    /// (<see cref="Moved"/>) before the later reading's end, of several moved to one the bar with the most onsets matched. A
+    /// (<see cref="Moved"/>) before the later reading's end, of several moved to one the bar with the most onsets of the two alike (<see cref="Shared"/>). A
     /// bar none of whose onsets matched (no notes, or none the alignment paired) moves as the music before it, and only to a
     /// bar no bar with matched onsets of its own moved to, before those of the bars after it: so the bars of a page the later
     /// reading has not are without a match rather than on the music after them or past it.
     /// </summary>
     private Dictionary<int, Bar> MatchedBars()
     {
-        List<(int Number, Bar Later, int Own)> moved = [];
+        List<(int Number, Bar Later, (int InPlace, int Matched) Own)> moved = [];
         for (int number = _before.Meter.FirstBarNumber; ; number++)
         {
             Bar earlier = _before.Meter.GetBar(number);
@@ -138,12 +149,11 @@ internal sealed class ReadingMatch
 
             if (Moved(earlier) is { } later && later.Span.Onset < _after.End)
             {
-                moved.Add((number, later, _onsets.Count(pair => earlier.Span.Contains(new Tick(pair.From)) && later.Span.Contains(new Tick(pair.To)))));
+                moved.Add((number, later, Shared(earlier, later)));
             }
         }
 
-        // A few onsets of another bar paired with the same one (a note they share) do not make it theirs.
-        (int Number, Bar Later, int Own)[] owned = [.. moved.Where(static bar => bar.Own > 0).GroupBy(static bar => bar.Later.Number).Select(static same => same.MaxBy(static bar => bar.Own))];
-        return moved.Where(bar => bar.Own > 0 ? owned.Contains(bar) : owned.All(own => own.Number < bar.Number ? own.Later.Number < bar.Later.Number : own.Later.Number > bar.Later.Number)).ToDictionary(static bar => bar.Number, static bar => bar.Later);
+        (int Number, Bar Later, (int InPlace, int Matched) Own)[] owned = [.. moved.Where(static bar => bar.Own != default).GroupBy(static bar => bar.Later.Number).Select(static same => same.MaxBy(static bar => bar.Own))];
+        return moved.Where(bar => bar.Own != default ? owned.Contains(bar) : owned.All(own => own.Number < bar.Number ? own.Later.Number < bar.Later.Number : own.Later.Number > bar.Later.Number)).ToDictionary(static bar => bar.Number, static bar => bar.Later);
     }
 }

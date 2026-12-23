@@ -138,6 +138,27 @@ public class OwnReadingMergeTests
     }
 
     [Fact]
+    public void What_another_device_set_on_notes_deleted_here_stays_where_it_is_found_and_else_keeps_that_copy_beside()
+    {
+        const int bar = 4 * 480;
+        const string song = "C4 E4 G4 C5 | D4 F4 A4 D5 | B4 A4 G4 F4";
+        Project @base = FollowedWorkTests.Piece(song, "C4 E4 G4 C5 | D4 F4 A4 D5") with { OwnReading = OwnReading.None.WithChord(Chord(2 * bar, 3 * bar, 'G')) };
+        Project here = @base.MakeWorking("n_2", out _).DeleteNotes("n_1");
+
+        SyncResolution found = Resolve(here, Read(static own => own.WithSection(Section(0, 2 * bar, "Тема")), @base), @base);
+
+        // Said of the notes that are here from now on, with nothing that waits with notes the file has not.
+        Assert.True(found.Merged);
+        Assert.Equal(OwnReading.None.WithSection(Section(0, 2 * bar, "Тема")), found.Kept.OwnReading);
+        Assert.Null(found.PreviousCopy);
+
+        SyncResolution lost = Resolve(here, Read(static own => own.WithSection(Section(2 * bar, 3 * bar, "Coda")), @base), @base);
+
+        Assert.True(lost.Kept.OwnReading.IsEmpty);
+        Assert.Equal("Coda", Assert.Single(lost.PreviousCopy!.OwnReading.Sections).Name);
+    }
+
+    [Fact]
     public void The_reading_is_the_players_field_merged_on_the_project_and_compared_between_copies_of_one_piece()
     {
         Assert.Equal(FieldClass.Player, MergeRules.Class(MergeRules.OwnReadingPath));
