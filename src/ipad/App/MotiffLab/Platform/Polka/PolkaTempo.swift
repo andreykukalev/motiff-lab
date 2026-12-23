@@ -10,7 +10,7 @@ import SwiftUI
 /// each other): its caption is never broken inside a word, so where it does not fit between − and + on one line it
 /// goes under them across the whole group (the stage 2 screens check, B2: «полутонов»). `shelf`, it is the light
 /// shelf's speed (kit rules, «Лист на пюпитре»: «− число +», no caption, no frame): − and + are targets of `size.reach`
-/// and the number, in `speed-value`, has one width whatever it reads, so the shelf's centre never moves. `compact`, it
+/// and the number, in `speed-value`, has one width whatever it reads, so the shelf's set never moves. `compact`, it
 /// is the number alone, which opens the popover (canvas R-07: the shelf in half the screen); VoiceOver's element is the
 /// same, adjustable as before.
 struct PolkaTempo: View {
@@ -28,9 +28,15 @@ struct PolkaTempo: View {
     var compact = false
     /// What VoiceOver reads as the value where it is more than the number shown (the ramp's «75 % → 100»).
     var spoken: String?
-    /// The shelf's number's one width, grown with the text size as its `speed-value` words are, so a larger text never
-    /// cuts «150 %» (CLAUDE.md: Dynamic Type) and the centre still keeps one width whatever the number reads.
+    /// The width of the shelf's longest number, grown with the text size as its `speed-value` words are.
     @ScaledMetric(relativeTo: .body) private var valueWidth = PolkaMeasure.shelfSpeedValueWidth
+
+    /// The number's one width on the shelf, whatever it reads, so a larger text never cuts «150 %» (CLAUDE.md: Dynamic
+    /// Type) and the set keeps its place: between − and + the words may reach into the blank round their icons, so the
+    /// number is a target of `size.reach` as they are and grows only with a text much larger.
+    private var numberWidth: CGFloat {
+        compact ? valueWidth : max(valueWidth - 2 * PolkaSpace.md, PolkaSize.reach)
+    }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
@@ -91,7 +97,8 @@ struct PolkaTempo: View {
         VStack(spacing: PolkaSpace.xs) {
             Text(value).polkaText(shelf ? PolkaType.speedValue : PolkaType.tempo).monospacedDigit()
                 .lineLimit(1)
-                .frame(width: shelf ? valueWidth : nil)
+                .fixedSize(horizontal: shelf, vertical: false)
+                .frame(width: shelf ? numberWidth : nil)
             if let caption {
                 Text(caption).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
                     .lineLimit(wide ? 1 : nil)

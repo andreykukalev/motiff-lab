@@ -5,7 +5,7 @@ import SwiftUI
 /// opens «Крупно» with the place's lanes (B-08) and so waits for a place; «Ритм», which opens its panel in this one's
 /// place (B-41); the metronome's row, which needs no place (brief 4.4.8) and opens its panel likewise. «Спрятать ноты»
 /// hides the place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check,
-/// «Спрятать снова») with, under it, which hand is hidden where the notes hold the hands apart; «Записать себя» opens
+/// «Спрятать снова»); which hand is hidden is with the hints on the shelf (PolkaHiddenHints); «Записать себя» opens
 /// the takes' panel in this one's place (PolkaTakesPanel); «Аккорды по кругу» opens its panel likewise
 /// (PolkaChordsPanel, B-49). Those three need a place: with none they cannot act, and the panel's first line says so
 /// with the way to choose one (PolkaNoPlaceLine; brief 7.1 rule 19). «Помощь в чтении» opens its panel in this one's
@@ -64,7 +64,6 @@ struct PolkaToolsPanel: View {
                 PolkaMoreItem(title: text["polkaPiece.metronome"], sign: .icon(.metro), close: {}) { open(.metronome) }
                 PolkaRule(colour: PolkaColor.hair)
                 hideRow
-                if hiding.hidden, hiding.handsOffered { handsRow }
                 PolkaRule(colour: PolkaColor.hair)
                 PolkaMoreItem(title: text["polkaPiece.takes"], sign: .icon(.mic), close: {}) { open(.takes) }
                     .polkaUnavailable(waits)
@@ -100,18 +99,6 @@ struct PolkaToolsPanel: View {
     private func hide() {
         if session.tools.rhythm.open, session.tools.rhythm.large == .lanes { session.tools.rhythm.enter(.notes) }
         hiding.hide()
-    }
-
-    /// Which hand is hidden (brief 4.9.1: both, or one), as the place's panel chooses the hand that sounds.
-    private var handsRow: some View {
-        PolkaSegments(name: text["polkaPiece.hidden.hands"], options: [
-            PolkaOption(value: PlayerHands.left, title: text["polkaPiece.hands.left"]),
-            PolkaOption(value: PlayerHands.both, title: text["polkaPiece.hands.both"]),
-            PolkaOption(value: PlayerHands.right, title: text["polkaPiece.hands.right"]),
-        ], selection: Binding(get: { hiding.closed.hands }, set: { hiding.setHands($0) }))
-        .padding(.horizontal, PolkaSpace.sm)
-        .padding(.bottom, PolkaSpace.md)
-        .accessibilityIdentifier("ml-tools-hidden-hands")
     }
 }
 

@@ -9,9 +9,9 @@ import SwiftUI
 /// the words are a button in a frame that opens the place's panel, a chevron beside the name (up while the panel is
 /// closed, down while it is open, when the block is filled `surface-2`). With no place it says where the sound is in the
 /// same two lines (a recording, «с 0:42», «запись, 3:18») or why it waits (`empty`), with no frame and no cross; the
-/// notes' shelf shows no block then. VoiceOver reads the place in words the caller gives («Выбрано: такты 9–16»). Given
-/// a `width` (the recording's shelf), the block with its cross is that wide whatever it says, so nothing beside it moves
-/// as the place changes; else its words take from two targets' width to the kit's block's, cut where longer.
+/// notes' shelf shows no block then. VoiceOver reads the place in words the caller gives («Выбрано: такты 9–16»). The
+/// block with its cross is `width` wide whatever it says, so its cross and what stands beside it never move as the
+/// place changes (kit of 23.12: the notes' block 172, its cross always at one point).
 struct PolkaPlaceBlock: View {
     enum Place: Equatable {
         case empty(hint: String)
@@ -20,6 +20,9 @@ struct PolkaPlaceBlock: View {
         case bars(name: String, bars: String)
         case phrase(name: String, bars: String)
     }
+
+    /// The width at the notes: the block's 172 and its cross.
+    static let notesWidth = PolkaMeasure.shelfPlaceBlockWidth + PolkaMeasure.shelfIconButtonWidth
 
     let place: Place
     /// What VoiceOver reads for the place.
@@ -33,7 +36,7 @@ struct PolkaPlaceBlock: View {
     /// (canvas B-41: «звучит только ритм», B-49: «звучат аккорды»); nil for none. VoiceOver hears it in `spoken`, the
     /// caller's.
     var state: String?
-    var width: CGFloat?
+    let width: CGFloat
 
     var body: some View {
         HStack(spacing: 0) {
@@ -64,18 +67,17 @@ struct PolkaPlaceBlock: View {
         }
     }
 
-    /// The words, and the panel's chevron beside them: as wide as the block is given, or within the block's own widths.
+    /// The words, and the panel's chevron beside them, in the room the cross leaves.
     private func face(chevron: Bool) -> some View {
         HStack(spacing: PolkaSpace.sm) {
             words
-            if width != nil || chevron { Spacer(minLength: 0) }
+            Spacer(minLength: 0)
             if chevron {
                 PolkaIcon(panelOpen ? .down : .up, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
             }
         }
         .padding(.horizontal, PolkaSpace.md)
-        .frame(minWidth: width == nil ? 2 * PolkaSize.reach : nil, maxWidth: width == nil ? PolkaMeasure.shelfPlaceWidth : .infinity,
-               minHeight: PolkaSize.reach, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: PolkaSize.reach, alignment: .leading)
     }
 
     @ViewBuilder private var words: some View {
