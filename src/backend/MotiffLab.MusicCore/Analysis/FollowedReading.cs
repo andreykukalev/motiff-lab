@@ -3,66 +3,93 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Analysis;
 
 /// <summary>
-/// The musician's own reading placed in other notes, or in the same with a page put in (decision record 0046): each place
-/// and each key's start where its bar's music went. Places never overlap, so where one whose bar has no match comes to lie
-/// on the bar of another, the one whose music is there stays whole and the other keeps the room it leaves; one left with
-/// none goes and is counted, for the musician to be told. Pure.
+/// The musician's own reading placed in other notes, or in the same with a page put in (decision record 0046): each chord
+/// and section over those of its bars that are there, each key from the first bar it held that is. One none of whose bars
+/// is there is kept by the music before it; places never overlap, so it gets only the room the others leave before the
+/// notes end, and one left with none goes and is counted, for the musician to be told. Pure.
 /// </summary>
-/// <param name="Near">Where those now are whose bar has no match, kept by the music before it.</param>
+/// <param name="Near">Where those now are that began or ended in a bar that is not there.</param>
 /// <param name="Gone">How many had no room.</param>
 internal sealed record FollowedReading(OwnReading Reading, IReadOnlyList<Tick> Near, int Gone)
 {
-    /// <summary><paramref name="own"/> with <paramref name="span"/> placing its chords and sections and <paramref name="at"/> its keys, each saying whether the bar has a match.</summary>
-    public static FollowedReading Of(OwnReading own, Func<TickSpan, (TickSpan Span, bool Matched)> span, Func<Tick, (Tick At, bool Matched)> at)
+    /// <summary>Longer than any piece: the last key holds to the end, wherever that is.</summary>
+    private const long ToTheEnd = 1L << 34;
+
+    /// <summary><paramref name="own"/> placed in the notes.</summary>
+    /// <param name="music">Where the bars of a span that are there lie; null when none is.</param>
+    /// <param name="span">Where a span lies by its ends, and whether the bars of both are there.</param>
+    /// <param name="at">Where a tick lies, and whether its bar is there.</param>
+    /// <param name="end">Where the notes end; nothing kept by the music before it lies past that. Null when every bar is there.</param>
+    public static FollowedReading Of(
+        OwnReading own, Func<TickSpan, TickSpan?> music, Func<TickSpan, (TickSpan Span, bool Matched)> span, Func<Tick, (Tick At, bool Matched)> at, Tick? end = null)
     {
         ArgumentNullException.ThrowIfNull(own);
+        ArgumentNullException.ThrowIfNull(music);
         ArgumentNullException.ThrowIfNull(span);
         ArgumentNullException.ThrowIfNull(at);
-        List<Tick> near = [];
-        int gone = 0;
+        var follow = new Following(music, span, at, end);
+        var reading = OwnReading.Of(follow.Places(own.Chords), follow.Keys(own.Keys), follow.Places(own.Sections));
+        return new FollowedReading(reading, follow.Near, follow.Gone);
+    }
 
-        List<T> Placed<T>(IEnumerable<T> places)
+    /// <summary>A key and where it holds, laid beside the others as a place is.</summary>
+    private sealed record Reign(OwnKey Key, TickSpan Span) : IOwnPlace<Reign>
+    {
+        public Reign On(TickSpan span) => this with { Span = span };
+    }
+
+    /// <summary>The lists of one reading placed one by one, and what of them is to be told.</summary>
+    private sealed class Following(
+        Func<TickSpan, TickSpan?> music, Func<TickSpan, (TickSpan Span, bool Matched)> span, Func<Tick, (Tick At, bool Matched)> at, Tick? end)
+    {
+        public List<Tick> Near { get; } = [];
+
+        public int Gone { get; private set; }
+
+        /// <summary>The chords or the sections.</summary>
+        public List<T> Places<T>(IReadOnlyList<T> places)
+            where T : class, IOwnPlace<T> =>
+            Laid(places.Select(place => (Place: place, Heard: music(place.Span), Near: span(place.Span)))
+                .Select(static each => (each.Place.On(each.Heard ?? each.Near.Span), each.Heard is not null, each.Near.Matched)));
+
+        /// <summary>The keys, each heard until the next: one named from the start stays the start's, unless another key's music now starts the piece.</summary>
+        public List<OwnKey> Keys(IReadOnlyList<OwnKey> keys)
+        {
+            (Reign, bool, bool) Located(OwnKey key, int index)
+            {
+                TickSpan? heard = music(index + 1 < keys.Count ? TickSpan.FromBounds(key.From, keys[index + 1].From) : new TickSpan(key.From, ToTheEnd));
+                (Tick near, bool matched) = at(key.From);
+                return (new Reign(key, heard ?? new TickSpan(near, 1)), heard is not null, matched || key.From == Tick.Zero);
+            }
+
+            List<Reign> laid = [.. Laid(keys.Select(Located)).DistinctBy(static reign => reign.Key.From)];
+            return [.. laid.Select(reign => reign.Key.From == Tick.Zero && laid.All(other => other == reign || other.Span.Onset > Tick.Zero) ? reign.Key : reign.Key with { From = reign.Span.Onset })];
+        }
+
+        /// <summary>
+        /// The places as far as they have room, the parts of one after another: first those <c>Heard</c>, whose music is there,
+        /// then the rest on what they leave; one not <c>Whole</c> began or ended in a bar that is not there.
+        /// </summary>
+        private List<T> Laid<T>(IEnumerable<(T Place, bool Heard, bool Whole)> places)
             where T : class, IOwnPlace<T>
         {
             List<T> laid = [];
-            (T Place, bool Matched)[] placed = [.. places.Select(place => (place, To: span(place.Span))).Select(static each => (each.place.On(each.To.Span), each.To.Matched)).OrderByDescending(static each => each.Matched)];
-            foreach (((T _, bool matched), IReadOnlyList<T> left) in placed.Zip(OwnPlaces.Laid(placed.Select(static each => each.Place))))
+            (T Place, bool Heard, bool Whole)[] order = [.. places.OrderByDescending(static each => each.Heard)];
+            foreach (((_, bool heard, bool whole), IReadOnlyList<T> room) in order.Zip(OwnPlaces.Laid(order.Select(static each => each.Place))))
             {
+                IReadOnlyList<T> left = heard || end is not { } last ? room : [.. room.SelectMany(part => OwnPlaces.Outside(part, new TickSpan(last, ToTheEnd)))];
                 laid.AddRange(left);
                 if (left.Count == 0)
                 {
-                    gone++;
+                    Gone++;
                 }
-                else if (!matched)
+                else if (!whole)
                 {
-                    near.Add(left[0].Span.Onset);
+                    Near.Add(left[0].Span.Onset);
                 }
             }
 
             return laid;
         }
-
-        List<OwnKey> Keys()
-        {
-            // A key named for the whole piece stays the whole piece's, unless another key's music now starts the piece.
-            (Tick At, bool Matched)[] to = [.. own.Keys.Select(key => key.From == Tick.Zero ? (key.From, true) : at(key.From))];
-            Dictionary<Tick, OwnKey> keys = [];
-            foreach (((Tick from, bool matched), OwnKey key) in to.Zip(own.Keys).OrderByDescending(static each => each.First.Matched).ThenBy(static each => each.Second.From == Tick.Zero))
-            {
-                if (!keys.TryAdd(from, key with { From = from }))
-                {
-                    gone++;
-                }
-                else if (!matched)
-                {
-                    near.Add(from);
-                }
-            }
-
-            return [.. keys.Values];
-        }
-
-        var reading = OwnReading.Of(Placed(own.Chords), Keys(), Placed(own.Sections));
-        return new FollowedReading(reading, near, gone);
     }
 }
