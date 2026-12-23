@@ -17,15 +17,16 @@ final class AssistantQuestion: ObservableObject {
 
 /// The assistant's panel in the open piece: what the next question looks at, the question on its way, and why there is no
 /// answer now. A question goes only when the musician sends it (`send`): nothing that stood in its way sends it once it is
-/// gone (brief 4.14.6), and until it is answered it stays in the field.
+/// gone (brief 4.14.6), and until it is answered it stays in the field. Its answer shows as it is written, and however it
+/// breaks off, the parts shown stay in the conversation, unless the model declined (docs/assistant-answer.md).
 @MainActor
 final class AssistantDesk: ObservableObject {
-    /// The question on its way, shown under the conversation it was asked in.
+    /// The question on its way, shown under the conversation it was asked in, with what is ready of its answer.
     struct Asked: Equatable {
-        let id: String
-        let question: String
-        let scope: String
         let chat: AssistantChat
+        var exchange: AssistantExchange
+        /// The text of what is ready, as the next question sends it; nil before the first part.
+        var answer: String?
     }
 
     let question = AssistantQuestion()
@@ -40,8 +41,8 @@ final class AssistantDesk: ObservableObject {
 
     private let consent: AssistantConsent
     private let conversations: AssistantConversations
-    /// The piece has closed.
-    private var left = false
+    /// What takes the question on its way to its answer.
+    private var asking: Task<(exchange: AssistantExchange, answer: String?), Never>?
 
     init(consent: AssistantConsent, conversations: AssistantConversations) {
         self.consent = consent
@@ -49,7 +50,7 @@ final class AssistantDesk: ObservableObject {
     }
 
     /// The question on its way, while its conversation is the one open (E-assistant-1).
-    var askedHere: Asked? { asked?.chat.id == conversations.currentId ? asked : nil }
+    var askedHere: AssistantExchange? { asked?.chat.id == conversations.currentId ? asked?.exchange : nil }
 
     /// The panel opened, or the musician signed in from it: a gate shown before gives way at once to the field with its
     /// question, and the API is asked how things stand.
@@ -79,24 +80,49 @@ final class AssistantDesk: ObservableObject {
         guard asked == nil, question.mayGo else { return }
         standing = nil
         let chat = conversations.asking()
-        let sent = Asked(id: UUID().uuidString, question: question.words, scope: ask.scope, chat: chat)
-        asked = sent
-        let asker = AssistantAsker(consent: consent, step: { [weak self] in self?.phase = $0 }, isOpen: { [weak self] in self?.left == false })
-        let (exchange, answer) = await asker.exchange(sent.question, id: sent.id, in: chat, about: ask)
+        let sent = AssistantExchange(id: UUID().uuidString, question: question.words, scope: ask.scope)
+        // At once, not when the asker starts: the panel scrolls to the line that says it as the question shows.
+        phase = .sending
+        asked = Asked(chat: chat, exchange: sent)
+        // Stopped, it says nothing more here: another question may be on its way by then.
+        let isAsked = { [weak self] in self?.asked?.exchange.id == sent.id }
+        let asker = AssistantAsker(
+            consent: consent,
+            step: { [weak self] in if isAsked() { self?.phase = $0 } },
+            grown: { [weak self] in if isAsked() { self?.asked = Asked(chat: chat, exchange: $0, answer: $1) } }
+        )
+        let asking = Task { await asker.exchange(sent.question, id: sent.id, in: chat, about: ask) }
+        self.asking = asking
+        let (exchange, answer) = await asking.value
+        guard isAsked() else { return }
+        ended(exchange, answer, in: chat)
+    }
+
+    /// The question on its way is over: its answer, or the parts of one that broke off, joins the conversation it was
+    /// asked in; with nothing of an answer it stays in the field, under what stood in its way.
+    private func ended(_ exchange: AssistantExchange, _ answer: String?, in chat: AssistantChat) {
         asked = nil
-        if left {
-            if let answer { conversations.arrived(exchange, in: chat, answer: answer) }
+        guard let answer else {
+            conversations.dropped(chat)
+            standing = exchange.note
             return
         }
-        if let note = exchange.note {
-            conversations.dropped(chat)
-            standing = note
-        } else {
-            // Unless other words were written meanwhile.
-            if question.words == sent.question { question.text = "" }
-            hasPro = true
-            conversations.join(exchange, to: chat, answer: answer)
-        }
+        // Unless other words were written meanwhile.
+        if question.words == exchange.question { question.text = "" }
+        hasPro = true
+        conversations.join(exchange, to: chat, answer: answer)
+    }
+
+    /// The panel closes: the question on its way is stopped, and the model with it (E-assistant-15). The parts shown stay
+    /// in its conversation; with none shown yet the question is back in the field.
+    func stop() {
+        guard let asked else { return }
+        asking?.cancel()
+        phase = .idle
+        var exchange = asked.exchange
+        exchange.note = RelayProblem.closed.note
+        ended(exchange, asked.answer, in: asked.chat)
+        standing = nil
     }
 
     /// «Согласиться» in the consent's card: the question is back in the field, to be sent.
@@ -121,21 +147,22 @@ final class AssistantDesk: ObservableObject {
         if AssistantRecovery.isAboutPlace(standing) { standing = nil }
     }
 
-    /// «Спросить ещё раз» at a question kept with no answer: it goes from its conversation back to the field, or its answer
-    /// shows when it has come meanwhile. Nothing while another question is written there or on its way.
-    func takeBack(_ exchange: AssistantExchange) async {
-        await conversations.refresh()
-        guard asked == nil, question.words.isEmpty, conversations.takeBack(exchange) else { return }
+    /// «Спросить ещё раз»: a question kept with no answer goes from its conversation back to the field; one whose answer
+    /// broke off is written there again and stays with its parts. Nothing while another question is written there or on
+    /// its way.
+    func askAgain(_ exchange: AssistantExchange) {
+        guard asked == nil, question.words.isEmpty else { return }
+        if exchange.reply == nil { conversations.takeBack(exchange) }
         question.text = exchange.question
     }
 
-    /// The piece closes. A question on its way is kept in its conversation with no answer (E-assistant-13); an answer that
-    /// still comes takes its place there.
+    /// The piece closes: as with its panel, and a question with no part of its answer yet is kept in its conversation,
+    /// since the field goes too (E-assistant-13).
     func leave() {
-        guard !left else { return }
-        left = true
         guard let asked else { return }
-        var exchange = AssistantExchange(id: asked.id, question: asked.question, scope: asked.scope)
+        stop()
+        guard asked.answer == nil else { return }
+        var exchange = asked.exchange
         exchange.note = RelayProblem.closed.note
         conversations.join(exchange, to: asked.chat, answer: nil)
     }

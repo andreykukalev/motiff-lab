@@ -1452,7 +1452,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   list saying what is new since the one agreed to; a consent to a draft's list of 1.x alone counts as none (the first card).
   v2.0 A2 (`AssistantConsentTests`).
 - **E-assistant-3** · The consent withdrawn while the model is answering · no further turn goes; the question stays with
-  «mentor.noConsent». v2.0 A2.
+  «mentor.noConsent», and parts already shown stay as in E-assistant-9. v2.0 A2, A3.
 - **E-assistant-4** · The question names more than 32 bars beyond the chosen place · none of their notes go and the context
   says they are too long, never a part of them; bars the piece does not have are not places, nor a number that may count
   something else («на долях 2–3», «такты 5–8, 10 раз» names 5–8). v2.0 A2 (`QuestionPlacesTests`).
@@ -1466,8 +1466,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-8** · The model marks its answer badly (no source, a source nobody knows, a broken table or link) · the
   text stays whole and only the mark goes: a part without a source is «Прочтение», a broken link its words. v2.0 A3
   (`AnswerCheckTests`).
-- **E-assistant-9** · An answer broken off at the model's limit · not shown as an answer, since its end is missing: the app
-  says so and keeps the question. v2.0 A3 (`AssistantAnswerTests`).
+- **E-assistant-9** · An answer that breaks off (the model's limit, its time, its failure, the connection) · the parts shown
+  stay in the conversation and one line under them says that it broke off and why; «Спросить ещё раз» writes the question
+  in the field again and leaves them. With nothing shown the app says why and keeps the question, and of a declined answer
+  nothing stays. v2.0 A3 (`AssistantStreamTests`, `AssistantDeskTests`).
 - **E-assistant-10** · A part names one bar · «Сыграть» plays it with the bar before it, so it is heard in its place; a
   place longer than eight bars gets no button. v2.0 A3 (`AnswerCheckTests`).
 - **E-assistant-11** · An answer about a draft's place · its bars are counted from the place's first and lead nowhere in
@@ -1475,10 +1477,16 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-12** · The panel opened signed out, without Pro or without the consent · it opens on its field; the gate
   is said once a question is sent, and the question waits in the field. No network, a used-up day or a server's error is
   said at once, as typing changes nothing there. v2.0 A4 (`AssistantDeskTests`).
-- **E-assistant-13** · The piece closed while an answer is on its way · the question is kept in its conversation with «Пьеса
-  закрылась раньше, чем пришёл ответ.»; the answer, if it still comes, takes its place there, and is dropped when the
-  question or its conversation is gone by then; no further turn goes and no tool runs. «Спросить ещё раз» after it came
-  shows it and takes nothing back. v2.0 A4 (`AssistantDeskTests`, `AssistantConversationsTests`).
+- **E-assistant-13** · The piece closed while an answer is on its way · the model is stopped, no further turn goes and no
+  tool runs. The parts shown stay in the conversation (E-assistant-9); with none shown the question is kept there with
+  «Пьеса закрылась раньше, чем пришёл ответ.» v2.0 A4 (`AssistantDeskTests`).
+- **E-assistant-14** · An answer that grows while it is read · each part appears below the ones shown, which keep their words
+  and marks; the page scrolls once, to the answer's start, and never follows it; a conversation opened again meanwhile
+  shows that answer from its start. VoiceOver says once that the answer has begun and once that it is whole or broke off;
+  of one that came at once, its point and, broken off, why. v2.0 A3 (`AssistantDeskTests`, `AnswerAsWrittenTests`,
+  `PolkaAssistantTests`).
+- **E-assistant-15** · The assistant's panel closed while an answer is on its way · the model is stopped; the parts shown stay
+  in the conversation, and with none shown the question is in the field again. v2.0 A3 (`AssistantDeskTests`).
 
 ## Assistant links (2026-12-09)
 

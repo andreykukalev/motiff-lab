@@ -26,9 +26,9 @@ struct AssistantScope: Equatable, Sendable {
     }
 }
 
-/// Where a question is on its way, as the panel and the chat at the selection say it. The API answers a turn whole (no
-/// streaming), so the answer's wait is one clear state: sending (the API's status and the passage's context), the
-/// model answering, and looking in the score while music-core runs the model's tool calls on the iPad.
+/// Where a question is on its way, as the panel and the chat at the selection say it, under what is ready of its answer:
+/// sending (the API's status and the passage's context), the model answering, and looking in the score while music-core
+/// runs the model's tool calls on the iPad.
 enum AssistantPhase: Equatable, Sendable {
     case idle, sending, answering, lookingUp
 
@@ -89,5 +89,21 @@ enum AssistantStanding {
         guard question else { return note == RelayProblem.offline.note ? "padAssistant.offline.line" : nil }
         if note.hasPrefix("mentor.reason.") { return nil }
         return [RelayProblem.unreachable, .server, .refused].map(\.note).contains(note) ? "padAssistant.kept" : "padAssistant.consent.waits"
+    }
+}
+
+/// Why an answer broke off, said in one line under the parts that stand (E-assistant-9), as a UI text key by its `note`:
+/// the words of the note itself are for a question with no answer at all.
+enum AssistantBrokenOff {
+    static func line(_ note: String) -> String {
+        switch note {
+        case "mentor.reason.cutOff": "padAssistant.brokenOff.long"
+        case "mentor.reason.timeout": "padAssistant.brokenOff.time"
+        case "mentor.reason.toolLimit": "padAssistant.brokenOff.tools"
+        case "mentor.reason.modelError": "padAssistant.brokenOff.model"
+        case RelayProblem.offline.note, RelayProblem.unreachable.note, RelayProblem.server.note: "padAssistant.brokenOff.connection"
+        case RelayProblem.closed.note: "padAssistant.brokenOff.closed"
+        default: "padAssistant.brokenOff.other"
+        }
     }
 }

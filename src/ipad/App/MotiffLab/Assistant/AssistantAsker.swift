@@ -10,24 +10,26 @@ struct AssistantAsker {
     let consent: AssistantConsent
     /// Told where the question is, as it goes.
     let step: (AssistantPhase) -> Void
-    /// Whether the piece asked about is still open: once it is not, no further turn goes and no tool runs.
-    var isOpen: () -> Bool = { true }
+    /// Told the exchange each time more of its answer is ready, with that answer's text as the next question sends it.
+    var grown: (AssistantExchange, String) -> Void = { _, _ in }
 
     /// The exchange a question makes in `chat`, by `id`: its answer and the drafts its tool calls made, or why there is
-    /// none (`note`); with the answer's text as the next question sends it.
+    /// none or no more of it (`note`); with the answer's text as the next question sends it. Its task cancelled, no
+    /// further turn goes, no tool runs, and the model's request is stopped with the connection.
     func exchange(_ question: String, id: String = UUID().uuidString, in chat: AssistantChat, about ask: AssistantAsk) async -> (exchange: AssistantExchange, answer: String?) {
         var exchange = AssistantExchange(id: id, question: question, scope: ask.scope)
         step(.sending)
         defer { step(.idle) }
-        switch await answer(question, in: chat, about: ask) {
+        let asked = exchange
+        let outcome = await answer(question, in: chat, about: ask) { chat, ready in
+            grown(Self.growing(asked, ready.answer, in: chat), ready.text)
+        }
+        switch outcome {
         case let .answered(answered, reply):
-            exchange.reply = reply
-            let drafts = AssistantDraftOffer.offers(in: answered, compared: reply.compared)
-            exchange.drafts = drafts.isEmpty ? nil : drafts
-            let heard = AssistantComparedDraft.of(reply, in: answered)
-            exchange.compared = heard.isEmpty ? nil : heard
-            let proposals = AssistantPlaceProposal.offers(in: answered)
-            exchange.proposals = proposals.isEmpty ? nil : proposals
+            return (Self.ended(asked, reply, in: answered), answered.history.last?.text)
+        case let .brokenOff(answered, reply, note):
+            exchange = Self.ended(asked, reply, in: answered)
+            exchange.note = note
             return (exchange, answered.history.last?.text)
         case let .unanswered(note):
             exchange.note = note
@@ -35,12 +37,27 @@ struct AssistantAsker {
         }
     }
 
-    private enum Answer {
-        case answered(AssistantChat, AssistantAnswer)
-        case unanswered(String)
+    /// `exchange` with what is ready of its answer, and the drafts among the tool calls of `chat` that it compares.
+    private static func growing(_ exchange: AssistantExchange, _ reply: AssistantAnswer, in chat: AssistantChat) -> AssistantExchange {
+        var exchange = exchange
+        exchange.reply = reply
+        let heard = AssistantComparedDraft.of(reply, in: chat)
+        exchange.compared = heard.isEmpty ? nil : heard
+        return exchange
     }
 
-    private func answer(_ question: String, in chat: AssistantChat, about ask: AssistantAsk) async -> Answer {
+    /// The same once nothing more comes, with the drafts and the steps its tool calls propose.
+    private static func ended(_ exchange: AssistantExchange, _ reply: AssistantAnswer, in chat: AssistantChat) -> AssistantExchange {
+        var exchange = growing(exchange, reply, in: chat)
+        let drafts = AssistantDraftOffer.offers(in: chat, compared: reply.compared)
+        exchange.drafts = drafts.isEmpty ? nil : drafts
+        let proposals = AssistantPlaceProposal.offers(in: chat)
+        exchange.proposals = proposals.isEmpty ? nil : proposals
+        return exchange
+    }
+
+    private func answer(_ question: String, in chat: AssistantChat, about ask: AssistantAsk,
+                        grown: @escaping (AssistantChat, AssistantWritten) async -> Void) async -> AssistantTurns.Outcome {
         let (status, problem) = await ask.relay.status()
         if let note = AssistantStanding.note(status: status, problem: problem) { return .unanswered(note) }
         guard let agreed = await consent.covering() else { return .unanswered(RelayProblem.consent.note) }
@@ -51,30 +68,30 @@ struct AssistantAsker {
         }
         let turns = AssistantTurns(
             consent: agreed,
-            send: { body in
-                guard isOpen() else { return (nil, .closed) }
+            send: { body, ready in
+                guard !Task.isCancelled else { return (nil, .closed) }
                 // Withdrawn while the model was answering: nothing more goes.
                 guard consent.isGiven else { return (nil, .consent) }
                 step(.answering)
-                return await ask.relay.turn(body)
+                return await ask.relay.turn(body, ready: ready)
             },
             run: { call in
-                guard isOpen() else { return .null }
+                guard !Task.isCancelled else { return .null }
                 step(.lookingUp)
                 return await Self.run(call, asked: asked, place: place, piece: ask.piece)
-            }
+            },
+            grown: grown
         )
-        switch await turns.ask(question, about: ask.scope, in: chat, context: context, language: ask.language) {
-        case let .answered(answered, reply):
-            return .answered(answered, reply)
+        let outcome = await turns.ask(question, about: ask.scope, in: chat, context: context, language: ask.language)
+        switch outcome {
         case .unanswered(RelayProblem.consent.note) where consent.isGiven:
             // The API asks a consent to another list than this app has: only a newer app can show it.
             return .unanswered("mentor.outdated")
         case .unanswered("mentor.tooLarge") where place != nil:
             // In a draft no fewer bars can be selected.
             return .unanswered("mentor.placeTooLarge")
-        case let .unanswered(note):
-            return .unanswered(note)
+        default:
+            return outcome
         }
     }
 

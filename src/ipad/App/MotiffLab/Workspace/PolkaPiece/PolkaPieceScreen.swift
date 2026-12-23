@@ -218,6 +218,8 @@ struct PolkaPieceScreen: View {
         .onChange(of: panel) { _, open in if open != .phrases { marked = nil } }
         // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.
         .onChange(of: panel == .takes) { _, open in if !open { session.tools.takes.leave() } }
+        // An answer is written for who reads it: its panel closed, the model stops.
+        .onChange(of: panel == .assistant) { _, open in if !open { session.tools.assistant.desk.stop() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.rhythm.dark = scheme == .dark }
         .onChange(of: pageViews.concert, initial: true) { _, on in

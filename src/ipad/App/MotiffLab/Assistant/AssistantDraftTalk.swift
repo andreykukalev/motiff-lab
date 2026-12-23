@@ -69,11 +69,11 @@ final class AssistantDraftTalk: ObservableObject {
         talk?.chat.join(exchange, answer: answer)
     }
 
-    /// Try again: the question that got no answer leaves the conversation, to be asked again; its words, or nil when it
-    /// had an answer or one is on its way.
+    /// Try again: the question that got no answer leaves the conversation, to be asked again, and one whose answer broke
+    /// off stays with its parts; its words, or nil when it had an answer or one is on its way.
     func takeBack(_ failed: AssistantExchange) -> String? {
         guard !busy, failed.note != nil, talk?.chat.exchanges.contains(where: { $0.id == failed.id }) ?? false else { return nil }
-        talk?.chat.exchanges.removeAll { $0.id == failed.id }
+        if failed.reply == nil { talk?.chat.exchanges.removeAll { $0.id == failed.id } }
         return failed.question
     }
 
