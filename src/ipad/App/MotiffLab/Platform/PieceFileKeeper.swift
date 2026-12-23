@@ -59,7 +59,7 @@ final class PieceFileKeeper {
     func settled(_ piece: Int32) async {
         await MusicCore.run {}
         guard let file = files[piece] else { return }
-        if asked[piece] == edits.count(of: piece) { _ = await last[file]?.task.result }
+        if waiting[file] != nil || asked[piece] == edits.count(of: piece) { _ = await last[file]?.task.result }
         if written[piece] ?? 0 != edits.count(of: piece) { try? await save(piece, to: file) }
     }
 
@@ -94,8 +94,8 @@ final class PieceFileKeeper {
     nonisolated private static func write(_ piece: Int32, to url: URL, now: Date) async throws {
         let request = "{\"now\": \"\(ISO8601DateFormatter().string(from: now))\"}"
         let text = await MusicCore.run { PieceCore(piece: piece).send(.projectSave, request) }
-        if let failure = facadeObject(text), failure["error"] != nil {
-            throw ProjectError.core(failure["message"] as? String, else: .notSaved)
+        if PieceEdits.refused(text) {
+            throw ProjectError.core(facadeObject(text)?["message"] as? String, else: .notSaved)
         }
         try discarded.unlessHeld(piece) { try Data(text.utf8).write(to: url, options: .atomic) }
     }
@@ -168,10 +168,15 @@ final class PieceEdits: @unchecked Sendable {
         return counts[piece] ?? 0
     }
 
+    /// Whether music-core's answer is a refusal: told by its beginning, so a project file of several MB is not parsed for it.
+    static func refused(_ answer: String) -> Bool {
+        answer.hasPrefix(#"{"error""#)
+    }
+
     /// music-core answered `call` on the piece: a change it made is counted and told to the keeper of the files, on the
     /// main actor. A refusal changed nothing.
     func answered(_ call: String, on piece: Int32, _ answer: String) {
-        guard piece != 0, Self.calls.contains(call), !answer.hasPrefix(#"{"error""#) else { return }
+        guard piece != 0, Self.calls.contains(call), !Self.refused(answer) else { return }
         lock.lock()
         counts[piece, default: 0] += 1
         lock.unlock()

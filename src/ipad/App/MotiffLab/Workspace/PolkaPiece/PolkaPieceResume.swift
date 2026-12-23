@@ -63,15 +63,17 @@ final class PolkaPieceResume {
         kept = place()
         Publishers.MergeMany([
             player.$tick.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
-            player.$cycle.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
+            player.$loop.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             player.$sound.map(\.hands).removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             player.tempo.$percent.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             score.selectionModel.$selection.map { _ in }.eraseToAnyPublisher(),
             score.focusModel.$focused.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
         ]).sink { [weak self] in self?.changed() }.store(in: &following)
-        // On the next turn, when the player has stopped where the cursor stays.
-        player.$state.removeDuplicates().filter { $0 == .stopped }.receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.keepChange() }.store(in: &following)
+        // On the next turn, when the player has stopped where the cursor stays; after bars heard alone, whose end puts the
+        // cursor and the repeat back later (`PolkaHeardAlone`), as after any other change.
+        player.$state.removeDuplicates().filter { $0 == .stopped }.map { [player] _ in player.hearingAlone }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] alone in self?.stopped(alone: alone) }.store(in: &following)
     }
 
     /// Something of the place changed: it is kept soon, with what changes meanwhile; while the notes sound, whose cursor
@@ -83,6 +85,13 @@ final class PolkaPieceResume {
             try? await Task.sleep(for: wait)
             if !Task.isCancelled { self?.keepChange() }
         }
+    }
+
+    private func stopped(alone: Bool) {
+        guard alone else { return keepChange() }
+        due?.cancel()
+        due = nil
+        changed()
     }
 
     private func keepChange() {

@@ -50,8 +50,7 @@ enum MusicCore {
     /// Runs `work` on the core's thread after every call issued before it, and hands its result back. The call joins the
     /// core's queue in the caller's isolation (`isolation`, the caller's actor), before its first wait: calls issued one
     /// after another, each in a task of its own on the main actor (an edit, then Save), reach music-core in that order.
-    /// A helper that wraps `run` in an async function of its own takes the same parameter to keep that (`PieceCore`,
-    /// `ProjectFiles.save`).
+    /// A helper that wraps `run` in an async function of its own takes the same parameter to keep that (`PieceCore`).
     /// `work` never waits for another call: it would wait for itself.
     static func run<T: Sendable>(isolation: isolated (any Actor)? = #isolation, _ work: @escaping @Sendable () -> T) async -> T {
         await withCheckedContinuation { continuation in

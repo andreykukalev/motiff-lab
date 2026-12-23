@@ -169,6 +169,45 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
         XCTAssertGreaterThan(there?.at ?? 0, second.span.lowerBound + 400, "where the sound stopped")
     }
 
+    /// However long the notes sound with no pause, the file is never far behind them.
+    func testTheCursorIsKeptNowAndThenWhileTheNotesSound() async throws {
+        let (session, units, file) = try await opened()
+        follow(session)
+        try await choose(PhrasePlace(unit: units[1]), in: session, file)
+        try await Task.sleep(for: ResumePlace.settled * 2)
+        await PieceFileKeeper.shared.settled(session.piece.id)
+        let before = try Data(contentsOf: file)
+        session.play()
+        await until { session.player.state == .playing }
+        try await Task.sleep(for: ResumePlace.whileSounding)
+        await written(file, after: before)
+        XCTAssertEqual(session.player.state, .playing)
+        XCTAssertNotEqual(try Data(contentsOf: file), before)
+    }
+
+    /// Bars of the chosen place heard alone to their end (an assistant's «Сыграть») change nothing of where the piece was
+    /// left: the player stops before the repeat and the cursor are put back.
+    func testBarsHeardAloneToTheirEndDoNotChangeWhereThePieceWasLeft() async throws {
+        let (session, units, file) = try await opened()
+        follow(session)
+        let second = PhrasePlace(unit: units[1])
+        try await choose(second, in: session, file)
+        try await Task.sleep(for: ResumePlace.settled * 2)
+        let start = second.span.lowerBound
+        let heard = PolkaHeardAlone<String>(player: session.player)
+        heard.wire()
+        let note = PlaybackNote(onset: start, duration: 240, pitch: 60, velocity: 64)
+        heard.press("bar", over: start..<start + 480) { [[note]] }
+        await until { heard.sounding != nil && session.player.state == .playing }
+        await until { heard.sounding == nil && session.player.state == .stopped }
+        try await Task.sleep(for: ResumePlace.settled * 2)
+        await PieceFileKeeper.shared.settled(session.piece.id)
+        let there = try await left(file)
+        XCTAssertEqual(there?.passage, second.span)
+        XCTAssertEqual(there?.at ?? 0, start, accuracy: 1)
+        XCTAssertEqual(there?.loop, true)
+    }
+
     func testAnAppNoLongerActiveKeepsWhereThePieceIs() async throws {
         let (session, units, file) = try await opened()
         let second = PhrasePlace(unit: units[1])
