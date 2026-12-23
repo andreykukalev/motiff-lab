@@ -155,10 +155,10 @@ jobs:
     # Andrei's Mac as a self-hosted runner when the repository variable IPAD_RUNNER names its label (motiff-mac);
     # GitHub's macOS otherwise, and always for a pull request from a fork (docs/repository-structure.md, "iPad builds").
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-15' || vars.IPAD_RUNNER || 'macos-15' }}
-    # An hour and a half (nightly: the tests, the switch test and the walk), or two and a half with the pictures: those
+    # Two hours and ten minutes (nightly: the tests, the switch test and the walk), or two and a half with the pictures: those
     # alone take about an hour and three quarters since 1.15's journeys (four appearances of 25–27 minutes each; run
     # 47957492945 hit the old step limit of 90 minutes in the fourth).
-    timeout-minutes: ${{ inputs.screenshots && 150 || 90 }}
+    timeout-minutes: ${{ inputs.screenshots && 150 || 130 }}
     env:
       # A tag, a run by hand or the nightly one: everything. A pull request and a merge to develop: the fast run (the header).
       FULL: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') }}
@@ -357,14 +357,14 @@ jobs:
           grep -q "\*\* TEST SUCCEEDED \*\*" speed.log
 
       # The journeys of the walk (tests/ipad/MotiffLabScreens/ScreensUITests.swift) without pictures: without SCREENS_DIR
-      # the walk asserts in one appearance, about 25 minutes, and more with every new journey (run 51292561866: 24:37 of the
-      # limit of 35 it had then). On every tag (version.yml starts the tag's run by hand, so the
+      # the walk asserts in one appearance, about an hour, and more with every new journey (run 51408934965 was cut at the
+      # limit of 60 minutes it had then, two journeys before its end). On every tag (version.yml starts the tag's run by hand, so the
       # ref decides, not the event), nightly and when ticked; not when the pictures are asked for, which walk as well.
       # The switch test runs only when asked (above, and by its own variable). A stuck walk stops at the step's limit
       # instead of holding the only Mac for the job's hour; a failed run keeps walk.log in the ipad-test-log artifact.
       - name: Walk the screens
         if: (startsWith(github.ref, 'refs/tags/') || inputs.walk) && !inputs.screenshots
-        timeout-minutes: 60
+        timeout-minutes: 80
         working-directory: src/ipad/App
         run: |
           set -o pipefail
@@ -474,6 +474,18 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # The app sometimes goes away in the middle of a test and xcodebuild says only «unexpected exit» (runs 51199499942 and
+      # 51410731138): macOS's own report of it says where. Only the reports made since this run
+      # generated the Xcode project, for the artifact below.
+      - name: Crash reports of the app
+        if: failure()
+        run: |
+          mkdir -p src/ipad/App/crashes
+          find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -name 'MotiffLab*.ips' \
+            -newer src/ipad/App/MotiffLab.xcodeproj/project.pbxproj \
+            -exec cp {} src/ipad/App/crashes/ \; 2>/dev/null || true
+          ls src/ipad/App/crashes
+
       # A failed run keeps the logs of the steps that ran: the Swift tests, the walk's compile, the switch test and the walk.
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -485,6 +497,7 @@ jobs:
             src/ipad/App/switch.log
             src/ipad/App/speed.log
             src/ipad/App/walk.log
+            src/ipad/App/crashes
           if-no-files-found: ignore
           retention-days: 7
 
