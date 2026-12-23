@@ -1,0 +1,22 @@
+import Foundation
+
+/// A technique's label put on the place the musician named, as «Метка приёма» puts it on the chosen one.
+struct PolkaLabelAct: PolkaAct {
+    let changes: Set<PolkaActPart> = [.labels]
+
+    func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
+        guard let asked = PolkaAskedPlace(action["place"], in: piece), let name = action["name"]?.string else { return .couldNot(.unknown) }
+        return await piece.session.labels.put(name, on: asked.own?.span ?? asked.ticks) ? .labelled(name, asked.words(in: piece)) : .couldNot(.notLabelled(name))
+    }
+}
+
+/// A phrase's boundary set where the musician named it, as the pencil's tool sets it.
+struct PolkaBoundaryAct: PolkaAct {
+    let changes: Set<PolkaActPart> = [.phrases]
+
+    func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
+        guard let at = action["at"]?.int, let bar = action["bar"]?.int, let beat = action["beat"]?.int else { return .couldNot(.unknown) }
+        guard await piece.score.phraseSigns.editPhrases(facadeRequest(["start": at])) else { return .couldNot(.noBoundary) }
+        return .bounded(action["atEnd"]?.isTrue == true ? nil : BarBeat(bar: bar, beat: beat))
+    }
+}

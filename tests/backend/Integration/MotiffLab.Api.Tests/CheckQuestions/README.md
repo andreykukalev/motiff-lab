@@ -10,6 +10,9 @@ bars selected: `bars`), and `near`: id prefixes of the facts an answer to it can
 expectation). Each is asked as the iPad asks it: the context music-core makes for the piece or the selected bars, the
 model's tool calls run by music-core, turn after turn through the relay until the answer (`CheckQuestions.cs`).
 
+The `act.` questions ask the app to do something (0045, section 5): the answer is `[[done]]` after the calls, and for
+`act.never` one sentence and no call that marks anything.
+
 Add a question to the list when a real question went wrong; keep both languages.
 
 ## In CI: with a fake model
@@ -23,7 +26,7 @@ dotnet test tests/backend/Integration/MotiffLab.Api.Tests --filter "FullyQualifi
 
 ## By hand: with the real model
 
-It costs money (about 24 questions, each one to ten model calls of 3–5 thousand tokens), so it never runs in CI and
+It costs money (about 28 questions, each one to ten model calls of 3–5 thousand tokens), so it never runs in CI and
 only with Andrei's go-ahead (decision 4). Run it before a change of a prompt (`src/backend/MotiffLab.Api/Assistant/Prompts`)
 or of the model, with the settings of the model under test as environment variables (the same as the API's,
 `infra/README.md`, «The assistant's model»):

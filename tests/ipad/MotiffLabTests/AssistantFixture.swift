@@ -80,7 +80,7 @@ final class AssistantStub: URLProtocol {
         """#
     /// Turns answered one after another before `answers["turn"]`, each 200: a question's tool calls, then its answer.
     static var turns: [Data] = []
-    /// What a turn sends at once (empty: nothing yet); then it is kept on its way until `release` lets it go, and
+    /// What a turn, the first after `turns`, sends at once (empty: nothing yet); then it is kept on its way until `release` lets it go, and
     /// `answers["turn"]` goes on from there: no answer there is a connection lost midway.
     static var begun: Data?
     static let release = DispatchSemaphore(value: 0)
@@ -94,7 +94,7 @@ final class AssistantStub: URLProtocol {
     override func startLoading() {
         let path = request.url?.lastPathComponent ?? ""
         Self.asked.append(path)
-        if path == "turn", let begun = Self.begun, let url = request.url {
+        if path == "turn", Self.turns.isEmpty, let begun = Self.begun, let url = request.url {
             respond(200, url)
             client?.urlProtocol(self, didLoad: begun)
             DispatchQueue.global().async { [self] in

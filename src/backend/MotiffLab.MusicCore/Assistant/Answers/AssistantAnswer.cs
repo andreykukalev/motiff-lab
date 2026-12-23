@@ -185,6 +185,9 @@ public sealed record AssistantAnswer
     /// <summary>The question is not about music or this piece: the app says its own sentence and everything else is empty.</summary>
     public bool OffSubject { get; init; }
 
+    /// <summary>The app carried out what was asked and says so in its own sentence, before anything else the answer says (decision record 0045, section 5).</summary>
+    public bool Done { get; init; }
+
     /// <summary>The point, one paragraph.</summary>
     public IReadOnlyList<AnswerInline> Lead { get; init; } = [];
 
@@ -205,6 +208,9 @@ public sealed record AssistantAnswer
     /// <summary>The glossary terms it links, as the context lists them.</summary>
     public IReadOnlyList<JsonElement> Terms { get; init; } = [];
 
+    /// <summary>Whether it says nothing of its own.</summary>
+    internal bool IsEmpty => this is { NoComposer: false, Lead.Count: 0, More.Count: 0, Parts.Count: 0 };
+
     /// <summary>Every inline of the answer, in reading order.</summary>
     internal IEnumerable<AnswerInline> Inlines =>
         Lead.Concat(More.SelectMany(static block => block.Inlines)).Concat(Parts.SelectMany(static part => part.Inlines));
@@ -214,9 +220,9 @@ public sealed record AssistantAnswer
     {
         ArgumentNullException.ThrowIfNull(json);
         json.WriteStartObject();
-        if (OffSubject)
+        if (OffSubject || Done)
         {
-            json.WriteString("said", "offSubject");
+            json.WriteString("said", OffSubject ? "offSubject" : "done");
         }
 
         json.WritePropertyName("lead");

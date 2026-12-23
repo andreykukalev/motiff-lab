@@ -1487,6 +1487,30 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   `PolkaAssistantTests`).
 - **E-assistant-15** · The assistant's panel closed while an answer is on its way · the model is stopped; the parts shown stay
   in the conversation, and with none shown the question is in the field again. v2.0 A3 (`AssistantDeskTests`).
+- **E-assistant-16** · «Вернуть как было» after the musician changed the same thing (another speed, another place, a label) ·
+  nothing of the request goes back and the app says so; what the musician has already put back themselves is no obstacle, and
+  neither is the cursor of a piece that plays, which moves by itself, or one that a new place, the sound or «Повтор» only
+  took along: it stays where the musician left it. v2.0 A5 (`PolkaActWordsTests`, `PolkaAssistantActsTests`).
+- **E-assistant-17** · An action that cannot be done or seen (a recording over the notes, sight-reading, «Повтор» with no
+  place, one hand where the notes do not tell them apart, a speed at its end, a place longer than 32 bars, the sound not
+  loaded, the app left meanwhile) · nothing changes and the app's line says why; the request's other actions are done. v2.0
+  A5 (`PolkaAssistantActsTests`).
+- **E-assistant-18** · A step of the speed («ещё медленнее») · from the speed there is, which only the iPad knows, up to the
+  end of the range; «Повтор», the way back and the line of a chosen place are those of the place there is. v2.0 A5
+  (`PolkaAssistantActsTests`).
+- **E-assistant-19** · The app did what was asked and then the answer was lost, or the panel was closed · the question stays in the conversation with
+  the app's line, its way back and why there is no answer, without «Спросить ещё раз», which would do it twice; where
+  nothing was done, it waits in the field as any question without an answer. No action is
+  done once the piece has closed. v2.0 A5 (`AssistantActingTests`).
+- **E-assistant-20** · The piece closed and opened again · the line of what was done stays in the conversation, «Вернуть как
+  было» does not: the place, the speed and the sound of the last session are not there to go back to. v2.0 A5.
+- **E-assistant-21** · Two places side by side, or a place to be shown, while «Крупно» is open · not done, and the line says
+  to close it: it shows the chosen place alone. v2.0 A5.
+- **E-assistant-22** · A number in a request to mark («раздели на 4 фразы», «по четыре такта», «сыграй на 20 %») · names no
+  bar: a mark goes only at a bar or a phrase named beside its word, after «после», «перед», after «с … по»
+  where a mark or playing is asked for, beside the mark asked for («метка на 7», «пометь 5–8», «фразы: 1–8, 9–16») or as the
+  whole answer to the assistant's question. «На 60» beside anything else («метроном на 60», «убавь с 80 на 60», «сыграй с 5
+  по 8, на 60») is no bar; in doubt it asks which bars. v2.0 A5 (`NamedNumbersTests`, `AssistantActionsTests`).
 
 ## Assistant links (2026-12-09)
 

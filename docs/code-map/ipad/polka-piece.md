@@ -130,12 +130,12 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   phrases «Своих фраз нет» and the pencil; `PolkaPhrasesFooter`, «Две фразы рядом», then «Показать рядом 2 и 5» and
   «Отмена»; `PolkaPhrasesPanelHost`, the kit's panel with «9 фраз · такты 1–39»),
   `PolkaPieceCompare.swift` (F-07: the two marked places in the shared `PolkaPlacesCompare` over the notes' place,
-  the screen's `compared`; `header`, the top bar with «К нотам», the one way back, and the plate «Фразы 2 и 5 рядом»;
+  the screen's `PolkaPlacesBeside`; `header`, the top bar with «К нотам», the one way back, and the plate «Фразы 2 и 5 рядом»;
   Play of a place is `PolkaPiecePhrases.listen`: it becomes the place and plays),
   `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
   holds as `labels` and serves through `PolkaLabelsHost` (`show`, `closeNotice`, `bars`, `bringPlaceBack(cursor:)`),
   the one owner of the piece's labelled `places`, the `walk` and its `next`, the sign's `menu`: `read` as the piece
-  opens, `toggle`, `takeOff` told «Метка снята» with «Вернуть» (`putBack`), every change one `labels.edit` that
+  opens, `toggle`, `put` and `restore` (the assistant's, over `kept`), `takeOff` told «Метка снята» with «Вернуть» (`putBack`), every change one `labels.edit` that
   draws the signs again (`LabelSignsModel.show`) and tells the catalogue; `signTapped` chooses the sign's place and
   opens its menu, `menuFollows` closes it when the place changes or the pages move; `arrive(at:)`, the place of a
   label as a new place with the repeat on, `heldWalk`, the walk while the place is its own: then the session keeps
@@ -149,7 +149,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceLabelViews.swift` (`PolkaPieceLabelButton`, the shelf's «Метка» after the place's block with its popover
   `PolkaLabelPicker`; `PolkaPieceLabelWriting`, the screen's `Dialog.label`; `PolkaPieceLabelMenu`, the sign's menu
   beside it, `origin`: «Все места «…»», «Ещё метка этому месту», «Снять метку с этого места»),
-  `PolkaPieceLabelCompare.swift` (T-05: two places of a label in the shared `PolkaPlacesCompare`, the screen's `pair`;
+  `PolkaPieceLabelCompare.swift` (T-05: two places of a label in the shared `PolkaPlacesCompare`, the screen's `PolkaPlacesBeside`;
   the other piece's bars through `LabelNotes`; `header` with «К списку»),
   `PolkaPencilHint.swift` (B-01, kit of 22.12: «фразы ставят карандашом» with an arrow to the pencil and its ×, at most
   once for a piece with no phrases, `ViewStates.pencilHintSeen`, and never again in any piece after its × or the
@@ -212,6 +212,15 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   from its start), `PolkaAssistantCards.swift` (the question, the waiting, a state with what to do), `PolkaAssistantAnswer.swift` (the
   answer's parts, their sources and actions), `PolkaAnswerText.swift` (a paragraph with its links, the table, the source
   mark), `PolkaAnswerWords.swift` (pure: what a touch of a link does, how VoiceOver hears a paragraph),
+  `PolkaAssistantActs.swift` (0045 section 5, B-24e: the one owner of what a question's words had the app do and whether it
+  can go back, `PolkaPieceTools.acts`: `all`, each action of music-core's catalogue by its tool's name; `act`, `told`,
+  `takeBack`, `backs`), `PolkaAct.swift` (`PolkaAct`, an action: the parts it `changes` and `perform`, the call its button
+  makes; `PolkaAskedPlace`), `PolkaPlaceActs.swift`, `PolkaSoundActs.swift`, `PolkaMarkActs.swift` (the actions; a new one is a type and its
+  line in `all`), `PolkaActState.swift` (no state: how the parts stand, `closed`, and `putBack`, each by its own Undo),
+  `PolkaActChanges.swift` (pure: how the parts stood before and after, and what may go back), `PolkaActWords.swift` (pure:
+  the app's line and why something could not be done), `PolkaAssistantDone.swift` (the line with «Вернуть как было»),
+  `PolkaPlacesBeside.swift` (the two places side by side over the notes, the screen's `beside`, which the actions set too);
+  tests `PolkaAssistantActsTests.swift`, `PolkaActWordsTests.swift`,
   `PolkaLargeRepeat.swift` (brief 4.4.10: `PolkaLargeRepeat`, «Повтор» held on while «Крупно» is open and the
   musician's own put back as it closes, which `PolkaPieceTools.holdRepeat` asks; `PolkaCountAsk`, what a count was
   asked for, so a late answer is not drawn over another place, E-large-3),

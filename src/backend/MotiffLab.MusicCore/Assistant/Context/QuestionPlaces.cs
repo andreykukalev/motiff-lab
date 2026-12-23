@@ -58,17 +58,13 @@ public sealed record QuestionPlaces
                 {
                     yield return piece.BarsOf(phrase.Span);
                 }
-                else if (phrase.Parts.FirstOrDefault(part => IsNamed(part, number.Letter)) is { } part)
+                else if (phrase.Parts.FirstOrDefault(part => part.IsNamed(number.Letter)) is { } part)
                 {
                     yield return piece.BarsOf(part.Span);
                 }
             }
         }
     }
-
-    private static bool IsNamed(OwnPart part, string letter) =>
-        string.Equals(OwnPhrases.Letter(part.Index, russian: true), letter, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(OwnPhrases.Letter(part.Index, russian: false), letter, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The phrases, parts and bookmarks whose own name stands in the question as the musician wrote it.</summary>
     private static IEnumerable<(int From, int To)> ByName(string question, AssistantPiece piece) =>

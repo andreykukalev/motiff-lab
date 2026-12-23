@@ -2,7 +2,7 @@
 
 Status: living. The contract of decision record [0045](architecture/adr/0045-assistant-full-strength.md), section 6,
 between the model, music-core, the API and the iPad. One full example for each board of the answer (B-24, B-24b, B-24c,
-B-24f, B-24g, B-24i, B-24j) is in [`tests/contracts/assistant-answers.json`](../tests/contracts/assistant-answers.json):
+B-24e, B-24f, B-24g, B-24i, B-24j) is in [`tests/contracts/assistant-answers.json`](../tests/contracts/assistant-answers.json):
 music-core's test builds every reply there from the model's text, the iPad's test reads every one.
 
 The model writes a light markup; music-core reads it, checks it and answers the shape below. The app draws the shape and
@@ -18,7 +18,8 @@ never reads the markup.
   "kind": "answer",
   "text": "…",              // the checked answer as markup: the app keeps it as history and sends it back, never shows it
   "answer": {
-    "said": "offSubject",   // only for a question off the subject: the app says its own sentence, everything else is empty
+    "said": "offSubject",   // only for a question off the subject: the app says its own sentence, everything else is empty;
+                            // or "done": the app did what was asked and says so itself, above anything else the answer holds
     "lead": [ inline, … ],  // the point, one paragraph
     "more": [ block, … ],   // further paragraphs of an answer without parts, or before its first part; mostly empty
     "sources": [ "notes", "knowledge" ], // on a line under the opening; filled for an answer without parts, in this order
@@ -69,7 +70,7 @@ it; so does the whole answer at the end. What a later word could still change is
 | --- | --- |
 | the first paragraph and what follows it before the parts, with their sources | when the first heading stands. Until then the model may still call a tool, or say that the question is off the subject; an answer without headings, which is a short one, comes whole |
 | a part, with its source, «Приложение этого не определило» and actions | when the next heading stands, since its marks may come on its last line |
-| `missing` | with the opening; named under a part, at the end, as its line stands above the parts |
+| `missing`, and `said: "done"` | with the opening; named under a part, or after a tool below what was shown, at the end, as its line stands above the parts |
 
 **However an answer breaks off, its last reply says what stands.** By `cutOff`, `timeout`, `modelError` or `toolLimit` the
 parts that were ready stay, a paragraph included that no heading followed yet, and nothing half written is shown. Of a
@@ -157,6 +158,7 @@ text.
 | `[[compare]]` on a line of its own in a part | the draft the model made last, to be heard against the notes |
 | `[[noComposer]]` on a line of its own | the composer is needed and not known |
 | `[[offSubject]]` at the start of a line | the question is not about music or this piece |
+| `[[done]]` at the start of a line | the app did what the musician asked for; an answer to a question asked beside it may follow |
 
 ## The check
 
@@ -184,6 +186,11 @@ no second one.
 | `noComposer` when the piece has a composer | nothing |
 | `compare` without a draft made for this question | nothing |
 | `offSubject` beside an answer | nothing; the answer stays. Beside one plain sentence, which is the model saying the same, the app's sentence stands instead |
+| `done` where the app has no line of its own for this question: no action went through to it (a tool's `ok`, or the device's "could not" with `told`) | nothing; the model's sentence stays |
+| `done` beside one plain sentence with no source, which is the model saying the same | the app's sentence alone; the model's too where music-core refused one of the calls, as only the model can say that |
+
+What was done, or why it could not be, is always the app's own sentence, written on the device from what happened: the
+result of an action's call holds `action`, what the device is asked to do, never a sentence.
 
 The actions are music-core's own: under a part, the first place it links (in its heading or its text) of at most eight
 bars, a longer one passed over, or the run of chords it links when it names no place; a single bar is played with the one

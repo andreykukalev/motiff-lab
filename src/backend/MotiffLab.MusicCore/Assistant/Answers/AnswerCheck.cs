@@ -46,14 +46,20 @@ public static class AnswerCheck
     internal static CheckedAnswer? Check(AnswerMarkup markup, AnswerGround ground, AssistantAnswer? before = null)
     {
         AssistantAnswer answer = before is null ? Checked(markup, ground) : Continued(before, markup, ground);
-        if (before is null && markup.OffSubject && !markup.GoesOn && answer is { Parts.Count: 0, More.Count: 0 } && answer.Inlines.All(static inline => inline.IsPlain))
+
+        // Once a part stands below it, or did before a tool, the opening was shown and stays.
+        bool line = before is null && !markup.GoesOn && answer is { Parts.Count: 0, More.Count: 0 } && answer.Inlines.All(static inline => inline.IsPlain);
+        if (markup.OffSubject && line)
         {
             answer = new AssistantAnswer { OffSubject = true };
         }
+        else if (markup.Done && ground.Acted && (before is null || !markup.GoesOn))
+        {
+            // A plain sentence that names no source is the model saying what the app says itself, unless it is what music-core refused.
+            answer = line && !ground.RefusedAction && markup.Opening.Mark is null or { Plain: true } ? new AssistantAnswer { Done = true } : answer with { Done = true };
+        }
 
-        return answer is { OffSubject: false, NoComposer: false, Lead.Count: 0, More.Count: 0, Parts.Count: 0 }
-            ? null
-            : new CheckedAnswer(answer, AnswerMarkupWriter.Write(answer));
+        return answer is { OffSubject: false, Done: false, IsEmpty: true } ? null : new CheckedAnswer(answer, AnswerMarkupWriter.Write(answer));
     }
 
     private static AssistantAnswer Checked(AnswerMarkup markup, AnswerGround ground)

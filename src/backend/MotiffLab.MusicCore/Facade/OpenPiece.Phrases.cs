@@ -74,8 +74,7 @@ internal sealed partial class OpenPiece
         at >= 0 && at <= Piece.End.Value ? new Tick(at) : throw FacadeException.BadRequest("A boundary lies within the piece.");
 
     /// <summary>The first note to start at or after <paramref name="at"/>; the piece's end when none does.</summary>
-    private Tick NoteFrom(Tick at) =>
-        Notes.Where(note => note.Span.Onset >= at).Select(static note => note.Span.Onset).DefaultIfEmpty(Piece.End).Min();
+    private Tick NoteFrom(Tick at) => OwnPhrases.NoteFrom(Notes, at, Piece.End);
 
     /// <summary>The note that starts nearest <paramref name="at"/>, the earlier of two as near; the piece's end when it is nearer than any, or there are no notes.</summary>
     private Tick NoteNear(Tick at) =>

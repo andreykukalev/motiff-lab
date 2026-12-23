@@ -52,6 +52,7 @@ internal sealed partial class AnswerMarkup
     private readonly List<IReadOnlyList<string>> _table = [];
     private MarkedPart _part = new("");
     private bool _openingLacksComposer;
+    private bool _openingIsDone;
 
     private AnswerMarkup(Func<string, bool> says)
     {
@@ -69,6 +70,9 @@ internal sealed partial class AnswerMarkup
 
     /// <summary>Whether a line starts with [[offSubject]]; in the middle of one it is a name the model quotes.</summary>
     public bool OffSubject { get; private set; }
+
+    /// <summary>Whether a line starts with [[done]]; in the middle of one it is quoted words.</summary>
+    public bool Done { get; private set; }
 
     /// <summary>Whether [[noComposer]] stands anywhere.</summary>
     public bool NoComposer { get; private set; }
@@ -113,8 +117,9 @@ internal sealed partial class AnswerMarkup
             markup.GoesOn = true;
             markup.Parts.RemoveAt(markup.Parts.Count - 1);
 
-            // The app's line for it stands above the parts: named under one of them, it waits for the end.
+            // The app's lines for these stand above the parts: named under one of them, they wait for the end.
             markup.NoComposer = markup._openingLacksComposer;
+            markup.Done = markup._openingIsDone;
         }
 
         return markup;
@@ -193,6 +198,10 @@ internal sealed partial class AnswerMarkup
         {
             case "offsubject":
                 OffSubject |= mark.Index == 0;
+                break;
+            case "done":
+                Done |= mark.Index == 0;
+                _openingIsDone |= mark.Index == 0 && _part == Opening;
                 break;
             case "nocomposer":
                 NoComposer = true;
@@ -277,7 +286,7 @@ internal sealed partial class AnswerMarkup
         return plain.Replace("`", "", StringComparison.Ordinal).Trim();
     }
 
-    [GeneratedRegex(@"\[\[\s*(?:(?<name>offSubject|noComposer|compare)|(?<name>undetermined)\s*:\s*(?<kind>[A-Za-z]{1,20}))\s*\]\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, PatternLimit)]
+    [GeneratedRegex(@"\[\[\s*(?:(?<name>offSubject|done|noComposer|compare)|(?<name>undetermined)\s*:\s*(?<kind>[A-Za-z]{1,20}))\s*\]\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, PatternLimit)]
     private static partial Regex Mark();
 
     /// <summary>The # that open and close a heading stand apart from its words: «D#» and «#5» are notes. It may have no words.</summary>

@@ -35,6 +35,15 @@ internal static partial class NumberedPlaces
         return (places, rest);
     }
 
+    /// <summary>A list of numbers and stretches, for a pattern of another's: «17-й», «1, 9 и 90», «с 5 по 8».</summary>
+    internal const string List = @"(?>(?:(?:с|со|от|from)\s+)?\d{1,4}(?:" + Ordinal + ")?(?:(?:" + Tie + @"|\s*,\s*(?:(?:и|или|and|or)\s+)?|\s+(?:и|или|and|or)\s+)\d{1,4}(?:" + Ordinal + @")?){0,31})";
+
+    /// <summary>The numbers and stretches of a <see cref="List"/>.</summary>
+    internal static IEnumerable<(int From, int To)> Numbers(string list) => Listed(list).Select(static number => (number.From, number.To));
+
+    /// <summary>Whether nothing the numbers before <paramref name="at"/> could count stands there: the end, a sign, or a word that begins something else («после 20 поставь границу»).</summary>
+    internal static bool NothingCounted(string text, int at) => NothingElse().IsMatch(text, at) || Asks().IsMatch(text, at);
+
     /// <summary>The bars named beside the word: «такты 5–8», «такт №12 и 14», «17 и 20 такты», "bars 3 to 6", "m. 9".</summary>
     public static IReadOnlyList<(int From, int To)> Bars(string question) => TakeBars(question).Bars;
 
@@ -218,6 +227,9 @@ internal static partial class NumberedPlaces
     /// <summary>After a number: the end, a sign, or a word that cannot be what it counts (a preposition, a conjunction, a verb of comparing).</summary>
     [GeneratedRegex(@"\G(?![\w%/:\u2011–—-])(?:\s*(?:$|[^\w\s%/№#])|\s+(?:и|или|а|но|с|со|от|до|из|в|во|на|по|к|ко|у|о|об|для|же|ли|не|это|как|что|чем|где|когда|если|при|перед|после|между|над|под|без|здесь|тут|там|тоже|также|\w+тся|звуч\w+|похож\w*|одинаков\w*|and|or|but|with|from|to|in|on|at|of|for|as|is|are|do|does|have|than|vs|here|there|differ\w*|sound\w*|relate\w*|compare\w*|similar|alike|the\s+same)\b)", Options, 100)]
     private static partial Regex NothingElse();
+
+    [GeneratedRegex(@"\G\s+(?:постав\w*|помет\w*|отмет\w*|сдела\w*|раздел\w*|напиш\w*|границ\w*|метк\w*|нов\w+|начин\w*|начн\w*|конч\w*|законч\w*|заканч\w*|put|set|mark|label|make|add|boundary|begin\w*|start\w*|end\w*)\b", Options, 100)]
+    private static partial Regex Asks();
 
     [GeneratedRegex(@"\G\s+(?:раз|доля|times?)\b", Options, 100)]
     private static partial Regex CountedOne();

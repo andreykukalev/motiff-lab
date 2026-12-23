@@ -36,6 +36,8 @@ final class PolkaPieceLabelsModel: ObservableObject {
     }
 
     @Published private(set) var places = PieceLabelsAnswer()
+    /// The labels as the piece's file keeps them now, by which a change is taken back (`restore`).
+    private(set) var kept: [PlaceLabelEntry] = []
     @Published private(set) var walk: PolkaLabelWalk?
     @Published private(set) var next: Next?
     @Published private(set) var menu: Menu?
@@ -77,12 +79,13 @@ final class PolkaPieceLabelsModel: ObservableObject {
         let id = piece.id
         let answer = await MusicCore.run { PieceCore(piece: id).send(.labels) }
         guard let read = PieceLabelsAnswer.read(answer, of: "labels") else { return }
-        show(read.labels)
+        show(read.labels, kept: read.state)
     }
 
-    /// The labelled places kept and their signs drawn over the notes. Changes `places` and the page's signs.
-    private func show(_ answer: PieceLabelsAnswer) {
+    /// The labelled places kept and their signs drawn over the notes. Changes `places`, `kept` and the page's signs.
+    private func show(_ answer: PieceLabelsAnswer, kept state: [PlaceLabelEntry]) {
         places = answer
+        kept = state
         score.labelSigns.show(answer.places.map { place in
             ScoreLabelMark(place: place.ticks, text: PolkaLabelWords.sign(place.names), spoken: spoken(place))
         })
@@ -106,6 +109,11 @@ final class PolkaPieceLabelsModel: ObservableObject {
         Task { _ = await edit(request) }
     }
 
+    /// The label put on `place`, whatever place is chosen; false when music-core refused it. Changes the piece's labels.
+    func put(_ name: String, on place: Range<Double>) async -> Bool {
+        await edit(facadeRequest(Self.labelOn(name, place, now: Date()))) != nil
+    }
+
     /// «Снять метку с этого места» of a sign's menu: the label taken off, told with «Вернуть». Changes the piece's
     /// labels and the notice.
     func takeOff(_ name: String, from place: Range<Double>) {
@@ -124,8 +132,13 @@ final class PolkaPieceLabelsModel: ObservableObject {
         host?.closeNotice()
         guard let taken else { return }
         self.taken = nil
-        let request = facadeRequest(["restore": taken.previous.map(\.fields), "expected": taken.state.map(\.fields)])
-        Task { _ = await edit(request) }
+        Task { _ = await restore(taken.previous, from: taken.state) }
+    }
+
+    /// The piece's labels as they were (`previous`) while they are still `state`; false when music-core refused it, as
+    /// something changed them since. Changes the piece's labels.
+    func restore(_ previous: [PlaceLabelEntry], from state: [PlaceLabelEntry]) async -> Bool {
+        await edit(facadeRequest(["restore": previous.map(\.fields), "expected": state.map(\.fields)])) != nil
     }
 
     /// `labels.edit` asks: a label put on a place (with when, for the names last used), or taken off it.
@@ -151,7 +164,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
             if let refused = facadeObject(answer)?["message"] as? String { host?.show(PolkaSessionNotice(text: refused)) }
             return nil
         }
-        show(read.labels)
+        show(read.labels, kept: read.state)
         if let file = piece.file { await catalogue?.keep(file, labels: read.state) }
         if let walk { await readNext(after: walk) }
         return (read.state, read.previous)

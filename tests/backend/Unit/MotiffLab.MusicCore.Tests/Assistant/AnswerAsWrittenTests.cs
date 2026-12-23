@@ -52,6 +52,28 @@ public class AnswerAsWrittenTests
     [MemberData(nameof(Texts))]
     public void What_is_shown_never_changes_wherever_the_text_is_cut(string text) => Grows(text, s_context, []);
 
+    /// <summary>What the app did it says itself, in a line of its own: the mark for it changes nothing of what is shown.</summary>
+    [Theory]
+    [InlineData("[[done]]\n\nТемно из-за [[chord.2.1]].\n\n## Раз {notes}\nСлова.\n\n## Два\nСлова.")]
+    [InlineData("[[done]]\nГотово.\n\n## Раз {reading}\nСлова.\n\n## Два\nСлова.")]
+    [InlineData("Точка.\n\n## Раз {reading}\nСлова.\n\n[[done]]\n\n## Два\nСлова.\n[[done]]")]
+    [InlineData("[[done]]\nГотово, играю.\n\n{plain}")]
+    [InlineData("[[done]]")]
+    public void An_answer_beside_an_action_grows_to_itself(string text) => Grows(text, s_context, [s_acted]);
+
+    [Fact]
+    public void An_action_done_after_something_was_shown_is_marked_at_the_end()
+    {
+        var first = new AnswerAsWritten(s_context, [], Words.Russian);
+        AssistantAnswer shown = first.Add("Точка.\n\n## Раз {reading}\nСлова.\n\n## Не показано\n")!.Answer;
+
+        var second = new AnswerAsWritten(s_context, [.. Told(first), TurnEntry.Resulted([s_acted])], Words.Russian);
+        AssistantAnswer grown = second.Add("[[done]]\n\n## Два {reading}\nСлова.\n\n## Три\n")!.Answer;
+        Continues(shown, grown, "Два");
+        Assert.False(grown.Done);
+        Assert.True(second.Whole()!.Answer.Done);
+    }
+
     [Fact]
     public void Each_board_of_the_answer_grows_to_itself()
     {
@@ -182,6 +204,8 @@ public class AnswerAsWrittenTests
     private static TurnEntry[] Told(AnswerAsWritten answer) => [TurnEntry.Called([], answer.Shown)];
 
     private static JsonElement Json(string json) => JsonSerializer.Deserialize<JsonElement>(json);
+
+    private static readonly ToolOutcome s_acted = new("c1", "app.play", Json("""{"tool": "app.play", "kind": "act", "ok": true}"""));
 
     private static ToolOutcome Drafted(string call, int bar) =>
         new(call, "variation.make", Json($$"""{"ok": true, "drafts": [{"edits": [{"before": {"bar": {{bar}} }, "after": {"bar": {{bar}} } }] }] }"""));

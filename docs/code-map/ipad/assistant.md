@@ -30,18 +30,23 @@ stands in the way, the conversations, the consent and its card. The panel that d
   `takeBack` (a question kept with no answer), `rename`, `delete` and `putBack`, `decide` on a draft, `unread` (the file
   is there and not read). Each change is made to the list and to the file alike.
 - `AssistantAsker.swift`: `AssistantAsker`, one question taken to its answer in the order of brief 4.14.6 (status,
-  consent, `assistant.context`, turns), for the desk and a draft's place alike, telling `grown` the parts as they are
-  ready; cancelled, it stops the relay's request; `AssistantAsk`, what a question is asked about, said to music-core by
+  consent, `assistant.context`, turns), for the desk and a draft's place alike, telling `grown` what the app did and the
+  parts as they are ready; cancelled, it stops the relay's request; `AssistantAsk`, what a question is asked about, said to music-core by
   `fields` with the question's words, which may name other places.
 - `AssistantDraftTalk.swift`: the assistant in a draft's place, its conversation never kept, and `accept` or `refuse` of a
   step proposed there. `AssistantNoteDrafts.swift`: Accept, Undo and Cancel of a draft of the notes. Both wait for stage
   6's screens.
 - `AssistantTurns.swift`: one question's turns, tool calls run by `assistant.call`, all under one agreement; an answer
-  that breaks off keeps what was shown (`Outcome.brokenOff`, E-assistant-9). `AssistantChat.swift`: `JSONValue`, the
-  turn's format 2 (`request`: the consent, the context, the history with the tool calls of this question only, and
-  `leftOut`, the oldest questions left out beyond `maxEntries` or `maxBytes`), `AssistantExchange` (a question with its
-  answer, why there is none, or both for one that broke off), `AssistantReply` (`answering`: `AssistantWritten`, all
-  that is ready). `AssistantAnswer.swift`: the answer as it is drawn ([assistant-answer](../../assistant-answer.md)).
+  that breaks off keeps what was shown (`Outcome.brokenOff`, E-assistant-9).
+- `AssistantActing.swift` (0045 section 5): `AssistantActing`, what the screen of the piece gives a question so that it can
+  act (`act`, then `told`, the app's line of what was done, kept as `AssistantExchange.done`); `AssistantActCall`, a tool's
+  answer that asks something of the app and what the model reads of it: done or not, never the app's state. No action runs
+  once the piece or the panel has closed; a question the app did something for leaves the field whatever came after it
+  (E-assistant-19). The piece's side is `PolkaAssistantActs` ([polka-piece](polka-piece.md)).
+- `AssistantChat.swift`: `JSONValue`, the turn's format 2 (`request`: the consent, the context, the history with the
+  tool calls of this question only, and `leftOut`, the oldest questions left out beyond `maxEntries` or `maxBytes`),
+  `AssistantExchange` (a question with its answer, why there is none, or both for one that broke off), `AssistantReply`
+  (`answering`: `AssistantWritten`, all that is ready). `AssistantAnswer.swift`: the answer as it is drawn ([assistant-answer](../../assistant-answer.md)).
   `AssistantRelay.swift`: `/assistant/status`, `/assistant/turn`, read as events while the model writes, or whole from
   an API that does not send them.
 - `AssistantStore.swift`: the conversations by piece, all of them, in `ConversationFiles` ([platform](platform.md)); `change`
@@ -80,4 +85,4 @@ there. `AssistantStore`: the conversations kept by piece.
 
 ASST-01 (no answer says why), ASST-03 (the consent). Tests: `AssistantDeskTests`, `AssistantConversationsTests`,
 `AssistantStatesTests`, `AssistantTests`, `AssistantAnswerTests`, `AssistantConsentTests`, `AssistantActionsTests`,
-`DraftAssistantTests`, `AnswerLinksTests`, over `AssistantFixture`. Quality ratchet: none.
+`DraftAssistantTests`, `AnswerLinksTests`, `AssistantActingTests`, over `AssistantFixture`. Quality ratchet: none.

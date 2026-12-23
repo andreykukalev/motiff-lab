@@ -55,8 +55,8 @@ struct PolkaAssistantConversation: View {
                 settled(before.exchange)
             } else if before?.answer == nil, now?.answer != nil, let begun = desk.askedHere {
                 scroll.scrollTo(begun.id, anchor: .top)
-                announce(text["polkaPiece.assistant.begun"])
             }
+            if before?.exchange.reply == nil, now?.exchange.reply != nil, desk.askedHere != nil { announce(text["polkaPiece.assistant.begun"]) }
         }
     }
 
@@ -66,13 +66,10 @@ struct PolkaAssistantConversation: View {
         if let note = desk.standing {
             scroll.scrollTo(Self.obstacle, anchor: .bottom)
             announce(text[note])
-        } else if let exchange = exchanges.first(where: { $0.id == asked.id }), let reply = exchange.reply {
-            if asked.reply == nil {
-                scroll.scrollTo(exchange.id, anchor: .top)
-                announce(PolkaAnswerWords(answer: reply, text: text).announced(note: exchange.note))
-            } else {
-                announce(text[exchange.note.map(AssistantBrokenOff.line) ?? "polkaPiece.assistant.whole"])
-            }
+        } else if let exchange = exchanges.first(where: { $0.id == asked.id }) {
+            let said = asked.reply == nil ? answered(exchange) : text[exchange.note.map(AssistantBrokenOff.line) ?? "polkaPiece.assistant.whole"]
+            if asked.reply == nil { scroll.scrollTo(exchange.id, anchor: .top) }
+            announce([exchange.done?.spoken, said].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " "))
         }
     }
 
@@ -80,28 +77,53 @@ struct PolkaAssistantConversation: View {
         UIAccessibility.post(notification: .announcement, argument: words)
     }
 
-    /// The question's answer, or its parts, with why there is no more of it; the words of one kept by 1.x; or why there is
-    /// none; the last two with the way to ask again.
+    /// What VoiceOver is told of an answer that came at once, or of none after what the app did.
+    private func answered(_ exchange: AssistantExchange) -> String? {
+        exchange.reply.map { PolkaAnswerWords(answer: $0, text: text).announced(note: exchange.note) } ?? exchange.note.map { text[Self.unanswered($0)] }
+    }
+
+    /// Why there is no answer after what the app did; closed by the musician, it says only that.
+    private static func unanswered(_ note: String) -> String {
+        note == RelayProblem.closed.note ? AssistantBrokenOff.line(note) : note
+    }
+
+    /// What the app did for the question, then what the assistant answered; nothing while the question has only gone.
     @ViewBuilder private func answer(_ exchange: AssistantExchange) -> some View {
-        if let reply = exchange.reply {
+        if exchange.done != nil || exchange.reply != nil || exchange.id != asked?.id {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                PolkaAssistantAnswer(session: session, exchange: exchange, answer: reply, isWhole: exchange.note == nil && exchange.id != asked?.id,
-                                     details: details)
-                if let note = exchange.note { unanswered(exchange, AssistantBrokenOff.line(note)) }
+                if let done = exchange.done {
+                    PolkaAssistantDone(acts: session.tools.acts, question: exchange.id, done: done, busy: desk.asked != nil, text: text)
+                }
+                reply(exchange)
             }
-        } else if let earlier = exchange.earlier {
-            PolkaCard { PolkaAssistantLine(words: earlier) }
-        } else if let note = exchange.note {
-            unanswered(exchange, note)
         }
     }
 
+    /// The question's answer where it says more than that it is done, or its parts, with why there is no more of it; the
+    /// words of one kept by 1.x; or why there is none; the last two with the way to ask again.
+    @ViewBuilder private func reply(_ exchange: AssistantExchange) -> some View {
+        if let reply = exchange.reply {
+            if !reply.isEmpty {
+                PolkaAssistantAnswer(session: session, exchange: exchange, answer: reply, isWhole: exchange.note == nil && exchange.id != asked?.id,
+                                     details: details)
+            }
+            if let note = exchange.note { unanswered(exchange, AssistantBrokenOff.line(note)) }
+        } else if let earlier = exchange.earlier {
+            PolkaCard { PolkaAssistantLine(words: earlier) }
+        } else if let note = exchange.note {
+            unanswered(exchange, exchange.done == nil ? note : Self.unanswered(note))
+        }
+    }
+
+    /// Without the way to ask again where the app did something for the question: it would do it twice.
     private func unanswered(_ exchange: AssistantExchange, _ line: String) -> some View {
         PolkaCard {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 PolkaAssistantLine(words: text[line])
-                Button(text["polkaPiece.assistant.askAgain"]) { desk.askAgain(exchange) }
-                    .buttonStyle(.polka(.normal, place: .panel))
+                if exchange.done == nil {
+                    Button(text["polkaPiece.assistant.askAgain"]) { desk.askAgain(exchange) }
+                        .buttonStyle(.polka(.normal, place: .panel))
+                }
             }
         }
     }
