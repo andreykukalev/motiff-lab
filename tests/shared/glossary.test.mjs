@@ -34,7 +34,7 @@ const NEVER = {
         [/партитур/i, "«ноты»"],
     ],
     en: [
-        [/piano-roll|pianoroll/i, "piano roll"],
+        [/piano[- ]?roll/i, "lanes"],
         [/\bcursor/i, "playhead"],
         [/\bexpand/i, "Focus"],
         [/\bclick(?:ed|ing)?\b|\bhover/i, "tap, drag"],
@@ -49,7 +49,6 @@ const NEVER = {
 };
 /** Texts that keep such a word, with why. */
 const ALLOWED = new Map([
-    ["roll.js.rollAria", "the archived web's roll; the iPad says roll.ipad.rollAria instead (RollController.labels)"],
     ["polkaPiece.metronome.what", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.silence.note", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
@@ -119,7 +118,6 @@ const SPOKEN_BARS = new Map([
     ["drafts.seamLabel", "the aria-label of the page's mark of a seam"],
     ["drafts.anchorLabel", "the aria-label of the page's mark of an anchor"],
     ["performance.markerLabel", "the aria-label of the page's marker of a version"],
-    ["roll.js.playheadAt", "the roll's playhead for a screen reader"],
 ]);
 /** Texts of the interface before 2.0 that no screen of «Полка» shows yet: each is rewritten with the screen that shows it. */
 const NOT_ON_A_SCREEN_YET = new Map([

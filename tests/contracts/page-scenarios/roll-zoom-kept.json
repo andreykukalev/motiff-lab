@@ -3,227 +3,156 @@
   "protects": [
     "ROLL-01"
   ],
-  "says": "The roll's zoom and view stay as the player set them while the selection is made, changed and cleared, and its zoom while it plays; only the zoom controls change it.",
+  "says": "How much the falling notes show is the musician's: another place, playing, leading the lanes and a repeat leave it as it is; only the scale's own controls change it.",
   "page": "roll",
   "fixture": "fur-elise-roll.json",
   "viewport": {
-    "width": 1024,
-    "height": 420
+    "width": 1194,
+    "height": 457
   },
   "steps": [
     {
       "call": "load",
       "with": {
         "roll": "$fixture.roll",
-        "labels": {},
-        "noteNames": false,
-        "dark": false,
-        "colourBy": "hand",
-        "keep": false
+        "middleC": "C4",
+        "dark": false
       },
-      "note": "the drawer's roll opens on the piece (RollController.load)"
+      "note": "the lanes open on the piece (RollController.load)"
     },
     {
-      "call": "lanes",
-      "with": true,
-      "note": "the lanes, on outside Expand (ScoreScreen.syncPlayheads)"
-    },
-    {
-      "call": "input",
+      "call": "passage",
       "with": {
-        "touch": false,
-        "pen": false,
-        "scrollFingers": 1,
-        "penSelects": true,
-        "mode": "select",
-        "place": true,
-        "stylus": true
+        "start": 720,
+        "end": 6480
       },
-      "note": "RollInput.page with RollPlaceInput in Select, the iPad used with a stylus"
-    },
-    {
-      "call": "shape",
-      "with": "box"
+      "note": "four bars fall round and round"
     },
     {
       "call": "position",
       "with": {
-        "tick": 0,
+        "tick": 720,
         "playing": false,
-        "label": "",
-        "looping": false
+        "at": 1000
       }
-    },
-    {
-      "wait": 100
-    },
-    {
-      "call": "zoom",
-      "with": {
-        "axis": "time",
-        "direction": 1
-      },
-      "note": "the player zooms in on time"
-    },
-    {
-      "call": "zoom",
-      "with": {
-        "axis": "pitch",
-        "direction": -1
-      },
-      "note": "and out on pitch"
-    },
-    {
-      "wait": 100
     },
     {
       "expect": {
         "marks": {
-          "frame": {
-            "zoom": 68.93,
-            "rowScale": 0.64,
-            "scroll": 1461,
-            "pitchTop": 105
+          "zoom": {
+            "bars": 2,
+            "octaves": 3.71
           }
         },
-        "note": "the zoom and the view the player set"
+        "note": "the view as it opens: two bars",
+        "tolerance": 0.02
       }
     },
     {
-      "call": "selection",
-      "with": {
-        "selected": {
-          "start": 960,
-          "end": 2400,
-          "ids": []
-        },
-        "loop": null
-      },
-      "note": "a selection from the score"
+      "call": "zoom",
+      "with": "timeIn",
+      "note": "fewer bars"
     },
     {
-      "wait": 640,
-      "note": "twice the roll's glide (the kit's slow time, 320 ms): a view moved by the selection would have glided all the way"
-    },
-    {
-      "expect": {
-        "marks": {
-          "frame": {
-            "zoom": 68.93,
-            "rowScale": 0.64,
-            "scroll": 1461,
-            "pitchTop": 105
-          }
-        },
-        "note": "unchanged by the selection"
-      }
-    },
-    {
-      "pointer": "pen",
-      "path": [
-        {
-          "tick": 2700,
-          "y": 0.4
-        },
-        {
-          "tick": 3500,
-          "y": 0.6
-        }
-      ],
-      "note": "a new selection drawn on the roll"
-    },
-    {
-      "call": "selection",
-      "with": {
-        "selected": {
-          "start": 2640,
-          "end": 3600,
-          "ids": []
-        },
-        "loop": null
-      },
-      "note": "the app selects the span (music-core select) and shows it on the roll"
-    },
-    {
-      "wait": 640,
-      "note": "twice the roll's glide (the kit's slow time, 320 ms): a view moved by the selection shown would have glided all the way"
+      "call": "zoom",
+      "with": "keysOut",
+      "note": "more octaves"
     },
     {
       "expect": {
         "posted": {
           "kinds": [
-            "span",
-            "notes",
-            "range"
+            "seek",
+            "drag"
           ],
-          "messages": [
-            {
-              "span": {
-                "start": 2640,
-                "end": 3600,
-                "how": "replace"
-              }
-            }
-          ]
+          "messages": []
         },
         "marks": {
-          "frame": {
-            "zoom": 68.93,
-            "rowScale": 0.64,
-            "scroll": 1461,
-            "pitchTop": 105
+          "zoom": {
+            "bars": 1,
+            "octaves": 4.71
           }
         },
-        "note": "unchanged by a selection drawn and shown"
+        "note": "as the musician set it",
+        "tolerance": 0.02
       }
     },
     {
-      "call": "selection",
+      "call": "passage",
       "with": {
-        "loop": null
+        "start": 2160,
+        "end": 5040
       },
-      "note": "the selection cleared"
-    },
-    {
-      "wait": 640,
-      "note": "twice the roll's glide (the kit's slow time, 320 ms): a view moved by the selection cleared would have glided all the way"
-    },
-    {
-      "expect": {
-        "marks": {
-          "frame": {
-            "zoom": 68.93,
-            "rowScale": 0.64,
-            "scroll": 1461,
-            "pitchTop": 105
-          }
-        },
-        "note": "unchanged by the selection cleared"
-      }
+      "note": "another place"
     },
     {
       "call": "position",
       "with": {
-        "tick": 2400,
+        "tick": 2160,
         "playing": true,
-        "label": "",
-        "looping": false
+        "at": 2000
       },
       "note": "playing"
     },
     {
-      "wait": 640,
-      "note": "twice the roll's glide (320 ms): a zoom changed by playing would have glided all the way"
+      "wait": 500,
+      "note": "the lanes fall"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "x": 0.2,
+          "y": 0.3
+        },
+        {
+          "x": 0.2,
+          "y": 0.3,
+          "dy": 80
+        }
+      ],
+      "note": "and are led"
+    },
+    {
+      "call": "position",
+      "with": {
+        "tick": 2160,
+        "playing": true,
+        "at": 3000
+      },
+      "note": "the place comes round again"
+    },
+    {
+      "wait": 500,
+      "note": "as above"
     },
     {
       "expect": {
         "marks": {
-          "frame": {
-            "zoom": 68.93,
-            "rowScale": 0.64
+          "zoom": {
+            "bars": 1,
+            "octaves": 4.71
           }
         },
-        "note": "the zoom unchanged while it plays (the view may follow the playhead)"
+        "note": "unchanged by another place, playing, leading and the repeat",
+        "tolerance": 0.02
+      }
+    },
+    {
+      "call": "zoom",
+      "with": "opening",
+      "note": "the button that brings back the opening's"
+    },
+    {
+      "expect": {
+        "marks": {
+          "zoom": {
+            "bars": 2,
+            "octaves": 3.71
+          }
+        },
+        "note": "the opening's again",
+        "tolerance": 0.02
       }
     }
   ]

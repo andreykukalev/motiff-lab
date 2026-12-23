@@ -61,7 +61,7 @@ struct ViewAnchor: Codable, Equatable, Sendable {
 }
 
 /// The "Notes" view as the player left it: the selection, also a bar with no notes, as its span in ticks; where the score
-/// was scrolled to and its zoom; where the music stood and whether Цикл looped it; and the roll's drawer with its zoom and view.
+/// was scrolled to and its zoom; where the music stood and whether Цикл looped it.
 struct NotesViewState: Codable, Equatable, Sendable {
     var selection: SelectionSpanKept?
     var place: ViewAnchor?
@@ -71,9 +71,6 @@ struct NotesViewState: Codable, Equatable, Sendable {
     var left: Double = 0
     var position: Double = 0
     var loop = false
-    var rollOpen = false
-    /// The roll's zoom and view (Scripts/roll/roll-view.ts `ViewFrame`: zoom, rowScale, scroll, pitchTop).
-    var roll: [String: Double]?
 }
 
 /// A selection's span as the device keeps it; since v0.6.2 (#601, the one selection, optional so what was kept before
@@ -203,28 +200,5 @@ enum ClosedPieces {
     /// Whether the piece was closed; asked once, as its screen goes.
     static func take(_ piece: Int32) -> Bool {
         closed.remove(piece) != nil
-    }
-}
-
-/// The roll's zoom and view kept for a piece until its roll first loads on this screen (`RollController.load`), which
-/// may be never if the drawer stays closed: then it is still what the "Notes" view keeps as it goes.
-@MainActor
-enum RollFrameHandoff {
-    private static var pending: (piece: Int32, frame: [String: Double])?
-
-    static func give(_ frame: [String: Double]?, to piece: Int32) {
-        pending = frame.map { (piece, $0) }
-    }
-
-    /// The frame for the piece's roll as it loads, once; NSNull for none, as the page reads it.
-    static func take(for piece: Int32) -> Any {
-        guard let pending, pending.piece == piece else { return NSNull() }
-        self.pending = nil
-        return pending.frame
-    }
-
-    /// The frame waiting for the piece's roll, without taking it.
-    static func waiting(for piece: Int32) -> [String: Double]? {
-        pending?.piece == piece ? pending?.frame : nil
     }
 }

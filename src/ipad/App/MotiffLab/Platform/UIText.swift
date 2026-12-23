@@ -36,6 +36,16 @@ struct UIText: Sendable {
         format(key, values)
     }
 
+    /// The locale numbers, dates and lists are written in.
+    var locale: Locale { Locale(identifier: language == "ru" ? "ru_RU" : "en_GB") }
+
+    /// Items named in a row, «1., 5. и 8.», in the interface's language.
+    func listed(_ items: [String]) -> String {
+        let formatter = ListFormatter()
+        formatter.locale = locale
+        return formatter.string(from: items) ?? items.joined(separator: ", ")
+    }
+
     /// `format` with its values in a list (a notice kept with its values, v1.14).
     func format(_ key: String, _ values: [String]) -> String {
         var result = self[key]

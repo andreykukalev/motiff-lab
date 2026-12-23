@@ -1,0 +1,67 @@
+// The sound's place between the player's words (Scripts/roll/fall-clock.ts), run in Node on the compiled module:
+//   dotnet build src/shared && node --test tests/shared
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { SoundClock } from "../../src/shared/wwwroot/js/roll/fall-clock.js";
+
+/** A player at one tick a ms that tells its place every 33 ms, each word `late` ms on its way. */
+function playing(clock, { from = 0, until, late = () => 0, span }) {
+    const seen = [];
+    let word = 0;
+    for (let now = 0; now <= until; now += 8) {
+        while (word * 33 + late(word) <= now) {
+            const at = word * 33;
+            const length = span ? span.end - span.start : Infinity;
+            clock.hear({ tick: span ? span.start + ((from + at - span.start) % length) : from + at, playing: true, at }, now);
+            word++;
+        }
+        seen.push({ now, tick: clock.at(now) });
+    }
+    return seen;
+}
+
+test("between two words the place goes on at the player's pace", () => {
+    const seen = playing(new SoundClock(), { until: 1000 });
+    for (const { now, tick } of seen.filter((each) => each.now > 300)) {
+        assert.ok(Math.abs(tick - now) < 16, `${tick} at ${now}`);
+    }
+});
+
+test("words that come late now and then never make it jump or run back", () => {
+    const seen = playing(new SoundClock(), { until: 2000, late: (word) => (word * 7) % 25 });
+    for (let i = 20; i < seen.length; i++) {
+        const step = seen[i].tick - seen[i - 1].tick;
+        assert.ok(step > 0 && step < 24, `${step} ticks in 8 ms at ${seen[i].now}`);
+    }
+});
+
+test("the end of the place goes over into its start without a stop or a step back through it", () => {
+    const span = { start: 1000, end: 1500 };
+    const clock = new SoundClock();
+    clock.repeat(span);
+    const seen = playing(clock, { from: 1000, until: 2600, span });
+    for (let i = 20; i < seen.length; i++) {
+        const forward = (seen[i].tick - seen[i - 1].tick + 500) % 500;
+        assert.ok(forward > 0 && forward < 40, `${forward} at ${seen[i].now}`);
+        assert.ok(seen[i].tick >= span.start && seen[i].tick < span.end);
+    }
+});
+
+test("paused it stands where the player said, and a place chosen shows at once", () => {
+    const clock = new SoundClock();
+    clock.hear({ tick: 480, playing: false, at: 0 }, 0);
+    assert.equal(clock.at(5000), 480);
+    clock.hear({ tick: 480, playing: true, at: 5000 }, 5000);
+    clock.hear({ tick: 513, playing: true, at: 5033 }, 5033);
+    clock.hear({ tick: 1920, playing: true, at: 5066 }, 5066);
+    assert.equal(clock.at(5066), 1920, "no gliding over the music between");
+});
+
+test("a player gone silent does not let the notes run on", () => {
+    const clock = new SoundClock();
+    clock.hear({ tick: 0, playing: true, at: 0 }, 0);
+    clock.hear({ tick: 33, playing: true, at: 33 }, 33);
+    assert.ok(clock.at(5000) <= 33 + 250);
+});

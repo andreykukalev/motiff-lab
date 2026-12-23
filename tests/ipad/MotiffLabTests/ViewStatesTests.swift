@@ -59,7 +59,7 @@ final class ViewStatesTests: XCTestCase {
         XCTAssertEqual(ViewAnchor(page: ["key": NSNumber(value: 3), "fraction": NSNumber(value: 0.5)]), ViewAnchor(key: 3, fraction: 0.5))
     }
 
-    func testTheNotesViewIsKeptByThePieceWithABarOfNoNotesAndTheRoll() throws {
+    func testTheNotesViewIsKeptByThePieceWithABarOfNoNotes() throws {
         var state = NotesViewState()
         state.selection = SelectionSpanKept(onset: 1920, end: 3840)
         state.place = ViewAnchor(key: 3840, fraction: 0.4)
@@ -67,8 +67,6 @@ final class ViewStatesTests: XCTestCase {
         state.left = 0.2
         state.position = 2400
         state.loop = true
-        state.rollOpen = true
-        state.roll = ["zoom": 48, "rowScale": 1.25, "scroll": 1920, "pitchTop": 84]
         ViewStates.keep(state, "p_1", in: defaults)
         XCTAssertEqual(ViewStates.notes("p_1", in: defaults), state)
         XCTAssertNil(ViewStates.notes("p_2", in: defaults), "another piece keeps its own")
@@ -149,16 +147,5 @@ final class ViewStatesTests: XCTestCase {
     func testTheScoreOpensInItsModeBeforeItsFirstFrame() {
         XCTAssertEqual(ScoreController().mode, .navigate)
         XCTAssertEqual(ScoreController(mode: .select).mode, .select)
-    }
-
-    @MainActor
-    func testTheRollFrameWaitsForItsOwnPiecesRoll() throws {
-        let frame = ["zoom": 48.0, "rowScale": 1.0, "scroll": 960.0, "pitchTop": 84.0]
-        RollFrameHandoff.give(frame, to: 7)
-        XCTAssertTrue(RollFrameHandoff.take(for: 8) is NSNull, "another piece's roll does not take it")
-        XCTAssertEqual(RollFrameHandoff.waiting(for: 7), frame)
-        XCTAssertEqual(try XCTUnwrap(RollFrameHandoff.take(for: 7) as? [String: Double]), frame)
-        XCTAssertTrue(RollFrameHandoff.take(for: 7) is NSNull, "taken once")
-        XCTAssertNil(RollFrameHandoff.waiting(for: 7))
     }
 }

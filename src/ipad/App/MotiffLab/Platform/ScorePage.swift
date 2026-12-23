@@ -108,7 +108,7 @@ final class HeadSpots: ObservableObject {
 enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
-        case pages, menu, chosen, cleared, picked, zoomSelection, tuplets, bar, bookmark
+        case pages, menu, chosen, cleared, picked, zoomSelection, bar, bookmark
         case noteMarker, handles, playheadAway, checkFlag, differBar, performanceBar, phraseMark, partMark, labelMark, phraseBoundary, phraseMoved
         case place, heads, drag, blank
         case leave, cardLayout, coloured, tabNote, chordName, finger, markMoved, markAway, ahead
@@ -121,7 +121,6 @@ enum PageEvent {
     case cleared(gesture: String?)
     case picked(id: String, [String: Any])
     case zoomSelection([String: Any]?)
-    case tuplets([[String: Any]])
     case bar(start: Double, end: Double)
     case bookmark(String)
     case noteMarker(String)
@@ -215,8 +214,6 @@ enum PageEvent {
             return fields.flatMap { picked in (picked["id"] as? String).map { .picked(id: $0, picked) } }
         case .zoomSelection:
             return .zoomSelection(fields)
-        case .tuplets:
-            return (value as? [[String: Any]]).map { .tuplets($0) }
         case .bar:
             return span(fields).map { .bar(start: $0.start, end: $0.end) }
         case .handles:

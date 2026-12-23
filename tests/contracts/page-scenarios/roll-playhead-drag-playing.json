@@ -3,175 +3,65 @@
   "protects": [
     "PLAY-02"
   ],
-  "says": "While the piece plays, the roll's playhead is taken at once by the stylus in Select by its handle in the strip and by a finger in Navigate down its line, dragged on the sixteenth grid and let go: nothing holds the touch first.",
+  "says": "While the piece plays, the falling notes are taken at once by a finger or the stylus anywhere over the keys and led: down is forward, up is back, let go they stand on the sixteenth grid, never outside the place. Nothing holds the touch first, and nothing else is told.",
   "page": "roll",
   "fixture": "fur-elise-roll.json",
   "viewport": {
-    "width": 1024,
-    "height": 420
+    "width": 1194,
+    "height": 457
   },
   "steps": [
     {
       "call": "load",
       "with": {
         "roll": "$fixture.roll",
-        "labels": {},
-        "noteNames": false,
-        "dark": false,
-        "colourBy": "hand",
-        "keep": false
+        "middleC": "C4",
+        "dark": false
       },
-      "note": "the drawer's roll opens on the piece (RollController.load)"
+      "note": "the lanes open on the piece (RollController.load)"
     },
     {
-      "call": "lanes",
-      "with": true,
-      "note": "the lanes, on outside Expand (ScoreScreen.syncPlayheads)"
-    },
-    {
-      "call": "input",
+      "call": "passage",
       "with": {
-        "touch": false,
-        "pen": false,
-        "scrollFingers": 1,
-        "penSelects": true,
-        "mode": "select",
-        "place": true,
-        "stylus": true
+        "start": 720,
+        "end": 6480
       },
-      "note": "RollInput.page with RollPlaceInput in Select, the iPad used with a stylus"
-    },
-    {
-      "call": "shape",
-      "with": "box"
+      "note": "four bars fall round and round"
     },
     {
       "call": "position",
       "with": {
-        "tick": 0,
-        "playing": false,
-        "label": "",
-        "looping": false
-      }
-    },
-    {
-      "wait": 100
-    },
-    {
-      "call": "position",
-      "with": {
-        "tick": 1920,
+        "tick": 2880,
         "playing": true,
-        "label": "",
-        "looping": false
+        "at": 1000
       },
-      "note": "playing, at 1920"
+      "note": "playing, at 2880"
     },
     {
-      "wait": 100
-    },
-    {
-      "pointer": "pen",
-      "path": [
-        {
-          "grip": "black"
-        },
-        {
-          "tick": 3000,
-          "y": 0.7
-        }
-      ],
-      "note": "the stylus on the playhead's handle in the strip, dragged right: in Select the stylus takes it by its handle alone (Andrei, 2026-11-17)"
-    },
-    {
-      "expect": {
-        "posted": {
-          "kinds": [
-            "drag",
-            "seek",
-            "span",
-            "notes"
-          ],
-          "includes": [
-            {
-              "drag": {
-                "phase": "grab",
-                "handle": "black"
-              }
-            },
-            {
-              "drag": {
-                "phase": "move",
-                "handle": "black",
-                "tick": 3000
-              }
-            },
-            {
-              "drag": {
-                "phase": "release",
-                "handle": "black"
-              }
-            }
-          ]
-        },
-        "note": "taken at the press, on to 3000 on the grid, let go; nothing else in between"
-      }
-    },
-    {
-      "call": "position",
-      "with": {
-        "tick": 3000,
-        "playing": true,
-        "label": "",
-        "looping": false
-      },
-      "note": "the app's answer to the release: the player plays on from 3000, and the line stops showing the place let go (PlayheadDrag.heard), on that report and not on its 800 ms timer"
-    },
-    {
-      "call": "input",
-      "with": {
-        "touch": false,
-        "pen": false,
-        "scrollFingers": 1,
-        "penSelects": true,
-        "mode": "navigate",
-        "place": true,
-        "stylus": true
-      },
-      "note": "Navigate"
-    },
-    {
-      "call": "position",
-      "with": {
-        "tick": 1920,
-        "playing": true,
-        "label": "",
-        "looping": false
-      },
-      "note": "back at 1920, where the line is drawn from the next frame"
+      "wait": 500,
+      "note": "a player that says no more is waited for no longer than ALONE_MS of fall-clock.ts, so the place under the line is known"
     },
     {
       "pointer": "touch",
       "path": [
         {
-          "tick": 1920,
-          "y": 0.7
+          "x": 0.2,
+          "y": 0.3
         },
         {
-          "tick": 3000,
-          "y": 0.7
+          "x": 0.2,
+          "y": 0.3,
+          "dy": 120
         }
       ],
-      "note": "a finger on the playhead's line, dragged right"
+      "note": "a finger leads the lanes down: forward"
     },
     {
       "expect": {
         "posted": {
           "kinds": [
             "drag",
-            "seek",
-            "span",
-            "notes"
+            "seek"
           ],
           "includes": [
             {
@@ -184,7 +74,7 @@
               "drag": {
                 "phase": "move",
                 "handle": "black",
-                "tick": 3000
+                "tick": 3240
               }
             },
             {
@@ -195,7 +85,139 @@
             }
           ]
         },
-        "note": "taken at the press, on to 3000 on the grid, let go; nothing else in between"
+        "note": "on to 3240 on the grid as they are let go; nothing else in between"
+      }
+    },
+    {
+      "call": "position",
+      "with": {
+        "tick": 3240,
+        "playing": true,
+        "at": 2000
+      },
+      "note": "the app's answer to the release: the player plays on from 3240 (PlayheadDrag.heard)"
+    },
+    {
+      "wait": 500,
+      "note": "as above"
+    },
+    {
+      "pointer": "pen",
+      "path": [
+        {
+          "x": 0.8,
+          "y": 0.7
+        },
+        {
+          "x": 0.8,
+          "y": 0.7,
+          "dy": -120
+        }
+      ],
+      "note": "the stylus leads them up: back"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "drag",
+            "seek"
+          ],
+          "includes": [
+            {
+              "drag": {
+                "phase": "grab",
+                "handle": "black"
+              }
+            },
+            {
+              "drag": {
+                "phase": "move",
+                "handle": "black",
+                "tick": 2880
+              }
+            },
+            {
+              "drag": {
+                "phase": "release",
+                "handle": "black"
+              }
+            }
+          ]
+        },
+        "note": "back to 2880 on the grid"
+      }
+    },
+    {
+      "call": "position",
+      "with": {
+        "tick": 2880,
+        "playing": true,
+        "at": 2600
+      },
+      "note": "the app's answer to the release"
+    },
+    {
+      "wait": 500,
+      "note": "the lanes stand at the answer (ALONE_MS), so the next word is a new place"
+    },
+    {
+      "call": "position",
+      "with": {
+        "tick": 960,
+        "playing": true,
+        "at": 3000
+      },
+      "note": "near the place's start"
+    },
+    {
+      "wait": 500,
+      "note": "as above"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "x": 0.5,
+          "y": 0.9
+        },
+        {
+          "x": 0.5,
+          "y": 0.1
+        }
+      ],
+      "note": "a finger leads them up past the start"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "drag",
+            "seek"
+          ],
+          "includes": [
+            {
+              "drag": {
+                "phase": "grab",
+                "handle": "black"
+              }
+            },
+            {
+              "drag": {
+                "phase": "move",
+                "handle": "black",
+                "tick": 720
+              }
+            },
+            {
+              "drag": {
+                "phase": "release",
+                "handle": "black"
+              }
+            }
+          ]
+        },
+        "note": "they stop at the place's start"
       }
     }
   ]

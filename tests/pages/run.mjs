@@ -75,7 +75,7 @@ async function press(page, cdp, step, { down, moves, atOnce, up }) {
 /** Opens a scenario's page in a page of the browser's, once its script is ready, with the replayer in it. */
 async function open(page, base, scenario) {
     await page.goto(`${base}/Web/${scenario.page}.html`);
-    // A command its script defines, as PageScenarioTests waits for: roll.html's <div id="roll"> is window.roll before roll.js runs.
+    // A command its script defines, as PageScenarioTests waits for.
     await page.waitForFunction((roll) => typeof (roll ? window.roll?.load : window.motiff?.show) === "function", scenario.page === "roll");
     await page.addScriptTag({ content: readFileSync(join(repo, "tests/pages/replay.js"), "utf8") });
 }

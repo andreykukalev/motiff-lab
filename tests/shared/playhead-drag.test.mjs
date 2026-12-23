@@ -1,14 +1,11 @@
 // Tests for dragging the playheads (v0.5.2, #495 UX-08 and UX-10, slice I3): the point to a tick along a bar's onsets
-// (tickInBar), the sixteenth grid and the limits (snapTick, scoreDragTick, laneDragTick), which handle a press on the roll
-// takes (laneHeadAt), the frame-by-frame sending (PlayheadDrag), and the score's handles, whose press goes no further, so
-// a drag never selects a bar (ScoreGrab). In Node on the compiled modules:   dotnet build src/shared && node --test tests/shared
+// (tickInBar), the sixteenth grid and the limits (snapTick, scoreDragTick), the frame-by-frame sending (PlayheadDrag), and
+// the score's handles, whose press goes no further, so a drag never selects a bar (ScoreGrab). In Node on the compiled modules:   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { DRAG_GRID, PlayheadDrag, barOf, lineTakesHead, snapTick } from "../../src/shared/wwwroot/js/playback/playhead-drag.js";
-import { knobHeadAt, laneDragTick, laneHeadAt, reachedFrom } from "../../src/shared/wwwroot/js/roll/roll-head-drag.js";
-import { playheadKnobs } from "../../src/shared/wwwroot/js/roll/roll-modes.js";
 import { placeInBar, tickInBar } from "../../src/shared/wwwroot/js/score/score-geometry.js";
 import { ScoreGrab, scoreDragTick } from "../../src/shared/wwwroot/js/score/playhead-grab.js";
 
@@ -83,61 +80,12 @@ test("on the score the black playhead follows the pointer across bars (#543 5, B
     assert.equal(second.tick, 1920);
 });
 
-test("on the roll the marker in the loop strip takes the playhead whatever its colour, and the line below the black one (#543 6)", () => {
-    // Inside the selection rollPlaces gives the blue one at the black one's place: one marker, blue.
-    const inside = { black: 400, blue: 400, stripTop: 24, stripBottom: 52, reach: 22 };
-    assert.equal(laneHeadAt(410, 30, inside), "blue", "the blue marker in the strip");
-    assert.equal(laneHeadAt(410, 200, inside), "black", "down its line, the black one, as before");
-    // Outside it the marker is black, and taken in the strip too.
-    const outside = { black: 200, blue: null, stripTop: 24, stripBottom: 52, reach: 22 };
-    assert.equal(laneHeadAt(210, 30, outside), "black", "the black marker in the strip");
-    assert.equal(laneHeadAt(210, 200, outside), "black");
-    assert.equal(laneHeadAt(410, 30, outside), null, "no blue one waits at the selection's edge to be taken");
-    assert.equal(laneHeadAt(300, 200, outside), null, "away from it");
-    assert.equal(laneHeadAt(210, 10, outside), null, "the bar numbers above the strip are not the playhead's");
-});
-
-test("on the roll the stylus in Select takes the playhead by its marker in the strip alone, not down its line (Andrei, 2026-11-17)", () => {
-    const inside = { black: 400, blue: 400, stripTop: 24, stripBottom: 52, reach: 22 };
-    assert.equal(laneHeadAt(410, 30, inside, false), "blue", "the marker in the strip, blue");
-    assert.equal(laneHeadAt(410, 200, inside, false), null, "down its line it is not taken: there the stylus draws a frame");
-    const outside = { black: 200, blue: null, stripTop: 24, stripBottom: 52, reach: 22 };
-    assert.equal(laneHeadAt(210, 30, outside, false), "black", "the marker in the strip, black");
-    assert.equal(laneHeadAt(210, 52, outside, false), null, "from the strip's bottom down, the line");
-    assert.equal(laneHeadAt(210, 200, outside, true), "black", "a finger and the other modes still take it down its line");
-});
-
-test("only the stylus in the stylus mode, selecting by its place, leaves the playhead line to the frame, on the roll and the score (Andrei, 2026-11-17, INK-01)", () => {
+test("only the stylus in the stylus mode, selecting by its place, leaves the playhead line to the frame on the score (Andrei, 2026-11-17, INK-01)", () => {
     assert.equal(lineTakesHead("pen", true, true), false, "«Только Apple Pencil» on, Select: the stylus draws a frame on the line");
     assert.equal(lineTakesHead("pen", false, true), true, "«Только Apple Pencil» off: no stylus mode, the Pencil takes the line as a finger");
     assert.equal(lineTakesHead("pen", true, false), true, "the stylus in Navigate, or with the place rule off, takes the line");
     assert.equal(lineTakesHead("touch", true, true), true, "a finger takes the line");
     assert.equal(lineTakesHead("touch", false, true), true, "a finger takes the line without the stylus mode too");
-});
-
-test("playing, a press finds the playhead where it was drawn a moment ago, a touch target behind it at most (#533 4)", () => {
-    // The line ran from 100 to 160 across the last moments; it is at 170 now.
-    const drawn = [{ at: 0, x: 60 }, { at: 700, x: 100 }, { at: 800, x: 130 }, { at: 900, x: 160 }];
-    assert.equal(reachedFrom(110, 170, drawn, 650, 44), 126, "behind it, within a touch target: from that place");
-    assert.equal(reachedFrom(140, 170, drawn, 650, 44), 140, "where it was drawn");
-    assert.equal(reachedFrom(70, 170, drawn, 650, 44), 126, "older places and more than a touch target back do not count");
-    assert.equal(reachedFrom(200, 170, drawn, 650, 44), 170, "ahead of it: from where it is");
-    assert.equal(reachedFrom(110, 170, [], 650, 44), 170, "standing, nothing drawn lately: where it is");
-    // So a finger 50 px behind a line that runs on is on it, one 100 px behind is not.
-    const heads = { black: reachedFrom(120, 170, drawn, 650, 44), blue: null, stripTop: 24, stripBottom: 52, reach: 22 };
-    assert.equal(laneHeadAt(120, 200, heads), "black");
-    assert.equal(laneHeadAt(70, 200, { ...heads, black: reachedFrom(70, 170, drawn, 650, 44) }), null);
-});
-
-test("on the roll the black playhead goes across the piece and the blue one inside the selection, on the grid", () => {
-    const bars = [{ start: 0, end: 1920 }, { start: 1920, end: 3840 }];
-    assert.equal(laneDragTick("black", 2930, bars, null, 3840), 2880, "into another bar");
-    assert.equal(laneDragTick("black", 9000, bars, null, 3840), 3720, "not past the piece's last sixteenth");
-    assert.equal(laneDragTick("black", -40, bars, null, 3840), 0);
-    const selection = { start: 960, end: 2880 };
-    assert.equal(laneDragTick("blue", 100, bars, selection, 3840), 960);
-    assert.equal(laneDragTick("blue", 3500, bars, selection, 3840), 2760);
-    assert.equal(laneDragTick("blue", 1500, bars, null, 3840), undefined);
 });
 
 /** A drag that sends to a list, with the frames run by hand and the clock set by hand. */
@@ -334,19 +282,6 @@ test("a press on a handle let go where it was taken is a tap at its point; the c
     assert.equal(grab.swallowsClick(), false, "a drag that brought no click (a finger) swallows no later press's");
     line.fire("pointerup", pointer(line, { x: 175, type: "pointerup" }));
     delete globalThis.HTMLElement;
-});
-
-test("on the web's roll a press takes the one marker on the bar numbers' edge: blue inside the selection, black outside (#495 UX-08, #543 6)", () => {
-    const outside = playheadKnobs({ xOf: (tick) => tick / 4, header: 24 }, { black: 800, blue: null });
-    assert.deepEqual(outside, { black: { x: 200, y: 24 }, blue: null });
-    assert.equal(knobHeadAt(205, 28, outside, 10), "black");
-    assert.equal(knobHeadAt(400, 24, outside, 10), null, "no blue knob waits at the selection's edge");
-    assert.equal(knobHeadAt(200, 80, outside, 10), null, "down the line is the notes'");
-
-    const inside = playheadKnobs({ xOf: (tick) => tick / 4, header: 24 }, { black: 1600, blue: 1600 });
-    assert.deepEqual(inside, { black: null, blue: { x: 400, y: 24 } }, "one knob, never a dot hanging under it");
-    assert.equal(knobHeadAt(396, 20, inside, 10), "blue");
-    assert.equal(knobHeadAt(300, 24, inside, 10), null, "away from it");
 });
 
 test("a handle pressed by a pointer already gone holds nothing, so the next press takes it (#543 9)", () => {

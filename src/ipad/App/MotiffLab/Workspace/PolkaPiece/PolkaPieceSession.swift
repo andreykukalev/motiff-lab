@@ -150,11 +150,11 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// The sound's position a bar later or earlier (`by` bars), from the bar it is in: VoiceOver's way for a tap.
-    func moveSound(by bars: Int) {
+    func moveSound(by bars: Int, inPlace: Bool = false) {
         let starts = player.barNumbers.map(\.start)
         guard let index = starts.lastIndex(where: { $0 <= player.tick }) ?? starts.indices.first else { return }
         let to = min(max(index + bars, 0), starts.count - 1)
-        player.apply(.place(starts[to]))
+        player.apply(inPlace ? .seekInLoop(starts[to]) : .place(starts[to]))
     }
 
     /// The bar the sound's position is in chosen as the place: the button for the double tap.

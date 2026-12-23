@@ -191,8 +191,11 @@ function dimensions(group) {
             // A time the kit's rules state and the tokens lack (the open strip's 3 s), in seconds as `motion`'s are.
             lines = [`    static let ${id}: TimeInterval = ${seconds(value)}`];
         } else if (token.$type === "number") {
-            // A count the kit's rules state (the characters past which an own name takes two lines).
-            lines = [`    static let ${id}: Int = ${value}`];
+            // A count the kit's rules state (the characters past which an own name takes two lines), or a share of a size.
+            lines = [`    static let ${id}: ${Number.isInteger(value) ? "Int" : "CGFloat"} = ${value}`];
+        } else if (token.$type === "color") {
+            // A colour the kit's rules or the canvas give and the tokens lack (the left hand's lanes), the same in both themes.
+            lines = [`    static let ${id} = Color(polka: ${swiftColour(value)})`];
         } else if (token.$type === "strokeStyle") {
             lines = [`    static let ${id}: [CGFloat] = [${value.dashArray.map(points).join(", ")}]`,
                 `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];

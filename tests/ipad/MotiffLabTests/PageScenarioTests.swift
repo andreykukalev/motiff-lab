@@ -60,8 +60,7 @@ final class PageScenarioTests: XCTestCase {
         return (found as? [Any] ?? ["the replayer answered nothing"]).map { "\($0)" }
     }
 
-    /// A page of the app's in a web view on screen at the scenario's size, once its script has defined the command `ready`
-    /// (not only its object: roll.html's `<div id="roll">` is `window.roll` before roll.js runs).
+    /// A page of the app's in a web view on screen at the scenario's size, once its script has defined the command `ready`.
     private func webPage(_ path: String, ready: String, size: CGSize) async throws -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)

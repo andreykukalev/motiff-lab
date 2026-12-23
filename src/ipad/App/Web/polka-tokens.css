@@ -313,6 +313,18 @@
   --polka-measure-form-field: 50px;
   --polka-measure-lacking-sign: 16px;
   --polka-measure-lacking-gap: 7px;
+  --polka-measure-lane-left: #B5832A;
+  --polka-measure-lane-left-key: #8A6420;
+  --polka-measure-lane-sixteenth: 20px;
+  --polka-measure-lane-gap: 3px;
+  --polka-measure-lane-radius: 4px;
+  --polka-measure-lane-mark: 1.6px;
+  --polka-measure-lane-name-gap: 6px;
+  --polka-measure-lane-margin: 32px;
+  --polka-measure-lane-legend: 56px;
+  --polka-measure-lane-notes-share: 0.34;
+  --polka-measure-keyboard-height: 92px;
+  --polka-measure-key-dash: 6px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);

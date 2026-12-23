@@ -13,7 +13,6 @@ import type { PageCountMark, PageDifferBar, PageRoundChord } from "./page-tool-m
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
-import type { GridSpan } from "../selection/selection-grid.js";
 import type { ScoreSelection } from "./selection-layer.js";
 import type { ViewAnchor } from "./view-anchor.js";
 
@@ -309,7 +308,6 @@ export interface PageEvents {
     picked: { id: string; how: SelectionChange; gesture: string };
     /** The selection's band, in the document's pixels; null for none. */
     zoomSelection: Rect | null;
-    tuplets: GridSpan[];
     bar: TickRange;
     bookmark: string | undefined;
     noteMarker: string | undefined;

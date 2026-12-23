@@ -3,7 +3,7 @@
 // the sixteenth grid counted from its bar's start (the note editor's grid) and stays inside the bar, and inside the
 // selection for the blue playhead (snapTick). The view shows the place at once and tells its host the newest one once a
 // frame (PlayheadDrag); the host's player runs the playback model's T14–T16 (playback-model.ts). Shared by the score and
-// the roll, on the iPad and on the web (slice W3). Nothing here touches the DOM, so Node tests it.
+// the falling notes (roll/falling-notes.ts). Nothing here touches the DOM, so Node tests it.
 
 import type { Handle, Span } from "./playback-model.js";
 
@@ -72,8 +72,8 @@ export function barOf(bars: readonly Span[], tick: number): Span | undefined {
 }
 
 /**
- * Whether a press of this pointer type takes the black playhead down its line, on the roll (laneHeadAt's `line`) and on the
- * score (the line itself its handle, v1.11): every pointer but the stylus in the stylus mode (`stylus`, the iPad's «Только
+ * Whether a press of this pointer type takes the black playhead down its line on the score (the line itself its handle,
+ * v1.11): every pointer but the stylus in the stylus mode (`stylus`, the iPad's «Только
  * Apple Pencil» on, INK-01) while Select reads it by its place (`selects`), which selects there as anywhere (Andrei,
  * 2026-11-17, answer 5; the score since v1.11, E-shelf-5). With the setting off there is no stylus mode: the Pencil goes as
  * a finger and takes the line too.
@@ -132,8 +132,8 @@ export class PlayheadDrag {
 
     /**
      * A pointer takes a playhead; false when another one is held already. Until it moves, the player's place shows and the
-     * host hears nothing, so a tap on a handle neither pauses nor moves anything; with `now` (the roll while the music plays,
-     * #533 4) the host is told at once, so playback stands as soon as the playhead is held, and a tap plays on.
+     * host hears nothing, so a tap on a handle neither pauses nor moves anything; with `now` (the falling notes while the music
+     * plays, #533 4) the host is told at once, so playback stands as soon as the playhead is held, and a tap plays on.
      */
     grab(handle: Handle, pointer: number, now = false): boolean {
         if (this.held !== null) {

@@ -2,8 +2,8 @@ import Foundation
 
 /// Closed notes (v1.18 «Сначала сам», plan items 2, 4 and 5): the one owner of which notes of the selection are closed on
 /// the iPad, which hand, and what a hint has put back. The door «Сам» and its lens (lane `self`) only call it and read it;
-/// what it holds is drawn by the score's page (`closed`, ipad-page/page-closed.ts: the notes vanish, the staves stay) and
-/// the roll (`RollController.hidden`), each told by `changed`. It belongs to the selection: `end()` when the selection
+/// what it holds is drawn by the score's page (`closed`, ipad-page/page-closed.ts: the notes vanish, the staves stay), told by
+/// `changed`. It belongs to the selection: `end()` when the selection
 /// changes or clears, in concert mode, on a view switch and with the screen; only the shelf's arrow to a neighbouring own
 /// phrase takes it along (`move`, 2.0 stage 3, brief 4.9.5). While the notes are open after a try it also holds the bars
 /// the musician marked «сыграл иначе» (`differs`, brief 4.9.4), drawn by the page (`differs`, page-differs.ts). Never
@@ -11,12 +11,10 @@ import Foundation
 /// Not here: what offers it (PolkaHiddenNotes), the hints' words and which door is passed.
 @MainActor
 final class ClosedNotes: ObservableObject {
-    /// What a hint puts back: given notes by id (lane `self`'s «Первая нота»), one hand's notes, or the roll's notes of the
-    /// stretch. The rhythm is not put back on the notes: it is a line of its own in the lens (lead decision 14, lane `self`).
+    /// What a hint puts back: given notes by id (lane `self`'s «Первая нота») or one hand's notes. The rhythm is not put back on the notes: it is a line of its own in the lens (lead decision 14, lane `self`).
     enum Part: Hashable, Sendable {
         case notes(Set<String>)
         case hand(right: Bool)
-        case roll
     }
 
     /// A note of the selection as music-core gives it in the roll's answer: its onset and its hand, true for the right,
@@ -31,7 +29,7 @@ final class ClosedNotes: ObservableObject {
     @Published private(set) var span: Range<Double>?
     /// Which hand's notes are closed, as playback names the hands (one hand closed is what «▶ Правая» plays).
     @Published private(set) var hands = PlayerHands.both
-    /// The hints drawn on the notes and the roll; they stay until `open`, `close` again or `end`.
+    /// The hints drawn on the notes; they stay until `open`, `close` again or `end`.
     @Published private(set) var shown: Set<Part> = []
     /// Closed, then «Открыть ноты»: the notes show for the check, the stretch kept for «Закрыть снова».
     @Published private(set) var opened = false
@@ -152,15 +150,9 @@ final class ClosedNotes: ObservableObject {
             switch part {
             case .notes(let ids): back.formUnion(ids)
             case .hand(let right): back.formUnion(notes.filter { $0.right == right }.map(\.id))
-            case .roll: break
             }
         }
         return Set(notes.filter { closes($0) }.map(\.id)).subtracting(back)
-    }
-
-    /// The notes hidden on the roll: the page's, unless the hint «В ролле» shows them there.
-    var hiddenOnRoll: Set<String> {
-        shown.contains(.roll) ? [] : hidden
     }
 
     /// Whether a note is in the hands closed: both take every note, one hand only its own (as «▶ Правая» plays it).

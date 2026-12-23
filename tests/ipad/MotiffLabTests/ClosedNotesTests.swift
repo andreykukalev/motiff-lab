@@ -54,20 +54,16 @@ final class ClosedNotesTests: XCTestCase {
         XCTAssertFalse(ClosedNotes().handsOffered, "nothing closed")
     }
 
-    func testHintsPutBackNotesAHandAndTheRoll() async {
+    func testHintsPutBackNotesAndAHand() async {
         let (notes, _) = await closed()
         notes.show(.notes(["n1"]))
         notes.show(.hand(right: false))
         XCTAssertEqual(notes.hidden, ["n2", "n4"])
-        XCTAssertEqual(notes.hiddenOnRoll, ["n2", "n4"], "the roll empty where the page is")
-        notes.show(.roll)
-        XCTAssertEqual(notes.hiddenOnRoll, [], "«В ролле»")
-        XCTAssertEqual(notes.hidden, ["n2", "n4"], "the page still closed")
     }
 
     func testOpenShowsEverythingAndCloseAgainTakesTheHintsBack() async {
         let (notes, _) = await closed()
-        notes.show(.roll)
+        notes.show(.hand(right: false))
         notes.open()
         XCTAssertTrue(notes.opened)
         XCTAssertEqual(notes.hidden, [])
@@ -88,7 +84,7 @@ final class ClosedNotesTests: XCTestCase {
         XCTAssertNil(notes.span)
         XCTAssertEqual(notes.notes, [])
         XCTAssertEqual(notes.hidden, [])
-        notes.show(.roll)
+        notes.show(.hand(right: false))
         XCTAssertEqual(notes.shown, [], "no hint while nothing is closed")
     }
 
@@ -101,16 +97,10 @@ final class ClosedNotesTests: XCTestCase {
         XCTAssertEqual(argument["label"] as? String, "Ноты закрыты")
     }
 
-    func testTheRollAnswerWithoutTheClosedNotesKeepsEveryOtherNoteWithItsNames() throws {
+    func testEachNotesHandAndOnsetAreReadFromTheRollAnswer() throws {
         let names = RollAnswer.Names(notes: ["E5", "D♯5", "A2"], keyTicks: [0], rows: [], short: ["E", "D♯", "A"], shortRows: [], octaves: [], voices: [])
         let notes = [0, 240, 76, 0, 1, 2, 0, 240, 240, 75, 0, 1, 2, 0, 480, 240, 45, 0, 5, 1, 0]
         let roll = RollAnswer(ids: ["n1", "n2", "n3"], notes: notes, bars: [0, 960, 240, 1], end: 960, names: names)
-        let open = roll.without(["n2"])
-        XCTAssertEqual(open.ids, ["n1", "n3"])
-        XCTAssertEqual(open.notes, [0, 240, 76, 0, 1, 2, 0, 480, 240, 45, 0, 5, 1, 0])
-        XCTAssertEqual(open.names.notes, ["E5", "A2"])
-        XCTAssertEqual(open.names.short, ["E", "A"])
-        XCTAssertEqual(roll.without([]).ids, roll.ids)
         XCTAssertEqual(ClosedNotes.Note.all(in: roll).map(\.right), [true, true, false], "hand 2 the right, 1 the left")
         XCTAssertEqual(ClosedNotes.Note.all(in: roll).map(\.onset), [0, 240, 480])
     }
