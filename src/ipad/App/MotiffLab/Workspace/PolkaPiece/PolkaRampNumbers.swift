@@ -15,8 +15,8 @@ struct PolkaRampNumbers: View {
                 pacing
             }
             PolkaSegmentsRow(spacing: PolkaSpace.sm) {
-                VStack(spacing: PolkaSpace.sm) { bounds }
-                VStack(spacing: PolkaSpace.sm) { pacing }
+                VStack(spacing: PolkaSpace.sm) { bounds }.accessibilityElement(children: .contain)
+                VStack(spacing: PolkaSpace.sm) { pacing }.accessibilityElement(children: .contain)
             }
             VStack(spacing: PolkaSpace.sm) {
                 bounds

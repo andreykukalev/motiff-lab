@@ -3528,7 +3528,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-metro-11` · «−, число, +» with a number of three digits, a large text or longer English words in a narrow panel ·
   the number always shows whole: the words beside it wrap, and at the accessibility sizes of text stand under it (the
   metronome's «♪ в минуту», «Размер нот» in «Ещё»); two groups side by side (the bars of «Щелчок с перерывами», the
-  pitch of «Звук записи») go one under the other, and so do the four numbers of «Ускорять по кругу» · CLAUDE.md (Dynamic
+  pitch of «Звук записи») go one under the other; the four numbers of «Ускорять по кругу»: E-ramp-10 · CLAUDE.md (Dynamic
   Type); as the settings' rows · `PolkaTempoTests`
 - `E-notice-1` · A notice whose words, (i) and action do not fit on one line (half the screen, a large text, «Назвать
   закладку») · the action's words are never cut: the notice's words wrap, and where they would have less than about one
