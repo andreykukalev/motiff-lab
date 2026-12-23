@@ -158,7 +158,7 @@ internal sealed class PlaybackScore
         foreach (Bar bar in meter.BarsBefore(scoreEnd))
         {
             long beatTicks = bar.Signature.BeatTicks;
-            bars.Add(new PlaybackBar(bar.Number, bar.Span, beatTicks, bar.Signature.Numerator, bar.IsPickup));
+            bars.Add(new PlaybackBar(bar.Number, bar.Span, beatTicks, bar.Signature.Numerator, bar.IsPickup, bar.Origin, ClickPattern.BeatTicks(bar.Signature)));
 
             // A pickup's beats count from the end of a full bar, so its first beat can fall after its start.
             long firstOffset = (beatTicks - (bar.LeadIn % beatTicks)) % beatTicks;
@@ -306,8 +306,13 @@ internal readonly record struct PlaybackPedal(TickSpan Span, int Track)
 /// <summary>A metronome beat; downbeats (beat 1 of a bar other than a pickup) are accented.</summary>
 internal readonly record struct PlaybackBeat(Tick At, bool IsDownbeat);
 
-/// <summary>A bar, for the count-in: a count-in plays one full bar of the bar playback starts in.</summary>
+/// <summary>
+/// A bar, for the count-in (brief 4.4.16): one full bar of the bar playback starts in, then on from its
+/// <paramref name="Origin"/> to the start, in the beat the metronome counts.
+/// </summary>
 /// <param name="Number">0 for a pickup, otherwise from 1.</param>
 /// <param name="BeatTicks">Length of one beat (the time signature's denominator note value).</param>
 /// <param name="BeatsPerBar">The time signature's numerator.</param>
-internal readonly record struct PlaybackBar(int Number, TickSpan Span, long BeatTicks, int BeatsPerBar, bool IsPickup);
+/// <param name="Origin">Where the full bar would start: before the span's onset for a pickup.</param>
+/// <param name="CountTicks">Length of the beat the metronome counts (<see cref="ClickPattern.BeatTicks"/>).</param>
+internal readonly record struct PlaybackBar(int Number, TickSpan Span, long BeatTicks, int BeatsPerBar, bool IsPickup, long Origin, long CountTicks);

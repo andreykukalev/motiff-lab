@@ -12,6 +12,8 @@ struct PolkaLargeHeader<Usual: View>: View {
     @ObservedObject var selection: SelectionModel
     /// The beat the piece's pickup starts on, for a place from the pickup («0.3–4»).
     let pickupBeat: Int?
+    /// The beats of the count, over the place's bars while it goes, as over the title in the usual bar.
+    let counting: PolkaCounting
     let text: UIText
     @ViewBuilder let usual: Usual
 
@@ -19,7 +21,7 @@ struct PolkaLargeHeader<Usual: View>: View {
         if rhythm.open {
             PolkaPieceTopBar(title: selection.selection.map { barsSpan($0.firstBar, $0.lastBar, pickupBeat: pickupBeat) } ?? "",
                              titleSpoken: selection.selection.map { barsText($0.firstBar, $0.lastBar, text) },
-                             badge: text["polkaPiece.large"],
+                             badge: text["polkaPiece.large"], counting: counting,
                              back: PolkaAction(title: text["polkaPiece.large.back"]) { rhythm.leave() }) {
                 PolkaSegments(name: text["polkaPiece.large.view"],
                               options: [PolkaOption(value: PolkaRhythmModel.Large.notes, title: text["polkaPiece.large.notes"]),

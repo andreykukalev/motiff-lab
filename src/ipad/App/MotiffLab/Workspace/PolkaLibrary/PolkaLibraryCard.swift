@@ -102,7 +102,7 @@ struct PolkaLibraryCard: View {
         if !muted.isEmpty { line = line + mutedText(PolkaLibraryFactsWords.separator + muted.joined(separator: PolkaLibraryFactsWords.separator)) }
         guard recent else { return line }
         if let bpm = card?.tempo {
-            let mark = PolkaTempoMark.line(TempoReading.mark(TempoReading.quarterNote, String(bpm)), PolkaType.caption)
+            let mark = PolkaTempoMark.line(TempoReading.mark(CountedNote.quarter.sign, String(bpm)), PolkaType.caption)
             line = line + mutedText(PolkaLibraryFactsWords.separator)
                 + Text(mark).font(PolkaType.caption.font).foregroundStyle(PolkaColor.textMuted)
         }

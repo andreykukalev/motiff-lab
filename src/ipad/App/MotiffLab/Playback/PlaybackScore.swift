@@ -19,13 +19,15 @@ struct PlaybackScore: Sendable {
         timeline = PlaybackTimeline(
             tempos: answer.tempos.map { .init(at: $0.at, microsecondsPerQuarter: $0.microsecondsPerQuarter) },
             beats: answer.beats.map { .init(at: $0.at, downbeat: $0.downbeat) },
-            bars: answer.bars.map { .init(start: $0.onset, beatTicks: $0.beatTicks, beatsPerBar: $0.beatsPerBar) },
+            bars: answer.bars.map {
+                .init(start: $0.onset, beatTicks: $0.beatTicks, beatsPerBar: $0.beatsPerBar, origin: $0.origin, countTicks: $0.countTicks)
+            },
             end: answer.end
         )
         barNumbers = answer.bars.map { (start: $0.onset, number: $0.number) }
         hands = HandsHeld(answer.hands)
         barBeats = BarBeats.read(answer.beats, bars: answer.bars)
-        tempo = TempoReading.read(answer.tempo, first: answer.tempos.first, bar: answer.bars.first)
+        tempo = TempoReading.read(answer.tempo, first: answer.tempos.first)
     }
 
     /// Every answer `Answer.Playback` writes, in its text (the reference's sounds); nil for a refusal or an answer that

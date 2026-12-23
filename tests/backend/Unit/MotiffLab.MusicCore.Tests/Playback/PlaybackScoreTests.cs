@@ -75,8 +75,8 @@ public class PlaybackScoreTests
             score.Beats);
         Assert.Equal(
             [
-                new PlaybackBar(1, new TickSpan(Tick.Zero, 1440), 480, 3, false),
-                new PlaybackBar(2, new TickSpan(new Tick(1440), 1440), 240, 6, false),
+                new PlaybackBar(1, new TickSpan(Tick.Zero, 1440), 480, 3, false, Origin: 0, CountTicks: 480),
+                new PlaybackBar(2, new TickSpan(new Tick(1440), 1440), 240, 6, false, Origin: 1440, CountTicks: 720),
             ],
             score.Bars);
     }
@@ -96,6 +96,25 @@ public class PlaybackScoreTests
         Assert.Equal([false, true, false, false, false], score.Beats.Select(beat => beat.IsDownbeat));
         Assert.True(score.Bars[0].IsPickup);
         Assert.Equal(0, score.Bars[0].Number);
+    }
+
+    /// <summary>What a count-in before a bar counts (brief 4.4.16): from where the full bar would start, in the metronome's beat.</summary>
+    [Theory]
+    [InlineData(2, 4, 480)]
+    [InlineData(3, 4, 480)]
+    [InlineData(4, 4, 480)]
+    [InlineData(3, 8, 240)]
+    [InlineData(6, 8, 720)]
+    [InlineData(2, 2, 960)]
+    public void A_bar_tells_where_its_full_bar_starts_and_the_beat_the_metronome_counts(int numerator, int denominator, long count)
+    {
+        var signature = new TimeSignature(numerator, denominator);
+        MeterMap meter = new([new MeterChange(Tick.Zero, signature)], pickupDuration: 240);
+
+        PlaybackScore score = PlaybackScore.Create([], [], meter, new Tick(240 + signature.BarTicks));
+
+        Assert.Equal([(0, 240 - signature.BarTicks, count), (1, 240L, count)], score.Bars.Select(bar => (bar.Number, bar.Origin, bar.CountTicks)));
+        Assert.All(score.Bars, bar => Assert.Equal(0, bar.BeatTicks * bar.BeatsPerBar % bar.CountTicks));
     }
 
     [Fact]

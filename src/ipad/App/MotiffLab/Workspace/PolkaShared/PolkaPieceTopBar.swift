@@ -20,6 +20,8 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     var plate: String?
     /// What stands in the title's place instead of it (the pencil's capsule), in the title's room alone.
     var middle: AnyView?
+    /// The count before the music, whose beats lie over the title's room while it goes (PS-06); nil: none is counted here.
+    var counting: PolkaCounting?
     let back: PolkaAction
     @ViewBuilder let trailing: Trailing
 
@@ -58,6 +60,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             .opacity(middle == nil ? 1 : 0)
             .accessibilityHidden(middle != nil)
             .overlay { middle }
+            .overlay { if let counting { PolkaCountCover(notes: counting.notes, take: counting.take) } }
             trailing
         }
         .foregroundStyle(PolkaColor.ink)

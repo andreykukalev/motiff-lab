@@ -8,15 +8,28 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
 
-`ClickPattern`, `CycleControl`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
+`ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`,
-`PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `TakeRecorder`, `Tempo`, `TempoControl`,
+`PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `Tempo`, `TempoControl`,
 `TempoRamp` (`.swift`).
 
-- `TakeRecorder.swift` (2.0 stage 3, brief 4.9.6): the microphone for a take of oneself, `start` (asks for the
-  microphone the first time, turns the audio session to recording, an `AVAudioRecorder` into a temporary m4a) and
-  `stop` (the file and its length; the session back to playback and `EngineKeeper.soundReturned`, as `Dictation`
-  does). No view, no words, nothing kept: `PolkaTakes` ([polka-piece](polka-piece.md)) keeps the file in `TakesStore`.
+- «Отсчёт» (brief 4.4.16; PS-06): one bar counted before the notes or a take. `CountIn.swift`: which beats, how long
+  before the start and at what level, pure, from music-core's bars (`origin`, `countTicks`): a full bar of the meter
+  that will sound, then on to the start's beat («1 2 3 | 1 2»); `CountInReport`, what of it is left and how fast it
+  goes, `heard(after:)` the beat at the speaker. `CountInSwitch.swift`: the one switch for every piece (`motiff.countIn`, off at
+  first) and `CountInBeats`, the count as the top bar shows it, published only as the beat changes (`Player.counting`
+  for the notes, `TakeRun.beats` for a take). The notes' count is the engine's (`EngineMessage.start(counted:)`,
+  `EngineClicks`), exact to the frame; only `Player.apply(.press)` from a stop asks for it (`counted` says otherwise),
+  never the repeat, a drag or an arrow while it plays. A new place, speed or tempo during it begins it again, a pause
+  lets it go. Tests: `CountInTests` (each meter, upbeat, inside a bar; the engine at 25, 70 and 150 %),
+  `CountInClockTests`, `PlayerInterruptionTests`.
+- `TakeRun.swift`: one take from the tap to its end (`none`, `preparing`, `counting`, `recording`): the count by the
+  metronome's own `ClickClock` while it runs, else by one of the take's; the microphone begins `early` (half a second)
+  before the first note, at a moment set ahead on the audio clock. `TakeRecorder.swift` (brief 4.9.6): the microphone,
+  `prepare` (asks for it the first time, turns the audio session to recording, an `AVAudioRecorder` into a temporary
+  m4a), `record(after:)`, `again`, `cancel` and `stop` (the file and its length; the session back to playback and
+  `EngineKeeper.soundReturned`, as `Dictation` does). No view, no words, nothing kept: `PolkaTakes`
+  ([polka-piece](polka-piece.md)) keeps the file in `TakesStore`.
 - `TakeClicks.swift` (brief 4.9.6, B-48): the click heard again with a take recorded with the metronome: a
   `ClickClock` of its own on `Metronome.clickEngine`, started at the take's tempo and place in its bars over the
   `ClickBar` music-core answers for the kept pattern; `TakeClick` from `Metronome.clicking` and back to a
@@ -49,8 +62,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `edgeSecond`, `near`). Edge cases `E-recloop-1` to `14`, `E-reccursor-8`. Tests: `RecordingPlayerTests`,
   `RecordingSegmentTests`, `RecordingRunTests`, `PolkaRecordingTouchTests` (`RecordingScrub`).
 
-- `Metronome.swift`, `ClickPattern.swift` (brief 4.4.8, B-44; 2.0 stage 3): the one metronome (`Metronome.shared`), its
-  tempo (the piece's until the musician gives it one, a step of 1), beats and click pattern (`ClickPattern`: what of the
+- `Metronome.swift`, `ClickClock.swift` (its own clock on the audio thread, a count before its bars too), `ClickPattern.swift`
+  (brief 4.4.8, B-44; 2.0 stage 3): the one metronome (`Metronome.shared`), its
+  tempo (the meter's beats at the speed the notes sound at, ♩ = 72 in 3/8 at 70 % is «♪ = 101», until the musician gives it
+  one of its own, a step of 1; `note`, a `CountedNote`, says which note a beat is), beats and click pattern (`ClickPattern`: what of the
   bar clicks, bars of clicks and of silence) kept per piece on the device (`MetronomeTempo.kept`, `keptText`; a value
   kept before the pattern reads as every beat). Where a pattern clicks is music-core's one rule
   (`Playback/ClickPattern.cs`), never worked out here: a bar of it for the metronome's own clock (`metronome.clicks`,
@@ -69,7 +84,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `startRamp`, `endRamp`, `endRamp(unlessLooping:)`, `stepRamp(wraps:looping:)`); a write of `percent` but the ramp's
   step ends it (E-ramp-3); a step is handed to `stepped` (`TempoRamp.Step`), which the workspace's `wire` tells VoiceOver.
   `TempoRamp.swift`: the ramp's numbers (UserDefaults `motiff.tempoRamp`), the rule `pace(after:)`, `Player.startRamp`.
-  `OwnTempo.swift`: a tempo of one's own typed in the piece's beat (brief 4.4.5): `TempoReading.ownTempo` gives its
+  `CountedNote.swift`: the note a meter counts, from `countTicks`: its sign, its name in the words, its beats of a tempo in
+  quarters and back; `TempoReading.counted` is the tempo's, `printed` the note the piece's own tempo is typed in.
+  `OwnTempo.swift`: a tempo of one's own typed in the meter's beat (brief 4.4.5): `TempoReading.ownTempo` gives its
   percent within the pace's range or the bound it passed, `heardRange` the tempos the range is heard at; what is typed
   is read by Platform's `TypedTempo`.
   `CycleControl.swift`: Цикл, held its menu (E-ramp-9). `EngineReport.swift`: the engine's reports; `laps` counts the
@@ -102,7 +119,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 - `BarBeats.swift`: the piece's beats with their bar and beat (music-core's playback score; beats by the metre's top
   number, a pickup's as in its full bar): the beat at a tick, a stretch's ends, `pickupBeat` (what «0.3–4» is written
   with, `barsSpan`).
-- `Player.swift`: the engine on the audio thread and what the views read of it; between reports the position heard is
+- `EngineRenderer.swift`: the engine on the audio thread, its messages in and its reports out, for the player and the
+  Reference. `Player.swift`: what the views read of it; between reports the position heard is
   `Player.heard`, at most `heardAhead` past the last report, so a playhead never runs on once the audio stopped (the
   background, a locked screen, a call: v1.4 r-1b); an interruption shows the transport stopped at once (the reports
   rendered before it dropped), and Play starts an engine the system stopped (`EngineKeeper.restart`, then `running`; a

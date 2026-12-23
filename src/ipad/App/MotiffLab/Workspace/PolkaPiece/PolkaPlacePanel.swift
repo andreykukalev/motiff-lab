@@ -6,7 +6,8 @@ import SwiftUI
 /// which its second line says (E-leadbar-1). «+1 после места» with what the place becomes in its second line, «место
 /// станет 0.3–5», and the button that names the result, «До 5.» (brief 4.3.13); at the piece's end or at the longest
 /// place there is no button and the second line says why (E-addbar-1, E-addbar-2). VoiceOver has the row's name on its
-/// control, with the bars in words in the hints (kit, «Такты числами»). The metronome, a switch and «›» to its panel
+/// control, with the bars in words in the hints (kit, «Такты числами»). «Отсчёт», one switch for every piece
+/// (PolkaCountInRow). The metronome, a switch and «›» to its panel
 /// (B-44), which needs no place. «Назвать», only for a place that is the musician's own phrase or part (`name`), which
 /// asks its name in the kit's dialog, and «Снять место». The hand that sounds is on the shelf, not here.
 /// In landscape it is a popover from the block, in portrait the kit's panel from the bottom (PolkaPieceScreen); while it
@@ -48,6 +49,8 @@ struct PolkaPlacePanel: View {
             PolkaRule(colour: PolkaColor.hair)
             addBarRow
             PolkaRule(colour: PolkaColor.hair)
+            PolkaCountInRow(tempo: session.player.tempo, text: text)
+            PolkaRule(colour: PolkaColor.hair)
             metronomeRow
             if let chosen = selection.selection {
                 PolkaRule(colour: PolkaColor.hair)
@@ -78,7 +81,7 @@ struct PolkaPlacePanel: View {
         // The (i)'s footnote is VoiceOver's in the switch's hint, after what the switch does now (kit 21.12: «текст по
         // касанию и для VoiceOver»).
         let does = why ?? lead.map { text.format("polkaPiece.leadBar.hint", session.placeWords.spokenFrom($0)) }
-        return PolkaPlacePanelRow(icon: .ctx, title: title, detail: starts, note: why == nil ? note : nil, enabled: why == nil) {
+        return PolkaPlacePanelRow(sign: .icon(.ctx), title: title, detail: starts, note: why == nil ? note : nil, enabled: why == nil) {
             PolkaSwitch(isOn: Binding(get: { session.leadBar && lead != nil }, set: { on in
                 if on != session.leadBar { session.toggleLeadBar() }
             }), name: title, hint: [does, note].compactMap { $0 }.joined(separator: ". "))
@@ -98,7 +101,7 @@ struct PolkaPlacePanel: View {
         }
         if waits == nil, let chosen, case .adds(let bar)? = growth {
             let result = text.format("polkaPiece.addBar.upTo", session.placeWords.bars(bar, bar))
-            PolkaPlacePanelRow(icon: .plus, title: title,
+            PolkaPlacePanelRow(sign: .icon(.plus), title: title,
                                detail: text.format("polkaPiece.addBar.becomes", session.placeWords.bars(chosen.firstBar, bar))) {
                 Button(result, action: session.addBar)
                     .buttonStyle(.polka(.normal))
@@ -109,7 +112,7 @@ struct PolkaPlacePanel: View {
             }
         } else {
             let cannot = waits == nil ? cannotAdd(growth, chosen) : nil
-            PolkaPlacePanelRow(icon: .plus, title: title, detail: cannot?.shown, enabled: false) { EmptyView() }
+            PolkaPlacePanelRow(sign: .icon(.plus), title: title, detail: cannot?.shown, enabled: false) { EmptyView() }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(title)
                 .accessibilityAddTraits(.isButton)
@@ -143,7 +146,7 @@ struct PolkaPlacePanel: View {
     /// the sound still loads (it clicks on its own); «›» opens its panel (B-44).
     private var metronomeRow: some View {
         let title = text["polkaPiece.metronome"]
-        return PolkaPlacePanelRow(icon: .metro, title: title) {
+        return PolkaPlacePanelRow(sign: .icon(.metro), title: title) {
             HStack(spacing: 0) {
                 PolkaSwitch(isOn: Binding(get: { metronome.running }, set: { on in
                     if on != metronome.running { metronome.toggle() }
@@ -179,7 +182,7 @@ struct PolkaPlacePanel: View {
 /// (`note`) is folded into an (i) beside the name: a touch shows it under the row, and VoiceOver has it as the
 /// control's hint, so the (i) is not VoiceOver's.
 struct PolkaPlacePanelRow<Control: View>: View {
-    let icon: PolkaIconName
+    let sign: PolkaMoreItem.Sign
     let title: String
     var detail: String?
     var note: String?
@@ -190,7 +193,7 @@ struct PolkaPlacePanelRow<Control: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: PolkaSpace.md) {
-                PolkaIcon(icon, size: PolkaMeasure.iconLarge).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
+                sign.drawn(PolkaMeasure.iconLarge).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
                 PolkaTitleAndDetail(title: title, detail: detail, enabled: enabled).accessibilityHidden(true)
                 if let note { PolkaInfoButton(detail: note, shown: $noteShown) }
                 Spacer(minLength: PolkaSpace.md)
