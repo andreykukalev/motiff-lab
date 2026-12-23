@@ -62,14 +62,16 @@ final class PolkaLabelsUITests: XCTestCase {
             try write(piece, pictured: false)
             let mark = walk.button(beginning: "Метка: \(Self.label)")
             try walk.need(mark, "the label's sign on the sheet")
+            try walk.see("the sign as the page and as VoiceOver have it") { signs(walk) == 2 }
             var turns = 0
             repeat {
                 try walk.turnPage()
                 walk.pause(1)
                 turns += 1
-            } while turns < 3 && signShown(walk)
-            try walk.see("the sign gone with its page") { !signShown(walk) }
+            } while turns < 3 && signs(walk) == 2
+            try walk.see("the sign gone with its page") { signs(walk) == 1 }
             for _ in 0..<turns { try walk.touchInStrip("Предыдущая страница") }
+            try walk.see("the sign back with its page") { signs(walk) == 2 }
             try walk.press(mark, "the label's sign on the sheet again")
             try walk.need(walk.element(id: "ml-label-menu"), "the sign's menu")
             walk.shot("label-menu")
@@ -78,12 +80,10 @@ final class PolkaLabelsUITests: XCTestCase {
         }
     }
 
-    /// Whether a sign of the label lies on the notes. By its place, not by its being in the tree: XCTest also lists the
-    /// page's own button of the sign, which stays where the page has it when the notes go on.
-    private func signShown(_ walk: Walk) -> Bool {
-        let notes = walk.element(id: "ml-notes").frame
-        let signs = walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Метка: \(Self.label)")).allElementsBoundByIndex
-        return signs.compactMap { try? $0.snapshot().frame }.contains { notes.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+    /// The buttons XCTest lists for the label's one sign: VoiceOver's, there only while the sign is in view, and the
+    /// page's own, listed always and at the same place wherever the notes are, so only their number tells.
+    private func signs(_ walk: Walk) -> Int {
+        walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Метка: \(Self.label)")).count
     }
 
     /// The label written for the place, as the first of its name.

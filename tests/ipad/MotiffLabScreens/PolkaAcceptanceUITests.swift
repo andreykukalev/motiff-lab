@@ -24,8 +24,10 @@ final class PolkaAcceptanceUITests: XCTestCase {
             XCTAssertTrue(Self.bars5to8.contains(stopped), "stopped inside the place: \(stopped)")
 
             XCUIDevice.shared.press(.home)
-            // The piece is written as the app goes to the background.
+            // The time the app has to write the piece. How it stood is told for a miss: with windows on, the first Home may
+            // only move them aside, and the app is then never told of the background.
             walk.pause(3)
+            print("SCREEN-STATE after Home: \(walk.app.state.rawValue) (3 background, 4 foreground)")
             walk.launch([])
             try walk.until("the same piece at once, its place and its line, silent", timeout: 40) { probe in
                 probe.screen == "score" && probe.ready && probe.span("sel") == Self.bars5to8 && probe.on("loop")
@@ -51,10 +53,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
         try opened("slowly") { walk in
             try choose(5, 6, Self.bars5to6, walk)
             try walk.until("the repeat lit") { $0.on("loop") }
-            for percent in [95, 90, 85, 80, 75, 70] {
-                walk.tempo().coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
-                try walk.see("«\(percent) %» between − and +") { walk.tempo().value as? String == "\(percent) %" }
-            }
+            for percent in [95, 90, 85, 80, 75, 70] { try slower(to: percent, walk) }
             try walk.press(walk.button("Слушать место"), "Play of the place")
             try Rounds(walk: walk, place: Self.bars5to6).unbroken(3, at: 70)
             let stopped = try pause(walk)
@@ -179,13 +178,14 @@ final class PolkaAcceptanceUITests: XCTestCase {
             XCTAssertEqual(walk.tempo().value as? String, "45 %")
             try pause(walk)
 
+            // Slower still: at 30 % the bar counts for 4.2 s, enough to see the count going and to stop inside it.
+            for percent in [40, 35, 30] { try slower(to: percent, walk) }
             try toTheFirstNote(walk)
-            try play(walk)
-            let line = try pause(walk)
+            let line = try pauseInTheCount(walk)
             XCTAssertEqual(line, Self.bars5to6.lowerBound, "Pause in the count: nothing has sounded")
 
             try countIn(on: false, walk)
-            let off = try rounds.wait(after: play(walk), at: 45)
+            let off = try rounds.wait(after: play(walk), at: 30)
             XCTAssertLessThan(off, 1.25, "at once again")
             try pause(walk)
         }
@@ -264,10 +264,32 @@ private extension PolkaAcceptanceUITests {
     @discardableResult
     func pause(_ walk: Walk) throws -> Int {
         try walk.press(walk.button("Пауза"), "Pause")
+        return try whereItStopped(walk)
+    }
+
+    /// Play and, while the bar is counted before the music, Pause by a second touch of the same spot: no look for
+    /// «Пауза», which takes longer than a count (3.5 s from touch to touch). Where the red line then stands.
+    func pauseInTheCount(_ walk: Walk) throws -> Int {
+        let button = try walk.settled(walk.button("Слушать место"), "Play of the place").frame
+        let middle = walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.midX, dy: button.midY))
+        let line = walk.probe()?.int("tick")
+        middle.tap()
+        try walk.until("the count going, no note yet") { $0.on("playing") && $0.int("tick") == line }
+        middle.tap()
+        return try whereItStopped(walk)
+    }
+
+    private func whereItStopped(_ walk: Walk) throws -> Int {
         try walk.until("the sound paused") { !$0.on("playing") }
         // The player's last report of where it stopped may come after its state.
         walk.pause(0.3)
         return walk.probe()?.int("tick") ?? -1
+    }
+
+    /// The − of the shelf's speed, once.
+    func slower(to percent: Int, _ walk: Walk) throws {
+        walk.tempo().coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
+        try walk.see("«\(percent) %» between − and +") { walk.tempo().value as? String == "\(percent) %" }
     }
 
     func halfTheSpeed(_ walk: Walk) throws {
