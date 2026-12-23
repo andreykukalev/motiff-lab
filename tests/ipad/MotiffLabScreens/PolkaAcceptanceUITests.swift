@@ -23,17 +23,14 @@ final class PolkaAcceptanceUITests: XCTestCase {
             let stopped = try pause(walk)
             XCTAssertTrue(Self.bars5to8.contains(stopped), "stopped inside the place: \(stopped)")
 
-            XCUIDevice.shared.press(.home)
-            // The time the app has to write the piece. How it stood is told for a miss: with windows on, the first Home may
-            // only move them aside, and the app is then never told of the background.
-            walk.pause(3)
-            print("SCREEN-STATE after Home: \(walk.app.state.rawValue) (3 background, 4 foreground)")
+            try closeFromTheSwitcher(walk)
             walk.launch([])
             try walk.until("the same piece at once, its place and its line, silent", timeout: 40) { probe in
                 probe.screen == "score" && probe.ready && probe.span("sel") == Self.bars5to8 && probe.on("loop")
                     && !probe.on("playing") && abs((probe.int("tick") ?? 0) - stopped) <= 1
             }
             try walk.need(walk.said("Как вы оставили"), "the strip of the piece as it was left", timeout: 10)
+            XCTAssertEqual(walk.tempo().value as? String, "50 %", "the speed it was left at")
             // The strip a touch opens closes after 3 s; this one stays until a place is chosen or the music starts.
             walk.pause(5)
             XCTAssertTrue(walk.button("С начала пьесы").exists, "the strip still says how the piece was left")
@@ -98,8 +95,8 @@ final class PolkaAcceptanceUITests: XCTestCase {
         }
     }
 
-    /// #1171: only the musician's edges: two set at barlines, the second dragged a bar further, and from the first phrase
-    /// to the second with one touch while the music plays.
+    /// #1171: only the musician's edges: two set at barlines, the second dragged a bar further, both there after the app is
+    /// closed, and from the first phrase to the second with one touch while the music plays.
     func testOnesOwnPhrases() throws {
         try opened("own-phrases") { walk in
             let first = 0..<3120, second = 3120..<6480
@@ -115,6 +112,12 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try walk.need(walk.said("Граница фразы после такта 9"), "the line a bar further")
             XCTAssertFalse(walk.said("Граница фразы после такта 8").exists, "the line has moved, not doubled")
             try putPencilAway(walk)
+
+            // Closed with no place chosen and nothing played since: the lines are kept by themselves.
+            try closeFromTheSwitcher(walk)
+            walk.launch([])
+            try walk.until("the piece again", timeout: 40) { $0.screen == "score" && $0.ready }
+            try WorkedPiece.soundReady(walk)
 
             try walk.press(walk.button(beginning: "Фраза 1"), "number 1 over the notes")
             try walk.until("the first phrase the place") { $0.span("sel") == first }
@@ -290,6 +293,20 @@ private extension PolkaAcceptanceUITests {
     func slower(to percent: Int, _ walk: Walk) throws {
         walk.tempo().coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
         try walk.see("«\(percent) %» between − and +") { walk.tempo().value as? String == "\(percent) %" }
+    }
+
+    /// The app closed as Andrei's test says: a finger up from the bottom edge, held until the switcher shows, and the
+    /// app's card flicked up. It is ended still in the foreground, never told of the background (run 51426975186).
+    func closeFromTheSwitcher(_ walk: Walk) throws {
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let edge = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.999))
+        let middle = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        edge.press(forDuration: 0.05, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 1.5)
+        let ours = NSPredicate(format: "identifier BEGINSWITH %@", "card:com.andreykukalev.motifflab")
+        let card = board.descendants(matching: .any).matching(ours).firstMatch
+        try walk.need(card, "the app's card in the switcher", timeout: 6)
+        card.swipeUp(velocity: .fast)
+        try walk.see("the app closed") { walk.app.state == .notRunning }
     }
 
     func halfTheSpeed(_ walk: Walk) throws {
