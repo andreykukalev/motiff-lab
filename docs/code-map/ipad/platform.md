@@ -89,11 +89,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `ProjectError` (`ProjectFiles.swift`) and `EngraveError` (`Engraver.swift`, with the language a piece was opened in)
   tell a `Reason`, music-core's words or a case; `OnlineFailure.swift`, why a project saved online did not come. Their
   words, the old interface's, are `PlatformWords.swift` (`message`, `OnlineFailure.key`, `FacadeAnswer.problem`), which
-  goes with `UIText`. `BarBeat.swift`: a place as bar and beat, and the one way a bar address is
-  written and said (kit «Такты числами», 22.12): on the screen numerals, the same in every language (`BarBeat.text`
-  «6.2», `barsSpan` «8.», «5–8», from the pickup «0.3–4» with `BarBeats.pickupBeat`, `barsList` «1., 3., 5–8»); for
-  VoiceOver words (`BarBeat.words` «такт 7, доля 2», `barsText` «такты 9–12», «с затакта по такт 4»). The page's copy
-  of `barsSpan` is `Scripts/score/bar-numerals.ts`; `tests/shared/glossary.test.mjs` lists every text that says a
+  goes with `UIText`. `BarBeat.swift`: a position as bar and beat, with the part of the beat before it (`BeatPart.swift`:
+  «4.2½»). `BarSpan.swift`: a stretch's address, the one way the app writes and says one (kit «Такты числами», 22.12;
+  edges inside a bar, 23.12): on the screen numerals, the same in every language (`BarBeat.text` «6.2», `BarSpan.text`
+  «8.», «5–8», «0.3–4.2», «4.3–8», `barsSpan` for whole bars, `barsList` «1., 3., 5–8»); for VoiceOver words
+  (`BarBeat.words` «такт 7, доля 2», `BarSpan.words` «такты 9–12», «с затакта по такт 4, долю 2»). The address of a stretch
+  of time, and the time of an address, are `BarBeats`' (Playback). The page's copy of `BarSpan` is `Scripts/score/bar-numerals.ts`; `tests/shared/glossary.test.mjs` lists every text that says a
   bar's number in words, each VoiceOver's.
   `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)`,
   `PageTurnGestures.attach(to:swipes:edgeZone:)` take the interface's measures; the old interface's are

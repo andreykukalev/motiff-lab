@@ -6,7 +6,7 @@ struct PolkaLabelAct: PolkaAct {
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         guard let asked = PolkaAskedPlace(action["place"], in: piece), let name = action["name"]?.string else { return .couldNot(.unknown) }
-        return await piece.session.labels.put(name, on: asked.own?.span ?? asked.ticks) ? .labelled(name, asked.words(in: piece)) : .couldNot(.notLabelled(name))
+        return await piece.session.labels.put(name, on: asked.span) ? .labelled(name, asked.words(in: piece)) : .couldNot(.notLabelled(name))
     }
 }
 
@@ -17,6 +17,6 @@ struct PolkaBoundaryAct: PolkaAct {
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         guard let at = action["at"]?.int, let bar = action["bar"]?.int, let beat = action["beat"]?.int else { return .couldNot(.unknown) }
         guard await piece.score.phraseSigns.editPhrases(facadeRequest(["start": at])) else { return .couldNot(.noBoundary) }
-        return .bounded(action["atEnd"]?.isTrue == true ? nil : BarBeat(bar: bar, beat: beat))
+        return .bounded(action["atEnd"]?.isTrue == true ? nil : BarBeat(bar: bar, beat: beat, part: BeatPart(sign: action["part"]?.string)))
     }
 }

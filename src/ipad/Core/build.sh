@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds music-core for the iPad and the iPad simulator with NativeAOT and packages it as
 # src/ipad/build/MotiffLabCore.xcframework, which the app in src/ipad/App embeds (decision record 0019).
-# Runs on a Mac with Xcode and the .NET SDK from global.json (https://dot.net). Usage: src/ipad/Core/build.sh
+# Runs on a Mac with Xcode and the .NET SDK from global.json (https://dot.net).
+# Usage: src/ipad/Core/build.sh [simulator]: with `simulator` for the simulator alone, half the time (CI's fast run).
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -51,11 +52,13 @@ EOF
   echo "$rid: $(du -sh "$fw/$name" | cut -f1) ($(lipo -archs "$fw/$name"))"
 }
 
-framework ios-arm64 iPhoneOS
+slices=()
+if [[ "${1:-}" != simulator ]]; then
+  framework ios-arm64 iPhoneOS
+  slices+=(-framework "$build/ios-arm64/$name.framework")
+fi
 framework iossimulator-arm64 iPhoneSimulator
+slices+=(-framework "$build/iossimulator-arm64/$name.framework")
 
-xcodebuild -create-xcframework \
-  -framework "$build/ios-arm64/$name.framework" \
-  -framework "$build/iossimulator-arm64/$name.framework" \
-  -output "$build/$name.xcframework"
+xcodebuild -create-xcframework "${slices[@]}" -output "$build/$name.xcframework"
 echo "Built $build/$name.xcframework"

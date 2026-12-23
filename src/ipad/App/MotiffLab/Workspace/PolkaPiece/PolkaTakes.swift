@@ -116,11 +116,10 @@ final class PolkaTakes: ObservableObject {
     /// take's own, as it was played: a phrase boundary moved later changes no take. Nil while the beats are not read.
     nonisolated static func stretch(of take: Take, phrases: PiecePhrases?, beats: BarBeats, _ text: UIText) -> (shown: String, spoken: String)? {
         let span = Double(take.onset)..<Double(take.end)
-        guard let ends = beats.ends(span) else { return nil }
-        let bars = ends.first.bar...max(ends.last.bar, ends.first.bar)
+        guard let address = beats.address(of: span) else { return nil }
         let own = phrases?.place(selected: span)
-        let shown = PlaceName.of(own, bars: bars, pickupBeat: beats.pickupBeat, titled: false, text).name
-        return (shown, own?.kind(text) ?? barsText(bars.lowerBound, bars.upperBound, text))
+        let shown = PlaceName.of(own, at: address, titled: false, text).name
+        return (shown, own?.kind(text) ?? address.words(text))
     }
 
     /// When a take was recorded, as its row names it: «Сегодня, 00:41», «Вчера, 21:15», «19 дек., 22:10».

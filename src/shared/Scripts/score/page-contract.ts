@@ -4,9 +4,10 @@
 // against it. The names are tests/contracts/score-page.json, which tests/shared/score-page-contract.test.mjs checks
 // against this file and the page, and ScorePageContractTests against Swift; Swift reads the payloads by hand.
 import type { DragMessage } from "../playback/playhead-drag.js";
+import type { NumberedBar } from "./bar-numerals.js";
 import type { ChordLegend } from "./chord-legend.js";
 import type { CardOssia } from "./phrase-card.js";
-import type { BoundaryTap, NumberedBar } from "./phrase-signs.js";
+import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
 import type { PageCountMark, PageDifferBar, PageRoundChord } from "./page-tool-marks.js";
@@ -234,11 +235,10 @@ export interface PageCommands {
     checks(given: { flags?: PageCheck[] }): number;
     /**
      * The musician's phrases drawn as pencil signs, and `end`, where the piece ends (the last barline, where a boundary
-     * closes the last phrase); with `tool` the pencil's boundary tool is on, `bars` (each bar's start with its printed
-     * number), `pickupBeat` (the beat a pickup starts on; none without one) and `boundary` (a boundary's label) are
-     * its words (page-phrases.ts).
+     * closes the last phrase); with `tool` the pencil's boundary tool is on, `bars` (each bar with its printed number
+     * and its beats) and `boundary` (a boundary's label) are its words (page-phrases.ts).
      */
-    phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; pickupBeat?: number; boundary?: string }): number;
+    phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; boundary?: string }): number;
     /** Where «Разделить здесь» would set a part's boundary, dashed; no tick takes the line away. */
     phraseSplit(given: { tick?: number | null }): boolean;
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */

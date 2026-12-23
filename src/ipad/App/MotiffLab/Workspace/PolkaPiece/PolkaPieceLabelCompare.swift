@@ -36,7 +36,6 @@ struct PolkaPieceLabelCompare: View {
         Group {
             // Both or neither: a place's row is its number in the pair.
             if places.count == pair.places.count {
-                // The pickup's beat is not known for a place of another piece: both rows write a pickup as its bar (E-captions-1).
                 PolkaPlacesCompare(places: places, pickupBeat: nil, chosen: pair.places.firstIndex { own($0) && $0.ticks == session.labels.placeTicks },
                                    playing: session.playing, unavailable: session.soundWaits, dark: dark, text: session.text,
                                    listen: { _ in }, choose: choose, open: open)
@@ -68,7 +67,9 @@ struct PolkaPieceLabelCompare: View {
         let read = here ? nil : notes.pieces[file]
         guard let bars = (here ? labels.places : read?.places)?.place(at: place.ticks)?.bars else { return nil }
         return PolkaComparedPlace(piece: here ? session.piece.id : read?.open, number: "", title: title, detail: entry?.composer,
-                                  ticks: place.ticks, bars: bars, listen: "",
+                                  ticks: place.ticks,
+                                  // The beats of a piece that is not on the screen are not read: its place goes by its bars (E-captions-1).
+                                  address: here ? session.player.barBeats.address(of: place.ticks, bars: bars) : BarSpan(bars: bars), listen: "",
                                   open: text.format("polkaPiece.label.openInPiece.spoken", title),
                                   semitones: here ? session.score.keyModel.shown : 0)
     }

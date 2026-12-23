@@ -31,9 +31,9 @@ public sealed class BarTextTests
     [Fact]
     public void The_shared_case_table_answers_as_the_app_does()
     {
-        JsonElement table = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Contracts", "bar-text.json"))).RootElement;
+        JsonElement table = Table();
         static string Text(JsonElement entry, string name) => entry.GetProperty(name).GetString()!;
-        static BarText Written(JsonElement entry) => new(Words.Russian, Numerals: true, entry.GetProperty("pickupBeat") is { ValueKind: JsonValueKind.Number } beat ? beat.GetInt32() : null);
+        static BarText Written(JsonElement entry) => new(Words.Russian, Numerals: true, entry.GetProperty("pickupBeat") is { ValueKind: JsonValueKind.Number } beat ? new BeatPlace(0, beat.GetInt32()) : null);
 
         Assert.All(table.GetProperty("spans").EnumerateArray(), span =>
         {
@@ -64,6 +64,56 @@ public sealed class BarTextTests
                 Assert.Equal((beat.GetProperty("bar").GetInt32(), beat.GetProperty("beat").GetInt32()), Place(meter, beat.GetProperty("at"))));
         });
     }
+
+    /// <summary>
+    /// The places of the shared table (Andrei, 23.12.2026: «0.3–4.2», «4.3–8», «9–15.2»), written and said from their ticks,
+    /// and the same ticks found again by the address.
+    /// </summary>
+    [Fact]
+    public void A_place_that_starts_or_ends_inside_a_bar_is_written_by_its_beats_and_found_by_them()
+    {
+        Assert.All(Table().GetProperty("places").EnumerateArray(), piece =>
+        {
+            int[] signature = [.. piece.GetProperty("meter").EnumerateArray().Select(static part => part.GetInt32())];
+            var meter = new MeterMap([new MeterChange(Tick.Zero, new TimeSignature(signature[0], signature[1]))], piece.GetProperty("pickupTicks").GetInt64());
+            var end = new Tick(piece.GetProperty("end").GetInt64());
+            Assert.All(piece.GetProperty("stretches").EnumerateArray(), stretch =>
+            {
+                var span = TickSpan.FromBounds(new Tick(stretch.GetProperty("onset").GetInt64()), new Tick(stretch.GetProperty("end").GetInt64()));
+                var address = BarSpan.Of(meter, end, span);
+                Assert.Equal(stretch.GetProperty("screen").GetString(), BarText.OnScreen(Words.Russian, meter).Span(address));
+                Assert.Equal(stretch.GetProperty("en").GetString(), BarText.Spoken(Words.English).Span(address));
+                Assert.Equal(stretch.GetProperty("ru").GetString(), BarText.Spoken(Words.Russian).Span(address));
+                if (!stretch.TryGetProperty("rounded", out _))
+                {
+                    Assert.Equal(span, address.Ticks(meter, end));
+                }
+            });
+        });
+    }
+
+    [Fact]
+    public void A_fraction_has_its_sign_and_its_words()
+    {
+        JsonElement[] table = [.. Table().GetProperty("fractions").EnumerateArray()];
+        Assert.Equal(BeatPart.All.Select(static part => (part.Of, part.In, $"{part.Sign}", part.English, part.Russian)), table.Select(static part =>
+            (part.GetProperty("of")[0].GetInt32(), part.GetProperty("of")[1].GetInt32(), part.GetProperty("sign").GetString()!, part.GetProperty("en").GetString()!, part.GetProperty("ru").GetString()!)));
+        Assert.Equal(BeatPart.Signs, string.Concat(BeatPart.All.Select(static part => part.Sign)));
+        Assert.All(BeatPart.All, static part => Assert.Equal(part, BeatPart.At(part.Ticks(480), 480)));
+        Assert.Null(BeatPart.At(0, 480));
+    }
+
+    [Theory]
+    [InlineData(4, 4, null)]
+    [InlineData(4, 0, 9)]
+    public void An_address_the_bars_do_not_have_finds_nothing(int bar, int from, int? to)
+    {
+        var address = new BarSpan(bar, bar, from == 0 ? null : new BeatPlace(bar, from), to is { } beat ? new BeatPlace(bar, beat) : null);
+        Assert.Null(address.Ticks(s_threeEight, new Tick(16800)));
+        Assert.Null(new BarSpan(4, 4, new BeatPlace(4, 3), new BeatPlace(4, 1)).Ticks(s_threeEight, new Tick(16800)));
+    }
+
+    private static JsonElement Table() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Contracts", "bar-text.json"))).RootElement;
 
     private static (int Bar, int Beat) Place(MeterMap meter, JsonElement tick)
     {
@@ -119,11 +169,11 @@ public sealed class BarTextTests
     {
         BarText screen = BarText.OnScreen(Words.Russian, s_threeEight);
 
-        Assert.Equal(3, screen.PickupBeat);
+        Assert.Equal(new BeatPlace(0, 3), screen.Pickup);
         Assert.Equal("0.3–4", screen.Bars([0, 1, 2, 3, 4], 6));
         Assert.Equal("0.", screen.Bars([0], 6));
         Assert.Equal("0–4", new BarText(Words.Russian, Numerals: true).Bars([0, 1, 2, 3, 4], 6));
-        Assert.Null(Screen(Words.Russian).PickupBeat);
+        Assert.Null(Screen(Words.Russian).Pickup);
     }
 
     [Fact]

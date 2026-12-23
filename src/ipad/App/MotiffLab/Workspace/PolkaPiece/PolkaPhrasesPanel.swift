@@ -108,7 +108,7 @@ struct PolkaPhrasesPanel: View {
 
     /// What a row shows of its phrase or part; while two are being marked (`marked` given), its mark before it.
     private func face(_ place: PhrasePlace, marked: Bool?) -> some View {
-        let bars = place.bars(in: session.player.barBeats)
+        let address = place.address(in: session.player.barBeats)
         return HStack(alignment: .center, spacing: PolkaSpace.sm) {
             if let marked { PolkaChoiceMark(chosen: marked) }
             Text(place.number).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil).lineLimit(1)
@@ -118,11 +118,11 @@ struct PolkaPhrasesPanel: View {
                 if !place.name.isEmpty {
                     Text(place.name).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil).lineLimit(1)
                 }
-                Text(session.placeWords.bars(bars.lowerBound, bars.upperBound)).polkaText(PolkaType.caption)
+                Text(address.text).polkaText(PolkaType.caption)
                     .foregroundStyle(PolkaColor.textMuted).monospacedDigit().lineLimit(1)
                 if let piece = session.score.piece {
                     PolkaExcerptStart(images: session.phrases.excerpts, key: PolkaExcerptImages.Key(
-                        piece: piece.id, notes: session.score.renders.engravings, bars: PolkaExcerptImages.Key.start(of: bars),
+                        piece: piece.id, notes: session.score.renders.engravings, bars: PolkaExcerptImages.Key.start(of: address.bars),
                         semitones: session.score.keyModel.shown, dark: dark))
                 }
             }
@@ -251,8 +251,8 @@ struct PolkaPhrasesPanelHost: View {
     /// What the panel lists: how many phrases, and the bars they cover.
     private var listed: PolkaPanelPlace? {
         guard let units = selection.phrases?.units, let first = units.first, let last = units.last else { return nil }
+        let address = session.player.barBeats.address(of: first.onset..<last.end, bars: first.firstBar...max(last.lastBar, first.firstBar))
         return PolkaPanelPlace(name: session.text.count("polkaPiece.phraseCount", units.count), handwritten: false,
-                               bars: session.placeWords.bars(first.firstBar, last.lastBar),
-                               barsSpoken: session.placeWords.spoken(first.firstBar, last.lastBar), swatch: false)
+                               bars: address.text, barsSpoken: address.words(session.text), swatch: false)
     }
 }

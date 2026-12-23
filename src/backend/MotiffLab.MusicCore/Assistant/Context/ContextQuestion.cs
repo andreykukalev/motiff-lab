@@ -18,6 +18,7 @@ public sealed class ContextQuestion
         Piece = piece;
         Draft = draft;
         Place = place;
+        Span = span;
         Named = named;
         Own = span is { } chosen ? piece.OwnPhrases.Matching(chosen) : null;
     }
@@ -30,6 +31,9 @@ public sealed class ContextQuestion
 
     /// <summary>The bars asked about; null for the whole piece and for a draft's place, which counts its own bars.</summary>
     public (int From, int To)? Place { get; }
+
+    /// <summary>The place asked about itself, which may start and end inside its bars; null where <see cref="Place"/> is.</summary>
+    internal TickSpan? Span { get; }
 
     /// <summary>The musician's phrase or part the place is exactly, or null.</summary>
     public OwnPlace? Own { get; }

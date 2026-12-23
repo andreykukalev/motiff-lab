@@ -9,12 +9,8 @@ struct PolkaChooseAct: PolkaAct {
         guard let asked = PolkaAskedPlace(action["place"], in: piece) else { return .couldNot(.unknown) }
         let score = piece.score
         let sounding = piece.player.selection
-        if let own = asked.own {
-            await score.select(own.span.lowerBound, own.span.upperBound, replaces: true)
-        } else {
-            await score.select(request: ScoreController.barsRequest(asked.bars.lowerBound, asked.bars.upperBound), replaces: true)
-        }
-        guard asked.isChosen(score.selectionModel.selection, in: piece), let place = piece.place else {
+        await score.select(asked.span.lowerBound, asked.span.upperBound, replaces: true)
+        guard asked.isChosen(score.selectionModel.selection), let place = piece.place else {
             return .couldNot(asked.bars.count > ScoreSelection.mostBars ? .tooLong(asked.words(in: piece)) : .notChosen(asked.words(in: piece)))
         }
         piece.beside?.shown = nil
