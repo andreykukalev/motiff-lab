@@ -166,7 +166,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 The interface's language (`motiff.language`) and the device's settings (`motiff.settings`, `DeviceSettings.shared`,
 written only by its `set`, `apply(preset:)` and `update`). The rest: not recorded yet.
 - `TypedTempo.swift`: a tempo as a field takes it (digits, three at most; nil when empty or 0), for the recording's
-  frame (`FrameEntry.tempo(typed:)`) and «Свой темп» (`TempoReading.ownTempo`).
+  frame (`FrameEntry.tempo(typed:)`) and for «Свой темп» and «Темп пьесы» (`PolkaTempoDialog`).
 
 ## Baseline entries that protect it
 

@@ -9,6 +9,8 @@ struct PolkaToggle: View {
     var detail: String?
     @Binding var isOn: Bool
     var unavailable: String?
+    /// In a panel its switch stands in a frame (`polkaSwitchFrame`).
+    var framed = false
 
     var body: some View {
         HStack(spacing: PolkaSpace.md) {
@@ -17,6 +19,7 @@ struct PolkaToggle: View {
             Spacer(minLength: 0)
             PolkaSwitch(isOn: $isOn, name: title, hint: unavailable ?? detail)
                 .fixedSize()
+                .polkaSwitchFrame(framed)
         }
         .frame(minHeight: PolkaSize.control)
         .disabled(unavailable != nil)
@@ -96,9 +99,9 @@ struct PolkaSwitch: UIViewRepresentable {
 extension View {
     /// The `control-border` frame round a switch in a panel's row (kit rules, «Лист на пюпитре»: «переключатели с
     /// рамкой control-border»; canvas PS-04, B-44), so the switch reads as one while it is off on paper.
-    func polkaSwitchFrame() -> some View {
+    func polkaSwitchFrame(_ framed: Bool = true) -> some View {
         overlay {
-            Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth)
+            Capsule().strokeBorder(framed ? PolkaColor.controlBorder : Color.clear, lineWidth: PolkaMeasure.controlBorderWidth)
                 .allowsHitTesting(false)
         }
     }
@@ -218,6 +221,8 @@ struct PolkaDropdown<Value: Hashable>: View {
     @Binding var selection: Value
     var marked = false
     var fitsAll = false
+    /// Four side by side in the speed's popover (B-65): less room round the words.
+    var tight = false
 
     var body: some View {
         Menu {
@@ -227,7 +232,8 @@ struct PolkaDropdown<Value: Hashable>: View {
                 }
             }
         } label: {
-            PolkaDropdownFace(caption: caption, value: title, marked: marked, widest: fitsAll ? options.map(\.title) : [])
+            PolkaDropdownFace(caption: caption, value: title, marked: marked, widest: fitsAll ? options.map(\.title) : [],
+                              tight: tight)
         }
         .menuIndicator(.hidden)
         .tint(PolkaColor.ink)
@@ -247,10 +253,11 @@ struct PolkaDropdownFace: View {
     let marked: Bool
     /// The values the face makes room for, whichever shows (`PolkaDropdown.fitsAll`).
     var widest: [String] = []
+    var tight = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        HStack(spacing: PolkaSpace.sm) {
+        HStack(spacing: tight ? PolkaSpace.xs : PolkaSpace.sm) {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(caption).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
                 ZStack(alignment: .leading) {
@@ -263,7 +270,7 @@ struct PolkaDropdownFace: View {
             Spacer(minLength: 0)
             PolkaIcon(.updown, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
         }
-        .padding(.horizontal, PolkaSpace.md)
+        .padding(.horizontal, tight ? PolkaSpace.sm : PolkaSpace.md)
         .padding(.vertical, PolkaSpace.xs)
         .frame(minHeight: PolkaSize.control)
         .background(marked ? PolkaColor.surfaceSelected : PolkaColor.paper, in: shape)

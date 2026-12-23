@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
 
-using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Notation;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Time;
 
@@ -16,8 +16,8 @@ namespace MotiffLab.MusicCore.Facade;
 /// <remarks>
 /// Both answer {"places": [{"onset", "end", "doors" (passed, in their order: "listen", "tryFirst" (v1.18, project file
 /// 23), "howToPlay", "understand", "own", "next"), "last", "at", "firstBar", "lastBar", "bars" («такты 9–12»), "name"
-/// («Середина раздела A»; without a form, «Такты 9–12»), "nameInLine" (the name said after other words, «середина
-/// раздела A»; «такты 9–12»), "short" («середина A»; without a form, «такты 9–12»)}] in time order, "latest": the index
+/// (the musician's own name of the phrase or part that holds it whole, as they wrote it; without one, «Такты 9–12»),
+/// "nameInLine" and "short" (that name; «такты 9–12» said after other words)}] in time order, "latest": the index
 /// of the place passed last, null for none}. No next door is advised (version 2.0, brief 4.3.17: the app proposes no
 /// next step; "next" and "tried" are gone). "language" ("ru", "en"; the piece's when left out) names the places in it.
 /// </remarks>
@@ -34,9 +34,9 @@ internal static class PathAnswer
         return project.WithPathStep(span, door, request.Now());
     }
 
-    /// <summary>The places of <paramref name="project"/>, named by their role in <paramref name="form"/> (<see cref="FormPlaces"/>, the one rule: the app never makes up a place's name).</summary>
+    /// <summary>The places of <paramref name="project"/>, each named as the musician named its phrase in <paramref name="own"/>, else by its bars: the app never makes up a place's name.</summary>
     /// <param name="words">The piece's words, used when the request names no "language".</param>
-    public static string Places(Request request, Project project, IReadOnlyList<DnaSection> form, MeterMap meter, Words words)
+    public static string Places(Request request, Project project, OwnPhrases own, MeterMap meter, Words words)
     {
         Words named = request.Text("language") is { } language ? Words.For(language) : words;
         IReadOnlyList<PathPlace> places = project.PathPlaces;
@@ -46,7 +46,7 @@ internal static class PathAnswer
             json.WriteStartArray("places");
             foreach (PathPlace place in places)
             {
-                WritePlace(json, place, form, meter, named);
+                WritePlace(json, place, own, meter, named);
             }
 
             json.WriteEndArray();
@@ -61,7 +61,7 @@ internal static class PathAnswer
         });
     }
 
-    private static void WritePlace(Utf8JsonWriter json, PathPlace place, IReadOnlyList<DnaSection> form, MeterMap meter, Words words)
+    private static void WritePlace(Utf8JsonWriter json, PathPlace place, OwnPhrases own, MeterMap meter, Words words)
     {
         BarRange bars = BarRange.Of(meter, place.Span);
         json.WriteStartObject();
@@ -74,11 +74,10 @@ internal static class PathAnswer
         json.WriteNumber("lastBar", bars.LastBar);
         string barsText = words.Bars(bars.FirstBar, bars.LastBar);
         json.WriteString("bars", barsText);
-        // Without a form the place is its bars: the app never makes up a name.
-        string inLine = FormPlaces.NameInLine(form, place.Span, words) is { Length: > 0 } name ? name : barsText;
-        json.WriteString("name", Words.Capitalize(inLine));
-        json.WriteString("nameInLine", inLine);
-        json.WriteString("short", FormPlaces.Short(form, place.Span, words) is { Length: > 0 } brief ? brief : barsText);
+        string? name = own.NameOf(place.Span);
+        json.WriteString("name", name ?? Words.Capitalize(barsText));
+        json.WriteString("nameInLine", name ?? barsText);
+        json.WriteString("short", name ?? barsText);
         json.WriteEndObject();
     }
 }

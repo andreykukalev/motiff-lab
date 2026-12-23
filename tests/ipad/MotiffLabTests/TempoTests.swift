@@ -3,20 +3,19 @@ import XCTest
 @testable import MotiffLab
 
 /// The pill's tempo (version 0.5.4, #511 section 17; version 0.5.5, #521 section 12): the piece tempo, one source of truth,
-/// apart from the playback pace (25 % to 150 %, stepped by hand by 5 %), which changes only the speed heard; dotted
-/// quarters in 6/8.
+/// apart from the playback pace (25 % to 150 %, stepped by hand by 5 %), which changes only the speed heard; both in the
+/// beat the meter counts (brief 4.4.5).
 @MainActor
 final class TempoTests: XCTestCase {
-    /// The tempo of a playback answer's "tempos", "tempo" and "bars", typed as `PlaybackAnswer` types them.
+    /// The tempo of a playback answer's "tempos" and "tempo", typed as `PlaybackAnswer` types them.
     private struct Tempos: Decodable {
         let tempos: [PlaybackAnswer.TempoChange]
         let tempo: PlaybackAnswer.StartTempo?
-        let bars: [PlaybackAnswer.Bar]?
     }
 
     private func reading(_ json: String) -> TempoReading? {
         guard let answer = try? JSONDecoder().decode(Tempos.self, from: Data(json.utf8)) else { return nil }
-        return TempoReading.read(answer.tempo, first: answer.tempos.first, bar: answer.bars?.first)
+        return TempoReading.read(answer.tempo, first: answer.tempos.first)
     }
 
     func testTheTempoIsHeldWithin25To150AndTellsTheEngineOnlyWhenItChanged() {
@@ -36,30 +35,53 @@ final class TempoTests: XCTestCase {
         XCTAssertEqual(TempoReading.steps, [50, 60, 70, 80, 90, 100, 110])
     }
 
-    func testIn6Over8TheTempoIsReadAndTypedInDottedQuarters() throws {
-        let compound = try XCTUnwrap(reading("""
-            {"tempos": [{"at": 0, "microsecondsPerQuarter": 666667, "source": "notated"}],
-             "tempo": {"perMinute": 90, "source": "notated", "beat": "dottedQuarter", "beatsPerMinute": 60,
-                       "piece": {"perMinute": 90, "source": "notated", "beatsPerMinute": 60}, "player": null}}
+    /// A playback answer whose tempo is `perMinute` quarters, counted in beats of `countTicks`.
+    private func tempo(_ source: String = "notated", perMinute: Int = 72, countTicks: Int = 480, player: String = "null") throws -> TempoReading {
+        try XCTUnwrap(reading("""
+            {"tempos": [{"at": 0, "microsecondsPerQuarter": \(60_000_000 / perMinute), "source": "\(source)"}],
+             "tempo": {"perMinute": \(perMinute), "source": "\(source)", "countTicks": \(countTicks),
+                       "piece": {"perMinute": \(perMinute), "source": "\(source)"}, "player": \(player)}}
             """))
-        XCTAssertEqual(compound.note, "♩.")
-        XCTAssertEqual(compound.pieceText, "♩. = 60")
-        XCTAssertEqual(compound.heardText(at: 100), "♩. 60")
-        XCTAssertEqual(compound.heard(at: 50), 30)
-        // The printed "♩. = 61" is kept as 92 quarter notes a minute.
-        XCTAssertEqual(compound.quarterNotes(61), 92)
-        XCTAssertTrue(compound.canSet(200))
-        XCTAssertFalse(compound.canSet(201))
+    }
+
+    /// Brief 4.4.5, 4.4.8: a tempo is said in the beat of the meter, an eighth in 3/8, a dotted quarter in 6/8, a half in 2/2.
+    func testATempoIsSaidInTheBeatTheMeterCounts() throws {
+        XCTAssertEqual(try tempo().countedText, "♩ = 72")
+        XCTAssertEqual(try tempo(countTicks: 240).countedText, "♪ = 144")
+        XCTAssertEqual(try tempo(countTicks: 240).heardText(at: 70), "♪ = 101")
+        XCTAssertEqual(try tempo(countTicks: 240).heardText(at: 75), "♪ = 108")
+        XCTAssertEqual(try tempo(perMinute: 90, countTicks: 720).heardText(at: 50), "♩. = 30")
+        XCTAssertEqual(try tempo(perMinute: 144, countTicks: 960).heardText(at: 50), "𝅗𝅥 = 36")
+        XCTAssertEqual(try tempo("inferred").heardText(at: 50), "♩ ≈ 36")
+        XCTAssertEqual(try tempo(countTicks: 361).countedText, "♩ = 72", "a beat no note is: quarters")
+    }
+
+    /// «Изменить» (B-65) takes the piece's tempo in the note it is written in, which music-core keeps in whole quarters.
+    func testThePiecesTempoIsTypedInItsWrittenNoteAndKeptInQuarters() throws {
+        let compound = try tempo(perMinute: 90, countTicks: 720)
+        XCTAssertEqual(compound.quarterNotes(61), 92, "♩. = 61")
+        XCTAssertEqual(compound.setRange, 13...200)
+        XCTAssertEqual(try tempo(countTicks: 240).printed, .quarter, "3/8 is typed in quarters: half of one is not kept")
+        XCTAssertEqual(try tempo(countTicks: 240).setRange, 20...300)
+        let cut = try tempo(countTicks: 960)
+        XCTAssertEqual(cut.quarterNotes(36), 72)
+        XCTAssertEqual(cut.setRange, 10...150)
+
+        let russian = UIText(language: "ru")
+        XCTAssertEqual(PolkaTempoDialog.pieceReach(cut, russian), "Сколько половинных в минуту у пьесы при скорости 100 %. Можно от 10 до 150.")
+        XCTAssertEqual(PolkaTempoDialog.piece("36", cut, russian).value, 72)
+        XCTAssertNil(PolkaTempoDialog.piece("9", cut, russian).value)
+        XCTAssertEqual(PolkaTempoDialog.piece("9", cut, russian).said, "меньше 10: слишком медленно")
+        XCTAssertEqual(PolkaTempoDialog.piece("151", cut, russian).said, "больше 150: слишком быстро")
+        XCTAssertNil(PolkaTempoDialog.piece("", cut, russian).value)
+        XCTAssertEqual(PolkaTempoDialog.ownReach(try tempo(countTicks: 240), russian),
+                       "Сколько восьмых в минуту играть. Скорость меняется от 25 до 150 % темпа пьесы: здесь это от 36 до 216.")
     }
 
     /// Brief 4.4.5, the owner's answer 2 of 7.22: a tempo of one's own is typed in the piece's beat, is taken as its
     /// percent of the piece's tempo within 25 to 150 %, and outside it is not taken, with the bound it passed.
     func testATempoOfOnesOwnIsItsPercentWithinThePacesRangeAndOutsideItSaysTheBoundPassed() throws {
-        let piece = try XCTUnwrap(reading("""
-            {"tempos": [{"at": 0, "microsecondsPerQuarter": 833333, "source": "notated"}],
-             "tempo": {"perMinute": 72, "source": "notated", "beat": "quarter", "beatsPerMinute": 72,
-                       "piece": {"perMinute": 72, "source": "notated", "beatsPerMinute": 72}, "player": null}}
-            """))
+        let piece = try tempo()
         // The bounds are the tempos «Скорость» says at 25 % and at 150 %.
         XCTAssertEqual(piece.heardRange, piece.heard(at: 25)...piece.heard(at: 150))
         XCTAssertEqual(piece.heardRange, 18...108)
@@ -76,86 +98,47 @@ final class TempoTests: XCTestCase {
         XCTAssertEqual(piece.ownTempo("9999"), .tooFast(most: 108))
 
         // In 6/8 the tempo is typed in dotted quarters: 30 of the piece's 60 is half its tempo.
-        let compound = try XCTUnwrap(reading("""
-            {"tempos": [{"at": 0, "microsecondsPerQuarter": 666667, "source": "notated"}],
-             "tempo": {"perMinute": 90, "source": "notated", "beat": "dottedQuarter", "beatsPerMinute": 60,
-                       "piece": {"perMinute": 90, "source": "notated", "beatsPerMinute": 60}, "player": null}}
-            """))
+        let compound = try tempo(perMinute: 90, countTicks: 720)
         XCTAssertEqual(compound.heardRange, 15...90)
         XCTAssertEqual(compound.ownTempo("30"), .pace(50))
         XCTAssertEqual(compound.ownTempo("14"), .tooSlow(least: 15))
-        XCTAssertNil(compound.halves("30"), "a dotted quarter's piece says no halves")
+        // In 3/8 in eighths, in 2/2 in halves (Andrei, 23.12, replaces the quarters of 17.12).
+        XCTAssertEqual(try tempo(countTicks: 240).ownTempo("72"), .pace(50))
+        XCTAssertEqual(try tempo(perMinute: 80, countTicks: 960).ownTempo("40"), .pace(100))
     }
 
-    /// «Свой темп» in 2/2 and 3/2 (Andrei, 2026-12-17): the field takes quarters, and under it the typed tempo is said
-    /// in the piece's half notes, a half rounded up; nothing before a number, nor where the beat is a quarter (3/8).
-    func testInAMeterOfHalvesTheTypedQuartersAreSaidInHalves() throws {
-        let tempo = """
-            "tempos": [{"at": 0, "microsecondsPerQuarter": 750000, "source": "notated"}],
-            "tempo": {"perMinute": 80, "source": "notated", "beat": "quarter", "beatsPerMinute": 80,
-                      "piece": {"perMinute": 80, "source": "notated", "beatsPerMinute": 80}, "player": null}
-            """
-        let cut = try XCTUnwrap(reading("""
-            {\(tempo), "bars": [{"number": 1, "onset": 0, "beatTicks": 960, "beatsPerBar": 2}]}
-            """))
-        XCTAssertTrue(cut.halfBeat)
-        XCTAssertEqual(cut.ownTempo("80"), .pace(100), "the field still takes quarters")
-        XCTAssertEqual(cut.halves("80"), 40)
-        XCTAssertEqual(cut.halves("81"), 41)
-        XCTAssertEqual(cut.halves("1"), 1)
-        XCTAssertNil(cut.halves(""))
-        XCTAssertNil(cut.halves("0"))
-        let russian = UIText(language: "ru")
-        XCTAssertEqual(russian.count("polkaPiece.own.halves", 40), "= 40 половинных")
-        XCTAssertEqual(russian.count("polkaPiece.own.halves", 41), "= 41 половинная")
-        XCTAssertEqual(russian.count("polkaPiece.own.halves", 42), "= 42 половинные")
-        XCTAssertEqual(UIText(language: "en").count("polkaPiece.own.halves", 40), "= 40 half notes")
-        XCTAssertEqual(UIText(language: "en").count("polkaPiece.own.halves", 1), "= 1 half note")
-
-        let eighths = try XCTUnwrap(reading("""
-            {\(tempo), "bars": [{"number": 1, "onset": 0, "beatTicks": 240, "beatsPerBar": 3}]}
-            """))
-        XCTAssertFalse(eighths.halfBeat)
-        XCTAssertNil(eighths.halves("80"), "3/8 counts quarters, as Für Elise does")
-        XCTAssertNil(try XCTUnwrap(reading("{\(tempo)}")).halves("80"), "no bars, no halves")
-    }
-
-    /// The piece's tempo in the speed's popover (Andrei, 18.12, answer 2): one line with the note the meter counts and the
-    /// number in it, a half note in 2/2, a dotted quarter in 6/8, a quarter otherwise (3/8 too, as the app counts it),
-    /// and where it comes from; none for the default of a piece without a tempo, nor while it is not known.
+    /// The piece's tempo in the speed's popover (B-65; Andrei, 18.12, answer 2): the beat the meter counts and its number,
+    /// then the notes' own mark in 3/8, else where the tempo comes from.
     func testThePiecesTempoIsOneLineInTheNoteTheMeterCounts() throws {
+        func line(_ reading: TempoReading, _ language: String = "ru") -> String {
+            let line = PolkaPieceSpeed.pieceLine(reading, text: UIText(language: language))
+            return line.tempo + " · " + line.from
+        }
+        XCTAssertEqual(line(try tempo(countTicks: 240)), "Темп пьесы: ♪ = 144 · в нотах ♩ = 72")
+        XCTAssertEqual(line(try tempo()), "Темп пьесы: ♩ = 72 · из нот")
+        XCTAssertEqual(line(try tempo(perMinute: 90, countTicks: 720)), "Темп пьесы: ♩. = 60 · из нот")
+        XCTAssertEqual(line(try tempo(perMinute: 144, countTicks: 960)), "Темп пьесы: 𝅗𝅥 = 72 · из нот")
+        XCTAssertEqual(line(try tempo("player", countTicks: 240, player: "72")), "Темп пьесы: ♪ = 144 · ваш")
+        XCTAssertEqual(line(try tempo("inferred")), "Темп пьесы: ♩ ≈ 72 · по записи")
+        XCTAssertEqual(line(try tempo("default", perMinute: 80)), "Темп пьесы: ♩ = 80 · в нотах не указан")
+        XCTAssertEqual(line(try tempo("player", player: "72"), "en"), "Piece tempo: ♩ = 72 · yours")
+        XCTAssertEqual(PolkaPieceSpeed.spokenPieceLine(try tempo(countTicks: 240), text: UIText(language: "ru")),
+                       "Темп пьесы: 144 восьмых в минуту, из нот", "VoiceOver reads no note signs")
+    }
+
+    /// Under «Ускорять по кругу» (B-65): the round it is on and the one it gets faster after.
+    func testTheRampSaysItsRoundAndWhenItGetsFaster() {
         let russian = UIText(language: "ru")
-        func line(_ json: String) throws -> String? {
-            PolkaPieceSpeed.pieceLine(try XCTUnwrap(reading(json)), text: russian)
-        }
-        func tempo(_ source: String, perMinute: Int = 72, beat: String = "quarter", beats: Int = 72, player: String = "null",
-                   bars: String = "") -> String {
-            """
-            {"tempos": [{"at": 0, "microsecondsPerQuarter": \(60_000_000 / perMinute), "source": "\(source)"}],
-             "tempo": {"perMinute": \(perMinute), "source": "\(source)", "beat": "\(beat)", "beatsPerMinute": \(beats),
-                       "piece": {"perMinute": \(perMinute), "source": "\(source)", "beatsPerMinute": \(beats)},
-                       "player": \(player)}\(bars)}
-            """
-        }
-        XCTAssertEqual(try line(tempo("notated")), "Темп пьесы: ♩ = 72 · из нот")
-        XCTAssertEqual(try line(tempo("notated", perMinute: 90, beat: "dottedQuarter", beats: 60)), "Темп пьесы: ♩. = 60 · из нот")
-        let cut = #", "bars": [{"number": 1, "onset": 0, "beatTicks": 960, "beatsPerBar": 2}]"#
-        XCTAssertEqual(try line(tempo("notated", perMinute: 144, beats: 144, bars: cut)), "Темп пьесы: 𝅗𝅥 = 72 · из нот",
-                       "in 2/2 the number is in halves too")
-        XCTAssertEqual(try line(tempo("notated", perMinute: 145, beats: 145, bars: cut)), "Темп пьесы: 𝅗𝅥 = 73 · из нот",
-                       "a half rounded up, as «Свой темп» says it")
-        XCTAssertEqual(try line(tempo("player", player: "72")), "Темп пьесы: ♩ = 72 · ваш")
-        XCTAssertEqual(try line(tempo("inferred")), "Темп пьесы: ♩ ≈ 72 · по записи")
-        XCTAssertNil(try line(tempo("default", perMinute: 80, beats: 80)), "a piece without a tempo says none")
-        XCTAssertNil(try line(tempo("assumed")), "a recording's own clock is no tempo")
-        XCTAssertEqual(PolkaPieceSpeed.pieceLine(try XCTUnwrap(reading(tempo("player", player: "72"))), text: UIText(language: "en")),
-                       "Piece tempo: ♩ = 72 · yours")
-        // The popover's heading, heard at the speed, counts in the same note (Andrei, 18.12, answer 2 of 10:30).
-        XCTAssertEqual(try XCTUnwrap(reading(tempo("notated"))).countedHeardText(at: 50), "♩ = 36")
-        XCTAssertEqual(try XCTUnwrap(reading(tempo("notated", perMinute: 90, beat: "dottedQuarter", beats: 60)))
-            .countedHeardText(at: 50), "♩. = 30")
-        XCTAssertEqual(try XCTUnwrap(reading(tempo("notated", perMinute: 144, beats: 144, bars: cut))).countedHeardText(at: 50),
-                       "𝅗𝅥 = 36", "in 2/2 the heading is in halves too")
+        var run = TempoRamp.Run(ramp: TempoRamp(), passage: 0..<960, laps: 2)
+        XCTAssertEqual(run.pace, 75)
+        XCTAssertEqual(PolkaPieceSpeed.rampLine(run, text: russian), "сейчас круг 3, быстрее после 4-го")
+        run.laps = 11
+        XCTAssertEqual(PolkaPieceSpeed.rampLine(run, text: russian), "сейчас круг 12, быстрее после 12-го")
+        run.laps = 12
+        XCTAssertEqual(run.pace, 100)
+        XCTAssertNil(run.nextStep, "it holds its target")
+        XCTAssertEqual(PolkaPieceSpeed.rampLine(run, text: russian), "сейчас круг 13, скорость больше не растёт")
+        XCTAssertEqual(PolkaPieceSpeed.rampLine(nil, text: russian), "Включает повтор места")
     }
 
     /// The speed's slider (canvas R-05; kit rules, «Скорость»: «ползунок 25–150 % шагами по 5 %») sets the value of

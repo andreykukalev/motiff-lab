@@ -66,7 +66,7 @@ public class AssistantFacadeTests
 
     /// <summary>
     /// The musician's phrases go to the assistant as theirs, under the consent that names them (decision record 0045, section
-    /// 3); the app's facts are the same with the phrases set as without: no form or close is read over them (0043, answer 7).
+    /// 3); the app's facts are the same with the phrases set as without: no form is read over them (0043, answer 7), and the stops and returns are the notes' own.
     /// </summary>
     [Fact]
     public void The_musicians_phrases_go_as_theirs_and_no_fact_is_read_over_them()
@@ -84,8 +84,10 @@ public class AssistantFacadeTests
 
         Assert.Equal(before, Facts());
         Assert.Equal(digest, Call(facade, "assistant.digest").GetRawText());
-        Assert.DoesNotContain(Call(facade, "assistant.digest").GetProperty("digest").GetProperty("items").EnumerateArray(),
-            static item => item.GetProperty("kind").GetString() is "phrase" or "form" or "cadence");
+        string[] kinds = [.. Call(facade, "assistant.digest").GetProperty("digest").GetProperty("items").EnumerateArray().Select(static item => item.GetProperty("kind").GetString()!)];
+        Assert.DoesNotContain(kinds, static kind => kind is "phrase" or "form");
+        Assert.Contains("cadence", kinds);
+        Assert.Contains("return", kinds);
         JsonElement context = Call(facade, "assistant.context", asked[1]).GetProperty("context");
         Assert.Equal((1, "Вопрос"), (Part(context, "phrases")[0].GetProperty("phrase").GetInt32(), Part(context, "phrases")[0].GetProperty("name").GetString()));
         Assert.Equal(("Phrase 1", "Вопрос"), (context.GetProperty("question").GetProperty("own").GetString(), context.GetProperty("question").GetProperty("name").GetString()));

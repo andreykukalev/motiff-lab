@@ -248,7 +248,7 @@ internal sealed class SelectionSession
         HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(notes, imported.Meter, selection, read.Key?.Key, piece.Words), selection);
         MotifAnalysis motif = doubt.On(read, selection);
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(notes, imported.Meter, selection, phrases, piece.Words), selection);
-        IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(notes, imported.Meter, selection, harmony, read.Key?.Key, piece.Structure.Sections, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
+        IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(notes, imported.Meter, selection, harmony, read.Key?.Key, piece.Structure.Own, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
         IReadOnlyList<MotifFact> character = doubt.On([.. MotifAnalyzer.AnalyzeCharacter(notes, imported.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);
         _understoodFor = (piece.Project.Check, notes);
         return _understood = new InvitationContext(notes, imported.Meter, selection, motif, structure, character, piece.Words) { Harmony = harmony };
@@ -260,7 +260,7 @@ internal sealed class SelectionSession
         InvitationContext context = Understood(piece);
         MotifSelection selection = Required();
         PieceStructure structure = piece.Structure;
-        IReadOnlyList<MotifFact> facts = structure.Phrases.FirstOrDefault(phrase => phrase.Span == selection.Span) is { } phrase ? [structure.Closes.Fact(phrase)] : [];
+        IReadOnlyList<MotifFact> facts = structure.Phrases.FirstOrDefault(phrase => phrase.Span == selection.Span) is { } phrase && structure.Closes.Fact(phrase) is { } close ? [close] : [];
         return new SelectionUnderstanding(context, piece.Doubt().On(facts, selection));
     }
 
@@ -282,7 +282,7 @@ internal sealed class SelectionSession
         ImportedPiece imported = piece.Piece;
         PieceDna dna = PieceDna.Build(piece.Notes, imported.Meter, imported.Keys, imported.End, NotedSelection, NotedSelection is null ? null : Understood(piece).Structure, piece.Words, piece.Structure, musicalIdeas);
         PieceWork? work = TempoProfile.OfPiece(imported) is { } tempo
-            ? PieceWork.Of(dna, piece.Notes, imported.Meter, tempo.Usual, Transcribed.IsHeard(imported), piece.Words)
+            ? PieceWork.Of(dna, piece.Notes, imported.Meter, tempo.Usual, piece.Structure.Own, Transcribed.IsHeard(imported), piece.Words)
             : null;
         PieceDna doubted = piece.Doubt().On(dna with { Work = work });
         return doubted with { HarmonyMap = HarmonyMap.Of(doubted, piece.Notes, piece.Words) };

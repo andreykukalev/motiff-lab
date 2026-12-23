@@ -5,6 +5,7 @@ using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Tests.Analysis;
@@ -145,6 +146,18 @@ public class FactsDigestTests
         AssistantSession session = AssistantSession.Start().Ask("Как учить?").Called([call]);
         session = session.Resulted(TurnRunner.Run(piece, [call], 0));
         Assert.InRange(session.Request(language, AssistantContext.OfRange(piece, 1, 32)).ToJson().Length, 1, TurnRequest.MaxBytes);
+    }
+
+    [Fact]
+    public void The_piece_digest_is_unsure_of_an_opening_whose_return_holds_notes_still_to_check()
+    {
+        ImportedPiece piece = FurElise();
+        piece = piece with { Notes = [.. piece.Notes.Select(static note => note with { Attribution = Attribution.Detected(0.8) })] };
+
+        Assert.All(Returns([]), static certainty => Assert.Equal("inferred", certainty));
+        Assert.Contains("uncertain", Returns([new CheckFlag(16, CheckSource.Scan, CheckReason.BarTooLong, false)]));
+
+        string[] Returns(CheckFlag[] check) => [.. FactsDigest.OfPiece(Open(piece, check)).Items.Where(static item => item.Kind == "return").Select(static item => item.Certainty)];
     }
 
     /// <summary>
