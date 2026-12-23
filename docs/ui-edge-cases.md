@@ -2828,9 +2828,10 @@ Format: id · the case · what the app does · source · tests.
 
 ## Phrases on the sheet
 
-- `E-phrase-name-1` · A phrase's name is longer than its phrase, or than the room before the next number, a part's letter,
-  the title or the system's end · it is cut there with «…», and left out where not even a letter has room; the whole
-  name stays in «Фразы», in the strip and for VoiceOver · decided without Andrei (the sources say nothing of it) ·
+- `E-phrase-name-1` · A phrase's name is longer than its phrase, or than the room before a printed mark, the next number, a
+  part's letter, the title or the system's end · the number takes the place in its bar with the most room for the name,
+  and the name is cut there with «…»; with no room beside the number it stands past the printed mark, and it is left
+  out where no letter has room on the line (high notes all along it); the whole name stays in «Фразы», in the strip and for VoiceOver · decided without Andrei (the sources say nothing of it) ·
   `phrase-signs.test.mjs`
 - `E-phrase-name-2` · The name has room only past its number's bar · it goes on over the next bars of its phrase; the
   number itself never leaves its bar to clear a printed mark · kit «Знак своей фразы» · `phrase-signs.test.mjs`
@@ -2922,10 +2923,11 @@ Format: id · the case · what the app does · source · tests.
   `PolkaLabelRulesTests.testASignShowsTwoNamesAndCountsTheRest`
 - `E-label-2` · A printed mark, the title, or a phrase's number or name stands where a label's sign would · the sign
   moves right past it while it starts in the place's first bar; else it stands a row higher over the same start, or
-  two or three over the title; else it is cut short with «…», then to its icon alone, right over the number's row; its
-  words are in its menu and VoiceOver says them. Between close systems (two pages side by side) the icon may lie on a
-  low note of the system above, never on a number or a name: there the systems should stand further apart (#1189).
-  Words that would run past the system's end are cut there · kit «Метки приёмов» (never on printed marks or phrase
+  two or three over the title; else it is cut short with «…», then to its icon alone, right over the numbers' touch
+  targets, icons of one start side by side; its words are in its menu and VoiceOver says them. The icon alone is common
+  where systems stand close (two pages side by side, a whole page in landscape) and for a place that starts at the very
+  end of a system. Between close systems it may lie on a low note of the system above, never on a number or a name:
+  there the systems should stand further apart (#1189). Words that would run past the system's end are cut there · kit «Метки приёмов» (never on printed marks or phrase
   numbers) · `label-signs.test.mjs`
 - `E-label-3` · Sight-reading, a view only shown (a version, a draft) · no label signs; they come back with the
   working notes. The layer «фразы» off does not hide them: a label is not a phrase · as the phrases' signs · read in

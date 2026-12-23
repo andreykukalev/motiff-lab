@@ -7,8 +7,9 @@ import { placePhrases } from "./page-phrases.js";
 
 /** Concert mode on or off, as Swift's PageViewModel has it. */
 export function concert({ on }: Parameters<PageCommands["concert"]>[0]): void {
+    const was = document.body.hasAttribute("data-concert");
     document.body.toggleAttribute("data-concert", on === true);
-    if (on !== true) {
+    if (was && on !== true) {
         // Signs drawn while they were hidden had no width to be placed by.
         placePhrases();
     }

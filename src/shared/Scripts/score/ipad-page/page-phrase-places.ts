@@ -65,20 +65,15 @@ export function endAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & 
     return bar === undefined ? null : anchorIn(bar, tick >= endOf(bar) ? bar.right : noteLeft(geometry, bar, tick));
 }
 
-/** The boxes of what is printed on a bar's system, and of the headings, in the document's pixels, read once for each system drawn on. */
+/** The boxes of what is printed on a bar's system, and of the pages' headings (the title and what stands beside it), in the document's pixels, read once for each system drawn on. */
 export function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
     let boxes = seen.get(bar.system);
     if (boxes === undefined) {
         const system = document.querySelector(`#pages [id="${CSS.escape(bar.id)}"]`)?.closest("g.system");
-        boxes = [...boxesOf(system?.querySelectorAll(PRINTED) ?? []), ...headings()];
+        boxes = [...boxesOf(system?.querySelectorAll(PRINTED) ?? []), ...boxesOf(document.querySelectorAll("#pages g.pgHead text"))];
         seen.set(bar.system, boxes);
     }
     return boxes;
-}
-
-/** The boxes of the words over the pages' music: the piece's title and what stands beside it. */
-export function headings(): Rect[] {
-    return boxesOf(document.querySelectorAll("#pages g.pgHead text"));
 }
 
 /** Where elements are now, in the document's pixels, those that show nothing left out. */

@@ -16,7 +16,7 @@ import { type SignAnchor, type SignSizes, placeSign, splitTargets, targetOver } 
 import { placeLabels } from "./page-labels.js";
 import { state } from "./page-state.js";
 import { button, cutTo, moveTo, sign } from "./page-phrase-elements.js";
-import { boxesOf, endAnchor, headings, printedOn, sizes, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
+import { boxesOf, endAnchor, printedOn, sizes, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
 import { shown } from "./page-phrase-state.js";
 import { drawBoundaries, endDrag } from "./page-phrase-tool.js";
 
@@ -152,17 +152,14 @@ function partsShown(phrase: PagePhraseMark): PagePhrasePart[] {
 
 /**
  * How far right the sign that starts at an anchor may reach: to the next number or letter on its system, else to the
- * system's right edge, and never to a heading that stands in its row.
+ * system's right edge.
  */
 function signEnds(geometry: ScoreGeometry, measures: SignSizes): (start: SignAnchor) => number {
     const starts = shown.phrases.flatMap((phrase) => [phrase.tick, ...partsShown(phrase).slice(1).map((part) => part.tick)])
         .map((tick) => startAnchor(geometry, tick)).filter((start) => start !== null);
-    const titles = headings();
     return (start) => {
         const after = starts.filter((other) => other.system === start.system && other.x > start.x).map((other) => other.x + measures.numberRight);
-        const top = start.staffTop - measures.numberAbove;
-        const words = titles.filter((title) => title.left > start.x + measures.numberRight && title.bottom > top && title.top < start.staffTop).map((title) => title.left);
-        return Math.min(systemRight(geometry, start.system), ...[...after, ...words].map((left) => left - measures.gap));
+        return Math.min(systemRight(geometry, start.system), ...after.map((left) => left - measures.gap));
     };
 }
 

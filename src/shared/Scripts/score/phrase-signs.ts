@@ -2,7 +2,7 @@
 // canvas F-01…F-13; brief 4.3.9, 4.3.19): the phrase's number by hand right of its first barline with its name beside
 // it, a breath comma left of the barline it ends at, a short stroke at a part's boundary, and the parts' letters only on
 // the chosen phrase (the first right after the number). Only pencil signs: no plate, frame or arc. A number never lies on
-// a printed mark: it moves right past it inside its bar; a name never reaches the next sign: it is cut before it.
+// a printed mark: it moves right past it inside its bar; a name never lies on one nor reaches the next sign: it is cut before it.
 // And the rule of the pencil's boundary tool (canvas B-17; brief 4.3.11): a tap sets a boundary at the nearest barline or note of the bar tapped, or takes away the one that stands
 // there; a boundary dragged goes to another one; the piece's last barline is the stop that closes the last phrase. Kept free of the DOM, so Node tests the rules
 // (tests/shared/phrase-signs.test.mjs); the iPad's page draws by them (ipad-page/page-phrases.ts).
@@ -62,25 +62,43 @@ export interface PlacedSign {
  * The number of a phrase that starts at `anchor`, with its first part's letter and its name after it: from the kit's
  * place right of the barline, moved right past whatever is printed where it would lie (`printed`, the boxes on its
  * system), as long as the number and the letter still end inside their bar; where there is no such room they stay at the
- * kit's place. The name reaches to `end` at most, where the next sign begins or the system ends: with no place for the
- * whole of it the number alone moves past what is printed, and the name is cut at `end`.
+ * kit's place. The name reaches to `end` at most, where the next sign begins or the system ends, and never lies on
+ * what is printed: of the number's places the first with room for the whole name is taken, else the one with the most,
+ * and the name is cut there; with no room for a letter of it beside any of them it stands past what is printed.
  */
 export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit): PlacedSign {
     const head = ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0);
     const top = anchor.staffTop - sizes.numberAbove;
     const home = anchor.x + sizes.numberRight;
-    const clear = (width: number, limit: number): number | null =>
-        clearOf({ left: home, top, right: home + width, bottom: top + ink.height }, printed, sizes.gap, limit);
+    const inRow = printed.filter((mark) => mark.bottom > top && mark.top < top + ink.height);
+    const place = (left: number, width: number, limit: number): number | null =>
+        clearOf({ left, top, right: left + width, bottom: top + ink.height }, inRow, sizes.gap, limit);
+    const nameRoom = (nameAt: number): { nameAt: number; room: number; past: number } => {
+        const next = inRow.filter((mark) => mark.right > nameAt).sort((a, b) => a.left - b.left)[0];
+        return { nameAt, room: Math.min(ink.name, end - nameAt, (next?.left ?? Infinity) - sizes.gap - nameAt), past: (next?.right ?? Infinity) + sizes.gap };
+    };
     const inBar = Math.min(anchor.limit, end);
-    const whole = ink.name > 0 ? clear(head + sizes.gap + ink.name, end) : null;
-    const left = whole !== null && whole + head <= inBar ? whole : clear(head, inBar) ?? home;
-    const nameAt = left + head + sizes.gap;
-    const room = Math.min(ink.name, end - nameAt);
+    const afterHead = head + sizes.gap;
+    let left = place(home, head, inBar) ?? home;
+    let name = nameRoom(left + afterHead);
+    // Each place of the number starts past one more printed mark, so the places are no more than the marks.
+    for (let tried = name; ink.name > 0 && name.room < ink.name;) {
+        const further = place(tried.past, head, inBar);
+        if (further === null) {
+            break;
+        }
+        tried = nameRoom(further + afterHead);
+        [left, name] = tried.room > name.room ? [further, tried] : [left, name];
+    }
     // A name with less room than it is high would show no letter before its «…».
-    const nameWidth = ink.name > 0 && room >= Math.min(ink.name, ink.height) ? room : 0;
+    const least = Math.min(ink.name, ink.height);
+    if (ink.name > 0 && name.room < least) {
+        name = nameRoom(place(name.nameAt, least, end) ?? end);
+    }
+    const nameWidth = ink.name > 0 && name.room >= least ? name.room : 0;
     return {
         top, number: left, letter: ink.letter > 0 ? left + ink.number + sizes.gap : null,
-        name: nameWidth > 0 ? nameAt : null, nameWidth, right: nameWidth > 0 ? nameAt + nameWidth : left + head,
+        name: nameWidth > 0 ? name.nameAt : null, nameWidth, right: nameWidth > 0 ? name.nameAt + nameWidth : left + head,
     };
 }
 
