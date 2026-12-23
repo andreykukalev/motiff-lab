@@ -49,7 +49,8 @@ final class PolkaTempoTests: XCTestCase {
     }
 
     func testTwoGroupsSideBySideAndTheMetronomesRowFitAPanelAtEveryTextSize() {
-        let room = PolkaSize.panelWidth - 4 * PolkaSpace.lg
+        // Inside a card of a panel, the narrowest a pair stands in («Щелчок с перерывами»).
+        let room = PolkaSize.panelWidth - 2 * PolkaSpace.xl - 2 * PolkaSpace.lg
         for size in sizes {
             let pair = PolkaTempoPair {
                 tempo("−50", caption: "полутонов", wide: true)
