@@ -1,0 +1,158 @@
+using System.Text.Json;
+
+using MotiffLab.MusicCore.Assistant.Conversation;
+
+namespace MotiffLab.MusicCore.Assistant.Answers;
+
+/// <summary>An answer as the app may show it, and the same answer as markup, which the conversation keeps and sends back to the model.</summary>
+public sealed record CheckedAnswer(AssistantAnswer Answer, string Text);
+
+/// <summary>
+/// The check every answer of the model passes before the musician sees it (decision record 0045, section 6;
+/// docs/assistant-answer.md): what it says is kept whole, and only what it claims is weighed. A part marked «Из нот» that
+/// links no fact becomes «Прочтение», a link to nothing becomes its words, «Приложение этого не определило» stands only
+/// where that is so. It never puts another text in the answer's place and never cuts one. Pure.
+/// </summary>
+public static class AnswerCheck
+{
+    /// <summary>What a part may say the app did not determine, and the kind of fact that would tell it.</summary>
+    private static readonly Dictionary<string, string> s_undetermined = new(StringComparer.Ordinal)
+    {
+        ["key"] = "key",
+        ["chord"] = "chord",
+        ["cadence"] = "cadence",
+        ["return"] = "form",
+        ["rhythm"] = "rhythm",
+    };
+
+    /// <summary>The kinds a part may name as undetermined: "key", "chord", "cadence", "return", "rhythm".</summary>
+    public static IReadOnlyCollection<string> UndeterminedKinds => s_undetermined.Keys;
+
+    /// <summary>The model's <paramref name="text"/> checked against what the question's context and tools told it; null when it says nothing.</summary>
+    /// <param name="results">The results of the tools run for this question.</param>
+    public static CheckedAnswer? Check(string? text, JsonElement context, IReadOnlyList<ToolOutcome> results, Words words)
+    {
+        ArgumentNullException.ThrowIfNull(results);
+        var ground = AnswerGround.Of(context, results, words);
+        AnswerMarkup markup = AnswerMarkup.Read(text ?? "");
+        AssistantAnswer answer = Checked(markup, ground);
+        if (markup.OffSubject && answer is { Parts.Count: 0, More.Count: 0 } && answer.Inlines.All(static inline => inline.IsPlain))
+        {
+            answer = new AssistantAnswer { OffSubject = true };
+        }
+
+        return answer is { OffSubject: false, NoComposer: false, Lead.Count: 0, More.Count: 0, Parts.Count: 0 }
+            ? null
+            : new CheckedAnswer(answer, AnswerMarkupWriter.Write(answer));
+    }
+
+    private static AssistantAnswer Checked(AnswerMarkup markup, AnswerGround ground)
+    {
+        List<AnswerBlock> opening = Blocks(markup.Opening, ground);
+        List<(MarkedPart Marked, List<AnswerBlock> Blocks)> parts = [.. markup.Parts.Select(part => (part, Blocks(part, ground)))];
+        SourceMark? mark = markup.Opening.Mark;
+        AnswerText? lead = Take(opening);
+        if (lead is null && opening.Count == 0 && parts.Count > 0)
+        {
+            // An answer that starts with a heading: its first paragraph is the point.
+            lead = Take(parts[0].Blocks);
+            mark = parts.Count == 1 && parts[0].Blocks.Count == 0 ? mark ?? parts[0].Marked.Mark : mark;
+        }
+
+        parts.RemoveAll(part => part.Blocks.Count == 0 && !(part.Marked.Compares && ground.Compared is not null));
+        IReadOnlyList<AnswerPart> written = AnswerActions.Under(
+            [.. parts.Select(part => Part(part.Marked, part.Blocks, ground))], index => parts[index].Marked.Compares, ground);
+        var answer = new AssistantAnswer
+        {
+            Lead = lead?.Paragraph ?? [],
+            More = opening,
+            NoComposer = markup.NoComposer && !ground.NamesComposer,
+            Parts = written,
+        };
+        bool linksFact = answer.Lead.Concat(opening.SelectMany(static block => block.Inlines)).Any(static inline => inline.Fact is not null);
+        AnswerInline[] inlines = [.. answer.Inlines];
+        return answer with
+        {
+            Sources = answer.Lead.Count + opening.Count == 0 ? [] : Sources(mark, linksFact, alone: written.Count == 0, ground.Drafted),
+            Facts = [.. inlines.Select(static inline => inline.Fact).OfType<string>().Distinct(StringComparer.Ordinal).Select(id => ground.Facts[id])],
+            Terms = [.. inlines.Select(static inline => inline.Term).OfType<string>().Distinct(StringComparer.Ordinal).Select(id => ground.Terms[id])],
+        };
+    }
+
+    /// <summary>The first paragraph, taken out of <paramref name="blocks"/>; null when a table comes first or there is nothing.</summary>
+    private static AnswerText? Take(List<AnswerBlock> blocks)
+    {
+        if (blocks is not [AnswerText first, ..])
+        {
+            return null;
+        }
+
+        blocks.RemoveAt(0);
+        return first;
+    }
+
+    private static AnswerPart Part(MarkedPart marked, List<AnswerBlock> blocks, AnswerGround ground)
+    {
+        var part = new AnswerPart(AnswerInlines.Of(marked.Heading, ground), AnswerSource.Reading, blocks);
+        bool linksFact = part.Inlines.Any(static inline => inline.Fact is not null);
+
+        // A part has one source: of two, the one that claims less.
+        AnswerSource source = Weighed(marked.Mark?.Sources ?? [], linksFact).DefaultIfEmpty(AnswerSource.Reading).Max();
+        return part with { Source = source, Undetermined = source == AnswerSource.Reading ? Undetermined(marked.Undetermined, part, ground) : null };
+    }
+
+    /// <summary>The kind the part says the app did not determine, when it is one the app looks for and has nothing about at the part's first place.</summary>
+    private static string? Undetermined(string? kind, AnswerPart part, AnswerGround ground)
+    {
+        if (kind is null || !s_undetermined.TryGetValue(kind, out string? fact))
+        {
+            return null;
+        }
+
+        AnswerPlace? place = part.Inlines.Select(static inline => inline.Bars).FirstOrDefault(static bars => bars is not null);
+        return place is not null && ground.Determined(fact, place) ? null : kind;
+    }
+
+    /// <summary>
+    /// The sources of the opening: with no parts under it, always at least one, unless the answer says it states nothing of
+    /// the music or is about the draft just made, whose card tells what changed.
+    /// </summary>
+    private static AnswerSource[] Sources(SourceMark? mark, bool linksFact, bool alone, bool drafted)
+    {
+        AnswerSource[] sources = [.. Weighed(mark?.Sources ?? [], linksFact).Distinct().Order()];
+        bool silent = !alone || (mark is { Plain: true } && !linksFact) || (mark is null && drafted);
+        return sources.Length == 0 && !silent ? [AnswerSource.Reading] : sources;
+    }
+
+    /// <summary>«Из нот» stands only on a fact the app told: without a link to one it is a reading.</summary>
+    private static IEnumerable<AnswerSource> Weighed(IReadOnlyList<AnswerSource> sources, bool linksFact) =>
+        sources.Select(source => source == AnswerSource.Notes && !linksFact ? AnswerSource.Reading : source);
+
+    private static List<AnswerBlock> Blocks(MarkedPart marked, AnswerGround ground)
+    {
+        var blocks = new List<AnswerBlock>();
+        foreach (MarkedBlock block in marked.Blocks)
+        {
+            if (block is MarkedTable table)
+            {
+                blocks.Add(Table(table, ground));
+            }
+            else if (AnswerInlines.Of(((MarkedText)block).Text, ground) is { Count: > 0 } words)
+            {
+                blocks.Add(new AnswerText(words));
+            }
+        }
+
+        return blocks;
+    }
+
+    /// <summary>The table with every row as long as the longest, so none loses a cell.</summary>
+    private static AnswerTable Table(MarkedTable table, AnswerGround ground)
+    {
+        int width = table.Rows.Max(static row => row.Count);
+        IReadOnlyList<AnswerInline>[] Row(IReadOnlyList<string> cells) => [.. Enumerable.Range(0, width).Select(column => column < cells.Count ? AnswerInlines.Of(cells[column], ground) : [])];
+        return new AnswerTable(
+            [.. Row(table.Rows[0]).Select(static cell => string.Concat(cell.Select(static inline => inline.Text)))],
+            [.. table.Rows.Skip(1).Select(Row)]);
+    }
+}

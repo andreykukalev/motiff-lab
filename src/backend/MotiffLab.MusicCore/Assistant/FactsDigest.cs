@@ -11,8 +11,8 @@ namespace MotiffLab.MusicCore.Assistant;
 /// <summary>
 /// The facts digest (the AI companion study, section 4.4; CLAUDE.md: AI output cites fact IDs from the digest): a short,
 /// deterministic listing of what music-core found in a range or in the whole piece, each item with an id, how sure it is
-/// and where it is (as note addresses, never internal ids). A model's answer may cite only the ids it writes
-/// (<see cref="Conversation.AnswerCheck"/> refuses an answer that cites another); everything else it says is
+/// and where it is (as note addresses, never internal ids). A model's answer links facts only by the ids it
+/// writes (<see cref="Answers.AnswerCheck"/>); everything else it says is
 /// interpretation. The digest repeats what the analysers found and adds nothing: no notes, no timing beyond bars and
 /// places, no analysis of its own.
 /// </summary>
@@ -198,8 +198,8 @@ internal sealed record DigestItem(string Id, string Kind, string Certainty, stri
     public string? Label { get; init; }
 
     /// <summary>
-    /// The words an answer shows where it cites the item, as a link (the Assistant links proposal, 2026-12-09): "Am", "ля
-    /// минор", "фраза 2"; null for a fact told in a sentence, which the answer tells in its own words.
+    /// The words an answer shows where it links the item: "Am", "ля минор", "часть A", its bars as the screen writes them
+    /// (<see cref="BarText"/>); null for a fact told in a sentence, which the answer tells in its own words.
     /// </summary>
     public string? Shows { get; init; }
 

@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Assistant.Answers;
 using MotiffLab.MusicCore.Assistant.Conversation;
 using MotiffLab.MusicCore.Assistant.Drafts;
 using MotiffLab.MusicCore.Pieces;
@@ -21,7 +22,7 @@ public static class AssistantContext
     public const int Version = 3;
 
     /// <summary>Its fields, and nothing else: a turn with another is refused.</summary>
-    private static readonly string[] s_fields = ["version", "question", "title", "composer", "layers", "terms"];
+    private static readonly string[] s_fields = ["version", "question", "title", "composer", "bars", "layers", "terms"];
 
     /// <summary>The context of bars <paramref name="from"/> to <paramref name="to"/>, read whole, with <paramref name="question"/>'s own words, which may name other places.</summary>
     /// <exception cref="ArgumentException">The piece cannot be asked about there.</exception>
@@ -98,7 +99,7 @@ public static class AssistantContext
     /// <summary>
     /// "question": {"about": "place", "draft" or "piece", "bars"?: the place's, "own"?: the musician's phrase or part it is
     /// exactly, "name"?: the name they gave it}, then "title" as the library shows it and "composer", null where none is given
-    /// (<see cref="ConsentItem.Title"/>).
+    /// (<see cref="ConsentItem.Title"/>), and "bars" (<see cref="AnswerBars.Write"/>): the piece's, or a draft's base's.
     /// </summary>
     private static void Header(Utf8JsonWriter json, ContextQuestion question)
     {
@@ -122,6 +123,7 @@ public static class AssistantContext
         PieceDetails? details = question.Piece.Project is { } project ? PieceDetails.Of(project) : null;
         json.WriteString("title", details?.Title.Value);
         json.WriteString("composer", details?.Composer?.Value);
+        AnswerBars.Write(json, question.Draft?.Base ?? question.Piece);
     }
 
     /// <summary>«Фраза 2», «Часть 2а».</summary>

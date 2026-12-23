@@ -47,7 +47,7 @@ public sealed class AzureOpenAIAssistantModelTests
                    "output_tokens": 16000, "output_tokens_details": {"reasoning_tokens": 15990}, "total_tokens": 16012}}
         """;
 
-    private static IAssistantModel Azure(FakeProvider provider, string? effort = null, string endpoint = "https://motifflab-ai.openai.azure.com") =>
+    private static IAssistantModel Azure(FakeProvider provider, string? effort = null, string endpoint = "https://motifflab-ai.openai.azure.com", string? maxTokens = null) =>
         ModelTurns.Model(
             new()
             {
@@ -56,20 +56,9 @@ public sealed class AzureOpenAIAssistantModelTests
                 ["Assistant:Endpoint"] = endpoint,
                 ["Assistant:Model"] = "gpt-6.1-sol",
                 ["Assistant:Effort"] = effort,
+                ["Assistant:MaxTokens"] = maxTokens,
             },
             provider)!;
-
-    [Fact]
-    public async Task Every_tool_of_the_proposer_goes_to_the_provider_as_a_strict_tool()
-    {
-        var provider = new FakeProvider(TextReply);
-        await Azure(provider).NextAsync(ModelTurns.ProposerTurn(), CancellationToken.None);
-
-        JsonElement[] tools = [.. provider.Body.GetProperty("tools").EnumerateArray()];
-        Assert.Equal(AssistantRoles.ToolsOf(AssistantRole.Proposer).Select(static tool => tool.Name.Replace('.', '_')), tools.Select(static tool => tool.GetProperty("name").GetString()));
-        Assert.All(tools, static tool => Assert.True(tool.GetProperty("strict").GetBoolean()));
-        Assert.All(tools, static tool => Assert.False(tool.GetProperty("parameters").GetProperty("additionalProperties").GetBoolean()));
-    }
 
     [Fact]
     public async Task A_turn_is_one_stateless_strict_Responses_request_with_the_history_as_input_items()
@@ -84,16 +73,16 @@ public sealed class AzureOpenAIAssistantModelTests
         Assert.Equal("Bearer azure-key", provider.Header("Authorization"));
         JsonElement body = provider.Body;
         Assert.Equal("gpt-6.1-sol", body.GetProperty("model").GetString());
-        Assert.Equal("You are the mentor.", body.GetProperty("instructions").GetString());
+        Assert.Equal("You are the assistant.", body.GetProperty("instructions").GetString());
         Assert.False(body.GetProperty("store").GetBoolean());
         Assert.False(body.TryGetProperty("previous_response_id", out _));
-        Assert.Equal(ClaudeAssistantModel.MaxTokens, body.GetProperty("max_output_tokens").GetInt32());
+        Assert.Equal(AssistantOptions.DefaultMaxTokens, body.GetProperty("max_output_tokens").GetInt32());
         Assert.Equal("medium", body.GetProperty("reasoning").GetProperty("effort").GetString());
         Assert.Equal("auto", body.GetProperty("tool_choice").GetString());
         Assert.False(body.TryGetProperty("temperature", out _));
 
         JsonElement[] tools = [.. body.GetProperty("tools").EnumerateArray()];
-        Assert.Equal(AssistantRoles.ToolsOf(AssistantRole.Mentor).Select(static tool => tool.Name.Replace('.', '_')), tools.Select(static tool => tool.GetProperty("name").GetString()));
+        Assert.Equal(OfferedTools.Of(inDraft: false).Select(static tool => tool.Name.Replace('.', '_')), tools.Select(static tool => tool.GetProperty("name").GetString()));
         Assert.All(tools, static tool => Assert.Equal("function", tool.GetProperty("type").GetString()));
         Assert.All(tools, static tool => Assert.True(tool.GetProperty("strict").GetBoolean()));
         JsonElement chords = tools.Single(static tool => tool.GetProperty("name").GetString() == "harmony_chords").GetProperty("parameters");
@@ -131,19 +120,48 @@ public sealed class AzureOpenAIAssistantModelTests
     }
 
     [Fact]
-    public async Task The_models_answer_comes_back_as_its_text_and_a_refusal_or_a_cut_answer_as_no_text()
+    public async Task The_models_answer_comes_back_as_its_text()
     {
         ModelReply answer = await Azure(new FakeProvider(TextReply)).NextAsync(ModelTurns.Turn(), CancellationToken.None);
         Assert.Empty(answer.Calls);
         Assert.Equal("Bar 6 is A minor [[chord.6.1]].", answer.Text);
         Assert.Equal((12, 7), (answer.InputTokens, answer.OutputTokens));
+        Assert.Null(answer.NoAnswer);
+    }
 
-        foreach (string reply in new[] { RefusalReply, IncompleteReply })
-        {
-            ModelReply none = await Azure(new FakeProvider(reply)).NextAsync(ModelTurns.Turn(), CancellationToken.None);
-            Assert.Empty(none.Calls);
-            Assert.Null(none.Text);
-        }
+    public static TheoryData<string, UnansweredReason> Unusable => new()
+    {
+        { RefusalReply, UnansweredReason.Declined },
+        { IncompleteReply, UnansweredReason.CutOff },
+        { IncompleteReply.Replace("max_output_tokens", "content_filter", StringComparison.Ordinal), UnansweredReason.Declined },
+        { IncompleteReply.Replace("{\"reason\": \"max_output_tokens\"}", "null", StringComparison.Ordinal), UnansweredReason.ModelError },
+    };
+
+    [Theory]
+    [MemberData(nameof(Unusable))]
+    public async Task A_refused_cut_or_failed_answer_is_given_as_the_reason_and_never_as_a_text(string reply, UnansweredReason reason)
+    {
+        ModelReply none = await Azure(new FakeProvider(reply)).NextAsync(ModelTurns.Turn(), CancellationToken.None);
+
+        Assert.Equal((reason, (string?)null, 0), (none.NoAnswer, none.Text, none.Calls.Count));
+    }
+
+    [Fact]
+    public async Task A_question_the_filter_refuses_before_the_model_reads_it_is_declined()
+    {
+        var provider = new FakeProvider("""{"error": {"code": "content_filter", "message": "The response was filtered.", "param": "prompt", "type": null}}""", HttpStatusCode.BadRequest);
+
+        Assert.Equal(UnansweredReason.Declined, (await Azure(provider).NextAsync(ModelTurns.Turn(), CancellationToken.None)).NoAnswer);
+    }
+
+    [Fact]
+    public async Task Past_the_tool_calls_a_question_may_take_the_model_is_asked_to_answer_and_the_longest_answer_is_a_setting()
+    {
+        var provider = new FakeProvider(TextReply);
+        await Azure(provider, maxTokens: "9000").NextAsync(ModelTurns.Turn() with { MayCallTools = false }, CancellationToken.None);
+
+        Assert.Equal("none", provider.Body.GetProperty("tool_choice").GetString());
+        Assert.Equal(9000, provider.Body.GetProperty("max_output_tokens").GetInt32());
     }
 
     [Theory]
@@ -160,7 +178,7 @@ public sealed class AzureOpenAIAssistantModelTests
     }
 
     [Fact]
-    public async Task A_provider_error_is_a_failed_request_the_relay_answers_with_the_template()
+    public async Task A_provider_error_is_a_failed_request_the_relay_answers_with_no_answer()
     {
         var provider = new FakeProvider("""{"error": {"code": "DeploymentNotFound", "message": "Bad."}}""", HttpStatusCode.NotFound);
         await Assert.ThrowsAsync<HttpRequestException>(() => Azure(provider).NextAsync(ModelTurns.Turn(), CancellationToken.None));

@@ -57,7 +57,7 @@ final class PolkaAssistantTests: XCTestCase {
         XCTAssertEqual(try touch("whatIsThis", "0.3–1"), .show(0...1))
         XCTAssertEqual(try touch("whatIsThis", "E"), .show(3...3), "the bars of the app's fact")
         XCTAssertEqual(try touch("twoSources", "ещё два раза"), .line("Мотив звучит ещё 2 раза, всегда на той же высоте."), "a fact of no one place")
-        XCTAssertEqual(try touch("twoSources", "форма"), .line("Из каких частей сложена пьеса и как они сменяют друг друга."))
+        XCTAssertEqual(try touch("twoSources", "форма"), .line("Как пьеса сложена из частей: что возвращается и что новое."))
         XCTAssertNil(try touch("twoSources", "Да, "))
         let words = PolkaAnswerWords(answer: try XCTUnwrap(answers["oneParagraph"]), text: russian)
         XCTAssertNil(words.touch(AssistantAnswer.Inline(text: "Am", fact: "chord.99.1")), "a fact the answer does not carry")

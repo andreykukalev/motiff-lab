@@ -11,8 +11,8 @@ namespace MotiffLab.MusicCore.Assistant;
 
 /// <summary>
 /// The low-level note tools (0028 section 2): change, remove or add notes by address in a draft, check such a draft
-/// against the rules and the Keep choices, and suggest a practice action. Positions and lengths are in 32nds, the finest
-/// grid the operation rules allow, so a note off the grid cannot be asked for.
+/// against the rules and the Keep choices. Positions and lengths are in 32nds, the finest grid the operation rules allow,
+/// so a note off the grid cannot be asked for.
 /// </summary>
 internal static class NoteTools
 {
@@ -58,16 +58,6 @@ internal static class NoteTools
                 ("bars", BarsSchema, "The bars the edits lie in, at most 32."),
                 ("edits", EditsSchema, "The edits to compare.")),
             static (piece, parameters) => Diffed(piece, parameters));
-        yield return new AssistantTool(
-            "practice.suggest",
-            ToolKind.SuggestAction,
-            "Suggests a practice action the player can take with one tap: loop bars, at a tempo (25-150 % of the piece's), with one hand or both. The player decides; nothing changes until they tap it.",
-            ToolSchema.Object(
-                ("bars", BarsSchema, "The bars to practise, at most 32."),
-                ("hand", HandSchema, "One hand, or both."),
-                ("tempo", ToolSchema.Integer(ResumePoint.MinTempoPercent, ResumePoint.MaxTempoPercent), "The tempo as a percentage of the piece's."),
-                ("loop", ToolSchema.Boolean, "Whether to loop the bars.")),
-            static (piece, parameters) => Ranged(piece, parameters, notes: false, (from, to) => ToolResult.Read(json => WritePractice(json, piece.Words, from, to, parameters))));
     }
 
     private static ToolResult Drafted(AssistantPiece piece, JsonElement parameters)
@@ -241,29 +231,4 @@ internal static class NoteTools
     }
 
     private static int? Int(JsonElement edit, string name) => edit.GetProperty(name) is { ValueKind: JsonValueKind.Number } number ? number.GetInt32() : null;
-
-    private static void WritePractice(Utf8JsonWriter json, Words w, int from, int to, JsonElement parameters)
-    {
-        string hand = parameters.GetProperty("hand").GetString()!;
-        int tempo = parameters.GetProperty("tempo").GetInt32();
-        bool loop = parameters.GetProperty("loop").GetBoolean();
-        string bars = w.Bars(from, to);
-        string hands = hand switch
-        {
-            "right" => w.T("right hand", "правая рука"),
-            "left" => w.T("left hand", "левая рука"),
-            _ => w.T("both hands", "обе руки"),
-        };
-        json.WriteStartObject();
-        json.WriteStartObject("action");
-        JsonBars.Write(json, (from, to));
-        json.WriteString("hand", hand);
-        json.WriteNumber("tempo", tempo);
-        json.WriteBoolean("loop", loop);
-        json.WriteEndObject();
-        json.WriteString("label", loop
-            ? w.T($"Loop {bars} at {tempo} % tempo · {hands}", $"Зациклить {bars} в темпе {tempo} % · {hands}")
-            : w.T($"Play {bars} at {tempo} % tempo · {hands}", $"Сыграть {bars} в темпе {tempo} % · {hands}"));
-        json.WriteEndObject();
-    }
 }

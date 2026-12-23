@@ -59,7 +59,7 @@ final class AssistantDesk: ObservableObject {
     }
 
     /// What the API says now (`/assistant/status`): no network or a used-up day is said before anything is typed. The
-    /// gates (signing in, Pro, the consent) come with a question (E-assistant-8), so they are said here only where one
+    /// gates (signing in, Pro, the consent) come with a question (E-assistant-12), so they are said here only where one
     /// already stands.
     func check(_ relay: AssistantRelay) async {
         guard !checking, asked == nil else { return }
@@ -129,7 +129,7 @@ final class AssistantDesk: ObservableObject {
         conversations.takeBack(exchange)
     }
 
-    /// The piece closes. A question on its way is kept in its conversation with no answer (E-assistant-9); an answer that
+    /// The piece closes. A question on its way is kept in its conversation with no answer (E-assistant-13); an answer that
     /// still comes takes its place there.
     func leave() {
         guard !left else { return }

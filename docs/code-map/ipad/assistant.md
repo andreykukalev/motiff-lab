@@ -22,8 +22,8 @@ stands in the way, the conversations, the consent and its card. The panel that d
   state of its own. A new concern is a type it makes, never a member of it (0045 section 9).
 - `AssistantDesk.swift`: `AssistantDesk`, the panel's question on its way: `scope` (`choose`), `asked` (`askedHere` under
   its own conversation only, E-assistant-1), `phase`, `standing` (why there is no answer now), `hasPro`; `opened` and
-  `check` (`/assistant/status`; a gate is said only once a question is sent, E-assistant-8), `send`, `agree`, `notNow`,
-  `takeBack`, `leave` (the piece closes, E-assistant-9). `AssistantQuestion`: the field's words, up to 1000, which leave
+  `check` (`/assistant/status`; a gate is said only once a question is sent, E-assistant-12), `send`, `agree`, `notNow`,
+  `takeBack`, `leave` (the piece closes, E-assistant-13). `AssistantQuestion`: the field's words, up to 1000, which leave
   it only when they are answered.
 - `AssistantConversations.swift`: the piece's conversations and the one open: `load`, `startNew`, `open`, `join`,
   `arrived` (an answer after its piece closed), `rename`, `delete` and `putBack`, `decide` on a draft. Each change is made
@@ -74,4 +74,4 @@ there. `AssistantStore`: the conversations kept by piece.
 
 ASST-01 (no answer says why), ASST-03 (the consent). Tests: `AssistantDeskTests`, `AssistantConversationsTests`,
 `AssistantStatesTests`, `AssistantTests`, `AssistantAnswerTests`, `AssistantConsentTests`, `AssistantActionsTests`,
-`DraftAssistantTests`, over `AssistantFixture`. Quality ratchet: none.
+`DraftAssistantTests`, `AnswerLinksTests`, over `AssistantFixture`. Quality ratchet: none.

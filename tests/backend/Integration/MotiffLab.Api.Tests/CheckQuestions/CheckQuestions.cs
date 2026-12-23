@@ -13,20 +13,26 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.Api.Tests.CheckQuestions;
 
-/// <summary>One question of the kept set: its language, whether it is general or about given bars, and the facts the template must stand near.</summary>
+/// <summary>One question of the kept set: its language, whether it is general or about given bars, and the facts an answer to it can stand on.</summary>
 /// <param name="From">The selected bars' first, or null for a question about the whole piece.</param>
-/// <param name="Near">Id prefixes: the engine's template for the question cites at least one fact whose id starts with one of them (none: no expectation).</param>
+/// <param name="Near">Id prefixes: what the question is asked with holds at least one fact whose id starts with one of them (none: no expectation).</param>
 public sealed record CheckQuestion(string Id, string Language, string Kind, int? From, int? To, string Question, IReadOnlyList<string> Near);
 
-/// <summary>What one question gave: the reply that answered it, every turn's outcome in the API's log, the tool calls run and the largest turn sent.</summary>
-public sealed record CheckRun(CheckQuestion Question, TurnReply Reply, IReadOnlyList<string> Outcomes, int ToolCalls, int LargestTurn)
+/// <summary>What one question gave: the reply that ended it, every turn's outcome in the API's log, the tool calls run and the largest turn sent.</summary>
+public sealed record CheckRun(CheckQuestion Question, JsonElement Reply, IReadOnlyList<string> Outcomes, int ToolCalls, int LargestTurn)
 {
-    public IReadOnlyList<string> Cited => AnswerCheck.Cited(Reply.Text ?? "");
+    /// <summary>Whether there is an answer; when not, the last outcome says why.</summary>
+    public bool Answered => Reply.GetProperty("kind").GetString() == "answer";
+
+    public string Text => Answered ? Reply.GetProperty("text").GetString()! : "";
+
+    /// <summary>The ids of the facts the answer links.</summary>
+    public IReadOnlyList<string> Linked => Answered ? [.. Reply.GetProperty("answer").GetProperty("facts").EnumerateArray().Select(static fact => fact.GetProperty("id").GetString()!)] : [];
 }
 
 /// <summary>
 /// The check-question set the assistant's prompts are measured with (0028, Consequences; 0003 section 8): the questions of
-/// check-questions.json about the example piece, Für Elise, each asked as the iPad asks it: the proposer, the context
+/// check-questions.json about the example piece, Für Elise, each asked as the iPad asks it: the context
 /// music-core makes for the piece or the selected bars, the model's tool calls run on the device by music-core, turn after
 /// turn through the relay until an answer. With a fake model in CI (<see cref="CheckQuestionsTests"/>), by hand with the
 /// real one (<see cref="CheckQuestionsRealModelTests"/>, README.md).
@@ -64,28 +70,33 @@ internal static class CheckQuestionSet
     {
         AssistantPiece piece = Piece(question);
         JsonElement context = Context(piece, question);
-        AssistantSession session = AssistantSession.Start(AssistantRole.Proposer).Ask(question.Question);
+        AssistantSession session = AssistantSession.Start().Ask(question.Question);
         var outcomes = new List<string>();
         int largest = 0;
-        for (int step = 0; step <= AssistantRoles.MostToolCalls; step++)
+        for (int step = 0; step <= OfferedTools.MostToolCalls; step++)
         {
             byte[] turn = session.Request(question.Language, context).ToJson();
             largest = Math.Max(largest, turn.Length);
             int logged = logs.Count;
             HttpResponseMessage response = await client.PostAsync("/assistant/turn", new ByteArrayContent(turn) { Headers = { ContentType = new MediaTypeHeaderValue("application/json") } });
             outcomes.AddRange(logs.Skip(logged).Where(static line => line.StartsWith("Assistant turn", StringComparison.Ordinal)).Select(static line => line.Split("outcome ")[1].Split(',')[0]));
-            TurnReply reply = TurnReply.Read(JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement)
-                ?? throw new InvalidOperationException($"{question.Id}: the relay answered {response.StatusCode}.");
-            if (reply.Kind != TurnReplyKind.ToolCalls)
+            JsonElement reply = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException($"{question.Id}: the relay answered {response.StatusCode}.");
+            }
+
+            if (reply.GetProperty("kind").GetString() != "toolCalls")
             {
                 return new CheckRun(question, reply, outcomes, session.ToolCallsInQuestion, largest);
             }
 
-            session = session.Called(reply.Calls);
-            session = session.Resulted(TurnRunner.Run(piece, AssistantRole.Proposer, reply.Calls, session.ToolCallsInQuestion - reply.Calls.Count));
+            ToolCall[] calls = [.. reply.GetProperty("entry").GetProperty("calls").EnumerateArray().Select(static call => new ToolCall(call.GetProperty("id").GetString()!, call.GetProperty("name").GetString()!, call.GetProperty("arguments")))];
+            session = session.Called(calls);
+            session = session.Resulted(TurnRunner.Run(piece, calls, session.ToolCallsInQuestion - calls.Length));
         }
 
-        throw new InvalidOperationException($"{question.Id}: no answer after {AssistantRoles.MostToolCalls} tool calls.");
+        throw new InvalidOperationException($"{question.Id}: no answer after {OfferedTools.MostToolCalls} tool calls.");
     }
 
     /// <summary>A client of the account the check fixtures allow.</summary>

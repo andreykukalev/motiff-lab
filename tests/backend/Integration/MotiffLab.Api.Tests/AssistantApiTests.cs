@@ -20,7 +20,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
 {
     private const string Question = "Why does bar 6 sound so dark?";
 
-    private static readonly string s_context = ModelTurns.Context("""{"id": "chord.6.1", "kind": "chord", "certainty": "inferred", "text": "Am, bar 6, beat 1"}""");
+    private static readonly string s_context = ModelTurns.Context("""{"id": "chord.6.1", "kind": "chord", "certainty": "inferred", "text": "Am, bar 6, beat 1", "shows": "Am"}""");
 
     private readonly WithModel _api;
     private readonly WithoutModel _bare;
@@ -34,7 +34,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
     private static string Turn(string question = Question) => Raw($$"""{"kind": "question", "text": "{{question}}"}""");
 
     private static string Raw(string history) =>
-        $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "role": "mentor", "language": "en", "context": {{s_context}}, "history": [{{history}}]}""";
+        $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "language": "en", "context": {{s_context}}, "history": [{{history}}]}""";
 
     private static StringContent Body(string json) => new(json, Encoding.UTF8, "application/json");
 
@@ -116,37 +116,20 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
         Assert.Equal("harmony.chords", called.GetProperty("entry").GetProperty("calls")[0].GetProperty("name").GetString());
 
         ModelTurn seen = _api.Model.Seen(asked);
-        Assert.Equal(["piece.describe", "facts.get", "notes.list", "harmony.chords", "check.flags"], seen.Tools.GetProperty("tools").EnumerateArray().Select(tool => tool.GetProperty("name").GetString()));
-        Assert.Contains("[[chord.6.1]]", seen.Instructions, StringComparison.Ordinal);
+        Assert.Equal(OfferedTools.Of(inDraft: false).Select(static tool => tool.Name), seen.Tools.GetProperty("tools").EnumerateArray().Select(static tool => tool.GetProperty("name").GetString()));
+        Assert.True(seen.MayCallTools);
         Assert.Contains("English", seen.Instructions, StringComparison.Ordinal);
 
-        _api.Model.Script(asked, new ModelReply([], "Bar 6 rests on A minor [[chord.6.1]] and its result [[chord.6.1~2]]."));
+        _api.Model.Script(asked, new ModelReply([], "In [[bars:6]] it rests on [[chord.6.1]].\n\n{notes}"));
         string history = $$$$"""
             {"kind": "question", "text": "{{{{asked}}}}"},
             {"kind": "toolCalls", "calls": [{"id": "c1", "name": "harmony.chords", "arguments": {"bars": {"from": 6, "to": 6}}}]},
-            {"kind": "toolResults", "results": [{"id": "c1", "name": "harmony.chords", "content": {"ok": true, "result": {"ids": ["chord.6.1~2"]}}}]}
+            {"kind": "toolResults", "results": [{"id": "c1", "name": "harmony.chords", "content": {"ok": true, "result": {"chords": [{"id": "chord.6.1~2", "certainty": "inferred", "text": "Am"}]}}}]}
             """;
         JsonElement answer = await JsonOf(await client.PostAsync("/assistant/turn", Body(Raw(history))));
         Assert.Equal("answer", answer.GetProperty("kind").GetString());
-        Assert.False(answer.GetProperty("fallback").GetBoolean());
-        Assert.StartsWith("Bar 6 rests on A minor", answer.GetProperty("text").GetString(), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task An_answer_citing_an_unknown_fact_a_tool_the_mentor_lacks_or_an_error_becomes_the_template()
-    {
-        HttpClient client = Client(_api, "allowed-3");
-        const string asked = "Does it modulate?";
-        _api.Model.Script(asked, new ModelReply([], "It modulates [[key.2]]."));
-        JsonElement invented = await JsonOf(await client.PostAsync("/assistant/turn", Body(Turn(asked))));
-        Assert.True(invented.GetProperty("fallback").GetBoolean());
-        Assert.EndsWith("Am, bar 6, beat 1 [[chord.6.1]]", invented.GetProperty("text").GetString(), StringComparison.Ordinal);
-
-        _api.Model.Script(asked, new ModelReply([new ToolCall("c1", "notes.edit", JsonDocument.Parse("{}").RootElement.Clone())], null));
-        Assert.True((await JsonOf(await client.PostAsync("/assistant/turn", Body(Turn(asked))))).GetProperty("fallback").GetBoolean());
-
-        _api.Model.Script(asked, (ModelReply?)null);
-        Assert.True((await JsonOf(await client.PostAsync("/assistant/turn", Body(Turn(asked))))).GetProperty("fallback").GetBoolean());
+        Assert.Equal("In [[bars:6]] it rests on [[chord.6.1|Am]].\n\n{notes}", answer.GetProperty("text").GetString());
+        Assert.Equal(["notes"], answer.GetProperty("answer").GetProperty("sources").EnumerateArray().Select(static source => source.GetString()));
     }
 
     [Fact]
@@ -173,34 +156,6 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
     }
 
     [Fact]
-    public async Task The_proposer_is_offered_the_draft_tools_and_a_call_out_of_range_never_reaches_the_device()
-    {
-        HttpClient client = Client(_api, "allowed-6");
-        const string asked = "Move the A up an octave.";
-        string proposer = Turn(asked).Replace("\"role\": \"mentor\"", "\"role\": \"proposer\"", StringComparison.Ordinal);
-        static JsonElement Edit(int pitch) => JsonDocument.Parse($$"""{"bars": {"from": 6, "to": 6}, "edits": [{"kind": "change", "address": "6.R.1", "bar": null, "hand": null, "start": null, "length": null, "pitch": {{pitch}}, "velocity": null}]}""").RootElement.Clone();
-
-        // In range: the call goes to the device, which runs it in music-core.
-        _api.Model.Script(asked, new ModelReply([new ToolCall("c1", "notes.edit", Edit(81))], null));
-        JsonElement called = await JsonOf(await client.PostAsync("/assistant/turn", Body(proposer)));
-        Assert.Equal("toolCalls", called.GetProperty("kind").GetString());
-        string[] offered = [.. _api.Model.Seen(asked).Tools.GetProperty("tools").EnumerateArray().Select(tool => tool.GetProperty("name").GetString()!)];
-        Assert.Contains("notes.edit", offered);
-        Assert.Contains("notes.join", offered);
-        Assert.Contains("repair.candidates", offered);
-        Assert.Contains("variation.simplify", offered);
-        Assert.Contains("practice.suggest", offered);
-        Assert.Contains("never write notes", _api.Model.Seen(asked).Instructions, StringComparison.Ordinal);
-
-        // Out of range (MIDI 200): the engine's template, and nothing for the device to run.
-        _api.Model.Script(asked, new ModelReply([new ToolCall("c2", "notes.edit", Edit(200))], null));
-        JsonElement refused = await JsonOf(await client.PostAsync("/assistant/turn", Body(proposer)));
-        Assert.Equal("answer", refused.GetProperty("kind").GetString());
-        Assert.True(refused.GetProperty("fallback").GetBoolean());
-        Assert.Contains(_api.Logs, line => line.Contains("outcome badArguments", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public async Task The_logs_hold_no_question_and_no_note()
     {
         HttpClient client = Client(_api, "allowed-5");
@@ -213,42 +168,27 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
     }
 
     /// <summary>
-    /// A model that answers what each test scripts for the player's question (the one the context stands beside, so a retry
-    /// the relay adds is answered from the same script): the replies in turn, the last one again once they run out, each
-    /// after the scripted delay; a null reply is the provider's error. It remembers every turn it was given.
+    /// A model that answers what each test scripts for the player's question (the one the context stands beside), after the
+    /// scripted delay; a null reply is the provider's error. It remembers the last turn it was given for each question.
     /// </summary>
     public sealed class FakeAssistantModel : IAssistantModel
     {
-        private readonly ConcurrentDictionary<string, (TimeSpan Delay, ConcurrentQueue<ModelReply?> Replies)> _next = new(StringComparer.Ordinal);
-        private readonly ConcurrentDictionary<string, ConcurrentQueue<ModelTurn>> _seen = new(StringComparer.Ordinal);
+        private readonly ConcurrentDictionary<string, (TimeSpan Delay, ModelReply? Reply)> _next = new(StringComparer.Ordinal);
+        private readonly ConcurrentDictionary<string, ModelTurn> _seen = new(StringComparer.Ordinal);
 
         public string Name => "fake/model";
 
-        public void Script(string question, params ModelReply?[] replies) => Script(question, TimeSpan.Zero, replies);
-
-        public void Script(string question, TimeSpan delay, params ModelReply?[] replies)
-        {
-            _next[question] = (delay, new ConcurrentQueue<ModelReply?>(replies));
-            _seen[question] = new ConcurrentQueue<ModelTurn>();
-        }
+        public void Script(string question, ModelReply? reply, TimeSpan delay = default) => _next[question] = (delay, reply);
 
         /// <summary>The last turn given for <paramref name="question"/>.</summary>
-        public ModelTurn Seen(string question) => _seen[question].Last();
-
-        /// <summary>Every turn given for <paramref name="question"/> since it was scripted.</summary>
-        public IReadOnlyList<ModelTurn> Turns(string question) => [.. _seen[question]];
+        public ModelTurn Seen(string question) => _seen[question];
 
         public async Task<ModelReply> NextAsync(ModelTurn turn, CancellationToken cancel)
         {
             string question = turn.History[turn.ContextAt].Text!;
-            _seen.GetOrAdd(question, static _ => new ConcurrentQueue<ModelTurn>()).Enqueue(turn);
-            if (!_next.TryGetValue(question, out var script))
-            {
-                throw new HttpRequestException("The fake provider is down.");
-            }
-
-            ModelReply? reply = script.Replies.Count > 1 && script.Replies.TryDequeue(out ModelReply? next) ? next : script.Replies.LastOrDefault();
-            await Task.Delay(script.Delay, cancel);
+            _seen[question] = turn;
+            (TimeSpan delay, ModelReply? reply) = _next.GetValueOrDefault(question);
+            await Task.Delay(delay, cancel);
             return reply ?? throw new HttpRequestException("The fake provider is down.");
         }
     }

@@ -13,9 +13,6 @@ public enum ToolKind
 
     /// <summary>Checks a proposal against the rules and the Keep choices, without making a draft.</summary>
     Check,
-
-    /// <summary>Offers the player an action (a loop, a tempo, a hand), shown as a button; never taken by the tool.</summary>
-    SuggestAction,
 }
 
 /// <summary>
@@ -84,7 +81,7 @@ internal static class AssistantTools
     /// <summary>The velocity of an added note when the call gives none.</summary>
     public const int AddedVelocity = 80;
 
-    /// <summary>Every tool of a piece, in the order of the catalogue: reading, proposing, checking, suggesting.</summary>
+    /// <summary>Every tool of a piece, in the order of the catalogue: reading, proposing, checking.</summary>
     public static IReadOnlyList<AssistantTool> All => s_all ??= [.. ReadingTools.All(), .. VariationTools.All(), .. NoteTools.All(), .. TieTools.All(), .. Repairs.RepairTools.All()];
 
     /// <summary>The tools of a draft's place (decision record 0034, section 6), which run only on a piece in a draft (<see cref="AssistantPiece.Draft"/>).</summary>

@@ -1,34 +1,23 @@
-using System.Collections.Concurrent;
 using System.Reflection;
-
-using MotiffLab.MusicCore.Assistant.Conversation;
 
 namespace MotiffLab.Api.Assistant;
 
-/// <summary>The roles' instructions, versioned files in Assistant/Prompts built into the API (0003 section 8).</summary>
+/// <summary>The assistant's instructions, one versioned file in Assistant/Prompts built into the API (0003 section 8), the same wherever a question is asked.</summary>
 internal static class AssistantPrompts
 {
-    private static readonly ConcurrentDictionary<AssistantRole, string> s_texts = new();
+    /// <summary>The version of the instructions, the name of their file, logged with each turn.</summary>
+    public const string Version = "assistant-v1";
 
-    /// <summary>The version of the role's instructions, the name of its file, logged with its turns.</summary>
-    public static string VersionOf(AssistantRole role) => role switch
-    {
-        AssistantRole.Mentor => "mentor-v3",
-        AssistantRole.Proposer => "proposer-v3",
-        AssistantRole.PlaceAssembler => "place-assembler-v1",
-        AssistantRole.Explainer => "explainer-v1",
-        AssistantRole.SeamChooser => "seam-chooser-v1",
-        _ => throw new ArgumentOutOfRangeException(nameof(role), role, "Unknown role."),
-    };
+    private static readonly Lazy<string> s_text = new(Load);
 
-    /// <summary>The role's instructions in the player's language.</summary>
-    public static string For(AssistantRole role, string language) =>
-        s_texts.GetOrAdd(role, static role => Load($"{VersionOf(role)}.md")).Replace("{language}", language == "ru" ? "Russian" : "English", StringComparison.Ordinal);
+    /// <summary>The instructions for a musician whose app is in <paramref name="language"/>.</summary>
+    public static string For(string language) =>
+        s_text.Value.Replace("{language}", language == "ru" ? "Russian" : "English", StringComparison.Ordinal);
 
-    private static string Load(string name)
+    private static string Load()
     {
         Assembly assembly = typeof(AssistantPrompts).Assembly;
-        string resource = assembly.GetManifestResourceNames().Single(found => found.EndsWith(name, StringComparison.Ordinal));
+        string resource = assembly.GetManifestResourceNames().Single(static found => found.EndsWith($"{Version}.md", StringComparison.Ordinal));
         using Stream stream = assembly.GetManifestResourceStream(resource)!;
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();

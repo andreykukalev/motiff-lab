@@ -15,7 +15,7 @@ namespace MotiffLab.MusicCore.Tests.Assistant;
 /// <summary>
 /// The assistant's tools in a draft (decision record 0034, section 6): they read the приёмы of the variant built from and
 /// propose only the draft's own operations, the same notes the player's buttons give, as the assistant's steps in one group;
-/// they refuse outside a draft, and each role has only its own.
+/// they refuse outside a draft, and in one the tools of a piece are not offered.
 /// </summary>
 public class DraftToolsTests
 {
@@ -117,15 +117,11 @@ public class DraftToolsTests
     }
 
     [Fact]
-    public void Each_role_has_its_own_tools_and_the_piece_roles_none_of_the_draft()
+    public void On_a_drafts_place_the_tools_that_draft_notes_of_a_piece_are_not_offered()
     {
-        Assert.DoesNotContain(AssistantRoles.ToolsOf(AssistantRole.Proposer), static tool => tool.Name.StartsWith("place.", StringComparison.Ordinal));
-        Assert.DoesNotContain(AssistantRoles.ToolsOf(AssistantRole.Mentor), static tool => tool.Name.StartsWith("place.", StringComparison.Ordinal));
-        Assert.True(AssistantRoles.Allows(AssistantRole.PlaceAssembler, "place.take"));
-        Assert.False(AssistantRoles.Allows(AssistantRole.PlaceAssembler, "variation.simplify"));
-        Assert.DoesNotContain(AssistantRoles.ToolsOf(AssistantRole.Explainer), static tool => tool.Kind != ToolKind.Read);
-        Assert.True(AssistantRoles.Allows(AssistantRole.SeamChooser, "place.bridge"));
-        Assert.Equal(Enum.GetValues<AssistantRole>(), AssistantRoles.Served);
+        ToolOutcome outcome = Assert.Single(TurnRunner.Run(Scope().Base, [new ToolCall("c1", "variation.simplify", Parameters("{}"))], 0));
+
+        Assert.Equal("В месте черновика нет инструмента «variation.simplify».", outcome.Content.GetProperty("refusal").GetString());
     }
 
     [Fact]
@@ -145,14 +141,5 @@ public class DraftToolsTests
         JsonElement technique = items.EnumerateArray().First(static item => item.GetProperty("id").GetString() == "technique.1");
         Assert.Equal("inferred", technique.GetProperty("certainty").GetString());
         Assert.StartsWith("Приём 1: ", technique.GetProperty("text").GetString(), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void A_proposal_is_a_draft_so_the_answer_about_it_need_cite_no_fact()
-    {
-        DraftScope scope = Scope();
-        string written = Written(scope.Base, "place.take", AssistantTools.Call(scope.Base, "place.take", Parameters("""{"techniques": [1], "bar": null}""")));
-
-        Assert.True(AnswerCheck.Drafted([new ToolOutcome("c1", "place.take", JsonDocument.Parse(written).RootElement)]));
     }
 }

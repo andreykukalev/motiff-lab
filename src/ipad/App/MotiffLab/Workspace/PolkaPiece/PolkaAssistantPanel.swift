@@ -3,7 +3,7 @@ import SwiftUI
 /// «Ассистент», opened by «Спросить» on the notes' shelf (brief 4.14; kit rules, «Ассистент в полную силу»; canvas B-24,
 /// B-04, B-132, P-03): the piece's conversation with the question's field at its foot, or the list of the piece's
 /// conversations, which has none. Signing in, Pro and the consent stand before an answer in this order, and only once a
-/// question is sent (E-assistant-8): in each the question waits, and only the musician sends it. The account's changes
+/// question is sent (E-assistant-12): in each the question waits, and only the musician sends it. The account's changes
 /// are looked at here (signed in, Pro bought) and send nothing.
 struct PolkaAssistantPanel: View {
     let session: PolkaPieceSession

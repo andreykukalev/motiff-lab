@@ -169,28 +169,11 @@ public class AssistantFacadeTests
     }
 
     [Fact]
-    public void A_call_with_its_role_is_refused_as_the_relay_refuses_it()
-    {
-        MusicCoreFacade facade = Opened();
-        const string Parameters = """
-            {"bars": {"from": 1, "to": 1}, "edits": [{"kind": "remove", "address": "1.R.1", "bar": null, "hand": null, "start": null, "length": null, "pitch": null, "velocity": null}]}
-            """;
-
-        JsonElement mentor = Call(facade, "assistant.call", $$"""{"tool": "notes.edit", "parameters": {{Parameters}}, "role": "mentor", "selection": {"onset": 240, "end": 960} }""");
-        JsonElement proposer = Call(facade, "assistant.call", $$"""{"tool": "notes.edit", "parameters": {{Parameters}}, "role": "proposer", "selection": {"onset": 240, "end": 960} }""");
-
-        Assert.False(mentor.GetProperty("ok").GetBoolean());
-        Assert.False(mentor.TryGetProperty("drafts", out _));
-        Assert.True(proposer.GetProperty("ok").GetBoolean(), proposer.ToString());
-        Assert.Equal("badRequest", Error(facade, "assistant.call", """{"tool": "notes.edit", "parameters": {}, "role": "other"}"""));
-    }
-
-    [Fact]
-    public void A_call_with_its_role_reads_as_far_as_its_question_and_the_musicians_own_reads_anywhere()
+    public void A_call_with_its_question_reads_as_far_as_its_question_and_the_musicians_own_reads_anywhere()
     {
         MusicCoreFacade facade = Opened();
         const string Read = "\"tool\": \"notes.list\", \"parameters\": {\"bars\": {\"from\": 5, \"to\": 6}, \"hand\": \"both\"}";
-        const string Asked = "\"role\": \"mentor\", \"selection\": {\"onset\": 240, \"end\": 960}";
+        const string Asked = "\"selection\": {\"onset\": 240, \"end\": 960}";
 
         Assert.False(Call(facade, "assistant.call", $"{{{Read}, {Asked}}}").GetProperty("ok").GetBoolean());
         Assert.True(Call(facade, "assistant.call", $"{{{Read}, {Asked}, \"question\": \"And bars 5–6?\"}}").GetProperty("ok").GetBoolean());

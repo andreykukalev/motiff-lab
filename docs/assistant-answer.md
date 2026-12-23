@@ -33,9 +33,21 @@ never reads the markup.
 ```jsonc
 {
   "kind": "unanswered",     // there is no answer: the app says so in its own words and keeps the question
-  "reason": "declined"      // "declined": the model refused; "cutOff": its answer broke off; "empty": it wrote nothing; "toolLimit": it only asked for tools
+  "reason": "declined"
 }
 ```
+
+| Reason | What happened |
+| --- | --- |
+| `declined` | the model, or its provider's filter, refused |
+| `cutOff` | the answer broke off at the most the model may write; what was written is not shown as an answer |
+| `empty` | the model wrote nothing |
+| `toolLimit` | the model only asked for tools, past the 8 a question may take |
+| `timeout` | the model did not answer in the turn's time |
+| `modelError` | the model's provider failed |
+
+The reply comes whole: nothing of an answer is shown before it is checked. Showing it as it is written needs a second
+method beside `IAssistantModel.NextAsync`; the shape stays, a part at a time.
 
 Every list is always there, empty or not; `said` and `undetermined` are left out when there is nothing to say. A reader
 ignores a field it does not know, and a block or an action of a kind it does not know.
@@ -100,9 +112,9 @@ text.
 | `## Heading {notes}` | a part and its source: `notes`, `reading` or `knowledge`; the Russian names are read too |
 | `{knowledge}`, `{notes, reading}` on a line of its own, before any part | the sources of an answer without parts |
 | `{plain}` on a line of its own | an answer that states nothing of the music (a question back, a place that is too long): no source |
-| `[[chord.3.1]]`, `[[structure.recurrences\|ещё два раза]]` | a link to a fact by its id, with the model's own words after the bar |
+| `[[chord.3.1]]`, `[[structure.recurrences\|ещё два раза]]` | a link to a fact by its id: shown as the app names it (`shows`), or with the model's own words after the bar when it has no name |
 | `[[term.cadence\|каденцией]]` | a link to a glossary term |
-| `[[bars:8]]`, `[[bars:2-4]]`, `[[bars:0.3-1]]`, `[[bars:6.2]]` | a place, also in a heading |
+| `[[bars:8]]`, `[[bars:2-4]]`, `[[bars:0.3-1]]`, `[[bars:6.2]]` | a place, also in a heading; `[[2-4]]` is read too |
 | `\| … \| … \|` lines | a table |
 | `[[undetermined:chord]]` on a line of its own in a part | the part states what the app did not determine |
 | `[[compare]]` on a line of its own in a part | the draft the model made last, to be heard against the notes |
@@ -111,7 +123,10 @@ text.
 
 ## The check
 
-The check is one piece of code for the server and the device. It never replaces an answer and never shortens one.
+The check is one piece of code for the server and the device. It never replaces an answer and never shortens one. What it
+passes is written as markup again (`text`), each fact with its words (`[[chord.3.1|E]]`), so the model reads in the next
+turn what the musician saw. Numerals follow the kit's «Такты числами»: a single bar carries a dot, «8.», and a sentence that ends on it has
+no second one.
 
 | Written | Shown |
 | --- | --- |
@@ -124,8 +139,9 @@ The check is one piece of code for the server and the device. It never replaces 
 | `undetermined` in a part not marked `reading`, of another kind, or where the app did determine it | nothing |
 | `noComposer` when the piece has a composer | nothing |
 | `compare` without a draft made for this question | nothing |
-| `offSubject` beside an answer | nothing; the answer stays |
+| `offSubject` beside an answer | nothing; the answer stays. Beside one plain sentence, which is the model saying the same, the app's sentence stands instead |
 
-The actions are music-core's own: under a part, the place it links first (in its heading or its text), or the chords it
-links when it names no place, at most eight bars, a single bar with the one before it; a place that an earlier part
-already plays is not offered twice.
+The actions are music-core's own: under a part, the first place it links (in its heading or its text) of at most eight
+bars, a longer one passed over, or the run of chords it links when it names no place; a single bar is played with the one
+before it; a place that an earlier part already plays is not offered twice. In a draft's place none is offered: its bars
+are counted from the place's own first bar and are not the piece's.
