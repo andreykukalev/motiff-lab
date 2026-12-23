@@ -69,7 +69,7 @@ public class PieceDnaMapTests
         Assert.True(first.Occurrences.Count >= 8, $"{first.Occurrences.Count} occurrences");
         Assert.Single(first.Occurrences, occurrence => occurrence.Kind == OccurrenceKind.Original);
         Assert.StartsWith($"Звучит {Words.Russian.Times(first.Occurrences.Count)}, всегда точно.", first.Summary);
-        Assert.Contains("Открывает A", first.Summary);
+        Assert.DoesNotContain("Открывает", first.Summary, StringComparison.Ordinal);
 
         // Ordered by how often each is heard, with distinct ids, and no idea starts where another is heard.
         Assert.Equal(dna.Ideas.OrderByDescending(idea => idea.Occurrences.Count).Select(idea => idea.Id), dna.Ideas.Select(idea => idea.Id));
@@ -150,7 +150,7 @@ public class PieceDnaMapTests
     }
 
     [Fact]
-    public void Without_sentences_the_form_and_found_ideas_are_left_out()
+    public void Without_phrases_there_is_no_form_and_the_ideas_and_stops_are_read_from_the_notes()
     {
         ImportedPiece piece = OdeToJoy();
 
@@ -158,8 +158,8 @@ public class PieceDnaMapTests
 
         Assert.Equal(DnaStatus.NotYet, dna.FormStatus);
         Assert.Empty(dna.Form);
-        Assert.Equal(DnaStatus.NotYet, dna.IdeasStatus);
-        Assert.Empty(dna.Cadences);
+        Assert.NotEmpty(dna.Ideas);
+        Assert.Equal([(4, CloseKind.Half), (8, CloseKind.Full)], dna.Cadences.Select(static close => (close.Bar, close.Kind)));
     }
 
     [Fact]

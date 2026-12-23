@@ -1,0 +1,143 @@
+import UIKit
+import XCTest
+
+/// The musician's own phrases (kit rules, «Знак своей фразы», «Части фразы»; canvas F-02…F-12, PS-02…PS-04, B-17), on
+/// «К Элизе» worked at (WorkedPiece): learnt phrase by phrase with the arrows, a difficult one by its parts, the parts
+/// found and set from the open strip, a phrase named in «Фразы», and the theme beside its return; the place's panel at
+/// the piece's start and after it; and the first boundary set by the pencil on a piece just opened. Each step asserts by
+/// the probe's place or what the screen names.
+@MainActor
+final class PolkaPhrasesUITests: XCTestCase {
+    func testLearningByPhrasesAndParts() throws { try byPhrases(.light) }
+    func testLearningByPhrasesAndPartsDark() throws { try byPhrases(.dark) }
+    func testLearningByPhrasesAndPartsPortrait() throws { try byPhrases(.lightPortrait) }
+
+    func testTheThemeBesideItsReturn() throws { try besideItsReturn(.light) }
+    func testTheThemeBesideItsReturnDark() throws { try besideItsReturn(.dark) }
+
+    func testThePlacesPanel() throws { try placePanel(.light) }
+    func testThePlacesPanelDark() throws { try placePanel(.dark) }
+    func testThePlacesPanelPortrait() throws { try placePanel(.lightPortrait) }
+
+    func testTheFirstBoundaryByThePencil() throws { try pencil(.light) }
+    func testTheFirstBoundaryByThePencilDark() throws { try pencil(.dark) }
+
+    /// The theme, then the third phrase by its parts, then the second divided where the cursor stands.
+    private func byPhrases(_ look: ScreensLook) throws {
+        try WorkedPiece.journey("phrases", look, of: self) { piece in
+            let walk = piece.walk
+            walk.shot("phrases-1-opened")
+            try piece.chooseTheme()
+            try walk.need(walk.said("тема"), "the theme's own name on the shelf")
+            walk.shot("phrases-2-theme")
+            try walk.press(walk.element(id: "ml-strip"), "the thin strip")
+            walk.shot("phrases-3-strip")
+
+            try piece.next(WorkedPiece.second)
+            try piece.next(WorkedPiece.third)
+            try walk.touchInStrip("Выбрать часть 3а")
+            try piece.chosen(WorkedPiece.thirdFirstPart)
+            walk.shot("phrases-4-part")
+            try piece.next(WorkedPiece.thirdSecondPart)
+            walk.shot("phrases-5-next-part")
+
+            // Back to the second phrase, whole, and the cursor led into it: the strip offers to divide it there.
+            try piece.previous(WorkedPiece.thirdFirstPart)
+            try piece.previous(WorkedPiece.second)
+            try WorkedPiece.spot(of: 6, at: 0.1, walk).tap()
+            try walk.until("the cursor inside the phrase, the phrase still the place") { probe in
+                probe.span("sel") == WorkedPiece.second && (probe.int("tick") ?? 0) > WorkedPiece.second.lowerBound
+            }
+            try walk.press(walk.element(id: "ml-strip"), "the thin strip")
+            walk.shot("phrases-6-divide")
+            try walk.touchInStrip("Разделить здесь")
+            try walk.need(walk.said("Фраза 2 разделена"), "the notice of the phrase divided")
+            walk.shot("phrases-7-divided", settle: 0)
+
+            try walk.touchInStrip("Фразы")
+            try piece.raise()
+            try walk.need(piece.inPanel("Выбрать часть 2б"), "the new part's row")
+            walk.shot("phrases-8-panel")
+            try piece.pressInPanel("Выбрать фразу 4")
+            try piece.chosen(WorkedPiece.themeAgain)
+        }
+    }
+
+    /// A phrase named in «Фразы», then two of its rows side by side: the theme and its return, whose notes are the same.
+    private func besideItsReturn(_ look: ScreensLook) throws {
+        try WorkedPiece.journey("compare", look, of: self) { piece in
+            let walk = piece.walk
+            try walk.touchInStrip("Фразы")
+            try piece.raise()
+            try piece.pressInPanel("Имя фразы 2")
+            let field = walk.app.textFields["Имя"]
+            try walk.press(field, "the name's field")
+            field.typeText("ответ")
+            walk.shot("compare-1-name")
+            try walk.press(walk.button("Назвать"), "«Назвать»")
+            try walk.need(piece.inPanel("Фраза 2, ответ"), "the phrase's row with its name")
+            walk.shot("compare-2-named")
+
+            try walk.press(walk.button("Две фразы или части рядом"), "«Две фразы или части рядом»")
+            try piece.pressInPanel("Фраза 1")
+            try piece.pressInPanel("Фраза 4")
+            walk.shot("compare-3-marked")
+            try walk.press(walk.button("Показать рядом 1 и 4"), "«Показать рядом 1 и 4»")
+            try walk.need(walk.said("Где расходятся"), "music-core's fact of the two", timeout: 10)
+            walk.shot("compare-4-beside", settle: 2)
+            try walk.press(walk.button("Слушать фразу 4"), "Play of the theme's return", timeout: 30)
+            try walk.until("the return sounds and is the place", timeout: 10) { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
+            try piece.pause()
+            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.see("the notes again") { !walk.button("Слушать фразу 4").exists }
+        }
+    }
+
+    /// The place's panel at the phrase that starts the piece, where no bar can sound before it, and at the one after,
+    /// with the bar before it on; the place cleared, with the way back.
+    private func placePanel(_ look: ScreensLook) throws {
+        try WorkedPiece.journey("place", look, of: self) { piece in
+            let walk = piece.walk
+            try piece.chooseTheme()
+            try walk.press(walk.element(id: "ml-place"), "the place's block")
+            try walk.need(walk.element(id: "ml-place-panel"), "the place's panel")
+            let lead = walk.app.switches["+1 перед местом"]
+            XCTAssertFalse(lead.isEnabled, "the place starts the piece: no bar sounds before it")
+            walk.shot("place-1-first-phrase")
+            try piece.next(WorkedPiece.second)
+            try walk.press(lead, "«+1 перед местом»")
+            try walk.until("a bar sounds before the place, the place as it was") { probe in
+                probe.span("sel") == WorkedPiece.second && (probe.span("sounds")?.lowerBound ?? .max) < WorkedPiece.second.lowerBound
+            }
+            try walk.need(walk.element(id: "ml-lead-bar-chip"), "its sign on the shelf")
+            walk.shot("place-2-bar-before")
+            try walk.press(walk.element(id: "ml-place"), "the place's block again")
+            try walk.see("the place's panel gone") { !walk.element(id: "ml-place-panel").exists }
+            try walk.press(walk.button("Снять место"), "«Снять место»")
+            try walk.need(walk.button("Вернуть"), "the way back of the place cleared")
+            walk.shot("place-3-cleared", settle: 0)
+        }
+    }
+
+    /// A piece with no phrases yet: the pencil taken, a boundary set by a touch in the fourth bar, where the theme's
+    /// first phrase ends, the pencil put away and the phrase chosen by its number. The fingers' tool of the same pencil.
+    private func pencil(_ look: ScreensLook) throws {
+        try WorkedPiece.launched("pencil", look, of: self) { walk in
+            try walk.openFurElise()
+            try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
+            try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 30)
+            try walk.press(walk.element(id: "ml-pencil"), "the pencil")
+            try walk.need(walk.element(id: "ml-pencil-capsule"), "its capsule")
+            walk.shot("pencil-1-taken")
+            try WorkedPiece.spot(of: 4, at: 0.75, walk).tap()
+            try walk.need(walk.element("Граница фразы после такта 4"), "the boundary inside bar 4")
+            walk.shot("pencil-2-boundary")
+            try walk.press(walk.element(id: "ml-pencil-fingers"), "the fingers' tool")
+            try walk.need(walk.element(id: "ml-fingers-row"), "the digits in the strip's place")
+            walk.shot("pencil-3-fingers")
+            try walk.press(walk.element(id: "ml-pencil-done"), "«Готово»")
+            try walk.need(walk.button(beginning: "Фраза 1"), "the phrase's number on the sheet")
+            walk.shot("pencil-4-phrase")
+        }
+    }
+}

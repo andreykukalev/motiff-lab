@@ -385,13 +385,11 @@ shows it (`DoorPath`).
   shown over the piece keeps no memory, as a draft's; the guitar version and «Другая тональность» show the piece's own
   notes in its ticks, so they read and keep the piece's places, and a place worked on the guitar is the same place on the
   piano · one place, one span · v1.16 path
-- `E-path-7` · «Продолжить · …» · with nothing selected, «С фразы N» becomes «Продолжить · середина A» once the piece
-  remembers a place, the place passed last named as music-core names it (its bars where the piece has no form), and
-  selects it (E-path-5 for its doors); a piece with no phrases found has it too. The door shows the short place (the
-  shelf has little room); VoiceOver says the full one, «Продолжить · середина раздела A» (`nameInLine`), as the card's
-  line does (the lead's decision, 2026-12-08) · places are named only by music-core (`FormPlaces`) · v1.16 path
-  (`ShelfTests`, `DoorPathTests`)
-- `E-path-8` · The line on the library's «Продолжить» card · under the memo, «Середина раздела A: разбирали, как
+- `E-path-7` · «Продолжить · …» · with nothing selected, «С фразы N» becomes «Продолжить · такты 9–12» once the piece
+  remembers a place, the place passed last named as music-core names it (the musician's own name of its
+  phrase, else its bars), and selects it (E-path-5 for its doors); a piece with no phrases has it too · places are named
+  only by music-core (`OwnPhrases.NameOf`, `PathAnswer`) · v1.16 path, named so since v2.0 stage 4 (`PathFacadeTests`)
+- `E-path-8` · The line on the library's «Продолжить» card · under the memo, «Такты 9–12: разбирали, как
   сыграть. Дальше — понять», the place's full name, the last door as what was done there («послушали», «сделали своё»,
   «перешли дальше»), in each language, kept on this iPad as the piece closes; «…: перешли дальше.» alone when every door
   was passed;
@@ -1358,10 +1356,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   `DnaPlaying.card`); the app shows only music-core's output (`docs/ui-conventions.md`) · v1.15 map-extras
   (`DnaIntroTests`, `PieceMemoLinesTests`, `ChordProgressionsTests`)
 - `E-map-13` · a place the map names (a place of work, a close, the opening, the bass and the motif of «Сыграть сразу»,
-  the memo's work line) on a piece music-core finds no form for · with a form: its role first («Середина раздела B»,
-  «Конец первой фразы A», «Тема», «Бас раздела A»), what happens there, its bars after it in the caption's size; without
-  one: the bars lead as before, never a role made up on the iPad · Andrei 2026-12-07 20:53Z (bare bars do not stick); one
-  rule in music-core (`FormPlaces`) · v1.15 map-extras (`FormPlacesTests`, `DnaIntroTests`)
+  the memo's work line) in a phrase the musician gave no name · with a name: it leads, then what happens there, its bars
+  after it; without one the bars lead, never a role in the app's form, whose letters only a view that asks for the app's
+  version says · one rule in music-core (`OwnPhrases.NameOf`) · v2.0 stage 4 (`PieceWorkTests`)
 - `E-memo-1` · the Contents opened before the piece's map is read, on a map music-core refuses, or on a piece it states
   nothing about (no key, metre, tempo, clear chords or form) · the memo is not shown until the map is read; a part
   music-core states nothing about is left out, never «неизвестно»; nothing at all: the memo is only its «Вся карта» · as the
