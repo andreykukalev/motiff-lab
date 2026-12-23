@@ -1,9 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 
-using MotiffLab.MusicCore;
 using MotiffLab.MusicCore.Accounts;
-using MotiffLab.MusicCore.Assistant.Answers;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
 
@@ -14,8 +12,9 @@ namespace MotiffLab.Api.Assistant;
 /// stateless. The device sends the consent the turn goes under, the language, the context of the question and the history;
 /// the relay hands it to the model with the one set of instructions (<see cref="AssistantPrompts"/>) and the tools of the
 /// place the question is asked in (<see cref="OfferedTools"/>), and answers with the model's tool calls for the device to
-/// run (it never runs a tool), with its answer, checked (<see cref="AnswerCheck"/>), or with why there is none
-/// (<see cref="UnansweredReason"/>).
+/// run (it never runs a tool), with its answer, checked and, to a device that asks so, part by part as it is written
+/// (<see cref="AnsweringTurn"/>, <see cref="TurnResponse"/>), or with why there is no whole one (<see cref="UnansweredReason"/>).
+/// A device that leaves stops the model's request too.
 /// A turn goes only under the consent music-core asks for now, and holds only what it covers (0045, section 4).
 /// Gates: signed in with the API's scope, on the allow-list (Assistant:Allowed), Pro, a turn of at most
 /// <see cref="TurnRequest.MaxBytes"/>, at most Assistant:DailyRequests turns a day. With no model configured it answers
@@ -59,7 +58,8 @@ internal static class AssistantEndpoints
 
         if (choice.Model is not { } model)
         {
-            return Reply(TurnReply.NotConfigured);
+            await new TurnResponse(http).EndAsync(TurnReply.NotConfigured, cancel);
+            return Results.Empty;
         }
 
         (TurnRequest? request, IResult? problem) = await ReadAsync(http, cancel);
@@ -74,9 +74,16 @@ internal static class AssistantEndpoints
         }
 
         var watch = Stopwatch.StartNew();
-        (TurnReply reply, ModelReply? answered) = await AskAsync(model, request, options.Timeout, cancel);
+        var response = new TurnResponse(http);
+        long? first = null;
+        var turn = new AnsweringTurn(model, request, options.Timeout, ready =>
+        {
+            first ??= watch.ElapsedMilliseconds;
+            return response.AnsweringAsync(ready, cancel);
+        });
+        (TurnReply reply, ModelReply? answered) = await turn.AskAsync(cancel);
         logger.LogInformation(
-            "Assistant turn: prompt {Prompt}, model {Model}, outcome {Outcome}, history {Entries}, calls {Calls}, tokens {Input}/{Output}, {Milliseconds} ms",
+            "Assistant turn: prompt {Prompt}, model {Model}, outcome {Outcome}, history {Entries}, calls {Calls}, tokens {Input}/{Output}, {Milliseconds} ms, first part {First} ms",
             AssistantPrompts.Version,
             model.Name,
             cancel.IsCancellationRequested ? "cancelled" : Outcome(reply),
@@ -84,8 +91,14 @@ internal static class AssistantEndpoints
             reply.Calls.Count,
             answered?.InputTokens ?? 0,
             answered?.OutputTokens ?? 0,
-            watch.ElapsedMilliseconds);
-        return Reply(reply);
+            watch.ElapsedMilliseconds,
+            first ?? watch.ElapsedMilliseconds);
+        if (!cancel.IsCancellationRequested)
+        {
+            await response.EndAsync(reply, cancel);
+        }
+
+        return Results.Empty;
     }
 
     /// <summary>The turn in the body, or the problem with it: too large, not JSON, under another consent, or not a turn the format allows.</summary>
@@ -129,70 +142,6 @@ internal static class AssistantEndpoints
     private static IResult TooLarge() =>
         ProjectEndpoints.Problem(StatusCodes.Status413RequestEntityTooLarge, $"A turn is at most {TurnRequest.MaxBytes / 1024} KB; select fewer bars.", "tooLarge");
 
-    /// <summary>
-    /// The turn's reply, within <paramref name="timeout"/>: the model's tool calls, as many as the question may still take, its
-    /// answer checked, or why there is none; and what the model answered, null when it failed. A call the device will not
-    /// run is passed on like any other: the device answers it with the reason, which the model reads.
-    /// </summary>
-    private static async Task<(TurnReply Reply, ModelReply? Answered)> AskAsync(IAssistantModel model, TurnRequest request, TimeSpan timeout, CancellationToken cancel)
-    {
-        int callsLeft = OfferedTools.MostToolCalls - request.ToolCallsInQuestion;
-        var turn = new ModelTurn(AssistantPrompts.For(request.Language), request.Language, Catalogue(OfferedTools.InDraft(request.Context)), request.Context, request.History)
-        {
-            LeftOut = request.LeftOut,
-            MayCallTools = callsLeft > 0,
-        };
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        limit.CancelAfter(timeout);
-        ModelReply answered;
-        try
-        {
-            answered = await model.NextAsync(turn, limit.Token);
-        }
-        catch (Exception error) when (error is OperationCanceledException or HttpRequestException or InvalidOperationException or JsonException)
-        {
-            return (TurnReply.Unanswered(error is OperationCanceledException ? UnansweredReason.Timeout : UnansweredReason.ModelError), null);
-        }
-
-        if (answered.NoAnswer is { } reason)
-        {
-            return (TurnReply.Unanswered(reason), answered);
-        }
-
-        if (answered.Calls.Count > 0)
-        {
-            return (callsLeft > 0 ? TurnReply.Called([.. answered.Calls.Take(callsLeft)]) : TurnReply.Unanswered(UnansweredReason.ToolLimit), answered);
-        }
-
-        CheckedAnswer? answer = AnswerCheck.Check(answered.Text, request.Context, request.ResultsInQuestion, Words.For(request.Language));
-        return (answer is null ? TurnReply.Unanswered(UnansweredReason.Empty) : TurnReply.Answered(answer), answered);
-    }
-
     /// <summary>What the log says of a reply: its kind, and why there is no answer.</summary>
     private static string Outcome(TurnReply reply) => reply.Reason is { } reason ? $"{reply.Kind}:{reason}" : $"{reply.Kind}";
-
-    private static JsonElement Catalogue(bool inDraft)
-    {
-        using var buffer = new MemoryStream();
-        using (var json = new Utf8JsonWriter(buffer))
-        {
-            json.WriteStartObject();
-            OfferedTools.WriteCatalogue(json, inDraft);
-            json.WriteEndObject();
-        }
-
-        using JsonDocument document = JsonDocument.Parse(buffer.ToArray());
-        return document.RootElement.Clone();
-    }
-
-    private static IResult Reply(TurnReply reply)
-    {
-        using var buffer = new MemoryStream();
-        using (var json = new Utf8JsonWriter(buffer))
-        {
-            reply.Write(json);
-        }
-
-        return Results.Bytes(buffer.ToArray(), "application/json");
-    }
 }

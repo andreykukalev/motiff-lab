@@ -58,7 +58,7 @@ public sealed class AssistantDraftTests(AssistantApiTests.WithModel api) : IClas
     public async Task A_question_in_a_drafts_place_is_offered_the_drafts_tools_and_stands_beside_the_place()
     {
         const string asked = "What differs in this place?";
-        api.Model.Script(asked, new ModelReply([], "The variant is another source: [[source.variant]].\n\n{notes}"));
+        api.Model.Script(asked, "The variant is another source: [[source.variant]].\n\n{notes}");
         JsonElement answer = await PostAsync(Client("allowed-d1"), Turn(asked, PlaceContext()));
 
         Assert.Equal("answer", answer.GetProperty("kind").GetString());
@@ -75,12 +75,12 @@ public sealed class AssistantDraftTests(AssistantApiTests.WithModel api) : IClas
         JsonElement context = PlaceContext();
         const string asked = "Assemble place 1 as on the recording, without improvisation.";
         JsonElement take = Arguments("""{"techniques": [1], "bar": null}""");
-        api.Model.Script(asked, new ModelReply([new ToolCall("c1", "place.take", take)], null));
+        api.Model.Script(asked, new ModelReply([new ToolCall("c1", "place.take", take)]));
         JsonElement called = await PostAsync(client, Turn(asked, context));
         Assert.Equal("toolCalls", called.GetProperty("kind").GetString());
         Assert.Equal("place.take", called.GetProperty("entry").GetProperty("calls")[0].GetProperty("name").GetString());
 
-        api.Model.Script(asked, new ModelReply([], "I asked to take technique 1."));
+        api.Model.Script(asked, "I asked to take technique 1.");
         string history = $$$"""
             {"kind": "question", "text": "{{{asked}}}"},
             {"kind": "toolCalls", "calls": [{"id": "c1", "name": "place.take", "arguments": {{{take.GetRawText()}}}}]},
