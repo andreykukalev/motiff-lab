@@ -93,6 +93,8 @@ enum PolkaType {
     static let handDigit = PolkaTextStyle(family: .hand, weight: 600, size: 21, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Первый абзац ответа ассистента: суть одним абзацем (правило 20, 22.12, B-24)
     static let answerLead = PolkaTextStyle(family: .ui, weight: 600, size: 16, lineHeight: 1.38, trackingEm: 0, uppercase: false)
+    /// Заголовок части ответа ассистента; справа знак источника (правило 20, B-24)
+    static let answerHead = PolkaTextStyle(family: .title, weight: 700, size: 17, lineHeight: 1.15, trackingEm: 0, uppercase: false)
     /// Знак источника части ответа, простая подпись, не кнопка: «Из нот» color.app со значком note 15, «Прочтение» color.source-reading со значком ask 15, «Общие знания» text-muted без значка (правило 20, B-24)
     static let sourceTag = PolkaTextStyle(family: .ui, weight: 600, size: 13, lineHeight: 1, trackingEm: 0, uppercase: false)
 
@@ -132,6 +134,7 @@ enum PolkaType {
         ("lacking", lacking),
         ("hand-digit", handDigit),
         ("answer-lead", answerLead),
+        ("answer-head", answerHead),
         ("source-tag", sourceTag),
     ]
 }
