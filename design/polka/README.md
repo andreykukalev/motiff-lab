@@ -36,6 +36,12 @@ Rules revision 136 (2026-12-23, 09:03Z; revisions 115–135 included, with the f
 in portrait and in half the screen, the place's panel, «Ещё» in groups, the count-in, a phrase's edge inside a bar and
 the opening; what of it is built is in the code maps. Tokens: `size.shelf-portrait` 152 (was 124). `behavior.ru.md` is the
 source's text of the same day; the icons did not change.
+Rules revision 143 (2026-12-23, evening; the tokens' page is 1798050362-f297) adds «Полка „Место в центре“, PDF и скрытие
+панелей» (PS-01…PS-16), which wins over every older word about a big Play in the middle, six targets, the metronome by
+the arrows or the place's block on the left. Tokens: `size.play` 64 (was the circle of 76), new `size.shelf-place`,
+`shelf-place-long`, `shelf-step`, `shelf-hand`, `shelf-tempo-step`, `shelf-tempo`, `paper-margin`, `hit-place-edge`,
+`hit-cursor`, `hit-staff`, `hit-notehead`, `motion.panels` and `behavior.tap-slop`. `behavior.ru.md` adds 4.2.16, and
+phrases in a PDF in 4.3.11, and changes 4.3.12, 4.3.14, 4.11.10; the icons did not change.
 
 | File | What it is |
 | --- | --- |
