@@ -36,7 +36,7 @@ internal static partial class AnswerSources
         }
 
         SourceMark mark = Read(found.Groups["names"].Value, out bool known);
-        return known || found.Value.TrimStart().StartsWith('{') ? (line[..found.Index].TrimEnd(), mark) : (line, null);
+        return known || found.Value.StartsWith('{') ? (line[..found.Index].TrimEnd(), mark) : (line, null);
     }
 
     /// <summary>The mark that is the whole line without brackets, a label before it or not: «Источник: общие знания»; null for any other line.</summary>
@@ -56,7 +56,7 @@ internal static partial class AnswerSources
         return new SourceMark(sources, plain && sources.Length == 0);
     }
 
-    [GeneratedRegex(@"\s*(?:\{(?<names>[^{}\n]{1,80})\}|\((?<names>[^()\n]{1,80})\)|(?<!\[)\[(?<names>[^\[\]\n]{1,80})\](?!\]))[.:]?\s*$", RegexOptions.CultureInvariant, 100)]
+    [GeneratedRegex(@"(?:\{(?<names>[^{}\n]{1,80})\}|\((?<names>[^()\n]{1,80})\)|(?<!\[)\[(?<names>[^\[\]\n]{1,80})\](?!\]))[.:]?\s*$", RegexOptions.CultureInvariant, 100)]
     private static partial Regex Trailing();
 
     [GeneratedRegex(@"^(?:источники?|sources?)\s*:\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
