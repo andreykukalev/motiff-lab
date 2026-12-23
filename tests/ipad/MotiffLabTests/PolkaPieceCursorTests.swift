@@ -203,4 +203,43 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.toggleLeadBar()
         XCTAssertEqual(session.player.selection, ninth.onset..<ninth.end, "off: the place alone again")
     }
+
+    /// «+1 перед местом» leaves a ramp going (requirement 4.9, E-ramp-4): only what sounds of its place changed.
+    func testTheLeadBarLeavesTheRampGoing() async throws {
+        let session = try await loaded()
+        defer {
+            session.player.shutdown()
+            _ = MusicCore.close(piece: session.piece.id)
+        }
+        choose(try place(5...6, in: session), in: session)
+        session.setRamp(true)
+        session.closeNotice()
+        session.toggleLeadBar()
+        XCTAssertEqual(session.player.tempo.ramp?.passage, session.player.selection, "it counts the rounds of what sounds now")
+        session.toggleLeadBar()
+        XCTAssertNotNil(session.player.tempo.ramp)
+        XCTAssertNil(session.notice, "nothing says it stopped")
+    }
+
+    /// The shelf's arrow is a new place wherever the cursor stands: from inside the next phrase it goes to its start too,
+    /// told with the way back.
+    func testTheArrowTakesTheCursorToThePhrasesStartFromInsideIt() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        let session = kit.session
+        let (first, second) = (PhrasePlace(unit: kit.units[0]), PhrasePlace(unit: kit.units[1]))
+        session.phrases.choose(first)
+        await until { session.player.selection == first.span }
+        let inside = second.span.lowerBound + 720
+        session.player.apply(.place(inside))
+        await until { abs(session.player.tick - inside) < 1 }
+        session.closeNotice()
+
+        session.nextPlace()
+        await until { session.player.selection == second.span && abs(session.player.tick - second.span.lowerBound) < 1 }
+        XCTAssertEqual(session.player.selection, second.span)
+        XCTAssertEqual(session.player.tick, second.span.lowerBound, accuracy: 1)
+        XCTAssertEqual(session.notice?.bringsBack, true)
+        XCTAssertEqual(session.notice?.cursor ?? -1, inside, accuracy: 1, "the cursor where it stood, for «Вернуть прежнее»")
+    }
 }

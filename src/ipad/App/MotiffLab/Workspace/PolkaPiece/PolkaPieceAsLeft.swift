@@ -82,10 +82,11 @@ final class PolkaPieceAsLeft: ObservableObject {
     /// Whether «С начала пьесы» would change anything: a place is chosen, or the cursor is not at the start.
     var awayFromStart: Bool { left != nil || score.selectionModel.selection != nil || player.tick > start }
 
-    /// Where the cursor stands; where the piece was left until the engine tells it, which it never does with no sound.
+    /// Where the cursor stands; where the piece was left until the engine tells it, which it never does with no sound: then
+    /// a place chosen since has it at its start, where a new place puts it.
     private var cursor: Double {
         if let left, !arrived { return left.cursor }
-        return player.tick
+        return player.ready ? player.tick : player.selection?.lowerBound ?? player.tick
     }
 
     /// Where the musician is, to keep as the place the piece was left at; nil while the piece is not back where it was left

@@ -54,7 +54,8 @@ struct TempoRamp: Equatable, Codable, Sendable {
         if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key) }
     }
 
-    /// A ramp under way over the passage it was started on: its numbers and the times round counted since.
+    /// A ramp under way over the passage it was started on, as it sounds now (`TempoSetting.carryRamp`): its numbers and
+    /// the times round counted since.
     struct Run: Equatable {
         var ramp: TempoRamp
         var passage: Range<Double>
@@ -83,5 +84,12 @@ extension Player {
         guard let selection else { return }
         if !cycle { apply(.cycle) }
         tempo.startRamp(over: selection)
+    }
+
+    /// The same place, of which `range` sounds now («+1 перед местом» on or off): the model takes it as an edge moved, and
+    /// the ramp goes on over it (E-ramp-4, E-leadbar-2). Changes the loop, the position and the ramp's passage.
+    func resound(_ range: Range<Double>?) {
+        if let range { tempo.carryRamp(to: range) }
+        apply(.select(range, .edge))
     }
 }

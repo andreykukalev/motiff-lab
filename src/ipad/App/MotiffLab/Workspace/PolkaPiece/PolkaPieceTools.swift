@@ -80,6 +80,9 @@ final class PolkaPieceTools {
             .sink { [weak self] _ in Task { [weak self] in self?.holdRepeat() } }.store(in: &following)
     }
 
+    /// «Повтор» as the musician has it while «Крупно» holds it on; nil outside «Крупно», where the player's is theirs.
+    var ownRepeat: Bool? { largeRepeat.before }
+
     /// In «Крупно» the place always repeats (brief 4.4.10): «Повтор» goes on as it opens and stays on while it is
     /// open, and is the musician's own again as it closes. Changes the player's repeat.
     private func holdRepeat() {

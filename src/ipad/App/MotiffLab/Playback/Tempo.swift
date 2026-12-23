@@ -76,6 +76,12 @@ final class TempoSetting: ObservableObject {
         ramp = nil
     }
 
+    /// What sounds of the place the ramp was started on is `passage` now («+1 перед местом» on or off): the ramp goes on over
+    /// it with its times round and its pace (E-ramp-4).
+    func carryRamp(to passage: Range<Double>) {
+        ramp?.passage = passage
+    }
+
     /// What the playback model now loops (`Player.apply`) or the engine is told to loop (`Player.applyLoop`): another
     /// passage, or none from the model (Цикл off, the selection changed or gone), ends the ramp (E-ramp-4).
     func endRamp(unlessLooping loop: Range<Double>?) {

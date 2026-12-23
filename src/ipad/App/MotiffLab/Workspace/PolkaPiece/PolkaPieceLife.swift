@@ -85,8 +85,11 @@ extension PolkaPieceSession {
 
     /// Where the musician is now, to keep as the place the piece was left at; nil while the piece still opens
     /// (`PolkaPieceAsLeft.leaving`) and while the place is one a label's walk came to, which does not change where the piece
-    /// was left (kit «Метки приёмов»; brief 4.11.11).
+    /// was left (kit «Метки приёмов»; brief 4.11.11). «Крупно» open repeats the place whatever the musician's «Повтор» is,
+    /// so theirs is kept (E-large-9).
     private func leavingNow() -> ResumePlace.Now? {
-        labels.heldWalk == nil ? offers.asLeft.leaving : nil
+        guard labels.heldWalk == nil, var now = offers.asLeft.leaving else { return nil }
+        now.loop = tools.ownRepeat ?? now.loop
+        return now
     }
 }
