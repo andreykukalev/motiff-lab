@@ -2,7 +2,8 @@
 
 **2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
 names, `AboutPanel`, `AccountPanel`, `Licences`, `ProblemReport`, `ProfileEditor` (`.swift`) are gone with it. What is
-said of them is history; the kept files' entries stand.
+said of them is history; the kept files' entries stand. The account's page of 2.0 is `PolkaAccountPage`
+([polka-library](polka-library.md)).
 
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Account`. `Account.json` (both environments'
 servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-version.sh` sets its "Default".
@@ -10,18 +11,27 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 ## Files
 
 `About`, `AboutPanel`, `Account`, `AccountPanel`, `AccountWords`, `CloudSync`, `EnvironmentPanel`, `Environments`, `Licences`,
-`OnlineProjects`, `OnlineShelf`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SyncConflict`,
+`NativeSignIn`, `OnlineProjects`, `OnlineShelf`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SignInController`, `SignInName`, `SignInService`, `SyncConflict`,
 `TestLibrary`, `TestLibraryPanel` (`.swift`).
 
-- `Account.swift`: MSAL sign-in (the tenant's hosted page: email and password since v1.8 с-5, set in the tenant by
+- `SignInService.swift` (2.0): the sign-in service as the app's own forms ask it (`SignInService`: start signing in, a new
+  account or a new password, then the code and the password), `SignInAnswer`, `SignInProblem`. `NativeSignIn.swift`: the
+  service on MSAL's native authentication, server-driven (V2): `SignInListener` makes MSAL's callbacks one value, `Account.adopt`
+  gets the account; made for the account by `NativeSignIn(account:)`. It needs the tenant's setting that
+  `infra/azure/ipad.ps1` turns on. `SignInController.swift`: the forms' state (which one, what is typed, the step under way, the
+  problem), no MSAL, tested by `SignInControllerTests`. No password is kept, logged or put in an answer.
+- `Account.swift`: MSAL sign-in (`signIn`, only for `Recognition.signInAgainThenResume`: the tenant's hosted page: email and password since v1.8 с-5, set in the tenant by
   `infra/azure/password-signin.ps1`; the authority names no flow, so nothing here changes with it), `apiRequest(path)` (the API with the player's token), plan and Pro features, the
-  profile (`PlayerProfile`, `saveProfile`), `deleteOnlineData` («Удалить аккаунт и данные онлайн»: DELETE /me, then sign
+  profile (`PlayerProfile`, `saveProfile`), `deleteOnlineData` («Удалить учётную запись»: DELETE /me, then sign
   out, answering an `OnlineDeletion`; the rule itself in the static `deleteOnlineData(_:signOut:)`; the files and sync
-  records here stay, E-settings-5). `tokenUpdatingSignIn(_:)` answers an `AccessToken` (`Platform/AccessToken.swift`: a
+  records here stay, E-settings-5; the user in the sign-in tenant stays too, `infra/README.md`). `tokenUpdatingSignIn(_:)` answers an `AccessToken` (`Platform/AccessToken.swift`: a
   token, signed out, «sign in again», no connection, unavailable, from MSAL's error, v1.8 с-1) and keeps
   `signInExpired`, which `SignInAgainLine` (in `AccountPanel.swift`) shows as «Войдите снова» with «Войти» in Settings,
   the PDF's read panel and the recognition's lines; `restore` finds the account by the identifier kept at sign-in
   (`accountKey`) and runs again from `refreshIfMissing` while nobody is signed in.
+
+- `SignInName.swift`: the name and the email to show, from the ID token's claims and what MSAL keeps (`Account.shownName`,
+  `Account.email`).
 
 ### Sync (version 0.2; v1.6 c-17b)
 

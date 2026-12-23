@@ -19,7 +19,7 @@ options:
 packages:
   MSAL:
     url: https://github.com/AzureAD/microsoft-authentication-library-for-objc
-    from: 2.17.1
+    from: 2.19.2
 configFiles:
   Debug: Config/Base.xcconfig
   Release: Config/Base.xcconfig
@@ -127,8 +127,8 @@ targets:
         # English, as the app's other Info.plist strings (they are not localised).
         INFOPLIST_KEY_NSCameraUsageDescription: "Motiff Lab photographs the pages of your sheet music to make a piece of them. The photos stay on this iPad until you send a page to read its notes."
         # Dictation into the assistant's field (v0.6.4, experiment «Диктовка»): speech is recognised on the iPad itself only.
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Motiff Lab hears what you dictate into a question's field, and records your own playing when you press Record yourself. The sound stays on this iPad: dictation is recognised on the iPad itself and never recorded, and your takes are kept only here. Nothing is sent."
-        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Motiff Lab turns what you dictate into a question's text on this iPad itself. Nothing you say is sent to Apple or to Motiff Lab."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Motiff Lab hears what you dictate into a text field, and records your own playing when you press Record yourself. The sound stays on this iPad: dictation is recognised on the iPad itself and never recorded, and your takes are kept only here. Nothing is sent."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Motiff Lab turns what you dictate into text on this iPad itself. Nothing you say is sent to Apple or to Motiff Lab."
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO

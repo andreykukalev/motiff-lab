@@ -1,4 +1,5 @@
 import Foundation
+import Network
 
 /// The connection of this iPad, one rule for every request (v1.8 с-1, с-2): the sign-in's (`AccessToken`) and the scan
 /// server's (`ScanServer`).
@@ -9,5 +10,11 @@ enum Connection {
         let error = error as NSError
         return error.domain == NSURLErrorDomain
             && [NSURLErrorNotConnectedToInternet, NSURLErrorDataNotAllowed, NSURLErrorInternationalRoamingOff].contains(error.code)
+    }
+
+    /// Whether this iPad has no connection at this moment, for a failure that came without its error (MSAL's native
+    /// authentication gives only words).
+    static func isOfflineNow() async -> Bool {
+        await NWPathMonitor().first { _ in true }?.status == .unsatisfied
     }
 }

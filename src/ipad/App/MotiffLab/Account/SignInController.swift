@@ -1,0 +1,201 @@
+import Foundation
+
+/// The forms of signing in (canvas B-157, B-158, B-159; kit rules, «Настройки»): which one is open, what is typed, the
+/// step under way and what went wrong. It asks the `SignInService` and never leaves a form on an error, so what is typed
+/// stays. The passwords live here only while a form is open: they go once the player is in or leaves (`close`).
+@MainActor
+final class SignInController: ObservableObject {
+    enum Form: Equatable, Sendable {
+        /// B-157.
+        case signIn
+        /// The code of an account made before passwords.
+        case signInCode
+        /// B-158, then the code that confirms the mail.
+        case create, createCode
+        /// B-159.
+        case reset
+    }
+
+    /// The form open; nil while none is.
+    @Published private(set) var form: Form?
+    @Published var mail = "" { didSet { if mail != oldValue { edited() } } }
+    @Published var password = "" { didSet { if password != oldValue { edited() } } }
+    @Published var code = "" { didSet { if code != oldValue { edited() } } }
+    @Published private(set) var busy = false
+    @Published private(set) var problem: SignInProblem?
+    /// Where the code went, as the service shows it.
+    @Published private(set) var sentTo = ""
+    /// The code was sent once more («Код отправлен ещё раз»).
+    @Published private(set) var sentAgain = false
+    /// The mail whose code was taken: only the password is still to be given (E-account-6).
+    @Published private(set) var codeTaken: String?
+
+    private let service: SignInService
+    /// The service lost the flow after it took the code (it lasts ten minutes): the next try asks for a new code.
+    private var flowLost = false
+    /// Counts what the player asked for and the forms they left, so an answer that comes late changes nothing.
+    private var asks = 0
+
+    init(service: SignInService) {
+        self.service = service
+    }
+
+    private var typedMail: String { mail.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    // MARK: - Moving between the forms
+
+    /// Opens a form, the mail kept; a password typed for another form does not come along.
+    func open(_ form: Form) {
+        reset()
+        password = ""
+        self.form = form
+    }
+
+    /// Back from a step to the form it began on (also «Другая почта»), or from «Вход» out of the forms.
+    func back() {
+        switch form {
+        case .createCode: open(.create)
+        case .signInCode, .create, .reset: open(.signIn)
+        case .signIn, nil: close()
+        }
+    }
+
+    /// Leaves the forms: nothing typed stays but the mail.
+    func close() {
+        reset()
+        password = ""
+        form = nil
+    }
+
+    private func reset() {
+        asks += 1
+        busy = false
+        code = ""
+        problem = nil
+        sentAgain = false
+        codeTaken = nil
+        flowLost = false
+    }
+
+    /// A field changed: what was wrong with the last try is no longer said.
+    private func edited() {
+        problem = nil
+        sentAgain = false
+    }
+
+    // MARK: - The steps
+
+    /// The main button of the form open.
+    func go() async {
+        switch form {
+        case .signIn: await signIn()
+        case .create: await create()
+        case .signInCode, .createCode, .reset: await submitCode()
+        case nil: return
+        }
+    }
+
+    /// «Войти»: the mail, then the password when the account has one. An account made before passwords gets a code
+    /// whatever was typed, so an empty password is told only when the service asks for it (E-account-5).
+    private func signIn() async {
+        let (mail, password) = (typedMail, self.password)
+        guard !mail.isEmpty else { problem = .mailMissing; return }
+        let mine = asks + 1
+        await step(codeOn: .signInCode) {
+            let answer = await service.signIn(mail)
+            // Left meanwhile: the password does not go (E-account-8).
+            guard answer == .password, asks == mine else { return answer }
+            return password.isEmpty ? .refused(.passwordMissing) : await service.submit(password: password)
+        }
+    }
+
+    /// «Создать учётную запись»: the code to the mail first; a password the service refused after it is given again alone.
+    private func create() async {
+        let (mail, password) = (typedMail, self.password)
+        guard !mail.isEmpty else { problem = .mailMissing; return }
+        guard !password.isEmpty else { problem = .passwordMissing; return }
+        let taken = codeTaken == mail
+        let mine = asks + 1
+        await step(codeOn: .createCode) {
+            let answer = taken ? .password : await service.create(mail)
+            return answer == .password && asks == mine ? await service.submit(password: password) : answer
+        }
+    }
+
+    /// «Забыли пароль?»: the code goes to the mail typed at once (kit rules).
+    func forgot() async {
+        let mail = typedMail
+        guard !mail.isEmpty else { problem = .mailMissing; return }
+        await step(codeOn: .reset) { await service.resetPassword(mail) }
+        if form == .reset { password = "" }
+    }
+
+    /// The code, then the password typed beside it (B-159) or before it (B-158).
+    private func submitCode() async {
+        guard let form else { return }
+        if flowLost { return await sendAgain() }
+        let code = self.code.trimmingCharacters(in: .whitespacesAndNewlines)
+        let (mail, password, taken) = (typedMail, self.password, codeTaken != nil)
+        guard taken || !code.isEmpty else { problem = .codeMissing; return }
+        guard form == .signInCode || !password.isEmpty else { problem = .passwordMissing; return }
+        let mine = asks + 1
+        await step(codeOn: form) {
+            let answer = taken ? .password : await service.submit(code: code)
+            // Left meanwhile: a new account is not finished behind the player's back (E-account-8).
+            guard answer == .password, asks == mine else { return answer }
+            codeTaken = mail
+            return await service.submit(password: password)
+        }
+    }
+
+    /// «Отправить код ещё раз»: the flow begun again, which works too when the first code or the flow is too old.
+    func sendAgain() async {
+        guard let form, !busy else { return }
+        let mail = typedMail
+        let mine = asks + 1
+        await step(codeOn: form) {
+            switch form {
+            case .signIn, .signInCode: return await service.signIn(mail)
+            case .create, .createCode: return await service.create(mail)
+            case .reset: return await service.resetPassword(mail)
+            }
+        }
+        guard asks == mine, problem == nil else { return }
+        sentAgain = true
+    }
+
+    /// One ask at a time: its answer opens the form of the code or says what went wrong, unless the player left meanwhile.
+    private func step(codeOn next: Form, _ ask: () async -> SignInAnswer) async {
+        guard !busy else { return }
+        asks += 1
+        let mine = asks
+        busy = true
+        problem = nil
+        sentAgain = false
+        let answer = await ask()
+        guard mine == asks else { return }
+        busy = false
+        switch answer {
+        case .signedIn:
+            close()
+        case .code(let sentTo):
+            // This code is still to be given, whatever was typed or taken before it.
+            code = ""
+            codeTaken = nil
+            flowLost = false
+            self.sentTo = sentTo.isEmpty ? typedMail : sentTo
+            form = next
+        case .password:
+            problem = .unavailable
+        case .refused(let problem):
+            // The password of a new account stands on the form before the code.
+            if problem == .passwordRule, form == .createCode { form = .create }
+            if problem == .unavailable, codeTaken != nil {
+                codeTaken = nil
+                code = ""
+                flowLost = true
+            }
+            self.problem = problem
+        }
+    }
+}

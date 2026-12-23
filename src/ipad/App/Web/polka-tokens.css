@@ -305,6 +305,12 @@
   --polka-measure-hand-digit-beside: 14px;
   --polka-measure-hand-digit-room: 24px;
   --polka-measure-hand-digit-clear: 6px;
+  --polka-measure-settings-width: 1000px;
+  --polka-measure-settings-height: 766px;
+  --polka-measure-settings-sections: 290px;
+  --polka-measure-profile-photo: 52px;
+  --polka-measure-form-width: 400px;
+  --polka-measure-form-field: 50px;
   --polka-measure-lacking-sign: 16px;
   --polka-measure-lacking-gap: 7px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);

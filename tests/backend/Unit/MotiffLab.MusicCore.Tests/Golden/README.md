@@ -54,6 +54,8 @@ project-continuity council, 2026-11-08), with the tolerant reader for enum value
 | `v26-future.motiff.json` | 26 | Today's future file: `v25-worked.motiff.json` with version 26, `minReader` 25 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that; it opens read-only and is written back whole. |
 | `v1-worked.playlists.json` | playlists 1 | Not a project file: the playlists file of version 1.7 ([docs/playlists-file.md](../../../../../docs/playlists-file.md)), as today's writer makes three playlists, two with pieces and one empty (`Projects/Playlists/PlaylistsFileTests.cs`). |
 | `v2-future.playlists.json` | playlists 2 | The same with version 2 (`minReader` 1) and unknown fields at the top and in a playlist. A test checks that it is exactly that; it opens read-only and is written back whole. |
+| `v1-worked.observations.json` | observations 1 | Not a project file: the musician's own observations ([docs/observations-file.md](../../../../../docs/observations-file.md)), as today's writer makes two of them (`Assistant/Observations/ObservationsFileTests.cs`). |
+| `v2-future.observations.json` | observations 2 | The same with version 2 (`minReader` 1) and unknown fields at the top and in an observation. A test checks that it is exactly that; it opens read-only and is written back whole. |
 
 **Missing: versions 13 and 14.** No project files of those versions were supplied (Andrei has only version 12 files),
 so there is no golden for them. A file of either version can be added here with the same test as the version 12 ones.

@@ -35,7 +35,8 @@ cutover (0041), so this is the kept layer without views: no 2.0 screen opens the
   refused `placeTooLong` or `placeUnread`).
 - `AssistantDrafts.swift`: the drafts a question's tools made, Accept by `corrections.acceptDraft`
   (`CheckModel.acceptAssistantDraft`).
-- `Dictation.swift`: `DictationFlow`, `Dictation` (SFSpeech on the device only); it expects `DictationFlow.musicWords`.
+- `Dictation.swift`: `DictationFlow`, `Dictation` (SFSpeech on the device only), used by the library's «Мои наблюдения»
+  (`PolkaLibraryObservationDialog`); it expects `DictationFlow.musicWords`.
 - `Words/Assistant.{en,ru}.json`: `mentor.*`, `padAssistant.*`; the consent's texts are `padAssistant.consent.*` (canvas
   B-24d, B-98, B-160), waiting for A4's card and page.
 

@@ -40,7 +40,7 @@ struct OnlineProject: Identifiable, Equatable, Sendable {
 /// The projects saved online, on the iPad: listed, fetched with their ETag, sent and deleted with `If-Match` by the sync
 /// (version 0.2, `CloudSync`), and one listed but not here downloaded as a new project file (#335). Nothing is deleted
 /// online but a piece the player deleted here or one joined into another (`CloudSync`), and everything at the player's
-/// «Удалить аккаунт и данные онлайн» (`deleteEverything`).
+/// «Удалить учётную запись» (`deleteEverything`).
 struct OnlineProjects {
     let session: URLSession
     /// A request to the API for a path, with the player's token and a tester's choice (`Account.request`); nil while
@@ -145,7 +145,7 @@ struct OnlineProjects {
     }
 
     /// Deletes everything the player keeps online in this environment: every project, the playlists and the profile (the
-    /// API's DELETE /me; «Удалить аккаунт и данные онлайн», the 1.6 plan's decision 14). True once the API answered that it did.
+    /// API's DELETE /me; «Удалить учётную запись», the 1.6 plan's decision 14). True once the API answered that it did.
     func deleteEverything() async -> Bool {
         guard case .success = await send("me", { request in request.httpMethod = "DELETE" }) else { return false }
         return true

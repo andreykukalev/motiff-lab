@@ -115,12 +115,12 @@ screen that had it first; a part every app could use and that knows nothing of a
   a shelf whose speed changes rows as the iPad turns, E-speed-4); the notes fill its `extra` with `PolkaPieceSpeed`, [polka-piece](polka-piece.md).
 - `PolkaTempoMark.swift`: the metronome mark among words, «♩ = 72», its note in the music face at the words' size: the
   top bar, the library's card and the speed popover's heading; the mark's text itself is `TempoReading.mark`.
-- `PolkaDialog.swift`: `PolkaDialog` (a dialog in the middle over the scrim: its title, close or a text button, content
+- `PolkaDialog.swift`: `PolkaDialogCard` (the card over the scrim, the settings' sheet's too), `PolkaDialog` (a dialog in the middle over the scrim: its title, close or a text button, content
   as high as it is, scrolling only when the room is lower, its footer; narrowed in portrait; modal for VoiceOver),
   `PolkaCloseButton`, `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name
   asked for: a new playlist, a selection saved, a recording's segment or mark; `initial`, `mayBeEmpty`).
 - `PolkaField.swift`: `PolkaSearchField` (the library's search and the intake's list of pieces) and `View.polkaField`,
-  a field's frame (`paper`, `control-border`, `ink` while typed in, at least 44 high).
+  a field's frame (`paper`, `control-border`, `ink` while typed in, `danger` when refused, at least 44 high).
 - `PolkaNotAdded.swift`: `PolkaNotAdded` (the files picked and those that made no piece: `Reason`, `File`; `reason`
   from a recording's failure or from the library's problem with a file, a PDF's password read here) and
   `PolkaNotAddedDialog` («Добавлены не все файлы», B-139; `words`: what happened and what to do, which the intake's

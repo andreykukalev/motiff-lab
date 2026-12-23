@@ -46,7 +46,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaLibraryTop.swift`: title, count, search, order, «Выбрать», filters (in a narrow window behind «Отбор», a
   popover), «Подробно/Кратко»,
   the choosing bar or «N из M. Найдено по …» (`PolkaLibraryFoundWords`); the portrait bar. `PolkaLibrarySections.swift`:
-  the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы», «Настройки»). `PolkaLibraryHeader.swift`: the filters, «Сбросить всё»
+  the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы» with «Мои наблюдения», «Настройки»). `PolkaLibraryHeader.swift`: the filters, «Сбросить всё»
   (`PolkaLibraryClearAll`, in portrait outside the row that scrolls, before «Выбрать», L2-02), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
 - `PolkaLibraryPieces.swift` (lazy list, pinned group headers with letter and count, folding;
   `PolkaLibraryShownGroups`, the headers in view, which only the index observes), `PolkaLibraryIndex.swift` (the letters
@@ -58,6 +58,13 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaLibraryFactsWords.continuing`; the recent cards with tempo and how it was
   played), `PolkaLibraryEmpty.swift` (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries
   as cards with «+ Добавить», the first launch's ways).
+- «Мои наблюдения» (B-155, brief 4.14.9, assistant step A6; docs/observations-file.md): `PolkaLibraryObservationsModel.swift`,
+  the section's one state (the last answer of `Platform/ObservationsRecord`, what is being written, the entry «Вернуть»
+  puts back, its notice `told`), owned by `PolkaLibraryObservationsHost` round the library's screen;
+  `PolkaLibraryObservations.swift`: the list, its rows (the whole row opens «⋯», `PolkaLibraryMoreItems`), the empty
+  state (`PolkaMissingLine`), `day`, the host with the dialog and the notice; `PolkaLibraryObservationDialog.swift`: the
+  one field, typed or dictated (`Assistant/Dictation`, on the device only). Shown by `PolkaLibraryBrowser.Section.observations`;
+  `listsPieces` says whether the search, the filters and the count stand over the list.
 - `PolkaLibraryAdd.swift`: `PolkaLibraryWay` (notes, PDF, photos of pages, recording, and the sound of a video, which
   opens the system's picker of «Фото», not Files: [polka-intake](polka-intake.md)); `offered`, the ways «Добавить пьесу» lists: no PDF or photos of pages until stage 7 opens them; one recording added opens on its screen, `PolkaLibraryAdding` (files
   added one by one through the kept paths, the pictures picked as one piece of pages, what made no piece and why; a
@@ -78,6 +85,16 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaLibraryTagsDialog.swift`: «Все теги» (rename, merge, delete). It wraps
   `PolkaLibraryNamesDialog`, the library's names of one kind renamed and deleted in one place (the labels' too). `PolkaLibraryTagEdits.swift`:
   `PolkaLibraryTagEdit`, the tags of several pieces put on, renamed or taken off, written by `PieceDetailsFile.save`.
+- «Настройки» (assistant step A4; canvas B-97, B-156, B-161), opened by `PolkaLibraryAsking.settings`.
+  `PolkaSettings.swift`: `PolkaSettingsSection`, the parts that are done (a new part: a case with its name and icon, and
+  its page in `PolkaSettings`), and the sheet: the column beside the page, in portrait behind «Разделы».
+  `PolkaSettingsPage`: a page's header and its scrolling content. `PolkaSignInPage.swift` (canvas B-157…B-159): the
+  forms over `SignInController` ([account](account.md)), `PolkaFormField`; tests `SignInControllerTests.swift`.
+  `PolkaAccountPage.swift`: «Учётная запись и тариф» over `Account` and `LibrarySync` (`kept`, `online`, `getAllHere`);
+  `PolkaSettingsRow`, `PolkaProblemLine`. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: the photo or
+  initials, «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
+  until what is online was read) and its dialog. The column's row is `PolkaSectionRow`, shared with the library's.
+  Tests: `PolkaAccountTests.swift`. What waits for the sign-in tenant: `infra/README.md`, «What the account pages wait for».
 - «Метки приёмов» (2.0 PR 8; canvas T-03; brief 4.11.10, 4.11.11, 6.8.2 item 10): `PolkaLibrarySections` has «Места»
   apart from the tags with «Метки приёмов», no number; `PolkaLibraryBrowser.Section.labels`, `label`, `labelOrder`,
   `showLabels`. `PolkaLibraryLabels.swift`: the labels by hand with their places' count (a column; a row where

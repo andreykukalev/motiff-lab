@@ -17,6 +17,32 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   pattern (another place in the app, Apple's Human Interface Guidelines, the usual behaviour of score or document apps),
   the pull request. The code that implements it carries a one-line comment naming the id.
 
+## Settings: the account
+
+- `E-account-1` · «Удалить учётную запись…» with no connection, so what is saved online is not known · the dialog says
+  so, offers to ask again and deletes nothing · canvas B-161 names first what would be lost ·
+  `PolkaAccountTests.testNothingIsDeletedUntilWhatIsOnlineIsKnown`
+- `E-account-2` · Some of the pieces of «Скачать их» do not come · the dialog says so and still names those left ·
+  brief 6.3, «Перенос не удался»: seen, never silent · `PolkaAccountTests.testThePiecesNotHereAreGotFirstAndThoseThatDidNotComeStayNamed`
+- `E-account-3` · A touch beside the dialog, «Отмена» or a second tap while everything online is going · nothing, until it
+  is known how it went; the action also waits for a sync pass under way, which could still send a piece · a step that
+  cannot be stopped half way · `PolkaAccountTests` (one deleting at a time)
+- `E-account-4` · «Имя и фото» before the profile has come from the server · off, saying why: saving it empty would
+  erase the name and photo kept online · device check
+- `E-account-5` · A player whose account was made before passwords (1 December) signs in, whatever they typed in
+  «Пароль», also nothing · the service asks for a code: the form becomes the code from the email, with a line that this
+  account has no password; an empty password is told only when the service asks for one · nobody is locked out;
+  B-159's code step · `SignInControllerTests.testAnAccountWithoutAPasswordGetsACode`
+- `E-account-6` · The code is taken but the new password is refused · the code is not asked for again: a new account goes
+  back to its first form, a new password stays on its own, and the next press sends only the password; a flow the
+  service has lost (ten minutes) begins again with a new code · what is typed and done stays (kit rules, «Настройки») ·
+  `SignInControllerTests.testARefusedNewPasswordDoesNotAskForTheCodeAgain`
+- `E-account-7` · A touch outside «Настройки» while a form is open · nothing: only the close button and «Назад» leave
+  it · HIG: what is being typed is not lost by a stray touch · device check
+- `E-account-8` · An answer that comes after the form was left · it changes no form and no password goes after it: a
+  new account is not finished behind the player's back; a sign-in that did succeed stands · as the plan's latest ask wins
+  (`Account.refreshPlan`) · `SignInControllerTests.testAnAnswerAfterLeavingChangesNothing`
+
 ## Score and selection
 
 - `E-score-1` · Bars taken from another version or restored (performance.take, .takeAll, .restore) or a version with
@@ -3158,3 +3184,32 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   the title, its bars at the end with how they were played, «1–8 · 70 % · повтор»; without a name «Фраза 3», «Часть
   2а» beside the title in the caption's face; any other place at the end alone · canvas B-12, one rule with the cards ·
   `PolkaLibraryPlaceTests.testContinueHasThePhraseBesideTheTitleAndTheBarsAtTheEnd`
+
+## «Мои наблюдения», of 2.0 «Полка» (assistant step A6)
+
+Brief 4.14.9 and rule 20; decision record 0045, section 7; canvas B-155; kit «Ассистент в полную силу»; rule 19 for what is
+missing.
+
+- `E-observations-1` · No observation yet · the one line «Наблюдений нет» with the two ways to write right under it,
+  centred, and no buttons beside the title meanwhile; nothing explains what an observation is · rule 19; the canvas draws
+  no empty state · device check
+- `E-observations-2` · The observations' file cannot be read, or a later build saved it · the first is said in one line
+  and nothing is offered, so nothing is written over it; the second is listed without «⋯» and without «Записать» · the
+  playlists' E-playlists-6 · `PolkaLibraryObservationsTests` (both)
+- `E-observations-3` · A touch beside the dialog, or VoiceOver's escape, while words are written or changed · the dialog
+  stays, so the words are not lost by accident; «Отмена» drops them; with nothing changed the touch closes it as any
+  dialog · the canvas draws no dialog; the kit's dialogs close by a touch outside · device check
+- `E-observations-4` · The words could not be kept (no room, a file that broke meanwhile) · the dialog stays open with
+  the words and says «Наблюдение не записалось. Ваши слова остались здесь.» · rule 13 ·
+  `PolkaLibraryObservationsTests.testWordsThatWereNotKeptLeaveTheDialogOpen`
+- `E-observations-5` · «Записать голосом» where the iPad cannot recognise the language itself, or the microphone is not
+  allowed · the dialog opens all the same and the reason stands under the field (for the microphone with «Открыть
+  Настройки»); the words can be typed. Typing while it hears stops the dictation, and the words stay as typed · brief
+  4.14.9 («по голосу»), dictation on the device only ·
+  `PolkaLibraryObservationsTests.testEveryDictationProblemHasItsWords`, `DictationTests`
+- `E-observations-6` · «Удалить» asks nothing: the observation goes at once, the notice «Наблюдение удалено» has
+  «Вернуть», which puts it back whole in its place, and is offered again if that failed · the kit's undo in a notice ·
+  `PolkaLibraryObservationsTests.testADeletedObservationIsPutBackWhereItWas`
+- `E-observations-7` · The day of an observation of another year · with its year, «5 декабря 2025 г.»; this year's
+  without it, as B-155 · B-155 shows this year's alone ·
+  `PolkaLibraryObservationsTests.testTheDayHasItsYearOnlyInAnotherYear`

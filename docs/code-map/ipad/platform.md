@@ -71,6 +71,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `LabelPlacesAnswer`, `LabelNextAnswer`, `LabelOrder` (by pieces or by date). `PieceCoreCalls.swift` names the calls
   (`labels`, `labelsEdit`; without a piece `libraryLabels`, `.search`, `.places`, `.next`, `projectLabels`).
   `ScorePage.swift`: the command `labelMarks` and the event `labelMark(place, at: sign)`.
+- `LibraryFile.swift`: one of the library's own files beside the project files, read as text, changed by a music-core call
+  and written only over the text that call was given (`change`, tried again over a file written meanwhile), never over
+  one that cannot be read. `ObservationsRecord.swift` (`Observations.json`, docs/observations-file.md: read, add, edit,
+  delete, restore; `OwnObservation`) and the playlists' record below use it.
 - The library's playlists file (v1.7 p-4). `PlaylistsRecord.swift`: `PlaylistsRecord.of(folder)`, one per folder,
   `Playlists.json` beside the project files; its one writer (main actor): `move` (the pieces' old `metadata.playlists`,
   each piece once, by `.Playlists-moved.json` beside it: the library's reading, a copy the sync fetched, «Получить

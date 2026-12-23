@@ -222,14 +222,24 @@ struct PolkaLibraryMoreButton: View {
 
     var body: some View {
         PolkaMoreButton(name: Self.name(title, actions: actions, text: text)) { close in
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(actions.enumerated()), id: \.offset) { at, action in
-                    if at > 0 { PolkaRule() }
-                    PolkaMoreItem(title: action.title, close: close, action: action.perform)
-                }
-            }
-            .fixedSize(horizontal: true, vertical: false)
+            PolkaLibraryMoreItems(actions: actions, close: close)
         }
+    }
+}
+
+/// What a «⋯» of the library holds, a card's or an observation's: its actions, one under the other.
+struct PolkaLibraryMoreItems: View {
+    let actions: [PolkaAction]
+    let close: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(actions.enumerated()), id: \.offset) { at, action in
+                if at > 0 { PolkaRule() }
+                PolkaMoreItem(title: action.title, close: close, action: action.perform)
+            }
+        }
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 

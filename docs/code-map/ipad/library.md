@@ -16,7 +16,7 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   aside the files a build before 2.0 wrote, `Before20Copies.keepAll`): the project files of the
   environment's folder and their summaries (`reload`, the newest reading wins; `ProjectFileCache`, each read with its drafts counted,
   `PieceSummary.read(_:drafts:)`, v1.13), the shelf made from
-  them (`entries`, `composers`, `tags`, `tagsByUse` for the column's four most used, `playlists`, `query`, `picked`, and `tab`, kept in `library.tab`: another tab
+  them (`entries`, `composers`, `tags`, `tagsByUse` for the column's three most used, `playlists`, `query`, `picked`, and `tab`, kept in `library.tab`: another tab
   forgets the playlist picked and starts from A), the piece on screen (`piece`, which calls `pieceLeft` as it gives way
   to the library or another piece, where sight-reading ends, E-concert-8, and puts it first in `recent`), the pieces opened last (`recent`,
   `delete` (the one way a piece is deleted: its file, its line, its place on the playlists, its takes and its conversations with the assistant on this iPad, `TakesStore` and `ConversationFiles`, `removeAll`),

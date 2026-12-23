@@ -1,0 +1,125 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "observations.add",
+   "request": {
+    "text": "Бас стоит, мелодия качается.",
+    "now": "2026-12-22T10:00:00Z"
+   },
+   "answer": {
+    "file": "{\n  \"format\": \"motiff-lab-observations\",\n  \"version\": 1,\n  \"minReader\": 1,\n  \"observations\": [\n    {\n      \"id\": \"obs_0001\",\n      \"text\": \"\\u0411\\u0430\\u0441 \\u0441\\u0442\\u043E\\u0438\\u0442, \\u043C\\u0435\\u043B\\u043E\\u0434\\u0438\\u044F \\u043A\\u0430\\u0447\\u0430\\u0435\\u0442\\u0441\\u044F.\",\n      \"createdAt\": \"2026-12-22T10:00:00.0000000\\u002B00:00\",\n      \"updatedAt\": \"2026-12-22T10:00:00.0000000\\u002B00:00\"\n    }\n  ]\n}",
+    "readOnly": false,
+    "observations": [
+     {
+      "id": "obs_0001",
+      "text": "Бас стоит, мелодия качается.",
+      "createdAt": "2026-12-22T10:00:00.0000000+00:00",
+      "updatedAt": "2026-12-22T10:00:00.0000000+00:00"
+     }
+    ],
+    "id": "obs_0001"
+   }
+  },
+  {
+   "call": "observations",
+   "request": {
+    "file": "<observations>"
+   },
+   "answer": {
+    "file": "{\n  \"format\": \"motiff-lab-observations\",\n  \"version\": 1,\n  \"minReader\": 1,\n  \"observations\": [\n    {\n      \"id\": \"obs_0001\",\n      \"text\": \"\\u0412 \\u043C\\u0438\\u043D\\u043E\\u0440\\u0435 \\u043F\\u0435\\u0440\\u0435\\u0434 \\u0442\\u043E\\u043D\\u0438\\u043A\\u043E\\u0439 \\u0447\\u0430\\u0441\\u0442\\u043E E7.\",\n      \"createdAt\": \"2026-12-19T10:00:00.0000000\\u002B00:00\",\n      \"updatedAt\": \"2026-12-19T10:00:00.0000000\\u002B00:00\"\n    },\n    {\n      \"id\": \"obs_0002\",\n      \"text\": \"\\u0411\\u0430\\u0441 \\u0441\\u0442\\u043E\\u0438\\u0442, \\u043C\\u0435\\u043B\\u043E\\u0434\\u0438\\u044F \\u043A\\u0430\\u0447\\u0430\\u0435\\u0442\\u0441\\u044F.\",\n      \"createdAt\": \"2026-12-22T10:00:00.0000000\\u002B00:00\",\n      \"updatedAt\": \"2026-12-22T10:00:00.0000000\\u002B00:00\"\n    }\n  ]\n}",
+    "readOnly": false,
+    "observations": [
+     {
+      "id": "obs_0002",
+      "text": "Бас стоит, мелодия качается.",
+      "createdAt": "2026-12-22T10:00:00.0000000+00:00",
+      "updatedAt": "2026-12-22T10:00:00.0000000+00:00"
+     },
+     {
+      "id": "obs_0001",
+      "text": "В миноре перед тоникой часто E7.",
+      "createdAt": "2026-12-19T10:00:00.0000000+00:00",
+      "updatedAt": "2026-12-19T10:00:00.0000000+00:00"
+     }
+    ]
+   }
+  },
+  {
+   "call": "observations.edit",
+   "request": {
+    "file": "<observations>",
+    "id": "obs_0001",
+    "text": "Перед тоникой чаще E7.",
+    "now": "2026-12-23T10:00:00Z"
+   },
+   "answer": {
+    "file": "{\n  \"format\": \"motiff-lab-observations\",\n  \"version\": 1,\n  \"minReader\": 1,\n  \"observations\": [\n    {\n      \"id\": \"obs_0001\",\n      \"text\": \"\\u041F\\u0435\\u0440\\u0435\\u0434 \\u0442\\u043E\\u043D\\u0438\\u043A\\u043E\\u0439 \\u0447\\u0430\\u0449\\u0435 E7.\",\n      \"createdAt\": \"2026-12-19T10:00:00.0000000\\u002B00:00\",\n      \"updatedAt\": \"2026-12-23T10:00:00.0000000\\u002B00:00\"\n    },\n    {\n      \"id\": \"obs_0002\",\n      \"text\": \"\\u0411\\u0430\\u0441 \\u0441\\u0442\\u043E\\u0438\\u0442, \\u043C\\u0435\\u043B\\u043E\\u0434\\u0438\\u044F \\u043A\\u0430\\u0447\\u0430\\u0435\\u0442\\u0441\\u044F.\",\n      \"createdAt\": \"2026-12-22T10:00:00.0000000\\u002B00:00\",\n      \"updatedAt\": \"2026-12-22T10:00:00.0000000\\u002B00:00\"\n    }\n  ]\n}",
+    "readOnly": false,
+    "observations": [
+     {
+      "id": "obs_0002",
+      "text": "Бас стоит, мелодия качается.",
+      "createdAt": "2026-12-22T10:00:00.0000000+00:00",
+      "updatedAt": "2026-12-22T10:00:00.0000000+00:00"
+     },
+     {
+      "id": "obs_0001",
+      "text": "Перед тоникой чаще E7.",
+      "createdAt": "2026-12-19T10:00:00.0000000+00:00",
+      "updatedAt": "2026-12-23T10:00:00.0000000+00:00"
+     }
+    ]
+   }
+  },
+  {
+   "call": "observations.delete",
+   "request": {
+    "file": "<observations>",
+    "id": "obs_0001"
+   },
+   "answer": {
+    "file": "{\n  \"format\": \"motiff-lab-observations\",\n  \"version\": 1,\n  \"minReader\": 1,\n  \"observations\": [\n    {\n      \"id\": \"obs_0002\",\n      \"text\": \"\\u0411\\u0430\\u0441 \\u0441\\u0442\\u043E\\u0438\\u0442, \\u043C\\u0435\\u043B\\u043E\\u0434\\u0438\\u044F \\u043A\\u0430\\u0447\\u0430\\u0435\\u0442\\u0441\\u044F.\",\n      \"createdAt\": \"2026-12-22T10:00:00.0000000\\u002B00:00\",\n      \"updatedAt\": \"2026-12-22T10:00:00.0000000\\u002B00:00\"\n    }\n  ]\n}",
+    "readOnly": false,
+    "observations": [
+     {
+      "id": "obs_0002",
+      "text": "Бас стоит, мелодия качается.",
+      "createdAt": "2026-12-22T10:00:00.0000000+00:00",
+      "updatedAt": "2026-12-22T10:00:00.0000000+00:00"
+     }
+    ],
+    "removed": {
+     "id": "obs_0001",
+     "text": "В миноре перед тоникой часто E7.",
+     "createdAt": "2026-12-19T10:00:00.0000000+00:00",
+     "updatedAt": "2026-12-19T10:00:00.0000000+00:00"
+    }
+   }
+  },
+  {
+   "call": "observations.restore",
+   "request": {
+    "observation": {
+     "id": "obs_0001",
+     "text": "В миноре перед тоникой часто E7.",
+     "createdAt": "2026-12-19T10:00:00Z",
+     "updatedAt": "2026-12-19T10:00:00Z"
+    }
+   },
+   "answer": {
+    "file": "{\n  \"format\": \"motiff-lab-observations\",\n  \"version\": 1,\n  \"minReader\": 1,\n  \"observations\": [\n    {\n      \"id\": \"obs_0001\",\n      \"text\": \"\\u0412 \\u043C\\u0438\\u043D\\u043E\\u0440\\u0435 \\u043F\\u0435\\u0440\\u0435\\u0434 \\u0442\\u043E\\u043D\\u0438\\u043A\\u043E\\u0439 \\u0447\\u0430\\u0441\\u0442\\u043E E7.\",\n      \"createdAt\": \"2026-12-19T10:00:00.0000000\\u002B00:00\",\n      \"updatedAt\": \"2026-12-19T10:00:00.0000000\\u002B00:00\"\n    }\n  ]\n}",
+    "readOnly": false,
+    "observations": [
+     {
+      "id": "obs_0001",
+      "text": "В миноре перед тоникой часто E7.",
+      "createdAt": "2026-12-19T10:00:00.0000000+00:00",
+      "updatedAt": "2026-12-19T10:00:00.0000000+00:00"
+     }
+    ]
+   }
+  }
+ ]
+}
