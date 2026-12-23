@@ -84,6 +84,17 @@ public class OwnReadingFacadeTests
     }
 
     [Fact]
+    public void A_place_with_the_same_notes_and_another_chord_of_the_musicians_is_offered_with_it()
+    {
+        Edit(Set("C", "major", 51));
+        Edit(Set("E", "major", 13));
+
+        JsonElement sheet = Call(_facade, "ownReading.chord", $$"""{"place": {{Place(13, 13)}} }""");
+
+        Assert.Equal([(51, "C"), (95, null)], sheet.GetProperty("same").EnumerateArray().Select(static place => (place.GetProperty("firstBar").GetInt32(), place.GetProperty("own").GetString())));
+    }
+
+    [Fact]
     public void A_chord_taken_off_leaves_the_apps_reading_as_it_was()
     {
         string before = Call(_facade, "ownReading.chord", $$"""{"place": {{Place(2, 2)}} }""").GetRawText();
@@ -174,6 +185,34 @@ public class OwnReadingFacadeTests
         JsonElement sheet = Call(_facade, "ownReading.chord", $$"""{"place": {{Place(13, 13)}}, "semitones": 3}""");
         Assert.Equal(["G", "D"], sheet.GetProperty("notes").EnumerateArray().Select(static note => note.GetProperty("name").GetString()));
         Assert.Equal("Cm", Call(_facade, "ownReading.chord", $$"""{"place": {{Place(2, 2)}}, "semitones": 3}""").GetProperty("app").GetString());
+    }
+
+    /// <summary>A chord's letter moves with the page's key signature: E♭ major a semitone up is written in E major, B♭ major in C♭.</summary>
+    [Theory]
+    [InlineData(-3, 1, "E", -1, "E♭", "E")]
+    [InlineData(-3, 1, "B", -1, "B♭", "B")]
+    [InlineData(-5, 3, "D", -1, "D♭", "E")]
+    [InlineData(-4, 1, "E", -1, "E♭", "E")]
+    [InlineData(-2, 1, "F", 0, "F", "G♭")]
+    [InlineData(4, -1, "G", 1, "G♯", "G")]
+    [InlineData(0, 6, "F", 0, "F", "B")]
+    public void In_another_key_a_chord_is_written_on_the_letter_the_notes_are(int fifths, int semitones, string root, int alter, string kept, string shown)
+    {
+        var facade = new MusicCoreFacade();
+        Json(facade.Open("piece.musicxml", System.Text.Encoding.UTF8.GetBytes($"""
+            <score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1">
+            <attributes><divisions>1</divisions><key><fifths>{fifths}</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+            <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>
+            """), """{"language": "en"}"""));
+        static string Named(string step, int alter, string more) =>
+            $$"""{"chord": {"places": [{"onset": 0, "end": 1920}], "step": {{"CDEFGAB".IndexOf(step, StringComparison.Ordinal)}}, "alter": {{alter}}, "type": "major"}, "now": "2026-12-23T09:00:00Z"{{more}} }""";
+
+        Assert.Equal([(1, 1, kept)], Chords(Call(facade, "ownReading.edit", Named(root, alter, ""))));
+        Assert.Equal([(1, 1, shown)], Chords(Call(facade, "ownReading", $$"""{"semitones": {{semitones}} }""")));
+
+        // Set as it is shown there, it is kept on the letter it had.
+        Call(facade, "ownReading.edit", Named(shown[..1], shown.EndsWith('♯') ? 1 : shown.EndsWith('♭') ? -1 : 0, $$""", "semitones": {{semitones}}"""));
+        Assert.Equal([(1, 1, kept)], Chords(Call(facade, "ownReading")));
     }
 
     [Fact]
