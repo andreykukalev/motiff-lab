@@ -316,11 +316,11 @@ internal static partial class HarmonyAnalyzer
         HeldBass? pedal = Pedal(bass) is { } held
             ? new HeldBass(held, meter.BarAt(held[0].Span.Onset).Number, meter.BarAt(new Tick(held[^1].Span.End.Value - 1)).Number)
             : null;
-        Spread[] spreads = [.. chords.Select(chord =>
-        {
-            Note[] sounding = [.. notes.Where(note => note.Span.Onset < chord.Span.End && note.Span.End > chord.Span.Onset)];
-            return new Spread(chord, sounding.MinBy(static note => note.Pitch.MidiNumber)!, sounding.MaxBy(static note => note.Pitch.MidiNumber)!);
-        })];
+        // The musician's chord may lie over a rest, or leave one of the app's where nothing sounds.
+        Spread[] spreads = [.. chords
+            .Select(chord => (Chord: chord, Sounding: notes.Where(note => note.Span.Onset < chord.Span.End && note.Span.End > chord.Span.Onset).ToArray()))
+            .Where(static each => each.Sounding.Length > 0)
+            .Select(static each => new Spread(each.Chord, each.Sounding.MinBy(static note => note.Pitch.MidiNumber)!, each.Sounding.MaxBy(static note => note.Pitch.MidiNumber)!))];
         var changes = new List<Change>();
         for (int i = 1; i < chords.Count; i++)
         {

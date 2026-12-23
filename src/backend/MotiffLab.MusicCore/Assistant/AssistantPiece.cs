@@ -60,6 +60,9 @@ public sealed class AssistantPiece
     /// <summary>The musician's own chords, keys and sections, which the facts stand on; none without a project.</summary>
     internal OwnReading OwnReading => Project?.OwnReading ?? OwnReading.None;
 
+    /// <summary>Names what of the musician's a fact stands on.</summary>
+    internal OwnSupports Supports => new(OwnReading, Project?.PlayerTempo, Meter, Words);
+
     /// <summary>
     /// How far the model's tools read for the question being answered, set by <see cref="Context.ContextQuestion.About"/>;
     /// null where the player calls a tool, such as the draft made again for their «Принять».
@@ -181,6 +184,13 @@ public sealed record RangeReading(MotifSelection Selection, MotifAnalysis Motif,
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, phrases, piece.Words), selection);
         IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(piece.Notes, piece.Meter, selection, harmony, read.Key?.Key, piece.Structure.Own, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
         IReadOnlyList<MotifFact> character = doubt.On([.. MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);
-        return new RangeReading(selection, doubt.On(read, selection), harmony, structure, character);
+        MotifAnalysis motif = doubt.On(read, selection);
+        OwnSupports supports = piece.Supports;
+        return new RangeReading(
+            selection,
+            motif with { Facts = supports.On(motif.Facts, selection.Span) },
+            harmony with { Facts = supports.On(harmony.Facts, selection.Span) },
+            structure,
+            supports.On(character, selection.Span));
     }
 }

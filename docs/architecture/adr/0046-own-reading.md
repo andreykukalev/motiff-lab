@@ -79,7 +79,8 @@ on both is no conflict.
 
 The chords, the sections and the key go in the musician's layer, as theirs, with nothing but their bars (parts
 `chords`, `sections` and `named`). The consent already names the key, the sections and the corrected chords (0045,
-section 4), so its version stays.
+section 4), so its version stays. In the app's own facts a chord or a key of theirs is marked so, and a fact standing on
+one names it, so the assistant tells it as theirs and not as the app's finding.
 
 ## Consequences
 

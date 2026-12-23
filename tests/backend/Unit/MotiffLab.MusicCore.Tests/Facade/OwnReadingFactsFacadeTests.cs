@@ -177,6 +177,87 @@ public class OwnReadingFactsFacadeTests
     }
 
     [Fact]
+    public void A_key_that_starts_inside_the_selection_is_named_only_by_what_is_read_in_it()
+    {
+        Edit($$"""{"key": {"from": {{Bars(24, 24).Onset}}, "fifths": -2, "mode": "major"} }""");
+
+        JsonElement understood = Understood(22, 26);
+
+        // Steps are counted from the key of the selection's start, the app's; the move takes each bar's chord in the bar's key.
+        Assert.All(["key", "melody.degrees", "harmony.motion", "tryFirst.key"], id => Assert.Empty(Supports(Fact(understood, id))));
+        Assert.Equal(["ваша тональность"], Supports(Fact(understood, "tryFirst.chords")));
+        Assert.Equal(["ваша тональность"], Supports(Fact(understood, "harmony.returns")));
+        Assert.Contains("Тональность назвали вы.", Fact(Understood(24, 26), "melody.degrees").GetProperty("basis").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_fact_read_from_a_chord_of_the_musicians_names_it()
+    {
+        Edit(Set("F", "major", 3));
+
+        JsonElement understood = Understood(2, 4);
+
+        Assert.Contains("F", Fact(understood, "harmony.shared").GetProperty("text").GetString(), StringComparison.Ordinal);
+        Assert.All(["harmony.chords", "harmony.motion", "harmony.rhythm", "harmony.voicing", "harmony.shared", "character.figures"], id => Assert.Equal(["ваш аккорд, 3."], Supports(Fact(understood, id))));
+        Assert.Contains("F", Fact(understood, "character.figures").GetProperty("text").GetString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("по нотам", Fact(understood, "harmony.chords").GetProperty("text").GetString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(55800, 55920, "right")]
+    [InlineData(56040, 56100, null)]
+    public void A_chord_where_no_note_sounds_is_read_as_any_other(int onset, int end, string? hand)
+    {
+        Edit($$"""{"chord": {"places": [{"onset": {{onset}}, "end": {{end}} }], "step": 5, "alter": 0, "type": "minor"}, "now": "2026-12-23T09:00:00Z"}""");
+        Call(_facade, "select", $$"""{"bars": {"first": 78, "last": 79}{{(hand is null ? "" : $", \"hand\": \"{hand}\"")}} }""");
+
+        Assert.Contains("Am", Fact(Call(_facade, "understand"), "harmony.chords").GetProperty("text").GetString(), StringComparison.Ordinal);
+        Assert.All(["dna", "circle"], call => Call(_facade, call));
+    }
+
+    [Fact]
+    public void What_the_musician_named_is_not_doubted_for_the_notes_still_to_check_under_it()
+    {
+        MusicCoreFacade heard = NoteDoubtFacadeTests.Heard("ru");
+        int bar = Call(heard, "check").GetProperty("flags")[0].GetProperty("bar").GetInt32();
+        JsonElement span = Call(heard, "select", $$"""{"bars": {"first": {{bar}}, "last": {{bar}} } }""").GetProperty("selection");
+        string[] named = ["key", "tryFirst.key", "harmony.chords", "tryFirst.chords"];
+        JsonElement app = Call(heard, "understand");
+        Assert.All(["key", "tryFirst.key"], id => Assert.Equal("uncertain", Fact(app, id).GetProperty("certainty").GetString()));
+
+        Call(heard, "ownReading.edit", $$"""{"chord": {"places": [{"onset": {{span.GetProperty("onset")}}, "end": {{span.GetProperty("end")}} }], "step": 5, "alter": 0, "type": "minor"}, "now": "2026-12-23T09:00:00Z"}""");
+        Call(heard, "ownReading.edit", """{"key": {"fifths": 0, "mode": "minor"}}""");
+
+        JsonElement theirs = Call(heard, "understand");
+        Assert.All(named, id =>
+        {
+            Assert.False(Fact(theirs, id).TryGetProperty("doubt", out _), id);
+            Assert.NotEqual("uncertain", Fact(theirs, id).GetProperty("certainty").GetString());
+        });
+        // What is measured on the notes themselves still is.
+        Assert.True(Fact(theirs, "melody.range").TryGetProperty("doubt", out _));
+    }
+
+    [Fact]
+    public void The_assistant_is_told_which_chord_and_key_are_the_musicians_and_what_stands_on_them()
+    {
+        JsonElement[] Items(string request) => [.. Call(_facade, "assistant.digest", request).GetProperty("digest").GetProperty("items").EnumerateArray()];
+        static JsonElement Item(JsonElement[] items, string id) => Assert.Single(items, item => item.GetProperty("id").ValueEquals(id));
+        static string[] On(JsonElement item) => item.TryGetProperty("supports", out JsonElement supports) ? [.. supports.EnumerateArray().Select(static each => each.GetString()!)] : [];
+        Assert.All([.. Items("""{"bars": {"from": 2, "to": 4}}"""), .. Items("{}")], static item => Assert.False(item.TryGetProperty("own", out _) || item.TryGetProperty("supports", out _)));
+
+        Edit(Set("F", "major", 3), """{"key": {"fifths": 1, "mode": "minor"}}""");
+
+        JsonElement[] range = Items("""{"bars": {"from": 2, "to": 4}}"""), piece = Items("{}");
+        Assert.Equal("chord.3.1", Assert.Single(range, static item => item.TryGetProperty("own", out _)).GetProperty("id").GetString());
+        Assert.Equal(["ваш аккорд, 3.", "ваша тональность"], On(Item(range, "harmony.motion")));
+        Assert.True(Item(piece, "key.1").GetProperty("own").GetBoolean());
+        Assert.Contains("ваша тональность", On(Item(piece, "summary")));
+        Assert.All(piece.Where(static item => item.GetProperty("kind").ValueEquals("cadence")), static item => Assert.Contains("ваша тональность", On(item)));
+        Assert.Contains("ваш аккорд, 3.", On(Item(piece, "chords.piece")));
+    }
+
+    [Fact]
     public void Everything_the_musician_said_taken_away_leaves_the_apps_reading_word_for_word()
     {
         string understood = Understood(9, 15).GetRawText(), map = Call(_facade, "dna").GetRawText();

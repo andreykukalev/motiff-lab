@@ -47,7 +47,7 @@ internal static class TryFirstHints
             LineContour.Fact(chosen, meter, Name, w),
             FirstNotes(chosen, Name, w),
             place is null ? null : Key(place, chosen, naming, w),
-            Chords(map, selection.FirstBar, selection.LastBar, w),
+            Chords(map, chosen, selection, w),
         ];
         return [.. hints.OfType<MotifFact>().Select(hint => doubt.OnScreen(hint, Doubtful(hint), meter))];
 
@@ -132,7 +132,7 @@ internal static class TryFirstHints
             _ => w.T("The key the file states here.", "Тональность, которую файл указывает здесь."),
         };
         FactCertainty certainty = place.KeyInferred ? FactCertainty.Uncertain : place.ModeInferred ? FactCertainty.Inferred : FactCertainty.Detected;
-        return new MotifFact(KeyId, FactLens.Key, certainty, text, basis);
+        return new MotifFact(KeyId, FactLens.Key, certainty, text, basis) { Named = place.Own ? [.. chosen.Select(static note => note.Id)] : [] };
     }
 
     /// <summary>
@@ -140,9 +140,9 @@ internal static class TryFirstHints
     /// (<see cref="ChordProgressions.Chains"/>, the longest of its bars); «Один аккорд: Am · T» where one holds them; null
     /// where no bar holds a clear chord.
     /// </summary>
-    private static MotifFact? Chords(PieceDna map, int firstBar, int lastBar, Words w)
+    private static MotifFact? Chords(PieceDna map, IReadOnlyList<Note> chosen, MotifSelection selection, Words w)
     {
-        if (ChordProgressions.Chains(map, firstBar, lastBar).MaxBy(static chain => chain.Count) is not { Count: > 0 } moves)
+        if (ChordProgressions.Chains(map, selection.FirstBar, selection.LastBar).MaxBy(static chain => chain.Count) is not { Count: > 0 } moves)
         {
             return null;
         }
@@ -152,6 +152,10 @@ internal static class TryFirstHints
         string basis = w.T(
             "The selection's chords bar by bar as the piece map reads them: in each bar the chord held longest, by its triad; an unclear chord is left out.",
             "Аккорды выделения по тактам, как их читает карта пьесы: в каждом такте аккорд, звучащий дольше всех, по трезвучию; неуверенный аккорд не назван.");
-        return new MotifFact(ChordsId, FactLens.Harmony, FactCertainty.Inferred, text, basis);
+        OwnChord[] own = [.. map.Harmony.Where(chord => chord.Bar >= selection.FirstBar && chord.Bar <= selection.LastBar).Select(static chord => chord.Own).OfType<OwnChord>()];
+        return new MotifFact(ChordsId, FactLens.Harmony, FactCertainty.Inferred, text, basis)
+        {
+            Named = [.. chosen.Where(note => own.Any(chord => chord.Span.Contains(note.Span.Onset))).Select(static note => note.Id)],
+        };
     }
 }

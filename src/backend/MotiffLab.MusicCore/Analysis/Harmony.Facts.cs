@@ -53,7 +53,7 @@ internal static partial class HarmonyAnalyzer
         _ => "",
     };
 
-    /// <summary>The facts, in this order: the motion when the key is known, the chords, the bass when there is one, the rhythm, the voicing, and the shared notes when the chord changes.</summary>
+    /// <summary>The facts, in this order: the motion when the key is known, the chords, the bass when there is one, the rhythm, the voicing where a note sounds, and the shared notes when the chord changes.</summary>
     private static List<MotifFact> Facts(Measures measures, MeterMap meter, MusicalKey? key, Words w)
     {
         MusicalKey spelling = key ?? MusicalKey.CMajor;
@@ -69,17 +69,20 @@ internal static partial class HarmonyAnalyzer
             facts.Add(BassFact(measures.Bass, measures.Moves, measures.Pedal, spelling, w));
         }
 
-        facts.AddRange(
-        [
-            RhythmFact(measures, meter, spelling, w),
-            VoicingFact(measures.Spreads, meter, spelling, w),
-        ]);
+        facts.Add(RhythmFact(measures, meter, spelling, w));
+        if (measures.Spreads.Count > 0)
+        {
+            facts.Add(VoicingFact(measures.Spreads, meter, spelling, w));
+        }
+
         if (measures.Changes.Count > 0)
         {
             facts.Add(SharedFact(measures.Changes, meter, spelling, w));
         }
 
-        return facts;
+        // The bass and the voicing are measured on the notes; the rest take the musician's word under their chords.
+        string[] named = [.. measures.Chords.Where(static chord => chord.Own is not null).SelectMany(static chord => chord.NoteIds)];
+        return named.Length == 0 ? facts : [.. facts.Select(fact => fact.Id is "harmony.bass" or "harmony.voicing" ? fact : fact with { Named = named })];
     }
 
     /// <summary>
@@ -91,7 +94,7 @@ internal static partial class HarmonyAnalyzer
     {
         string more = steps.Count > MaxNamedSteps ? " → …" : "";
         Step[] named = [.. steps.Take(MaxNamedSteps)];
-        string symbols = string.Join(" → ", named.Select(step => step.Chord.Symbol(key))) + more;
+        string symbols = string.Join(" → ", named.Select(step => step.Symbol(key))) + more;
         string numerals = string.Join(" → ", named.Select(step => Numeral(step.Chord, key))) + more;
         bool anyFunction = named.Any(step => FunctionOf(step.Chord, key) != HarmonicFunction.None);
         string functions = string.Join(" → ", named.Select(step =>
@@ -141,7 +144,7 @@ internal static partial class HarmonyAnalyzer
             Places = [.. steps.Select(step =>
             {
                 string function = FunctionName(FunctionOf(step.Chord, key), w);
-                string label = $"{step.Chord.Symbol(key)} ({Numeral(step.Chord, key)}{(function.Length > 0 ? $", {function}" : "")}), {From(step.Span.Onset, meter, w)}";
+                string label = $"{step.Symbol(key)} ({Numeral(step.Chord, key)}{(function.Length > 0 ? $", {function}" : "")}), {From(step.Span.Onset, meter, w)}";
                 return new FactPlace(label, step.Span, step.NoteIds);
             })],
         };
@@ -155,9 +158,10 @@ internal static partial class HarmonyAnalyzer
             return InversionName(chord, w) is { } inversion ? $"{text} ({inversion})" : text;
         })];
         string list = string.Join(", ", named);
+        bool read = chords.All(static chord => chord.Own is null);
         string text = w.IsRussian
-            ? $"{w.Count(chords.Count, "", "", "аккорд", "аккорда", "аккордов")} по нотам: {list}."
-            : $"{(chords.Count == 1 ? "1 chord" : $"{chords.Count} chords")} read from the notes: {list}.";
+            ? $"{w.Count(chords.Count, "", "", "аккорд", "аккорда", "аккордов")}{(read ? " по нотам" : "")}: {list}."
+            : $"{(chords.Count == 1 ? "1 chord" : $"{chords.Count} chords")}{(read ? " read from the notes" : "")}: {list}.";
         ChordSpan[] doubtful = [.. chords.Where(static chord => chord.Alternatives.Count > 0)];
         string basis = w.T(
             "Inferred: the pitches sounding in each beat, weighed by how long they sound and with the lowest note counting most, are matched against major, minor, diminished, augmented, suspended and seventh chords; a beat whose notes fit the chord before it joins that chord.",

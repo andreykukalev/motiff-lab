@@ -144,11 +144,11 @@ public sealed class NoteDoubt
         return Sentence(BarsUnder(fact, selection)) is { } doubt ? Doubted(fact, doubt) : fact;
     }
 
-    /// <summary>The bars of the doubtful notes a fact rests on: the notes of its places, or the whole selection when it names none.</summary>
+    /// <summary>The bars of the doubtful notes a fact rests on: the notes of its places, or the whole selection when it names none, but for those under what the musician named (<see cref="MotifFact.Named"/>).</summary>
     internal IReadOnlyList<int> BarsUnder(MotifFact fact, IEnumerable<string> selection)
     {
         string[] placed = [.. fact.Places.SelectMany(static place => place.NoteIds)];
-        return BarsOf(placed.Length > 0 ? placed : selection);
+        return BarsOf((placed.Length > 0 ? placed : selection).Except(fact.Named, StringComparer.Ordinal));
     }
 
     /// <summary>

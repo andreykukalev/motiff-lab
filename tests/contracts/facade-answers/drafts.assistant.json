@@ -705,7 +705,7 @@
       "app": [
        {
         "part": "place.facts",
-        "about": "What the app found in the place the question is about, each fact with an id to link and how sure it is (detected, inferred, uncertain). In a draft: where the base and the take came from, the techniques of the take against the base and the seams, in the place's own bars from 1.",
+        "about": "What the app found in the place the question is about, each fact with an id to link and how sure it is (detected, inferred, uncertain). In a draft: where the base and the take came from, the techniques of the take against the base and the seams, in the place's own bars from 1. An item with \"own\" is the musician's own chord or key, not the app's finding; \"supports\" names what of theirs a fact stands on: tell both as theirs.",
         "state": "given",
         "items": [
          {
@@ -744,7 +744,7 @@
        },
        {
         "part": "piece.facts",
-        "about": "What the app found in the whole piece, each fact with an id to link, how sure it is and the piece's bars it is about. It gives no notes.",
+        "about": "What the app found in the whole piece, each fact with an id to link, how sure it is and the piece's bars it is about. It gives no notes. An item with \"own\" is the musician's own chord or key, not the app's finding; \"supports\" names what of theirs a fact stands on: tell both as theirs.",
         "state": "given",
         "items": [
          {

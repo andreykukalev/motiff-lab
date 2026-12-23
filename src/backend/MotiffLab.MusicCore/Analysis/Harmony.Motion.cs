@@ -45,7 +45,11 @@ internal enum Cadence
 internal static partial class HarmonyAnalyzer
 {
     /// <summary>One chord of a progression, consecutive equal chords joined.</summary>
-    private sealed record Step(ChordLabel Chord, TickSpan Span, IReadOnlyList<string> NoteIds, bool Uncertain);
+    private sealed record Step(ChordLabel Chord, TickSpan Span, IReadOnlyList<string> NoteIds, bool Uncertain, OwnChord? Own)
+    {
+        /// <summary>The musician's chord as they wrote it, else the chord spelled in the key.</summary>
+        public string Symbol(MusicalKey key) => Own?.Symbol ?? Chord.Symbol(key);
+    }
 
     /// <summary>
     /// The chord's step of the key as a Roman numeral: upper case for a major chord, lower for a minor one, with ° for
@@ -192,7 +196,7 @@ internal static partial class HarmonyAnalyzer
                 continue;
             }
 
-            steps.Add(new Step(chord.Chord, chord.Span, chord.NoteIds, chord.Confidence < ClearConfidence));
+            steps.Add(new Step(chord.Chord, chord.Span, chord.NoteIds, chord.Confidence < ClearConfidence, chord.Own));
         }
 
         return steps;

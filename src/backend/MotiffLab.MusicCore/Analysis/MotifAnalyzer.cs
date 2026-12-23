@@ -14,7 +14,11 @@ public enum ContourStep
 
 /// <summary>The key a motif was read in, how, and the key that came closest.</summary>
 /// <param name="RunnerUp">The next best key when the key was inferred from the notes; null when the file states it.</param>
-public sealed record KeyReading(MusicalKey Key, FactCertainty Certainty, MusicalKey? RunnerUp);
+public sealed record KeyReading(MusicalKey Key, FactCertainty Certainty, MusicalKey? RunnerUp)
+{
+    /// <summary>The musician named the key (decision record 0046).</summary>
+    internal bool Own { get; init; }
+}
 
 /// <summary>What the engine measured in a motif, as values and as plain facts.</summary>
 /// <param name="Line">The melody: the notes in order, or the top line (<see cref="MotifTexture.Melody"/>) when notes sound together.</param>
@@ -141,7 +145,7 @@ internal static partial class MotifAnalyzer
         [
             .. MelodyFacts(chosen, line, key, meter, phrases, words),
             .. RhythmFacts(chosen, hits, meter, selection.Span, key.Key, accents, words),
-            KeyFact(key, signature, chosen.Length, PitchClassCount(chosen), words),
+            KeyFact(key, signature, chosen, words),
         ];
         return new MotifAnalysis(line.Line, line.TopNotes, line.Intervals, line.Contour, key, WithHand(facts, selection, words));
     }
@@ -178,7 +182,7 @@ internal static partial class MotifAnalyzer
         bool thin = notes.Length < MinNotesForKey || PitchClassCount(notes) < MinPitchClassesForKey;
         if (signature is { Mode: { } mode })
         {
-            return new KeyReading(new MusicalKey(signature.Fifths, mode), FactCertainty.Detected, null);
+            return new KeyReading(new MusicalKey(signature.Fifths, mode), FactCertainty.Detected, null) { Own = signature.Own };
         }
 
         if (signature is not null)

@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Time;
 
@@ -10,7 +11,7 @@ namespace MotiffLab.MusicCore.Analysis;
 /// </summary>
 internal static partial class MotifAnalyzer
 {
-    /// <summary>Detected facts become inferred when the hand that picked the motif's notes is inferred.</summary>
+    /// <summary>Detected facts become inferred when the hand that picked the motif's notes is inferred, but not what the musician named.</summary>
     internal static List<MotifFact> WithHand(List<MotifFact> facts, MotifSelection selection, Words w)
     {
         if (!selection.HandInferred)
@@ -21,13 +22,15 @@ internal static partial class MotifAnalyzer
         string handBasis = w.T(
             "The hand is inferred, so which notes the motif holds is inferred too. ",
             "Рука предположена, поэтому и состав нот мотива предположен. ");
-        return [.. facts.Select(fact => fact.Certainty == FactCertainty.Detected
+        return [.. facts.Select(fact => fact.Certainty == FactCertainty.Detected && fact.Named.Count == 0
             ? fact with { Certainty = FactCertainty.Inferred, Basis = handBasis + fact.Basis }
             : fact)];
     }
 
-    private static MotifFact KeyFact(KeyReading key, Pieces.KeySignature? signature, int noteCount, int pitchClasses, Words w)
+    private static MotifFact KeyFact(KeyReading key, Pieces.KeySignature? signature, Note[] notes, Words w)
     {
+        int noteCount = notes.Length;
+        int pitchClasses = PitchClassCount(notes);
         string name = key.Key.NameIn(w);
         string? runnerUp = key.RunnerUp?.NameIn(w);
         string thin = noteCount < MinNotesForKey || pitchClasses < MinPitchClassesForKey
@@ -52,7 +55,10 @@ internal static partial class MotifAnalyzer
                 null => $"The file has no key signature; the notes fit {name} best, then {runnerUp}.{thin}",
             };
 
-        return new MotifFact("key", FactLens.Key, key.Certainty, w.T($"Key: {name}.", $"Тональность: {name}."), basis);
+        return new MotifFact("key", FactLens.Key, key.Certainty, w.T($"Key: {name}.", $"Тональность: {name}."), basis)
+        {
+            Named = key.Own ? [.. notes.Select(static note => note.Id)] : [],
+        };
     }
 
     /// <summary>"bar 2 beat 1", or "bar 2 after beat 1" off the beat; "такт 2 доля 1", "такт 2 после доли 1".</summary>

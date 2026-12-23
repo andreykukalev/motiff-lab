@@ -63,7 +63,7 @@ public sealed partial class FactsDigest
         if (reading.Motif.Key is { } key)
         {
             header.Add(("key", key.Key.NameIn(w)));
-            header.Add(("keyCertainty", ToolSchema.Camel(key.Certainty.ToString())));
+            header.Add(("keyCertainty", key.Own ? "musician" : ToolSchema.Camel(key.Certainty.ToString())));
         }
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -128,8 +128,12 @@ public sealed partial class FactsDigest
         new(Unique(fact.Id, ids), ToolSchema.Camel(fact.Lens.ToString()), ToolSchema.Camel(fact.Certainty.ToString()), fact.Claim)
         {
             Doubt = fact.Doubt,
+            Supports = Said(fact.Supports),
             Places = [.. fact.Places.Select(place => new DigestPlace(place.Label, [.. place.NoteIds.Select(addresses.TextOf).OfType<string>()]))],
         };
+
+    /// <summary>What of the musician's an item stands on, in words, each once.</summary>
+    private static string[] Said(IEnumerable<FactSupport> supports) => [.. supports.Select(static support => support.Text).Distinct(StringComparer.Ordinal)];
 
     private static DigestItem ChordItem(ChordSpan chord, AssistantPiece piece, RangeReading reading, HashSet<string> ids)
     {
@@ -143,10 +147,11 @@ public sealed partial class FactsDigest
             $"{chord.Symbol(spelling)}, {place}")
         {
             Doubt = chord.Doubt,
+            Own = chord.Own is not null,
             Bars = (at.Bar, at.Bar),
             Places = [new DigestPlace(place, [.. chord.NoteIds.Select(piece.Addresses.TextOf).OfType<string>()])],
             Shows = chord.Symbol(spelling),
-        }.WithChord(chord.Chord, reading.Motif.Key?.Key, spelling, piece.Words);
+        }.WithChord(chord, reading.Motif.Key?.Key, spelling, piece.Words);
     }
 
     private static IEnumerable<DigestItem> ChecksIn(AssistantPiece piece, int from, int to, HashSet<string> ids, bool openOnly) => piece.Check
@@ -200,6 +205,12 @@ internal sealed record DigestItem(string Id, string Kind, string Certainty, stri
     /// <summary>"Rests on recognised notes still to check in bar 5." when it does (#352).</summary>
     public string? Doubt { get; init; }
 
+    /// <summary>The chord or the key is the musician's own, not one the app found (decision record 0046).</summary>
+    public bool Own { get; init; }
+
+    /// <summary>What the musician gave that the item stands on: «ваш аккорд, 13.», «ваша тональность» (<see cref="FactSupport.Text"/>).</summary>
+    public IReadOnlyList<string> Supports { get; init; } = [];
+
     public IReadOnlyList<DigestPlace> Places { get; init; } = [];
 
     /// <summary>The bars the item is about, when it names bars rather than notes (a key, a section, a close, a chord, a flag); null otherwise.</summary>
@@ -221,7 +232,7 @@ internal sealed record DigestItem(string Id, string Kind, string Certainty, stri
     public MusicalKey? Key { get; init; }
 
     /// <summary>The item with its chord (<see cref="DigestChord.Of"/>).</summary>
-    public DigestItem WithChord(ChordLabel chord, MusicalKey? key, MusicalKey spelling, Words words) => this with { Chord = DigestChord.Of(chord, key, spelling, words) };
+    public DigestItem WithChord(ChordSpan chord, MusicalKey? key, MusicalKey spelling, Words words) => this with { Chord = DigestChord.Of(chord.Chord, key, spelling, words, chord.Own?.Root) };
 
     internal void Write(Utf8JsonWriter json)
     {
@@ -230,6 +241,22 @@ internal sealed record DigestItem(string Id, string Kind, string Certainty, stri
         json.WriteString("kind", Kind);
         json.WriteString("certainty", Certainty);
         json.WriteString("text", Text);
+        if (Own)
+        {
+            json.WriteBoolean("own", true);
+        }
+
+        if (Supports.Count > 0)
+        {
+            json.WriteStartArray("supports");
+            foreach (string support in Supports)
+            {
+                json.WriteStringValue(support);
+            }
+
+            json.WriteEndArray();
+        }
+
         if (Label is not null)
         {
             json.WriteString("label", Label);
@@ -300,12 +327,12 @@ internal sealed record DigestChord(int Step, int Alter, string Type, MusicalKey?
     /// <summary>"тоника": <see cref="Function"/> in words; null without one.</summary>
     public string? FunctionName { get; init; }
 
-    /// <summary>The chord spelled for <paramref name="spelling"/> as its symbol is; its step and function when <paramref name="key"/> is known.</summary>
-    public static DigestChord Of(ChordLabel chord, MusicalKey? key, MusicalKey spelling, Words words)
+    /// <summary>The chord spelled for <paramref name="spelling"/>, or its root as <paramref name="written"/> by the musician, as its symbol is; its step and function when <paramref name="key"/> is known.</summary>
+    public static DigestChord Of(ChordLabel chord, MusicalKey? key, MusicalKey spelling, Words words, SpelledName? written = null)
     {
         // The root as the chord's symbol writes it (ChordLabel.SpelledIn), so the card opens on the chord the link names:
         // Für Elise's ♭II in A minor is B♭, not the A♯ the key signature alone would give.
-        SpelledName root = chord.SpelledIn(spelling)[0];
+        SpelledName root = written ?? chord.SpelledIn(spelling)[0];
         var digest = new DigestChord(root.Step, root.Alter, ChordReference.Id(chord.Type), key);
         if (key is not { } known)
         {
