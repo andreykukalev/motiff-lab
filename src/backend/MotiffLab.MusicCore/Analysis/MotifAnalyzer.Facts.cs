@@ -39,12 +39,14 @@ internal static partial class MotifAnalyzer
         string basis = w.IsRussian
             ? signature switch
             {
+                { Own: true } => "Тональность назвали вы.",
                 { Mode: not null } => $"В файле указаны ключевые знаки ({w.Accidentals(signature.Fifths)}) и лад.",
                 not null => $"Ключевые знаки: {w.Accidentals(signature.Fifths)}, но лад не указан; ноты подходят к тональности {name} лучше, чем к тональности {runnerUp}.{thin}",
                 null => $"В файле нет ключевых знаков; ноты лучше всего подходят к тональности {name}, затем к тональности {runnerUp}.{thin}",
             }
             : signature switch
             {
+                { Own: true } => "You named the key.",
                 { Mode: not null } => $"The file states the key signature ({w.Accidentals(signature.Fifths)}) and the mode.",
                 not null => $"The key signature has {w.Accidentals(signature.Fifths)} but no mode; the notes fit {name} better than {runnerUp}.{thin}",
                 null => $"The file has no key signature; the notes fit {name} best, then {runnerUp}.{thin}",

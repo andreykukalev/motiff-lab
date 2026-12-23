@@ -126,6 +126,7 @@ internal static class TryFirstHints
         string text = w.T($"{said}. Home is {tonic}; {ends}.", $"{said}. Дом — {tonic}; {ends}.");
         string basis = place switch
         {
+            { Own: true } => w.T("You named the key here.", "Тональность здесь назвали вы."),
             { KeyInferred: true } => w.T("The file gives no key: it was chosen from the notes, so it may be another.", "Тональности в файле нет: она выбрана по нотам, поэтому может быть и другой."),
             { ModeInferred: true } => w.T("The key signature is the file's; major or minor was chosen from the notes of this stretch.", "Ключевые знаки — из файла; мажор или минор выбран по нотам этого места."),
             _ => w.T("The key the file states here.", "Тональность, которую файл указывает здесь."),

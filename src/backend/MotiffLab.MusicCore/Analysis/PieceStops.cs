@@ -36,8 +36,9 @@ internal static class PieceStops
     private const int FewestBefore = 3;
 
     /// <summary>The stops in time order, at most one a melody note; none without notes or a key.</summary>
-    /// <param name="keys">The key lane (<see cref="PieceDna.Keys"/>).</param>
-    public static IReadOnlyList<PieceStop> Read(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<DnaKey> keys)
+    /// <param name="keys">The key lane (<see cref="PieceDna.Keys"/>), the musician's keys in it.</param>
+    /// <param name="own">The musician's chords, which are the harmony under a note where they set one.</param>
+    public static IReadOnlyList<PieceStop> Read(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<DnaKey> keys, OwnReading? own = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
@@ -48,13 +49,13 @@ internal static class PieceStops
         }
 
         Note[] line = MusicalIdeas.MelodyLine(notes);
-        var melody = new Melody(line, new Sounding(notes, line), meter, keys);
+        var melody = new Melody(line, new Sounding(notes, line), meter, keys, own ?? OwnReading.None);
         IEnumerable<PieceStop> held = Enumerable.Range(FewestBefore, Math.Max(0, line.Length - FewestBefore)).Select(melody.HeldAt).OfType<PieceStop>();
         return [.. held.Concat(melody.LeftAlone()).DistinctBy(static stop => stop.Arrival.Span.Onset).OrderBy(static stop => stop.Arrival.Span.Onset)];
     }
 
     /// <summary>The melody line with what sounds around it.</summary>
-    private sealed class Melody(Note[] line, Sounding sounding, MeterMap meter, IReadOnlyList<DnaKey> keys)
+    private sealed class Melody(Note[] line, Sounding sounding, MeterMap meter, IReadOnlyList<DnaKey> keys, OwnReading own)
     {
         /// <summary>The stop at line note <paramref name="index"/> when it is held over a harmony that stops; null otherwise.</summary>
         public PieceStop? HeldAt(int index)
@@ -70,8 +71,8 @@ internal static class PieceStops
 
             Note[] under = sounding.In(note.Span.Onset.Value, note.Span.Onset.Value + Math.Min(bar.Signature.BeatTicks, Gap(index)));
             bool stops = !sounding.HasAccompaniment || (kind == CloseKind.Full
-                ? IsHome(under, key) && ComesFromLeadingNote(note.Span.Onset.Value, bar, key)
-                : IsDominant(under, key));
+                ? IsHome(under, own.ChordAt(note.Span.Onset), key) && ComesFromLeadingNote(note.Span.Onset.Value, bar, key)
+                : IsDominant(under, own.ChordAt(note.Span.Onset), key));
             return stops && !(kind == CloseKind.Half && ResolvesAtOnce(index, key)) ? Stop(note, index + 1 < line.Length ? line[index + 1].Span.Onset : null, kind, key, under) : null;
         }
 
@@ -141,10 +142,14 @@ internal static class PieceStops
         private MusicalKey KeyAt(Tick at) => (keys.LastOrDefault(key => key.Span.Onset <= at) ?? keys[0]).Key;
 
         /// <summary>The key's own triad, major or minor, on its root.</summary>
-        private static bool IsHome(Note[] under, MusicalKey key) => Sits(under, key.TonicPitchClass, [0, 3, 4, 7]);
+        private static bool IsHome(Note[] under, OwnChord? own, MusicalKey key) => own is { } named
+            ? named.Root.PitchClass == key.TonicPitchClass && named.Quality is (ChordQuality.Major or ChordQuality.Minor)
+            : Sits(under, key.TonicPitchClass, [0, 3, 4, 7]);
 
         /// <summary>The dominant on its root: its triad with the leading note, or with a seventh.</summary>
-        private static bool IsDominant(Note[] under, MusicalKey key) => Sits(under, key.TonicPitchClass + 7, [0, 4, 7, 10]);
+        private static bool IsDominant(Note[] under, OwnChord? own, MusicalKey key) => own is { } named
+            ? named.Root.PitchClass == (key.TonicPitchClass + 7) % 12 && named.Quality is (ChordQuality.Major or ChordQuality.Dominant7)
+            : Sits(under, key.TonicPitchClass + 7, [0, 4, 7, 10]);
 
         private static bool Sits(Note[] under, int root, int[] tones) =>
             under.Length > 1 && under.MinBy(static note => note.Pitch.MidiNumber)!.Pitch.PitchClass == root % 12

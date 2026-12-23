@@ -124,36 +124,6 @@ public readonly record struct ChordLabel(int Root, ChordQuality Quality)
     }
 }
 
-/// <summary>One chord the finder read: where it sounds, which chord, its bass, how sure the reading is and what else it could be.</summary>
-/// <param name="Bass">The lowest note sounding where the chord starts, which gives its inversion.</param>
-/// <param name="Confidence">How far the reading is ahead of the next one, from 0 to 99; below <see cref="HarmonyAnalyzer.ClearConfidence"/> it is uncertain.</param>
-/// <param name="Alternatives">Up to two other readings that fit nearly as well, best first (FR-A8).</param>
-/// <param name="NoteIds">The notes that start in the chord's span, in time order, then by pitch.</param>
-public sealed record ChordSpan(TickSpan Span, ChordLabel Chord, Pitch Bass, int Confidence, IReadOnlyList<ChordLabel> Alternatives, IReadOnlyList<string> NoteIds)
-{
-    /// <summary>0 for root position, 1–3 for the first to third inversion; −1 when the bass is not a chord tone.</summary>
-    public int Inversion => Chord.Position(Bass.PitchClass);
-
-    /// <summary>The symbol with the bass when it is not the root: "E/G♯".</summary>
-    public string Symbol(MusicalKey spelling) => Chord.Symbol(spelling, Bass.PitchClass);
-
-    /// <summary>
-    /// "Rests on recognised notes still to check in bar 5." when some of the chord's notes are recognised notes the
-    /// player has still to check (<see cref="NoteDoubt"/>, #352); null otherwise. The finder leaves it null.
-    /// </summary>
-    public string? Doubt { get; init; }
-
-    /// <summary>Whether the chord is shown as uncertain: its reading is close, or it rests on notes still to check.</summary>
-    public bool IsUncertain => Confidence < HarmonyAnalyzer.ClearConfidence || Doubt is not null;
-
-    public bool Equals(ChordSpan? other) =>
-        other is not null && Span == other.Span && Chord == other.Chord && Bass == other.Bass && Confidence == other.Confidence
-        && Alternatives.SequenceEqual(other.Alternatives) && NoteIds.SequenceEqual(other.NoteIds, StringComparer.Ordinal)
-        && Doubt == other.Doubt;
-
-    public override int GetHashCode() => HashCode.Combine(Span, Chord, Bass, Confidence);
-}
-
 /// <summary>The harmony of a selection (S1-A3): its chords, its bass line and the facts about them, every one inferred.</summary>
 public sealed record HarmonyAnalysis(IReadOnlyList<ChordSpan> Chords, IReadOnlyList<Note> BassLine, IReadOnlyList<MotifFact> Facts)
 {
@@ -282,7 +252,8 @@ internal static partial class HarmonyAnalyzer
 
     /// <summary>The chords and bass of a selection, with their facts; <see cref="HarmonyAnalysis.None"/> for a single line.</summary>
     /// <param name="key">The key the motif was read in, for spelling; C major when null.</param>
-    public static HarmonyAnalysis Analyze(IEnumerable<Note> notes, MeterMap meter, Motifs.MotifSelection selection, MusicalKey? key, Words words = default)
+    /// <param name="own">The musician's own chords, in the place of those found there.</param>
+    internal static HarmonyAnalysis Analyze(IEnumerable<Note> notes, MeterMap meter, Motifs.MotifSelection selection, MusicalKey? key, Words words = default, OwnReading? own = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
@@ -296,7 +267,7 @@ internal static partial class HarmonyAnalyzer
             return HarmonyAnalysis.None;
         }
 
-        IReadOnlyList<ChordSpan> chords = FindChords(chosen, meter, selection.Span, key);
+        IReadOnlyList<ChordSpan> chords = (own ?? OwnReading.None).Over(FindChords(chosen, meter, selection.Span, key), chosen, selection.Span);
         if (chords.Count == 0)
         {
             return HarmonyAnalysis.None;

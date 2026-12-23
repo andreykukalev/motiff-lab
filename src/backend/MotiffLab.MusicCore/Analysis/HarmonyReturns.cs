@@ -33,7 +33,8 @@ internal static class HarmonyReturns
     /// <param name="map">The piece's harmony lane (<see cref="PieceDna.HarmonyOf"/>).</param>
     /// <param name="notes">The notes the lane was read from, which each place rings.</param>
     /// <param name="own">The musician's phrases, whose names name the places in them.</param>
-    public static MotifFact? Fact(PieceDna map, IReadOnlyList<Note> notes, int firstBar, int lastBar, OwnPhrases own, Words w)
+    /// <param name="reading">Their sections, whose names name the places no phrase does.</param>
+    internal static MotifFact? Fact(PieceDna map, IReadOnlyList<Note> notes, int firstBar, int lastBar, OwnPhrases own, Words w, OwnReading? reading = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(notes);
@@ -59,7 +60,7 @@ internal static class HarmonyReturns
             "Аккорды выделения по тактам, как их читает карта пьесы: в каждом такте аккорд, звучащий дольше всех, по трезвучию; неуверенный аккорд прерывает ход. Тот же ход ищется во всей пьесе по ступеням и функциям в тональности каждого места, поэтому находится и в другой тональности.");
         return new MotifFact(FactId, FactLens.Harmony, FactCertainty.Inferred, text, basis)
         {
-            Places = [.. found.Take(MostPlaces).Select(links => Place(map, notes, links, moves[0].Source.Key, own, w))],
+            Places = [.. found.Take(MostPlaces).Select(links => Place(map, notes, links, moves[0].Source.Key, span => own.NameOf(span) ?? reading?.NameOf(span), w))],
         };
     }
 
@@ -128,10 +129,10 @@ internal static class HarmonyReturns
     }
 
     /// <summary>
-    /// A place: its whole bars, by the name the musician gave the phrase or part holding them, the bars after it («Тема»,
+    /// A place: its whole bars, by the name the musician gave the phrase, part or section holding them, the bars after it («Тема»,
     /// «такты 9–12»), or by the bars alone; the key it is heard in where that is another («…, в до мажоре»).
     /// </summary>
-    private static FactPlace Place(PieceDna map, IReadOnlyList<Note> notes, ChordProgressions.Link[] links, MusicalKey selected, OwnPhrases own, Words w)
+    private static FactPlace Place(PieceDna map, IReadOnlyList<Note> notes, ChordProgressions.Link[] links, MusicalKey selected, Func<TickSpan, string?> nameOf, Words w)
     {
         int first = links[0].FirstBar;
         int last = links[^1].LastBar;
@@ -141,7 +142,7 @@ internal static class HarmonyReturns
         string[] ids = [.. notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)
             .OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)
             .Select(static note => note.Id)];
-        return own.NameOf(span) is { } name
+        return nameOf(span) is { } name
             ? new FactPlace(name + inKey, span, ids) { Bars = w.Bars(first, last) }
             : new FactPlace(Words.Capitalize(w.Bars(first, last)) + inKey, span, ids);
     }

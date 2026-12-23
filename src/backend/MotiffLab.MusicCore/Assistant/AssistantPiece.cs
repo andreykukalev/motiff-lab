@@ -57,6 +57,9 @@ public sealed class AssistantPiece
     /// <summary>The musician's phrases as the piece shows them; none without a project.</summary>
     public OwnPhrases OwnPhrases => Project?.Phrases.In(Piece.End) ?? OwnPhrases.None;
 
+    /// <summary>The musician's own chords, keys and sections, which the facts stand on; none without a project.</summary>
+    internal OwnReading OwnReading => Project?.OwnReading ?? OwnReading.None;
+
     /// <summary>
     /// How far the model's tools read for the question being answered, set by <see cref="Context.ContextQuestion.About"/>;
     /// null where the player calls a tool, such as the draft made again for their «Принять».
@@ -95,6 +98,9 @@ public sealed class AssistantPiece
 
     /// <summary>The structure the tools tell: the one given, else that of a piece with no phrases, read once.</summary>
     public PieceStructure Structure => _structure ??= PieceStructure.Of(Notes, Meter, OwnPhrases.None, Piece.End, KeySignature.InForce(Piece.Keys, Tick.Zero), Words);
+
+    /// <summary>The map of the piece, read with the musician's own chords and keys and with what of it is still to check.</summary>
+    internal PieceDna Map() => Doubt.On(PieceDna.Build(Notes, Meter, Piece.Keys, Piece.End, null, null, Words, Structure, own: OwnReading));
 
     /// <summary>The recognised notes still to check: those in bars with an open Check flag about the notes (#352).</summary>
     public NoteDoubt Doubt => NoteDoubt.Of(Notes, Meter, CheckFlag.DoubtfulBars(Check), Words);
@@ -168,10 +174,10 @@ public sealed record RangeReading(MotifSelection Selection, MotifAnalysis Motif,
     {
         NoteDoubt doubt = piece.Doubt;
         ImportedPiece imported = piece.Piece;
-        KeySignature? key = KeySignature.InForce(imported.Keys, selection.Span.Onset);
+        KeySignature? key = piece.OwnReading.SignatureAt(selection.Span.Onset, imported.Keys);
         IReadOnlyList<PhraseSpan> phrases = piece.Structure.Phrases;
         MotifAnalysis read = MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, imported.MusicXml?.AccentMarks, phrases, piece.Words);
-        HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, read.Key?.Key, piece.Words), selection);
+        HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, read.Key?.Key, piece.Words, piece.OwnReading), selection);
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, phrases, piece.Words), selection);
         IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(piece.Notes, piece.Meter, selection, harmony, read.Key?.Key, piece.Structure.Sections, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
         IReadOnlyList<MotifFact> character = doubt.On([.. MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);

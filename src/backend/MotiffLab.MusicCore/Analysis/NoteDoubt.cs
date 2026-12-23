@@ -215,7 +215,7 @@ public sealed class NoteDoubt
 
         return harmony with
         {
-            Chords = [.. harmony.Chords.Select(chord => chord with { Doubt = Sentence(BarsOf(chord.NoteIds)) })],
+            Chords = [.. harmony.Chords.Select(chord => chord.Own is null ? chord with { Doubt = Sentence(BarsOf(chord.NoteIds)) } : chord)],
             Facts = On(harmony.Facts, selection),
         };
     }
@@ -234,7 +234,7 @@ public sealed class NoteDoubt
             return dna;
         }
 
-        DnaChord[] harmony = [.. dna.Harmony.Select(chord => Sentence(BarsIn(chord.Span)) is { } doubt
+        DnaChord[] harmony = [.. dna.Harmony.Select(chord => chord.Own is null && Sentence(BarsIn(chord.Span)) is { } doubt
             ? chord with { Clear = false, Doubt = doubt }
             : chord)];
         DnaKey[] keys = [.. dna.Keys.Select(key => key.Inferred && Sentence(BarsIn(key.Span)) is { } doubt ? key with { Doubt = doubt } : key)];

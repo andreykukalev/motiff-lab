@@ -139,7 +139,7 @@ public sealed partial class FactsDigest
         return new DigestItem(
             Unique(string.Create(CultureInfo.InvariantCulture, $"chord.{at.Bar}.{at.Beat}"), ids),
             "chord",
-            chord.IsUncertain ? "uncertain" : "inferred",
+            ToolSchema.Camel(chord.Certainty.ToString()),
             $"{chord.Symbol(spelling)}, {place}")
         {
             Doubt = chord.Doubt,

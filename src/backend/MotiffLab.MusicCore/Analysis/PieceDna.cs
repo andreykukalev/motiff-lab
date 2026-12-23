@@ -66,6 +66,9 @@ public sealed record DnaKey(MusicalKey Key, TickSpan Span, int FirstBar, int Las
     /// <summary>Some of the key comes from the notes rather than the file: shown as assumed.</summary>
     public bool Inferred => ModeInferred || KeyInferred;
 
+    /// <summary>The musician named the key (decision record 0046): a fact, whatever the file or the notes say.</summary>
+    public bool Own { get; init; }
+
     /// <summary>When the key is read from notes that include recognised ones still to check, where they are (<see cref="NoteDoubt"/>, #352); null otherwise.</summary>
     public string? Doubt { get; init; }
 }
@@ -83,6 +86,9 @@ public sealed record DnaChord(int Bar, TickSpan Span, string Symbol, bool Clear)
 
     /// <summary>Why the chord is drawn as uncertain when it rests on recognised notes still to check (<see cref="NoteDoubt"/>, #352); null otherwise.</summary>
     public string? Doubt { get; init; }
+
+    /// <summary>The musician's chord the bar holds (decision record 0046), a fact and never in doubt; null for one the app read.</summary>
+    internal OwnChord? Own { get; init; }
 
     /// <summary>The chord itself, for the rules that name it otherwise (<see cref="ChordProgressions"/>); not in the answer.</summary>
     internal ChordLabel Chord { get; init; }
@@ -200,7 +206,8 @@ public sealed partial record PieceDna(
     /// The ideas by what they are in the music (<see cref="MusicalIdeas"/>, #582 item 15, an experiment) in place of the
     /// openings heard most often (<see cref="IdeaFinder"/>).
     /// </param>
-    public static PieceDna Build(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick end, MotifSelection? selection, StructureAnalysis? structure, Words words = default, PieceStructure? piece = null, bool musicalIdeas = false)
+    /// <param name="own">The musician's own chords and keys, in the place of what the app reads there (decision record 0046).</param>
+    internal static PieceDna Build(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick end, MotifSelection? selection, StructureAnalysis? structure, Words words = default, PieceStructure? piece = null, bool musicalIdeas = false, OwnReading? own = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
@@ -211,17 +218,17 @@ public sealed partial record PieceDna(
         }
 
         (Tick first, Tick last, int firstBar, int lastBar) = Bounds(notes, meter, end);
-        IReadOnlyList<DnaKey> keyLane = KeyLane(notes, meter, keys, first, last);
+        IReadOnlyList<DnaKey> keyLane = KeyLane.Of(notes, meter, keys, first, last, own);
         IReadOnlyList<int> newBars = StructureAnalyzer.NewMaterialBars(notes, meter);
         IReadOnlyList<DnaSection> form = piece?.Sections ?? [];
 
-        IReadOnlyList<PieceStop> stops = PieceStops.Read(notes, meter, keyLane);
+        IReadOnlyList<PieceStop> stops = PieceStops.Read(notes, meter, keyLane, own);
         List<DnaIdea> ideas = IdeasOf(notes, meter, selection, structure, words, piece, stops, keyLane, musicalIdeas);
 
-        List<(DnaChord Chord, ChordSpan Span)> read = HarmonyLane(notes, meter, keyLane, firstBar, lastBar, first, last);
+        List<(DnaChord Chord, ChordSpan Span)> read = HarmonyLane(notes, meter, keyLane, firstBar, lastBar, first, last, own);
         IReadOnlyList<DnaChord> harmony = [.. read.Select(pair => pair.Chord)];
         IReadOnlyList<DnaBarLevel> dynamics = DynamicsLane(notes, meter);
-        IReadOnlyList<DnaCadence> cadences = CadenceLane(stops, meter, harmony, piece?.Own, words);
+        IReadOnlyList<DnaCadence> cadences = CadenceLane(stops, meter, harmony, piece?.Own, own ?? OwnReading.None, words);
         IReadOnlyList<DnaBarLevel> density = DensityLane(notes, meter, firstBar, lastBar);
         IReadOnlyList<DnaRange> register = RegisterLane(notes, meter);
         return new PieceDna(
@@ -279,7 +286,7 @@ public sealed partial record PieceDna(
     /// The chord each bar holds longest, from the chords of the whole piece (<see cref="HarmonyAnalyzer.FindChords"/>),
     /// read, rooted (<see cref="HarmonyAnalyzer.RootedIn"/>) and spelt in the key of the bar's lane.
     /// </summary>
-    private static List<(DnaChord Chord, ChordSpan Span)> HarmonyLane(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<DnaKey> keys, int firstBar, int lastBar, Tick first, Tick last)
+    private static List<(DnaChord Chord, ChordSpan Span)> HarmonyLane(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<DnaKey> keys, int firstBar, int lastBar, Tick first, Tick last, OwnReading? own)
     {
         if (last <= first)
         {
@@ -287,7 +294,7 @@ public sealed partial record PieceDna(
         }
 
         MusicalKey? opening = keys.Count > 0 ? keys[0].Key : null;
-        IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(notes, meter, TickSpan.FromBounds(first, last), opening);
+        IReadOnlyList<ChordSpan> chords = (own ?? OwnReading.None).Over(HarmonyAnalyzer.FindChords(notes, meter, TickSpan.FromBounds(first, last), opening), notes, TickSpan.FromBounds(first, last));
         var lane = new List<(DnaChord, ChordSpan)>();
         for (int number = firstBar; number <= lastBar; number++)
         {
@@ -298,7 +305,7 @@ public sealed partial record PieceDna(
             }
 
             MusicalKey spelling = keys.LastOrDefault(key => key.Span.Onset <= bar.Onset)?.Key ?? opening ?? MusicalKey.CMajor;
-            ChordSpan best = held with { Chord = HarmonyAnalyzer.RootedIn(held.Chord, spelling) };
+            ChordSpan best = held.Own is null ? held with { Chord = HarmonyAnalyzer.RootedIn(held.Chord, spelling) } : held;
             var chord = new DnaChord(number, best.Span, best.Symbol(spelling), best.Confidence >= HarmonyAnalyzer.ClearConfidence)
             {
                 Degree = HarmonyAnalyzer.Numeral(best.Chord, spelling),
@@ -306,6 +313,7 @@ public sealed partial record PieceDna(
                 Chord = best.Chord,
                 Key = spelling,
                 Bass = best.Bass,
+                Own = best.Own,
             };
             lane.Add((chord, best));
         }
@@ -451,97 +459,15 @@ public sealed partial record PieceDna(
     /// <summary>
     /// The key the piece starts in, as the key lane reads it (the Reference's circle marks it): the file's first key
     /// signature with its mode, chosen from the notes when the file gives none, or the key that fits all the notes best,
-    /// marked inferred; null for a piece without notes.
+    /// marked inferred; the key the musician named there before any of them; null for a piece without notes.
     /// </summary>
-    public static DnaKey? OpeningKey(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick end)
+    internal static DnaKey? OpeningKey(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick end, OwnReading? own = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
         ArgumentNullException.ThrowIfNull(keys);
-        return notes.Count == 0 ? null : KeyLane(notes, meter, keys, notes.Min(note => note.Span.Onset), Later(end, notes.Max(note => note.Span.End))).FirstOrDefault();
-    }
-
-    /// <summary>
-    /// The key signatures of the file as stretches of the piece. A signature without a mode is read as the major or
-    /// minor key that fits its notes better (<see cref="KeyFinder"/>), and says so. A file with no key at all gets the key
-    /// that fits all its notes best, marked inferred, as Insights does for a selection (testing, 2026-11-06: the lane said
-    /// the file gave no key while Insights named one).
-    /// </summary>
-    private static List<DnaKey> KeyLane(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick first, Tick last)
-    {
-        KeySignature[] signatures = [.. keys.OrderBy(key => key.At).GroupBy(key => key.At).Select(group => group.Last())];
-        if (signatures.Length == 0)
-        {
-            return KeyFromNotes(notes, meter, first, last);
-        }
-
-        var lane = new List<DnaKey>();
-        for (int i = 0; i < signatures.Length; i++)
-        {
-            Tick start = i == 0 ? first : Later(first, signatures[i].At);
-            Tick stop = i + 1 < signatures.Length ? Earlier(last, signatures[i + 1].At) : last;
-            if (stop <= start)
-            {
-                continue;
-            }
-
-            var span = TickSpan.FromBounds(start, stop);
-            KeySignature signature = signatures[i];
-            bool inferred = signature.Mode is null;
-            KeyMode mode = signature.Mode ?? ModeFromNotes(notes, span, signature.Fifths);
-            var key = new MusicalKey(signature.Fifths, mode);
-            if (lane.Count > 0 && lane[^1].Key == key && lane[^1].ModeInferred == inferred)
-            {
-                DnaKey previous = lane[^1];
-                lane[^1] = previous with { Span = TickSpan.FromBounds(previous.Span.Onset, stop), LastBar = meter.BarAt(new Tick(stop.Value - 1)).Number };
-                continue;
-            }
-
-            lane.Add(new DnaKey(key, span, meter.BarAt(start).Number, meter.BarAt(new Tick(stop.Value - 1)).Number, inferred));
-        }
-
-        return lane;
-    }
-
-    private static List<DnaKey> KeyFromNotes(IReadOnlyList<Note> notes, MeterMap meter, Tick first, Tick last)
-    {
-        if (last <= first)
-        {
-            return [];
-        }
-
-        // The reading a transcription's key signature is worked out with (0016): the bass weighs more, long notes count up
-        // to a whole note, so a piece's tonic and its harmony outweigh passing chromatic notes.
-        var span = TickSpan.FromBounds(first, last);
-        if (MusicalKey.OfHeard(notes) is not { } key)
-        {
-            return [];
-        }
-
-        return [new DnaKey(key, span, meter.BarAt(first).Number, meter.BarAt(new Tick(last.Value - 1)).Number, ModeInferred: false, KeyInferred: true)];
-    }
-
-    private static double[] Weights(IReadOnlyList<Note> notes, TickSpan span)
-    {
-        double[] weights = new double[12];
-        foreach (Note note in notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End))
-        {
-            weights[note.Pitch.MidiNumber % 12] += note.Span.Duration;
-        }
-
-        return weights;
-    }
-
-    private static KeyMode ModeFromNotes(IReadOnlyList<Note> notes, TickSpan span, int fifths)
-    {
-        double[] weights = Weights(notes, span);
-
-        double major = KeyFinder.Score(weights, new MusicalKey(fifths, KeyMode.Major));
-        double minor = KeyFinder.Score(weights, new MusicalKey(fifths, KeyMode.Minor));
-        return minor > major ? KeyMode.Minor : KeyMode.Major;
+        return notes.Count == 0 ? null : KeyLane.Of(notes, meter, keys, notes.Min(note => note.Span.Onset), Later(end, notes.Max(note => note.Span.End)), own).FirstOrDefault();
     }
 
     private static Tick Later(Tick a, Tick b) => a >= b ? a : b;
-
-    private static Tick Earlier(Tick a, Tick b) => a <= b ? a : b;
 }

@@ -23,7 +23,7 @@ internal static class CardRequest
     /// <summary>
     /// The request's "file" (a project file's text), or "fileName" and "source" (base64, a file the app carries, such as the
     /// pieces it starts with), and "language" → {"card": {"key" ({"name", "inferred"}: the key the piece starts in, as the
-    /// key lane reads it, inferred where its mode or the whole key is read from the notes; null without notes), "meter"
+    /// key lane reads it, the musician's own first, inferred where its mode or the whole key is read from the notes; null without notes), "meter"
     /// ("3/8", the first bar's; null without notes), "tempo" (the usual tempo in quarter notes a minute, whole, as the piece
     /// plays, the player's own tempo included; null without bars), "tempoInferred" (a recording's, worked out from its
     /// beat), "stopped" ({"firstBar", "lastBar", "start"}: the bars of the resume point worked from last, its passage's or
@@ -37,40 +37,40 @@ internal static class CardRequest
     public static string Of(Request fields)
     {
         Words words = Words.For(fields.Text("language"));
-        (ImportedPiece? piece, IReadOnlyList<Note> notes, ResumePoint? latest, OwnPhrases phrases) = Read(fields);
+        (ImportedPiece? piece, IReadOnlyList<Note> notes, ResumePoint? latest, OwnPhrases phrases, OwnReading own) = Read(fields);
         return Answer.Write(json =>
         {
             json.WriteStartObject("card");
-            Key(json, piece, notes, words);
+            Key(json, piece, notes, own, words);
             Bars(json, piece, latest, phrases, words);
             json.WriteEndObject();
         });
     }
 
-    private static (ImportedPiece? Piece, IReadOnlyList<Note> Notes, ResumePoint? Latest, OwnPhrases Phrases) Read(Request fields)
+    private static (ImportedPiece? Piece, IReadOnlyList<Note> Notes, ResumePoint? Latest, OwnPhrases Phrases, OwnReading Own) Read(Request fields)
     {
         if (fields.Text("file") is null)
         {
             byte[] source = Source(fields.Required("source"));
             ImportedPiece? carried = PieceImporter.Import(fields.Required("fileName"), source).Piece;
-            return (carried, carried?.Notes ?? [], null, OwnPhrases.None);
+            return (carried, carried?.Notes ?? [], null, OwnPhrases.None, OwnReading.None);
         }
 
         Project project = MusicCoreFacade.ProjectIn(fields);
         if (!project.HasNotes)
         {
-            return (null, [], null, OwnPhrases.None);
+            return (null, [], null, OwnPhrases.None, OwnReading.None);
         }
 
         try
         {
             ImportedPiece piece = OpenedProject.Read(project);
             // The notes as the piece opens on them (the corrections laid one by one), so the key is the one it shows.
-            return (piece, project.Edits.ApplyEach(piece.Notes).Notes, project.RecentResumePoints.FirstOrDefault(), project.Phrases.In(piece.End));
+            return (piece, project.Edits.ApplyEach(piece.Notes).Notes, project.RecentResumePoints.FirstOrDefault(), project.Phrases.In(piece.End), project.OwnReading);
         }
         catch (ProjectFileException)
         {
-            return (null, [], null, OwnPhrases.None);
+            return (null, [], null, OwnPhrases.None, OwnReading.None);
         }
     }
 
@@ -86,9 +86,9 @@ internal static class CardRequest
         }
     }
 
-    private static void Key(Utf8JsonWriter json, ImportedPiece? piece, IReadOnlyList<Note> notes, Words words)
+    private static void Key(Utf8JsonWriter json, ImportedPiece? piece, IReadOnlyList<Note> notes, OwnReading own, Words words)
     {
-        DnaKey? key = piece is null ? null : PieceDna.OpeningKey(notes, piece.Meter, piece.Keys, piece.End);
+        DnaKey? key = piece is null ? null : PieceDna.OpeningKey(notes, piece.Meter, piece.Keys, piece.End, own);
         if (key is null)
         {
             json.WriteNull("key");
