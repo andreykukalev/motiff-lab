@@ -48,28 +48,48 @@ internal static class OwnReadingAnswer
         State(json, "state", state.Project.OwnReading);
     }
 
-    /// <summary>What the piece keeps, in its own key: {"chords": [{"onset", "end", "step", "alter", "type", "at"}], "keys": [{"from", "fifths", "mode"}], "sections": [{"onset", "end", "name"}]}. An edit answers the one before it as "previous" and takes one back with "restore".</summary>
+    /// <summary>What the piece keeps, in its own key: {"chords": [{"onset", "end", "step", "alter", "type", "at"}], "keys": [{"from", "fifths", "mode"}], "sections": [{"onset", "end", "name"}], "waiting": [each of the three with its "kind"]}, one set on other Notes with "home" {"notes", "onset", "end"}. An edit answers the one before it as "previous" and takes one back with "restore".</summary>
     public static void State(Utf8JsonWriter json, string name, OwnReading own)
     {
         json.WriteStartObject(name);
-        List(json, "chords", own.Chords, chord =>
+        List(json, "chords", own.Chords, chord => Kept(json, chord));
+        List(json, "keys", own.Keys, key => Kept(json, key));
+        List(json, "sections", own.Sections, section => Kept(json, section));
+        List(json, "waiting", own.Waiting, word =>
         {
-            Span(json, chord.Span);
-            Root(json, chord);
-            json.WriteString("at", Time(chord.At));
-        });
-        List(json, "keys", own.Keys, key =>
-        {
-            json.WriteNumber("from", key.From.Value);
-            json.WriteNumber("fifths", key.Key.Fifths);
-            json.WriteString("mode", JsonWrite.Name(key.Key.Mode));
-        });
-        List(json, "sections", own.Sections, section =>
-        {
-            Span(json, section.Span);
-            json.WriteString("name", section.Name);
+            json.WriteString("kind", word switch { OwnChord => "chord", OwnKey => "key", _ => "section" });
+            Kept(json, word);
         });
         json.WriteEndObject();
+    }
+
+    private static void Kept(Utf8JsonWriter json, IOwnWord word)
+    {
+        switch (word)
+        {
+            case OwnChord chord:
+                Span(json, chord.Span);
+                Root(json, chord);
+                json.WriteString("at", Time(chord.At));
+                break;
+            case OwnKey key:
+                json.WriteNumber("from", key.From.Value);
+                json.WriteNumber("fifths", key.Key.Fifths);
+                json.WriteString("mode", JsonWrite.Name(key.Key.Mode));
+                break;
+            case OwnSection section:
+                Span(json, section.Span);
+                json.WriteString("name", section.Name);
+                break;
+        }
+
+        if (word.Home is { } home)
+        {
+            json.WriteStartObject("home");
+            json.WriteString("notes", home.Notes);
+            Span(json, home.Span);
+            json.WriteEndObject();
+        }
     }
 
     /// <summary>

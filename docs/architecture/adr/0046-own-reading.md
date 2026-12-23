@@ -73,13 +73,19 @@ section 4), so its version stays.
 
 ## Consequences
 
-- When other Notes become the working ones the reading follows its bars, as bookmarks do (`FollowedWork`): a chord or a
-  section lies over those of its bars the new notes have, a key holds from the first of its bars they have, and one at
-  the piece's start stays there unless none of its bars is there and another key's now starts the piece. One none of
-  whose bars is there is kept by the music before it, as a bookmark, but only in the room the others leave, for these
-  places never overlap; with none left it goes. One on an ending that is not there waits past the notes' end and comes
-  back with them. The toast counts those that began or ended in a bar that is not there
-  and says how many went, and its Undo brings the file back (`FollowedReading`; open question 3).
+- **Nothing leaves the file when other Notes become the working ones** (`FollowedReading`). Each chord, key and section
+  remembers where it was set, the Notes and the place in them (`OwnHome`), and is looked for from there each time other
+  Notes work: a chord or a section lies over those of its bars the new notes have, a key holds from the first of its
+  bars they have, one at the piece's start from the start. What is not found, or finds no room beside the others, waits
+  (`OwnReading.Waiting`), read by nothing, and is looked for again with the next notes; with the notes it was set on it
+  is back exactly as it was set. A bar is there only when its music is (`ReadingMatch.Music`: more than half its onsets at
+  the same place, or three quarters of them anywhere in it; a silent bar only as a silent one), so nothing lies over
+  music it was not said of. The toast counts those that began or ended in a bar that is not there and those that now wait.
+- A chord or a section changed in the other notes is one set there from then on. Deleting Notes takes what waits with
+  them, as it takes their motifs; what of it was found stays where it lies.
+- Two devices with different working notes: the other copy's reading is placed in the notes of the copy saved last by
+  the same rule before the two are merged. What waits with Notes one of them deleted goes with them, unless it was set
+  since: then those Notes stay, or the other copy is kept beside.
 - In another key («Другая тональность») chords and keys are shown moved and kept as the piece has them.
 - Nothing of it goes to analytics.
 
@@ -88,5 +94,3 @@ section 4), so its version stays.
 1. An own meter for a MusicXML or MIDI file: not built; recommended to leave until a musician needs it.
 2. Chords beyond the ten kinds the app names (sus2, 6, add9) and a bass of its own (C/G): not offered; recommended to
    add them together with the app reading them.
-3. What has no room when other Notes become the working ones goes, told in the toast, and comes back only with its Undo;
-   recommended to keep so rather than show a chord over music it was not set on.
