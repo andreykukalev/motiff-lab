@@ -58,5 +58,9 @@
   "padAssistant.consent.withdrawn": "Consent withdrawn on {0}",
   "padAssistant.consent.withdrawn.line": "No question goes. The earlier conversations are still on the iPad.",
   "padAssistant.consent.give": "Give consent",
+  "padAssistant.consent.none": "No consent given",
+  "padAssistant.consent.none.line": "No question goes. The app will also ask before the first question.",
+  "padAssistant.consent.outdated": "New consent is needed",
+  "padAssistant.consent.outdated.line": "No question goes: what the assistant gets, or who it goes to, has changed since you agreed. The earlier conversations are still on the iPad.",
   "padAssistant.consent.wouldReceive": "It will get after you agree"
 }

@@ -41,6 +41,8 @@ struct PolkaLibraryRoot: View {
     @StateObject private var browser: PolkaLibraryBrowser
     @StateObject private var sync = LibrarySync(copyTitle: LibrarySync.copyTitle(.current))
     @StateObject private var adding = PolkaLibraryAdding()
+    /// The assistant's one consent, for «Настройки» and every piece's assistant: withdrawn in one, it is withdrawn in all.
+    @StateObject private var consent = AssistantConsent()
     /// The pieces' key, meter, tempo and where they stopped, read as their lines show (kept while a piece is open).
     @StateObject private var facts = PolkaLibraryFacts(language: AppLanguage.current)
     /// The labels of приёмы across the library, for the library's «Метки приёмов» and every piece's screen.
@@ -115,6 +117,7 @@ struct PolkaLibraryRoot: View {
                     .environmentObject(sync)
             }
         }
+        .environmentObject(consent)
         .modifier(PolkaIntakeHost(intake: intake, library: library))
         .task { await launch() }
         // Another piece, or back to the library: the piece left was saved as its screen went; a pass syncs it. A piece opened

@@ -43,6 +43,15 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   new account is not finished behind the player's back; a sign-in that did succeed stands · as the plan's latest ask wins
   (`Account.refreshPlan`) · `SignInControllerTests.testAnAnswerAfterLeavingChangesNothing`
 
+## Settings: «ИИ»
+
+- `E-settings-ai-1` · The page «ИИ» in a narrow window (Split View, Slide Over), where its two cards have less than
+  `settings-card-least` each · one under the other, what the assistant gets first · as the recording's edge cards
+  (`PolkaRecordingEdges`) · device check
+- `E-settings-ai-2` · The page with no consent given yet, or with one to an earlier list or another company (neither is
+  drawn) · B-160's card without a day: «Согласие не дано»; «Нужно новое согласие», with the list as B-24d has it, «Новое»
+  and «Как и раньше» · canvas B-160, B-24d · `AssistantConsentTests.testThePageAsksAConsentOf1xAgain`
+
 ## Score and selection
 
 - `E-score-1` · Bars taken from another version or restored (performance.take, .takeAll, .restore) or a version with
