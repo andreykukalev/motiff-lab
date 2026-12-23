@@ -124,7 +124,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wireReading()
         phrases.wire()
         labels.wire()
-        offers.wire(host: self)
+        offers.wire(host: self, repeats: tools)
         tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
                    playPlace: { [weak self] in self?.playPlaceFromStart() },
                    // «Крупно» takes no pencil (brief 4.4.10): its lens goes as «Крупно» opens.

@@ -55,9 +55,10 @@ final class PolkaStripOffers {
         noPlace = PolkaNoPlaceOffer(score: score, player: player, strip: strip, text: text)
     }
 
-    /// What follows the player, the strip and the pages. Once, from the session's `wire`; `host` is the session.
-    func wire(host: PolkaAsLeftHost) {
+    /// What follows the player, the strip and the pages. Once, from the session's `wire`; `host` is the session, `repeats` its tools.
+    func wire(host: PolkaAsLeftHost, repeats: PolkaOwnRepeat) {
         asLeft.host = host
+        asLeft.repeats = repeats
         noPlace.tell = { [weak host] in host?.show($0) }
         asLeft.wire()
         noPlace.wire()

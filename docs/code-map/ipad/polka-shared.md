@@ -31,7 +31,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   of a screen's notice: `PolkaPieceOverFoot` (what stands at the foot of the content, above the shelf, from its lower left
   corner, past `inset`, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays over the notes' foot
   (`PolkaPieceNotices`) and the recording's over its wave. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
-- `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait (`show`, `close`,
+- `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait and what the one before it still had to say (`saidOn`; `show`, `close`,
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
   the way back and its name, the cursor and the place it takes back, or `offer`, the one action of a notice that is no
   place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back, `choosePlace`, «Выбрать фразу N» or «Выбрать

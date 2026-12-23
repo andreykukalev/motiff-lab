@@ -156,10 +156,8 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertEqual(left?.at ?? -1, second.span.lowerBound, accuracy: 1)
     }
 
-    /// Left with «Крупно» open, where the place always repeats, the piece keeps «Повтор» as the musician had it, off
-    /// (E-large-9): opened again it is in «Крупно», and off once that closes.
-    func testLeftInLargeThePieceKeepsTheMusiciansOwnRepeat() async throws {
-        let kit = try await opened()
+    /// The second phrase left in «Крупно» with «Повтор» off and the cursor inside it, and the piece opened again.
+    private func reopenedInLarge(cursor: Double, _ kit: OpenedKitSession) async throws -> OpenedKitSession {
         let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
         session.score.shown = true
         session.phrases.choose(second)
@@ -168,22 +166,54 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         session.tools.rhythm.enter(.notes)
         await until { session.tools.rhythm.open && session.player.cycle }
         XCTAssertTrue(session.player.cycle, "«Крупно» repeats the place")
+        session.player.apply(.place(cursor))
+        await until { abs(session.player.tick - cursor) < 1 }
         await leave(session)
         let left = await kit.left()
         XCTAssertEqual(left?.focused, true)
         XCTAssertEqual(left?.loop, false)
 
         let again = try await kit.reopened()
-        defer { again.close() }
         again.session.score.rendered = true
         again.session.score.shown = true
-        await again.session.offers.asLeft.resume()
-        await until { again.session.tools.rhythm.open && again.session.player.cycle }
-        XCTAssertTrue(again.session.tools.rhythm.open)
-        XCTAssertTrue(again.session.player.cycle, "«Крупно» repeats it again")
-        again.session.tools.rhythm.leave()
-        await until { !again.session.player.cycle }
-        XCTAssertFalse(again.session.player.cycle, "off, as the musician left it")
+        await resume(again, cursor: cursor)
+        // What «Крупно» does to the repeat as it opens comes on a later turn.
+        try await Task.sleep(for: .milliseconds(200))
+        return again
+    }
+
+    /// Left with «Крупно» open, where the place always repeats, the piece keeps «Повтор» as the musician had it, off
+    /// (E-large-9): opened again it is in «Крупно» with the cursor where it was, and the repeat off once that closes.
+    func testLeftInLargeThePieceKeepsTheMusiciansOwnRepeat() async throws {
+        let kit = try await opened()
+        let second = PhrasePlace(unit: kit.units[1])
+        let cursor = second.span.lowerBound + 720
+        let again = try await reopenedInLarge(cursor: cursor, kit)
+        defer { again.close() }
+        let session = again.session
+        XCTAssertTrue(session.tools.rhythm.open)
+        XCTAssertTrue(session.player.cycle, "«Крупно» repeats it again")
+        XCTAssertEqual(session.player.tick, cursor, accuracy: 1, "which moves no cursor")
+        XCTAssertEqual(session.offers.asLeft.left, PolkaPieceAsLeft.Left(place: second.span, cursor: cursor))
+        session.tools.rhythm.leave()
+        await until { !session.player.cycle }
+        XCTAssertFalse(session.player.cycle, "off, as the musician left it")
+    }
+
+    /// «С начала пьесы» in «Крупно» and back: the place comes back with the musician's own repeat, not the one «Крупно» held.
+    func testBroughtBackAfterLargeTheRepeatIsTheMusicians() async throws {
+        let kit = try await opened()
+        let second = PhrasePlace(unit: kit.units[1])
+        let again = try await reopenedInLarge(cursor: second.span.lowerBound + 720, kit)
+        defer { again.close() }
+        let session = again.session
+        session.offers.asLeft.toStart()
+        await until { !session.tools.rhythm.open && session.player.selection == nil }
+        XCTAssertEqual(session.offers.asLeft.before?.repeats, false)
+        session.offers.asLeft.bringBack()
+        await until { session.player.selection == second.span && !session.player.cycle }
+        XCTAssertEqual(session.player.selection, second.span)
+        XCTAssertFalse(session.player.cycle)
     }
 
     /// Left again before it is back where it was left, the piece keeps that point (E-phrase-open-6).

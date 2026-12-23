@@ -221,6 +221,29 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertNil(session.notice, "nothing says it stopped")
     }
 
+    /// Another place ends a ramp, and that is said (behaviour, «ускорение по кругу»): the arrow's notice of the new place
+    /// takes the place of «Ускорение остановилось» at once, so it says it too.
+    func testTheArrowsNoticeSaysTheRampStopped() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        let session = kit.session
+        let (first, second) = (PhrasePlace(unit: kit.units[0]), PhrasePlace(unit: kit.units[1]))
+        session.phrases.choose(first)
+        await until { session.player.selection == first.span }
+        session.setRamp(true)
+        session.closeNotice()
+
+        session.nextPlace()
+        await until { session.player.selection == second.span && session.notice?.bringsBack == true }
+        XCTAssertNil(session.player.tempo.ramp)
+        let stopped = session.text.format("polkaPiece.rampStopped", String(session.player.tempoPercent)) + "."
+        XCTAssertEqual(session.notice?.detail, [session.text["polkaPiece.newPlace.more.stopped"], stopped].joined(separator: " "))
+        XCTAssertEqual(session.notice?.spoken?.hasSuffix(stopped), true, "VoiceOver hears it")
+        session.previousPlace()
+        await until { session.player.selection == first.span }
+        XCTAssertEqual(session.notice?.detail, session.text["polkaPiece.newPlace.more.stopped"], "said once")
+    }
+
     /// The shelf's arrow is a new place wherever the cursor stands: from inside the next phrase it goes to its start too,
     /// told with the way back.
     func testTheArrowTakesTheCursorToThePhrasesStartFromInsideIt() async throws {

@@ -427,8 +427,9 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   passage looped (a motif heard from Insights, «Фокус» stepped to another phrase) · the ramp ends, the pace stays; a loop
   let go for a moment and given back (a lead-in's Play, PLAY-06) does not end it, and «Фокус» opened on the same
   selection keeps it (its passage is the selection, PLAY-03); «+1 перед местом» turned on or off leaves the place as it is, so
-  the ramp goes on over what sounds now, its times round kept · the ramp belongs to the place it counts · v1.13 tempo-ramp,
-  `PolkaPieceCursorTests.testTheLeadBarLeavesTheRampGoing`
+  the ramp goes on over what sounds now, its times round kept; that it ended is said behind the (i) of the notice of the
+  place that ended it, which takes the place of its own notice at once, and to VoiceOver · the ramp belongs to the place it counts · v1.13 tempo-ramp,
+  `PolkaPieceCursorTests.testTheLeadBarLeavesTheRampGoing`, `testTheArrowsNoticeSaysTheRampStopped`
 - `E-ramp-5` · A step · on the wrap, so the next time round plays at the new pace (the engine changes its rate at once,
   the place stays, as any pace does); VoiceOver says «Скорость игры 75 %», at the target «…: цель достигнута»; the
   shelf's tempo and Цикл show it; at the target it holds and stays on until ended; reports missed between two reads lose
@@ -3006,7 +3007,8 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
   `page-count.test.mjs`
 - `E-large-9` · «Повтор» in «Крупно», where the place always repeats (brief 4.4.10) · it goes on as «Крупно» opens
   and is the musician's own again as it closes; the shelf's «Повтор» stands on there and says «В «Крупно» место
-  повторяется всегда»; a piece left, or the app put away, in «Крупно» keeps the musician's own · a control whose action
+  повторяется всегда»; a piece left, or the app put away, in «Крупно» keeps the musician's own, and opens
+  again in «Крупно» with the cursor where it was · a control whose action
   cannot work is unavailable and says why · review of #1080 · `PolkaRhythmTests.testTheLargePlaceRepeatsWhateverRepeatWas`,
   `PolkaPieceAsLeftTests.testLeftInLargeThePieceKeepsTheMusiciansOwnRepeat`
 - `E-large-10` · The round Play of a finding touched again while music-core still answers the first touch, or the
