@@ -128,8 +128,7 @@ struct PolkaTakesPanel: View {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(text["polkaPiece.takes.recording"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
                 TimelineView(.periodic(from: since, by: 1)) { moment in
-                    Text(SourceLayers.duration(Int(moment.date.timeIntervalSince(since)) * RecordingWaveRows.second))
-                        .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
+                    PolkaTakeTime(since: since, now: moment.date).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 }
                 .accessibilityHidden(true)
             }

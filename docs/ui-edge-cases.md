@@ -3384,6 +3384,11 @@ listed in the pull request.
   the earlier place's, and its card stays with «Идёт запись», the time and Stop; Stop keeps it at that earlier place,
   and only then does «Место не выбрано» stand there, where no place is chosen · brief 4.9.6 ·
   `PolkaTakeGroupsTests.testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared`, device check (Stop)
+- `E-takes-12` · The panels put away while a take is recorded, over the notes or over their PDF · the take goes on, and at
+  the middle of the screen's foot stand its time and «Стоп»; they come with the microphone when the panels went during
+  the count, whose beats stand at the top. «Стоп» keeps the take as the panel's button does and brings no panel back; a
+  touch beside the sign is the paper's · kit rules, «Запись себя (BP-05)»; canvas BP-05 ·
+  `PolkaPanelsAwayUITests.testATakeIsStoppedWithThePanelsAway`
 - `E-takes-4` · The place's edge moved, a bar added or a phrase's boundary moved after takes were made · no take is
   deleted or rewritten: a take keeps the stretch it was played at and shows at that stretch and at every place that
   holds it whole, there under «Внутри …» by its own bars («5–8»); at a place that no longer holds it whole it is not
