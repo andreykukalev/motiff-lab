@@ -164,9 +164,7 @@ struct PolkaPieceScreen: View {
     /// The shelf, of the notes or with the PDF's `pages` in its middle.
     private func shelf(_ wide: Bool, pages: PolkaPdfSession? = nil) -> some View {
         PolkaPieceShelf(session: session, landscape: wide, pages: pages,
-                        placePanel: Binding(get: { panel == .place }, set: { open in
-                            if open { panel = .place } else if panel == .place { panel = nil }
-                        }),
+                        placePanel: $panel.place,
                         labelPicker: Binding(get: { labelPicker }, set: openLabelPicker),
                         panel: $panel, askTempo: askTempo, name: askName, writeLabel: writeLabel)
     }
@@ -210,6 +208,7 @@ struct PolkaPieceScreen: View {
                 .overlay {
                     if !sight, !covered, !comparing {
                         PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel, text: text)
+                            .polkaAway(away)
                     }
                 }
         } panel: { layout in
@@ -234,7 +233,7 @@ struct PolkaPieceScreen: View {
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
         // Under a recording its screen tells it (PolkaRecordingScreen): one notice, said to VoiceOver once.
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
-        .modifier(PolkaPanelsFollow(session: session, away: away, place: panel == .place, answer: panel == .assistant,
+        .modifier(PolkaPanelsFollow(session: session, away: away, place: $panel.place, answer: panel == .assistant,
                                     open: [panel != nil, labelPicker, comparing]))
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
         // shows no strip, closes it too, so it is thin when the screen is back.

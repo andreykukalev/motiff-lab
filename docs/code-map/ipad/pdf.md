@@ -20,7 +20,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
   kept; no room above the first page any more), `PageRest` (its rules as numbers), `BookmarkTab` (a bookmarked page's tab).
   The pages lie on `paper` with no shadow, `PdfPages.margins` round them (PS-09); `away` and `touched`: a touch of a page
   and Escape while the panels are away.
-- `PdfPaper.swift` (PS-14, PS-15): `PdfPaper`, a short touch of one finger that moved less than `tap-slop`; `BarPdfView`'s
+- `PdfPaper.swift` (PS-14, PS-15): `PdfPaper`, a short touch of one finger, never the stylus, that moved less than `tap-slop`; `BarPdfView`'s
   `divide` (`PdfDivider`: the hair line between two pages, on the white that joins them) and `takeLinksOff` (E-pdf-9).
 - `PdfViewSettings.swift` (PD-06): `PdfViewSettings`, how every PDF shows on this iPad, apart from the notes' choices, and
   its owner `PdfViewModel`. `PdfAheadView.swift` (PD-11): the next page's top, the dashed line and the parts' names.

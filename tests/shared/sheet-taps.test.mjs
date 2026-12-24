@@ -132,7 +132,7 @@ test("the place's edge, the cursor and the empty part of the place win over the 
 });
 
 test("only a short tap of one finger is a tap of the paper", () => {
-    const at = (clientX, timeStamp, more = {}) => ({ isPrimary: true, pointerId: 1, clientX, clientY: 50, timeStamp, ...more });
+    const at = (clientX, timeStamp, more = {}) => ({ isPrimary: true, pointerType: "touch", pointerId: 1, clientX, clientY: 50, timeStamp, ...more });
     const press = (...steps) => {
         const short = new ShortPress(() => 10);
         for (const [name, event] of steps) {
@@ -147,4 +147,6 @@ test("only a short tap of one finger is a tap of the paper", () => {
     const second = { isPrimary: false, pointerId: 2 };
     assert.equal(press(["down", at(5, 0)], ["down", at(80, 10, second)], ["lifted", at(80, 60, second)], ["lifted", at(5, 90)]), false, "two fingers");
     assert.equal(press(["down", at(5, 0)], ["cancelled"], ["down", at(5, 900)], ["lifted", at(5, 960)]), true, "the next press is its own");
+    const pen = { pointerType: "pen" };
+    assert.equal(press(["down", at(5, 0, pen)], ["lifted", at(5, 90, pen)]), false, "the stylus writes there");
 });
