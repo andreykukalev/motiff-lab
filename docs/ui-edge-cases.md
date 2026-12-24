@@ -331,8 +331,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-38` · The notes came while the piece was left · it opens next on its PDF and says there that they are ready; that is
   known until the app is closed, then it opens on its notes as any piece · PD-17 · `PdfNotesReadingTests`
 - `E-pdf-39` · «Ноты готовы» · the places in doubt are counted (bars of the notes the reader was unsure of), one or two
-  unread pages are named and more are counted; the notice stays until it is closed or the notes are opened, which come at
-  the page in view, though none was turned · PD-17 · `PdfNotesReadingTests`, `PolkaPdfBesideTests`
+  unread pages are named and more are counted; the notice goes after the kit's 4 s, and «Ноты» of the switch stays;
+  either way the notes come at the page in view, though none was turned · PD-17 · `PdfNotesReadingTests`, `PolkaPdfBesideTests`
 - `E-pdf-40` · A window with no room for «Ноты: 3 из 5» beside «PDF» · the ring alone, its words for VoiceOver and in what a
   touch opens · PD-16, PD-10
 - `E-pdf-41` · A PDF's page with no notes of its own (a title page, one left unread) · the PDF and the notes meet at the next page
@@ -2767,6 +2767,10 @@ Format: id · the case · what the app does · source · tests.
   in one action while sight-reading is on, the pages' web view keeping the keyboard; off, the keys are not the notes'
   (Esc is the web view's own again) · kit rules, «Игра с листа: выход сдвигом»; HIG: Cmd+. and Esc cancel ·
   `ConcertModeTests.testEscAndCommandPeriodLeaveOnlyWhileSightReading`
+- `E-sight-4` · A finger that leads the slider at the very top of the screen · the slider stands 24 pt under the status bar's
+  strip over the notes and over a PDF's pages alike: iPadOS 26 takes a drag that begins in the top 30 points for one of the
+  app's window, and the pages went into a window in place of the slider's way out · the kit's 24 pt; Apple's window
+  dragging · `PolkaPdfUITests.testAPdfIsReadAtSight`
 
 ## The cursor, the place and the bar before it on the page, of 2.0 «Полка» (lane P2 of 17 December)
 

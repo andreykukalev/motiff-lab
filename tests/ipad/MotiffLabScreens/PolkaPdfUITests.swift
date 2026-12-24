@@ -129,6 +129,8 @@ final class PolkaPdfUITests: XCTestCase {
             try paper.hide(page)
             XCTAssertGreaterThan(walk.element(id: "ml-pdf").frame.height, sheet.height, "the pages take the panels' room")
             walk.shot("pdf-3-pages-alone")
+            // The pages are still being laid out for the whole screen, and a swipe in that moment does not reach them.
+            walk.pause(1)
             walk.app.swipeLeft()
             try pages(walk, "2-3", "a swipe with the panels away")
             try walk.until("the metronome goes on and the panels stay away") { $0.on("click") && $0["panels"] == "0" }
@@ -311,7 +313,7 @@ final class PolkaPdfUITests: XCTestCase {
             try readNotes(walk)
             try walk.press(walk.button("Вперёд"), "the arrow forward")
             try pages(walk, "2-3", "the arrow forward", of: 3)
-            try walk.press(walk.button("Открыть ноты"), "«Открыть ноты»")
+            try walk.press(walk.element(id: "ml-source-notes"), "«Ноты»")
             try walk.until("the notes", timeout: 30) { $0.screen == "score" && $0.ready }
             try walk.need(walk.said("перед ним страница 2 не прочитана"), "the page not read at the bar after it", timeout: 10)
             try walk.need(walk.said(" под вопросом"), "the bar in doubt")
