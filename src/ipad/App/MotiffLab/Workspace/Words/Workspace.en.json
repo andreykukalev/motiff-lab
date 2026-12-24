@@ -410,7 +410,7 @@
   "polkaPiece.panels.show": "Show panels",
   "polkaPiece.panels.hidden": "Panels hidden",
   "polkaPiece.panels.shown": "Panels shown",
-  "polkaPiece.panels.hint": "Tap the empty paper to bring them back",
+  "polkaPiece.panels.hint": "Tap the empty paper to bring the panels back",
   "polkaPiece.touches.tapPaper": "Tap the empty paper",
   "polkaPiece.touches.tapPaperDoes": "All the panels hide. One more tap brings them back. The sound and the repeat go on.",
   "polkaPiece.touches.tapNote": "Tap a note",
