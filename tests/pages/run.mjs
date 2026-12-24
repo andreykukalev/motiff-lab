@@ -5,7 +5,7 @@
 // (PageScenarioTests.swift). Fails with each difference. After `dotnet build src/shared`:
 //   node tests/pages/run.mjs [--show] [scenario-id ...]
 // Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and looks that the
-// phrases' words keep off the endings' figures (endings.mjs).
+// phrases' words keep off the endings' figures (endings.mjs) and the marks at noteheads off all round them (head-marks.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
 // The browser is Playwright's Chromium, or with PAGES_CHANNEL=chrome the Chrome installed on the machine (CI). Meanwhile
 // `fixture.mjs --check` makes the fixtures again and fails the run when a committed one is not what the code makes now.
@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { chromium } from "playwright-core";
 import { endingFaults } from "./endings.mjs";
+import { headMarkFaults } from "./head-marks.mjs";
 import { paperFaults } from "./paper.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -181,6 +182,7 @@ try {
     const looks = [
         { says: "the empty paper answers a touch to the edges of the room (E-paper-14) · paper.mjs", faults: paperFaults },
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
+        { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },
     ];
     for (const { says, faults } of looks) {
         const found = await faults(browser, opened);
