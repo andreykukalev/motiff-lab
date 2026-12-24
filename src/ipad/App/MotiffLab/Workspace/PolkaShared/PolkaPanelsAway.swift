@@ -47,6 +47,16 @@ extension View {
     func polkaAway(_ away: Bool) -> some View {
         opacity(away ? 0 : 1).allowsHitTesting(!away).accessibilityHidden(away)
     }
+
+    /// The same for what a panel's place holds beside something that stays while the panels are away (the strip, whose
+    /// line a notice stands on): it follows the frame's word (`polkaPanelsAway`).
+    func polkaAwayWithPanels() -> some View { modifier(PolkaAwayWithPanels()) }
+}
+
+private struct PolkaAwayWithPanels: ViewModifier {
+    @Environment(\.polkaPanelsAway) private var away
+
+    func body(content: Content) -> some View { content.polkaAway(away) }
 }
 
 private struct PolkaPanelsAwayKey: EnvironmentKey {
@@ -54,8 +64,8 @@ private struct PolkaPanelsAwayKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// The panels are away, for the top bar, whose count before the music is still seen (PolkaPieceTopBar), and the open
-    /// panel, whose microphone stops (PolkaAssistantFoot).
+    /// The panels are away, for the top bar, whose count before the music is still seen (PolkaPieceTopBar), the strip,
+    /// whose line may hold a notice (PolkaPieceFoot), and the open panel, whose microphone stops (PolkaAssistantFoot).
     var polkaPanelsAway: Bool {
         get { self[PolkaPanelsAwayKey.self] }
         set { self[PolkaPanelsAwayKey.self] = newValue }

@@ -67,7 +67,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPieceResume.swift`: `PolkaPieceResume`, the resume point of a visit as music-core keeps it, the one owner of
   which point the visit keeps and of when: `read` (`resume`), `now`, `follow` (from the opening on: as the sound stops, soon after the
   place, the cursor, the speed, the hand or the repeat changed, `ResumePlace.settled`, and while the notes sound every
-  `ResumePlace.whileSounding`), `keep` (`resume.save`, `at` the cursor; one call after another, `allKept`), `leave`; `PolkaPieceAsLeft` holds it as `point`,
+  `ResumePlace.whileSounding`: `Workspace/KeepingSoon.swift`, `KeepingSoon`, the one rule of when, a recording's place too),
+  `keepLast` (asked by `PieceFileKeeper.settled`, so another piece opened while this sounds loses nothing), its own `keep` (`resume.save`, `at` the cursor; one call after another, `allKept`), `leave`; `PolkaPieceAsLeft` holds it as `point`,
   and tells what to keep as the piece is left (`leaving`: nothing while it still opens).
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens, and followed from there
   (`leavingNow`, what is kept); kept and written as the app is no longer the active one and as the screen goes (every other change of
@@ -115,8 +116,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   VoiceOver is off, #1227),
   `PolkaPieceOverNotes.swift` (`PolkaPieceNotices`, the light notices over the notes' foot above the strip, B-64, lifted
   over the strip while it is open, beside
-  the place's popover while it is open: the zoom's, the session's (or «Звук загружается», B-14), each two to four words
-  with the rest in its (i); `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceReading.swift` (the
+  the place's popover while it is open: the zoom's, «Звук загружается» (B-14) and the trace's, each two to four words
+  with the rest in its (i); `PolkaPieceTellsOnLine`, what the session tells, on the strip's line close over the shelf
+  (E-notice-2), laid by `PolkaPieceFoot`; `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceReading.swift` (the
   pages in view in words, `pagesInView`, for the open strip and the notes' VoiceOver value; sight-reading's counter is
   `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27: the cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's

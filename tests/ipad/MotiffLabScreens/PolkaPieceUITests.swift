@@ -132,7 +132,7 @@ final class PolkaPieceUITests: XCTestCase {
             guard let now = probe.span("sel"), now != place else { return false }
             return probe.on("playing") && cursor(in: now, probe)
         }
-        try walk.press(walk.button("Вернуть"), "the new place's «Вернуть»")
+        try PieceControls(walk: walk).bringPlaceBack()
         try walk.until("the place before, the cursor back in it, playing on", timeout: 6) { probe in
             probe.span("sel") == place && probe.on("playing") && cursor(in: place, probe)
         }

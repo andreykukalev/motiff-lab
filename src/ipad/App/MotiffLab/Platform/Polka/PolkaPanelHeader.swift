@@ -4,7 +4,8 @@ import SwiftUI
 /// `title-panel`, the `accessory` («Выше или ниже» in portrait) and a close button of 44. No word of it is cut and no
 /// target is made smaller where the panel is narrow, as in a third of the screen, or its text large (E-shelf26-11): first
 /// the accessory's words go on two lines and the parts stand closer, then the title's, then the accessory goes under the
-/// title; a word still wider than the panel is as large as fits.
+/// title; a word still wider than the panel is as large as fits. Its words grow to the first accessibility size, as the
+/// shelf's (PolkaShelfMiddle): larger, they would leave the panel no room for what it holds (E-shelf26-12).
 struct PolkaPanelHeader<Accessory: View>: View {
     let title: String
     /// The title as VoiceOver says it where it writes bars in numerals; nil: the title.
@@ -26,6 +27,7 @@ struct PolkaPanelHeader<Accessory: View>: View {
                     .padding(.bottom, PolkaSpace.sm)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule() }
     }

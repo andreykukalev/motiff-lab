@@ -28,8 +28,13 @@ internal readonly record struct Stroke(double X0, double Y0, double X1, double Y
     public double Length => Math.Abs(X1 - X0) + Math.Abs(Y1 - Y0);
 }
 
-/// <summary>The box around a curve, y measured down: a tie or a slur.</summary>
-internal readonly record struct Curve(double Left, double Right, double Top, double Bottom);
+/// <summary>The box around a curve, y measured down, and the height its two ends are at: a tie or a slur.</summary>
+internal readonly record struct Curve(double Left, double Right, double Top, double Bottom, double Ends, double Rise)
+{
+    /// <summary>Whether the other is this curve drawn once more: MuseScore fills a tie and draws its edge over it.</summary>
+    public bool IsSame(Curve other, double within) =>
+        Math.Abs(Left - other.Left) < within && Math.Abs(Right - other.Right) < within && Math.Abs(Ends - other.Ends) < within;
+}
 
 /// <summary>A filled four-sided shape, y measured down, as a beam is drawn: its left and right edges, top and bottom at each.</summary>
 internal readonly record struct Quad(double Left, double Right, double TopLeft, double BottomLeft, double TopRight, double BottomRight)
@@ -196,6 +201,10 @@ internal sealed class VectorPage
         new(glyph, letter.StartBaseLine.X, height - letter.StartBaseLine.Y, letter.PointSize,
             family.HasWideAdvance() ? letter.BoundingBox.Right : letter.EndBaseLine.X);
 
+    /// <summary>How far a curve bows from the line between its ends: three quarters of its control points' height, for both alike.</summary>
+    private static double Rise(PdfSubpath curve) => curve.Commands.OfType<PdfSubpath.CubicBezierCurve>()
+        .Select(piece => Math.Abs(piece.FirstControlPoint.Y + piece.SecondControlPoint.Y - piece.StartPoint.Y - piece.EndPoint.Y) * 3 / 8).DefaultIfEmpty(0).Max();
+
     private void Add(PdfPath path)
     {
         if (path.IsClipping)
@@ -208,7 +217,9 @@ internal sealed class VectorPage
             List<PdfPoint> points = Points(subpath, out bool curved);
             if (curved && subpath.GetBoundingRectangle() is { } box)
             {
-                Curves.Add(new Curve(box.Left, box.Right, Height - box.Top, Height - box.Bottom));
+                PdfPoint[] joints = [.. subpath.Commands.OfType<PdfSubpath.BezierCurve>().SelectMany(piece => new[] { piece.StartPoint, piece.EndPoint })];
+                Curves.Add(new Curve(box.Left, box.Right, Height - box.Top, Height - box.Bottom,
+                    Height - ((joints.MinBy(point => point.X).Y + joints.MaxBy(point => point.X).Y) / 2), Rise(subpath)));
             }
 
             if (curved || points.Count < 2)
