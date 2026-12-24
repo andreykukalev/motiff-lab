@@ -109,8 +109,6 @@ final class TurningWebView: WKWebView {
     var left: () -> Void = {}
     var plays: () -> Bool = { false }
     var played: () -> Void = {}
-    /// Esc, and Cmd+. as everywhere on Apple's systems that cancels.
-    static let leaveKeys: [(input: String, modifiers: UIKeyModifierFlags)] = [(UIKeyCommand.inputEscape, []), (".", .command)]
 
     override var keyCommands: [UIKeyCommand]? {
         var turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
@@ -119,12 +117,7 @@ final class TurningWebView: WKWebView {
             space.wantsPriorityOverSystemBehavior = true
             turns.append(space)
         }
-        guard leaves() else { return turns }
-        return Self.leaveKeys.map { key in
-            let command = UIKeyCommand(input: key.input, modifierFlags: key.modifiers, action: #selector(leaveKey(_:)))
-            command.wantsPriorityOverSystemBehavior = true
-            return command
-        } + turns
+        return leaves() ? PageTurnKey.leaveCommands(#selector(leaveKey(_:))) + turns : turns
     }
 
     @objc private func turnKey(_ command: UIKeyCommand) {

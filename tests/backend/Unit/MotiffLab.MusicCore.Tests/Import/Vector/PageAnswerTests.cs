@@ -1,0 +1,227 @@
+using MotiffLab.MusicCore.Import.Scan;
+using MotiffLab.MusicCore.Import.Vector;
+
+namespace MotiffLab.MusicCore.Tests.Import.Vector;
+
+/// <summary>What the reader says of each page (#1133): read, with the bars to doubt, or not read and why.</summary>
+public class PageAnswerTests
+{
+    private static DrawnPage FourBars()
+    {
+        var page = new DrawnPage(right: 440);
+        page.BarLine(140, 240, 340, 440);
+        foreach (double x in new[] { 60.0, 160, 260, 360 })
+        {
+            page.Whole(x, 4);
+        }
+
+        return page;
+    }
+
+    [Fact]
+    public void A_page_read_whole_has_nothing_to_doubt()
+    {
+        VectorPageReading read = FourBars().Read();
+
+        Assert.Equal((VectorPageKind.Read, null, 4), (read.Kind, read.Reason, read.Bars));
+        Assert.Empty(read.Doubtful);
+    }
+
+    [Fact]
+    public void A_bar_with_a_sign_that_fits_no_note_is_doubtful()
+    {
+        DrawnPage page = FourBars();
+        page.Glyph(MusicGlyph.AccidentalSharp, 210, 7);
+
+        Assert.Equal([2], page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void A_bar_printed_longer_than_its_meter_is_doubtful()
+    {
+        var page = new DrawnPage(right: 440, staves: 2);
+        page.BarLine(140, 440);
+        foreach (int staff in new[] { 0, 1 })
+        {
+            page.Whole(60, 4, staff);
+            page.Whole(160, 4, staff);
+            page.Note(260, up: true, [4], staff: staff);
+        }
+
+        Assert.Equal([2], page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void A_bar_where_a_staff_is_silent_with_no_rest_is_doubtful()
+    {
+        // The upper staff's second quarter stands with its first, so its third beat has nothing: the sums alone would not tell.
+        var page = new DrawnPage(right: 440, staves: 2);
+        page.BarLine(140, 440);
+        page.Whole(60, 4);
+        page.Whole(60, 4, staff: 1);
+        page.Quarters(160, 60, [2, 3, 4, 5], staff: 1);
+        page.Note(160, up: true, [4]);
+        page.Note(220, up: true, [4]);
+        page.Note(340, up: true, [4]);
+
+        Assert.Equal([2], page.Read().Doubtful);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_staff_left_blank_is_as_printed_but_not_one_with_small_notes_alone(bool small)
+    {
+        var page = new DrawnPage(right: 440, staves: 2);
+        page.BarLine(140, 440);
+        page.Whole(60, 4);
+        page.Whole(60, 4, staff: 1);
+        page.Quarters(160, 60, [2, 3, 4, 5], staff: 1);
+        if (small)
+        {
+            page.Note(160, up: true, [4], size: 0.6);
+        }
+
+        Assert.Equal(small ? [2] : [], page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void A_pickup_where_a_staff_misses_a_beat_is_doubtful()
+    {
+        var page = new DrawnPage(right: 440, staves: 2);
+        page.BarLine(240, 440);
+        page.Quarters(60, 60, [2, 3, 4], staff: 1);
+        page.Note(60, up: true, [4]);
+        page.Note(180, up: true, [4]);
+        page.Whole(260, 4);
+        page.Whole(260, 4, staff: 1);
+
+        Assert.Equal([1], page.Read().Doubtful);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Small_notes_that_may_be_notes_in_time_keep_their_bar_doubtful(bool besideRest)
+    {
+        // A solo part's staff in small print, or a cue beside the player's rest: read as grace notes, they would be lost unseen.
+        var page = new DrawnPage(right: 300, staves: 2);
+        page.BarLine(300);
+        page.Quarters(60, 60, [2, 3, 4, 5], staff: 1);
+        double[] small = besideRest ? [60, 120] : [60, 120, 180, 240];
+        foreach (double x in small)
+        {
+            page.Note(x, up: true, [5], size: 0.75);
+        }
+
+        if (besideRest)
+        {
+            page.Glyph(MusicGlyph.RestHalf, 90, 2);
+            page.Quarters(180, 60, [4, 3]);
+        }
+
+        Assert.Equal([1], page.Read().Doubtful);
+        Assert.NotEmpty(ScanCheck.Of(page.Piece()).Flagged);
+    }
+
+    [Theory]
+    [InlineData(46, 24, true)]
+    [InlineData(60, 24, true)]
+    [InlineData(60, 8, true)]
+    [InlineData(80, 24, true)]
+    [InlineData(110, 15, true)]
+    [InlineData(120, 10, true)]
+    [InlineData(120, 6.2, false)]
+    [InlineData(132, 11, false)]
+    [InlineData(145, 8, false)]
+    public void Small_notes_under_a_beam_are_a_cue_where_a_rest_stands_with_them_or_they_stand_as_notes_in_time_do(double first, double apart, bool doubtful)
+    {
+        // Close together, off the bass's notes and well after the rest, they are an ornament's notes, before the main one.
+        var page = new DrawnPage(right: 300, staves: 2);
+        page.BarLine(300);
+        page.Quarters(60, 60, [2, 3, 4, 5], staff: 1);
+        Stroke[] stems = [.. Enumerable.Range(0, 4).Select(index => page.Note(first + (index * apart), up: true, [5], size: 0.75))];
+        page.Page.Quads.Add(new Quad(stems[0].X0, stems[^1].X0, stems[0].Y0 - 1, stems[0].Y0 + 1, stems[0].Y0 - 1, stems[0].Y0 + 1));
+        page.Glyph(MusicGlyph.RestHalf, 60, 2);
+        page.Quarters(180, 60, [4, 3]);
+
+        Assert.Equal(doubtful ? [1] : [], page.Read().Doubtful);
+        Assert.Equal(doubtful, ScanCheck.Of(page.Piece()).Flagged.Any());
+    }
+
+    [Theory]
+    [InlineData(120, true)]
+    [InlineData(109, false)]
+    public void Two_small_notes_each_over_a_note_of_the_bass_are_a_cue(double first, bool doubtful)
+    {
+        // Two quavers of the bass 2.2 spaces apart; a pair that only ends over the first of them is an ornament.
+        var page = new DrawnPage(right: 300, staves: 2);
+        page.BarLine(300);
+        page.Quarters(60, 60, [4]);
+        page.Note(120, up: false, [4], MusicGlyph.NoteheadHalf);
+        page.Quarters(240, 60, [4]);
+        page.Quarters(60, 60, [2], staff: 1);
+        page.Quarters(180, 60, [3, 4], staff: 1);
+        foreach ((double x, int step, double size, int staff) in new[] { (first, 8, 0.75, 0), (120, 2, 1, 1) })
+        {
+            Stroke one = page.Note(x, up: true, [step], staff: staff, size: size), two = page.Note(x + 11, up: true, [step], staff: staff, size: size);
+            page.Page.Quads.Add(new Quad(one.X0, two.X0, one.Y0 - 1, one.Y0 + 1, one.Y0 - 1, one.Y0 + 1));
+        }
+
+        Assert.Equal(doubtful ? [1] : [], page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void A_page_that_does_not_add_up_is_not_read_and_says_so()
+    {
+        DrawnPage page = FourBars();
+        page.Note(90, up: true, [4]);
+        page.Note(190, up: true, [4]);
+
+        VectorPageReading read = page.Read();
+
+        Assert.Equal((VectorPageKind.Scan, VectorPageReason.Unsure), (read.Kind, read.Reason));
+        Assert.Null(read.MusicXml);
+        Assert.Empty(read.Doubtful);
+    }
+
+    [Fact]
+    public void A_page_in_an_unknown_font_or_with_uneven_systems_says_why()
+    {
+        var font = new DrawnPage(right: 300);
+        font.Page.UnknownMusicGlyphs = 20;
+        var uneven = new DrawnPage(right: 300, staves: 2);
+        uneven.Whole(60, 4);
+        uneven.Page.Horizontal.AddRange(Enumerable.Range(0, 5).Select(line => new Stroke(40, 400 + (5 * line), 300, 400 + (5 * line))));
+
+        Assert.Equal((VectorPageKind.Scan, VectorPageReason.Font), (font.Read().Kind, font.Read().Reason));
+        Assert.Equal((VectorPageKind.Scan, VectorPageReason.Layout), (uneven.Read().Kind, uneven.Read().Reason));
+    }
+
+    [Fact]
+    public void A_picture_is_a_scan_and_an_empty_page_has_no_music()
+    {
+        var picture = new VectorPage { Number = 1, Width = 595, Height = 842, Images = 1 };
+        var empty = new VectorPage { Number = 2, Width = 595, Height = 842 };
+
+        VectorPageReading scan = VectorReader.ReadPage(picture, new ReadingState()), blank = VectorReader.ReadPage(empty, new ReadingState());
+
+        Assert.Equal((VectorPageKind.Scan, VectorPageReason.Image), (scan.Kind, scan.Reason));
+        Assert.Equal((VectorPageKind.Blank, null), (blank.Kind, blank.Reason));
+    }
+
+    [Fact]
+    public void A_grace_note_read_from_print_is_no_reason_to_doubt_the_bar()
+    {
+        var page = new DrawnPage(right: 300);
+        page.BarLine(300);
+        Stroke stem = page.Note(52, up: true, [5], size: 0.6);
+        page.Page.Glyphs.Add(new PlacedGlyph(MusicGlyph.Flag8thUp, stem.X0, stem.Y0, 12, stem.X0 + 3));
+        page.Quarters(80, 45, [4, 3, 2, 1]);
+
+        ScanCheck check = ScanCheck.Of(page.Piece());
+
+        Assert.NotEmpty(page.Piece().MusicXml!.GraceNotes);
+        Assert.Empty(check.Flagged);
+    }
+}
