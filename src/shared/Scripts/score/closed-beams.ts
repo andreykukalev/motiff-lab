@@ -9,10 +9,11 @@ import { num, numbers } from "./svg-parse.js";
 /** Keeps a cut bar's own points. */
 const WHOLE = "data-whole";
 
-/** From where to where across. */
+/** From where to where across a beam's open notes keep it, and their stems. */
 interface Span {
     from: number;
     to: number;
+    stems: number[];
 }
 
 interface Point {
@@ -45,8 +46,9 @@ export function openSpans(stems: readonly { x: number; hidden: boolean }[]): Spa
             return;
         }
         if (before === undefined || before.hidden) {
-            spans.push({ from: before === undefined ? -Infinity : (before.x + stem.x) / 2, to: Infinity });
+            spans.push({ from: before === undefined ? -Infinity : (before.x + stem.x) / 2, to: Infinity, stems: [] });
         }
+        spans[spans.length - 1].stems.push(stem.x);
         const after = inOrder[index + 1];
         if (after?.hidden === true) {
             spans[spans.length - 1].to = (stem.x + after.x) / 2;
@@ -56,8 +58,9 @@ export function openSpans(stems: readonly { x: number; hidden: boolean }[]): Spa
 }
 
 /**
- * The points of a bar's pieces over the open spans, `whole` itself where one span holds it all. Several are drawn as one
- * polygon: the lines that join them go there and back, so they fill nothing.
+ * The points of a bar's pieces over the open spans, `whole` itself where one span holds it all. A piece no open stem
+ * stands on is a closed note's own short bar reaching past the middle, and goes with it. Several are drawn as one polygon:
+ * the lines that join them go there and back, so they fill nothing.
  */
 function piecesOf(whole: string, open: readonly Span[]): string[] {
     const points = pointsOf(whole);
@@ -72,8 +75,8 @@ function piecesOf(whole: string, open: readonly Span[]): string[] {
     const at = (edge: number, x: number): string =>
         `${num(x)},${num(atLeft[edge] + (atRight[edge] - atLeft[edge]) * ((x - left) / (right - left)))}`;
     const corners = open
-        .map((span) => ({ from: Math.max(span.from, left), to: Math.min(span.to, right) }))
-        .filter((span) => span.to > span.from)
+        .map((span) => ({ from: Math.max(span.from, left), to: Math.min(span.to, right), stems: span.stems }))
+        .filter(({ from, to, stems }) => stems.some((x) => x >= from && x <= to))
         .map(({ from, to }) => [at(0, from), at(0, to), at(1, to), at(1, from), at(0, from)].join(" "));
     return corners.length > 1 ? [...corners, corners[0].split(" ")[0]] : corners;
 }

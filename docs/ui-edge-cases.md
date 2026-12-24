@@ -1717,7 +1717,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   (`page-closed.test.mjs` «pages engraved again close the same notes…»)
 - `E-closed-2` · A stretch that starts or ends inside a beam · the closed notes go whole, stems too, and the beam is cut
   halfway between the open note and the closed one beside it, so the open note keeps a short end of it that says its value; a
-  beam whose notes are all closed goes · decided without Andrei, 24.12, issue #1258: a stem left standing gave the hidden
+  closed sixteenth's own short bar goes whole, however far it reaches; a beam whose notes are all closed goes · decided without Andrei, 24.12, issue #1258: a stem left standing gave the hidden
   rhythm away · `closed-notes.test.mjs`
 - `E-closed-3` · A mark placed by the beat on a staff (a dynamic, a hairpin, «cresc.», the pedal, a fermata) · hidden
   where the nearest note of its staff across is closed; one between the two staves only where both staves' notes are, so
@@ -2571,8 +2571,9 @@ Format: id · the case · what the app does · source · tests.
   the edges of the place inside a bar as everywhere, E-edge-1), not «Курсор в его начале» · kit rules: a new place puts the cursor at the start of what sounds ·
   `PolkaPieceCursorTests.testTheLeadBarIsWhatThePlayerSounds`
 - `E-leadbar-5` · Low notes, a phrase's number or another sign under the bar before the place · its words «+1 перед местом»
-  go to the nearest clear spot under the bar, lower or aside with at least half of them over the bar, else over it; where
-  neither side has room they are not shown, and the hatching, the dashed edge and the shelf's chip still tell of the bar ·
+  go to the nearest clear spot under the bar, lower or aside with at least half of them over the bar and all of them on
+  its page, else over it, and look for it again as the phrases' and the labels' signs are drawn; where neither side has
+  room (often in a third of the screen) they are not shown, and the hatching, the dashed edge and the shelf's chip still tell of the bar ·
   kit, «ничто не закрывает ноты», issue #1254 · `lead-label.test.mjs`, `page-lead-bar.test.mjs`
 - `E-addbar-1` · «Добавить такт» on a place that ends at the piece's last bar · it cannot act, its title has no
   number, and it says why («Дальше пьеса кончается: место уже у её конца.») · kit rules, «Недоступное» ·
@@ -3648,9 +3649,10 @@ Format: id · the case · what the app does · source · tests.
   long word's width the action goes under them · kit «Многозадачность» (nothing is cut or lost in a narrow window) ·
   `PolkaNarrowRowsTests.testANoticeInItsOwnWidthCutsNothing`, `testANoticeInANarrowWindowGrowsInHeight`
 - `E-notice-2` · What the notes' screen tells for the kit's 4 s («Место: 5–8 · Вернуть») · it stands on the line of the whole
-  piece, close over the shelf (over the foot of the open strip), and covers that, not the lowest system; 48 high on a line of 32, it reaches 16 over the
-  notes' foot, which may be the edge of a row the scroll has cut. With the fingers' row on the shelf it stands over that
-  row. Seen while the panels are away too. The zoom's notice, the sound's loading and the trace stay over the notes' foot:
+  piece, close over the shelf (over the foot of the open strip), and covers that, not the lowest system; with its words on
+  one line it is 48 high on a line of 32 and reaches 16 over the notes' foot, which may be the edge of a row the scroll has
+  cut; with its (i) open, a large text or a narrow window (E-notice-1) it grows up over them. With the fingers' row on the
+  shelf it stands over that row, on the notes' foot. Seen while the panels are away too. The zoom's notice, the sound's loading and the trace stay over the notes' foot:
   they tell of a state, not of a touch · kit, «Уведомление» («над полкой») and «ничто не закрывает ноты»; decided without
   Andrei, 24.12, issue #1260 · `PolkaPieceUITests` (`PieceControls.bringPlaceBack`)
 - `E-row-1` · A row of the place's panel or of a take whose words take three lines («Отсчёт», «с метрономом») · the row

@@ -181,11 +181,12 @@ function markGroup(group: EngravedElement, all: boolean): void {
     }
 }
 
-/** A beam's bars, left only over its open notes (closed-beams.ts, E-closed-2). */
+/** A beam's bars, left only over its open notes (closed-beams.ts, E-closed-2); one with no stems to cut it at goes with its last note. */
 function markBeam(beam: EngravedElement, stretch: ClosedStretch | null): void {
-    const open = openSpans(stemsUnder(beam, stretch));
+    const stems = stemsUnder(beam, stretch);
+    const open = openSpans(stems);
     for (const part of childrenOf(beam).filter((child) => child.tagName.toLowerCase() === "polygon")) {
-        hide(part, !cutBar(part, open));
+        hide(part, stems.length > 0 ? !cutBar(part, open) : allClosed(beam, stretch));
     }
 }
 

@@ -13,7 +13,7 @@ import { test } from "node:test";
 import { CLOSED, closeNotes } from "../../src/shared/wwwroot/js/score/closed-notes.js";
 import { readPage } from "../../src/shared/wwwroot/js/score/page-reader.js";
 import { ScoreTimeline } from "../../src/shared/wwwroot/js/score/score-timeline.js";
-import { parse, svg, timemap } from "./closed-page.mjs";
+import { parse, svg, timemap, withBeam } from "./closed-page.mjs";
 
 const root = new URL("../../", import.meta.url);
 
@@ -111,6 +111,21 @@ test("a beam only partly closed is cut to its open note, whose stem stays; nothi
     assert.ok(first.hidden(first.part("a1", "stem")) && first.hidden(first.part("a1", "dots")) && !first.hidden(first.part("a2", "stem")));
     assert.deepEqual(beamBars(first).map((bar) => [bar.hidden, bar.from, bar.to]),
         [[false, middle, whole[0].to], [false, Math.max(middle, whole[1].from), whole[1].to]], "the open sixteenth has both bars");
+});
+
+test("a closed sixteenth's own short bar goes with it, also where it reaches past the middle; the open note has the bars it had", () => {
+    const note = (id, more) => `<note xml:id="${id}" pname="c" oct="6" ${more}/>`;
+    const dotted = close(["a1"], { text: withBeam(note("a1", 'dur="16"') + note("a2", 'dur="8" dots="1"')), end: 120 });
+    const [eighths, short] = beamBars(dotted);
+    assert.deepEqual([eighths.hidden, eighths.from], [false, (stemX(dotted, "a1") + stemX(dotted, "a2")) / 2]);
+    assert.ok(short.to > eighths.from, "Verovio's short bar reaches past the middle");
+    assert.ok(short.hidden, "«16, dotted 8»: the open eighth has one bar");
+
+    const syncopated = close(["a1"], { text: withBeam(note("a1", 'dur="16"') + note("a2", 'dur="8"') + note("a8", 'dur="16"')), end: 120 });
+    const shown = beamBars(syncopated).filter((bar) => !bar.hidden);
+    const stems = ["a2", "a8"].map((id) => stemX(syncopated, id));
+    assert.equal(shown.length, 2, "«16, 8, 16»: the eighths' bar and the last sixteenth's own");
+    assert.ok(shown.every((bar) => stems.some((x) => x >= bar.from && x <= bar.to)), "each stands on an open stem");
 });
 
 test("a beam closed in its middle keeps an end over the open notes at both sides, and is whole again once nothing is closed", () => {

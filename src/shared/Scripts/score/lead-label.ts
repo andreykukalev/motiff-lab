@@ -16,6 +16,8 @@ export interface LeadLabel {
     /** How far up and down the words may stand: to the staves of the systems over and under the bar's. */
     ceiling: number;
     floor: number;
+    /** The sides of the bar's page, which they stay on. */
+    page: { left: number; right: number };
 }
 
 /** A spot for the words, and how far it is from where C-04 has them. */
@@ -27,12 +29,12 @@ interface Spot {
 
 /** The left and top of the words clear of `around`; null where neither under the bar nor over it has room for them. */
 export function placeLeadLabel(label: LeadLabel, around: readonly Rect[]): { left: number; top: number } | null {
-    const { bar, width, height, inset, clear } = label;
+    const { bar, width, height, inset, clear, page } = label;
     const home = bar.left + inset;
     // The words stay by their bar: at least half of the narrower of the two is over or under the other.
     const shared = Math.min(width, bar.right - bar.left) / 2;
-    const lefts = [home, ...around.flatMap((mark) => [mark.right + clear, mark.left - clear - width])]
-        .filter((left) => left >= 0 && Math.min(left + width, bar.right) - Math.max(left, bar.left) >= shared);
+    const lefts = [home, page.right - width, ...around.flatMap((mark) => [mark.right + clear, mark.left - clear - width])]
+        .filter((left) => left >= page.left && left + width <= page.right && Math.min(left + width, bar.right) - Math.max(left, bar.left) >= shared);
     const row = (from: number, way: 1 | -1): Spot | undefined => lefts
         .flatMap((left) => clearSpot(label, left, from, around, way))
         .map((spot) => ({ ...spot, moved: spot.moved + Math.abs(spot.left - home) }))

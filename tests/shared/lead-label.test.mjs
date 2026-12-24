@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { placeLeadLabel } from "../../src/shared/wwwroot/js/score/lead-label.js";
 
-const LABEL = { bar: { left: 400, right: 500, top: 100, bottom: 200 }, width: 120, height: 20, inset: 8, clear: 2, ceiling: 40, floor: 260 };
+const LABEL = { bar: { left: 400, right: 500, top: 100, bottom: 200 }, width: 120, height: 20, inset: 8, clear: 2, ceiling: 40, floor: 260, page: { left: 0, right: 1000 } };
 const box = (left, right, top, bottom) => ({ left, right, top, bottom });
 
 test("with nothing there the words stand on the bar's lower border, right of its left end", () => {
@@ -23,6 +23,13 @@ test("they move aside where that is nearer, and stay by their bar", () => {
     assert.deepEqual(placeLeadLabel(LABEL, [box(520, 540, 180, 230)]), { left: 398, top: 190 }, "left of a handle at the bar's end");
     const { left } = placeLeadLabel({ ...LABEL, floor: 220 }, [box(410, 430, 180, 250)]);
     assert.ok(Math.min(left + 120, 500) - Math.max(left, 400) >= 50, "half of the bar is over them");
+});
+
+test("they stay on the bar's page: a narrow bar at its right edge has them end there", () => {
+    const narrow = { ...LABEL, bar: { left: 294, right: 335, top: 100, bottom: 200 }, page: { left: 0, right: 375 } };
+    assert.deepEqual(placeLeadLabel(narrow, []), { left: 255, top: 190 });
+    const second = { ...LABEL, page: { left: 390, right: 1000 } };
+    assert.ok(placeLeadLabel(second, [box(500, 540, 180, 260)]).left >= 390, "nor on the page beside it");
 });
 
 test("with no room before the next system they stand over the bar, and with none there either they do not show", () => {
