@@ -200,7 +200,7 @@ final class PolkaPdfTests: XCTestCase {
         let before = rests()
         view.turn(1)
         view.layoutIfNeeded()
-        try await until { rests() > before }
+        try await until("the pages at rest") { rests() > before }
         XCTAssertEqual(view.first, 2)
     }
 
@@ -232,7 +232,7 @@ final class PolkaPdfTests: XCTestCase {
         view.layoutIfNeeded()
         XCTAssertEqual(view.pagesShown?.first, 2)
         XCTAssertEqual(view.pagesShown?.last, 2)
-        try await until { abs(view.scaleFactor - size) < 0.01 }
+        try await until("\(view.scaleFactor), \(size) wanted") { abs(view.scaleFactor - size) < 0.01 }
         view.apply(PolkaPdfSession.shown(landscape: true), landscape: true)
         view.frame = window.bounds
         view.layoutIfNeeded()
@@ -254,7 +254,7 @@ final class PolkaPdfTests: XCTestCase {
         let before = rests()
         view.turn(1)
         view.layoutIfNeeded()
-        try await until { rests() > before }
+        try await until("the pages at rest") { rests() > before }
         XCTAssertEqual(view.first, 2, "at once, not by the rest of page 1")
         let second = try XCTUnwrap(view.document?.page(at: 1))
         XCTAssertEqual(scroll.contentOffset.y, view.restOffset(second, at: 0, in: scroll), accuracy: 0.5)
@@ -278,11 +278,11 @@ final class PolkaPdfTests: XCTestCase {
         window.isHidden = false
         view.showView(page)
         view.layoutIfNeeded()
-        try await until { rests > 0 }
+        try await until("the first pages at rest") { rests > 0 }
         return (view, window, { rests })
     }
 
-    private func until(_ what: @autoclosure () -> String = "", _ holds: () -> Bool) async throws {
+    private func until(_ what: @autoclosure () -> String, _ holds: () -> Bool) async throws {
         for _ in 0..<500 where !holds() { try await Task.sleep(for: .milliseconds(20)) }
         XCTAssertTrue(holds(), what())
     }
