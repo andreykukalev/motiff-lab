@@ -167,6 +167,8 @@ enum PolkaMeasure {
     static let libraryNarrow: CGFloat = 640
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
+    /// kit rules, «Лист на пюпитре» (до ревизии 143): круг звука 76, как полка нарисована сейчас; с новой полкой (size.play 64) круга на ней нет
+    static let playCircle: CGFloat = 76
     /// canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте
     static let shelfPlaceWidth: CGFloat = 176
     /// kit rules, «Семь правок», «Полка» (23.12): у нот блок места одной ширины 172, × всегда в одной точке

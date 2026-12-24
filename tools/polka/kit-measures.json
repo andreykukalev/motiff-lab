@@ -81,6 +81,7 @@
   "card-short-row": { "$type": "dimension", "$value": "64px", "$source": "kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): вид «Кратко»: строка 64" },
   "library-narrow": { "$type": "dimension", "$value": "640px", "$source": "kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): уже 640 (Split View, Slide Over): карточка компактная, фильтры за кнопкой «Отбор»" },
   "video-dialog-width": { "$type": "dimension", "$value": "900px", "$source": "canvas B-152: диалог «Звук из видео» 900 шириной" },
+  "play-circle": { "$type": "dimension", "$value": "76px", "$source": "kit rules, «Лист на пюпитре» (до ревизии 143): круг звука 76, как полка нарисована сейчас; с новой полкой (size.play 64) круга на ней нет" },
   "shelf-place-width": { "$type": "dimension", "$value": "176px", "$source": "canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте" },
   "shelf-place-block-width": { "$type": "dimension", "$value": "172px", "$source": "kit rules, «Семь правок», «Полка» (23.12): у нот блок места одной ширины 172, × всегда в одной точке" },
   "place-name-long": { "$type": "number", "$value": 11, "$source": "kit rules of 22.12, «Новые токены»: своё имя места длиннее 11 знаков в блоке места пишется в две строки typography.hand-place-long" },
