@@ -24,8 +24,12 @@ final class PolkaAssistantUITests: XCTestCase {
         try WorkedPiece.launched("assistant-pdf", .light, of: self, ["-ml-screens-pdf-notes", "5"] + server.arguments()) { walk in
             let piece = WorkedPiece(walk: walk, look: .light)
             try walk.openNotes("Пьеса с PDF")
+            let start = try walk.until("the notes at their start") { $0.int("scroll") != nil }
             try walk.press(walk.element(id: "ml-source-pdf"), "«PDF»")
             try walk.until("the PDF", timeout: 20) { $0.screen == "pdf" && $0.ready }
+            // A page turned: the notes come back at the bars all the same, not at the page's.
+            try walk.press(walk.button("Вперёд"), "the arrow forward")
+            try walk.until("the next pages") { $0["page"] == "2-3" }
             try open(piece)
             try ask(server.question("whatIsThis"), piece)
             try agree(piece) {}
@@ -36,7 +40,9 @@ final class PolkaAssistantUITests: XCTestCase {
             let ring = try walk.until("the notes with bars 1–8 ringed", timeout: 10) { $0.screen == "score" && $0.span("ring") != nil }.span("ring")
             try walk.need(walk.element(id: "ml-assistant"), "the answer beside the notes")
             walk.shot("assistant-pdf-ring")
-            try walk.until("the ring stays") { $0.span("ring") == ring }
+            try walk.until("the ring stays, its bars in view") {
+                $0.span("ring") == ring && $0["scroll"] == start["scroll"] && $0["across"] == start["across"]
+            }
             try piece.closePanel("ml-assistant")
             try walk.until("no ring with the panel closed") { $0.span("ring") == nil }
         }

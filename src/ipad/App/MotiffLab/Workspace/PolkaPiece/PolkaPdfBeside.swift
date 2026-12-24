@@ -27,7 +27,7 @@ final class PolkaPdfBeside: ObservableObject {
         }
         materials.leavesPdf = { [weak self, weak notes] in
             guard let self, let notes, !notes.playing, session.pdf.page > 0,
-                  let tick = Self.tick(pages, turned: session.pdf.turned, page: session.pdf.page) else { return }
+                  let tick = Self.tick(pages, turned: session.pdf.turned, page: session.pdf.page, met: met) else { return }
             met = session.pdf.page
             await notes.score.reveal(tick)
         }
@@ -63,8 +63,9 @@ final class PolkaPdfBeside: ObservableObject {
     }
 
     /// Where the notes come back from the pages, `page` the first in view: its start, once a page was `turned`; nil: where
-    /// they were, with none turned or nothing known of the pages.
-    nonisolated static func tick(_ pages: PageMap, turned: Bool, page: Int) -> Double? {
-        turned && pages.starts.count > 1 ? pages.start(of: page) : nil
+    /// they were, with none turned, with the page the two `met` at in view again (or met now, `showChange`), or with nothing
+    /// known of the pages.
+    nonisolated static func tick(_ pages: PageMap, turned: Bool, page: Int, met: Int?) -> Double? {
+        turned && page != met && pages.starts.count > 1 ? pages.start(of: page) : nil
     }
 }
