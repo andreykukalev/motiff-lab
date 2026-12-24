@@ -14,7 +14,7 @@ import { byKit, documentPoint, post, state, tapRules } from "./page-state.js";
 import { places, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
 import { cursorPlace, grabs, press } from "./page-playheads.js";
-import { cardGrabs, cardTapped } from "./page-card.js";
+import { cardGrabs, cardOwner, cardTapped } from "./page-card.js";
 import { phraseToolTap } from "./page-phrase-tool.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
 import { paperTap, sheetOwner, shortPress } from "./page-sheet.js";
@@ -33,15 +33,12 @@ const scoreBeats = new ScoreBeats({ beats: () => state.beats, tickX: (tick) => s
 
 /** Listens for every press first: which kind of pointer the tap that follows comes from, whether it was short, and that its click is no drag's. */
 export function listenPointerKind(): void {
+    shortPress.follow(document);
     document.addEventListener("pointerdown", (event) => {
         lastPointer = event.pointerType;
-        shortPress.down(event);
         grabs.pressed();
         cardGrabs.pressed();
     }, true);
-    document.addEventListener("pointermove", (event) => shortPress.moved(event), { capture: true, passive: true });
-    document.addEventListener("pointerup", (event) => shortPress.lifted(event), true);
-    document.addEventListener("pointercancel", () => shortPress.cancelled(), true);
 }
 
 /**
@@ -252,6 +249,14 @@ function tapTarget(event: MouseEvent): Element | null | undefined {
     return document.elementsFromPoint(event.clientX, event.clientY).find((element) => !line.contains(element)) ?? null;
 }
 
+/** A tap in «Крупно»: the paper round the card's bars is the panels', as the pages' is (canvas BP-06), the notes the card's. */
+function tapInLarge(event: MouseEvent, target: Element): void {
+    const owner = byKit(lastPointer) ? cardOwner(event) : "notes";
+    if (!paperTap(owner) && owner === "notes" && target.closest(".card-score") !== null) {
+        cardTapped(event);
+    }
+}
+
 /**
  * Listens for a tap on the score: a tap anywhere in a bar, on a note or between them, names that bar to Swift, which
  * selects it when nothing is selected. A tap never plays (#338): the music starts only with Play or Loop.
@@ -263,9 +268,7 @@ export function listenTaps(): void {
             return;
         }
         if (target?.closest("#focus")) {
-            if (target.closest(".card-score") !== null) {
-                cardTapped(event);
-            }
+            tapInLarge(event, target);
             return;
         }
         // The pencil's boundary tool takes every tap on the sheet while it is on (canvas B-17).

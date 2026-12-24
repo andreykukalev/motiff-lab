@@ -145,7 +145,7 @@ struct PolkaPieceMore: View {
                     }
                 }
             }
-            item(text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels)) { session.tools.hidePanels() }
+            item(text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels)) { session.tools.panels.hide() }
             item(text["polkaPiece.sightReading"], sign: .canvas(.sightReading)) {
                 session.startSightReading()
             }

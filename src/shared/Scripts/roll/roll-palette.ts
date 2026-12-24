@@ -52,6 +52,8 @@ export interface RollMeasures {
     laneMark: number;
     laneNameGap: number;
     laneMargin: number;
+    /** How far round a lane a tap is still its own (`size.hit-notehead`, as round a notehead). */
+    laneReach: number;
     keyboard: number;
     keyDash: number;
     keyDownBorder: number;
@@ -70,7 +72,7 @@ export const palette: RollPalette = {
 
 export const measures: RollMeasures = {
     touch: 44, knobRadius: 4, fitMargin: 16,
-    laneSixteenth: 20, laneGap: 3, laneRadius: 4, laneMark: 1.6, laneNameGap: 6, laneMargin: 32,
+    laneSixteenth: 20, laneGap: 3, laneRadius: 4, laneMark: 1.6, laneNameGap: 6, laneMargin: 32, laneReach: 22,
     keyboard: 92, keyDash: 6, keyDownBorder: 2,
     soundLine: 2.5, soundLineHeld: 3.5, headWidth: 18, headHeight: 13,
 };
@@ -79,7 +81,7 @@ export const measures: RollMeasures = {
 const MEASURE_TOKENS: Record<keyof RollMeasures, string> = {
     touch: "size-touch-min", knobRadius: "radius-xs", fitMargin: "space-lg",
     laneSixteenth: "measure-lane-sixteenth", laneGap: "measure-lane-gap", laneRadius: "measure-lane-radius",
-    laneMark: "measure-lane-mark", laneNameGap: "measure-lane-name-gap", laneMargin: "measure-lane-margin",
+    laneMark: "measure-lane-mark", laneNameGap: "measure-lane-name-gap", laneMargin: "measure-lane-margin", laneReach: "size-hit-notehead",
     keyboard: "measure-keyboard-height", keyDash: "measure-key-dash", keyDownBorder: "measure-selected-border",
     soundLine: "measure-sound-line", soundLineHeld: "measure-playhead-line-dragged",
     headWidth: "measure-playhead-head-width", headHeight: "measure-playhead-head-height",

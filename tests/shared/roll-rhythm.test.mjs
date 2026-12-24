@@ -52,7 +52,7 @@ test("the row that holds the sound is scrolled into view when it is not wholly s
 });
 
 test("the sound moving moves the cursor alone and brings its row into view", () => {
-    const strip = new RollRhythm(page.host, () => {});
+    const strip = new RollRhythm(page.host, { seek() {}, paper() {} });
     const scroller = page.host.children.at(-1);
     const [canvas, cursor] = scroller.children[0].children;
     scroller.clientWidth = 500;
@@ -80,7 +80,8 @@ test("the sound moving moves the cursor alone and brings its row into view", () 
 
 test("the strip draws the right hand in ink, the left in brass and the cursor over them, and a tap seeks", () => {
     const sought = [];
-    const strip = new RollRhythm(page.host, (tick) => sought.push(tick));
+    let papers = 0;
+    const strip = new RollRhythm(page.host, { seek: (tick) => sought.push(tick), paper: () => papers++ });
     const scroller = page.host.children.at(-1);
     const [canvas, cursor] = scroller.children[0].children;
     assert.equal(scroller.hidden, true, "nothing shown before a rhythm is given");
@@ -104,9 +105,18 @@ test("the strip draws the right hand in ink, the left in brass and the cursor ov
     assert.equal(canvas.log.length, 0, "the cursor moved draws nothing again");
     assert.notEqual(cursor.style.transform, start);
 
-    canvas.dispatch("click", { clientX: 5, clientY: 60 });
-    assert.deepEqual(sought, [], "a tap on a hand's name seeks nowhere");
-    canvas.dispatch("click", { clientX: 700, clientY: 60 });
+    const tap = (clientX, clientY, held = 50) => {
+        const event = { clientX, clientY, pointerId: 1, pointerType: "touch", isPrimary: true, timeStamp: 1000 };
+        for (const [type, timeStamp] of [["pointerdown", 1000], ["pointerup", 1000 + held], ["click", 1000 + held]]) {
+            scroller.dispatch(type, { ...event, timeStamp });
+        }
+    };
+    tap(5, 60);
+    tap(700, 60, 600);
+    sought.length = 0;
+    tap(5, 60, 600);
+    assert.deepEqual([sought, papers], [[], 1], "beside the bars it is the empty paper's, and a hold there is nothing");
+    tap(700, 60);
     assert.equal(sought.length, 1);
     assert.ok(sought[0] > 1920 && sought[0] < 3840, "a tap in the second bar seeks inside it");
     strip.show(null);
