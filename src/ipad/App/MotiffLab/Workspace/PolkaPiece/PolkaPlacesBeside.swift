@@ -30,7 +30,7 @@ final class PolkaPlacesBeside: ObservableObject {
 
     /// The notes come back from the whole piece, and what plays stops (brief 4.7.13). Changes `shown` and the transport.
     func leaveWhole(in session: PolkaPieceSession) {
-        if session.player.state == .playing { session.player.apply(.press) }
+        session.stopSound()
         shown = nil
     }
 
