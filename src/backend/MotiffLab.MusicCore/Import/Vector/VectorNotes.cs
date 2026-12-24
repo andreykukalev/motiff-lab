@@ -150,13 +150,25 @@ internal sealed class VectorBar
             || events.Exists(rest => rest.Rest && rest.Right > group.Min(item => item.X) && rest.X < group.Max(item => item.Right))));
 
     /// <summary>
-    /// Whether small notes on one beam stand further apart than grace notes with accidentals, or the first starts where a
-    /// main note does; the first of two may do so by chance, as the two that end a trill run in under the other hand's notes.
+    /// Whether small notes on one beam stand further apart than grace notes with accidentals, or as main notes do: both of
+    /// two where one starts, or the first of more, not set close as a run of grace notes is. The first of a pair may stand
+    /// so by chance, as the two that end a trill run in under the other hand's notes.
     /// </summary>
     private bool AreSpacedInTime(VectorEvent[] notes)
     {
+        if (notes.Length < 2)
+        {
+            return false;
+        }
+
+        notes = [.. notes.OrderBy(item => item.X)];
         double head = notes.Min(item => item.Right - item.X);
-        return notes.Length > 1 && (notes.Max(item => item.X) - notes.Min(item => item.X) > 2.6 * (notes.Length - 1) * head
-            || (notes.Length > 2 && Staves.Any(events => events.Exists(main => !main.Grace && !main.Rest && Math.Abs(notes.Min(item => item.Anchor) - main.Anchor) < 0.3 * head))));
+        double closest = notes.Zip(notes.Skip(1), (one, next) => next.X - one.X).Min();
+        return notes[^1].X - notes[0].X > 2.6 * (notes.Length - 1) * head
+            || (notes.Length == 2 ? notes.All(note => IsWithAMainNote(note, head)) : closest > 1.65 * head && IsWithAMainNote(notes[0], head));
     }
+
+    /// <summary>Whether a main note of any staff starts where a small one does.</summary>
+    private bool IsWithAMainNote(VectorEvent note, double head) =>
+        Staves.Any(events => events.Exists(main => !main.Grace && !main.Rest && Math.Abs(note.Anchor - main.Anchor) < 0.3 * head));
 }

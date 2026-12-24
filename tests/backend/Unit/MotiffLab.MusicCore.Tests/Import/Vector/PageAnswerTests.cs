@@ -131,6 +131,7 @@ public class PageAnswerTests
     [InlineData(80, 24, true)]
     [InlineData(110, 15, true)]
     [InlineData(120, 10, true)]
+    [InlineData(120, 6.2, false)]
     [InlineData(132, 11, false)]
     [InlineData(145, 8, false)]
     public void Small_notes_under_a_beam_are_a_cue_where_a_rest_stands_with_them_or_they_stand_as_notes_in_time_do(double first, double apart, bool doubtful)
@@ -146,6 +147,28 @@ public class PageAnswerTests
 
         Assert.Equal(doubtful ? [1] : [], page.Read().Doubtful);
         Assert.Equal(doubtful, ScanCheck.Of(page.Piece()).Flagged.Any());
+    }
+
+    [Theory]
+    [InlineData(120, true)]
+    [InlineData(109, false)]
+    public void Two_small_notes_each_over_a_note_of_the_bass_are_a_cue(double first, bool doubtful)
+    {
+        // Two quavers of the bass 2.2 spaces apart; a pair that only ends over the first of them is an ornament.
+        var page = new DrawnPage(right: 300, staves: 2);
+        page.BarLine(300);
+        page.Quarters(60, 60, [4]);
+        page.Note(120, up: false, [4], MusicGlyph.NoteheadHalf);
+        page.Quarters(240, 60, [4]);
+        page.Quarters(60, 60, [2], staff: 1);
+        page.Quarters(180, 60, [3, 4], staff: 1);
+        foreach ((double x, int step, double size, int staff) in new[] { (first, 8, 0.75, 0), (120, 2, 1, 1) })
+        {
+            Stroke one = page.Note(x, up: true, [step], staff: staff, size: size), two = page.Note(x + 11, up: true, [step], staff: staff, size: size);
+            page.Page.Quads.Add(new Quad(one.X0, two.X0, one.Y0 - 1, one.Y0 + 1, one.Y0 - 1, one.Y0 + 1));
+        }
+
+        Assert.Equal(doubtful ? [1] : [], page.Read().Doubtful);
     }
 
     [Fact]
