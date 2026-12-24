@@ -91,17 +91,20 @@ final class PolkaPdfBesideTests: XCTestCase {
     func testThePagesFollowTheSound() async throws {
         let (session, materials, beside) = try await opened()
         let starts = try XCTUnwrap(materials.pages?.starts), pages = try XCTUnwrap(beside.session)
+        session.wire()
         await session.player.load(piece: session.piece.id)
         await pages.appeared()
         let view = BarPdfView()
         view.apply(PolkaPdfSession.shown(landscape: false), landscape: false)
         view.document = pages.pdf.document
         pages.pdf.view = view
+        view.showView(2)
         pages.pdf.shown(first: 2, last: 2)
 
         pages.sound?.play()
         try await until("the sound on page 2") { session.playing && session.player.tick >= starts[1] }
         XCTAssertLessThan(session.player.tick, starts[2])
+        XCTAssertEqual(view.first, 2, "no turn to where the cursor stood before")
         session.player.go(to: starts[3], play: false)
         try await until("page 4 with the sound") { view.first == 4 }
         pages.pdf.shown(first: 4, last: 4)

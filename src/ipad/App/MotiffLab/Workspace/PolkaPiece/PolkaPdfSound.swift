@@ -16,8 +16,10 @@ final class PolkaPdfSound {
         self.pdf = pdf
         self.pages = pages
         guard known else { return }
-        following = notes.$playing.combineLatest(notes.player.$tick)
-            .map { playing, tick in playing ? pages.page(of: tick) : nil }.removeDuplicates().compactMap { $0 }
+        // Read once both are set: a start from the pages in view is told as playing before its tick is.
+        following = notes.$playing.combineLatest(notes.player.$tick).receive(on: DispatchQueue.main)
+            .map { [weak notes] _ in notes.flatMap { $0.playing ? pages.page(of: $0.player.tick) : nil } }
+            .removeDuplicates().compactMap { $0 }
             .sink { [weak self] page in self?.follow(to: page) }
     }
 
