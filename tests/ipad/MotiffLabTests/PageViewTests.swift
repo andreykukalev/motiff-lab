@@ -248,4 +248,10 @@ final class PageViewTests: XCTestCase {
         score.handle(.ahead(nil))
         XCTAssertFalse(score.ink.refuses(CGPoint(x: 300, y: 200)))
     }
+
+    /// The PDF's own rule since the notes' page turns by no tap (#1221): a tap within the zone of an edge turns.
+    func testATapInTheZoneOfAnEdgeTurnsThePdf() {
+        let turns = [10, 43.9, 44, 417, 800].map { PageTurnGestures.edgeTurn($0, width: 834, zone: 44) }
+        XCTAssertEqual(turns, [-1, -1, 0, 0, 1])
+    }
 }

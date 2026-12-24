@@ -22,12 +22,6 @@ final class PdfPagingTests: XCTestCase {
         XCTAssertEqual(PdfTurn.mode(nil, landscape: true), .twoUpContinuous, "«Лентой» in landscape: two to a row, as before")
     }
 
-    /// The PDF's own rule since the notes' page turns by no tap (#1221): a tap within the zone of an edge turns.
-    func testATapInTheZoneOfAnEdgeTurnsThePdf() {
-        let turns = [10, 43.9, 44, 417, 800].map { PageTurnGestures.edgeTurn($0, width: 834, zone: 44) }
-        XCTAssertEqual(turns, [-1, -1, 0, 0, 1])
-    }
-
     /// The cases both copies of the rules answer alike (tests/contracts/page-turn.json, also run by
     /// tests/shared/page-turn.test.mjs against the notes' page-turn.ts), each in page-turn.ts's order of arguments.
     func testTheSharedCaseTableAnswersAsTheNotesRulesDo() throws {
