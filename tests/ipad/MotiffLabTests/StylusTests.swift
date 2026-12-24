@@ -1,4 +1,5 @@
 import CoreGraphics
+import PDFKit
 import UIKit
 import XCTest
 
@@ -328,6 +329,25 @@ final class StylusTests: XCTestCase {
             XCTAssertEqual(PencilGesture.action(for: .showContextualPalette), .palette)
             XCTAssertEqual(PencilGesture.action(for: .runSystemShortcut), .nothing)
         }
+    }
+
+    /// E-paper-29: no screen of 2.0 shows the pen or turns it off, so the double tap must not turn it on: a finger would
+    /// rub the marks out.
+    @MainActor
+    func testTheDoubleTapTurnsNoPenOnOverTheNotesNorAPdf() {
+        let saved = PenMemory.saved()
+        defer { PenMemory.keep(saved) }
+        let score = ScoreController(mode: .select, gestures: .kit)
+        let pdf = PdfController()
+        pdf.attach(to: PDFView(frame: CGRect(x: 0, y: 0, width: 600, height: 800)))
+        for action in [PencilGesture.Action.eraser, .previous, .palette] {
+            score.ink.pencil.perform(action, nil)
+            pdf.ink.pencil.perform(action, nil)
+        }
+        XCTAssertFalse(score.penModel.penOn)
+        XCTAssertFalse(pdf.penOn)
+        XCTAssertFalse(score.ink.gesture.isEnabled, "no finger and no stylus writes or rubs out")
+        XCTAssertFalse(pdf.ink.gesture.isEnabled)
     }
 
     @MainActor

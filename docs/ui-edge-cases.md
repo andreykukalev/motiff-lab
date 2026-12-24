@@ -3983,6 +3983,9 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-20` · The stylus on the empty paper, on a PDF's page or where a panel was · nothing: it neither hides the panels
   nor brings them back (an open strip closes, as by any touch beside it, E-pupitr-strip-1); on the notes it puts the cursor, as before, until writing is built (#1135) · ST-01, PS-15; the
   cursor self-decided · `page-paper-tap.test.mjs`, `testAPointerThatWritesTouchesNoPaper`
+- `E-paper-29` · The Pencil's double tap or squeeze over the notes or a PDF, before writing is built (#1138) · nothing: no
+  screen shows the pen, so it must not come on unseen, when a finger would write or rub the marks out · found in the code,
+  24.12 · `testTheDoubleTapTurnsNoPenOnOverTheNotesNorAPdf`
 
 - `E-paper-21` · «Крупно» · the paper at the sides of the notes, over and under them takes the touch by the same zones as the
   pages; its top bar and the shelf go, the notes stay as large. It still opens with its panels. It has no «Ещё», so without
