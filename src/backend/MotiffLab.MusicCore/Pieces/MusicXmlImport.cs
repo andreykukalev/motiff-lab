@@ -61,6 +61,15 @@ public sealed record MusicXmlImport(
     /// <summary>The measures (<see cref="MusicXmlMeasure.Index"/>, in order) a scan merge marked with <see cref="ReadAgainMark"/>.</summary>
     public IReadOnlyList<int> ReadAgain { get; init; } = [];
 
+    /// <summary>
+    /// The text of the hidden direction the vector reader writes, as <see cref="EnginesDisagreeMark"/>, in a measure whose
+    /// grace notes it read from their printed glyphs (ADR 0029): they are no reason to doubt the bar, as a picture's are.
+    /// </summary>
+    public const string GraceAsPrintedMark = "Motiff Lab scan: grace notes as printed";
+
+    /// <summary>The measures (<see cref="MusicXmlMeasure.Index"/>, in order) marked with <see cref="GraceAsPrintedMark"/>.</summary>
+    public IReadOnlyList<int> GraceAsPrinted { get; init; } = [];
+
     /// <summary>The bar lines drawn other than single (double, final, heavy), one per position and style, in time order.</summary>
     public IReadOnlyList<MusicXmlBarline> Barlines { get; init; } = [];
 

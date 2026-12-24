@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-24, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-24, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -159,8 +159,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   words (the lead's decision 30), as a scroll by hand wins over following on «Лентой» (`page-sounding.ts`) · v1.7 e-5;
   page scenario `score-page-turn`
 - `E-score-22` · A press on the next page's top half shown over the page · a tap there shows that page whole, as a
-  second «дальше», on the notes at the screen's edges too, where on a PDF it turns as anywhere; a long press is
-  no tap; no press reaches the page under it (no selection, playhead, phrase drag or menu) and no stroke of the pen begins on it · what lies over the page takes its
+  second «дальше», on the notes at the screen's edges too; a long press is no tap; no press reaches the page under it
+  (no selection, playhead, phrase drag or menu) and no stroke of the pen begins on it; since 2.0 a tap on a PDF's is the
+  paper's, as anywhere on its pages (PS-14) · what lies over the page takes its
   own presses, as the selection's menu and a card in focus do; a picture of the next page is not the page · v1.7 e-5;
   page scenario `score-page-turn`, `PageViewTests`, `PdfPagingTests`
 - `E-score-23` · A new size while the next page's top half shows (a turn of the iPad, Split View, another size or
@@ -217,7 +218,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   (`TopBar`) · v1.7 e-2
 - `E-pdf-4` · A PDF's page brought to rest (opening, PDF | Notes, a turn of the iPad, the Contents) and the first page at
   the top of the document, with no bar over the pages any more · a page rests s-4 below the top strip, as the notes'
-  page does; the first page at the top rests below PDFKit's own page break (s-4 at the pages' scale), no room kept above
+  page does; the first page at the top rests below PDFKit's own page break (`space.xs`), no room kept above
   it; while the PDF loads, the turning wheel, and why it could not be read, stand in the room; a bookmarked page's tab
   is drawn with its page and scrolls under the strips with it · the notes' `--pad-top` (#495 UX-12) · v1.7 e-2
 - `E-pdf-5` · «По страницам» on the PDF: what a view shows and what turns it · the notes' rules and choice: a page whole
@@ -225,7 +226,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   within itself (E-score-10, measured from where the page rests), or two side by side in landscape sliding by one page (1–2 →
   2–3, PDFKit's pairs from page 1 or as a book from page 2), each page at its own size and proportions (mixed sizes, a
   page turned a quarter shown across by its height); a swipe by what scrolls the pages (E-score-9), a tap in the 44 pt zone at either edge, the
-  room's full height (one finger writing, the Pen on an iPad without a stylus, keeps its tap as ink),
+  room's full height (one finger writing, the Pen on an iPad without a stylus, keeps its tap as ink; since 2.0 no tap
+  turns a PDF: the whole page is paper, PS-14, and the shelf's arrows turn it),
   keys and pedals (PDFKit's own commands by the same keys dropped, so no key moves a page behind the bar's count),
   VoiceOver's actions; zoomed in, swipes and edges are the pinch's and a key brings the size back with
   the turn (E-score-12); a PDF of one page does not turn; the bookmark in the bar marks the view's first page, as with
@@ -241,6 +243,32 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-8` · A PDF still loading, read again or being recognised · while it loads nothing turns (no pages yet); a page
   photographed again shows the PDF loaded in the view that holds the page; while the library recognises it in the
   background (its line under the top strip) the pages turn as ever · v1.7 e-4
+- `E-pdf-9` · A touch of a link printed in a PDF (a shop's address, a contents page) · it is a touch of the page, as
+  anywhere: no browser opens over the music and no page is jumped to; the file itself is not changed · PS-14, the whole
+  page is paper · `PdfPaperTests.testAPageInViewHasNoLinks`, `testAPageScrolledIntoViewHasNoLinks`
+- `E-pdf-10` · A PDF's shelf upright, where the tempo leaves the middle no room in the middle of the screen (834 and
+  narrower; PS-16 draws them 17 pt over each other) · one row of 88 still: the tempo at the right side, the pages beside
+  it, some 21 pt left of the screen's middle at 834; no target smaller · as the two-row shelf places its middle ·
+  `PolkaShelfLayoutTests.testAPdfsShelfIsOneRowUprightToo`
+- `E-pdf-11` · A PDF zoomed in by a pinch as the panels go or come back · the pages show whole again, fitted to the new
+  room, as after a turn of the iPad (E-pdf-7); a quick swipe turns and never hides the panels, a hold does nothing ·
+  E-paper-5 · `PdfPaperTests`
+- `E-pdf-12` · An arrow of the shelf pressed at the first or the last page (dimmed, as PS-09 draws it) · «Дальше некуда»
+  over the pages' foot; a page enlarged by a pinch comes back to its size first; a swipe or a pedal there does nothing, as
+  on the notes · the notes' arrows with no phrase to go to · `PolkaPdfTests.testAnArrowAtTheEndSaysThereIsNothingFurther`
+- `E-pdf-13` · A PDF of so many pages that their numbers over the strip's lines would stand on each other (from about 26
+  in landscape) · every second, fourth, eighth… number, and always those in view, as one: «57–58» · a ruler's scale ·
+  `PolkaPdfTests.testTheNumbersOfManyPagesKeepApart`
+- `E-pdf-14` · A piece whose PDF is not on this iPad (synced from another device without it, or linked in a folder of a
+  version before 2.0) touched in the library · it stays there and «PDF не найден» says why and what to do; one that is there and cannot be read now
+  (offline, another file in its place) is said to be so, never to be added again; at the launch
+  nothing is told · a piece that does not open (B-139) · `PolkaLibraryRulesTests`
+- `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
+  touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·
+  `PolkaPdfTests.testThePanelsStayWhileThereAreNoPagesToTouch`
+- `E-pdf-16` · At the launch, a piece with notes and a PDF that a version before 2.0 showed last in its PDF · it opens as
+  its notes: a PDF's screen is for a piece without notes (PS-09) until both show on one (#1134) ·
+  `PolkaPdfTests.testAPieceWithNotesLeftInItsPdfOpensAsItsNotes`
 - `E-rec-1` · The recording view's strips (spec §2) · the recording's player lies on the bottom shelf, where the notes'
   shelf has Play, on the shelf's surface with no capsule of its own; without its sound on this iPad the shelf stays,
   empty; its slider narrows from five fingertips to two where the shelf is narrow (a narrow Split View); Sources' toast
@@ -1170,6 +1198,12 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   is saved (Russian and English), written once by `PieceScreen` and drawn by `TopBar`, never one copy per screen; it takes
   no touch and does not move the bar; the work done is not saved, and no save is offered as failed · robustness rule: the
   app states what did not happen, the newer file is never written over · v1.6 c-14a
+- `E-library-7` · The library on the screen before the file of the piece just left is written, or the app closed over an
+  open piece nobody changed · the piece stands under «Сегодня» and first by date as soon as the library has read its
+  folder: its date is the later of what its file says and when this iPad opened it (`RecentPieces.opened`, the nine
+  opened last); a piece that is only its recording writes its file
+  as its screen goes, changed or not, as every other piece does · robustness rule: a list never says what is no longer
+  true · milestone 01
 - `E-scan-11` · A PDF read from its own panel's «Распознать ноты» rather than by the library's recognition, some pages
   read by no engine · the pages go with the notes the same way (`DocumentRead.request` of the `ScanResult`, one rule for
   both flows), so the score marks them and Check lists them after the app restarts · robustness rule: a page no engine
@@ -1575,7 +1609,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   MusicXML without a title, recording or picture takes the cleaned name; nothing is renamed or written · no migration
   (the plan's item 2; ADD-03: files saved before keep their names) · v1.13 library-cards
 - `E-lib-4` · «Открыта» on a line, a panel's row and a card · when the piece was last opened as its file says (`lastOpened`,
-  written at every save, on this iPad or another), else the file's date when it cannot be read; a piece never opened
+  written at every save, on this iPad or another) or, when later, as this iPad knows (E-library-7), else the file's date when it cannot be read; a piece never opened
   since it was added says when it was added; a time ahead of this iPad's clock (another device's) is said as now, never
   «через час» · one formatter, `LibraryShelf.when`; the line's column already said it relative · v1.13 library-cards
 - `E-lib-5` · The quiet marks where room is short (iPad mini, portrait panel, a card of «Продолжить», large Dynamic Type) ·
@@ -2901,6 +2935,14 @@ Format: id · the case · what the app does · source · tests.
   number itself never leaves its bar to clear a printed mark · kit «Знак своей фразы» · `phrase-signs.test.mjs`
 - `E-phrase-name-3` · The notes are laid out again while the signs are hidden (the layer «фразы» off, sight-reading) ·
   the signs are placed again as they come back, so a name does not lie on its number · `page-concert.test.mjs`
+- `E-phrase-name-4` · The page is small (an iPad mini or 10.2″ on its side, a third of the screen), so 50 pt over the staff
+  lies on the low notes of the system above · the number comes down with its name between the two systems, just clear of
+  those notes, past its own high notes and before the commas, beside a label's icon too; where nothing is in the way it
+  stands at the kit's 50 pt, and its touch target stays there. It stays at 50 pt where it has no clear place lower: its own
+  high notes, or in a phrase of one bar its comma, fill the bar. A name with no room there is left out (E-phrase-name-1) ·
+  decided without Andrei: the kit's «где места нет, система раздвигается» is set aside, since a mark never moves the notes
+  nor has them engraved again (kit, «Отметки не сдвигают ноты») and the gap has the room · `phrase-signs.test.mjs`,
+  `page-labels.test.mjs`
 - `E-phrase-cue-1` · The cursor stands in a phrase that is not the place, or the place is a part of another phrase ·
   the open strip offers «Выбрать фразу N» for the cursor's phrase; nothing when that phrase is already the place ·
   kit «Знак своей фразы», canvas F-03 · `PolkaPhraseCueTests`

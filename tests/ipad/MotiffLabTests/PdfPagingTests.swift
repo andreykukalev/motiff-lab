@@ -173,10 +173,8 @@ final class PdfPagingTests: XCTestCase {
         _ size: PageViewSettings.Size, landscape: Bool, at page: Int, _ frame: CGRect, ahead: Bool = false, document: PDFDocument? = nil
     ) async throws -> (BarPdfView, UIWindow) {
         let view = BarPdfView()
-        // PdfPages' page breaks: a page rests below its margin, the gap below the top strip.
         view.displaysPageBreaks = true
-        let margin = PolkaSpace.lg
-        view.pageBreakMargins = UIEdgeInsets(top: margin, left: margin, bottom: margin, right: margin)
+        view.pageBreakMargins = PdfPages.margins
         view.apply(PageViewSettings.Shown(turning: .pages, size: size, ahead: ahead), landscape: landscape)
         view.document = try document ?? a4(3)
         view.showView(page)
@@ -318,10 +316,8 @@ final class PdfPagingTests: XCTestCase {
         view.showView(1)
         XCTAssertTrue(view.pageKeys.turns(), "the keys turn while the pages do")
         XCTAssertTrue(pdf.pageTurns.swipes())
-        XCTAssertTrue(pdf.pageTurns.edgeTaps())
         pdf.ink.hold(true, pencil: true)
         XCTAssertFalse(pdf.pageTurns.swipes(), "a palm beside the Pencil")
-        XCTAssertFalse(pdf.pageTurns.edgeTaps())
         pdf.turn(1)
         XCTAssertEqual(view.first, 1, "a pedal pressed mid-stroke waits")
         pdf.ink.hold(false, pencil: true)

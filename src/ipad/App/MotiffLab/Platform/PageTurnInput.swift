@@ -19,6 +19,18 @@ final class PageTurnKey {
         keys.first { $0.input == input }?.by ?? 0
     }
 
+    /// Esc, and Cmd+. as everywhere on Apple's systems that cancels: they leave what shows the pages alone.
+    static let leaveKeys: [(input: String, modifiers: UIKeyModifierFlags)] = [(UIKeyCommand.inputEscape, []), (".", .command)]
+
+    /// The leave keys' commands calling `action`, the view's, ahead of the system's own.
+    static func leaveCommands(_ action: Selector) -> [UIKeyCommand] {
+        leaveKeys.map { key in
+            let command = UIKeyCommand(input: key.input, modifierFlags: key.modifiers, action: action)
+            command.wantsPriorityOverSystemBehavior = true
+            return command
+        }
+    }
+
     /// Whether the keys turn the pages now, and the turn a key asks for (ScoreController, PdfController.attachTurns).
     var turns: () -> Bool = { false }
     var turned: (Int) -> Void = { _ in }
@@ -65,24 +77,15 @@ enum PageKeyUse: Equatable {
 /// The gestures over the pages' view that turn them: where the view has no row of its own a finger moves (the PDF; on the
 /// notes the finger moves the row of pages itself, ipad-page/page-turning.ts, v1.7.1), a swipe left or right by what
 /// scrolls the pages (`follow`: the same pointers and fingers as the scroll view's pan, so a stroke of the pen never
-/// turns), while the view says so (`swipes`); two fingers tapped twice, which bring the chosen size back; and, where the
-/// view has no taps of its own to put first (the PDF; at the notes' edges no tap turns), a tap within a fingertip
-/// of its left or right edge (`edgeZone`, the interface's: `PolkaSize.touchMin`). Each
-/// recognises beside every other gesture.
+/// turns), while the view says so (`swipes`); and two fingers tapped twice, which bring the chosen size back. No tap of
+/// one finger turns: it is the page's own. Each recognises beside every other gesture.
 @MainActor
 final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     private let forward = UISwipeGestureRecognizer()
     private let back = UISwipeGestureRecognizer()
     private let restore = UITapGestureRecognizer()
-    private let edge = UITapGestureRecognizer()
-    /// One finger scrolls the pages, so one finger may turn them at the edge: not where it writes (an iPad without a
-    /// stylus, the Pen on), as on the notes (E-score-8).
-    private var oneFingerScrolls = true
-    /// How far from the view's left and right edges a tap turns; nil where taps at the edges do not turn.
-    private var edgeZone: CGFloat?
-    /// Whether a swipe turns now, whether an edge tap does, and whether two fingers tapped twice bring the size back.
+    /// Whether a swipe turns now, and whether two fingers tapped twice bring the size back.
     var swipes: () -> Bool = { false }
-    var edgeTaps: () -> Bool = { false }
     var restores: () -> Bool = { false }
     /// Whether a touch at a point, in the view's coordinates, is the view's own to begin with: a selection's or a
     /// playhead's handle on the notes (PLAY-02, SEL-04), whose drag is never a turn.
@@ -90,10 +93,8 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     var turned: (Int) -> Void = { _ in }
     var restored: () -> Void = {}
 
-    /// Over `view`: the two fingers' double tap; with `swipes`, the swipes; with an `edgeZone`, the taps that far from its
-    /// edges.
-    func attach(to view: UIView, swipes: Bool, edgeZone: CGFloat?) {
-        self.edgeZone = edgeZone
+    /// Over `view`: the two fingers' double tap; with `swipes`, the swipes.
+    func attach(to view: UIView, swipes: Bool) {
         forward.direction = .left
         back.direction = .right
         restore.numberOfTouchesRequired = 2
@@ -102,29 +103,19 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
         forward.addTarget(self, action: #selector(swiped(_:)))
         back.addTarget(self, action: #selector(swiped(_:)))
         restore.addTarget(self, action: #selector(tapped))
-        edge.addTarget(self, action: #selector(tappedEdge(_:)))
-        let recognizers: [UIGestureRecognizer] = (swipes ? [forward, back] : []) + [restore] + (edgeZone == nil ? [] : [edge])
+        let recognizers: [UIGestureRecognizer] = (swipes ? [forward, back] : []) + [restore]
         for recognizer in recognizers {
             recognizer.delegate = self
             view.addGestureRecognizer(recognizer)
         }
     }
 
-    /// The swipes and the edge's tap take the pointers and fingers the scroll view's pan takes (InkInput.apply).
+    /// The swipes take the pointers and fingers the scroll view's pan takes (InkInput.apply).
     func follow(_ pan: UIPanGestureRecognizer) {
         for swipe in [forward, back] {
             swipe.allowedTouchTypes = pan.allowedTouchTypes
             swipe.numberOfTouchesRequired = pan.minimumNumberOfTouches
         }
-        edge.allowedTouchTypes = pan.allowedTouchTypes
-        oneFingerScrolls = pan.minimumNumberOfTouches == 1
-    }
-
-    /// Which way a tap at `x` across a view `width` wide turns: back within `zone` of its left edge, forward within it of
-    /// its right, else 0. The PDF's alone: no tap turns the notes' page.
-    static func edgeTurn(_ x: CGFloat, width: CGFloat, zone: CGFloat) -> Int {
-        if x < zone { return -1 }
-        return x > width - zone ? 1 : 0
     }
 
     @objc private func swiped(_ recognizer: UISwipeGestureRecognizer) {
@@ -135,21 +126,13 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
         restored()
     }
 
-    @objc private func tappedEdge(_ recognizer: UITapGestureRecognizer) {
-        guard let view = recognizer.view, let edgeZone else { return }
-        turned(Self.edgeTurn(recognizer.location(in: view).x, width: view.bounds.width, zone: edgeZone))
-    }
-
-    /// A swipe and the edge's tap take no touch the view refuses (`refuses`).
+    /// A swipe takes no touch the view refuses (`refuses`).
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         gestureRecognizer === restore || !refuses(touch.location(in: gestureRecognizer.view))
     }
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        if gestureRecognizer === restore { return restores() }
-        guard gestureRecognizer === edge else { return swipes() }
-        guard let view = edge.view, let edgeZone, oneFingerScrolls, edgeTaps() else { return false }
-        return Self.edgeTurn(edge.location(in: view).x, width: view.bounds.width, zone: edgeZone) != 0
+        gestureRecognizer === restore ? restores() : swipes()
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {

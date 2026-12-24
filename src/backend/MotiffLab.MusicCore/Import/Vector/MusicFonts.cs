@@ -6,8 +6,8 @@ namespace MotiffLab.MusicCore.Import.Vector;
 /// The music fonts the vector reader knows (decision record 0029), each with how its glyphs are named: SMuFL fonts by
 /// their standard code points, MuseScore 2's MScore by its own private-use code points (its font's glyphnames.json),
 /// LilyPond's Emmentaler by the glyph names its embedded font keeps, the legacy fonts of Sibelius and Finale by the
-/// characters of Maestro's layout, which they share. A font of another notation program is not known: its page is read by
-/// the scan server instead.
+/// characters of Maestro's layout, which they share, Musicnotes' Doremi by its own. A font of another notation program is
+/// not known: its page is read by the scan server instead.
 /// </summary>
 internal static class MusicFonts
 {
@@ -28,9 +28,12 @@ internal static class MusicFonts
 
         /// <summary>
         /// A legacy font's companion of special symbols (Opus Special, Helsinki Special), not in Maestro's layout: only its
-        /// augmentation dot is read, so none of its characters can change a pitch or a meter.
+        /// augmentation dot and its small notehead are read, so none of its characters can change a pitch or a meter.
         /// </summary>
         LegacySpecial,
+
+        /// <summary>The font of the scores Musicnotes sells: near Maestro's layout, with its own rests and flags.</summary>
+        Doremi,
     }
 
     private static readonly string[] s_smufl = ["Bravura", "Leland", "Petaluma", "FinaleMaestro", "FinaleBroadway", "FinaleJazz", "FinaleAsh", "FinaleEngraver", "FinaleLegacy", "MuseJazz", "Sebastian", "Gootville", "Leipzig"];
@@ -70,6 +73,11 @@ internal static class MusicFonts
             return Family.Smufl;
         }
 
+        if (squeezed.StartsWith("Doremi", StringComparison.OrdinalIgnoreCase))
+        {
+            return Family.Doremi;
+        }
+
         if (s_unknownMusic.Any(family => squeezed.Contains(family, StringComparison.OrdinalIgnoreCase)))
         {
             return Family.Unknown;
@@ -90,18 +98,25 @@ internal static class MusicFonts
 
     /// <summary>
     /// The symbol of a code point in a SMuFL font, MuseScore 2's MScore or a legacy font; <see cref="MusicGlyph.Other"/> for
-    /// one not read. A legacy font embedded as a symbol font gives its characters at 0xF000 and up (0xF0CF for 0xCF).
+    /// one not read. A legacy font embedded as a symbol font gives its characters at 0xF000 and up (0xF0CF for 0xCF), one
+    /// printed on a Mac as the letters Mac Roman has at them ("œ" for 0xCF).
     /// </summary>
-    public static MusicGlyph ByCodePoint(Family family, int codePoint) => family switch
+    /// <param name="family">The font's family.</param>
+    /// <param name="codePoint">The character.</param>
+    /// <param name="macRoman">Whether the font's characters are Mac Roman's letters (<see cref="LegacyCharacters.IsMacRoman"/>), so that one Latin-1 has too ("Ó") is Mac Roman's.</param>
+    public static MusicGlyph ByCodePoint(Family family, int codePoint, bool macRoman = false) => family switch
     {
         Family.MScore => s_mscore.GetValueOrDefault(codePoint, MusicGlyph.Other),
-        Family.Legacy => s_legacyCodes.GetValueOrDefault(codePoint is >= 0xF020 and <= 0xF0FF ? codePoint - 0xF000 : codePoint, MusicGlyph.Other),
-        Family.LegacySpecial => ByCodePoint(Family.Legacy, codePoint) is MusicGlyph.AugmentationDot ? MusicGlyph.AugmentationDot : MusicGlyph.Other,
+        Family.Legacy => Maestro(s_legacyCodes, LegacyCharacters.Code(codePoint, macRoman)),
+        Family.LegacySpecial => s_legacySpecial.GetValueOrDefault(LegacyCharacters.Code(codePoint, macRoman), MusicGlyph.Other),
+        Family.Doremi => Maestro(s_doremi, codePoint),
         _ => s_smuflCodes.GetValueOrDefault(codePoint, MusicGlyph.Other),
     };
 
-    /// <summary>Whether a family is a legacy font of Sibelius or Finale, whose advance runs wider than its glyphs.</summary>
-    public static bool IsLegacy(this Family family) => family is Family.Legacy or Family.LegacySpecial;
+    private static MusicGlyph Maestro(FrozenDictionary<int, MusicGlyph> own, int code) => own.TryGetValue(code, out MusicGlyph glyph) ? glyph : s_maestro.GetValueOrDefault(code, MusicGlyph.Other);
+
+    /// <summary>Whether a family's advance runs wider than its glyphs, as in the legacy fonts of Sibelius and Finale and in Doremi.</summary>
+    public static bool HasWideAdvance(this Family family) => family is Family.Legacy or Family.LegacySpecial or Family.Doremi;
 
     /// <summary>The symbol of an Emmentaler glyph name, as LilyPond names it ("noteheads.s2"); <see cref="MusicGlyph.Other"/> for one not read.</summary>
     public static MusicGlyph ByEmmentalerName(string name) => s_emmentaler.GetValueOrDefault(name, MusicGlyph.Other);
@@ -208,14 +223,9 @@ internal static class MusicFonts
         [0xE103] = MusicGlyph.RestHalf,
     }.ToFrozenDictionary();
 
-    // The legacy fonts of Sibelius and Finale (Opus, Petrucci, Maestro, ...), by the characters of Maestro's layout they
-    // share; the dot of Opus Special comes as the trademark sign.
-    private static readonly FrozenDictionary<int, MusicGlyph> s_legacyCodes = new Dictionary<int, MusicGlyph>
+    // The characters Maestro's layout and Musicnotes' Doremi share.
+    private static readonly FrozenDictionary<int, MusicGlyph> s_maestro = new Dictionary<int, MusicGlyph>
     {
-        ['&'] = MusicGlyph.ClefG,
-        ['V'] = MusicGlyph.ClefG8vb,
-        ['B'] = MusicGlyph.ClefC,
-        ['?'] = MusicGlyph.ClefF,
         ['0'] = MusicGlyph.TimeSig0,
         ['1'] = MusicGlyph.TimeSig1,
         ['2'] = MusicGlyph.TimeSig2,
@@ -226,30 +236,61 @@ internal static class MusicFonts
         ['7'] = MusicGlyph.TimeSig7,
         ['8'] = MusicGlyph.TimeSig8,
         ['9'] = MusicGlyph.TimeSig9,
-        ['c'] = MusicGlyph.TimeSigCommon,
-        ['C'] = MusicGlyph.TimeSigCut,
-        ['W'] = MusicGlyph.NoteheadDoubleWhole,
         ['w'] = MusicGlyph.NoteheadWhole,
         [0xFA] = MusicGlyph.NoteheadHalf,
         [0xCF] = MusicGlyph.NoteheadBlack,
         ['.'] = MusicGlyph.AugmentationDot,
-        ['k'] = MusicGlyph.AugmentationDot,
-        [0x2122] = MusicGlyph.AugmentationDot,
         ['J'] = MusicGlyph.Flag8thUp,
         ['j'] = MusicGlyph.Flag8thDown,
-        ['R'] = MusicGlyph.Flag16thUp,
-        ['r'] = MusicGlyph.Flag16thDown,
         ['b'] = MusicGlyph.AccidentalFlat,
         ['n'] = MusicGlyph.AccidentalNatural,
         ['#'] = MusicGlyph.AccidentalSharp,
+        [0xB7] = MusicGlyph.RestWhole,
+        [0xEE] = MusicGlyph.RestHalf,
+        [0xCE] = MusicGlyph.RestQuarter,
+    }.ToFrozenDictionary();
+
+    // The rest of Maestro's layout, that of the legacy fonts of Sibelius and Finale (Opus, Petrucci, Maestro, ...).
+    private static readonly FrozenDictionary<int, MusicGlyph> s_legacyCodes = new Dictionary<int, MusicGlyph>
+    {
+        ['&'] = MusicGlyph.ClefG,
+        ['V'] = MusicGlyph.ClefG8vb,
+        ['B'] = MusicGlyph.ClefC,
+        ['?'] = MusicGlyph.ClefF,
+        ['c'] = MusicGlyph.TimeSigCommon,
+        ['C'] = MusicGlyph.TimeSigCut,
+        ['W'] = MusicGlyph.NoteheadDoubleWhole,
+        [0xDD] = MusicGlyph.NoteheadDoubleWhole,
+        ['k'] = MusicGlyph.AugmentationDot,
+        [0xAA] = MusicGlyph.AugmentationDot,
+        ['R'] = MusicGlyph.Flag16thUp,
+        ['r'] = MusicGlyph.Flag16thDown,
         [0xDC] = MusicGlyph.AccidentalDoubleSharp,
         [0xBA] = MusicGlyph.AccidentalDoubleFlat,
-        [0xB7] = MusicGlyph.RestWhole,
         [0xE3] = MusicGlyph.RestHalf,
-        [0xCE] = MusicGlyph.RestQuarter,
         [0xE4] = MusicGlyph.Rest8th,
         [0xC5] = MusicGlyph.Rest16th,
         [0xA8] = MusicGlyph.Rest32nd,
+    }.ToFrozenDictionary();
+
+    // What is read of a legacy font's companion of special symbols: its dot at the three places it has one, and the small
+    // notehead Sibelius prints a cadenza's run with.
+    private static readonly FrozenDictionary<int, MusicGlyph> s_legacySpecial = new Dictionary<int, MusicGlyph>
+    {
+        ['.'] = MusicGlyph.AugmentationDot,
+        ['k'] = MusicGlyph.AugmentationDot,
+        [0xAA] = MusicGlyph.AugmentationDot,
+        ['e'] = MusicGlyph.NoteheadBlack,
+    }.ToFrozenDictionary();
+
+    // Musicnotes' Doremi beside those: its own clefs, rests and flags.
+    private static readonly FrozenDictionary<int, MusicGlyph> s_doremi = new Dictionary<int, MusicGlyph>
+    {
+        ['G'] = MusicGlyph.ClefG,
+        ['F'] = MusicGlyph.ClefF,
+        ['K'] = MusicGlyph.Flag16thUp,
+        [0xAB] = MusicGlyph.Rest8th,
+        [0xEA] = MusicGlyph.Rest16th,
     }.ToFrozenDictionary();
 
     // LilyPond's Emmentaler, by the glyph names its subset keeps in the PDF.

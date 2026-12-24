@@ -37,15 +37,13 @@ enum PolkaLibraryWay: String, CaseIterable, Identifiable {
     /// Whether the way leads to Pro later (canvas B-26: «распознать скан», «распознать ноты», «ноты из записи»).
     var pro: Bool { self != .notes }
 
-    /// The ways «Добавить пьесу» offers now. A PDF and photos of pages are left out until the piece screen shows them
-    /// and recognises them (plan of 2.0, stage 7): added today, they made a piece with nothing to open (Andrei's choice
-    /// of 2026-12-17 after the test of 1.20).
-    static let offered: [PolkaLibraryWay] = [.notes, .recording, .video]
+    /// The ways «Добавить пьесу» offers now. Photos of pages are left out until notes are read from them (milestone 10).
+    static let offered: [PolkaLibraryWay] = [.notes, .pdf, .recording, .video]
 }
 
 /// Files picked to add, made into pieces one by one through the kept paths (brief 4.1.9: one way to add, whatever asks):
 /// a file with notes or a PDF as the library opens it (`LibraryModel.open`, saved as a new piece), a recording as a piece
-/// of its own (`RecordingPiece.make`), the pictures picked together as one piece of their pages (`PhotoPiece.make`). One file with notes or one recording opens on its screen; several stay in the library, and while
+/// of its own (`RecordingPiece.make`), the pictures picked together as one piece of their pages (`PhotoPiece.make`). One file opens on its screen; several stay in the library, and while
 /// they are added no piece screen shows (`several`). What did not become a piece is told at the end, each file with what
 /// happened and what to do (brief 6.5; canvas B-139). The root owns it, so the piece screen waits for it.
 @MainActor
@@ -73,8 +71,8 @@ final class PolkaLibraryAdding: ObservableObject {
         if way == .recording || way == .photos { await library.reload() }
         // One recording opens on its screen as one file with notes does (Andrei's test of 1.20: «ничего не происходит»).
         if !several, way == .recording, let made { await library.openProject(made) }
-        // Several stay in the library; one that is a PDF alone has no piece screen yet.
-        if several || !(library.piece.map(PolkaLibraryRoot.opens) ?? true) { library.piece = nil }
+        // Several stay in the library.
+        if several { library.piece = nil }
         library.showProblem(nil)
         several = false
         busy = false

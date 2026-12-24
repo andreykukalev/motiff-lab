@@ -21,12 +21,9 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     @Published private(set) var pageCount = 0
     @Published private(set) var bookmarks: [PageBookmarkEntry] = []
     @Published var problem: String?
-    /// The PDF written to a temporary file under its own name, for Download the PDF (the share sheet).
-    @Published private(set) var shareable: URL?
-    /// The PDF exactly as the player added it, and its file name, for Read the notes.
-    private(set) var original: Data?
     /// The PDF is the player's photos of pages (v0.4, «Фото страниц»), read page by page.
     @Published private(set) var isPhotos = false
+    /// The PDF's file name as the player added it.
     private(set) var fileName = "score.pdf"
     /// The pieces split from this one and where it was split from (v0.4, «Пьесы в файле»): the library's, then this
     /// screen's own split.
@@ -54,6 +51,8 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     private(set) var startPage = 1
     private(set) var startState: PdfViewState?
     weak var view: PDFView?
+    /// The pages turned or brought to a page are at rest in the view (`BarPdfView.rested`), for the speed tests' mark.
+    var rested: () -> Void = {}
     /// The pen over the pages, and who writes and who scrolls (#479 items 7 and 18).
     let ink = InkInput()
     /// The swipes, the taps at the edges and the two fingers' double tap that turn the pages (PdfPaging.swift).
@@ -64,6 +63,9 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     /// pages (PdfInk.swift, BUG-05).
     var rubbing: PageEraser?
     var closing: [PageEraser] = []
+    /// The pages, from 1, that carry a stroke or a bookmark's tab now: only these and those marked anew are drawn again
+    /// (`markPages`), so a PDF of a hundred pages is not gone through for one mark.
+    private var markedPages: Set<Int> = []
     /// The ink's changes, one after another: the eraser's saves and Undo.
     let inkQueue = InkQueue()
     private(set) var piece: Int32 = 0
@@ -84,35 +86,49 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     /// The page the player was last on in this PDF, kept on the device as the web app keeps it (`pdf.page.<id>`).
     static func pageKey(_ id: String) -> String { ViewStates.pdfPageKey(id) }
 
+    /// A PDF piece as music-core answers it, its bytes decoded.
+    private struct Answer: Sendable {
+        let data: Data
+        let fileName: String
+        let isPhotos: Bool
+        let bookmarks: [PageBookmarkEntry]
+        let strokes: [DocumentStroke]
+        let projectId: String?
+    }
+
+    /// Asks music-core for the PDF and its marks; off the main thread, as a PDF of a hundred pages takes a while to decode.
+    nonisolated private static func answer(_ piece: Int32) -> Answer? {
+        guard let object = facadeObject(PieceCore(piece: piece).send(.document)), object["error"] == nil,
+              let data = (object["pdf"] as? String).flatMap({ Data(base64Encoded: $0) }) else { return nil }
+        let name = object["fileName"] as? String ?? ""
+        return Answer(data: data, fileName: name.isEmpty ? "score.pdf" : name, isPhotos: object["kind"] as? String == "images",
+                      bookmarks: bookmarks(object["marks"]), strokes: DocumentStroke.list(object["marks"]),
+                      projectId: (facadeObject(PieceCore(piece: piece).send(.project))?["project"] as? [String: Any])?["id"] as? String)
+    }
+
     /// Loads the PDF piece's pages and marks; it opens at `page` when given (from PDF | Notes), else where the player left it.
     func load(piece: Int32, text: UIText, page: Int? = nil) async {
         self.piece = piece
         #if DEBUG
         ScreensProbe.pdf = self
         #endif
-        let answers = await MusicCore.run { (PieceCore(piece: piece).send(.document), PieceCore(piece: piece).send(.project)) }
+        let answer = await MusicCore.run { Self.answer(piece) }
         ProbeCounts.shared.mark("document")
-        guard let object = facadeObject(answers.0), object["error"] == nil,
-              let base64 = object["pdf"] as? String, let data = Data(base64Encoded: base64),
-              let read = PDFDocument(data: data), read.pageCount > 0 else {
+        guard let answer, let read = PDFDocument(data: answer.data), read.pageCount > 0 else {
             problem = text["pdf.unreadable"]
             return
         }
-        projectId = (facadeObject(answers.1)?["project"] as? [String: Any])?["id"] as? String
+        projectId = answer.projectId
         if let projectId {
             let kept = UserDefaults.standard.integer(forKey: Self.pageKey(projectId))
             startPage = kept > 0 ? min(kept, read.pageCount) : 1
             startState = page == nil ? ViewStates.pdf(projectId, shownPage: kept).flatMap { $0.page <= read.pageCount ? $0 : nil } : nil
         }
         if let page, page > 0 { startPage = min(page, read.pageCount) }
-        bookmarks = Self.bookmarks(object["marks"])
-        strokes = DocumentStroke.list(object["marks"])
-        isPhotos = object["kind"] as? String == "images"
-        let name = object["fileName"] as? String ?? "score.pdf"
-        original = data
-        fileName = name.isEmpty ? "score.pdf" : name
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name.isEmpty ? "score.pdf" : name)
-        if (try? data.write(to: url, options: .atomic)) != nil { shareable = url }
+        bookmarks = answer.bookmarks
+        strokes = answer.strokes
+        isPhotos = answer.isPhotos
+        fileName = answer.fileName
         pageCount = read.pageCount
         document = read
         ProbeCounts.shared.mark("pdfshown")
@@ -180,22 +196,25 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
         guard let document else { return }
         let marked = Set(bookmarks.map(\.page))
         let inked = Dictionary(grouping: shownStrokes, by: \.page)
-        for index in 0..<document.pageCount {
-            guard let page = document.page(at: index) else { continue }
+        let now = marked.union(inked.keys)
+        defer { markedPages = now }
+        for number in markedPages.union(now) where (1...document.pageCount).contains(number) {
+            guard let page = document.page(at: number - 1) else { continue }
             for annotation in page.annotations where annotation is BookmarkTab || annotation is InkMark {
                 page.removeAnnotation(annotation)
             }
-            for mark in InkMark.marks(inked[index + 1] ?? [], on: page) {
+            for mark in InkMark.marks(inked[number] ?? [], on: page) {
                 page.addAnnotation(mark)
             }
-            if marked.contains(index + 1) {
+            if marked.contains(number) {
                 page.addAnnotation(BookmarkTab(on: page))
             }
         }
+        view?.setNeedsDisplay()
         view?.documentView?.setNeedsDisplay()
     }
 
-    static func bookmarks(_ marks: Any?) -> [PageBookmarkEntry] {
+    nonisolated static func bookmarks(_ marks: Any?) -> [PageBookmarkEntry] {
         let list = (marks as? [String: Any])?["bookmarks"] as? [[String: Any]] ?? []
         return list.compactMap { entry in
             guard let id = entry["id"] as? String, let page = (entry["page"] as? NSNumber)?.intValue else { return nil }
