@@ -29,12 +29,19 @@ enum WorkedTakesSeed {
     static func make(of project: String) async {
         await Task.detached(priority: .userInitiated) {
             for take in played {
-                let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).m4a")
-                guard (try? write(RecordingSeed.tone(seconds: take.seconds, swell: take.swell), to: file)) != nil else { continue }
+                guard let file = tone(seconds: take.seconds, swell: take.swell) else { continue }
                 _ = TakesStore.standard.add(file, to: project, place: take.place, milliseconds: take.seconds * 1000,
                                             recorded: Date(timeIntervalSinceNow: -take.ago), click: take.click)
             }
         }.value
+    }
+
+    /// A tone in a file of its own in the iPad's temporary folder, as TakeRecorder leaves a take; nil when it cannot be
+    /// written. The walk's microphone's too (`WalkMicrophone`).
+    static func tone(seconds: Int, swell: Double) -> URL? {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).m4a")
+        guard (try? write(RecordingSeed.tone(seconds: seconds, swell: swell), to: file)) != nil else { return nil }
+        return file
     }
 
     /// `samples` at `file` in AAC, as TakeRecorder writes a take.

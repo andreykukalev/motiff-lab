@@ -86,6 +86,16 @@ final class PolkaTakeGroupsTests: XCTestCase {
         XCTAssertNil(PolkaTakes.stretch(of: take("d", 5, 6, day: 20), phrases: phrases, beats: BarBeats(), russian), "the beats not read yet")
     }
 
+    /// The sign of a take while the panels are away (BP-05): VoiceOver has its time in words, and a clock put back gives none
+    /// below nothing.
+    func testTheSignSaysTheTakesTimeInWords() {
+        let began = Date(timeIntervalSince1970: 1_000)
+        XCTAssertEqual(PolkaTakeTime.seconds(began, at: began.addingTimeInterval(65.9)), 65)
+        XCTAssertEqual(PolkaTakeTime.seconds(began, at: began.addingTimeInterval(-3)), 0)
+        XCTAssertEqual(PolkaTakeSign.spoken(12, russian), "12 секунд")
+        XCTAssertEqual(PolkaTakeSign.spoken(1, .of("en")), "1 second")
+    }
+
     /// «Если музыкант передвинул границу фразы, старые записи не удаляй и не переписывай: у них остаются свои такты».
     func testATakeKeepsItsBarsWhenThePhrasesBoundaryMoves() throws {
         let old = take("old", 5, 8, day: 20)

@@ -41,6 +41,11 @@ export function zoomed(): boolean {
     return (window.visualViewport?.scale ?? 1) > 1.01;
 }
 
+/** The pages of the view shown while the pages turn; undefined in «Лентой», where every page is. */
+export function pagesOfView(): { first: number; last: number } | undefined {
+    return turningPages() && chosen !== null ? viewPages(first, pages().length, chosen.size) : undefined;
+}
+
 /**
  * The view shown while the pages turn at the chosen size: its first page (from 1), the size and how many pages there
  * are; null in «Лентой», with no pages, or zoomed in.
@@ -61,6 +66,7 @@ export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
     const same = chosen !== null && chosen.turning === next.turning && chosen.size === next.size;
     chosen = next;
     if (!same) {
+        releaseFoot();
         document.body.dataset.turning = next.turning;
         document.body.dataset.size = next.size;
         layout();
@@ -242,10 +248,15 @@ export function besideView(places: readonly RowPlace[]): boolean {
     return turningPages() && outOfSight(places, window.scrollX, window.innerWidth, aheadCovers);
 }
 
-/** After a new layout (a turn of the iPad, Split View): the view shown stays in view, whole (E-score-23). */
-export function keepView(): void {
+/**
+ * After a new layout (a turn of the iPad, Split View, a panel beside the notes that comes or goes): the view shown stays in
+ * view, whole (E-score-23), and where it is taller than the room, as «Лентой» is, scrolled to `top`.
+ */
+export function keepView(top = window.scrollY): void {
     if (turningPages()) {
-        showView(first, window.scrollY);
+        showView(first, top);
+    } else if (Math.abs(top - window.scrollY) >= 1) {
+        window.scrollTo({ top, behavior: "instant" });
     }
 }
 
