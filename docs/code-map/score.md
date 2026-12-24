@@ -49,7 +49,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 ## Turning the pages
 
 - `page-turn.ts` (v1.7 e-3, ADR 0036 section 3): «Вид страницы»'s rules, pure: `pageViewOf`, the views and the turns
-  (`viewStart`, `turnedTo` one page at a time also for two side by side, `viewPages`), the edge zone (`edgeTurn`), a view
+  (`viewStart`, `turnedTo` one page at a time also for two side by side, `viewPages`), a view
   taller than the room (`withinView`), the view nearest after a pinch (`nearestView`); the half page ahead (v1.7 e-5:
   `halfLine`, `aheadCut`, `aheadStep`; `aheadHalves`, the two over what shows, the page or the room of a page across
   the width), the view following the music (`followed`), where the view rests for a place gone to or played

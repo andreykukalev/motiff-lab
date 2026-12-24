@@ -47,14 +47,6 @@ export function viewPages(first: number, count: number, size: PageSize): { first
     return { first: start, last: Math.min(count, start + pagesPerView(size, count) - 1) };
 }
 
-/** Which way a tap turns at `x` across a view `width` wide: -1 within `zone` of its left edge, 1 of its right, else 0. */
-export function edgeTurn(x: number, width: number, zone: number): number {
-    if (x < zone) {
-        return -1;
-    }
-    return x > width - zone ? 1 : 0;
-}
-
 /**
  * Where a «forward» (`by` 1) or a «back» (-1) goes on a view taller than the room («По ширине», or a page with the roll's
  * drawer over its foot): scrolled `top` of `end` (the lowest the view scrolls to), a room `room` high. While more of the

@@ -26,7 +26,7 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
   `SelectionModel` and is given the device's settings resolved for a piece (`DeviceSettings.resolved`). Since v1.6
   i-10b it draws and changes the marks (`draw`, `changeMarks`), the bookmarks and margin notes, the layers and the
   settings followed, and what the page hides (`applyLayers`), through `MarksScore` (what Marks may not name: Check's
-  drawer, slate, Expand, the versions). The lists of layers and of the kinds of extra information (`layers`,
+  drawer, Expand, the versions). The lists of layers and of the kinds of extra information (`layers`,
   `extra`) are here, which `tests/shared/i18n.test.mjs` reads. Tests: `MotiffLabTests/MarksModelTests` (fake score);
   the baseline calls `score.marksModel`.
 
