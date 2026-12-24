@@ -38,12 +38,15 @@ final class PdfPaper: NSObject, UIGestureRecognizerDelegate {
 
     @objc private func lifted() {
         let now = ProcessInfo.processInfo.systemUptime
+        let end = tap.location(in: nil)
+        TouchDiary.note("LIFTED:\(now - began.time)s:\(began.place):\(end)")
         guard Self.isTouch(from: began.place, to: tap.location(in: nil), seconds: now - began.time) else { return }
         touched()
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         began = (touch.location(in: nil), touch.timestamp)
+        TouchDiary.note("RECEIVE:\(touch.type.rawValue):\(hears(touch.type))")
         return hears(touch.type)
     }
 

@@ -48,8 +48,26 @@ struct TouchesBegan: UIViewRepresentable {
         }
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-            if let touch = touches.first { began?(touch.location(in: nil)) }
+            if let touch = touches.first {
+                began?(touch.location(in: nil))
+                var chain: [String] = []
+                var next = touch.view
+                while let view = next, chain.count < 5 {
+                    let own = (view.gestureRecognizers ?? []).map { "\($0.isEnabled ? "" : "off")\(type(of: $0))" }.joined(separator: "+")
+                    chain.append("\(type(of: view))[\(own)]\(NSCoder.string(for: view.convert(view.bounds, to: nil)))")
+                    next = view.superview
+                }
+                TouchDiary.note("began@\(Int(touch.location(in: nil).x)).\(Int(touch.location(in: nil).y))<" + chain.joined(separator: "<"))
+            }
             state = .failed
         }
+    }
+}
+
+@MainActor
+enum TouchDiary {
+    static var lines = ""
+    static func note(_ what: String) {
+        lines = String((lines + "|" + what.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "=", with: ":")).suffix(1800))
     }
 }

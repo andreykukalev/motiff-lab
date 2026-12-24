@@ -316,6 +316,22 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
+    func testDiary() throws {
+        try WorkedPiece.untouched("away-diary", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
+            let screen = walk.app.windows.firstMatch.frame
+            for (name, place) in [("top bar", paper.point(600, 40)), ("strip", paper.point(600, screen.maxY - 90)), ("shelf", paper.point(600, screen.maxY - 30))] {
+                try paper.hide()
+                walk.pause(1)
+                place.tap()
+                walk.pause(1)
+                print("SCREEN-PROBE \(name): \(walk.probe()?.line ?? "none")")
+                if walk.probe()?["panels"] == "0" { try paper.show() }
+            }
+        }
+    }
+
     /// #1238: a click of a mouse or a trackpad on the paper does as a finger's touch, and leaves the place.
     func testAClickOnThePaperHidesThePanels() throws {
         XCTAssertTrue(XCUIDevice.shared.supportsPointerInteraction, "the simulator's iPad takes a pointer")

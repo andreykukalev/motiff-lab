@@ -16,20 +16,23 @@ final class PolkaPanelsAway: ObservableObject {
     /// The empty paper touched (kit rules, «Скрыть панели»): the panels are back, or what lies on top closes first
     /// («Сначала закрывается верхнее»), the keyboard among it, or they go.
     func paperTouched() {
+        TouchDiary.note("PAPER:\(away):\(Typing.shared.pressedTyping)")
         if away { return bringBack() }
         if Typing.shared.pressedTyping { return Typing.shared.hide() }
-        for closes in onTop where closes() { return }
+        for (index, closes) in onTop.enumerated() where closes() { TouchDiary.note("CLOSED:\(index)"); return }
         hide()
     }
 
     /// Hides the panels, and the keyboard with a panel that was typed in.
     func hide() {
+        TouchDiary.note("HIDE:\(away)")
         guard !away else { return }
         Typing.shared.hide()
         away = true
     }
 
     func bringBack() {
+        TouchDiary.note("BACK:\(away)")
         if away { away = false }
     }
 }
@@ -52,6 +55,7 @@ struct PolkaCleanPaper: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UIView {
         let view = UIView()
+        TouchDiary.note("MADE")
         context.coordinator.attach(to: view)
         return view
     }
