@@ -2533,13 +2533,14 @@ L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `Pol
 - `E-polka-library-7` · The pieces narrowed by one tag or one playlist alone, or by filters that find nothing · no line
   «N из M» with «Сохранить подборку» and «Сбросить всё»: the title names the tag or playlist and counts its pieces
   (B-60), and «Все пьесы» or its oval's «Все» brings the rest back; with nothing found the title has no number and
-  «Искать без фильтров» stands under the words (B-143). Any other search or filter, a saved selection too, has the line
-  (B-59) · one way out, said once · `PolkaLibraryRulesTests.testTheTitleCountsWhatItNames`
-- `E-polka-library-8` · The row of ovals has no room for all (a long composer, a larger text, a small iPad upright) · the
-  filters go on in the next row and «Подробно / Кратко» and «Выбрать» stay where they were; at the accessibility sizes,
-  and in a narrow window with no room for one line, every oval goes where it finds room. Upright the look stands in the
-  bar with the title (L2-02 draws the row without it), narrower than 640 in «Отбор» · nothing is cut (#1259) ·
-  `PolkaLibraryTopTests`
+  «Искать без фильтров» stands under the words while a filter is on, though the search alone finds nothing either (B-143). Any other search or filter, a saved selection too, has the line
+  (B-59) · one way out, said once · `PolkaLibraryRulesTests.testTheTitleCountsWhatItNames`,
+  `PolkaLibraryTopTests.testNothingFoundWithAFilterAlwaysLeadsBack`
+- `E-polka-library-8` · The row of ovals has no room for all (a long composer, a small iPad upright, a low window) · it
+  stays one line and is scrolled sideways (`design/polka/behavior.ru.md`, part 3, «Чтение, скорость, библиотека», 9),
+  «Выбрать» at its end; held sideways the look goes on after the filters there. At the accessibility sizes, and in a
+  narrow window with no room for one line, every oval goes where it finds room. Upright the look stands in the bar with
+  the title (L2-02 draws the row without it), narrower than 640 in «Отбор» · #1259 · `PolkaLibraryTopTests`
 - `E-polka-library-9` · A playlist and the filters · the row has no list of playlists (L2-01): one is chosen in
   «Разделы», and its oval stands in the row while it narrows the pieces, with other filters too, to change it or take
   it off; «Отбор» of a narrow window always has it (L2-04) · brief 4.1.6

@@ -4,7 +4,8 @@ import XCTest
 @testable import MotiffLab
 
 /// What stands over the library's list (PolkaLibraryTop; canvas L2-01, L2-02, L2-04, B-59, B-143): one row of ovals at the
-/// ordinary text size, more rows and no word cut where it is larger or a filter's name long (E-polka-library-8).
+/// ordinary text size, scrolled sideways where a filter's name is long, more rows where the text is larger
+/// (E-polka-library-8).
 @MainActor
 final class PolkaLibraryTopTests: XCTestCase {
     /// The list's width on the 11-inch iPad in landscape (beside the column), in portrait and in half the screen, and on
@@ -50,6 +51,26 @@ final class PolkaLibraryTopTests: XCTestCase {
                 XCTAssertLessThanOrEqual(OfferedSize.of(bar, width: width, at: size).width, width + 1, "\(width) at \(size)")
             }
         }
+    }
+
+    /// Filters that find no room, on the mini upright and in a low window 700 wide, leave the row one line.
+    func testARowWithNoRoomForItsFiltersStaysOneLine() throws {
+        let query = LibraryQuery(composer: "Николай Андреевич Римский-Корсаков", tag: "разучиваю", playlist: "Концерт 22 марта")
+        for (width, wide) in [(mini, false), (landscape, true), (700, true)] {
+            let bar = try top(query, wide: wide, language: "ru")
+            XCTAssertEqual(OfferedSize.of(bar, width: width).height, OfferedSize.of(bar, width: 4 * width).height, accuracy: 1, "\(width)")
+        }
+    }
+
+    /// A word no piece has, with a filter on: «Искать без фильтров» stands there though the search alone finds nothing
+    /// either, for no other button takes the filter off (E-polka-library-7).
+    func testNothingFoundWithAFilterAlwaysLeadsBack() {
+        func height(_ withoutFilters: Int?) -> CGFloat {
+            let query = LibraryQuery(search: "ъъ", tag: withoutFilters == nil ? nil : "учу")
+            return OfferedSize.of(PolkaLibraryNothingFound(query: query, withoutFilters: withoutFilters, text: UIText.of("ru"), clearFilters: {}), width: landscape).height
+        }
+        XCTAssertEqual(height(0), height(2), accuracy: 1)
+        XCTAssertGreaterThan(height(0), height(nil) + PolkaSize.controlCompact)
     }
 
     /// «Только PDF без нот» is the last of the tag's menu, so the tag's oval says it too; in «Отбор» it is a box of its own.

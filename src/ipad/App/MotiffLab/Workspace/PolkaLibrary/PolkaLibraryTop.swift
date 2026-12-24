@@ -5,8 +5,8 @@ import SwiftUI
 /// at the end, «Подробно / Кратко» and «Выбрать» (B-58). While the search or a filter narrows the pieces, one line under
 /// the row says how many are found of all and where (`PolkaLibraryFoundLine`); while pieces are chosen, their bar stands
 /// there. In portrait the bar holds the title and the look, so the search takes the width (L2-02); narrower than 640 the
-/// filters and the look wait behind «Отбор» (L2-04). «Недавние» has only the title and the search (B-12). An oval that
-/// finds no room in the row starts the next one, none is cut.
+/// filters and the look wait behind «Отбор» (L2-04). «Недавние» has only the title and the search (B-12). A row wider
+/// than its room is scrolled sideways (`row`).
 struct PolkaLibraryTop: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
@@ -46,34 +46,46 @@ struct PolkaLibraryTop: View {
         }
     }
 
-    /// The row of ovals: the look and «Выбрать» keep the row's end whatever the filters say (E-polka-library-8). At the
-    /// accessibility sizes, and in a window where one line has no room for them, every oval goes where it finds room.
+    /// The row of ovals, one line that is scrolled sideways where it has no room for the filters (design/polka/behavior.ru.md,
+    /// part 3, «Чтение, скорость, библиотека», 9); «Выбрать» stays at its end (E-polka-library-8). At the accessibility
+    /// sizes, and in a narrow window with no room for its three, every oval goes where it finds room.
     @ViewBuilder private var row: some View {
-        let loose = PolkaFlow(spacing: PolkaSpace.sm) {
-            filters
-            if !narrow { PolkaLibraryLook(browser: browser, text: text) }
-            chooseButton
-        }
         if typeSize.isAccessibilitySize {
             loose
-        } else if narrow {
+        } else {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: PolkaSpace.sm) {
                     filters
                     Spacer(minLength: 0)
+                    if wide { look }
                     chooseButton
                 }
-                loose
-            }
-        } else {
-            HStack(alignment: .top, spacing: PolkaSpace.sm) {
-                PolkaFlow(spacing: PolkaSpace.sm) { filters }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if wide { PolkaLibraryLook(browser: browser, text: text).fixedSize() }
-                chooseButton
+                if narrow { loose } else { scrolled }
             }
         }
     }
+
+    private var loose: some View {
+        PolkaFlow(spacing: PolkaSpace.sm) {
+            filters
+            if !narrow { look }
+            chooseButton
+        }
+    }
+
+    private var scrolled: some View {
+        HStack(spacing: PolkaSpace.sm) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: PolkaSpace.sm) {
+                    filters
+                    if wide { look }
+                }
+            }
+            chooseButton
+        }
+    }
+
+    private var look: some View { PolkaLibraryLook(browser: browser, text: text).fixedSize() }
 
     @ViewBuilder private var filters: some View {
         PolkaLibraryOrder(sort: $library.query.sort, text: text)
