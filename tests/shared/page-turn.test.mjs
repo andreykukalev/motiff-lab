@@ -12,7 +12,7 @@ import * as turns from "../../src/shared/wwwroot/js/score/page-turn.js";
 const table = JSON.parse(readFileSync(new URL("../contracts/page-turn.json", import.meta.url), "utf8"));
 
 test("every case of the shared table: the notes' rules answer as the PDF's do", () => {
-    const shared = ["pagesPerView", "viewStart", "turnedTo", "viewPages", "edgeTurn", "withinView", "halfLine", "aheadCut", "aheadStep"];
+    const shared = ["pagesPerView", "viewStart", "turnedTo", "viewPages", "withinView", "halfLine", "aheadCut", "aheadStep"];
     assert.deepEqual([...new Set(table.cases.map((entry) => entry.fn))].sort(), [...shared].sort(), "each shared rule has its cases");
     for (const entry of table.cases) {
         assert.deepEqual(turns[entry.fn](...entry.args), entry.expect, `${entry.fn}(${entry.args.join(", ")})${entry.why ? `: ${entry.why}` : ""}`);

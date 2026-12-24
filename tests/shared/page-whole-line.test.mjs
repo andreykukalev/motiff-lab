@@ -11,10 +11,11 @@ const MEASURES = { "--polka-measure-phrase-number-above": "50px", "--polka-space
 test("a system is as high as everything engraved on it, not as its staves and noteheads", async () => {
     // On the screen, scrolled by 100: the system's group with its beams.
     const engraved = { top: 40, bottom: 260 };
+    const marks = [];
     const groups = { "bar-1": { closest: (selector) => (selector === "g.system" ? { getBoundingClientRect: () => engraved } : null) } };
     Object.assign(globalThis, {
-        document: { getElementById: (id) => groups[id] ?? null, documentElement: {} },
-        window: { scrollY: 100 },
+        document: { getElementById: (id) => groups[id] ?? null, documentElement: {}, querySelectorAll: (selector) => (selector.includes('.head-mark[data-system="0"]') ? marks : []) },
+        window: { scrollX: 0, scrollY: 100 },
         getComputedStyle: () => ({ getPropertyValue: (name) => MEASURES[name] ?? "" }),
     });
     try {
@@ -28,6 +29,10 @@ test("a system is as high as everything engraved on it, not as its staves and no
         engraved.top = 90;
         assert.equal(wholeLine({ line: 0 }).top, 150, "the phrases' numbers stand over a system with nothing higher");
         assert.deepEqual(wholeLine({ line: 1 }), { top: 150, bottom: 338 }, "a system the page has not drawn: by its bars");
+        marks.push({ getBoundingClientRect: () => ({ left: 10, right: 30, top: 20, bottom: 40, width: 20, height: 20 }) });
+        marks.push({ getBoundingClientRect: () => ({ left: 10, right: 30, top: 270, bottom: 290, width: 20, height: 20 }) });
+        assert.deepEqual(wholeLine({ line: 0 }), { top: 120, bottom: 398 }, "a name over its notes and one under them are not cut (issue #1256)");
+        assert.deepEqual(wholeLine({ line: 1 }), { top: 150, bottom: 338 }, "the other system's marks are no matter");
         assert.equal(wholeLine({ line: 2 }), null, "no such system");
         state.geometry = null;
     } finally {

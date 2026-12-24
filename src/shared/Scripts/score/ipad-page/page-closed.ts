@@ -9,15 +9,13 @@ import { closeNotes, type ClosedStretch, type EngravedElement, type EngravedPage
 import type { PageGeometry } from "../page-reader.js";
 import type { ScoreTimeline } from "../score-timeline.js";
 import { state } from "./page-state.js";
-import { standsFor } from "./page-guitar.js";
+import { closing, isClosed } from "./page-closed-state.js";
 import { card, cardScore } from "./page-card.js";
 import { putCountAway } from "./page-count.js";
 import { drawRings } from "./page-rings.js";
-import { placeMarks } from "./page-head-marks.js";
+import { placeHeadPick } from "./page-head-marks.js";
+import { placePhrases } from "./page-phrases.js";
 import { engravedPages } from "./page-layout.js";
-
-/** What Swift closed last: the piece's notes hidden and the stretch; null for none. */
-let shown: { ids: Set<string>; start: number; end: number } | null = null;
 
 /**
  * The notes `notes` (the piece's note ids) hidden in the stretch [start, end), or none (no notes). Every part hidden before
@@ -26,43 +24,39 @@ let shown: { ids: Set<string>; start: number; end: number } | null = null;
 export function closed({ notes, start, end }: Parameters<PageCommands["closed"]>[0]): number {
     const ids = new Set(notes ?? []);
     // Nothing closed before nor now (Swift tells it after every render): no part to show again, no walk of the pages.
-    if (shown === null && ids.size === 0) {
+    if (closing.now === null && ids.size === 0) {
         return 0;
     }
-    shown = ids.size === 0 ? null : { ids, start: start ?? 0, end: end ?? 0 };
+    closing.now = ids.size === 0 ? null : { ids, start: start ?? 0, end: end ?? 0 };
     const count = closePages();
     closeCard();
     drawRings();
-    placeMarks();
-    putCountAway(shown !== null);
+    placePhrases();
+    placeHeadPick();
+    putCountAway(closing.now !== null);
     return count;
-}
-
-/** Whether an engraved note is closed: a note Swift closed, a tied note's later piece of one. */
-export function isClosed(id: string): boolean {
-    return shown !== null && standsFor(id, shown.ids);
 }
 
 /** The pages engraved again (page-layout.ts `show`) closed as before; nothing to do on new pages while nothing is closed. */
 export function drawClosed(): void {
-    if (shown !== null) {
+    if (closing.now !== null) {
         closePages();
     }
 }
 
 /** A new card in focus (page-card.ts `showCard`) closed as the pages are. */
 export function drawCardClosed(): void {
-    if (shown !== null) {
+    if (closing.now !== null) {
         closeCard();
     }
 }
 
-/** The pages marked as `shown` says; how many engraved notes hide. */
+/** The pages marked as `closing` says; how many engraved notes hide. */
 function closePages(): number {
     return closeNotes(pagesIn(document, "#pages > .page > svg", engravedPages()), stretch(state.timeline, 0));
 }
 
-/** The card's pages marked as `shown` says, its ticks counted from `card.offset` in the piece. */
+/** The card's pages marked as `closing` says, its ticks counted from `card.offset` in the piece. */
 function closeCard(): void {
     closeNotes(pagesIn(cardScore, ":scope > .card-page > svg", card.pages), stretch(card.timeline, card.offset));
 }
@@ -77,10 +71,10 @@ function pagesIn(root: ParentNode, selector: string, read: readonly PageGeometry
 
 /** The stretch closed as the rule reads it, on a timeline whose ticks start `offset` into the piece (the card's). */
 function stretch(timeline: ScoreTimeline | null, offset: number): ClosedStretch | null {
-    if (shown === null) {
+    if (closing.now === null) {
         return null;
     }
-    const { start, end } = shown;
+    const { start, end } = closing.now;
     const onsets = new Map((timeline === null ? [] : [...timeline.spans, ...timeline.rests]).map((span) => [span.id, span.onset + offset]));
     return {
         hides: isClosed,

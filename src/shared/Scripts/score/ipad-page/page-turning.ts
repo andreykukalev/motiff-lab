@@ -2,14 +2,14 @@
 // ../page-turn.ts): the pages stand in one row (score.css, `data-turning`), each view, a page or two side by side, exactly
 // in the room and the next out of sight beside it, so a turn only scrolls the row to the next view at once: nothing is
 // laid out again, however long the piece (the spec's check 8). The view shown is this module's; Swift turns it
-// (`turn`, from a key, a pedal or VoiceOver) and a tap within a finger's width of the screen's edge turns it here. A
+// (`turn`, from a key, a pedal or VoiceOver), and no tap does: the screen's edge is the sheet's (sheet-taps.ts). A
 // finger moves the row itself, one indivisible page under it (Andrei, 2026-11-29, v1.7.1): the browser scrolls it and
 // lets it go on the nearest view (score.css's snapping), and once it rests the view it rests on is the one shown.
 // One page, whole or at its last screen across the width, turns first to the next one's top half over it, where the
 // player keeps that (page-ahead.ts, v1.7 e-5), and a place gone to opens the view that holds it (`showPlace`); while the
 // music plays the view follows it (page-following.ts). While the player has zoomed in, the row is free to look round; at
 // the chosen size it comes back to the nearest view.
-import { aheadStep, edgeTurn, nearestView, outOfSight, pageViewOf, placeSeen, restingTop, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
+import { aheadStep, nearestView, outOfSight, pageViewOf, placeSeen, restingTop, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
 import type { PageCommands } from "../page-contract.js";
 import { token } from "../../layout/tokens.js";
 import { READING_LINE_PX } from "./page-state.js";
@@ -240,22 +240,6 @@ export function showPlace(page: number, top: number, bottom: number, share = 1):
 /** Whether every one of `places` is out of sight across the row while the pages turn: beside the view, or under the next page's top half (`outOfSight`). */
 export function besideView(places: readonly RowPlace[]): boolean {
     return turningPages() && outOfSight(places, window.scrollX, window.innerWidth, aheadCovers);
-}
-
-/**
- * A tap within a finger's width (`--h-touch`) of the screen's left or right edge turns back or forward, at the chosen
- * size; true when it did, so the tap goes no further.
- */
-export function edgeTapped(event: MouseEvent): boolean {
-    if (!turningPages() || zoomed()) {
-        return false;
-    }
-    const by = edgeTurn(event.clientX, window.innerWidth, parseFloat(token("h-touch")) || 0);
-    if (by === 0) {
-        return false;
-    }
-    turn({ by });
-    return true;
 }
 
 /** After a new layout (a turn of the iPad, Split View): the view shown stays in view, whole (E-score-23). */
