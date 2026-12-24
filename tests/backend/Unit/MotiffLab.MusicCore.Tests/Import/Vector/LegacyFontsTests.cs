@@ -90,7 +90,7 @@ public class LegacyFontsTests
         // Two whole notes on the middle line; the curve below them starts two spaces after the first head, past its dot.
         PlacedGlyph first = new(MusicGlyph.NoteheadWhole, 60, 108, 16, 66), second = new(MusicGlyph.NoteheadWhole, 120, 108, 16, 126);
         PlacedGlyph dot = new(MusicGlyph.AugmentationDot, 67.5, 106, 16, 68.7);
-        Curve tie = new(Left: 71.5, Right: 121, Top: 110, Bottom: 113);
+        Curve tie = new(Left: 71.5, Right: 121, Top: 110, Bottom: 113, Ends: 110, Rise: 3);
 
         Assert.Equal(first, TiesOf(tie, first, second, dot).Back.GetValueOrDefault(second));
         // The same curve from an undotted note starts too far from it to be its tie.
@@ -102,7 +102,7 @@ public class LegacyFontsTests
         var page = new VectorPage { Number = 1, Width = 595, Height = 842 };
         List<PlacedGlyph> glyphs = [first, second, .. dot is null ? Array.Empty<PlacedGlyph>() : [dot]];
         List<VectorEvent> events = new Chords(page, s_staff, 0, [], 16).Read(glyphs);
-        return Ties.Find([curve], s_staff, [first, second], events, first.X, 300);
+        return Ties.Find([curve], s_staff, [first, second], events, [40, 300], [new VectorMeter(4, 4)]);
     }
 
     private static Letter Letter(string value, string font, double left, double drawnRight, double advanceRight)
