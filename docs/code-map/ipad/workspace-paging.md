@@ -67,7 +67,7 @@ the page told (`showConcert`, `sendConcertNow`; `ipad-page/page-concert.ts`, `sc
 ## Tests
 
 `tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, keys, swipes, the pinch's hold), `ConcertModeTests.swift`,
-`PdfPagingTests.swift` (the PDF's rules, view, keys and strokes); node tests `page-turn`, `page-concert`; page scenarios
+`PdfPagingTests.swift` (the PDF's rules, view, keys and strokes), `PdfPaperTests.swift` (its pages as paper); node tests `page-turn`, `page-concert`; page scenarios
 `score-page-turn` and `score-page-drag`; the baseline's `tests/ipad/Baseline/PageViewBaselineTests.swift`;
 `MotiffLabScreens/PolkaPieceUITests.swift` (sight-reading), `ScreensUITests.swift` (`turn`: the page kept through a
 rotation; `half-page`), `SpeedUITests.swift` (`page-turn`).

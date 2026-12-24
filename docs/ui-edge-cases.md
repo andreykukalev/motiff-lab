@@ -247,14 +247,14 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   background (its line under the top strip) the pages turn as ever · v1.7 e-4
 - `E-pdf-9` · A touch of a link printed in a PDF (a shop's address, a contents page) · it is a touch of the page, as
   anywhere: no browser opens over the music and no page is jumped to; the file itself is not changed · PS-14, the whole
-  page is paper · `PdfPagingTests.testAPageInViewHasNoLinks`
+  page is paper · `PdfPaperTests.testAPageInViewHasNoLinks`
 - `E-pdf-10` · A PDF's shelf upright, where the tempo leaves the middle no room in the middle of the screen (834 and
   narrower; PS-16 draws them 17 pt over each other) · one row of 88 still: the tempo at the right side, the pages beside
   it, some 21 pt left of the screen's middle at 834; no target smaller · as the two-row shelf places its middle ·
   `PolkaShelfLayoutTests.testAPdfsShelfIsOneRowUprightToo`
 - `E-pdf-11` · A PDF zoomed in by a pinch as the panels go or come back · the pages show whole again, fitted to the new
   room, as after a turn of the iPad (E-pdf-7); a quick swipe turns and never hides the panels, a hold does nothing ·
-  E-paper-5 · `PdfPagingTests`
+  E-paper-5 · `PdfPaperTests`
 - `E-rec-1` · The recording view's strips (spec §2) · the recording's player lies on the bottom shelf, where the notes'
   shelf has Play, on the shelf's surface with no capsule of its own; without its sound on this iPad the shelf stays,
   empty; its slider narrows from five fingertips to two where the shelf is narrow (a narrow Split View); Sources' toast
