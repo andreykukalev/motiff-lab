@@ -34,8 +34,9 @@ state.geometry = {
 state.beats = [0, 480, 960, 1440, 1920, 2400, 2880, 3360, 3840];
 state.mode = "select";
 
-/** The rules Swift sends for a finger: the kit's gestures (InputRules.Gestures.kit). */
-const rules = { touch: { select: "touch", tap: true, handles: false }, places: true };
+/** The rules Swift sends for a finger and the stylus: the kit's gestures (InputRules.Gestures.kit). */
+const kit = { select: "touch", tap: true, handles: false };
+const rules = { touch: kit, pen: kit, places: true };
 
 /** One finger, or a `pointer`, down at `x`, `y`, lifted `held` ms later, and the browser's click; what the page told the app. */
 function tap(x, y, held = 50, target = body, pointer = "touch") {
