@@ -270,6 +270,7 @@ extension BarPdfView {
         }
         let next = PdfTurn.turnedTo(first, by: step.turn, count: document.pageCount, size: paging)
         guard next != first || zoomedIn else { return }
+        turned = turned || next != first
         showView(next, fraction: step.turn < 0 && next != first ? 1 : 0)
     }
 
@@ -346,6 +347,9 @@ extension PdfController {
 
     /// Whether a pinch has zoomed the pages in from the chosen size, for «Вернуть размер».
     var zoomed: Bool { pages?.zoomed ?? false }
+
+    /// Whether the musician turned a page since the pages came on the screen (`BarPdfView.turned`).
+    var turned: Bool { pages?.turned ?? false }
 
     /// Turns the pages `by` views (the arrows, the keys, the pedals, the swipes, VoiceOver), never while a stroke is being
     /// written, so the stroke stays on the page it was begun on (#521 10, as the notes' swipes; E-pdf-6).
