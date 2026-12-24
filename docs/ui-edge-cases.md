@@ -265,7 +265,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   hundred pages under a finger are not drawn on the way · `PolkaPdfTests.testAFingerOnTheLineOpensThePageUnderIt`
 - `E-pdf-23` · A panel open with a PDF's pages · beside them the first of the two stays at its size, wherever the notes'
   sound was paused, and both come back as it closes, after the sound went from one of the two to the other as well; the
-  sound still brings its page while it plays, and after a turn by hand, or by the sound to a third page, the pages stay
+  sound still brings its page while it plays, Play goes on from the pause on either of the two, and after a turn by hand, or by the sound to a third page, the pages stay
   where they are (a page wider than it is high takes the room the panel leaves); from the bottom, upright, the page keeps its size
   and is scrolled; an arrow or a swipe brings the next page at its top at once, for the arrow names that page, a pedal or a
   key the rest of this one first (E-score-10) · PD-12, PD-13 · `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`,

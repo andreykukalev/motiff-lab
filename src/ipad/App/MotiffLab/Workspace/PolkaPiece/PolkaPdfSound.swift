@@ -64,6 +64,8 @@ final class PolkaPdfSound {
     /// Where Play starts over the pages with no place chosen (`PolkaPieceSession.playsFrom`).
     private var startInView: Double? {
         guard notes.score.cover == .pdf, notes.score.selectionModel.selection == nil else { return nil }
+        // Paused on the second of two pages with the first alone beside a panel: from the pause, and the page comes.
+        if pdf.inViewOrPair.contains(pages.page(of: notes.player.tick)) { return nil }
         return Self.start(pages, cursor: notes.player.tick, shown: pdf.inView)
     }
 

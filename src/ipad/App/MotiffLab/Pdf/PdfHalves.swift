@@ -57,7 +57,9 @@ final class PdfHalves {
         making = Task { [weak self] in
             for page in pages where self?.ready[page] == nil {
                 let next = document.page(at: page)
-                let own = next?.annotations.isEmpty == false ? next?.thumbnail(of: size, for: .cropBox) : nil
+                // Links have no look of their own, and the pages in view have none (`takeLinksOff`).
+                let marked = next?.annotations.contains { $0.type != "Link" } == true
+                let own = marked ? next?.thumbnail(of: size, for: .cropBox) : nil
                 let half = await pictures.half(after: page, size: size, scale: scale, own: own)
                 guard !Task.isCancelled else { return }
                 self?.ready[page] = half
@@ -77,7 +79,7 @@ extension BarPdfView {
 
     /// The pages at rest: what shows over them before the next turns is made ready (`halves`).
     func makeAhead() {
-        guard aheadComes, let document, let sheet else { return }
+        guard aheadComes, !zoomed, let document, let sheet else { return }
         halves.make(from: first, of: document, size: sheet.size, scale: traitCollection.displayScale)
     }
 

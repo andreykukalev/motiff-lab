@@ -9,6 +9,11 @@ struct PdfPair {
     /// The first of the two; nil while two show, and once the musician turned a page.
     private var first: Int?
 
+    /// The two while `page`, one of them, stands for both; else nil.
+    func two(with page: Int) -> ClosedRange<Int>? {
+        first.map { $0...$0 + 1 }.flatMap { $0.contains(page) ? $0 : nil }
+    }
+
     /// The musician chose other pages than those in view, by a turn or, while they scroll, by the finger.
     mutating func turnedByHand() {
         turned = true
@@ -23,7 +28,7 @@ struct PdfPair {
     /// The page to begin with as the view goes from one `size` to another with the page `shown` first: the first of the two
     /// where `shown` is one of them, else `shown`.
     mutating func begins(with shown: Int, from old: PageViewSettings.Size?, to size: PageViewSettings.Size?) -> Int {
-        let two = first.flatMap { size == .two && ($0...$0 + 1).contains(shown) ? $0 : nil }
+        let two = size == .two ? self.two(with: shown)?.lowerBound : nil
         first = old == .two && size == .page ? shown : nil
         return two ?? shown
     }

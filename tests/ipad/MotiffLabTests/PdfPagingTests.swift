@@ -112,7 +112,8 @@ final class PdfPagingTests: XCTestCase {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/fur-elise-a4.pdf")
         let pictures = try XCTUnwrap(PDFDocument(url: url).flatMap { PdfPictures($0) }, url.path)
-        let line = try XCTUnwrap(PdfAhead.halfLine(await pictures.bands(ofPage: 2), top: 0, bottom: 1))
+        let bands = await pictures.bands(ofPage: 2)
+        let line = try XCTUnwrap(PdfAhead.halfLine(bands, top: 0, bottom: 1))
         XCTAssertEqual(line, CGFloat(154.5) / 340, accuracy: 0.015)
     }
 

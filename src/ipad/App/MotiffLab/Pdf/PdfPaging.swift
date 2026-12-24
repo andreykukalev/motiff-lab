@@ -253,6 +253,9 @@ extension PdfController {
     /// How many pages the continuous document has to a row; nil while the pages turn.
     var rows: Int? { pages.flatMap { $0.paging == nil ? ($0.displayMode == .twoUpContinuous ? 2 : 1) : nil } }
 
+    /// The pages in view, and with one that stands for two, as beside a panel, both: the musician turned from neither.
+    var inViewOrPair: ClosedRange<Int> { pages?.pair.two(with: page) ?? inView }
+
     /// Whether a pinch has zoomed the pages in from the chosen size, for «Вернуть размер».
     var zoomed: Bool { pages?.zoomed ?? false }
 
