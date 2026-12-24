@@ -77,9 +77,10 @@ the screens of «Полка» in landscape (portrait where the budget is about i
 Run: 49703293869 (2026-12-16, `claude/v20-s1-speedfix` at 5e485f3a), iPad Pro 13-inch (M5) simulator, milliseconds.
 Every action is within its budget but opening a piece: 1.18 s against 1 s (1.19: about 6.8 s). Its phases (the probe's
 `SPEED-PHASES open-piece`): the piece read and engraved by 150 ms, the screen made by 190 ms on the score page loaded
-before (`ScorePageSpare`), the pages handed to it by 240 ms and laid out by 420 ms, then about 550 ms in which WebKit
-draws them, the pages on the screen at about 1.18 s. Drawing only the pages in view (`content-visibility`) moved nothing
-on the simulator (run 49695492277). Whether the iPad opens within the second is its check before the stage's tag.
+before (`ScorePageSpare`), the pages handed to it by 240 ms and laid out by 420 ms, then about 550 ms put down to
+WebKit's drawing, the pages on the screen at about 1.18 s. Drawing only the pages in view (`content-visibility`) moved
+nothing on the simulator (run 49695492277): the 550 ms were the accessibility tree («Opening a piece, #1229», below).
+Whether the iPad opens within the second is its check before the stage's tag.
 
 What no test times here, each a `SPEED-GAP` line: the first sound heard after Play (`play.first-buffer`: the mark ends
 as the player plays); a page turned by a swipe, a tap at the edge or a pedal (`page-turn.swipe`: turned in the page
@@ -147,6 +148,21 @@ app at its launch until «Добавить запись» shows; inside it the f
 (`RecordingIntake.check`), the first media read of a freshly launched app on the simulator. `video.first-wave` is the
 same for a video's first wave. Whether the iPad is within them, and whether the dialog should show at once with the
 file still being read, are the stage report's questions.
+
+## Opening a piece, #1229 (build 1.26)
+
+`open-piece.library201` was 1146 ms at 1.22 (run 50307224336) and 1286 at 1.25 (run 51443420338). Where it went:
+
+- About 550–600 ms of both, right after the pages were laid out: WebKit describing every sign of Verovio's pages (some
+  thousands of elements) for the accessibility tree, on the page's one thread, so the paint and the app's next calls
+  waited. Someone must ask for the tree: VoiceOver and its like, or a UI test, whose every query of the probe while the
+  piece opens is such an ask. An iPad with none of them never paid it. Measured in WebKitGTK 2.52 on the same page and
+  piece: a walk of the tree 1.1–2.3 s with the page stopped for 550–620 ms at a stretch; with `#pages` `aria-hidden`,
+  no stop over 95 ms (those are the page's own layout). The app never offered that tree: `PolkaPieceNotes` reads the notes.
+- About 60 ms: the first pages laid out twice, as «Лентой» by `show` and as chosen by `pageView` after it. The page is
+  told its view first now.
+- The rest between 1.22 and 1.25: 10–20 ms more until the pages are handed over, and the answer of `show` waiting for
+  queries of the same tree, which come at random (1 to 219 ms).
 
 ## 1.19's baseline
 
