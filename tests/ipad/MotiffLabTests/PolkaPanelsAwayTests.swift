@@ -74,14 +74,46 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertFalse(view.leaves())
     }
 
-    /// The panels put away in «Ещё» while the pencil's fingers are on: a touch of the paper still brings them back.
+    /// E-paper-12: in sight-reading Esc and Cmd+. leave that first, and the panels put away before it only after.
+    func testEscapeLeavesSightReadingBeforeItBringsThePanelsBack() throws {
+        let session = session()
+        let view = try XCTUnwrap(session.score.webView as? TurningWebView)
+        defer { PageViewModel.shared.choose(concert: false) }
+        session.tools.hidePanels()
+        session.startSightReading()
+        session.score.showConcert(true)
+        XCTAssertTrue(view.leaves())
+        view.left()
+        XCTAssertFalse(PageViewModel.shared.concert, "sight-reading left")
+        XCTAssertTrue(session.tools.panels.away, "the panels still away")
+        session.score.showConcert(false)
+        view.left()
+        XCTAssertFalse(session.tools.panels.away)
+    }
+
+    /// The panels put away in «Ещё» while a tool of the pencil is on: a touch of the paper still brings them back. The
+    /// page tells of it with the boundary's tool on too: tests/shared/page-paper-tap.test.mjs.
     func testThePaperBringsThePanelsBackWithAToolOfThePencilOn() {
         let session = session()
         session.score.fingering.model.take(.tool)
         session.tools.hidePanels()
         session.score.handle(.blank)
-        XCTAssertFalse(session.tools.panels.away)
+        XCTAssertFalse(session.tools.panels.away, "the fingers'")
         session.score.fingering.model.take(nil)
+        session.score.phraseSigns.tool = true
+        session.tools.hidePanels()
+        session.score.handle(.blank)
+        XCTAssertFalse(session.tools.panels.away, "the boundary's tool")
+        session.score.phraseSigns.tool = false
+    }
+
+    /// The sheet's actions for VoiceOver and Switch Control (brief 4.2.16): «Показать панели» first while they are away.
+    func testTheSheetsActionsBeginWithTheWayBackWhileThePanelsAreAway() {
+        let turns: [PolkaSheetElement.Action] = [.nextPage, .previousPage, .chooseBar]
+        XCTAssertEqual(PolkaSheetElement.actions(away: true, large: false), [.showPanels] + turns)
+        XCTAssertEqual(PolkaSheetElement.actions(away: false, large: false), turns + [.hidePanels])
+        XCTAssertEqual(PolkaSheetElement.actions(away: false, large: true), turns, "«Крупно» keeps its bars")
+        XCTAssertEqual(UIText(language: "ru")[PolkaSheetElement.Action.showPanels.name], "Показать панели")
     }
 
     /// Brief 4.2.16: the line on how to bring them back shows the first time on this iPad, and never again.

@@ -10,6 +10,29 @@ struct PolkaSheetElement: View {
     @ObservedObject var panels: PolkaPanelsAway
     @ObservedObject var rhythm: PolkaRhythmModel
 
+    /// What an action of the sheet does.
+    enum Action {
+        case showPanels, nextPage, previousPage, chooseBar, hidePanels
+
+        /// Its name's key in the words.
+        var name: String {
+            switch self {
+            case .showPanels: "polkaPiece.panels.show"
+            case .nextPage: "pageView.next"
+            case .previousPage: "pageView.previous"
+            case .chooseBar: "polkaPiece.notes.chooseBar"
+            case .hidePanels: "polkaPiece.panels.hide"
+            }
+        }
+    }
+
+    /// The sheet's actions in their order, by whether the panels are away and «Крупно» is open.
+    nonisolated static func actions(away: Bool, large: Bool) -> [Action] {
+        let always: [Action] = [.nextPage, .previousPage, .chooseBar]
+        if away { return [.showPanels] + always }
+        return large ? always : always + [.hidePanels]
+    }
+
     var body: some View {
         let text = session.text
         Color.clear
@@ -21,11 +44,19 @@ struct PolkaSheetElement: View {
             .accessibilityHint(text["polkaPiece.notes.hint"])
             .accessibilityIdentifier("ml-notes")
             .accessibilityActions {
-                if panels.away { Button(text["polkaPiece.panels.show"], action: panels.bringBack) }
-                Button(text["pageView.next"]) { session.turn(1) }
-                Button(text["pageView.previous"]) { session.turn(-1) }
-                Button(text["polkaPiece.notes.chooseBar"]) { session.chooseSoundBar() }
-                if !panels.away, !rhythm.open { Button(text["polkaPiece.panels.hide"], action: session.tools.hidePanels) }
+                ForEach(Self.actions(away: panels.away, large: rhythm.open), id: \.self) { action in
+                    Button(text[action.name]) { act(action) }
+                }
             }
+    }
+
+    private func act(_ action: Action) {
+        switch action {
+        case .showPanels: panels.bringBack()
+        case .nextPage: session.turn(1)
+        case .previousPage: session.turn(-1)
+        case .chooseBar: session.chooseSoundBar()
+        case .hidePanels: session.tools.hidePanels()
+        }
     }
 }

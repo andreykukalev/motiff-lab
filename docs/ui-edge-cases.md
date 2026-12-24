@@ -3605,9 +3605,10 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-9` · The iPad turned, the page turned or the app left while the panels are away · they stay away until the next
   touch; the piece opened again shows them · «не режим», test 11 of 1.26 · `PolkaPanelsAwayTests`
 - `E-paper-10` · «Спрятать панели» in «Ещё» while a tool of the pencil is on · they go: only the touch of the paper is the
-  pencil's. A touch where a panel stood and Escape bring them back; the margin too, but with the boundary's tool, which
-  takes every touch of the sheet · self-decided · `testThePaperBringsThePanelsBackWithAToolOfThePencilOn`
+  pencil's. A touch where a panel stood, Escape and the empty paper bring them back; with the boundary's tool the paper
+  beside the bars, where the tool sets nothing · kit rules, «Скрыть панели»; the bars' reach self-decided ·
+  `testThePaperBringsThePanelsBackWithAToolOfThePencilOn`, `page-paper-tap.test.mjs`
 - `E-paper-11` · The panels back before the first-time line's 3 seconds are over · the line goes with the clean paper and
   counts as shown · «больше не показывается» · `testTheLineOnThePaperShowsOnce`
 - `E-paper-12` · Cmd+. while the panels are away · as Escape: they are back; with sight-reading on both leave that first ·
-  Apple's cancel key, as in E-sight-3 · `testEscapeBringsThePanelsBackAndIsNoKeyOfTheNotesOtherwise`
+  Apple's cancel key, as in E-sight-3 · `testEscapeLeavesSightReadingBeforeItBringsThePanelsBack`
