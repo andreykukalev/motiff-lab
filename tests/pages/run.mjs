@@ -55,24 +55,33 @@ const MOUSE = { pen: "pen", mouse: "mouse" };
  * A pointer step pressed with the browser's own input as the replayer's `stroke` says: the pen and the mouse as mouse
  * events of that kind, a finger as touches. Every wait is the page's, as the replayer's are: a hold on the page's clock,
  * the first moves with the press until the pointer has left the page's hold, then a frame between moves and after the
- * lifting.
+ * lifting. A press with no hold is sent whole up to there, a tap with its lifting, without waiting for the page to answer
+ * each event: on a slow machine those answers together took longer than the page's hold (#1282).
  */
 async function press(page, cdp, step, { down, moves, atOnce, up }) {
     const frame = () => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
     const touch = (type, point) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: point === null ? [] : [{ x: point.x, y: point.y, radiusX: 10, radiusY: 10, force: 0.5 }] });
     const mouse = (type, point, buttons) => cdp.send("Input.dispatchMouseEvent", { type, x: point.x, y: point.y, button: "left", buttons, clickCount: 1, pointerType: MOUSE[step.pointer] });
     const finger = step.pointer === "touch";
-    await (finger ? touch("touchStart", down) : mouse("mousePressed", down, 1));
+    const start = () => finger ? touch("touchStart", down) : mouse("mousePressed", down, 1);
+    const move = (point) => finger ? touch("touchMove", point) : mouse("mouseMoved", point, 1);
+    const lift = () => finger ? touch("touchEnd", null) : mouse("mouseReleased", up, 0);
+    const together = step.hold ? 0 : atOnce;
+    const tap = !step.hold && moves.length === 0;
+    await Promise.all([start(), ...moves.slice(0, together).map(move), ...(tap ? [lift()] : [])]);
     if (step.hold) {
         await page.evaluate((ms) => new Promise((resolve) => setTimeout(resolve, ms)), step.hold);
     }
-    for (const [index, move] of moves.entries()) {
-        await (finger ? touch("touchMove", move) : mouse("mouseMoved", move, 1));
-        if (index + 1 >= atOnce) {
-            await frame();
-        }
+    if (together > 0) {
+        await frame();
     }
-    await (finger ? touch("touchEnd", null) : mouse("mouseReleased", up, 0));
+    for (const point of moves.slice(together)) {
+        await move(point);
+        await frame();
+    }
+    if (!tap) {
+        await lift();
+    }
     await frame();
 }
 

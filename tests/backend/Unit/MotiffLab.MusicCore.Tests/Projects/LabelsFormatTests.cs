@@ -13,7 +13,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class LabelsFormatTests
 {
-    private const string Golden = "v25-labels.motiff.json";
+    private const string Golden = "v26-labels.motiff.json";
 
     private static readonly DateTimeOffset s_now = new(2026, 12, 14, 9, 0, 0, TimeSpan.Zero);
 
@@ -24,7 +24,7 @@ public class LabelsFormatTests
         new(new TickSpan(new Tick(7200), 1440), "перелёт левой", s_now.AddDays(3)),
     ];
 
-    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v25-worked.motiff.json"));
+    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v26-worked.motiff.json"));
 
     private static JsonObject Node(byte[] file) => JsonNode.Parse(file)!.AsObject();
 
@@ -40,7 +40,7 @@ public class LabelsFormatTests
     {
         byte[] written = ProjectFile.Write(Worked() with { Labels = s_labels });
 
-        GoldenFiles.AssertIs(Golden, written);
+        GoldenFiles.AssertIs(Golden, written, ["v25-labels.motiff.json"]);
         Project read = ProjectFile.Read(written);
         Assert.Equal(s_labels, read.Labels);
         Assert.Equal(written, ProjectFile.Write(read));
@@ -53,7 +53,7 @@ public class LabelsFormatTests
     [Fact]
     public void A_piece_with_no_labels_writes_none_so_a_file_without_them_is_as_it_was()
     {
-        byte[] kept = GoldenFiles.Kept("v25-worked.motiff.json");
+        byte[] kept = GoldenFiles.Kept("v26-worked.motiff.json");
 
         Assert.Empty(ProjectFile.Read(kept).Labels);
         Assert.Null(Node(ProjectFile.Write(Worked()))["workspace"]!["labels"]);

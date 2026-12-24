@@ -283,10 +283,18 @@ internal sealed partial class OpenPiece
         }
     }
 
+    /// <summary>Keeps how the musician reads the piece; what was read with the reading before is read again when asked.</summary>
+    internal void Keep(OwnReading reading)
+    {
+        Project = Project with { OwnReading = reading };
+        ReadStructure();
+        Selection.ForgetUnderstanding();
+    }
+
     /// <summary>The structure read again from the notes as they are now, in the language set, over the project's phrases.</summary>
     [MemberNotNull(nameof(Structure))]
     private void ReadStructure() =>
-        Structure = PieceStructure.Of(Notes, Piece.Meter, Project.Phrases, Piece.End, KeySignature.InForce(Piece.Keys, Tick.Zero), Words);
+        Structure = PieceStructure.Of(Notes, Piece.Meter, Project.Phrases, Piece.End, KeySignature.InForce(Piece.Keys, Tick.Zero), Words).In(Project.OwnReading);
 
     private string Language(Request request)
     {

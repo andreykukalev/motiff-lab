@@ -39,7 +39,7 @@ internal static class ReadingTools
         yield return new AssistantTool(
             "harmony.chords",
             ToolKind.Read,
-            "The chords music-core reads in a range, in time order, with their place, confidence (0-100), alternatives and the notes (addresses) they rest on. Chords are inferred, never imported. They have no ids: to link one, read its bars with facts.get.",
+            "The chords music-core reads in a range, in time order, with their place, confidence (0-100), alternatives and the notes (addresses) they rest on. Chords are inferred, never imported; one with \"own\" is the musician's, to be told as theirs. They have no ids: to link one, read its bars with facts.get.",
             bars,
             static (piece, parameters) => Ranged(piece, parameters, notes: false, (from, to) => ToolResult.Read(json => WriteChords(json, piece, piece.Read(from, to)))));
         yield return new AssistantTool(
@@ -103,6 +103,11 @@ internal static class ReadingTools
             json.WriteString("bass", chord.Bass.ToString());
             json.WriteNumber("confidence", chord.Confidence);
             json.WriteBoolean("uncertain", chord.IsUncertain);
+            if (chord.Own is not null)
+            {
+                json.WriteBoolean("own", true);
+            }
+
             json.WriteString("length", NoteAddressBook.Fraction(chord.Span.Duration));
             json.WriteStartArray("alternatives");
             foreach (ChordLabel alternative in chord.Alternatives)
