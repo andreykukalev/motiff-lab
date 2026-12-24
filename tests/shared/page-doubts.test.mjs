@@ -8,7 +8,8 @@ import { afterEach, beforeEach, test } from "node:test";
 import { body, module, page, posted } from "./page-stand-in.mjs";
 
 const { state } = await module("page-state");
-const { checks, tapOnDoubt } = await module("page-doubts");
+const { tapOnDoubt } = await module("page-doubts");
+const { checks } = await module("page-checks");
 const { tapOnUnread } = await module("page-unread");
 
 globalThis.CSS = { escape: (id) => id };
@@ -35,7 +36,7 @@ beforeEach(() => {
             });
         },
         querySelectorAll: (selector) => selector.includes("check-") ? body.children.filter(({ className }) => selector.includes(`.${className}`)) : [],
-        querySelector: () => ({ closest: () => ({ querySelectorAll: () => printed.map((box) => ({ getBoundingClientRect: () => box })) }) }),
+        querySelector: () => ({ closest: () => ({ querySelectorAll: (selector) => selector.startsWith("g.tempo") ? [] : printed.map((box) => ({ getBoundingClientRect: () => box })) }) }),
         was: made,
     });
     const bars = [bar(0, 100), bar(960, 300)];

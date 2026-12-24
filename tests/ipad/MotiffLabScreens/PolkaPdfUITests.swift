@@ -290,16 +290,8 @@ final class PolkaPdfUITests: XCTestCase {
     /// told as they come, and «Открыть ноты» shows them; the PDF stays beside them. How far the reading is shows for
     /// moments only, too short to be walked.
     func testTheNotesOfAPdfAreGot() throws {
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/fur-elise-a4.pdf")
-        try WorkedPiece.launched("pdf-get-notes", .light, of: self, ["-ml-screens-pdf-file", file.path]) { walk in
-            try pages(walk, "1-2", "the PDF added", of: 3)
-            try askForNotes(walk)
-            let read = walk.element(id: "ml-notes-read")
-            try walk.settled(read, "«Прочитать ноты»", timeout: 30)
-            walk.shot("pdf-13-get-notes")
-            try walk.press(read, "«Прочитать ноты»")
-            try walk.need(walk.said("Ноты готовы"), "that the notes are ready", timeout: 60)
+        try WorkedPiece.launched("pdf-get-notes", .light, of: self, Self.engraved("fur-elise-a4")) { walk in
+            try readNotes(walk, picture: "pdf-13-get-notes")
             try pages(walk, "1-2", "the notes read", of: 3)
             walk.shot("pdf-14-notes-ready")
             try walk.press(walk.button("Открыть ноты"), "«Открыть ноты»")
@@ -308,6 +300,21 @@ final class PolkaPdfUITests: XCTestCase {
             try WorkedPiece.soundReady(walk)
             try walk.press(walk.element(id: "ml-source-pdf"), "«PDF»")
             try pages(walk, "1-2", "«PDF» beside the notes", of: 3)
+        }
+    }
+
+    /// PD-18: a PDF whose second page is a picture and whose third has a bar the reader is unsure of: the notes say both in
+    /// their places. The button and the bar's number, which open the PDF there, lie on the page, out of a walk's reach.
+    func testWhatTheReadingLeftInDoubtShowsInItsPlace() throws {
+        try WorkedPiece.launched("pdf-doubts", .light, of: self, Self.engraved("fur-elise-doubts-a4")) { walk in
+            try readNotes(walk)
+            try walk.press(walk.button("Вперёд"), "the arrow forward")
+            try pages(walk, "2-3", "the arrow forward", of: 3)
+            try walk.press(walk.button("Открыть ноты"), "«Открыть ноты»")
+            try walk.until("the notes", timeout: 30) { $0.screen == "score" && $0.ready }
+            try walk.need(walk.said("перед ним страница 2 не прочитана"), "the page not read at the bar after it", timeout: 10)
+            try walk.need(walk.said(" под вопросом"), "the bar in doubt")
+            walk.shot("pdf-17-doubts")
         }
     }
 
@@ -322,6 +329,23 @@ final class PolkaPdfUITests: XCTestCase {
             try walk.press(walk.button("Закрыть панель"), "the panel's close")
             try pages(walk, "1-2", "both pages back")
         }
+    }
+
+    /// The launch with a PDF of music-core's own fixtures, engraved by a notation program.
+    private static func engraved(_ name: String) -> [String] {
+        let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        return ["-ml-screens-pdf-file", tests.appendingPathComponent("backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/\(name).pdf").path]
+    }
+
+    /// The notes of the PDF of three pages just added read, until they are told; `picture` names one of the panel that offers it.
+    private func readNotes(_ walk: Walk, picture: String? = nil) throws {
+        try pages(walk, "1-2", "the PDF added", of: 3)
+        try askForNotes(walk)
+        let read = walk.element(id: "ml-notes-read")
+        try walk.settled(read, "«Прочитать ноты»", timeout: 30)
+        if let picture { walk.shot(picture) }
+        try walk.press(read, "«Прочитать ноты»")
+        try walk.need(walk.said("Ноты готовы"), "that the notes are ready", timeout: 60)
     }
 
     private func askForNotes(_ walk: Walk) throws {

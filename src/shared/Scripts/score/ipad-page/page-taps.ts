@@ -269,7 +269,7 @@ export function listenTaps(): void {
         if (phraseToolTap(event, target, barUnder(event))) {
             return;
         }
-        if (tapOnChordName(target) || tapOnMark(target) || tapOnDoubt(target) || tapOnUnread(target) || tapOnDiffer(target)) {
+        if (tapOnChordName(target) || tapOnMark(target) || tapOnDiffer(target) || tapOnDoubt(target) || tapOnUnread(target)) {
             return;
         }
         // A press on a grip is the grip's, a tap on it included: it never places the playhead or selects a bar.
