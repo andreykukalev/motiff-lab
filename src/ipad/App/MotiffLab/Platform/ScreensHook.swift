@@ -73,6 +73,9 @@ enum ScreensProbe {
     /// score's line: ` tick=480 loop=1 playing=0 sounds=0-2400 panels=1` (what the player sounds round, `none` with no
     /// place; 0 while the panels round the notes are put away). A closure, so Platform names no type above it.
     static var sound: (@MainActor () -> String)?
+    /// A PDF's screen as its session says it (`PolkaPdfSession`), ending its line: ` page=1-2 of=5 panels=1 click=0 bpm=80`
+    /// (the pages in view, whether the panels are there, whether the metronome clicks and its beats a minute).
+    static var pages: (@MainActor () -> String)?
     /// The recording's screen as its session says it (`PolkaRecordingSession`, which sets this as its screen appears):
     /// the piece, whether its sound is ready for Play, and its state as the UI tests assert it, ` at=19040 length=50000
     /// sel=12000-26000 loop=1 playing=1 tempo=70 wave=1 zoom=0 pause=0 pitch=0/0` (the sound's position, the recording's
@@ -105,7 +108,8 @@ enum ScreensProbe {
             ready = score.rendered && score.webView.alpha > 0.99
         } else if screen == "pdf", let pdf = Self.pdf {
             piece = pdf.piece
-            ready = pdf.document != nil
+            ready = pdf.document != nil && pdf.page > 0
+            state = pages?() ?? ""
         }
         let counts = ProbeCounts.shared.snapshot()
         let live = ["score", "roll", "pdf", "player"].map { "\($0):\(counts[$0] ?? 0)" }.joined(separator: ",")

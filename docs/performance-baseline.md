@@ -184,6 +184,13 @@ nothing was the test's own, not a lost touch: XCTest's `tap()` of the tempo pres
 loaded. The test touches the middle now, so its first opening is the run XCTest leaves out, as at 1.25. In that run the
 first opening took 212 ms in landscape and 1051 in portrait, the others 26 to 35; why the first is slow is not known.
 
+## Milestone 01
+
+A PDF's screen adds `page-turn.pdf100` (`testPdfPageTurn` in `SpeedPdfPages.swift`: the shelf's arrow forward in a PDF of
+a hundred printed pages, two in view, to the next pages in view, mark `page-turn`, 100 ms), not run yet. PDFKit draws a
+page's ink after that on its own threads, with no mark of its end: a `SPEED-GAP` line (`page-turn.pdf100.ink`), the
+iPad's own check.
+
 ## 1.19's baseline
 
 History: 1.19's screens and journeys, gone at the 2.0 cutover, timed on the test's clock (`by test`: from the tap

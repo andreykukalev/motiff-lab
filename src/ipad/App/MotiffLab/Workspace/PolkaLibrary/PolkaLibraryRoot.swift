@@ -164,8 +164,12 @@ struct PolkaLibraryRoot: View {
         if await !library.reopenLast() { library.away = nil }
         launched = true
         #if DEBUG
-        // The walk's file from another app (`-ml-screens-incoming`), once the library is on the screen.
-        if ScreensHook.active { await RecordingSeed.arrive() }
+        // The walk's PDF picked in «Добавить пьесу» (`-ml-screens-pdf`) and its file from another app
+        // (`-ml-screens-incoming`), once the library is on the screen.
+        if ScreensHook.active {
+            await PdfSeed.add(to: library)
+            await RecordingSeed.arrive()
+        }
         #endif
         await refreshOnline()
     }

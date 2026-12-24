@@ -440,7 +440,7 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    private func session(_ orientation: UIDeviceOrientation, _ arguments: [String], _ body: (Walk) throws -> Void) throws {
+    func session(_ orientation: UIDeviceOrientation, _ arguments: [String], _ body: (Walk) throws -> Void) throws {
         try Speed.asked()
         continueAfterFailure = true
         XCUIDevice.shared.orientation = orientation
