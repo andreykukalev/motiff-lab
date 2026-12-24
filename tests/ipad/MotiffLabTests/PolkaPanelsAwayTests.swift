@@ -63,7 +63,7 @@ final class PolkaPanelsAwayTests: XCTestCase {
         session.strip.take(.touch)
         session.strip.touchBegan(beside: true)
         session.strip.leftScreen()
-        PolkaPdfSession(over: session).paperTouched()
+        PolkaPdfSession(over: session, pages: PageMap(starts: [0])).paperTouched()
         XCTAssertTrue(session.tools.panels.away)
     }
 
