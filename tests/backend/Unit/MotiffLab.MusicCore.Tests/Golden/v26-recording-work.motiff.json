@@ -1,0 +1,137 @@
+{
+  "format": "motiff-lab-project",
+  "version": 26,
+  "minReader": 25,
+  "id": "p_9c1d2e3f4a5b4c6d8e7f0a1b2c3d4e5f",
+  "fileName": "Etude in E.mid",
+  "createdAt": "2026-12-16T10:00:00.0000000\u002B00:00",
+  "lastOpened": "2026-12-16T10:00:00.0000000\u002B00:00",
+  "originals": [
+    {
+      "id": "src_rec",
+      "kind": "audio",
+      "fileName": "Etude in E.m4a",
+      "sha256": "f86e4f96bae331ce3ab221360afd1e90d6da2684ec7fb750e678ffd624486be4",
+      "bytes": 2940000,
+      "durationMs": 183500,
+      "addedAt": "2026-12-16T10:00:00.0000000\u002B00:00",
+      "kept": "device",
+      "held": [
+        {
+          "device": "ipad",
+          "at": "2026-12-16T10:00:00.0000000\u002B00:00"
+        }
+      ],
+      "segments": [
+        {
+          "id": "sg_0002",
+          "startMs": 12000,
+          "createdAt": "2026-12-16T10:02:00.0000000\u002B00:00"
+        },
+        {
+          "id": "sg_0003",
+          "name": "\u0422\u0435\u043C\u0430, \u043F\u0435\u0440\u0432\u044B\u0435 \u0442\u0430\u043A\u0442\u044B",
+          "startMs": 12000,
+          "endMs": 20000,
+          "createdAt": "2026-12-16T10:03:00.0000000\u002B00:00"
+        },
+        {
+          "id": "sg_0001",
+          "name": "Bridge",
+          "startMs": 42000,
+          "endMs": 58500,
+          "createdAt": "2026-12-16T10:01:00.0000000\u002B00:00"
+        }
+      ],
+      "sound": {
+        "speedPercent": 70,
+        "pauseMs": 2000,
+        "semitones": -2
+      }
+    },
+    {
+      "id": "src_rec_2",
+      "kind": "audio",
+      "fileName": "Take 2.m4a",
+      "sha256": "01d5a2b04c00584a8ebd282fdb79165c288cb1187a1df0cd70c92767f221c35e",
+      "addedAt": "2026-12-16T10:05:00.0000000\u002B00:00",
+      "kept": "device",
+      "segments": [
+        {
+          "id": "sg_0001",
+          "name": "Where it slows",
+          "startMs": 900000,
+          "createdAt": "2026-12-16T10:06:00.0000000\u002B00:00"
+        }
+      ],
+      "sound": {
+        "cents": 15
+      }
+    },
+    {
+      "id": "src_rec_3",
+      "kind": "audio",
+      "fileName": "Take 3.m4a",
+      "sha256": "574c5fb54098e6aefd8ca7d8832ee833d7958c2f5a6639cc1b337473f4fc5296",
+      "durationMs": 61000,
+      "addedAt": "2026-12-16T10:05:00.0000000\u002B00:00",
+      "kept": "device",
+      "removed": {
+        "at": "2026-12-16T10:30:00.0000000\u002B00:00"
+      },
+      "segments": [
+        {
+          "id": "sg_0001",
+          "name": "Ending",
+          "startMs": 1000,
+          "endMs": 9000,
+          "createdAt": "2026-12-16T10:07:00.0000000\u002B00:00"
+        }
+      ],
+      "sound": {
+        "speedPercent": 50
+      }
+    }
+  ],
+  "notes": [],
+  "workspace": {
+    "motifs": [],
+    "variations": [],
+    "observations": [],
+    "phrases": {
+      "ends": [],
+      "cuts": [],
+      "names": [],
+      "partNames": []
+    },
+    "marks": {
+      "ink": [],
+      "notes": [],
+      "highlights": [],
+      "fingering": []
+    },
+    "bookmarks": {
+      "categories": [
+        {
+          "id": "practise",
+          "ink": "Carmine"
+        },
+        {
+          "id": "performance",
+          "ink": "Forest"
+        },
+        {
+          "id": "structure",
+          "ink": "Graphite"
+        },
+        {
+          "id": "teacher",
+          "ink": "Ochre"
+        }
+      ],
+      "items": []
+    },
+    "resumePoints": [],
+    "settings": {}
+  }
+}

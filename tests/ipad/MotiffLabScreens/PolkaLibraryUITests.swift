@@ -4,7 +4,7 @@ import XCTest
 /// The library of «Полка» (Workspace/PolkaLibrary), launched on a library cleared by
 /// the walk, and pictured: the first-launch page (B-99) and «Добавить пьесу» (B-26); Für Elise opened from it on the piece
 /// screen and back by «Библиотека» to «Недавние» (B-12); two more of the pieces the app carries added from under «Все
-/// пьесы» (B-58); the order by composer (B-60); a search that finds, its words marked, saved as a selection (B-59), and one
+/// пьесы» (B-58); the order by composer (B-60); one composer (B-59); a search that finds, its words marked, saved as a selection (B-59), and one
 /// that finds nothing (B-143); «Выбрать» with a piece ticked, «Поставить тег» and the one confirmation of «Удалить…»;
 /// «Все теги»; «Кратко» and back to «Подробно» (L2-06); and «Сведения о пьесе» (B-61) from a card's «⋯» (L2-05) with the
 /// confirmation of «Удалить пьесу…». Landscape and light always; portrait (where «Разделы» opens the sections, P-05) and the dark theme as
@@ -60,6 +60,15 @@ final class PolkaLibraryUITests: XCTestCase {
         try order(walk, "По композитору")
         walk.shot("library-composer")
         try order(walk, "По названию")
+
+        // A filter on is blue and says what it leaves; one word brings all the pieces back (B-59).
+        try walk.press(walk.button("Композитор"), "the composers' list")
+        try walk.press(walk.button(beginning: "Иоганн Себастьян Бах"), "Bach")
+        try walk.need(walk.element("1 из 3."), "what is found")
+        XCTAssertFalse(walk.button(beginning: "Менуэт").exists, "the filter narrows the list")
+        walk.shot("library-filter")
+        try walk.press(walk.button("Сбросить всё"), "«Сбросить всё»")
+        try walk.need(walk.button(beginning: "Менуэт"), "all the pieces again")
 
         let search = walk.app.textFields["Название, композитор, тег"]
         try walk.press(search, "the search")
@@ -145,7 +154,7 @@ final class PolkaLibraryUITests: XCTestCase {
 
     /// The order of the pieces, from its list.
     private func order(_ walk: Walk, _ name: String) throws {
-        try walk.press(walk.button("порядок"), "the order's list")
+        try walk.press(walk.button("Порядок"), "the order's list")
         try walk.press(walk.button(name), "«\(name)»")
     }
 

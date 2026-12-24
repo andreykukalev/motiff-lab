@@ -18,6 +18,17 @@ internal sealed record KeyView(int Semitones, IReadOnlyList<Note> Notes, IReadOn
 {
     /// <summary>Other notes the call shows or plays with the piece's (a variation, an ossia, another version), moved as far.</summary>
     public IEnumerable<Note> Moved(IEnumerable<Note> notes) => Transposition.Moved(notes, Semitones);
+
+    /// <summary>The musician's own reading, moved as far, its chords on the letters the notes are written on.</summary>
+    public OwnReading Moved(OwnReading own) => own.Moved(Semitones, Spelling);
+
+    /// <summary>A chord of the musician's in the key shown.</summary>
+    public OwnChord Moved(OwnChord chord) => chord.Moved(Semitones, LettersAt(chord));
+
+    /// <summary>A chord they set in the key shown, in the piece's own, which keeps it.</summary>
+    public OwnChord Back(OwnChord chord) => chord.Moved(-Semitones, -LettersAt(chord));
+
+    private int LettersAt(OwnChord chord) => Spelling?.LettersAt(chord.Span.Onset) ?? 0;
 }
 
 /// <summary>The piece in another key (version 1.10, within contract 17: "semitones" added to the calls that show or play the Notes).</summary>
@@ -44,7 +55,7 @@ internal sealed partial class OpenPiece
     };
 
     /// <summary>The piece's notes in the key the request's "semitones" asks for (<see cref="KeyView"/>).</summary>
-    private KeyView InKey(Request request)
+    internal KeyView InKey(Request request)
     {
         int semitones = SemitonesOf(request);
         IReadOnlyList<KeyChange> written = [.. NotationKeys(Transcribed.IsHeard(Piece))];
