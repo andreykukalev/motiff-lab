@@ -149,26 +149,35 @@ enum PolkaFingerNoteWords {
 }
 
 /// The screen's foot over the shelf: the whole-piece strip, or the fingers' row while the pencil's tool «пальцы» is on
-/// (B-93: the row stands where the strip does).
+/// (B-93: the row stands where the strip does); and what the session tells for a while on the strip's line, over the
+/// fingers' row (PolkaPieceTellsOnLine), which stays while the panels are away.
 struct PolkaPieceFoot: View {
     let session: PolkaPieceSession
     @ObservedObject var fingering: FingeringModel
     /// The library's labels and «Фразы», the open strip's (PolkaPieceStrip).
     let links: PolkaLabelLinks?
     let phrases: () -> Void
+    /// The place's popover is open over the middle of the shelf.
+    let popover: Bool
 
-    init(session: PolkaPieceSession, links: PolkaLabelLinks?, phrases: @escaping () -> Void) {
+    init(session: PolkaPieceSession, links: PolkaLabelLinks?, popover: Bool, phrases: @escaping () -> Void) {
         self.session = session
         fingering = session.score.fingering.model
         self.links = links
         self.phrases = phrases
+        self.popover = popover
     }
 
     var body: some View {
+        let tells = PolkaPieceTellsOnLine(session: session, besidePopover: popover)
         if fingering.taking == .tool {
-            PolkaFingersRow(score: session.score, text: session.text)
+            VStack(spacing: PolkaSpace.sm) {
+                tells
+                PolkaFingersRow(score: session.score, text: session.text).polkaAwayWithPanels()
+            }
         } else {
             PolkaPieceStrip(session: session, links: links, phrases: phrases)
+                .overlay(alignment: .bottom) { tells.fixedSize(horizontal: false, vertical: true) }
         }
     }
 }

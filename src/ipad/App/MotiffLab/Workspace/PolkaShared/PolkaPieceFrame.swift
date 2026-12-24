@@ -5,8 +5,8 @@ import SwiftUI
 /// content at the width the panel leaves, the whole-piece strip where there is one, and the shelf; the panel beside
 /// the content in landscape, under it in portrait. The strip has the room of the thin one (`strip-rest`) and is laid
 /// over the screen's foot above the shelf, so the open one grows up over the content, which keeps its size
-/// (PolkaStrip). A screen's notice stands over the foot of its content
-/// (PolkaPieceOverFoot), laid there by the screen. One layout for both orientations, so the
+/// (PolkaStrip), and stays while the panels are away for what may stand on its line (PolkaPieceFoot). A screen's notice
+/// stands there, or over the foot of its content (PolkaPieceOverFoot), laid there by the screen. One layout for both orientations, so the
 /// content's view stays the same view through a turn of the iPad. What floats over (the dialogs) stands over the whole
 /// screen, which alone ignores the keyboard, so a dialog with a field moves into the room the keyboard leaves and the
 /// content keeps its shape. Under another screen of the piece (`covered`: the notes under a recording) it builds the
@@ -123,10 +123,11 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                 }
             }
             .overlay(alignment: .bottom) {
-                if hasStrip, !alone { strip().padding(.bottom, shelfHeight).polkaAway(away) }
-            }
-            .overlay(alignment: .bottom) {
                 if !alone { paper.frame(height: shelfHeight + (hasStrip ? PolkaSize.stripRest : 0)) }
+            }
+            // Over the clean paper: a notice on the strip's line is still seen and touched there, the strip puts itself away.
+            .overlay(alignment: .bottom) {
+                if hasStrip, !alone { strip().environment(\.polkaPanelsAway, away).padding(.bottom, shelfHeight) }
             }
             // Covered, the content stays under the top bar's place, which is not built.
             .padding(.top, covered && !bare ? PolkaSize.topbar : 0)
