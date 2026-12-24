@@ -132,7 +132,7 @@ internal sealed class VectorBar
     public VectorMeter? InForce { get; set; }
 
     /// <summary>
-    /// Whether it may be read wrong: it does not add up, a staff is silent with no rest printed, or something in it could not
+    /// Whether it may be read wrong: it does not add up, a staff is silent for a part of it with no rest printed, or something in it could not
     /// be placed or may not be what it was read as.
     /// </summary>
     public bool Doubtful { get; set; }
@@ -142,8 +142,9 @@ internal sealed class VectorBar
 
     /// <summary>
     /// Whether notes read as grace notes, being small, may be notes in time printed small, a solo part's or a cue's: grace
-    /// notes have a flag or a beam, and stand before a main note of their staff or, at the bar's end, after one.
+    /// notes have a flag or a beam, a main note on their staff, and no rest over or under them, as a cue has the player's.
     /// </summary>
-    public bool HasSmallNotesOfTheirOwn => Staves.Any(events => events.Any(item => item.Grace && (item.Beams == 0
-        || (events.Where(main => !main.Grace && main.X > item.X).MinBy(main => main.X) ?? events.Where(main => !main.Grace).MaxBy(main => main.X)) is null or { Rest: true })));
+    public bool HasSmallNotesOfTheirOwn => Staves.Any(events => events.Where(item => item.Grace).GroupBy(item => (item.Beam, item.Beam < 0 ? item.X : 0))
+        .Any(group => group.Any(item => item.Beams == 0) || !events.Exists(item => !item.Grace && !item.Rest)
+            || events.Exists(rest => rest.Rest && rest.Right > group.Min(item => item.X) && rest.X < group.Max(item => item.Right))));
 }

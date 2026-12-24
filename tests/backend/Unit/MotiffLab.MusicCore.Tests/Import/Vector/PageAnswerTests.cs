@@ -124,6 +124,25 @@ public class PageAnswerTests
         Assert.NotEmpty(ScanCheck.Of(page.Piece()).Flagged);
     }
 
+    [Theory]
+    [InlineData(46, true)]
+    [InlineData(60, true)]
+    [InlineData(80, false)]
+    public void Small_notes_under_a_beam_are_a_cue_where_a_rest_stands_with_them(double first, bool doubtful)
+    {
+        // Well after the rest they are an ornament's notes, before the main one.
+        var page = new DrawnPage(right: 300, staves: 2);
+        page.BarLine(300);
+        page.Quarters(60, 60, [2, 3, 4, 5], staff: 1);
+        Stroke[] stems = [.. Enumerable.Range(0, 4).Select(index => page.Note(first + (index * 24), up: true, [5], size: 0.75))];
+        page.Page.Quads.Add(new Quad(stems[0].X0, stems[^1].X0, stems[0].Y0 - 1, stems[0].Y0 + 1, stems[0].Y0 - 1, stems[0].Y0 + 1));
+        page.Glyph(MusicGlyph.RestHalf, 60, 2);
+        page.Quarters(180, 60, [4, 3]);
+
+        Assert.Equal(doubtful ? [1] : [], page.Read().Doubtful);
+        Assert.Equal(doubtful, ScanCheck.Of(page.Piece()).Flagged.Any());
+    }
+
     [Fact]
     public void A_page_that_does_not_add_up_is_not_read_and_says_so()
     {
