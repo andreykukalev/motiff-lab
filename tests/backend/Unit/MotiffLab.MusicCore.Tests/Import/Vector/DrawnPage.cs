@@ -28,14 +28,6 @@ internal sealed class DrawnPage
         System();
     }
 
-    /// <summary>A page of one staff with two bars, their lines at 170 and 300.</summary>
-    public static DrawnPage TwoBars()
-    {
-        var page = new DrawnPage(right: 300);
-        page.BarLine(170, 300);
-        return page;
-    }
-
     public VectorPage Page { get; } = new() { Number = 1, Width = 595, Height = 842, MusicGlyphs = 1 };
 
     /// <summary>Starts the page's first system, or the next one under it.</summary>
@@ -79,18 +71,6 @@ internal sealed class DrawnPage
         return stem;
     }
 
-    /// <summary>Notes under one beam, or more, all stems reaching one height.</summary>
-    public void Beamed(double x, double apart, int[] steps, bool up = true, int beams = 1, int staff = 0, double size = 1)
-    {
-        double tip = up ? steps.Max() + 7 : steps.Min() - 7;
-        Stroke[] stems = [.. steps.Select((step, index) => Note(x + (index * apart), up, [step], staff: staff, size: size, tip: tip))];
-        for (int beam = 0; beam < beams; beam++)
-        {
-            double y = Y(tip, staff) + (beam * 0.75 * Space * (up ? 1 : -1));
-            Page.Quads.Add(new Quad(stems[0].X0, stems[^1].X0, y - (0.25 * Space), y + (0.25 * Space), y - (0.25 * Space), y + (0.25 * Space)));
-        }
-    }
-
     public void Quarters(double x, double apart, int[] steps, int staff = 0)
     {
         for (int index = 0; index < steps.Length; index++)
@@ -100,39 +80,6 @@ internal sealed class DrawnPage
     }
 
     public void Whole(double x, int step, int staff = 0) => Glyph(MusicGlyph.NoteheadWhole, x, step, staff);
-
-    /// <summary>A tie or a slur whose two ends stand at one height; <paramref name="rise"/> is how far it bows, in spaces.</summary>
-    public void Curve(double left, double right, double step, int staff = 0, double rise = 0.6) =>
-        Page.Curves.Add(new Curve(left, right, Y(step, staff), Y(step, staff) + (rise * Space), Y(step, staff), rise * Space));
-
-    /// <summary>A figure printed in a text font, its middle at a height.</summary>
-    public void Figure(string digits, double x, double step, string font = "Times", int staff = 0)
-    {
-        for (int index = 0; index < digits.Length; index++)
-        {
-            Page.Numbers.Add(new PlacedNumber(digits[index] - '0', x + (index * 4), x + (index * 4) + 4, Y(step, staff) + (0.35 * 8), 8, font));
-        }
-    }
-
-    /// <summary>
-    /// An octave line: its 8, the letters after it and its dashes, up to <paramref name="to"/>; <paramref name="hook"/> is
-    /// where the hook at its end points, 1 down and -1 up, 0 for none.
-    /// </summary>
-    public void OctaveLine(string letters, double from, double to, double step, int staff = 0, int hook = 0)
-    {
-        Figure("8", from, step, staff: staff);
-        Page.Text.AddRange(letters.Select((letter, index) => new PlacedLetter(letter, from + 4 + (index * 3), Y(step, staff))));
-        for (double x = from + 14; x < to; x += 6)
-        {
-            Page.Horizontal.Add(new Stroke(x, Y(step, staff), x + 3, Y(step, staff)));
-        }
-
-        if (hook != 0)
-        {
-            double end = Page.Horizontal[^1].X1, y = Y(step, staff);
-            Page.Vertical.Add(new Stroke(end, Math.Min(y, y + (hook * 0.8 * Space)), end, Math.Max(y, y + (hook * 0.8 * Space))));
-        }
-    }
 
     public VectorPageReading Read() => VectorReader.ReadPage(Page, new ReadingState());
 

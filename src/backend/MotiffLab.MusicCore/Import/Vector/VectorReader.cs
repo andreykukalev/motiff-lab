@@ -141,12 +141,10 @@ internal static class VectorReader
         int wrong = BarCheck.Check(bars, issues, state, systems[0].Space);
         int heads = page.Glyphs.Count(glyph => glyph.Glyph.IsNotehead());
         int notes = bars.Sum(bar => bar.Staves.Sum(events => events.Sum(item => item.Pitches.Count)));
-        // A head two voices share is a note of each, and one head.
-        int left = heads - bars.SelectMany(bar => bar.Staves.SelectMany(events => events.SelectMany(item => item.Heads))).Distinct(ReferenceEqualityComparer.Instance).Count();
-        bool failed = left > MostHeadsLeftOut * heads || wrong > MostBarsWrong * bars.Count || bars.Count == 0;
+        bool failed = heads - notes > MostHeadsLeftOut * heads || wrong > MostBarsWrong * bars.Count || bars.Count == 0;
         if (failed)
         {
-            issues.Insert(0, $"{left} of {heads} noteheads were left out and {wrong} of {bars.Count} bars do not add up");
+            issues.Insert(0, $"{heads - notes} of {heads} noteheads were left out and {wrong} of {bars.Count} bars do not add up");
         }
 
         return new(page.Number, failed ? VectorPageKind.Scan : VectorPageKind.Read, failed ? null : VectorMusicXml.Write(bars, staves, opening), notes, bars.Count, issues)

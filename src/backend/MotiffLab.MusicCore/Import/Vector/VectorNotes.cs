@@ -48,7 +48,7 @@ internal sealed class VectorEvent
     public required MusicGlyph Glyph { get; init; }
 
     /// <summary>Beams or flags on its stem.</summary>
-    public int Beams { get; set; }
+    public int Beams { get; init; }
 
     /// <summary>
     /// Where its column is: the left edge a notehead has beside its stem when not pushed aside by a second, or the left
@@ -70,7 +70,7 @@ internal sealed class VectorEvent
     /// <summary>The tuplet it is in, as actual notes in the time of normal ones (3 in the time of 2); 1 and 1 outside one.</summary>
     public (int Actual, int Normal) Tuplet { get; set; } = (1, 1);
 
-    public bool Grace { get; set; }
+    public bool Grace { get; init; }
 
     public bool? StemUp { get; init; }
 
@@ -81,7 +81,7 @@ internal sealed class VectorEvent
     public double? Tip { get; init; }
 
     /// <summary>The beam nearest its stem's tip, by its place in the page's filled shapes; -1 when unbeamed.</summary>
-    public int Beam { get; set; } = -1;
+    public int Beam { get; init; } = -1;
 
     /// <summary>A whole rest alone in the bar: it lasts the bar, whatever the meter.</summary>
     public bool WholeBar { get; init; }
@@ -131,6 +131,19 @@ internal sealed class VectorBar
     /// <summary>The meter in force: the printed one or the last before it.</summary>
     public VectorMeter? InForce { get; set; }
 
-    /// <summary>Whether it may be read wrong: it does not add up, or something printed in it could not be placed.</summary>
+    /// <summary>
+    /// Whether it may be read wrong: it does not add up, a staff is silent with no rest printed, or something in it could not
+    /// be placed or may not be what it was read as.
+    /// </summary>
     public bool Doubtful { get; set; }
+
+    /// <summary>Whether it has grace notes.</summary>
+    public bool HasGraceNotes => Staves.Any(events => events.Any(item => item.Grace));
+
+    /// <summary>
+    /// Whether notes read as grace notes, being small, may be notes in time printed small, a solo part's or a cue's: grace
+    /// notes have a flag or a beam, and stand before a main note of their staff or, at the bar's end, after one.
+    /// </summary>
+    public bool HasSmallNotesOfTheirOwn => Staves.Any(events => events.Any(item => item.Grace && (item.Beams == 0
+        || (events.Where(main => !main.Grace && main.X > item.X).MinBy(main => main.X) ?? events.Where(main => !main.Grace).MaxBy(main => main.X)) is null or { Rest: true })));
 }

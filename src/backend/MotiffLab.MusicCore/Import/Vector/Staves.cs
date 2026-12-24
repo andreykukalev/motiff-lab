@@ -152,17 +152,15 @@ internal static class Staves
 
     /// <summary>
     /// The x of the bar lines: upright lines across each staff of the system at one x, drawn as one line or staff by staff,
-    /// with no notehead on them (a stem is not a bar line, unless one line runs from the system's top to its bottom: a note may
-    /// stand against that); a double or a thick and thin bar line counts once.
+    /// with no notehead on them (a stem is not a bar line); a double or a thick and thin bar line counts once.
     /// </summary>
     private static List<double> BarLines(VectorPage page, List<VectorStaff> staves)
     {
         double space = staves[0].Space;
-        bool Whole(Stroke line) => staves.Count > 1 && Math.Abs(line.Y0 - staves[0].Top) < 0.3 * space && Math.Abs(line.Y1 - staves[^1].Bottom) < 0.3 * space;
         List<double>[] perStaff = [.. staves.Select(staff => page.Vertical
             .Where(line => line.Y0 <= staff.Top + (0.3 * space) && line.Y1 >= staff.Bottom - (0.3 * space)
                 && line.X0 >= staff.Left - space && line.X0 <= staff.Right + space
-                && (Whole(line) || !page.Glyphs.Any(glyph => glyph.Glyph.IsNotehead() && Touches(glyph, line, space))))
+                && !page.Glyphs.Any(glyph => glyph.Glyph.IsNotehead() && Touches(glyph, line, space)))
             .Select(line => line.X0)
             .ToList())];
         double[] xs = [.. perStaff[0].Where(x => perStaff.All(others => others.Any(other => Math.Abs(other - x) < 0.3 * space))).Order()];

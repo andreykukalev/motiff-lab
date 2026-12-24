@@ -93,7 +93,7 @@ internal static class VectorMusicXml
             }
         }
 
-        if (bar.Staves.Any(events => events.Any(item => item.Grace)))
+        if (bar.HasGraceNotes && !bar.HasSmallNotesOfTheirOwn)
         {
             ScanMerge.Mark(measure, MusicXmlImport.GraceAsPrintedMark);
         }

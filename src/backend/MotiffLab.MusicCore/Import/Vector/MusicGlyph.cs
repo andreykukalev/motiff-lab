@@ -66,8 +66,6 @@ internal static class MusicGlyphs
 
     public static bool IsDigit(this MusicGlyph glyph) => glyph is >= MusicGlyph.TimeSig0 and <= MusicGlyph.TimeSig9;
 
-    public static bool IsMeter(this MusicGlyph glyph) => glyph.IsDigit() || glyph is MusicGlyph.TimeSigCommon or MusicGlyph.TimeSigCut;
-
     public static int Digit(this MusicGlyph glyph) => glyph - MusicGlyph.TimeSig0;
 
     /// <summary>The beams a flag stands for: 1 for an eighth's, 4 for a 64th's.</summary>

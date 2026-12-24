@@ -8,7 +8,7 @@ namespace MotiffLab.MusicCore.Import.Vector;
 /// </summary>
 internal static class BarCheck
 {
-    /// <summary>Times the bars and marks as doubtful those that do not last as their meter asks.</summary>
+    /// <summary>Times the bars and marks as doubtful those that do not last as their meter asks or may have lost notes.</summary>
     /// <returns>How many bars do not add up.</returns>
     public static int Check(List<VectorBar> bars, List<string> issues, ReadingState state, double space)
     {
@@ -20,12 +20,7 @@ internal static class BarCheck
             int[] ends = BarTiming.Place(bar, space);
             if (!Agree(ends, out _) || ends.Max() > wanted)
             {
-                if (RunsApart(bar, space, wanted) is { } apart)
-                {
-                    issues.Add($"bar {index + 1}: its runs were timed on their own, in the time the bar leaves them");
-                    ends = apart;
-                }
-                else if (UnmarkedTriplets(bar, space, wanted))
+                if (UnmarkedTriplets(bar, space, wanted))
                 {
                     issues.Add($"bar {index + 1}: groups of three with no number were read as triplets");
                     ends = BarTiming.Place(bar, space);
@@ -38,6 +33,12 @@ internal static class BarCheck
                 wrong += counts ? 1 : 0;
                 bar.Doubtful = true;
                 issues.Add($"bar {index + 1} {issue.TrimStart('~')}");
+            }
+
+            if (bar.HasSmallNotesOfTheirOwn)
+            {
+                bar.Doubtful = true;
+                issues.Add($"bar {index + 1} has small notes that may not be grace notes");
             }
         }
 
@@ -55,12 +56,12 @@ internal static class BarCheck
         if (length < wanted && state.Bars == 0)
         {
             state.Pickup = length;
-            return null;
+            return Silent(bar);
         }
 
         if (length == wanted || length + (state.Pickup ?? 0) == wanted)
         {
-            return bar.Staves.Any(IsBroken) && !CrossesStaves(bar) ? "~adds up, but a staff has neither a note nor a rest for a while" : null;
+            return Silent(bar);
         }
 
         // Every staff alike at a whole number of beats: a bar made longer or shorter on purpose.
@@ -70,7 +71,14 @@ internal static class BarCheck
             : $"adds up to {length} ticks where its meter needs {wanted}";
     }
 
-    /// <summary>Whether a staff is silent somewhere with no rest printed: a note there may have been read too early or too short.</summary>
+    /// <summary>What to say of a bar that adds up though a staff of it has neither a note nor a rest for a while; null for none such.</summary>
+    private static string? Silent(VectorBar bar) =>
+        bar.Staves.Any(IsBroken) && !CrossesStaves(bar) ? "~adds up, but a staff has neither a note nor a rest for a while" : null;
+
+    /// <summary>
+    /// Whether a staff is silent for a part of the bar with no rest printed: a note there may have been read too early or too
+    /// short. One left blank all along is so printed: its music is on the other staff, as in the bars before the end of op. 18.
+    /// </summary>
     private static bool IsBroken(List<VectorEvent> events)
     {
         int end = 0;
@@ -97,31 +105,6 @@ internal static class BarCheck
         int[] read = [.. ends.Where(end => end > 0)];
         length = read.Length > 0 ? read[0] : 0;
         return read.All(end => end == read[0]);
-    }
-
-    /// <summary>
-    /// Reads a bar again with each run timed on its own, where its notes stand too close to the other staff's to tell which
-    /// start together; also in half or twice the time its number usually takes, as an engraver may write a run of thirteen
-    /// in the time of four as quavers, not semiquavers. Kept only when the bar then adds up on every staff.
-    /// </summary>
-    /// <returns>Where the staves end, null when the bar does not add up so either.</returns>
-    private static int[]? RunsApart(VectorBar bar, double space, int wanted)
-    {
-        List<(VectorEvent Item, (int Actual, int Normal) Usual)> runs = [.. bar.Staves.SelectMany(events => events)
-            .Where(item => item.Tuplet.Actual >= 5).Select(item => (item, item.Tuplet))];
-        foreach ((int times, int over) in runs.Count == 0 ? [] : new[] { (1, 1), (1, 2), (2, 1) })
-        {
-            runs.ForEach(run => run.Item.Tuplet = (run.Usual.Actual, run.Usual.Normal * times / over));
-            int[] ends = BarTiming.Place(bar, space, runs: true);
-            if (Agree(ends, out int length) && length == wanted)
-            {
-                return ends;
-            }
-        }
-
-        runs.ForEach(run => run.Item.Tuplet = run.Usual);
-        BarTiming.Place(bar, space);
-        return null;
     }
 
     /// <summary>

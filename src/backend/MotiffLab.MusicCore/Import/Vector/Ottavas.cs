@@ -5,9 +5,8 @@ internal readonly record struct Ottava(double From, double To, int Octaves);
 
 /// <summary>
 /// Finds the octave lines of a system: an 8 (or 15) above a staff, or below it, followed by a dashed line to where the
-/// shift ends. "8va" is the staff's under it and "8vb" the staff's over it; an 8 alone is the nearest staff's. The notes
-/// under the line sound an octave (two) higher, or lower when it is below. A line still running at the system's end goes
-/// on, with no number, at the next system's start.
+/// shift ends. The notes under the line sound an octave (two) higher, or lower when it is below. A line still running at
+/// the system's end goes on, with no number, at the next system's start.
 /// </summary>
 internal static class Ottavas
 {
@@ -20,14 +19,24 @@ internal static class Ottavas
     {
         double space = system.Space;
         List<Ottava>[] found = [.. system.Staves.Select(_ => new List<Ottava>())];
-        foreach (PlacedNumber first in PlacedNumber.Joined(page.Numbers))
+        foreach ((PlacedNumber first, int value, double right) in Figures(page.Numbers))
         {
-            if (first.Value is 8 or 15 && first.X >= system.Left - space && first.X <= system.Right && Line(page, first.Right, first.Middle, space, 4) is { } line
-                && StaffOf(first, line, page, system, staves) is { } staff)
+            if (value is not (8 or 15) || first.X < system.Left - space || first.X > system.Right)
             {
-                int octaves = (first.Value == 8 ? 1 : 2) * (first.Middle < system.Staves[staff].Top ? 1 : -1);
-                found[staff].Add(new Ottava(first.X, line.X1, octaves));
+                continue;
             }
+
+            int staff = Enumerable.Range(0, system.Staves.Count).MinBy(index => Distance(system.Staves[index], first.Middle));
+            VectorStaff near = system.Staves[staff];
+            double distance = Distance(near, first.Middle);
+            if (distance < 0.5 * space || distance > 8 * space || staves.Any(other => Distance(other, first.Middle) < distance)
+                || Line(page, right, first.Middle, space, 4) is not { } end)
+            {
+                continue;
+            }
+
+            int octaves = (value == 8 ? 1 : 2) * (first.Middle < near.Top ? 1 : -1);
+            found[staff].Add(new Ottava(first.X, end, octaves));
         }
 
         for (int staff = 0; staff < system.Staves.Count; staff++)
@@ -36,51 +45,6 @@ internal static class Ottavas
         }
 
         return found;
-    }
-
-    /// <summary>
-    /// The staff of the system an octave line is of, by its place there: the nearest on the side its hook points to. A line
-    /// with no hook, running on to the next system, is of the nearest on the side its letters name; under the last staff some
-    /// print "8va" for the octave below, so there the other side counts too, at twice its distance. Null for a number too
-    /// near or too far from the staff, or nearer another system's.
-    /// </summary>
-    private static int? StaffOf(PlacedNumber number, Stroke line, VectorPage page, VectorSystem system, IReadOnlyList<VectorStaff> staves)
-    {
-        double space = system.Space;
-        int hook = Hook(page, line, space), side = hook != 0 ? hook : Side(page, number, space);
-        double other = hook != 0 || (number.Middle > system.Staves[0].Bottom && number.Middle < system.Staves[^1].Top) ? double.PositiveInfinity : 2;
-        double Away(VectorStaff staff) => Distance(staff, number.Middle)
-            * ((side > 0 && staff.Bottom < number.Middle) || (side < 0 && staff.Top > number.Middle) ? other : 1);
-        int staff = Enumerable.Range(0, system.Staves.Count).MinBy(index => Away(system.Staves[index]));
-        double distance = Away(system.Staves[staff]);
-        return distance < 0.5 * space || distance > (side == 0 ? 8 : 14) * space || staves.Any(near => Away(near) < distance) ? null : staff;
-    }
-
-    /// <summary>Where the hook that ends an octave line points: 1 down to the notes under it, -1 up to those over it, 0 for no hook.</summary>
-    private static int Hook(VectorPage page, Stroke line, double space)
-    {
-        foreach (Stroke hook in page.Vertical.Where(hook => Math.Abs(hook.X0 - line.X1) < 0.6 * space && hook.Y1 - hook.Y0 > 0.4 * space && hook.Y1 - hook.Y0 < 2.5 * space))
-        {
-            if (Math.Abs(hook.Y0 - line.Y1) < 0.2 * space)
-            {
-                return 1;
-            }
-
-            if (Math.Abs(hook.Y1 - line.Y1) < 0.2 * space)
-            {
-                return -1;
-            }
-        }
-
-        return 0;
-    }
-
-    /// <summary>What the letters after the number say: 1 for "va" over the notes, -1 for "vb" (or "va bassa") under them, 0 for none.</summary>
-    private static int Side(VectorPage page, PlacedNumber number, double space)
-    {
-        string word = string.Concat(page.Text.Where(letter => Math.Abs(letter.Y - number.Y) < 2 * space && letter.X > number.X && letter.X < number.Right + (4 * space))
-            .OrderBy(letter => letter.X).Select(letter => letter.Value));
-        return word.Contains('b', StringComparison.Ordinal) ? -1 : word.StartsWith("va", StringComparison.Ordinal) || word.StartsWith("ma", StringComparison.Ordinal) ? 1 : 0;
     }
 
     /// <summary>A line carried on from the system before, and whether this system's last line runs on to the next.</summary>
@@ -96,9 +60,9 @@ internal static class Ottavas
                     && Math.Abs(line.Y0 - y) > space && Math.Abs(line.Y0 - y) < 8 * space && (line.Y0 < y) == (carried > 0)
                     && !found.Any(ottava => ottava.From < line.X1))
                 .OrderBy(line => line.X0).Cast<Stroke?>().FirstOrDefault();
-            if (start is { } from && Line(page, from.X0, from.Y0, space, 0.5) is { } line)
+            if (start is { } line && Line(page, line.X0, line.Y0, space, 0.5) is { } end)
             {
-                found.Insert(0, new Ottava(system.Left, line.X1, carried));
+                found.Insert(0, new Ottava(system.Left, end, carried));
             }
         }
 
@@ -106,21 +70,44 @@ internal static class Ottavas
         state.SetOttava(staff, last is { } open && open.To >= system.BarLines.DefaultIfEmpty(system.Right).Max() - space ? open.Octaves : 0);
     }
 
-    /// <summary>The last dash of a dashed line starting within <paramref name="reach"/> spaces after x, at height y; null when none starts there.</summary>
-    private static Stroke? Line(VectorPage page, double x, double y, double space, double reach)
+    /// <summary>Where a dashed line starting within <paramref name="reach"/> spaces after x, at height y, ends; null when none starts there.</summary>
+    private static double? Line(VectorPage page, double x, double y, double space, double reach)
     {
-        Stroke? last = null;
-        foreach (Stroke dash in page.Horizontal.Where(line => Math.Abs(line.Y0 - y) < 0.8 * space && line.X1 > x && line.X0 >= x - (0.5 * space)).OrderBy(line => line.X0))
+        List<Stroke> dashes = [.. page.Horizontal.Where(line => Math.Abs(line.Y0 - y) < 0.8 * space && line.X1 > x).OrderBy(line => line.X0)];
+        double? end = null;
+        foreach (Stroke dash in dashes)
         {
-            if (dash.X0 - (last?.X1 ?? x) > (last is null ? reach : 2) * space)
+            double from = end ?? x;
+            if (dash.X0 - from > (end is null ? reach : 2) * space || dash.X0 < x - (0.5 * space))
             {
-                break;
+                if (end is not null)
+                {
+                    break;
+                }
+
+                continue;
             }
 
-            last = last is { } before && before.X1 > dash.X1 ? before : dash;
+            end = Math.Max(end ?? dash.X1, dash.X1);
         }
 
-        return last;
+        return end;
+    }
+
+    /// <summary>The numbers of the page, a digit joined to the one right after it ("1" and "5" make 15).</summary>
+    private static IEnumerable<(PlacedNumber First, int Value, double Right)> Figures(List<PlacedNumber> numbers)
+    {
+        foreach (PlacedNumber number in numbers)
+        {
+            PlacedNumber? next = numbers.FirstOrDefault(other => Math.Abs(other.Y - number.Y) < 0.1 * number.Size
+                && other.X - number.Right > -0.05 * number.Size && other.X - number.Right < 0.2 * number.Size);
+            bool follows = numbers.Any(other => Math.Abs(other.Y - number.Y) < 0.1 * number.Size
+                && number.X - other.Right > -0.05 * number.Size && number.X - other.Right < 0.2 * number.Size);
+            if (!follows)
+            {
+                yield return next is null ? (number, number.Value, number.Right) : (number, (number.Value * 10) + next.Value, next.Right);
+            }
+        }
     }
 
     private static double Distance(VectorStaff staff, double y) => y < staff.Top ? staff.Top - y : y > staff.Bottom ? y - staff.Bottom : 0;

@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Import.Vector;
 
 namespace MotiffLab.MusicCore.Tests.Import.Vector;
@@ -67,37 +68,60 @@ public class PageAnswerTests
     }
 
     [Theory]
-    [InlineData(63, 123, true)]
-    [InlineData(64, 122, false)]
-    public void A_curve_from_middle_to_middle_of_two_like_notes_is_a_tie_to_doubt(double left, double right, bool doubtful)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_staff_left_blank_is_as_printed_but_not_one_with_small_notes_alone(bool small)
     {
-        var page = new DrawnPage(right: 300);
-        page.BarLine(170, 300);
-        page.Note(60, up: true, [2], MusicGlyph.NoteheadHalf);
-        page.Note(120, up: true, [2], MusicGlyph.NoteheadHalf);
-        page.Curve(left, right, 0);
-        page.Whole(200, 4);
+        var page = new DrawnPage(right: 440, staves: 2);
+        page.BarLine(140, 440);
+        page.Whole(60, 4);
+        page.Whole(60, 4, staff: 1);
+        page.Quarters(160, 60, [2, 3, 4, 5], staff: 1);
+        if (small)
+        {
+            page.Note(160, up: true, [4], size: 0.6);
+        }
 
-        Assert.Equal("0:G4/1920 1920:B4/1920", page.Notes());
-        Assert.Equal(doubtful ? [1] : [], page.Read().Doubtful);
+        Assert.Equal(small ? [2] : [], page.Read().Doubtful);
     }
 
     [Fact]
-    public void Heads_left_out_are_counted_whatever_heads_two_voices_share()
+    public void A_pickup_where_a_staff_misses_a_beat_is_doubtful()
     {
-        var page = new DrawnPage(right: 440);
-        page.BarLine(140, 240, 340, 440);
-        foreach (double x in new[] { 45.0, 145, 245, 345 })
+        var page = new DrawnPage(right: 440, staves: 2);
+        page.BarLine(240, 440);
+        page.Quarters(60, 60, [2, 3, 4], staff: 1);
+        page.Note(60, up: true, [4]);
+        page.Note(180, up: true, [4]);
+        page.Whole(260, 4);
+        page.Whole(260, 4, staff: 1);
+
+        Assert.Equal([1], page.Read().Doubtful);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Small_notes_that_may_be_notes_in_time_keep_their_bar_doubtful(bool besideRest)
+    {
+        // A solo part's staff in small print, or a cue beside the player's rest: read as grace notes, they would be lost unseen.
+        var page = new DrawnPage(right: 300, staves: 2);
+        page.BarLine(300);
+        page.Quarters(60, 60, [2, 3, 4, 5], staff: 1);
+        double[] small = besideRest ? [60, 120] : [60, 120, 180, 240];
+        foreach (double x in small)
         {
-            // The first head hangs on a stem of each voice.
-            page.Quarters(x, 24, [2, 3, 4, 5]);
-            page.Page.Vertical.Add(new Stroke(x, page.Y(2), x, page.Y(-5)));
+            page.Note(x, up: true, [5], size: 0.75);
         }
 
-        page.Glyph(MusicGlyph.NoteheadBlack, 55, -4);
-        page.Glyph(MusicGlyph.NoteheadBlack, 80, -4);
+        if (besideRest)
+        {
+            page.Glyph(MusicGlyph.RestHalf, 90, 2);
+            page.Quarters(180, 60, [4, 3]);
+        }
 
-        Assert.Equal(VectorPageReason.Unsure, page.Read().Reason);
+        Assert.Equal([1], page.Read().Doubtful);
+        Assert.NotEmpty(ScanCheck.Of(page.Piece()).Flagged);
     }
 
     [Fact]
@@ -137,5 +161,20 @@ public class PageAnswerTests
 
         Assert.Equal((VectorPageKind.Scan, VectorPageReason.Image), (scan.Kind, scan.Reason));
         Assert.Equal((VectorPageKind.Blank, null), (blank.Kind, blank.Reason));
+    }
+
+    [Fact]
+    public void A_grace_note_read_from_print_is_no_reason_to_doubt_the_bar()
+    {
+        var page = new DrawnPage(right: 300);
+        page.BarLine(300);
+        Stroke stem = page.Note(52, up: true, [5], size: 0.6);
+        page.Page.Glyphs.Add(new PlacedGlyph(MusicGlyph.Flag8thUp, stem.X0, stem.Y0, 12, stem.X0 + 3));
+        page.Quarters(80, 45, [4, 3, 2, 1]);
+
+        ScanCheck check = ScanCheck.Of(page.Piece());
+
+        Assert.NotEmpty(page.Piece().MusicXml!.GraceNotes);
+        Assert.Empty(check.Flagged);
     }
 }

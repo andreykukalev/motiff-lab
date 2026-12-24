@@ -1,5 +1,3 @@
-using System.Text;
-
 using PigDocument = UglyToad.PdfPig.PdfDocument;
 
 using UglyToad.PdfPig.Content;
@@ -16,10 +14,13 @@ namespace MotiffLab.MusicCore.Import.Vector;
 /// <param name="Y">The glyph's origin on its baseline: a notehead's centre line, an accidental's or a clef's reference line.</param>
 /// <param name="Size">The font size it is printed at; a grace note's or a cue note's is smaller.</param>
 /// <param name="Right">The right edge of its advance; of the glyph drawn, in a legacy font (<see cref="VectorPage.Placed"/>).</param>
-internal sealed record PlacedGlyph(MusicGlyph Glyph, double X, double Y, double Size, double Right)
+internal sealed record PlacedGlyph(MusicGlyph Glyph, double X, double Y, double Size, double Right);
+
+/// <summary>A number printed in a text font where a tuplet's number may be: its value, left and right edges, baseline and size.</summary>
+internal sealed record PlacedNumber(int Value, double X, double Right, double Y, double Size)
 {
-    /// <summary>Whether the other is printed in the same place, as two voices' heads in unison are.</summary>
-    public bool IsAt(PlacedGlyph other, double within) => Math.Abs(X - other.X) < within && Math.Abs(Y - other.Y) < within;
+    /// <summary>The middle of the figure, about a third of the size above the baseline.</summary>
+    public double Middle => Y - (0.35 * Size);
 }
 
 /// <summary>A straight stroke or the axis of a thin filled bar, y measured down: a staff line, a stem, a bar line.</summary>
@@ -28,13 +29,8 @@ internal readonly record struct Stroke(double X0, double Y0, double X1, double Y
     public double Length => Math.Abs(X1 - X0) + Math.Abs(Y1 - Y0);
 }
 
-/// <summary>The box around a curve, y measured down, and the height its two ends are at: a tie or a slur.</summary>
-internal readonly record struct Curve(double Left, double Right, double Top, double Bottom, double Ends, double Rise)
-{
-    /// <summary>Whether the other is this curve drawn once more: MuseScore fills a tie and draws its edge over it.</summary>
-    public bool IsSame(Curve other, double within) =>
-        Math.Abs(Left - other.Left) < within && Math.Abs(Right - other.Right) < within && Math.Abs(Ends - other.Ends) < within;
-}
+/// <summary>The box around a curve, y measured down: a tie or a slur.</summary>
+internal readonly record struct Curve(double Left, double Right, double Top, double Bottom);
 
 /// <summary>A filled four-sided shape, y measured down, as a beam is drawn: its left and right edges, top and bottom at each.</summary>
 internal readonly record struct Quad(double Left, double Right, double TopLeft, double BottomLeft, double TopRight, double BottomRight)
@@ -81,9 +77,6 @@ internal sealed class VectorPage
     /// <summary>Single digits in text fonts: tuplet numbers and octave lines' 8 among them, also fingerings and bar numbers.</summary>
     public List<PlacedNumber> Numbers { get; } = [];
 
-    /// <summary>Letters in text fonts: the "va" or "vb" after an octave line's 8 among them.</summary>
-    public List<PlacedLetter> Text { get; } = [];
-
     public int Images { get; init; }
 
     /// <summary>Glyphs of the music fonts the reader knows.</summary>
@@ -97,10 +90,9 @@ internal sealed class VectorPage
     {
         var read = new VectorPage { Number = page.Number, Width = page.Width, Height = page.Height, Images = page.GetImages().Count() };
         var emmentaler = new Dictionary<string, CompactFontFormatFontCollection?>(StringComparer.Ordinal);
-        HashSet<string?> macRoman = [.. page.Letters.Where(letter => letter.Value.Length > 0 && LegacyCharacters.IsMacRoman(letter.Value[0])).Select(letter => letter.FontName)];
         foreach (Letter letter in page.Letters)
         {
-            read.Add(document, page, letter, emmentaler, macRoman.Contains(letter.FontName));
+            read.Add(document, page, letter, emmentaler);
         }
 
         foreach (PdfPath path in page.Paths)
@@ -137,7 +129,7 @@ internal sealed class VectorPage
         Vertical.AddRange(merged);
     }
 
-    private void Add(PigDocument document, Page page, Letter letter, Dictionary<string, CompactFontFormatFontCollection?> emmentaler, bool macRoman)
+    private void Add(PigDocument document, Page page, Letter letter, Dictionary<string, CompactFontFormatFontCollection?> emmentaler)
     {
         MusicFonts.Family family = MusicFonts.Of(letter.FontName ?? "");
         if (string.IsNullOrEmpty(letter.Value))
@@ -145,17 +137,13 @@ internal sealed class VectorPage
             return;
         }
 
-        int code = Rune.TryGetRuneAt(letter.Value, 0, out Rune rune) ? rune.Value : letter.Value[0];
-        if (OctaveSigns.Of(family, code, macRoman) is { } sign)
-        {
-            // The figure stands about as high as one of a text font six tenths the size.
-            AddText(sign, letter, 0.6 * letter.PointSize);
-            return;
-        }
-
         if (family == MusicFonts.Family.None)
         {
-            AddText(letter.Value[..1], letter, letter.PointSize);
+            if (letter.Value is [>= '0' and <= '9'])
+            {
+                Numbers.Add(new PlacedNumber(letter.Value[0] - '0', letter.StartBaseLine.X, letter.EndBaseLine.X, Height - letter.StartBaseLine.Y, letter.PointSize));
+            }
+
             return;
         }
 
@@ -165,31 +153,14 @@ internal sealed class VectorPage
             return;
         }
 
+        int code = char.ConvertToUtf32(letter.Value, 0);
         MusicGlyph glyph = family == MusicFonts.Family.Emmentaler
             ? MusicFonts.ByEmmentalerName(EmmentalerName(document, page, letter.FontName!, code, emmentaler))
-            : MusicFonts.ByCodePoint(family, code, macRoman);
+            : MusicFonts.ByCodePoint(family, code);
         MusicGlyphs++;
         if (glyph != MusicGlyph.Other)
         {
             Glyphs.Add(Placed(glyph, family, letter, Height));
-        }
-    }
-
-    /// <summary>Keeps the digits and the letters or signs one printed character shows, side by side over its advance.</summary>
-    private void AddText(string shown, Letter letter, double size)
-    {
-        double y = Height - letter.StartBaseLine.Y, width = (letter.EndBaseLine.X - letter.StartBaseLine.X) / shown.Length;
-        for (int index = 0; index < shown.Length; index++)
-        {
-            double x = letter.StartBaseLine.X + (index * width);
-            if (char.IsAsciiDigit(shown[index]))
-            {
-                Numbers.Add(new PlacedNumber(shown[index] - '0', x, x + width, y, size, letter.FontName ?? ""));
-            }
-            else if (!char.IsWhiteSpace(shown[index]))
-            {
-                Text.Add(new PlacedLetter(shown[index], x, y));
-            }
         }
     }
 
@@ -199,11 +170,7 @@ internal sealed class VectorPage
     /// </summary>
     internal static PlacedGlyph Placed(MusicGlyph glyph, MusicFonts.Family family, Letter letter, double height) =>
         new(glyph, letter.StartBaseLine.X, height - letter.StartBaseLine.Y, letter.PointSize,
-            family.HasWideAdvance() ? letter.BoundingBox.Right : letter.EndBaseLine.X);
-
-    /// <summary>How far a curve bows from the line between its ends: three quarters of its control points' height, for both alike.</summary>
-    private static double Rise(PdfSubpath curve) => curve.Commands.OfType<PdfSubpath.CubicBezierCurve>()
-        .Select(piece => Math.Abs(piece.FirstControlPoint.Y + piece.SecondControlPoint.Y - piece.StartPoint.Y - piece.EndPoint.Y) * 3 / 8).DefaultIfEmpty(0).Max();
+            family.IsLegacy() ? letter.BoundingBox.Right : letter.EndBaseLine.X);
 
     private void Add(PdfPath path)
     {
@@ -217,9 +184,7 @@ internal sealed class VectorPage
             List<PdfPoint> points = Points(subpath, out bool curved);
             if (curved && subpath.GetBoundingRectangle() is { } box)
             {
-                PdfPoint[] joints = [.. subpath.Commands.OfType<PdfSubpath.BezierCurve>().SelectMany(piece => new[] { piece.StartPoint, piece.EndPoint })];
-                Curves.Add(new Curve(box.Left, box.Right, Height - box.Top, Height - box.Bottom,
-                    Height - ((joints.MinBy(point => point.X).Y + joints.MaxBy(point => point.X).Y) / 2), Rise(subpath)));
+                Curves.Add(new Curve(box.Left, box.Right, Height - box.Top, Height - box.Bottom));
             }
 
             if (curved || points.Count < 2)
@@ -264,7 +229,7 @@ internal sealed class VectorPage
         }
     }
 
-    /// <summary>A filled shape: a thin upright bar is a stem or a bar line, a thin flat one a staff line or a dash of an octave line, any other four-sided one may be a beam.</summary>
+    /// <summary>A filled shape: a thin upright bar is a stem or a bar line, a thin flat one a staff line, any other four-sided one may be a beam.</summary>
     private void AddFilled(List<PdfPoint> points)
     {
         double left = points.Min(point => point.X), right = points.Max(point => point.X);
@@ -276,7 +241,7 @@ internal sealed class VectorPage
             return;
         }
 
-        if (height < 0.7 && width > 5 * height)
+        if (height < 0.6 && width > 10 * height)
         {
             Horizontal.Add(new Stroke(left, (top + bottom) / 2, right, (top + bottom) / 2));
             return;
