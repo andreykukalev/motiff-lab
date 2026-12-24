@@ -242,8 +242,13 @@ final class PolkaPdfTests: XCTestCase {
 
     /// PD-13: over a panel from the bottom the page keeps its size and is scrolled; a turn brings the next page at its top.
     func testOverAPanelThePageKeepsItsSizeAndIsScrolled() async throws {
-        let (view, window, rests) = try await laidOut(PdfController(), landscape: false, at: 1)
-        defer { window.isHidden = true }
+        // Held to the end: the view tells its rest to the controller, which it does not keep.
+        let pdf = PdfController()
+        let (view, window, rests) = try await laidOut(pdf, landscape: false, at: 1)
+        defer {
+            window.isHidden = true
+            withExtendedLifetime(pdf) {}
+        }
         let size = view.scaleFactor, scroll = try XCTUnwrap(view.scroll), panel: CGFloat = 482
         view.room.below = panel
         view.frame.size.height -= panel
