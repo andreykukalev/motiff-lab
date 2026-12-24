@@ -285,9 +285,9 @@ struct PolkaLibraryScreen: View {
 
     /// After an opening: a PDF that is not on this iPad (E-pdf-14), or a failure, is said.
     private func settled(_ title: String) {
-        if library.away != nil {
+        if let away = library.away {
             library.away = nil
-            tell(.pdfElsewhere(title))
+            tell(.pdfAway(title, away.reason))
         } else if let problem = library.failure {
             library.showProblem(nil)
             tell(.notOpened(PolkaNotAdded.reason(problem, nil)))

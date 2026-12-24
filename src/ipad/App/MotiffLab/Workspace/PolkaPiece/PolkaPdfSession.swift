@@ -33,10 +33,17 @@ final class PolkaPdfSession: ObservableObject {
         if pdf.document == nil { PolkaSpeed.endOpening() }
     }
 
-    /// The screen goes: the page is kept on this iPad and the metronome stops.
-    func disappeared() {
+    /// The screen goes: the page is kept on this iPad, the metronome stops, and the project file is written, which says when
+    /// the piece was opened last («По дате открытия»); then `saved` is told the file, as after the notes' screen.
+    func disappeared(saved: @escaping @MainActor (URL) -> Void) {
         pdf.keepView()
         Metronome.shared.stop()
+        let id = piece.id
+        guard let file = piece.file else { return }
+        Task {
+            guard (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
+            saved(file)
+        }
     }
 
     /// How a PDF shows until its «Ещё» can choose: the pages turning, two side by side in landscape, one whole in portrait.
@@ -67,6 +74,9 @@ final class PolkaPdfSession: ObservableObject {
     }
 
     // MARK: - The panels
+
+    /// Whether the panels may go: only with pages on the screen, whose touch brings them back.
+    var mayHidePanels: Bool { pdf.document != nil }
 
     /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the panels go or are back.
     func paperTouched() {

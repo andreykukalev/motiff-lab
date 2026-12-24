@@ -97,7 +97,7 @@ struct PolkaLibraryRoot: View {
                         PolkaRecordingScreen(piece: piece, details: details(of: piece)) { library.piece = nil }
                             .id(piece.id)
                     } else if piece.isDocument {
-                        PolkaPdfScreen(piece: piece, details: details(of: piece)) { library.piece = nil }
+                        PolkaPdfScreen(piece: piece, details: details(of: piece), saved: saved) { library.piece = nil }
                             .id(piece.id)
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece), links: links(of: piece),
