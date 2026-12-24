@@ -44,7 +44,7 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
   `MotiffLabTests/CheckModelTests` (the fake score of `MotiffLabTests/FakeCheckScore`, shared with
   `ReadingMarksTests`); the protected baseline reads it as `score.checkModel`.
 
-- `Check.swift`: `CheckShelf` (`check`: the flags, a recording's note lengths to check, #352, the marks «что не так»;
+- `Check.swift`: `CheckShelf` (`check`: the flags, a recording's note lengths to check, #352, the marks «что не так», `doubtful`: the bars of notes read from a PDF that may be wrong;
   `hasEntries`, which More offers Check for, `takesMarks`, `reviewed`: the reasons `enginesDisagree` and `readAgain` whose
   bar shows `ScanReviewBlock`, and the drawer's `heading` and `how`, E-sheets-1), the Check
   drawer (observes `CheckModel`; generic over what reads the marked pages again, which Workspace builds, and told by

@@ -41,6 +41,8 @@ struct PolkaLibraryRoot: View {
     @StateObject private var consent = AssistantConsent()
     /// The pieces' key, meter, tempo and where they stopped, read as their lines show (kept while a piece is open).
     @StateObject private var facts = PolkaLibraryFacts(language: AppLanguage.current)
+    /// The notes being read from the PDFs, which go on while their pieces are left.
+    @StateObject private var readings: PdfNotesReadings
     /// The labels of приёмы across the library, for the library's «Метки приёмов» and every piece's screen.
     @StateObject private var labels: LabelCatalogue
     /// What comes from outside (a recording's file shared or opened with the app, a video's sound): its dialogs
@@ -83,6 +85,7 @@ struct PolkaLibraryRoot: View {
                                    pieceLeft: { PageViewModel.shared.pieceClosed() })
         _library = StateObject(wrappedValue: library)
         _browser = StateObject(wrappedValue: PolkaLibraryBrowser(library: library))
+        _readings = StateObject(wrappedValue: PdfNotesReadings(library: library))
         _labels = StateObject(wrappedValue: LabelCatalogue(library: library))
     }
 
@@ -97,14 +100,13 @@ struct PolkaLibraryRoot: View {
                         PolkaRecordingScreen(piece: piece, details: details(of: entry(of: piece))) { library.piece = nil }
                             .id(piece.id)
                     } else if piece.isDocument {
-                        PolkaPdfScreen(piece: piece, details: details(of: entry(of: piece)),
+                        PolkaPdfScreen(piece: piece, notes: notes(of: piece), details: details(of: entry(of: piece)),
                                        settings: { pieceAsking = .account(signingIn: false) }, saved: saved) { library.piece = nil }
                             .id(piece.id)
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece)), links: links(of: piece),
                                          assistant: PolkaAssistantLinks(consent: consent) { pieceAsking = .account(signingIn: $0) },
-                                         landing: intake.landing.flatMap { $0.file == piece.file ? $0.original : nil },
-                                         landed: intake.landed, saved: saved) { library.piece = nil }
+                                         landing: landing(of: piece), landed: { landed(piece) }, saved: saved) { library.piece = nil }
                             .id(piece.id)
                             // Its card read as it opens, so «Сведения о пьесе» has its key, metre and tempo, a
                             // piece whose line the library never showed too.
@@ -174,7 +176,7 @@ struct PolkaLibraryRoot: View {
         if await !library.reopenLast() { library.away = nil }
         launched = true
         #if DEBUG
-        // The walk's PDF picked in «Добавить пьесу» (`-ml-screens-pdf`) and its file from another app
+        // The walk's PDF picked in «Добавить пьесу» (`-ml-screens-pdf`, `-ml-screens-pdf-file`) and its file from another app
         // (`-ml-screens-incoming`), once the library is on the screen.
         if ScreensHook.active {
             await PdfSeed.add(to: library)
@@ -182,6 +184,26 @@ struct PolkaLibraryRoot: View {
         }
         #endif
         await refreshOnline()
+    }
+
+    // MARK: - What a piece shows first
+
+    /// A recording just added to it from outside, or the PDF its notes were just read from.
+    private func landing(of piece: OpenPiece) -> PolkaPieceLanding? {
+        if let recording = intake.landing, recording.file == piece.file { return .recording(recording.original) }
+        return readings.landing(of: piece)
+    }
+
+    private func landed(_ piece: OpenPiece) {
+        intake.landed()
+        readings.landed(piece.file)
+    }
+
+    /// The reading of the notes of a piece that is only a PDF, for its screen.
+    private func notes(of piece: OpenPiece) -> PolkaPdfNotes? {
+        readings.reading(of: piece).map { reading in
+            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil) { readings.show(reading, onNotes: $0) }
+        }
     }
 
     // MARK: - The details of the piece on the screen

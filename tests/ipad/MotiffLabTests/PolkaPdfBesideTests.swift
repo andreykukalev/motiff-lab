@@ -43,12 +43,12 @@ final class PolkaPdfBesideTests: XCTestCase {
     // MARK: - A piece with both
 
     /// The example's notes with a PDF of five pages, opened as the library opens it, with the notes' session wired.
-    private func opened() async throws -> (session: PolkaPieceSession, materials: PolkaPieceMaterials, beside: PolkaPdfBeside) {
+    private func opened(on source: PolkaPieceMaterials.Source = .notes) async throws -> (session: PolkaPieceSession, materials: PolkaPieceMaterials, beside: PolkaPdfBeside) {
         let saved = await PdfSeed.saveWithNotes(pages: 5, language: "en")
         let file = try XCTUnwrap(saved)
         addTeardownBlock { try? FileManager.default.removeItem(at: file) }
         let piece = try await OpenPiece.open(fileName: file.lastPathComponent, data: Data(contentsOf: file), language: "en").get()
-        let session = PolkaPieceSession(piece: piece), materials = PolkaPieceMaterials(piece: piece), beside = PolkaPdfBeside()
+        let session = PolkaPieceSession(piece: piece), materials = PolkaPieceMaterials(piece: piece, on: source), beside = PolkaPdfBeside()
         addTeardownBlock { @MainActor in
             session.player.shutdown()
             _ = MusicCore.close(piece: piece.id)
@@ -86,6 +86,17 @@ final class PolkaPdfBesideTests: XCTestCase {
         materials.showNotes()
         try await until("the notes back") { materials.on == .notes }
         XCTAssertNotNil(beside.session, "the pages stay read")
+    }
+
+    /// PD-17: a piece whose notes were just read opens on its PDF, and the notes come at the page in view, turned or not.
+    func testAPieceOpenedOnItsPdfShowsTheNotesOfThePageInView() async throws {
+        let (_, materials, beside) = try await opened(on: .pdf)
+        XCTAssertEqual(materials.on, .pdf)
+        let pages = try XCTUnwrap(beside.session)
+        pages.pdf.shown(first: 3, last: 4)
+        materials.showNotes()
+        try await until("the notes") { materials.on == .notes }
+        XCTAssertEqual(beside.met, 3)
     }
 
     /// PS-12: the pages turn by themselves. The sound starts on the pages in view and brings the next ones as it comes there;
@@ -289,6 +300,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertNil(beside.session)
         materials.showPdf()
         XCTAssertEqual(materials.on, .notes)
+        XCTAssertEqual(PolkaPieceMaterials(piece: piece, on: .pdf).on, .notes, "nor does it open on them")
     }
 
     /// What only the notes show is not opened over the PDF: its panel brings them back (PolkaPieceScreen).

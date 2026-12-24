@@ -8,10 +8,12 @@ import Foundation
 @MainActor
 final class PolkaPdfBeside: ObservableObject {
     /// The pages; nil for a piece with no PDF.
-    private(set) var session: PolkaPdfSession?
+    @Published private(set) var session: PolkaPdfSession?
     /// The page the two views last met at: the one the PDF was opened at, the notes were brought to, or the sound came to in
     /// both.
     private(set) var met: Int?
+    /// The piece opened on its PDF, and the notes have not shown yet: they come at the page in view, turned or not.
+    private var apart = false
     private var following: AnyCancellable?
 
     /// The pages made, with the notes' notices and panels, and both ways told to the switch. Once, as the screen appears.
@@ -19,6 +21,7 @@ final class PolkaPdfBeside: ObservableObject {
         guard session == nil, let pages = materials.pages else { return }
         let session = PolkaPdfSession(over: notes, pages: pages)
         self.session = session
+        apart = materials.on == .pdf
         session.sound?.came = { [weak self] page in self?.met = page }
         materials.opensPdf = { [weak self, weak notes] in
             guard let self, let notes else { return }
@@ -34,8 +37,8 @@ final class PolkaPdfBeside: ObservableObject {
             if let told = notes?.told, told.notice?.offer == .openNotes { told.close() }
             guard let self, let notes, !notes.playing, session.pdf.page > 0 else { return }
             let pdf = session.pdf
-            guard let tick = Self.tick(pages, turned: pdf.turned, shown: pdf.inView, of: pdf.pageCount, met: met) else { return }
-            met = pdf.page
+            guard let tick = Self.tick(pages, turned: pdf.turned || apart, shown: pdf.inView, of: pdf.pageCount, met: met) else { return }
+            (met, apart) = (pdf.page, false)
             await notes.score.reveal(tick)
         }
         let back = { [weak self, weak materials] in if let self, let materials { showChange(materials) } }

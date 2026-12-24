@@ -286,6 +286,50 @@ final class PolkaPdfUITests: XCTestCase {
         }
     }
 
+    /// #1133 (canvas PD-15 to PD-17): the notes of a PDF a notation program drew are read on the iPad while its pages stay, are
+    /// told as they come, and «Открыть ноты» shows them; the PDF stays beside them. How far the reading is shows for
+    /// moments only, too short to be walked.
+    func testTheNotesOfAPdfAreGot() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/fur-elise-a4.pdf")
+        try WorkedPiece.launched("pdf-get-notes", .light, of: self, ["-ml-screens-pdf-file", file.path]) { walk in
+            try pages(walk, "1-2", "the PDF added", of: 3)
+            try askForNotes(walk)
+            let read = walk.element(id: "ml-notes-read")
+            try walk.settled(read, "«Прочитать ноты»", timeout: 30)
+            walk.shot("pdf-13-get-notes")
+            try walk.press(read, "«Прочитать ноты»")
+            try walk.need(walk.said("Ноты готовы"), "that the notes are ready", timeout: 60)
+            try pages(walk, "1-2", "the notes read", of: 3)
+            walk.shot("pdf-14-notes-ready")
+            try walk.press(walk.button("Открыть ноты"), "«Открыть ноты»")
+            try walk.until("the notes", timeout: 30) { $0.screen == "score" && $0.ready }
+            walk.shot("pdf-15-notes-got")
+            try WorkedPiece.soundReady(walk)
+            try walk.press(walk.element(id: "ml-source-pdf"), "«PDF»")
+            try pages(walk, "1-2", "«PDF» beside the notes", of: 3)
+        }
+    }
+
+    /// PD-19: pages the reader does not know as printed notes: why there are none and what can be done without them.
+    func testAPdfWhoseNotesCannotBeReadSaysWhy() throws {
+        try WorkedPiece.launched("pdf-no-notes", .light, of: self, Self.pdf) { walk in
+            try pages(walk, "1-2", "the PDF added")
+            try askForNotes(walk)
+            try walk.need(walk.element("Что можно и так"), "what can be done without them", timeout: 30)
+            XCTAssertFalse(walk.element(id: "ml-notes-read").exists)
+            walk.shot("pdf-16-no-notes")
+            try walk.press(walk.button("Закрыть панель"), "the panel's close")
+            try pages(walk, "1-2", "both pages back")
+        }
+    }
+
+    private func askForNotes(_ walk: Walk) throws {
+        try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
+        try walk.press(walk.element(id: "ml-more-get-notes"), "«Получить ноты»")
+        try walk.need(walk.element(id: "ml-notes-panel"), "its panel")
+    }
+
     /// The PDF's screen shows `pages` of its `count`, said by the probe and by the sheet's words for VoiceOver.
     private func pages(_ walk: Walk, _ pages: String, _ after: String, of count: Int = 5) throws {
         try walk.until("pages \(pages) of \(count) after \(after)", timeout: 20) { $0.screen == "pdf" && $0.ready && $0["page"] == pages && $0["of"] == String(count) }

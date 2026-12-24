@@ -57,9 +57,8 @@ struct PolkaPieceScreen: View {
     /// What the assistant's panel is given from outside the piece; nil: a consent of the piece's own and no way to the
     /// account.
     let assistant: PolkaAssistantLinks?
-    /// A recording just added to the piece from outside (PolkaIntake), which the screen shows once the piece's
-    /// materials are read with it; `landed` then says that it is shown.
-    let landing: String?
+    /// What the piece shows first in place of its notes; `landed` then says that it is shown.
+    let landing: PolkaPieceLanding?
     let landed: () -> Void
     /// The project file written as the screen went (`PolkaPieceSession.disappeared`).
     let saved: @MainActor (URL) -> Void
@@ -83,16 +82,14 @@ struct PolkaPieceScreen: View {
     /// «Метка приёма» of the chosen place is open (the shelf's popover).
     @State private var labelPicker = false
     @State private var landscape: Bool?
-    /// The piece's materials have been read once, as the notes landed.
-    @State private var materialsRead = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, links: PolkaLabelLinks? = nil,
-         assistant: PolkaAssistantLinks? = nil, landing: String? = nil, landed: @escaping () -> Void = {},
+         assistant: PolkaAssistantLinks? = nil, landing: PolkaPieceLanding? = nil, landed: @escaping () -> Void = {},
          saved: @escaping @MainActor (URL) -> Void, back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece, catalogue: links?.catalogue, consent: assistant?.consent))
-        _materials = StateObject(wrappedValue: PolkaPieceMaterials(piece: piece))
+        _materials = StateObject(wrappedValue: PolkaPieceMaterials(piece: piece, on: landing?.source ?? .notes))
         _panel = State(initialValue: panel.map(Panel.sample))
         if case .pair(let pair)? = links?.arrival { _beside = StateObject(wrappedValue: PolkaPlacesBeside(.labelled(pair))) }
         self.details = details
@@ -117,19 +114,8 @@ struct PolkaPieceScreen: View {
             if let dialog { PolkaPieceDialogView(dialog: dialog, session: session, catalogue: links?.catalogue) { self.dialog = nil } }
         }
         .background { PolkaPieceSpeedAhead(session: session) }
-        .task(id: landing) {
-            // Once the notes have landed with their marks: the materials' call to music-core is not in a piece's opening.
-            // Again for a recording added from outside, which is then shown; not when that is done (`landing` nil again).
-            guard landing != nil || !materialsRead else { return }
-            _ = await session.score.whenRendered()
-            guard !Task.isCancelled else { return }
-            await materials.read()
-            materialsRead = true
-            guard let landing, !Task.isCancelled else { return }
-            materials.show(recording: landing)
-            landed()
-        }
-        .onChange(of: materials.on) { _, on in covers(on) }
+        .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
+        .onChange(of: materials.on, initial: true) { _, on in covers(on) }
     }
 
     /// What of the piece stands over its notes: one of its recordings or its PDF.
@@ -145,6 +131,9 @@ struct PolkaPieceScreen: View {
             if let pages = pdf.session {
                 PolkaPiecePdfScreen(pages: pages, materials: materials, details: details, panelOpen: framePanel != nil,
                                     panelHeight: panelHeight, settings: settings, takes: openTakes, back: back, panel: panels) { shelf($0, pages: pages) }
+            } else {
+                // A piece that opens on its PDF, before its pages are made with the notes (`wire`).
+                PolkaColor.paper.ignoresSafeArea()
             }
         }
     }

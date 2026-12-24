@@ -326,6 +326,9 @@
   --polka-measure-pdf-pair-least: 744px;
   --polka-measure-pdf-ahead-line: 2px;
   --polka-measure-pdf-sight-number: 26px;
+  --polka-measure-pdf-notes-ring: 15px;
+  --polka-measure-pdf-notes-ring-line: 3px;
+  --polka-measure-pdf-notes-popover: 330px;
   --polka-measure-pdf-ahead-name: 26px;
   --polka-measure-strip-pages-round: 10;
   --polka-measure-strip-page-tick: 4px;

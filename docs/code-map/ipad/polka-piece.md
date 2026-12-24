@@ -326,7 +326,14 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   tapped too (`Playback/TempoTaps.swift`), the count and the click pattern of `Metronome.shared`.
 - `PolkaPdfAway.swift` (PD-03; E-pdf-14, 32): `PolkaPdfAwayScreen`, a piece whose PDF is not on this iPad, shown by the root
   while `LibraryModel.away` is one (`AwayReason.isAway`); «Найти файл» is `AwayPrompt.find`.
-- Tests: `PdfViewSettingsTests`,
+- The notes read from it (#1133; PD-15 to PD-17, PD-19; E-pdf-35 to 40). `Workspace/PdfNotesReading.swift`:
+  `PdfNotesReading`, the reading of one piece's PDF and the owner of its `step` (`look`, `start`, `stop`; `opened` and
+  `left` tell it whether the piece is on the screen, so the notes go into that piece or into its file), and
+  `PdfNotesReadings`, the root's: the readings by the piece's file, which go on while it is left, and the pieces whose notes
+  came and were not shown (`landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
+  piece for the one with notes (`PolkaPdfNotesFollow`), «PDF | Ноты: 3 из 5» (`PolkaPdfNotesSwitch`).
+  `PolkaPdfNotesPanel.swift`: «Получить ноты», opened from «Ещё».
+- Tests: `PdfViewSettingsTests`, `PdfNotesReadingTests`,
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 
 ## The PDF of a piece with notes
@@ -334,6 +341,9 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 Canvas PS-12 (#1134): «PDF | Ноты» (`PolkaSourceSwitch`) puts the PDF's pages over the notes' screen, as a recording's
 screen, so the notes, their place and their sound live on under it (`PolkaPieceScreen.cover`, `coverNotes(.pdf)`).
 
+- `PolkaPieceLanding.swift`: `PolkaPieceLanding`, what a piece with notes shows first in place of them (a recording just
+  added, or the PDF its notes were just read from), and `PolkaPieceLands`, which reads the piece's materials, shows it and
+  tells «Ноты готовы» (`ready`).
 - `PolkaPdfBeside.swift`: `PolkaPdfBeside`, the screen's: makes the pages' session (`PolkaPdfSession(over:)`, with the
   notes' `told` and `panels`) and keeps it read; the pure rules `page` (where the PDF opens) and `tick` (where the notes
   come back; E-pdf-18); what brings the notes back by itself (E-pdf-20; `PolkaAssistantActs.toNotes`,

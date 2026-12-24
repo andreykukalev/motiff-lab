@@ -117,8 +117,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor
   hidden), the bars its PDF's pages start with (`pages`, nil with no PDF) and which of all these is on the screen
   (`on`, its one owner: `.notes`, `.pdf`, `.recording`; `show(recording:)`, `showPdf` and `showNotes` mark `view-switch`;
-  `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s); the names the menu says. `PolkaSourceSwitch.swift`: «PDF | Ноты» of
-  a piece with both, in the notes' top bar and the PDF's (PS-12; `ml-source-pdf`, `ml-source-notes`). `PolkaMaterialsList`, the notes and the recordings as rows (`ml-materials-notes`, `ml-materials-recording`), in the
+  `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s; `init(piece:on:)` opens on the PDF a piece whose notes were just read from it); the names the menu says. `PolkaSourceSwitch.swift`: «PDF | Ноты» of
+  a piece with both, in the notes' top bar and the PDF's (PS-12; `ml-source-pdf`, `ml-source-notes`), of `PolkaSourcePlate` and `PolkaSourceTab`, which `PolkaPdfNotesSwitch` uses too. `PolkaMaterialsList`, the notes and the recordings as rows (`ml-materials-notes`, `ml-materials-recording`), in the
   notes' «Ещё» and in `PolkaMaterialsButton`, the top bar's picker, which stands only while a source that is not the
   main one is open (Andrei's answer 7 of 21.12: on the recording of a piece with notes). The rest of B-75 (a scan, the versions of the notes) is later.
 - `PolkaPieceDetails.swift`: what the library's root gives the screen for «Сведения о пьесе» of its piece (Andrei,

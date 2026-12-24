@@ -39,6 +39,12 @@ enum PolkaPdfMeasure {
     static let aheadLine: CGFloat = 2
     /// canvas PD-14: номер страниц внизу при игре с листа, плашка 26 высотой
     static let sightNumber: CGFloat = 26
+    /// canvas PD-16: ход чтения, кольцо 15 по середине линии
+    static let notesRing: CGFloat = 15
+    /// canvas PD-16: линия кольца 3
+    static let notesRingLine: CGFloat = 3
+    /// canvas PD-16: «Читаю ноты», 346 шириной с полями по 8
+    static let notesPopover: CGFloat = 330
     /// canvas PD-11: «начало стр. 2» и «конец стр. 1», плашка 26 высотой
     static let aheadName: CGFloat = 26
 }

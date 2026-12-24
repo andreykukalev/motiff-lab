@@ -9,10 +9,15 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
 ## Files
 
 `AddPiece`, `DocumentCamera`, `FolderFoundSheet`, `FolderImport`, `FolderPlan`, `FolderReview`, `FolderScan`,
-`ImportBanner`, `ImportFolders`, `ImportJob`, `ImportWords`, `PartHearing`, `PhotoCapture`, `PhotoPages`, `PhotoReading`,
+`ImportBanner`, `ImportFolders`, `ImportJob`, `ImportWords`, `PartHearing`, `PdfReader`, `PhotoCapture`, `PhotoPages`, `PhotoReading`,
 `PhotoReadingPanel`, `PhotoReadings`, `PhotoReview`, `PhotoReviewScreen`, `ProTag`, `Recognition`, `RecognitionViews`,
 `Recording`, `RecordingPiece`, `Scan`, `ScanCrops`, `ScanJobs`, `ScanMarkedPages`, `ScanPageAgain`, `ScanPanels`,
 `ScanParts`, `ScanProgressBar`, `UnreadPagesRetry`, `VectorPages` (`.swift`).
+
+- `PdfReader.swift` (#1133; canvas PD-15, PD-16): `PdfReader`, a PDF piece's notes read on the iPad page by page
+  (`document.vector`) from a copy of the PDF open in music-core as a piece of its own; `PdfPagesRead`, what the pages said
+  so far (`next`, `read`, `unread`, `blank`, `isScan`) and `document.read` for them. Used by
+  `Workspace/PdfNotesReading.swift` ([`polka-piece.md`](polka-piece.md)). Tests: `PdfNotesReadingTests`.
 
 - v2.0 stage 0 (`docs/v20-kept-layer.md`): the scan, the batch and the photos keep no words or views. `ScanProblem` is a
   typed code (the server's or music-core's words stay `.server`; a page's problem is `on(page:)`), `ScanJobs.jobPlan`,
