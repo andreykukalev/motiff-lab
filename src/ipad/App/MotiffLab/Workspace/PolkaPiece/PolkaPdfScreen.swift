@@ -113,7 +113,7 @@ private struct PolkaPdfSheet: View {
             PolkaColor.paper
             if let document = pdf.document {
                 PdfPages(document: document, shown: PolkaPdfSession.shown(landscape: landscape), landscape: landscape, controller: pdf,
-                         away: away, touched: session.paperTouched, plays: session.sound?.play)
+                         away: away, touched: session.paperTouched, plays: session.sound.map { sound in { sound.play() } })
                     .accessibilityHidden(true)
                 spoken
             } else if let problem = pdf.problem {
