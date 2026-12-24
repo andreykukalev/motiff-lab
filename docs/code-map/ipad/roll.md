@@ -6,7 +6,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Roll`: `RollC
 
 - `RollController.swift`: the web view, the piece's notes loaded into it (`show(_:semitones:dark:)`, typed from
   `PieceCore.roll`), what it is told and keeps for a load again (`position`, `bind`, `name`, the appearance), the steps
-  of the scale (`step`) and what comes back (`zoom`, `playheadMoved`, `playheadGestured`, `keyPressed`, `spacePressed`).
+  of the scale (`step`) and what comes back (`zoom`, `playheadMoved`, `playheadGestured`, `blankTapped`, `keyPressed`, `spacePressed`).
   A load that failed and showed nothing is `failed`; `retry` asks again (`RollLoadTests`). `notes` are those shown, for
   what sounds at a place (`RollAnswer.sounding(at:)`, `Platform/RollPage.swift`).
 - `RollRhythmStrip.swift` (B-42): the two hands' rhythm in the lanes' place (`RhythmHandsAnswer`, `RollPage.rhythm`); it

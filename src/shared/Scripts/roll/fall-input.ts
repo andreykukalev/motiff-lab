@@ -1,5 +1,5 @@
 // What a finger, the Pencil or a mouse does on the falling notes (brief 4.4.9, 6.8.4 item 10): dragging the lanes leads the
-// sound, down forward and up back; a tap puts the sound where it is; two fingers spread along the time or along the keys
+// sound, down forward and up back; a tap is the view's to answer (a lane's or the paper's); two fingers spread along the time or along the keys
 // change how much is in view, and moved together sideways take the keys along; a key pressed sounds while it is held, and
 // a finger slid along the keyboard plays the keys it comes to. The view answers through LaneTarget; the arithmetic of the
 // place and the zoom is there. Pointers come in as numbers, so Node tests this without a page.
@@ -23,7 +23,7 @@ export interface LaneTarget {
     grab(pointer: number): void;
     lead(pointer: number, down: number): void;
     release(pointer: number): void;
-    tap(y: number): void;
+    tap(x: number, y: number): void;
     readonly scale: number;
     readonly range: KeyRange;
     /** A white key's width. */
@@ -103,7 +103,7 @@ export class FallInput {
         this.letGo();
         this.pinch = null;
         if (tapped) {
-            this.target.tap(pointer.y);
+            this.target.tap(pointer.x, pointer.y);
         }
     }
 

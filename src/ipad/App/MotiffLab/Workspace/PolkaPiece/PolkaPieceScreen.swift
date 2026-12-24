@@ -197,7 +197,7 @@ struct PolkaPieceScreen: View {
                 }
             }
         } content: { layout, open in
-            PolkaLanesUnder(rhythm: session.tools.rhythm, player: session.player, text: text) { session.moveSound(by: $0, inPlace: true) } notes: {
+            PolkaLanesUnder(rhythm: session.tools.rhythm, panels: session.tools.panels, player: session.player, text: text) { session.moveSound(by: $0, inPlace: true) } notes: {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
@@ -232,7 +232,7 @@ struct PolkaPieceScreen: View {
         } shelf: { wide in
             shelf(wide)
         } over: {
-            if away { PolkaAwayFoot(text: text, takes: session.tools.takes) { PolkaPieceTells(session: session, openNotes: {}) }.polkaOnPage() }
+            if away { PolkaAwayFoot(text: text, takes: session.tools.takes) { PolkaPieceTells(session: session, openNotes: {}) } }
         }
         .task {
             session.tools.acts.beside = beside

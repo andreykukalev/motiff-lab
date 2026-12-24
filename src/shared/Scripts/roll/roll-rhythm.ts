@@ -12,6 +12,7 @@
 import { measures, palette, prepare, readPalette } from "./roll-palette.js";
 import { scrollToShow } from "../layout/in-view.js";
 import { token } from "../layout/tokens.js";
+import { ShortPress, tapSlop } from "../score/short-press.js";
 
 /** A stretch of time in ticks. */
 export interface RhythmSpan {
@@ -38,6 +39,12 @@ export interface RhythmLabels {
     right: string;
     left: string;
     aria: string;
+}
+
+/** What the strip tells its host: the tick a tap names, and the empty paper touched (kit rules, «Скрыть панели»). */
+export interface RhythmHost {
+    seek(tick: number): void;
+    paper(): void;
 }
 
 /** A row of the strip: its bars side by side from `left`, each `barWidth` wide, its top at `top`. */
@@ -134,8 +141,10 @@ export class RollRhythm {
     /** The row the cursor stands in, so the strip scrolls only when the sound comes to another. */
     private row = -1;
 
-    /** `host` is where the strip stands; `seek` is told the tick a tap on the strip names. */
-    constructor(private readonly host: HTMLElement, private readonly seek: (tick: number) => void) {
+    private readonly press = new ShortPress(tapSlop);
+
+    /** `host` is where the strip stands; `told` is told what a tap on it means. */
+    constructor(private readonly host: HTMLElement, private readonly told: RhythmHost) {
         this.scroller.className = "roll-rhythm";
         this.scroller.hidden = true;
         this.sheet.className = "roll-rhythm-sheet";
@@ -145,7 +154,8 @@ export class RollRhythm {
         this.sheet.append(this.canvas, this.cursor);
         this.scroller.append(this.sheet);
         host.append(this.scroller);
-        this.canvas.addEventListener("click", (event) => this.tapped(event));
+        this.press.follow(this.scroller);
+        this.scroller.addEventListener("click", (event) => this.tapped(event));
         new ResizeObserver(() => this.draw()).observe(this.scroller);
     }
 
@@ -298,7 +308,9 @@ export class RollRhythm {
         const box = this.canvas.getBoundingClientRect();
         const tick = tickAt(this.layout, event.clientX - box.left, event.clientY - box.top);
         if (tick !== undefined) {
-            this.seek(tick);
+            this.told.seek(tick);
+        } else if (this.press.wasTap()) {
+            this.told.paper();
         }
     }
 }

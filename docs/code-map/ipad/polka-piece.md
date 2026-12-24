@@ -272,7 +272,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the plate «Крупно», the place's bars and «Ноты крупно | Полосы»; `PolkaLanesUnder`, the place's notes in the
   upper third with the lanes under them; the notes stay the same view),
   `PolkaLanes.swift` (B-08, B-42: `PolkaLanes`, the row with the hands' colours in words, «Что показывают полосы» and
-  «Масштаб», whose popover has a button for every gesture on the lanes, over the falling notes or the hands' strip;
+  «Масштаб», both away with the panels, whose popover has a button for every gesture on the lanes, over the falling notes or the hands' strip;
   a load that failed with «Показать ещё раз»; the line of the sound as VoiceOver's adjustable element),
   `PolkaRhythmPanel.swift` (B-41, B-43: «Ритм» under «Услышать», «Увидеть», «Считать», «Разобрать»; the last only
   where `rhythm.place` has a finding; its headings are `PolkaPanelHeading`, [polka-shared](polka-shared.md)), `PolkaRhythmFacts.swift` (B-45: «Ритм места», the repeated figures and the syncopations, each a row that
@@ -346,10 +346,9 @@ screen, so the notes, their place and their sound live on under it (`PolkaPieceS
 ## The contract others may rely on
 
 - The panels go and come back by `PolkaPieceTools.panels` alone ([polka-shared](polka-shared.md), `PolkaPanelsAway`): a
-  touch of the empty paper, which the page tells (`ScoreController.blankTapped`), not while a finger writes with a pencil's
+  touch of the empty paper, which the notes' page tells and in «Крупно» the lanes' (`blankTapped` of either), not while a finger writes with a pencil's
   tool (`PolkaPencil.takesPaper`) and only once what lies on top is closed (`PolkaPanelsFollow` names it, BP-01), or
-  `hidePanels` («Ещё», the sheet's action of `PolkaSheetElement`, the notes' one element for VoiceOver and Switch Control),
-  never in «Крупно»; Esc and Cmd+. bring them back (`PolkaPieceSession.leaving`, asked by `TurningWebView`).
+  `hide` («Ещё», the sheet's action of `PolkaSheetElement`, the notes' one element for VoiceOver and Switch Control); Esc and Cmd+. bring them back (`PolkaPieceSession.leaving`, asked by `TurningWebView`).
   `PolkaAwayFoot` is what stands at the foot of the screen meanwhile, over the notes and over a PDF: what is told now
   (`PolkaPieceTells`, BP-08; `PolkaAwayTold` tells a failed take or sound there), `PolkaPaperHint`, the first time's words, and `PolkaTakeSign`, the time and «Стоп» of a take being recorded (BP-05). What is open stays its owner's while they are away; `PolkaPanelsFollow.swift` takes the place's rings and an answer's off with them
   and brings them back when something opens. A screen that must be seen whole calls `bringBack`.

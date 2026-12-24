@@ -185,7 +185,7 @@ try {
     });
     const opened = (page) => open(page, base, { page: "score" });
     const looks = [
-        { says: "the empty paper answers a touch to the edges of the room (E-paper-14) · paper.mjs", faults: paperFaults },
+        { says: "the empty paper answers a touch to the edges of the room (E-paper-14, E-paper-21) · paper.mjs", faults: paperFaults },
         { says: "the first system stays the first as a panel beside the notes goes and comes (E-paper-15) · panel-beside.mjs", faults: besideFaults },
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
         { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },

@@ -37,9 +37,10 @@ struct PolkaLargeHeader<Usual: View>: View {
 }
 
 /// The place's notes with their lanes under them while «Крупно» shows lanes (B-08): the notes' view stays the same view,
-/// at the top, with a lower room.
+/// at the top, with a lower room. The panels away, both stay where they are (BP-06).
 struct PolkaLanesUnder<Notes: View>: View {
     @ObservedObject var rhythm: PolkaRhythmModel
+    let panels: PolkaPanelsAway
     let player: Player
     let text: UIText
     /// The sound's position bars later or earlier inside the place: VoiceOver's way to lead the lanes.
@@ -51,7 +52,7 @@ struct PolkaLanesUnder<Notes: View>: View {
         GeometryReader { room in
             VStack(spacing: 0) {
                 notes.frame(height: shown ? room.size.height * PolkaMeasure.laneNotesShare : room.size.height)
-                if shown { PolkaLanes(rhythm: rhythm, roll: rhythm.falling.roll, player: player, text: text, moveSound: moveSound) }
+                if shown { PolkaLanes(rhythm: rhythm, roll: rhythm.falling.roll, panels: panels, player: player, text: text, moveSound: moveSound) }
             }
         }
     }
