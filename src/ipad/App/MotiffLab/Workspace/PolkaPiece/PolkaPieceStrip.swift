@@ -12,8 +12,8 @@ import SwiftUI
 /// (PolkaStripOffer: «С начала пьесы» and «Вернуть прежнее» as the piece opened, «Выбрать фразу N» or «Выбрать строку
 /// N–M» for «Место не выбрано», else what the phrases offer: «Выбрать часть 3б», «Разделить здесь»). A touch or
 /// a drag on the open track scrolls the notes there, to a phrase's start inside a phrase, and lights the phrase under the
-/// finger, never the cursor or the place (E-strip-3). The line ends with the pages in view and «Фразы», which opens the
-/// phrases' panel (canvas C-07; PolkaPhrasesPanel). «Вся пьеса» comes with its stage. The page is told how far the open
+/// finger, never the cursor or the place (E-strip-3). The line ends with the pages in view, «Фразы», which opens the
+/// phrases' panel (canvas C-07; PolkaPhrasesPanel), and «Вся пьеса» (PolkaWholePiece). The page is told how far the open
 /// strip covers the notes, and keeps the cursor's line out from under it (ipad-page/page-foot.ts).
 /// While a label is walked and the place is the walk's (kit «Метки приёмов», «Идти по метке»; canvas T-04;
 /// `PolkaPieceLabelsModel.heldWalk`), the line is the label by hand and the place's bars, «К списку» stands before it and
@@ -35,14 +35,17 @@ struct PolkaPieceStrip: View {
     @ObservedObject private var pageViews = PageViewModel.shared
     /// «Фразы»: opens the panel of the musician's phrases.
     let phrases: () -> Void
+    /// «Вся пьеса»: shows the whole piece over the notes.
+    let whole: () -> Void
     /// The ways out of the piece a label's walk gives: its list, a place of another piece; nil with no library behind.
     let links: PolkaLabelLinks?
     /// The phrase under the finger while it drags along the open track, by its number; nil while none is touched.
     @State private var touched: Int?
 
-    init(session: PolkaPieceSession, links: PolkaLabelLinks? = nil, phrases: @escaping () -> Void) {
+    init(session: PolkaPieceSession, links: PolkaLabelLinks? = nil, phrases: @escaping () -> Void, whole: @escaping () -> Void) {
         self.session = session
         self.phrases = phrases
+        self.whole = whole
         self.links = links
         labels = session.labels
         player = session.player
@@ -65,7 +68,8 @@ struct PolkaPieceStrip: View {
                    hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"],
                    line: walk.map { PolkaStripLine(name: $0.label, place: shown.line.place) } ?? line(shown.line),
                    leading: walk.map(toList), pages: pages, cue: cue, actions: walk.map(walkActions) ?? actions(offer),
-                   last: PolkaStripAction(title: text["polkaPiece.phrases"], symbol: .sign(.phrases), look: .quiet, perform: phrases),
+                   last: [PolkaStripAction(title: text["polkaPiece.phrases"], symbol: .sign(.phrases), look: .quiet, perform: phrases),
+                          PolkaStripAction(title: text["polkaPiece.whole"], symbol: .icon(.whole), look: .quiet, perform: whole)],
                    step: { later in session.turn(later ? 1 : -1) }, covers: covers) { open in
             GeometryReader { proxy in
                 Canvas { context, size in draw(in: &context, size: size, open: open) }
