@@ -137,7 +137,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `library.first-frame`, `library-search`, and `open-piece`, begun by the library's `open` (`beginOpening`) and ended by
   `PolkaPieceSession.pagesMoved` when the first page is engraved (`endOpening`), or by `PolkaRecordingSession.open` when
   a recording's Play can answer; stage 2's `zoom` (a step of the recording's wave) and `view-switch` (the notes and a
-  recording of the piece changing places: `beginOpening` takes the name of the interval it begins), and `intake-choice`
+  recording of the piece changing places: `beginOpening` takes the name of the interval it begins), `whole-piece.picture` («Вся пьеса» shown to its picture), and `intake-choice`
   and `video.first-wave` of a recording that comes from outside ([polka-intake](polka-intake.md)). It names no screen,
   so every folder may mark them; `SpeedUITests` measures each through `XCTOSSignpostMetric`.
 - `Polka/`: version 2.0's kit «Полка», its generated tokens and icons and its SwiftUI components, mapped in

@@ -75,6 +75,7 @@ here; the test build's download is the one exception, started only by the musici
 `tests/ipad/MotiffLabTests`: `RecordingIntakeTests`, `VideoSoundTests`, `VideoSoundSessionTests`, `PolkaIntakeTests`
 (with `IntakeTestSupport` and the two tiny videos `video-with-sound.mp4`, `video-without-sound.mp4`); the walk
 `tests/ipad/MotiffLabScreens/PolkaIntakeUITests.swift` (`-ml-screens-incoming sound|protected|video`,
-`RecordingSeed.arrive`); the speed journeys `testIncomingSoundToItsChoice` and `testVideoSoundToItsFirstWave`
+`RecordingSeed.arrive`); the speed journeys `testIncomingSoundToItsChoice` (`SpeedMore.swift`; `-ml-screens-incoming asked`: the
+sound comes to an app that runs, each time the test asks by a Darwin notification) and `testVideoSoundToItsFirstWave`
 (`SpeedUITests`); `tests/shared/ipad-internal-build.test.mjs`; `tests/ipad/Internal/YouTubeAudioTests.swift` (test
 build only).

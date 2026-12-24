@@ -121,8 +121,9 @@ A recording that comes from outside (stage 2, lane E) adds two, not run yet eith
 #1283) and
 `video.first-wave` (`testVideoSoundToItsFirstWave`: «Звук из видео» shown until the first of the video's wave is
 drawn, the mark of the same name, 1000 ms; the wave of a long video grows after it, 20 seconds of sound at a time,
-and the dialog's own first frame does not wait for it). Both files come as the app is launched
-(`-ml-screens-incoming`), so each repetition launches the app again and the launch is outside the mark. The two
+and the dialog's own first frame does not wait for it). The video comes as the app is launched
+(`-ml-screens-incoming`), so each repetition launches the app again and the launch is outside the mark; the sound did too until
+24 December (below). The two
 budgets are proposed here, not in `docs/performance.md`: Andrei's to confirm. The stretch written at the end
 (`AVAssetExportSession`) has no mark: its time is the length of the stretch, and the dialog says «Добавляется…».
 
@@ -200,6 +201,18 @@ landscape and 50 in portrait, the others 25 to 45.
 Not measured: the same work now falls once a run right after the first piece's notes appear, some 0.35 s by the parts on
 the main thread, when a touch of the shelf would wait for it (`open-piece` ends before it, and its first run is left out).
 Where the sound is ready before the notes, a touch of the tempo before them opens the popover as slowly as before.
+
+## «Добавить запись» without the launch, and the whole piece's picture
+
+Until 24 December `intake.choice` was measured in an app launched for each repetition, so its interval ran while the launch
+still worked (389 median and 456 worst after #1283, against 150). `testIncomingSoundToItsChoice` (`SpeedMore.swift`) now hands the file to
+an app that runs already and shows its library, each time the test asks by a Darwin notification (`RecordingSeed`,
+`-ml-screens-incoming asked`); the first dialog the app ever makes is counted.
+
+`whole-piece.picture` (`testWholePiece`, `SpeedMore.swift`) times «Вся пьеса» shown until the picture of Für Elise's 106 bars
+is on the screen: Verovio's one page of the whole piece and its drawing by the score's page. The piece is opened again for each, as
+the picture is kept while it is open. The budget is a view switch's 1000 ms, proposed here as `docs/performance.md` names
+none.
 
 ## Milestone 01
 

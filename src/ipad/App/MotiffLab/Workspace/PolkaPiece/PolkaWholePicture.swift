@@ -44,6 +44,7 @@ final class PolkaWholePicture: ObservableObject {
     /// Makes the picture for `key` with the score's `page`, once. Changes `drawn` and `failed`.
     func make(_ key: Key, page: ScorePage) async {
         guard key.room.width > 0, key.room.height > 0, key != made else { return }
+        let mark = PolkaSpeed.begin(PolkaSpeed.wholePicture)
         (made, failed) = (nil, false)
         if drawn?.size.width != key.room.width { drawn = nil }
         if laid?.key != key.engraving {
@@ -56,6 +57,11 @@ final class PolkaWholePicture: ObservableObject {
         drawn = now
         failed = now == nil
         made = failed ? nil : key
+        guard now != nil else { return }
+        DispatchQueue.main.async {
+            PolkaSpeed.end(PolkaSpeed.wholePicture, mark)
+            ProbeCounts.shared.mark("whole")
+        }
     }
 
     private static func draw(_ engraved: PolkaWholeEngraving, for key: Key, page: ScorePage) async -> Drawn? {
