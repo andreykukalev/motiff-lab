@@ -173,6 +173,7 @@ test("a behaviour number is an Int only where it is declared a count, whatever i
     assert.equal(behaviourType("speed-step", { $type: "number", $value: 5 }), "Int = 5");
     assert.throws(() => behaviourType("speed-step", { $type: "number", $value: 5.5 }), /counts whole things/);
     assert.equal(behaviourType("repeat-delay", { $type: "duration", $value: "400ms" }), "TimeInterval = 0.4");
+    assert.equal(behaviourType("tap-slop", { $type: "dimension", $value: "10px" }), "CGFloat = 10");
 });
 
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {
@@ -235,7 +236,6 @@ test("the light shelf, the place's fill and the cue of revision 52 are the kit's
     assert.match(swift, /static let shelf: CGFloat = 88\n/);
     assert.match(swift, /static let strip: CGFloat = 96\n/);
     assert.match(swift, /static let stripRest: CGFloat = 32\n/);
-    assert.match(swift, /static let play: CGFloat = 76\n/);
     assert.match(swift, /static let reach: CGFloat = 64\n/);
     const measures = read(SWIFT_MEASURES);
     assert.doesNotMatch(measures, /stripBeforePupitr|stripTrack\b|stripViewport/, "the strip of before «Лист на пюпитре» is gone");
@@ -272,4 +272,19 @@ test("the tokens of 22 December, revision 103, are the kit's tokens, the assista
     assert.match(dark, /--polka-color-question-bubble: #403A30;/);
     assert.match(light, /--polka-color-source-reading: #8A6420;/);
     assert.match(dark, /--polka-color-source-reading: #E3B65B;/);
+});
+
+// The kit of 23 December, evening, revision 143 (kit rules, «Полка „Место в центре“, PDF и скрытие панелей»): the sound is
+// a target like the others, the place in the middle has its two widths, and what a touch of empty paper is measured by
+// (the paper's margin, the zones that take a touch first) is named for the app and the page, how far a finger may slip for the
+// app alone, as every `behavior` token.
+test("the tokens of 23 December, revision 143, are the kit's tokens: the place in the middle and the empty paper", () => {
+    const swift = SWIFT_TOKEN_FILES.map(read).join("");
+    const css = read(CSS);
+    const sizes = { play: 64, shelfPlace: 204, shelfPlaceLong: 232, shelfStep: 70, shelfHand: 46, shelfTempoStep: 54, shelfTempo: 78,
+        paperMargin: 44, hitPlaceEdge: 48, hitCursor: 24, hitStaff: 14, hitNotehead: 22 };
+    for (const [name, value] of Object.entries(sizes)) assert.match(swift, new RegExp(`static let ${name}: CGFloat = ${value}\\n`), name);
+    assert.match(swift, /static let panels: TimeInterval = 0\.16\n/);
+    assert.match(swift, /static let tapSlop: CGFloat = 10\n/);
+    assert.match(css, /--polka-size-hit-place-edge: 48px;/);
 });
