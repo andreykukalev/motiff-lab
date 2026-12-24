@@ -9,6 +9,7 @@ import { mergedSpans, rubbedColour } from "../colour-bars.js";
 import type { PageCommands, PagePoint, TickRange } from "../page-contract.js";
 import { state } from "./page-state.js";
 import { gridCell } from "./page-colouring.js";
+import { ownReach } from "./page-foot.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -109,11 +110,11 @@ export function redraw(): void {
     const ink = document.getElementById("ink") as Element;
     const shown = rubbedMarks(rubbing, marks);
     // As large as the pages, not as the document it made before: it lies over them and would keep that size (a turn of
-    // the iPad, «По страницам» laying the pages in a row).
+    // the iPad, «По страницам» laying the pages in a row), nor as the room held under them (page-foot.ts).
     ink.setAttribute("width", "0");
     ink.setAttribute("height", "0");
     ink.setAttribute("width", String(document.documentElement.scrollWidth));
-    ink.setAttribute("height", String(document.documentElement.scrollHeight));
+    ink.setAttribute("height", String(ownReach()));
     // The highlighter's strokes are one layer under the pencil's, opaque inside it and translucent as a whole, so where
     // strokes overlap the amber is as light as anywhere else (#479 item 9).
     const highlights = document.createElementNS(SVG, "g");
