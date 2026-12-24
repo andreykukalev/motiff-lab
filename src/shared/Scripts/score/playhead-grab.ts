@@ -112,10 +112,16 @@ export class ScoreGrab {
         return true;
     }
 
+    /** A press anywhere on the page: the click that comes after it is its own, never the last drag's. */
+    pressed(): void {
+        this.dragged = false;
+    }
+
     /**
-     * Whether the click the browser sends on a handle now ends a drag of it, and is no tap on the score. Asked only of a
-     * click on a handle: a drag may bring none (a finger), and WebKit sends a stylus' click a while after the lifting, so it
-     * holds until the handle's next press rather than for a moment.
+     * Whether the click the browser sends now ends a drag of a handle, and is no tap on the score. The click may be anywhere:
+     * after a short, quick drag WebKit sends a finger's where the finger came down, which the handle has left
+     * (E-pagecursor-9). A longer drag brings none, and a stylus' comes a while after the lifting, so it holds until the next
+     * press (`pressed`) rather than for a moment.
      */
     swallowsClick(): boolean {
         const swallow = this.dragged;
@@ -138,14 +144,19 @@ export class ScoreGrab {
 
     private readonly onMove = (event: PointerEvent): void => {
         const grabbed = this.grabbed;
-        const geometry = this.host.geometry();
-        if (grabbed === null || event.pointerId !== grabbed.pointer || geometry === null) {
+        if (grabbed === null || event.pointerId !== grabbed.pointer) {
             return;
         }
         event.preventDefault();
         event.stopPropagation();
+        this.follow(grabbed, event);
+    };
+
+    /** The playhead goes to the pointer's place, once the pointer has left the tap's slop. */
+    private follow(grabbed: Grabbed, event: PointerEvent): void {
+        const geometry = this.host.geometry();
         const point = this.host.point(event);
-        if (grabbed.from !== null && Math.hypot(point.x - grabbed.from.x, point.y - grabbed.from.y) < TAP_SLOP) {
+        if (geometry === null || (grabbed.from !== null && Math.hypot(point.x - grabbed.from.x, point.y - grabbed.from.y) < TAP_SLOP)) {
             return;
         }
         grabbed.from = null;
@@ -154,12 +165,16 @@ export class ScoreGrab {
             this.drag.move(event.pointerId, tick);
             this.host.moved();
         }
-    };
+    }
 
     private readonly onEnd = (event: PointerEvent): void => {
         const grabbed = this.grabbed;
         if (grabbed !== null && event.pointerId === grabbed.pointer) {
             event.stopPropagation();
+            if (event.type === "pointerup") {
+                // Where it is let go counts, also when a quick drag's last moves, or all of them, were never told (E-pagecursor-8).
+                this.follow(grabbed, event);
+            }
             this.end(grabbed);
             if (!this.dragged && event.type === "pointerup") {
                 this.host.tapped?.(grabbed.handle, event);
