@@ -43,6 +43,37 @@ final class PolkaPageTests: XCTestCase {
         XCTAssertEqual(try ground(of: frame(away: true, fills: true)), Ground.night)
     }
 
+    /// The time and the battery are dark on the white page in the dark theme, by a clear window that takes no touch, and the
+    /// theme's own again once the panels are back or the screen goes.
+    func testTheTimeAndTheBatteryAreDarkOnTheWhitePage() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        func over() -> PolkaStatusBarWindow? { scene.windows.lazy.compactMap { $0 as? PolkaStatusBarWindow }.first { !$0.isHidden } }
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = .dark
+        let host = UIHostingController(rootView: frame(away: true))
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        await until { over() != nil && scene.statusBarManager?.statusBarStyle == .darkContent }
+        XCTAssertEqual(scene.statusBarManager?.statusBarStyle, .darkContent)
+        XCTAssertNil(try XCTUnwrap(over()).hitTest(CGPoint(x: 100, y: 100), with: nil), "a touch goes to the app under it")
+
+        host.rootView = frame(away: false)
+        await until { over() == nil }
+        XCTAssertNil(over(), "the panels are back")
+        host.rootView = frame(away: true)
+        await until { over() != nil }
+        XCTAssertNotNil(over())
+        window.rootViewController = nil
+        await until { over() == nil }
+        XCTAssertNil(over(), "the screen is gone")
+
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = UIHostingController(rootView: frame(away: true))
+        window.layoutIfNeeded()
+        XCTAssertNil(over(), "the light theme's bar is dark already")
+    }
+
     /// The piece screens' frame with nothing in it: its ground is seen in the middle.
     private func frame(away: Bool, bare: Bool = false, fills: Bool = false) -> some View {
         PolkaPieceFrame(bare: bare, away: away, fills: fills) { _ in EmptyView() } content: { _, _ in Color.clear } panel: { _ in EmptyView() }
