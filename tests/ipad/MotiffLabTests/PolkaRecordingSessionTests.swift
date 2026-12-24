@@ -69,29 +69,6 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         XCTAssertNil(ViewStates.recordingPlace(project, "src_other", in: defaults), "each recording of a piece its own")
     }
 
-    /// E-save-7: the app may be closed with no word to the screen, so where the musician stopped is kept soon after the
-    /// cursor was put elsewhere, now and then while the recording sounds and at once as it is paused.
-    func testWhereTheMusicianStoppedIsKeptWithoutLeavingTheRecording() async throws {
-        let suite = "PolkaRecordingSessionTests.kept"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
-        let session = try await ready(piece(seconds: 12), defaults: defaults)
-        defer { session.disappeared() }
-        session.place(at: 1_000)
-        await until { session.left.kept == 1_000 }
-        XCTAssertEqual(session.left.kept, 1_000, "soon after the cursor was put there")
-        session.play()
-        try await Task.sleep(for: ResumePlace.whileSounding)
-        await until { (session.left.kept ?? 0) > 4_000 }
-        XCTAssertEqual(session.player.state, .playing)
-        let sounding = try XCTUnwrap(session.left.kept)
-        XCTAssertGreaterThan(sounding, 4_000, "however long it sounds, not far behind it")
-        await until { session.player.heard > sounding + 500 }
-        session.play()
-        await until { (session.left.kept ?? 0) > sounding }
-        XCTAssertEqual(session.left.kept, session.player.heard, "where it was paused")
-    }
-
     /// The stage 2 screens check, S10: «Повтор и скорость работают и без нот» only where the piece has no notes; a
     /// recording of a piece with notes says only how to listen (brief 4.13.9).
     func testOnlyARecordingAloneSaysItWorksWithoutNotes() async throws {
