@@ -128,9 +128,9 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             let pages = strip.value as? String
             let notes = walk.element(id: "ml-notes").frame
             let right = paper.point(notes.maxX - SheetPaper.margin, notes.midY)
-            // One page's step (642 of the 13-inch iPad's 1376), so that the one swipe back leads to the first pages: the finger
-            // led further left the sheet two pages on (run 51501117254).
-            right.press(forDuration: 0.05, thenDragTo: paper.point(notes.midX - SheetPaper.margin, notes.midY))
+            // A third of the notes' width: more than half of a page's step (642 of the 13-inch iPad's 1376) and less than the
+            // whole, past which the sheet goes two pages on and the one swipe back is not enough (run 51501117254).
+            right.press(forDuration: 0.05, thenDragTo: paper.point(notes.maxX - SheetPaper.margin - notes.width / 3, notes.midY))
             try walk.see("the next page by a swipe from the margin") { (strip.value as? String)?.contains("стр. 2–3") == true }
             try paper.stay(away: false, after: "a swipe from the margin")
             walk.element(id: "ml-notes").swipeRight()

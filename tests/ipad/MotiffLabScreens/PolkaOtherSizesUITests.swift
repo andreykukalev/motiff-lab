@@ -36,7 +36,7 @@ final class PolkaOtherSizesUITests: XCTestCase {
                 try walk.press(walk.element(id: button), "«\(button)»")
                 try walk.need(walk.element(id: panel), "«\(panel)»")
                 walk.shot("size-\(name)-\(step)-\(panel)")
-                if fromBelow { try WorkedPiece.whole(bar: 1, above: walk.element(id: panel), walk) }
+                if fromBelow { try WorkedPiece.wholeAboveThePanel(bar: 1, walk) }
                 try walk.press(walk.element(id: button), "«\(button)» again")
                 try walk.see("«\(panel)» closed") { !walk.element(id: panel).exists }
             }
