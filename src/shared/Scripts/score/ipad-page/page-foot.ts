@@ -1,5 +1,6 @@
 // Room held under the notes, so that they scroll further than they reach: for the open strip, and for a view that keeps its
 // first system in a taller room (`holdView`, page-top.ts), until a page is turned or the notes are laid out anew.
+//
 // The open whole-piece strip over the notes' foot (Swift's `stripFoot`: how far it rises over them, 0 once it is thin),
 // which never covers the line with the cursor (Andrei's answer 5 of 23.12; canvas F-11; the rule: ../strip-foot.ts). The
 // notes really scroll, up by a system, with room under them where the document has none, so a finger can bring them back;
@@ -98,6 +99,12 @@ export function holdView(top: number): void {
         ends.view = end;
         holdRoom();
     }
+}
+
+/** How far down the document reaches by itself, without the room held under the notes. */
+export function ownReach(): number {
+    const page = document.documentElement;
+    return room === null ? page.scrollHeight : Math.max(page.clientHeight, Math.round(document.body.getBoundingClientRect().bottom + window.scrollY));
 }
 
 /** The document reaches down to where the room held ends, by a mark laid there that shows nothing; with none held, no mark. */
