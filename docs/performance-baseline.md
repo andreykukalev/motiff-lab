@@ -83,7 +83,7 @@ nothing on the simulator (run 49695492277): the 550 ms were the accessibility tr
 Whether the iPad opens within the second is its check before the stage's tag.
 
 What no test times here, each a `SPEED-GAP` line: the first sound heard after Play (`play.first-buffer`: the mark ends
-as the player plays); a page turned by a swipe, a tap at the edge or a pedal (`page-turn.swipe`: turned in the page
+as the player plays); a page turned by a swipe or a pedal (`page-turn.swipe`: turned in the page
 itself, no mark from their start); a blank frame while turning (`rotation.frames`: the iPad's screen); 120 frames a second
 on ProMotion (`score-scroll.120hz`); dragging the place's handles, the pencil and a panel's edge (`drag`: no scroll view,
 no hitch marks); scrolling's hitches in the simulator. The view switch (notes, PDF, recording) has no view to switch to

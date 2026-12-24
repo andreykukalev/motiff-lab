@@ -370,7 +370,7 @@ extension PdfController {
     /// and while no stroke is being written; two fingers tapped twice bring the size back. A tap turns nowhere: the whole
     /// page is paper (PdfPaper; canvas PS-14). On a PDF linked in Files too, which takes no ink (E-pdf-5).
     func attachTurns(to view: BarPdfView) {
-        pageTurns.attach(to: view, swipes: true, edgeZone: nil)
+        pageTurns.attach(to: view, swipes: true)
         pageTurns.swipes = { [weak self, weak view] in
             guard let self, let view else { return false }
             return view.paging != nil && !view.zoomed && !self.ink.down
