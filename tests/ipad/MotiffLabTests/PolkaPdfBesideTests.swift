@@ -26,9 +26,10 @@ final class PolkaPdfBesideTests: XCTestCase {
     }
 
     func testTheNotesComeBackWhereThePagesWereTurnedTo() {
-        XCTAssertEqual(PolkaPdfBeside.tick(pages, turned: true, page: 3), 8000)
-        XCTAssertNil(PolkaPdfBeside.tick(pages, turned: false, page: 3), "no page was turned: the notes as they were")
-        XCTAssertNil(PolkaPdfBeside.tick(PageMap(starts: [0]), turned: true, page: 3), "nothing is known of the pages")
+        XCTAssertEqual(PolkaPdfBeside.tick(pages, turned: true, page: 3, met: 1), 8000)
+        XCTAssertNil(PolkaPdfBeside.tick(pages, turned: true, page: 3, met: 3), "turned back, or brought back by a change made in the notes")
+        XCTAssertNil(PolkaPdfBeside.tick(pages, turned: false, page: 3, met: 4), "no page was turned: the notes as they were")
+        XCTAssertNil(PolkaPdfBeside.tick(PageMap(starts: [0]), turned: true, page: 3, met: 1), "nothing is known of the pages")
     }
 
     func testWithNoPlacePlayStartsOnThePagesInView() {
