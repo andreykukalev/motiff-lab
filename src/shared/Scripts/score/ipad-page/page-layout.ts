@@ -25,6 +25,7 @@ import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
 import { drawDiffers } from "./page-differs.js";
 import { placeChords } from "./page-chords.js";
+import { openRooms } from "./page-unread.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
 import { keepTop, laidOut, noteTop } from "./page-top.js";
@@ -34,6 +35,8 @@ import { drawPlaceOffer } from "./page-place-offer.js";
 
 /** What each engraved page holds, read when it is shown. */
 let engraved: PageGeometry[] = [];
+/** The same as they stand now, the pages of a PDF not read among their systems (page-unread.ts). */
+let standing: PageGeometry[] = [];
 
 /**
  * Shows the pages and reads where their bars are; `timemap` is Verovio's, with measures and rests. The pages take the shape
@@ -52,6 +55,7 @@ export function show({ pages, timemap, screen }: Parameters<PageCommands["show"]
     host.innerHTML = pages.map((svg, index) => `<div class="page" data-page="${index + 1}">${svg}</div>`).join("");
     state.svgs = pages;
     engraved = pages.map((svg, index) => readPage(svg, index + 1));
+    standing = engraved;
     markPageShape(document.body, host, engraved, screen === true);
     state.timeline = ScoreTimeline.fromTimemap(timemap);
     keepTuplets();
@@ -66,14 +70,20 @@ export function engravedPages(): readonly PageGeometry[] {
     return engraved;
 }
 
+/** What each page shown holds as its systems stand now. */
+export function standingPages(): readonly PageGeometry[] {
+    return standing;
+}
+
 /**
  * Where every bar sits now, in the document's pixels: after showing the pages and whenever the width changes. Tells Swift
  * so (`laid`), whether or not other pages are in view.
  */
 export function layout(): LaidOut {
+    standing = openRooms(engraved);
     const placements: { left: number; top: number; scale: number }[] = [];
     document.querySelectorAll("#pages > .page > svg").forEach((svg, index) => {
-        const page = engraved[index];
+        const page = standing[index];
         if (page === undefined) {
             return;
         }
@@ -87,7 +97,7 @@ export function layout(): LaidOut {
         });
     });
     const timeline = state.timeline;
-    const geometry = new ScoreGeometry(engraved, placements, (id) => timeline?.measureOnset(id));
+    const geometry = new ScoreGeometry(standing, placements, (id) => timeline?.measureOnset(id));
     state.geometry = geometry;
     state.frames = geometry.barFrames();
     state.byTick = framesByTick(state.frames);
