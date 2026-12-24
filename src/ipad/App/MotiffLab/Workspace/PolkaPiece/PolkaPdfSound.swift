@@ -11,7 +11,7 @@ final class PolkaPdfSound {
     private let pages: PageMap
     /// Told the first page in view once the sound came to a page: the notes, which follow the sound too, are on the same pages.
     var came: (Int) -> Void = { _ in }
-    /// The pages in view when last told; nil before the first.
+    /// The pages in view when last told; nil before the first since the PDF was opened.
     private var inView: ClosedRange<Int>?
     private var following: Set<AnyCancellable> = []
 
@@ -45,6 +45,9 @@ final class PolkaPdfSound {
         pdf.go(to: page)
         came(page)
     }
+
+    /// The PDF opens again from the notes, on a page of its own: the pages of the view before are no longer in view.
+    func opens() { inView = nil }
 
     /// Other pages came into view. One page in place of two, as the iPad is turned upright, may leave out the one that
     /// sounds, or the one it was paused on, where Play goes on: it comes back. After a turn by hand it does not.

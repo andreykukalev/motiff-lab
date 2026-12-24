@@ -176,6 +176,13 @@ final class PolkaPdfBesideTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(200))
         try await turn(landscape: false)
         XCTAssertEqual(view.first, 3, "the page it was paused on, where Play goes on")
+
+        try await turn(landscape: true)
+        materials.opensPdf()
+        view.showView(1)
+        pages.pdf.open(at: 1)
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(view.first, 1, "opened from the notes on another page, not on the one it was paused on")
     }
 
     /// The sound came to another page while the PDF was still being read: it opens there.
