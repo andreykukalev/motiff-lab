@@ -98,7 +98,7 @@ internal static class Ottavas
             double y = carried > 0 ? near.Top : near.Bottom;
             Stroke? start = page.Horizontal.Where(line => line.X0 >= system.Left - space && line.X0 < system.Left + (12 * space)
                     && Math.Abs(line.Y0 - y) > space && Math.Abs(line.Y0 - y) < 8 * space && (line.Y0 < y) == (carried > 0)
-                    && !found.Any(ottava => ottava.From < line.X1))
+                    && !found.Any(ottava => ottava.From < line.X1) && !IsLedger(page, line, space))
                 .OrderBy(line => line.X0).Cast<Stroke?>().FirstOrDefault();
             if (start is { } from && Line(page, from.X0, from.Y0, space, 0.5) is { } line)
             {
@@ -117,10 +117,15 @@ internal static class Ottavas
     /// </summary>
     private static Stroke? Line(VectorPage page, double x, double y, double space, double reach)
     {
-        List<Stroke> near = [.. page.Horizontal.Where(line => Math.Abs(line.Y0 - y) < 0.8 * space && line.X1 > x && line.X0 >= x - (0.5 * space)).OrderBy(line => line.X0)];
+        List<Stroke> near = [.. page.Horizontal.Where(line => Math.Abs(line.Y0 - y) < 0.8 * space && line.X1 > x && line.X0 >= x - (0.5 * space) && !IsLedger(page, line, space)).OrderBy(line => line.X0)];
         return near.TakeWhile(first => first.X0 - x <= reach * space).Select(first => Dashes(page, near.FindAll(dash => Math.Abs(dash.Y0 - first.Y0) < 0.2 * space), space))
             .OrderByDescending(line => line.Count >= 3).ThenByDescending(line => line.End.X1).Select(line => (Stroke?)line.End).FirstOrDefault();
     }
+
+    /// <summary>Whether a stroke is a notehead's ledger line: it runs past the head on both sides, or is one of a stack of such lines.</summary>
+    private static bool IsLedger(VectorPage page, Stroke line, double space) => line.Length < 3 * space && page.Horizontal.Any(other =>
+        Math.Abs(other.X0 - line.X0) < 0.1 * space && Math.Abs(other.X1 - line.X1) < 0.1 * space && Math.Abs(other.Y0 - line.Y0) < 5 * space
+        && page.Glyphs.Any(head => head.Glyph.IsNotehead() && head.X > line.X0 && head.Right < line.X1 && Math.Abs(head.Y - other.Y0) < 0.6 * space));
 
     /// <summary>How many dashes at one height, from the first, make one line, and the one it ends with: at a hook or before a wide gap.</summary>
     private static (int Count, Stroke End) Dashes(VectorPage page, List<Stroke> dashes, double space)

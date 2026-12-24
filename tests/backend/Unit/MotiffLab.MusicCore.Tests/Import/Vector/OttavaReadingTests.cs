@@ -94,6 +94,41 @@ public class OttavaReadingTests
         Assert.Equal("0:C6/480 480:C6/480 960:C6/480 1440:C6/480", page.Notes());
     }
 
+    [Theory]
+    [InlineData(10, new[] { 10 }, "A6")]
+    [InlineData(12, new[] { 10, 12 }, "C7")]
+    [InlineData(-2, new[] { -2 }, "C3")]
+    public void Ledger_lines_close_to_an_octave_line_drawn_as_one_stroke_are_no_dashes(int step, int[] ledgers, string note)
+    {
+        // Three notes on ledger lines, then one on the staff, all under the line.
+        var page = new DrawnPage(right: 300);
+        page.BarLine(300);
+        double line = step + (step > 0 ? 1.4 : -1.4);
+        foreach (double x in new[] { 80.0, 96, 112 })
+        {
+            page.Page.Horizontal.AddRange(ledgers.Select(ledger => new Stroke(x - 2, page.Y(ledger), x + 8, page.Y(ledger))));
+        }
+
+        page.Quarters(80, 16, [step, step, step, 5]);
+        page.Figure("8", 60, line, octaveSign: true);
+        page.Page.Horizontal.Add(new Stroke(66, page.Y(line), 180, page.Y(line)));
+
+        Assert.Equal($"0:{note}/480 480:{note}/480 960:{note}/480 1440:{(step > 0 ? "C6" : "C4")}/480", page.Notes());
+    }
+
+    [Fact]
+    public void Ledger_lines_under_an_octave_line_do_not_lead_past_its_hook()
+    {
+        var page = new DrawnPage(right: 300);
+        page.BarLine(300);
+        page.Beamed(60, 16, [4, 10, 10, 10], up: false);
+        page.Beamed(124, 16, [10, 10, 10, 10], up: false);
+        page.OctaveLine("va", 58, 110, 11.4, hook: 1);
+        page.Page.Horizontal.AddRange(Enumerable.Range(1, 7).Select(index => 60 + (index * 16.0)).Select(x => new Stroke(x - 2, page.Y(10), x + 8, page.Y(10))));
+
+        Assert.Equal("0:B5/240 240:A6/240 480:A6/240 720:A6/240 960:A5/240 1200:A5/240 1440:A5/240 1680:A5/240", page.Notes());
+    }
+
     private static void Ledgers(DrawnPage page, params double[] heads)
     {
         foreach (double x in heads)
