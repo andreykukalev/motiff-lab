@@ -1245,13 +1245,14 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-scan-1` · A page of the PDF not read stands before a bar that is in doubt itself · the page has its block between the
   systems and the bar its frame and number; VoiceOver says both at the bar · canvas PD-18; before 2.0 one flag for both · v1.5 i-7,
   2.0 #1133
-- `E-scan-2` · The unread page is the PDF's last (after every page the notes have) · its mark stands at the notes' last
-  bar and says «её место после такта N»; «Показать» selects that bar · the same mark as before a bar, the one place left
-  · v1.5 i-7
+- `E-scan-2` · The unread page is the PDF's last (after every page the notes have) · its block stands after the
+  notes' last system; VoiceOver says at the last bar «такт N, после него страница M не прочитана» · canvas PD-18; before
+  2.0 a mark at the last bar · v1.5 i-7, 2.0 #1133
 - `E-scan-3` · «Повторить» in Check while the piece is open on its notes · the page is sent at once, but put into the
   notes only once the piece is closed; meanwhile its mark leaves the score and Check says «Стр. N читается заново: она
   встанет в ноты, когда пьеса закроется»; a second tap is not offered · as the open PDF's background recognition, whose
-  notes wait for its screen (SCAN-04); a running action shows it is busy · v1.5 i-7
+  notes wait for its screen (SCAN-04); a running action shows it is busy; 2.0 has no «Повторить» on its screens yet
+  · v1.5 i-7
 - `E-scan-4` · The batch's consent while the scan server is asked how long (a hosted server may take up to two minutes
   to wake) · «Сколько ждать» says «Спрашиваю сервер распознавания, сколько это займёт…» and «Распознать ноты» stays
   usable; no answer, or a server without jobs, gives the line it gave before (half a minute a page) · a missing loading
@@ -1303,8 +1304,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   or «Подтвердить пьесы» is under way (it saves the piece's file): «Разделить на пьесы» is off and a press is refused,
   as those two are off while a split is under way · v1.6 i-11 (review)
 - `E-scan-10` · The unread pages of a scan whose queue item is gone (the app restarted, the job finished elsewhere) · the
-  pages kept in the project file (`check` answers `unreadPages`, `readPages`) are marked and listed in Check as before,
-  without «Повторить», which needs the queue's PDF · robustness rule: a page no engine read is never forgotten silently
+  pages kept in the project file (`check` answers `unreadPages`, `readPages`) have their blocks in the notes as
+  before (until 2.0 marks, listed in Check without «Повторить», which needs the queue's PDF) · robustness rule: a page no engine read is never forgotten silently
   · v1.6 c-14a
 - `E-library-6` · A project saved by a newer version of Motiff Lab that this build may read · it opens and plays; one line
   hung under the bar of every view of the piece (PDF, Notes, the roll, a recording) says it is read-only and nothing done
