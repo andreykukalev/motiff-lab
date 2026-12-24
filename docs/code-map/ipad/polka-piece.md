@@ -329,8 +329,8 @@ screen, so the notes, their place and their sound live on under it (`PolkaPieceS
   `Panel.standsOverPdf`).
 - `PolkaPiecePdfScreen.swift`: the PDF's frame and top bar with the notes' own panel and shelf, whose middle is the pages
   (`PolkaPieceShelf.pages`, `PolkaPdfShelfMiddle`). The dialogs are the screen's, over either (`PolkaPieceDialogView`).
-- `PolkaPdfSound.swift`: `PolkaPdfSound`, the notes' sound over the pages: they turn after it, `play` (the shelf, Space)
-  starts on the pages in view (E-pdf-21). Tests: `PolkaPdfBesideTests`, `PolkaPdfUITests`.
+- `PolkaPdfSound.swift`: `PolkaPdfSound`, the notes' sound over the pages: they turn after it, and give Play its start on
+  the pages in view (`PolkaPieceSession.playsFrom`; E-pdf-21). Tests: `PolkaPdfBesideTests`, `PolkaPdfUITests`.
 
 ## The contract others may rely on
 

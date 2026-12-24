@@ -11,19 +11,27 @@ final class PolkaPdfSound {
     private let pages: PageMap
     /// Told the first page in view once the sound came to a page: the notes, which follow the sound too, are on the same pages.
     var came: (Int) -> Void = { _ in }
-    private var following: AnyCancellable?
+    /// The pages in view when last told; nil before the first.
+    private var inView: ClosedRange<Int>?
+    private var following: Set<AnyCancellable> = []
 
     init(_ notes: PolkaPieceSession, _ pdf: PdfController, _ pages: PageMap) {
         self.notes = notes
         self.pdf = pdf
         self.pages = pages
         guard known else { return }
-        // Read once both are set: a start from the pages in view is told as playing before its tick is.
-        following = notes.$playing.combineLatest(notes.player.$tick).receive(on: DispatchQueue.main)
-            .map { [weak notes] _ in notes.flatMap { $0.playing ? pages.page(of: $0.player.tick) : nil } }
-            .removeDuplicates().compactMap { $0 }
-            .sink { [weak self] page in self?.follow(to: page) }
+        notes.playsFrom = { [weak self] in self?.startInView }
+        // Both are read once they are set: a start from the pages in view is told as playing before its tick is, the first
+        // page in view before the last.
+        notes.$playing.combineLatest(notes.player.$tick).receive(on: DispatchQueue.main)
+            .map { [weak self] _ in self?.sounding }.removeDuplicates().compactMap { $0 }
+            .sink { [weak self] page in self?.follow(to: page) }.store(in: &following)
+        pdf.$page.combineLatest(pdf.$lastPage).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.viewed() }.store(in: &following)
     }
+
+    /// The page that sounds; nil while nothing does.
+    private var sounding: Int? { notes.playing ? pages.page(of: notes.player.tick) : nil }
 
     /// Whether it is known which bars the pages have.
     private var known: Bool { pages.starts.count > 1 }
@@ -31,21 +39,26 @@ final class PolkaPdfSound {
     /// The sound came to another `page`, or started on it: the pages turn to it unless it is in view. Until it comes to the
     /// next one the musician may turn away.
     private func follow(to page: Int) {
-        guard pdf.page > 0 else { return }
+        // Not read yet: it opens there.
+        guard pdf.page > 0 else { return pdf.open(at: page) }
         if (pdf.page...max(pdf.page, pdf.lastPage)).contains(page) { return came(pdf.page) }
         pdf.go(to: page)
         came(page)
     }
 
-    /// Play or pause, by the shelf or Space: the place, or with none the piece from the cursor. A cursor on none of the pages
-    /// in view goes to the start of the first of them, for what is looked at to sound. Changes the player.
-    func play() {
-        if let start = startInView { notes.player.apply(.place(start)) }
-        notes.play()
+    /// Other pages came into view. One page in place of two, as the iPad is turned upright, may leave out the one that
+    /// sounds: it comes back. After a turn by hand it does not.
+    private func viewed() {
+        guard pdf.page > 0 else { return }
+        let was = inView, now = pdf.page...max(pdf.page, pdf.lastPage)
+        inView = now
+        guard let was, let sounding, was.count != now.count, was.contains(sounding) else { return }
+        follow(to: sounding)
     }
 
+    /// Where Play starts over the pages with no place chosen (`PolkaPieceSession.playsFrom`).
     private var startInView: Double? {
-        guard known, notes.player.state == .stopped, !notes.tools.takes.counting, notes.score.selectionModel.selection == nil else { return nil }
+        guard notes.score.cover == .pdf, notes.score.selectionModel.selection == nil else { return nil }
         return Self.start(pages, cursor: notes.player.tick, shown: pdf.page...max(pdf.page, pdf.lastPage))
     }
 

@@ -11,7 +11,7 @@ final class PolkaPdfBeside: ObservableObject {
     private(set) var session: PolkaPdfSession?
     /// The page the two views last met at: the one the PDF was opened at, the notes were brought to, or the sound came to in
     /// both.
-    private var met: Int?
+    private(set) var met: Int?
     private var following: AnyCancellable?
 
     /// The pages made, with the notes' notices and panels, and both ways told to the switch. Once, as the screen appears.
