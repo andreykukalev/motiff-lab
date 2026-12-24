@@ -13,6 +13,7 @@ import type { Rect } from "./page-reader.js";
 import type { PageCountMark, PageDifferBar, PageRoundChord } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
+import type { FootLine } from "./strip-foot.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
 import type { ScoreSelection } from "./selection-layer.js";
 import type { ViewAnchor } from "./view-anchor.js";
@@ -246,6 +247,8 @@ export interface PageCommands {
     /** How far the open whole-piece strip rises over the notes' foot, 0 once it is thin (page-foot.ts); true when the notes
      * scrolled for the line with the cursor to stand above it. */
     stripFoot(strip: { height: number }): boolean;
+    /** The system `line` from the top of what belongs to it to its lowest ink, in the document's pixels (page-whole-line.ts). */
+    wholeLine(of: { line: number }): FootLine | null;
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
