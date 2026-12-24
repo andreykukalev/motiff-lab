@@ -387,8 +387,7 @@ final class SpeedUITests: XCTestCase {
         }, until: { shown(walk) }, back: { walk.app.terminate() })
     }
 
-    /// The speed's popover by a touch of the number's middle (`tap()` pressed −) until its ramp shows, its first opening in
-    /// the app counted too (#1262); closing is not timed.
+    /// The speed's popover by a touch of the number's middle (`tap()` pressed −) until its ramp shows; closing is not timed.
     private func speedPopover(_ walk: Walk, _ action: String) throws {
         let open = walk.tempo()
         let ramp = walk.element("Ускорять по кругу")
