@@ -102,7 +102,7 @@ there, except in a task whose `allowed_paths` name `archive/`. Bringing a part b
   an hour) runs on tags, nightly and with Walk ticked; the pictures for the mockups only with Screenshots ticked
   (every appearance, up to two hours). Either fails its run when the walk fails. The walk, the pictures and the speed
   test are cut into parts of about a quarter of an hour (`tools/ipad/parts.mjs`), one job after another, so pull
-  requests that wait for the Mac go in between. A scheduled job starts the walk and the switch test on `develop` each
+  requests that wait for the Mac can go in between. A scheduled job starts the walk and the switch test on `develop` each
   night it changed; a schedule runs the default branch's copy of the workflow, so it works once the workflow is
   released to `main`.
 - music-core's framework is cached by the hash of its sources, one cache for the fast run and one for the full run. The

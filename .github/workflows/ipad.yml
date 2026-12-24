@@ -12,11 +12,11 @@
 #   next run. The core's framework, built there on a change, is the cache that pull requests to develop read.
 # - Every version tag (version.yml starts it by hand on the tag) and by hand from the Actions tab: everything (every
 #   test, the core's C functions, the build for a real iPad), with the
-#   walk of the screens' journeys (on a tag, or with Walk ticked: asserting, one appearance, a few minutes), the
+#   walk of the screens' journeys (on a tag, or with Walk ticked: asserting, one appearance, about an hour), the
 #   pictures for the mockups (only with Screenshots ticked: every appearance, up to two hours), the switch test (ticked)
 #   and the speed test (ticked; docs/performance-baseline.md). The walk, the pictures and the speed test are cut into
 #   parts of about a quarter of an hour (tools/ipad/parts.mjs), each a job of its own, one after another: a pull request
-#   that waits goes in between.
+#   that waits can go in between.
 # - Nightly, once per new commit of develop: the job `nightly` starts this workflow by hand on develop with the walk and
 #   the switch test, without pictures. A schedule runs the default branch's (main's) copy of this file, so that job only dispatches
 #   develop's own copy; it starts working once this file is released to main.
@@ -161,8 +161,8 @@ jobs:
             ${{ inputs.screenshots && 'pictures' || (inputs.walk || startsWith(github.ref, 'refs/tags/')) && 'walk' || '' }}
         run: echo "parts=$(node tools/ipad/parts.mjs $ASKED)" | tee -a "$GITHUB_OUTPUT"
 
-  # One job per part, one at a time: the next part joins the Mac's queue only when the one before has ended, behind the
-  # pull requests that wait there. A part that fails stops no other, and can be run again alone. A pull request and a merge
+  # One job per part, one at a time: the next part joins the Mac's queue only when the one before has ended, so a
+  # pull request that waits there can go first (GitHub does not promise the order of arrival). A part that fails stops no other, and can be run again alone. A pull request and a merge
   # to develop have the one part `tests`.
   ipad:
     name: ${{ matrix.name || 'ipad' }}
@@ -526,7 +526,8 @@ jobs:
         continue-on-error: true
         working-directory: src/ipad/App
         run: |
-          started="$(ls test.log speed.log walk.log 2>/dev/null | head -1 || true)" # a part writes one of them
+          # The log a part writes: the tests, the speed test, the walk or the pictures.
+          started="$(ls test.log speed.log walk.log "$RUNNER_TEMP/screens/screens.log" 2>/dev/null | head -1 || true)"
           [[ -n "$started" ]] || { echo "The tests did not start."; exit 0; }
           start="$(stat -f %SB -t '%Y-%m-%d %H:%M:%S' "$started")"
           xcrun simctl spawn "$SIMULATOR" log show --start "$start" --style compact --predicate \

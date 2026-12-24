@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The parts of an iPad run (.github/workflows/ipad.yml, job `changes`): each is a job of its own on the one Mac, one after
-// another, so a pull request that waits goes in between instead of behind a run of an hour or two. Measured 2026-12-23..24:
+// another, so a pull request that waits can go in between instead of behind a run of an hour or two. Measured 2026-12-23..24:
 // a pull request's answer took 8 minutes at the median, and 31 when a run by hand held the Mac. The arguments name what
 // the run does besides the tests (walk, pictures, speed); stdout is the matrix, as JSON.
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
@@ -17,9 +17,12 @@ const CUT = { walk: 4, pictures: 8 };
 export function journeys(folder = SCREENS) {
   return readdirSync(folder).filter((file) => file.endsWith('.swift')).flatMap((file) => {
     const swift = readFileSync(path.join(folder, file), 'utf8');
-    const name = /^final class (\w+): XCTestCase/m.exec(swift)?.[1];
-    return name && !NOT_JOURNEYS.includes(name) ? [{ name, tests: swift.match(/^\s*func test\w*\(/gm)?.length ?? 0 }] : [];
-  });
+    const classes = [...swift.matchAll(/\bclass (\w+)\s*:\s*XCTestCase\b/g)];
+    return classes.map(({ 1: name, index }, at) => ({
+      name,
+      tests: swift.slice(index, classes[at + 1]?.index).match(/^\s*(?:@\w+\s+)*func test\w*\(/gm)?.length ?? 0,
+    }));
+  }).filter(({ name }) => !NOT_JOURNEYS.includes(name));
 }
 
 /** The classes shared out over `count` parts, the largest first, each to the part with the fewest journeys so far. */
