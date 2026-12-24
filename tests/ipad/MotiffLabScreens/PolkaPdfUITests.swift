@@ -273,7 +273,7 @@ final class PolkaPdfUITests: XCTestCase {
             try walk.press(walk.button("Игра с листа"), "«Игра с листа»")
             let cover = walk.element("Игра с листа")
             // The bars under it stay in XCTest's tree, drawn nowhere and out of VoiceOver's reach (`polkaAway`).
-            XCTAssertEqual(try walk.settled(cover, "the sight-reading cover").frame, walk.app.windows.firstMatch.frame, "only the pages show")
+            XCTAssertEqual(try walk.settled(cover, "the sight-reading cover").frame, walk.app.windows.firstMatch.frame, "it takes every touch of the screen")
             @MainActor func tap(_ dx: CGFloat, _ shown: String) throws {
                 walk.app.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.5)).tap()
                 try walk.see(shown) { cover.value as? String == shown }

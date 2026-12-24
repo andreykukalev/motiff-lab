@@ -78,12 +78,14 @@ interface PassageEnds {
     to: Point;
 }
 
-/** The ends of the passage between two corners: over two pages side by side the earlier page's corner first, on one page the upper. */
+/**
+ * The ends of the passage between two corners: over two pages side by side the one earlier in
+ * time first (scrolled, the pages stand two to a row: the next may be to the left, a row down), on one page the upper. */
 function passageEnds(from: Point, to: Point, covered: readonly RectSystem[]): PassageEnds {
     const pressed = nearest(covered, from);
     const reached = nearest(covered, to);
     if (beside(pressed, reached)) {
-        return pressed.left < reached.left ? { first: pressed, last: reached, from, to } : { first: reached, last: pressed, from: to, to: from };
+        return covered.indexOf(pressed) < covered.indexOf(reached) ? { first: pressed, last: reached, from, to } : { first: reached, last: pressed, from: to, to: from };
     }
     const page = covered.filter((system) => !beside(system, pressed));
     const [upper, lower] = from.y <= to.y ? [from, to] : [to, from];

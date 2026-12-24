@@ -58,6 +58,12 @@ test("across two pages side by side it goes from the corner on the left page to 
     assert.deepEqual(rectPassage({ x: 560, y: 150 }, { x: 1040, y: 600 }, pages, REACH), { start: 9 * BEAT, end: 39 * BEAT }, "from the head to the foot: all between");
     assert.deepEqual(rectPassage({ x: 880, y: 600 }, { x: 715, y: 150 }, pages, REACH), { start: 12 * BEAT, end: 36 * BEAT }, "a corner in the margin between the pages is its nearest page's");
     assert.deepEqual(rectPassage({ x: 1040, y: 150 }, { x: 1240, y: 600 }, pages, REACH), { start: 26 * BEAT, end: 43 * BEAT }, "within the right page as on one page");
+    const below = pages.map((box) => ({ ...box, top: box.top + 800, bottom: box.bottom + 800, lines: box.lines.map((line) => ({ tick: line.tick + 48 * BEAT, x: line.x })) }));
+    const grid = [...pages, ...below];
+    const corner = { x: 1360, y: 600 }, next = { x: 240, y: 950 };
+    for (const [from, to] of [[corner, next], [next, corner]]) {
+        assert.deepEqual(rectPassage(from, to, grid, REACH), { start: 45 * BEAT, end: 51 * BEAT }, "scrolled: from the right page's foot to the next page, to the left a row down");
+    }
 });
 
 test("from the margin or the gap between systems it selects what it reaches; reaching no system, nothing", () => {
