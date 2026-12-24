@@ -8,10 +8,8 @@ import SwiftUI
 /// that the sound is still loading (B-14), and, while the trace of the work shows, its strip (PolkaWorkTraceNotice).
 /// The page draws none of these, so none engraves the notes again.
 struct PolkaPieceNotices: View {
-    @ObservedObject var session: PolkaPieceSession
+    let session: PolkaPieceSession
     @ObservedObject var strip: PolkaStripModel
-    /// Observed for the notice the session tells (PolkaTold).
-    @ObservedObject var told: PolkaTold
     /// How far from the right they end: before the place's popover while it is open, which would lie over them.
     let inset: CGFloat
     @StateObject private var zoom: PolkaZoomWatch
@@ -19,7 +17,6 @@ struct PolkaPieceNotices: View {
     init(session: PolkaPieceSession, inset: CGFloat) {
         self.session = session
         strip = session.strip
-        told = session.told
         self.inset = inset
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
     }
@@ -32,13 +29,31 @@ struct PolkaPieceNotices: View {
                 PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed), detail: text["polkaPiece.zoomed.more"],
                             action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
             }
-            if let shown = told.notice {
-                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, offer: shown.offer.map(action),
-                               read: told.setRead)
-            } else if !session.ready, !session.soundFailed {
-                PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
-            }
+            PolkaPieceNoticeNow(session: session)
             PolkaWorkTraceNotice(trace: session.tools.trace, text: text)
+        }
+    }
+}
+
+/// The notice the session tells (PolkaTold), else that the sound still loads (B-14): over the notes' foot and over that of
+/// their PDF, whose sound is theirs.
+struct PolkaPieceNoticeNow: View {
+    @ObservedObject var session: PolkaPieceSession
+    @ObservedObject var told: PolkaTold
+
+    init(session: PolkaPieceSession) {
+        self.session = session
+        told = session.told
+    }
+
+    private var text: UIText { session.text }
+
+    var body: some View {
+        if let shown = told.notice {
+            PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, offer: shown.offer.map(action),
+                           read: told.setRead)
+        } else if !session.ready, !session.soundFailed {
+            PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
         }
     }
 

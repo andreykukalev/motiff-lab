@@ -161,6 +161,35 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertFalse(again.isDocument)
     }
 
+    /// The mark of a turn's time ends as the pages it brings are at rest (`PolkaPdfSession.turned`), told once for a turn.
+    func testATurnTellsThatItsPagesAreAtRest() async throws {
+        let pdf = PdfController()
+        var rests = 0
+        pdf.rested = { rests += 1 }
+        let view = BarPdfView()
+        view.apply(PolkaPdfSession.shown(landscape: false), landscape: false)
+        view.document = PDFDocument(data: try Data(contentsOf: file("Three.pdf", pages: 3)))
+        pdf.attachTurns(to: view)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 820, height: 1_050))
+        view.frame = window.bounds
+        window.addSubview(view)
+        window.isHidden = false
+        view.showView(1)
+        view.layoutIfNeeded()
+        try await until { rests > 0 }
+        let before = rests
+        view.turn(1)
+        view.layoutIfNeeded()
+        try await until { rests > before }
+        XCTAssertEqual(rests, before + 1)
+        XCTAssertEqual(view.first, 2)
+    }
+
+    private func until(_ holds: () -> Bool) async throws {
+        for _ in 0..<500 where !holds() { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(holds())
+    }
+
     // MARK: - The panels and the arrows' ends
 
     /// With no pages on the screen (still read, or unreadable) nothing would bring the panels back, so they do not go.

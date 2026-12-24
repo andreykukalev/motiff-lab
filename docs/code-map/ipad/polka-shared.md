@@ -112,10 +112,12 @@ screen that had it first; a part every app could use and that knows nothing of a
   content, «Звук записи»'s «Вернуть как в записи».
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
   recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor
-  hidden) and which of them is shown over the notes
-  (`shown`; `show(recording:)` and `showNotes` mark `view-switch`); the names the menu says. `PolkaMaterialsList`, the notes and the recordings as rows (`ml-materials-notes`, `ml-materials-recording`), in the
+  hidden), the bars its PDF's pages start with (`pages`, nil with no PDF) and which of all these is on the screen
+  (`on`, its one owner: `.notes`, `.pdf`, `.recording`; `show(recording:)`, `showPdf` and `showNotes` mark `view-switch`;
+  `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s); the names the menu says. `PolkaSourceSwitch.swift`: «PDF | Ноты» of
+  a piece with both, in the notes' top bar and the PDF's (PS-12; `ml-source-pdf`, `ml-source-notes`). `PolkaMaterialsList`, the notes and the recordings as rows (`ml-materials-notes`, `ml-materials-recording`), in the
   notes' «Ещё» and in `PolkaMaterialsButton`, the top bar's picker, which stands only while a source that is not the
-  main one is open (Andrei's answer 7 of 21.12: on the recording of a piece with notes). The rest of B-75 (PDF, a scan, the versions of the notes) is later.
+  main one is open (Andrei's answer 7 of 21.12: on the recording of a piece with notes). The rest of B-75 (a scan, the versions of the notes) is later.
 - `PolkaPieceDetails.swift`: what the library's root gives the screen for «Сведения о пьесе» of its piece (Andrei,
   2026-12-16): the title of the piece's line in the library, for the top bar (a new title engraves the
   notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what

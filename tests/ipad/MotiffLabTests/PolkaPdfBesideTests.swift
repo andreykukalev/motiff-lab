@@ -1,0 +1,102 @@
+import XCTest
+@testable import MotiffLab
+
+/// The PDF of a piece with notes over them (#1134; kit rules, «У пьесы есть и PDF, и ноты, открыт PDF (PS-12)»): where each
+/// view opens after the other, that the notes' sound goes on under the pages, and what brings the notes back.
+@MainActor
+final class PolkaPdfBesideTests: XCTestCase {
+    /// Five pages of four bars of 1000 ticks.
+    private let pages = PageMap(starts: [0, 4000, 8000, 12000, 16000])
+
+    // MARK: - Where a view opens
+
+    func testThePdfOpensAtThePageWithWhatTheNotesShow() {
+        func page(sound: Double? = nil, place: Range<Double>? = nil, view: Range<Double>? = 5000..<9000, met: Int? = nil) -> Int? {
+            PolkaPdfBeside.page(pages, sound: sound, place: place, view: view, met: met)
+        }
+        XCTAssertEqual(page(), 2, "the first bar in view")
+        XCTAssertEqual(page(place: 8000..<9000), 3, "the place, while it is in view")
+        XCTAssertEqual(page(place: 16000..<17000), 2, "a place elsewhere is not what the notes show")
+        XCTAssertEqual(page(sound: 12500, place: 8000..<9000), 4, "the sound goes before the place")
+        XCTAssertEqual(page(met: 3), 3, "the page the notes were brought to, its start still in view")
+        XCTAssertEqual(page(met: 5), 2)
+        XCTAssertNil(page(view: nil), "the notes' view is not known yet")
+        XCTAssertNil(PolkaPdfBeside.page(PageMap(starts: [0]), sound: 9, place: nil, view: 0..<9, met: nil), "nothing is known of the pages")
+    }
+
+    func testTheNotesComeBackWhereThePagesWereTurnedTo() {
+        XCTAssertEqual(PolkaPdfBeside.tick(pages, met: 1, shown: 3...4), 8000)
+        XCTAssertNil(PolkaPdfBeside.tick(pages, met: 4, shown: 3...4), "no page was turned away from: the notes as they were")
+        XCTAssertEqual(PolkaPdfBeside.tick(pages, met: nil, shown: 2...2), 4000)
+        XCTAssertNil(PolkaPdfBeside.tick(PageMap(starts: [0]), met: 1, shown: 3...3))
+    }
+
+    // MARK: - A piece with both
+
+    /// The example's notes with a PDF of five pages, opened as the library opens it, with the notes' session wired.
+    private func opened() async throws -> (session: PolkaPieceSession, materials: PolkaPieceMaterials, beside: PolkaPdfBeside) {
+        let saved = await PdfSeed.saveWithNotes(pages: 5, language: "en")
+        let file = try XCTUnwrap(saved)
+        addTeardownBlock { try? FileManager.default.removeItem(at: file) }
+        let piece = try await OpenPiece.open(fileName: file.lastPathComponent, data: Data(contentsOf: file), language: "en").get()
+        let session = PolkaPieceSession(piece: piece), materials = PolkaPieceMaterials(piece: piece), beside = PolkaPdfBeside()
+        addTeardownBlock { @MainActor in
+            session.player.shutdown()
+            _ = MusicCore.close(piece: piece.id)
+        }
+        beside.wire(session, materials)
+        return (session, materials, beside)
+    }
+
+    func testThePdfKeptInAPieceWithNotesIsReadAndOpensAtThePageAskedFor() async throws {
+        let (session, materials, beside) = try await opened()
+        XCTAssertEqual(materials.pages?.starts.count, 5)
+        XCTAssertFalse(session.piece.isDocument)
+        let pdf = try XCTUnwrap(beside.session?.pdf)
+        pdf.open(at: 4)
+        await beside.session?.appeared()
+        XCTAssertEqual(pdf.pageCount, 5)
+        XCTAssertEqual(pdf.startPage, 4, "asked for before the PDF was read")
+        pdf.open(at: 9)
+        XCTAssertEqual(pdf.startPage, 5, "past the last")
+        XCTAssertEqual(pdf.page, 5, "not the page of the view before")
+    }
+
+    func testTheSwitchOpensThePdfAndTheNotesSoundOnUnderIt() async throws {
+        let (session, materials, _) = try await opened()
+        await session.player.load(piece: session.piece.id)
+        session.play()
+        try await until("the notes sound") { session.player.state == .playing }
+        materials.showPdf()
+        XCTAssertEqual(materials.on, .pdf)
+        XCTAssertNil(materials.shown, "no recording")
+        session.coverNotes(.pdf)
+        XCTAssertTrue(session.score.covered)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(session.player.state, .playing, "PS-12: the working notes sound")
+        materials.showNotes()
+        try await until("the notes back") { materials.on == .notes }
+    }
+
+    func testAPieceWithoutAPdfHasNoPages() async throws {
+        let piece = OpenPiece(id: 0, title: "Notes", pages: [], timemap: "")
+        let materials = PolkaPieceMaterials(piece: piece), beside = PolkaPdfBeside()
+        beside.wire(PolkaPieceSession(piece: piece), materials)
+        XCTAssertNil(beside.session)
+        materials.showPdf()
+        XCTAssertEqual(materials.on, .notes)
+    }
+
+    /// What only the notes show is not opened over the PDF: its panel brings them back (PolkaPieceScreen).
+    func testOnlyPanelsThatNeedNoNotesStandOverThePdf() {
+        for panel in [PolkaPieceScreen.Panel.tools, .metronome, .takes, .assistant] { XCTAssertTrue(panel.standsOverPdf, "\(panel)") }
+        for panel in [PolkaPieceScreen.Panel.place, .phrases, .rhythm, .rhythmFacts, .chords, .reading, .signs, .fingering] {
+            XCTAssertFalse(panel.standsOverPdf, "\(panel)")
+        }
+    }
+
+    private func until(_ what: String, _ holds: () -> Bool) async throws {
+        for _ in 0..<500 where !holds() { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(holds(), what)
+    }
+}

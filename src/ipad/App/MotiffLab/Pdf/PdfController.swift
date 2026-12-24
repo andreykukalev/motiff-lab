@@ -47,8 +47,9 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     /// The strokes on the pages, as music-core answered the last call.
     @Published private(set) var strokes: [DocumentStroke] = []
 
-    /// The page to open at once the pages are laid out, or the place the player left the pages at (#511 section 10).
-    private(set) var startPage = 1
+    /// The page to open at once the pages are laid out, or the place the player left the pages at (#511 section 10); 0
+    /// while the PDF is not read and no page was asked for (`open(at:)`).
+    private(set) var startPage = 0
     private(set) var startState: PdfViewState?
     weak var view: PDFView?
     /// The pages turned or brought to a page are at rest in the view (`BarPdfView.rested`), for the speed tests' mark.
@@ -97,8 +98,9 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     }
 
     /// Asks music-core for the PDF and its marks; off the main thread, as a PDF of a hundred pages takes a while to decode.
-    nonisolated private static func answer(_ piece: Int32) -> Answer? {
-        guard let object = facadeObject(PieceCore(piece: piece).send(.document)), object["error"] == nil,
+    /// `beside`: the PDF kept in a piece open as its notes.
+    nonisolated private static func answer(_ piece: Int32, beside: Bool) -> Answer? {
+        guard let object = facadeObject(PieceCore(piece: piece).send(beside ? .sourcesPdf : .document)), object["error"] == nil,
               let data = (object["pdf"] as? String).flatMap({ Data(base64Encoded: $0) }) else { return nil }
         let name = object["fileName"] as? String ?? ""
         return Answer(data: data, fileName: name.isEmpty ? "score.pdf" : name, isPhotos: object["kind"] as? String == "images",
@@ -106,33 +108,46 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
                       projectId: (facadeObject(PieceCore(piece: piece).send(.project))?["project"] as? [String: Any])?["id"] as? String)
     }
 
-    /// Loads the PDF piece's pages and marks; it opens at `page` when given (from PDF | Notes), else where the player left it.
-    func load(piece: Int32, text: UIText, page: Int? = nil) async {
+    /// Loads the pages and marks of a PDF piece, or of the PDF `beside` a piece's notes; it opens at the page asked for from
+    /// the notes (`open(at:)`), else where the player left it.
+    func load(piece: Int32, beside: Bool = false, text: UIText) async {
         self.piece = piece
         #if DEBUG
         ScreensProbe.pdf = self
         #endif
-        let answer = await MusicCore.run { Self.answer(piece) }
+        let answer = await MusicCore.run { Self.answer(piece, beside: beside) }
         ProbeCounts.shared.mark("document")
         guard let answer, let read = PDFDocument(data: answer.data), read.pageCount > 0 else {
             problem = text["pdf.unreadable"]
             return
         }
         projectId = answer.projectId
-        if let projectId {
+        pageCount = read.pageCount
+        if document == nil, startPage > 0 {
+            open(at: startPage)
+        } else if let projectId {
             let kept = UserDefaults.standard.integer(forKey: Self.pageKey(projectId))
             startPage = kept > 0 ? min(kept, read.pageCount) : 1
-            startState = page == nil ? ViewStates.pdf(projectId, shownPage: kept).flatMap { $0.page <= read.pageCount ? $0 : nil } : nil
+            startState = ViewStates.pdf(projectId, shownPage: kept).flatMap { $0.page <= read.pageCount ? $0 : nil }
+        } else {
+            startPage = 1
         }
-        if let page, page > 0 { startPage = min(page, read.pageCount) }
         bookmarks = answer.bookmarks
         strokes = answer.strokes
         isPhotos = answer.isPhotos
         fileName = answer.fileName
-        pageCount = read.pageCount
         document = read
         ProbeCounts.shared.mark("pdfshown")
         markPages()
+    }
+
+    /// The next view of the pages opens at `page` (from the notes of the same piece), not where the pages were left; past the
+    /// last, at the last. A PDF not read yet opens there once it is (`load`).
+    func open(at page: Int) {
+        startPage = max(1, pageCount > 0 ? min(page, pageCount) : page)
+        startState = nil
+        // The pages in view until the view tells its own: never those of the view before.
+        if document != nil { (self.page, lastPage) = (startPage, startPage) }
     }
 
     /// The pages in view changed: the page under the bar, kept on the device.

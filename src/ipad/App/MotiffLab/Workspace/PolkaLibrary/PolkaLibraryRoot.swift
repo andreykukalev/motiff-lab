@@ -149,13 +149,14 @@ struct PolkaLibraryRoot: View {
     }
 
     /// The launch: the library read (after the walk's `-ml-screens-reset` has cleared it and `-ml-screens-copies` filled
-    /// it, `-ml-screens-recording` or `-ml-screens-materials` put a recording in it and `-ml-screens-worked` a piece
-    /// worked at), then the piece opened last.
+    /// it, `-ml-screens-recording` or `-ml-screens-materials` put a recording in it, `-ml-screens-pdf-notes` a piece with
+    /// a PDF and `-ml-screens-worked` a piece worked at), then the piece opened last.
     private func launch() async {
         #if DEBUG
         if ScreensHook.active {
             await ScreensHook.start()
             await RecordingSeed.make(language: UIText.current.language)
+            await PdfSeed.makeWithNotes(language: UIText.current.language)
             await WorkedPieceSeed.make(language: UIText.current.language)
         }
         #endif

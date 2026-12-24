@@ -42,6 +42,8 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
     weak var session: PolkaPieceSession?
     /// What stands side by side over the notes, the screen's; set as it appears.
     weak var beside: PolkaPlacesBeside?
+    /// Something was changed that only the notes show; set by the piece's PDF (PolkaPdfBeside), which gives way to them.
+    var toNotes: () -> Void = {}
     private var asked: [String: Asked] = [:]
 
     func act(_ tool: String, _ action: JSONValue, for question: String) async -> Bool {
@@ -55,6 +57,7 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
         asked.sounding = state.sounding
         self.asked[question] = asked
         if case .couldNot = deed { return false }
+        if !act.changes.isDisjoint(with: [.labels, .phrases, .beside, .place]) { toNotes() }
         return true
     }
 

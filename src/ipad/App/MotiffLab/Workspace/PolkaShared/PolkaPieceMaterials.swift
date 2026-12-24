@@ -1,23 +1,41 @@
 import SwiftUI
 
 /// What a piece with notes and recordings shows on its screen (2.0 stage 2; brief 4.13.1, 4.13.5; canvas B-10 and the
-/// part of B-75 for notes and recordings): the piece's recordings as music-core lists them (`sources.layers`), how its
-/// working notes came, and which of them is on the screen, the notes (`shown` nil) or one recording. The piece's
-/// screen owns it; the materials button of either top bar shows and changes it. The rest of B-75 (the scan, the
+/// part of B-75 for notes and recordings; PS-12): the piece's recordings as music-core lists them (`sources.layers`), its
+/// PDF, how its working notes came, and which of them is on the screen (`on`). The piece's screen owns it; «PDF | Ноты»
+/// (PolkaSourceSwitch) and the materials button of a top bar show and change it. The rest of B-75 (the scan, the
 /// originals' files, «Своё», adding a material) comes with stage 7.
 @MainActor
 final class PolkaPieceMaterials: ObservableObject {
+    /// What of the piece can be on its screen: its working notes, its PDF's pages or one of its recordings, by its id
+    /// among the originals.
+    enum Source: Equatable {
+        case notes, pdf
+        case recording(String)
+    }
+
     let piece: OpenPiece
+    /// Which bars the pages of the PDF kept in the piece have, roughly; nil for a piece with no PDF beside its notes.
+    let pages: PageMap?
     let text = UIText.current
     /// The piece's recordings, as the sheet of sources orders them; empty until read, and for a piece with none.
     @Published private(set) var recordings: [SourceLayers.Original] = []
     /// How the working notes came (`SourceLayers.Notes.op`); nil until read.
     @Published private(set) var notesFrom: String?
-    /// The recording on the screen, its id among the originals; nil while the notes show.
-    @Published private(set) var shown: String?
+    @Published private(set) var on = Source.notes
+    /// Called before the PDF comes on the screen, for its pages to open where the notes are (PolkaPdfBeside).
+    var opensPdf: () -> Void = {}
+    /// Awaited before the notes come back from the PDF, for them to be where its pages were turned to (PolkaPdfBeside).
+    var leavesPdf: () async -> Void = {}
+
+    /// The recording on the screen, its id among the originals; nil while it shows none.
+    var shown: String? {
+        if case .recording(let id) = on { id } else { nil }
+    }
 
     init(piece: OpenPiece) {
         self.piece = piece
+        pages = piece.own.flatMap { $0.hasNotes && $0.document ? PageMap(starts: $0.documentPages) : nil }
     }
 
     /// The piece's recordings and notes read from music-core, once the notes have landed (PolkaPieceScreen).
@@ -39,20 +57,42 @@ final class PolkaPieceMaterials: ObservableObject {
     }
 
     /// A recording chosen in the menu: its screen opens over the notes (the speed mark runs until its Play can
-    /// answer, `PolkaRecordingSession.appeared`). Changes `shown`.
+    /// answer, `PolkaRecordingSession.appeared`). Changes `on`.
     func show(recording id: String) {
         guard shown != id, recordings.contains(where: { $0.id == id }) else { return }
         PolkaSpeed.beginOpening(PolkaSpeed.viewSwitch)
-        shown = id
+        on = .recording(id)
     }
 
-    /// «К нотам», or the notes chosen in the menu: the notes are where they were. Changes `shown`.
+    /// «PDF» chosen: its pages come over the notes, where the notes are (`opensPdf`; the speed mark runs until they are
+    /// at rest, `PolkaPdfSession`). Changes `on`.
+    func showPdf() {
+        guard pages != nil, on != .pdf else { return }
+        PolkaSpeed.beginOpening(PolkaSpeed.viewSwitch)
+        opensPdf()
+        on = .pdf
+    }
+
+    /// «К нотам», «Ноты», or the notes chosen in the menu: the notes are where they were, after the PDF where its pages
+    /// were turned to. Changes `on`.
     func showNotes() {
-        guard shown != nil else { return }
-        PolkaSpeed.untilDrawn(PolkaSpeed.viewSwitch)
-        shown = nil
+        guard on != .notes else { return }
+        guard on == .pdf else {
+            PolkaSpeed.untilDrawn(PolkaSpeed.viewSwitch)
+            return uncover()
+        }
+        let mark = PolkaSpeed.begin(PolkaSpeed.viewSwitch)
+        Task {
+            await leavesPdf()
+            uncover()
+            DispatchQueue.main.async { PolkaSpeed.end(PolkaSpeed.viewSwitch, mark) }
+        }
+    }
+
+    private func uncover() {
+        on = .notes
         #if DEBUG
-        // The UI tests' probe reads the notes' screen again: the recording's session named itself as it appeared.
+        // The UI tests' probe reads the notes' screen again: what stood over it named itself as it appeared.
         ScreensProbe.latest = "score"
         #endif
     }
@@ -117,7 +157,7 @@ struct PolkaMaterialsButton: View {
     }
 }
 
-/// The piece's sources to choose from (the part of B-75 for stage 2): the notes and the recordings, the one on the
+/// The piece's sources to choose from (the part of B-75 for stage 2): the notes, the PDF and the recordings, the one on the
 /// screen chosen; in the source's button's menu and in the notes' «Ещё». Choosing a recording shows it in place of
 /// the notes, inside the same piece; choosing the notes brings them back where they were. `close` closes what holds it.
 struct PolkaMaterialsList: View {
@@ -128,12 +168,19 @@ struct PolkaMaterialsList: View {
         let text = materials.text
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaMoreHeading(words: text["polkaPiece.materials.notes"])
-            PolkaChoiceRow(title: materials.notesName, detail: text["polkaPiece.materials.working"], chosen: materials.shown == nil) {
+            PolkaChoiceRow(title: materials.notesName, detail: text["polkaPiece.materials.working"], chosen: materials.on == .notes) {
                 close()
                 materials.showNotes()
             }
             .accessibilityIdentifier("ml-materials-notes")
             PolkaMoreHeading(words: text["polkaPiece.materials.originals"])
+            if materials.pages != nil {
+                PolkaChoiceRow(title: text["polkaPiece.materials.pdf"], chosen: materials.on == .pdf) {
+                    close()
+                    materials.showPdf()
+                }
+                .accessibilityIdentifier("ml-materials-pdf")
+            }
             ForEach(materials.recordings) { recording in
                 PolkaChoiceRow(title: recording.shown, detail: materials.detail(of: recording), chosen: materials.shown == recording.id) {
                     close()
