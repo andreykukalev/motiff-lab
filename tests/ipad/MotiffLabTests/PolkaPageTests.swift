@@ -50,7 +50,7 @@ final class PolkaPageTests: XCTestCase {
     }
 
     /// The ground in the middle of a view as it is drawn on the screen in `style`, the dark theme unless said.
-    private func colour(of view: some View, in style: UIUserInterfaceStyle = .dark) throws -> Ground {
+    private func ground(of view: some View, in style: UIUserInterfaceStyle = .dark) throws -> Ground {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 300))
         window.overrideUserInterfaceStyle = style
         window.rootViewController = UIHostingController(rootView: view.frame(maxWidth: .infinity, maxHeight: .infinity))

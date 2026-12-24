@@ -3789,7 +3789,7 @@ Format: id · the case · what the app does · source · tests.
 ## The white page in the dark theme, of 2.0 «Полка» (24 December, #1284)
 
 - `E-page-white-1` · The panels away, or sight-reading, in the dark theme · the whole screen is the white page, the places
-  of the panels and the system's bar too; the count and a notice still seen there are drawn light · canvas BP-10 («у нот,
+  of the panels and the system's bar too; the count, a notice and «Здесь вы работали» still seen there are drawn light · canvas BP-10 («у нот,
   которые идут во всю ширину, белый весь экран») · `PolkaPageTests.testTheScreenIsWhiteOnceThePanelsAreAway`
 - `E-page-white-2` · The time and the battery on that white screen · the system draws them light in the dark theme, so they
   are not seen until the panels are back; hiding the bar would move the notes · BP-10 draws none · none (the system's)

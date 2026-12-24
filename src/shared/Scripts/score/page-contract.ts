@@ -252,7 +252,7 @@ export interface PageCommands {
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
-    layers(given: { hidden?: string[]; slate?: boolean }): string[];
+    layers(given: { hidden?: string[] }): string[];
     playing(position: { tick: number; playing: boolean; follow?: boolean; auto?: boolean }): number | null;
     returnToPlayhead(): boolean;
     mode(chosen: { name: string | null | undefined }): void;
