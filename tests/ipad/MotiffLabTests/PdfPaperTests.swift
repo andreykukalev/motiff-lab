@@ -8,11 +8,11 @@ import XCTest
 @MainActor
 final class PdfPaperTests: XCTestCase {
     /// The pages' view as PdfPages makes it, with `count` A4 pages.
-    private func pages(_ count: Int, _ size: PageViewSettings.Size, landscape: Bool) throws -> BarPdfView {
+    private func pages(_ count: Int, _ size: PageViewSettings.Size, landscape: Bool, turning: PageViewSettings.Turning = .pages) throws -> BarPdfView {
         let view = BarPdfView()
         view.displaysPageBreaks = true
         view.pageBreakMargins = PdfPages.margins
-        view.apply(PageViewSettings.Shown(turning: .pages, size: size), landscape: landscape)
+        view.apply(PageViewSettings.Shown(turning: turning, size: size), landscape: landscape)
         let data = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { context in
             for _ in 0..<count { context.beginPage() }
         }
@@ -81,14 +81,73 @@ final class PdfPaperTests: XCTestCase {
         XCTAssertEqual(touches, 1)
     }
 
+    /// Escape works however the pages go: scrolling, when no key turns them, the pages take the keys as the panels go.
+    func testThePagesThatScrollTakeTheKeysWhileThePanelsAreAway() throws {
+        let view = try pages(2, .page, landscape: false, turning: .scroll)
+        let window = shown(view)
+        XCTAssertFalse(view.isFirstResponder, "nothing for the keys to do")
+        view.leaves = true
+        XCTAssertTrue(view.isFirstResponder)
+        withExtendedLifetime(window) {}
+    }
+
+    /// With the pen on, the pointer that writes touches no paper: the Pencil, or without «Only draw with Apple Pencil» a
+    /// finger too; beside the Pencil a finger's touch is the paper's, but not while a stroke is being written.
+    func testAPointerThatWritesTouchesNoPaper() throws {
+        let view = try pages(1, .page, landscape: false)
+        let controller = PdfController()
+        controller.attachTurns(to: view)
+        XCTAssertTrue(view.paper.takes(.direct))
+        XCTAssertTrue(view.paper.takes(.pencil), "with no pen on")
+        controller.ink.apply(InputRules(stylus: true, tool: .pen, surface: .pdf))
+        XCTAssertFalse(view.paper.takes(.pencil))
+        XCTAssertTrue(view.paper.takes(.direct))
+        controller.ink.hold(true, pencil: true)
+        XCTAssertFalse(view.paper.takes(.direct), "beside a stroke")
+        controller.ink.hold(false, pencil: true)
+        controller.ink.apply(InputRules(stylus: false, tool: .pen, surface: .pdf))
+        XCTAssertFalse(view.paper.takes(.direct))
+    }
+
     /// E-pdf-9: a link on a page in view is no more than the page, so a touch of it stays in the app.
     func testAPageInViewHasNoLinks() throws {
         let view = try pages(3, .page, landscape: false)
-        let page = try XCTUnwrap(view.document?.page(at: 1))
+        let page = try linked(view, 2)
+        view.showView(2)
+        XCTAssertTrue(page.annotations.isEmpty)
+    }
+
+    /// The same while the pages scroll, as a page comes into view.
+    func testAPageScrolledIntoViewHasNoLinks() async throws {
+        let view = try pages(3, .page, landscape: false, turning: .scroll)
+        let page = try linked(view, 3)
+        let pages = PdfPages.Coordinator(controller: PdfController())
+        pages.watch(view)
+        let window = shown(view)
+        view.go(to: page)
+        await until { page.annotations.isEmpty }
+        XCTAssertTrue(page.annotations.isEmpty)
+        withExtendedLifetime((window, pages)) {}
+    }
+
+    /// The page `number` of the view with a link of a shop on it.
+    private func linked(_ view: BarPdfView, _ number: Int) throws -> PDFPage {
+        let page = try XCTUnwrap(view.document?.page(at: number - 1))
         let link = PDFAnnotation(bounds: CGRect(x: 10, y: 10, width: 100, height: 20), forType: .link, withProperties: nil)
         link.url = URL(string: "https://example.com")
         page.addAnnotation(link)
-        view.showView(2)
-        XCTAssertTrue(page.annotations.isEmpty)
+        return page
+    }
+
+    /// The view in the window with the keys, as large as an iPad held upright.
+    private func shown(_ view: BarPdfView) -> UIWindow {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 834, height: 1_194))
+        view.frame = window.bounds
+        window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        window.addSubview(view)
+        window.makeKeyAndVisible()
+        addTeardownBlock { @MainActor in window.isHidden = true }
+        view.layoutIfNeeded()
+        return window
     }
 }

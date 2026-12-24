@@ -688,6 +688,7 @@
   "polkaLibrary.reason.sound.todo": "Добавьте запись в другом формате, например M4A или MP3.",
   "polkaLibrary.noNotes": "У пьесы «{0}» нет ни нот, ни PDF, ни записи.",
   "polkaLibrary.pdfElsewhere": "PDF пьесы «{0}» нет на этом iPad. Откройте её там, где добавляли, или добавьте файл ещё раз.",
+  "polkaLibrary.pdfUnread": "PDF пьесы «{0}» сейчас не прочитался. Проверьте, открывается ли он в «Файлах», и коснитесь пьесы ещё раз.",
   "polkaLibrary.details.title": "Название",
   "polkaLibrary.details.composer": "Композитор",
   "polkaLibrary.details.music": "Тональность, размер, темп",

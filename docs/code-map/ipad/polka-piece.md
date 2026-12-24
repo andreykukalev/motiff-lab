@@ -307,7 +307,7 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 (#1134). The pages, their turning and the paper's touch: [`pdf.md`](pdf.md), [`workspace-paging.md`](workspace-paging.md).
 
 - `PolkaPdfSession.swift`: `PolkaPdfSession`, holds and wires `pdf` (`PdfController`), `panels`, `told` and the shared
-  `Metronome` for the piece (`appeared`, `disappeared`); `turn(forward:)` for the arrows and VoiceOver, `paperTouched`;
+  `Metronome` for the piece (`appeared`; `disappeared`, which writes the project file, for «По дате открытия»); `turn(forward:)` for the arrows and VoiceOver, `paperTouched`;
   the pure rules `next` (the page an arrow brings), `numbers` («1–2») and `shown` (two in landscape, one in portrait).
 - `PolkaPdfScreen.swift`: `PolkaPdfScreen` in `PolkaPieceFrame` (`fills`), its top bar with «Ещё» («Сведения о пьесе»,
   «Спрятать панели», «Игра с листа»), the pages with their one element for VoiceOver (`ml-pdf`), the notice;

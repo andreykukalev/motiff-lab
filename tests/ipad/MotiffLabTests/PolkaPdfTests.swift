@@ -100,11 +100,22 @@ final class PolkaPdfTests: XCTestCase {
         let session = PolkaPdfSession(piece: piece)
         await session.appeared()
         XCTAssertEqual(session.pdf.pageCount, 5)
+        XCTAssertTrue(session.mayHidePanels)
         XCTAssertEqual(session.pdf.startPage, 1)
         let id = try XCTUnwrap(session.pdf.projectId)
         addTeardownBlock { UserDefaults.standard.removeObject(forKey: PdfController.pageKey(id)) }
         session.pdf.shown(first: 3, last: 4)
-        session.disappeared()
+        let file = try XCTUnwrap(piece.file)
+        try await ProjectFiles.save(piece: piece.id, to: file, now: Date(timeIntervalSince1970: 0))
+        let saved = expectation(description: "its file written")
+        session.disappeared { url in
+            XCTAssertEqual(url, file)
+            saved.fulfill()
+        }
+        await fulfillment(of: [saved], timeout: 10)
+        let summary = await PieceSummary.read(file)
+        let opened = try XCTUnwrap(summary?.opened)
+        XCTAssertLessThan(abs(opened.timeIntervalSinceNow), 60, "«По дате открытия» has it as opened now")
 
         let again = PolkaPdfSession(piece: piece)
         await again.appeared()
@@ -125,7 +136,38 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertTrue(projects().isEmpty)
     }
 
+    /// A piece with notes and a PDF that a version before 2.0 left in its PDF opens as its notes: this screen has no sound.
+    func testAPieceWithNotesLeftInItsPdfOpensAsItsNotes() async throws {
+        let library = library()
+        let notes = try XCTUnwrap(KitPiece.example)
+        let score = try file(notes.fileName, pages: 1)
+        try notes.data.write(to: score)
+        await library.open(.success(score))
+        let piece = try XCTUnwrap(library.piece)
+        addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: piece.id) } }
+        let project = try XCTUnwrap(piece.file)
+        let sources = SourcesController()
+        await sources.load(piece: piece.id, file: project)
+        await sources.addPages(try Data(contentsOf: file("Score.pdf", pages: 2)), fileName: "Score.pdf", kind: "pdf")
+        library.piece = nil
+        RecentPieces.save(RecentPieces.opening(project.lastPathComponent, pdf: true, at: Date(), in: library.recent), folder, to: defaults)
+
+        let next = self.library()
+        await next.reload()
+        let reopened = await next.reopenLast()
+        XCTAssertTrue(reopened)
+        let again = try XCTUnwrap(next.piece)
+        addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: again.id) } }
+        XCTAssertFalse(again.isDocument)
+    }
+
     // MARK: - The panels and the arrows' ends
+
+    /// With no pages on the screen (still read, or unreadable) nothing would bring the panels back, so they do not go.
+    func testThePanelsStayWhileThereAreNoPagesToTouch() {
+        let session = PolkaPdfSession(piece: OpenPiece(id: 0, title: "Scan", pages: [], timemap: "", isDocument: true))
+        XCTAssertFalse(session.mayHidePanels)
+    }
 
     func testATouchOfAPagePutsThePanelsAwayAndTheNextBringsThemBack() {
         let session = PolkaPdfSession(piece: OpenPiece(id: 0, title: "Scan", pages: [], timemap: "", isDocument: true))

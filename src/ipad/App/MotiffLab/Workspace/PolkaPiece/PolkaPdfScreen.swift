@@ -7,19 +7,21 @@ import SwiftUI
 struct PolkaPdfScreen: View {
     @StateObject private var session: PolkaPdfSession
     let details: PolkaPieceDetails?
+    let saved: @MainActor (URL) -> Void
     let back: () -> Void
     @Environment(\.scenePhase) private var scenePhase
 
-    init(piece: OpenPiece, details: PolkaPieceDetails? = nil, back: @escaping () -> Void) {
+    init(piece: OpenPiece, details: PolkaPieceDetails? = nil, saved: @escaping @MainActor (URL) -> Void, back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaPdfSession(piece: piece))
         self.details = details
+        self.saved = saved
         self.back = back
     }
 
     var body: some View {
         PolkaPanelsReader(panels: session.panels) { away in
             PolkaPieceFrame(bare: session.sightReading, hasStrip: true, away: away, fills: true, bringBack: session.panels.bringBack) { _ in
-                PolkaPdfHeader(session: session, details: details, back: back)
+                PolkaPdfHeader(session: session, pdf: session.pdf, details: details, back: back)
             } content: { layout, _ in
                 PolkaPdfSheet(session: session, pdf: session.pdf, landscape: layout.landscape, away: away)
                     .padding(.top, session.sightReading ? PolkaMeasure.sightBand : 0)
@@ -44,7 +46,7 @@ struct PolkaPdfScreen: View {
             }
         }
         .task { await session.appeared() }
-        .onDisappear { session.disappeared() }
+        .onDisappear { session.disappeared(saved: saved) }
         .onChange(of: scenePhase) { _, phase in if phase != .active { session.pdf.keepView() } }
         .onChange(of: details?.told) { _, told in if let told { session.told.show(told) } }
     }
@@ -55,6 +57,7 @@ struct PolkaPdfScreen: View {
 /// phrases and marks on a PDF.
 private struct PolkaPdfHeader: View {
     let session: PolkaPdfSession
+    @ObservedObject var pdf: PdfController
     let details: PolkaPieceDetails?
     let back: () -> Void
 
@@ -63,11 +66,15 @@ private struct PolkaPdfHeader: View {
         PolkaPieceTopBar(title: details?.title ?? session.piece.title, back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 VStack(spacing: 0) {
-                    PolkaMoreItem(title: text["polkaPiece.sightReading"], sign: .canvas(.sightReading), close: close, action: session.startSightReading)
+                    if session.mayHidePanels {
+                        PolkaMoreItem(title: text["polkaPiece.sightReading"], sign: .canvas(.sightReading), close: close, action: session.startSightReading)
+                    }
                     if let open = details?.open {
                         PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: open)
                     }
-                    PolkaMoreItem(title: text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels), close: close, action: session.panels.hide)
+                    if session.mayHidePanels {
+                        PolkaMoreItem(title: text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels), close: close, action: session.panels.hide)
+                    }
                 }
                 .frame(width: PolkaSize.panelWidth)
             }

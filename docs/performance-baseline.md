@@ -178,8 +178,11 @@ block once more than asked and leaves the first run out. In both runs that first
 `SPEED-MISS`), so the first value counted was the app's first opening, with its fonts, its slider and its scroll view made
 for the first time. At 1.25 the first run opened it (its log shows the content found after 2.4 s, against 1.2 s in the
 others), so the first opening was left out. The popover itself changed little between them (− and + in it in a third of
-the screen, VoiceOver's words). Not known: why the first tap, right as the sound is loaded, opens nothing; journeys that wait for
-the shelf to stand still first open it every time.
+the screen, VoiceOver's words). The tap that opened
+nothing was the test's own, not a lost touch: XCTest's `tap()` of the tempo pressed − (the shelf read 95 % after it, run
+51532778503), while a finger at the number's middle opened the popover 10 times of 10, 6 of them as soon as the sound was
+loaded. The test touches the middle now, so its first opening is the run XCTest leaves out, as at 1.25. In that run the
+first opening took 212 ms in landscape and 1051 in portrait, the others 26 to 35; why the first is slow is not known.
 
 ## 1.19's baseline
 
