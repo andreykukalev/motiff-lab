@@ -301,6 +301,21 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/score.html`
   and `score.css` (the stage-1 marks in the kit's look, every value a `--polka-*` token, the other marks hidden).
 
+## A piece that is only a PDF
+
+The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a piece with a PDF and notes will show both
+(#1134). The pages, their turning and the paper's touch: [`pdf.md`](pdf.md), [`workspace-paging.md`](workspace-paging.md).
+
+- `PolkaPdfSession.swift`: `PolkaPdfSession`, holds and wires `pdf` (`PdfController`), `panels`, `told` and the shared
+  `Metronome` for the piece (`appeared`; `disappeared`, which writes the project file, for «По дате открытия»); `turn(forward:)` for the arrows and VoiceOver, `paperTouched`;
+  the pure rules `next` (the page an arrow brings), `numbers` («1–2») and `shown` (two in landscape, one in portrait).
+- `PolkaPdfScreen.swift`: `PolkaPdfScreen` in `PolkaPieceFrame` (`fills`), its top bar with «Ещё» («Сведения о пьесе»,
+  «Спрятать панели»), the pages with their one element for VoiceOver (`ml-pdf`), the notice.
+- `PolkaPdfShelf.swift`: the shelf (`PolkaShelfRows` with its left, slot and edge empty), `PolkaPdfTempo`, the metronome's
+  tempo in beats a minute. `PolkaPdfStrip.swift`: a line for each page, `Map` where lines and numbers stand (E-pdf-13).
+- Not there yet: all the pages from the shelf's middle, «Ещё» whole, the metronome's beats, dark pages. Tests:
+  `PolkaPdfTests`.
+
 ## The contract others may rely on
 
 - The panels go and come back by `PolkaPieceTools.panels` alone ([polka-shared](polka-shared.md), `PolkaPanelsAway`): a

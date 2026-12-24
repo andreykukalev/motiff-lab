@@ -189,6 +189,8 @@ enum PolkaMeasure {
     static let shelfBeside: CGFloat = 14
     /// canvas PS-02, R-01: место номера у стрелки не уже 14, и пустое
     static let shelfStepNumber: CGFloat = 14
+    /// canvas PS-09: номер страницы у стрелки полки PDF, Golos 19/600 text-muted
+    static let shelfPageNumber: CGFloat = 19
     /// canvas PS-01: плашка трёх рук, углы 16
     static let shelfHandsRadius: CGFloat = 16
     /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
@@ -231,6 +233,14 @@ enum PolkaMeasure {
     static let stripPartLine: CGFloat = 1.2
     /// kit rules, «Знак своей фразы» (20.12, F-01…F-08): в полосе фраза с курсором обведена pencil 2
     static let stripCellCursor: CGFloat = 2
+    /// canvas PS-09: в полосе страниц PDF линии от 26 до 26 от края
+    static let stripPageInset: CGFloat = 26
+    /// canvas PS-09: в полосе страниц PDF 10 между линиями двух страниц
+    static let stripPageGap: CGFloat = 10
+    /// canvas PS-09: в полосе страниц PDF линия страницы 2
+    static let stripPageLine: CGFloat = 2
+    /// canvas PS-09: в полосе страниц PDF линия видимой страницы ink 4.5
+    static let stripPageShown: CGFloat = 4.5
     /// canvas F-01, F-08, F-11: значок 20 в кнопке действия раскрытой полосы
     static let stripActionIcon: CGFloat = 20
     /// canvas B-17: выбранный инструмент капсулы, paper в рамке edge 2

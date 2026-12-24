@@ -293,10 +293,8 @@ struct PdfPages: UIViewRepresentable {
         view.leaves = away
         view.paper.touched = touched
         view.show(document, at: controller.startPage)
+        // Draws nothing again by itself: this runs at every turn, and what is marked is drawn as it is marked (`markPages`).
         view.apply(shown, landscape: landscape)
-        // The tabs of pages bookmarked since are drawn with the pages again.
-        view.setNeedsDisplay()
-        view.documentView?.setNeedsDisplay()
     }
 
     @MainActor

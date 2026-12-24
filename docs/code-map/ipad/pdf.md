@@ -4,8 +4,8 @@
 names, `PdfContents`, `PdfMore`, `PdfNotesSwitch`, `PiecePartsSheet` (`.swift`) are gone with it. What is said of them
 is history; the kept files' entries stand.
 
-Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF piece's screen is in `Workspace/` (it
-composes the features, as the score's does). The pen on the PDF's pages is `Ink/PdfInk.swift`. Switching PDF | Notes:
+Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF piece's screen is
+`Workspace/PolkaPiece/PolkaPdfScreen.swift` ([`polka-piece.md`](polka-piece.md), «A piece that is only a PDF»). The pen on the PDF's pages is `Ink/PdfInk.swift`. Switching PDF | Notes:
 [`library.md`](library.md).
 
 ## Files
@@ -34,7 +34,8 @@ composes the features, as the score's does). The pen on the PDF's pages is `Ink/
 
 ## The contract others may rely on
 
-- `PdfScreen(piece:switchView:openRead:linked:readOnlyNote:)`, `PdfScreen.documentView`, `PdfScreen.reopening`.
+- `PdfController` (`load`, `turn`, `page`, `lastPage`, `pageCount`, `keepView`) and `PdfPages(document:shown:landscape:controller:away:touched:)`:
+  what `PolkaPdfSession` and its views use.
 - A PDF loaded again (a page photographed again, `PhotoReadingPanel`) is shown in place of the old (`BarPdfView.show`).
 
 ## The state it owns

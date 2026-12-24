@@ -105,6 +105,8 @@ final class Metronome: ObservableObject {
             pieceBpm = Double(MetronomeTempo.pieceDefault)
             self.note = .quarter
             beats = 4
+            // With no notes to follow (a PDF) the speed of the piece before is nobody's.
+            if playback == nil { pace = 100 }
         }
         self.id = id
         if let tempo { pieceBpm = tempo }
