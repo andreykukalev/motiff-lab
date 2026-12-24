@@ -78,10 +78,21 @@ struct WorkedPiece {
         walk.launch(["-ml-screens-reset", "-ml-screens-spoken"] + look.arguments + arguments)
         defer { walk.app.terminate() }
         do {
+            try turned(walk, look)
             try body(walk)
         } catch {
             walk.failed(name)
             throw error
+        }
+    }
+
+    /// The app fills the screen as the iPad is held: it may still be turning as its launch ends, and a touch goes by place
+    /// (run 51657650050: «Ещё» touched 175 pt off). In half the screen its window is not the screen's.
+    private static func turned(_ walk: Walk, _ look: ScreensLook) throws {
+        guard look != .half else { return }
+        try walk.see("the app turned as the iPad is held", timeout: 10) {
+            let window = walk.app.windows.firstMatch.frame
+            return window.origin == .zero && (window.width > window.height) == look.landscape
         }
     }
 

@@ -3645,6 +3645,10 @@ Andrei, 23.12 09:03Z, item 4 («0.3–4.2», «4.3–8», «9–15.2»); brief 4
   beat it stands after, as a place that ends there is said (E-edge-1): «Граница фразы после такта 4, доли 2», at the bar's
   end «после такта 4», after the pickup «после затакта» · one rule for every address ·
   `BarCaptionsTests.testTheBarsAndTheBoundariesOnTheNotesAreSaidByTheirAddress`
+- `E-edge-8` · A place led by a finger from the foot of the left page to the head of the right one, two pages in view · the
+  bars between the two ends in reading order, 64 to 65, never the systems the finger's way lies over: it took both pages
+  whole, and past 32 bars nothing was chosen · one page's rule, «as text», over two ·
+  `tests/shared/selection-rect.test.mjs`, `PolkaPdfUITests.testAPieceWithAPdfAndNotesShowsTheSamePlaceInBoth`
 
 ## What is missing, of 2.0 «Полка» (rule 19, 22 December)
 

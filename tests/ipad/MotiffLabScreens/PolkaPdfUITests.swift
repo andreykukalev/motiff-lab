@@ -14,7 +14,8 @@ final class PolkaPdfUITests: XCTestCase {
     func testThePagesTurn() throws {
         try WorkedPiece.launched("pdf-turn", .light, of: self, Self.pdf) { walk in
             try pages(walk, "1-2", "the PDF added")
-            try walk.need(walk.element(Self.title), "the file's name for a title")
+            // By its start: a file's name comes with «й» as two signs, one letter for BEGINSWITH and not for `==`.
+            try walk.need(walk.element(beginning: Self.title), "the file's name for a title")
             walk.shot("pdf-1-first")
 
             let forward = walk.button("Вперёд"), back = walk.button("Назад")
@@ -149,7 +150,7 @@ final class PolkaPdfUITests: XCTestCase {
     func testTheMetronomeOfAPdfIsSetWithoutNotes() throws {
         try WorkedPiece.launched("pdf-metronome", .light, of: self, Self.pdf) { walk in
             try pages(walk, "1-2", "the PDF added")
-            try walk.press(walk.button("Открыть метроном"), "the tempo's number")
+            try walk.press(walk.tempo(), "the tempo's number")
             let panel = walk.element(id: "ml-metronome-panel")
             try walk.need(panel, "«Метроном»")
             try pages(walk, "1-1", "beside the panel")
@@ -180,7 +181,7 @@ final class PolkaPdfUITests: XCTestCase {
             try walk.need(walk.button("Найти файл"), "«Найти файл»")
             try walk.need(walk.button("Вперёд. Дальше некуда"), "the arrow with no page")
             walk.shot("pdf-12-away")
-            try walk.press(walk.button("Открыть метроном"), "the tempo's number")
+            try walk.press(walk.tempo(), "the tempo's number")
             try walk.need(walk.element(id: "ml-metronome-panel"), "«Метроном»")
             try walk.press(walk.button("Закрыть панель"), "the panel's close")
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
@@ -271,8 +272,8 @@ final class PolkaPdfUITests: XCTestCase {
             try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
             try walk.press(walk.button("Игра с листа"), "«Игра с листа»")
             let cover = walk.element("Игра с листа")
-            try walk.settled(cover, "the sight-reading cover")
-            XCTAssertFalse(walk.button("Библиотека").exists, "only the pages show")
+            // The bars under it stay in XCTest's tree, drawn nowhere and out of VoiceOver's reach (`polkaAway`).
+            XCTAssertEqual(try walk.settled(cover, "the sight-reading cover").frame, walk.app.windows.firstMatch.frame, "only the pages show")
             @MainActor func tap(_ dx: CGFloat, _ shown: String) throws {
                 walk.app.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.5)).tap()
                 try walk.see(shown) { cover.value as? String == shown }

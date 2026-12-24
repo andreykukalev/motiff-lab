@@ -41,9 +41,6 @@ final class PolkaPdfSession: ObservableObject {
     /// The pages read, at the page left or the one asked for from the notes, and, with no notes, the metronome given the
     /// piece's tempo. The screen's `.task`; once, though it runs again each time the pages come back into view.
     func appeared() async {
-        #if DEBUG
-        if pdf.document != nil { ScreensProbe.latest = "pdf" }
-        #endif
         guard !asked else { return }
         asked = true
         pdf.$page.first { $0 > 0 }.sink { _ in PolkaSpeed.endOpening() }.store(in: &following)
