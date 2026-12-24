@@ -97,6 +97,13 @@ extension PiecePhrases {
         places.first { $0.ticks == range }
     }
 
+    /// The own phrase or part an arrow steps from where the place is `range`: as `place(selected:)`, but the part where
+    /// the place is a phrase and its first part at once, both cut to what a place may hold, so the steps go by the parts
+    /// and pass none over (E-shelf26-10).
+    func place(steppedFrom range: Range<Double>) -> PhrasePlace? {
+        places.last { $0.span == range }
+    }
+
     /// Every phrase, then every part.
     private var places: [PhrasePlace] {
         units.map { PhrasePlace(unit: $0) } + units.flatMap { unit in unit.parts.map { PhrasePlace(unit: unit, part: $0) } }

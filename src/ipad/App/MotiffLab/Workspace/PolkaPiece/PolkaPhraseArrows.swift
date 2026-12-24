@@ -88,7 +88,7 @@ final class PolkaPhraseArrows: ObservableObject {
         let cursor = player.tick
         // A phrase or a part by its whole length, as music-core knows it: the place of a very long one is cut.
         let place = model.selection.map { $0.onset..<$0.end }
-        let own = if let place { phrases.place(selected: place) } else { phrases.whole(at: cursor) }
+        let own = if let place { phrases.place(steppedFrom: place) } else { phrases.whole(at: cursor) }
         let from = own?.ticks ?? place
         guard let next = await model.neighbour(in: piece.id, of: from, cursor: cursor, after: after),
               let found = phrases.place(lying: next) else {

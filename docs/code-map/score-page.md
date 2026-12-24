@@ -14,7 +14,11 @@ from `Web/*.js` through these modules into the bundled folders.
 
 The page is loaded before a piece opens: `ScorePageSpare` (Workspace) keeps one web view with `score.html` loading or ready,
 made as the library shows and a second after a piece lands; `ScoreController` takes it and only draws, else makes one
-(a new web view took about 2.3 s on the simulator before WebKit started its page).
+(a new web view took about 2.3 s on the simulator before WebKit started its page). A page with nothing on it is told
+`pageView` before `show` (`ScoreController.render`), so its first pages are laid out once. `#pages` is `aria-hidden`:
+VoiceOver reads the app's elements over the notes (`PolkaPieceNotes`), and any client of the accessibility tree
+(VoiceOver, the UI tests' queries) made WebKit describe every sign of Verovio's, half a second of the page's one
+thread (#1229). What a UI test looks for in the page (`webViews.buttons`) lies in `body`, beside `#pages`.
 
 ## The contract
 
@@ -121,8 +125,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-reading.ts` (2.0 stage 3, B-22, B-107): `anchors` (the reference notes' names, a layer of the head marks) and
   `signFrame` (a frame round the sign of a kind in a bar, found by `../sign-frames.ts`: the kind's Verovio class and
   SMuFL glyph, a `dir`'s words, the way a hairpin opens, `showsSign`; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). Test: `sign-frames`.
-- `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch, the bars'
-  label), drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
+- `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch),
+  drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
   (`engravedPages`, `card.pages`), again by `show` and `showCard`;
   `isClosed`, which `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`drawRings`: none ringed) read. Tests:
   `closed-notes`, `page-closed`.

@@ -151,20 +151,25 @@ struct PolkaBrassButtonStyle: ButtonStyle {
     }
 }
 
-/// «Сыграл иначе» on a bar for VoiceOver (brief 4.9.4, 6.8.8), the action of the page's mark under the bar: while the
-/// notes are open after a try the bar's element says whether it is marked and has the action that sets the mark or
-/// takes it off (`ClosedNotes.toggleDiffers` lets only the place's bars be marked). It alone observes the hiding, so
-/// the notes' other elements are not built again with it.
-struct PolkaDiffersBar: ViewModifier {
+/// The hiding on a bar for VoiceOver: a bar with hidden notes says so (E-closed-15); «Сыграл иначе» (brief 4.9.4, 6.8.8),
+/// the action of the page's mark under the bar: while the notes are open after a try the bar's element says whether it
+/// is marked and has the action that sets the mark or takes it off (`ClosedNotes.toggleDiffers` lets only the place's
+/// bars be marked). It alone observes the hiding, so the notes' other elements are not built again with it.
+struct PolkaHidingBar: ViewModifier {
     @ObservedObject var hiding: PolkaHiddenNotes
     let bar: Int
+    /// Where the bar lies; nil before the piece's beats are read.
+    let ticks: Range<Double>?
     let text: UIText
 
     func body(content: Content) -> some View {
-        if hiding.opened, hiding.differsOffered(bar) {
+        let said = hiding.spoken(bar: bar, ticks: ticks)
+        if let said, hiding.hidden {
+            content.accessibilityValue(said)
+        } else if let said {
             let marked = hiding.closed.differs.contains(bar)
             content
-                .accessibilityValue(marked ? text["closed.differs.word"] : "")
+                .accessibilityValue(said)
                 .accessibilityAction(named: text[marked ? "polkaPiece.hidden.differs.off" : "polkaPiece.hidden.differs.on"]) {
                     hiding.toggleDiffers(bar)
                 }
