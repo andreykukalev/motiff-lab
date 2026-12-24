@@ -41,10 +41,8 @@ final class BarPdfView: PDFView {
     var ahead: UIView?
     /// The pages' bands of ink by page (from 0), for the document they were read from: each read once (`bands(ofPage:)`).
     var inkBands: (document: PDFDocument?, bands: [Int: [PdfTurn.Span]]) = (nil, [:])
-    /// The hair line between two pages side by side (`divide`).
-    let divider = UIView()
-    /// The white between them, one sheet with the pages in the dark theme too (PS-17).
-    let gap = UIView()
+    /// What stands between two pages side by side (`divide`).
+    let divider = PdfDivider()
     /// A touch of a page, which is paper (canvas PS-14), and whether Escape does what it does (while the panels are away):
     /// the pages take the keys for it, scrolling too.
     let paper = PdfPaper()
