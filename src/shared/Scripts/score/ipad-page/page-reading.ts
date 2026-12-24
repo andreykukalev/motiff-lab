@@ -4,7 +4,7 @@
 // (../sign-frames.ts says which engraved element a kind of sign is). Which notes and which signs is music-core's; the page
 // only draws where they are.
 import type { PageCommands } from "../page-contract.js";
-import { showsSign, signLook, type SignLook } from "../sign-frames.js";
+import { isOver, showsSign, signLook, type SignLook } from "../sign-frames.js";
 import { overlayMark } from "../playheads.js";
 import { state } from "./page-state.js";
 import { showHeadMarks } from "./page-head-marks.js";
@@ -62,12 +62,26 @@ export function placeSignFrame(): HTMLElement | null {
     return frame;
 }
 
-/** The first engraved element of the measure `id` that is the sign `look` asks for; null when it has none. */
+/** The first engraved element of the measure `id`, or over it, that is the sign `look` asks for; null when it has none. */
 function signIn(id: string, look: SignLook): Element | null {
-    const signs = document.getElementById(id)?.querySelectorAll(look.classes.map((name) => `g.${name}`).join(", ")) ?? [];
-    return [...signs].find((sign) => showsSign(look, {
+    const measure = document.getElementById(id);
+    if (measure === null) {
+        return null;
+    }
+    const wanted = look.classes.map((name) => `g.${name}`).join(", ");
+    const signs = look.overBars ? signsOver(measure, wanted) : [...measure.querySelectorAll(wanted)];
+    const lines = [...measure.querySelectorAll("g.barLine")].map((line) => line.getBoundingClientRect().left);
+    return signs.find((sign) => showsSign(look, {
         hrefs: [...sign.querySelectorAll("use")].map((use) => use.getAttribute("href") ?? use.getAttribute("xlink:href") ?? ""),
         text: sign.textContent ?? "",
         points: (sign.querySelector("polyline")?.getAttribute("points") ?? "").split(/[\s,]+/).filter((point) => point !== "").map(Number),
+        left: sign.getBoundingClientRect().left,
+        lines,
     })) ?? null;
+}
+
+/** The signs drawn over whole bars on the measure's system that are over it. */
+function signsOver(measure: Element, wanted: string): Element[] {
+    const bar = measure.getBoundingClientRect();
+    return [...measure.closest("g.system")?.querySelectorAll(wanted) ?? []].filter((sign) => isOver(sign.getBoundingClientRect(), bar));
 }

@@ -16,7 +16,11 @@ namespace MotiffLab.MusicCore.Import.Vector;
 /// <param name="Y">The glyph's origin on its baseline: a notehead's centre line, an accidental's or a clef's reference line.</param>
 /// <param name="Size">The font size it is printed at; a grace note's or a cue note's is smaller.</param>
 /// <param name="Right">The right edge of its advance; of the glyph drawn, in a legacy font (<see cref="VectorPage.Placed"/>).</param>
-internal sealed record PlacedGlyph(MusicGlyph Glyph, double X, double Y, double Size, double Right);
+internal sealed record PlacedGlyph(MusicGlyph Glyph, double X, double Y, double Size, double Right)
+{
+    /// <summary>Whether the other is printed in the same place, as two voices' heads in unison are.</summary>
+    public bool IsAt(PlacedGlyph other, double within) => Math.Abs(X - other.X) < within && Math.Abs(Y - other.Y) < within;
+}
 
 /// <summary>A straight stroke or the axis of a thin filled bar, y measured down: a staff line, a stem, a bar line.</summary>
 internal readonly record struct Stroke(double X0, double Y0, double X1, double Y1)

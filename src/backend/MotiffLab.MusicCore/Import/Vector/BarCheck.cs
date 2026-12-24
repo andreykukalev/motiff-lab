@@ -17,14 +17,11 @@ internal static class BarCheck
         {
             VectorBar bar = bars[index];
             int wanted = bar.InForce?.Ticks ?? 1920;
-            int[] ends = BarTiming.Place(bar, space);
-            if (!Agree(ends, out _) || ends.Max() > wanted)
+            (int[] ends, string? retimed) = Time(bar, space, wanted, state);
+            if (retimed is not null)
             {
-                if (UnmarkedTriplets(bar, space, wanted))
-                {
-                    issues.Add($"bar {index + 1}: groups of three with no number were read as triplets");
-                    ends = BarTiming.Place(bar, space);
-                }
+                bar.Doubtful |= retimed.EndsWith('?');
+                issues.Add($"bar {index + 1}: {retimed}");
             }
 
             if (Judge(bar, ends, wanted, state) is { } issue)
@@ -44,6 +41,38 @@ internal static class BarCheck
 
         return wrong;
     }
+
+    /// <summary>Times a bar, and once more where it does not add up as printed: where its staves end, and what was read into it, null for nothing; a guess ends with "?".</summary>
+    private static (int[] Ends, string? Retimed) Time(VectorBar bar, double space, int wanted, ReadingState state)
+    {
+        int[] ends = BarTiming.Place(bar, space);
+        bool alike = Agree(ends, out int read), off = !alike || (read != wanted && !IsPart(read, wanted, state)) || bar.Staves.Any(RunsIntoNext);
+        if (off && RunsApart(bar, space, wanted, [(1, 1)]) is { } apart)
+        {
+            return (apart, "its runs were timed on their own");
+        }
+
+        if ((!alike || read > wanted) && UnmarkedTriplets(bar, space, wanted))
+        {
+            return (BarTiming.Place(bar, space), "groups of three with no number were read as triplets");
+        }
+
+        return off && RunsApart(bar, space, wanted, [(1, 2), (2, 1)]) is { } other
+            ? (other, $"its runs were timed on their own, in half or twice the time their number usually takes{(bar.Staves.Any(HasOtherGroups) ? "?" : "")}")
+            : (ends, bar.Staves.Any(RunsIntoNext) ? "a run lasts into the notes after it?" : null);
+    }
+
+    /// <summary>Whether a run of a staff still sounds when a further note of its voice starts, its stem the same way: it was timed too slow.</summary>
+    private static bool RunsIntoNext(List<VectorEvent> events) => events.Where(item => item.Tuplet.Actual >= 5 && !item.Grace).Any(item => events.Exists(next =>
+        !next.Grace && next.StemUp is not null && next.StemUp == item.StemUp && next.X > item.X && next.Onset < item.Onset + item.Ticks));
+
+    /// <summary>Whether a staff has beside a run other beamed notes, which may be a run printed without its number: the bar may add up by that too.</summary>
+    private static bool HasOtherGroups(List<VectorEvent> events) =>
+        events.Exists(item => item.Tuplet.Actual >= 5) && events.Exists(item => item.Beam >= 0 && !item.Grace && item.Tuplet == (1, 1));
+
+    /// <summary>Whether a short bar is the piece's pickup, or completes it: one whose runs were mistimed ends off the semiquavers.</summary>
+    private static bool IsPart(int read, int wanted, ReadingState state) =>
+        read < wanted && read % 120 == 0 && (state.Bars == 0 || read + (state.Pickup ?? 0) == wanted);
 
     /// <summary>What is wrong with a timed bar, null for nothing; a note that does not count as wrong starts with "~".</summary>
     private static string? Judge(VectorBar bar, int[] ends, int wanted, ReadingState state)
@@ -108,17 +137,41 @@ internal static class BarCheck
     }
 
     /// <summary>
+    /// Reads a bar again with each run timed on its own, where its notes stand too close to the other staff's to tell which
+    /// start together, in the time its number usually takes times one of the shares: an engraver may write a run of
+    /// thirteen in the time of four as quavers, not semiquavers. Kept only when the bar then adds up on every staff, and
+    /// another time than the usual only when a staff with notes and no run tells the bar's length.
+    /// </summary>
+    /// <returns>Where the staves end, null when the bar does not add up so either.</returns>
+    private static int[]? RunsApart(VectorBar bar, double space, int wanted, (int Times, int Over)[] shares)
+    {
+        List<(VectorEvent Item, (int Actual, int Normal) Usual)> runs = [.. bar.Staves.SelectMany(events => events)
+            .Where(item => item.Tuplet.Actual >= 5).Select(item => (item, item.Tuplet))];
+        foreach ((int times, int over) in runs.Count == 0 ? [] : shares)
+        {
+            runs.ForEach(run => run.Item.Tuplet = (run.Usual.Actual, run.Usual.Normal * times / over));
+            int[] ends = BarTiming.Place(bar, space, runs: true);
+            if (Agree(ends, out int length) && length == wanted && !bar.Staves.Any(RunsIntoNext) && (times == over || bar.Staves.Any(IsWithoutRuns)))
+            {
+                return ends;
+            }
+        }
+
+        runs.ForEach(run => run.Item.Tuplet = run.Usual);
+        BarTiming.Place(bar, space);
+        return null;
+    }
+
+    private static bool IsWithoutRuns(List<VectorEvent> events) => events.Exists(item => !item.Rest && !item.Grace) && events.TrueForAll(item => item.Tuplet.Actual < 5);
+
+    /// <summary>
     /// Reads a bar again with its beamed groups of three or six like notes as triplets, as a piece goes on writing triplets
     /// without their number once the first are marked. Kept only when the staves then agree with each other and with the meter
     /// or each other.
     /// </summary>
     private static bool UnmarkedTriplets(VectorBar bar, double space, int wanted)
     {
-        List<VectorEvent> changed = [.. bar.Staves.SelectMany(events => events)
-            .Where(item => item.Beam >= 0 && !item.Grace && item.Tuplet == (1, 1))
-            .GroupBy(item => item.Beam)
-            .Where(group => group.Count() is 3 or 6 && group.All(item => item.Dots == 0 && item.Written == group.First().Written))
-            .SelectMany(group => group)];
+        List<VectorEvent> changed = Tuplets.Unmarked(bar.Staves.SelectMany(events => events));
         if (changed.Count == 0)
         {
             return false;

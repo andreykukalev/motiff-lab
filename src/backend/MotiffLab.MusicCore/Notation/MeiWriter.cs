@@ -9,13 +9,13 @@ namespace MotiffLab.MusicCore.Notation;
 
 /// <summary>
 /// Writes the planned notation as MEI 5.1 (<see cref="NotationGenerator"/>): the header, the staff groups (each ossia's
-/// with its label, at <see cref="NotationGenerator.OssiaScale"/>), and each bar's staves, layers and elements, then its
+/// with its label, at <see cref="NotationGenerator.OssiaScale"/>), the repeat signs and endings (<see cref="MeiRepeats"/>), and each bar's staves, layers and elements, then its
 /// words, dynamics, hairpins, slurs, fermatas, pedal marks, metronome marks and fingers; a guitar's tablature and chord names in
 /// <c>MeiWriter.Tab.cs</c>.
 /// </summary>
 internal static partial class MeiWriter
 {
-    private const string MeiNamespace = "http://www.music-encoding.org/ns/mei";
+    internal const string MeiNamespace = "http://www.music-encoding.org/ns/mei";
 
     /// <summary>
     /// The size of a metronome mark's note: Verovio sets a SMuFL glyph in words at the music font's size, nearly twice the
@@ -57,10 +57,8 @@ internal static partial class MeiWriter
             xml.WriteStartElement("mdiv", MeiNamespace);
             xml.WriteStartElement("score", MeiNamespace);
 
-            MeasurePlan first = measures[0];
             xml.WriteStartElement("scoreDef", MeiNamespace);
-            WriteMeter(xml, first.Bar.Signature);
-            xml.WriteAttributeString("keysig", KeySig(first.Fifths));
+            MeiScoreDef.WriteStart(xml, measures);
             xml.WriteStartElement("staffGrp", MeiNamespace);
             for (int index = 0; index < ossias.Length; index++)
             {
@@ -79,24 +77,13 @@ internal static partial class MeiWriter
             MeasurePlan? previous = null;
             foreach (MeasurePlan measure in measures)
             {
-                bool meterChanged = previous is not null && previous.Bar.Signature != measure.Bar.Signature;
-                bool keyChanged = previous is not null && previous.Fifths != measure.Fifths;
-                if (meterChanged || keyChanged)
+                MeiRepeats.WriteEndingEnd(xml, previous, measure);
+                if (previous is not null)
                 {
-                    xml.WriteStartElement("scoreDef", MeiNamespace);
-                    if (meterChanged)
-                    {
-                        WriteMeter(xml, measure.Bar.Signature);
-                    }
-
-                    if (keyChanged)
-                    {
-                        xml.WriteAttributeString("keysig", KeySig(measure.Fifths));
-                    }
-
-                    xml.WriteEndElement();
+                    MeiScoreDef.WriteChange(xml, previous, measure);
                 }
 
+                MeiRepeats.WriteEndingStart(xml, previous, measure);
                 WriteMeasure(xml, measure, fingers);
                 previous = measure;
             }
@@ -106,19 +93,6 @@ internal static partial class MeiWriter
 
         return builder.ToString();
     }
-
-    private static void WriteMeter(XmlWriter xml, TimeSignature signature)
-    {
-        xml.WriteAttributeString("meter.count", Number(signature.Numerator));
-        xml.WriteAttributeString("meter.unit", Number(signature.Denominator));
-    }
-
-    private static string KeySig(int fifths) => fifths switch
-    {
-        0 => "0",
-        > 0 => $"{Number(fifths)}s",
-        _ => $"{Number(-fifths)}f",
-    };
 
     /// <summary>The staves of one part, a braced pair for a piano part, each at <paramref name="scale"/> when given.</summary>
     private static void WriteStaffGroups(XmlWriter xml, List<StaffPlan> staves, string? scale)
@@ -164,6 +138,7 @@ internal static partial class MeiWriter
             xml.WriteAttributeString("metcon", "false");
         }
 
+        MeiRepeats.WriteSigns(xml, measure);
         foreach (PartMeasure part in measure.Parts)
         {
             for (int staff = 0; staff < part.Staves.Length; staff++)
