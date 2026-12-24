@@ -4,8 +4,8 @@ import UIKit
 
 /// Where a PDF's page brought to the top rests (#495 UX-12), as the notes' pages do (`showPage` of the score page,
 /// ipad-page/page-navigation.ts): a gap of `space.lg` below the top strip, whose bottom edge is the top of the pages' view
-/// since v1.7 e-2 («Пюпитр»); the first page at the top of the document rests below PDFKit's own page break, also
-/// `space.lg`. The rules are plain numbers, so the tests check them without a PDF view.
+/// since v1.7 e-2 («Пюпитр»); the first page at the top of the document rests below PDFKit's own page break
+/// (`PdfPages.margins`). The rules are plain numbers, so the tests check them without a PDF view.
 enum PageRest {
     /// The gap between the top strip and a page at the top of the view, as on the notes.
     static var gap: CGFloat { PolkaSpace.lg }
@@ -40,9 +40,10 @@ final class BarPdfView: PDFView {
     var inkBands: (document: PDFDocument?, bands: [Int: [PdfTurn.Span]]) = (nil, [:])
     /// The hair line between two pages side by side (`divide`).
     let divider = UIView()
-    /// A touch of a page, which is paper (canvas PS-14), and whether Escape does what it does (while the panels are away).
+    /// A touch of a page, which is paper (canvas PS-14), and whether Escape does what it does (while the panels are away):
+    /// the pages take the keys for it, scrolling too.
     let paper = PdfPaper()
-    var leaves = false
+    var leaves = false { didSet { if leaves, !oldValue { focusPages() } } }
     /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
     let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
     /// The page to bring under the top strip once the pages are laid out, and how far down it the strip is to rest (0 at its
@@ -184,6 +185,7 @@ final class BarPdfView: PDFView {
         }
         scroll.setContentOffset(CGPoint(x: x, y: y), animated: false)
         placed = (page, fraction, bounds.size)
+        takeLinksOff()
         divide()
     }
 
@@ -320,6 +322,7 @@ struct PdfPages: UIViewRepresentable {
 
         private func tellPage() {
             guard let view, let document = view.document else { return }
+            (view as? BarPdfView)?.takeLinksOff()
             if let shown = (view as? BarPdfView)?.pagesShown {
                 controller.shown(first: shown.first, last: shown.last)
                 return
