@@ -1952,6 +1952,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-polka-panel-2` · The system with the place taller than what the normal panel leaves (large notes): the high panel
   stays at the normal height instead of going lower · «Выше» never makes the panel lower (HIG: a control does what its
   name says) · 2.0 stage 1 kit update (`PolkaPanelLayoutTests.testHighIsTheNormalHeightUntilTheSystemIsReadAndNeverLower`)
+- `E-polka-panel-5` · The system above the high panel has beams, slurs, a tempo or a phrase's number far from its staves · the
+  panel is as much lower, so all of it stands above; a bar's own frame ends at its noteheads and is not used for it ·
+  «ничего не закрывает ноты»; issue #1228 · `page-whole-line.test.mjs`
 - `E-polka-panel-3` · «Выше или ниже» after a drag of the panel's edge: below the middle of the normal and the high
   heights it goes high, above it normal · as the drag's handle and the button of the system's sheets, which go to the
   nearer detent's other · 2.0 stage 1 kit update (`PolkaPanelLayoutTests.testHigherOrLowerGoesBetweenTheTwo`)

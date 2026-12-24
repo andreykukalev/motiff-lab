@@ -27,7 +27,8 @@ struct PolkaPieceBarFrame: Equatable {
 
 extension PolkaPieceSession {
     /// The system the place starts on, or with no place the first one in view (E-polka-panel-1), as the frame round all
-    /// its bars in the notes' view; nil before the page has drawn them.
+    /// its bars and everything engraved on it, beams and words too (the page's `wholeLine`; a bar's own frame holds its
+    /// staves and noteheads alone), in the notes' view; nil before the page has drawn them.
     func placeLine() async -> CGRect? {
         let bars = await PolkaPieceBarFrame.all(in: score)
         let room = CGRect(origin: .zero, size: score.webView.bounds.size)
@@ -35,7 +36,11 @@ extension PolkaPieceSession {
             ?? bars.first { $0.frame.intersects(room) }
         guard let first else { return nil }
         guard let line = first.line else { return first.frame }
-        return bars.filter { $0.line == line }.reduce(first.frame) { $0.union($1.frame) }
+        let staves = bars.filter { $0.line == line }.reduce(first.frame) { $0.union($1.frame) }
+        guard let whole = try? await score.scorePage.call(.wholeLine, ["line": line]) as? [String: Any],
+              let top = (whole["top"] as? NSNumber)?.doubleValue, let bottom = (whole["bottom"] as? NSNumber)?.doubleValue else { return staves }
+        let drawn = score.inView(CGRect(x: 0, y: top, width: 0, height: bottom - top))
+        return CGRect(x: staves.minX, y: drawn.minY, width: staves.width, height: drawn.height)
     }
 
     /// Scrolls the notes so that what is drawn at `line` in their view stands at their top, as far as the pages go. A
