@@ -317,6 +317,20 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(session.left.kept, session.player.heard, "where it was paused")
     }
 
+    /// E-save-7: changes of the sound still on their way to music-core as another piece takes the screen are in the file:
+    /// the second waits for the first, and nobody but the closing asks for it.
+    func testChangesOfTheSoundOnTheirWayAreKeptAsAnotherPieceTakesTheScreen() async throws {
+        let opened = try await piece()
+        let session = try await ready(opened)
+        session.settings.set(.speed(70))
+        session.settings.set(.semitones(3))
+        await ClosedPieces.close(opened.id)
+        session.disappeared()
+        let again = try await ready(reopened(try XCTUnwrap(opened.file)))
+        defer { again.disappeared() }
+        XCTAssertEqual([again.player.tempo.percent, again.player.semitones], [70, 3])
+    }
+
     /// E-library-7: a piece that is only its recording, listened to and left with nothing changed, says in its file when
     /// it was opened, as every piece does.
     func testARecordingLeftUnchangedKeepsInItsFileWhenItWasOpened() async throws {

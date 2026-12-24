@@ -42,7 +42,12 @@ extension PolkaPieceSession {
         Task {
             await point.allKept()
             guard let file else { return }
-            if !ClosedPieces.take(id) { guard (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return } }
+            if ClosedPieces.take(id) {
+                // Its closing may still be writing the file.
+                await PieceFileKeeper.shared.settled(id)
+            } else {
+                guard (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
+            }
             saved(file)
         }
     }
@@ -80,8 +85,7 @@ extension PolkaPieceSession {
     func scenePhaseChanged(_ phase: ScenePhase) {
         guard phase != .active else { return score.applyInput() }
         if phase == .background { tools.takes.leave() }
-        let (point, id) = (offers.asLeft.point, piece.id)
-        point.keep(leavingNow())
+        let id = piece.id
         BackgroundTime.run {
             await PieceFileKeeper.shared.settled(id)
         }

@@ -94,7 +94,7 @@ final class PolkaPieceResume: PieceWorkKeeping {
 
     /// Asks music-core to keep `now` as the project's resume point (`resume.save`), after what it was asked before; nil
     /// keeps nothing. `allKept` ends when it is kept.
-    func keep(_ now: ResumePlace.Now?) {
+    private func keep(_ now: ResumePlace.Now?) {
         guard let now else { return }
         kept = now
         let before = keeping

@@ -238,6 +238,7 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
 
     func testAnAppNoLongerActiveKeepsWhereThePieceIs() async throws {
         let (session, units, file) = try await opened()
+        follow(session)
         let second = PhrasePlace(unit: units[1])
         session.phrases.choose(second)
         await until { session.phrases.place == second && session.player.selection == second.span }

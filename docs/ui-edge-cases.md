@@ -3668,12 +3668,14 @@ Format: id · the case · what the app does · source · tests.
 - `E-save-6` · A piece deleted from its details while it is open, or opened read-only (a later version's file) · no change
   writes its file · 0026; `testAPieceDeletedFromItsDetailsIsNotWrittenBack`, `testAReadOnlyPieceARefusalAndAReadingWriteNothing`
 
-- `E-save-7` · Another piece opened over this one while its notes sound (the next place of a label, a file from another app),
-  and a recording whose app is closed with no way to the background · the cursor, the speed and the place are asked of the
+- `E-save-7` · Another piece opened over this one while its notes sound (a file from another app, a recording added to
+  another piece), and a recording whose app is closed with no way to the background · the cursor, the speed and the place are asked of the
   screen before its piece is closed; where the musician stopped in a recording is kept as the notes' is (E-save-2): as it is
   paused, half a second after the cursor was put elsewhere, and every five seconds while it sounds · it opens as it was left
-  (Andrei's answers 5 of 23.12 and 4 of 18.12) · `testAnotherPieceOpenedWhileTheNotesSoundKeepsTheCursorAndTheSpeed`,
-  `testWhereTheMusicianStoppedIsKeptWithoutLeavingTheRecording`, `testAScreensLastChangeIsAskedForBeforeTheFileIsSettled`
+  (Andrei's answers 5 of 23.12 and 4 of 18.12); a piece shown at a label's place, as «Следующее место с меткой» leaves it,
+  keeps where it was left before (E-label-13) · `testAnotherPieceOpenedWhileTheNotesSoundKeepsTheCursorAndTheSpeed`,
+  `testWhereTheMusicianStoppedIsKeptWithoutLeavingTheRecording`, `testAScreensLastChangeIsAskedForBeforeTheFileIsSettled`,
+  `testChangesOfTheSoundOnTheirWayAreKeptAsAnotherPieceTakesTheScreen`
 
 ## The panels put away with a touch of the empty paper, of 2.0 «Полка» (23 December)
 
