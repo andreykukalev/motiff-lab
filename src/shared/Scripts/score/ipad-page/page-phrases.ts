@@ -15,6 +15,7 @@ import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contr
 import { type SignAnchor, type SignSizes, placeSign, splitTargets, targetOver } from "../phrase-signs.js";
 import { placeLabels } from "./page-labels.js";
 import { placeMarks, placeOwnDigits } from "./page-head-marks.js";
+import { placeChordsAmongSigns } from "./page-chords.js";
 import { drawLeadBarAmongSigns } from "./page-lead-bar.js";
 import { state } from "./page-state.js";
 import { button, cutTo, inkOf, moveTo, sign } from "./page-phrase-elements.js";
@@ -69,8 +70,8 @@ export function phraseSplit({ tick }: Parameters<PageCommands["phraseSplit"]>[0]
  * Draws the signs again where the phrases are now, clear of the musician's own digits (page-head-marks.ts), and once more
  * when the fonts they are set in have loaded: a font starts loading when a sign first uses it, and the signs' widths
  * place them. That drawing waits for no fonts again. The labels' signs keep clear of these (page-labels.ts), the app's
- * marks at noteheads of both (page-head-marks.ts), and the words of the bar before the place of all three
- * (page-lead-bar.ts), so they are placed again after each drawing.
+ * marks at noteheads of both (page-head-marks.ts), and the words of the bar before the place (page-lead-bar.ts) and the
+ * names of the round's chords (page-chords.ts) of all three, so they are placed again after each drawing.
  */
 export function placePhrases(): void {
     const drawBoth = (): void => {
@@ -79,6 +80,7 @@ export function placePhrases(): void {
         placeLabels();
         placeMarks();
         drawLeadBarAmongSigns();
+        placeChordsAmongSigns();
     };
     drawBoth();
     if (document.fonts.status === "loading" && !awaitingFonts) {
