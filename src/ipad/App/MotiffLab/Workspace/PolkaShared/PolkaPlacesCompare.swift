@@ -95,6 +95,7 @@ struct PolkaPlacesCompare: View {
             .accessibilityIdentifier("ml-compare")
         }
         .background(PolkaColor.paper)
+        .preference(key: PolkaThemedEnds.self, value: [.top, .bottom])
         .task(id: places) {
             difference = nil
             // The fact is of two places of one piece's phrases: a label's places stand with no reading of them.

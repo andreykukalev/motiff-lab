@@ -47,7 +47,7 @@ final class PolkaPlacesCompareTests: XCTestCase {
         let places = ["1", "4"].map {
             PolkaComparedPlace(number: $0, title: "Фраза \($0)", ticks: 0..<1920, address: BarSpan(bars: 1...1), listen: "Слушать фразу \($0)")
         }
-        let view = PolkaPlacesCompare(places: places, pickupBeat: nil, chosen: nil, playing: false, unavailable: nil, dark: false,
+        let view = PolkaPlacesCompare(places: places, pickupBeat: nil, chosen: nil, playing: false, unavailable: nil,
                                       text: UIText(language: "ru"), panels: panels, paper: panels.paperTouched, listen: { _ in })
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)

@@ -15,7 +15,7 @@ import SwiftUI
 /// brings them back. An open panel is kept as it is, unseen, and the content has its room too: the size it has with no
 /// panel open (BP-02; Andrei, 24 December). The page being white in both themes, the whole screen is white then, as it is
 /// in sight-reading, and what is still seen there lies on the page (`onPage`; BP-10); beside a content that is no page at
-/// that end, the lanes, it follows the theme as they do (`PolkaThemedEnds`). A content that is all paper, a PDF's
+/// that end, the lanes or two places side by side, it follows the theme as they do (`PolkaThemedEnds`). A content that is all paper, a PDF's
 /// pages, takes the whole screen meanwhile (`fills`; PS-14).
 /// It only places: every state is its slots' owners'.
 struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Shelf: View, Over: View>: View {

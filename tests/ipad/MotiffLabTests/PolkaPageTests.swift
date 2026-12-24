@@ -48,6 +48,8 @@ final class PolkaPageTests: XCTestCase {
         let lanes = frame(away: true, content: Color.clear.preference(key: PolkaThemedEnds.self, value: .bottom))
         XCTAssertEqual(try ground(of: lanes, up: 20), Ground.night)
         XCTAssertEqual(try ground(of: lanes, up: 280), Ground.white)
+        let beside = frame(away: true, content: Color.clear.preference(key: PolkaThemedEnds.self, value: [.top, .bottom]))
+        XCTAssertEqual(try ground(of: beside, up: 280), Ground.night, "two places side by side are no page")
     }
 
     /// The piece screens' frame with nothing in it: its ground is seen in the middle.
