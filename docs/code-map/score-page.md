@@ -102,7 +102,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   Its marks, and the cursor's, are made by the one helper `playheads.ts` `overlayMark` (no press, not read out).
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing`, the hand-scroll listener.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
-- `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes). By the kit's
+- `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); the click after a
+  drag of the cursor is none, wherever it lands (`grabs.swallowsClick`, E-pagecursor-9). By the kit's
   gestures (`byKit`, `page-state.ts`) `tapOnSheet` asks `page-sheet.ts` `sheetOwner` whose the point is
   (`../sheet-taps.ts`): the notes post `place`, a short tap of the empty paper posts `blank` (`paperTap`, which the
   boundary tool asks too), which puts the panels away
