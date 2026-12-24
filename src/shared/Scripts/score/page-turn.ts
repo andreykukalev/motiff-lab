@@ -98,6 +98,34 @@ export interface Span {
     bottom: number;
 }
 
+/** What shows of the notes as a place is brought into it: its top and height, and how far down a place's staves come to rest. */
+export interface Resting {
+    top: number;
+    room: number;
+    reading: number;
+}
+
+/**
+ * The view's top for a `place`, the staves gone to or played: they come to rest at the reading line. In a room too low for
+ * the whole system under it (the raised panel leaves one system, issue #1228) the system, `line` with all that belongs
+ * to it, shows whole instead: its foot at the room's, and its top never above the view's.
+ */
+export function restingTop(place: Span, line: Span, { room, reading }: Omit<Resting, "top">): number {
+    return Math.min(line.top, Math.max(place.top - reading, line.bottom - room));
+}
+
+/**
+ * Whether the view shows `place` well enough to stay as it is: its staves no nearer the view's top than the reading line,
+ * give or take, and its system whole over the room's foot, or its staves' top within `share` of the room; in a room too
+ * low for that, its whole system.
+ */
+export function placeSeen(place: Span, line: Span, view: Resting, share = 1): boolean {
+    if (line.bottom - view.room > place.top - view.reading) {
+        return line.top >= view.top - 1 && line.bottom <= view.top + view.room + 1;
+    }
+    return place.top - view.top >= view.reading - 16 && (share < 1 ? place.top : line.bottom) - view.top <= view.room * share;
+}
+
 /**
  * «Половина страницы заранее» (spec §4.1): where the halves of a page from `top` to `bottom` part, between its `spans`,
  * at the middle of the gap nearest the page's middle; null where nothing parts (a page of one system), which then turns

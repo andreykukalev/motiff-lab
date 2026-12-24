@@ -32,7 +32,7 @@ const pageDocument = fake({
     querySelector: () => null,
 });
 globalThis.document = pageDocument;
-globalThis.window ??= anything;
+globalThis.window ??= fake({ innerHeight: 800 });
 globalThis.CSS ??= { escape: (id) => id };
 globalThis.getComputedStyle ??= () => ({ getPropertyValue: () => "" });
 globalThis.ResizeObserver ??= class { observe() {} };
@@ -102,7 +102,7 @@ test("while the piece plays the closed notes are not lit as they sound; the open
 test("«Лентой» follows the notes sounding when all of them are closed, none lit (E-closed-8)", async () => {
     const { closed } = await page("page-closed");
     const lit = new Set();
-    // The system below the screen: the page scrolls it up under the reading line (72 px).
+    // The system below the screen, 800 high: the page scrolls it up under the reading line (72 px).
     const system = { getBoundingClientRect: () => ({ top: 2000, bottom: 2400 }) };
     closed({ notes: ["n_0005"], start: 0, end: 480 });
     assert.equal(await play(100, ["n_0005"], lit, system), 2000 - 72);

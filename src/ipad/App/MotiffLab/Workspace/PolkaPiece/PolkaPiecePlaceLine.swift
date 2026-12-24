@@ -2,7 +2,7 @@ import SwiftUI
 
 // The bars and systems of the notes as the page drew them, read from its frames of every bar (`motiff.frames`,
 // pencil-marks.ts `BarFrame`: tick, left, right, top, bottom in the document's pixels, and `line`, the system): VoiceOver's
-// bars in view, and the system the high panel in portrait leaves above it (kit rules, «Панель в книжной, кнопка «Выше или
+// bars in view, and the system the panel in portrait leaves above it (kit rules, «Панель в книжной, кнопка «Выше или
 // ниже»»: «над панелью остаётся одна система нот с текущим местом»). Nothing here draws or decides a height.
 
 /// A bar as the page drew it: where it starts, the system it is on, and its frame: in the notes' view now (`all`), or in
@@ -69,32 +69,42 @@ extension PolkaPieceSession {
 /// While the panel is high in portrait: the height of the system with the place goes to `found` as the place changes or
 /// the panel becomes high (the iPad turned to portrait too), and the notes bring that system to their top whenever their
 /// height changes, so it is the one left above the panel. Read again only for a new place, so the height never chases
-/// its own result.
+/// its own result. Over a panel of the normal height they bring it there only where the panel would cover it (`covers`,
+/// E-polka-panel-6).
 struct PolkaPiecePlaceLineReader: ViewModifier {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
-    let active: Bool
-    /// The notes' height the panel leaves them.
-    let notesHeight: CGFloat
+    let layout: PolkaPiecePanelLayout
+    let high: Bool
+    let normal: Bool
     let found: (CGFloat) -> Void
 
-    init(session: PolkaPieceSession, active: Bool, notesHeight: CGFloat, found: @escaping (CGFloat) -> Void) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, open: Bool, found: @escaping (CGFloat) -> Void) {
         self.session = session
         selection = session.score.selectionModel
-        self.active = active
-        self.notesHeight = notesHeight
+        self.layout = layout
+        high = open && !layout.landscape && layout.chosen == .high
+        normal = open && !layout.landscape && layout.chosen == .normal
         self.found = found
     }
 
+    /// Whether a panel that leaves the notes `notes` of their `room` covers a part of `line`, a system in their view. One
+    /// the musician had scrolled out of the room is not brought back.
+    nonisolated static func covers(_ line: CGRect, room: CGSize, notes: CGFloat) -> Bool {
+        line.intersects(CGRect(origin: .zero, size: room)) && (line.minY < -1 || line.maxY > notes + 1)
+    }
+
     func body(content: Content) -> some View {
-        let place: Double?? = active ? .some(selection.selection?.onset) : .none
+        let place: Double?? = high ? .some(selection.selection?.onset) : .none
+        let notes = layout.room.height - layout.height
         return content
             .task(id: place) {
-                guard active, let line = await session.placeLine() else { return }
+                guard high, let line = await session.placeLine() else { return }
                 found(line.height)
             }
-            .task(id: active ? notesHeight : nil) {
-                guard active, let line = await session.placeLine() else { return }
+            .task(id: high || normal ? notes : nil) {
+                guard high || normal && selection.selection != nil, let line = await session.placeLine() else { return }
+                guard high || Self.covers(line, room: layout.room, notes: notes) else { return }
                 await session.scrollToTop(line)
             }
     }

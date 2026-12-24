@@ -9,6 +9,7 @@ import { READING_LINE_PX, state } from "./page-state.js";
 import { engravedPages, inView } from "./page-layout.js";
 import { showPlace, showView, turningPages } from "./page-turning.js";
 import { drawn } from "./page-pictures.js";
+import { topFor } from "./page-whole-line.js";
 
 /**
  * The pages as the Contents drawer's Pages tab shows them: each { page, start, end, image }, its stretch of the piece in
@@ -78,7 +79,7 @@ export function reveal({ start }: Parameters<PageCommands["reveal"]>[0]): boolea
     }
     const top = bar.top - window.scrollY;
     if (top < READING_LINE_PX || bar.bottom - window.scrollY > window.innerHeight) {
-        window.scrollTo({ top: Math.max(0, bar.top - window.innerHeight / 3), behavior: "smooth" });
+        window.scrollTo({ top: topFor(bar, window.innerHeight, bar.page, window.innerHeight / 3), behavior: "smooth" });
     }
     return true;
 }
