@@ -98,7 +98,9 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.closeNotice()
         choose(ScoreSelection(onset: 1_920, end: 2_880, firstBar: 5, lastBar: 6), in: session)
         XCTAssertEqual(session.player.selection, 1_920..<2_880)
-        XCTAssertNil(session.notice, "the place grew; the cursor stays where it is inside it")
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.edgeMoved", "5–6"), "BP-08: what the place is now")
+        XCTAssertEqual(session.notice?.bringsBack, true)
+        XCTAssertNil(session.notice?.cursor, "the place grew; the cursor stays where it is inside it")
     }
 
     func testBringingBackPutsThePlaceAndTheCursorBack() {
@@ -160,16 +162,18 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.score.focusModel.updatePlayRange()
         XCTAssertNotNil(session.notice, "the place the bar made, as Play takes it after the notice: the notice stays")
         choose(ScoreSelection(onset: 1_440, end: 2_880, firstBar: 4, lastBar: 6), in: session)
-        XCTAssertNil(session.notice, "an edge moved after it: «Убрать такт 6» is no longer offered")
+        XCTAssertNotEqual(session.notice?.backTitle, session.text.format("polkaPiece.removeBar", "6."), "an edge moved after it: it is no longer offered")
+        XCTAssertEqual(session.notice?.made, 1_440..<2_880, "the edge's own way back is")
     }
 
-    /// The same for a new place's «Вернуть прежнее»: an edge moved after it takes the notice away.
+    /// The same for a new place's «Вернуть прежнее»: an edge moved after it has its own way back instead.
     func testANewPlacesWayBackGoesOnceAnEdgeMoves() {
         let session = session(9_000_808)
         choose(first, in: session)
         XCTAssertNotNil(session.notice)
         choose(ScoreSelection(onset: 1_920, end: 2_880, firstBar: 5, lastBar: 6), in: session)
-        XCTAssertNil(session.notice, "«Вернуть прежнее» would undo the edge, not the new place")
+        XCTAssertEqual(session.notice?.made, 1_920..<2_880, "the way back undoes the edge, and says so")
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.edgeMoved", "5–6"))
     }
 
     /// «Такт до места» (brief 4.4.3, E-leadbar-2, E-leadbar-4) as the player takes it: on, the player sounds from the start

@@ -130,6 +130,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         phrases.wire()
         labels.wire()
         offers.wire(host: self, repeats: tools)
+        following.formUnion(PolkaAwayTold.following(told, tools: tools, player: player, text: text))
         tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
                    playPlace: { [weak self] in self?.playPlaceFromStart() },
                    // «Крупно» takes no pencil (brief 4.4.10): its lens goes as «Крупно» opens.
@@ -215,7 +216,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// The place changed: the model takes what sounds now (`sounding`), with how the musician changed the place, for where
-    /// the one cursor goes (17.12); a new place is told with the way back. A notice whose way back takes back another
+    /// the one cursor goes (17.12); a new place and an edge moved are told with the way back, but «+1 после места», which
+    /// tells its own (`tellAdded`). A notice whose way back takes back another
     /// place than this one goes (`Notice.made`). A place chosen closes the strip; one the strip's «Вернуть прежнее» brings
     /// back does not (`PolkaPieceAsLeft.takesBack`), nor a place cleared.
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
@@ -230,6 +232,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         if change == .new, let place = score.selectionModel.selection, kind == .replace || after.tick != before {
             tellNewPlace(place, cursor: cursorReturn.before(place.onset..<place.end, standing: before, now: .now))
         }
+        if change == .edge, !addingBar, let place = score.selectionModel.selection, notice?.made != place.onset..<place.end,
+           let moved = placeWords.moved(score.selectionModel.steps.done.last, to: place, beats: player.barBeats) { show(moved) }
         if change != .kept { cursorReturn.forgetTap() }
         labels.menuFollows(pagesMoved: false)
         if returns { offers.asLeft.returned() }

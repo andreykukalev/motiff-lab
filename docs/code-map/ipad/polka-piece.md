@@ -118,7 +118,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   over the strip while it is open, beside
   the place's popover while it is open: the zoom's, «Звук загружается» (B-14) and the trace's, each two to four words
   with the rest in its (i); `PolkaPieceTellsOnLine`, what the session tells, on the strip's line close over the shelf
-  (E-notice-2), laid by `PolkaPieceFoot`; `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceReading.swift` (the
+  (E-notice-2), laid by `PolkaPieceFoot`, with `PolkaPieceTells`, the notice itself; `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceReading.swift` (the
   pages in view in words, `pagesInView`, for the open strip and the notes' VoiceOver value; sight-reading's counter is
   `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27: the cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
@@ -338,8 +338,8 @@ screen, so the notes, their place and their sound live on under it (`PolkaPieceS
   touch of the empty paper, which the page tells (`ScoreController.blankTapped`), not with a pencil's tool on, or
   `hidePanels` («Ещё», the sheet's action of `PolkaSheetElement`, the notes' one element for VoiceOver and Switch Control),
   never in «Крупно»; Esc and Cmd+. bring them back (`PolkaPieceSession.leaving`, asked by `TurningWebView`).
-  `PolkaAwayFoot` is what stands at the foot of the screen meanwhile, over the notes and over a PDF: `PolkaPaperHint`, the
-  first time's line, and `PolkaTakeSign`, the time and «Стоп» of a take being recorded (BP-05). What is open stays its owner's while they are away; `PolkaPanelsFollow.swift` takes the place's rings and an answer's off with them
+  `PolkaAwayFoot` is what stands at the foot of the screen meanwhile, over the notes and over a PDF: what is told now
+  (`PolkaPieceTells`, BP-08; `PolkaAwayTold` tells a failed take or sound there), `PolkaPaperHint`, the first time's words, and `PolkaTakeSign`, the time and «Стоп» of a take being recorded (BP-05). What is open stays its owner's while they are away; `PolkaPanelsFollow.swift` takes the place's rings and an answer's off with them
   and brings them back when something opens. A screen that must be seen whole calls `bringBack`.
 - One layout: a screen of a piece is `PolkaPieceFrame` with its slots filled, never a second copy of the layout.
   `PolkaSessionNotice` is the notice of either screen (`PolkaNoticeWait` posts it to VoiceOver and waits the kit's time, not while its (i) is open, E-pupitr-rest-1).

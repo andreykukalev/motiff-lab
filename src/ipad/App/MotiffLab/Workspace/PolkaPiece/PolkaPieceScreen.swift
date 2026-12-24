@@ -218,6 +218,7 @@ struct PolkaPieceScreen: View {
                 .overlay {
                     if !sight, !covered {
                         PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? layout.room.width / 2 + PolkaPlacePanel.popoverReach : 0)
+                            .polkaAway(away)
                     }
                 }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
@@ -233,7 +234,7 @@ struct PolkaPieceScreen: View {
         } shelf: { wide in
             shelf(wide)
         } over: {
-            if away { PolkaAwayFoot(text: text, takes: session.tools.takes) }
+            if away { PolkaAwayFoot(text: text, takes: session.tools.takes) { PolkaPieceTells(session: session) } }
         }
         .task {
             session.tools.acts.beside = beside

@@ -149,7 +149,7 @@ struct PolkaTakesPanel: View {
     /// that is not allowed.
     private func problemLine(_ problem: PolkaTakes.Problem) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            Text(text["polkaPiece.takes.problem.\(problem.words)"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+            Text(problem.said(text)).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if problem == .denied, let settings = URL(string: UIApplication.openSettingsURLString) {
                 Button(text["polkaPiece.takes.openSettings"]) { openURL(settings) }
@@ -244,9 +244,12 @@ private struct PolkaTakeInvitation: View {
     }
 }
 
-private extension PolkaTakes.Problem {
+extension PolkaTakes.Problem {
+    /// What the musician is told of it.
+    func said(_ text: UIText) -> String { text["polkaPiece.takes.problem.\(words)"] }
+
     /// The end of the problem's key in the words.
-    var words: String {
+    private var words: String {
         switch self {
         case .denied: "denied"
         case .failed: "failed"
