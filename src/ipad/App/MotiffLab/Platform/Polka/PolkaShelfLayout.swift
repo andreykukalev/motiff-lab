@@ -41,7 +41,8 @@ struct PolkaShelfLongerKey: LayoutValueKey {
 /// sizes, so a large text folds it as a narrow window does, and by nothing that is chosen, so nothing moves with it:
 /// - one row of `size.shelf`: the middle exactly in the middle of the screen, the slot beside its first arrow, the left
 ///   group at the left side, the tempo beside the last arrow, the edge at the right side; with nothing at the left and
-///   at the side (a PDF's, PS-09, PS-16) also where the tempo leaves the middle no room there: it then stands as near as it can;
+///   at the side (a PDF's, PS-09, PS-16) also where the tempo leaves the middle no room there: it then stands as near as
+///   it can, in its least width where it needs that (PD-09);
 /// - two rows (`size.shelf-portrait`: portrait, half the screen, the 10.2- and 9.7-inch iPads): over the slot, the middle
 ///   and the edge; under them the left group and the tempo at the two sides (P-01, PS-08);
 /// - three rows (a third of the screen): the middle; the left group with the slot; the tempo and the edge. The tempo
@@ -118,7 +119,8 @@ struct PolkaShelfLayout: Layout {
         if let middle = rows({ oneRow(middle: $0, clear: $1, sizes: sizes) }) {
             return inOneRow(width: width, middle: middle, sizes: sizes, hole: hole)
         }
-        if let plan = inOneRowAside(width: width, middle: usual, sizes: sizes) { return plan }
+        if let plan = inOneRowAside(width: width, middle: usual, sizes: sizes)
+            ?? inOneRowAside(width: width, middle: sizes.middle(0), sizes: sizes) { return plan }
         if let middle = rows({ twoRows(middle: $0, clear: $1, sizes: sizes) }) {
             return inTwoRows(width: width, middle: middle, sizes: sizes)
         }
@@ -174,7 +176,8 @@ struct PolkaShelfLayout: Layout {
         let place = max(min((width - middle.width) / 2, edge - gap - middle.width), gap + beside(sizes.slot))
         // The canvas's `xxl` from the sides (P-01) where that leaves a target's room between the two, else the least (PS-08).
         let roomy = width - sizes.left.width - right.width >= 2 * PolkaSpace.xxl + PolkaSize.reach
-        let side = roomy ? PolkaSpace.xxl : gap
+        // Alone under the middle, the tempo stands under its middle (PD-10).
+        let side = sizes.left.width == 0 ? (width - right.width) / 2 : roomy ? PolkaSpace.xxl : gap
         return Plan(rows: [Row(sizes: [(.slot, place - beside(sizes.slot), sizes.slot), (.middle, place, middle), (.edge, edge, sizes.edge)]),
                            Row(sizes: [(.left, side, sizes.left), (.right, width - side - right.width, right)])],
                     width: width)

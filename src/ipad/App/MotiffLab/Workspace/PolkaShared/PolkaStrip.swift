@@ -331,7 +331,7 @@ struct PolkaStripActionStyle: ButtonStyle {
 
 /// What a touch of the thin strip reaches: its own height and, over it, what a touch target lacks (the strip is
 /// `strip-rest` high, a target `touch-min`): the page's own margin under the last system, never the shelf under it.
-private struct PolkaStripReach: Shape {
+struct PolkaStripReach: Shape {
     func path(in rect: CGRect) -> Path {
         let height = max(rect.height, PolkaSize.touchMin)
         return Path(CGRect(x: rect.minX, y: rect.maxY - height, width: rect.width, height: height))
