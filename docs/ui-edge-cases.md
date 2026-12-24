@@ -3683,6 +3683,14 @@ Format: id · the case · what the app does · source · tests.
   notes say, «♪ = 144 · в нотах ♩ = 72»; the dialog asks in quarters, as music-core keeps whole quarters a minute; a
   dotted quarter or a half is typed as counted · self-decided · `TempoTests`
 
+## The musician's own chords, key and sections, of 2.0 «Полка» (stage 4 PR 2, the engine)
+
+- `E-own-8` · Other Notes made the working ones lack a bar with an own chord, key or section · it lies over those of its
+  bars that are there; with none there, or no room, it waits with the Notes it was set on and is looked for again each
+  time other Notes work, back exactly as set with its own; the toast counts what lost an end and what waits · nothing
+  leaves the file and nothing lies over music it was not said of (brief 4.7.17), as motifs wait with their Notes ·
+  `OwnReadingFollowedTests`
+
 ## An open piece saved as it is worked on, of 2.0 «Полка» (the breakage test of 1.25, 23 December)
 
 - `E-save-1` · A change of the piece (a boundary, a name, a finger, a stroke, a label, «Темп пьесы») and the app closed or
