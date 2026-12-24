@@ -22,7 +22,7 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   another screen of the piece; `coverChanged` gives the keys up once and takes them back), `turn`, `restoreSize`,
   `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`, or while covered). `TurningWebView`,
   the controller's web view, which takes the page-turn keys, and Esc and Cmd+. while in concert mode (`leaves`, `left`:
-  the controller's `concertLeft`, the piece screen's `endSightReading`). The controller's `pageTurns` only restore the size: a
+  the controller's `leaving`, the piece screen's: sight-reading, else the panels put away). The controller's `pageTurns` only restore the size: a
   finger moves the notes' row of pages itself (the web view's scroll, its direction locked in «По страницам»).
 - The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)); held, each position the
   music reports holds it again, should WebKit have let it go.

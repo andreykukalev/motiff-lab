@@ -4,8 +4,8 @@ import WebKit
 /// The notes at the width the screen leaves them (kit rules, «Без открытой панели ноты занимают всю ширину»): the score's
 /// one web view (ScoreController), shown with the piece as it opens and again when the theme changes, never engraved
 /// again for a mark. For VoiceOver (kit rules, «Ручки места не лежат внутри картинки нот: для VoiceOver картинка нот одна,
-/// ручки и такты отдельные элементы») the notes are one element, «Ноты», its value the pages in view, whose actions do what the gestures do; the bars
-/// in view are elements of their own over their bars, each chosen or made the sound's start by its actions; the musician's
+/// ручки и такты отдельные элементы») the notes are one element, «Ноты» (`PolkaSheetElement`), whose actions do what the
+/// gestures do; the bars in view are elements of their own over their bars, each chosen or made the sound's start by its actions; the musician's
 /// phrases are buttons over the bar each starts in («Фраза 2, такты 5–8»), the chosen phrase's parts beside its own, which
 /// choose them as a tap on a number or a letter does; the labelled places are buttons beside them, with their menu's
 /// actions (PolkaPieceLabelElements); while the pencil's boundary tool is on, the boundaries stand in
@@ -100,18 +100,8 @@ struct PolkaPieceNotes: View {
     private var elements: some View {
         let handles = score.ink.handles()
         return ZStack(alignment: .topLeading) {
-            Color.clear
-                .contentShape(Rectangle())
-                .allowsHitTesting(false)
-                .accessibilityElement()
-                .accessibilityLabel(text["polkaPiece.notes"])
-                // The pages in view: said here and in the open strip (Andrei's answer 6 of 21.12).
-                .accessibilityValue(score.pages.count > 0 ? session.pagesInView : "")
-                .accessibilityHint(text["polkaPiece.notes.hint"])
-                .accessibilityIdentifier("ml-notes")
-                .accessibilityAction(named: text["pageView.next"]) { session.turn(1) }
-                .accessibilityAction(named: text["pageView.previous"]) { session.turn(-1) }
-                .accessibilityAction(named: text["polkaPiece.notes.chooseBar"]) { session.chooseSoundBar() }
+            PolkaSheetElement(session: session, pages: score.pages.count > 0 ? session.pagesInView : "", panels: session.tools.panels,
+                              rhythm: session.tools.rhythm)
             ForEach(bars) { bar in spoken(bar) }
             if signs.tool {
                 ForEach(spokenBoundaries) { boundary in spoken(boundary) }

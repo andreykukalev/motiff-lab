@@ -61,6 +61,45 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertTrue(session.tools.panels.away)
     }
 
+    /// Test 14: put away without the paper, and back by Esc or Cmd+., which are the notes' own keys again after.
+    func testEscapeBringsThePanelsBackAndIsNoKeyOfTheNotesOtherwise() throws {
+        let session = session()
+        let view = try XCTUnwrap(session.score.webView as? TurningWebView)
+        XCTAssertFalse(view.leaves())
+        session.tools.hidePanels()
+        XCTAssertTrue(session.tools.panels.away)
+        XCTAssertTrue(view.leaves())
+        view.left()
+        XCTAssertFalse(session.tools.panels.away)
+        XCTAssertFalse(view.leaves())
+    }
+
+    /// The panels put away in «Ещё» while the pencil's fingers are on: a touch of the paper still brings them back.
+    func testThePaperBringsThePanelsBackWithAToolOfThePencilOn() {
+        let session = session()
+        session.score.fingering.model.take(.tool)
+        session.tools.hidePanels()
+        session.score.handle(.blank)
+        XCTAssertFalse(session.tools.panels.away)
+        session.score.fingering.model.take(nil)
+    }
+
+    /// Brief 4.2.16: the line on how to bring them back shows the first time on this iPad, and never again.
+    func testTheLineOnThePaperShowsOnce() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaPanelsAwayTests"))
+        defer { defaults.removePersistentDomain(forName: "PolkaPanelsAwayTests") }
+        XCTAssertTrue(ViewStates.takePaperHint(in: defaults))
+        XCTAssertFalse(ViewStates.takePaperHint(in: defaults))
+    }
+
+    /// B-70: the touch of the paper is the list's first line, and every line has its words in both languages.
+    func testTheListOfTouchesBeginsWithThePaper() {
+        XCTAssertEqual(PolkaTouch.allCases.first, .tapPaper)
+        XCTAssertEqual(UIText(language: "ru")[PolkaTouch.tapPaper.name], "Касание пустой бумаги")
+        XCTAssertEqual(UIText(language: "ru")[PolkaPanelsFollow.said(away: true)], "Панели спрятаны")
+        XCTAssertEqual(UIText(language: "en")[PolkaPanelsFollow.said(away: false)], "Panels shown")
+    }
+
     func testARecordingOverTheNotesBringsThePanelsBack() {
         let session = session()
         session.score.handle(.blank)

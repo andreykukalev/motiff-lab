@@ -86,11 +86,18 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             .sink { [weak self] _ in Task { [weak self] in self?.holdRepeat() } }.store(in: &following)
     }
 
-    /// The empty paper round the notes touched: the panels go or are back. Not while a tool of the pencil is on, which
-    /// has the sheet to itself, nor in «Крупно», which has bars of its own (kit rules, «Скрыть панели»).
+    /// The empty paper round the notes touched: the panels go or are back. None goes while a tool of the pencil is on,
+    /// which has the sheet to itself (kit rules, «Скрыть панели»).
     private func paperTouched() {
-        guard !rhythm.open, PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking) == nil else { return }
-        panels.paperTouched()
+        if panels.away { return panels.bringBack() }
+        guard PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking) == nil else { return }
+        hidePanels()
+    }
+
+    /// The panels put away, by the paper or without it («Спрятать панели» in «Ещё», VoiceOver's and Switch Control's
+    /// action on the sheet). Not in «Крупно», which has bars of its own.
+    func hidePanels() {
+        if !rhythm.open { panels.hide() }
     }
 
     var ownRepeat: Bool? { largeRepeat.before }

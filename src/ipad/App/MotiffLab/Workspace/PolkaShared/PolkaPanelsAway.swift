@@ -19,11 +19,6 @@ final class PolkaPanelsAway: ObservableObject {
     func bringBack() {
         if away { away = false }
     }
-
-    /// The empty paper touched: the panels go, or are back.
-    func paperTouched() {
-        if away { bringBack() } else { hide() }
-    }
 }
 
 /// Draws a screen by whether its panels are away, so the screen is built again when only that changes and its session is
