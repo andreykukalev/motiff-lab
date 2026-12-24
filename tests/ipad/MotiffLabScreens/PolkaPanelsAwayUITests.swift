@@ -13,6 +13,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
 
     func testThePanelsGoWhileThePlaceSounds() throws { try whileItSounds(.light) }
     func testThePanelsGoWhileThePlaceSoundsDark() throws { try whileItSounds(.dark) }
+    func testThePanelsGoWhileThePlaceSoundsInHalfTheScreen() throws { try whileItSounds(.half) }
 
     /// Test 5: the panels go and come with a touch, the sound, the place and the notes staying as they are; they do not come
     /// back by themselves; a touch where the shelf was brings them back too. The line of the first time is the picture's:
@@ -190,6 +191,20 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
+    /// #1238: a click of a mouse or a trackpad on the paper does as a finger's touch, and leaves the place.
+    func testAClickOnThePaperHidesThePanels() throws {
+        XCTAssertTrue(XCUIDevice.shared.supportsPointerInteraction, "the simulator's iPad takes a pointer")
+        try WorkedPiece.untouched("away-click", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
+            paper.left().click()
+            try paper.gone("a click on the margin")
+            paper.left().click()
+            try paper.there("another click")
+            try walk.until("the place as it was") { $0.span("sel") == Self.bars6to7 }
+        }
+    }
+
     /// Test 8, steps 7–9: the pencil has the sheet to itself: a touch of the notes sets a boundary, one of the margin
     /// nothing, «Отменить» takes the boundary back, and the panels stay until «Готово».
     func testThePencilKeepsThePanels() throws {
@@ -204,7 +219,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             paper.left().tap()
             try paper.stay(away: false, after: "the margin touched with the pencil")
             XCTAssertEqual(boundaries.count, 1, "nothing set by it")
-            try walk.press(walk.button("Отменить"), "«Отменить» of the pencil")
+            try walk.press(walk.element(id: "ml-pencil-capsule").buttons["Отменить"], "«Отменить» of the pencil")
             try walk.see("the boundary taken back") { boundaries.count == 0 }
             try controls.putPencilAway()
             try paper.hide()

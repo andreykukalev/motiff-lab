@@ -25,6 +25,15 @@ enum ScreensHook {
     /// Library/ being above this folder).
     static let resets = ProcessInfo.processInfo.arguments.contains("-ml-screens-reset")
 
+    /// `-ml-screens-window <width>x<height>`: the app laid out in that much of its window, from the top left, as in a part of
+    /// the screen or on a smaller iPad; nil fills the window.
+    static let window: CGSize? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-ml-screens-window"), arguments.indices.contains(index + 1) else { return nil }
+        let sides = arguments[index + 1].split(separator: "x").compactMap { Double($0) }
+        return sides.count == 2 ? CGSize(width: sides[0], height: sides[1]) : nil
+    }()
+
     static func start(arguments: [String] = ProcessInfo.processInfo.arguments) async {
         guard !used else { return }
         used = true
@@ -172,6 +181,22 @@ enum ScreensProbe {
             pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
         }
         return result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : -1
+    }
+}
+
+/// The app in the part of its window the walk asked for (`ScreensHook.window`); as it is when it asked for none.
+struct ScreensWindow: ViewModifier {
+    let size: CGSize?
+
+    func body(content: Content) -> some View {
+        if let size {
+            content
+                .frame(width: size.width, height: size.height)
+                .clipped()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else {
+            content
+        }
     }
 }
 
