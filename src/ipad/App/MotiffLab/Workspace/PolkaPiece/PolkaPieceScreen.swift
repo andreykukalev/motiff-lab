@@ -20,7 +20,7 @@ import SwiftUI
 /// from a label arrives at its place (`links`), and two of a label's places stand side by side as two phrases do
 /// (PolkaPieceLabelCompare), «К списку» the way back.
 struct PolkaPieceScreen: View {
-    /// The panel open: the place's (PolkaPlacePanel: a popover from the shelf's block in landscape, the panel from the
+    /// The panel open: the place's (PolkaPlacePanel: a popover over the shelf's middle in landscape, the panel from the
     /// bottom in portrait), the phrases', «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel,
     /// B-44), «Ритм» (PolkaRhythmPanel, B-41) and its «Ритм места» (PolkaRhythmFacts, B-45), the takes'
     /// (PolkaTakesPanel, O-03), «Аккорды по кругу» (PolkaChordsPanel, B-49), or a Debug build's sample panel by its
@@ -175,7 +175,7 @@ struct PolkaPieceScreen: View {
                 // The notices stand over the notes' foot, above the shelf and the strip.
                 .overlay {
                     if !sight, !covered {
-                        PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? PolkaPlacePanel.popoverReach : 0)
+                        PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? layout.room.width / 2 + PolkaPlacePanel.popoverReach : 0)
                     }
                 }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).

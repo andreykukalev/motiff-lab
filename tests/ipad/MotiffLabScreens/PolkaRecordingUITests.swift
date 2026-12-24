@@ -67,6 +67,7 @@ final class PolkaRecordingUITests: XCTestCase {
         XCTAssertEqual(strip.label, "Вся запись")
         try walk.until("the wave drawn", timeout: 30) { $0.on("wave") && ($0.int("length") ?? 0) > 0 }
         try walk.need(walk.said("Слушать можно с любого места"), "the line under the wave")
+        try walk.need(walk.said("Отрезок не задан"), "no segment in the middle of the shelf")
         XCTAssertFalse(walk.button(beginning: "Повтор").isEnabled, "«Повтор» waits for a whole segment")
         XCTAssertEqual(walk.tempo().value as? String, "100 %")
         walk.shot("recording-open")

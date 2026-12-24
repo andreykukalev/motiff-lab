@@ -38,10 +38,7 @@ final class PolkaNoticeTests: XCTestCase {
         for (language, phrases, place, button) in [("ru", "Своих фраз нет", "Место не выбрано", "Выбрать фразу 2"),
                                                    ("en", "No phrases of your own", "No place chosen", "Choose phrase 2")] {
             let text = UIText.of(language)
-            let none = PolkaSessionNotice.noOwnPhrases(text)
-            XCTAssertEqual(none.text, phrases)
-            XCTAssertNil(none.offer, "no button: there is no phrase to choose")
-            XCTAssertNil(none.detail, "no advice and no promise behind an (i)")
+            XCTAssertEqual(text["polkaPiece.noOwnPhrases"], phrases)
 
             let inPhrase = PolkaSessionNotice.noPlace(text, choose: (ticks: own.span, title: own.chooseTitle(text)))
             XCTAssertEqual(inPhrase.text, place)

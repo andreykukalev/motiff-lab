@@ -102,13 +102,12 @@ facade; the pencil and «Получить ноты из записи» are later
   between laps, the pitch in semitones and cents with «Сбросить», each heading's footnote in an (i); a piece opened to
   read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the shared `PolkaPiecePanelHost` with the row of
   the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
-- `PolkaRecordingShelf.swift`: the light shelf (kit «Лист на пюпитре», R-01): the place block in its three states, one
-  width in all (`shelf-place-width`, E-recscreen-31); the centre: the arrows to the saved segments with Play
-  (`PolkaShelfTransport`), «Повтор», the icon buttons «Отсюда» and «Досюда» (18.12 and 22.12; targets of 64 at every width, no pointer hint, their
-  words VoiceOver's; «Досюда» lit while the end is open), the speed (`PolkaSpeedControl`, the notes' own, through the keeper); on the right the bookmark first, then the
-  icons «Отрезки» and «Звук записи» (each opens and closes its panel; R-01…R-07 of 22.12); in the kit's
-  `PolkaShelfRows` as the notes' shelf, which folds it where it does not fit one row: two rows in portrait and in half
-  the screen, the speed its number alone there (R-07).
+- `PolkaRecordingShelf.swift`: the light shelf (kit «Полка „Место в центре“», R-01), the notes' own components in the same
+  order: the sound, «Повтор», then the icon buttons «Отсюда» and «Досюда» where the notes have the hands (18.12 and 22.12;
+  no pointer hint, their words VoiceOver's; «Досюда» lit while the end is open); in the middle the segment
+  (`PolkaPlaceBlock`, one width in all its states, E-recscreen-31, no «^») between the arrows to the saved segments, with no numbers; the
+  speed (`PolkaSpeedControl`, through the keeper) after the metronome's empty room (`PolkaShelfRows.hole`); at the side the bookmark, then the
+  icons «Отрезки» and «Звук записи» (each opens and closes its panel).
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:
   `Workspace/RecordingWaveRows.swift` (the rows' arithmetic: seconds a row, a moment's row and place, a touch's
   moment, a segment's part of a row and its `edges` in it, the bars of the last row, the time labels by the scale; one row of any stretch

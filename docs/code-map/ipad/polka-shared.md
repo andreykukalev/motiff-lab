@@ -41,7 +41,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
   the way back and its name, the cursor and the place it takes back, or `offer`, the one action of a notice that is no
   place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back, `choosePlace`, «Выбрать фразу N» or «Выбрать
-  строку N–M» of «Место не выбрано», `noPlace`; `noOwnPhrases` has none; the screen's `PolkaPieceNotices` does it); `PolkaPieceSession` and `PolkaRecordingSession`
+  строку N–M» of «Место не выбрано», `noPlace`; the screen's `PolkaPieceNotices` does it); `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
 - `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
@@ -119,7 +119,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   2026-12-16): the title of the piece's line in the library, for the top bar (a new title engraves the
   notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what
   the library tells over the shelf (a piece that would not be deleted).
-- `PolkaSpeedControl.swift`: the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` as the light shelf's «− 70 % +» (`shelf`: one width whatever it reads; while the ramp climbs, `target` as «до 100» under the number, in VoiceOver's value and in brass on the slider), or its number alone where the shelf gives it no more room (`ViewThatFits`, R-07; the popover hangs on the pair, so it stays open through the change), with − and + by
+- `PolkaSpeedControl.swift`: the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` as the light shelf's «− 70 % +» (`shelf`: one width whatever it reads; under the number the beat, «♪ = 101», or while the ramp climbs `target`, «до 100 %», also in VoiceOver's value and in brass on the slider), or its number alone where the shelf gives it no more room (`ViewThatFits`, a third of the screen; − and + are in the popover then, `stepsInside`; the popover hangs on the pair, so it stays open through the change), with − and + by
   `PolkaBehavior.speedStep` (`behavior.speed-step`), held faster, and the number's popover, `size.speed-popover` wide:
   value (`typography.speed-value`) and beat, presets (`typography.preset`), slider with its ticks, the screen's
   `extra`; the notes' has «Ввести свой» (`own`) in its header and no hint (B-65), the recording's a title and a hint (`hint`, R-05); the speed is the caller's binding, and whether the popover is open too where the caller keeps it (`isOpen`:
