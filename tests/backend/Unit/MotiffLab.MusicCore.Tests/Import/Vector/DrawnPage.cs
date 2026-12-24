@@ -36,6 +36,16 @@ internal sealed class DrawnPage
         return page;
     }
 
+    /// <summary>A page of one bar with rests from its second beat on.</summary>
+    public static DrawnPage WithRests()
+    {
+        var page = new DrawnPage(right: 340);
+        page.BarLine(340);
+        page.Glyph(MusicGlyph.RestQuarter, 180, 4);
+        page.Glyph(MusicGlyph.RestHalf, 240, 4);
+        return page;
+    }
+
     public VectorPage Page { get; } = new() { Number = 1, Width = 595, Height = 842, MusicGlyphs = 1 };
 
     /// <summary>Starts the page's first system, or the next one under it.</summary>
