@@ -138,14 +138,19 @@ export class ScoreGrab {
 
     private readonly onMove = (event: PointerEvent): void => {
         const grabbed = this.grabbed;
-        const geometry = this.host.geometry();
-        if (grabbed === null || event.pointerId !== grabbed.pointer || geometry === null) {
+        if (grabbed === null || event.pointerId !== grabbed.pointer) {
             return;
         }
         event.preventDefault();
         event.stopPropagation();
+        this.follow(grabbed, event);
+    };
+
+    /** The playhead goes to the pointer's place, once the pointer has left the tap's slop. */
+    private follow(grabbed: Grabbed, event: PointerEvent): void {
+        const geometry = this.host.geometry();
         const point = this.host.point(event);
-        if (grabbed.from !== null && Math.hypot(point.x - grabbed.from.x, point.y - grabbed.from.y) < TAP_SLOP) {
+        if (geometry === null || (grabbed.from !== null && Math.hypot(point.x - grabbed.from.x, point.y - grabbed.from.y) < TAP_SLOP)) {
             return;
         }
         grabbed.from = null;
@@ -154,12 +159,16 @@ export class ScoreGrab {
             this.drag.move(event.pointerId, tick);
             this.host.moved();
         }
-    };
+    }
 
     private readonly onEnd = (event: PointerEvent): void => {
         const grabbed = this.grabbed;
         if (grabbed !== null && event.pointerId === grabbed.pointer) {
             event.stopPropagation();
+            if (event.type === "pointerup") {
+                // Where it is let go counts, also when a quick drag's last moves, or all of them, were never told (E-pagecursor-8).
+                this.follow(grabbed, event);
+            }
             this.end(grabbed);
             if (!this.dragged && event.type === "pointerup") {
                 this.host.tapped?.(grabbed.handle, event);
