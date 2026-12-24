@@ -36,24 +36,6 @@ struct UnreadPage: Equatable, Identifiable {
         default: text.count("polkaPdf.notes.unread", pages.count)
         }
     }
-
-    // The flags of before `ScoreDoubts`, which SCAN-05 of the UX baseline alone still reads; they go with its new words (#1268).
-
-    /// «Стр. 3 не распознана · её место перед тактом 9».
-    func line(_ text: UIText) -> String {
-        text.format(after ? "recognition.unreadAfter" : "recognition.unreadBefore", String(page), String(bar))
-    }
-
-    /// `flags` with each of `pages` marked at the bar beside its place: a flag of its own, or its words on the bar's flag.
-    static func marked(_ flags: [[String: Any]], _ pages: [UnreadPage], _ text: UIText) -> [[String: Any]] {
-        pages.reduce(into: flags) { all, page in
-            if let index = all.firstIndex(where: { $0["bar"] as? Int == page.bar }) {
-                all[index]["label"] = "\(all[index]["label"] as? String ?? "") · \(page.line(text))"
-            } else {
-                all.append(["bar": page.bar, "tick": page.tick, "label": page.line(text)])
-            }
-        }
-    }
 }
 
 extension ScoreController {

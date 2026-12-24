@@ -111,8 +111,6 @@ const SPOKEN_BARS = new Map([
     ["polkaPiece.addBar.hint", "VoiceOver's hint of «+1 после места»"],
     ["closed.differs.on", "the aria-label of the page's mark under a bar"],
     ["closed.differs.off", "the aria-label of the page's mark under a bar"],
-    ["recognition.unreadBefore", "the aria-label of the page's flag for an unread page"],
-    ["recognition.unreadAfter", "the aria-label of the page's flag for an unread page"],
     ["drafts.techniqueLabel", "the aria-label of the page's number of a technique"],
     ["drafts.seamLabel", "the aria-label of the page's mark of a seam"],
     ["drafts.anchorLabel", "the aria-label of the page's mark of an anchor"],
