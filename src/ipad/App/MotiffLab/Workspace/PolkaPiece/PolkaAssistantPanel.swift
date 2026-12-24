@@ -67,7 +67,6 @@ struct PolkaAssistantPanel: View {
             if now == nil { check() } else { Task { await desk.opened(player.assistant) } }
         }
         .onChange(of: selection.selection) { _, _ in desk.placeChanged() }
-        .onDisappear(perform: assistant.clearShown)
         // A container of its own, else its id takes the place of the panel's (as PolkaToolsPanel).
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-assistant")

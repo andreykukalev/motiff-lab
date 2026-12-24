@@ -84,12 +84,12 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         await until { session.player.state == .playing }
         XCTAssertEqual(session.player.state, .playing)
 
-        session.coverNotes(true)
+        session.coverNotes(.recording)
         await until { session.player.state == .stopped }
         XCTAssertEqual(session.player.state, .stopped, "one sound at a time")
         XCTAssertTrue(session.score.covered)
 
-        session.coverNotes(false)
+        session.coverNotes(nil)
         XCTAssertFalse(session.score.covered)
         try await Task.sleep(for: .milliseconds(300))
         XCTAssertEqual(session.player.state, .stopped, "back on the notes nothing sounds by itself")

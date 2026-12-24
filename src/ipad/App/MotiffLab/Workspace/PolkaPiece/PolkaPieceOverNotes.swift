@@ -7,7 +7,7 @@ import SwiftUI
 /// and, while the trace of the work shows, its strip (PolkaWorkTraceNotice). What the session tells for the kit's 4 s
 /// stands on the strip's line (PolkaPieceTellsOnLine). The page draws none of these, so none engraves the notes again.
 struct PolkaPieceNotices: View {
-    @ObservedObject var session: PolkaPieceSession
+    let session: PolkaPieceSession
     @ObservedObject var strip: PolkaStripModel
     /// How far from the right they end: before the place's popover while it is open, which would lie over them.
     let inset: CGFloat
@@ -28,10 +28,19 @@ struct PolkaPieceNotices: View {
                 PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed), detail: text["polkaPiece.zoomed.more"],
                             action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
             }
-            if !session.ready, !session.soundFailed {
-                PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
-            }
+            PolkaSoundLoadingNotice(session: session)
             PolkaWorkTraceNotice(trace: session.tools.trace, text: text)
+        }
+    }
+}
+
+/// That the notes' sound is still loading (B-14): over their foot, and over that of their PDF, whose sound is theirs.
+struct PolkaSoundLoadingNotice: View {
+    @ObservedObject var session: PolkaPieceSession
+
+    var body: some View {
+        if !session.ready, !session.soundFailed {
+            PolkaNotice(text: session.text["polkaPiece.soundLoading"], detail: session.text["polkaPiece.soundLoading.more"])
         }
     }
 }

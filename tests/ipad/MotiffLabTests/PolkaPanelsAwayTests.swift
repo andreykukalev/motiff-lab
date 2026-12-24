@@ -135,7 +135,7 @@ final class PolkaPanelsAwayTests: XCTestCase {
     func testARecordingOverTheNotesBringsThePanelsBack() {
         let session = session()
         session.score.handle(.blank)
-        session.coverNotes(true)
+        session.coverNotes(.recording)
         XCTAssertFalse(session.tools.panels.away)
     }
 

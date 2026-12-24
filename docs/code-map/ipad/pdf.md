@@ -34,7 +34,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
 
 ## The contract others may rely on
 
-- `PdfController` (`load`, `turn`, `page`, `lastPage`, `pageCount`, `keepView`) and `PdfPages(document:shown:landscape:controller:away:touched:)`:
+- `PdfController` (`load`, of a PDF piece or `beside` a piece's notes; `open(at:)`, the page the next view opens at; `turn`, `page`, `lastPage`, `pageCount`, `keepView`) and `PdfPages(document:shown:landscape:controller:away:touched:)`:
   what `PolkaPdfSession` and its views use.
 - A PDF loaded again (a page photographed again, `PhotoReadingPanel`) is shown in place of the old (`BarPdfView.show`).
 

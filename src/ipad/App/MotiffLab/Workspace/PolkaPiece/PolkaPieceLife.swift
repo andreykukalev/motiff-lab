@@ -52,18 +52,18 @@ extension PolkaPieceSession {
         }
     }
 
-    /// A recording of the piece covers the notes, or they show again (the screen, by what the piece's materials show):
-    /// covered, the notes' sound stops, one sound at a time, hidden notes show again (brief 4.9.1), a take stops, and
-    /// the page gives the keyboard's keys up
-    /// (`ScoreController.covered`, written here alone); shown again, the page takes the keys back and nothing sounds
-    /// by itself.
-    func coverNotes(_ covered: Bool) {
-        if covered {
-            stopSound()
+    /// A recording of the piece or its PDF covers the notes, or they show again (nil; the screen, by what the piece's
+    /// materials show). Covered by a recording, the notes' sound stops, one sound at a time; the PDF's sound is the notes'
+    /// (PS-12), so it goes on. Hidden notes show again (brief 4.9.1), a take stops, and the page gives the keyboard's keys
+    /// up (`ScoreController.cover`, written here alone); shown again, the page takes the keys back and nothing starts to
+    /// sound by itself.
+    func coverNotes(_ cover: ScoreController.Cover?) {
+        if let cover {
+            if cover == .recording { stopSound() }
             PolkaPencil(self).putAway()
             tools.endForCover()
         }
-        score.covered = covered
+        score.cover = cover
     }
 
     /// The notes' sound stops where it is; the place, the tempo and the repeat stay.
