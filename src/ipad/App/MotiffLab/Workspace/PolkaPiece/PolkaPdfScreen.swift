@@ -51,7 +51,15 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             } panel: { layout in
                 panel(layout)
             } strip: {
-                PolkaPdfStrip(pdf: session.pdf)
+                PolkaPdfStrip(pdf: session.pdf).overlay(alignment: .bottom) {
+                    // What the notes tell stands on the line as over them (E-notice-2), but on no page once the pages take
+                    // the whole screen.
+                    if let notes = session.notes {
+                        PolkaPieceTellsOnLine(session: notes, besidePopover: false)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .polkaAwayWithPanels()
+                    }
+                }
             } shelf: { wide in
                 shelf(wide)
             } over: {
@@ -154,7 +162,8 @@ private struct PolkaPdfSheet: View {
     }
 }
 
-/// The notice over the pages' foot, as the notes' stands over theirs: the notes' own while the pages stand over them.
+/// The notices over the pages' foot: with notes under them, that their sound still loads; else what the PDF's own session
+/// tells.
 private struct PolkaPdfTold: View {
     let session: PolkaPdfSession
     @ObservedObject private var told: PolkaTold
@@ -167,7 +176,7 @@ private struct PolkaPdfTold: View {
     var body: some View {
         PolkaPieceOverFoot {
             if let notes = session.notes {
-                PolkaPieceNoticeNow(session: notes)
+                PolkaSoundLoadingNotice(session: notes)
             } else if let notice = told.notice {
                 PolkaPieceTold(notice: notice, text: session.text, bringBack: {}, read: { told.setRead($0, of: $1) })
             }

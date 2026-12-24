@@ -194,17 +194,17 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         }
 
         Dictionary<PlacedGlyph, MusicGlyph> written = Attach(accidentals.Where(glyph => !keys.Glyphs.Contains(glyph)), heads, staff, bounds[^1], chords.Issues);
-        foreach ((double x, string text) in chords.Issues)
+        PlaceMeters(Signatures.Meters(glyphs, staff, normalSize), bounds, bars);
+        TieMap ties = Ties.Find(page.Curves, staff, heads, events, bounds, MetersOf(bars));
+        PlaceClefs(index, clefs, bounds, bars);
+        int Octaves(double x) => ottavas.Where(ottava => x >= ottava.From - (0.5 * _space) && x <= ottava.To + (0.5 * _space)).Sum(ottava => ottava.Octaves);
+        Spell(index, events, (bounds, bars), keys, new Spelling(staff, written, ties, (read.ClefAt, Octaves)) { FromBefore = state.TiesOf(index) });
+        foreach ((double x, string text) in chords.Issues.Concat(ties.Unsure.Select(unsure => (unsure.Tie.From!.X, $"a curve at x {unsure.Tie.From.X:F0} was read as a {(unsure.Read ? "tie and may be a slur" : "slur and may be a tie")}"))))
         {
             Issues.Add($"staff {index + 1}: {text}");
             bars[Math.Clamp(bounds.FindLastIndex(bound => bound <= x), 0, bars.Count - 1)].Doubtful = true;
         }
 
-        PlaceMeters(Signatures.Meters(glyphs, staff, normalSize), bounds, bars);
-        PlaceClefs(index, clefs, bounds, bars);
-        int Octaves(double x) => ottavas.Where(ottava => x >= ottava.From - (0.5 * _space) && x <= ottava.To + (0.5 * _space)).Sum(ottava => ottava.Octaves);
-        TieMap ties = Ties.Find(page.Curves, staff, heads, events, heads.Count > 0 ? heads.Min(head => head.X) : system.Right, bounds[^1]);
-        Spell(index, events, (bounds, bars), keys, new Spelling(staff, written, ties, (read.ClefAt, Octaves)) { FromBefore = state.TiesOf(index) });
         state.Set(index, clefs.Count > 0 ? clefs[^1].Clef : state.ClefOf(index), WarnedOf(read, bounds[^1]) ?? keys.Starts[^1].Fifths);
     }
 
@@ -251,6 +251,13 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         }
     }
 
+    /// <summary>The meter in force in each bar.</summary>
+    private List<VectorMeter> MetersOf(List<VectorBar> bars)
+    {
+        VectorMeter meter = state.Meter ?? new VectorMeter(4, 4);
+        return [.. bars.Select(bar => meter = bar.Meter ?? meter)];
+    }
+
     private void PlaceClefs(int index, List<(double X, VectorClef Clef)> clefs, List<double> bounds, List<VectorBar> bars)
     {
         VectorClef current = state.ClefOf(index);
@@ -282,6 +289,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             bars[bar].Staves[index].AddRange(inBar);
         }
 
+        spelling.Tie(events);
         state.SetTies(index, spelling.ToNext);
     }
 }

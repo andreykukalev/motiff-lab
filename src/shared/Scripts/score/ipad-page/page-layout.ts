@@ -18,7 +18,6 @@ import { placeMarks } from "./page-head-marks.js";
 import { placeSignFrame } from "./page-reading.js";
 import { markPicked, keepTuplets, selection } from "./page-selection.js";
 import { drawHeads, reportPlace, reportPlayheadAway } from "./page-playheads.js";
-import { drawLeadBar } from "./page-lead-bar.js";
 import { placeCount } from "./page-count.js";
 import { forgetSounding } from "./page-sounding.js";
 import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-card.js";
@@ -97,6 +96,7 @@ export function layout(): LaidOut {
     state.frames = geometry.barFrames();
     state.byTick = framesByTick(state.frames);
     redraw();
+    // And the bar before the place, whose words keep clear of them.
     placePhrases();
     drawPlaceOffer();
     placeBookmarks();
@@ -113,7 +113,6 @@ export function layout(): LaidOut {
     if (state.heads !== null) {
         reportPlace(drawHeads());
     }
-    drawLeadBar();
     placeCount();
     reportPages();
     post({ laid: true });
