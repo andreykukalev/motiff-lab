@@ -107,6 +107,23 @@ async function signFaults(page, { line, scroll }) {
     return [...(drawn === 1 ? [] : ["no label was drawn, so nothing was checked"]), ...bare.map((name) => `${name} of the system cut shows over the paper`)];
 }
 
+/** A sign over the first page's first system is not the next page's in «Лентой»: with it the paper lies where it lay without. */
+async function farSignFaults(page) {
+    const laid = async () => {
+        const tops = [];
+        for (let scroll = 0; scroll <= 1400; scroll += 200) {
+            await faultsAt(page, scroll);
+            tops.push(await page.evaluate(() => [...document.querySelectorAll(".cut-line:not([hidden])")].map((paper) => paper.style.top).join()));
+        }
+        return tops.join(" | ");
+    };
+    const without = await laid();
+    await page.evaluate(() => window.motiff.labelMarks({ labels: [{ onset: 0, end: 480, text: "сексты", label: "сексты" }] }));
+    const far = await laid();
+    await page.evaluate(() => window.motiff.labelMarks({ labels: [] }));
+    return without === far ? [] : [`a sign on the first system moved the paper: ${without} became ${far}`];
+}
+
 /** What went wrong in one view of the notes; `open` as in the other checks. */
 async function faultsOf(page, view) {
     const faults = [];
@@ -140,6 +157,9 @@ async function faultsOf(page, view) {
         }
     }
     await page.evaluate(() => window.motiff.turn({ by: -1 }));
+    if (view.turning === "scroll") {
+        faults.push(...(await farSignFaults(page)));
+    }
     faults.push(...(await signFaults(page, checked)), ...(await dragFaults(page, view, { ...checked, width })));
     await page.evaluate(() => window.motiff.onlyWholeLines({ on: false }));
     if ((await papers(page)) !== 0) {

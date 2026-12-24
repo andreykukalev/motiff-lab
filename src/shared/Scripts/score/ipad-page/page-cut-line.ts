@@ -45,12 +45,12 @@ function columns(): Column[] {
     if (geometry === null) {
         return [];
     }
-    const found = new Map<number, { left: number; right: number; pages: number[] }>();
+    const found = new Map<number, { left: number; right: number; pages: Map<number, number> }>();
     for (const page of document.querySelectorAll<HTMLElement>("#pages > .page")) {
         const box = page.getBoundingClientRect();
         if (box.right > 1 && box.left < window.innerWidth - 1 && box.bottom > 0 && box.top < window.innerHeight) {
-            const column = found.get(Math.round(box.left)) ?? { left: box.left, right: box.right, pages: [] };
-            column.pages.push(Number(page.dataset.page));
+            const column = found.get(Math.round(box.left)) ?? { left: box.left, right: box.right, pages: new Map<number, number>() };
+            column.pages.set(Number(page.dataset.page), box.top + window.scrollY);
             found.set(Math.round(box.left), column);
         }
     }
@@ -61,7 +61,7 @@ function columns(): Column[] {
         const before = across[index - 1];
         const after = across[index + 1];
         const over = signs.filter((sign) => sign.right > left && sign.left < right).map((sign) => sign.top + window.scrollY);
-        const lines = geometry.systems.flatMap((system, at) => (pages.includes(system.page) ? [withSigns(geometry, at, over)] : []));
+        const lines = geometry.systems.flatMap((system, at) => (pages.has(system.page) ? [withSigns(geometry, at, pages.get(system.page) ?? 0, over)] : []));
         return {
             left: before === undefined ? 0 : (before.right + left) / 2,
             right: after === undefined ? window.innerWidth : (right + after.left) / 2,
@@ -70,11 +70,11 @@ function columns(): Column[] {
     });
 }
 
-/** A system whole, from the highest of the signs over it (`signs`, their tops): those below the last staff of the system before it. */
-function withSigns(geometry: ScoreGeometry, at: number, signs: number[]): FootLine {
+/** A system whole, from the highest of the signs over it (`signs`, their tops): those below the last staff of the system before it, or below the top of their page. */
+function withSigns(geometry: ScoreGeometry, at: number, pageTop: number, signs: number[]): FootLine {
     const line = lineBox(geometry, at);
     const before = geometry.systems[at - 1];
-    const above = before !== undefined && before.page === geometry.systems[at].page ? before.bottom : -Infinity;
+    const above = before !== undefined && before.page === geometry.systems[at].page ? before.bottom : pageTop;
     return { ...line, top: Math.min(line.top, ...signs.filter((top) => top > above && top < line.top)) };
 }
 
