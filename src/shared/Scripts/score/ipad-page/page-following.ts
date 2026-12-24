@@ -53,7 +53,7 @@ function loopReturns(page: number, line: number): boolean {
     return start !== undefined && start.page === page && start.top < line;
 }
 
-/** A turn by hand (a swipe, a key, a pedal, a tap at the edge or on the next page's top half): the view is the player's. */
+/** A turn by hand (a swipe, a key, a pedal, a tap on the next page's top half): the view is the player's. */
 export function turnedByHand(): void {
     held = true;
 }

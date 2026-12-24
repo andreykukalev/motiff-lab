@@ -198,7 +198,7 @@ struct PolkaPieceStrip: View {
     }
 
     /// The pages in view (brief 4.2.6; Andrei's answer 6 of 21.12: in the open strip and in VoiceOver), in «По
-    /// страницам» with the buttons that turn them, which are what a swipe or a tap at the edge does; none before the
+    /// страницам» with the buttons that turn them, which are what a swipe does; none before the
     /// pages are drawn.
     private var pages: PolkaStripPages? {
         let pages = score.pages

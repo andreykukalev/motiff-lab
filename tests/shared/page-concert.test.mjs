@@ -43,7 +43,7 @@ test("the pencil's boundary tool takes no tap in concert mode", async () => {
         assert.equal(phraseToolTap({}, null, undefined), true, "the tool on: the tap is its own");
         concert({ on: true });
         assert.equal(phraseToolOn(), false, "the boundaries are not shown, so the place layer is not held back for them");
-        assert.equal(phraseToolTap({}, null, undefined), false, "the tap is the page's: an edge tap still turns the page");
+        assert.equal(phraseToolTap({}, null, undefined), false, "the tap is the page's");
         concert({ on: false });
         assert.equal(phraseToolTap({}, null, undefined), true);
         assert.deepEqual(posted, [], "no boundary was asked for");

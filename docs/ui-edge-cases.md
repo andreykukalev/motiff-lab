@@ -96,12 +96,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   «ничего не лежит на листе»); the selection's toasts stay between the strips above the shelf, as a toast the player
   caused · a toolbar item that shows while it applies (Apple HIG, toolbars); the lead's decisions in review 1 · v1.7 e-1;
   no walk test (a known gap)
-- `E-score-8` · «По страницам»: what a tap in the 44 pt zone at the screen's edge (`--h-touch`) meets · a mark (a note's
-  marker, a bookmark, a flag), a playhead's handle, a press that selected or coloured, and a pointer that writes keep the
-  tap as before; otherwise it turns, the room's full height; zoomed in by a pinch the zones are off and a tap is the
-  page's · a reader's edge taps under the app's input rules (`InputRules`); by the kit's gestures (2.0) no edge turns, a touch
-  there is the paper's or the notes' (E-paper-1) · v1.7 e-3; node test `page-turn`, page scenario
-  `score-page-turn`
+- `E-score-8` · «По страницам»: what a tap in the 44 pt zone at the screen's edge meets · since 2.0 what lies there, as
+  anywhere: a mark, a handle, the notes or the empty paper (E-paper-1); no tap turns the notes' page · agreed by Andrei,
+  23.12; before, a tap there turned it (v1.7 e-3) · node test `page-paper-tap`, page scenario `score-page-turn`
 - `E-score-9` · A swipe that turns: by which pointer and how many fingers · by what scrolls the page (the scroll view's
   pan): one finger in Navigate, two where one finger selects or writes («Только Apple Pencil» off), the Pencil in Navigate
   and never in the Pen; zoomed in, a swipe moves the page and turns nothing; a swipe that starts within a selection's or a
@@ -162,7 +159,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   words (the lead's decision 30), as a scroll by hand wins over following on «Лентой» (`page-sounding.ts`) · v1.7 e-5;
   page scenario `score-page-turn`
 - `E-score-22` · A press on the next page's top half shown over the page · a tap there shows that page whole, as a
-  second «дальше»; at the screen's edges it turns as anywhere; a long press is no tap; no press reaches the page under it
+  second «дальше», on the notes at the screen's edges too; a long press is no tap; no press reaches the page under it
   (no selection, playhead, phrase drag or menu) and no stroke of the pen begins on it; since 2.0 a tap on a PDF's is the
   paper's, as anywhere on its pages (PS-14) · what lies over the page takes its
   own presses, as the selection's menu and a card in focus do; a picture of the next page is not the page · v1.7 e-5;
@@ -232,10 +229,10 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   room's full height (one finger writing, the Pen on an iPad without a stylus, keeps its tap as ink; since 2.0 no tap
   turns a PDF: the whole page is paper, PS-14, and the shelf's arrows turn it),
   keys and pedals (PDFKit's own commands by the same keys dropped, so no key moves a page behind the bar's count),
-  VoiceOver's actions; zoomed in, swipes and edges are the pinch's and a key brings the size back with
+  VoiceOver's actions; zoomed in, swipes are the pinch's and a key brings the size back with
   the turn (E-score-12); a PDF of one page does not turn; the bookmark in the bar marks the view's first page, as with
   two to a row before; «Лентой» as before · as on the notes (E-score-8 to 12) · v1.7 e-4; `PdfPagingTests`
-- `E-pdf-6` · A turn while a stroke is written on the PDF · nothing turns, a swipe, an edge tap, nor a key or a pedal, so
+- `E-pdf-6` · A turn while a stroke is written on the PDF · nothing turns, neither a swipe nor a key or a pedal, so
   the stroke stays on the page it was begun on (PDFKit shows one page at a time: a turn mid-stroke would end it on the
   next) · #521 10, as the notes' swipes (E-score-9) · v1.7 e-4; `PdfPagingTests`
 - `E-pdf-7` · Switching views and shapes on the PDF · PDF | Notes lands on the page it did, now in its view; a turn of the
@@ -2511,6 +2508,12 @@ Format: id · the case · what the app does · source · tests.
   the piece opens on the recording all the same · brief 6.5: say what is true ·
   `RecordingIntakeTests.testARecordingAddedWhosePiecesFileIsNotWrittenIsStillInThePiece`,
   `PolkaIntakeTests.testEveryRefusalSaysWhatHappened…`
+- `E-intake-11` · A sound's file came and the iPad still looks at it (the first file of a launch takes longest) ·
+  «Добавить запись» stands at once with the file's name; «Файл читается…» in its length's place until it is read, the
+  main button waits, «Отмена» gives the file up. A file found protected or without sound turns the dialog into the
+  refusal; one whose name says so (`.m4p`, no sound's extension) is refused with no dialog before · as «Звук из видео»
+  waits, E-video-4 · `PolkaIntakeTests.testASoundIsAskedWhereItGoesBeforeItsFileIsReadAndCanBeGivenUpMeanwhile`; the
+  speed journey `intake.choice`
 - `E-video-8` · «Отмена» while the stretch is being written · the writing stops, nothing of it is left and the
   dialog goes; «Отмена» is the one button that does not wait then · brief 6.5 ·
   `VideoSoundTests.testAStretchBeingWrittenStopsWithItsTaskAndLeavesNothing`
@@ -3310,6 +3313,22 @@ are pending; each is listed in the pull request.
 - `E-fingers-14` · A turn of the iPad, «Вид страницы», «Ноты крупнее», a narrow window · the pages are laid out again
   and every digit, name, ring and frame is placed again from the new geometry; the row of the tool folds onto two
   lines · node `page-fingering` (placed from geometry), by review
+- `E-fingers-23` · Names or suggested digits of quick notes that would lie on each other, on a note, on another system or
+  on a phrase's number, name or label · they stand side by side round their notes, each over or under its notehead or
+  edge to edge with it, else in the nearest clear spot on their side of the staff, nearer it than the next system; the
+  digits first, then the names · issue #1256 · node `head-mark-room`, browser `head-marks.mjs`
+- `E-fingers-24` · Small notes (two pages with a panel beside them) leave no such spot · that name or digit is left out
+  and shows as the notes are larger or upright, where there is room: one that covers a note or stands by another system
+  tells less than none. The words of the bar before the place and a phrase's name go the same way (E-leadbar-5,
+  E-phrase-name-4) · issue #1256 · node `head-mark-room`
+- `E-fingers-25` · A digit of the musician's own where a phrase's sign would lie · the digit keeps its place by the kit
+  (E-fingers-15) and always shows; the number moves right past it, the name moves or is cut before it, as at what is
+  printed; a number with no such room left in its bar stays at the kit's place, over the digit · issue #1256 · browser
+  `head-marks.mjs`
+- `E-fingers-26` · Names or digits come or go over the high panel in portrait, or where the panel cuts their system · the
+  system left above the panel is read again with them, so its topmost and lowest are not cut; a finger pinned or written
+  does not scroll the notes from where the musician has them · issue #1256 · node `page-whole-line`,
+  `PolkaPanelLayoutTests.testMarksMoveTheNotesOnlyAsTheyComeOrGo`
 
 ## The chords' round and the trace of the work, of 2.0 «Полка» (stage 3 PR 5 of 22 December)
 
