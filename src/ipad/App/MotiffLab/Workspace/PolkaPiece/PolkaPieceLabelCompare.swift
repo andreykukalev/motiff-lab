@@ -13,19 +13,17 @@ struct PolkaPieceLabelCompare: View {
     @ObservedObject var selection: SelectionModel
     let pair: PolkaLabelPair
     let catalogue: LabelCatalogue
-    let dark: Bool
     let choose: (Int) -> Void
     let open: (Int) -> Void
     @StateObject private var notes: LabelNotes
 
-    init(session: PolkaPieceSession, pair: PolkaLabelPair, catalogue: LabelCatalogue, dark: Bool,
+    init(session: PolkaPieceSession, pair: PolkaLabelPair, catalogue: LabelCatalogue,
          choose: @escaping (Int) -> Void, open: @escaping (Int) -> Void) {
         self.session = session
         labels = session.labels
         selection = session.score.selectionModel
         self.pair = pair
         self.catalogue = catalogue
-        self.dark = dark
         self.choose = choose
         self.open = open
         _notes = StateObject(wrappedValue: LabelNotes(language: session.text.language))
@@ -37,7 +35,7 @@ struct PolkaPieceLabelCompare: View {
             // Both or neither: a place's row is its number in the pair.
             if places.count == pair.places.count {
                 PolkaPlacesCompare(places: places, pickupBeat: nil, chosen: pair.places.firstIndex { own($0) && $0.ticks == session.labels.placeTicks },
-                                   playing: session.playing, unavailable: session.soundWaits, dark: dark, text: session.text,
+                                   playing: session.playing, unavailable: session.soundWaits, text: session.text,
                                    panels: session.tools.panels, paper: session.tools.paperTouched,
                                    listen: { _ in }, choose: choose, open: open)
             } else {

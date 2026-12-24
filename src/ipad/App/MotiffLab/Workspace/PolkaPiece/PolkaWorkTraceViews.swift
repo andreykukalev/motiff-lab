@@ -35,6 +35,7 @@ struct PolkaWorkTraceCard: View {
                 .padding(.horizontal, PolkaSpace.md)
                 .padding(.bottom, PolkaSpace.sm + (strip.isOpen ? PolkaSize.strip - PolkaSize.stripRest : 0))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .polkaOnPage()
         }
     }
 

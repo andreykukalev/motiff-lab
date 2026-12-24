@@ -58,7 +58,7 @@ export async function paperFaults(browser, open) {
             window.told = [];
             window.webkit = { messageHandlers: { score: { postMessage: (message) => window.told.push(message) } } };
             const kit = { select: "touch", tap: true, handles: false };
-            window.motiff.show({ pages: [svg, svg], timemap, dark: false });
+            window.motiff.show({ pages: [svg, svg], timemap });
             window.motiff.input({ touch: kit, pen: kit, places: true });
             window.motiff.mode({ name: "select" });
             window.motiff.pageView({ turning: "pages", size: "page" });

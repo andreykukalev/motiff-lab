@@ -27,7 +27,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         let session = PolkaPieceSession(piece: piece)
         opened = session
         session.score.scorePage = RecordingScorePage()
-        session.score.show(piece, dark: false)
+        session.score.show(piece)
         await session.player.load(piece: piece.id)
         session.wire()
         await session.score.selectionModel.loadPhrases(of: piece.id)

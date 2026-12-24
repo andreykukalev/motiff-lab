@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 /// The notes at the width the screen leaves them (kit rules, «Без открытой панели ноты занимают всю ширину»): the score's
-/// one web view (ScoreController), shown with the piece as it opens and again when the theme changes, never engraved
+/// one web view (ScoreController), shown with the piece as it opens, on a page that is white in both themes, never engraved
 /// again for a mark. For VoiceOver (kit rules, «Ручки места не лежат внутри картинки нот: для VoiceOver картинка нот одна,
 /// ручки и такты отдельные элементы») the notes are one element, «Ноты» (`PolkaSheetElement`), whose actions do what the
 /// gestures do; the bars in view are elements of their own over their bars, each chosen or made the sound's start by its actions; the musician's
@@ -51,19 +51,17 @@ struct PolkaPieceNotes: View {
     @ObservedObject var score: ScoreController
     /// Observed for the pencil's boundary tool (`PhraseSignsModel.tool`): the boundaries are spoken while it is on.
     @ObservedObject var signs: PhraseSignsModel
-    let dark: Bool
     /// Whether VoiceOver has the notes' elements: not while another screen of the piece covers the notes.
     let spoken: Bool
     /// «Все места «…»» of a labelled place's element: the library's list of the label's places; nil with no way there.
     let allLabelPlaces: ((String) -> Void)?
     @StateObject private var spokenBars: PolkaSpokenBars
 
-    init(session: PolkaPieceSession, dark: Bool, spoken: Bool, allLabelPlaces: ((String) -> Void)? = nil) {
+    init(session: PolkaPieceSession, spoken: Bool, allLabelPlaces: ((String) -> Void)? = nil) {
         self.session = session
         selection = session.score.selectionModel
         score = session.score
         signs = session.score.phraseSigns
-        self.dark = dark
         self.spoken = spoken
         self.allLabelPlaces = allLabelPlaces
         _spokenBars = StateObject(wrappedValue: PolkaSpokenBars(score: session.score, player: session.player))
@@ -81,7 +79,8 @@ struct PolkaPieceNotes: View {
     }
 
     var body: some View {
-        PolkaPieceWebView(score: session.score, piece: session.piece, dark: dark)
+        PolkaPieceWebView(score: session.score, piece: session.piece)
+            .background(PolkaColor.page)
             .accessibilityHidden(true)
             .overlay { if spoken { elements } }
             .onAppear { spokenBars.follow(Self.speaks) }
@@ -291,7 +290,6 @@ struct PolkaSoundCursorElement: View {
 struct PolkaPieceWebView: UIViewRepresentable {
     let score: ScoreController
     let piece: OpenPiece
-    let dark: Bool
 
     /// A web view made at launch, so the first piece does not wait for WebKit's process to start (0019).
     @MainActor private static var warm: WKWebView?
@@ -310,8 +308,8 @@ struct PolkaPieceWebView: UIViewRepresentable {
     func updateUIView(_ view: WKWebView, context: Context) {
         // Out of SwiftUI's update: showing a piece opens the selection's models, whose published values may not change
         // while SwiftUI updates the view.
-        let score = self.score, piece = self.piece, dark = self.dark
-        DispatchQueue.main.async { [weak score] in score?.show(piece, dark: dark) }
+        let score = self.score, piece = self.piece
+        DispatchQueue.main.async { [weak score] in score?.show(piece) }
         score.watchStylus(in: view.window)
     }
 }

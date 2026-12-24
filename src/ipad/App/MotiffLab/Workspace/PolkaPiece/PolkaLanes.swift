@@ -20,6 +20,7 @@ struct PolkaLanes: View {
             if roll.failed { failure } else { lanes }
         }
         .background(PolkaColor.paper)
+        .preference(key: PolkaThemedEnds.self, value: .bottom)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-lanes")
     }
