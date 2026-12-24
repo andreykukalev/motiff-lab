@@ -352,15 +352,6 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// A sound's file that came from another app until «Добавить запись» asks where it goes (`intake-choice`: the
-    /// dialog drawn, the file still being looked at). The file comes as the app is launched (`-ml-screens-incoming`), so each
-    /// repetition launches the app again; the launch itself is outside the mark.
-    func testIncomingSoundToItsChoice() throws {
-        try incoming("sound", SpeedMark(action: "intake.choice", signpost: "intake-choice", budget: .panel)) { walk in
-            walk.element(id: "ml-intake-add").exists
-        }
-    }
-
     /// «Звук из видео» shown until the first of the video's wave is drawn (`video.first-wave`), on the walk's 50 seconds
     /// of sound; an hour's concert shows its first 20 seconds' wave as soon, the rest after.
     func testVideoSoundToItsFirstWave() throws {

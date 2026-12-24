@@ -201,6 +201,18 @@ Not measured: the same work now falls once a run right after the first piece's n
 the main thread, when a touch of the shelf would wait for it (`open-piece` ends before it, and its first run is left out).
 Where the sound is ready before the notes, a touch of the tempo before them opens the popover as slowly as before.
 
+## «Добавить запись» without the launch, and the whole piece's picture
+
+Until 24 December `intake.choice` was measured in an app launched for each repetition, so its interval ran while the launch
+still worked (389 median and 456 worst after #1283, against 150). `testIncomingSoundToItsChoice` (`SpeedMore.swift`) now hands the file to
+an app that runs already and shows its library, each time the test asks by a Darwin notification (`RecordingSeed`,
+`-ml-screens-incoming asked`); the first dialog the app ever makes is counted.
+
+`whole-piece.picture` (`testWholePiece`, `SpeedMore.swift`) times «Вся пьеса» shown until the picture of Für Elise's 106 bars
+is on the screen: Verovio's one page of the whole piece and its drawing by the score's page. The piece is opened again for each, as
+the picture is kept while it is open. The budget is a view switch's 1000 ms, proposed here as `docs/performance.md` names
+none.
+
 ## Milestone 01
 
 A PDF's screen adds `page-turn.pdf100` (`testPdfPageTurn` in `SpeedPdfPages.swift`: the shelf's arrow forward in a PDF of
