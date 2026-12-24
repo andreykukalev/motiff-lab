@@ -108,6 +108,9 @@ final class PolkaPdfUITests: XCTestCase {
                 try pages(walk, shown, "the arrow forward")
             }
             walk.shot("pdf-4-with-notes")
+            try walk.press(walk.button("Слушать пьесу"), "Play with no place")
+            try walk.press(walk.button("Пауза"), "‖ with no place", timeout: 10)
+            try pages(walk, "4-5", "Play from the pages in view")
 
             try walk.press(notes, "«Ноты»")
             try walk.until("the notes back", timeout: 10) { $0.screen == "score" && $0.ready }

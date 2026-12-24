@@ -6,7 +6,7 @@ import type { PageCommands } from "../page-contract.js";
 import { state } from "./page-state.js";
 import { showPlace } from "./page-turning.js";
 import { standsFor } from "./page-guitar.js";
-import { isClosed } from "./page-closed.js";
+import { isClosed } from "./page-closed-state.js";
 
 /** The notes ringed for the fact chosen. */
 let ringed = new Set<string>();

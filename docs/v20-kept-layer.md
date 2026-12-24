@@ -57,7 +57,7 @@ Where a kept type needs the interface's words or measures to do its work, the in
 interface's adapter keeps the old call: words by a protocol the kept type names (`FocusCardWords`, which `UIText`
 conforms to, and `FocusModel(selection:)`), a value told back by a callback the interface sets (`TempoSetting.stepped`,
 said by the score's workspace), a measure as a parameter or a value set once as the app starts (`ScreenPage.room`,
-`PageTurnGestures.attach(to:swipes:edgeZone:)`, `PageTurnKey(typing:)`; the old ones in `PlatformMeasures.swift` and
+`PageTurnKey(typing:)`; the old ones in `PlatformMeasures.swift` and
 `TypingFocus.swift`). The scan batch's stored reasons are worded by `RecognitionWords`, handed in as
 `RecognitionQueue.words` with the account (`UIText` conforms in `ImportWords.swift`).
 
