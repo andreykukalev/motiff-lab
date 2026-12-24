@@ -22,6 +22,12 @@ final class PdfPagingTests: XCTestCase {
         XCTAssertEqual(PdfTurn.mode(nil, landscape: true), .twoUpContinuous, "«Лентой» in landscape: two to a row, as before")
     }
 
+    /// The PDF's own rule since the notes' page turns by no tap (#1221): a tap within the zone of an edge turns.
+    func testATapInTheZoneOfAnEdgeTurnsThePdf() {
+        let turns = [10, 43.9, 44, 417, 800].map { PageTurnGestures.edgeTurn($0, width: 834, zone: 44) }
+        XCTAssertEqual(turns, [-1, -1, 0, 0, 1])
+    }
+
     /// The cases both copies of the rules answer alike (tests/contracts/page-turn.json, also run by
     /// tests/shared/page-turn.test.mjs against the notes' page-turn.ts), each in page-turn.ts's order of arguments.
     func testTheSharedCaseTableAnswersAsTheNotesRulesDo() throws {
@@ -31,7 +37,7 @@ final class PdfPagingTests: XCTestCase {
         let cases = try XCTUnwrap(table["cases"] as? [[String: Any]])
         XCTAssertEqual(
             Set(cases.compactMap { $0["fn"] as? String }),
-            ["pagesPerView", "viewStart", "turnedTo", "viewPages", "edgeTurn", "withinView", "halfLine", "aheadCut", "aheadStep"]
+            ["pagesPerView", "viewStart", "turnedTo", "viewPages", "withinView", "halfLine", "aheadCut", "aheadStep"]
         )
         for entry in cases {
             let fn = try XCTUnwrap(entry["fn"] as? String)
@@ -53,11 +59,6 @@ final class PdfPagingTests: XCTestCase {
             case "viewPages":
                 let shown = try PdfTurn.viewPages(number(0).intValue, count: number(1).intValue, size: size(2))
                 XCTAssertEqual([shown.first, shown.last], [expected?["first"]?.intValue, expected?["last"]?.intValue], name)
-            case "edgeTurn":
-                let x = try CGFloat(number(0).doubleValue)
-                let width = try CGFloat(number(1).doubleValue)
-                let zone = try CGFloat(number(2).doubleValue)
-                XCTAssertEqual(PageTurnGestures.edgeTurn(x, width: width, zone: zone), answer, name)
             case "withinView":
                 let step = try PdfTurn.within(
                     top: CGFloat(number(0).doubleValue), room: CGFloat(number(1).doubleValue),

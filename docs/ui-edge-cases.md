@@ -96,12 +96,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   «ничего не лежит на листе»); the selection's toasts stay between the strips above the shelf, as a toast the player
   caused · a toolbar item that shows while it applies (Apple HIG, toolbars); the lead's decisions in review 1 · v1.7 e-1;
   no walk test (a known gap)
-- `E-score-8` · «По страницам»: what a tap in the 44 pt zone at the screen's edge (`--h-touch`) meets · a mark (a note's
-  marker, a bookmark, a flag), a playhead's handle, a press that selected or coloured, and a pointer that writes keep the
-  tap as before; otherwise it turns, the room's full height; zoomed in by a pinch the zones are off and a tap is the
-  page's · a reader's edge taps under the app's input rules (`InputRules`); by the kit's gestures (2.0) no edge turns, a touch
-  there is the paper's or the notes' (E-paper-1) · v1.7 e-3; node test `page-turn`, page scenario
-  `score-page-turn`
+- `E-score-8` · «По страницам»: what a tap in the 44 pt zone at the screen's edge meets · since 2.0 what lies there, as
+  anywhere: a mark, a handle, the notes or the empty paper (E-paper-1); no tap turns the notes' page · agreed by Andrei,
+  23.12; before, a tap there turned it (v1.7 e-3) · node test `page-paper-tap`, page scenario `score-page-turn`
 - `E-score-9` · A swipe that turns: by which pointer and how many fingers · by what scrolls the page (the scroll view's
   pan): one finger in Navigate, two where one finger selects or writes («Только Apple Pencil» off), the Pencil in Navigate
   and never in the Pen; zoomed in, a swipe moves the page and turns nothing; a swipe that starts within a selection's or a
@@ -162,7 +159,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   words (the lead's decision 30), as a scroll by hand wins over following on «Лентой» (`page-sounding.ts`) · v1.7 e-5;
   page scenario `score-page-turn`
 - `E-score-22` · A press on the next page's top half shown over the page · a tap there shows that page whole, as a
-  second «дальше»; at the screen's edges it turns as anywhere; a long press is no tap; no press reaches the page under it
+  second «дальше», at the screen's edges too; a long press is no tap; no press reaches the page under it
   (no selection, playhead, phrase drag or menu) and no stroke of the pen begins on it · what lies over the page takes its
   own presses, as the selection's menu and a card in focus do; a picture of the next page is not the page · v1.7 e-5;
   page scenario `score-page-turn`, `PageViewTests`, `PdfPagingTests`

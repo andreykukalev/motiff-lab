@@ -121,7 +121,7 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     }
 
     /// Which way a tap at `x` across a view `width` wide turns: back within `zone` of its left edge, forward within it of
-    /// its right, else 0. The notes' page has the same zones (`edgeTurn`, Scripts/score/page-turn.ts).
+    /// its right, else 0. The PDF's alone: no tap turns the notes' page.
     static func edgeTurn(_ x: CGFloat, width: CGFloat, zone: CGFloat) -> Int {
         if x < zone { return -1 }
         return x > width - zone ? 1 : 0

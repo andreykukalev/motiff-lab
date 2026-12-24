@@ -1,6 +1,6 @@
 // A tap on the iPad's score page by the kit «Полка»'s gestures (Scripts/score/ipad-page/page-taps.ts tapOnSheet, page-ahead.ts;
 // kit rules, «Скрыть панели»; E-paper-1): what the page tells the app of a finger's tap on the notes, on the empty paper and
-// at the screen's very edge, which no longer turns the page. Whose each point is: sheet-taps.test.mjs. Run in Node on the
+// at the screen's very edge, which turns no page. Whose each point is: sheet-taps.test.mjs. Run in Node on the
 // compiled modules, over a stand-in for the page with one system in the middle of a view 400 wide:
 //   dotnet build src/shared && node --test tests/shared
 import assert from "node:assert/strict";
@@ -86,8 +86,8 @@ state.geometry = {
 state.beats = [0, 480, 960, 1440, 1920, 2400, 2880, 3360, 3840];
 state.mode = "select";
 
-/** The rules Swift sends for a finger: the kit's gestures, or the modes of before (sight-reading's page). */
-const rules = (select) => ({ touch: { select, tap: true, handles: false }, pen: { select, tap: true, handles: false }, places: true });
+/** The rules Swift sends for a finger: the kit's gestures (InputRules.Gestures.kit). */
+const rules = { touch: { select: "touch", tap: true, handles: false }, places: true };
 
 const send = (element, name, event) => (element.listeners[name] ?? []).forEach((listener) => listener(event));
 
@@ -104,37 +104,28 @@ function tap(x, y, held = 50, target = body) {
 }
 
 test("by the kit's gestures the very edge of the screen is paper like the rest of the margin: a tap there turns no page", () => {
-    input(rules("touch"));
+    input(rules);
     assert.deepEqual(tap(2, 250), [{ blank: true }], "the left edge");
     assert.deepEqual(tap(398, 250), [{ blank: true }], "the right edge");
     assert.deepEqual(tap(200, 600), [{ blank: true }], "under the last system");
 });
 
 test("a tap on the notes puts the cursor; a narrow gap between two systems and a hold on the paper tell the app nothing", () => {
-    input(rules("touch"));
+    input(rules);
     assert.deepEqual(tap(200, 250), [{ place: { start: 960, end: 1440 } }]);
     assert.deepEqual(tap(200, 325), []);
     assert.deepEqual(tap(200, 600, 600), []);
 });
 
 test("two quick taps on the paper right under the staves are two taps of the paper, and choose no bar", () => {
-    input(rules("touch"));
+    input(rules);
     assert.deepEqual([tap(200, 468), tap(200, 468)], [[{ blank: true }], [{ blank: true }]]);
 });
 
-test("by the modes of before a tap at the edge is the turn's, and tells the app nothing", () => {
-    input(rules("now"));
-    assert.equal(tap(2, 250).some((message) => message.blank), false);
-});
-
-test("a tap at the screen's edge on the next page's picture is a tap on the picture, by the kit's gestures alone", () => {
-    const turned = (select) => {
-        input(rules(select));
-        let taps = 0;
-        showAhead(new Element(), 1, new Element(), { line: 400, cut: 380, shift: 0 }, () => taps++);
-        tap(398, 100, 50, body.children.at(-1));
-        return taps;
-    };
-    assert.equal(turned("touch"), 1);
-    assert.equal(turned("now"), 0, "else it turns there as anywhere at the edge");
+test("a tap at the screen's edge on the next page's picture is a tap on the picture", () => {
+    input(rules);
+    let taps = 0;
+    showAhead(new Element(), 1, new Element(), { line: 400, cut: 380, shift: 0 }, () => taps++);
+    tap(398, 100, 50, body.children.at(-1));
+    assert.equal(taps, 1);
 });
