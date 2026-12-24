@@ -62,6 +62,9 @@ final class Typing: NSObject, ObservableObject, UIGestureRecognizerDelegate {
     static let shared = Typing()
 
     @Published private(set) var focus = TypingFocus()
+    /// Whether something was typed in as the window's last press began: that press put the keyboard away and does no more
+    /// to the panels (PolkaPanelsAway.paperTouched). Known from the first field typed in, when the presses are watched.
+    private(set) var pressedTyping = false
     private weak var editorView: UIView?
     private weak var pressed: UIView?
     private let tap = UITapGestureRecognizer()
@@ -132,8 +135,9 @@ final class Typing: NSObject, ObservableObject, UIGestureRecognizerDelegate {
 
     // MARK: - UIGestureRecognizerDelegate
 
-    /// Only while something is typed in: otherwise the window's touches are not even looked at.
+    /// Only while something is typed in: otherwise a touch is only known to have begun (`pressedTyping`).
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        pressedTyping = focus.editing
         guard focus.editing else { return false }
         pressed = touch.view
         return true

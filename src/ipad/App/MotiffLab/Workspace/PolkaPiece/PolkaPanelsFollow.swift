@@ -3,13 +3,14 @@ import SwiftUI
 /// What the notes' screen does as its panels go and come (PolkaPanelsAway): the place's edges show their handles only
 /// while its panel is open and seen (kit «Лист на пюпитре»), the bars an answer ringed go and come with the answer
 /// (BP-02), and what opens from the notes while the panels are away, a sign's «Ещё метка этому месту» or an answer's
-/// action, comes with them, so it is never open unseen. VoiceOver is told that they went or are back, whatever put them
+/// action, comes with them, so it is never open unseen. What a touch of the paper closes before the panels is named here
+/// too (BP-01): the open strip, the card of the work's trace and the place's panel. VoiceOver is told that they went or are back, whatever put them
 /// away (brief 4.2.16).
 struct PolkaPanelsFollow: ViewModifier {
     let session: PolkaPieceSession
     let away: Bool
-    /// Whether the open panel is the place's.
-    let place: Bool
+    /// The place's panel, open or not.
+    let place: Binding<Bool>
     /// Whether it is the assistant's.
     let answer: Bool
     /// What can be open round and over the notes, each open or not.
@@ -27,9 +28,30 @@ struct PolkaPanelsFollow: ViewModifier {
         away ? "polkaPiece.panels.hidden" : "polkaPiece.panels.shown"
     }
 
+    /// The place's panel closed, if it is open.
+    static func closing(_ panel: Binding<Bool>) -> @MainActor () -> Bool {
+        return {
+            guard panel.wrappedValue else { return false }
+            panel.wrappedValue = false
+            return true
+        }
+    }
+
+    /// The card of the work's trace closed, if one is open.
+    static func closing(_ trace: PolkaWorkTrace) -> @MainActor () -> Bool {
+        return {
+            guard trace.opened != nil else { return false }
+            trace.closeCard()
+            return true
+        }
+    }
+
     func body(content: Content) -> some View {
         content
-            .onChange(of: place && !away, initial: true) { _, shown in session.score.placeHandles = shown }
+            .onAppear {
+                session.tools.panels.onTop = [session.strip.takeClosing, Self.closing(session.tools.trace), Self.closing(place)]
+            }
+            .onChange(of: place.wrappedValue && !away, initial: true) { _, shown in session.score.placeHandles = shown }
             .onChange(of: away) { _, away in
                 UIAccessibility.post(notification: .announcement, argument: session.text[Self.said(away: away)])
                 if away {
@@ -41,5 +63,15 @@ struct PolkaPanelsFollow: ViewModifier {
             .onChange(of: open) { was, now in
                 if Self.opened(was, now) { session.tools.panels.bringBack() }
             }
+    }
+}
+
+extension Binding where Value == PolkaPieceScreen.Panel? {
+    /// The place's panel, open or not. It holds the screen's state alone and never the screen, so what closes it may be kept
+    /// (PolkaPanelsAway.onTop).
+    @MainActor var place: Binding<Bool> {
+        Binding<Bool>(get: { wrappedValue == .place }, set: { open in
+            if open { wrappedValue = .place } else if wrappedValue == .place { wrappedValue = nil }
+        })
     }
 }

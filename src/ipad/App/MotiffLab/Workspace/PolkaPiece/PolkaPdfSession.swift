@@ -159,7 +159,7 @@ final class PolkaPdfSession: ObservableObject {
     /// its cover has every touch, so this is Escape, which leaves it.
     func paperTouched() {
         if PageViewModel.shared.concert { return endSightReading() }
-        if panels.away { panels.bringBack() } else { panels.hide() }
+        panels.paperTouched()
     }
 
     #if DEBUG
