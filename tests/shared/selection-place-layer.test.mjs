@@ -67,8 +67,8 @@ globalThis.window = {
     innerHeight: 1000,
 };
 globalThis.Element = FakeElement;
-// The kit's measures an edge's ring takes a press by (polka-tokens.css): the ring 18 under brackets 3 wide, a touch target 44.
-const TOKENS = { "--polka-measure-place-bracket-width": "3px", "--polka-measure-place-ring": "18px", "--polka-size-touch-min": "44px" };
+// The kit's measures the layer reads (polka-tokens.css): an edge's ring 18 under brackets 3 wide, the edge's zone 48, a tap's slop 10.
+const TOKENS = { "--polka-measure-place-bracket-width": "3px", "--polka-measure-place-ring": "18px", "--polka-size-hit-place-edge": "48px", "--polka-behavior-tap-slop": "10px" };
 globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => TOKENS[name] ?? "" });
 
 const { PlaceLayer } = await import("../../src/shared/wwwroot/js/score/selection-place-layer.js");
@@ -90,7 +90,7 @@ const geometry = {
     },
 };
 
-function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid, edges, handles, rule = (type) => (type === "touch" ? "longPress" : "now") } = {}) {
+function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid, edges, handles, onNotes, rule = (type) => (type === "touch" ? "longPress" : "now") } = {}) {
     const root = new FakeRoot();
     const said = [];
     const drawBand = (range) => {
@@ -125,6 +125,7 @@ function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid,
         grid: grid === undefined ? undefined : () => grid,
         edges,
         handles: handles === undefined ? undefined : () => handles,
+        onNotes,
     });
     let time = 0;
     const event = (x, y, pointerType = "pen") => ({ pointerId: 1, pointerType, isPrimary: true, button: 0, clientX: x, clientY: y, target: null, timeStamp: (time += 100) });
@@ -378,6 +379,8 @@ test("under the kit's touch a tap on an edge, its ring too, is the page's tap; o
     assert.deepEqual(press([[500, 335]]), tap, "the end's ring, below the reach of its line");
     assert.deepEqual(press([[305, 140], [309, 142]]), tap, "a finger that trembles still taps");
     assert.deepEqual(press([[400, 140]], "stylus"), tap, "the stylus, whose touch is always kept");
+    assert.deepEqual(press([[750, 600], [759, 600]], "stylus"), tap, "on the paper, moved less than the kit's tap-slop");
+    assert.deepEqual(press([[750, 600], [760, 600]], "stylus"), { ...tap, tapped: 0 }, "moved by it: no tap");
     assert.deepEqual(press([[400, 140]]), { kept: false, tapped: 0, chosen: undefined, swallows: false }, "inside, the browser's own click brings the tap");
     const moved = press([[495, 140], [700, 140]]);
     assert.deepEqual([moved.tapped, moved.chosen], [0, { start: BAR, end: 3 * BAR }], "led on, the edge moves");
@@ -454,6 +457,30 @@ test("a double tap on an edge chooses the bar, and its second tap is not the pag
     assert.deepEqual(said.find((step) => step.chosen)?.chosen, { start: BAR, end: 2 * BAR });
 });
 
+// «Двойное касание ждут только ноты, поэтому бумага отвечает сразу» (kit rules of 23.12, sheet-taps.ts).
+test("off the notes a double tap is two taps of the page and a hold chooses nothing, as the host says whose the point is", async () => {
+    const paper = { rule: () => "touch", onNotes: ({ y }) => y < 305 };
+    const twice = page(paper);
+    for (let tap = 0; tap < 2; tap++) {
+        twice.gesture([[750, 310]], "touch");
+        assert.equal(twice.layer.swallowsClick(), false, `the click of tap ${tap + 1} reaches the page`);
+    }
+    assert.equal(twice.said.some((step) => step.chosen), false);
+    const notes = page(paper);
+    notes.gesture([[750, 304]], "touch");
+    notes.gesture([[750, 304]], "touch");
+    assert.deepEqual(notes.said.find((step) => step.chosen)?.chosen, { start: 3 * BAR, end: 4 * BAR }, "on them it chooses the bar as ever");
+    const held = async (y) => {
+        const { root, said } = page(paper);
+        const event = { pointerId: 1, pointerType: "touch", isPrimary: true, button: 0, clientX: 750, clientY: y, target: null, timeStamp: 100 };
+        root.listeners.pointerdown(event);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        root.listeners.pointerup(event);
+        return said.some((step) => step.chosen);
+    };
+    assert.deepEqual(await Promise.all([held(310), held(304)]), [false, true], "a hold on the paper, on the notes");
+});
+
 test("the click after a stylus' tap is swallowed whenever it comes, until the next press", async () => {
     const { layer, gesture, root } = page();
     gesture([[750, 260]]);
@@ -469,9 +496,9 @@ test("a playhead's handle at the selection's edge takes the press; only on the e
     const at = (x, y, pointerType = "pen") => ({ pointerType, clientX: x, clientY: y });
     assert.equal(layer.handleAt(at(300, 308)), true, "the start edge's ring, under the foot of the band");
     // The ring's centre hangs 10.5 under the foot (308): half the brackets' 3 and half the ring's 18 (score.css .sel-edge::after).
-    assert.equal(layer.handleAt(at(300, 318.5 + 18)), true, "18 under the ring's centre, in its touch target of 44 (Andrei, 2026-12-18, answer 2)");
-    assert.equal(layer.handleAt(at(300 - 15, 318.5 + 15)), true, "beside and under the ring, within 22 of its centre");
-    assert.equal(layer.handleAt(at(300, 318.5 + 23)), false, "past the touch target: the notes, as before");
+    assert.equal(layer.handleAt(at(300, 318.5 + 18)), true, "18 under the ring's centre, in the edge's zone of 48 (kit rules of 23.12, PS-15)");
+    assert.equal(layer.handleAt(at(300 - 15, 318.5 + 15)), true, "beside and under the ring, within 24 of its centre");
+    assert.equal(layer.handleAt(at(300, 318.5 + 25)), false, "past the zone: the notes, as before");
     assert.equal(layer.handleAt(at(500, 308)), true, "the end edge's knob");
     assert.equal(layer.handleAt(at(300, 90)), false, "at the edge's top, where the blue playhead's knob stands: the playhead");
     assert.equal(layer.handleAt(at(300, 200)), false, "up the edge, away from its knob: the playhead");

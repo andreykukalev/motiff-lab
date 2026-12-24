@@ -1,0 +1,91 @@
+import SwiftUI
+
+/// The shelf of a piece that is only a PDF (kit rules, «PDF без нот (PS-09)»; canvas PS-09, PS-16): the piece screens' one
+/// shelf without what needs a sound, so nothing at the left and at the side: in the middle the pages in view, «1–2» over
+/// «из 5» with no frame, between the arrows that turn them, each with the number of the page it brings; then the
+/// metronome and its tempo in beats a minute. One row in portrait too (PolkaShelfLayout). The middle and the tempo's number
+/// are words until what they open is there: all the pages, and the metronome's beats.
+struct PolkaPdfShelf: View {
+    let session: PolkaPdfSession
+    @ObservedObject var pdf: PdfController
+    @ScaledMetric(relativeTo: .body) private var width = PolkaSize.shelfPlace
+
+    init(session: PolkaPdfSession, pdf: PdfController) {
+        self.session = session
+        self.pdf = pdf
+    }
+
+    private var text: UIText { session.text }
+
+    var body: some View {
+        PolkaShelfRows {
+        } slot: {
+        } middle: {
+            PolkaShelfMiddle {
+                arrow(.back, text["polkaPdf.back"])
+            } place: {
+                pages
+            } forward: {
+                arrow(.forward, text["polkaPdf.forward"])
+            }
+        } right: {
+            PolkaPieceMetronomeButton(text: text)
+            PolkaPdfTempo(text: text)
+        } edge: {
+        }
+    }
+
+    /// The pages in view as VoiceOver hears them, «Страницы 1–2 из 5»; empty before the PDF is read.
+    static func spoken(_ pdf: PdfController, _ text: UIText) -> String {
+        guard pdf.page > 0 else { return "" }
+        let count = String(pdf.pageCount)
+        return pdf.page < pdf.lastPage
+            ? text.format("polkaPdf.pages.spoken", String(pdf.page), String(pdf.lastPage), count)
+            : text.format("polkaPdf.page.spoken", String(pdf.page), count)
+    }
+
+    /// An arrow with the page it brings into view; at an end it is dimmed and says that there is nothing further.
+    private func arrow(_ way: PolkaShelfArrow.Way, _ title: String) -> some View {
+        let forward = way == .forward
+        let page = PolkaPdfSession.next(forward: forward, first: pdf.page, last: pdf.lastPage, count: pdf.pageCount).map(String.init)
+        return PolkaShelfArrow(way: way, title: title, leads: page.map { (number: $0, spoken: text.format("polkaPdf.page", $0)) },
+                               why: page == nil ? text["polkaPdf.nowhere"] : nil, printed: true) {
+            session.turn(forward: forward)
+        }
+        .disabled(pdf.page == 0)
+    }
+
+    private var pages: some View {
+        VStack(spacing: PolkaSpace.xs) {
+            if pdf.page > 0 {
+                Text(PolkaPdfSession.numbers(first: pdf.page, last: pdf.lastPage)).polkaText(PolkaType.speedValue).monospacedDigit()
+                    .foregroundStyle(PolkaColor.ink)
+                Text(text.format("polkaPdf.of", String(pdf.pageCount))).polkaText(PolkaType.small)
+                    .foregroundStyle(PolkaColor.textMuted)
+            }
+        }
+        .lineLimit(1)
+        .frame(width: width)
+        .frame(minHeight: PolkaSize.reach)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.spoken(pdf, text))
+        .accessibilityHidden(pdf.page == 0)
+        .accessibilityIdentifier("ml-pages")
+    }
+}
+
+/// The metronome's own tempo where the notes have their speed (PS-09): «80» over «в минуту». It alone observes the
+/// metronome, so the shelf is not drawn again as a held + steps.
+private struct PolkaPdfTempo: View {
+    let text: UIText
+    @ObservedObject var metronome = Metronome.shared
+
+    var body: some View {
+        let bpm = String(metronome.bpm)
+        PolkaTempo(value: bpm, caption: text["polkaPdf.perMinute"], name: text["polkaPiece.tempo.name"],
+                   slower: PolkaAction(title: text["polkaPiece.slower"]) { metronome.slower() },
+                   faster: PolkaAction(title: text["polkaPiece.faster"]) { metronome.faster() },
+                   canSlow: metronome.bpm > Metronome.minBpm, canSpeed: metronome.bpm < Metronome.maxBpm,
+                   accelerates: true, shelf: true, spoken: text.format("polkaPiece.metronome.perMinute", bpm))
+    }
+}

@@ -50,8 +50,8 @@ enum PolkaSize {
     static let panelHeader: CGFloat = 60
     /// Строка «о месте» под заголовком панели
     static let panelContext: CGFloat = 44
-    /// Круглая кнопка звука и остановки на полке (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
-    static let play: CGFloat = 76
+    /// Кнопка звука и остановки на полке слева, та же форма, что у повтора (23.12 вечером; прежде круг 76 посередине)
+    static let play: CGFloat = 64
     static let librarySidebar: CGFloat = 304
     static let referenceNav: CGFloat = 232
     /// iPad Pro 11" в точках; макеты нарисованы под него
@@ -69,7 +69,7 @@ enum PolkaSize {
     /// Пунктир «предположено» (аккорды, разделы, недочитанные такты)
     static let guessDash: [CGFloat] = [8, 5]
     static let guessDashCap: CGLineCap = .butt
-    /// Полка в книжной и в половине экрана: два ряда, 64 и 76 (23.12)
+    /// Полка в книжной и в половине экрана: два ряда, сверху место и край, снизу звук, повтор, руки, темп (23.12)
     static let shelfPortrait: CGFloat = 152
     /// Нижняя панель в книжной, обычная высота (P-02)
     static let panelPortrait: CGFloat = 482
@@ -105,7 +105,7 @@ enum PolkaSize {
     static let cuePaddingX: CGFloat = 16
     /// Промежуток между готовыми значениями скорости 50…110 (высота каждого 44, радиус sm)
     static let presetGap: CGFloat = 6
-    /// Цели полки, которые жмут с вытянутой руки: фраза назад и вперёд, повтор, − и + скорости, блок места; промежутки от 12 (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
+    /// Высота всех целей полки, которые жмут с вытянутой руки: звук, повтор, руки, место, стрелки, метроном, − и + (правило 18)
     static let reach: CGFloat = 64
     /// Полоса всей пьесы в покое: отрезки своих фраз карандашом с номерами, видна всегда (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
     static let stripRest: CGFloat = 32
@@ -117,6 +117,28 @@ enum PolkaSize {
     static let basisTagIcon: CGFloat = 14
     static let basisTagGap: CGFloat = 6
     static let basisTagHit: CGFloat = 44
+    /// Место в центре полки; длинное имя 232; слева «^» 40, справа «×» 48 (PS-01…PS-08)
+    static let shelfPlace: CGFloat = 204
+    /// Место в центре полки, имя длиннее девяти знаков
+    static let shelfPlaceLong: CGFloat = 232
+    /// Стрелка у места с номером фразы или страницы, к которой ведёт
+    static let shelfStep: CGFloat = 70
+    /// Одна из трёх рук на полке, высота 64, в общей плашке
+    static let shelfHand: CGFloat = 46
+    /// − и + у темпа на полке
+    static let shelfTempoStep: CGFloat = 54
+    /// Число темпа на полке и доли под ним
+    static let shelfTempo: CGFloat = 78
+    /// Поле листа слева и справа, которое всегда пустая бумага: касание прячет и возвращает панели (PS-15)
+    static let paperMargin: CGFloat = 44
+    /// Зона края выбранного места, старше всех остальных
+    static let hitPlaceEdge: CGFloat = 48
+    /// Зона курсора в каждую сторону, на высоту системы
+    static let hitCursor: CGFloat = 24
+    /// Запас вокруг станов: касание достаётся нотам
+    static let hitStaff: CGFloat = 14
+    /// Запас вокруг головок вне станов
+    static let hitNotehead: CGFloat = 22
 }
 
 /// The two shadows (`shadow`).
@@ -133,6 +155,8 @@ enum PolkaMotion {
     static let popover: TimeInterval = 0.16
     /// Сколько держится уведомление с «Вернуть»
     static let toast: TimeInterval = 4
+    /// Панели прячутся и возвращаются по касанию бумаги; при «Уменьшении движения» сразу
+    static let panels: TimeInterval = 0.16
 }
 
 /// Opacities (`opacity`), from 0 to 1.
@@ -141,7 +165,7 @@ enum PolkaOpacity {
     static let exitSliderRest: Double = 0.85
 }
 
-/// Behaviour (`behavior`): thresholds as fractions, steps as whole numbers, times in seconds.
+/// Behaviour (`behavior`): thresholds as fractions or points, steps as whole numbers, times in seconds.
 enum PolkaBehavior {
     /// Доля дорожки, за которой отпускание выходит из игры с листа; меньше: ручка возвращается
     static let exitSliderThreshold: Double = 0.85
@@ -155,4 +179,6 @@ enum PolkaBehavior {
     static let repeatIntervalFast: TimeInterval = 0.08
     /// Шаг скорости в процентах для −, + и ползунка; своё точное значение (например 69) сохраняется, − и + ведут к ближайшему кратному 5
     static let speedStep: Int = 5
+    /// Сдвиг пальца, больше которого касание бумаги не считается касанием
+    static let tapSlop: CGFloat = 10
 }

@@ -47,6 +47,12 @@ enum RecentPieces {
         Array(([RecentPiece(file: file, opened: date, pdf: pdf)] + list.filter { $0.file != file }).prefix(kept))
     }
 
+    /// When the piece in `file` was opened last on this iPad; nil when it is not in the list. Known from the moment it
+    /// opens, while its own file says so only once its screen has gone and the file is written (E-library-7).
+    static func opened(_ file: URL, in list: [RecentPiece]) -> Date? {
+        list.first { $0.file == file.lastPathComponent }?.opened
+    }
+
     /// The pieces of the list whose file is still among `files`.
     static func existing(_ list: [RecentPiece], files: Set<String>) -> [RecentPiece] {
         list.filter { files.contains($0.file) }

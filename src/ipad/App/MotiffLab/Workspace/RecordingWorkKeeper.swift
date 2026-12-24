@@ -136,6 +136,15 @@ final class RecordingWorkKeeper: ObservableObject {
         await PieceFileKeeper.shared.settled(piece.id)
     }
 
+    /// The recording's screen goes: everything changed is in the piece's file, and the file of a piece that is only its
+    /// recording is written even with nothing changed, as every piece's is when its screen goes: it says when the piece
+    /// was opened last. A recording of a piece with notes leaves that to the notes' screen, which stays.
+    func leave() async {
+        await save()
+        guard !readOnly, piece.recording != nil, let file = piece.file else { return }
+        try? await ProjectFiles.save(piece: piece.id, to: file)
+    }
+
     /// A call to music-core, after those made before it; the task ends with its answer, nil when the call failed.
     /// Changes `work` and, for the last call made, the player's sound, when it is answered.
     @discardableResult

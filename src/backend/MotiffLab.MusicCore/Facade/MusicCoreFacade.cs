@@ -233,7 +233,7 @@ public sealed partial class MusicCoreFacade
         new("recording.parts", static (_, fields) => RecordingPartsOf(fields)),
         new("scan.join", static (_, fields) => ScanRequest.Join(fields)),
         new("scan.insert", static (_, fields) => ScanRequest.Insert(fields)),
-        new("scan.vector", static (_, fields) => ScanRequest.Vector(fields)),
+        new("scan.vector", static (_, fields) => VectorRequest.Read(fields)),
         new("parts.split", static (_, fields) => PartsRequest.Split(fields)),
         new("library.plan", static (_, fields) => LibraryRequest.Plan(fields)),
         new("library.confirm", static (_, fields) => LibraryRequest.Confirm(fields)),

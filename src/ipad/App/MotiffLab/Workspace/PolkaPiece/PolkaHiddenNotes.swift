@@ -181,6 +181,15 @@ final class PolkaHiddenNotes: ObservableObject {
         score.selectionModel.selection.map { $0.firstBar...max($0.firstBar, $0.lastBar) ~= bar } ?? false
     }
 
+    /// What VoiceOver says of bar `bar`, which lies in `ticks`, after its name (E-closed-15; brief 4.9.4): «Ноты
+    /// спрятаны» where notes of it are hidden; while the notes are open after a try, «иначе» on a bar marked so and ""
+    /// on one that can be; nil where the hiding has nothing to say of it.
+    func spoken(bar: Int, ticks: Range<Double>?) -> String? {
+        if hidden, let ticks, closed.hides(ticks) { return text["closed.label"] }
+        guard opened, differsOffered(bar) else { return nil }
+        return closed.differs.contains(bar) ? text["closed.differs.word"] : ""
+    }
+
     /// «Сыграл иначе» set or taken off a bar of the place open after a try (VoiceOver's action; the page's mark does
     /// the same through `ScoreController.toggleDiffers`).
     func toggleDiffers(_ bar: Int) {

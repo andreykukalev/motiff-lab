@@ -160,6 +160,27 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertTrue(library.recent.isEmpty, "a file gone leaves the list as the library reads its folder")
     }
 
+    /// E-library-7: the library read before the file of the piece just left is written, or never written at all (the app
+    /// closed over it), says the piece was opened now, not when its file was last saved, and puts it first by date.
+    func testAPieceJustOpenedIsTheLastOpenedWhateverItsFileSays() async throws {
+        let library = model()
+        await library.open(.success(try pickedFile()))
+        let piece = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened")
+        opened.append(piece.id)
+        let file = try XCTUnwrap(piece.file)
+        let longAgo = Date(timeIntervalSince1970: 1_700_000_000)
+        try await ProjectFiles.save(piece: piece.id, to: file, now: longAgo)
+        let other = folder.appendingPathComponent("Other.motiff.json")
+        try await ProjectFiles.save(piece: piece.id, to: other, now: longAgo.addingTimeInterval(86_400))
+        library.piece = nil
+        await library.reload()
+        let read = await PieceSummary.read(try Data(contentsOf: file))
+        XCTAssertEqual(read?.opened, longAgo, "the file does not know of it yet")
+        let byDate = LibraryShelf.apply(library.entries, LibraryQuery(sort: .recent), locale: Locale(identifier: "en"))
+        XCTAssertEqual(byDate.map(\.url.lastPathComponent), [file.lastPathComponent, other.lastPathComponent], "by its file it would be the last")
+        XCTAssertEqual(byDate.first?.modified, library.recent.first?.opened)
+    }
+
     func testAFailedDownloadSaysWhyAndLeavesTheLibraryAsItWas() async {
         let library = model()
         await library.openDownloaded { .failure(.offline) }

@@ -92,6 +92,16 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
         pan.minimumNumberOfTouches = rules.scrollFingers
     }
 
+    /// Whether a tap of a touch of the type is left to the page: its pointer does not write, and no stroke is being written
+    /// beside it.
+    func leaves(_ type: UITouch.TouchType) -> Bool {
+        !down && rules.taps(Self.pointer(type))
+    }
+
+    private static func pointer(_ type: UITouch.TouchType) -> InputRules.Pointer {
+        type == .pencil ? .stylus : .finger
+    }
+
     private static func touchTypes(_ pointer: InputRules.Pointer) -> [NSNumber] {
         [NSNumber(value: (pointer == .finger ? UITouch.TouchType.direct : .pencil).rawValue)]
     }
@@ -184,29 +194,13 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         guard recognizer === gesture, let host else { return true }
         let at = touch.location(in: host)
-        let pointer: InputRules.Pointer = touch.type == .pencil ? .stylus : .finger
         if refuses(at) { return false }
-        return rules.inkTakes(pointer, nearHandle: InputRules.reaches(handles(), at), nearPlayhead: InputRules.reaches(grips: heads(), at))
+        return rules.inkTakes(Self.pointer(touch.type), nearHandle: InputRules.reaches(handles(), at), nearPlayhead: InputRules.reaches(grips: heads(), at))
     }
 
     /// Two fingers scroll and pinch beside a finger writing, which then lets its stroke go.
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
         other === pan || other is UIPinchGestureRecognizer
-    }
-}
-
-/// Changes to the ink one after another, each once the one before has finished (BUG-05): the eraser's moves, the save
-/// when it lifts, a stroke kept and Undo, so a move never meets a press half saved and Undo takes back the step just saved.
-@MainActor
-final class InkQueue {
-    private var last: Task<Void, Never>?
-
-    func then(_ work: @escaping @MainActor () async -> Void) {
-        let before = last
-        last = Task { @MainActor in
-            await before?.value
-            await work()
-        }
     }
 }
 

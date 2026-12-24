@@ -2,11 +2,10 @@ import SwiftUI
 
 /// The library of «Полка» and the piece screen it opens (version 2.0, stages 1 and 2; brief 4.1, 6.8.7): the one owner of
 /// the library's state (`LibraryModel`, the sync with the pieces online, the files being added). The app opens on the
-/// piece opened last when it has a screen, else on the library (the first-launch page while it is empty, B-99); a piece
-/// opened shows its screen, the notes' (PolkaPieceScreen) or, for a piece that is only its recording, the recording's
-/// (PolkaRecordingScreen), and its «Библиотека» comes back here. A piece that is only a PDF has no screen until stage 7,
-/// so it stays in the library. The library is read again and synced as a
-/// piece is left, on sign-in, back in the app and when saving online is turned on, as the kept sync asks. «Сведения о
+/// piece opened last, else on the library (the first-launch page while it is empty, B-99); a piece opened shows its
+/// screen, the notes' (PolkaPieceScreen) or, for a piece that is only its recording or only a PDF, the recording's
+/// (PolkaRecordingScreen) or the PDF's (PolkaPdfScreen), and its «Библиотека» comes back here. The library is read again
+/// and synced as a piece is left, on sign-in, back in the app and when saving online is turned on, as the kept sync asks. «Сведения о
 /// пьесе» of the piece on the screen (its «Ещё») is the library's dialog, shown here over the piece screen.
 struct PolkaLibraryRoot: View {
     /// What the piece screen asks of the library over itself: its details (B-61), then the deleting they ask for; and for
@@ -25,16 +24,11 @@ struct PolkaLibraryRoot: View {
         #endif
     }
 
-    /// Whether the piece opens on a piece screen: its notes' or its recording's, not a PDF alone.
-    static func opens(_ piece: OpenPiece) -> Bool {
-        !piece.isDocument
-    }
-
-    /// Whether a piece's line is worth opening, by what the library knows of it before it is read: one known to hold
-    /// no notes is opened only when it is its recording alone.
+    /// Whether a piece's line is worth opening, by what the library knows of it before it is read: not one known to hold
+    /// neither notes nor a PDF, unless it is its recording alone.
     static func mayOpen(_ summary: PieceSummary?) -> Bool {
         guard let summary, !summary.hasNotes else { return true }
-        return summary.isRecordingOnly
+        return summary.isRecordingOnly || summary.document || summary.originals.contains(where: \.isDocument)
     }
 
     @EnvironmentObject private var account: Account
@@ -96,11 +90,14 @@ struct PolkaLibraryRoot: View {
         Group {
             if !launched {
                 PolkaColor.paper.ignoresSafeArea()
-            } else if let piece = library.piece, Self.opens(piece), !adding.several {
+            } else if let piece = library.piece, !adding.several {
                 // The screen keeps its shape under a dialog's keyboard, the library's here as its own (PolkaPieceFrame).
                 ZStack {
                     if piece.recording != nil {
                         PolkaRecordingScreen(piece: piece, details: details(of: piece)) { library.piece = nil }
+                            .id(piece.id)
+                    } else if piece.isDocument {
+                        PolkaPdfScreen(piece: piece, details: details(of: piece), saved: saved) { library.piece = nil }
                             .id(piece.id)
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece), links: links(of: piece),
@@ -153,7 +150,7 @@ struct PolkaLibraryRoot: View {
 
     /// The launch: the library read (after the walk's `-ml-screens-reset` has cleared it and `-ml-screens-copies` filled
     /// it, `-ml-screens-recording` or `-ml-screens-materials` put a recording in it and `-ml-screens-worked` a piece
-    /// worked at), then the piece opened last when it has a screen.
+    /// worked at), then the piece opened last.
     private func launch() async {
         #if DEBUG
         if ScreensHook.active {
@@ -163,11 +160,16 @@ struct PolkaLibraryRoot: View {
         }
         #endif
         await library.reload()
-        if await library.reopenLast(), let piece = library.piece, !Self.opens(piece) { library.piece = nil }
+        // One that does not open leaves the library, which tells of a piece as it is touched, not at the launch.
+        if await !library.reopenLast() { library.away = nil }
         launched = true
         #if DEBUG
-        // The walk's file from another app (`-ml-screens-incoming`), once the library is on the screen.
-        if ScreensHook.active { await RecordingSeed.arrive() }
+        // The walk's PDF picked in «Добавить пьесу» (`-ml-screens-pdf`) and its file from another app
+        // (`-ml-screens-incoming`), once the library is on the screen.
+        if ScreensHook.active {
+            await PdfSeed.add(to: library)
+            await RecordingSeed.arrive()
+        }
         #endif
         await refreshOnline()
     }

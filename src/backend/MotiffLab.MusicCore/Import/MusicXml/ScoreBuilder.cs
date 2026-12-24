@@ -56,15 +56,20 @@ internal static class ScoreBuilder
     /// The import with what the score writes beside its notes: bar lines, texts, how the notes are written and the time
     /// voices skip, and the measures a scan merge marked.
     /// </summary>
-    private static MusicXmlImport Beside(MusicXmlImport import, List<PartReader> parts, QuarterFraction[] starts, Func<int, QuarterFraction, QuarterFraction> at, List<MusicXmlWrittenNote> written) => import with
+    private static MusicXmlImport Beside(MusicXmlImport import, List<PartReader> parts, QuarterFraction[] starts, Func<int, QuarterFraction, QuarterFraction> at, List<MusicXmlWrittenNote> written)
     {
-        Barlines = ScoreMarks.Barlines(parts, starts),
-        Texts = ScoreMarks.Texts(parts, at),
-        WrittenNotes = written,
-        Spaces = ScoreMarks.Spaces(parts, at),
-        EnginesDisagree = [.. import.Measures.Where(measure => FirstOf(parts, measure).EnginesDisagree).Select(measure => measure.Index)],
-        ReadAgain = [.. import.Measures.Where(measure => FirstOf(parts, measure).ReadAgain).Select(measure => measure.Index)],
-    };
+        IReadOnlyList<int> Marked(string mark) => [.. import.Measures.Where(measure => FirstOf(parts, measure).Has(mark)).Select(measure => measure.Index)];
+        return import with
+        {
+            Barlines = ScoreMarks.Barlines(parts, starts),
+            Texts = ScoreMarks.Texts(parts, at),
+            WrittenNotes = written,
+            Spaces = ScoreMarks.Spaces(parts, at),
+            EnginesDisagree = Marked(MusicXmlImport.EnginesDisagreeMark),
+            ReadAgain = Marked(MusicXmlImport.ReadAgainMark),
+            GraceAsPrinted = Marked(MusicXmlImport.GraceAsPrintedMark),
+        };
+    }
 
     /// <summary>The measure as the first part that has it reads it, where a scan merge's marks are.</summary>
     private static MeasureInfo FirstOf(List<PartReader> parts, MusicXmlMeasure measure) =>

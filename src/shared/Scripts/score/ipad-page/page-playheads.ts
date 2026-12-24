@@ -18,6 +18,7 @@ import { besideView, showPlace } from "./page-turning.js";
 import { followTurnsAgain } from "./page-following.js";
 import { drawLeadBar } from "./page-lead-bar.js";
 import { cursorDrawn } from "./page-foot.js";
+import { topFor } from "./page-whole-line.js";
 
 /** The pill's room at the bottom of the view: a playhead under it is out of sight. */
 const PILL_ROOM_PX = 84;
@@ -204,8 +205,8 @@ export function reportPlace(at: Playhead | undefined): void {
 }
 
 /** Where the cursor was last drawn, in the document's pixels, with its page and the tick of its bar; null while it is not. */
-export function cursorPlace(): { x: number; top: number; page: number; bar: number } | null {
-    return playhead.shown ? { x: playhead.x, top: playhead.top, page: playhead.page, bar: playhead.bar } : null;
+export function cursorPlace(): { x: number; top: number; bottom: number; page: number; bar: number } | null {
+    return playhead.shown ? { x: playhead.x, top: playhead.top, bottom: playhead.bottom, page: playhead.page, bar: playhead.bar } : null;
 }
 
 /** Whether the cursor is held by a finger or the Pencil now. */
@@ -251,7 +252,7 @@ export function returnToPlayhead(): boolean {
     }
     followAgain();
     if (!showPlace(playhead.page, playhead.top, playhead.bottom)) {
-        window.scrollTo({ top: Math.max(0, playhead.top - READING_LINE_PX), behavior: "smooth" });
+        window.scrollTo({ top: topFor(playhead, window.innerHeight, playhead.page), behavior: "smooth" });
     }
     return true;
 }

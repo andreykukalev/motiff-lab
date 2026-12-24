@@ -35,7 +35,7 @@ struct PolkaPiecePanels: View {
         case .place:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.place.panel"], icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaPlacePanel(session: session, popover: false, name: name) { panel = .metronome }
+                PolkaPlacePanel(session: session, popover: false, name: name)
             }
         case .tools:
             PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) { next in

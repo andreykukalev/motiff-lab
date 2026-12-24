@@ -8,7 +8,8 @@ import SwiftUI
 /// button and the controls and never over them. Nothing else of the piece stands here: its composer, key, metre and tempo are in «Сведения о
 /// пьесе» (Andrei's answer 7 of 21.12). A title longer than its room is cut, the title alone and never a control's
 /// name, whole for VoiceOver and a pointer (E-pupitr-top-1). The screen's state stands before the title on a light
-/// plate, in the middle with it (`plate`; kit rules, «Состояние экрана светлой плашкой»).
+/// plate, in the middle with it (`plate`; kit rules, «Состояние экрана светлой плашкой»). While the panels are away
+/// (PolkaPanelsAway) nothing of it is seen but the count before the music, where it always stands (kit rules, «Скрыть панели»).
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     /// The title for VoiceOver where it writes bars in numerals («5–8» is said «такты 5–8»); nil: the title as shown.
@@ -22,6 +23,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     var counting: PolkaCounting?
     let back: PolkaAction
     @ViewBuilder let trailing: Trailing
+    @Environment(\.polkaPanelsAway) private var away
 
     var body: some View {
         HStack(spacing: PolkaSpace.xs) {
@@ -31,6 +33,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             .accessibilityLabel(back.title)
             .help(back.title)
+            .polkaAway(away)
             HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
                 if let plate {
                     Text(plate).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.ink).lineLimit(1)
@@ -48,11 +51,10 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             .help(title)
-            .opacity(middle == nil ? 1 : 0)
-            .accessibilityHidden(middle != nil)
-            .overlay { middle }
+            .polkaAway(away || middle != nil)
+            .overlay { middle.polkaAway(away) }
             .overlay { if let counting { PolkaCountCover(notes: counting.notes, take: counting.take) } }
-            trailing
+            Group { trailing }.polkaAway(away)
         }
         .foregroundStyle(PolkaColor.ink)
         .padding(.leading, PolkaSpace.xs)
@@ -60,7 +62,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         .frame(height: PolkaSize.topbar)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth)
+            Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth).opacity(away ? 0 : 1)
         }
     }
 }

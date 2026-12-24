@@ -5,11 +5,13 @@ import XCTest
 
 /// Words in a narrow row are never cut and never touch its edges (E-notice-1, E-row-1 to 3): a notice's action, a
 /// row of the place's panel, a take's row, the plate of the place's block, the switch inside its frame, the numbers of
-/// «Ускорять по кругу» (E-ramp-10).
+/// «Ускорять по кругу» (E-ramp-10), a panel's header and the pencil's capsule in a third of the screen (E-shelf26-11).
 @MainActor
 final class PolkaNarrowRowsTests: XCTestCase {
     private let sizes: [DynamicTypeSize] = [.large, .xLarge, .xxxLarge, .accessibility1, .accessibility5]
     private let ru = UIText.of("ru")
+    /// The width of a third of the screen of the 13-inch iPad.
+    private let third: CGFloat = 375
 
     private func notice(_ text: String, _ detail: String?, _ action: String) -> PolkaNotice {
         PolkaNotice(text: text, detail: detail, action: PolkaAction(title: action) {})
@@ -41,6 +43,40 @@ final class PolkaNarrowRowsTests: XCTestCase {
         }
     }
 
+    /// A panel's header in a third of the screen: whatever the panel, its title and «Выше или ниже» whole in one bar (the
+    /// run of 1.26 had «Инструме…»); with a larger text the button goes under the title, never past the panel.
+    func testAPanelsHeaderInAThirdOfTheScreenCutsNoWord() {
+        for text in [ru, UIText.of("en")] {
+            for key in ["polkaPiece.tools", "polkaPiece.reading", "polkaPiece.chords", "polkaPiece.takes", "polkaPiece.assistant"] {
+                let higher = text["polkaPiece.higherLower"]
+                let header = PolkaPanelHeader(title: text[key], titleSpoken: nil, icon: .tools, brassIcon: false,
+                                              close: PolkaAction(title: text["polkaPiece.closePanel"]) {}) { narrow in
+                    Button(narrow ? higher.polkaInTwo : higher) {}.buttonStyle(.polka(.normal, place: .panel))
+                }
+                XCTAssertEqual(OfferedSize.of(header, width: third).height, PolkaSize.panelHeader, accuracy: 1, text[key])
+                for size in sizes {
+                    XCTAssertLessThanOrEqual(OfferedSize.of(header, width: third, at: size).width, third + 1, "\(text[key]) at \(size)")
+                }
+            }
+        }
+    }
+
+    /// The pencil's capsule in the room the top bar leaves it in a third of the screen: its three tools of 44 and «Готово»
+    /// whole (the run of 1.26 had «Го…»).
+    func testThePencilsCapsuleFitsAThirdOfTheScreen() {
+        let room = third - 3 * PolkaSize.control - 4 * PolkaSpace.xs - PolkaSpace.sm
+        for text in [ru, UIText.of("en")] {
+            let pencil = PolkaPencilCapsule(text: text, chosen: .boundary, choose: { _ in }, canUndo: false, undo: {}, done: {})
+            XCTAssertLessThanOrEqual(OfferedSize.of(pencil.capsule(named: false, tight: true), width: nil).width, room)
+        }
+    }
+
+    func testWordsPartOnTwoLinesAtTheSpaceNearestTheirMiddle() {
+        XCTAssertEqual("Выше или ниже".polkaInTwo, "Выше или\nниже")
+        XCTAssertEqual("Записи себя".polkaInTwo, "Записи\nсебя")
+        XCTAssertEqual("Инструменты".polkaInTwo, "Инструменты")
+    }
+
     func testARowOfThePlacesPanelGrowsWithItsWords() {
         let row = PolkaPlacePanelRow(sign: .icon(.metro), title: ru["polkaPiece.countIn"], detail: ru["polkaPiece.countIn.detail"]) {
             Color.clear.frame(width: PolkaSize.reach, height: PolkaSpace.xl)
@@ -57,22 +93,23 @@ final class PolkaNarrowRowsTests: XCTestCase {
         XCTAssertGreaterThan(OfferedSize.of(row, width: room).height, PolkaMeasure.takeRow + PolkaSpace.sm)
     }
 
-    /// The plate's words stand on one line at the ordinary text size, so the block is no higher than without them, and in
-    /// a large text they take a second line rather than be cut.
-    func testThePlateOverThePlacesNameHasTheRoomForItsWords() {
+    /// What is on for the place stands under its name within the shelf's target at the ordinary text size, so the place is
+    /// no higher than without it; words longer than the room, in a large text too, take a second line rather than be cut.
+    func testWhatIsOnForThePlaceHasTheRoomForItsWords() {
         for language in ["ru", "en"] {
             let text = UIText.of(language)
-            for state in [text["polkaPiece.rhythm.alone.chip"], text["polkaPiece.chords.chip"]] {
+            let states = [text["polkaPiece.rhythm.alone.chip"], text["polkaPiece.chords.chip"]]
+            for state in states {
                 XCTAssertEqual(OfferedSize.of(block(state), width: nil).height, PolkaSize.reach, accuracy: 1, state)
             }
-            XCTAssertGreaterThan(OfferedSize.of(block(text["polkaPiece.rhythm.alone.chip"]), width: nil, at: .xxxLarge).height,
+            XCTAssertGreaterThan(OfferedSize.of(block(states.joined(separator: " ")), width: nil, at: .xxxLarge).height,
                                  OfferedSize.of(block("1"), width: nil, at: .xxxLarge).height + PolkaSpace.sm, language)
         }
     }
 
     private func block(_ state: String) -> PolkaPlaceBlock {
         PolkaPlaceBlock(place: .phrase(name: "Фраза 2", bars: "4.3–8"), spoken: "", clear: PolkaAction(title: "") {},
-                        panel: PolkaAction(title: "") {}, state: state, width: PolkaPlaceBlock.notesWidth)
+                        panel: PolkaAction(title: "") {}, state: state)
     }
 
     /// The four numbers keep their words whole and on their lines however little width each is offered, so they are of one

@@ -14,7 +14,11 @@ from `Web/*.js` through these modules into the bundled folders.
 
 The page is loaded before a piece opens: `ScorePageSpare` (Workspace) keeps one web view with `score.html` loading or ready,
 made as the library shows and a second after a piece lands; `ScoreController` takes it and only draws, else makes one
-(a new web view took about 2.3 s on the simulator before WebKit started its page).
+(a new web view took about 2.3 s on the simulator before WebKit started its page). A page with nothing on it is told
+`pageView` before `show` (`ScoreController.render`), so its first pages are laid out once. `#pages` is `aria-hidden`:
+VoiceOver reads the app's elements over the notes (`PolkaPieceNotes`), and any client of the accessibility tree
+(VoiceOver, the UI tests' queries) made WebKit describe every sign of Verovio's, half a second of the page's one
+thread (#1229). What a UI test looks for in the page (`webViews.buttons`) lies in `body`, beside `#pages`.
 
 ## The contract
 
@@ -31,9 +35,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   elements (the order a press reaches the layers), sets `window.motiff` (`satisfies PageCommands`), posts `"ready"`.
 - `page-state.ts`: what several modules read (`state`: the pages' SVG, timeline, geometry and frames, pen, mode, input
   rules, focus, the playback model, beats, highlights' bands), each field written by one module; `post` (the only way to
-  Swift), `pointerRules`, `documentPoint`, `READING_LINE_PX`. DOM-free at load (node test `score-page-state.test.mjs`).
+  Swift), `pointerRules`, `tapRules` (a mouse taps by the finger's rules), `documentPoint`, `READING_LINE_PX`. DOM-free at load (node test `score-page-state.test.mjs`).
 - `page-layout.ts`: `show` (with `screen`, pages laid out for the screen: `markPageShape` of `../page-shape.ts`, v1.7
-  e-6), `engravedPages`, `layout` (places every mark again), `inView`, `inset`, `frames`; the scroll and resize listeners.
+  e-6), `engravedPages`, `layout` (places every mark again and posts `laid`, the same
+  pages in view or not: what Swift read from `frames` is old), `inView`, `inset`, `frames`; the scroll and resize listeners.
 - `page-mark-place.ts` (r-1): the mark a card shows at, followed (`markMoved` on a scroll or layout, in points with its
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
 - `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing.
@@ -42,7 +47,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
   `mtag` (the generated `--polka-icon-mtag` of `polka-tokens.css`, a mask in `score.css`) and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by
   `label-signs.ts` `placeLabel` clear of what is printed on its system and the one above, of the title and of the phrases' signs
-  (`page-phrase-places.ts` `printedOn`, `startAnchor`, `systemRight`; cut with `page-phrase-elements.ts` `cutTo`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`). Its 44 pt target (`button.label-mark`, which the
+  (`page-phrase-places.ts` `printedOn`, `startAnchor`, `systemRight`; cut with `page-phrase-elements.ts` `cutTo`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`, `phraseNames`, `phraseStrokeBoxes`). Its 44 pt target (`button.label-mark`, which the
   place layer leaves alone: `selection-place-layer.ts` `OWN_TARGETS`) posts `labelMark` with the place and the sign's
   box in the web view's points (`page-taps.ts`). Each drawing posts `labelSpots`, the targets in the document's pixels, for VoiceOver's elements. Placed again after the phrases' signs each time they are drawn
   (`placeLabels`); hidden in concert mode, not by the layer `phrases`. The words and the spoken name are Swift's.
@@ -52,7 +57,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   selected phrase alone (`select`'s `phrase`, `showSelectedPhrase`), the parts' letters (`.part`, `.letter`); a sign
   shifts right of a printed mark, never over it (`phrase-signs.ts` `placeSign`, `clearOf`), and a name is cut before
   the next printed mark (the title too), the next sign or the system's end (`signEnds`); a tempo mark
-  counts as high as its words (`tempoBoxes`). Their 44 pt targets
+  counts as high as its words (`tempoBoxes`). Where the page is small and its systems stand close, a sign comes down between
+  them, clear of the notes above (`page-phrase-places.ts` `closeSystems`, by the words' ink, `page-phrase-elements.ts` `inkOf`). Their 44 pt targets, at the kit's height all the same
   (`button.phrase-mark`, `data-phrase`, `data-part`; `page-taps.ts` posts `phraseMark`/`partMark`). With `tool` (the
   pencil's boundary tool, B-17, `page-phrase-tool.ts`, which draws the boundaries, `drawBoundaries`, and runs the tool): a tap on the notes posts `phraseBoundary` at the nearest stop (`phraseToolTap`, a tap on
   a boundary removes it), a boundary dragged posts `phraseMoved` with the caption of the two phrases it makes
@@ -72,6 +78,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
   (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and
   as the strip closes (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
+- `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
+  and the phrases' numbers over it: what the high panel in portrait leaves in view, and `page-foot.ts` keeps above the strip (`lineBox`);
+  `lineAround` and `topFor`, the system of a place and where the view's top goes for it, for every scroll to a place.
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
@@ -94,7 +103,13 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   Its marks, and the cursor's, are made by the one helper `playheads.ts` `overlayMark` (no press, not read out).
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing`, the hand-scroll listener.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
-- `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); a click on the
+- `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); the click after a
+  drag of the cursor is none, wherever it lands (`grabs.swallowsClick`, E-pagecursor-9). By the kit's
+  gestures (`byKit`, `page-state.ts`) `tapOnSheet` asks `page-sheet.ts` `sheetOwner` whose the point is
+  (`../sheet-taps.ts`): the notes post `place`, a short tap of the empty paper posts `blank` (`paperTap`, which the
+  boundary tool asks too), which puts the panels away
+  or back (Swift's `PolkaPanelsAway`), a narrow gap nothing; it never turns the page. A mouse's click goes by the finger's
+  gestures where the place layer leaves it to the page: on the paper. A click on the
   black line's strip is on what lies beneath it, none after a drag of the line (`tapTarget`, E-shelf-5).
 - `page-pictures.ts`: engraved notes as PNG pictures, Verovio's SVG drawn on a canvas in the page's ink: `drawn` (for
   `outline`'s pages) and `excerptPicture` (the start of a place for a list's row, nothing under the notes;
@@ -113,8 +128,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-reading.ts` (2.0 stage 3, B-22, B-107): `anchors` (the reference notes' names, a layer of the head marks) and
   `signFrame` (a frame round the sign of a kind in a bar, found by `../sign-frames.ts`: the kind's Verovio class and
   SMuFL glyph, a `dir`'s words, the way a hairpin opens, `showsSign`; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). Test: `sign-frames`.
-- `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch, the bars'
-  label), drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
+- `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch),
+  drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
   (`engravedPages`, `card.pages`), again by `show` and `showCard`;
   `isClosed`, which `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`drawRings`: none ringed) read. Tests:
   `closed-notes`, `page-closed`.
@@ -150,6 +165,8 @@ loads, and the objects with listeners are `let`s made by their `install…`.
 
 - The page scenarios `tests/contracts/page-scenarios/score-*.json` (`node tests/pages/run.mjs`, Chromium;
   `PageScenarioTests.swift`, WKWebView); `PencilTests`, `EraserTests` load `Web/score.html` on macOS.
+- `tests/pages/paper.mjs`, run with them: a finger's touch of the empty paper at the edges of the app's narrow rooms (`score.css`:
+  the body fills the room and is as wide as the row, so the paper under a short page is the page's).
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
 ## Rules not to break
