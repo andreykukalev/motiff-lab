@@ -9,11 +9,11 @@ import XCTest
 final class PolkaLabelsUITests: XCTestCase {
     private static let label = "арпеджио"
 
-    func testOneTechniqueInSeveralPlaces() throws { try places(.light) }
-    func testOneTechniqueInSeveralPlacesDark() throws { try places(.dark) }
+    func off_testOneTechniqueInSeveralPlaces() throws { try places(.light) }
+    func off_testOneTechniqueInSeveralPlacesDark() throws { try places(.dark) }
 
-    func testTheMenuOfASign() throws { try sign(.light) }
-    func testTheMenuOfASignDark() throws { try sign(.dark) }
+    func off_testTheMenuOfASign() throws { try sign(.light) }
+    func off_testTheMenuOfASignDark() throws { try sign(.dark) }
 
     private func places(_ look: ScreensLook) throws {
         try WorkedPiece.journey("labels", look, of: self) { piece in

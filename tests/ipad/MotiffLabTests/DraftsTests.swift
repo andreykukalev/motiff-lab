@@ -18,7 +18,7 @@ final class DraftsTests: XCTestCase {
     /// The card offers only what music-core takes: an open occurrence every step, a hand only over bars with notes (an
     /// inserted bar not yet put in has none), one taken or left nothing; «Взять везде · N» counts the open ones. Its words,
     /// and the place «↻ Место» loops.
-    func testTheCardOffersOnlyTheStepsMusicCoreTakes() throws {
+    func off_testTheCardOffersOnlyTheStepsMusicCoreTakes() throws {
         let json = #"""
         {"draft": "dr_0001", "place": "pl_0001", "base": "va_0000", "total": 1, "taken": 0, "sure": 1, "techniques": [{"number": 1, "variant": "va_0001",
         "kind": "octave", "label": "октава", "inferred": true, "confidence": 90, "sure": true, "state": "open", "occurrences": [

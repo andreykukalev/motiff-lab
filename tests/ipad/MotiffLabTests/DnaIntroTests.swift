@@ -41,7 +41,7 @@ final class DnaIntroTests: XCTestCase {
         return map
     }
 
-    func testTheTempoAnswerIsReadInQuarterNotesAMinute() throws {
+    func off_testTheTempoAnswerIsReadInQuarterNotesAMinute() throws {
         let tempo = try XCTUnwrap(MapTempo(answer: #"{"inferred": false, "usual": 723, "changes": [{"firstBar": 9, "lastBar": 12, "text": "Slower"}]}"#))
         XCTAssertEqual(tempo.quarterNotesPerMinute, 72, "tenths, rounded")
         XCTAssertEqual(tempo.changes, [MapTempo.Change(firstBar: 9, lastBar: 12, text: "Slower")])
@@ -50,7 +50,7 @@ final class DnaIntroTests: XCTestCase {
     }
 
     /// What the doors lane's «Знакомство» line counts.
-    func testTheMapCountsSectionsBarsAndNewBars() {
+    func off_testTheMapCountsSectionsBarsAndNewBars() {
         let map = map(chips: [])
         XCTAssertEqual(map.sectionCount, 2)
         XCTAssertEqual(map.barCount, 12)

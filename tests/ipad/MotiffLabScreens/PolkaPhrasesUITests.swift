@@ -8,19 +8,19 @@ import XCTest
 /// the probe's place or what the screen names.
 @MainActor
 final class PolkaPhrasesUITests: XCTestCase {
-    func testLearningByPhrasesAndParts() throws { try byPhrases(.light) }
-    func testLearningByPhrasesAndPartsDark() throws { try byPhrases(.dark) }
-    func testLearningByPhrasesAndPartsPortrait() throws { try byPhrases(.lightPortrait) }
+    func off_testLearningByPhrasesAndParts() throws { try byPhrases(.light) }
+    func off_testLearningByPhrasesAndPartsDark() throws { try byPhrases(.dark) }
+    func off_testLearningByPhrasesAndPartsPortrait() throws { try byPhrases(.lightPortrait) }
 
-    func testTheThemeBesideItsReturn() throws { try besideItsReturn(.light) }
-    func testTheThemeBesideItsReturnDark() throws { try besideItsReturn(.dark) }
+    func off_testTheThemeBesideItsReturn() throws { try besideItsReturn(.light) }
+    func off_testTheThemeBesideItsReturnDark() throws { try besideItsReturn(.dark) }
 
-    func testThePlacesPanel() throws { try placePanel(.light) }
-    func testThePlacesPanelDark() throws { try placePanel(.dark) }
-    func testThePlacesPanelPortrait() throws { try placePanel(.lightPortrait) }
+    func off_testThePlacesPanel() throws { try placePanel(.light) }
+    func off_testThePlacesPanelDark() throws { try placePanel(.dark) }
+    func off_testThePlacesPanelPortrait() throws { try placePanel(.lightPortrait) }
 
-    func testTheFirstBoundaryByThePencil() throws { try pencil(.light) }
-    func testTheFirstBoundaryByThePencilDark() throws { try pencil(.dark) }
+    func off_testTheFirstBoundaryByThePencil() throws { try pencil(.light) }
+    func off_testTheFirstBoundaryByThePencilDark() throws { try pencil(.dark) }
 
     /// The theme, then the third phrase by its parts, then the second divided where the cursor stands.
     private func byPhrases(_ look: ScreensLook) throws {

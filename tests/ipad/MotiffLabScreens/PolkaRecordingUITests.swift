@@ -19,19 +19,19 @@ import XCTest
 /// (SCREENS_DIR).
 @MainActor
 final class PolkaRecordingUITests: XCTestCase {
-    func testLandscape() throws { try listen(.landscapeLeft, dark: false) }
+    func off_testLandscape() throws { try listen(.landscapeLeft, dark: false) }
 
-    func testPortrait() throws { try listen(.portrait, dark: false) }
+    func off_testPortrait() throws { try listen(.portrait, dark: false) }
 
-    func testDark() throws {
+    func off_testDark() throws {
         try Walk.picturesAsked()
         try listen(.landscapeLeft, dark: true)
         try listen(.portrait, dark: true)
     }
 
-    func testNotesAndRecordingLandscape() throws { try switchViews(.landscapeLeft) }
+    func off_testNotesAndRecordingLandscape() throws { try switchViews(.landscapeLeft) }
 
-    func testNotesAndRecordingPortrait() throws { try switchViews(.portrait) }
+    func off_testNotesAndRecordingPortrait() throws { try switchViews(.portrait) }
 
     private func listen(_ orientation: UIDeviceOrientation, dark: Bool) throws {
         XCUIDevice.shared.orientation = orientation

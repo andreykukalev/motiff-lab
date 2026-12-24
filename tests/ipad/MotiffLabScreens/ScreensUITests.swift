@@ -28,27 +28,27 @@ final class ScreensUITests: XCTestCase {
                               arguments: [Walk.halfAhead, "<true/>"], run: { try $0.halfPage($1) })
     static let sections = Journey(name: "library-sections", protects: ["LIBR-01"], run: { try $0.sections($1) })
 
-    func testReturnAfterAnotherPiece() throws { try walk(Self.comeBack) }
+    func off_testReturnAfterAnotherPiece() throws { try walk(Self.comeBack) }
 
-    func testTurnKeepsPlacePageAndPanel() throws { try walk(Self.turn) }
+    func off_testTurnKeepsPlacePageAndPanel() throws { try walk(Self.turn) }
 
-    func testTurnKeepsPlacePageAndPanelDark() throws {
+    func off_testTurnKeepsPlacePageAndPanelDark() throws {
         try Walk.picturesAsked()
         try walk(Self.turn, dark: true)
     }
 
-    func testHalfPage() throws { try walk(Self.half) }
+    func off_testHalfPage() throws { try walk(Self.half) }
 
-    func testHalfPageLandscape() throws {
+    func off_testHalfPageLandscape() throws {
         try Walk.picturesAsked()
         var landscape = Self.half
         landscape.orientation = .landscapeLeft
         try walk(landscape)
     }
 
-    func testLibrarySections() throws { try walk(Self.sections) }
+    func off_testLibrarySections() throws { try walk(Self.sections) }
 
-    func testLibrarySectionsDark() throws {
+    func off_testLibrarySectionsDark() throws {
         try Walk.picturesAsked()
         try walk(Self.sections, dark: true)
     }

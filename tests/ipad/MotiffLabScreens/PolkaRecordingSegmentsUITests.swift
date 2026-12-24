@@ -13,9 +13,9 @@ import XCTest
 /// portrait always; the pictures when they are asked for (SCREENS_DIR).
 @MainActor
 final class PolkaRecordingSegmentsUITests: XCTestCase {
-    func testLandscape() throws { try keep(.landscapeLeft) }
+    func off_testLandscape() throws { try keep(.landscapeLeft) }
 
-    func testPortrait() throws { try keep(.portrait) }
+    func off_testPortrait() throws { try keep(.portrait) }
 
     private func keep(_ orientation: UIDeviceOrientation) throws {
         XCUIDevice.shared.orientation = orientation

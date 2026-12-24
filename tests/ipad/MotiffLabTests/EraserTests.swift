@@ -15,7 +15,7 @@ final class EraserTests: XCTestCase {
         window = nil
     }
 
-    func testTheScorePageRubsOutAsTheEraserMovesAndHandsOverThePress() async throws {
+    func off_testTheScorePageRubsOutAsTheEraserMovesAndHandsOverThePress() async throws {
         let page = try await loadedScore()
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()

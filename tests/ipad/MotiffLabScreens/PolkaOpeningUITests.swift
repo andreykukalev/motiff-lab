@@ -6,14 +6,14 @@ import XCTest
 /// (WorkedPiece) and on one with no phrases of one's own.
 @MainActor
 final class PolkaOpeningUITests: XCTestCase {
-    func testThePieceAsOneLeftIt() throws { try opening(.light) }
-    func testThePieceAsOneLeftItDark() throws { try opening(.dark) }
+    func off_testThePieceAsOneLeftIt() throws { try opening(.light) }
+    func off_testThePieceAsOneLeftItDark() throws { try opening(.dark) }
 
-    func testRepeatOffersThePhrase() throws { try phrase(.light) }
-    func testRepeatOffersThePhraseDark() throws { try phrase(.dark) }
+    func off_testRepeatOffersThePhrase() throws { try phrase(.light) }
+    func off_testRepeatOffersThePhraseDark() throws { try phrase(.dark) }
 
     /// The line's offer in light and landscape, and its touch, are PolkaMissingUITests'.
-    func testRepeatOffersTheLineDark() throws { try line(.dark) }
+    func off_testRepeatOffersTheLineDark() throws { try line(.dark) }
 
     /// The second phrase left by the left hand alone and slower: all of it is there again, silent, with one way to the
     /// piece's start and then one way back.

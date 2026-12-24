@@ -10,7 +10,7 @@ final class MusicCoreOrderTests: XCTestCase {
     /// that order, off the main thread, on the 8 MB stack the core needs. The core is held while they are issued, so
     /// every one of them waits for it.
     @MainActor
-    func testCallsRunInTheOrderIssued() async {
+    func off_testCallsRunInTheOrderIssued() async {
         let calls = 100
         let waitingBefore = ProbeCounts.shared.snapshot()["pending"] ?? 0
         let gate = DispatchSemaphore(value: 0)

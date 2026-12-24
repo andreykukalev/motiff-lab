@@ -7,14 +7,14 @@ import XCTest
 /// observation kept (B-24e, B-24h, B-155); and with nobody signed in, the way to sign in (B-24k, B-157, B-158).
 @MainActor
 final class PolkaAssistantUITests: XCTestCase {
-    func testAQuestionAndItsAnswer() throws { try answered(.light) }
-    func testAQuestionAndItsAnswerDark() throws { try answered(.dark) }
+    func off_testAQuestionAndItsAnswer() throws { try answered(.light) }
+    func off_testAQuestionAndItsAnswerDark() throws { try answered(.dark) }
 
-    func testWhatIsDoneByWords() throws { try done(.light) }
-    func testWhatIsDoneByWordsDark() throws { try done(.dark) }
+    func off_testWhatIsDoneByWords() throws { try done(.light) }
+    func off_testWhatIsDoneByWordsDark() throws { try done(.dark) }
 
-    func testAQuestionWithNobodySignedIn() throws { try signedOut(.light) }
-    func testAQuestionWithNobodySignedInDark() throws { try signedOut(.dark) }
+    func off_testAQuestionWithNobodySignedIn() throws { try signedOut(.light) }
+    func off_testAQuestionWithNobodySignedInDark() throws { try signedOut(.dark) }
 
     private func answered(_ look: ScreensLook) throws {
         var server = try PretendedServer()

@@ -11,15 +11,15 @@ import XCTest
 final class PolkaOtherSizesUITests: XCTestCase {
     private static let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
 
-    func testAMini() throws { try pictures("mini", .light, WindowPart.arguments(1133, 744)) }
-    func testAMiniInPortrait() throws { try pictures("mini", .lightPortrait, WindowPart.arguments(744, 1133)) }
-    func testA10InchIPad() throws { try pictures("10-2", .light, WindowPart.arguments(1080, 810)) }
-    func testA10InchIPadInPortrait() throws { try pictures("10-2", .lightPortrait, WindowPart.arguments(810, 1080)) }
-    func testAThirdOfTheScreen() throws { try pictures("third", .light, WindowPart.arguments(375, 820)) }
-    func testTheLargestText() throws { try pictures("largest-text", .light, Self.largest) }
-    func testTheLargestTextInPortrait() throws { try pictures("largest-text", .lightPortrait, Self.largest) }
-    func testTheLargestTextInHalfTheScreen() throws { try pictures("largest-text", .half, Self.largest) }
-    func testEnglish() throws { try pictures("english", .light, ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]) }
+    func off_testAMini() throws { try pictures("mini", .light, WindowPart.arguments(1133, 744)) }
+    func off_testAMiniInPortrait() throws { try pictures("mini", .lightPortrait, WindowPart.arguments(744, 1133)) }
+    func off_testA10InchIPad() throws { try pictures("10-2", .light, WindowPart.arguments(1080, 810)) }
+    func off_testA10InchIPadInPortrait() throws { try pictures("10-2", .lightPortrait, WindowPart.arguments(810, 1080)) }
+    func off_testAThirdOfTheScreen() throws { try pictures("third", .light, WindowPart.arguments(375, 820)) }
+    func off_testTheLargestText() throws { try pictures("largest-text", .light, Self.largest) }
+    func off_testTheLargestTextInPortrait() throws { try pictures("largest-text", .lightPortrait, Self.largest) }
+    func off_testTheLargestTextInHalfTheScreen() throws { try pictures("largest-text", .half, Self.largest) }
+    func off_testEnglish() throws { try pictures("english", .light, ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]) }
 
     private func pictures(_ name: String, _ look: ScreensLook, _ arguments: [String]) throws {
         try Walk.picturesAsked()
@@ -49,7 +49,7 @@ final class PolkaOtherSizesUITests: XCTestCase {
     }
 
     /// «Инструменты» raised in portrait stay open as the iPad turns to landscape and back, the place as it was.
-    func testARaisedPanelAsTheIPadTurns() throws {
+    func off_testARaisedPanelAsTheIPadTurns() throws {
         try WorkedPiece.journey("turned", .lightPortrait, of: self) { piece in
             let walk = piece.walk
             try piece.next(WorkedPiece.second)

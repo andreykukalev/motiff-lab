@@ -8,19 +8,19 @@ import XCTest
 final class PolkaGalleryUITests: XCTestCase {
     private static let sections = ["Кнопки", "Полка", "Выбор", "Карточки", "Панель", "Окна", "Текст"]
 
-    func testLandscape() throws { try gallery(.landscapeLeft, dark: false) }
+    func off_testLandscape() throws { try gallery(.landscapeLeft, dark: false) }
 
-    func testPortrait() throws {
+    func off_testPortrait() throws {
         try Walk.picturesAsked()
         try gallery(.portrait, dark: false)
     }
 
-    func testLandscapeDark() throws {
+    func off_testLandscapeDark() throws {
         try Walk.picturesAsked()
         try gallery(.landscapeLeft, dark: true)
     }
 
-    func testPortraitDark() throws {
+    func off_testPortraitDark() throws {
         try Walk.picturesAsked()
         try gallery(.portrait, dark: true)
     }

@@ -39,6 +39,9 @@ export const state: PageState = { svgs: [], timeline: null, geometry: null, fram
 
 /** Posts a message to the app (`webkit.messageHandlers.score`); nothing outside the app. */
 export function post(message: PageMessage): void {
+    if ("drag" in message) {
+        (globalThis as unknown as { __put?: (what: string) => void }).__put?.("post-" + JSON.stringify(message));
+    }
     window.webkit?.messageHandlers?.score?.postMessage(message);
 }
 

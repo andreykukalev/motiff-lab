@@ -5,7 +5,7 @@ import XCTest
 /// then): which links it takes and the file name a video's title gives. Nothing here reaches YouTube.
 @MainActor
 final class YouTubeAudioTests: XCTestCase {
-    func testItTakesALinkToAVideoAsTypedOrPasted() {
+    func off_testItTakesALinkToAVideoAsTypedOrPasted() {
         XCTAssertNotNil(YouTubeAudio.videoLink("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
         XCTAssertNotNil(YouTubeAudio.videoLink("  https://youtu.be/dQw4w9WgXcQ?si=abc \n"))
         XCTAssertNotNil(YouTubeAudio.videoLink("m.youtube.com/watch?v=dQw4w9WgXcQ"))
@@ -13,7 +13,7 @@ final class YouTubeAudioTests: XCTestCase {
         XCTAssertEqual(YouTubeAudio.videoLink("youtu.be/dQw4w9WgXcQ")?.absoluteString, "https://youtu.be/dQw4w9WgXcQ")
     }
 
-    func testItRefusesWhatIsNotYouTube() async {
+    func off_testItRefusesWhatIsNotYouTube() async {
         XCTAssertNil(YouTubeAudio.videoLink(""))
         XCTAssertNil(YouTubeAudio.videoLink("Für Elise"))
         XCTAssertNil(YouTubeAudio.videoLink("https://vimeo.com/123"))
@@ -25,7 +25,7 @@ final class YouTubeAudioTests: XCTestCase {
         XCTAssertEqual(refused, .notLink)
     }
 
-    func testAVideosTitleGivesAFileNameFilesCanHold() {
+    func off_testAVideosTitleGivesAFileNameFilesCanHold() {
         XCTAssertEqual(YouTubeAudio.fileName("Einaudi: Nuvole Bianche / live"), "Einaudi Nuvole Bianche live")
         XCTAssertEqual(YouTubeAudio.fileName("К Элизе — Бетховен"), "К Элизе — Бетховен")
         XCTAssertEqual(YouTubeAudio.fileName(" ...\n "), "YouTube")

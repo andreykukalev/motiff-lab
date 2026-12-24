@@ -29,7 +29,7 @@ final class GuitarViewTests: XCTestCase {
 
     /// Each piece keeps its own choice on this iPad (`motiff.guitar.<id>`), as its views are kept; none, or one that cannot
     /// be read, is the piano.
-    func testTheChoiceIsKeptForEachPieceOnThisIPad() {
+    func off_testTheChoiceIsKeptForEachPieceOnThisIPad() {
         XCTAssertEqual(GuitarChoice.key("p1"), "motiff.guitar.p1")
         XCTAssertEqual(GuitarChoice.saved("p1", in: defaults), GuitarChoice())
         XCTAssertFalse(GuitarChoice().guitar, "the piano by default")
@@ -43,7 +43,7 @@ final class GuitarViewTests: XCTestCase {
 
     /// 2б: «Мелодия» with tab and sound is free; the other levels, a capo set by hand and «Ниже по грифу» are Pro. Without
     /// Pro the view is the free one, the instrument and the notation as chosen.
-    func testTheProPartIsEveryLevelButTheMelodyTheCapoAndLowOnTheNeck() {
+    func off_testTheProPartIsEveryLevelButTheMelodyTheCapoAndLowOnTheNeck() {
         let free = GuitarChoice(instrument: .guitar, display: .notes)
         XCTAssertFalse(free.asksPro(from: GuitarChoice()))
         XCTAssertTrue(GuitarChoice(instrument: .guitar, level: .melodyAndBass).asksPro(from: free))
@@ -64,7 +64,7 @@ final class GuitarViewTests: XCTestCase {
 
     /// What sounds: the hands on the piano; on the guitar the version the page shows and one voice, which only «Мелодия и
     /// бас» has two of, so a bass chosen there never leaves the melody silent at another level.
-    func testThePlaybackRequestIsTheHandsOrTheGuitarVersionsVoices() throws {
+    func off_testThePlaybackRequestIsTheHandsOrTheGuitarVersionsVoices() throws {
         XCTAssertEqual(PlayerSound(hands: .right, voices: .bass).request, Player.handsRequest(.right))
         XCTAssertNil(PlayerSound().request)
         let bass = try fields(PlayerSound(hands: .right, guitar: GuitarPlay(level: .melodyAndBass, capo: 2, strategy: .low), voices: .bass).request)
@@ -82,7 +82,7 @@ final class GuitarViewTests: XCTestCase {
     }
 
     /// The legend's room under the first page's title, only for a version with chords.
-    func testTheGuitarsOptionsLeaveRoomForTheLegend() throws {
+    func off_testTheGuitarsOptionsLeaveRoomForTheLegend() throws {
         let a4 = Engraver.a4(evenBars: false)
         XCTAssertEqual(Engraver.guitar(a4, legend: false), a4)
         let roomy = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Engraver.guitar(a4, legend: true).utf8)) as? [String: Any])

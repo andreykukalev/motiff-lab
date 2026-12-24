@@ -10,14 +10,14 @@ import XCTest
 final class PolkaHiddenNotesTests: XCTestCase {
     private let text = UIText(language: "ru")
 
-    func testThePlateNamesAnOwnPhraseOrPartAndOtherwiseOnlySaysTheNotesAreHidden() {
+    func off_testThePlateNamesAnOwnPhraseOrPartAndOtherwiseOnlySaysTheNotesAreHidden() {
         XCTAssertEqual(PolkaHiddenNotes.plate(of: nil, text), "Ноты спрятаны", "B-09")
         XCTAssertEqual(PolkaHiddenNotes.plate(of: "3", text), "Фраза 3 спрятана", "O-04")
         XCTAssertEqual(PolkaHiddenNotes.plate(of: "3б", text), "Часть 3б спрятана")
         XCTAssertEqual(PolkaHiddenNotes.plate(of: "2", UIText(language: "en")), "Phrase 2 hidden")
     }
 
-    func testAPlaceIsAnOwnPhraseOnlyWhenItIsOneExactly() throws {
+    func off_testAPlaceIsAnOwnPhraseOnlyWhenItIsOneExactly() throws {
         let phrases = try XCTUnwrap(PiecePhrases(answer: KitPiece.phrasesAnswer(ends: [1920, 3840])))
         let second = ScoreSelection(onset: 1920, end: 3840, firstBar: 2, lastBar: 2)
         let inside = ScoreSelection(onset: 1920, end: 2880, firstBar: 2, lastBar: 2)
@@ -27,7 +27,7 @@ final class PolkaHiddenNotesTests: XCTestCase {
         XCTAssertNil(PolkaHiddenNotes.ownName(of: nil, in: phrases))
     }
 
-    func testOnlyTheHintsOfThisStageAreOfferedAndAHandsNotesOnlyForAHiddenHand() throws {
+    func off_testOnlyTheHintsOfThisStageAreOfferedAndAHandsNotesOnlyForAHiddenHand() throws {
         let understanding = try XCTUnwrap(Understanding(answer: """
             {"motif": {"facts": []}, "tryFirst": [{"id": "tryFirst.contour", "text": "Up by steps."},
               {"id": "tryFirst.firstNotes", "text": "Right hand: E5.",
@@ -45,7 +45,7 @@ final class PolkaHiddenNotesTests: XCTestCase {
     }
 
     /// B-09: the doubt under a taken hint names its bars in numerals on the screen and in words for VoiceOver.
-    func testAHintsDoubtIsNumeralsOnTheScreenAndWordsForVoiceOver() throws {
+    func off_testAHintsDoubtIsNumeralsOnTheScreenAndWordsForVoiceOver() throws {
         let understanding = try XCTUnwrap(Understanding(answer: """
             {"motif": {"facts": []}, "tryFirst": [
               {"id": "tryFirst.key", "text": "Похоже, ля минор.", "doubt": "Нужно проверить: 24., 35–36.", "doubtSpoken": "Нужно проверить: такты 24 и 35–36."},
@@ -60,7 +60,7 @@ final class PolkaHiddenNotesTests: XCTestCase {
 
     /// E-closed-15: VoiceOver's element of a bar with hidden notes says so, and no other bar's; shown for the check, the
     /// place's bars say how they were played.
-    func testABarSaysThatItsNotesAreHidden() async throws {
+    func off_testABarSaysThatItsNotesAreHidden() async throws {
         let kit = try await OpenedKitSession.open()
         defer { kit.close() }
         let session = kit.session

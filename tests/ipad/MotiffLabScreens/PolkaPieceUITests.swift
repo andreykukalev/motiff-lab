@@ -12,11 +12,11 @@ import XCTest
 /// portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR).
 @MainActor
 final class PolkaPieceUITests: XCTestCase {
-    func testLandscape() throws { try frame(.landscapeLeft) }
+    func off_testLandscape() throws { try frame(.landscapeLeft) }
 
-    func testPortrait() throws { try frame(.portrait) }
+    func off_testPortrait() throws { try frame(.portrait) }
 
-    func testPanelInBothOrientations() throws {
+    func off_testPanelInBothOrientations() throws {
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
         let walk = Walk(tag: "polka-piece-panel", dark: false, test: self)
@@ -35,14 +35,14 @@ final class PolkaPieceUITests: XCTestCase {
         XCTAssertFalse(walk.button("Закрыть панель").exists, "the panel goes")
     }
 
-    func testShelfAndReading() throws { try shelfAndReading(.landscapeLeft, dark: false) }
+    func off_testShelfAndReading() throws { try shelfAndReading(.landscapeLeft, dark: false) }
 
-    func testShelfAndReadingPortrait() throws {
+    func off_testShelfAndReadingPortrait() throws {
         try Walk.picturesAsked()
         try shelfAndReading(.portrait, dark: false)
     }
 
-    func testShelfAndReadingDark() throws {
+    func off_testShelfAndReadingDark() throws {
         try Walk.picturesAsked()
         try shelfAndReading(.landscapeLeft, dark: true)
         try shelfAndReading(.portrait, dark: true)

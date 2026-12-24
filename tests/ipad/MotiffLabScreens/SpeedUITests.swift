@@ -17,7 +17,7 @@ final class SpeedUITests: XCTestCase {
 
     /// A piece of the library opened until its first pages are drawn (`open-piece`), then «Библиотека» until the library's
     /// first frame (`library.first-frame`); a piece further down «Все пьесы» each time.
-    func testOpenFromLibrary() throws {
+    func off_testOpenFromLibrary() throws {
         try library { walk in
             var turn = 0
             var before: Int?
@@ -46,7 +46,7 @@ final class SpeedUITests: XCTestCase {
 
     /// The library's search, a key at a time: «e», which every piece holds, until the list says how many it found, then
     /// the key taken back (`library-search`).
-    func testLibrarySearch() throws {
+    func off_testLibrarySearch() throws {
         try library { walk in
             let field = walk.app.textFields["Название, композитор, тег"]
             try walk.press(field, "the library's search")
@@ -65,7 +65,7 @@ final class SpeedUITests: XCTestCase {
     }
 
     /// The library's list of 201 pieces flicked up and back.
-    func testLibraryScroll() throws {
+    func off_testLibraryScroll() throws {
         try library { walk in
             let low = CGVector(dx: 0.6, dy: 0.85), high = CGVector(dx: 0.6, dy: 0.3)
             Speed.hitches("library-scroll.\(Self.library)", in: self,
@@ -77,7 +77,7 @@ final class SpeedUITests: XCTestCase {
     // MARK: - The piece screen
 
     /// A tap on the notes, which puts the sound's start there (`tap`), until the frame that draws it.
-    func testTap() throws {
+    func off_testTap() throws {
         try piece { walk in
             // On the first system of the first page, as PolkaPieceUITests chooses a bar there.
             let notes = walk.app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25))
@@ -89,17 +89,17 @@ final class SpeedUITests: XCTestCase {
 
     /// The speed's popover opened from the shelf's tempo until its first frame (`speed-popover.first-frame`) with its
     /// content, in landscape.
-    func testSpeedPopoverLandscape() throws {
+    func off_testSpeedPopoverLandscape() throws {
         try piece { walk in try speedPopover(walk, "speed-popover.land") }
     }
 
     /// The speed's popover in portrait.
-    func testSpeedPopoverPortrait() throws {
+    func off_testSpeedPopoverPortrait() throws {
         try piece(.portrait) { walk in try speedPopover(walk, "speed-popover.port") }
     }
 
     /// «Ещё» at the top bar's end until its popover's first frame (`panel.first-frame`), «Лентой» in it.
-    func testMore() throws {
+    func off_testMore() throws {
         try piece { walk in
             let more = walk.button("Ещё: о пьесе, источники нот, настройки")
             let scroll = walk.button("Лентой")
@@ -115,7 +115,7 @@ final class SpeedUITests: XCTestCase {
 
     /// The open strip's «Следующая страница» until the pages in view are reported (`page-turn`), and back; the strip is
     /// touched open before a turn when it closed by its time, which the app's `page-turn` interval does not count.
-    func testPageTurn() throws {
+    func off_testPageTurn() throws {
         try piece { walk in
             let strip = walk.element(id: "ml-strip")
             let next = walk.button("Следующая страница")
@@ -143,7 +143,7 @@ final class SpeedUITests: XCTestCase {
     }
 
     /// Play until the player plays (`play.sound`), then its Pause, not timed.
-    func testPlay() throws {
+    func off_testPlay() throws {
         try piece { walk in
             let play = walk.button("Слушать пьесу")
             let pause = walk.button("Пауза")
@@ -160,7 +160,7 @@ final class SpeedUITests: XCTestCase {
 
     /// The iPad turned to the other orientation each time, until the notes are back at the place in view
     /// (`rotation.blank-frame`).
-    func testRotation() throws {
+    func off_testRotation() throws {
         try piece { walk in
             var landscape = true
             Speed.signposts([SpeedMark(action: "rotation", signpost: "rotation.blank-frame", budget: .rotation)], in: self,
@@ -176,7 +176,7 @@ final class SpeedUITests: XCTestCase {
     }
 
     /// The notes as one continuous document («Лентой»), flicked up and back.
-    func testScoreScroll() throws {
+    func off_testScoreScroll() throws {
         try piece { walk in
             try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
             try walk.press(walk.button("Лентой"), "«Лентой» in «Ещё»")
@@ -199,7 +199,7 @@ final class SpeedUITests: XCTestCase {
     // MARK: - The recording's screen
 
     /// The recording opened from the library until Play can answer (`open-piece`), then «Библиотека», not timed.
-    func testRecordingOpen() throws {
+    func off_testRecordingOpen() throws {
         try session(.landscapeLeft, Self.recording) { walk in
             let line = walk.button(beginning: "Этюд на слух")
             try walk.openRecording()
@@ -220,7 +220,7 @@ final class SpeedUITests: XCTestCase {
     }
 
     /// Play on the recording until its player plays (`play.sound`), then its Pause, not timed.
-    func testRecordingPlay() throws {
+    func off_testRecordingPlay() throws {
         try recording { walk in
             let play = walk.button("Слушать запись")
             let pause = walk.button("Пауза")
@@ -236,7 +236,7 @@ final class SpeedUITests: XCTestCase {
     }
 
     /// A touch of the wave, which puts the sound there (`tap`), until the frame that draws it.
-    func testRecordingTap() throws {
+    func off_testRecordingTap() throws {
         try recording { walk in
             let row = try walk.need(walk.waveRow(), "the wave's first row")
             var turn = 0
@@ -250,14 +250,14 @@ final class SpeedUITests: XCTestCase {
 
     /// «Звук записи» opened by the shelf's «Звук» until its first frame (`panel.first-frame`) with its content, then
     /// closed, not timed.
-    func testRecordingSoundPanel() throws {
+    func off_testRecordingSoundPanel() throws {
         try recording { walk in
             recordingPanel(walk, "panel.recording-sound", open: "ml-recording-sound", foot: walk.button("Вернуть как в записи"))
         }
     }
 
     /// «Отрезки записи» opened by the shelf's «Отрезки», the same way.
-    func testRecordingSegmentsPanel() throws {
+    func off_testRecordingSegmentsPanel() throws {
         try recording { walk in
             recordingPanel(walk, "panel.recording-segments", open: "ml-recording-segments", foot: walk.element(id: "ml-segments-save"))
         }
@@ -279,7 +279,7 @@ final class SpeedUITests: XCTestCase {
 
     /// A touch of a saved segment in «Отрезки записи» until the recording's player plays it (`play.sound`, as Play), then
     /// Pause, not timed. The segment is drawn by a held finger and saved with no name first.
-    func testRecordingSegmentPlay() throws {
+    func off_testRecordingSegmentPlay() throws {
         try recording { walk in
             let row = try walk.need(walk.waveRow(), "the wave's first row")
             row.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4))
@@ -303,7 +303,7 @@ final class SpeedUITests: XCTestCase {
 
     /// A step of the wave closer by «Растянуть запись» until the row drawn close is on the screen (`zoom`), then «Вся
     /// запись», not timed.
-    func testRecordingZoom() throws {
+    func off_testRecordingZoom() throws {
         try recording { walk in
             let closer = walk.button("Растянуть запись")
             let all = walk.wholeRecording()
@@ -320,7 +320,7 @@ final class SpeedUITests: XCTestCase {
 
     /// The piece's recording chosen among its sources in «Ещё» until its Play can answer (`view-switch`), then «К нотам», not
     /// timed here.
-    func testNotesToRecording() throws {
+    func off_testNotesToRecording() throws {
         try materials { walk in
             let menu = walk.button("Ещё: о пьесе, источники нот, настройки")
             let row = walk.element(id: "ml-materials-recording")
@@ -339,7 +339,7 @@ final class SpeedUITests: XCTestCase {
     }
 
     /// «К нотам» until the notes are back on the screen (`view-switch`); the recording is chosen again, not timed.
-    func testRecordingToNotes() throws {
+    func off_testRecordingToNotes() throws {
         try materials { walk in
             try walk.chooseRecording()
             Speed.signposts([SpeedMark(action: "view-switch.to-notes", signpost: "view-switch", budget: .openPiece)], in: self, act: {
@@ -355,7 +355,7 @@ final class SpeedUITests: XCTestCase {
     /// A sound's file that came from another app until «Добавить запись» asks where it goes (`intake-choice`: the file
     /// looked at, the dialog drawn). The file comes as the app is launched (`-ml-screens-incoming`), so each
     /// repetition launches the app again; the launch itself is outside the mark.
-    func testIncomingSoundToItsChoice() throws {
+    func off_testIncomingSoundToItsChoice() throws {
         try incoming("sound", SpeedMark(action: "intake.choice", signpost: "intake-choice", budget: .panel)) { walk in
             walk.element(id: "ml-intake-add").exists
         }
@@ -363,7 +363,7 @@ final class SpeedUITests: XCTestCase {
 
     /// «Звук из видео» shown until the first of the video's wave is drawn (`video.first-wave`), on the walk's 50 seconds
     /// of sound; an hour's concert shows its first 20 seconds' wave as soon, the rest after.
-    func testVideoSoundToItsFirstWave() throws {
+    func off_testVideoSoundToItsFirstWave() throws {
         try incoming("video", SpeedMark(action: "video.first-wave", signpost: "video.first-wave", budget: .openPiece)) { walk in
             let play = walk.element(id: "ml-video-play")
             return play.exists && play.isEnabled

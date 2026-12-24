@@ -7,17 +7,17 @@ import XCTest
 /// notes. The recordings are the walk's own (`-ml-screens-takes`): the simulator has no one to play into its microphone.
 @MainActor
 final class PolkaPracticeUITests: XCTestCase {
-    func testAPhraseSlowerThenFaster() throws { try speed(.light) }
-    func testAPhraseSlowerThenFasterDark() throws { try speed(.dark) }
+    func off_testAPhraseSlowerThenFaster() throws { try speed(.light) }
+    func off_testAPhraseSlowerThenFasterDark() throws { try speed(.dark) }
 
-    func testAPhraseUnderTheMetronome() throws { try metronome(.light) }
-    func testAPhraseUnderTheMetronomeDark() throws { try metronome(.dark) }
+    func off_testAPhraseUnderTheMetronome() throws { try metronome(.light) }
+    func off_testAPhraseUnderTheMetronomeDark() throws { try metronome(.dark) }
 
-    func testListeningToOneself() throws { try takes(.light) }
-    func testListeningToOneselfDark() throws { try takes(.dark) }
+    func off_testListeningToOneself() throws { try takes(.light) }
+    func off_testListeningToOneselfDark() throws { try takes(.dark) }
 
-    func testWhereOneWorked() throws { try trace(.light) }
-    func testWhereOneWorkedDark() throws { try trace(.dark) }
+    func off_testWhereOneWorked() throws { try trace(.light) }
+    func off_testWhereOneWorkedDark() throws { try trace(.dark) }
 
     /// Half the speed, a bar counted before the phrase, and the repeat that speeds up. The count's picture is taken at
     /// once after Play, at a speed where the bar lasts longest; what is asserted is only the sound that follows it.

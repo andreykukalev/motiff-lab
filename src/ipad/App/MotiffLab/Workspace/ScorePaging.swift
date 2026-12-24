@@ -119,6 +119,9 @@ final class TurningWebView: WKWebView {
             space.wantsPriorityOverSystemBehavior = true
             turns.append(space)
         }
+        #if DEBUG
+        Diag.note("keyCommands-leaves\(leaves() ? 1 : 0)-turns\(turns.count)")
+        #endif
         guard leaves() else { return turns }
         return Self.leaveKeys.map { key in
             let command = UIKeyCommand(input: key.input, modifierFlags: key.modifiers, action: #selector(leaveKey(_:)))
@@ -128,14 +131,23 @@ final class TurningWebView: WKWebView {
     }
 
     @objc private func turnKey(_ command: UIKeyCommand) {
+        #if DEBUG
+        Diag.note("turnKey-\(command.input ?? "")")
+        #endif
         pageKeys.press(command)
     }
 
     @objc private func leaveKey(_ command: UIKeyCommand) {
+        #if DEBUG
+        Diag.note("leaveKey-leaves\(leaves() ? 1 : 0)")
+        #endif
         left()
     }
 
     @objc private func playKey(_ command: UIKeyCommand) {
+        #if DEBUG
+        Diag.note("playKey")
+        #endif
         played()
     }
 }

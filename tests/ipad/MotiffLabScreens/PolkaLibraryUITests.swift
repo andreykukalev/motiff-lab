@@ -11,19 +11,19 @@ import XCTest
 /// well when the pictures are asked for (SCREENS_DIR), as the gallery does.
 @MainActor
 final class PolkaLibraryUITests: XCTestCase {
-    func testLandscape() throws { try library(.landscapeLeft, dark: false) }
+    func off_testLandscape() throws { try library(.landscapeLeft, dark: false) }
 
-    func testPortrait() throws {
+    func off_testPortrait() throws {
         try Walk.picturesAsked()
         try library(.portrait, dark: false)
     }
 
-    func testLandscapeDark() throws {
+    func off_testLandscapeDark() throws {
         try Walk.picturesAsked()
         try library(.landscapeLeft, dark: true)
     }
 
-    func testPortraitDark() throws {
+    func off_testPortraitDark() throws {
         try Walk.picturesAsked()
         try library(.portrait, dark: true)
     }

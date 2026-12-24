@@ -111,7 +111,7 @@ enum ScreensProbe {
         let live = ["score", "roll", "pdf", "player"].map { "\($0):\(counts[$0] ?? 0)" }.joined(separator: ",")
         let core = "\(ProbeCounts.shared.takeLongestCall())/\(counts["pending"] ?? 0)"
         let load = ProbeCounts.shared.loadLine()
-        return "screen=\(screen) ready=\(ready ? 1 : 0) piece=\(piece) live=\(live) renders=\(counts["renders"] ?? 0) core=\(core) mem=\(footprint())\(state) \(over()) \(load) phases=\(ProbeCounts.shared.phaseLine())"
+        return "screen=\(screen) ready=\(ready ? 1 : 0) piece=\(piece) live=\(live) renders=\(counts["renders"] ?? 0) core=\(core) mem=\(footprint())\(state) \(over()) \(load)\(Diag.line()) phases=\(ProbeCounts.shared.phaseLine())"
     }
 
     /// What UIKit shows over the app's own views, so a miss names who covers a control: `over=none first=none`, or
@@ -217,6 +217,7 @@ struct ScreensProbeView: View {
         }
         .allowsHitTesting(false)
         .task {
+            Diag.start()
             while !Task.isCancelled {
                 let start = DispatchTime.now().uptimeNanoseconds
                 try? await Task.sleep(nanoseconds: Self.tick * 1_000_000)
@@ -224,6 +225,62 @@ struct ScreensProbeView: View {
                 ProbeCounts.shared.stalled(Int(waited) - Int(Self.tick))
             }
         }
+    }
+}
+
+/// Throwaway: what reaches the app and the page, told with the probe.
+@MainActor
+enum Diag {
+    private static var lines: [String] = []
+    private static var page = ""
+    private static var started = false
+
+    static func note(_ what: String) {
+        guard ScreensHook.active else { return }
+        let now = Int(Date().timeIntervalSince1970 * 1000) % 10_000_000
+        lines.append("\(now):" + what.replacingOccurrences(of: " ", with: "_").replacingOccurrences(of: ",", with: ";").replacingOccurrences(of: "=", with: "-"))
+        if lines.count > 70 { lines.removeFirst(lines.count - 70) }
+    }
+
+    static func line() -> String {
+        ScreensProbe.score?.webView.evaluateJavaScript("(globalThis.__trace || []).slice(-70).join(',')") { value, _ in
+            page = value as? String ?? "?"
+        }
+        return " native=" + lines.joined(separator: ",") + " page=" + page
+    }
+
+    static func start() {
+        guard ScreensHook.active, !started else { return }
+        started = true
+        guard let own = class_getInstanceMethod(UIApplication.self, #selector(UIApplication.sendEvent(_:))),
+              let noted = class_getInstanceMethod(UIApplication.self, #selector(UIApplication.diagSendEvent(_:))) else {
+            return note("no-swizzle")
+        }
+        method_exchangeImplementations(own, noted)
+        note("started")
+    }
+
+    static func saw(_ event: UIEvent) {
+        if let presses = event as? UIPressesEvent {
+            for press in presses.allPresses {
+                note("press-\(press.key?.keyCode.rawValue ?? -1)-phase\(press.phase.rawValue)-\(press.responder.map { String(describing: type(of: $0)) } ?? "nobody")")
+            }
+        } else if event.type == .touches {
+            for touch in event.allTouches ?? [] {
+                let taken = (touch.gestureRecognizers ?? []).filter { $0.state != .possible && $0.state != .failed }
+                    .map { "\(type(of: $0))-\($0.state.rawValue)" }.joined(separator: "+")
+                note("touch-phase\(touch.phase.rawValue)-x\(Int(touch.location(in: nil).x))-\(touch.view.map { String(describing: type(of: $0)) } ?? "none")-\(taken)")
+            }
+        } else {
+            note("event-\(event.type.rawValue)")
+        }
+    }
+}
+
+extension UIApplication {
+    @objc func diagSendEvent(_ event: UIEvent) {
+        diagSendEvent(event)
+        Diag.saw(event)
     }
 }
 #endif
