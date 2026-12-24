@@ -17,7 +17,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `.cancelled` itself when its `@GestureState` is put back with no end told (SwiftUI calls no `onEnded` then).
 - `TouchesBegan.swift` (v2.0 «Лист на пюпитре»): `TouchesBegan`, every touch that begins in the view's window told with
   its place and never taken (a recognizer on the window that fails as the touch begins), for what closes by a touch
-  beside it while that touch still acts: the open whole-piece strip (`PolkaStrip`, [polka-shared](polka-shared.md)).
+  beside it while that touch still acts: the whole-piece strip (`PolkaStrip`, [polka-shared](polka-shared.md)).
 - `Connection.swift` (v1.8 с-1): `Connection.isOffline`, the one rule for «no connection on this iPad» of the sign-in
   (`AccessToken`) and the scan server (`ScanServer`); a file provider's own reachability stays `LinkProblem.isOffline`.
 - `AccessToken.swift` (v1.8 с-1): what asking MSAL for a token without the player came to (token, signed out, sign in

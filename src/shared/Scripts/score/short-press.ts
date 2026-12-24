@@ -1,11 +1,11 @@
 // Whether the press just lifted was a short tap of one finger (kit «Полка», «Скрыть панели», «Жесты»): the empty paper
 // answers only that (sheet-taps.ts), never a swipe, a pinch, a hold or a drag, though a browser may send a click after
-// some of them. The page hands it its pointer events (ipad-page/page-taps.ts).
+// some of them, and never the stylus, which writes there (ST-01). The page hands it its pointer events (ipad-page/page-taps.ts).
 
 import { token } from "../layout/tokens.js";
 import { HOLD_MS, HOLD_SLOP } from "../selection/selection-gesture.js";
 
-/** How far a finger or the stylus may move and still tap, in pixels: the kit's `tap-slop`. */
+/** How far a finger may move and still tap, in pixels: the kit's `tap-slop`. */
 export function tapSlop(): number {
     return parseFloat(token("polka-behavior-tap-slop")) || HOLD_SLOP;
 }
@@ -13,6 +13,7 @@ export function tapSlop(): number {
 /** What it reads of a pointer event. */
 export interface PressEvent {
     isPrimary: boolean;
+    pointerType: string;
     pointerId: number;
     clientX: number;
     clientY: number;
@@ -26,12 +27,12 @@ export class ShortPress {
     /** @param slop how far the finger may move, in pixels, at the time it is asked (`tap-slop`). */
     constructor(private readonly slop: () => number) {}
 
-    /** A pointer came down: the first begins a press, a second beside it (a pinch) makes it no tap. */
+    /** A pointer came down: a finger or a mouse begins a press, a second beside it (a pinch) makes it no tap. */
     down(event: PressEvent): void {
         if (event.isPrimary) {
             this.from = event;
         }
-        this.short = event.isPrimary;
+        this.short = event.isPrimary && event.pointerType !== "pen";
     }
 
     moved(event: PressEvent): void {

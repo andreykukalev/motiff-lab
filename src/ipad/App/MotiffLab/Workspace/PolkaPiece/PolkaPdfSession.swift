@@ -106,9 +106,9 @@ final class PolkaPdfSession: ObservableObject {
     /// Whether the panels may go: only with pages on the screen, whose touch brings them back.
     var mayHidePanels: Bool { pdf.document != nil }
 
-    /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the panels go or are back.
+    /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape.
     func paperTouched() {
-        if panels.away { panels.bringBack() } else { panels.hide() }
+        panels.paperTouched()
     }
 
     #if DEBUG

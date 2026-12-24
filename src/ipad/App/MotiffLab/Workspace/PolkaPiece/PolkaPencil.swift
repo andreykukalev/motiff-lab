@@ -25,6 +25,12 @@ struct PolkaPencil {
         return taking == .tool ? .fingers : nil
     }
 
+    /// Whether the pencil's `tool` has the finger's touch of the empty paper (kit rules, «Скрыть панели», «Карандаш и правка
+    /// нот»): while the finger writes, so not with the iPad's «Only draw with Apple Pencil», when the capsule goes too.
+    nonisolated static func takesPaper(_ tool: PolkaPencilTool?, pencilOnly: Bool) -> Bool {
+        tool != nil && !pencilOnly
+    }
+
     /// The pencil put away by what takes the notes («Крупно», sight-reading, another view over them): neither tool is
     /// on, whichever was (review of #1081). Changes `PhraseSignsModel.tool` and what takes a notehead's tap.
     func putAway() {

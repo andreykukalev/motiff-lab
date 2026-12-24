@@ -133,11 +133,9 @@ struct PolkaStrip<Track: View>: View {
         .onDisappear { covers?(0) }
         .background {
             // E-pupitr-strip-1: a touch beside the open strip closes it and still does what it does.
-            if open {
-                TouchesBegan { place in model.take(frame.contains(place) ? .touch : .outside) }
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
+            TouchesBegan { place in model.touchBegan(beside: !frame.contains(place)) }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 

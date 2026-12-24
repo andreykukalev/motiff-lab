@@ -1,4 +1,5 @@
 import Combine
+import SwiftUI
 import XCTest
 
 @testable import MotiffLab
@@ -26,6 +27,65 @@ final class PolkaPanelsAwayTests: XCTestCase {
         session.score.handle(.blank)
         XCTAssertFalse(session.tools.panels.away)
         XCTAssertEqual(told, 0, "the session is not told: only the frame round the notes is drawn again")
+    }
+
+    /// BP-01: what lies on top closes with the first touch, one thing at a time, and the panels go with the next.
+    func testWhatLiesOnTopClosesBeforeThePanels() {
+        let session = session()
+        let panels = session.tools.panels
+        var open: PolkaPieceScreen.Panel? = .place
+        let place = Binding(get: { open }, set: { open = $0 }).place
+        panels.onTop = [session.strip.takeClosing, PolkaPanelsFollow.closing(session.tools.trace), PolkaPanelsFollow.closing(place)]
+        session.score.handle(.blank)
+        XCTAssertNil(open)
+        XCTAssertFalse(panels.away, "the place's panel alone")
+
+        session.strip.take(.touch)
+        session.strip.touchBegan(beside: true)
+        session.score.handle(.blank)
+        XCTAssertFalse(session.strip.isOpen)
+        XCTAssertFalse(panels.away, "the strip alone")
+        session.strip.touchBegan(beside: true)
+        session.score.handle(.blank)
+        XCTAssertTrue(panels.away)
+
+        session.score.handle(.blank)
+        open = .tools
+        session.score.handle(.blank)
+        XCTAssertTrue(panels.away, "another panel goes with the rest")
+        XCTAssertEqual(open, .tools, "and is open when they are back")
+    }
+
+    /// The strip the piece opened with stays until a choice, so one touch leaves the notes alone (Andrei, 24 December).
+    func testAPieceJustOpenedHidesAllWithOneTouch() {
+        let session = session()
+        session.tools.panels.onTop = [session.strip.takeClosing]
+        session.strip.take(.pieceOpened)
+        session.strip.touchBegan(beside: true)
+        session.score.handle(.blank)
+        XCTAssertTrue(session.tools.panels.away)
+    }
+
+    /// BP-01: with the keyboard up the touch puts it away and leaves the panel with what was typed in it.
+    func testTheKeyboardGoesBeforeThePanels() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 834, height: 1_194))
+        window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        let field = UITextField(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+        window.addSubview(field)
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let session = session()
+        XCTAssertTrue(field.becomeFirstResponder())
+        field.text = "half a question"
+        let press = { _ = Typing.shared.gestureRecognizer(UITapGestureRecognizer(), shouldReceive: UITouch()) }
+        press()
+        session.score.handle(.blank)
+        XCTAssertFalse(field.isFirstResponder)
+        XCTAssertEqual(field.text, "half a question")
+        XCTAssertFalse(session.tools.panels.away)
+        press()
+        session.score.handle(.blank)
+        XCTAssertTrue(session.tools.panels.away)
     }
 
     func testThePanelsGoingLeaveTheChosenPlaceAndTheSoundAsTheyAre() {
@@ -124,6 +184,15 @@ final class PolkaPanelsAwayTests: XCTestCase {
         session.score.fingering.model.take(nil)
         session.score.handle(.blank)
         XCTAssertTrue(session.tools.panels.away)
+    }
+
+    /// With «Only draw with Apple Pencil» the finger does not write, so its touch hides the capsule with the rest (BP-03).
+    func testTheCapsuleGoesWhereOnlyThePencilWrites() {
+        for tool in [PolkaPencilTool.boundary, .fingers] {
+            XCTAssertTrue(PolkaPencil.takesPaper(tool, pencilOnly: false))
+            XCTAssertFalse(PolkaPencil.takesPaper(tool, pencilOnly: true))
+        }
+        XCTAssertFalse(PolkaPencil.takesPaper(nil, pencilOnly: false))
     }
 
     /// Test 9 of 1.26: put away without the paper, and back by Esc or Cmd+., which are the notes' own keys again after.
