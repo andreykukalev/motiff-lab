@@ -3,6 +3,9 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 
+using MotiffLab.MusicCore.Import.Scan;
+using MotiffLab.MusicCore.Pieces;
+
 namespace MotiffLab.MusicCore.Import.Vector;
 
 /// <summary>
@@ -10,7 +13,7 @@ namespace MotiffLab.MusicCore.Import.Vector;
 /// partwise part with a staff per printed staff, 480 divisions a quarter, each staff's voices one after another with a
 /// backup between them, each note's beam as read, and the time a voice skips, up to the bar's end, as a
 /// <c>&lt;forward&gt;</c> in that voice, so that every voice adds up to the bar. The
-/// first bar holds the clefs, key and meter in force, so the page stands on its own and <see cref="Scan.ScanJoin"/> joins it
+/// first bar holds the clefs, key and meter in force, so the page stands on its own and <see cref="ScanJoin"/> joins it
 /// with the others.
 /// </summary>
 internal static class VectorMusicXml
@@ -88,6 +91,11 @@ internal static class VectorMusicXml
                 measure.Add(Forward(end - position, ordered[0]));
                 position = end;
             }
+        }
+
+        if (bar.HasGraceNotes && !bar.HasSmallNotesOfTheirOwn)
+        {
+            ScanMerge.Mark(measure, MusicXmlImport.GraceAsPrintedMark);
         }
 
         return measure;
