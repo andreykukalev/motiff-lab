@@ -134,6 +134,8 @@ final class PolkaToolsUITests: XCTestCase {
             try piece.tool("Спрятать ноты")
             try walk.need(walk.said("Фраза 2 спрятана"), "the plate of the phrase hidden")
             try piece.closePanel()
+            // The page is no element of VoiceOver's: the app's own bars say what is hidden (#1229, E-closed-15).
+            try walk.see("bar 6 says its notes are hidden") { walk.element("такт 6").value as? String == "Ноты спрятаны" }
             walk.shot("hidden-1")
             try walk.press(walk.button("Подсказки"), "«Подсказки»")
             try walk.press(walk.button("Первая нота каждой руки"), "the lightest hint", timeout: 10)
