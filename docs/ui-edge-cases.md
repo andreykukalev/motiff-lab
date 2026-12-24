@@ -274,7 +274,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   `PolkaPdfTests.testAPieceWithNotesLeftInItsPdfOpensAsItsNotes`
 - `E-pdf-18` · «PDF | Ноты» where the page turned to, the sound, the place and what the notes show are not the same bars ·
   to the PDF: the sound while it plays, else the place while the notes show it, else the first bar in view; back to the
-  notes: the page's first bar, only where a page was turned; nothing moves where the pages' bars are not known · #1134:
+  notes: the page's first bar, only where a page was turned and nothing sounds (while it sounds the notes are with the
+  sound); nothing moves where the pages' bars are not known · #1134:
   the same place in both; `PolkaPdfBesideTests`
 - `E-pdf-19` · «Повтор» on the PDF of a piece with notes · with no place dimmed, a touch says «Место для повтора выбирают в
   нотах»; with a place taken in the notes it works as there · PS-12; `PolkaPdfUITests`
@@ -283,7 +284,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   cursor on none of the pages in view starts from the first of them, for a page has no cursor to put elsewhere · PS-12,
   «страницы листаются сами»; as the notes follow the sound; `PolkaPdfBesideTests`
 - `E-pdf-20` · A tool opened over the PDF whose work only the notes show («Ритм», «Аккорды по кругу», «Помощь в чтении»,
-  «Крупно», hidden notes, a new place, a mark set or a bar gone to by the assistant's words) · the notes come back with it; «Инструменты»,
+  «Крупно», hidden notes, a new place, a mark set by the assistant's words, bars it shows or an answer names) · the notes come back with it; «Инструменты»,
   the metronome, «Записать себя» and «Спросить» open beside the pages · an action's answer is seen at once;
   `PolkaPdfBesideTests`, `PolkaAssistantActsTests`
 - `E-rec-1` · The recording view's strips (spec §2) · the recording's player lies on the bottom shelf, where the notes'

@@ -8,12 +8,15 @@ protocol PolkaAct {
     var changes: Set<PolkaActPart> { get }
     /// Whether the cursor is what it is asked to move; others only take it along.
     var asksCursor: Bool { get }
+    /// Whether what it does is seen in the notes alone, so over the piece's PDF they show again.
+    var seenInNotes: Bool { get }
     /// Does `action` as music-core wrote it (docs/facade-contract.md, step A5): what was done, or why it could not be.
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed
 }
 
 extension PolkaAct {
     var asksCursor: Bool { false }
+    var seenInNotes: Bool { false }
 }
 
 /// The place an action names: bars, or one of the musician's own phrases or parts.

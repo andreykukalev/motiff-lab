@@ -55,7 +55,10 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             } shelf: { wide in
                 shelf(wide)
             } over: {
-                if away { PolkaPaperHint(text: session.text) }
+                if away {
+                    PolkaPaperHint(text: session.text)
+                    if let counting = session.notes?.tools.counting { PolkaPdfCount(counting: counting) }
+                }
             }
             // Over the notes their own screen says it (PolkaPanelsFollow).
             .onChange(of: away) { _, away in
@@ -65,6 +68,18 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
         }
         .task { await session.appeared() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { session.pdf.keepView() } }
+    }
+}
+
+/// The count before the notes' sound while the pages take the whole screen, over the top bar's place too: at the top, as
+/// in that bar (brief 4.2.16: the count is seen with the panels away). A touch goes through it to the pages.
+private struct PolkaPdfCount: View {
+    let counting: PolkaCounting
+
+    var body: some View {
+        PolkaCountCover(notes: counting.notes, take: counting.take)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .allowsHitTesting(false)
     }
 }
 
