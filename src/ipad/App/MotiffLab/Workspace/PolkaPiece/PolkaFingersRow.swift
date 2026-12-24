@@ -154,17 +154,19 @@ enum PolkaFingerNoteWords {
 struct PolkaPieceFoot: View {
     let session: PolkaPieceSession
     @ObservedObject var fingering: FingeringModel
-    /// The library's labels and «Фразы», the open strip's (PolkaPieceStrip).
+    /// The library's labels, «Фразы» and «Вся пьеса», the open strip's (PolkaPieceStrip).
     let links: PolkaLabelLinks?
     let phrases: () -> Void
+    let whole: () -> Void
     /// The place's popover is open over the middle of the shelf.
     let popover: Bool
 
-    init(session: PolkaPieceSession, links: PolkaLabelLinks?, popover: Bool, phrases: @escaping () -> Void) {
+    init(session: PolkaPieceSession, links: PolkaLabelLinks?, popover: Bool, phrases: @escaping () -> Void, whole: @escaping () -> Void) {
         self.session = session
         fingering = session.score.fingering.model
         self.links = links
         self.phrases = phrases
+        self.whole = whole
         self.popover = popover
     }
 
@@ -176,7 +178,7 @@ struct PolkaPieceFoot: View {
                 PolkaFingersRow(score: session.score, text: session.text)
             }
         } else {
-            PolkaPieceStrip(session: session, links: links, phrases: phrases)
+            PolkaPieceStrip(session: session, links: links, phrases: phrases, whole: whole)
                 .overlay(alignment: .bottom) { tells.fixedSize(horizontal: false, vertical: true) }
         }
     }

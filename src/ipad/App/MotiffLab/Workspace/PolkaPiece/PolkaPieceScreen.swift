@@ -74,8 +74,7 @@ struct PolkaPieceScreen: View {
     @State private var dialog: PolkaPieceDialog?
     /// The rows of «Фразы» marked to stand side by side; nil while none are being marked.
     @State private var marked: [PhrasePlace]?
-    /// The two places shown side by side over the notes: two phrases (PolkaPieceCompare) or two places of a label
-    /// (PolkaPieceLabelCompare).
+    /// What stands over the notes in their place (PolkaInsteadOfNotes).
     @StateObject private var beside = PolkaPlacesBeside()
     /// The piece's PDF, shown over the notes by «PDF | Ноты».
     @StateObject private var pdf = PolkaPdfBeside()
@@ -181,12 +180,9 @@ struct PolkaPieceScreen: View {
             // In «Крупно» its own bar stands here (B-08): «К нотам», the place and «Ноты крупно | Полосы».
             PolkaLargeHeader(rhythm: session.tools.rhythm, selection: session.score.selectionModel,
                              beats: session.player.barBeats, counting: session.tools.counting, text: text) {
-                switch beside.shown {
-                case .phrases(let places):
-                    PolkaPieceCompare.header(places, piece: details?.title ?? session.piece.title, text: text) { beside.shown = nil }
-                case .labelled(let pair):
-                    PolkaPieceLabelCompare.header(pair, text: text) { links?.list(pair.label) }
-                case nil:
+                if let instead {
+                    instead.header(title: details?.title ?? session.piece.title)
+                } else {
                     PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: wide, details: details, materials: materials,
                                      settings: settings, takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
                 }
@@ -219,7 +215,10 @@ struct PolkaPieceScreen: View {
         } panel: { layout in
             panels(layout)
         } strip: {
-            PolkaPieceFoot(session: session, links: links, popover: panel == .place && landscape != false, phrases: openPhrases)
+            PolkaPieceFoot(session: session, links: links, popover: panel == .place && landscape != false, phrases: openPhrases) {
+                panel = nil
+                beside.showWhole(in: session)
+            }
         } shelf: { wide in
             shelf(wide)
         } over: {
@@ -266,19 +265,20 @@ struct PolkaPieceScreen: View {
     /// The notes are read at sight; over the PDF its pages are, and the notes under it stay as they are.
     private var atSight: Bool { pageViews.concert && materials.on != .pdf }
 
-    /// Two places stand side by side over the notes: two phrases, or two places of a label.
+    /// Something stands over the notes: two phrases or two places of a label side by side, or the whole piece.
     private var comparing: Bool { beside.shown != nil }
 
-    /// What stands over the notes: sight-reading's cover, two places side by side, else the halves' names and the
-    /// menu of a labelled place's sign.
+    private var instead: PolkaInsteadOfNotes? {
+        beside.shown.map { PolkaInsteadOfNotes(shown: $0, beside: beside, session: session, links: links) }
+    }
+
+    /// What stands over the notes: sight-reading's cover, what stands in their place, else the halves' names and the menu of
+    /// a labelled place's sign.
     @ViewBuilder private func overNotes(sight: Bool, covered: Bool) -> some View {
         if sight {
             PolkaNotesSightReading(session: session).polkaOnPage()
-        } else if case .phrases(let places)? = beside.shown, !covered {
-            PolkaPieceCompare(session: session, places: places)
-        } else if case .labelled(let pair)? = beside.shown, let links, !covered {
-            PolkaPieceLabelCompare(session: session, pair: pair, catalogue: links.catalogue,
-                                   choose: { beside.choose($0, of: pair, links, in: session) }, open: { beside.open($0, of: pair, links, in: session) })
+        } else if let instead, !covered {
+            instead
         } else if !covered {
             PolkaPieceOverNotes(session: session).polkaOnPage()
             PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { openLabelPicker(true) })
