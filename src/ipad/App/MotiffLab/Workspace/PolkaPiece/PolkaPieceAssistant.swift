@@ -84,6 +84,17 @@ struct PolkaPieceAssistant {
         session.score.highlight([], scroll: false)
     }
 
+    /// The panel put away with the others: what it ringed goes with it, given back for its return (`bringBackShown`).
+    func hideShown() -> [Fact.Place] {
+        let shown = session.score.ringed
+        clearShown()
+        return shown
+    }
+
+    func bringBackShown(_ places: [Fact.Place]) {
+        session.score.highlight(places, scroll: false)
+    }
+
     /// «Удалить разговор», told above the shelf with «Вернуть».
     func delete(_ chat: AssistantChat) {
         assistant.conversations.delete(chat.id)

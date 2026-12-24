@@ -73,7 +73,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
 - `page-place-offer.ts`: `placeOffer`, the system «Место не выбрано» offers to choose between two dashed brackets (PS-07),
   drawn again by `layout` (`drawPlaceOffer`).
-- `page-foot.ts`: `stripFoot`, how far the open whole-piece strip rises over the notes' foot; the line with the cursor is
+- `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system) and `stripFoot`, how far the open whole-piece strip rises over the notes' foot; the line with the cursor is
   kept above it by a scroll of whole systems (F-11; the pure rule `../strip-foot.ts` `clearOfFoot`), with room made under
   the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
   (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and

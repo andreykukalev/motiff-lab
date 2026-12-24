@@ -49,8 +49,9 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 6: the place's panel and «Инструменты» go with the rest and are open again, in landscape by the margin and in
-    /// portrait by a gap between two systems.
+    /// Test 6 of 1.26 and П1 of milestone 01: the place's panel and «Инструменты» go with the rest and are open again, at the
+    /// row they were scrolled to, in landscape by the margin and in portrait by a gap between two systems; the notes have the
+    /// panel's room meanwhile, their lines where they were.
     func testTheOpenPanelComesBack() throws {
         try WorkedPiece.untouched("away-panel", of: self) { walk in
             try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
@@ -62,13 +63,22 @@ final class PolkaPanelsAwayUITests: XCTestCase {
                 }
                 for (button, panel) in [("ml-place", "ml-place-panel"), ("ml-tools", "ml-tools-panel")] {
                     try walk.press(walk.element(id: button), "«\(button)»")
+                    if button == "ml-tools" { walk.element(id: "ml-panel").swipeUp(velocity: .slow) }
                     let open = try walk.settled(walk.element(id: panel), "«\(panel)» open").frame
+                    let notes = walk.element(id: "ml-notes").frame, line = walk.element("такт 6").frame.minY
                     let paper = SheetPaper(walk: walk)
                     let spot = landscape ? paper.left() : try paper.gap(under: [3, 10])
                     try paper.hide(spot)
+                    let alone = try walk.settled(walk.element(id: "ml-notes"), "the notes alone").frame
+                    XCTAssertEqual(alone.width, walk.app.windows.firstMatch.frame.width, accuracy: 1)
+                    XCTAssertGreaterThanOrEqual(alone.height, notes.height)
+                    let bar = try walk.settled(walk.element("такт 6"), "the chosen bar still in view").frame
+                    if !landscape { XCTAssertEqual(bar.minY, line, accuracy: 2, "the first system stays the first") }
                     walk.shot("away-panel-\(panel)-\(side)")
                     try paper.show(spot)
                     XCTAssertEqual(try walk.settled(walk.element(id: panel), "«\(panel)» open again").frame, open)
+                    let back = try walk.settled(walk.element("такт 6"), "the chosen bar with the panel again").frame
+                    XCTAssertEqual(back.minY, line, accuracy: 2, "the notes as they were")
                     try walk.press(walk.element(id: button), "«\(button)» again")
                     try walk.see("«\(panel)» closed by its button") { !walk.element(id: panel).exists }
                     try walk.until("the place as it was") { $0.span("sel") == Self.bars6to7 && $0.on("panels") }

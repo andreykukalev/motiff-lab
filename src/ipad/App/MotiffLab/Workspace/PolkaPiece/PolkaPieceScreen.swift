@@ -246,7 +246,8 @@ struct PolkaPieceScreen: View {
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
         // Under a recording its screen tells it (PolkaRecordingScreen): one notice, said to VoiceOver once.
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
-        .modifier(PolkaPanelsFollow(session: session, away: away, place: panel == .place, open: [panel != nil, labelPicker, comparing]))
+        .modifier(PolkaPanelsFollow(session: session, away: away, place: panel == .place, answer: panel == .assistant,
+                                    open: [panel != nil, labelPicker, comparing]))
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
         // shows no strip, closes it too, so it is thin when the screen is back.
         .onChange(of: panel != nil || comparing || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
