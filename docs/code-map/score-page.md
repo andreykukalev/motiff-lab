@@ -72,6 +72,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
   (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and
   as the strip closes (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
+- `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
+  and the phrases' numbers over it: what the high panel in portrait leaves in view, and `page-foot.ts` keeps above the strip (`lineBox`).
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
