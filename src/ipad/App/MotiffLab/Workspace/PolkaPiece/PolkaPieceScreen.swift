@@ -233,7 +233,7 @@ struct PolkaPieceScreen: View {
         } shelf: { wide in
             shelf(wide)
         } over: {
-            if away { PolkaPaperHint(text: text) }
+            if away { PolkaAwayFoot(text: text, takes: session.tools.takes) }
         }
         .task {
             session.tools.acts.beside = beside

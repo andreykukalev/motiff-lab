@@ -293,6 +293,18 @@ enum PolkaMeasure {
     static let takeRecordRing: CGFloat = 3
     /// canvas O-03, B-20: точка записи 26 в кнопке «Записать себя»
     static let takeRecordDot: CGFloat = 26
+    /// kit rules, «Запись себя (BP-05)»; canvas BP-05: знак записи без панелей высотой 56
+    static let takeSign: CGFloat = 56
+    /// canvas BP-05: точка записи 14 в знаке
+    static let takeSignDot: CGFloat = 14
+    /// canvas BP-05: между точкой, временем и «Стоп» 14
+    static let takeSignGap: CGFloat = 14
+    /// canvas BP-05: квадрат «Стоп» 15 в круге 44
+    static let takeSignStop: CGFloat = 15
+    /// canvas BP-05: углы квадрата «Стоп» 3
+    static let takeSignStopRadius: CGFloat = 3
+    /// canvas BP-05: поле слева от точки записи 18
+    static let takeSignLead: CGFloat = 18
     /// canvas O-03: строка дубля высотой 62
     static let takeRow: CGFloat = 62
     /// canvas O-03: колонка «когда и сколько» в строке дубля 112

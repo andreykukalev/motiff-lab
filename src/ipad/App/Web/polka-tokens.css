@@ -332,6 +332,12 @@
   --polka-measure-take-record-button: 60px;
   --polka-measure-take-record-ring: 3px;
   --polka-measure-take-record-dot: 26px;
+  --polka-measure-take-sign: 56px;
+  --polka-measure-take-sign-dot: 14px;
+  --polka-measure-take-sign-gap: 14px;
+  --polka-measure-take-sign-stop: 15px;
+  --polka-measure-take-sign-stop-radius: 3px;
+  --polka-measure-take-sign-lead: 18px;
   --polka-measure-take-row: 62px;
   --polka-measure-take-name-column: 112px;
   --polka-measure-take-wave-width: 104px;

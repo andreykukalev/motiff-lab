@@ -1117,6 +1117,7 @@
   "polkaPiece.takes.counting.detail": "Запись начнётся с первой ноты",
   "polkaPiece.takes.stop": "Остановить запись",
   "polkaPiece.takes.recording": "Идёт запись",
+  "polkaPiece.takes.sign": "Идёт запись, {0}. Остановить",
   "polkaPiece.takes.shownOnly": "Записи делают в рабочих нотах пьесы",
   "polkaPiece.takes.heading": "Ваши записи этого места",
   "polkaPiece.takes.inside": "Внутри {0}",

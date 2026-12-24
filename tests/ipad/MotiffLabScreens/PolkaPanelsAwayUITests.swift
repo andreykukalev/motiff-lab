@@ -178,6 +178,35 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
+    /// Test П3 of milestone 01: a take goes on with the panels away, its sign with the time and «Стоп» at the foot of the
+    /// notes; stopped there, the panels stay away and the take is in its panel. The walk's microphone hears a tone: what was
+    /// played is heard on the iPad.
+    func testATakeIsStoppedWithThePanelsAway() throws {
+        try WorkedPiece.journey("away-take", .light, of: self, ["-ml-screens-microphone"]) { piece in
+            let walk = piece.walk, paper = SheetPaper(walk: walk)
+            try piece.next(WorkedPiece.second)
+            try piece.tool("Записать себя")
+            try walk.press(walk.element(id: "ml-takes-record"), "the record button")
+            try walk.need(piece.inPanel("Остановить запись"), "the take recorded", timeout: 10)
+            let sign = walk.element(id: "ml-takes-sign")
+            XCTAssertFalse(sign.exists, "with its panel in view the panel says so")
+            try paper.hide()
+            let place = try walk.settled(sign, "the sign of the take").frame
+            let screen = walk.app.windows.firstMatch.frame
+            XCTAssertEqual(place.midX, screen.midX, accuracy: 1)
+            XCTAssertGreaterThanOrEqual(place.height, 56)
+            let first = sign.label
+            try walk.see("the time goes on", timeout: 5) { sign.label != first }
+            walk.shot("away-take-1-sign", settle: 0)
+            try walk.press(sign, "«Стоп»")
+            try walk.see("the sign gone with the microphone") { !sign.exists }
+            try paper.stay(away: true, after: "«Стоп»")
+            try paper.show()
+            try walk.need(piece.inPanel("Слушать: Сегодня"), "the take kept", timeout: 10)
+            walk.shot("away-take-2-kept")
+        }
+    }
+
     /// Test 6, steps 6–8: a piece opens with its panels, whether the app was closed with them away or they were put away and brought
     /// back before. The app closed by the musician's own hand is #1116's.
     func testAPieceOpensWithItsPanels() throws {
