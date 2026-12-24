@@ -259,15 +259,6 @@ extension PdfController {
     /// Whether a pinch has zoomed the pages in from the chosen size, for «Вернуть размер».
     var zoomed: Bool { pages?.zoomed ?? false }
 
-    var swipeState: String {
-        guard let pages else { return " swipe=noview" }
-        let pan = pages.scroll?.panGestureRecognizer
-        let types = pan?.allowedTouchTypes.map(\.stringValue).joined(separator: ",") ?? ""
-        let seen = " swipe=\(PageTurnGestures.touched)/\(PageTurnGestures.asked)/\(PageTurnGestures.done)"
-        let state = " zoomed=\(pages.zoomed ? 1 : 0) wide=\(pages.wide ? 1 : 0) down=\(ink.down ? 1 : 0)"
-        return seen + state + " scale=\(pages.scaleFactor) fitted=\(pages.fitted) fingers=\(pan?.minimumNumberOfTouches ?? -1) types=\(types)"
-    }
-
     /// Whether a panel is open beside the pages (`PdfPair`).
     var besidePanel: Bool { pages?.pair.beside ?? false }
 

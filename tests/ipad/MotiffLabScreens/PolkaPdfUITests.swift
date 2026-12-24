@@ -132,13 +132,6 @@ final class PolkaPdfUITests: XCTestCase {
             // The pages are still being laid out for the whole screen, and a swipe in that moment does not reach them.
             walk.pause(1)
             walk.app.swipeLeft()
-            walk.pause(3)
-            print("SCREEN-PROBE after one swipe: \(walk.probe()?.line ?? "none")")
-            if walk.probe()?["page"] == "1-2" {
-                walk.app.swipeLeft()
-                walk.pause(3)
-                print("SCREEN-PROBE after another: \(walk.probe()?.line ?? "none")")
-            }
             try pages(walk, "2-3", "a swipe with the panels away")
             try walk.until("the metronome goes on and the panels stay away") { $0.on("click") && $0["panels"] == "0" }
             try paper.show(page)

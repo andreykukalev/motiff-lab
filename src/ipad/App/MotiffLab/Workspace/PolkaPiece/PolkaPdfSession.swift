@@ -164,7 +164,7 @@ final class PolkaPdfSession: ObservableObject {
     /// whether the panels are there, and the metronome.
     private var probed: String {
         let metronome = Metronome.shared
-        return " page=\(pdf.page)-\(pdf.lastPage) of=\(pdf.pageCount) panels=\(panels.away ? 0 : 1) click=\(metronome.running ? 1 : 0) bpm=\(metronome.bpm)" + pdf.swipeState
+        return " page=\(pdf.page)-\(pdf.lastPage) of=\(pdf.pageCount) panels=\(panels.away ? 0 : 1) click=\(metronome.running ? 1 : 0) bpm=\(metronome.bpm)"
     }
     #endif
 }
