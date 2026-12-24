@@ -211,7 +211,7 @@ public static class ProjectFile
             JsonElement root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("format", out JsonElement format) || format.ValueKind != JsonValueKind.String || format.GetString() != FormatName)
             {
-                throw new ProjectFileException("This is not a Motiff Lab project file.");
+                throw ProjectFileException.NotAProject();
             }
 
             int version = Integer(root, "version");
@@ -286,7 +286,7 @@ public static class ProjectFile
         JsonElement root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("format", out JsonElement format) || format.ValueKind != JsonValueKind.String || format.GetString() != FormatName)
         {
-            throw new ProjectFileException("This is not a Motiff Lab project file.");
+            throw ProjectFileException.NotAProject();
         }
 
         int version = Integer(root, "version");
