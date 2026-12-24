@@ -150,7 +150,7 @@ enum PolkaFingerNoteWords {
 
 /// The screen's foot over the shelf: the whole-piece strip, or the fingers' row while the pencil's tool «пальцы» is on
 /// (B-93: the row stands where the strip does); and what the session tells for a while on the strip's line, over the
-/// fingers' row (PolkaPieceTellsOnLine), which stays while the panels are away.
+/// fingers' row (PolkaPieceTellsOnLine).
 struct PolkaPieceFoot: View {
     let session: PolkaPieceSession
     @ObservedObject var fingering: FingeringModel
@@ -175,7 +175,7 @@ struct PolkaPieceFoot: View {
         if fingering.taking == .tool {
             VStack(spacing: PolkaSpace.sm) {
                 tells
-                PolkaFingersRow(score: session.score, text: session.text).polkaAwayWithPanels()
+                PolkaFingersRow(score: session.score, text: session.text)
             }
         } else {
             PolkaPieceStrip(session: session, links: links, phrases: phrases, whole: whole)

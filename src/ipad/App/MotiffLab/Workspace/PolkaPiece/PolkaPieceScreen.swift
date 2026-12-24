@@ -214,14 +214,13 @@ struct PolkaPieceScreen: View {
                 .overlay {
                     if !sight, !covered {
                         PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? layout.room.width / 2 + PolkaPlacePanel.popoverReach : 0)
-                            .polkaOnPage(!comparing)
+                            .polkaOnPage(!comparing).polkaAway(away)
                     }
                 }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
                 .overlay {
                     if !sight, !covered, !comparing {
                         PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel, text: text)
-                            .polkaOnPage()
                     }
                 }
         } panel: { layout in
@@ -234,7 +233,7 @@ struct PolkaPieceScreen: View {
         } shelf: { wide in
             shelf(wide)
         } over: {
-            if away { PolkaAwayFoot(text: text, takes: session.tools.takes).polkaOnPage() }
+            if away { PolkaAwayFoot(text: text, takes: session.tools.takes) { PolkaPieceTells(session: session) }.polkaOnPage() }
         }
         .task {
             session.tools.acts.beside = beside

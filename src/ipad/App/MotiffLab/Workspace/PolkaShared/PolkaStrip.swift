@@ -139,7 +139,6 @@ struct PolkaStrip<Track: View>: View {
                     .accessibilityHidden(true)
             }
         }
-        .polkaAwayWithPanels()
     }
 
     // MARK: - The track

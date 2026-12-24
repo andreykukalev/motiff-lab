@@ -38,8 +38,10 @@ extension PolkaPieceSession {
         return text.format(page, String(pages.first), String(pages.count))
     }
 
-    /// Half of the next page shows over this one (B-103): the next turn shows it whole.
+    /// Half of the next page shows over this one (B-103): the next turn shows it whole. Not told over the notes alone while
+    /// the piece plays: the page follows the sound by itself then, and the halves have their names.
     private func tellHalfTurned() {
+        guard !(tools.panels.away && playing) else { return }
         show(PolkaSessionNotice(text: text["polkaPiece.halfTurned"], detail: text.format("polkaPiece.halfTurned.more", String(score.pages.first + 1))))
     }
 
