@@ -44,11 +44,11 @@ export class ShortPress {
     }
 
     moved(event: PressEvent): void {
-        this.short &&= this.near(event);
+        this.short &&= this.another(event) || this.near(event);
     }
 
     lifted(event: PressEvent): void {
-        this.short &&= this.near(event) && event.timeStamp - (this.from?.timeStamp ?? 0) < HOLD_MS;
+        this.short &&= this.another(event) || (this.near(event) && event.timeStamp - (this.from?.timeStamp ?? 0) < HOLD_MS);
     }
 
     /** The browser took the press for a scroll or a zoom. */
@@ -61,9 +61,17 @@ export class ShortPress {
         return this.short;
     }
 
-    /** Whether `event` is the press's own pointer less than the slop from where it came down. */
-    private near({ pointerId, clientX, clientY }: PressEvent): boolean {
+    /**
+     * Whether `event` is of another pointer than the one that came down: it says nothing of this press. WebKit tells a click
+     * as a finger's press and, as it lifts, a mouse's lift that never came down.
+     */
+    private another({ pointerId }: PressEvent): boolean {
+        return this.from?.pointerId !== pointerId;
+    }
+
+    /** Whether `event` is less than the slop from where the pointer came down. */
+    private near({ clientX, clientY }: PressEvent): boolean {
         const from = this.from;
-        return from !== null && from.pointerId === pointerId && Math.hypot(clientX - from.clientX, clientY - from.clientY) < this.slop();
+        return from !== null && Math.hypot(clientX - from.clientX, clientY - from.clientY) < this.slop();
     }
 }

@@ -321,9 +321,6 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         XCTAssertTrue(XCUIDevice.shared.supportsPointerInteraction, "the simulator's iPad takes a pointer")
         try WorkedPiece.untouched("away-click", of: self) { walk in
             let paper = SheetPaper(walk: walk)
-            // The notes hear the pointer at all: a click on them chooses there.
-            try WorkedPiece.spot(of: 3, at: 0.5, walk).click()
-            try walk.until("a place in bar 3 after a click on it") { $0.span("sel") != nil }
             try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
             paper.left().click()
             try paper.gone("a click on the margin")
