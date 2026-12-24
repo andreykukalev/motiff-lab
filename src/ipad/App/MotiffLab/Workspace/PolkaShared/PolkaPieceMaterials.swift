@@ -27,6 +27,8 @@ final class PolkaPieceMaterials: ObservableObject {
     var opensPdf: () -> Void = {}
     /// Awaited before the notes come back from the PDF, for them to be where its pages were turned to (PolkaPdfBeside).
     var leavesPdf: () async -> Void = {}
+    /// The notes are on their way back from the PDF.
+    private var leaving = false
 
     /// The recording on the screen, its id among the originals; nil while it shows none.
     var shown: String? {
@@ -74,16 +76,18 @@ final class PolkaPieceMaterials: ObservableObject {
     }
 
     /// «К нотам», «Ноты», or the notes chosen in the menu: the notes are where they were, after the PDF where its pages
-    /// were turned to. Changes `on`.
+    /// were turned to; asked again on the way, nothing more. Changes `on`.
     func showNotes() {
-        guard on != .notes else { return }
+        guard on != .notes, !leaving else { return }
         guard on == .pdf else {
             PolkaSpeed.untilDrawn(PolkaSpeed.viewSwitch)
             return uncover()
         }
         let mark = PolkaSpeed.begin(PolkaSpeed.viewSwitch)
+        leaving = true
         Task {
             await leavesPdf()
+            leaving = false
             uncover()
             DispatchQueue.main.async { PolkaSpeed.end(PolkaSpeed.viewSwitch, mark) }
         }

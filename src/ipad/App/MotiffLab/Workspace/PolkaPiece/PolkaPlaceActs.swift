@@ -4,6 +4,7 @@ import SwiftUI
 /// and so does the cursor.
 struct PolkaChooseAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.place, .repeats, .cursor, .beside]
+    let seenInNotes = true
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         guard let asked = PolkaAskedPlace(action["place"], in: piece) else { return .couldNot(.unknown) }
@@ -24,6 +25,7 @@ struct PolkaChooseAct: PolkaAct {
 struct PolkaGoToAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.cursor, .beside]
     let asksCursor = true
+    let seenInNotes = true
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         guard let asked = PolkaAskedPlace(action["place"], in: piece) else { return .couldNot(.unknown) }
@@ -40,6 +42,7 @@ struct PolkaGoToAct: PolkaAct {
 /// Two of the musician's phrases or parts side by side over the notes, as «Показать рядом» of «Фразы» puts them.
 struct PolkaSideBySideAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.beside]
+    let seenInNotes = true
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         let places = ["one", "other"].compactMap { PolkaAskedPlace(action[$0], in: piece)?.own }

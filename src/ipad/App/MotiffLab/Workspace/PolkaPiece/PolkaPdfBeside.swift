@@ -62,10 +62,12 @@ final class PolkaPdfBeside: ObservableObject {
         return pages.page(of: view.lowerBound)
     }
 
-    /// Where the notes come back from the pages `shown`: the start of the first; nil: where they were, while the page the
-    /// views `met` at is still there, or where nothing is known of the pages.
+    /// Where the notes come back from the pages `shown`: the start of the first; nil: where they were, while no page was
+    /// turned, or where nothing is known of the pages. A view opened at the page the two `met` at starts with it; only the
+    /// last pair of two side by side may start before it.
     nonisolated static func tick(_ pages: PageMap, met: Int?, shown: ClosedRange<Int>) -> Double? {
-        guard pages.starts.count > 1, met.map({ !shown.contains($0) }) ?? true else { return nil }
+        guard pages.starts.count > 1 else { return nil }
+        if let met, met == shown.lowerBound || (shown.contains(met) && shown.upperBound >= pages.starts.count) { return nil }
         return pages.start(of: shown.lowerBound)
     }
 }

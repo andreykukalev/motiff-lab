@@ -42,7 +42,7 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
     weak var session: PolkaPieceSession?
     /// What stands side by side over the notes, the screen's; set as it appears.
     weak var beside: PolkaPlacesBeside?
-    /// Something was changed that only the notes show; set by the piece's PDF (PolkaPdfBeside), which gives way to them.
+    /// Something was done that only the notes show, or a place of an answer shown in them; set by the piece's PDF (PolkaPdfBeside), which gives way to them.
     var toNotes: () -> Void = {}
     private var asked: [String: Asked] = [:]
 
@@ -58,7 +58,7 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
         asked.sounding = state.sounding
         self.asked[question] = asked
         if case .couldNot = deed { return false }
-        if [PolkaActPart.labels, .phrases, .beside, .place].contains(where: { before.values[$0] != now.values[$0] }) { toNotes() }
+        if act.seenInNotes { toNotes() }
         return true
     }
 

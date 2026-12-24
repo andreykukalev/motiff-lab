@@ -289,6 +289,13 @@ final class PolkaAssistantActsTests: XCTestCase {
         let chose = try await ask(session, "app.choose", #"{"place": \#(phrase(1))}"#)
         XCTAssertTrue(chose)
         XCTAssertEqual(back, 1)
+        try await ask(session, "app.choose", #"{"place": \#(phrase(1))}"#)
+        XCTAssertEqual(back, 2, "chosen already, it is still seen in the notes alone")
+        let went = try await ask(session, "app.goTo", #"{"place": \#(phrase(2))}"#)
+        XCTAssertTrue(went)
+        XCTAssertEqual(back, 3, "the bars gone to")
+        PolkaPieceAssistant(session).show(BarSpan(bars: 1...2))
+        XCTAssertEqual(back, 4, "the bars of an answer touched")
     }
 
     /// Every tool of music-core that asks something of the app is one the app does, and nothing else is.

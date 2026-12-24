@@ -26,7 +26,9 @@ final class PolkaPdfBesideTests: XCTestCase {
 
     func testTheNotesComeBackWhereThePagesWereTurnedTo() {
         XCTAssertEqual(PolkaPdfBeside.tick(pages, met: 1, shown: 3...4), 8000)
-        XCTAssertNil(PolkaPdfBeside.tick(pages, met: 4, shown: 3...4), "no page was turned away from: the notes as they were")
+        XCTAssertNil(PolkaPdfBeside.tick(pages, met: 3, shown: 3...4), "no page was turned: the notes as they were")
+        XCTAssertEqual(PolkaPdfBeside.tick(pages, met: 3, shown: 2...3), 4000, "one page back, the page before still in view")
+        XCTAssertNil(PolkaPdfBeside.tick(pages, met: 5, shown: 4...5), "opened at the last page, the last two show")
         XCTAssertEqual(PolkaPdfBeside.tick(pages, met: nil, shown: 2...2), 4000)
         XCTAssertNil(PolkaPdfBeside.tick(PageMap(starts: [0]), met: 1, shown: 3...3))
     }
