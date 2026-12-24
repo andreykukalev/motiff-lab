@@ -26,7 +26,7 @@ Policies:
 
 | Situation | Policy | Report |
 | --- | --- | --- |
-| Over 50 MB, not XML or not a score, broken XML, no parts or measures, a duration that is not a number | Fail with `MusicXmlImportException` and a plain reason (N2) | — |
+| Over 50 MB, not XML or not a score, broken XML, no parts or measures, a duration that is not a number or lasts over 100,000 quarters | Fail with `MusicXmlImportException` and a plain reason (N2) | — |
 | Compressed `.mxl` | Unzipped with `System.IO.Compression`; the score is the first MusicXML root file in `META-INF/container.xml`, or without a container the only `.xml` or `.musicxml` outside `META-INF`. It may unpack to at most 50 MB. A broken archive, or a container naming a missing file, fails as damaged | — |
 | `score-timewise`, decimal divisions or durations | Fail as unsupported for now (0002) | — |
 | Part ids | Tracks follow `<part>` order; names come from the part list. A part missing from the list keeps its notes | Repaired |
@@ -49,7 +49,8 @@ Policies:
 | Rests | Listed as `MusicXmlRest` with part, staff, voice, exact and canonical timing, and whether it is a whole-measure rest | — |
 | Grace notes | Listed as `MusicXmlGraceNote` (pitch, the position of the note they ornament, slash) and kept out of `Notes`, since they take no notated time; not played or analysed yet | Dropped, counted |
 | Slurs | `<notations><slur>` start and stop paired by `number` in document order, listed as `MusicXmlSlur` from the onset of the first note to the onset of the last; `continue` is ignored. `PhraseBoundaryFinder` reads the outermost ones as phrase marks (S1-I5) | Unmatched start or stop: Dropped |
-| Repeat signs | `<barline><repeat>` listed as `MusicXmlRepeat` at the measure's start (left bar line) or end (right), once per position and direction across parts; phrase evidence for `PhraseBoundaryFinder` (S1-I5) | — |
+| Repeat signs | `<barline><repeat>` listed as `MusicXmlRepeat` at the measure's start (left bar line) or end (right), once per position and direction across parts; phrase evidence for `PhraseBoundaryFinder` (S1-I5), and drawn as signs (`RepeatSigns`, #1204) | — |
+| Endings | `<barline><ending>` start and next stop paired, listed as `MusicXmlEnding` with the bracket's text (else its numbers) and whether it closes, from the first part that writes any; drawn as brackets over the top staff. `print-object="no"` is not drawn. A start with no stop is kept over its own measure, open; a stop with no start is left out | Unmatched: Repaired |
 | Cue notes, unpitched notes, invalid pitches | Left out; cue and unpitched notes still take time | Dropped |
 
 Codes (`MusicXmlIssueCodes`) are stable keys; messages are plain English. The report's track is the part index.
@@ -59,4 +60,4 @@ Codes (`MusicXmlIssueCodes`) are stable keys; messages are plain English. The re
 - No new package in music-core. Unit tests use inline scores, and three self-made fixtures (`importer-*.musicxml` in `tests/backend/Unit/MotiffLab.MusicCore.Tests/Import/MusicXml/Fixtures`, named so they sit beside the #7 corpus) cover a grand staff with a pickup and triplets, two parts with different divisions and a transposing instrument, and septuplets. None contain published music. Tests that pin what the #7 corpus imports as can follow once it lands.
 - Grace notes stay out of the shared notes until playback and analysis decide how they take time.
 - Bars excluded from numbering, and score measure numbers in the UI, need a meter map extension (0004); the measure list already carries what it needs.
-- Repeats and endings are not unfolded: notes follow the written order.
+- Repeats and endings are not unfolded: notes follow the written order. Their signs are drawn as the file has them, read again from the kept original at each opening, so the project file holds nothing of them; Verovio's timemap keeps the written order too (`expandNever` in the engraving options).

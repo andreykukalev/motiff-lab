@@ -48,7 +48,7 @@ internal sealed class VectorEvent
     public required MusicGlyph Glyph { get; init; }
 
     /// <summary>Beams or flags on its stem.</summary>
-    public int Beams { get; init; }
+    public int Beams { get; set; }
 
     /// <summary>
     /// Where its column is: the left edge a notehead has beside its stem when not pushed aside by a second, or the left
@@ -70,7 +70,7 @@ internal sealed class VectorEvent
     /// <summary>The tuplet it is in, as actual notes in the time of normal ones (3 in the time of 2); 1 and 1 outside one.</summary>
     public (int Actual, int Normal) Tuplet { get; set; } = (1, 1);
 
-    public bool Grace { get; init; }
+    public bool Grace { get; set; }
 
     public bool? StemUp { get; init; }
 
@@ -81,7 +81,7 @@ internal sealed class VectorEvent
     public double? Tip { get; init; }
 
     /// <summary>The beam nearest its stem's tip, by its place in the page's filled shapes; -1 when unbeamed.</summary>
-    public int Beam { get; init; } = -1;
+    public int Beam { get; set; } = -1;
 
     /// <summary>A whole rest alone in the bar: it lasts the bar, whatever the meter.</summary>
     public bool WholeBar { get; init; }
@@ -130,4 +130,45 @@ internal sealed class VectorBar
 
     /// <summary>The meter in force: the printed one or the last before it.</summary>
     public VectorMeter? InForce { get; set; }
+
+    /// <summary>
+    /// Whether it may be read wrong: it does not add up, a staff is silent for a part of it with no rest printed, or
+    /// something in it could not be placed or may not be what it was read as.
+    /// </summary>
+    public bool Doubtful { get; set; }
+
+    /// <summary>Whether it has grace notes.</summary>
+    public bool HasGraceNotes => Staves.Any(events => events.Any(item => item.Grace));
+
+    /// <summary>
+    /// Whether notes read as grace notes, being small, may be notes in time printed small, a solo part's or a cue's: grace
+    /// notes have a flag or a beam, a main note on their staff, no rest over or under them, as a cue has the player's, and
+    /// stand close together before a beat, the first not where a main note of any staff starts.
+    /// </summary>
+    public bool HasSmallNotesOfTheirOwn => Staves.Any(events => events.Where(item => item.Grace).GroupBy(item => (item.Beam, item.Beam < 0 ? item.X : 0))
+        .Any(group => group.Any(item => item.Beams == 0) || AreSpacedInTime([.. group]) || !events.Exists(item => !item.Grace && !item.Rest)
+            || events.Exists(rest => rest.Rest && rest.Right > group.Min(item => item.X) && rest.X < group.Max(item => item.Right))));
+
+    /// <summary>
+    /// Whether small notes on one beam stand further apart than grace notes with accidentals, or as main notes do: both of
+    /// two where one starts, or the first of more, not set close as a run of grace notes is. The first of a pair may stand
+    /// so by chance, as the two that end a trill run in under the other hand's notes.
+    /// </summary>
+    private bool AreSpacedInTime(VectorEvent[] notes)
+    {
+        if (notes.Length < 2)
+        {
+            return false;
+        }
+
+        notes = [.. notes.OrderBy(item => item.X)];
+        double head = notes.Min(item => item.Right - item.X);
+        double closest = notes.Zip(notes.Skip(1), (one, next) => next.X - one.X).Min();
+        return notes[^1].X - notes[0].X > 2.6 * (notes.Length - 1) * head
+            || (notes.Length == 2 ? notes.All(note => IsWithAMainNote(note, head)) : closest > 1.65 * head && IsWithAMainNote(notes[0], head));
+    }
+
+    /// <summary>Whether a main note of any staff starts where a small one does.</summary>
+    private bool IsWithAMainNote(VectorEvent note, double head) =>
+        Staves.Any(events => events.Exists(main => !main.Grace && !main.Rest && Math.Abs(note.Anchor - main.Anchor) < 0.3 * head));
 }

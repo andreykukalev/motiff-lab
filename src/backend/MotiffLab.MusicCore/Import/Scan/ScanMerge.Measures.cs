@@ -45,7 +45,7 @@ internal static partial class ScanMerge
     /// (<see cref="MusicXmlImport.ReadAgainMark"/>), with a hidden direction at its start, after its attributes and layout,
     /// which the importer reads and <see cref="ScanCheck"/> flags.
     /// </summary>
-    private static void Mark(XElement measure, string text)
+    internal static void Mark(XElement measure, string text)
     {
         XElement mark = new("direction", new XElement("direction-type",
             new XElement("other-direction", new XAttribute("print-object", "no"), text)));

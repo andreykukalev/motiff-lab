@@ -1,14 +1,15 @@
 import SwiftUI
 
 /// An icon alone on the shelf (kit rules, «Лист на пюпитре»: no words under the icons, targets `size.reach`): an icon of
-/// 26 in a target of 64, `ink` on the light shelf, pressed `surface-2`. `selected` is on (the repeat, an open panel, the
-/// recording's open end, what is on beside the arrows): filled `band` in an `edge` frame, read by VoiceOver as selected.
+/// 26 in a target of 64, `ink` on the light shelf, pressed `surface-2`. `selected` is on (the sound while it plays, the
+/// repeat, the metronome, an open panel, the recording's open end): filled `band` in an `edge` frame, read by VoiceOver as selected.
 /// `dimmed`, it has nothing to do now but still takes a press, which says why (the phrase arrows with no own phrases);
 /// with `unavailable` it cannot act and says why. Its name is VoiceOver's and the pointer's hover hint, unless
 /// `pointerHint` gives the pointer other words («+1 перед местом», where the name says «такт») or none ("": «Отсюда»
 /// and «Досюда» are words for VoiceOver alone; kit, «Такты числами»); `hint` says what a press does now. `size` and
-/// `iconSize` are another target's and icon's (the cross of the place, 52×64; «Отсюда» and «Досюда», an icon of 28 in
-/// the shelf's target of 64, kit «Запись: отрезок, курсор, скорость»).
+/// `iconSize` are another target's and icon's (the edge's, 52×64; «Отсюда» and «Досюда», an icon of 28 in the shelf's
+/// target of 64, kit «Запись: отрезок, курсор, скорость»). `quiet`, its icon is `text-muted` until it is selected (the
+/// edge's); not `saysSelected`, its look alone tells that it is on (the sound, whose name changes with it).
 struct PolkaShelfIconButton: View {
     let icon: PolkaIconName
     let title: String
@@ -19,17 +20,23 @@ struct PolkaShelfIconButton: View {
     var pointerHint: String?
     var size = CGSize(width: PolkaSize.reach, height: PolkaSize.reach)
     var iconSize = PolkaMeasure.iconShelf
+    var quiet = false
+    var saysSelected = true
     let action: () -> Void
 
     var body: some View {
         let hover = pointerHint ?? title
         let button = Button(action: action) {
-            PolkaIcon(icon, size: iconSize)
+            if quiet, !selected, unavailable == nil {
+                PolkaIcon(icon, size: iconSize).foregroundStyle(PolkaColor.textMuted)
+            } else {
+                PolkaIcon(icon, size: iconSize)
+            }
         }
         .buttonStyle(PolkaShelfIconStyle(selected: selected, dimmed: dimmed, size: size))
         .polkaUnavailable(unavailable, hint: hint)
         .accessibilityLabel(title)
-        .polkaSelected(selected)
+        .polkaSelected(selected && saysSelected)
         if hover.isEmpty { button } else { button.help(hover) }
     }
 }
@@ -62,8 +69,8 @@ struct PolkaShelfIconStyle: ButtonStyle {
     }
 }
 
-/// Play (kit rules, «Лист на пюпитре»): a circle of `size.play`, an `ink` outline with the play icon while the sound
-/// stands, filled brass with the pause icon in `on-brass` while it plays. It cannot act in `nodata` with a `hair` ring,
+/// The round Play of a dialog (canvas B-152, «Звук из видео»; on the shelf the sound is a target like the others,
+/// PolkaShelfIconButton): a circle of `play-circle`, an `ink` outline with the play icon while the sound stands, filled brass with the pause icon in `on-brass` while it plays. It cannot act in `nodata` with a `hair` ring,
 /// as the kit's «Недоступное» says for any control; while the finger is on it, it takes `surface-2`, playing
 /// `state.play-pressed` («Нажатие и включение»).
 struct PolkaPlayButton: View {
@@ -100,51 +107,61 @@ struct PolkaPlayStyle: ButtonStyle {
         let ring = !state.enabled ? PolkaColor.hair : sounding ? Color.clear : PolkaColor.ink
         return label()
             .foregroundStyle(!state.enabled ? PolkaColor.nodata : sounding ? PolkaColor.onBrass : PolkaColor.ink)
-            .frame(width: PolkaSize.play, height: PolkaSize.play)
+            .frame(width: PolkaMeasure.playCircle, height: PolkaMeasure.playCircle)
             .background(fill, in: Circle())
             .overlay { Circle().strokeBorder(ring, lineWidth: PolkaMeasure.selectedBorder) }
             .contentShape(Circle())
-            .polkaFocusRing(state.focused, cornerRadius: PolkaSize.play / 2)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaMeasure.playCircle / 2)
     }
 }
 
-/// The first group of the shelf's centre (kit rules, «Лист на пюпитре»: «фраза назад», звук и остановка, «фраза
-/// вперёд»): an arrow, Play and an arrow, the same on the notes' shelf (the neighbouring own phrases) and the
-/// recording's (the saved segments). An arrow is always there: with nothing to go to it is `dimmed`, and its name and
-/// its press say so.
-struct PolkaShelfTransport: View {
-    struct Arrow {
-        let title: String
-        var hint = ""
-        var dimmed = false
-        var unavailable: String?
-        let perform: () -> Void
-
-        /// Its name for VoiceOver and a pointer: dimmed, the name itself says why, «Предыдущая фраза. Своих фраз нет»
-        /// (kit rules, «Ответы агенту реализации» of 22.12; canvas B-01, B-02), on the notes and on a recording alike.
-        var name: String {
-            dimmed && !hint.isEmpty ? "\(title). \(hint)" : title
-        }
+/// An arrow beside the place in the shelf's middle (kit rules, «Полка „Место в центре“»; canvas PS-01…PS-08, R-01):
+/// `size.shelf-step` wide, a chevron and, on the place's side of it, the pencil number of the phrase it leads to; plain on a
+/// recording; on a PDF the number of the page, `printed` (canvas PS-09). An arrow is always there: with nothing to go to it is dimmed, with no number, and its name and its press
+/// say `why`.
+struct PolkaShelfArrow: View {
+    enum Way {
+        case back, forward
     }
 
-    let previous: Arrow
-    let next: Arrow
-    let playing: Bool
-    /// What Play does now.
-    let playTitle: String
+    let way: Way
+    let title: String
+    /// The number it shows, «3» or «3б», and what VoiceOver hears it leads to; nil for none.
+    var leads: (number: String, spoken: String)?
+    /// Why it leads nowhere: dimmed, the name itself says it, «Предыдущая фраза. Своих фраз нет» (kit rules, «Ответы
+    /// агенту реализации» of 22.12; canvas B-01, B-02), on the notes and on a recording alike.
+    var why: String?
     var unavailable: String?
-    let play: () -> Void
+    /// The number is a printed page's, not the musician's own phrase's.
+    var printed = false
+    let action: () -> Void
 
     var body: some View {
-        HStack(spacing: PolkaSpace.md) {
-            arrow(.prev, previous)
-            PolkaPlayButton(playing: playing, title: playTitle, unavailable: unavailable, action: play)
-            arrow(.next, next)
+        Button(action: action) {
+            HStack(spacing: PolkaSpace.xs) {
+                if way == .back { PolkaIcon(.left, size: PolkaMeasure.iconShelf) }
+                Text(why == nil && unavailable == nil ? leads?.number ?? "" : "")
+                    .polkaText(printed ? PolkaType.label.sized(PolkaMeasure.shelfPageNumber) : PolkaType.handMark)
+                    .foregroundStyle(printed ? PolkaColor.textMuted : PolkaColor.pencil)
+                    .lineLimit(1)
+                    .fixedSize()
+                    // The number's room stays without one and the target keeps its width, so nothing moves.
+                    .frame(minWidth: PolkaMeasure.shelfStepNumber)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                if way == .forward { PolkaIcon(.right, size: PolkaMeasure.iconShelf) }
+            }
         }
+        .buttonStyle(PolkaShelfIconStyle(selected: false, dimmed: why != nil, size: CGSize(width: PolkaSize.shelfStep, height: PolkaSize.reach)))
+        .polkaUnavailable(unavailable)
+        .help(name)
+        .accessibilityLabel(name)
+        .accessibilityValue(why == nil ? leads?.spoken ?? "" : "")
     }
 
-    private func arrow(_ icon: PolkaIconName, _ arrow: Arrow) -> some View {
-        PolkaShelfIconButton(icon: icon, title: arrow.name, hint: arrow.dimmed ? "" : arrow.hint, dimmed: arrow.dimmed,
-                             unavailable: arrow.unavailable, action: arrow.perform)
+    private var name: String { Self.name(title, why: why) }
+
+    /// Its name for VoiceOver and a pointer.
+    nonisolated static func name(_ title: String, why: String?) -> String {
+        why.map { "\(title). \($0)" } ?? title
     }
 }

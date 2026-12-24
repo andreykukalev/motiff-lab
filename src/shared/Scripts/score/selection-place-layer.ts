@@ -14,11 +14,10 @@
 import type { ScoreBar, ScoreGeometry } from "./score-geometry.js";
 import type { ScoreBeats } from "./selection-beats.js";
 import { barLines, keyLines } from "./selection-beats.js";
-import { MUSIC_REACH, bandBoxes, onMusic } from "./selection-boxes.js";
-import { HOLD_MS, type SelectionChange, type TickRange, extendedRange, nextGestureId, staleGesture } from "../selection/selection-gesture.js";
+import { MUSIC_REACH, bandBoxes } from "./selection-boxes.js";
+import { HOLD_MS, HOLD_SLOP, type SelectionChange, type TickRange, extendedRange, nextGestureId, staleGesture } from "../selection/selection-gesture.js";
 import { barlines, tickAt } from "./selection-handles.js";
 import {
-    type Place,
     type PlaceEnd,
     type PlaceGesture,
     type PlaceRule,
@@ -26,8 +25,6 @@ import {
     doubleTap,
     headAt,
     movedEdge,
-    onEdgeHandle,
-    placeAt,
     placeChange,
     placeEnded,
     placeHeld,
@@ -36,11 +33,13 @@ import {
     scrollStep,
 } from "../selection/selection-places.js";
 import { type RectSystem, rectPassage } from "../selection/selection-rect.js";
+import { tapSlop } from "./short-press.js";
 import { PlaceTouches } from "./selection-place-touches.js";
-import { clearOverlays, drawEdges, drawOverlays, edgeRings } from "./selection-place-draw.js";
+import { clearOverlays, drawEdges, drawOverlays } from "./selection-place-draw.js";
+import { type PressHost, pressedPlace, ringAt } from "./selection-place-press.js";
 
 /** What the layer needs from the page. */
-export interface PlaceHost {
+export interface PlaceHost extends PressHost {
     geometry(): ScoreGeometry | null;
     readonly beats: ScoreBeats;
     /** Whether the rule takes the presses now: the switch on, in Select, not in focus. */
@@ -55,7 +54,7 @@ export interface PlaceHost {
     chosen(range: TickRange, how: SelectionChange, gesture: string): void;
     /** A note head tapped: the note's engraved id. */
     picked(id: string, how: SelectionChange, gesture: string): void;
-    /** A tap on the page's margin took the selection away. */
+    /** A tap on the page's margin took the selection away; never by the kit's gestures (`onNotes`). */
     cleared(gesture: string): void;
     /** A double tap inside the selection: zoom to it, or back. */
     zoom(): void;
@@ -73,11 +72,6 @@ export interface PlaceHost {
     grid?(geometry: ScoreGeometry): readonly number[] | null;
     /** Whether the layer draws the selection's edges; false for the pen's colour bars (colour-bars.ts), which has no selection. */
     readonly edges?: boolean;
-    /**
-     * Whether the edges show their rings, which take a press in a touch target of their own (kit «Лист на пюпитре»: only
-     * while the place's panel is open); without it they do. With no rings an edge is still taken at its line (`placeAt`).
-     */
-    handles?(): boolean;
 }
 
 interface PlaceDrag {
@@ -90,6 +84,8 @@ interface PlaceDrag {
     clientX: number;
     clientY: number;
     gesture: PlaceGesture;
+    /** How far it may move and still be a tap or a hold: the kit's `tap-slop` under its `touch` rule. */
+    slop: number;
     id: string;
     selection: TickRange | null;
     pressTick: number;
@@ -157,23 +153,7 @@ export class PlaceLayer {
         if (!this.host.on() || (rule !== "now" && rule !== "touch") || this.selection() === null) {
             return false;
         }
-        return this.ringAt(this.point(event.clientX, event.clientY)) !== undefined;
-    }
-
-    /**
-     * The edge whose ring a press at a point of the content lands on, in the ring's touch target (`edgeRings`,
-     * `onEdgeHandle`), the nearer across where both reach it; undefined for neither.
-     */
-    private ringAt(at: { x: number; y: number }): "edge-start" | "edge-end" | undefined {
-        if (this.host.handles?.() === false) {
-            return undefined;
-        }
-        const { rings, reach } = edgeRings(this.root, bandBoxes(this.root));
-        const [start, end] = rings.map((ring) => (onEdgeHandle([ring], at.x, at.y, reach) ? ring : undefined));
-        if (start !== undefined && (end === undefined || Math.abs(at.x - start.x) <= Math.abs(at.x - end.x))) {
-            return "edge-start";
-        }
-        return end === undefined ? undefined : "edge-end";
+        return ringAt(this.root, this.host, this.point(event.clientX, event.clientY)) !== undefined;
     }
 
     /**
@@ -247,21 +227,16 @@ export class PlaceLayer {
         }
         const at = this.point(event.clientX, event.clientY);
         const selection = this.selection();
-        const place = this.placeOf(geometry, selection, at);
+        const place = pressedPlace(this.root, this.host, geometry, selection, at, rule);
         const drag: PlaceDrag = {
             pointerId: event.pointerId, pointerType: event.pointerType, x: at.x, y: at.y, pressY: event.clientY, clientX: event.clientX, clientY: event.clientY,
-            gesture: placePress(place, rule), id: nextGestureId(), selection, pressTick: tickAt(geometry, at.x, at.y), bar: geometry.barNear(at.x, at.y), preview: null, timer: 0,
+            gesture: placePress(place, rule), slop: rule === "touch" ? tapSlop() : HOLD_SLOP, id: nextGestureId(), selection, pressTick: tickAt(geometry, at.x, at.y), bar: geometry.barNear(at.x, at.y), preview: null, timer: 0,
         };
         if (rule === "longPress" || rule === "touch") {
             drag.timer = window.setTimeout(() => this.step(drag, placeHeld(drag.gesture)), HOLD_MS);
         }
         this.drag = drag;
     };
-
-    /** The place of a press: an edge's ring in its own touch target, also below the reach of the edge's line, else `placeAt`. */
-    private placeOf(geometry: ScoreGeometry, selection: TickRange | null, at: { x: number; y: number }): Place {
-        return (selection === null ? undefined : this.ringAt(at)) ?? placeAt(selection, at.x, at.y, bandBoxes(this.root), onMusic(geometry, at.x, at.y));
-    }
 
     private readonly onMove = (event: PointerEvent): void => {
         const drag = this.drag;
@@ -271,7 +246,7 @@ export class PlaceLayer {
         drag.clientX = event.clientX;
         drag.clientY = event.clientY;
         const at = this.point(event.clientX, event.clientY);
-        this.step(drag, placeMoved(drag.gesture, Math.hypot(at.x - drag.x, at.y - drag.y)));
+        this.step(drag, placeMoved(drag.gesture, Math.hypot(at.x - drag.x, at.y - drag.y), drag.slop));
         if (this.drag === drag && this.active()) {
             this.follow(drag);
             this.autoScroll();
@@ -390,14 +365,14 @@ export class PlaceLayer {
             return;
         }
         const clickless = this.touches.liftedClickless(event.pointerType);
-        const end = placeEnded(drag.gesture);
+        const end = this.ended(drag);
         // A passage chosen stays shown until the owner's selection replaces it (`settled`), so the band never jumps back.
         const keep = (end === "edge" || end === "extend" || end === "draw" || end === "bar") && drag.preview !== null && !same(drag.preview, drag.selection);
         this.end(keep ? drag.preview : null);
         if (keep) {
             this.placed = drag.preview;
         }
-        if (drag.gesture.rule === "now" || (end !== "none" && end !== "touchTap")) {
+        if (end !== "touchTap" && (drag.gesture.rule === "now" || end !== "none")) {
             // A stylus' tap is this layer's: it never places the playhead too. WebKit sends the click a while after the
             // pointer lifts, so it is swallowed whenever it comes, until the next press.
             this.swallowNextClick = true;
@@ -407,6 +382,12 @@ export class PlaceLayer {
             this.host.tapped?.(event);
         }
     };
+
+    /** What the gesture did; by the kit's gestures a tap on the margin is the page's own, by a pointer that selects at once too. */
+    private ended(drag: PlaceDrag): PlaceEnd {
+        const end = placeEnded(drag.gesture);
+        return end === "clear" && this.host.onNotes?.({ x: drag.x, y: drag.y }) === false ? "touchTap" : end;
+    }
 
     /** Hands what the gesture did to the owner (section F, Отпускание). */
     private finish(drag: PlaceDrag, end: PlaceEnd, at: { x: number; y: number }, time: number): void {
@@ -437,8 +418,9 @@ export class PlaceLayer {
             }
             case "touchTap":
                 // The kit «Полка»'s double tap on a bar selects that bar (kit rules, «Зоны касания и жесты»); the first tap
-                // stays the page's (the sound position), the second's click is swallowed so it does not move it again.
-                if (this.twice(at, time)) {
+                // stays the page's (the sound position), the second's click is swallowed so it does not move it again. Off the
+                // notes each tap is the page's: the empty paper waits for no second one.
+                if (drag.gesture.place !== "margin" && this.twice(at, time)) {
                     this.swallowNextClick = true;
                     this.barTapped(at, placeChange("tap", drag.selection !== null), drag.id);
                 }
@@ -511,7 +493,7 @@ export class PlaceLayer {
         if (geometry === null || selection === null || this.host.rule("touch") !== "touch") {
             return false;
         }
-        const place = this.placeOf(geometry, selection, this.point(clientX, clientY));
+        const place = pressedPlace(this.root, this.host, geometry, selection, this.point(clientX, clientY), "touch");
         return place === "edge-start" || place === "edge-end";
     }
 }

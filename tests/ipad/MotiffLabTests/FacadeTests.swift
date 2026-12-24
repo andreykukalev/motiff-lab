@@ -359,7 +359,7 @@ final class FacadeTests: XCTestCase {
         XCTAssertNil(pdf.problem)
         XCTAssertEqual(pdf.pageCount, 2)
         XCTAssertEqual(pdf.document?.pageCount, 2)
-        XCTAssertEqual(pdf.shareable?.lastPathComponent, "Nocturne.pdf")
+        XCTAssertEqual(pdf.fileName, "Nocturne.pdf")
         pdf.shown(first: 2, last: 2)
         await pdf.toggleBookmark()
         XCTAssertEqual(pdf.bookmarks.map(\.page), [2])

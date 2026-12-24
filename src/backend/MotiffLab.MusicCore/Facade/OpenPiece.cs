@@ -422,7 +422,7 @@ internal sealed partial class OpenPiece
         {
             // Notes with a source record are written as the score prints them («Как напечатано», step 1).
             PrintedNotation? printed = Piece.MusicXml is { } source ? PrintedNotation.Of(source) : null;
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, bars: bars, ossias: ossias, spelling: spelling, tempos: played.Tempos, printed: printed, topStaff: topStaff);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, bars: bars, ossias: ossias, spelling: spelling, tempos: played.Tempos, printed: printed, topStaff: topStaff, repeats: topStaff ? null : RepeatSigns.Of(Piece));
         }
 
         // For reading the pedal holds the notes of the recording it sustains (v1.8 з-3а); as played it is written as "Ped." and "*".

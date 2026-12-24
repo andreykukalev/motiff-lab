@@ -3,17 +3,23 @@ import XCTest
 
 /// The screens' two appearances the journeys of a piece worked at are taken in: light in landscape, which also asserts
 /// in the walk without pictures, and dark in portrait, only when the pictures are asked for (SCREENS_DIR); and light in
-/// portrait where the screen differs in kind.
+/// portrait where the screen differs in kind, or in half the screen beside another app.
+@MainActor
 enum ScreensLook {
-    case light, dark, lightPortrait
+    case light, dark, lightPortrait, half
 
+    /// The screen stands as on the whole iPad in landscape: one row of the shelf, its panels beside the notes.
     var wide: Bool { self == .light }
+    var landscape: Bool { self == .light || self == .half }
+    /// What the launch says of it: half of an 11-inch iPad's screen in landscape.
+    var arguments: [String] { self == .half ? WindowPart.arguments(590, 820) : [] }
     /// The end of each picture's name.
     var tag: String {
         switch self {
         case .light: "land"
         case .dark: "port-dark"
         case .lightPortrait: "port"
+        case .half: "half"
         }
     }
 }
@@ -45,6 +51,17 @@ struct WorkedPiece {
         }
     }
 
+    /// A journey on the example piece just opened from an empty library in landscape: no place and no phrases, its sound
+    /// ready.
+    static func untouched(_ name: String, of test: XCTestCase, _ body: (Walk) throws -> Void) throws {
+        try launched(name, .light, of: test) { walk in
+            try walk.openFurElise()
+            try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
+            try soundReady(walk)
+            try body(walk)
+        }
+    }
+
     /// The open piece's sound loaded: until then «Повтор» takes no touch and the trace has no bars to lie under.
     static func soundReady(_ walk: Walk) throws {
         let play = try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 30)
@@ -55,10 +72,10 @@ struct WorkedPiece {
     static func launched(_ name: String, _ look: ScreensLook, of test: XCTestCase, _ arguments: [String] = [],
                          _ body: (Walk) throws -> Void) throws {
         if look != .light { try Walk.picturesAsked() }
-        XCUIDevice.shared.orientation = look.wide ? .landscapeLeft : .portrait
+        XCUIDevice.shared.orientation = look.landscape ? .landscapeLeft : .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         let walk = Walk(tag: look.tag, dark: look == .dark, test: test)
-        walk.launch(["-ml-screens-reset", "-ml-screens-spoken"] + arguments)
+        walk.launch(["-ml-screens-reset", "-ml-screens-spoken"] + look.arguments + arguments)
         defer { walk.app.terminate() }
         do {
             try body(walk)
@@ -105,6 +122,18 @@ struct WorkedPiece {
 
     // MARK: - The panels
 
+    /// Bar `number`, and so its system's staves, stands whole in the notes' room above the panel open from the bottom: a
+    /// panel moves the notes up and covers none of the place (kit rules, «Книжная ориентация»; run 51501117254 in half the
+    /// screen). The panel's edge is its host's: the ids of what it holds begin under its header.
+    static func wholeAboveThePanel(bar number: Int, _ walk: Walk) throws {
+        let bar = walk.element("такт \(number)"), notes = walk.element(id: "ml-notes"), panel = walk.element(id: "ml-panel")
+        try walk.see("bar \(number) whole above the panel") {
+            guard bar.exists else { return false }
+            let frame = bar.frame
+            return frame.minY >= notes.frame.minY && frame.maxY <= panel.frame.minY
+        }
+    }
+
     /// «Инструменты» open; in portrait raised by «Выше или ниже», so that its rows show.
     func tools() throws {
         try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
@@ -134,14 +163,14 @@ struct WorkedPiece {
     }
 
     func pressInPanel(_ name: String) throws {
-        try show(inPanel(name))
+        try Self.show(inPanel(name), walk)
         try walk.press(inPanel(name), "«\(name)» in the panel")
     }
 
     /// A switch of the open panel turned, once it can be; it then reads `on`.
     func turn(_ name: String, on: Bool) throws {
         let control = walk.element(id: "ml-panel").switches[name]
-        try show(control)
+        try Self.show(control, walk)
         try walk.see("«\(name)» can be turned", timeout: 30) { control.isEnabled }
         try walk.press(control, "«\(name)»")
         try walk.see("«\(name)» \(on ? "on" : "off")") { control.value as? String == (on ? "1" : "0") }
@@ -149,7 +178,7 @@ struct WorkedPiece {
 
     /// What the panel scrolls, moved until `control` is in view: a touch goes by place, and past the panel's edge it
     /// would be the shelf's. A list makes its lower rows only as they come into view.
-    private func show(_ control: XCUIElement) throws {
+    static func show(_ control: XCUIElement, _ walk: Walk) throws {
         let list = try walk.need(walk.element(id: "ml-panel").scrollViews.firstMatch, "what the open panel holds")
         for _ in 1...5 {
             guard control.exists else {

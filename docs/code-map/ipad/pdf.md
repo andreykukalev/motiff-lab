@@ -4,8 +4,8 @@
 names, `PdfContents`, `PdfMore`, `PdfNotesSwitch`, `PiecePartsSheet` (`.swift`) are gone with it. What is said of them
 is history; the kept files' entries stand.
 
-Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF piece's screen is in `Workspace/` (it
-composes the features, as the score's does). The pen on the PDF's pages is `Ink/PdfInk.swift`. Switching PDF | Notes:
+Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF piece's screen is
+`Workspace/PolkaPiece/PolkaPdfScreen.swift` ([`polka-piece.md`](polka-piece.md), «A piece that is only a PDF»). The pen on the PDF's pages is `Ink/PdfInk.swift`. Switching PDF | Notes:
 [`library.md`](library.md).
 
 ## Files
@@ -13,11 +13,15 @@ composes the features, as the score's does). The pen on the PDF's pages is `Ink/
 - `PdfController.swift`: `PdfController`, the PDF piece open (an `ObservableObject` and the pen's `PenHolder`): the
   pages read by PDFKit, the page under the bar (kept on the device, `pdf.page.<id>`), the bookmarks and strokes as
   music-core answered the last `document` call (`load`, `change`, `toggleBookmark`, `rename`, `remove`), drawn on the
-  pages (`markPages`), the PDF as added for Download and Read the notes, `keepView` (where the pages are, `ViewStates`).
+  pages (`markPages`: only the pages marked or marked before), `keepView` (where the pages are, `ViewStates`).
   `PageBookmarkEntry`.
 - `PdfPagesView.swift`: `PdfPages` (the `UIViewRepresentable` that makes the pages' view and follows the pages in view),
   `BarPdfView` (PDFKit's view between the strips, v1.7 e-2: a page brought to rest `s-4` below the top strip, the place
   kept; no room above the first page any more), `PageRest` (its rules as numbers), `BookmarkTab` (a bookmarked page's tab).
+  The pages lie on `paper` with no shadow, `PdfPages.margins` round them (PS-09); `away` and `touched`: a touch of a page
+  and Escape while the panels are away.
+- `PdfPaper.swift` (PS-14, PS-15): `PdfPaper`, a short touch of one finger that moved less than `tap-slop`; `BarPdfView`'s
+  `divide` (the hair line between two pages) and `takeLinksOff` (E-pdf-9).
 - `PdfPaging.swift` (v1.7 e-4): «Вид страницы» on the pages, by the notes' rules and choice: `PdfTurn` (the rules as
   numbers), `BarPdfView`'s and `PdfController`'s parts ([`workspace-paging.md`](workspace-paging.md), «The PDF»).
 - `PdfContents.swift`: the Contents' bookmarked pages (`PdfContents`, `PdfBookmarkRow`). `PdfMore.swift`: More,
@@ -30,7 +34,8 @@ composes the features, as the score's does). The pen on the PDF's pages is `Ink/
 
 ## The contract others may rely on
 
-- `PdfScreen(piece:switchView:openRead:linked:readOnlyNote:)`, `PdfScreen.documentView`, `PdfScreen.reopening`.
+- `PdfController` (`load`, `turn`, `page`, `lastPage`, `pageCount`, `keepView`) and `PdfPages(document:shown:landscape:controller:away:touched:)`:
+  what `PolkaPdfSession` and its views use.
 - A PDF loaded again (a page photographed again, `PhotoReadingPanel`) is shown in place of the old (`BarPdfView.show`).
 
 ## The state it owns

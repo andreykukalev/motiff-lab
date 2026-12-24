@@ -39,6 +39,7 @@
     "phraseSplit",
     "placeOffer",
     "stripFoot",
+    "wholeLine",
     "labelMarks",
     "layers",
     "playing",
@@ -63,6 +64,7 @@
   ],
   "events": [
     "pages",
+    "laid",
     "menu",
     "chosen",
     "cleared",

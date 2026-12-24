@@ -46,6 +46,7 @@ struct MotiffLabApp: App {
             #if DEBUG
             // What the UI tests read (ScreensProbe), over whichever screen shows.
             .overlay(alignment: .topLeading) { if ScreensHook.active { ScreensProbeView() } }
+            .modifier(ScreensWindow(size: ScreensHook.window))
             #endif
             .environmentObject(account)
             .environmentObject(settings)

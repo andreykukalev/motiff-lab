@@ -55,14 +55,13 @@ export function drawEdges(root: HTMLElement, boxes: readonly PlaceBox[], hot: Pl
 
 /**
  * The rings of the edges drawn over `boxes`, where score.css hangs them under the feet (`.sel-edge::after`: half the
- * brackets' width down, then half the ring), and how far round their centres a press takes them: half a touch target
- * (kit rules, «кольцо 18 в зоне 44»; Andrei, 2026-12-18, answer 2; E-pagecursor-3). The edges
- * are still drawn down to their feet (`edgeHandles`).
+ * brackets' width down, then half the ring), and how far round their centres a press takes them: half the kit's zone of
+ * an edge (`hit-place-edge`, PS-15; E-pagecursor-3). The edges are still drawn down to their feet (`edgeHandles`).
  */
 export function edgeRings(root: Element, boxes: readonly PlaceBox[]): { rings: EdgeHandle[]; reach: number } {
     const measure = (name: string): number => Number.parseFloat(token(name, root)) || 0;
     const drop = (measure("polka-measure-place-bracket-width") + measure("polka-measure-place-ring")) / 2;
-    return { rings: edgeHandles(boxes).map(({ x, y }) => ({ x, y: y + drop })), reach: measure("polka-size-touch-min") / 2 };
+    return { rings: edgeHandles(boxes).map(({ x, y }) => ({ x, y: y + drop })), reach: measure("polka-size-hit-place-edge") / 2 };
 }
 
 /**

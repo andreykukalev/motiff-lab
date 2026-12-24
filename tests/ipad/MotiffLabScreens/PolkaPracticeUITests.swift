@@ -60,15 +60,15 @@ final class PolkaPracticeUITests: XCTestCase {
             try piece.tool("Метроном")
             try walk.need(walk.element(id: "ml-metronome-panel"), "the metronome's panel")
             try walk.press(metronome, "the metronome's switch")
-            try walk.need(walk.element(id: "ml-metronome-chip"), "the metronome on the shelf")
+            let onTheShelf = walk.element(id: "ml-metronome")
+            try walk.see("the metronome lit on the shelf") { onTheShelf.isSelected }
             walk.shot("metronome-1-on")
             try piece.pressInPanel("Доля пополам")
             try piece.turn("Щелчок с перерывами", on: true)
             walk.shot("metronome-2-silent-bars")
             try piece.closePanel()
-            try walk.press(walk.element(id: "ml-metronome-chip"), "the metronome on the shelf")
-            try walk.press(metronome, "the metronome's switch")
-            try walk.see("the metronome gone from the shelf") { !walk.element(id: "ml-metronome-chip").exists }
+            try walk.press(onTheShelf, "the metronome on the shelf")
+            try walk.see("the metronome off by its touch, no panel") { !onTheShelf.isSelected && !walk.element(id: "ml-metronome-panel").exists }
         }
     }
 

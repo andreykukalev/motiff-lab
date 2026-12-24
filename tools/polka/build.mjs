@@ -272,16 +272,17 @@ function numbers(group) {
  */
 export const WHOLE_BEHAVIOURS = new Set(["speed-step"]);
 
-/** A behaviour token's Swift type and value: a duration in seconds, a declared count an Int, any other number a Double. */
+/** A behaviour token's Swift type and value: a duration in seconds, a distance in points, a declared count an Int, any other number a Double. */
 export function behaviourType(name, token) {
     const v = token.$value;
     if (token.$type === "duration") return `TimeInterval = ${seconds(v)}`;
+    if (token.$type === "dimension") return `CGFloat = ${points(v)}`;
     if (!WHOLE_BEHAVIOURS.has(name)) return `Double = ${v}`;
     if (!Number.isInteger(v)) throw new Error(`behavior.${name} counts whole things, but is ${v}`);
     return `Int = ${v}`;
 }
 
-/** Behaviour (`behavior`): the hold's times, the speed's step, the sight-reading slider's threshold (`behaviourType`). */
+/** Behaviour (`behavior`): the hold's times, the speed's step, the thresholds (`behaviourType`). */
 function behaviours(group) {
     return entries(group).flatMap(([name, token]) => [...doc(token.$description), `    static let ${swiftName(name)}: ${behaviourType(name, token)}`]);
 }
@@ -338,7 +339,7 @@ export function swiftSizeTokens(tokens) {
         swiftEnum("PolkaShadow", "The two shadows (`shadow`).", shadows(tokens.shadow)),
         swiftEnum("PolkaMotion", "Durations (`motion`), in seconds.", durations(tokens.motion)),
         swiftEnum("PolkaOpacity", "Opacities (`opacity`), from 0 to 1.", numbers(tokens.opacity)),
-        swiftEnum("PolkaBehavior", "Behaviour (`behavior`): thresholds as fractions, steps as whole numbers, times in seconds.",
+        swiftEnum("PolkaBehavior", "Behaviour (`behavior`): thresholds as fractions or points, steps as whole numbers, times in seconds.",
             behaviours(tokens.behavior)),
     ]);
 }
@@ -496,6 +497,8 @@ export function css(tokens, measures, faces, icons = {}) {
             return `  ${cssName("shadow", name)}: ${v.offsetX} ${v.offsetY} ${v.blur} ${v.spread} ${v.color};`;
         }),
         ...entries(tokens.motion).map(([name, t]) => `  ${cssName("motion", name)}: ${t.$value};`),
+        // A behaviour the page itself keeps is a distance (`tap-slop`); the times and steps are the app's.
+        ...entries(tokens.behavior).filter(([, t]) => t.$type === "dimension").map(([name, t]) => `  ${cssName("behavior", name)}: ${t.$value};`),
         ...entries(tokens.opacity).map(([name, t]) => `  ${cssName("opacity", name)}: ${t.$value};`),
         ...PAGE_ICONS.filter((name) => icons[name] !== undefined).map((name) => cssIcon(name, icons[name])),
         "}",

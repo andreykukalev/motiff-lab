@@ -1,6 +1,10 @@
 // The elements the phrases' signs are made of on the iPad's score page (page-phrases.ts, page-phrase-tool.ts): a sign's
 // part, a touch target. Where they stand is the callers'.
 import type { Rect } from "../page-reader.js";
+import type { Reach } from "../phrase-signs.js";
+
+/** What measures the words' ink; made at the first sign that needs it. */
+let measuring: CanvasRenderingContext2D | null = null;
 
 /** A sign's part on the page, not read out: `kind` is its class beside `phrase-sign`. */
 export function sign(kind: string, content: string, left = 0, top = 0): HTMLElement {
@@ -15,6 +19,18 @@ export function sign(kind: string, content: string, left = 0, top = 0): HTMLElem
     document.body.append(element);
     moveTo(element, left, top);
     return element;
+}
+
+/** From where to where the ink of a word on one line reaches in its box, from the box's top; reads only. */
+export function inkOf(element: HTMLElement): Reach {
+    measuring ??= document.createElement("canvas").getContext("2d");
+    if (measuring === null) {
+        return { top: 0, bottom: element.offsetHeight };
+    }
+    measuring.font = getComputedStyle(element).font;
+    const word = measuring.measureText(element.textContent ?? "");
+    const line = (element.offsetHeight + word.fontBoundingBoxAscent - word.fontBoundingBoxDescent) / 2;
+    return { top: line - word.actualBoundingBoxAscent, bottom: line + word.actualBoundingBoxDescent };
 }
 
 /** Puts an element at a point of the document. */

@@ -77,9 +77,10 @@ the screens of «Полка» in landscape (portrait where the budget is about i
 Run: 49703293869 (2026-12-16, `claude/v20-s1-speedfix` at 5e485f3a), iPad Pro 13-inch (M5) simulator, milliseconds.
 Every action is within its budget but opening a piece: 1.18 s against 1 s (1.19: about 6.8 s). Its phases (the probe's
 `SPEED-PHASES open-piece`): the piece read and engraved by 150 ms, the screen made by 190 ms on the score page loaded
-before (`ScorePageSpare`), the pages handed to it by 240 ms and laid out by 420 ms, then about 550 ms in which WebKit
-draws them, the pages on the screen at about 1.18 s. Drawing only the pages in view (`content-visibility`) moved nothing
-on the simulator (run 49695492277). Whether the iPad opens within the second is its check before the stage's tag.
+before (`ScorePageSpare`), the pages handed to it by 240 ms and laid out by 420 ms, then about 550 ms put down to
+WebKit's drawing, the pages on the screen at about 1.18 s. Drawing only the pages in view (`content-visibility`) moved
+nothing on the simulator (run 49695492277): the 550 ms were the accessibility tree («Opening a piece, #1229», below).
+Whether the iPad opens within the second is its check before the stage's tag.
 
 What no test times here, each a `SPEED-GAP` line: the first sound heard after Play (`play.first-buffer`: the mark ends
 as the player plays); a page turned by a swipe, a tap at the edge or a pedal (`page-turn.swipe`: turned in the page
@@ -147,6 +148,59 @@ app at its launch until «Добавить запись» shows; inside it the f
 (`RecordingIntake.check`), the first media read of a freshly launched app on the simulator. `video.first-wave` is the
 same for a video's first wave. Whether the iPad is within them, and whether the dialog should show at once with the
 file still being read, are the stage report's questions.
+
+## Opening a piece, #1229 (build 1.26)
+
+`open-piece.library201` was 1146 ms at 1.22 (run 50307224336) and 1286 at 1.25 (run 51443420338). Where it went:
+
+- About 550–600 ms of both, right after the pages were laid out: WebKit describing every sign of Verovio's pages (some
+  thousands of elements) for the accessibility tree, on the page's one thread, so the paint and the app's next calls
+  waited. Someone must ask for the tree: VoiceOver and its like, or a UI test, whose every query of the probe while the
+  piece opens is such an ask. An iPad with none of them never paid it. Measured in WebKitGTK 2.52 on the same page and
+  piece: a walk of the tree 1.1–2.3 s with the page stopped for 550–620 ms at a stretch; with `#pages` `aria-hidden`,
+  no stop over 95 ms (those are the page's own layout). The app does not need that tree: `PolkaPieceNotes` reads the notes.
+- About 60 ms: the first pages laid out twice, as «Лентой» by `show` and as chosen by `pageView` after it. The page is
+  told its view first now.
+- The rest between 1.22 and 1.25: 10–20 ms more until the pages are handed over, and the answer of `show` waiting for
+  queries of the same tree, which come at random (1 to 219 ms).
+
+After both changes, run 51489413481 (2026-12-24, `claude/v20-open-faster` at d948d6c8, the same simulator): median 620,
+p90 and worst 747 of 5 (615 to 747), within the budget. From `pageview` to the paint it is now 43–188 ms, where it was
+614–709, which confirms on the simulator what WebKitGTK showed. In one repetition of five the mark ended 13 ms before
+the paint (`land@747`, `painted@760`). For an iPad with no VoiceOver only the second change counts, about 60 ms: its own
+time to open was always below these simulator numbers by what the queries cost, and stays its check before the tag.
+
+## The speed's popover at its first opening (build 1.26)
+
+`speed-popover.land` was over its budget at 1.26 by one value of five, the first (203 ms in run 51489413481, 171 in
+51501179014; the median 32–33, as at 1.25), with a line «not done in time» for repetition 1. XCTest runs the measured
+block once more than asked and leaves the first run out. In both runs that first run's tap opened no popover (the
+`SPEED-MISS`), so the first value counted was the app's first opening, with its fonts, its slider and its scroll view made
+for the first time. At 1.25 the first run opened it (its log shows the content found after 2.4 s, against 1.2 s in the
+others), so the first opening was left out. The popover itself changed little between them (− and + in it in a third of
+the screen, VoiceOver's words). The tap that opened
+nothing was the test's own, not a lost touch: XCTest's `tap()` of the tempo pressed − (the shelf read 95 % after it, run
+51532778503), while a finger at the number's middle opened the popover 10 times of 10, 6 of them as soon as the sound was
+loaded. The test touches the middle now, and since #1262 the run
+XCTest leaves out opens nothing, so the first opening is counted. Before #1262, in
+run 51532778503, the first opening took 212 ms in landscape and 1051 in portrait, the others 26 to 35.
+
+What the first opening makes (#1262; the parts laid out and drawn one by one in a fresh app, run 51546832494, the first time
+against the second): the slider 140 ms against 9, the first list (`Menu`) and the ramp's four 104 + 44 + 32 against 13 + 7 +
+14, the switch 61 against 7, the presets 23 against 8. No one of them is the cause, so none is left out: the popover is
+made once a run behind the paper as soon as the first piece's notes are on the screen, as a rule while its sound still loads
+(`PolkaMadeAhead`, `PolkaPieceSpeedAhead`). Measured once with that (run 51560481606): the first opening took 63 ms in
+landscape and 50 in portrait, the others 25 to 45.
+Not measured: the same work now falls once a run right after the first piece's notes appear, some 0.35 s by the parts on
+the main thread, when a touch of the shelf would wait for it (`open-piece` ends before it, and its first run is left out).
+Where the sound is ready before the notes, a touch of the tempo before them opens the popover as slowly as before.
+
+## Milestone 01
+
+A PDF's screen adds `page-turn.pdf100` (`testPdfPageTurn` in `SpeedPdfPages.swift`: the shelf's arrow forward in a PDF of
+a hundred printed pages, two in view, to the next pages laid out and at rest in view, mark `page-turn`, 100 ms), not run yet. PDFKit draws a
+page's ink after that on its own threads, with no mark of its end: a `SPEED-GAP` line (`page-turn.pdf100.ink`), the
+iPad's own check.
 
 ## 1.19's baseline
 

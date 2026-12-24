@@ -1,5 +1,10 @@
 namespace MotiffLab.MusicCore.Import.Vector;
 
+/// <summary>Signs that may be a key: naturals cancelling the one before, then sharps or flats in a key's order.</summary>
+/// <param name="Direction">1 for sharps, -1 for flats, 0 for naturals alone.</param>
+/// <param name="InPlace">How many of the signs, from the first, stand just where the key's would.</param>
+internal sealed record KeySigns(List<PlacedGlyph> Naturals, List<PlacedGlyph> Signs, int Direction, int InPlace);
+
 /// <summary>The key signatures and meters a staff prints, read from its accidental and digit glyphs.</summary>
 internal static class Signatures
 {
@@ -10,17 +15,17 @@ internal static class Signatures
     /// <summary>
     /// A key signature printed from <paramref name="start"/> on: a run of accidentals a space or so apart, the first close to
     /// the start, in the order sharps or flats are written (F C G D A E B, or B E A D G C F), naturals cancelling the old key
-    /// before them. None of them touches a notehead, as a note's own accidental does. Null when no such run is there.
+    /// before them. None of them touches a notehead, as a note's own accidental does. A third or later sign a step off its
+    /// place still counts: Musicnotes prints the A flat of three flats on the B line. Null when no such run is there.
     /// </summary>
-    /// <returns>The fifths of the key and the glyphs it was read from.</returns>
-    public static (int Fifths, List<PlacedGlyph> Glyphs)? Key(IEnumerable<PlacedGlyph> accidentals, IReadOnlyList<PlacedGlyph> heads, VectorStaff staff, VectorClef clef, double start)
+    public static KeySigns? Key(IEnumerable<PlacedGlyph> accidentals, IReadOnlyList<PlacedGlyph> heads, VectorStaff staff, VectorClef clef, double start)
     {
         double space = staff.Space;
         var run = new List<PlacedGlyph>();
-        foreach (PlacedGlyph glyph in accidentals.Where(glyph => glyph.X > start - (0.2 * space)).OrderBy(glyph => glyph.X))
+        foreach (PlacedGlyph glyph in accidentals.Where(glyph => glyph.X > start - (0.2 * space) && glyph.Y > staff.Top - space && glyph.Y < staff.Bottom + space).OrderBy(glyph => glyph.X))
         {
             double previous = run.Count == 0 ? start : run[^1].Right;
-            if (glyph.X - previous > (run.Count == 0 ? 3 : 1.2) * space || Touches(glyph, heads, space))
+            if (glyph.X - previous > (run.Count == 0 ? 5 : 1.2) * space || Touches(glyph, heads, space))
             {
                 break;
             }
@@ -37,25 +42,22 @@ internal static class Signatures
 
         if (kind is null)
         {
-            return (0, naturals);
+            return new KeySigns(naturals, [], 0, 0);
         }
 
         List<PlacedGlyph> signs = [.. run.Skip(naturals.Count).TakeWhile(glyph => glyph.Glyph == kind)];
+        string order = kind == MusicGlyph.AccidentalSharp ? SharpOrder : FlatOrder;
+        List<int> off = [.. signs.Zip(order).Select(pair => StepsOff(StepOf(pair.First, staff, clef), pair.Second))];
+        int matched = off.TakeWhile((steps, index) => steps <= (index < 2 ? 0 : 1)).Count();
+        return matched == 0 ? null
+            : new KeySigns(naturals, [.. signs.Take(matched)], kind == MusicGlyph.AccidentalSharp ? 1 : -1, off.TakeWhile(steps => steps == 0).Count());
+    }
 
-        string order = signs[0].Glyph == MusicGlyph.AccidentalSharp ? SharpOrder : FlatOrder;
-        int matched = 0;
-        while (matched < signs.Count && matched < 7 && StepOf(signs[matched], staff, clef) == order[matched])
-        {
-            matched++;
-        }
-
-        if (matched == 0)
-        {
-            return null;
-        }
-
-        int fifths = signs[0].Glyph == MusicGlyph.AccidentalSharp ? matched : -matched;
-        return (fifths, [.. naturals, .. signs.Take(matched)]);
+    /// <summary>How many steps apart two step letters are, the shorter way round the octave.</summary>
+    private static int StepsOff(char step, char expected)
+    {
+        int apart = Math.Abs(StaffPitch.Diatonic(step, 0) - StaffPitch.Diatonic(expected, 0));
+        return Math.Min(apart, 7 - apart);
     }
 
     /// <summary>The step letter at a glyph's height under a clef.</summary>

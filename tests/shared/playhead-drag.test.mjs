@@ -284,6 +284,40 @@ test("a press on a handle let go where it was taken is a tap at its point; the c
     delete globalThis.HTMLElement;
 });
 
+test("a quick drag goes to where it was let go, though its last moves, or all of them, were never told (E-pagecursor-8)", () => {
+    globalThis.HTMLElement = FakeElement;
+    const geometry = fakeGeometry();
+    const sent = [];
+    const tapped = [];
+    const grab = new ScoreGrab({
+        geometry: () => geometry,
+        onsetOf: () => undefined,
+        selection: () => null,
+        takes: () => true,
+        point: (event) => ({ x: event.x, y: event.y }),
+        moved: () => {},
+        tapped: (handle, event) => tapped.push([handle, event.x]),
+    }, new PlayheadDrag((message) => sent.push(message), (run) => run()));
+    const line = new FakeElement();
+    const drag = (...moves) => {
+        sent.length = 0;
+        grab.begin("black", pointer(line, { x: 160, type: "pointerdown" }));
+        moves.forEach((x) => line.fire("pointermove", pointer(line, { x })));
+        line.fire("pointerup", pointer(line, { x: 700, type: "pointerup" }));
+        return sent.map((message) => message.tick ?? message.phase);
+    };
+    assert.deepEqual(drag(), ["grab", 2880, "release"], "no move told");
+    assert.equal(drag(300).at(-2), 2880, "the last move not told");
+    assert.deepEqual(tapped, [], "neither is a tap");
+    assert.equal(grab.swallowsClick(), true, "nor its click");
+
+    sent.length = 0;
+    grab.begin("black", pointer(line, { x: 160, type: "pointerdown" }));
+    line.fire("pointercancel", pointer(line, { x: 700, type: "pointercancel" }));
+    assert.deepEqual(sent, [], "a press the system took away moves nothing");
+    delete globalThis.HTMLElement;
+});
+
 test("a handle pressed by a pointer already gone holds nothing, so the next press takes it (#543 9)", () => {
     globalThis.HTMLElement = FakeElement;
     const geometry = fakeGeometry();

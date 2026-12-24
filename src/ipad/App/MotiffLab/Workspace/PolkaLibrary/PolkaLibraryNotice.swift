@@ -7,8 +7,9 @@ struct PolkaLibraryNotice: Equatable {
     enum What: Equatable {
         /// The tags of some pieces, or the playlists, were not written.
         case tags, playlists
-        /// The piece of this title would not be deleted, or has neither notes nor a recording to open.
-        case notDeleted(String), noNotes(String)
+        /// The piece of this title would not be deleted, or has neither notes nor a PDF nor a recording to open, or its PDF
+        /// could not be read where it is kept, and why.
+        case notDeleted(String), noNotes(String), pdfAway(String, AwayReason)
         /// Files gave nothing picked; a piece did not open, and why.
         case notPicked, notOpened(PolkaNotAdded.Reason)
         /// A label renamed or deleted in every piece, with the step that takes it back; that step taken back; a
@@ -37,6 +38,12 @@ struct PolkaLibraryNotice: Equatable {
         case .noNotes(let title):
             self.text = text["polkaLibrary.told.noNotes"]
             detail = text.format("polkaLibrary.noNotes", title)
+        case .pdfAway(let title, .elsewhere), .pdfAway(let title, .missing), .pdfAway(let title, .folderLost(_)):
+            self.text = text["polkaLibrary.told.pdfElsewhere"]
+            detail = text.format("polkaLibrary.pdfElsewhere", title)
+        case .pdfAway(let title, .offline), .pdfAway(let title, .changed), .pdfAway(let title, .unreadable):
+            self.text = text["polkaLibrary.told.notOpened"]
+            detail = text.format("polkaLibrary.pdfUnread", title)
         case .notPicked:
             self.text = text["polkaLibrary.told.notPicked"]
             detail = text["polkaLibrary.told.again"]

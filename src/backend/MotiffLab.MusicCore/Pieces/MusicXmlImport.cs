@@ -61,8 +61,20 @@ public sealed record MusicXmlImport(
     /// <summary>The measures (<see cref="MusicXmlMeasure.Index"/>, in order) a scan merge marked with <see cref="ReadAgainMark"/>.</summary>
     public IReadOnlyList<int> ReadAgain { get; init; } = [];
 
+    /// <summary>
+    /// The text of the hidden direction the vector reader writes, as <see cref="EnginesDisagreeMark"/>, in a measure whose
+    /// grace notes it read from their printed glyphs (ADR 0029): they are no reason to doubt the bar, as a picture's are.
+    /// </summary>
+    public const string GraceAsPrintedMark = "Motiff Lab scan: grace notes as printed";
+
+    /// <summary>The measures (<see cref="MusicXmlMeasure.Index"/>, in order) marked with <see cref="GraceAsPrintedMark"/>.</summary>
+    public IReadOnlyList<int> GraceAsPrinted { get; init; } = [];
+
     /// <summary>The bar lines drawn other than single (double, final, heavy), one per position and style, in time order.</summary>
     public IReadOnlyList<MusicXmlBarline> Barlines { get; init; } = [];
+
+    /// <summary>The brackets of the first, second… endings, in time order; none overlaps another.</summary>
+    public IReadOnlyList<MusicXmlEnding> Endings { get; init; } = [];
 
     /// <summary>The words and rehearsal marks written over the music (tempo words, headings, letters), in time order.</summary>
     public IReadOnlyList<MusicXmlText> Texts { get; init; } = [];
@@ -207,6 +219,13 @@ public sealed record MusicXmlSlur(int Track, string PartId, int Number, int Meas
 /// <param name="At">The bar line: the start of the measure for a left bar line, its end for a right one.</param>
 /// <param name="MeasureIndex">The measure whose bar line carries the sign.</param>
 public sealed record MusicXmlRepeat(Tick At, int MeasureIndex, MusicXmlRepeatDirection Direction);
+
+/// <summary>The bracket over the measures of an ending (a volta), from <c>&lt;ending&gt;</c>. Endings are not unfolded, as repeats (0006).</summary>
+/// <param name="Span">From the bar line it starts at to the one it stops at.</param>
+/// <param name="MeasureIndex">The first measure under it.</param>
+/// <param name="Label">What stands under it: the file's own text, else its numbers, "1." or "1, 2."; null when the file gives neither.</param>
+/// <param name="IsClosed">True where it ends in a hook (<c>stop</c>); false where it is left open (<c>discontinue</c>).</param>
+public sealed record MusicXmlEnding(TickSpan Span, int MeasureIndex, string? Label, bool IsClosed);
 
 /// <summary>A bar line drawn other than single, from <c>&lt;bar-style&gt;</c>, as the score writes it.</summary>
 /// <param name="At">The bar line: the start of the measure after it.</param>

@@ -45,6 +45,13 @@ test("Web/score.js is only the entry of the page, with no page code of its own",
     assert.deepEqual(code, ['import "../score/ipad-page/page.js";']);
 });
 
+// #1229: WebKit described each of Verovio's thousands of signs to VoiceOver as the pages came, half a second in which the
+// page answered nothing; the app's own elements over the pages (PolkaPieceNotes) are what VoiceOver reads.
+test("the engraved pages are kept out of the accessibility tree", () => {
+    const html = readFileSync(new URL("src/ipad/App/Web/score.html", root), "utf8");
+    assert.match(html, /<div id="pages" aria-hidden="true"><\/div>/);
+});
+
 test("the readers see through renamed functions, shorthand keys and nested objects", () => {
     assert.deepEqual(offered("window.motiff = { show, card: showCard };", "motiff"), ["show", "card"]);
     const source = 'post({ chosen: { start, end } }); post(x ? { blank: true } : { place: { start } }); post({ handles });'

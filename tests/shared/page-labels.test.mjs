@@ -58,7 +58,9 @@ function signedDocument() {
             tag, className: "", style: {}, dataset: {}, textContent: "", inner: "",
             setAttribute() {}, append(child) { made.inner = child.textContent; }, remove: () => children.splice(children.indexOf(made), 1),
             classList: { add: (name) => { made.className += ` ${name}`; } },
-            get offsetWidth() { return made.className.startsWith("label-sign") ? 21 + made.inner.length * 9 : made.textContent.length * 9; },
+            // A canvas: the words' ink as high as their line, 24.
+            getContext: () => ({ measureText: () => ({ fontBoundingBoxAscent: 18, fontBoundingBoxDescent: 6, actualBoundingBoxAscent: 18, actualBoundingBoxDescent: 6 }) }),
+            get offsetWidth() { return made.className.endsWith("comma") ? 13 : made.className.startsWith("label-sign") ? 21 + made.inner.length * 9 : made.textContent.length * 9; },
             get offsetHeight() { return made.className.includes("number") ? 28 : 24; },
             getBoundingClientRect() {
                 const [left, top, width, height] = [made.style.left, made.style.top, made.style.width ?? made.offsetWidth, made.style.height ?? made.offsetHeight].map(Number.parseFloat);
@@ -67,7 +69,7 @@ function signedDocument() {
         };
         return made;
     };
-    const kinds = [["label-sign", ".label-sign"], ["label-mark", ".label-mark"], ["phrase-mark", ".phrase-mark"], ["number", ".number"], ["number", "body > .phrase-sign,"], ["name", ".name"], ["name", "body > .phrase-sign,"], ["comma", "body > .phrase-sign,"]];
+    const kinds = [["label-sign", ".label-sign"], ["label-mark", ".label-mark"], ["phrase-mark", ".phrase-mark"], ["number", ".number"], ["number", "body > .phrase-sign,"], ["name", ".name"], ["name", "body > .phrase-sign,"], ["comma", "body > .phrase-sign,"], ["comma", ".comma"]];
     const named = (selector) => children.filter((child) => kinds.some(([kind, part]) => child.className.split(" ").includes(kind) && selector.includes(part))
         && (!selector.includes("[data-phrase=") || selector.includes(`"${child.dataset.phrase}"`)));
     return {
@@ -87,7 +89,8 @@ async function onCloseSystems(barline, check, hanging = []) {
     const notes = hanging.map((box) => ({ getBoundingClientRect: () => ({ ...box, width: box.right - box.left, height: box.bottom - box.top }) }));
     const above = { querySelectorAll: (selector) => selector.includes("g.note") ? notes : [] };
     document.querySelector = (selector) => selector.includes('[id="a"]') ? { closest: () => above } : drawn(selector);
-    const kit = { ...measures, "--polka-measure-label-sign-above": "58px", "--polka-measure-label-sign-icon": "15px", "--polka-measure-phrase-number-above": "50px", "--polka-measure-phrase-number": "28px" };
+    const kit = { ...measures, "--polka-measure-label-sign-above": "58px", "--polka-measure-label-sign-icon": "15px", "--polka-measure-phrase-number-above": "50px", "--polka-measure-phrase-number": "28px",
+        "--polka-measure-phrase-comma-left": "19px", "--polka-measure-phrase-comma-above": "27px" };
     const systems = [
         { id: "a", tick: 0, end: 1920, system: 0, left: 100, right: 500, staves: [{ top: 100, bottom: 120 }, { top: 150, bottom: 170 }] },
         { id: "b", tick: 1920, end: 3840, system: 1, left: 100, right: barline, staves: [{ top: 225, bottom: 245 }, { top: 275, bottom: 295 }] },
@@ -164,3 +167,20 @@ test("a low note of the system above does not take the name away: it moves after
         labelMarks({ labels: [{ onset: 1920, end: 3840, text: "арпеджио", label: "Метка" }] });
         assert.deepEqual([box("name")?.left, box("name")?.width], [box("label-sign").right + 8, whole.width]);
     }, [{ left: 165, top: 150, right: 490, bottom: 180 }]));
+
+test("a number comes down between close systems, clear of a low note above it; its touch target stays at the kit's height", () =>
+    onCloseSystems(300, ({ phraseMarks, box }) => {
+        phraseMarks({ end: 5760, phrases: [{ number: 2, tick: 1920, end: 3840, label: "2" }] });
+        assert.equal(box("number").top, 188, "its ink, 2 under its box's top, starts where the note ends");
+        assert.equal(box("phrase-mark").top, 175);
+    }, [{ left: 105, top: 150, right: 130, bottom: 190 }]));
+
+test("a name that came down between close systems ends before the comma beside a label's icon too", () =>
+    onCloseSystems(160, ({ labelMarks, phraseMarks, box }) => {
+        phraseMarks({ end: 5760, phrases: [{ number: 2, tick: 1920, end: 5760, name: "ответ, вопрос левой, потом снова тема", label: "2" }] });
+        const comma = box("comma");
+        assert.equal(comma.left, 481);
+        labelMarks({ labels: [{ onset: 1920, end: 3840, text: "арпеджио", label: "Метка" }] });
+        assert.ok(box("name").left >= box("label-sign").right + 8, "moved after the icon");
+        assert.ok(box("name").right <= comma.left - 8);
+    }, [{ left: 105, top: 150, right: 130, bottom: 190 }]));

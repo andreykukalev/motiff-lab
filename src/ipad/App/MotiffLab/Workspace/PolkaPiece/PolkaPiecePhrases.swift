@@ -24,6 +24,9 @@ final class PolkaPiecePhrases: ObservableObject {
     /// The starts of the phrases in notes as pictures, for the rows of «Фразы» (PolkaExcerptImages): made once each,
     /// drawn by the score's page.
     let excerpts: PolkaExcerptImages
+    /// The own phrase or the line at the cursor, to take where no place is chosen; and the shelf's arrows.
+    let atCursor: PolkaPlaceAtCursor
+    let arrows: PolkaPhraseArrows
     /// Where the notes last went by a touch of the open strip (`jumped`), for the phrase it offers to choose there
     /// (PolkaPhraseCue); nil before any.
     @Published private(set) var jumpedTo: Double?
@@ -44,10 +47,17 @@ final class PolkaPiecePhrases: ObservableObject {
         self.strip = strip
         self.text = text
         excerpts = PolkaExcerptImages(page: score.scorePage)
+        let atCursor = PolkaPlaceAtCursor(score: score, player: player)
+        self.atCursor = atCursor
+        arrows = PolkaPhraseArrows(score: score, player: player, atCursor: atCursor, text: text)
     }
 
-    /// What follows an edit made on the sheet with the pencil's tool. Once, from the session's `wire`.
+    /// What follows an edit made on the sheet with the pencil's tool, the cursor and the place. Once, from the
+    /// session's `wire`.
     func wire() {
+        atCursor.wire()
+        arrows.wire()
+        arrows.tell = { [weak self] in self?.host?.show($0) }
         score.phraseSigns.boundaryEdited = { [weak self] edit, before in self?.tellBoundary(edit, before: before) }
     }
 
@@ -55,12 +65,6 @@ final class PolkaPiecePhrases: ObservableObject {
     var place: PhrasePlace? {
         let chosen = score.selectionModel.selection.map { $0.onset..<$0.end }
         return score.selectionModel.phrases?.place(selected: chosen)
-    }
-
-    /// The own phrase the cursor stands in, whole: what «Выбрать фразу N» chooses where no place is chosen (kit rules
-    /// 108, «Стрелки на полке»; brief 4.3.14); nil where the cursor is in none.
-    var atCursor: PhrasePlace? {
-        score.selectionModel.phrases?.whole(at: player.tick)
     }
 
     /// What the open strip's right slot offers now. While the sound plays the cursor moves, so no boundary is

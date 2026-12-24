@@ -20,7 +20,8 @@ internal sealed partial record GuitarVersion
     /// under the bass: on the staff every note's, 0 for an open string (the spec); in the tablature each fretted note's
     /// (an open string's 0 is its fret there). None when null.
     /// </param>
-    public GeneratedNotation Notation(MeterMap meter, IEnumerable<KeyChange> keys, Tick end, GuitarDisplay display, string? title = null, BarRange? bars = null, TransposedSpelling? spelling = null, GuitarFingering? fingering = null)
+    /// <param name="repeats">The piece's repeat signs and endings; none when null.</param>
+    public GeneratedNotation Notation(MeterMap meter, IEnumerable<KeyChange> keys, Tick end, GuitarDisplay display, string? title = null, BarRange? bars = null, TransposedSpelling? spelling = null, GuitarFingering? fingering = null, RepeatSigns? repeats = null)
     {
         ArgumentNullException.ThrowIfNull(meter);
         var fretted = new FrettedNotation(
@@ -30,6 +31,6 @@ internal sealed partial record GuitarVersion
             [.. Chords.Select(chord => new ChordSymbol(chord.Span.Onset, chord.Played.Symbol(PlayedKey)))]);
         Dictionary<string, WrittenFinger>? fingers = fingering is null ? null : Notes
             .ToDictionary(static note => note.Note.Id, note => new WrittenFinger(fingering.Fingers[note.Note.Id], Suggested: true, Below: note.Line.Voice == GuitarVoice.Bass), StringComparer.Ordinal);
-        return NotationGenerator.Generate(Notes.Select(static note => note.Note), meter, keys, end, title, bars: bars, spelling: spelling, fretted: fretted, fingers: fingers);
+        return NotationGenerator.Generate(Notes.Select(static note => note.Note), meter, keys, end, title, bars: bars, spelling: spelling, fretted: fretted, fingers: fingers, repeats: repeats);
     }
 }

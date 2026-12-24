@@ -61,12 +61,6 @@ struct PolkaSessionNotice: Equatable {
         return said
     }
 
-    /// «Своих фраз нет», told by what needs the musician's own phrases where there are none (the shelf's arrows): the
-    /// words alone, no button (kit rules 108 name none for it; the rule of Andrei's answer 2 of 22.12).
-    static func noOwnPhrases(_ text: UIText) -> PolkaSessionNotice {
-        PolkaSessionNotice(text: text["polkaPiece.noOwnPhrases"])
-    }
-
     /// «Место не выбрано», told by the shelf's «Повтор» while a panel keeps the strip thin, with the button the strip
     /// would have (`choose`: the ticks it makes the place and its words; nil: nothing to choose).
     static func noPlace(_ text: UIText, choose: (ticks: Range<Double>, title: String)?) -> PolkaSessionNotice {

@@ -77,6 +77,11 @@ public class MusicXmlImportGoldenTests
         Section("key signatures", import.KeySignatures);
         Section("tempos", import.Tempos);
         Section("repeats", import.Repeats);
+        if (import.Endings.Count > 0)
+        {
+            Section("endings", import.Endings);
+        }
+
         Section("bar lines", import.Barlines);
         Section("texts", import.Texts);
         Section("slurs", import.Slurs);
