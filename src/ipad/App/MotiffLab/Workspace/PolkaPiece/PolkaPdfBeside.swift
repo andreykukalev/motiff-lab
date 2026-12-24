@@ -37,10 +37,10 @@ final class PolkaPdfBeside: ObservableObject {
         // piece opens with is no change (`PolkaPieceAsLeft.leaving`).
         let tools = notes.tools
         following = Publishers.Merge3(
-            notes.score.selectionModel.$selection.dropFirst().filter { [weak notes] in $0 != nil && notes?.offers.asLeft.leaving != nil }.map { _ in },
+            notes.score.selectionModel.$selection.removeDuplicates().dropFirst().filter { [weak notes] in $0 != nil && notes?.offers.asLeft.leaving != nil }.map { _ in },
             tools.rhythm.$open.filter { $0 }.map { _ in },
             tools.hiding.closed.objectWillChange.receive(on: DispatchQueue.main).filter { [weak tools] in tools?.hiding.hidden == true }.map { _ in })
-            .sink { back() }
+            .sink { _ in back() }
     }
 
     /// The notes show again where their change took them, not at the page of the PDF.

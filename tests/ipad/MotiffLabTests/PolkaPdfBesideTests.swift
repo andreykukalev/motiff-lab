@@ -63,7 +63,7 @@ final class PolkaPdfBesideTests: XCTestCase {
     }
 
     func testTheSwitchOpensThePdfAndTheNotesSoundOnUnderIt() async throws {
-        let (session, materials, _) = try await opened()
+        let (session, materials, beside) = try await opened()
         await session.player.load(piece: session.piece.id)
         session.play()
         try await until("the notes sound") { session.player.state == .playing }
@@ -76,6 +76,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertEqual(session.player.state, .playing, "PS-12: the working notes sound")
         materials.showNotes()
         try await until("the notes back") { materials.on == .notes }
+        XCTAssertNotNil(beside.session, "the pages stay read")
     }
 
     func testAPieceWithoutAPdfHasNoPages() async throws {
