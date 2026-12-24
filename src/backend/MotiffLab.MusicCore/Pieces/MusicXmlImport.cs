@@ -70,6 +70,15 @@ public sealed record MusicXmlImport(
     /// <summary>The measures (<see cref="MusicXmlMeasure.Index"/>, in order) marked with <see cref="GraceAsPrintedMark"/>.</summary>
     public IReadOnlyList<int> GraceAsPrinted { get; init; } = [];
 
+    /// <summary>
+    /// The text of the hidden direction the vector reader writes, as <see cref="EnginesDisagreeMark"/>, in a measure it may
+    /// have read wrong though its notes add up (ADR 0029): something printed that fits no note, or a staff silent without a rest.
+    /// </summary>
+    public const string DoubtfulMark = "Motiff Lab scan: may be read wrong";
+
+    /// <summary>The measures (<see cref="MusicXmlMeasure.Index"/>, in order) marked with <see cref="DoubtfulMark"/>.</summary>
+    public IReadOnlyList<int> Doubtful { get; init; } = [];
+
     /// <summary>The bar lines drawn other than single (double, final, heavy), one per position and style, in time order.</summary>
     public IReadOnlyList<MusicXmlBarline> Barlines { get; init; } = [];
 
