@@ -67,21 +67,22 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPieceResume.swift`: `PolkaPieceResume`, the resume point of a visit as music-core keeps it, the one owner of
   which point the visit keeps and of when: `read` (`resume`), `now`, `follow` (from the opening on: as the sound stops, soon after the
   place, the cursor, the speed, the hand or the repeat changed, `ResumePlace.settled`, and while the notes sound every
-  `ResumePlace.whileSounding`), `keep` (`resume.save`, `at` the cursor; one call after another, `allKept`), `leave`; `PolkaPieceAsLeft` holds it as `point`,
+  `ResumePlace.whileSounding`: `Workspace/KeepingSoon.swift`, `KeepingSoon`, the one rule of when, a recording's place too),
+  `keepLast` (asked by `PieceFileKeeper.settled`, so another piece opened while this sounds loses nothing), its own `keep` (`resume.save`, `at` the cursor; one call after another, `allKept`), `leave`; `PolkaPieceAsLeft` holds it as `point`,
   and tells what to keep as the piece is left (`leaving`: nothing while it still opens).
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens, and followed from there
   (`leavingNow`, what is kept); kept and written as the app is no longer the active one and as the screen goes (every other change of
   the piece is written as it is made, `PieceFileKeeper`, [platform](platform.md)), the file then told to the
   root, which has the library's card of it read again (`PolkaLibraryFacts.want`);
   `coverNotes`, as a recording of the piece opens over the notes and as they show again: the notes' sound stops,
-  and `ScoreController.covered` is written, there alone.
+  and `ScoreController.cover` is written, there alone; under the piece's PDF their sound goes on.
 - `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
   ([polka-recording](polka-recording.md)) of the recording chosen among the materials, or of the one just added
   from outside (`landing`, [polka-intake](polka-intake.md): the materials are read again and it is shown, once): the notes stay alive under it
   (their web view is made once, in its place), with nothing else of their screen built (the frame's `covered`: no
   top bar, strip, shelf, panel or element over the notes, so VoiceOver and the UI tests, which read hidden elements
   too, find none), taking no touch, their sound stopped and their page covered
-  (`PolkaPieceSession.coverNotes`, from `materials.shown` alone: a covered page takes no key and turns nothing,
+  (`PolkaPieceSession.coverNotes`, from `materials.on` alone: a covered page takes no key and turns nothing,
   `ScoreController.covered`); the library's notice is told by the screen on top only; and «К нотам» only takes the
   recording's screen away. The notes: the web view in `content`,
   `PolkaPieceStrip`, `PolkaPieceShelf`; the page told the view for the shape and concert mode; in sight-reading
@@ -115,8 +116,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   VoiceOver is off, #1227),
   `PolkaPieceOverNotes.swift` (`PolkaPieceNotices`, the light notices over the notes' foot above the strip, B-64, lifted
   over the strip while it is open, beside
-  the place's popover while it is open: the zoom's, the session's (or «Звук загружается», B-14), each two to four words
-  with the rest in its (i); `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceReading.swift` (the
+  the place's popover while it is open: the zoom's, «Звук загружается» (B-14) and the trace's, each two to four words
+  with the rest in its (i); `PolkaPieceTellsOnLine`, what the session tells, on the strip's line close over the shelf
+  (E-notice-2), laid by `PolkaPieceFoot`; `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceReading.swift` (the
   pages in view in words, `pagesInView`, for the open strip and the notes' VoiceOver value; sight-reading's counter is
   `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27: the cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
@@ -303,18 +305,31 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 
 ## A piece that is only a PDF
 
-The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a piece with a PDF and notes will show both
-(#1134). The pages, their turning and the paper's touch: [`pdf.md`](pdf.md), [`workspace-paging.md`](workspace-paging.md).
+The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a piece with a PDF and notes shows both
+(#1134, below). The pages, their turning and the paper's touch: [`pdf.md`](pdf.md), [`workspace-paging.md`](workspace-paging.md).
 
 - `PolkaPdfSession.swift`: `PolkaPdfSession`, holds and wires `pdf` (`PdfController`), `panels`, `told` and the shared
   `Metronome` for the piece (`appeared`; `disappeared`, which writes the project file, for «По дате открытия»); `turn(forward:)` for the arrows and VoiceOver, `paperTouched`;
   the pure rules `next` (the page an arrow brings), `numbers` («1–2») and `shown` (two in landscape, one in portrait).
-- `PolkaPdfScreen.swift`: `PolkaPdfScreen` in `PolkaPieceFrame` (`fills`), its top bar with «Ещё» («Сведения о пьесе»,
+- `PolkaPdfScreen.swift`: `PolkaPdfScreen` in `PolkaPdfFrame` (`PolkaPieceFrame` with `fills`), its top bar with «Ещё» («Сведения о пьесе»,
   «Спрятать панели»), the pages with their one element for VoiceOver (`ml-pdf`), the notice.
 - `PolkaPdfShelf.swift`: the shelf (`PolkaShelfRows` with its left, slot and edge empty), `PolkaPdfTempo`, the metronome's
   tempo in beats a minute. `PolkaPdfStrip.swift`: a line for each page, `Map` where lines and numbers stand (E-pdf-13).
 - Not there yet: all the pages from the shelf's middle, «Ещё» whole, the metronome's beats, dark pages. Tests:
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`.
+
+## The PDF of a piece with notes
+
+Canvas PS-12 (#1134): «PDF | Ноты» (`PolkaSourceSwitch`) puts the PDF's pages over the notes' screen, as a recording's
+screen, so the notes, their place and their sound live on under it (`PolkaPieceScreen.cover`, `coverNotes(.pdf)`).
+
+- `PolkaPdfBeside.swift`: `PolkaPdfBeside`, the screen's: makes the pages' session (`PolkaPdfSession(over:)`, with the
+  notes' `told` and `panels`) and keeps it read; the pure rules `page` (where the PDF opens) and `tick` (where the notes
+  come back; E-pdf-18); what brings the notes back by itself (E-pdf-20; `PolkaAssistantActs.toNotes`,
+  `Panel.standsOverPdf`).
+- `PolkaPiecePdfScreen.swift`: the PDF's frame and top bar with the notes' own panel and shelf, whose middle is the pages
+  (`PolkaPieceShelf.pages`, `PolkaPdfShelfMiddle`). The dialogs are the screen's, over either (`PolkaPieceDialogView`).
+- The pages do not follow the sound yet. Tests: `PolkaPdfBesideTests`, `PolkaPdfUITests`.
 
 ## The contract others may rely on
 

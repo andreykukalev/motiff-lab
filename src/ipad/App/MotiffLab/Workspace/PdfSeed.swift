@@ -4,17 +4,19 @@ import UIKit
 /// `-ml-screens-pdf <pages>` (the UI tests' walk and speed tests, Debug builds only): a PDF of that many printed pages of
 /// staves and notes, «Этюд из файла.pdf», is added to the library as a file picked for «PDF» is (`LibraryModel.open`),
 /// which opens it on its screen. Drawn here, so the repository holds no one's sheet music. The picker of «Файлы» itself
-/// is the system's and stays for the hand.
+/// is the system's and stays for the hand. `-ml-screens-pdf-notes <pages>`: the library, after `ScreensHook.start` has
+/// cleared it, gets «Пьеса с PDF», the example piece's notes with such a PDF kept beside them (`SourcesController.addPages`),
+/// its pages shared evenly over the bars.
 enum PdfSeed {
     static let title = "Этюд из файла"
+    static let notesTitle = "Пьеса с PDF"
     private static let sheet = CGRect(x: 0, y: 0, width: 595, height: 842)
     @MainActor private static var used = false
 
     /// Adds the PDF the launch asks for; once a launch.
     @MainActor
     static func add(to library: LibraryModel, arguments: [String] = ProcessInfo.processInfo.arguments) async {
-        guard !used, let index = arguments.firstIndex(of: "-ml-screens-pdf"), arguments.indices.contains(index + 1),
-              let count = Int(arguments[index + 1]), count > 0 else { return }
+        guard !used, let count = asked("-ml-screens-pdf", arguments) else { return }
         used = true
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pdf-seed-\(UUID().uuidString)")
         let file = folder.appendingPathComponent("\(title).pdf")
@@ -24,6 +26,32 @@ enum PdfSeed {
             return (try? pages(count).write(to: file)) != nil
         }.value
         if written { await library.open(.success(file)) }
+    }
+
+    /// Makes the piece with notes and a PDF the launch asks for.
+    @MainActor
+    static func makeWithNotes(language: String, arguments: [String] = ProcessInfo.processInfo.arguments) async {
+        guard let count = asked("-ml-screens-pdf-notes", arguments) else { return }
+        _ = await saveWithNotes(pages: count, language: language)
+    }
+
+    /// The example piece with a PDF of `count` pages, in a new project file of the library; nil when it cannot be made.
+    @MainActor
+    static func saveWithNotes(pages count: Int, language: String) async -> URL? {
+        guard let example = OpenPiece.example,
+              case .success(let opened) = await OpenPiece.open(fileName: example.fileName, data: example.data, language: language, title: notesTitle)
+        else { return nil }
+        let sources = SourcesController()
+        await sources.load(piece: opened.id, file: nil)
+        await sources.addPages(pages(count), fileName: "\(notesTitle).pdf", kind: "pdf")
+        _ = await MusicCore.run { PieceCore(piece: opened.id).send(.projectMetadata, facadeRequest(["title": notesTitle])) }
+        return try? await ProjectFiles.saveNew(piece: opened.id, title: notesTitle).get()
+    }
+
+    /// How many pages the launch asks for by `name`.
+    private static func asked(_ name: String, _ arguments: [String]) -> Int? {
+        guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
+        return Int(arguments[index + 1]).flatMap { $0 > 0 ? $0 : nil }
     }
 
     /// `count` pages, each with its number at the foot and ten staves of sixty-four notes, about as much to draw as a

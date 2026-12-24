@@ -85,6 +85,32 @@ final class PieceFileKeeperTests: XCTestCase {
         XCTAssertEqual(most, 1)
     }
 
+    /// A screen that keeps something in its own time, with one change it has not made yet.
+    private final class Screen: PieceWorkKeeping {
+        var last: (() -> Void)?
+
+        func keepLast() async {
+            last?()
+            last = nil
+        }
+    }
+
+    /// What a screen has not told music-core yet is asked for before the file is settled; one that has gone is not asked.
+    func testAScreensLastChangeIsAskedForBeforeTheFileIsSettled() async {
+        let disk = Disk()
+        let keeper = writing(to: disk)
+        let screen = Screen()
+        var gone: Screen? = Screen()
+        gone?.last = { XCTFail("the screen has gone") }
+        screen.last = { self.edits.answered("resume.save", on: 9_100_009, "{}") }
+        keeper.keep(open(9_100_009), with: gone)
+        gone = nil
+        keeper.keep(open(9_100_009), with: screen)
+        await keeper.settled(9_100_009)
+        let written = await disk.changes
+        XCTAssertEqual(written, [1])
+    }
+
     func testAWriteThatFailedIsMadeAgainAsTheAppIsLeft() async {
         let disk = Disk(failures: 1)
         let keeper = writing(to: disk)

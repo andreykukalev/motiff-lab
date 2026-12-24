@@ -48,7 +48,7 @@ internal sealed class VectorEvent
     public required MusicGlyph Glyph { get; init; }
 
     /// <summary>Beams or flags on its stem.</summary>
-    public int Beams { get; init; }
+    public int Beams { get; set; }
 
     /// <summary>
     /// Where its column is: the left edge a notehead has beside its stem when not pushed aside by a second, or the left
@@ -70,7 +70,7 @@ internal sealed class VectorEvent
     /// <summary>The tuplet it is in, as actual notes in the time of normal ones (3 in the time of 2); 1 and 1 outside one.</summary>
     public (int Actual, int Normal) Tuplet { get; set; } = (1, 1);
 
-    public bool Grace { get; init; }
+    public bool Grace { get; set; }
 
     public bool? StemUp { get; init; }
 
@@ -81,7 +81,7 @@ internal sealed class VectorEvent
     public double? Tip { get; init; }
 
     /// <summary>The beam nearest its stem's tip, by its place in the page's filled shapes; -1 when unbeamed.</summary>
-    public int Beam { get; init; } = -1;
+    public int Beam { get; set; } = -1;
 
     /// <summary>A whole rest alone in the bar: it lasts the bar, whatever the meter.</summary>
     public bool WholeBar { get; init; }
@@ -109,6 +109,9 @@ internal sealed class VectorEvent
 internal readonly record struct VectorMeter(int Beats, int BeatType)
 {
     public int Ticks => Beats * 1920 / BeatType;
+
+    /// <summary>Whether its beats are of three (3/8, 6/8, 12/8): there a group of three with no number is no triplet.</summary>
+    public bool IsCompound => BeatType >= 8 && Beats % 3 == 0;
 }
 
 /// <summary>A clef printed in a bar: on which staff, where, and which.</summary>

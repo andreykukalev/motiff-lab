@@ -53,9 +53,11 @@ struct PolkaPieceAssistant {
         BackgroundTime.run { await desk.send(about: ask) }
     }
 
-    /// A place an answer names, ringed in the notes and brought into view; the musician's own place stays.
+    /// A place an answer names, ringed in the notes and brought into view, over the piece's PDF the notes with it; the musician's own
+    /// place stays.
     func show(_ place: BarSpan) {
         session.score.ring(place, beats: session.player.barBeats)
+        session.tools.acts.toNotes()
     }
 
     /// An answer's action `id`: the place it names heard once as written, and then with `draft` in their place where it
@@ -76,7 +78,7 @@ struct PolkaPieceAssistant {
         }
     }
 
-    /// The panel closed: nothing it ringed stays in the notes.
+    /// The panel closed, not gone from over the PDF to the notes: nothing it ringed stays in them.
     func clearShown() {
         session.score.highlight([], scroll: false)
     }

@@ -29,6 +29,7 @@ extension PolkaPieceSession {
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
     /// deleted from its details while on the screen, `PieceFileKeeper.discard`), then `saved` is told the file. The library's
     /// cards are on the screen before the file is written, so it reads the piece's card again then (B1 of the 1.22 check).
+    /// A piece another took the screen from is closed already, its file written before that (`ClosedPieces.close`).
     func disappeared(saved: @escaping @MainActor (URL) -> Void) {
         let point = offers.asLeft.point
         point.leave(leavingNow())
@@ -40,23 +41,29 @@ extension PolkaPieceSession {
         let file = piece.file
         Task {
             await point.allKept()
-            guard let file, (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
+            guard let file else { return }
+            if ClosedPieces.take(id) {
+                // Its closing may still be writing the file.
+                await PieceFileKeeper.shared.settled(id)
+            } else {
+                guard (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
+            }
             saved(file)
         }
     }
 
-    /// A recording of the piece covers the notes, or they show again (the screen, by what the piece's materials show):
-    /// covered, the notes' sound stops, one sound at a time, hidden notes show again (brief 4.9.1), a take stops, and
-    /// the page gives the keyboard's keys up
-    /// (`ScoreController.covered`, written here alone); shown again, the page takes the keys back and nothing sounds
-    /// by itself.
-    func coverNotes(_ covered: Bool) {
-        if covered {
-            stopSound()
+    /// A recording of the piece or its PDF covers the notes, or they show again (nil; the screen, by what the piece's
+    /// materials show). Covered by a recording, the notes' sound stops, one sound at a time; the PDF's sound is the notes'
+    /// (PS-12), so it goes on. Hidden notes show again (brief 4.9.1), a take stops, and the page gives the keyboard's keys
+    /// up (`ScoreController.cover`, written here alone); shown again, the page takes the keys back and nothing starts to
+    /// sound by itself.
+    func coverNotes(_ cover: ScoreController.Cover?) {
+        if let cover {
+            if cover == .recording { stopSound() }
             PolkaPencil(self).putAway()
             tools.endForCover()
         }
-        score.covered = covered
+        score.cover = cover
     }
 
     /// The notes' sound stops where it is; the place, the tempo and the repeat stay.
@@ -78,10 +85,8 @@ extension PolkaPieceSession {
     func scenePhaseChanged(_ phase: ScenePhase) {
         guard phase != .active else { return score.applyInput() }
         if phase == .background { tools.takes.leave() }
-        let (point, id) = (offers.asLeft.point, piece.id)
-        point.keep(leavingNow())
+        let id = piece.id
         BackgroundTime.run {
-            await point.allKept()
             await PieceFileKeeper.shared.settled(id)
         }
     }

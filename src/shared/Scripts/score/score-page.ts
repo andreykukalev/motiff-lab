@@ -30,6 +30,8 @@ export const NOTE_SPACING: Readonly<Record<string, number>> = {
  * section 13). Verovio's header heads the first page with the title and the others with their numbers: the web's screen
  * hides it and sets the title in the app's type in its place, the PDF and the iPad keep it. The screen, the PDF and the
  * iPad (Engraver.a4Leland) break the systems and pages alike, so a page means the same music on each.
+ * `expandNever`: the timemap keeps the written order. Verovio otherwise plays a repeat between two repeat signs twice in it,
+ * while music-core's ticks, the playhead and the player go by the notes as written (0006).
  */
 export const A4_LAYOUT: Readonly<Record<string, unknown>> = {
     font: "Leland",
@@ -49,6 +51,7 @@ export const A4_LAYOUT: Readonly<Record<string, unknown>> = {
     header: "auto",
     footer: "none",
     svgViewBox: true,
+    expandNever: true,
 };
 
 /**

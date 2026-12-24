@@ -36,6 +36,16 @@ internal sealed class DrawnPage
         return page;
     }
 
+    /// <summary>A page of one bar with rests from its second beat on.</summary>
+    public static DrawnPage WithRests()
+    {
+        var page = new DrawnPage(right: 340);
+        page.BarLine(340);
+        page.Glyph(MusicGlyph.RestQuarter, 180, 4);
+        page.Glyph(MusicGlyph.RestHalf, 240, 4);
+        return page;
+    }
+
     public VectorPage Page { get; } = new() { Number = 1, Width = 595, Height = 842, MusicGlyphs = 1 };
 
     /// <summary>Starts the page's first system, or the next one under it.</summary>
@@ -100,6 +110,10 @@ internal sealed class DrawnPage
     }
 
     public void Whole(double x, int step, int staff = 0) => Glyph(MusicGlyph.NoteheadWhole, x, step, staff);
+
+    /// <summary>A tie or a slur whose two ends stand at one height; <paramref name="rise"/> is how far it bows, in spaces.</summary>
+    public void Curve(double left, double right, double step, int staff = 0, double rise = 0.6) =>
+        Page.Curves.Add(new Curve(left, right, Y(step, staff), Y(step, staff) + (rise * Space), Y(step, staff), rise * Space));
 
     /// <summary>A figure printed in a text font, its middle at a height.</summary>
     public void Figure(string digits, double x, double step, string font = "Times", int staff = 0, bool octaveSign = false)

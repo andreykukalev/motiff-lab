@@ -95,7 +95,7 @@ internal sealed record OpenedProject(
     internal static VariationChain Propose(VariationChain chain, SavedStep step)
     {
         IVariationOperation operation = VariationOperations.Find(step.Operation)
-            ?? throw new ProjectFileException($"A variation uses an operation ({step.Operation}) this version of Motiff Lab does not have.");
+            ?? throw ProjectFileException.UnknownOperation(step.Operation);
         if (chain.UnavailableReason(operation, step.Parameters) is { } reason)
         {
             throw new ProjectFileException($"A variation can no longer be made: {reason}");

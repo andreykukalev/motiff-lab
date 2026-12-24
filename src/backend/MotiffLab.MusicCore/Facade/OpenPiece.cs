@@ -283,10 +283,18 @@ internal sealed partial class OpenPiece
         }
     }
 
+    /// <summary>Keeps how the musician reads the piece; what was read with the reading before is read again when asked.</summary>
+    internal void Keep(OwnReading reading)
+    {
+        Project = Project with { OwnReading = reading };
+        ReadStructure();
+        Selection.ForgetUnderstanding();
+    }
+
     /// <summary>The structure read again from the notes as they are now, in the language set, over the project's phrases.</summary>
     [MemberNotNull(nameof(Structure))]
     private void ReadStructure() =>
-        Structure = PieceStructure.Of(Notes, Piece.Meter, Project.Phrases, Piece.End, KeySignature.InForce(Piece.Keys, Tick.Zero), Words);
+        Structure = PieceStructure.Of(Notes, Piece.Meter, Project.Phrases, Piece.End, KeySignature.InForce(Piece.Keys, Tick.Zero), Words).In(Project.OwnReading);
 
     private string Language(Request request)
     {
@@ -414,7 +422,7 @@ internal sealed partial class OpenPiece
         {
             // Notes with a source record are written as the score prints them («Как напечатано», step 1).
             PrintedNotation? printed = Piece.MusicXml is { } source ? PrintedNotation.Of(source) : null;
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, bars: bars, ossias: ossias, spelling: spelling, tempos: played.Tempos, printed: printed, topStaff: topStaff);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, bars: bars, ossias: ossias, spelling: spelling, tempos: played.Tempos, printed: printed, topStaff: topStaff, repeats: topStaff ? null : RepeatSigns.Of(Piece));
         }
 
         // For reading the pedal holds the notes of the recording it sustains (v1.8 з-3а); as played it is written as "Ped." and "*".

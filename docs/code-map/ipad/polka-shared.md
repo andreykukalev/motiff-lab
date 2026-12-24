@@ -29,20 +29,21 @@ screen that had it first; a part every app could use and that knows nothing of a
   screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). `covered`, it builds the
   content alone, where it stands. Beside it, the one place
   of a screen's notice: `PolkaPieceOverFoot` (what stands at the foot of the content, above the shelf, from its lower left
-  corner, past `inset`, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays over the notes' foot
-  (`PolkaPieceNotices`) and the recording's over its wave. While the panels are `away` every slot but the content stays
-  laid out, unseen and untouched (`polkaAway`), clean paper over it, so the notes keep their size and place; a content
+  corner, past `inset`, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays on the strip's line
+  (`PolkaPieceTellsOnLine`) and the recording's over its wave. While the panels are `away` every slot but the content stays
+  laid out, unseen and untouched (`polkaAway`; the strip puts itself away, `polkaAwayWithPanels`, so what is told on its
+  line is seen), clean paper over it, so the notes keep their size and place; a content
   that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaPanelsAway.swift` (kit rules, «Скрыть панели»; brief 4.2.16; PS-13…PS-15): `PolkaPanelsAway`, the one owner of
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`); `PolkaPanelsReader`, which draws a screen by it without telling its session;
   `PolkaCleanPaper`, the paper where a panel was; `polkaAway` and the environment's `polkaPanelsAway`, by which the top bar
-  leaves only the count. Test: `PolkaPanelsAwayTests`.
+  leaves only the count and a strip goes (`polkaAwayWithPanels`). Test: `PolkaPanelsAwayTests`.
 - `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait and what the one before it still had to say (`saidOn`; `show`, `close`,
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
   the way back and its name, the cursor and the place it takes back, or `offer`, the one action of a notice that is no
   place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back, `choosePlace`, «Выбрать фразу N» or «Выбрать
-  строку N–M» of «Место не выбрано», `noPlace`; the screen's `PolkaPieceNotices` does it); `PolkaPieceSession` and `PolkaRecordingSession`
+  строку N–M» of «Место не выбрано», `noPlace`; the screen's `PolkaPieceTellsOnLine` does it); `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
 - `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
@@ -112,10 +113,12 @@ screen that had it first; a part every app could use and that knows nothing of a
   content, «Звук записи»'s «Вернуть как в записи».
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
   recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor
-  hidden) and which of them is shown over the notes
-  (`shown`; `show(recording:)` and `showNotes` mark `view-switch`); the names the menu says. `PolkaMaterialsList`, the notes and the recordings as rows (`ml-materials-notes`, `ml-materials-recording`), in the
+  hidden), the bars its PDF's pages start with (`pages`, nil with no PDF) and which of all these is on the screen
+  (`on`, its one owner: `.notes`, `.pdf`, `.recording`; `show(recording:)`, `showPdf` and `showNotes` mark `view-switch`;
+  `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s); the names the menu says. `PolkaSourceSwitch.swift`: «PDF | Ноты» of
+  a piece with both, in the notes' top bar and the PDF's (PS-12; `ml-source-pdf`, `ml-source-notes`). `PolkaMaterialsList`, the notes and the recordings as rows (`ml-materials-notes`, `ml-materials-recording`), in the
   notes' «Ещё» and in `PolkaMaterialsButton`, the top bar's picker, which stands only while a source that is not the
-  main one is open (Andrei's answer 7 of 21.12: on the recording of a piece with notes). The rest of B-75 (PDF, a scan, the versions of the notes) is later.
+  main one is open (Andrei's answer 7 of 21.12: on the recording of a piece with notes). The rest of B-75 (a scan, the versions of the notes) is later.
 - `PolkaPieceDetails.swift`: what the library's root gives the screen for «Сведения о пьесе» of its piece (Andrei,
   2026-12-16): the title of the piece's line in the library, for the top bar (a new title engraves the
   notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what

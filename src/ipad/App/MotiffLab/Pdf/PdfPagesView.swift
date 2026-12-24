@@ -32,6 +32,9 @@ final class BarPdfView: PDFView {
     var paging: PageViewSettings.Size?
     /// The first page of the view shown while the pages turn, from 1. Written only by `showView`.
     var first = 1
+    /// Whether the musician turned a page since this view was made; no turn of the iPad is one, though two pages side by
+    /// side then become one. Written only by `turn`.
+    var turned = false
     /// «Половина страницы заранее» (PdfPaging.swift, v1.7 e-5): whether the player keeps it, and the next page's top half
     /// shown over the page now. Written only by `apply`, and by `showAhead` and `hideAhead`.
     var aheadOn = false

@@ -153,17 +153,36 @@ public class ProjectFileTests
         Assert.Equal(0, Project.Create("p", "a.mid", [1], s_created).Summary.MotifCount);
     }
 
+    [Fact]
+    public void A_variation_by_an_operation_of_a_later_version_says_so_in_russian_never_that_the_file_is_damaged()
+    {
+        VariationChain chain = OpenedProject.Open(Worked()).Variations[0].Chain;
+
+        var exception = Assert.Throws<ProjectFileException>(() => OpenedProject.Propose(chain, Step(RhythmReshapeKind.HalfTime) with { Operation = "V99" }));
+
+        Assert.StartsWith("В этой пьесе есть вариация, сделанная приёмом, которого нет в этой версии Motiff Lab.", exception.Text(Words.Russian), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("not json", "not valid JSON")]
     [InlineData("{\"format\":\"something-else\"}", "not a Motiff Lab project file")]
-    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":26}", "newer version")]
-    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":25,\"minReader\":26}", "newer version")]
+    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":27}", "newer version")]
+    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":26,\"minReader\":27}", "newer version")]
     [InlineData("{\"format\":\"motiff-lab-project\",\"version\":1,\"source\":\"!!\"}", "source")]
     public void Unreadable_files_get_a_plain_reason(string json, string reason)
     {
         var exception = Assert.Throws<ProjectFileException>(() => ProjectFile.Read(Encoding.UTF8.GetBytes(json)));
 
         Assert.Contains(reason, exception.Message);
+        // In Russian too, never the English reason: its own words where it has them, else that the file is damaged.
+        Assert.Equal(
+            reason switch
+            {
+                "newer version" => "Этот проект сохранён более новой версией Motiff Lab. Обновите приложение и попробуйте ещё раз.",
+                "not a Motiff Lab project file" => "Это не файл пьесы Motiff Lab.",
+                _ => "Этот файл Motiff Lab повреждён, и прочитать его не получилось.",
+            },
+            exception.Text(Words.Russian));
     }
 
     [Theory]

@@ -25,7 +25,10 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `closed-notes.ts` (v1.18 «Сначала сам»): `closeNotes`, which parts of Verovio's SVG hide in a closed stretch (heads,
   accidentals, stems, beams, rests, ledger dashes by the heads over them, slurs and ties by the note nearest their start,
   dynamics and pedal by their staff, E-closed-2 to 7), the heads and staves from the page's `PageGeometry`; drawn by
-  `ipad-page/page-closed.ts`. Test: `closed-notes` (its page: `closed-page.mjs`).
+  `ipad-page/page-closed.ts`. `closed-beams.ts`: a beam's bar cut to its open notes (`cutBar`, `openSpans`), whole again
+  from the points it keeps. Test: `closed-notes` (its page: `closed-page.mjs`).
+- `lead-label.ts` (DOM-free): `placeLeadLabel`, the clear spot for the words of the bar before the place, or none
+  (E-leadbar-5); `ipad-page/page-lead-bar.ts` tells it what is printed there. Test: `lead-label`.
 - `chord-legend.ts` (v1.9 и-1, ADR 0038, DOM-free): a guitar version's chord legend, each shape once as a small diagram
   (× and ○, four frets, the fret it starts from, under a capo the chord it sounds) under a caption; `legendLayout` fits
   it to its box in rows, never larger than a staff space; `legendSvg` writes it. Test: `chord-legend`.

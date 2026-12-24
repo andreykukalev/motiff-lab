@@ -72,6 +72,7 @@ export function parse(svg) {
     return top.children.find((child) => child.tagName === "svg");
 }
 
+const BEAM = `<beam><note xml:id="a1" dur="8" pname="c" oct="6" dots="1"/><note xml:id="a2" dur="16" pname="a" oct="5" accid="s"/></beam>`;
 const MEI = `<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><meiHead><fileDesc><titleStmt><title>t</title></titleStmt><pubStmt/></fileDesc></meiHead>
 <music><body><mdiv><score><scoreDef><staffGrp symbol="brace" bar.thru="true">
@@ -79,7 +80,7 @@ const MEI = `<?xml version="1.0" encoding="UTF-8"?>
 <staffDef n="2" lines="5" clef.shape="F" clef.line="4" meter.count="4" meter.unit="4"/></staffGrp></scoreDef>
 <section>
 <measure n="1"><staff n="1"><layer n="1">
-<beam><note xml:id="a1" dur="8" pname="c" oct="6" dots="1"/><note xml:id="a2" dur="16" pname="a" oct="5" accid="s"/></beam>
+${BEAM}
 <tuplet num="3" numbase="2" num.format="count"><note xml:id="a3" dur="8" pname="e" oct="5"/><note xml:id="a4" dur="8" pname="f" oct="5"/><note xml:id="a5" dur="8" pname="g" oct="5"><artic artic="acc"/></note></tuplet>
 <chord xml:id="c_a6" dur="2"><note xml:id="a6" pname="c" oct="5" tie="i"/><note xml:id="a7" pname="e" oct="5"/></chord>
 </layer></staff>
@@ -97,10 +98,16 @@ const MEI = `<?xml version="1.0" encoding="UTF-8"?>
 
 const toolkit = new VerovioToolkit(await createVerovioModule());
 toolkit.setOptions({ ...A4_LAYOUT, ...NOTE_SPACING, xmlIdSeed: 1 });
-if (!toolkit.loadData(MEI)) {
-    throw new Error(toolkit.getLog());
+function engrave(mei) {
+    if (!toolkit.loadData(mei)) {
+        throw new Error(toolkit.getLog());
+    }
+    return toolkit.renderToSVG(1);
 }
+
+/** The page with another first beam: its notes, from `a1` on. */
+export const withBeam = (notes) => engrave(MEI.replace(BEAM, `<beam>${notes}</beam>`));
 /** The page engraved, as Verovio writes it for the app. */
-export const svg = toolkit.renderToSVG(1);
+export const svg = engrave(MEI);
 /** Its timemap, with rests and measures, as Swift sends it to the page. */
 export const timemap = toolkit.renderToTimemap({ includeRests: true, includeMeasures: true });

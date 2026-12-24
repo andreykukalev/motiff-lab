@@ -88,7 +88,11 @@ internal static class MergeCheck
             MergeRules.HasEntryFields(path) && entry is JsonObject fields
                 ? fields.All(field => Node($"{path}.{field.Key}", field.Value, kept?[field.Key], before?[field.Key], MergeRules.Key(entry, "id")))
                 : JsonNode.DeepEquals(entry, kept) || (path == MergeRules.DraftsPath && Journaled(entry, kept)) || (path == MergeRules.PathPath && Passed(entry, kept))
-                    || (path == MergeRules.LabelsPath && Labelled(entry, kept));
+                    || (path == MergeRules.LabelsPath && Labelled(entry, kept)) || (path == MergeRules.OwnChordsPath && SameChord(entry, kept));
+
+        /// <summary>The same chord on the same place, whenever each side set it (<see cref="MergeRules.OwnChordsPath"/>).</summary>
+        private static bool SameChord(JsonNode? entry, JsonNode? kept) =>
+            entry is JsonObject side && kept is JsonObject held && side.All(field => field.Key == "at" || JsonNode.DeepEquals(field.Value, held[field.Key]));
 
         /// <summary>
         /// A label held on its place under either copy's spelling (<see cref="MergeRules.LabelsPath"/>), put when the side put

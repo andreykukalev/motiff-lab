@@ -2,8 +2,8 @@ import UIKit
 import XCTest
 
 /// Andrei's acceptance test of a PDF without notes (#1132; canvas PS-09, PS-14, PS-16), as far as the simulator can walk
-/// it, on a small PDF drawn by the app (`-ml-screens-pdf`, PdfSeed). Choosing the file in «Файлы» and the click itself stay
-/// for the hand.
+/// it, on a small PDF drawn by the app (`-ml-screens-pdf`, PdfSeed), and that of a piece with a PDF and notes (#1134,
+/// PS-12; `-ml-screens-pdf-notes`). Choosing the file in «Файлы» and the click itself stay for the hand.
 @MainActor
 final class PolkaPdfUITests: XCTestCase {
     private static let title = "Этюд из файла"
@@ -88,6 +88,44 @@ final class PolkaPdfUITests: XCTestCase {
             try walk.press(walk.button(beginning: "Все пьесы"), "«Все пьесы»", timeout: 10)
             try walk.press(walk.button(beginning: Self.title), "the PDF in the library", timeout: 10)
             try pages(walk, "3-4", "the PDF opened from the library")
+        }
+    }
+
+    /// #1134: the PDF's pages turned bring the notes to the bar they start with; two bars chosen and heard there open the
+    /// PDF at their page, whose shelf plays them, and are chosen still as the notes come back. With no place «Повтор» on
+    /// the PDF says where one is chosen.
+    func testAPieceWithAPdfAndNotesShowsTheSamePlaceInBoth() throws {
+        try WorkedPiece.launched("pdf-notes", .light, of: self, ["-ml-screens-pdf-notes", "5"]) { walk in
+            try walk.openNotes("Пьеса с PDF")
+            try WorkedPiece.soundReady(walk)
+            let pdf = walk.element(id: "ml-source-pdf"), notes = walk.element(id: "ml-source-notes")
+            try walk.press(pdf, "«PDF»")
+            try pages(walk, "1-2", "«PDF»")
+            try walk.press(walk.button("Повтор места. Место не выбрано"), "«Повтор» with no place")
+            try walk.need(walk.said("Место для повтора выбирают в нотах"), "where the place is chosen")
+            for shown in ["2-3", "3-4", "4-5"] {
+                try walk.press(walk.button("Вперёд"), "the arrow forward")
+                try pages(walk, shown, "the arrow forward")
+            }
+            walk.shot("pdf-4-with-notes")
+
+            try walk.press(notes, "«Ноты»")
+            try walk.until("the notes back", timeout: 10) { $0.screen == "score" && $0.ready }
+            let from = try WorkedPiece.spot(of: 64, at: 0.12, walk), to = try WorkedPiece.spot(of: 65, at: 0.9, walk)
+            from.press(forDuration: 1, thenDragTo: to)
+            let place = try walk.until("bars 64–65 the place") { $0.span("sel")?.count == 1440 }.span("sel")
+            try walk.press(walk.button("Слушать место"), "Play")
+            try walk.until("the place sounds") { $0.on("playing") }
+            try walk.press(walk.button("Пауза"), "‖")
+            try walk.until("no sound") { !$0.on("playing") }
+
+            try walk.press(pdf, "«PDF» again")
+            try pages(walk, "4-5", "«PDF» with bars 64–65 chosen")
+            try walk.press(walk.button("Слушать место"), "Play on the PDF")
+            try walk.press(walk.button("Пауза"), "‖ on the PDF", timeout: 10)
+            try walk.need(walk.button("Слушать место"), "the sound stopped")
+            try walk.press(notes, "«Ноты» again")
+            try walk.until("the same bars chosen", timeout: 10) { $0.screen == "score" && $0.span("sel") == place }
         }
     }
 

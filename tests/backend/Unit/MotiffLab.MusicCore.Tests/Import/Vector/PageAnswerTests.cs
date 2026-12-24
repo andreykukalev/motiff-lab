@@ -68,6 +68,40 @@ public class PageAnswerTests
     }
 
     [Theory]
+    [InlineData(63, 123, true)]
+    [InlineData(64, 122, false)]
+    public void A_curve_from_middle_to_middle_of_two_like_notes_is_a_tie_to_doubt(double left, double right, bool doubtful)
+    {
+        var page = new DrawnPage(right: 300);
+        page.BarLine(170, 300);
+        page.Note(60, up: true, [2], MusicGlyph.NoteheadHalf);
+        page.Note(120, up: true, [2], MusicGlyph.NoteheadHalf);
+        page.Curve(left, right, 0);
+        page.Whole(200, 4);
+
+        Assert.Equal("0:G4/1920 1920:B4/1920", page.Notes());
+        Assert.Equal(doubtful ? [1] : [], page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void Heads_left_out_are_counted_whatever_heads_two_voices_share()
+    {
+        var page = new DrawnPage(right: 440);
+        page.BarLine(140, 240, 340, 440);
+        foreach (double x in new[] { 45.0, 145, 245, 345 })
+        {
+            // The first head hangs on a stem of each voice.
+            page.Quarters(x, 24, [2, 3, 4, 5]);
+            page.Page.Vertical.Add(new Stroke(x, page.Y(2), x, page.Y(-5)));
+        }
+
+        page.Glyph(MusicGlyph.NoteheadBlack, 55, -4);
+        page.Glyph(MusicGlyph.NoteheadBlack, 80, -4);
+
+        Assert.Equal(VectorPageReason.Unsure, page.Read().Reason);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void A_staff_left_blank_is_as_printed_but_not_one_with_small_notes_alone(bool small)

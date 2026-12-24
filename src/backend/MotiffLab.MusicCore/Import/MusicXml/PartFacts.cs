@@ -35,6 +35,11 @@ internal sealed record PartSlurMark(int MeasureIndex, QuarterFraction Offset, in
 /// <summary>A repeat sign on the left (start) or right (end) bar line of a measure.</summary>
 internal sealed record PartRepeat(int MeasureIndex, bool IsAtEnd, MusicXmlRepeatDirection Direction);
 
+/// <summary>An ending's bracket, from one bar line to another, each named by the measure after it.</summary>
+/// <param name="Label">What is written under the bracket (<see cref="MusicXmlEnding.Label"/>).</param>
+/// <param name="IsClosed">Whether the bracket ends in a hook.</param>
+internal sealed record PartEnding(int StartLine, int StopLine, string? Label, bool IsClosed);
+
 /// <summary>A bar line drawn other than single (its <c>&lt;bar-style&gt;</c>), on the left or right of a measure.</summary>
 internal sealed record PartBarline(int MeasureIndex, bool IsAtEnd, string Style, bool IsRepeat);
 

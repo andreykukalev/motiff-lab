@@ -146,13 +146,13 @@ enum ScreensProbe {
     }
 
     /// The score's screen as the UI tests assert it, empty on any other screen: ` sel=480-2400 range=480-2400 focus=0
-    /// as=notes mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 across=0 key=0 closed=0 tick=480 loop=1 playing=0
+    /// as=notes mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 across=0 key=0 closed=0 ring=none tick=480 loop=1 playing=0
     /// sounds=0-2400 panels=1`.
     /// The selection and what Play takes for it in ticks (`none` without one), Expand and whether it shows the passage as a
     /// roll, the mode, the Pen, the ink's strokes and whether the Pen's history has a step to undo, the pen's gesture
     /// (`stroke`), the page's scroll in points, down (`scroll`) and along the row of pages that turn (`across`), the key
-    /// shown in semitones from the written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18), and the sound's
-    /// one cursor in ticks as the engine reports it, «Повтор», whether it plays, what it sounds and whether the panels are
+    /// shown in semitones from the written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18), the first
+    /// bars ringed (`ring`), and the sound's one cursor in ticks as the engine reports it, «Повтор», whether it plays, what it sounds and whether the panels are
     /// there (17.12, `sound`; `none` and 0 before a piece's session says them), so a walk checks the state the notes draw,
     /// not only the picture.
     static func workspace() -> String {
@@ -174,6 +174,7 @@ enum ScreensProbe {
         let offset = score.webView.scrollView.contentOffset
         line += " scroll=\(Int(offset.y)) across=\(Int(offset.x))"
         line += " key=\(score.keyModel.shown) closed=\(score.closedNotes.hidden.count)"
+        line += " ring=\(span(score.ringed.first?.onset, score.ringed.first?.end))"
         return line + (Self.sound?() ?? " tick=none loop=0 playing=0 sounds=none panels=0")
     }
 

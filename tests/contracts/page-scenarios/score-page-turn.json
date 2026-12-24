@@ -75,7 +75,7 @@
     },
     { "call": "turn", "with": { "by": 1 }, "note": "a key or a pedal" },
     {
-      "expect": { "returned": true, "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219, "stroked": null } } },
+      "expect": { "returned": true, "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 218 } }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219, "stroked": null } } },
       "note": "the next page's top half over the page, down to the line between its systems nearest the middle; Swift is told where, so no stroke begins there"
     },
     {
@@ -121,7 +121,7 @@
       "note": "Play: the music in the page's last system (ScoreController.playhead)"
     },
     {
-      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } }] }, "marks": { "scroll": { "x": 0, "y": 0 } } },
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 218 } }] }, "marks": { "scroll": { "x": 0, "y": 0 } } },
       "note": "the music in the lower half: the next page's top half comes by itself (spec §4.1)"
     },
     { "call": "turn", "with": { "by": 1 }, "note": "a turn by hand while the music plays" },
@@ -137,13 +137,13 @@
     },
     { "call": "playing", "with": { "tick": 20160, "playing": true } },
     {
-      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } }] } },
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 218 } }] } },
       "note": "followed again: the half comes back"
     },
     { "call": "turn", "with": { "by": 1 } },
     { "call": "playing", "with": { "tick": 20880, "playing": true, "follow": true }, "note": "stopped and Play again" },
     {
-      "expect": { "marks": { "scroll": { "x": 0, "y": 0 } }, "posted": { "kinds": ["ahead"], "messages": [{ "ahead": null }, { "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } }] } },
+      "expect": { "marks": { "scroll": { "x": 0, "y": 0 } }, "posted": { "kinds": ["ahead"], "messages": [{ "ahead": null }, { "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 218 } }] } },
       "note": "the next Play follows again at once"
     },
     {
@@ -165,7 +165,7 @@
       "note": "a place gone to under the half (the Contents, Insights, «Проверить»)"
     },
     {
-      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } }, { "ahead": null }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } },
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 218 } }, { "ahead": null }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } },
       "note": "it opens its page whole (showPlace)"
     },
     {
@@ -302,12 +302,12 @@
         "pages": [
           "$fixture.pages.0",
           "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 29700\"></svg>",
-          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1050 1485\"><g class=\"system\"><g class=\"measure\" id=\"e1n0mplg\"><g class=\"staff\"><path d=\"M 100 700 L 950 700\"/><path d=\"M 100 730 L 950 730\"/></g></g></g></svg>"
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1050 1485\"><g class=\"system\"><g class=\"measure\" id=\"iaez2bp\"><g class=\"staff\"><path d=\"M 100 700 L 950 700\"/><path d=\"M 100 730 L 950 730\"/></g></g></g></svg>"
         ],
         "timemap": "$fixture.timemap",
         "dark": false
       },
-      "note": "three pages: the third one system of bar 34 (the fixture's measure e1n0mplg, at tick 23040), halfway down its paper"
+      "note": "three pages: the third one system of bar 34 (the fixture's measure iaez2bp, at tick 23040), halfway down its paper"
     },
     { "call": "showPage", "with": { "page": 3 }, "note": "the Contents' page 3 (ScoreController.showPage)" },
     { "expect": { "returned": true, "marks": { "scroll": { "x": 720, "y": 0 } } }, "note": "page 3 whole" },

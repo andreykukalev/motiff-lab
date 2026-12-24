@@ -53,7 +53,7 @@ internal static class ScoreBuilder
     }
 
     /// <summary>
-    /// The import with what the score writes beside its notes: bar lines, texts, how the notes are written and the time
+    /// The import with what the score writes beside its notes: endings, bar lines, texts, how the notes are written and the time
     /// voices skip, and the measures a scan merge marked.
     /// </summary>
     private static MusicXmlImport Beside(MusicXmlImport import, List<PartReader> parts, QuarterFraction[] starts, Func<int, QuarterFraction, QuarterFraction> at, List<MusicXmlWrittenNote> written)
@@ -61,6 +61,7 @@ internal static class ScoreBuilder
         IReadOnlyList<int> Marked(string mark) => [.. import.Measures.Where(measure => FirstOf(parts, measure).Has(mark)).Select(measure => measure.Index)];
         return import with
         {
+            Endings = ScoreMarks.Endings(parts, starts),
             Barlines = ScoreMarks.Barlines(parts, starts),
             Texts = ScoreMarks.Texts(parts, at),
             WrittenNotes = written,

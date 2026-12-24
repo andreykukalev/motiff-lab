@@ -50,7 +50,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (`isCopy(of:bytes:)`, a piece the app carries as it gave it, v1.17; since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
   `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `PieceFileKeeper.swift` (2.0, build 1.25): `PieceFileKeeper`, the one writer of the open pieces' files: `keep`
   (the screens' sessions: from here on every change of the piece goes to its file), `edited`, `save` (one write of a file
-  at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left),
+  at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left and for another piece taking the screen,
+  `ClosedPieces.close`; the screens are asked for theirs first, `PieceWorkKeeping`),
   `discard` and `takeBack` (an open piece being deleted: nothing writes its file); `PieceEdits`, which counts the changes
   as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps).
   `LabelFiles.swift` (2.0 PR 7, decision record 0044):

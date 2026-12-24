@@ -5,7 +5,7 @@ namespace MotiffLab.MusicCore.Import.MusicXml;
 
 /// <summary>
 /// What a score writes beside its sounding notes, as source facts on the canonical timeline: grace notes, rests, slurs,
-/// repeat signs (the phrase evidence, S1-I5), bar lines other than single, and words and rehearsal marks.
+/// repeat signs (the phrase evidence, S1-I5), the endings' brackets, bar lines other than single, and words and rehearsal marks.
 /// </summary>
 internal static class ScoreMarks
 {
@@ -56,7 +56,7 @@ internal static class ScoreMarks
 
     /// <summary>The repeat signs at their bar lines, one per position and direction, in time order.</summary>
     public static List<MusicXmlRepeat> Repeats(List<PartReader> parts, QuarterFraction[] starts) => parts
-        .SelectMany(part => part.Repeats)
+        .SelectMany(part => part.Barlines.Repeats)
         .Select(repeat => new MusicXmlRepeat(
             CanonicalTime.ToTick(starts[repeat.IsAtEnd ? repeat.MeasureIndex + 1 : repeat.MeasureIndex]).Tick,
             repeat.MeasureIndex,
@@ -66,9 +66,17 @@ internal static class ScoreMarks
         .ThenBy(repeat => repeat.Direction)
         .ToList();
 
+    /// <summary>The endings' brackets, from the first part that writes any: each part repeats the score's.</summary>
+    public static List<MusicXmlEnding> Endings(List<PartReader> parts, QuarterFraction[] starts) =>
+    [
+        .. (parts.Find(static part => part.Barlines.Endings.Count > 0)?.Barlines.Endings ?? [])
+            .Where(ending => ending.StopLine < starts.Length)
+            .Select(ending => new MusicXmlEnding(CanonicalTime.ToSpan(starts[ending.StartLine], starts[ending.StopLine]).Span, ending.StartLine, ending.Label, ending.IsClosed)),
+    ];
+
     /// <summary>The bar lines drawn other than single, one per position and style, in time order.</summary>
     public static List<MusicXmlBarline> Barlines(List<PartReader> parts, QuarterFraction[] starts) => [.. parts
-        .SelectMany(part => part.Barlines)
+        .SelectMany(part => part.Barlines.Styles)
         .Select(barline => new MusicXmlBarline(
             CanonicalTime.ToTick(starts[barline.IsAtEnd ? barline.MeasureIndex + 1 : barline.MeasureIndex]).Tick,
             barline.IsAtEnd ? barline.MeasureIndex + 1 : barline.MeasureIndex,

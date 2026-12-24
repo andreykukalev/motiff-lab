@@ -1,17 +1,14 @@
 import SwiftUI
 
-/// The notes' notices (kit rules, «Весь холст в виде «Лист на пюпитре»»: light strips of paper, two to four words, what
-/// explains them in an (i); canvas B-64, B-104, B-105), laid by the screen over the notes' foot, above the strip (the
-/// open one too, `lift`), so the shelf's controls stay in reach: the notes zoomed by a pinch with the way back to
-/// their size (kit rules, «У каждого жеста есть видимая альтернатива кнопкой»), what the session tells (the digits
-/// just kept as the musician's among it, with the way back, and «Место не выбрано» while a panel is open), else
-/// that the sound is still loading (B-14), and, while the trace of the work shows, its strip (PolkaWorkTraceNotice).
-/// The page draws none of these, so none engraves the notes again.
+/// The notes' notices that stay for as long as what they tell of (kit rules, «Весь холст в виде «Лист на пюпитре»»:
+/// light strips of paper, two to four words, what explains them in an (i); canvas B-64, B-104, B-105), laid by the screen
+/// over the notes' foot, above the strip (the open one too, `lift`): the notes zoomed by a pinch with the way back to
+/// their size (kit rules, «У каждого жеста есть видимая альтернатива кнопкой»), that the sound is still loading (B-14),
+/// and, while the trace of the work shows, its strip (PolkaWorkTraceNotice). What the session tells for the kit's 4 s
+/// stands on the strip's line (PolkaPieceTellsOnLine). The page draws none of these, so none engraves the notes again.
 struct PolkaPieceNotices: View {
-    @ObservedObject var session: PolkaPieceSession
+    let session: PolkaPieceSession
     @ObservedObject var strip: PolkaStripModel
-    /// Observed for the notice the session tells (PolkaTold).
-    @ObservedObject var told: PolkaTold
     /// How far from the right they end: before the place's popover while it is open, which would lie over them.
     let inset: CGFloat
     @StateObject private var zoom: PolkaZoomWatch
@@ -19,7 +16,6 @@ struct PolkaPieceNotices: View {
     init(session: PolkaPieceSession, inset: CGFloat) {
         self.session = session
         strip = session.strip
-        told = session.told
         self.inset = inset
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
     }
@@ -32,13 +28,51 @@ struct PolkaPieceNotices: View {
                 PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed), detail: text["polkaPiece.zoomed.more"],
                             action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
             }
-            if let shown = told.notice {
+            PolkaSoundLoadingNotice(session: session)
+            PolkaWorkTraceNotice(trace: session.tools.trace, text: text)
+        }
+    }
+}
+
+/// That the notes' sound is still loading (B-14): over their foot, and over that of their PDF, whose sound is theirs.
+struct PolkaSoundLoadingNotice: View {
+    @ObservedObject var session: PolkaPieceSession
+
+    var body: some View {
+        if !session.ready, !session.soundFailed {
+            PolkaNotice(text: session.text["polkaPiece.soundLoading"], detail: session.text["polkaPiece.soundLoading.more"])
+        }
+    }
+}
+
+/// What the session tells, with the way back (kit rules, «Уведомление»: «над полкой», «Вернуть», 4 s): on the line of the
+/// whole piece, close over the shelf, so no note is under it but what reaches the last few points over the line
+/// (E-notice-2; decided without Andrei, 24.12). The digits just kept as the musician's are told so, and «Место не
+/// выбрано» while a panel is open. Seen while the panels are away too, when the line is clean paper.
+struct PolkaPieceTellsOnLine: View {
+    let session: PolkaPieceSession
+    @ObservedObject var told: PolkaTold
+    /// The place's popover stands over the middle of the shelf: what is told ends before it.
+    let besidePopover: Bool
+
+    init(session: PolkaPieceSession, besidePopover: Bool) {
+        self.session = session
+        told = session.told
+        self.besidePopover = besidePopover
+    }
+
+    private var text: UIText { session.text }
+
+    var body: some View {
+        if let shown = told.notice {
+            HStack(spacing: 0) {
                 PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, offer: shown.offer.map(action),
                                read: told.setRead)
-            } else if !session.ready, !session.soundFailed {
-                PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
+                    .padding(.horizontal, PolkaSpace.md)
+                    .padding(.trailing, besidePopover ? PolkaPlacePanel.popoverReach : 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if besidePopover { Color.clear.frame(maxWidth: .infinity, maxHeight: 0) }
             }
-            PolkaWorkTraceNotice(trace: session.tools.trace, text: text)
         }
     }
 
@@ -62,7 +96,7 @@ struct PolkaPieceNotices: View {
 
 /// What stands over the notes' edges (canvas B-103): while half of the next page shows over this one, the names of the
 /// two halves. The way back to the sound's cursor and the pages in view are the open strip's (PolkaPieceStrip), the
-/// notices stand over the notes' foot (PolkaPieceNotices). The page draws none of these, so none engraves
+/// notices stand over the notes' foot (PolkaPieceNotices) and on the strip's line (PolkaPieceTellsOnLine). The page draws none of these, so none engraves
 /// the notes again.
 struct PolkaPieceOverNotes: View {
     @ObservedObject var session: PolkaPieceSession

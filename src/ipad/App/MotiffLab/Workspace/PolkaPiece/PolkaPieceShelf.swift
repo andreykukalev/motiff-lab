@@ -7,7 +7,8 @@ import SwiftUI
 /// metronome and the speed (PolkaSpeedControl: its number opens the speed's popover); at the side «Инструменты» and
 /// «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
 /// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
-/// place it plays the piece from the cursor.
+/// place it plays the piece from the cursor. Over the notes' PDF (`pages`; PS-12) its middle is the pages in view, with
+/// nothing at its left.
 struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -15,6 +16,8 @@ struct PolkaPieceShelf: View {
     /// «Крупно» open: the place always repeats there, so «Повтор» cannot be turned off (`repeatButton`).
     @ObservedObject var rhythm: PolkaRhythmModel
     let landscape: Bool
+    /// The pages of the piece's PDF while they are on the screen; nil over the notes.
+    let pages: PolkaPdfSession?
     /// Whether the place's panel is open.
     @Binding var placePanel: Bool
     /// The screen's open panel, for what opens «Инструменты» and «Ассистент».
@@ -31,7 +34,7 @@ struct PolkaPieceShelf: View {
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
-    init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, labelPicker: Binding<Bool>,
+    init(session: PolkaPieceSession, landscape: Bool, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelPicker: Binding<Bool>,
          panel: Binding<PolkaPieceScreen.Panel?>, askTempo: @escaping (PolkaTempoDialog.Asked) -> Void, name: @escaping (PhrasePlace) -> Void,
          writeLabel: @escaping () -> Void) {
         self.session = session
@@ -39,6 +42,7 @@ struct PolkaPieceShelf: View {
         tempo = session.player.tempo
         rhythm = session.tools.rhythm
         self.landscape = landscape
+        self.pages = pages
         _placePanel = placePanel
         _labelPicker = labelPicker
         _panel = panel
@@ -56,10 +60,16 @@ struct PolkaPieceShelf: View {
             repeatButton
             PolkaPieceHands(session: session, chords: session.tools.chords)
         } slot: {
-            PolkaPieceShelfSlot(session: session, hiding: session.tools.hiding, sounding: sounding, leadBar: leadBarShown,
-                                placed: selection.selection != nil, labelPicker: $labelPicker, writeLabel: writeLabel) { placePanel = true }
+            if pages == nil {
+                PolkaPieceShelfSlot(session: session, hiding: session.tools.hiding, sounding: sounding, leadBar: leadBarShown,
+                                    placed: selection.selection != nil, labelPicker: $labelPicker, writeLabel: writeLabel) { placePanel = true }
+            }
         } middle: {
-            PolkaPieceShelfMiddle(session: session, landscape: landscape, placePanel: $placePanel, name: name)
+            if let pages {
+                PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf)
+            } else {
+                PolkaPieceShelfMiddle(session: session, landscape: landscape, placePanel: $placePanel, name: name)
+            }
         } right: {
             PolkaPieceMetronomeButton(text: text)
             tempoControl
@@ -86,14 +96,21 @@ struct PolkaPieceShelf: View {
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
     /// Место не выбрано», and a touch opens the strip with what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
-    /// waits for the sound; in «Крупно» the place always repeats (brief 4.4.10; canvas B-08b), so there it is lit, and
-    /// a touch says why it cannot be turned off (`toggleRepeat`), as its hint does.
+    /// waits for the sound; over the PDF the touch says that the place is chosen in the notes. In «Крупно» the place always
+    /// repeats (brief 4.4.10; canvas B-08b), so there it is lit, and a touch says why it cannot be turned off
+    /// (`toggleRepeat`), as its hint does.
     private var repeatButton: some View {
         let none = selection.selection == nil
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
                                     hint: rhythm.open && !none ? text["polkaPiece.large.repeats"] : "",
                                     selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits,
-                                    action: none ? session.offers.noPlace.ask : session.toggleRepeat)
+                                    action: pressRepeat)
+    }
+
+    private func pressRepeat() {
+        if selection.selection != nil { return session.toggleRepeat() }
+        if pages == nil { return session.offers.noPlace.ask() }
+        session.show(PolkaSessionNotice(text: text["polkaPdf.repeat.inNotes"]))
     }
 
     /// The speed: «70 %» over the beat it is heard at, «♪ = 101», or over «до 100 %» while the ramp has not come to its
