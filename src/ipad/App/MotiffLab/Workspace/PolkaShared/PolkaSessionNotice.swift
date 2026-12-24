@@ -162,9 +162,10 @@ final class PolkaTold: ObservableObject {
         show(waiting)
     }
 
-    /// The notice taken away.
+    /// The notice taken away. One that waits is shown on the main actor's next turn, unless another is told by then.
     func close() {
         notice = nil
+        if waiting != nil { Task { showWaiting() } }
     }
 
     /// The (i) of the notice `id` opened (`read`) or closed: it stays while its explanation is read.

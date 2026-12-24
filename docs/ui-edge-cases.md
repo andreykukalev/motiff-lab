@@ -2598,7 +2598,8 @@ Format: id · the case · what the app does · source · tests.
   ask for the same bar again, a second step and notice) · as «Вернуть прежнее» (`bringBack`) ·
   `PolkaPieceUITests.addBar`, `PolkaPieceJoinTests.testTheAddedBarIsToldWithTheWayToTakeItBack`
 - `E-addbar-4` · An edge or a handle moved, or another place chosen, while «Убрать такт N» (or a new place's «Вернуть
-  прежнее») is up · the notice goes: its way back is the last step's Undo, which would now take back that other change ·
+  прежнее») is up · the notice goes: its way back is the last step's Undo, which would now take back that other change;
+  an edge moved is told with its own, «Место теперь 1–9 · Вернуть 1–8», with the panels there too (BP-08, 24 December) ·
   review of #1051 · `PolkaPieceCursorTests.testTheAddedBarsWayBackGoesOnceThePlaceIsAnother`,
   `PolkaPieceCursorTests.testANewPlacesWayBackGoesOnceAnEdgeMoves`
 - `E-addbar-5` · «+1 после места» on a place that ends inside the piece's last bar, «19.3–23.1» · it goes to the piece's
@@ -3775,7 +3776,8 @@ Format: id · the case · what the app does · source · tests.
   counts as shown · «больше не показывается» · `testTheLineOnThePaperShowsOnce`
 - `E-paper-17` · Something the app tells by itself while the panels are away («Цель достигнута: 80 %») · VoiceOver hears it,
   and it is shown once the panels are back, after an answer that still shows then; the last one waits. A take that was not
-  kept, or a sound that did not load, is told at once: the panel or the button that says so is not seen · BP-08; that the
+  kept, or a sound that did not load, is told at once: the panel or the button that says so is not seen. Half a page shown by
+  the sound itself is not told: its halves have their names · BP-08; that the
   ramp's end is no answer: self-decided · `testWhatTheAppTellsByItselfWaitsForThePanels`, `testAFailedTakeIsToldWithThePanelsAway`
 - `E-paper-18` · The (i) of a notice open as the panels go or come back · it is closed, and the notice's time begins anew ·
   self-decided · `PolkaTold.panels`

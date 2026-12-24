@@ -71,6 +71,8 @@
   "polkaPiece.pause": "Pause",
   "polkaPiece.soundFailed": "The sound did not load. Close the piece and open it again",
   "polkaPiece.newPlace": "Place: {0}",
+  "polkaPiece.edgeMoved": "The place is now {0}",
+  "polkaPiece.edgeMoved.back": "Back to {0}",
   "polkaPiece.newPlace.more": "The playhead is at its start, playing on from here.",
   "polkaPiece.newPlace.more.stopped": "The playhead is at its start.",
   "polkaPiece.newPlace.more.lead": "Sounding: {0}. The playhead is at the start, playing on from here.",

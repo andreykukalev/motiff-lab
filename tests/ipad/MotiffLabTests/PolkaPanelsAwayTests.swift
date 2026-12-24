@@ -59,7 +59,7 @@ final class PolkaPanelsAwayTests: XCTestCase {
     }
 
     /// BP-08: with the panels away an answer to the musician shows, and what the app tells by itself waits for them.
-    func testWhatTheAppTellsByItselfWaitsForThePanels() {
+    func testWhatTheAppTellsByItselfWaitsForThePanels() async throws {
         let told = PolkaTold()
         let (answer, own) = (PolkaSessionNotice(text: "answer", bringsBack: true), PolkaSessionNotice(text: "own", waits: true))
         told.panels(away: true)
@@ -72,7 +72,11 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertEqual(told.notice, own)
         told.panels(away: true)
         XCTAssertNil(told.notice, "it goes with the panels and waits again")
+        told.show(answer)
         told.panels(away: false)
+        XCTAssertEqual(told.notice, answer, "the answer first")
+        told.close()
+        try await Task.sleep(for: .milliseconds(50))
         XCTAssertEqual(told.notice, own)
     }
 

@@ -73,6 +73,8 @@
   "polkaPiece.pause": "Пауза",
   "polkaPiece.soundFailed": "Звук не загрузился. Закройте пьесу и откройте её снова",
   "polkaPiece.newPlace": "Место: {0}",
+  "polkaPiece.edgeMoved": "Место теперь {0}",
+  "polkaPiece.edgeMoved.back": "Вернуть {0}",
   "polkaPiece.newPlace.more": "Курсор в его начале, игра продолжается отсюда.",
   "polkaPiece.newPlace.more.stopped": "Курсор в его начале.",
   "polkaPiece.newPlace.more.lead": "Звучит: {0}. Курсор в начале, игра продолжается отсюда.",
