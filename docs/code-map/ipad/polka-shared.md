@@ -106,7 +106,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   where the screen has one, the action right under them. Never a second look beside it: a new «missing» state uses it.
   Words: `PolkaMissingWordsTests.swift`.
 - `PolkaPiecePanelHost.swift`: `PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
-  normal, high, dragged; the grab handle and «Выше или ниже»; `row`, the line under the header (the place's by default);
+  normal (482, in a lower room half of it, E-polka-panel-6), high, dragged; the grab handle and «Выше или ниже»; `row`, the line under the header (the place's by default);
   an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи».
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's

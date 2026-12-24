@@ -169,9 +169,8 @@ struct PolkaPieceScreen: View {
                         if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, text: text) }
                     }
             }
-                // The high panel leaves the system with the place.
-                .modifier(PolkaPiecePlaceLineReader(session: session, active: !layout.landscape && open && panelHeight == .high,
-                                                    notesHeight: layout.room.height - layout.height) { placeLine = $0 })
+                // The panel in portrait leaves the system with the place.
+                .modifier(PolkaPiecePlaceLineReader(session: session, layout: layout, open: open) { placeLine = $0 })
                 // The notices stand over the notes' foot, above the shelf and the strip.
                 .overlay {
                     if !sight, !covered {

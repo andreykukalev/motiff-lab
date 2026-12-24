@@ -6,7 +6,8 @@ import SwiftUI
 /// digits (canvas B-93: a touch of a note, then a digit of the row in the strip's place, PolkaFingersRow); «Отменить»,
 /// which takes back the last edit of the phrases, and «Готово», which puts the pencil away. Tools the app has not got are not shown. Each
 /// tool is drawn 44×40 in a touch target of 44. In a narrow window the word «Карандаш» gives way first (its name
-/// stays the capsule's for VoiceOver), so the capsule keeps to the title's room.
+/// stays the capsule's for VoiceOver), then the room between the tools and round «Готово» (a third of the screen), so the
+/// capsule keeps to the title's room with its targets whole; «Готово» is never cut (E-shelf26-11).
 struct PolkaPencilCapsule: View {
     let text: UIText
     /// The tool that is on, and another chosen.
@@ -20,14 +21,16 @@ struct PolkaPencilCapsule: View {
         ViewThatFits(in: .horizontal) {
             capsule(named: true)
             capsule(named: false)
+            capsule(named: false, tight: true)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaPiece.pencil"])
         .accessibilityIdentifier("ml-pencil-capsule")
     }
 
-    private func capsule(named: Bool) -> some View {
-        HStack(spacing: PolkaSpace.xs) {
+    /// One of its forms, for the body and for the test of the narrowest.
+    func capsule(named: Bool, tight: Bool = false) -> some View {
+        HStack(spacing: tight ? 0 : PolkaSpace.xs) {
             if named {
                 Text(text["polkaPiece.pencil"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
                     .fixedSize()
@@ -44,11 +47,14 @@ struct PolkaPencilCapsule: View {
             tool(.undo, text["polkaPiece.pencil.undo"], selected: false, action: undo)
                 .polkaUnavailable(canUndo ? nil : text["polkaPiece.pencil.nothingToUndo"])
             Button(text["polkaPiece.pencil.done"], action: done)
-                .buttonStyle(.polka(.text, place: .panel))
+                .buttonStyle(.polka(.text, place: .panel, sides: tight ? PolkaSpace.xs : PolkaSpace.lg))
+                .lineLimit(1)
+                // A text larger than the bar has room for is as large as fits.
+                .minimumScaleFactor(tight ? PolkaBar.leastScale : 1)
                 .accessibilityLabel(text["polkaPiece.pencil.done.spoken"])
                 .accessibilityIdentifier("ml-pencil-done")
         }
-        .padding(.horizontal, PolkaSpace.sm)
+        .padding(.horizontal, tight ? PolkaSpace.xs : PolkaSpace.sm)
         .frame(height: PolkaSize.controlCompact)
         .background(PolkaColor.surface3, in: Capsule())
     }

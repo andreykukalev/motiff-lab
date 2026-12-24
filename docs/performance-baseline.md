@@ -170,6 +170,17 @@ p90 and worst 747 of 5 (615 to 747), within the budget. From `pageview` to the p
 the paint (`land@747`, `painted@760`). For an iPad with no VoiceOver only the second change counts, about 60 ms: its own
 time to open was always below these simulator numbers by what the queries cost, and stays its check before the tag.
 
+## The speed's popover at its first opening (build 1.26)
+
+`speed-popover.land` was over its budget at 1.26 by one value of five, the first (203 ms in run 51489413481, 171 in
+51501179014; the median 32–33, as at 1.25), with a line «not done in time» for repetition 1. XCTest runs the measured
+block once more than asked and leaves the first run out. In both runs that first run's tap opened no popover (the
+`SPEED-MISS`), so the first value counted was the app's first opening, with its fonts, its slider and its scroll view made
+for the first time. At 1.25 the first run opened it (its log shows the content found after 2.4 s, against 1.2 s in the
+others), so the first opening was left out. The popover itself changed little between them (− and + in it in a third of
+the screen, VoiceOver's words). Not known: why the first tap, right as the sound is loaded, opens nothing; journeys that wait for
+the shelf to stand still first open it every time.
+
 ## 1.19's baseline
 
 History: 1.19's screens and journeys, gone at the 2.0 cutover, timed on the test's clock (`by test`: from the tap
