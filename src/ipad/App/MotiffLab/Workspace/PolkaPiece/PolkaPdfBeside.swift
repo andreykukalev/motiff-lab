@@ -16,7 +16,7 @@ final class PolkaPdfBeside: ObservableObject {
     /// The pages made, with the notes' notices and panels, and both ways told to the switch. Once, as the screen appears.
     func wire(_ notes: PolkaPieceSession, _ materials: PolkaPieceMaterials) {
         guard session == nil, let pages = materials.pages else { return }
-        let session = PolkaPdfSession(over: notes)
+        let session = PolkaPdfSession(over: notes, pages: pages)
         self.session = session
         materials.opensPdf = { [weak self, weak notes] in
             guard let self, let notes else { return }

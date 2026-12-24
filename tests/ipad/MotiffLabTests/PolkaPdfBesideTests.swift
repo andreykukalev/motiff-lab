@@ -1,3 +1,4 @@
+import PDFKit
 import XCTest
 @testable import MotiffLab
 
@@ -29,6 +30,12 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertNil(PolkaPdfBeside.tick(pages, met: 4, shown: 3...4), "no page was turned away from: the notes as they were")
         XCTAssertEqual(PolkaPdfBeside.tick(pages, met: nil, shown: 2...2), 4000)
         XCTAssertNil(PolkaPdfBeside.tick(PageMap(starts: [0]), met: 1, shown: 3...3))
+    }
+
+    func testWithNoPlacePlayStartsOnThePagesInView() {
+        XCTAssertEqual(PolkaPdfSound.start(pages, cursor: 0, shown: 3...4), 8000)
+        XCTAssertNil(PolkaPdfSound.start(pages, cursor: 13000, shown: 3...4), "the cursor is on a page in view")
+        XCTAssertNil(PolkaPdfSound.start(pages, cursor: 0, shown: 0...0), "no page is in view yet")
     }
 
     // MARK: - A piece with both
@@ -77,6 +84,46 @@ final class PolkaPdfBesideTests: XCTestCase {
         materials.showNotes()
         try await until("the notes back") { materials.on == .notes }
         XCTAssertNotNil(beside.session, "the pages stay read")
+    }
+
+    /// PS-12: the pages turn by themselves. The sound starts on the pages in view and brings the next ones as it comes there;
+    /// turned away from, they wait for its next page.
+    func testThePagesFollowTheSound() async throws {
+        let (session, materials, beside) = try await opened()
+        let starts = try XCTUnwrap(materials.pages?.starts), pages = try XCTUnwrap(beside.session)
+        await session.player.load(piece: session.piece.id)
+        await pages.appeared()
+        let view = BarPdfView()
+        view.apply(PolkaPdfSession.shown(landscape: false), landscape: false)
+        view.document = pages.pdf.document
+        pages.pdf.view = view
+        pages.pdf.shown(first: 2, last: 2)
+
+        pages.sound?.play()
+        try await until("the sound on page 2") { session.playing && session.player.tick >= starts[1] }
+        XCTAssertLessThan(session.player.tick, starts[2])
+        session.player.go(to: starts[3], play: false)
+        try await until("page 4 with the sound") { view.first == 4 }
+        pages.pdf.shown(first: 4, last: 4)
+        view.showView(1)
+        pages.pdf.shown(first: 1, last: 1)
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(view.first, 1, "turned away by hand")
+        session.player.go(to: starts[4], play: false)
+        try await until("page 5 with the sound") { view.first == 5 }
+        pages.sound?.play()
+        try await until("the sound stopped") { !session.playing }
+    }
+
+    func testSpacePlaysOverThePages() throws {
+        let view = BarPdfView()
+        let space = { view.keyCommands?.first { $0.input == " " && $0.modifierFlags.isEmpty } }
+        XCTAssertNil(space(), "a PDF without notes has nothing to play")
+        var played = 0
+        view.plays = { played += 1 }
+        let command = try XCTUnwrap(space())
+        _ = view.perform(try XCTUnwrap(command.action), with: command)
+        XCTAssertEqual(played, 1)
     }
 
     func testAPieceWithoutAPdfHasNoPages() async throws {

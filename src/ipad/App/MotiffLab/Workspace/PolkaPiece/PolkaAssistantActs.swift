@@ -58,7 +58,7 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
         asked.sounding = state.sounding
         self.asked[question] = asked
         if case .couldNot = deed { return false }
-        if [PolkaActPart.labels, .phrases, .beside, .place].contains(where: { before.values[$0] != now.values[$0] }) { toNotes() }
+        if act.asksCursor || [PolkaActPart.labels, .phrases, .beside, .place].contains(where: { before.values[$0] != now.values[$0] }) { toNotes() }
         return true
     }
 
