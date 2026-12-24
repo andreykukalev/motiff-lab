@@ -4,8 +4,8 @@
 // would give them) and with the pointer events the replayer makes, as the WKWebView replay presses
 // (PageScenarioTests.swift). Fails with each difference. After `dotnet build src/shared`:
 //   node tests/pages/run.mjs [--show] [scenario-id ...]
-// Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and looks that the
-// phrases' words keep off the endings' figures (endings.mjs).
+// Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs), looks that the
+// phrases' words keep off the endings' figures (endings.mjs) and puts a panel beside the notes (panel-beside.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
 // The browser is Playwright's Chromium, or with PAGES_CHANNEL=chrome the Chrome installed on the machine (CI). Meanwhile
 // `fixture.mjs --check` makes the fixtures again and fails the run when a committed one is not what the code makes now.
@@ -16,6 +16,7 @@ import { basename, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { chromium } from "playwright-core";
+import { besideFaults } from "./panel-beside.mjs";
 import { endingFaults } from "./endings.mjs";
 import { paperFaults } from "./paper.mjs";
 
@@ -171,6 +172,7 @@ try {
     const opened = (page) => open(page, base, { page: "score" });
     const looks = [
         { says: "the empty paper answers a touch to the edges of the room (E-paper-14) · paper.mjs", faults: paperFaults },
+        { says: "the first system stays the first as a panel beside the notes goes and comes (E-paper-15) · panel-beside.mjs", faults: besideFaults },
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
     ];
     for (const { says, faults } of looks) {

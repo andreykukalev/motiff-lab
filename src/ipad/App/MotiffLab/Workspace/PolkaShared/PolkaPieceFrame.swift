@@ -10,9 +10,10 @@ import SwiftUI
 /// content's view stays the same view through a turn of the iPad. What floats over (the dialogs) stands over the whole
 /// screen, which alone ignores the keyboard, so a dialog with a field moves into the room the keyboard leaves and the
 /// content keeps its shape. Under another screen of the piece (`covered`: the notes under a recording) it builds the
-/// content alone, where it stands. While the panels are away (`away`, PolkaPanelsAway) everything round the content stays
-/// where it is and is not shown, so the content keeps its size and place; a touch of the clean paper there brings them
-/// back. A content that is all paper, a PDF's pages, takes the whole screen meanwhile (`fills`; PS-14).
+/// content alone, where it stands. While the panels are away (`away`, PolkaPanelsAway) the top bar, the strip
+/// and the shelf stay where they are and are not shown, so the content keeps its place; a touch of the clean paper there
+/// brings them back. An open panel is kept as it is, unseen, and the content has its room too: the size it has with no
+/// panel open (BP-02; Andrei, 24 December). A content that is all paper, a PDF's pages, takes the whole screen meanwhile (`fills`; PS-14).
 /// It only places: every state is its slots' owners'.
 struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Shelf: View, Over: View>: View {
     /// Only the content shows, with nothing around it (sight-reading, B-27).
@@ -36,7 +37,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
     let header: (_ landscape: Bool) -> Header
-    /// The content, given where the panel stands and whether one is open, for what it does around the panel itself.
+    /// The content, given where the panel stands and whether one is seen, for what it does around the panel itself.
     let content: (_ layout: PolkaPiecePanelLayout, _ panelOpen: Bool) -> Content
     let panel: (PolkaPiecePanelLayout) -> Panel
     let strip: () -> Strip
@@ -107,11 +108,12 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             VStack(spacing: 0) {
                 if !alone { header(wide).environment(\.polkaPanelsAway, away).overlay { paper } }
                 ZStack(alignment: wide ? .trailing : .bottom) {
-                    content(layout, open)
-                        .padding(filled ? beyond(proxy.safeAreaInsets) : open ? layout.notesInset : EdgeInsets())
-                        // At its new size at once: a PDF's pages are fitted anew at every size they are given.
-                        .transaction(value: filled) { if fills { $0.animation = nil } }
-                    if open, !covered { panel(layout).polkaAway(away).environment(\.polkaPanelsAway, away).overlay { paper } }
+                    let beside = open && !away
+                    content(layout, beside)
+                        .padding(filled ? beyond(proxy.safeAreaInsets) : beside ? layout.notesInset : EdgeInsets())
+                        // At its new size at once: the pages are fitted anew at every size they are given.
+                        .transaction(value: away) { $0.animation = nil }
+                    if open, !covered { panel(layout).polkaAway(away).environment(\.polkaPanelsAway, away) }
                 }
                 .frame(height: room.height)
                 .modifier(PolkaContentEdge(clips: !fills))
