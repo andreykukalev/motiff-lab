@@ -186,7 +186,7 @@ final class PageViewTests: XCTestCase {
         page.called = { command, _ in asked.append(command) }
         score.scorePage = page
         score.showPageView(PageViewSettings.Shown(turning: .pages, size: .two))
-        score.show(piece, dark: false)
+        score.show(piece)
         await score.render()
         let pages = try XCTUnwrap(asked.firstIndex(of: .show))
         XCTAssertTrue(asked[..<pages].contains(.pageView))

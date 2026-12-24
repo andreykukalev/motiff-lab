@@ -152,9 +152,9 @@ final class SourcesModelTests: XCTestCase {
     func testTheScoreKeepsTheBarsTheAppWroteAsItIsEngraved() async throws {
         let score = ScoreController()
         score.scorePage = RecordingScorePage()
-        score.show(OpenPiece(id: 9_000_601, title: "Printed", pages: [], timemap: "", appWrittenBars: 3), dark: false)
+        score.show(OpenPiece(id: 9_000_601, title: "Printed", pages: [], timemap: "", appWrittenBars: 3))
         XCTAssertEqual(score.sourcesModel.engraved.appWrittenBars, 3, "as the piece opened")
-        score.show(OpenPiece(id: 9_000_602, title: "Heard", pages: [], timemap: ""), dark: false)
+        score.show(OpenPiece(id: 9_000_602, title: "Heard", pages: [], timemap: ""))
         XCTAssertNil(score.sourcesModel.engraved.appWrittenBars, "another piece, with no record, has none")
 
         let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
@@ -162,7 +162,7 @@ final class SourcesModelTests: XCTestCase {
         let id = piece.id
         addTeardownBlock { _ = MusicCore.close(piece: id) }
         let opened = try XCTUnwrap(piece.appWrittenBars, "a MusicXML file is the notes' record")
-        score.show(piece, dark: false)
+        score.show(piece)
         score.sourcesModel.keepEngraved(SourcesModel.Engraved(even: false, appWrittenBars: nil))
         await score.setPieceTempo(90)
         XCTAssertEqual(score.sourcesModel.engraved.appWrittenBars, opened, "engraved again: the new engraving's count")

@@ -35,7 +35,6 @@ final class MarksModelTests: XCTestCase {
         var shown = true
         var penOn = false
         var checkDrawerOpen = false
-        var slate = false
         /// The selection a passage selected gives.
         weak var selection: SelectionModel?
         private(set) var lifted = 0

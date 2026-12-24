@@ -36,7 +36,7 @@ function underAhead({ pages, timemap }) {
     window.webkit = { messageHandlers: { score: { postMessage: () => {} } } };
     // The next page is the same one with ids of its own, so the names go to the notes of the page in view.
     const next = pages.map((page) => page.replace(/( id="|href="#)/g, "$1next-"));
-    motiff.show({ pages: [...pages, ...next], timemap, dark: false });
+    motiff.show({ pages: [...pages, ...next], timemap });
     motiff.pageView({ turning: "pages", size: "width", ahead: true });
     motiff.turn({ by: 1 }); // to the page's last screen
     motiff.turn({ by: 1 }); // the half
@@ -60,7 +60,7 @@ async function looked({ pages, timemap, phrases, size }) {
     const { motiff } = window;
     window.webkit = { messageHandlers: { score: { postMessage: () => {} } } };
     motiff.pageView({ turning: "pages", size });
-    motiff.show({ pages, timemap, dark: false });
+    motiff.show({ pages, timemap });
     motiff.phraseMarks({ phrases, end: phrases.at(-1).end });
     const boxes = (selector) => [...document.querySelectorAll(selector)].map((element) => ({ text: `${element.className.baseVal ?? element.className} «${element.textContent.trim()}»`, box: element.getBoundingClientRect() }));
     // Less than a pixel is the rounding of a box, not a mark on another.
