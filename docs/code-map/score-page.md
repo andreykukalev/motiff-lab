@@ -47,7 +47,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
   `mtag` (the generated `--polka-icon-mtag` of `polka-tokens.css`, a mask in `score.css`) and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by
   `label-signs.ts` `placeLabel` clear of what is printed on its system and the one above, of the title and of the phrases' signs
-  (`page-phrase-places.ts` `printedOn`, `startAnchor`, `systemRight`; cut with `page-phrase-elements.ts` `cutTo`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`). Its 44 pt target (`button.label-mark`, which the
+  (`page-phrase-places.ts` `printedOn`, `startAnchor`, `systemRight`; cut with `page-phrase-elements.ts` `cutTo`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`, `phraseNames`, `phraseStrokeBoxes`). Its 44 pt target (`button.label-mark`, which the
   place layer leaves alone: `selection-place-layer.ts` `OWN_TARGETS`) posts `labelMark` with the place and the sign's
   box in the web view's points (`page-taps.ts`). Each drawing posts `labelSpots`, the targets in the document's pixels, for VoiceOver's elements. Placed again after the phrases' signs each time they are drawn
   (`placeLabels`); hidden in concert mode, not by the layer `phrases`. The words and the spoken name are Swift's.
@@ -57,7 +57,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   selected phrase alone (`select`'s `phrase`, `showSelectedPhrase`), the parts' letters (`.part`, `.letter`); a sign
   shifts right of a printed mark, never over it (`phrase-signs.ts` `placeSign`, `clearOf`), and a name is cut before
   the next printed mark (the title too), the next sign or the system's end (`signEnds`); a tempo mark
-  counts as high as its words (`tempoBoxes`). Their 44 pt targets
+  counts as high as its words (`tempoBoxes`). Where the page is small and its systems stand close, a sign comes down between
+  them, clear of the notes above (`page-phrase-places.ts` `closeSystems`, by the words' ink, `page-phrase-elements.ts` `inkOf`). Their 44 pt targets, at the kit's height all the same
   (`button.phrase-mark`, `data-phrase`, `data-part`; `page-taps.ts` posts `phraseMark`/`partMark`). With `tool` (the
   pencil's boundary tool, B-17, `page-phrase-tool.ts`, which draws the boundaries, `drawBoundaries`, and runs the tool): a tap on the notes posts `phraseBoundary` at the nearest stop (`phraseToolTap`, a tap on
   a boundary removes it), a boundary dragged posts `phraseMoved` with the caption of the two phrases it makes

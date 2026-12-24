@@ -8,6 +8,7 @@ namespace MotiffLab.MusicCore.Import.Vector;
 /// </summary>
 internal static class BarCheck
 {
+    /// <summary>Times the bars and marks as doubtful those that do not last as their meter asks or may have lost notes.</summary>
     /// <returns>How many bars do not add up.</returns>
     public static int Check(List<VectorBar> bars, List<string> issues, ReadingState state, double space)
     {
@@ -30,7 +31,14 @@ internal static class BarCheck
             {
                 bool counts = !issue.StartsWith('~');
                 wrong += counts ? 1 : 0;
+                bar.Doubtful = true;
                 issues.Add($"bar {index + 1} {issue.TrimStart('~')}");
+            }
+
+            if (bar.HasSmallNotesOfTheirOwn)
+            {
+                bar.Doubtful = true;
+                issues.Add($"bar {index + 1} has small notes that may not be grace notes");
             }
         }
 
@@ -48,12 +56,12 @@ internal static class BarCheck
         if (length < wanted && state.Bars == 0)
         {
             state.Pickup = length;
-            return null;
+            return Silent(bar);
         }
 
         if (length == wanted || length + (state.Pickup ?? 0) == wanted)
         {
-            return null;
+            return Silent(bar);
         }
 
         // Every staff alike at a whole number of beats: a bar made longer or shorter on purpose.
@@ -62,6 +70,34 @@ internal static class BarCheck
             ? $"~is printed {length} ticks long, every staff alike, where its meter needs {wanted}"
             : $"adds up to {length} ticks where its meter needs {wanted}";
     }
+
+    /// <summary>What to say of a bar that adds up though a staff of it has neither a note nor a rest for a while; null for none such.</summary>
+    private static string? Silent(VectorBar bar) =>
+        bar.Staves.Any(IsBroken) && !CrossesStaves(bar) ? "~adds up, but a staff has neither a note nor a rest for a while" : null;
+
+    /// <summary>
+    /// Whether a staff is silent for a part of the bar with no rest printed: a note there may have been read too early or too
+    /// short. One left blank all along is so printed: its music is on the other staff, as in the bars before the end of op. 18.
+    /// </summary>
+    private static bool IsBroken(List<VectorEvent> events)
+    {
+        int end = 0;
+        foreach (VectorEvent item in events.Where(item => !item.Grace).OrderBy(item => item.Onset))
+        {
+            if (item.Onset > end)
+            {
+                return true;
+            }
+
+            end = Math.Max(end, item.Onset + item.Ticks);
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether a beam of the bar has notes on two staves: such a voice leaves the one staff silent while it is on the other.</summary>
+    private static bool CrossesStaves(VectorBar bar) => bar.Staves.SelectMany(events => events).Where(item => item.Beam >= 0)
+        .GroupBy(item => item.Beam).Any(beam => beam.Any(item => item.Staff != beam.First().Staff));
 
     /// <summary>Whether every staff with notes lasts as long; the length they share.</summary>
     private static bool Agree(int[] ends, out int length)

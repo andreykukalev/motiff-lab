@@ -59,22 +59,101 @@ export interface PlacedSign {
     right: number;
 }
 
+/** From where to where across the page's height something reaches. */
+export interface Reach {
+    top: number;
+    bottom: number;
+}
+
 /**
- * The number of a phrase that starts at `anchor`, with its first part's letter and its name after it: from the kit's
- * place right of the barline, moved right past whatever is printed where it would lie (`printed`, the boxes on its
- * system), as long as the number and the letter still end inside their bar; where there is no such room they stay at the
- * kit's place. The name reaches to `end` at most, where the next sign begins or the system ends, and never lies on
- * what is printed: of the number's places the first with room for the whole name is taken, else the one with the most,
- * and the name is cut there; with no room for a letter of it beside any of them it stands past what is printed.
+ * What a sign comes down for where the systems stand close (a small iPad, a part of the screen): the notes and staves of
+ * the system above it (`above`), and the signs by hand under the kit's row, the commas and the parts' strokes
+ * (`written`). `head` and `name` are where the ink of the number and of the name starts and ends in their boxes, from
+ * the box's top: between close systems a word's own ink counts, not the blank round it. `clear` is kept between the two.
  */
-export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit): PlacedSign {
-    const head = ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0);
+export interface CloseSystems {
+    above: readonly Rect[];
+    written: readonly Rect[];
+    head: Reach;
+    name: Reach;
+    clear: number;
+}
+
+/**
+ * The number of a phrase that starts at `anchor`, with its first part's letter and its name after it, at the kit's
+ * height over the staff (`placeInRow`). Where it would lie there on the system above it, it comes down between the two
+ * systems, just clear of what hangs there; it stays at the kit's height when its number has no clear place lower down
+ * (E-phrase-name-4).
+ */
+export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit, close?: CloseSystems): PlacedSign {
     const top = anchor.staffTop - sizes.numberAbove;
+    const nameTop = nameTopIn(top, ink);
+    const row = { top, head: { top, bottom: top + ink.height }, name: { top: nameTop, bottom: nameTop + ink.nameHeight } };
+    const { sign } = placeInRow(anchor, ink, row, printed, sizes, end);
+    if (close === undefined) {
+        return sign;
+    }
+    const around = [...printed, ...close.written];
+    let placed = sign;
+    // Each pass clears one more thing that hangs from the system above at least, so the passes are no more than those.
+    for (let pass = 0; pass <= close.above.length; pass++) {
+        const inked = inkRow(placed.top, ink, close);
+        const down = Math.max(downFrom({ left: placed.number, right: placed.number + headWidth(ink, sizes), ...inked.head }, close),
+            placed.name === null ? 0 : downFrom({ left: placed.name, right: placed.right, ...inked.name }, close));
+        if (down === 0) {
+            return placed;
+        }
+        const lower = placeInRow(anchor, ink, inkRow(placed.top + down, ink, close), around, sizes, end);
+        if (!lower.clear) {
+            return sign;
+        }
+        placed = lower.sign;
+    }
+    return placed;
+}
+
+/** A sign's common top, and where its number (with the letter) and its name reach. */
+interface SignRow {
+    top: number;
+    head: Reach;
+    name: Reach;
+}
+
+/** How wide a number is with its first part's letter. */
+function headWidth(ink: SignInk, sizes: SignSizes): number {
+    return ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0);
+}
+
+/** The top of the name's box, centred beside a number whose box starts at `top`. */
+function nameTopIn(top: number, ink: SignInk): number {
+    return top + (ink.height - ink.nameHeight) / 2;
+}
+
+/** The row of a sign at `top` by its words' ink. */
+function inkRow(top: number, ink: SignInk, { head, name }: CloseSystems): SignRow {
+    const nameTop = nameTopIn(top, ink);
+    return { top, head: { top: top + head.top, bottom: top + head.bottom }, name: { top: nameTop + name.top, bottom: nameTop + name.bottom } };
+}
+
+/** How far down `box` must come to be clear of what hangs from the system above; 0 where it is. */
+function downFrom(box: Rect, { above, clear }: CloseSystems): number {
+    return Math.max(0, ...above.filter((mark) => mark.right > box.left && mark.left < box.right && mark.top < box.bottom).map((mark) => mark.bottom + clear - box.top));
+}
+
+/**
+ * A sign in its `row`: from the kit's place right of the barline, moved right past whatever is printed where it would
+ * lie (`printed`, the boxes on its system), as long as the number and the letter still end inside their bar; where there
+ * is no such room they stay at the kit's place, `clear` or not. The name reaches to `end` at most, where the next sign
+ * begins or the system ends, and never lies on what is printed: of the number's places the first with room for the whole
+ * name is taken, else the one with the most, and the name is cut there; with no room for a letter of it beside any of
+ * them it stands past what is printed.
+ */
+function placeInRow(anchor: SignAnchor, ink: SignInk, row: SignRow, printed: readonly Rect[], sizes: SignSizes, end: number): { sign: PlacedSign; clear: boolean } {
+    const head = headWidth(ink, sizes);
     const home = anchor.x + sizes.numberRight;
-    const nameTop = top + (ink.height - ink.nameHeight) / 2;
-    const inRow = printed.filter((mark) => mark.bottom > nameTop && mark.top < nameTop + ink.nameHeight);
+    const inRow = printed.filter((mark) => mark.bottom > row.name.top && mark.top < row.name.bottom);
     const headAt = (from: number): number | null =>
-        clearOf({ left: from, top, right: from + head, bottom: top + ink.height }, printed, sizes.gap, Math.min(anchor.limit, end));
+        clearOf({ left: from, right: from + head, ...row.head }, printed, sizes.gap, Math.min(anchor.limit, end));
     const nameRoom = (nameAt: number): { nameAt: number; room: number; past: number } => {
         const next = inRow.filter((mark) => mark.right > nameAt).sort((a, b) => a.left - b.left)[0];
         return { nameAt, room: Math.min(ink.name, end - nameAt, (next?.left ?? Infinity) - sizes.gap - nameAt), past: (next?.right ?? Infinity) + sizes.gap };
@@ -94,14 +173,16 @@ export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Re
     // A name with less room than it is high would show no letter before its «…».
     const least = Math.min(ink.name, ink.height);
     if (ink.name > 0 && name.room < least) {
-        const box = { left: name.nameAt, top: nameTop, right: name.nameAt + least, bottom: nameTop + ink.nameHeight };
+        const box = { left: name.nameAt, right: name.nameAt + least, ...row.name };
         name = nameRoom(clearOf(box, inRow, sizes.gap, end) ?? end);
     }
     const nameWidth = ink.name > 0 && name.room >= least ? name.room : 0;
-    return {
-        top, number: left, letter: ink.letter > 0 ? left + ink.number + sizes.gap : null,
+    const sign = {
+        top: row.top, number: left, letter: ink.letter > 0 ? left + ink.number + sizes.gap : null,
         name: nameWidth > 0 ? name.nameAt : null, nameWidth, right: nameWidth > 0 ? name.nameAt + nameWidth : left + head,
     };
+    // A number wider than its bar is clear too with nothing printed under it.
+    return { sign, clear: clearOf({ left, right: left + head, ...row.head }, printed, sizes.gap, Infinity) === left };
 }
 
 /**
