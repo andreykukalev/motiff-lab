@@ -28,10 +28,11 @@ final class PolkaPlacesBeside: ObservableObject {
         shown = .whole
     }
 
-    /// The notes come back from the whole piece, and what plays stops (brief 4.7.13). Changes `shown` and the transport.
-    func leaveWhole(in session: PolkaPieceSession) {
-        session.stopSound()
-        shown = nil
+    /// What stands over the notes gives way to them, or to `next`; what plays stops with the whole piece (brief 4.7.13).
+    /// Changes `shown` and the transport.
+    func leave(for next: Shown? = nil, in session: PolkaPieceSession) {
+        if shown == .whole { session.stopSound() }
+        shown = next
     }
 
     /// A place of the pair touched: in this piece it becomes the screen's place, as a place a label's walk comes to;

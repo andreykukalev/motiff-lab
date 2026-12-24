@@ -46,7 +46,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaLibraryTop.swift`: title, count and search; under them the row of ovals (`PolkaOvalMenu`, `PolkaOvalStyle`; order,
   filters, `PolkaLibraryLook`, «Выбрать»; in a narrow window the filters and the look behind «Отбор»,
   `PolkaLibraryFiltersPopover`), then the choosing bar or `PolkaLibraryFoundLine`, «N из M. Найдено по …»
-  (`PolkaLibraryFoundWords`) with «Сохранить подборку» and «Сбросить всё»; the portrait bar, which has the look. `PolkaLibrarySections.swift`:
+  (`PolkaLibraryFoundWords`) with «Сохранить подборку» and «Сбросить всё»; the portrait bar, which has the look (a title with no room beside it stands under it). `PolkaLibrarySections.swift`:
   the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы» with «Мои наблюдения», «Настройки»). `PolkaLibraryHeader.swift`: the filters (`PolkaLibraryFilters`; `tagValue`, what the tag's oval says), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
 - `PolkaLibraryPieces.swift` (lazy list, pinned group headers with letter and count, folding;
   `PolkaLibraryShownGroups`, the headers in view, which only the index observes), `PolkaLibraryIndex.swift` (the letters

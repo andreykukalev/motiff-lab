@@ -40,6 +40,23 @@ final class PolkaLibraryTopTests: XCTestCase {
         }
     }
 
+    /// In portrait the section's title beside the bar's buttons, as L2-02 draws it; a playlist's or a tag's with no room
+    /// there stands under them on a line of its own, whole (E-polka-library-11).
+    func testALongTitleStandsUnderThePortraitBarsButtons() throws {
+        let browser = try top(wide: false, language: "ru").browser
+        func bar(_ title: String, looks: Bool = true) -> PolkaLibraryPortraitBar {
+            PolkaLibraryPortraitBar(browser: browser, title: title, count: 214, looks: looks, text: UIText.of("ru"), sections: {}, add: {})
+        }
+        let short = UIText.of("ru")["polkaLibrary.all"], long = "Программа для концерта в музыкальной школе"
+        let one = OfferedSize.of(bar(short), width: portrait).height
+        XCTAssertEqual(OfferedSize.of(bar(long), width: 2 * portrait).height, one, accuracy: 1, "with room it stays beside them")
+        for (width, looks) in [(portrait, true), (mini, true), (half, false), (375 - 2 * PolkaSpace.lg, false)] {
+            let size = OfferedSize.of(bar(long, looks: looks), width: width)
+            XCTAssertGreaterThan(size.height, one + PolkaSpace.lg, "\(width)")
+            XCTAssertLessThanOrEqual(size.width, width + 1, "\(width)")
+        }
+    }
+
     /// A long composer, a tag with «Только PDF без нот» and a playlist, at every text size and down to a third of the
     /// screen: the row grows in height, never past its room.
     func testNothingInTheRowGoesPastItsRoom() throws {

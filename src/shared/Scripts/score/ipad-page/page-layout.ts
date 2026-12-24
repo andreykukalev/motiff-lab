@@ -24,7 +24,6 @@ import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
 import { drawDiffers } from "./page-differs.js";
-import { placeChords } from "./page-chords.js";
 import { openRooms } from "./page-unread.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
@@ -103,13 +102,12 @@ export function layout(): LaidOut {
     state.byTick = framesByTick(state.frames);
     laidOut();
     redraw();
-    // And the marks at noteheads and the bar before the place, whose words keep clear of them.
+    // And the marks at noteheads, the bar before the place and the round's chords, whose words keep clear of them.
     placePhrases();
     drawPlaceOffer();
     placeBookmarks();
     placeNotes();
     drawDiffers();
-    placeChords();
     placeTrace();
     placeRings();
     placeHeadPick();
