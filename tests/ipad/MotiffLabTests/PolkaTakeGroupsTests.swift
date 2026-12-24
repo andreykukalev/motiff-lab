@@ -56,7 +56,7 @@ final class PolkaTakeGroupsTests: XCTestCase {
         XCTAssertFalse(PolkaTakes.saysNoPlace(chosen: nil, recording: false, keepsTakes: false), "a view shown over the piece says its own reason")
     }
 
-    /// The phrase «Выбрать фразу N» offers with no place (`PolkaPiecePhrases.atCursor`): the one that holds the cursor,
+    /// The phrase «Выбрать фразу N» offers with no place (PolkaPlaceAtCursor): the one that holds the cursor,
     /// whole also where it is divided; a boundary belongs to the phrase it opens; in the unmarked rest none.
     func testThePhraseAtTheCursorIsTheWholeOneThatHoldsIt() throws {
         let phrases = try phrases()

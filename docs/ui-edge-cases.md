@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-24, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -202,7 +202,11 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   it, its settling timer has not run yet) · the row comes to rest first and the turn goes from the view the player sees,
   not the one the finger left; before, the turn counted from the old view and could do nothing · as the row at rest
   (E-score-21 for the turn by hand) · 2.0 stage 2 (page scenario `score-page-drag` step 16 failed now and then on CI);
-  page scenario `score-page-drag`
+  page scenario `score-page-drag`, `page-rest.test.mjs`
+- `E-score-29` · The frames come late as a finger lets the row go · the row waits for the next frame before it comes to
+  rest, so it rests on the page it was led to; before, its timer could read the row where the finger found it, and the
+  page turned to went back · VIEW-12 (page scenario `score-page-drag` step 15 failed now and then on CI) ·
+  `page-rest.test.mjs`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower
@@ -1716,8 +1720,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-closed-14` · Closed, then the hands' read from music-core comes back late, or after another close or the end · the
   selection's notes hide at once, refined to those starting in it once read; a read for a stretch no longer closed
   changes nothing · v1.18 closed (`ClosedNotesTests`)
-- `E-closed-15` · VoiceOver over closed bars · each bar with closed notes is read as «Ноты закрыты» («Notes closed») ·
-  plan «Края» · v1.18 closed (`closed-notes.test.mjs`)
+- `E-closed-15` · VoiceOver over closed bars · each bar with closed notes says so, now by the app's own element of the bar
+  («такт 5, Ноты спрятаны»; the page's label, inside its picture, is gone) · plan «Края» · v1.18 closed, 1.26 (#1229):
+  `PolkaHiddenNotesTests.testABarSaysThatItsNotesAreHidden`
 
 ## «Сначала сам» of 1.18 (lane self)
 
@@ -1953,15 +1958,24 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-polka-panel-2` · The system with the place taller than what the normal panel leaves (large notes): the high panel
   stays at the normal height instead of going lower · «Выше» never makes the panel lower (HIG: a control does what its
   name says) · 2.0 stage 1 kit update (`PolkaPanelLayoutTests.testHighIsTheNormalHeightUntilTheSystemIsReadAndNeverLower`)
-- `E-polka-panel-5` · The system above the high panel has beams, slurs, a tempo or a phrase's number far from its staves · the
-  panel is as much lower, so all of it stands above; a bar's own frame ends at its noteheads and is not used for it ·
-  «ничего не закрывает ноты»; issue #1228 · `page-whole-line.test.mjs`
 - `E-polka-panel-3` · «Выше или ниже» after a drag of the panel's edge: below the middle of the normal and the high
   heights it goes high, above it normal · as the drag's handle and the button of the system's sheets, which go to the
   nearer detent's other · 2.0 stage 1 kit update (`PolkaPanelLayoutTests.testHigherOrLowerGoesBetweenTheTwo`)
 - `E-polka-panel-4` · The high panel with the place on a page beside the view (pages turning): the page brings the
   place into view by its own rule (`reveal`) instead of a scroll down the page · as every «show the place» of the notes
   · 2.0 stage 1 kit update
+- `E-polka-panel-5` · The system above the high panel has beams, slurs, a tempo or a phrase's number far from its staves · the
+  panel is as much lower, so all of it stands above; a bar's own frame ends at its noteheads and is not used for it ·
+  «ничего не закрывает ноты»; issue #1228 · `page-whole-line.test.mjs`. While the piece plays, or a place is gone to, the
+  notes bring its staves 72 under the view's top; in a room too low for the whole system under that they bring the system
+  whole instead · `page-resting.test.mjs`
+- `E-polka-panel-6` · The panel at its normal height in a room lower than the kit's iPad upright has (half or a third of the
+  screen, a mini, a 10.2-inch iPad) · it takes half the room between the top bar and the strip instead of 482, its content
+  scrolls (in a room only a little lower, an 820×1180 iPad, the notes keep the 424 they have on the kit's and the panel is
+  468); the notes bring the system with the place whole above it where the panel would cover some of it or it is cut at the
+  view's top; a place the musician had
+  scrolled out of view is not brought back, and a system higher than half the room shows from its top · kit, «Области»: the
+  panel moves the notes and never covers them, and «ноты и панель делят экран примерно пополам» · `PolkaPanelLayoutTests`
 
 ## The recording's loop of 2.0 «Полка» (stage 2, lane sound)
 
@@ -2190,11 +2204,10 @@ E-recscreen-12.
   corner bracket would cover (with the kit's least gap, 4) is not written while it would, so no time stands half
   hidden («0:1»); the edge's own time is in the place block and, close, on its card · R-01, B-146 (times readable),
   the stage 2 screens check S2 · stage 2 screens fix (`RecordingWaveRowsTests.testATimeUnderARingOrABracketGivesWay`)
-- `E-recscreen-31` · The place block on the recording's shelf as its words change («с 0:00», «0:13–0:19»,
-  «0:12,7–0:19,5», a long name of a saved segment) · it is one width in every state (`shelf-place-width`, 176), the
-  cross at its end, a longer name or time cut with «…» (VoiceOver reads it whole), so Play and every control after it
-  stay under the finger · R-01…R-06 (Play in the same place in every state), the stage 2 screens check S3 · stage 2
-  screens fix; the iPad's check
+- `E-recscreen-31` · The place in the middle of the recording's shelf as its words change («Отрезок не задан», «0:13–0:19»,
+  «0:12,7–0:19,5», a long name of a saved segment) · it is one width in every state (`size.shelf-place`, 204), the
+  cross at its end, a longer name or time cut with «…» (VoiceOver reads it whole), so the arrows and every control after
+  it stay under the finger · R-01…R-06 of 23.12, the stage 2 screens check S3 · `PolkaShelfLayoutTests`; the iPad's check
 - `E-recscreen-32` · The line under the wave of a recording of a piece with notes (opened from the notes' materials)
   · it says how to listen and not that «Повтор» and the speed work without notes, which only a piece that is its
   recording alone says · brief 4.13.9, the stage 2 screens check S10 · stage 2 screens fix
@@ -2602,8 +2615,16 @@ Format: id · the case · what the app does · source · tests.
   only once the finger has moved 6 pt (`DRAG_DISTANCE`). The same for the Pencil anywhere on the notes, whose touch
   the page also keeps from the browser. Two fingers are no tap; a hand resting beside the Pencil takes nothing from
   the Pencil's tap once the page has let the hand go; a mouse or a trackpad still selects by its own rule, and its
-  click on an edge does nothing · kit rules, «Курсор звука, место и что звучит» («Лёгкое касание: только курсор»); the
+  click on an edge does nothing (on the empty paper it is a touch, E-paper-13) · kit rules, «Курсор звука, место и что звучит» («Лёгкое касание: только курсор»); the
   lead's decision, 2026-12-23 · `selection-place-layer.test.mjs`
+- `E-pagecursor-8` · The cursor led so quickly that the page was told of the finger's lift but not of its last moves, or
+  of none · it goes to where the finger was let go, as after any drag, and the press is no tap; a press the system took
+  away moves nothing · «Курсор звука, место и что звучит» (the line follows the finger); a drag ends where it is let go ·
+  `playhead-drag.test.mjs`
+- `E-pagecursor-9` · The cursor led a short way (under about 45 pt) and quickly, after which WebKit still sends a click
+  where the finger came down · the click is no tap: the cursor stays where it was let go and does not jump back to the
+  note under the first touch; the next press' click is its own · a drag is no tap (as `E-shelf-5` on the line itself);
+  recorded on the iPad simulator, 24 December · `page-paper-tap.test.mjs`
 - `E-pagecursor-4` · The bar before the place at the end of the system above the place · drawn hatched over that bar
   with its dashed border open on its right, toward where the place goes on, as on one system; its words under its left
   end · C-04 (one system drawn), the same open side kept · `page-lead-bar.test.mjs`
@@ -2623,10 +2644,10 @@ Format: id · the case · what the app does · source · tests.
 Brief 4.4.8 (with 7.9's additions), 6.8.4 item 13, 7.1 rules 17 to 19; kit rules (revision 54), «Лист на пюпитре»;
 canvas B-06, B-44, PS-04. Format: id · the case · what the app does · source · tests.
 
-- `E-metro-1` · The metronome turned on and off · on, it stands in its own slot on the shelf, nearest the arrows, and
-  opens its panel; off, the slot is empty and it is only in the place's panel (its row with the switch and «›») and in
-  «Инструменты»; nothing else on the shelf moves · kit of 23.12, «Полка» ·
-  `PolkaShelfTests.testEachOfTheTwoSlotsKeepsItsPlaceWhateverTheOtherDoes`
+- `E-metro-1` · The metronome turned on and off · one touch of it on the shelf, where it always stands, lit while it is
+  on; no panel opens and nothing moves; its settings are in «Инструменты» alone (the place's panel has no row of it); it
+  clicks with no place, and also while the piece's sound still loads, since it needs none of it (B-14 draws it pale:
+  a question to Andrei, #1234) · Andrei's design of 23.12, PS-01 · `PolkaShelfUITests`, `PolkaPracticeUITests`
 - `E-metro-2` · No place chosen · «Инструменты» opens the same panel with the metronome's row, and the metronome's
   panel is the same; with a place the panel names it under its header · brief 4.4.8 (the metronome needs no place) ·
   none (device check).
@@ -2683,16 +2704,15 @@ Format: id · the case · what the app does · source · tests.
   fill in an `ink` outline in either theme (in the dark one a light outline on the paper «ночью»), never a dark fill;
   a group that cannot act keeps the outline on its chosen segment and writes every title in `nodata` · kit «выбранный
   сегмент белый с чернильным контуром» · PR 3b.
-- `E-sync54-1` · A shelf narrower than its centre even with the speed as its number alone (a third of the screen,
-  Slide Over, the largest text) · the centre's groups go on to further rows whole, as before, and the speed keeps its
-  − and +: the number alone stands only where it saves a row (R-07 draws portrait and half the screen, nothing
-  narrower) · the kit: nothing goes into «Ещё», no target is made smaller ·
-  `PolkaShelfTests.testTheRecordingsSetIsInTheMiddleAndInHalfTheScreenItsSpeedIsTheNumberAlone` · «Сверка с китом 54».
+- `E-sync54-1` · A window narrower than any canvas draws (a third of the screen, Slide Over, the largest text) · three
+  rows: the place with its arrows; the sound, the repeat, the hands; the metronome, the tempo and the side. The number
+  alone stands only in the narrowest window, where − and + do not fit beside the side · Andrei's answer of 23.12; the kit:
+  nothing goes into «Ещё», no target is made smaller · `PolkaShelfLayoutTests.testInAThirdOfTheScreenItIsThreeRows`
 - `E-sync54-2` · The speed's popover open while the shelf changes between «− N +» and the number alone (the iPad
   turned, the window's width dragged in Split View) · the popover stays open over the number, which is in both forms:
   it hangs on the pair, and the shelf keeps whether it is open · as E-speed-4 · none (device check).
-- `E-sync54-3` · The speed as its number alone: where − and + are · in the popover the number opens (the presets and
-  the slider, by the same 5 %); VoiceOver's element is the same one, «Темп», adjustable up and down, with «Открыть
+- `E-sync54-3` · The speed as its number alone: where − and + are · in the popover the number opens, before
+  the presets and the slider, by the same 5 % (Andrei, 23.12); VoiceOver's element is the same one, «Темп», adjustable up and down, with «Открыть
   скорость» as its action · R-07: «касание открывает окно скорости» · none (device check).
 - `E-sync54-4` · The recording's arrows with no saved segments, for VoiceOver · named as the notes' dimmed arrows are,
   the reason in the name: «Предыдущий отрезок. Сохранённых отрезков нет»; an arrow that has where to go keeps its
@@ -2714,28 +2734,29 @@ Kit rules (revision 52), «Лист на пюпитре» and «Весь хол�
 PS-01, PS-02, PS-04, R-01, P-01, P-07; Andrei's answers of 21.12.
 Format: id · the case · what the app does · source · tests.
 
-- `E-pupitr-1` · A place chosen, a long place, something turned on · the shelf's set stays where it is; at the notes Play
-  is exactly the shelf's middle (E-shelf136-1), at a recording the whole set is; the left group is cut to the room
-  beside it and the right group stands at the right edge · brief 6.8.4 item 13; kit of 23.12 ·
-  `PolkaShelfTests.testPlayStandsInTheMiddleOfTheShelfInEveryState`, `testALongLeftGroupGivesWayToTheSet`
-- `E-pupitr-2` · Portrait, Split View, Slide Over: the groups do not fit one row · two rows, 152 high: the sides over
-  the set, and narrower than the canvas's half (561 and less: half an 8-inch iPad, a third of any) the right group goes
-  under the left one, then the set's groups on to further rows, each whole; the rows do not depend on what is chosen, so the notes never change
-  their height as a place is chosen; nothing goes into «Ещё» · kit of 23.12, P-01…P-07, PS-08 ·
-  `PolkaShelfTests.testShortOfRoomTheShelfIsTwoRowsInEveryState`, `testNoTargetIsSmallerNothingOverlapsAndNothingLeavesTheShelf`
-- `E-pupitr-3` · An arrow with no own phrases, or at the last or the first one · with none the arrows are dimmed, still
-  take a press and say «Своих фраз нет» (VoiceOver has it as their hint too); at an end the notice says «Это последняя
-  фраза» or «Это первая фраза» and the place stays · Andrei's answer 2 of 21.12 ·
-  `PolkaShelfTests.testAnArrowGoesToTheNeighbouringOwnPhraseOfThePlace`, `PolkaPieceUITests.shelfAndReading`
-- `E-pupitr-4` · An arrow with no place, or with a place that is no own phrase · it counts from the cursor with no
-  place, from the place's start with one; it goes by the phrases' parts only while a part is the place · Andrei's
-  answer 2 of 21.12 · `PolkaShelfTests.testWithNoPlaceTheArrowCountsFromTheCursor`,
-  `testTheArrowsGoByPartsOnlyWhileAPartIsThePlace`
-- `E-pupitr-5` · «+1 перед местом» on with a place at the piece's start, or with no place · its slot is empty: it shows
-  only what sounds now · kit of 23.12 · `PolkaShelfTests.testTheLeadBarIsOnTheShelfOnlyWhileItSoundsABar`
-- `E-pupitr-6` · One hand sounds and no place is chosen · the hand stands on the shelf as always, lit with its letter;
-  a touch goes on to the next one · the hands are the piece's, not the place's; kit of 23.12 ·
-  `PolkaShelfTests.testATouchOfTheHandGoesToTheNextOneAndItsLetterNamesTheHandThatSounds`
+- `E-pupitr-1` · A place chosen, a long name, something turned on, the sound started · every group of the shelf stays
+  where it is; in one row the place is exactly the shelf's middle; what is absent leaves its room empty · Andrei's design
+  of 23.12, PS-01…PS-03 · `PolkaShelfLayoutTests.testInLandscapeThePlaceStandsInTheMiddleOfOneRow`, `PolkaShelfUITests`
+- `E-pupitr-2` · Portrait, Split View, Slide Over, a 10.2- or 9.7-inch iPad in landscape: the groups do not fit one row · two
+  rows, 152 high: the place, what stands left of it and the side; under them the sound, the repeat, the hands, the
+  metronome and the tempo; narrower, three rows (E-sync54-1). The rows do not depend on what is chosen, so the notes never
+  change their height as a place is chosen; nothing goes into «Ещё» · Andrei's answers of 23.12, P-01, PS-08 ·
+  `PolkaShelfLayoutTests.testInPortraitInHalfTheScreenAndOnTheSmallerIPadsItIsTwoRows`,
+  `testNoTargetIsSmallerNothingOverlapsAndNothingLeavesTheShelf`
+- `E-pupitr-3` · An arrow with no own phrases, or at the last or the first one · dimmed, with no number, it still takes a
+  press: the notice says «Своих фраз нет», «Это последняя фраза» or «Это первая фраза», VoiceOver has it in the arrow's
+  name, and the place stays · Andrei's answer 2 of 21.12 and design of 23.12 ·
+  `PolkaPlaceAtCursorTests.testTheArrowsCountFromThePhraseOfferedAndFromThePlace`, `testWithNoOwnPhrasesTheArrowsSaySo`
+- `E-pupitr-4` · An arrow with no place, or with a place that is no own phrase · with no place it counts from the own phrase
+  offered between the arrows, so the numbers beside it are its neighbours (PS-01), else from the cursor; with a place from
+  the place's start; it goes by the phrases' parts only while a part is the place · Andrei's answer 2 of 21.12, PS-01 ·
+  `PolkaPlaceAtCursorTests.testTheArrowsCountFromThePhraseOfferedAndFromThePlace`
+- `E-pupitr-5` · «+1 перед местом» and «Метка» share the one place left of the arrow · while it sounds «+1» if it sounds a
+  bar (not with a place at the piece's start, nor with no place), silent «Метка»; «Метка приёма» open keeps «Метка» there
+  though the sound starts, since the popover hangs from it · Andrei's answer of 23.12 ·
+  `PolkaShelfTests.testThePlaceLeftOfTheArrowShowsOneThingAtATime`, `testTheLeadBarIsOnTheShelfOnlyWhileItSoundsABar`
+- `E-pupitr-6` · One hand sounds and no place is chosen · the three hands stand on the shelf as always, the one that
+  sounds framed · the hands are the piece's, not the place's; issue #1200 · `PolkaShelfUITests`
 - `E-pupitr-7` · The place taken off while its panel is open · the panel closes with it · «Снять место» is the way back
   to the clean sheet · —
 - `E-pupitr-8` · The place's edges while its panel is closed · they show no rings and a press takes no ring's target; an
@@ -2744,9 +2765,9 @@ Format: id · the case · what the app does · source · tests.
   `PolkaShelfTests.testThePlacesHandlesShowOnlyWhileThePageIsToldSo`
 - `E-pupitr-9` · A notice while the place's popover is open (a bar added from it) · the notice stands beside the
   popover, not under it, so «Убрать такт N» stays in reach · — · `PolkaPieceUITests.addBar`
-- `E-pupitr-10` · The ramp running · the shelf's number keeps its one width with the target under it, «до 100»,
-  until the ramp comes to it; VoiceOver's value says «75 % → 100» · B-65 of 23.12; the set never moves (brief 6.8.4
-  item 13) · —
+- `E-pupitr-10` · The ramp running · the shelf's number keeps its one width with the target under it in the beat's place,
+  «до 100 %», until the ramp comes to it; then the beat is back; VoiceOver's value says «75 % → 100» · Andrei's design of
+  23.12; nothing moves (PS-01) · —
 - `E-pupitr-11` · A recording's arrow with nothing saved, at the last or first saved segment, or with a segment that is
   not saved · dimmed, it says «Сохранённых отрезков нет»; at an end «Это последний отрезок» or «Это первый отрезок»;
   from a segment not saved it counts by that segment's start, with no segment from where the sound is; a bookmark is
@@ -2756,32 +2777,23 @@ Format: id · the case · what the app does · source · tests.
 
 ## The shelf, the place's panel and «Ещё» of kit revision 136, of 2.0 «Полка» (23 December)
 
-Kit rules, «Семь правок после прохода глазами музыканта» («Полка», «Панель места», «Ещё»); canvas PS-01…PS-04, PS-08,
-P-01…P-07, B-09, B-102, C-04. Format: id · the case · what the app does · source · tests.
+Kit rules, «Семь правок после прохода глазами музыканта» («Панель места», «Ещё»); canvas PS-04, B-09, B-102, C-04. The
+shelf itself is the next section's. Format: id · the case · what the app does · source · tests.
 
-- `E-shelf136-1` · Play «ровно посередине» and the two rows · in one row Play's middle is the shelf's; in two rows the six
-  targets are centred as one group, so Play stands left of the middle, at one point in every state · the kit's words and
-  its boards P-01…P-07 and PS-08 differ here; built as the boards (a question for the owner) ·
-  `PolkaShelfTests.testPlayStandsInTheMiddleOfTheShelfInEveryState`, `testShortOfRoomTheShelfIsTwoRowsInEveryState`
-- `E-shelf136-2` · A smaller iPad in landscape (1133, 1080, 1024: one row needs 1180), or a text so large that the six targets and both sides do not fit
-  beside Play on a larger one · two rows, as in portrait · the kit: no target is made smaller and none goes into «Ещё» ·
-  the same tests
-- `E-shelf136-3` · A piece whose notes do not tell the hands apart (one staff, MIDI) · the hand stays in its place,
-  has no letter, cannot act and its VoiceOver hint says «В этих нотах руки не разделены» · six targets always; kit,
-  «Недоступное» · the letter: `PolkaShelfTests.testATouchOfTheHandGoesToTheNextOneAndItsLetterNamesTheHandThatSounds`
+- `E-shelf136-3` · A piece whose notes do not tell the hands apart (one staff, MIDI), or whose sound is not ready · the
+  three hands stay, «Обе руки» framed, cannot act, and VoiceOver's hint says «В этих нотах руки не разделены» or why the
+  sound waits · kit, «Недоступное» ·
+  `PolkaShelfTests.testTheThreeHandsStandInTheOrderOfTheKeyboardAndTheOneThatSoundsIsChosen`
 - `E-shelf136-4` · The place's notes are hidden · «Показать ноты» stands in the place of «Инструменты» and «Спросить», as
-  wide as the two in any language and text size (two lines in a large text, which grows no further than the button holds), and «Подсказки» in «Метка»'s; so the set
-  stands still · B-09, O-04; B-09 draws the hints in the metronome's slot, which may be taken: a question for the owner ·
-  none (layout, device check)
+  wide as the two in any language and text size (two lines in a large text, which grows no further than the button holds),
+  and «Подсказки» in «Метка»'s, also while the place sounds; so nothing moves · B-09, O-04 · none (layout, device check)
 - `E-shelf136-5` · The notes are open after a try · «Спрятать снова» is an icon in the top bar, before the pencil, one
   action (brief 4.9.4), and a row of «Инструменты»; the shelf is as always, «Метка» in its place, so a place just tried
   can be labelled · no board draws this state (a question for the owner) · none (device check)
-- `E-shelf136-10` · «Ещё метка этому месту» in the menu of a sign while the notes are hidden, when the hints have
-  «Метка»'s place · the dialog with the field opens instead of the popover; «Метка» leaving the shelf closes its
-  popover, which never opens later by itself · every gesture answers at once · none (device check)
-- `E-shelf136-11` · 1180 and 1194 wide · between the shelf's groups at least 8, not the kit's 12: with 12 the six targets,
-  the two slots and both sides do not fit one row there · the kit's targets of 64 come first ·
-  `PolkaShelfTests.testPlayStandsInTheMiddleOfTheShelfInEveryState`
+- `E-shelf136-10` · «Ещё метка этому месту» in the menu of a sign while «Метка» is not on the shelf (the notes hidden, or
+  the place sounding) · hidden, the dialog with the field opens instead of the popover; sounding, «Метка» comes back for
+  the popover (E-pupitr-5); «Метка» leaving the shelf closes its popover, which never opens later by itself · every
+  gesture answers at once · none (device check)
 - `E-shelf136-6` · What was in «Инструменты» for hidden notes, now out of reach while they are hidden · which hand is
   hidden and «Ритм места, звуком» stand in «Подсказки», over the hints and first among them; the sound's row is on and
   off, not a hint «взята» · brief 4.9.1, 4.4.12; B-09 · none (layout)
@@ -2793,6 +2805,42 @@ P-01…P-07, B-09, B-102, C-04. Format: id · the case · what the app does · s
   the notes alone · a row that opens nothing is worse than none · none (layout)
 - `E-shelf136-9` · «Ещё» in a narrow window · its two groups stand one under the other and scroll · kit, «Многозадачность» ·
   none (layout)
+
+## The shelf with the place in the middle, of 2.0 «Полка» (kit revision 143, build 1.26, 24 December)
+
+Kit rules, «Полка „Место в центре“»; Andrei's design and answers of 23.12 (issues #1217, #1218, #1200, #1219, #1220);
+canvas PS-01…PS-08, P-01, R-01. Format: id · the case · what the app does · source · tests.
+
+- `E-shelf26-1` · No place chosen while the piece sounds · the phrase or the line in the middle follows the sound, changing
+  only at a phrase's or a line's edge; a touch takes what stands there, and VoiceOver is not told of each change ·
+  Andrei's answer of 23.12 · `PolkaPlaceAtCursorTests.testTheOfferChangesOnlyAtTheEdgesAndThePageIsAskedOnce`
+- `E-shelf26-2` · The notes laid out anew (their size, the iPad turned, one page or two) with no place · the line before
+  stays in the middle until the new lines are read, then the new one; a touch chooses exactly the bars its words say ·
+  «чип не показывает старое место» · `PolkaPlaceAtCursorTests.testAnotherLayoutHasOtherLinesAndTheTouchChoosesExactlyTheLineOffered`
+- `E-shelf26-3` · The notes not drawn yet, or a page with no bars to offer · the middle is empty until they are; with none it
+  says «Место не выбрано» with no frame, and nothing beside it moves · every control keeps its place · none (layout)
+- `E-shelf26-4` · A phrase with a long name · the middle is 232 wide for the whole piece and the name goes on two lines; on
+  a mini, in a narrow window or where it would press its neighbours, 204 and the name ends in «…»; VoiceOver reads it whole ·
+  Andrei's answer of 23.12 · `PolkaShelfLayoutTests.testALongNameMakesTheMiddleWiderButNotOnAMiniOrInANarrowWindow`
+- `E-shelf26-5` · Bars too long for one line of the middle, «Строка 101–108», or a larger text · two lines, never cut:
+  bars cut short would name another place · kit, «Такты числами» · none (layout)
+- `E-shelf26-6` · «Аккорды по кругу» on · the hands' plate goes and its room stays empty: the chords sound in place of the
+  hands · B-41 of 23.12 · none (layout)
+- `E-shelf26-7` · The sound could not be loaded · the sound, the repeat, the hands and the tempo cannot act and say why; the
+  arrows and the place still can, since they choose in the notes · B-14 · none (device check)
+- `E-shelf26-8` · A recording on a mini or in a narrow window · the metronome's empty room is given up, so the tempo stands
+  nearer the middle; wider, it is where it is on the notes (at 1180, 6 to the left, the least gap kept) · Andrei's answer of
+  23.12, issue #1220 · `PolkaShelfLayoutTests.testARecordingsShelfStandsAsTheNotesAndKeepsTheMetronomesPlace`
+- `E-shelf26-9` · A recording's segment · no «^» in its frame: a segment has no settings to open, though R-01 draws the sign
+  (a question for the owner) · a button that opens nothing is worse than none · none (layout)
+- `E-shelf26-10` · The place is a phrase longer than 32 bars whose first part is longer too, so both are the same first 32
+  bars · the arrows go by parts, as from that part: «›» leads to its second part, never past it to the next phrase, and
+  «‹» to the last part of a divided phrase before it, though the shelf names the place by the phrase · brief 4.3.12 goes by
+  parts from a part, by phrases from a phrase, and this place is both: only by parts is no bar passed over · `PolkaPlaceAtCursorTests.testAnArrowPassesNoPartOfAPhraseLongerThanAPlaceMayBe`
+- `E-shelf26-11` · A panel's header and the pencil's capsule in a third of the screen, or with a large text · no word is cut
+  and no target is smaller: «Выше или ниже» goes on two lines and the parts stand closer, then the title goes on two lines,
+  then the button goes under it; round «Готово» the room goes first. A single word wider than its bar even so is drawn as
+  large as fits, down to half its size · kit, «цели не уменьшаются»; E-notice-1 · `PolkaNarrowRowsTests`
 
 ## The whole-piece strip and the top bar, of 2.0 «Полка» («Лист на пюпитре», PR 2 of 21 December)
 
@@ -3612,6 +3660,19 @@ Format: id · the case · what the app does · source · tests.
   counts as shown · «больше не показывается» · `testTheLineOnThePaperShowsOnce`
 - `E-paper-12` · Cmd+. while the panels are away · as Escape: they are back; with sight-reading on both leave that first ·
   Apple's cancel key, as in E-sight-3 · `testEscapeLeavesSightReadingBeforeItBringsThePanelsBack`
+- `E-paper-13` · The empty paper clicked with a mouse or a trackpad · as a touch: the panels go or come back, the chosen
+  place stays; a drag from the paper still draws a place at once, and a click on the notes chooses as before (with
+  the pencil on, where a finger does not write, it puts the cursor) · brief 4.2.16, which names no pointer · `page-paper-tap.test.mjs`
+- `E-paper-14` · The paper over or under a page shorter than the notes' room (a third of the screen in landscape, half of it
+  in portrait), or in the strip over a later page of the row · it is paper to the edges of the room: a touch hides the
+  panels or brings them back · brief 4.2.16 («место … ниже последней системы») · `tests/pages/paper.mjs`
+
+## VoiceOver's bars over the notes, of 2.0 «Полка» (24 December, #1227)
+
+- `E-vo-bars-1` · The notes laid out again with the same pages in view (another «Вид страницы»), scrolled or zoomed
+  while VoiceOver runs · the bars, the phrases' numbers, the parts' letters and the
+  boundaries move with them; what has no bar in view has no element · kit rules, «Доступность»: an element lies on what it
+  names · `PolkaSpokenBarsTests`, `page-laid.test.mjs`
 
 ## Repeat signs and endings in the notes, of 2.0 «Полка» (milestone 01, #1204)
 

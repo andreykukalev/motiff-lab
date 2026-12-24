@@ -19,7 +19,7 @@ final class PolkaMissingUITests: XCTestCase {
         try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 20)
         // With no own phrases the arrow is dimmed and its touch says why, the words alone.
         try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
-        try walk.need(walk.said("Своих фраз нет"), "the notice of the arrow")
+        try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
         // With no place «Повтор» is dimmed and its touch opens the strip: «Место не выбрано» with the line to choose.
         try walk.press(walk.button("Повтор места. Место не выбрано"), "«Повтор» with no place")
         try walk.need(walk.said("Место не выбрано"), "the strip's line")

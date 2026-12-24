@@ -44,9 +44,10 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   (`viewStart`, `turnedTo` one page at a time also for two side by side, `viewPages`), the edge zone (`edgeTurn`), a view
   taller than the room (`withinView`), the view nearest after a pinch (`nearestView`); the half page ahead (v1.7 e-5:
   `halfLine`, `aheadCut`, `aheadStep`; `aheadHalves`, the two over what shows, the page or the room of a page across
-  the width), the view following the music (`followed`) and a selection out of sight
+  the width), the view following the music (`followed`), where the view rests for a place gone to or played
+  (`restingTop`, `placeSeen`: under the reading line, in a low room its whole system) and a selection out of sight
   (`outOfSight`, r-1: the one rule of a place out of sight across the row, through `ipad-page/page-turning.ts`
-  `besideView`, for the playhead's chip and the selection's menu). Applied by `ipad-page/page-turning.ts` ([`ipad/workspace-paging.md`](ipad/workspace-paging.md)). Tests: `page-turn`.
+  `besideView`, for the playhead's chip and the selection's menu). Applied by `ipad-page/page-turning.ts` ([`ipad/workspace-paging.md`](ipad/workspace-paging.md)). Tests: `page-turn`, `page-resting`.
 
 ## Selection
 
@@ -59,7 +60,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   `cleared`, `zoomSelection`; autoscroll in `view()`; `selection-place-touches.ts` (`PlaceTouches`) keeps from
   WebKit the stylus' touches while on and a finger's on an edge, and the layer hands a tap of such a touch, which brings no
   click, to the page (`PlaceHost.tapped`: a click at its point); where a press landed is `selection-place-press.ts`
-  (`pressedPlace`, `ringAt`, their `PressHost`); `handleAt` (only an edge's
+  (`pressedPlace`, `ringAt`, their `PressHost`; by the kit's gestures, `onNotes`, a tap off the notes is the page's by any pointer, and
+  never takes the place away); `handleAt` (only an edge's
   ring, the kit's `hit-place-edge` round its centre under the foot, `edgeRings` of the draw file, beats a playhead's, 0.9: `onEdgeHandle`); a span let
   go is read as the selection until `settle()`. Its edges and
   overlays (`.sel-edge`, ghost, addition, targets, `.sel-trace`) are drawn by `selection-place-draw.ts` (W3.14).
@@ -69,7 +71,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   owner of the zones: the page's taps and the place layer (`PressHost.onNotes`) both ask it through
   `ipad-page/page-sheet.ts`, and nobody measures a zone beside it. `short-press.ts`: `ShortPress`, whether the last press
   was a short tap of one finger, and `tapSlop`, how far a tap may move, which the place layer goes by too. Tests:
-  `sheet-taps` (a sweep over the whole view of both appearances of the page), `page-paper-tap` (what the page tells the app).
+  `sheet-taps` (a sweep over the whole view of both appearances of the page), `page-paper-tap` (what the page tells the app, over
+  the shared stand-in `tests/shared/page-stand-in.mjs`).
 - `selection-boxes.ts` (`bandBoxes`, `setBox`, `ordered`, `onMusic`), `selection-beats.ts`
   (`ScoreBeats`), `selection-menu.ts`, `menu-drag.ts` (the menu keeps below the top the page gives, `--menu-top`: on the
   iPad its strips, v1.7 e-1; else the web's bar, `MENU_TOP`).

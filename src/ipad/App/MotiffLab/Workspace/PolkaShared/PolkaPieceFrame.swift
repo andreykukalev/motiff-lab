@@ -126,7 +126,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 /// (kit rules, «Весь холст в виде «Лист на пюпитре»»: the light notices): one under another from the content's lower
 /// left corner, the kit's `md` from its side and `sm` from its foot. A screen lays it over its content: the notes' over
 /// their page's margin, where it covers no note (PolkaPieceScreen), the recording's over the wave's foot. `inset` is
-/// what stands in that corner over the content and must not hide them (the place's popover).
+/// what stands over the content at its right and must not hide them (the place's popover).
 struct PolkaPieceOverFoot<Content: View>: View {
     var inset: CGFloat = 0
     /// How far over the foot they stand: over the open strip, which lies on the content's foot.
@@ -140,7 +140,7 @@ struct PolkaPieceOverFoot<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, PolkaSpace.md)
-        .padding(.leading, inset)
+        .padding(.trailing, inset)
         .padding(.bottom, PolkaSpace.sm + lift)
     }
 }

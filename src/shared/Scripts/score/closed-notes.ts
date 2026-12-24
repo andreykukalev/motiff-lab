@@ -27,14 +27,12 @@ export interface EngravedPage {
     read: PageGeometry;
 }
 
-/** The stretch closed: which engraved notes hide, which notes and rests start in it, the bars' label. */
+/** The stretch closed: which engraved notes hide, which notes and rests start in it. */
 export interface ClosedStretch {
     /** Whether an engraved note (by its id) is closed. */
     hides(id: string): boolean;
     /** Whether an engraved note or rest (by its id) starts inside the stretch. */
     within(id: string): boolean;
-    /** What a screen reader says of a bar with closed notes («Ноты закрыты»). */
-    label: string;
 }
 
 /** The class of a part hidden (score.css). */
@@ -216,7 +214,7 @@ function staffCounts(bars: readonly Bar[]): StaffCount[] {
     return counts;
 }
 
-/** A bar's rests, ledger lines and the marks after its staves, and its label. */
+/** A bar's rests, ledger lines and the marks after its staves. */
 function markBar(bar: Bar, stretch: ClosedStretch | null, counts: readonly StaffCount[]): void {
     const open = counts.reduce((sum, count) => sum + count.open, 0);
     bar.staves.forEach((staff, index) => {
@@ -232,14 +230,6 @@ function markBar(bar: Bar, stretch: ClosedStretch | null, counts: readonly Staff
     });
     for (const mark of bar.marks) {
         hide(mark.element, stretch !== null && markClosed(mark.element, mark.start, bar, stretch));
-    }
-    const closed = bar.staves.some((staff) => staff.heads.some((head) => head.hidden));
-    if (closed && stretch !== null) {
-        bar.element.setAttribute("role", "img");
-        bar.element.setAttribute("aria-label", stretch.label);
-    } else {
-        bar.element.removeAttribute("role");
-        bar.element.removeAttribute("aria-label");
     }
 }
 

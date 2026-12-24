@@ -10,7 +10,7 @@ import { ScoreBeats } from "../selection-beats.js";
 import type { ScoreBar } from "../score-geometry.js";
 import type { PageCommands } from "../page-contract.js";
 import { BLACK_CLASS } from "../playheads.js";
-import { byKit, documentPoint, pointerRules, post, state } from "./page-state.js";
+import { byKit, documentPoint, post, state, tapRules } from "./page-state.js";
 import { places, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
 import { cursorPlace, grabs, press } from "./page-playheads.js";
@@ -32,11 +32,13 @@ let lastPointer = "touch";
 /** The piece's beats as the selection reads them, for a tap to find the beat under it (version 0.5). */
 const scoreBeats = new ScoreBeats({ beats: () => state.beats, tickX: (tick) => state.geometry?.playhead(tick, (id) => state.timeline?.onsetOf(id))?.x });
 
-/** Listens for every press first, to know which kind of pointer the tap that follows comes from, and whether it was short. */
+/** Listens for every press first: which kind of pointer the tap that follows comes from, whether it was short, and that its click is no drag's. */
 export function listenPointerKind(): void {
     document.addEventListener("pointerdown", (event) => {
         lastPointer = event.pointerType;
         shortPress.down(event);
+        grabs.pressed();
+        cardGrabs.pressed();
     }, true);
     document.addEventListener("pointermove", (event) => shortPress.moved(event), { capture: true, passive: true });
     document.addEventListener("pointerup", (event) => shortPress.lifted(event), true);
@@ -78,7 +80,7 @@ export function pen(on: boolean): void {
 
 /** Whether the tap just made acts on the page: not by a pointer that writes. */
 function tapActs(): boolean {
-    const rule = pointerRules(lastPointer);
+    const rule = tapRules(lastPointer);
     return rule === undefined ? !state.pen : rule.tap;
 }
 
@@ -235,17 +237,18 @@ function sameMarker({ bar, technique, seam, anchor }: DOMStringMap): Element | n
 }
 
 /**
- * What a click is on. The black playhead's line takes a press down a strip a fingertip wide (E-shelf-5): the click that ends
- * a drag of it is no tap (undefined), and a tap on the strip is a tap on what lies beneath it, as if the line were not there.
+ * What a click is on. The click that ends a drag of a playhead is no tap (undefined), wherever it lands (E-pagecursor-9).
+ * The black playhead's line takes a press down a strip a fingertip wide (E-shelf-5): a tap on the strip is a tap on what
+ * lies beneath it, as if the line were not there.
  */
 function tapTarget(event: MouseEvent): Element | null | undefined {
+    if (grabs.swallowsClick() || cardGrabs.swallowsClick()) {
+        return undefined;
+    }
     const target = event.target instanceof Element ? event.target : null;
     const line = target?.closest(`.${BLACK_CLASS}`);
     if (line === null || line === undefined) {
         return target;
-    }
-    if ((line.closest("#focus") === null ? grabs : cardGrabs).swallowsClick()) {
-        return undefined;
     }
     return document.elementsFromPoint(event.clientX, event.clientY).find((element) => !line.contains(element)) ?? null;
 }

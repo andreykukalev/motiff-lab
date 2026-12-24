@@ -1,0 +1,263 @@
+import UIKit
+import XCTest
+
+/// Andrei's acceptance tests of milestone 04a on the panels put away by a touch of the empty paper (tests 5–9 of
+/// «Тесты сборки 1.26», #1221 and #1222; canvas PS-13…PS-15), as far as the simulator can walk them. That the sheet's actions of
+/// VoiceOver do the same and what they say is PolkaPanelsAwayTests'; whose each point of the sheet is,
+/// tests/shared/sheet-taps.test.mjs'. A pinch on the margin and VoiceOver's own words stay for the hand.
+@MainActor
+final class PolkaPanelsAwayUITests: XCTestCase {
+    private static let bars5to6 = 3120..<4560
+    private static let bars6to7 = 3840..<5280
+    private static let bars6to8 = 3840..<5760
+
+    func testThePanelsGoWhileThePlaceSounds() throws { try whileItSounds(.light) }
+    func testThePanelsGoWhileThePlaceSoundsDark() throws { try whileItSounds(.dark) }
+    func testThePanelsGoWhileThePlaceSoundsInHalfTheScreen() throws { try whileItSounds(.half) }
+
+    /// Test 5: the panels go and come with a touch, the sound, the place and the notes staying as they are; they do not come
+    /// back by themselves; a touch where the shelf was brings them back too. The line of the first time is the picture's:
+    /// VoiceOver, whose tree the walk reads, is not told of it. The launch says it has not been shown, whatever ran before.
+    private func whileItSounds(_ look: ScreensLook) throws {
+        try WorkedPiece.journey("away-sound", look, of: self, ["-motiff.hint.paper", "<false/>"]) { piece in
+            let walk = piece.walk, paper = SheetPaper(walk: walk)
+            try piece.next(WorkedPiece.second)
+            try piece.play()
+            let pause = try walk.settled(walk.button("Пауза"), "Pause").frame
+            let shelf = walk.element(id: "ml-shelf").frame
+
+            @MainActor func goesOn(_ what: String) throws {
+                try walk.until("\(what): the same place sounds round") { $0.on("playing") && $0.on("loop") && $0.span("sel") == WorkedPiece.second }
+            }
+            let bar = walk.element("такт 6").frame
+            try paper.hide()
+            walk.shot("away-1-first-time", settle: 0)
+            // In portrait the page follows the sound by itself meanwhile.
+            if look.wide { XCTAssertEqual(walk.element("такт 6").frame, bar, "the notes have not moved") }
+            try goesOn("the panels away")
+            try Rounds(walk: walk, place: WorkedPiece.second).listen(1)
+            try paper.stay(away: true, after: "a round")
+            walk.shot("away-2-notes-alone")
+
+            try paper.show()
+            try goesOn("the panels back")
+            XCTAssertEqual(try walk.settled(walk.button("Пауза"), "Pause again").frame, pause, "the shelf where it was")
+            try paper.hide()
+            try paper.show(paper.point(shelf.midX, shelf.midY))
+            try goesOn("the panels back by the shelf's place")
+            try piece.pause()
+        }
+    }
+
+    /// Test 6: the place's panel and «Инструменты» go with the rest and are open again, in landscape by the margin and in
+    /// portrait by a gap between two systems.
+    func testTheOpenPanelComesBack() throws {
+        try WorkedPiece.untouched("away-panel", of: self) { walk in
+            try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
+            for (landscape, side) in [(true, "land"), (false, "port")] {
+                XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+                try walk.see("the iPad turned") {
+                    let window = walk.app.windows.firstMatch.frame
+                    return (window.width > window.height) == landscape
+                }
+                for (button, panel) in [("ml-place", "ml-place-panel"), ("ml-tools", "ml-tools-panel")] {
+                    try walk.press(walk.element(id: button), "«\(button)»")
+                    let open = try walk.settled(walk.element(id: panel), "«\(panel)» open").frame
+                    let paper = SheetPaper(walk: walk)
+                    let spot = landscape ? paper.left() : try paper.gap(under: [3, 10])
+                    try paper.hide(spot)
+                    walk.shot("away-panel-\(panel)-\(side)")
+                    try paper.show(spot)
+                    XCTAssertEqual(try walk.settled(walk.element(id: panel), "«\(panel)» open again").frame, open)
+                    try walk.press(walk.element(id: button), "«\(button)» again")
+                    try walk.see("«\(panel)» closed by its button") { !walk.element(id: panel).exists }
+                    try walk.until("the place as it was") { $0.span("sel") == Self.bars6to7 && $0.on("panels") }
+                }
+            }
+        }
+    }
+
+    /// Test 7: with the panels away the place's edge, the red line, a phrase's number and the notes work as they do with
+    /// them, and none of it brings them back or puts them away.
+    func testTheNotesWorkWithThePanelsAwayAndThere() throws {
+        try WorkedPiece.journey("away-work", .light, of: self) { piece in
+            let walk = piece.walk, paper = SheetPaper(walk: walk)
+            for away in [true, false] {
+                try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
+                if away { try paper.hide() }
+                try WorkedPiece.spot(of: 7, at: 1, walk).press(forDuration: 0.1, thenDragTo: WorkedPiece.spot(of: 8, at: 0.98, walk))
+                try walk.until("the edge a bar further") { $0.span("sel") == Self.bars6to8 }
+                try paper.stay(away: away, after: "the edge moved")
+
+                try WorkedPiece.spot(of: 10, at: 0.3, walk).tap()
+                let line = try walk.until("the red line in bar 10") { $0.int("tick") == 6480 }.int("tick") ?? 0
+                try WorkedPiece.spot(of: 10, at: 0.2, walk).press(forDuration: 0.1, thenDragTo: WorkedPiece.spot(of: 10, at: 0.85, walk))
+                try walk.until("the red line after the finger, silent, the place as it was") {
+                    ($0.int("tick") ?? 0) > line && !$0.on("playing") && $0.span("sel") == Self.bars6to8
+                }
+                // It stays there: a click WebKit sent after the drag took it back 45 ms later (run 51524775776).
+                try paper.stay(away: away, after: "the red line led")
+                XCTAssertGreaterThan(walk.probe()?.int("tick") ?? 0, line, "the red line where the finger left it")
+
+                try walk.press(PieceControls(walk: walk).number(ofPhrase: 3), "number 3 over the notes")
+                try piece.chosen(WorkedPiece.third)
+                try paper.stay(away: away, after: "a phrase's number")
+
+                for (bar, tick) in [(10, 6480), (9, WorkedPiece.third.lowerBound)] {
+                    try WorkedPiece.spot(of: bar, at: bar == 9 ? 0.12 : 0.3, walk).tap()
+                    try walk.until("the red line at the note touched in bar \(bar)") { $0.int("tick") == tick }
+                    try paper.stay(away: away, after: "a note of bar \(bar)")
+                }
+                if away { try paper.show() }
+                try walk.press(walk.button("Снять место"), "«Снять место»")
+            }
+        }
+    }
+
+    /// Test 8: what lies beside the buttons, a swipe and a long press on the margin leave the panels; a touch at the very
+    /// edge of the screen puts them away and turns no page.
+    func testThePanelsStayWhenTheFingerMisses() throws {
+        try WorkedPiece.untouched("away-chance", of: self) { walk in
+            let paper = SheetPaper(walk: walk), strip = walk.element(id: "ml-strip")
+            let hands = PieceControls(walk: walk).hand("right").frame
+            let arrow = walk.button(beginning: "Предыдущая фраза").frame
+            let pencil = walk.element(id: "ml-pencil").frame
+            paper.point((hands.maxX + arrow.minX) / 2, hands.midY).tap()
+            try paper.stay(away: false, after: "a touch between the shelf's buttons")
+            paper.point(pencil.minX - 60, pencil.midY).tap()
+            try paper.stay(away: false, after: "a touch of the top bar beside its buttons")
+
+            let pages = strip.value as? String
+            let notes = walk.element(id: "ml-notes").frame
+            let right = paper.point(notes.maxX - SheetPaper.margin, notes.midY)
+            // A third of the notes' width: more than half of a page's step (642 of the 13-inch iPad's 1376) and less than the
+            // whole, past which the sheet goes two pages on and the one swipe back is not enough (run 51501117254).
+            right.press(forDuration: 0.05, thenDragTo: paper.point(notes.maxX - SheetPaper.margin - notes.width / 3, notes.midY))
+            try walk.see("the next page by a swipe from the margin") { (strip.value as? String)?.contains("стр. 2–3") == true }
+            try paper.stay(away: false, after: "a swipe from the margin")
+            walk.element(id: "ml-notes").swipeRight()
+            try walk.see("the first pages again") { strip.value as? String == pages }
+            paper.left().press(forDuration: 2)
+            try paper.stay(away: false, after: "two seconds on the margin")
+            try walk.until("nothing chosen by it") { $0.span("sel") == nil && !$0.on("playing") }
+
+            for edge in [notes.minX + SheetPaper.edge, notes.maxX - SheetPaper.edge] {
+                try paper.hide(paper.point(edge, notes.midY))
+                try paper.show()
+                XCTAssertEqual(strip.value as? String, pages, "no page turned at the edge")
+            }
+            let thin = strip.frame.height
+            try walk.press(strip, "the piece's strip")
+            try walk.see("the strip open") { strip.frame.height > thin }
+            try paper.stay(away: false, after: "a touch of the strip")
+        }
+    }
+
+    /// Test 5, steps 6–9: the panels put away while the bar is counted (4.2 s at 30 %; both touches go by places found
+    /// before): the count goes on, then the music. Its digits are the picture's, for VoiceOver is not told of them.
+    func testTheCountGoesOnWithThePanelsAway() throws {
+        try WorkedPiece.untouched("away-count", of: self) { walk in
+            let controls = PieceControls(walk: walk), paper = SheetPaper(walk: walk)
+            try controls.choose(5, 6, Self.bars5to6)
+            try controls.speed(50)
+            for percent in [45, 40, 35, 30] { try controls.slower(to: percent) }
+            try controls.countIn(on: true)
+            let sound = try walk.settled(walk.button("Слушать место"), "Play of the place").frame
+            let play = paper.point(sound.midX, sound.midY), margin = paper.left()
+            play.tap()
+            margin.tap()
+            let counted = try walk.until("the panels away, the count going") { $0["panels"] == "0" && $0.on("playing") }
+            XCTAssertEqual(counted.int("tick"), Self.bars5to6.lowerBound, "no note yet")
+            walk.shot("away-count-1-digits", settle: 0)
+            try walk.until("the music after the count, the panels still away", timeout: 10) {
+                ($0.int("tick") ?? 0) > Self.bars5to6.lowerBound && $0["panels"] == "0"
+            }
+            walk.shot("away-count-2-music", settle: 0)
+            try paper.show()
+            try walk.press(walk.button("Пауза"), "Pause")
+        }
+    }
+
+    /// Test 6, steps 6–8: a piece opens with its panels, whether the app was closed with them away or they were put away and brought
+    /// back before. The app closed by the musician's own hand is #1116's.
+    func testAPieceOpensWithItsPanels() throws {
+        try WorkedPiece.untouched("away-reopened", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            try paper.hide()
+            walk.launch([])
+            try walk.until("the same piece with its panels", timeout: 40) { $0.screen == "score" && $0.ready && $0.on("panels") }
+            try WorkedPiece.soundReady(walk)
+            try paper.hide()
+            try paper.show()
+            try walk.press(walk.button("Библиотека"), "«Библиотека»")
+            try walk.press(walk.button("Продолжить: Für Elise"), "«Продолжить» on «Недавние»", timeout: 10)
+            try walk.until("the piece with its panels again", timeout: 30) { $0.screen == "score" && $0.ready && $0.on("panels") }
+        }
+    }
+
+    /// #1238: a click of a mouse or a trackpad on the paper does as a finger's touch, and leaves the place.
+    func testAClickOnThePaperHidesThePanels() throws {
+        XCTAssertTrue(XCUIDevice.shared.supportsPointerInteraction, "the simulator's iPad takes a pointer")
+        try WorkedPiece.untouched("away-click", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
+            paper.left().click()
+            try paper.gone("a click on the margin")
+            paper.left().click()
+            try paper.there("another click")
+            try walk.until("the place as it was") { $0.span("sel") == Self.bars6to7 }
+        }
+    }
+
+    /// Test 8, steps 7–9: the pencil has the sheet to itself: a touch of the notes sets a boundary, one of the margin
+    /// nothing, «Отменить» takes the boundary back, and the panels stay until «Готово».
+    func testThePencilKeepsThePanels() throws {
+        try WorkedPiece.untouched("away-pencil", of: self) { walk in
+            let controls = PieceControls(walk: walk), paper = SheetPaper(walk: walk)
+            let boundaries = walk.app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Граница фразы после"))
+            try controls.takePencil()
+            try WorkedPiece.spot(of: 4, at: 0.98, walk).tap()
+            try walk.need(walk.said("Граница фразы после такта 4"), "the line after bar 4")
+            try paper.stay(away: false, after: "a boundary set")
+            XCTAssertEqual(boundaries.count, 1, "the one boundary")
+            paper.left().tap()
+            try paper.stay(away: false, after: "the margin touched with the pencil")
+            XCTAssertEqual(boundaries.count, 1, "nothing set by it")
+            try walk.press(walk.element(id: "ml-pencil-capsule").buttons["Отменить"], "«Отменить» of the pencil")
+            try walk.see("the boundary taken back") { boundaries.count == 0 }
+            try controls.putPencilAway()
+            try paper.hide()
+            try paper.show()
+        }
+    }
+
+    /// Test 9: the panels put away in «Ещё»; the touch of the paper is the first line of «Что делает касание». The arrows
+    /// turn the pages with the panels away, so the keys come to the notes then. That Escape brings the panels back is
+    /// PolkaPanelsAwayTests' and a hand's on a real keyboard: the simulator gives the app no Escape of the walk (6 of 6 in
+    /// run 51524775776, the arrows 8 of 8).
+    func testThePanelsGoWithoutATouchOfThePaper() throws {
+        try WorkedPiece.untouched("away-more", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            let across = walk.probe()?.int("across")
+            try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
+            try walk.need(walk.button("Спрятать панели"), "«Спрятать панели»")
+            walk.shot("away-more-1-line")
+            try walk.press(walk.button("Спрятать панели"), "«Спрятать панели»")
+            try paper.gone("«Спрятать панели»")
+            walk.app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
+            try walk.until("the next pages by the right arrow") { ($0.int("across") ?? 0) > (across ?? 0) }
+            walk.app.typeKey(XCUIKeyboardKey.leftArrow.rawValue, modifierFlags: [])
+            try walk.until("the first pages by the left arrow") { $0.int("across") == across }
+            try paper.stay(away: true, after: "the arrows")
+            try paper.show()
+
+            try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
+            try walk.press(walk.button("Что делает касание"), "«Что делает касание»")
+            let first = try walk.settled(walk.said("Касание пустой бумаги"), "the touch of the paper in the list").frame
+            XCTAssertLessThan(first.midY, try walk.settled(walk.said("Касание ноты"), "the touch of a note").frame.midY, "it is the first line")
+            try walk.need(walk.said("Ещё одно касание возвращает их"), "what it does")
+            walk.shot("away-more-2-touches")
+            try walk.press(walk.button("Закрыть"), "«Закрыть»")
+        }
+    }
+}

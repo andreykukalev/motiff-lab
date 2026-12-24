@@ -64,6 +64,7 @@
   ],
   "events": [
     "pages",
+    "laid",
     "menu",
     "chosen",
     "cleared",

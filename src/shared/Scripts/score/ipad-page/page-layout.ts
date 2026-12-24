@@ -71,7 +71,10 @@ export function engravedPages(): readonly PageGeometry[] {
     return engraved;
 }
 
-/** Where every bar sits now, in the document's pixels: after showing the pages and whenever the width changes. */
+/**
+ * Where every bar sits now, in the document's pixels: after showing the pages and whenever the width changes. Tells Swift
+ * so (`laid`), whether or not other pages are in view.
+ */
 export function layout(): LaidOut {
     const placements: { left: number; top: number; scale: number }[] = [];
     document.querySelectorAll("#pages > .page > svg").forEach((svg, index) => {
@@ -113,6 +116,7 @@ export function layout(): LaidOut {
     drawLeadBar();
     placeCount();
     reportPages();
+    post({ laid: true });
     return { bars: state.frames.length, space: state.frames[0]?.space ?? 0 };
 }
 
@@ -143,7 +147,7 @@ export function inView(): PagesInView {
     return { first: Math.min(...numbers), last: Math.max(...numbers), count: pages.length };
 }
 
-/** Where each bar is now, in the document's pixels: for the tests. */
+/** Where each bar is now, in the document's pixels: what VoiceOver's bars and the shelf's lines are read from. */
 export function frames(): BarFrame[] {
     return state.frames;
 }

@@ -18,6 +18,9 @@
 }
 body {
   margin: 0;
+  /* The paper under a page shorter than the room is the page's too: it takes the touches (E-paper-14). */
+  box-sizing: border-box;
+  min-height: 100vh;
   padding: var(--pad-top) var(--polka-space-lg) var(--pad-bottom);
   background: var(--polka-color-paper);
   position: relative;
@@ -40,7 +43,8 @@ body {
   #pages { grid-template-columns: auto; --page-w: calc(100vw - var(--polka-space-lg) * 2); }
 }
 /* One page at a time (page-turning.ts): the pages in one row, each view exactly in the room, a turn only scrolls the row. */
-body[data-turning="pages"] { padding-left: 0; padding-right: 0; touch-action: pan-x pinch-zoom; }
+/* The body is as wide as the row, so the paper over and under every page of it takes the touches (E-paper-14). */
+body[data-turning="pages"] { min-width: max-content; padding-left: 0; padding-right: 0; touch-action: pan-x pinch-zoom; }
 body[data-turning="pages"][data-taller] { touch-action: pan-x pan-y pinch-zoom; }
 body[data-turning="pages"][data-zoomed] { touch-action: pan-x pan-y pinch-zoom; }
 :root:has(> body[data-turning="pages"]:not([data-zoomed])) { scroll-snap-type: x mandatory; }

@@ -32,7 +32,7 @@ const pageDocument = fake({
     querySelector: () => null,
 });
 globalThis.document = pageDocument;
-globalThis.window ??= anything;
+globalThis.window ??= fake({ innerHeight: 800 });
 globalThis.CSS ??= { escape: (id) => id };
 globalThis.getComputedStyle ??= () => ({ getPropertyValue: () => "" });
 globalThis.ResizeObserver ??= class { observe() {} };
@@ -44,7 +44,7 @@ const headHidden = (shown, id) => shown.byId(id).children.find((child) => child.
 
 test("the notes Swift closed are closed, with a tied note's later piece and its tablature copy, until nothing is", async () => {
     const { closed, isClosed } = await page("page-closed");
-    closed({ notes: ["n_0003"], start: 0, end: 960, label: "Ноты закрыты" });
+    closed({ notes: ["n_0003"], start: 0, end: 960 });
     assert.ok(isClosed("n_0003") && isClosed("n_0003-2") && isClosed("tab-n_0003"));
     assert.ok(!isClosed("n_0004"));
     closed({});
@@ -59,7 +59,7 @@ test("pages engraved again close the same notes, and so does every new card in f
     (await page("page-selection")).installSelection();
     shownNow.pages = [parse(svg)];
     show({ pages: [svg], timemap });
-    assert.equal(closed({ notes: ["a1"], start: 0, end: 3840, label: "Ноты закрыты" }), 1);
+    assert.equal(closed({ notes: ["a1"], start: 0, end: 3840 }), 1);
     assert.ok(headHidden(shownNow.pages[0], "a1") && !headHidden(shownNow.pages[0], "a2"));
     // The iPad turned, «Вид страницы», «Ноты крупнее»: the same notes engraved on new pages.
     shownNow.pages = [parse(svg)];
@@ -102,7 +102,7 @@ test("while the piece plays the closed notes are not lit as they sound; the open
 test("«Лентой» follows the notes sounding when all of them are closed, none lit (E-closed-8)", async () => {
     const { closed } = await page("page-closed");
     const lit = new Set();
-    // The system below the screen: the page scrolls it up under the reading line (72 px).
+    // The system below the screen, 800 high: the page scrolls it up under the reading line (72 px).
     const system = { getBoundingClientRect: () => ({ top: 2000, bottom: 2400 }) };
     closed({ notes: ["n_0005"], start: 0, end: 480 });
     assert.equal(await play(100, ["n_0005"], lit, system), 2000 - 72);

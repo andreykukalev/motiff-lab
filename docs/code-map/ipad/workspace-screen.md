@@ -25,7 +25,7 @@ screen of today is [polka-piece](polka-piece.md), the library [polka-library](po
   ([polka-piece](polka-piece.md)). Tests: `ClosedNotesTests`.
 - `SelectionNext.swift`: «Дальше»'s steps, a typed `Move`, by the selection's own length or by phrases, clamped at the
   piece's end, `startPhrase` for «С фразы N», and `ScoreController.select(_:)`, which selects and reveals. The piece
-  screen's arrows to the neighbouring own phrases use `select(_:)` (`PolkaPiecePlaying`); `steps` stays as the kept layer
+  screen's arrows to the neighbouring own phrases use `select(_:)` (`PolkaPhraseArrows`); `steps` stays as the kept layer
   (SEL-06's baseline test). Tests: `ShelfTests`.
 - `NotesPicture.swift` (v1.12): the notes' last picture, shown by `NotesPictureView` over the page while the live page
   is drawn under it (`ScoreController.holdPicture`, `keepPicture`); it waits for the PDF's view to return (stage 6).

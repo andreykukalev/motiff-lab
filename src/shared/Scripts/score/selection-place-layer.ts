@@ -54,7 +54,7 @@ export interface PlaceHost extends PressHost {
     chosen(range: TickRange, how: SelectionChange, gesture: string): void;
     /** A note head tapped: the note's engraved id. */
     picked(id: string, how: SelectionChange, gesture: string): void;
-    /** A tap on the page's margin took the selection away. */
+    /** A tap on the page's margin took the selection away; never by the kit's gestures (`onNotes`). */
     cleared(gesture: string): void;
     /** A double tap inside the selection: zoom to it, or back. */
     zoom(): void;
@@ -365,14 +365,14 @@ export class PlaceLayer {
             return;
         }
         const clickless = this.touches.liftedClickless(event.pointerType);
-        const end = placeEnded(drag.gesture);
+        const end = this.ended(drag);
         // A passage chosen stays shown until the owner's selection replaces it (`settled`), so the band never jumps back.
         const keep = (end === "edge" || end === "extend" || end === "draw" || end === "bar") && drag.preview !== null && !same(drag.preview, drag.selection);
         this.end(keep ? drag.preview : null);
         if (keep) {
             this.placed = drag.preview;
         }
-        if (drag.gesture.rule === "now" || (end !== "none" && end !== "touchTap")) {
+        if (end !== "touchTap" && (drag.gesture.rule === "now" || end !== "none")) {
             // A stylus' tap is this layer's: it never places the playhead too. WebKit sends the click a while after the
             // pointer lifts, so it is swallowed whenever it comes, until the next press.
             this.swallowNextClick = true;
@@ -382,6 +382,12 @@ export class PlaceLayer {
             this.host.tapped?.(event);
         }
     };
+
+    /** What the gesture did; by the kit's gestures a tap on the margin is the page's own, by a pointer that selects at once too. */
+    private ended(drag: PlaceDrag): PlaceEnd {
+        const end = placeEnded(drag.gesture);
+        return end === "clear" && this.host.onNotes?.({ x: drag.x, y: drag.y }) === false ? "touchTap" : end;
+    }
 
     /** Hands what the gesture did to the owner (section F, Отпускание). */
     private finish(drag: PlaceDrag, end: PlaceEnd, at: { x: number; y: number }, time: number): void {

@@ -1,30 +1,18 @@
 import SwiftUI
 
-/// What stands after the place's block on the shelf: `usual`, «Метка», and while the place's notes are hidden, in its
-/// place, «Подсказки» (brief 4.9.3; canvas B-09: the hints in a popover over it, taken one at a time, with which hand is
-/// hidden). The way out of the hiding, «Показать ноты», is on the shelf's right (PolkaPieceShelfTools), and the way back
-/// after a try, «Спрятать снова», in the top bar (PolkaPieceHeader). The canvas draws the hints' (i) left of the arrows
-/// (B-09), in the slot the kit of 23.12 gives the metronome, so it stands here.
-struct PolkaHiddenShelf<Usual: View>: View {
-    @ObservedObject var hiding: PolkaHiddenNotes
+/// «Подсказки» on the shelf while the place's notes are hidden (brief 4.9.3; canvas B-09), at the left of the first arrow
+/// (PolkaPieceShelfSlot): the hints in a popover over it, taken one at a time, with which hand is hidden. The way out
+/// of the hiding, «Показать ноты», is at the shelf's side (PolkaPieceShelfTools), and the way back after a try, «Спрятать
+/// снова», in the top bar (PolkaPieceHeader). It goes as the notes show, and its popover with it.
+struct PolkaHiddenHintsButton: View {
+    let hiding: PolkaHiddenNotes
     let rhythm: PolkaRhythmModel
     let text: UIText
     /// Why the sound cannot answer yet, for the rhythm in sound.
     let soundWaits: String?
-    @ViewBuilder let usual: () -> Usual
     @State private var hintsOpen = false
 
     var body: some View {
-        ZStack {
-            if hiding.hidden { hintsButton } else { usual() }
-        }
-        // The hints belong to the hidden place: their popover goes when the notes show.
-        .onChange(of: hiding.hidden) { _, hidden in
-            if !hidden { hintsOpen = false }
-        }
-    }
-
-    private var hintsButton: some View {
         PolkaShelfIconButton(icon: .info, title: text["polkaPiece.hidden.hints"], selected: hintsOpen) {
             if !hintsOpen { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
             hintsOpen.toggle()
@@ -163,20 +151,25 @@ struct PolkaBrassButtonStyle: ButtonStyle {
     }
 }
 
-/// «Сыграл иначе» on a bar for VoiceOver (brief 4.9.4, 6.8.8), the action of the page's mark under the bar: while the
-/// notes are open after a try the bar's element says whether it is marked and has the action that sets the mark or
-/// takes it off (`ClosedNotes.toggleDiffers` lets only the place's bars be marked). It alone observes the hiding, so
-/// the notes' other elements are not built again with it.
-struct PolkaDiffersBar: ViewModifier {
+/// The hiding on a bar for VoiceOver: a bar with hidden notes says so (E-closed-15); «Сыграл иначе» (brief 4.9.4, 6.8.8),
+/// the action of the page's mark under the bar: while the notes are open after a try the bar's element says whether it
+/// is marked and has the action that sets the mark or takes it off (`ClosedNotes.toggleDiffers` lets only the place's
+/// bars be marked). It alone observes the hiding, so the notes' other elements are not built again with it.
+struct PolkaHidingBar: ViewModifier {
     @ObservedObject var hiding: PolkaHiddenNotes
     let bar: Int
+    /// Where the bar lies; nil before the piece's beats are read.
+    let ticks: Range<Double>?
     let text: UIText
 
     func body(content: Content) -> some View {
-        if hiding.opened, hiding.differsOffered(bar) {
+        let said = hiding.spoken(bar: bar, ticks: ticks)
+        if let said, hiding.hidden {
+            content.accessibilityValue(said)
+        } else if let said {
             let marked = hiding.closed.differs.contains(bar)
             content
-                .accessibilityValue(marked ? text["closed.differs.word"] : "")
+                .accessibilityValue(said)
                 .accessibilityAction(named: text[marked ? "polkaPiece.hidden.differs.off" : "polkaPiece.hidden.differs.on"]) {
                     hiding.toggleDiffers(bar)
                 }

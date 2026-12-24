@@ -46,12 +46,6 @@ struct PolkaPieceNotes: View {
         }
     }
 
-    /// What the bars in view are read by: the pages in view, and whether the sound is ready, which brings their numbers.
-    private struct Reading: Equatable {
-        let pages: ScoreController.PagesInView
-        let numbered: Bool
-    }
-
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var score: ScoreController
@@ -62,8 +56,7 @@ struct PolkaPieceNotes: View {
     let spoken: Bool
     /// «Все места «…»» of a labelled place's element: the library's list of the label's places; nil with no way there.
     let allLabelPlaces: ((String) -> Void)?
-    @State private var bars: [SpokenBar] = []
-    @State private var voiceOver = Self.speaks
+    @StateObject private var spokenBars: PolkaSpokenBars
 
     init(session: PolkaPieceSession, dark: Bool, spoken: Bool, allLabelPlaces: ((String) -> Void)? = nil) {
         self.session = session
@@ -73,9 +66,11 @@ struct PolkaPieceNotes: View {
         self.dark = dark
         self.spoken = spoken
         self.allLabelPlaces = allLabelPlaces
+        _spokenBars = StateObject(wrappedValue: PolkaSpokenBars(score: session.score, player: session.player))
     }
 
     private var text: UIText { session.text }
+    private var bars: [SpokenBar] { spokenBars.bars }
 
     /// Whether the elements over the sheet are wanted: VoiceOver runs or, in a Debug build, the walk asks for them.
     static var speaks: Bool {
@@ -89,9 +84,9 @@ struct PolkaPieceNotes: View {
         PolkaPieceWebView(score: session.score, piece: session.piece, dark: dark)
             .accessibilityHidden(true)
             .overlay { if spoken { elements } }
-            .task(id: voiceOver ? Reading(pages: score.pages, numbered: session.ready) : nil) { await readBars() }
+            .onAppear { spokenBars.follow(Self.speaks) }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
-                voiceOver = Self.speaks
+                spokenBars.follow(Self.speaks)
             }
     }
 
@@ -134,7 +129,8 @@ struct PolkaPieceNotes: View {
             .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.player.apply(.place(bar.id)) }
             .modifier(PolkaToolsBar(chords: session.tools.chords, trace: session.tools.trace, phrases: selection.phrases, bar: bar.number, tick: bar.id,
                                     text: text))
-            .modifier(PolkaDiffersBar(hiding: session.tools.hiding, bar: bar.number, text: text))
+            .modifier(PolkaHidingBar(hiding: session.tools.hiding, bar: bar.number, ticks: session.player.barBeats.span(bars: bar.number...bar.number),
+                                     text: text))
         if signs.tool, bar.id > 0 {
             element.accessibilityAction(named: text["polkaPiece.pencil.boundary.here"]) { session.phrases.editBoundary(.set(bar.id)) }
         } else {
@@ -243,19 +239,6 @@ struct PolkaPieceNotes: View {
                 session.moveEdge(start: start, by: 1)
             }
     }
-
-    /// The bars drawn in the notes' view now, from the page's frames of every bar, while VoiceOver runs; none otherwise.
-    @MainActor private func readBars() async {
-        guard voiceOver else {
-            bars = []
-            return
-        }
-        let room = CGRect(origin: .zero, size: score.webView.bounds.size)
-        bars = await PolkaPieceBarFrame.all(in: session.score).compactMap { bar in
-            guard bar.frame.intersects(room), let number = session.player.barNumber(at: bar.tick) else { return nil }
-            return SpokenBar(id: bar.tick, number: number, frame: bar.frame)
-        }
-    }
 }
 
 /// The sound's cursor for VoiceOver (kit «Курсор звука, место и что звучит», 17.12): «Курсор звука», its value the bar it
@@ -286,7 +269,7 @@ struct PolkaSoundCursorElement: View {
                 session.moveSound(by: direction == .increment ? 1 : -1)
             }
             // `$grips` tells a new report before it is kept: placed from what it tells.
-            .onReceive(score.headSpots.$grips) { grips in place(score.inView(grips).first) }
+            .onReceive(score.drawnPlaces.$grips) { grips in place(score.inView(grips).first) }
             .onReceive(score.webView.scrollView.publisher(for: \.contentOffset)) { _ in followScroll() }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
                 followScroll()

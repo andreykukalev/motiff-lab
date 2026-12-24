@@ -9,7 +9,7 @@
 // player keeps that (page-ahead.ts, v1.7 e-5), and a place gone to opens the view that holds it (`showPlace`); while the
 // music plays the view follows it (page-following.ts). While the player has zoomed in, the row is free to look round; at
 // the chosen size it comes back to the nearest view.
-import { aheadStep, edgeTurn, nearestView, outOfSight, pageViewOf, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
+import { aheadStep, edgeTurn, nearestView, outOfSight, pageViewOf, placeSeen, restingTop, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
 import type { PageCommands } from "../page-contract.js";
 import { token } from "../../layout/tokens.js";
 import { READING_LINE_PX } from "./page-state.js";
@@ -18,6 +18,7 @@ import { showPage } from "./page-navigation.js";
 import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
 import { clearFoot, footHeld, releaseFoot } from "./page-foot.js";
+import { lineAround, topFor } from "./page-whole-line.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
@@ -209,7 +210,8 @@ export function showNextAhead(part: AheadPart): void {
  * «По страницам»: a place on `page` (from 1), from `top` to `bottom` in the document's pixels, brought into sight (spec
  * §4.1: the selection, the playhead, the marks, the Contents, Insights, ДНК, «Проверить» open the view that holds it). A
  * view that does not hold it, or holds it under the next page's top half, gives way to the one that does, whole; only a
- * view taller than the room scrolls to it, unless it lies within `share` of the room. False in «Лентой».
+ * view taller than the room scrolls to it, its system whole (`restingTop`), unless it is seen within `share` of the room
+ * (`placeSeen`). False in «Лентой».
  */
 export function showPlace(page: number, top: number, bottom: number, share = 1): boolean {
     const all = pages();
@@ -217,17 +219,19 @@ export function showPlace(page: number, top: number, bottom: number, share = 1):
         return false;
     }
     const { last } = viewPages(first, all.length, chosen.size);
+    const place = { top, bottom };
     if (page < first || page > last || aheadCovers(page, top)) {
-        showView(page, top - READING_LINE_PX);
+        showView(page, topFor(place, roomInView(), page));
         return true;
     }
     if (!viewTaller(all, last)) {
         return true;
     }
     const lowest = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const target = Math.min(Math.max(0, top - READING_LINE_PX), lowest);
-    const seen = top - window.scrollY >= READING_LINE_PX - 16 && (share < 1 ? top : bottom) - window.scrollY <= roomInView() * share;
-    if (!seen && Math.abs(target - window.scrollY) > 1) {
+    const line = lineAround(place, page);
+    const view = { top: window.scrollY, room: roomInView(), reading: READING_LINE_PX };
+    const target = Math.min(Math.max(0, restingTop(place, line, view)), lowest);
+    if (!placeSeen(place, line, view, share) && Math.abs(target - window.scrollY) > 1) {
         window.scrollTo({ top: target, behavior: "smooth" });
     }
     return true;
@@ -261,8 +265,9 @@ export function keepView(): void {
     }
 }
 
-/** The timer of the row coming to rest on a view (`settleSoon`). */
+/** The timer of the row coming to rest on a view and the frame it then waits for (`settleSoon`); no timer, and the row rests. */
 let settling = 0;
+let settlingFrame = 0;
 /** A finger on the page: the row is under it, so it does not come to rest (`listenTurning`). */
 let touching = false;
 /**
@@ -284,20 +289,32 @@ export function holdTurningWhileWriting(on: boolean): void {
     }
 }
 
-/** The row comes to rest at once when its timer (`settleSoon`) is still running; nothing when it is not. */
+/** The row comes to rest at once when its timer (`settleSoon`) still runs or the frame after it is waited for; nothing when neither. */
 function restNow(): void {
     if (settling === 0) {
         return;
     }
-    window.clearTimeout(settling);
-    settling = 0;
+    stopSettling();
     settle();
 }
 
-/** Starts the timer after which the row, standing still, comes to rest on the nearest view (`settle`). */
+/**
+ * Starts the timer after which the row, standing still, comes to rest on the nearest view (`settle`). It then waits for the
+ * next frame, which brings where the browser has the row by now: with the frames late, the timer alone would read the row
+ * where the finger found it, take the drag for one that led nowhere and bring the page turned to back (E-score-29).
+ */
 function settleSoon(): void {
+    stopSettling();
+    settling = window.setTimeout(() => {
+        settlingFrame = window.requestAnimationFrame(settle);
+    }, parseFloat(token("t-base")) || 0);
+}
+
+/** The timer stopped, and the frame after it no longer waited for. */
+function stopSettling(): void {
     window.clearTimeout(settling);
-    settling = window.setTimeout(settle, parseFloat(token("t-base")) || 0);
+    window.cancelAnimationFrame(settlingFrame);
+    settling = 0;
 }
 
 /**
