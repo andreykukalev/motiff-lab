@@ -5,29 +5,37 @@ import SwiftUI
 // bars in view, and the system the high panel in portrait leaves above it (kit rules, «Панель в книжной, кнопка «Выше или
 // ниже»»: «над панелью остаётся одна система нот с текущим местом»). Nothing here draws or decides a height.
 
-/// A bar as the page drew it: where it starts, the system it is on, and its frame in the notes' view now.
+/// A bar as the page drew it: where it starts, the system it is on, and its frame: in the notes' view now (`all`), or in
+/// the document's pixels, which a scroll or a zoom leaves as they are (`drawn`).
 struct PolkaPieceBarFrame: Equatable {
     let tick: Double
     let line: Int?
     let frame: CGRect
 
-    /// Every bar of the `score`; none before the page has drawn them.
+    /// Every bar of the `score` in the notes' view; none before the page has drawn them.
     @MainActor
     static func all(in score: ScoreController) async -> [PolkaPieceBarFrame] {
+        await drawn(in: score).map { PolkaPieceBarFrame(tick: $0.tick, line: $0.line, frame: score.inView($0.frame)) }
+    }
+
+    /// Every bar of the `score` in the document's pixels; none before the page has drawn them.
+    @MainActor
+    static func drawn(in score: ScoreController) async -> [PolkaPieceBarFrame] {
         guard let frames = try? await score.scorePage.call(.frames) as? [[String: Any]] else { return [] }
         return frames.compactMap { frame in
             func number(_ key: String) -> CGFloat? { (frame[key] as? NSNumber).map { CGFloat($0.doubleValue) } }
             guard let tick = (frame["tick"] as? NSNumber)?.doubleValue, let left = number("left"), let right = number("right"),
                   let top = number("top"), let bottom = number("bottom") else { return nil }
-            let drawn = score.inView(CGRect(x: left, y: top, width: right - left, height: bottom - top))
-            return PolkaPieceBarFrame(tick: tick, line: (frame["line"] as? NSNumber)?.intValue, frame: drawn)
+            let area = CGRect(x: left, y: top, width: right - left, height: bottom - top)
+            return PolkaPieceBarFrame(tick: tick, line: (frame["line"] as? NSNumber)?.intValue, frame: area)
         }
     }
 }
 
 extension PolkaPieceSession {
     /// The system the place starts on, or with no place the first one in view (E-polka-panel-1), as the frame round all
-    /// its bars in the notes' view; nil before the page has drawn them.
+    /// its bars and everything engraved on it, beams and words too (the page's `wholeLine`; a bar's own frame holds its
+    /// staves and noteheads alone), in the notes' view; nil before the page has drawn them.
     func placeLine() async -> CGRect? {
         let bars = await PolkaPieceBarFrame.all(in: score)
         let room = CGRect(origin: .zero, size: score.webView.bounds.size)
@@ -35,7 +43,11 @@ extension PolkaPieceSession {
             ?? bars.first { $0.frame.intersects(room) }
         guard let first else { return nil }
         guard let line = first.line else { return first.frame }
-        return bars.filter { $0.line == line }.reduce(first.frame) { $0.union($1.frame) }
+        let staves = bars.filter { $0.line == line }.reduce(first.frame) { $0.union($1.frame) }
+        guard let whole = try? await score.scorePage.call(.wholeLine, ["line": line]) as? [String: Any],
+              let top = (whole["top"] as? NSNumber)?.doubleValue, let bottom = (whole["bottom"] as? NSNumber)?.doubleValue else { return staves }
+        let drawn = score.inView(CGRect(x: 0, y: top, width: 0, height: bottom - top))
+        return CGRect(x: staves.minX, y: drawn.minY, width: staves.width, height: drawn.height)
     }
 
     /// Scrolls the notes so that what is drawn at `line` in their view stands at their top, as far as the pages go. A

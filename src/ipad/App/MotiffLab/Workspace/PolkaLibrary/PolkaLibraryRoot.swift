@@ -207,15 +207,15 @@ struct PolkaLibraryRoot: View {
     }
 
     /// The piece on the screen deleted from its details. It is discarded first, so nothing writes its file back once
-    /// it has gone (`ProjectFiles.discard`); then it goes here and online as from the library, and its screen leaves.
+    /// it has gone (`PieceFileKeeper.discard`); then it goes here and online as from the library, and its screen leaves.
     /// A file that would not go (still on the disk, where nothing writes it meanwhile) keeps the piece on the screen
     /// and the screen says so; the piece is saved again as before, and once now, for what the wait did not write.
     private func deleteOpen(_ piece: OpenPiece, _ files: [URL]) {
-        ProjectFiles.discard(piece: piece.id)
+        PieceFileKeeper.discard(piece: piece.id)
         sync.deleteHereAndOnline(files, account, library, syncOn: syncOn) {
             let kept = files.first { FileManager.default.fileExists(atPath: $0.path) }
             if let kept {
-                ProjectFiles.keep(piece: piece.id)
+                PieceFileKeeper.takeBack(piece: piece.id)
                 Task { try? await ProjectFiles.save(piece: piece.id, to: kept) }
             }
             guard library.piece?.id == piece.id else { return }

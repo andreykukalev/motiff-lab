@@ -15,7 +15,7 @@ enum PageCommand: String, CaseIterable {
     case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, reveal, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
     case mode, playheads, writing, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, count, differs
-    case anchors, signFrame, placeOffer, stripFoot
+    case anchors, signFrame, placeOffer, stripFoot, wholeLine
     case chords, trace
 }
 
@@ -95,12 +95,24 @@ struct HeadGrip: Equatable, Sendable {
     var bottom: CGPoint
 }
 
-/// The playheads' handles, in the document's pixels, as the page last reported them (`heads`): the score's controller
-/// writes them; InkInput leaves a finger there to the handle, and VoiceOver's «Курсор звука» observes them alone, so a
-/// report draws no other view of the controller again.
+/// Where the page drew what is followed on it, apart from the controller, so a report draws none of the controller's
+/// views again. Only `took` writes them.
 @MainActor
-final class HeadSpots: ObservableObject {
-    @Published var grips: [HeadGrip] = []
+final class DrawnPlaces: ObservableObject {
+    /// The playheads' handles, in the document's pixels, as the page last reported them (`heads`): InkInput leaves a
+    /// finger there to the handle, and VoiceOver's «Курсор звука» follows them.
+    @Published private(set) var grips: [HeadGrip] = []
+    /// How many times the page has laid its bars out (`laid`): a place read from its `frames` before is an old one.
+    @Published private(set) var layouts = 0
+
+    /// Keeps what `event` reports of them. Changes `grips` or `layouts`.
+    func took(_ event: PageEvent) {
+        switch event {
+        case .heads(let spots): grips = spots
+        case .laid: layouts += 1
+        default: break
+        }
+    }
 }
 
 /// Where the page drew the sign of a labelled place (ticks): its touch target, in the document's pixels.
@@ -114,7 +126,7 @@ struct LabelSpot: Equatable, Sendable {
 enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
-        case pages, menu, chosen, cleared, picked, zoomSelection, bar, bookmark
+        case pages, laid, menu, chosen, cleared, picked, zoomSelection, bar, bookmark
         case noteMarker, handles, playheadAway, checkFlag, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
         case phraseBoundary, phraseMoved
         case place, heads, drag, blank
@@ -122,6 +134,8 @@ enum PageEvent {
     }
 
     case pages(first: Int, last: Int, count: Int)
+    /// The bars were laid out: where they are is to be read again (`DrawnPlaces.layouts`).
+    case laid
     case menu(CGPoint?)
     /// A span the selection rule chose: by bars, by beats (`beats`) or by places on the notes (`places`).
     case chosen([String: Any], start: Double, end: Double)
@@ -302,6 +316,8 @@ enum PageEvent {
         switch kind {
         case .pages:
             return fields.map { .pages(first: int($0["first"]), last: int($0["last"]), count: int($0["count"])) }
+        case .laid:
+            return .laid
         case .performanceBar:
             return markerTap(value, message)
         case .phraseMoved:

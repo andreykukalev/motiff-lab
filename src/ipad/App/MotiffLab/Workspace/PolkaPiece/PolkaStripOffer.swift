@@ -9,7 +9,7 @@ enum PolkaStripOffer: Equatable {
     /// After it: «Вернуть прежнее».
     case bringBack
     /// «Повтор» touched with no place: «Выбрать фразу N» or «Выбрать строку N–M».
-    case place(PolkaNoPlaceOffer.Place)
+    case place(PolkaPlaceAtCursor.Place)
     /// What the musician's phrases offer.
     case phrase(PolkaPhraseCue)
 
@@ -19,7 +19,7 @@ enum PolkaStripOffer: Equatable {
     /// - as the piece opened, «С начала пьесы» while that would change anything (`awayFromStart`); but once the notes went
     ///   elsewhere by a touch of the strip (`jumped`), the phrase they went to, if there is one to choose;
     /// - else what the phrases offer (`cue`).
-    static func of(strip: PolkaStripOpening?, noPlace: PolkaNoPlaceOffer.Offer?, bringsBack: Bool, awayFromStart: Bool,
+    static func of(strip: PolkaStripOpening?, noPlace: PolkaPlaceAtCursor.Found?, bringsBack: Bool, awayFromStart: Bool,
                    jumped: Bool, cue: PolkaPhraseCue?) -> PolkaStripOffer? {
         if strip == .held(.noPlace) {
             if case .place(let place)? = noPlace { return .place(place) }
@@ -32,7 +32,7 @@ enum PolkaStripOffer: Equatable {
 
     /// What VoiceOver is told once as the app opens the `strip`: its `line` and the `action` it offers, for a piece that
     /// stands as it was left, and for «Место не выбрано» once `noPlace` is read; nil at any other time.
-    static func told(strip: PolkaStripOpening?, standsAsLeft: Bool, noPlace: PolkaNoPlaceOffer.Offer?, line: String, action: String?) -> String? {
+    static func told(strip: PolkaStripOpening?, standsAsLeft: Bool, noPlace: PolkaPlaceAtCursor.Found?, line: String, action: String?) -> String? {
         switch strip {
         case .held(.opening)? where standsAsLeft: break
         case .held(.noPlace)? where noPlace != nil && noPlace != .reading: break
@@ -49,10 +49,11 @@ final class PolkaStripOffers {
     let asLeft: PolkaPieceAsLeft
     let noPlace: PolkaNoPlaceOffer
 
-    init(piece: Int32, score: ScoreController, player: Player, strip: PolkaStripModel, text: UIText) {
+    init(piece: Int32, score: ScoreController, player: Player, strip: PolkaStripModel, atCursor: PolkaPlaceAtCursor,
+         text: UIText) {
         asLeft = PolkaPieceAsLeft(point: PolkaPieceResume(piece: piece, score: score, player: player), score: score, player: player,
                                   strip: strip, text: text)
-        noPlace = PolkaNoPlaceOffer(score: score, player: player, strip: strip, text: text)
+        noPlace = PolkaNoPlaceOffer(score: score, player: player, strip: strip, atCursor: atCursor, text: text)
     }
 
     /// What follows the player, the strip and the pages. Once, from the session's `wire`; `host` is the session, `repeats` its tools.

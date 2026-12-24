@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The shelf's playing (canvas B-62 to B-65, C-04, C-05, B-105; kit rules, «Компоненты и состояния» and «Курсор звука,
 /// место и что звучит»): «Повтор» (the playback model's Цикл), «+1 перед местом» (what sounds: the place with the bar before
-/// it, `sounding`), «+1 после места» (one bar more at the place's end, `growth`), the neighbouring own phrases, the ramp
+/// it, `sounding`), «+1 после места» (one bar more at the place's end, `growth`), the ramp
 /// (TempoSetting, TempoRamp), and the notices that tell what changed. The player and the score own every state here but
 /// the lead bar's switch; this only asks them and tells the musician.
 extension PolkaPieceSession {
@@ -23,9 +23,14 @@ extension PolkaPieceSession {
 
     // MARK: - Repeat and what sounds
 
-    /// «Повтор»: the place loops, or plays once and stops at its end.
+    /// «Повтор»: the place loops, or plays once and stops at its end. In «Крупно» it always loops (brief 4.4.10), so
+    /// there a notice says that instead.
     func toggleRepeat() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        guard !tools.rhythm.open else {
+            show(PolkaSessionNotice(text: text["polkaPiece.large.repeats"]))
+            return
+        }
         player.apply(.cycle)
     }
 
@@ -109,49 +114,7 @@ extension PolkaPieceSession {
         show(told)
     }
 
-    // MARK: - The neighbouring own phrases
-
-    /// The musician's own phrases, each as the span that selects it, which the shelf's arrows go between (brief 4.3.12,
-    /// 7.23): as music-core answers them (decision record 0043); none until the musician sets some.
-    var ownPhrases: [Range<Double>] {
-        (score.selectionModel.phrases?.units ?? []).map { $0.selectableOnset..<$0.selectableEnd }
-    }
-
-    /// «Следующая фраза»: the next own phrase becomes the place; at the last one a notice says so.
-    func nextPlace() {
-        chooseNeighbour(after: true)
-    }
-
-    /// «Предыдущая фраза»: the own phrase before becomes the place; at the first one a notice says so.
-    func previousPlace() {
-        chooseNeighbour(after: false)
-    }
-
-    /// The own phrase after or before the place (the cursor, with no place) becomes the place, a new place as any other,
-    /// so the cursor goes to its start and the notes go to it (`ScoreController.select`); with no own phrases the notice
-    /// says «Своих фраз нет», at the last or the first one that it is so. Where the arrow goes is music-core's rule
-    /// (`phrases.neighbour`, Andrei's answer 2 of 21.12): by parts only while the place is a part. While the notes are
-    /// hidden, or open after a try, the phrase arrives with its notes hidden (`PolkaHiddenNotes.carries`). Changes the
-    /// place, or shows a notice.
-    private func chooseNeighbour(after: Bool) {
-        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        guard !ownPhrases.isEmpty, let piece = score.piece else {
-            show(.noOwnPhrases(text))
-            return
-        }
-        let place = score.selectionModel.selection.map { $0.onset..<$0.end }
-        let cursor = player.tick
-        Task {
-            guard let next = await score.selectionModel.neighbour(in: piece.id, of: place, cursor: cursor, after: after) else {
-                show(PolkaSessionNotice(text: text[after ? "polkaPiece.lastPhrase" : "polkaPiece.firstPhrase"]))
-                return
-            }
-            // The neighbouring own phrase arrives with its notes hidden while the notes are (brief 4.9.5).
-            tools.hiding.carries = tools.hiding.closed.span != nil
-            await score.select(.span(next))
-            tools.hiding.carries = false
-        }
-    }
+    // MARK: - The sound
 
     /// Why what needs the sound cannot act yet: it is loading, or it could not load.
     var soundWaits: String? {

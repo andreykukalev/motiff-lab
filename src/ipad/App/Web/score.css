@@ -184,7 +184,7 @@ body[data-screen]:not([data-turning="pages"]) #pages {
   transform: translateX(-50%);
 }
 .ph-black.grip { pointer-events: auto; touch-action: none; }
-.ph-black.grip::before { content: ""; position: absolute; left: 50%; top: calc((var(--polka-measure-playhead-head-height) + var(--polka-size-touch-min)) / -2); bottom: 0; width: var(--polka-size-touch-min); transform: translateX(-50%); }
+.ph-black.grip::before { content: ""; position: absolute; left: 50%; top: calc((var(--polka-measure-playhead-head-height) + var(--polka-size-touch-min)) / -2); bottom: 0; width: calc(2 * var(--polka-size-hit-cursor)); transform: translateX(-50%); }
 .ph-black .words {
   position: absolute;
   left: calc(100% + var(--polka-space-md));

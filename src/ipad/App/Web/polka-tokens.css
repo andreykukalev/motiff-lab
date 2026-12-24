@@ -130,7 +130,7 @@
   --polka-size-panel-width: 376px;
   --polka-size-panel-header: 60px;
   --polka-size-panel-context: 44px;
-  --polka-size-play: 76px;
+  --polka-size-play: 64px;
   --polka-size-library-sidebar: 304px;
   --polka-size-reference-nav: 232px;
   --polka-size-segment-group: 52px;
@@ -177,6 +177,17 @@
   --polka-size-basis-tag-icon: 14px;
   --polka-size-basis-tag-gap: 6px;
   --polka-size-basis-tag-hit: 44px;
+  --polka-size-shelf-place: 204px;
+  --polka-size-shelf-place-long: 232px;
+  --polka-size-shelf-step: 70px;
+  --polka-size-shelf-hand: 46px;
+  --polka-size-shelf-tempo-step: 54px;
+  --polka-size-shelf-tempo: 78px;
+  --polka-size-paper-margin: 44px;
+  --polka-size-hit-place-edge: 48px;
+  --polka-size-hit-cursor: 24px;
+  --polka-size-hit-staff: 14px;
+  --polka-size-hit-notehead: 22px;
   --polka-measure-icon-small: 18px;
   --polka-measure-icon-medium: 20px;
   --polka-measure-icon-large: 22px;
@@ -258,10 +269,18 @@
   --polka-measure-card-short-row: 64px;
   --polka-measure-library-narrow: 640px;
   --polka-measure-video-dialog-width: 900px;
-  --polka-measure-shelf-place-width: 176px;
-  --polka-measure-shelf-place-block-width: 172px;
+  --polka-measure-play-circle: 48px;
+  --polka-measure-place-open-width: 40px;
+  --polka-measure-place-clear-width: 48px;
+  --polka-measure-place-name-wide: 9;
+  --polka-measure-shelf-long-least: 768px;
   --polka-measure-place-name-long: 11;
-  --polka-measure-shelf-icon-button-width: 52px;
+  --polka-measure-shelf-edge-width: 52px;
+  --polka-measure-shelf-edge-narrow: 48px;
+  --polka-measure-shelf-gap: 6px;
+  --polka-measure-shelf-beside: 14px;
+  --polka-measure-shelf-step-number: 14px;
+  --polka-measure-shelf-hands-radius: 16px;
   --polka-measure-icon-shelf-quiet: 24px;
   --polka-measure-icon-shelf-edge: 28px;
   --polka-measure-playhead-knob: 20px;
@@ -271,7 +290,6 @@
   --polka-measure-wave-loupe-width: 360px;
   --polka-measure-wave-loupe-height: 160px;
   --polka-measure-wave-loupe-second: 150px;
-  --polka-measure-shelf-speed-value-width: 76px;
   --polka-measure-strip-phrase-line: 3px;
   --polka-measure-strip-place-line: 6px;
   --polka-measure-strip-mark: 12px;
@@ -303,6 +321,7 @@
   --polka-measure-label-column-width: 250px;
   --polka-measure-label-title: 30px;
   --polka-measure-strip-closes: 3000ms;
+  --polka-measure-paper-hint: 3000ms;
   --polka-measure-count-beat: 28px;
   --polka-measure-count-beat-sounding: 42px;
   --polka-measure-count-bar-line-width: 2px;
@@ -352,6 +371,8 @@
   --polka-motion-panel: 220ms;
   --polka-motion-popover: 160ms;
   --polka-motion-toast: 4000ms;
+  --polka-motion-panels: 160ms;
+  --polka-behavior-tap-slop: 10px;
   --polka-opacity-exit-slider-rest: 0.85;
   --polka-icon-mtag: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204h8l8%208-8%208-8-8z%22%3E%3C%2Fpath%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%228.5%22%20r%3D%221.4%22%20fill%3D%22%23000000%22%3E%3C%2Fcircle%3E%3C%2Fsvg%3E");
 }

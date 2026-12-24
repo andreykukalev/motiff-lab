@@ -14,6 +14,7 @@ struct PolkaAssistantFoot: View {
     @StateObject private var dictation: Dictation
     @FocusState private var focused: Bool
     @Environment(\.scenePhase) private var phase
+    @Environment(\.polkaPanelsAway) private var away
 
     init(session: PolkaPieceSession, selection: SelectionModel, desk: AssistantDesk, conversations: AssistantConversations,
          send: @escaping () -> Void) {
@@ -46,6 +47,7 @@ struct PolkaAssistantFoot: View {
         .onAppear { dictation.write = { [question] in question.text = $0 } }
         .onDisappear { dictation.halt() }
         .onChange(of: phase) { _, now in if now == .background { dictation.halt() } }
+        .onChange(of: away) { _, now in if now { dictation.halt() } }
         // Typed in while it hears: the words stay as typed, not written over by the next ones heard.
         .onChange(of: question.text) { _, now in if now != dictation.flow.text { dictation.halt() } }
     }

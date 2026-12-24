@@ -43,7 +43,7 @@ struct PolkaMetronomePanel: View {
                 PolkaToggle(title: text["polkaPiece.metronome.silence"], detail: text["polkaPiece.metronome.silence.note"],
                             isOn: Binding(get: { pattern.silence }, set: { on in change { $0.silence = on } }), framed: true)
                 if pattern.silence {
-                    HStack(spacing: PolkaSpace.sm) {
+                    PolkaTempoPair {
                         bars("polkaPiece.metronome.clickBars", pattern.clickBars) { $0.clickBars = $1 }
                         bars("polkaPiece.metronome.silentBars", pattern.silentBars) { $0.silentBars = $1 }
                     }
@@ -89,38 +89,55 @@ struct PolkaMetronomePanel: View {
 
 /// «− 101 + ♪ в минуту» and the metronome's switch, on `paper` between the panel's header and its body (B-44): the beats
 /// are the meter's, at the speed the notes sound at, which the second line says («70 % темпа») until the musician gives
-/// the metronome a tempo of its own.
+/// the metronome a tempo of its own. The words give way to the number: they wrap, and at the accessibility sizes of text
+/// they stand under the row (E-metro-11).
 struct PolkaMetronomeTempoRow: View {
     let text: UIText
     @ObservedObject private var metronome = Metronome.shared
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let name = text["polkaPiece.metronome.tempo"]
-        let follows = metronome.own == nil ? text.format("polkaPiece.metronome.follows", String(metronome.pace)) : nil
-        HStack(spacing: PolkaSpace.md) {
-            PolkaTempo(value: String(metronome.bpm), caption: nil, name: name,
-                       slower: PolkaAction(title: text.format("polkaPiece.metronome.less", name)) { metronome.slower() },
-                       faster: PolkaAction(title: text.format("polkaPiece.metronome.more", name)) { metronome.faster() },
-                       canSlow: metronome.bpm > Metronome.minBpm, canSpeed: metronome.bpm < Metronome.maxBpm, accelerates: true,
-                       spoken: [text.perMinute(metronome.bpm, metronome.note), follows].compactMap { $0 }.joined(separator: ", "))
-            VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
-                Text(PolkaTempoMark.line(text.format("polkaPiece.metronome.perMinute", metronome.note.sign), PolkaType.labelSm))
-                    .polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink)
-                if let follows { Text(follows).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted) }
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+            HStack(spacing: PolkaSpace.md) {
+                tempo
+                if !typeSize.isAccessibilitySize { words }
+                Spacer(minLength: 0)
+                PolkaSwitch(isOn: Binding(get: { metronome.running }, set: { on in
+                    if on != metronome.running { metronome.toggle() }
+                }), name: text["polkaPiece.metronome"], hint: nil)
+                    .fixedSize()
+                    .polkaSwitchFrame()
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityHidden(true)
-            Spacer(minLength: 0)
-            PolkaSwitch(isOn: Binding(get: { metronome.running }, set: { on in
-                if on != metronome.running { metronome.toggle() }
-            }), name: text["polkaPiece.metronome"], hint: nil)
-                .fixedSize()
-                .polkaSwitchFrame()
+            if typeSize.isAccessibilitySize { words }
         }
         .padding(.horizontal, PolkaSpace.lg)
         .padding(.vertical, PolkaSpace.sm)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule() }
+    }
+
+    /// «70 % темпа» while the metronome follows the notes' speed.
+    private var follows: String? {
+        metronome.own == nil ? text.format("polkaPiece.metronome.follows", String(metronome.pace)) : nil
+    }
+
+    private var tempo: some View {
+        let name = text["polkaPiece.metronome.tempo"]
+        return PolkaTempo(value: String(metronome.bpm), caption: nil, name: name,
+                          slower: PolkaAction(title: text.format("polkaPiece.metronome.less", name)) { metronome.slower() },
+                          faster: PolkaAction(title: text.format("polkaPiece.metronome.more", name)) { metronome.faster() },
+                          canSlow: metronome.bpm > Metronome.minBpm, canSpeed: metronome.bpm < Metronome.maxBpm, accelerates: true,
+                          spoken: [text.perMinute(metronome.bpm, metronome.note), follows].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
+            Text(PolkaTempoMark.line(text.format("polkaPiece.metronome.perMinute", metronome.note.sign), PolkaType.labelSm))
+                .polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink)
+            if let follows { Text(follows).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityHidden(true)
     }
 }
 

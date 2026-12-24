@@ -8,23 +8,23 @@ import SwiftUI
 /// `nodata` until there is a place.
 struct PolkaNoPlaceLine: View {
     let session: PolkaPieceSession
-    /// Observed for the phrase the cursor stands in, which follows the cursor and the musician's phrases.
-    @ObservedObject var player: Player
-    @ObservedObject var selection: SelectionModel
+    @ObservedObject var atCursor: PolkaPlaceAtCursor
 
     init(session: PolkaPieceSession) {
         self.session = session
-        player = session.player
-        selection = session.score.selectionModel
+        atCursor = session.phrases.atCursor
     }
 
     var body: some View {
         let text = session.text
         PolkaMissingLine(words: text["polkaPiece.strip.noPlace"],
-                         action: session.phrases.atCursor.map { own in
-                             PolkaAction(title: own.chooseTitle(text)) { session.phrases.choose(own) }
-                         })
+                         action: own.map { own in PolkaAction(title: own.chooseTitle(text)) { session.phrases.choose(own) } })
             .accessibilityIdentifier("ml-no-place")
+    }
+
+    private var own: PhrasePlace? {
+        guard case .place(.phrase(let own)) = atCursor.found else { return nil }
+        return own
     }
 
     /// Why what is the place's cannot act while none is `chosen`: «Место не выбрано»; nil with a place.

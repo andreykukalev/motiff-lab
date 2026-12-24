@@ -17,6 +17,8 @@ options:
   createIntermediateGroups: false
 # Sign-in (0014): Microsoft's MSAL, as a binary Swift package.
 packages:
+  # The Mac keeps one copy of the packages per text of this section (ipad.yml). Its copy lost MSAL.xcframework on
+  # 2026-12-23 (run 51436067026); this comment gives the copy a new name, so the packages are downloaded again.
   MSAL:
     url: https://github.com/AzureAD/microsoft-authentication-library-for-objc
     exactVersion: 2.19.2

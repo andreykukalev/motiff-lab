@@ -1,21 +1,14 @@
 import SwiftUI
 
-/// The notes' shelf (kit rules, «Лист на пюпитре» and «Семь правок», 23.12; brief 6.8.4 item 13; canvas PS-01, PS-02,
-/// PS-04, PS-08, P-01): light, with no words. Its set is the same six targets in every state, Play exactly in the middle
-/// (PolkaShelfLayout): the phrase before, Play, the phrase after (PolkaShelfTransport: the arrows choose the
-/// neighbouring own phrase, and with no own phrases are dimmed and say so), «Повтор» (which waits for a place), the hand
-/// that sounds (PolkaPieceHandButton) and the speed (PolkaSpeedControl: its number opens the speed's popover). On the
-/// left the place's block, one width whatever it says, only while a place is chosen, with the cross that takes it off; a
-/// touch of the block opens the place's panel (PolkaPlacePanel), a popover from the block in landscape and the screen's
-/// panel from the bottom in portrait (`placePanel`, the screen's); after it «Метка» (PolkaPieceLabelButton), and in its
-/// place, while the place's notes are hidden, their hints (PolkaHiddenShelf). Left of the arrows the two slots of what is on, «+1 перед местом» and the metronome (PolkaPieceShelfSlots); on the right
-/// «Инструменты» and «Спросить» (PolkaPieceShelfTools). While «Ритм без высоты» or «Аккорды по кругу» is on the block
-/// says «звучит только ритм» (B-41) or «звучат аккорды» (B-49, PolkaPieceShelfPlace). While the sound loads (B-14) what
-/// needs it cannot act and says why; with no place Play plays the piece from the cursor.
+/// The notes' shelf (kit rules, «Полка „Место в центре“», 23.12; Andrei's design of 23.12; canvas PS-01…PS-08, P-01):
+/// light, with no words under its icons, the same in every state, laid out by PolkaShelfLayout. On the left the sound, the
+/// repeat and the three hands (PolkaPieceHands); in the middle the place between its arrows (PolkaPieceShelfMiddle), and
+/// at its left one place for «+1 перед местом», «Метка» or the hidden notes' hints (PolkaPieceShelfSlot); then the
+/// metronome and the speed (PolkaSpeedControl: its number opens the speed's popover); at the side «Инструменты» and
+/// «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
+/// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
+/// place it plays the piece from the cursor.
 struct PolkaPieceShelf: View {
-    /// The least room the left group needs in any state: the block, its cross and what stands after them.
-    static let reserve = PolkaPlaceBlock.notesWidth + PolkaSpace.sm + PolkaSize.reach
-
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var tempo: TempoSetting
@@ -24,9 +17,9 @@ struct PolkaPieceShelf: View {
     let landscape: Bool
     /// Whether the place's panel is open.
     @Binding var placePanel: Bool
-    /// The screen's open panel, for what opens «Инструменты» and the metronome's panel.
+    /// The screen's open panel, for what opens «Инструменты» and «Ассистент».
     @Binding var panel: PolkaPieceScreen.Panel?
-    /// The take being counted: Play shows Stop meanwhile, and lets it go.
+    /// The take being counted: the sound shows Stop meanwhile, and lets it go.
     @ObservedObject var take: TakeRun
     /// Opens «Свой темп» or «Темп пьесы» from the speed's popover.
     let askTempo: (PolkaTempoDialog.Asked) -> Void
@@ -58,21 +51,19 @@ struct PolkaPieceShelf: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        PolkaShelfRows(middle: .firstGroup, reserve: Self.reserve) {
-            place
-            if selection.selection != nil { afterPlace }
-        } held: {
-            PolkaPieceShelfSlots(leadBar: Self.leadBarShown(on: session.leadBar, placeStart: selection.selection?.firstBar,
-                                                            beats: session.player.barBeats),
-                                 text: text, openPlace: { placePanel = true }, openMetronome: { panel = .metronome })
-        } centre: {
-            transport
+        PolkaShelfRows {
+            soundButton
             repeatButton
-            HStack(spacing: 0) {
-                PolkaPieceHandButton(session: session)
-                tempoControl
-            }
-        } trailing: {
+            PolkaPieceHands(session: session, chords: session.tools.chords)
+        } slot: {
+            PolkaPieceShelfSlot(session: session, hiding: session.tools.hiding, sounding: sounding, leadBar: leadBarShown,
+                                placed: selection.selection != nil, labelPicker: $labelPicker, writeLabel: writeLabel) { placePanel = true }
+        } middle: {
+            PolkaPieceShelfMiddle(session: session, landscape: landscape, placePanel: $placePanel, name: name)
+        } right: {
+            PolkaPieceMetronomeButton(text: text)
+            tempoControl
+        } edge: {
             PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel)
         }
         // «Снять место» is the way back to the clean sheet: the place's panel and «Метка приёма» go with the place.
@@ -83,69 +74,35 @@ struct PolkaPieceShelf: View {
         }
     }
 
-    /// The place's block while a place is chosen, named by the own phrase or part it is («тема», «Фраза 2», «Часть
-    /// 3б») over its bars, else by its bars alone, «10–13» (`PlaceName`); and where the place's popover opens from in
-    /// landscape.
-    private var place: some View {
-        HStack(spacing: 0) {
-            if let chosen = selection.selection {
-                PolkaPieceShelfPlace(session: session, rhythm: session.tools.rhythm, chords: session.tools.chords, chosen: chosen,
-                                     panelOpen: placePanel, toggle: togglePanel)
-            }
-        }
-        .frame(minHeight: PolkaSize.reach)
-        .polkaPopover(isPresented: Binding(get: { placePanel && landscape }, set: { placePanel = $0 }), arrowEdge: .bottom,
-                      modal: false) {
-            PolkaPlacePanel(session: session, popover: true, name: name) { panel = .metronome }
-        }
-    }
+    /// Whether the sound is on: the notes sound or are counted, or a take is counted.
+    private var sounding: Bool { session.playing || take.stage == .counting }
 
-    /// After the place's block, one target in one place: «Метка», or the hidden notes' hints (PolkaHiddenShelf).
-    private var afterPlace: some View {
-        PolkaHiddenShelf(hiding: session.tools.hiding, rhythm: rhythm, text: text, soundWaits: session.soundWaits) {
-            if let catalogue = session.labels.catalogue {
-                PolkaPieceLabelButton(session: session, catalogue: catalogue, open: $labelPicker, write: writeLabel)
-            }
-        }
-        // The kit's 20 from the cross where the shelf has the room, less beside the slots.
-        .padding(.leading, PolkaSpace.sm)
-        .frame(idealWidth: PolkaSpace.xl + PolkaSize.reach, maxWidth: PolkaSpace.xl + PolkaSize.reach, alignment: .trailing)
-    }
-
-    private func togglePanel() {
-        if !placePanel { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
-        placePanel.toggle()
-    }
-
-    /// The phrase before, Play and the phrase after: the arrows always there, dimmed with no own phrases.
-    private var transport: some View {
-        let none = session.ownPhrases.isEmpty
-        let why = none ? text["polkaPiece.noOwnPhrases"] : ""
-        return PolkaShelfTransport(
-            previous: .init(title: text["polkaPiece.previous"], hint: why, dimmed: none, perform: session.previousPlace),
-            next: .init(title: text["polkaPiece.next"], hint: why, dimmed: none, perform: session.nextPlace),
-            playing: sounding, playTitle: playTitle, unavailable: session.soundWaits, play: session.play)
+    /// The sound (PS-01, PS-02): play or pause, named by what it does now; it is lit while on, which its name tells.
+    private var soundButton: some View {
+        let title = sounding ? "polkaPiece.pause" : selection.selection == nil ? "polkaPiece.listenPiece" : "polkaPiece.listenPlace"
+        return PolkaShelfIconButton(icon: sounding ? .pause : .play, title: text[title], selected: sounding,
+                                    unavailable: session.soundWaits, saysSelected: false, action: session.play)
     }
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
     /// Место не выбрано», and a touch opens the strip with what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
-    /// waits for the sound; in «Крупно» the place always repeats (brief 4.4.10), so there it stands on and says why it
-    /// cannot be turned off.
+    /// waits for the sound; in «Крупно» the place always repeats (brief 4.4.10; canvas B-08b), so there it is lit, and
+    /// a touch says why it cannot be turned off (`toggleRepeat`), as its hint does.
     private var repeatButton: some View {
         let none = selection.selection == nil
-        let waits = session.soundWaits ?? (rhythm.open && !none ? text["polkaPiece.large.repeats"] : nil)
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
-                                    selected: session.repeating && !none, dimmed: none, unavailable: waits,
+                                    hint: rhythm.open && !none ? text["polkaPiece.large.repeats"] : "",
+                                    selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits,
                                     action: none ? session.offers.noPlace.ask : session.toggleRepeat)
     }
 
-    /// The speed: «70 %», with «до 100» under it while the ramp has not come to its target. Set by hand, it ends the ramp
-    /// (TempoSetting).
+    /// The speed: «70 %» over the beat it is heard at, «♪ = 101», or over «до 100 %» while the ramp has not come to its
+    /// target. Set by hand, it ends the ramp (TempoSetting).
     private var tempoControl: some View {
         PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { tempo.percent = $0 }), text: text,
                           reading: tempo.reading, target: tempo.ramp.flatMap { $0.nextStep == nil ? nil : $0.ramp.target },
                           own: tempo.reading?.known == true ? PolkaAction(title: text["polkaPiece.speed.own"]) { askTempo(.own) } : nil,
-                          isOpen: $speedOpen) { close in
+                          unavailable: session.soundWaits, isOpen: $speedOpen) { close in
             PolkaPieceSpeed(session: session) {
                 close() // E-speed-5: no popover under the dialog
                 askTempo(.piece)
@@ -153,42 +110,32 @@ struct PolkaPieceShelf: View {
         }
     }
 
-    /// Whether Play shows Stop: the notes sound or are counted, or a take is counted.
-    private var sounding: Bool { session.playing || take.stage == .counting }
+    private var leadBarShown: Bool {
+        Self.leadBarShown(on: session.leadBar, placeStart: selection.selection?.firstBar, beats: session.player.barBeats)
+    }
 
-    /// Whether «+1 перед местом» shows on the shelf: on, with a place that has a bar before it.
+    /// Whether «+1 перед местом» sounds a bar: on, with a place that has a bar before it.
     nonisolated static func leadBarShown(on: Bool, placeStart: Int?, beats: BarBeats) -> Bool {
         on && placeStart.flatMap { PolkaPieceSession.leadBar(before: $0, in: beats) } != nil
     }
-
-    private var playTitle: String {
-        if sounding { return text["polkaPiece.pause"] }
-        return text[selection.selection == nil ? "polkaPiece.listenPiece" : "polkaPiece.listenPlace"]
-    }
 }
 
-/// The chosen place's block on the notes' shelf: its name and bars (`PlaceName`), and while «Аккорды по кругу» or
-/// «Ритм без высоты» is on, «звучат аккорды» (canvas B-49) or «звучит только ритм» (B-41) in a plate over the name,
-/// which VoiceOver hears after the place; with both on the chords sound (`PlayerSound.request`), so the plate says
-/// them. It alone observes the two tools, so the shelf is not drawn again as the round's bar changes.
-private struct PolkaPieceShelfPlace: View {
-    let session: PolkaPieceSession
-    @ObservedObject var rhythm: PolkaRhythmModel
-    @ObservedObject var chords: PolkaChordRound
-    let chosen: ScoreSelection
-    let panelOpen: Bool
-    let toggle: () -> Void
+/// The metronome on the notes' shelf (Andrei's design of 23.12; canvas PS-01): a touch turns it on and off at once,
+/// with or without a place and while the sound still loads (it clicks on its own); lit while it runs. Its settings are in
+/// «Инструменты» (PolkaMetronomePanel). It alone observes the metronome, so the shelf is not drawn again when it changes.
+struct PolkaPieceMetronomeButton: View {
+    let text: UIText
+    @ObservedObject private var metronome = Metronome.shared
+
+    init(text: UIText) {
+        self.text = text
+    }
 
     var body: some View {
-        let text = session.text
-        let bars = session.address(of: chosen).words(text)
-        let words = session.phrases.words(of: chosen, titled: true)
-        let sounding = chords.on ? text["polkaPiece.chords.chip"] : rhythm.alone ? text["polkaPiece.rhythm.alone.chip"] : nil
-        let place = text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: session.player.barBeats, text) ?? bars)
-        PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: words.bars) : .bars(name: words.name, bars: words.bars),
-                        spoken: [place, sounding].compactMap { $0 }.joined(separator: ", "),
-                        clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
-                        panel: PolkaAction(title: text["polkaPiece.place.open"], perform: toggle),
-                        panelOpen: panelOpen, state: sounding, width: PolkaPlaceBlock.notesWidth)
+        PolkaShelfIconButton(icon: .metro, title: text["polkaPiece.metronome"], selected: metronome.running) {
+            PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+            metronome.toggle()
+        }
+        .accessibilityIdentifier("ml-metronome")
     }
 }

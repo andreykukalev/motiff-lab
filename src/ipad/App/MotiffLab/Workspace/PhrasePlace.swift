@@ -88,16 +88,18 @@ extension ScoreSelection {
 extension PiecePhrases {
     /// The own phrase or part a place is exactly (a phrase first, as music-core's `Matching`); nil for any other place.
     func place(selected range: Range<Double>?) -> PhrasePlace? {
-        guard let range else { return nil }
-        if let unit = units.first(where: { $0.selectableOnset == range.lowerBound && $0.selectableEnd == range.upperBound }) {
-            return PhrasePlace(unit: unit)
-        }
-        for unit in units {
-            if let part = unit.parts.first(where: { $0.selectableOnset == range.lowerBound && $0.selectableEnd == range.upperBound }) {
-                return PhrasePlace(unit: unit, part: part)
-            }
-        }
-        return nil
+        range.flatMap { range in places.first { $0.span == range } }
+    }
+
+    /// The own phrase or part that lies from the start of `range` to its end, its whole length also where that is more
+    /// than a place may hold (`PhrasePlace.span` is cut then).
+    func place(lying range: Range<Double>) -> PhrasePlace? {
+        places.first { $0.ticks == range }
+    }
+
+    /// Every phrase, then every part.
+    private var places: [PhrasePlace] {
+        units.map { PhrasePlace(unit: $0) } + units.flatMap { unit in unit.parts.map { PhrasePlace(unit: unit, part: $0) } }
     }
 
     /// The part of phrase `number` at `index` (from 0), or with no index the phrase whole; nil where there is none.

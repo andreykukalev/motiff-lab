@@ -25,6 +25,7 @@ extension View {
             if let item {
                 GeometryReader { proxy in
                     PolkaPopoverLayer(item: item, source: proxy[item.source], room: proxy.size)
+                        .polkaAway(item.away)
                 }
             }
         }
@@ -36,6 +37,8 @@ struct PolkaPopoverItem {
     let source: Anchor<CGRect>
     let edge: Edge
     var modal = true
+    /// Its control is put away (kit rules, «Скрыть панели»): it goes and is back with it, as it was.
+    var away = false
     let close: () -> Void
     let content: AnyView
 }
@@ -154,7 +157,9 @@ struct PolkaPopoverTip: Shape {
 /// hover names it and VoiceOver reads it with the words (PolkaInfoButton). The screen shows the notice for the kit's 4 s, or until it is
 /// closed while VoiceOver or Switch Control runs (`shownFor`), and announces it; `detailToggled` tells it that the (i)
 /// was opened or closed, for a screen that keeps the notice while its explanation is read. `spoken` and `actionSpoken`
-/// are VoiceOver's words where the notice or its action writes bars in numerals (kit, «Такты числами»).
+/// are VoiceOver's words where the notice or its action writes bars in numerals (kit, «Такты числами»). The action's words
+/// are never cut (E-notice-1): where one line is too narrow the notice's words wrap, and where they would have less than
+/// `wordsLeast` the action goes under them.
 struct PolkaNotice: View {
     let text: String
     var detail: String?
@@ -163,17 +168,36 @@ struct PolkaNotice: View {
     var actionSpoken: String?
     var detailToggled: (Bool) -> Void = { _ in }
     @State private var detailShown = false
+    /// The least width the words wrap to beside the action, grown with the text size: about one long word.
+    @ScaledMetric(relativeTo: .body) private var wordsLeast = 2 * PolkaSize.control
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: PolkaSpace.sm) {
-                Text(text).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel(spoken ?? [text, detail].compactMap { $0 }.joined(separator: ". "))
-                if let detail { PolkaInfoButton(detail: detail, shown: $detailShown) }
-                if let action {
-                    Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
-                        .accessibilityLabel(actionSpoken ?? action.title)
+            if let action {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: PolkaSpace.sm) {
+                        words
+                        info
+                        button(action).fixedSize()
+                    }
+                    HStack(spacing: PolkaSpace.sm) {
+                        words.frame(minWidth: wordsLeast, idealWidth: wordsLeast, alignment: .leading)
+                        info
+                        button(action).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: PolkaSpace.sm) {
+                            words
+                            info
+                        }
+                        button(action).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding([.trailing, .bottom], PolkaSpace.sm)
+                }
+            } else {
+                HStack(spacing: PolkaSpace.sm) {
+                    words
+                    info
                 }
             }
             if detailShown, let detail { PolkaInfoText(detail: detail).padding(.bottom, PolkaSpace.sm) }
@@ -187,6 +211,22 @@ struct PolkaNotice: View {
         .onChange(of: detailShown) { _, shown in detailToggled(shown) }
     }
 
+    private var words: some View {
+        Text(text).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, PolkaSpace.sm)
+            .accessibilityLabel(spoken ?? [text, detail].compactMap { $0 }.joined(separator: ". "))
+    }
+
+    @ViewBuilder private var info: some View {
+        if let detail { PolkaInfoButton(detail: detail, shown: $detailShown) }
+    }
+
+    private func button(_ action: PolkaAction) -> some View {
+        Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
+            .accessibilityLabel(actionSpoken ?? action.title)
+    }
+
     /// How long a notice stays: the kit's 4 s, or nil (until it is closed) while VoiceOver or Switch Control runs (kit
     /// rules, «Имена и объявления»).
     static var shownFor: TimeInterval? {
@@ -194,7 +234,8 @@ struct PolkaNotice: View {
     }
 }
 
-/// The notice's action: `ink` words in a `control-border` outline on the paper strip, 44 high.
+/// The notice's action: `ink` words in a `control-border` outline on the paper strip, 44 high, or higher where a large
+/// text takes more lines than one.
 struct PolkaNoticeActionStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         PolkaStateReader(pressed: configuration.isPressed) { state in
@@ -206,9 +247,9 @@ struct PolkaNoticeActionStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
         return label()
             .polkaText(PolkaType.label)
-            .lineLimit(1)
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.md)
+            .padding(.vertical, PolkaSpace.xs)
             .frame(minHeight: PolkaSize.touchMin)
             .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
             .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }

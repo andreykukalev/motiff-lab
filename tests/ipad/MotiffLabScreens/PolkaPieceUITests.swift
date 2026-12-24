@@ -100,7 +100,7 @@ final class PolkaPieceUITests: XCTestCase {
     /// rest, as a finger would: a tap and a drag halfway spring back and the pages stay (E-sight-1); a drag past its end
     /// leaves.
     private func sightReadingExit(_ walk: Walk) throws {
-        let slider = try walk.settled(walk.button("Выйти из игры с листа"), "the exit slider at the top")
+        let slider = try walk.settled(walk.button("Выйти из игры с листа"), "the exit slider at the top").frame
         let origin = walk.app.coordinate(withNormalizedOffset: .zero)
         let handle = origin.withOffset(CGVector(dx: slider.minX + slider.height / 2, dy: slider.midY))
         handle.tap()
@@ -142,10 +142,10 @@ final class PolkaPieceUITests: XCTestCase {
 
     /// «+1 перед местом» in the place's panel (C-04, brief 4.4.3), checked in the app's state (the probe's `sounds`, what the player sounds): on,
     /// the switch is chosen, what sounds starts before the place and ends with it, and the place stays as it was; off
-    /// again, what sounds is the place alone, as the rest of the walk plays it. The switch is a toggle to VoiceOver, so it
-    /// is found whatever its kind. The walk's place is no bar of the piece's start, so the switch must act here.
+    /// again, what sounds is the place alone, as the rest of the walk plays it. The switch is found as a
+    /// switch: its words beside it are listed too. The walk's place is no bar of the piece's start, so the switch must act here.
     private func leadBar(_ walk: Walk) throws {
-        let lead = walk.element("+1 перед местом")
+        let lead = walk.app.switches["+1 перед местом"]
         let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
         guard let place = chosen.span("sel") else { return }
         guard lead.isEnabled else {
@@ -382,7 +382,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.openFurElise()
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
         try walk.need(walk.element("Карта пьесы и фраз"), "the whole-piece strip")
-        XCTAssertFalse(walk.element(id: "ml-place").exists, "a clean shelf with no place: no place block (PS-01)")
+        try walk.need(walk.element(id: "ml-place-offer"), "no place: the line at the cursor, to take in work (PS-01)", timeout: 20)
         try walk.need(walk.button(beginning: "Следующая фраза"), "the shelf's arrows, there in every state")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
         // Andrei's answer 7 of 21.12: the key, metre and tempo left the top bar for «Сведения о пьесе» (`details`).

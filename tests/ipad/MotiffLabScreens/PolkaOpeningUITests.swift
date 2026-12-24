@@ -21,10 +21,10 @@ final class PolkaOpeningUITests: XCTestCase {
         try WorkedPiece.journey("opening", look, of: self) { piece in
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
-            let hand = walk.element(id: "ml-hand")
-            try walk.see("the hand ready with the sound", timeout: 30) { hand.isEnabled }
-            try walk.press(hand, "the hand")
-            try walk.see("the left hand") { hand.label == "Руки: Левая. Сменить" }
+            let hand = PieceControls(walk: walk).hand("left")
+            try walk.see("the hands ready with the sound", timeout: 30) { hand.isEnabled }
+            try walk.press(hand, "the left hand")
+            try walk.see("the left hand alone") { hand.isSelected }
             try walk.press(walk.tempo(), "the tempo's «Скорость»")
             try walk.press(walk.button("70 %"), "the preset «70 %»")
             walk.outside()
@@ -36,20 +36,25 @@ final class PolkaOpeningUITests: XCTestCase {
                 $0.ready && $0.span("sel") == WorkedPiece.second && !$0.on("playing")
             }
             try walk.see("the left hand and the speed back", timeout: 30) {
-                hand.label == "Руки: Левая. Сменить" && walk.tempo().value as? String == "70 %"
+                hand.isSelected && walk.tempo().value as? String == "70 %"
             }
             walk.shot("opening-1-as-left")
 
             try walk.press(walk.button("С начала пьесы"), "«С начала пьесы»")
             try walk.need(walk.button("Вернуть прежнее"), "«Вернуть прежнее»")
-            try walk.until("no place, still silent") { $0.span("sel") == nil && !$0.on("playing") }
+            try walk.until("no place, the red line at the piece's start, still silent") {
+                $0.span("sel") == nil && $0.int("tick") == 0 && !$0.on("playing")
+            }
             walk.shot("opening-2-from-start")
             try walk.press(walk.button("Вернуть прежнее"), "«Вернуть прежнее»")
-            try piece.chosen(WorkedPiece.second)
+            try walk.until("the place and the red line back") {
+                $0.span("sel") == WorkedPiece.second && $0.int("tick") == WorkedPiece.second.lowerBound && !$0.on("playing")
+            }
         }
     }
 
-    /// The cursor stands in «тема» with no place chosen: «Повтор» offers that phrase, and its touch makes it the place.
+    /// The cursor stands in «тема» with no place chosen: «Повтор» offers that phrase, and its touch makes it the place,
+    /// the repeat lit and nothing sounding. With the cursor led past the last phrase it offers the line instead (#1173).
     private func phrase(_ look: ScreensLook) throws {
         try WorkedPiece.journey("no-place", look, of: self) { piece in
             let walk = piece.walk
@@ -57,8 +62,26 @@ final class PolkaOpeningUITests: XCTestCase {
             let choose = try walk.need(walk.button(beginning: "Выбрать фразу 1"), "«Выбрать фразу 1» in the strip")
             walk.shot("no-place-1-phrase")
             try walk.press(choose, "«Выбрать фразу 1»")
-            try piece.chosen(WorkedPiece.theme)
+            try chosenSilently("the phrase", walk) { $0 == WorkedPiece.theme }
+
+            // Bar 26 is on the first pages in landscape alone.
+            guard look.wide else { return }
+            try walk.press(walk.button("Снять место"), "«Снять место»")
+            try WorkedPiece.spot(of: 26, at: 0.3, walk).tap()
+            let touched = try walk.until("the red line past the phrases, no place") {
+                $0.span("sel") == nil && ($0.int("tick") ?? 0) > WorkedPiece.themeAgain.upperBound
+            }.int("tick") ?? 0
+            try walk.press(walk.button("Повтор места. Место не выбрано"), "«Повтор» past the phrases")
+            try walk.press(walk.button(beginning: "Выбрать строку"), "«Выбрать строку N–M»")
+            try chosenSilently("the line with the red line's note", walk) { $0.contains(touched) }
         }
+    }
+
+    /// What «Повтор» offered became the place: the repeat lit, no music started.
+    private func chosenSilently(_ what: String, _ walk: Walk, _ place: (Range<Int>) -> Bool) throws {
+        try walk.until("\(what) the place, the repeat on") { $0.span("sel").map(place) == true && $0.on("loop") }
+        walk.pause(1)
+        try walk.until("still silent", timeout: 1) { !$0.on("playing") }
     }
 
     private func line(_ look: ScreensLook) throws {

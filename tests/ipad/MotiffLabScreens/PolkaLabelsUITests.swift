@@ -51,7 +51,8 @@ final class PolkaLabelsUITests: XCTestCase {
         }
     }
 
-    /// The third phrase, which starts with a bar, gets the label; its sign goes with its page and comes back with it, and a
+    /// The third phrase, which starts with a bar, gets the label; its sign goes with its page and comes back with it (in
+    /// portrait a turn goes down the wide page first, so the sign may take a second one), and a
     /// touch of the sign opens the menu beside it. The touch goes to VoiceOver's element of the sign, which lies where the
     /// page drew it.
     private func sign(_ look: ScreensLook) throws {
@@ -61,15 +62,28 @@ final class PolkaLabelsUITests: XCTestCase {
             try write(piece, pictured: false)
             let mark = walk.button(beginning: "Метка: \(Self.label)")
             try walk.need(mark, "the label's sign on the sheet")
-            try walk.turnPage()
-            try walk.see("the sign gone with its page") { !mark.exists }
-            try walk.touchInStrip("Предыдущая страница")
+            try walk.see("the sign as the page and as VoiceOver have it") { signs(walk) == 2 }
+            var turns = 0
+            repeat {
+                try walk.turnPage()
+                walk.pause(1)
+                turns += 1
+            } while turns < 3 && signs(walk) == 2
+            try walk.see("the sign gone with its page") { signs(walk) == 1 }
+            for _ in 0..<turns { try walk.touchInStrip("Предыдущая страница") }
+            try walk.see("the sign back with its page") { signs(walk) == 2 }
             try walk.press(mark, "the label's sign on the sheet again")
             try walk.need(walk.element(id: "ml-label-menu"), "the sign's menu")
             walk.shot("label-menu")
             try walk.press(walk.button("Снять метку с этого места"), "«Снять метку с этого места»")
             try walk.need(walk.said("Метка снята"), "the notice of the label taken off")
         }
+    }
+
+    /// The buttons XCTest lists for the label's one sign: VoiceOver's, there only while the sign is in view, and the
+    /// page's own, listed always and at the same place wherever the notes are, so only their number tells.
+    private func signs(_ walk: Walk) -> Int {
+        walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Метка: \(Self.label)")).count
     }
 
     /// The label written for the place, as the first of its name.

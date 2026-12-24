@@ -31,8 +31,8 @@ facade; the pencil and «Получить ноты из записи» are later
   whole segment the segment fills three quarters of the row, else a step), `zoomFarther`, `showWhole`, `pinch` and
   `endPinch`, `drag(from:by:)` (the close row moved along the recording), `soundInView` and `followSound` («Вернуться
   к игре»), each zoom step marked `zoom` (`PolkaSpeed`); `announceZoom` tells VoiceOver how much is on the screen, and
-  the wave's views call it after a button or a pinch (no zoom change posts by itself). The session reads the kept sound as it appears, saves the
-  piece's file as it goes and when the app leaves the screen (`disappeared`, `wentToBackground`), and keeps where the
+  the wave's views call it after a button or a pinch (no zoom change posts by itself). The session reads the kept sound as it appears, waits for the
+  piece's changes to be in its file as it goes and when the app is no longer the active one (`disappeared`, `leftActive`), and keeps where the
   musician stopped on this iPad then (`keepPlace`, `ViewStates.recordingPlace` by project and original), sought to,
   paused, as the sound opens (`keptPlace`, E-recscreen-33). The words: `placeWords` (the place block's two lines and what VoiceOver hears: a segment's length over its ends, R-01, one whose end is open as far as it has grown behind the cursor, R-06, the block following the sound then), `span(from:to:)` and `length(from:to:)` (the one way a segment's ends and length are written, to the tenth of a second, E-recsaved-16),
   `zoomWords` (how much of the recording a row shows), `hint` (the line
@@ -102,13 +102,12 @@ facade; the pencil and «Получить ноты из записи» are later
   between laps, the pitch in semitones and cents with «Сбросить», each heading's footnote in an (i); a piece opened to
   read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the shared `PolkaPiecePanelHost` with the row of
   the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
-- `PolkaRecordingShelf.swift`: the light shelf (kit «Лист на пюпитре», R-01): the place block in its three states, one
-  width in all (`shelf-place-width`, E-recscreen-31); the centre: the arrows to the saved segments with Play
-  (`PolkaShelfTransport`), «Повтор», the icon buttons «Отсюда» and «Досюда» (18.12 and 22.12; targets of 64 at every width, no pointer hint, their
-  words VoiceOver's; «Досюда» lit while the end is open), the speed (`PolkaSpeedControl`, the notes' own, through the keeper); on the right the bookmark first, then the
-  icons «Отрезки» and «Звук записи» (each opens and closes its panel; R-01…R-07 of 22.12); in the kit's
-  `PolkaShelfRows` as the notes' shelf, which folds it where it does not fit one row: two rows in portrait and in half
-  the screen, the speed its number alone there (R-07).
+- `PolkaRecordingShelf.swift`: the light shelf (kit «Полка „Место в центре“», R-01), the notes' own components in the same
+  order: the sound, «Повтор», then the icon buttons «Отсюда» and «Досюда» where the notes have the hands (18.12 and 22.12;
+  no pointer hint, their words VoiceOver's; «Досюда» lit while the end is open); in the middle the segment
+  (`PolkaPlaceBlock`, one width in all its states, E-recscreen-31, no «^») between the arrows to the saved segments, with no numbers; the
+  speed (`PolkaSpeedControl`, through the keeper) after the metronome's empty room (`PolkaShelfRows.hole`); at the side the bookmark, then the
+  icons «Отрезки» and «Звук записи» (each opens and closes its panel).
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:
   `Workspace/RecordingWaveRows.swift` (the rows' arithmetic: seconds a row, a moment's row and place, a touch's
   moment, a segment's part of a row and its `edges` in it, the bars of the last row, the time labels by the scale; one row of any stretch
@@ -118,9 +117,9 @@ facade; the pencil and «Получить ноты из записи» are later
   finger alone; `RecordingSegment.tenth(of:)`), `Workspace/RecordingSoundChoices.swift`
   (what the panel and the shelf's speed take of music-core's limits: the pauses, the ranges; `RecordingSoundChange`; the
   signed number of the pitch), `Workspace/RecordingWorkKeeper.swift` (`RecordingWorkKeeper`: the recording's segments, marks
-  and sound as music-core keeps them, the one reader and writer of its answer `work`: `recordingWork` read, `setRecordingSound` and `resetRecordingSound`, and `add`, `rename`, `remove`, `restore` of a segment or mark (written to the piece's file at once, refused for a piece opened to read), asked one after
-  another, each change given to the player at once and the answer's values after the last call only; `save` writes the
-  piece's file unless it was opened to read), `Workspace/RecordingEntries.swift` (the rules of the kept entries over `RecordingWorkAnswer`: which saved segment is the one in the loop, the entry a call made, a stretch held to the length music-core knows, the counts), `Workspace/RecordingMarkPresses.swift` (which press of «Отсюда»,
+  and sound as music-core keeps them, the one reader and writer of its answer `work`: `recordingWork` read, `setRecordingSound` and `resetRecordingSound`, and `add`, `rename`, `remove`, `restore` of a segment or mark (answered once in the piece's file, refused for a piece opened to read), asked one after
+  another, each change given to the player at once and the answer's values after the last call only; the piece's file is written after each change by
+  `PieceFileKeeper`, [platform](platform.md), and `save` waits for that), `Workspace/RecordingEntries.swift` (the rules of the kept entries over `RecordingWorkAnswer`: which saved segment is the one in the loop, the entry a call made, a stretch held to the length music-core knows, the counts), `Workspace/RecordingMarkPresses.swift` (which press of «Отсюда»,
   «Досюда» or «Метка» counts), `Workspace/RecordingWaveTouch.swift` (what a finger on the wave takes: a handle, the
   cursor, a new segment after 10 pt; handles spread on a short segment; the row of a place),
   `Platform/DragAlong.swift` (the one gesture «the first movement decides»), `Playback/RecordingScrub.swift` (what a

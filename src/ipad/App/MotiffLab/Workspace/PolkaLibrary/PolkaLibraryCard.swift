@@ -172,7 +172,6 @@ struct PolkaLibraryCardFrame<Content: View, Side: View>: View {
             shape.strokeBorder(ticked ? PolkaColor.ink : pressed ? PolkaColor.controlBorder : Color.clear,
                                lineWidth: PolkaMeasure.selectedBorder)
         }
-        .polkaOnSelected(ticked)
         .accessibilityElement(children: .contain)
     }
 }

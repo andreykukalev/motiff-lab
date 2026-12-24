@@ -28,7 +28,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   to a call by name (0031 step 1b), the typed calls answering `PieceCore.Answer` (v1.16: `path`, `keepPathStep`, answered
   as `PathAnswer.swift`, the path memory's places as the work trace reads them (each with its doors, its time and its bars); 2.0 stage 3: `chords`, `playback.chords`, answered as `ChordRoundAnswer.swift` (the bars of a stretch with the chord each sounds in «Аккорды по кругу»; `span`, the request's stretch); v2.0, decision record 0042: `recordingWork`, `addRecordingSegment`, `restoreRecordingSegment`, `changeRecordingSegment`, `removeRecordingSegment`, `setRecordingSound`, `resetRecordingSound`, the `recording.*` calls on a recording of the piece by its original's id, each answering `RecordingWorkAnswer.swift`: the recording's length, its saved segments and marks in time order, its sound and the sound's limits, and after a removal the entry removed, which the restore sends back); `PieceCoreCalls.swift`: the calls not
   typed yet (`PieceCore.Call`, `PieceCore.NoPiece` by raw value); a helper takes a case, never a name. `ScorePage.swift`
-  (`PageCommand`, `PageEvent`, `HeadGrip`, `HeadSpots` (the handles last reported, observed by VoiceOver's cursor), `pageScript`) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollPosition`, `RollZoomStep`) with `RollEvent.swift` (`RollEvent` with the roll's
+  (`PageCommand`, `PageEvent`, `HeadGrip`, `DrawnPlaces` (what the page last reported of where it drew: the playheads' handles, `grips`, followed by VoiceOver's cursor, and how many times it laid the bars out, `layouts`, followed by VoiceOver's bars), `pageScript`) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollPosition`, `RollZoomStep`) with `RollEvent.swift` (`RollEvent` with the roll's
   values; a message the page never sends goes to `RollEvent.broken`, a hook apart from
   `FacadeAnswer.broken`): the one port to each page (0031 steps 2, 12).
 - Typed answers, naming no feature type: `RecordingFrameAnswer.swift` (`RecordingFrameAnswer`: `frame` with its "offered" and "signatures"; `RecordingFrameWritten`: `sources.notes.frame`; v1.8 з-6), `PieceAnswers.swift` (`SelectionAnswer`,
@@ -46,10 +46,14 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `starter`, a piece the app carries opened with its title, composer and tag set (`project.metadata` on the open piece,
   v1.17). `StarterPieces.swift` (v1.17): `StarterPiece` and `StarterPieces`, the list the app carries
   (`src/shared/Playback/Starter/StarterLibrary.json`, Für Elise first; `others`, `details`). `ProjectFiles.swift`:
-  `ProjectFileCache`, the projects' folder, `save`, `discard` and `keep` (an open piece being deleted: no save writes
-  its file from then on, until kept), `saveNew`, `newURL(for:)` (the one naming of a new project file, by
+  `ProjectFileCache`, the projects' folder, `save` (through `PieceFileKeeper`), `saveNew`, `newURL(for:)` (the one naming of a new project file, by
   the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (`isCopy(of:bytes:)`, a piece the app carries as it gave it, v1.17; since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
-  `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `LabelFiles.swift` (2.0 PR 7, decision record 0044):
+  `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `PieceFileKeeper.swift` (2.0, build 1.25): `PieceFileKeeper`, the one writer of the open pieces' files: `keep`
+  (the screens' sessions: from here on every change of the piece goes to its file), `edited`, `save` (one write of a file
+  at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left),
+  `discard` and `takeBack` (an open piece being deleted: nothing writes its file); `PieceEdits`, which counts the changes
+  as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps).
+  `LabelFiles.swift` (2.0 PR 7, decision record 0044):
   `PlaceLabelEntry`, a label as music-core answers it; `LabelFiles.apply(_:to:open:language:write:)`, a label renamed or
   deleted in every piece file as one step (music-core's `library.labels.edit` changes them all, the files are written
   by `PieceDetailsFile.write`, and a failed write puts the written ones back; the piece on the screen takes
@@ -158,8 +162,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `RollPageContractTests`); no other file builds a roll call.
 - Every `language:` sent to music-core or the assistant is `text.language`.
 - music-core's calls run in the order `MusicCore.run` is reached: an async helper around it that would hop off the
-  caller's actor first takes `isolation: isolated (any Actor)? = #isolation` (as `PieceCore` and `ProjectFiles.save`
-  do) where its calls must keep their order with the caller's others. A work never waits for another call.
+  caller's actor first takes `isolation: isolated (any Actor)? = #isolation` (as `PieceCore`
+  does) where its calls must keep their order with the caller's others. A work never waits for another call.
+- An open piece's file has one writer, `PieceFileKeeper`; a call that changes the piece is in `PieceEdits.calls`, or
+  among the calls known not to be written after them in `tests/shared/facade-calls-contract.test.mjs`.
 
 ## The state it owns
 

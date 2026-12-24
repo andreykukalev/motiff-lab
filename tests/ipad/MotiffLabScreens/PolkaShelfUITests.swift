@@ -1,13 +1,14 @@
 import UIKit
 import XCTest
 
-/// The notes' shelf in landscape (kit rules, «Семь правок», 23.12, «Полка»; canvas PS-01, PS-02), on Für Elise opened
-/// from a library cleared by the walk: Play stands in the middle of the shelf, at the same point with no place, with one
-/// and after its cross; the hand is there with no place too, and each touch goes on, both, left, right, both. Where the
-/// groups stand at every width is `PolkaShelfTests`'.
+/// The notes' shelf in landscape (kit rules, «Полка „Место в центре“», 23.12; canvas PS-01, PS-02), on Für Elise opened
+/// from a library cleared by the walk: the place stands in the middle of the shelf, dashed with the line at the cursor
+/// while none is chosen, taken by a touch, and dashed again after its cross; it and the sound's button stay where they
+/// are; the three hands are there with no place too, one touch each; the metronome goes on and off by its one touch.
+/// Where the groups stand at every width is `PolkaShelfLayoutTests`'.
 @MainActor
 final class PolkaShelfUITests: XCTestCase {
-    func testPlayStandsStillInTheMiddleAndTheHandIsAlwaysThere() throws {
+    func testThePlaceStandsStillInTheMiddleAndTheHandsAreAlwaysThere() throws {
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
         let walk = Walk(tag: "polka-shelf", dark: false, test: self)
@@ -15,26 +16,43 @@ final class PolkaShelfUITests: XCTestCase {
         defer { walk.app.terminate() }
         try walk.openFurElise()
         try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
-        let clean = try walk.settled(walk.button("Слушать пьесу"), "Play with no place", timeout: 30)
-        XCTAssertEqual(clean.midX, walk.app.frame.midX, accuracy: 1, "Play in the middle of the shelf")
-        try hand(walk)
+        let sound = try walk.settled(walk.button("Слушать пьесу"), "the sound's button with no place", timeout: 30).frame
+        let offer = walk.element(id: "ml-place-offer")
+        let offered = try walk.settled(offer, "the line at the cursor, to take", timeout: 30)
+        XCTAssertTrue(offered.label.hasPrefix("Строка"), offered.label)
+        XCTAssertEqual(offered.frame.midX, walk.app.frame.midX, accuracy: 1, "in the middle of the shelf")
+        try hands(walk)
+        try metronome(walk)
+        walk.shot("polka-shelf-offer")
 
-        walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).doubleTap()
-        let placed = try walk.settled(walk.button("Слушать место"), "Play of the place chosen", timeout: 6)
-        XCTAssertEqual(placed.midX, clean.midX, accuracy: 1, "Play does not move as a place is chosen")
-        try hand(walk)
+        let middle = offered.frame
+        try walk.press(offer, "the line at the cursor")
+        try walk.until("a place, silent") { $0.span("sel") != nil && !$0.on("playing") }
+        XCTAssertEqual(try walk.settled(walk.button("Слушать место"), "the sound's button of the place", timeout: 6).frame, sound)
+        XCTAssertEqual(try walk.settled(walk.button("Снять место"), "the place's cross").frame.maxX, middle.maxX, accuracy: 3)
+        try hands(walk)
         walk.shot("polka-shelf-place")
         try walk.press(walk.button("Снять место"), "the place's cross")
-        let cleared = try walk.settled(walk.button("Слушать пьесу"), "Play with no place again", timeout: 6)
-        XCTAssertEqual(cleared.midX, clean.midX, accuracy: 1)
+        XCTAssertEqual(try walk.settled(offer, "the line to take again", timeout: 6).frame, middle)
     }
 
-    private func hand(_ walk: Walk) throws {
-        let hand = try walk.need(walk.element(id: "ml-hand"), "the hand on the shelf")
-        try walk.see("the hand ready with the sound", timeout: 30) { hand.isEnabled }
-        for next in ["Левая", "Правая", "Обе"] {
-            try walk.press(hand, "the hand")
-            try walk.see("the hand «\(next)»") { hand.label == "Руки: \(next). Сменить" }
+    private func hands(_ walk: Walk) throws {
+        try walk.see("the hands ready with the sound", timeout: 30) { PieceControls(walk: walk).hand("both").isEnabled }
+        XCTAssertTrue(PieceControls(walk: walk).hand("both").isSelected)
+        for name in ["left", "right", "both"] {
+            try walk.press(PieceControls(walk: walk).hand(name), "the hand «\(name)»")
+            try walk.see("«\(name)» alone chosen") {
+                ["left", "both", "right"].allSatisfy { PieceControls(walk: walk).hand($0).isSelected == ($0 == name) }
+            }
+        }
+    }
+
+    private func metronome(_ walk: Walk) throws {
+        let metronome = walk.element(id: "ml-metronome")
+        for on in [true, false] {
+            try walk.press(metronome, "the metronome")
+            try walk.see("the metronome \(on ? "on" : "off")") { metronome.isSelected == on }
+            XCTAssertFalse(walk.element(id: "ml-metronome-panel").exists, "no panel opens")
         }
     }
 }

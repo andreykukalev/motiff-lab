@@ -59,7 +59,7 @@ enum SelectionNext {
 }
 
 extension ScoreController {
-    /// The shelf's arrows (`PolkaPieceSession.nextPlace`): `target` selected as a new place in place of the one there was,
+    /// The shelf's arrows (`PolkaPhraseArrows`): `target` selected as a new place in place of the one there was,
     /// also where the two share notes, then brought into view as the phrases' ‹ › bring theirs (`FocusModel.step`, VIEW-15).
     /// Цикл follows the new selection as it follows any (PLAY-04). Changes the selection and the page shown.
     func select(_ target: SelectionNext.Target) async {

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// «Метка» on the notes' shelf (kit «Полка», «Метки приёмов»; canvas T-01; Andrei's answer 3 of 21.12): in its own
-/// place on the left, after the place's block (PolkaPieceShelf.afterPlace), only while a place is chosen. It
+/// «Метка» on the notes' shelf (kit «Полка», «Метки приёмов»; canvas T-01; Andrei's answer 3 of 21.12): at the left of
+/// the first arrow (PolkaPieceShelfSlot), only while a place is chosen and nothing sounds. It
 /// opens «Метка приёма» above the shelf (PolkaLabelPicker): the place's labels, checked, then the names last used;
 /// a touch puts a label on the place or takes it off. It is lit while the place has a label.
 struct PolkaPieceLabelButton: View {

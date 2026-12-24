@@ -1,30 +1,18 @@
 import SwiftUI
 
-/// What stands after the place's block on the shelf: `usual`, «Метка», and while the place's notes are hidden, in its
-/// place, «Подсказки» (brief 4.9.3; canvas B-09: the hints in a popover over it, taken one at a time, with which hand is
-/// hidden). The way out of the hiding, «Показать ноты», is on the shelf's right (PolkaPieceShelfTools), and the way back
-/// after a try, «Спрятать снова», in the top bar (PolkaPieceHeader). The canvas draws the hints' (i) left of the arrows
-/// (B-09), in the slot the kit of 23.12 gives the metronome, so it stands here.
-struct PolkaHiddenShelf<Usual: View>: View {
-    @ObservedObject var hiding: PolkaHiddenNotes
+/// «Подсказки» on the shelf while the place's notes are hidden (brief 4.9.3; canvas B-09), at the left of the first arrow
+/// (PolkaPieceShelfSlot): the hints in a popover over it, taken one at a time, with which hand is hidden. The way out
+/// of the hiding, «Показать ноты», is at the shelf's side (PolkaPieceShelfTools), and the way back after a try, «Спрятать
+/// снова», in the top bar (PolkaPieceHeader). It goes as the notes show, and its popover with it.
+struct PolkaHiddenHintsButton: View {
+    let hiding: PolkaHiddenNotes
     let rhythm: PolkaRhythmModel
     let text: UIText
     /// Why the sound cannot answer yet, for the rhythm in sound.
     let soundWaits: String?
-    @ViewBuilder let usual: () -> Usual
     @State private var hintsOpen = false
 
     var body: some View {
-        ZStack {
-            if hiding.hidden { hintsButton } else { usual() }
-        }
-        // The hints belong to the hidden place: their popover goes when the notes show.
-        .onChange(of: hiding.hidden) { _, hidden in
-            if !hidden { hintsOpen = false }
-        }
-    }
-
-    private var hintsButton: some View {
         PolkaShelfIconButton(icon: .info, title: text["polkaPiece.hidden.hints"], selected: hintsOpen) {
             if !hintsOpen { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
             hintsOpen.toggle()

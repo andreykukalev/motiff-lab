@@ -77,7 +77,7 @@ struct PolkaPieceLabelCompare: View {
     /// The top bar while two places of a label stand side by side: «К списку», «Два места рядом» and the label.
     @MainActor
     static func header(_ pair: PolkaLabelPair, text: UIText, back: @escaping () -> Void) -> some View {
-        PolkaPieceTopBar(title: pair.label, badge: text["polkaPiece.label.pair"],
+        PolkaPieceTopBar(title: pair.label, plate: text["polkaPiece.label.pair"],
                          back: PolkaAction(title: text["polkaPiece.label.toList"], perform: back)) { EmptyView() }
     }
 }
