@@ -116,14 +116,15 @@ export function restingTop(place: Span, line: Span, { room, reading }: Omit<Rest
 
 /**
  * Whether the view shows `place` well enough to stay as it is: its staves no nearer the view's top than the reading line,
- * give or take, and its system whole over the room's foot, or its staves' top within `share` of the room; in a room too
- * low for that, its whole system.
+ * give or take, and within `share` of the room, and its system whole over the room's foot; in a room too low for that,
+ * its whole system.
  */
 export function placeSeen(place: Span, line: Span, view: Resting, share = 1): boolean {
     if (line.bottom - view.room > place.top - view.reading) {
         return line.top >= view.top - 1 && line.bottom <= view.top + view.room + 1;
     }
-    return place.top - view.top >= view.reading - 16 && (share < 1 ? place.top : line.bottom) - view.top <= view.room * share;
+    const staves = place.top - view.top;
+    return staves >= view.reading - 16 && staves <= view.room * share && line.bottom - view.top <= view.room;
 }
 
 /**

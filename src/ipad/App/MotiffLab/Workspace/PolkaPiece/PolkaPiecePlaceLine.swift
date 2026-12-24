@@ -69,7 +69,7 @@ extension PolkaPieceSession {
 /// While the panel is high in portrait: the height of the system with the place goes to `found` as the place changes or
 /// the panel becomes high (the iPad turned to portrait too), and the notes bring that system to their top whenever their
 /// height changes, so it is the one left above the panel. Read again only for a new place, so the height never chases
-/// its own result. Over a panel of the normal height they bring it there only where the panel would cover it (`covers`,
+/// its own result. Over a panel of the normal height they bring it there only where it would not show whole (`cuts`,
 /// E-polka-panel-6).
 struct PolkaPiecePlaceLineReader: ViewModifier {
     let session: PolkaPieceSession
@@ -88,9 +88,10 @@ struct PolkaPiecePlaceLineReader: ViewModifier {
         self.found = found
     }
 
-    /// Whether a panel that leaves the notes `notes` of their `room` covers a part of `line`, a system in their view. One
-    /// the musician had scrolled out of the room is not brought back.
-    nonisolated static func covers(_ line: CGRect, room: CGSize, notes: CGFloat) -> Bool {
+    /// Whether `line`, a system in the notes' view, shows only in part over a panel that leaves them `notes` of their
+    /// `room`: the panel covers some of it, or it is cut at the view's top. One the musician had scrolled out of the room
+    /// is not brought back.
+    nonisolated static func cuts(_ line: CGRect, room: CGSize, notes: CGFloat) -> Bool {
         line.intersects(CGRect(origin: .zero, size: room)) && (line.minY < -1 || line.maxY > notes + 1)
     }
 
@@ -104,7 +105,7 @@ struct PolkaPiecePlaceLineReader: ViewModifier {
             }
             .task(id: high || normal ? notes : nil) {
                 guard high || normal && selection.selection != nil, let line = await session.placeLine() else { return }
-                guard high || Self.covers(line, room: layout.room, notes: notes) else { return }
+                guard high || Self.cuts(line, room: layout.room, notes: notes) else { return }
                 await session.scrollToTop(line)
             }
     }

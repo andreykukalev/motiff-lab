@@ -1971,7 +1971,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   whole instead · `page-resting.test.mjs`
 - `E-polka-panel-6` · The panel at its normal height in a room lower than the kit's iPad upright has (half or a third of the
   screen, a mini, a 10.2-inch iPad) · it takes half the room between the top bar and the strip instead of 482, its content
-  scrolls, and the notes bring the system with the place above it where the panel would cover it; a place the musician had
+  scrolls (in a room only a little lower, an 820×1180 iPad, the notes keep the 424 they have on the kit's and the panel is
+  468); the notes bring the system with the place whole above it where the panel would cover some of it or it is cut at the
+  view's top; a place the musician had
   scrolled out of view is not brought back, and a system higher than half the room shows from its top · kit, «Области»: the
   panel moves the notes and never covers them, and «ноты и панель делят экран примерно пополам» · `PolkaPanelLayoutTests`
 

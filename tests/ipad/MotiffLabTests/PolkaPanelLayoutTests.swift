@@ -22,7 +22,7 @@ final class PolkaPanelLayoutTests: XCTestCase {
 
     /// The kit's 482 on the 834×1194 iPad with its own bars too (the status bar's 32, the home indicator's 20).
     func testTheKitsIPadKeepsTheKitsHeightUnderItsOwnBars() {
-        let own = PolkaPiecePanelLayout(room: CGSize(width: room.width, height: room.height - 52), landscape: false)
+        let own = PolkaPiecePanelLayout(room: CGSize(width: room.width, height: room.height - PolkaPiecePanelLayout.ownBars), landscape: false)
         XCTAssertEqual(own.height, PolkaSize.panelPortrait)
     }
 
@@ -36,23 +36,31 @@ final class PolkaPanelLayoutTests: XCTestCase {
         }
     }
 
+    /// Between the kit's iPad and half, an iPad of 820×1180 with its own bars: the notes keep what they have on the kit's.
+    func testInARoomALittleLowerTheNotesKeepTheirHeight() {
+        let own = PolkaPiecePanelLayout(room: CGSize(width: 820, height: 892), landscape: false)
+        XCTAssertEqual(own.height, 892 - PolkaPiecePanelLayout.notesPortrait)
+        XCTAssertEqual(own.height, 468)
+    }
+
     func testHigherOrLowerStillLeavesOneSystemInALowerRoom() {
         let low = PolkaPiecePanelLayout(room: CGSize(width: 590, height: 584), landscape: false, chosen: .high, line: 140)
         XCTAssertEqual(low.height, 584 - 140)
         XCTAssertEqual(low.toggled, .normal)
     }
 
-    /// The system with the place comes above the normal panel only where the panel would cover it.
-    func testTheNotesMoveOnlyForASystemThePanelWouldCover() {
+    /// The system with the place comes above the normal panel only where it would not show whole there.
+    func testTheNotesMoveOnlyForASystemThatWouldNotShowWhole() {
         let room = CGSize(width: 590, height: 584)
-        func covers(_ top: CGFloat, _ bottom: CGFloat, left: CGFloat = 0) -> Bool {
-            PolkaPiecePlaceLineReader.covers(CGRect(x: left, y: top, width: 590, height: bottom - top), room: room, notes: 292)
+        func cuts(_ top: CGFloat, _ bottom: CGFloat, left: CGFloat = 0) -> Bool {
+            PolkaPiecePlaceLineReader.cuts(CGRect(x: left, y: top, width: 590, height: bottom - top), room: room, notes: 292)
         }
-        XCTAssertFalse(covers(60, 200), "whole above the panel")
-        XCTAssertTrue(covers(200, 340), "its low notes under the panel")
-        XCTAssertTrue(covers(400, 540), "all of it under the panel")
-        XCTAssertFalse(covers(700, 840), "scrolled out of the room by the musician")
-        XCTAssertFalse(covers(200, 340, left: 600), "on the page beside the view")
+        XCTAssertFalse(cuts(60, 200), "whole above the panel")
+        XCTAssertTrue(cuts(200, 340), "its low notes under the panel")
+        XCTAssertTrue(cuts(400, 540), "all of it under the panel")
+        XCTAssertTrue(cuts(-10, 130), "cut at the view's top")
+        XCTAssertFalse(cuts(700, 840), "scrolled out of the room by the musician")
+        XCTAssertFalse(cuts(200, 340, left: 600), "on the page beside the view")
     }
 
     func testHighLeavesTheSystemWithThePlaceAboveThePanel() {

@@ -18,7 +18,7 @@ import { showPage } from "./page-navigation.js";
 import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
 import { clearFoot, footHeld, releaseFoot } from "./page-foot.js";
-import { lineAround } from "./page-whole-line.js";
+import { lineAround, topFor } from "./page-whole-line.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
@@ -220,20 +220,18 @@ export function showPlace(page: number, top: number, bottom: number, share = 1):
     }
     const { last } = viewPages(first, all.length, chosen.size);
     const place = { top, bottom };
-    const line = lineAround(place, page);
-    const view = { top: window.scrollY, room: roomInView(), reading: READING_LINE_PX };
-    const to = Math.max(0, restingTop(place, line, view));
     if (page < first || page > last || aheadCovers(page, top)) {
-        showView(page, to);
+        showView(page, topFor(place, roomInView(), page));
         return true;
     }
     if (!viewTaller(all, last)) {
         return true;
     }
     const lowest = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const target = Math.min(to, lowest);
-    const seen = placeSeen(place, line, view, share);
-    if (!seen && Math.abs(target - window.scrollY) > 1) {
+    const line = lineAround(place, page);
+    const view = { top: window.scrollY, room: roomInView(), reading: READING_LINE_PX };
+    const target = Math.min(Math.max(0, restingTop(place, line, view)), lowest);
+    if (!placeSeen(place, line, view, share) && Math.abs(target - window.scrollY) > 1) {
         window.scrollTo({ top: target, behavior: "smooth" });
     }
     return true;

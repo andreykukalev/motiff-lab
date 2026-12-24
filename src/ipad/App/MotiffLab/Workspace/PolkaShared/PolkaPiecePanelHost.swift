@@ -34,7 +34,8 @@ struct PolkaPiecePanelLayout: Equatable {
         return min(max(wanted, least), most)
     }
 
-    /// The normal height: the kit's where it leaves the notes what they have over it on the kit's iPad, else half the room.
+    /// The normal height: the kit's where it leaves the notes what they have over it on the kit's iPad (`notesPortrait`);
+    /// in a room a little lower the notes keep that and the panel gives; in one lower than twice that each has half.
     /// The high one: the room less the system with the place, never under the normal one (E-polka-panel-2); the normal one
     /// until the system is read.
     var normal: CGFloat { min(PolkaSize.panelPortrait, room.height - min(Self.notesPortrait, room.height / 2)) }
@@ -42,9 +43,11 @@ struct PolkaPiecePanelLayout: Equatable {
     var least: CGFloat { PolkaSize.panelHeader + PolkaSize.panelContext }
     var most: CGFloat { max(room.height - PolkaSize.panelHeader, least) }
 
-    /// The notes' height over the kit's panel on the kit's iPad upright (834×1194): its screen less the iPad's own bars
-    /// (the status bar's 32, the home indicator's 20), the piece screen's and the panel.
-    static let notesPortrait = PolkaSize.screenPortrait.height - 32 - 20 - PolkaSize.topbar - PolkaSize.stripRest
+    /// The iPad's own bars on the kit's iPad upright: the status bar's 32 and the home indicator's 20.
+    static let ownBars: CGFloat = 32 + 20
+    /// The notes' height over the kit's panel on the kit's iPad upright (834×1194): its screen less the iPad's own bars,
+    /// the piece screen's and the panel.
+    static let notesPortrait = PolkaSize.screenPortrait.height - ownBars - PolkaSize.topbar - PolkaSize.stripRest
         - PolkaSize.shelfPortrait - PolkaSize.panelPortrait
 
     /// What «Выше или ниже» chooses: the other of the two; after a drag, the high one from below their middle
