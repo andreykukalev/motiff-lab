@@ -26,6 +26,7 @@ function opened({ playing = false, tick = 0, reduced = false } = {}) {
     const view = new FallingNotes(page.host, {
         drag: (message) => told.push(["drag", message.phase, message.tick]),
         seek: (at) => told.push(["seek", at]),
+        paper: () => told.push(["paper"]),
         key: (pitch, down) => told.push(["key", pitch, down]),
         zoom: (report) => told.push(["zoom", report]),
     });
@@ -35,8 +36,11 @@ function opened({ playing = false, tick = 0, reduced = false } = {}) {
     page.frame();
     told.length = 0;
     const [ground, lanes, marks] = page.host.children;
-    const send = (type) => (pointerId, clientX, clientY) => marks.dispatch(type, { pointerId, clientX, clientY });
-    return { view, told, ground, lanes, marks, down: send("pointerdown"), move: send("pointermove"), up: send("pointerup") };
+    const send = (type) => (pointerId, clientX, clientY, pointerType = "touch") =>
+        marks.dispatch(type, { pointerId, clientX, clientY, pointerType, isPrimary: pointerId === 1, timeStamp: page.now });
+    /** The middle of the lanes over a pitch's key. */
+    const over = (pitch) => view.layout.keys.centre(pitch);
+    return { over, view, told, ground, lanes, marks, down: send("pointerdown"), move: send("pointermove"), up: send("pointerup") };
 }
 
 const dragged = (told) => told.filter(([kind]) => kind === "drag").map(([, phase, tick]) => [phase, tick]);
@@ -72,15 +76,36 @@ test("led past the place's ends the sound stays in it", () => {
 test("a tap puts the sound where it is, on the next lap's start too; a press taken away does nothing", () => {
     const fall = opened({ tick: 3360 });
     const y = (ticks) => LINE - ticks * fall.view.scale;
-    fall.down(1, 600, y(240));
-    fall.up(1, 600, y(240));
-    fall.down(1, 600, y(480 + 490));
-    fall.up(1, 600, y(480 + 490));
+    fall.down(1, fall.over(72), y(240));
+    fall.up(1, fall.over(72), y(240));
+    fall.down(1, fall.over(64), y(480 + 490));
+    fall.up(1, fall.over(64), y(480 + 490));
     assert.deepEqual(fall.told, [["seek", 3600], ["seek", 480]], "past the place's end is its start again");
     fall.told.length = 0;
     fall.down(1, 600, 100);
     fall.marks.dispatch("pointercancel", { pointerId: 1, clientX: 600, clientY: 100 });
     assert.deepEqual(fall.told, []);
+});
+
+test("a short tap beside the lanes is the empty paper's, and moves no sound; the lanes keep a finger's slack round them", () => {
+    const fall = opened({ tick: 0 });
+    const tap = (x, y, held = 50, pointer = "touch") => {
+        fall.told.length = 0;
+        fall.down(1, x, y, pointer);
+        page.frame(held);
+        fall.up(1, x, y, pointer);
+        return [...fall.told];
+    };
+    const y = LINE - 240 * fall.view.scale;
+    const lane = fall.view.white * 0.62;
+    assert.deepEqual(tap(fall.over(60), y), [["seek", 240]], "the lane that sounds first");
+    assert.deepEqual(tap(fall.over(60) + lane / 2 + 21, y)[0][0], "seek", "a finger's width beside it");
+    assert.deepEqual(tap(fall.over(60) + lane / 2 + 23, y), [["paper"]]);
+    assert.deepEqual(tap(fall.over(72), y), [["paper"]], "over a key whose lane comes later");
+    assert.deepEqual([tap(8, y), tap(1190, y)], [[["paper"]], [["paper"]]], "the margins beside the keys");
+    assert.deepEqual(tap(fall.over(72), y, 600), [], "a hold");
+    assert.deepEqual(tap(fall.over(72), y, 50, "pen"), [], "the stylus");
+    assert.deepEqual(tap(8, LINE + 40), [], "beside the keyboard");
 });
 
 test("a key sounds while it is held, and a finger slid along the keyboard plays what it comes to", () => {
@@ -150,8 +175,8 @@ test("a tap while the sound stands lets the notes glide there; under Reduce Moti
     const { scale } = opened().view;
     for (const [reduced, frames] of [[false, 2], [true, 1]]) {
         const fall = opened({ reduced });
-        fall.down(1, 600, LINE - 960 * scale);
-        fall.up(1, 600, LINE - 960 * scale);
+        fall.down(1, fall.over(67), LINE - 960 * scale);
+        fall.up(1, fall.over(67), LINE - 960 * scale);
         fall.view.position({ tick: 960, playing: false, at: 0 });
         page.frame();
         fall.lanes.log.length = 0;
@@ -169,8 +194,8 @@ test("led while the sound goes, the lanes go on with it from where they were let
     fall.up(1, 600, 110 + 500 * fall.view.scale);
     fall.view.position({ tick: 2880, playing: true, at: page.now });
     fall.told.length = 0;
-    fall.down(1, 600, LINE - 1);
-    fall.up(1, 600, LINE - 1);
+    fall.down(1, fall.over(72), LINE - 1);
+    fall.up(1, fall.over(72), LINE - 1);
     assert.deepEqual(fall.told, [["seek", 2880]], "the place at the line is the player's, already past the one let go at");
 });
 

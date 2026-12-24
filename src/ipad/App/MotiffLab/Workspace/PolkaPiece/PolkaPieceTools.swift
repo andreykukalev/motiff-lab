@@ -76,6 +76,7 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             .store(in: &following)
         trace.wire()
         score.blankTapped = { [weak self] in self?.paperTouched() }
+        rhythm.falling.roll.blankTapped = { [weak self] in self?.paperTouched() }
         score.focusModel.placeKeys = stepPlace
         rhythm.$open.removeDuplicates().filter { $0 }.sink { [panels] _ in
             large()
@@ -86,18 +87,12 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             .sink { [weak self] _ in Task { [weak self] in self?.holdRepeat() } }.store(in: &following)
     }
 
-    /// The empty paper round the notes touched by a finger (PolkaPanelsAway.paperTouched). None of the panels goes in
-    /// «Крупно», nor while the finger writes with a tool of the pencil.
+    /// The empty paper round the notes, or in «Крупно» round the lanes, touched by a finger (PolkaPanelsAway.paperTouched).
+    /// None of the panels goes while the finger writes with a tool of the pencil.
     private func paperTouched() {
         let tool = PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking)
-        guard panels.away || (!rhythm.open && !PolkaPencil.takesPaper(tool, pencilOnly: InkInput.stylusPreferred)) else { return }
+        guard panels.away || !PolkaPencil.takesPaper(tool, pencilOnly: InkInput.stylusPreferred) else { return }
         panels.paperTouched()
-    }
-
-    /// The panels put away, by the paper or without it («Спрятать панели» in «Ещё», VoiceOver's and Switch Control's
-    /// action on the sheet). Not in «Крупно», which has bars of its own.
-    func hidePanels() {
-        if !rhythm.open { panels.hide() }
     }
 
     var ownRepeat: Bool? { largeRepeat.before }

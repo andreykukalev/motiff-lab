@@ -71,9 +71,9 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `sheet-taps.ts` (kit rules, «Скрыть панели»; 2.0): `tapOwner`, pure: whose a point of the sheet is, `notes` (the place
   whole, its edges, the cursor's strip, a system with its slack, a notehead with its own), `paper` (a margin or a gap of at
   least `polka-size-paper-margin`; the slack gives way to it along the view's sides) or `neither` (a narrower gap). The one
-  owner of the zones: the page's taps and the place layer (`PressHost.onNotes`) both ask it through
+  owner of the zones: the page's taps, «Крупно»'s card (`cardOwner`) and the place layer (`PressHost.onNotes`) ask it through
   `ipad-page/page-sheet.ts`, and nobody measures a zone beside it. `short-press.ts`: `ShortPress`, whether the last press
-  was a short tap of one finger, never the stylus's, and `tapSlop`, how far a tap may move, which the place layer goes by too. Tests:
+  was a short tap of one finger, never the stylus's (`follow` listens; the lanes' page has its own), and `tapSlop`, how far a tap may move, which the place layer goes by too. Tests:
   `sheet-taps` (a sweep over the whole view of both appearances of the page), `page-paper-tap` (what the page tells the app, over
   the shared stand-in `tests/shared/page-stand-in.mjs`).
 - `selection-boxes.ts` (`bandBoxes`, `setBox`, `ordered`, `onMusic`), `selection-beats.ts`

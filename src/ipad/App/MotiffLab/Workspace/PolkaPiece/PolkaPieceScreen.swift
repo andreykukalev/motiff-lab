@@ -201,7 +201,7 @@ struct PolkaPieceScreen: View {
                 }
             }
         } content: { layout, open in
-            PolkaLanesUnder(rhythm: session.tools.rhythm, player: session.player, text: text) { session.moveSound(by: $0, inPlace: true) } notes: {
+            PolkaLanesUnder(rhythm: session.tools.rhythm, panels: session.tools.panels, player: session.player, text: text) { session.moveSound(by: $0, inPlace: true) } notes: {
                 PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)

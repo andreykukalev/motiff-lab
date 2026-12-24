@@ -13,13 +13,15 @@ enum RollEvent {
 
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
-        case zoom, space, seek, drag, key
+        case zoom, space, seek, blank, drag, key
     }
 
     case zoom(RollZoom)
     case space
     /// The sound put at a tick by a tap.
     case seek(Double)
+    /// The empty paper round the lanes tapped.
+    case blank
     /// The lanes taken, led or let go: `{ phase, handle, tick }`, read by Playback's PlayheadGesture as the score's is.
     case drag([String: Any])
     /// A key of the keyboard pressed or let go.
@@ -41,6 +43,7 @@ enum RollEvent {
         case .zoom: RollZoom(fields).map { .zoom($0) }
         case .space: .space
         case .seek: (fields["tick"] as? NSNumber).map { .seek($0.doubleValue) }
+        case .blank: .blank
         case .drag: fields.isEmpty ? nil : .drag(fields)
         case .key: (fields["pitch"] as? NSNumber).flatMap { pitch in (fields["down"] as? Bool).map { .key(pitch: pitch.intValue, down: $0) } }
         }

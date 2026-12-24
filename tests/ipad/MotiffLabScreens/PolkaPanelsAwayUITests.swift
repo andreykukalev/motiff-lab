@@ -125,6 +125,28 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
+    /// П4 of milestone 01, steps 1 and 2: over the lanes the panels go with a touch of the empty margin beside them, the notes,
+    /// the lanes and the sound staying, and are back with a touch of the margin beside the notes.
+    func testThePanelsGoOverTheLanes() throws {
+        try WorkedPiece.journey("away-lanes", .light, of: self) { piece in
+            let walk = piece.walk, paper = SheetPaper(walk: walk)
+            try piece.next(WorkedPiece.second)
+            try piece.tools()
+            try piece.pressInPanel("Полосы на клавиатуре")
+            try walk.see("the lanes drawn", timeout: 20) { walk.button("Масштаб").isEnabled }
+            try piece.play()
+            let lanes = try walk.settled(walk.element(id: "ml-lanes"), "the lanes").frame
+            try paper.hide(paper.point(lanes.minX + SheetPaper.edge, lanes.minY + lanes.height * 0.4))
+            try walk.until("the place still sounds round") { $0.on("playing") && $0.span("sel") == WorkedPiece.second }
+            XCTAssertEqual(walk.element(id: "ml-lanes").frame, lanes, "the lanes where they were")
+            walk.shot("away-lanes-alone")
+            try paper.show()
+            try walk.until("it sounds on") { $0.on("playing") }
+            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try piece.pause()
+        }
+    }
+
     /// Test 7: with the panels away the place's edge, the red line, a phrase's number and the notes work as they do with
     /// them, and none of it brings them back or puts them away.
     func testTheNotesWorkWithThePanelsAwayAndThere() throws {
