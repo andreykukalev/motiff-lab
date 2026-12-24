@@ -379,6 +379,7 @@ extension PdfController {
         ink.refuses = { [weak view] point in view?.aheadCovers(point) ?? false }
         view.pageKeys.turns = { [weak view] in view?.paging != nil }
         view.pageKeys.turned = { [weak self] by in self?.turn(by) }
+        view.rested = { [weak self] in self?.rested() }
         if let pan = view.scroll?.panGestureRecognizer { pageTurns.follow(pan) }
     }
 }

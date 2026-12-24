@@ -1202,8 +1202,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   no touch and does not move the bar; the work done is not saved, and no save is offered as failed · robustness rule: the
   app states what did not happen, the newer file is never written over · v1.6 c-14a
 - `E-library-7` · The library on the screen before the file of the piece just left is written, or the app closed over an
-  open piece nobody changed · the piece stands under «Сегодня» and first by date at once: its date is the later of what
-  its file says and when this iPad opened it (`RecentPieces.opened`); a piece that is only its recording writes its file
+  open piece nobody changed · the piece stands under «Сегодня» and first by date as soon as the library has read its
+  folder: its date is the later of what its file says and when this iPad opened it (`RecentPieces.opened`, the nine
+  opened last); a piece that is only its recording writes its file
   as its screen goes, changed or not, as every other piece does · robustness rule: a list never says what is no longer
   true · milestone 01
 - `E-scan-11` · A PDF read from its own panel's «Распознать ноты» rather than by the library's recognition, some pages
@@ -1611,7 +1612,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   MusicXML without a title, recording or picture takes the cleaned name; nothing is renamed or written · no migration
   (the plan's item 2; ADD-03: files saved before keep their names) · v1.13 library-cards
 - `E-lib-4` · «Открыта» on a line, a panel's row and a card · when the piece was last opened as its file says (`lastOpened`,
-  written at every save, on this iPad or another), else the file's date when it cannot be read; a piece never opened
+  written at every save, on this iPad or another) or, when later, as this iPad knows (E-library-7), else the file's date when it cannot be read; a piece never opened
   since it was added says when it was added; a time ahead of this iPad's clock (another device's) is said as now, never
   «через час» · one formatter, `LibraryShelf.when`; the line's column already said it relative · v1.13 library-cards
 - `E-lib-5` · The quiet marks where room is short (iPad mini, portrait panel, a card of «Продолжить», large Dynamic Type) ·

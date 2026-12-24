@@ -79,7 +79,6 @@ final class PolkaPdfUITests: XCTestCase {
                 try walk.press(walk.button("Вперёд"), "the arrow forward")
                 try pages(walk, shown, "the arrow forward")
             }
-            let line = walk.button(beginning: Self.title)
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             try walk.need(walk.element(id: "ml-library-sections"), "the library", timeout: 10)
 
@@ -87,7 +86,7 @@ final class PolkaPdfUITests: XCTestCase {
             try pages(walk, "3-4", "the app opened again")
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             try walk.press(walk.button(beginning: "Все пьесы"), "«Все пьесы»", timeout: 10)
-            try walk.press(line, "the PDF in the library", timeout: 10)
+            try walk.press(walk.button(beginning: Self.title), "the PDF in the library", timeout: 10)
             try pages(walk, "3-4", "the PDF opened from the library")
         }
     }
