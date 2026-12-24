@@ -72,6 +72,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
   (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and
   as the strip closes (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
+- `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
+  and the phrases' numbers over it: what the high panel in portrait leaves in view, and `page-foot.ts` keeps above the strip (`lineBox`).
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
@@ -94,7 +96,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   Its marks, and the cursor's, are made by the one helper `playheads.ts` `overlayMark` (no press, not read out).
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing`, the hand-scroll listener.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
-- `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); a click on the
+- `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes). By the kit's
+  gestures (`byKit`, `page-state.ts`) `tapOnSheet` asks `page-sheet.ts` `sheetOwner` whose the point is
+  (`../sheet-taps.ts`): the notes post `place`, a short tap of the empty paper posts `blank`, which puts the panels away
+  or back (Swift's `PolkaPanelsAway`), a narrow gap nothing; it never turns the page. A click on the
   black line's strip is on what lies beneath it, none after a drag of the line (`tapTarget`, E-shelf-5).
 - `page-pictures.ts`: engraved notes as PNG pictures, Verovio's SVG drawn on a canvas in the page's ink: `drawn` (for
   `outline`'s pages) and `excerptPicture` (the start of a place for a list's row, nothing under the notes;
