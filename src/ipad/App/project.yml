@@ -204,16 +204,4 @@ schemes:
     test:
       config: Debug
       targets:
-        - name: MotiffLabScreens
-          selectedTests:
-            - PolkaRecordingUITests
-            - PolkaRecordingSegmentsUITests
-            - PolkaToolsUITests
-            - PolkaAssistantUITests
-            - PolkaLibraryUITests
-            - ScreensUITests
-            - PolkaLabelsUITests
-            - PolkaIntakeUITests
-            - PolkaGalleryUITests
-            - PolkaSettingsUITests
-            - SpeedUITests
+        - MotiffLabScreens
