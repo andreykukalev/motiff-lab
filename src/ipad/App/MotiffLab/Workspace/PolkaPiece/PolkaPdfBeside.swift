@@ -24,6 +24,7 @@ final class PolkaPdfBeside: ObservableObject {
             guard let self, let notes else { return }
             let place = notes.score.selectionModel.selection.map { $0.onset..<$0.end }
             met = Self.page(pages, sound: notes.playing ? notes.player.tick : nil, place: place, view: notes.inView, met: met)
+            session.sound?.opens()
             // Else at the pages last on the screen; not read yet, where they were left.
             if let page = met ?? (session.pdf.page > 0 ? session.pdf.page : nil) { session.pdf.open(at: page) }
         }

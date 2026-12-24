@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Nothing found (brief 4.1.4: «пустой результат — отдельное состояние», 6.4, 6.8.2 item 9; canvas B-143): what was
-/// asked in `title-panel`, where the search looks and, while a filter narrows, which one and how many the search finds
-/// without it, with «Искать без фильтров» when that finds any. Said to VoiceOver as it appears (kit rules, «Имена и
+/// asked in `title-panel`, where the search looks and, while a filter narrows, which one, how many the search finds
+/// without it and «Искать без фильтров», the one way back from here (E-polka-library-7). Said to VoiceOver as it appears (kit rules, «Имена и
 /// объявления»: «ничего не нашлось»).
 struct PolkaLibraryNothingFound: View {
     let query: LibraryQuery
@@ -19,7 +19,7 @@ struct PolkaLibraryNothingFound: View {
             Text(line)
                 .polkaText(PolkaType.body)
                 .foregroundStyle(PolkaColor.textMuted)
-            if let found = withoutFilters, found > 0 {
+            if withoutFilters != nil {
                 Button(text["polkaLibrary.empty.withoutFilters"], action: clearFilters)
                     .buttonStyle(.polka(.main))
             }

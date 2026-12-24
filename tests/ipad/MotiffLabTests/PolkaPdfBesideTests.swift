@@ -119,8 +119,17 @@ final class PolkaPdfBesideTests: XCTestCase {
         session.player.go(to: starts[4], play: false)
         try await until("page 5 with the sound") { view.first == 5 }
         XCTAssertEqual(beside.met, 5)
+        view.showView(1)
+        pages.pdf.shown(first: 1, last: 1)
+        let acts = PolkaActState(session: session, beside: nil), before = acts.now([.sound])
         session.play()
         try await until("the sound stopped") { !session.playing }
+        let back = await acts.putBack(before.values, cursor: before.cursor)
+        XCTAssertTrue(back)
+        try await until("the sound back") { session.playing }
+        XCTAssertGreaterThanOrEqual(session.player.tick, starts[4], "where it was stopped, not on the pages in view")
+        session.play()
+        try await until("the sound stopped again") { !session.playing }
     }
 
     /// E-pdf-21: the iPad turned upright leaves one page of the two: the one that sounds, unless they were turned away.
@@ -160,6 +169,20 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertEqual(view.first, 1, "turned away by hand")
         session.play()
         try await until("the sound stopped") { !session.playing }
+
+        try await turn(landscape: true)
+        view.showView(2)
+        pages.pdf.shown(first: 2, last: 3)
+        try await Task.sleep(for: .milliseconds(200))
+        try await turn(landscape: false)
+        XCTAssertEqual(view.first, 3, "the page it was paused on, where Play goes on")
+
+        try await turn(landscape: true)
+        materials.opensPdf()
+        view.showView(1)
+        pages.pdf.open(at: 1)
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(view.first, 1, "opened from the notes on another page, not on the one it was paused on")
     }
 
     /// The sound came to another page while the PDF was still being read: it opens there.
