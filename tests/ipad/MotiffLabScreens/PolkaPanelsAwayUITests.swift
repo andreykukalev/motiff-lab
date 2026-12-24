@@ -124,6 +124,25 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
+    /// Test П5 of milestone 01: with the panels away the answer to an edge moved stands in the middle of the screen's foot;
+    /// its «Вернуть» brings the place back and not the panels.
+    func testTheAnswerIsSeenWithThePanelsAway() throws {
+        try WorkedPiece.untouched("away-told", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
+            try paper.hide()
+            try WorkedPiece.spot(of: 7, at: 1, walk).press(forDuration: 0.1, thenDragTo: WorkedPiece.spot(of: 8, at: 0.98, walk))
+            try walk.until("the edge a bar further") { $0.span("sel") == Self.bars6to8 }
+            let back = try walk.settled(walk.button(beginning: "Вернуть"), "the answer's «Вернуть»").frame
+            let screen = walk.app.windows.firstMatch.frame
+            XCTAssertGreaterThan(back.minY, screen.maxY - 160, "at the screen's foot")
+            XCTAssertTrue((screen.width * 0.3...screen.width * 0.8).contains(back.midX), "in its middle")
+            walk.shot("away-told", settle: 0)
+            try walk.press(walk.button(beginning: "Вернуть"), "«Вернуть»")
+            try walk.until("the place before, the panels away") { $0.span("sel") == Self.bars6to7 && $0["panels"] == "0" }
+        }
+    }
+
     /// Test 8: what lies beside the buttons, a swipe and a long press on the margin leave the panels; a touch at the very
     /// edge of the screen puts them away and turns no page.
     func testThePanelsStayWhenTheFingerMisses() throws {

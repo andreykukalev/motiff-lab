@@ -47,15 +47,16 @@ struct PolkaSoundLoadingNotice: View {
 
 /// What the session tells, with the way back (kit rules, «Уведомление»: «над полкой», «Вернуть», 4 s): on the line of the
 /// whole piece, close over the shelf, so no note is under it but what reaches the last few points over the line
-/// (E-notice-2; decided without Andrei, 24.12). The digits just kept as the musician's are told so, and «Место не
-/// выбрано» while a panel is open. Seen while the panels are away too, when the line is clean paper.
+/// (E-notice-2; decided without Andrei, 24.12). While the panels are away it stands in the middle of the clean paper's foot
+/// instead (PolkaAwayFoot).
 struct PolkaPieceTellsOnLine: View {
     let session: PolkaPieceSession
     @ObservedObject var told: PolkaTold
     /// The place's popover stands over the middle of the shelf: what is told ends before it.
     let besidePopover: Bool
-    /// Over the piece's PDF, the way to the notes; over them nothing, as they are there (`PolkaPdfBeside`).
+    /// What «Открыть ноты» does (PolkaPieceTells).
     let openNotes: () -> Void
+    @Environment(\.polkaPanelsAway) private var away
 
     init(session: PolkaPieceSession, besidePopover: Bool, openNotes: @escaping () -> Void) {
         self.session = session
@@ -64,18 +65,39 @@ struct PolkaPieceTellsOnLine: View {
         self.openNotes = openNotes
     }
 
-    private var text: UIText { session.text }
-
     var body: some View {
-        if let shown = told.notice {
+        if told.notice != nil, !away {
             HStack(spacing: 0) {
-                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, offer: shown.offer.map(action),
-                               read: told.setRead)
+                PolkaPieceTells(session: session, openNotes: openNotes)
                     .padding(.horizontal, PolkaSpace.md)
                     .padding(.trailing, besidePopover ? PolkaPlacePanel.popoverReach : 0)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if besidePopover { Color.clear.frame(maxWidth: .infinity, maxHeight: 0) }
             }
+        }
+    }
+}
+
+/// The notice of the notes' session with its button. The digits just kept as the musician's are told so, and «Место не
+/// выбрано» while a panel is open.
+struct PolkaPieceTells: View {
+    let session: PolkaPieceSession
+    @ObservedObject private var told: PolkaTold
+    /// Over the piece's PDF, the way to the notes; over them nothing, as they are there (`PolkaPdfBeside`).
+    private let openNotes: () -> Void
+
+    init(session: PolkaPieceSession, openNotes: @escaping () -> Void) {
+        self.session = session
+        told = session.told
+        self.openNotes = openNotes
+    }
+
+    private var text: UIText { session.text }
+
+    var body: some View {
+        if let shown = told.notice {
+            PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, offer: shown.offer.map(action),
+                           read: told.setRead)
         }
     }
 

@@ -66,12 +66,10 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 panel(layout)
             } strip: {
                 PolkaPdfStrip(session: session, pdf: session.pdf).overlay(alignment: .bottom) {
-                    // What the notes tell stands on the line as over them (E-notice-2), but on no page once the pages take
-                    // the whole screen.
+                    // What the notes tell stands on the line as over them (E-notice-2).
                     if let notes = session.notes {
                         PolkaPieceTellsOnLine(session: notes, besidePopover: false, openNotes: session.openNotes)
                             .fixedSize(horizontal: false, vertical: true)
-                            .polkaAwayWithPanels()
                     }
                 }
             } shelf: { wide in
@@ -80,7 +78,9 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 if sight {
                     PolkaPdfSightReading(session: session, pdf: session.pdf)
                 } else if away {
-                    PolkaAwayFoot(text: session.text, takes: session.notes?.tools.takes)
+                    PolkaAwayFoot(text: session.text, takes: session.notes?.tools.takes) {
+                        if let notes = session.notes { PolkaPieceTells(session: notes, openNotes: session.openNotes) } else { PolkaPdfTells(session: session) }
+                    }
                     if let counting = session.notes?.tools.counting { PolkaPdfCount(counting: counting) }
                 }
             }
@@ -199,6 +199,21 @@ private struct PolkaPdfSheet: View {
 /// tells.
 private struct PolkaPdfTold: View {
     let session: PolkaPdfSession
+
+    var body: some View {
+        PolkaPieceOverFoot {
+            if let notes = session.notes {
+                PolkaSoundLoadingNotice(session: notes)
+            } else {
+                PolkaPdfTells(session: session)
+            }
+        }
+    }
+}
+
+/// The notice of a PDF's own session, of a piece that is only a PDF.
+private struct PolkaPdfTells: View {
+    let session: PolkaPdfSession
     @ObservedObject private var told: PolkaTold
 
     init(session: PolkaPdfSession) {
@@ -207,12 +222,8 @@ private struct PolkaPdfTold: View {
     }
 
     var body: some View {
-        PolkaPieceOverFoot {
-            if let notes = session.notes {
-                PolkaSoundLoadingNotice(session: notes)
-            } else if let notice = told.notice {
-                PolkaPieceTold(notice: notice, text: session.text, bringBack: {}, read: { told.setRead($0, of: $1) })
-            }
+        if let notice = told.notice {
+            PolkaPieceTold(notice: notice, text: session.text, bringBack: {}, read: { told.setRead($0, of: $1) })
         }
     }
 }
