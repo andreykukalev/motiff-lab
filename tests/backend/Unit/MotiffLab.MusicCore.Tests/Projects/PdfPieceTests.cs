@@ -296,6 +296,13 @@ public class PdfPieceTests
         // Marks that do not match the PDF's pages are not trusted.
         Assert.Equal(3, PageMap.Of(Piece(marked), 3).Pages);
         Assert.Equal(bars[10], PageMap.Of(Piece(marked), 3).StartOf(2));
+
+        // A title page, a page not read between the two that were, and two blank ones at the end: a tick each, no place on them.
+        PageMap six = PageMap.OfPdf(Piece(marked), 6, [1, 3, 5, 6]);
+        long last = piece.End.Value - 1;
+        Assert.Equal([0, 1, bars[9].Value - 1, bars[9].Value, last - 1, last], six.Starts.Select(static start => start.Value));
+        Assert.Equal([2, 2, 4, 4], ((Tick[])[Tick.Zero, bars[8], bars[9], bars[31]]).Select(six.PageOf));
+        Assert.Equal([1, 1, bars[9].Value, bars[9].Value], Enumerable.Range(1, 4).Select(page => six.StartOf(page).Value));
     }
 
     [Fact]

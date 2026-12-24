@@ -49,6 +49,7 @@
     { "name": "document.marks", "on": ["pdf"] },
     { "name": "document.read", "on": ["pdf"] },
     { "name": "document.replace", "on": ["pdf"] },
+    { "name": "document.vector", "on": ["pdf"] },
     { "name": "drafts.accept", "on": ["piece"] },
     { "name": "drafts.add", "on": ["piece"] },
     { "name": "drafts.addFromRecording", "on": ["piece"] },
