@@ -9,26 +9,31 @@ import Foundation
 final class PolkaPdfBeside: ObservableObject {
     /// The pages; nil for a piece with no PDF.
     private(set) var session: PolkaPdfSession?
-    /// The page the two views last met at: the one the PDF was opened at, or the notes were brought to.
-    private var met: Int?
+    /// The page the two views last met at: the one the PDF was opened at, the notes were brought to, or the sound came to in
+    /// both.
+    private(set) var met: Int?
     private var following: AnyCancellable?
 
     /// The pages made, with the notes' notices and panels, and both ways told to the switch. Once, as the screen appears.
     func wire(_ notes: PolkaPieceSession, _ materials: PolkaPieceMaterials) {
         guard session == nil, let pages = materials.pages else { return }
-        let session = PolkaPdfSession(over: notes)
+        let session = PolkaPdfSession(over: notes, pages: pages)
         self.session = session
+        session.sound?.came = { [weak self] page in self?.met = page }
         materials.opensPdf = { [weak self, weak notes] in
             guard let self, let notes else { return }
             let place = notes.score.selectionModel.selection.map { $0.onset..<$0.end }
             met = Self.page(pages, sound: notes.playing ? notes.player.tick : nil, place: place, view: notes.inView, met: met)
+            session.sound?.opens()
             // Else at the pages last on the screen; not read yet, where they were left.
             if let page = met ?? (session.pdf.page > 0 ? session.pdf.page : nil) { session.pdf.open(at: page) }
         }
         materials.leavesPdf = { [weak self, weak notes] in
-            guard let self, let notes, !notes.playing, session.pdf.page > 0,
-                  let tick = Self.tick(pages, turned: session.pdf.turned, page: session.pdf.page, met: met) else { return }
-            met = session.pdf.page
+            guard let self, let notes, !notes.playing, session.pdf.page > 0 else { return }
+            let pdf = session.pdf
+            let shown = pdf.page...max(pdf.page, pdf.lastPage)
+            guard let tick = Self.tick(pages, turned: pdf.turned, shown: shown, of: pdf.pageCount, met: met) else { return }
+            met = pdf.page
             await notes.score.reveal(tick)
         }
         let back = { [weak self, weak materials] in if let self, let materials { showChange(materials) } }
@@ -62,10 +67,11 @@ final class PolkaPdfBeside: ObservableObject {
         return pages.page(of: view.lowerBound)
     }
 
-    /// Where the notes come back from the pages, `page` the first in view: its start, once a page was `turned`; nil: where
-    /// they were, with none turned, with the page the two `met` at in view again (or met now, `showChange`), or with nothing
-    /// known of the pages.
-    nonisolated static func tick(_ pages: PageMap, turned: Bool, page: Int, met: Int?) -> Double? {
-        turned && page != met && pages.starts.count > 1 ? pages.start(of: page) : nil
+    /// Where the notes come back from the pages `shown` of `count`: the start of the first, once a page was `turned`; nil:
+    /// where they were, with none turned, with the view the two `met` in again (or met now, `showChange`; the last page
+    /// shows with the one before it), or with nothing known of the pages.
+    nonisolated static func tick(_ pages: PageMap, turned: Bool, shown: ClosedRange<Int>, of count: Int, met: Int?) -> Double? {
+        let start = met.map { min($0, count - shown.count + 1) }
+        return turned && shown.lowerBound != start && pages.starts.count > 1 ? pages.start(of: shown.lowerBound) : nil
     }
 }

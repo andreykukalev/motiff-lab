@@ -19,6 +19,7 @@ final class PolkaIntakeUITests: XCTestCase {
         try journey("new", .landscapeLeft, ["-ml-screens-reset", "-ml-screens-incoming", "sound"]) { walk in
             try walk.need(walk.element(id: "ml-intake"), "«Добавить запись»", timeout: 20)
             try walk.need(walk.said("Урок.wav"), "the file's name")
+            try walk.see("the file read") { walk.element(id: "ml-intake-add").isEnabled }
             try walk.need(walk.said("копия останется на этом iPad"), "what is kept")
             XCTAssertFalse(walk.element(id: "ml-intake-to-piece").isEnabled, "no piece with notes to add it to yet")
             walk.shot("intake-new")
@@ -66,6 +67,7 @@ final class PolkaIntakeUITests: XCTestCase {
         try journey("piece", orientation, ["-ml-screens-reset", "-ml-screens-materials", "-ml-screens-incoming", "sound"]) { walk in
             try walk.need(walk.element(id: "ml-intake"), "«Добавить запись»", timeout: 30)
             try walk.need(walk.said("Куда"), "«Куда»")
+            try walk.see("the file read") { walk.element(id: "ml-intake-add").isEnabled }
             try walk.press(walk.element(id: "ml-intake-to-piece"), "«К пьесе в библиотеке»")
             let piece = try walk.need(walk.element(id: "ml-intake-piece"), "the piece the recording goes to")
             XCTAssertTrue(piece.label.contains("Пьеса с записью"), piece.label)
