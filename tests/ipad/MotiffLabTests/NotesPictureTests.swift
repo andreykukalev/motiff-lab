@@ -28,15 +28,15 @@ final class NotesPictureTests: XCTestCase {
         return piece
     }
 
-    private func keep(dark: Bool = false) {
-        NotesPicture.keep(UIImage(), size: size, file: file, project: project, dark: dark)
+    private func keep() {
+        NotesPicture.keep(UIImage(), size: size, file: file, project: project)
     }
 
     func testThePictureShowsComingBackByThePdfsSwitch() throws {
         keep()
         NotesPicture.expect(file)
         let picture = try XCTUnwrap(NotesPicture.take(for: piece(.kept)), "back to the view kept by the PDF's switch")
-        XCTAssertTrue(picture.fits(size, dark: false))
+        XCTAssertTrue(picture.fits(size))
         XCTAssertNil(NotesPicture.take(for: try piece(.kept)), "given once: the next screen starts without it")
     }
 
@@ -71,14 +71,13 @@ final class NotesPictureTests: XCTestCase {
         XCTAssertNil(taken)
     }
 
-    /// Only at the size and in the theme it was taken in, so the live page replaces it with no jump.
-    func testThePictureFitsOnlyItsSizeAndTheme() throws {
-        keep(dark: true)
+    /// Only at the size it was taken in, so the live page replaces it with no jump.
+    func testThePictureFitsOnlyItsSize() throws {
+        keep()
         NotesPicture.expect(file)
         let picture = try XCTUnwrap(NotesPicture.take(for: piece(.kept)))
-        XCTAssertTrue(picture.fits(CGSize(width: 800.4, height: 600), dark: true))
-        XCTAssertFalse(picture.fits(size, dark: false), "another theme")
-        XCTAssertFalse(picture.fits(CGSize(width: 600, height: 800), dark: true), "the iPad turned")
+        XCTAssertTrue(picture.fits(CGSize(width: 800.4, height: 600)))
+        XCTAssertFalse(picture.fits(CGSize(width: 600, height: 800)), "the iPad turned")
     }
 
     /// The picture is not waited for (run 47620071158: waiting held the way to the PDF ~0.5 s): one that comes once the
@@ -91,7 +90,7 @@ final class NotesPictureTests: XCTestCase {
         defer { window.isHidden = true }
         webView.loadHTMLString("<!doctype html><p>Nocturne</p>", baseURL: nil)
         ProbeCounts.shared.begin()
-        NotesPicture.keep(of: webView, file: file, project: project, dark: false)
+        NotesPicture.keep(of: webView, file: file, project: project)
         NotesPicture.forget()
         // WebKit answers on a later turn of the main queue: the switch went on meanwhile.
         let start = Date()

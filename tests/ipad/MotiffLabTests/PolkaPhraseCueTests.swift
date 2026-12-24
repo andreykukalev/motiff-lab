@@ -201,15 +201,15 @@ final class PolkaPhraseCueTests: XCTestCase {
     }
 
     /// The bars engraved on their own: a row's start asks for the top staff, a place beside another for every staff,
-    /// both in the key shown; the page names the bars to frame and the dark theme.
+    /// both in the key shown; the page names the bars to frame, and no theme: the notes are drawn as on the
+    /// white page (#1284).
     func testAnExcerptAsksForItsBarsAndItsPageNamesTheFramedOnes() {
         XCTAssertEqual(PolkaNotesExcerpt.request(bars: 5...6, layout: .start, semitones: 0), #"{"bars":{"first":5,"last":6},"staff":"top"}"#)
         XCTAssertEqual(PolkaNotesExcerpt.request(bars: 5...8, layout: .across(width: 600), semitones: -2), #"{"bars":{"first":5,"last":8},"semitones":-2}"#)
         let excerpt = PolkaNotesExcerpt(svg: "<svg/>", width: 300, height: 60)
         XCTAssertEqual(excerpt.height(at: 600), 120)
-        XCTAssertTrue(excerpt.page(framed: [1, 3], dark: true).contains(#"<html data-polka-theme="dark">"#))
-        XCTAssertTrue(excerpt.page(framed: [1, 3], dark: false).contains(#"<body data-framed="1,3"><svg/></body>"#))
-        XCTAssertTrue(excerpt.page(framed: [], dark: false).hasPrefix("<!doctype html><html><head>"))
+        XCTAssertTrue(excerpt.page(framed: [1, 3]).contains(#"<body data-framed="1,3"><svg/></body>"#))
+        XCTAssertTrue(excerpt.page(framed: []).hasPrefix("<!doctype html><html><head>"))
     }
 
     /// The pencil's first-open line: at most once for a piece with no phrases, never before the phrases are read, and
@@ -339,7 +339,7 @@ final class PolkaPhraseCueTests: XCTestCase {
         defer { _ = MusicCore.close(piece: piece.id) }
         let score = ScoreController()
         score.scorePage = RecordingScorePage()
-        score.show(piece, dark: false)
+        score.show(piece)
         KitPiece.markPhrases(of: piece.id)
         await score.selectionModel.loadPhrases(of: piece.id)
         let units = try XCTUnwrap(score.selectionModel.phrases?.units)

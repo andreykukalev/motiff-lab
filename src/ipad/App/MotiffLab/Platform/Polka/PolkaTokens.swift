@@ -11,8 +11,12 @@ enum PolkaPalette {
     static let text2 = PolkaColorPair(light: PolkaRGBA(0x3F3B34), dark: PolkaRGBA(0xD8D1C3))
     /// Подписи, пояснения. 7,4:1 на белом
     static let textMuted = PolkaColorPair(light: PolkaRGBA(0x5A554B), dark: PolkaRGBA(0xBDB5A5))
-    /// Страница нот, карточки, поля ввода
+    /// Полка, верх, панели, карточки, поля ввода; страница нот и PDF отдельно, color.page
     static let paper = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x1B1916))
+    /// Страница нот, PDF и нот черновика. Белая в обеих темах (24.12); всё, что на ней лежит, берёт светлые значения
+    static let page = PolkaColorPair(light: PolkaRGBA(0xFFFFFF))
+    /// Тёплая бумага: один слой поверх страницы с умножением (multiply), яркость 84 %. В светлой теме на весь экран пьесы, в тёмной только на страницу. Предложено 24.12, выключено по умолчанию (PS-18…PS-20)
+    static let pageWarm = PolkaColorPair(light: PolkaRGBA(0xF6EBD2))
     /// Фон боковой панели
     static let ground = PolkaColorPair(light: PolkaRGBA(0xEFECE3), dark: PolkaRGBA(0x22201B))
     /// Боковое меню библиотеки, блоки пояснений
@@ -96,6 +100,8 @@ enum PolkaPalette {
         "text-2": text2,
         "text-muted": textMuted,
         "paper": paper,
+        "page": page,
+        "page-warm": pageWarm,
         "ground": ground,
         "surface-2": surface2,
         "surface-3": surface3,
@@ -142,6 +148,8 @@ enum PolkaColor {
     static let text2 = Color(polka: PolkaPalette.text2)
     static let textMuted = Color(polka: PolkaPalette.textMuted)
     static let paper = Color(polka: PolkaPalette.paper)
+    static let page = Color(polka: PolkaPalette.page)
+    static let pageWarm = Color(polka: PolkaPalette.pageWarm)
     static let ground = Color(polka: PolkaPalette.ground)
     static let surface2 = Color(polka: PolkaPalette.surface2)
     static let surface3 = Color(polka: PolkaPalette.surface3)
@@ -181,36 +189,37 @@ enum PolkaColor {
     static let stateToggleThumb = Color(polka: PolkaPalette.stateToggleThumb)
 }
 
-/// The pen's colours (`color.pen`), the musician's to choose from, each with its value on the dark page (`color.dark.pen`).
+/// The pen's colours (`color.pen`), the musician's to choose from: the same in both themes, as the page is.
 enum PolkaPen {
     /// Перо
-    static let graphite = PolkaColorPair(light: PolkaRGBA(0x555A63), dark: PolkaRGBA(0xB9BEC7))
+    static let graphite = PolkaRGBA(0x555A63)
     /// Перо
-    static let red = PolkaColorPair(light: PolkaRGBA(0xC8323C), dark: PolkaRGBA(0xC8323C))
+    static let red = PolkaRGBA(0xC8323C)
     /// Перо
-    static let blue = PolkaColorPair(light: PolkaRGBA(0x2F5FD0), dark: PolkaRGBA(0x2F5FD0))
+    static let blue = PolkaRGBA(0x2F5FD0)
     /// Перо
-    static let green = PolkaColorPair(light: PolkaRGBA(0x2E8B57), dark: PolkaRGBA(0x2E8B57))
+    static let green = PolkaRGBA(0x2E8B57)
     /// Перо
-    static let orange = PolkaColorPair(light: PolkaRGBA(0xD9822B), dark: PolkaRGBA(0xD9822B))
+    static let orange = PolkaRGBA(0xD9822B)
     /// Перо
-    static let violet = PolkaColorPair(light: PolkaRGBA(0x7A4FC9), dark: PolkaRGBA(0x7A4FC9))
+    static let violet = PolkaRGBA(0x7A4FC9)
 }
 
-/// The marker's colours (`color.marker`), each with its value on the dark page (`color.dark.marker`).
+/// The marker's colours (`color.marker`), the same in both themes.
 enum PolkaMarker {
     /// Маркер, 45 % прозрачности
-    static let yellow = PolkaColorPair(light: PolkaRGBA(0xF2CB2E), dark: PolkaRGBA(0x716020))
+    static let yellow = PolkaRGBA(0xF2CB2E)
     /// Маркер
-    static let blue = PolkaColorPair(light: PolkaRGBA(0x6EAAF0), dark: PolkaRGBA(0x3C536D))
+    static let blue = PolkaRGBA(0x6EAAF0)
     /// Маркер
-    static let pink = PolkaColorPair(light: PolkaRGBA(0xE58FB0), dark: PolkaRGBA(0x6C4854))
+    static let pink = PolkaRGBA(0xE58FB0)
     /// Маркер
-    static let green = PolkaColorPair(light: PolkaRGBA(0x78C88C), dark: PolkaRGBA(0x405F45))
+    static let green = PolkaRGBA(0x78C88C)
 }
 
-/// The colours that fill bars (`color.fill`).
+/// The colours that fill bars (`color.fill`), the same in both themes.
 enum PolkaFill {
+    /// Закраска тактов
     static let pink = PolkaRGBA(0xE58FB0, alpha: 0.42)
     static let yellow = PolkaRGBA(0xFAD63C, alpha: 0.42)
     static let green = PolkaRGBA(0x78C88C, alpha: 0.4)

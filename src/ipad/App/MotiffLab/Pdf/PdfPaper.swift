@@ -60,7 +60,8 @@ extension BarPdfView {
         }
     }
 
-    /// The hair line between two pages side by side, `sm` short of their ends (canvas PS-09, PS-14); none with one page. In
+    /// The hair line between two pages side by side, `sm` short of their ends (canvas PS-09, PS-14), on the page's white
+    /// that joins them, whatever the theme (PS-17); none with one page. In
     /// PDFKit's document view, as the page ahead is, so it zooms and scrolls with the pages.
     func divide() {
         guard displayMode == .twoUp, let document, let left = document.page(at: first - 1), let right = document.page(at: first),
@@ -70,9 +71,27 @@ extension BarPdfView {
         }
         let (one, two) = (convert(left.bounds(for: displayBox), from: left), convert(right.bounds(for: displayBox), from: right))
         let top = min(one.minY, two.minY)
-        let line = CGRect(x: (one.maxX + two.minX - PolkaSize.lineWidth) / 2, y: top, width: PolkaSize.lineWidth, height: max(one.maxY, two.maxY) - top)
-        divider.backgroundColor = .polka(PolkaPalette.hair)
-        divider.frame = host.convert(line.insetBy(dx: 0, dy: PolkaSpace.sm), from: self)
+        let between = CGRect(x: one.maxX, y: top, width: max(two.minX - one.maxX, 0), height: max(one.maxY, two.maxY) - top)
+        let line = CGRect(x: between.midX - PolkaSize.lineWidth / 2, y: top, width: PolkaSize.lineWidth, height: between.height)
+        divider.frame = host.convert(between, from: self)
         host.addSubview(divider)
+        divider.line.frame = divider.convert(line.insetBy(dx: 0, dy: PolkaSpace.sm), from: self)
+    }
+}
+
+/// The white between two pages of a PDF side by side, one sheet with them in the dark theme too (PS-17), and the hair line
+/// down its middle.
+final class PdfDivider: UIView {
+    let line = UIView()
+
+    init() {
+        super.init(frame: .zero)
+        backgroundColor = PolkaPalette.page.light.uiColor
+        line.backgroundColor = PolkaPalette.hair.light.uiColor
+        addSubview(line)
+    }
+
+    required init?(coder: NSCoder) {
+        nil
     }
 }

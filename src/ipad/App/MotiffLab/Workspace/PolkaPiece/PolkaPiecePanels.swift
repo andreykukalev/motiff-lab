@@ -13,7 +13,6 @@ struct PolkaPiecePanels: View {
     @Binding var panelHeight: PolkaPanelHeight
     /// The rows of «Фразы» marked to stand side by side.
     @Binding var marked: [PhrasePlace]?
-    let dark: Bool
     /// «Назвать»: the screen asks the name of an own phrase or part.
     let name: (PhrasePlace) -> Void
     /// The pencil taken with a tool (PolkaPencil).
@@ -51,7 +50,7 @@ struct PolkaPiecePanels: View {
             }
         case .phrases:
             PolkaPhrasesPanelHost(session: session, selection: selection, layout: layout, marked: $marked,
-                                  dark: dark, name: name, pencil: { pencil(.boundary) }, show: compare,
+                                  name: name, pencil: { pencil(.boundary) }, show: compare,
                                   close: { panel = nil }, resize: { panelHeight = $0 })
         case .rhythm:
             PolkaRhythmPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) {
