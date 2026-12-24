@@ -307,7 +307,7 @@ final class PolkaIntake: ObservableObject {
         }
     }
 
-    /// Whether «Отмена» can act while the dialog waits: only a video's stretch being written stops.
+    /// Whether «Отмена» can act while the dialog says «Добавляется…»: only a video's stretch being written stops.
     var stoppable: Bool {
         writing != nil
     }

@@ -106,7 +106,7 @@ final class PolkaIntakeTests: XCTestCase {
         intake.arrived(first)
         guard case .choosing(let asked) = intake.step else { return XCTFail("the dialog does not wait for the file") }
         XCTAssertNil(asked.milliseconds, "its length is not known yet")
-        XCTAssertEqual(PolkaIntakeWords.detail(of: asked, UIText.of("ru")), "из другого приложения · копия останется на этом iPad")
+        XCTAssertEqual(PolkaIntakeWords.detail(of: asked, UIText.of("ru")), "Файл читается… · из другого приложения · копия останется на этом iPad")
         intake.dismiss()
         XCTAssertNil(intake.step, "«Отмена» does not wait for the file either")
         XCTAssertFalse(FileManager.default.fileExists(atPath: first.path), "nothing of it is left")

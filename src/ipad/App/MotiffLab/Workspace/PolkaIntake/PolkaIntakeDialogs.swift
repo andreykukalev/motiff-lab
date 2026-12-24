@@ -46,7 +46,7 @@ struct PolkaIntakeHost: ViewModifier {
 /// «Добавить запись» (canvas B-149): a recording came from another app or from «Файлы». Its name, length and where
 /// it came from, then «Куда»: to a piece of the library, chosen under it, or as a new piece that is only the
 /// recording; «Отмена» leaves nothing behind, the main button adds it and the piece opens on the recording. While the
-/// iPad still looks at the file, its length is not written and the main button waits.
+/// iPad still looks at the file, the dialog says so in the length's place and the main button waits.
 struct PolkaIntakeSoundDialog: View {
     let sound: PolkaIntake.Sound
     @ObservedObject var intake: PolkaIntake
@@ -168,15 +168,16 @@ extension PolkaIntake.Why {
 /// main actor, as the library's dialog whose words it shares (`PolkaNotAddedDialog.words`).
 @MainActor
 enum PolkaIntakeWords {
-    /// Under a sound's name (B-149): «2:07 · из «Файлов» · копия останется на этом iPad»; no length while the file is
-    /// still looked at.
+    /// Under a sound's name (B-149): «2:07 · из «Файлов» · копия останется на этом iPad»; while the file is still
+    /// looked at, that stands in the length's place.
     static func detail(of sound: PolkaIntake.Sound, _ text: UIText) -> String {
         let from: String? = switch sound.origin {
         case .files: text["polkaIntake.from.files"]
         case .shared: text["polkaIntake.from.shared"]
         default: nil
         }
-        return [sound.milliseconds.map(SourceLayers.duration), from, text["polkaIntake.keptHere"]].compactMap { $0 }.joined(separator: " · ")
+        let length = sound.milliseconds.map(SourceLayers.duration) ?? text["polkaIntake.reading"]
+        return [length, from, text["polkaIntake.keptHere"]].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// A refusal's title, what happened and what will do instead.
