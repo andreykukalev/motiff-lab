@@ -85,6 +85,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         .polkaPopoverHost()
         .animation(still ? nil : .easeInOut(duration: PolkaMotion.panels), value: away)
         .statusBarHidden(filled)
+        .polkaStatusBarOnPage(onPage && !covered)
         .persistentSystemOverlays(filled ? .hidden : .automatic)
     }
 

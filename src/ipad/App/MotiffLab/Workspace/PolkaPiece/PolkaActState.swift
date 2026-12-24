@@ -61,6 +61,14 @@ struct PolkaActState {
         _ = await settled { sounds || abs(player.tick - start) < 1 }
     }
 
+    /// What stands over the notes gives way (`PolkaPlacesBeside.leave`). The whole piece's sound stops then, and this waits
+    /// until the engine tells it, so that the stop is this action's and a Play after it starts the sound.
+    func leaveBeside(for next: PolkaPlacesBeside.Shown? = nil) async {
+        let whole = beside?.shown == .whole
+        beside?.leave(for: next, in: session)
+        if whole { _ = await settled { player.state == .stopped } }
+    }
+
     // MARK: - Putting back
 
     /// Each part back as it stood (`before`), the marks first, as music-core may refuse them; false when one could not be.
