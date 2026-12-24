@@ -47,13 +47,14 @@ final class PolkaPdfSound {
     }
 
     /// Other pages came into view. One page in place of two, as the iPad is turned upright, may leave out the one that
-    /// sounds: it comes back. After a turn by hand it does not.
+    /// sounds, or the one it was paused on, where Play goes on: it comes back. After a turn by hand it does not.
     private func viewed() {
         guard pdf.page > 0 else { return }
         let was = inView, now = pdf.page...max(pdf.page, pdf.lastPage)
         inView = now
-        guard let was, let sounding, was.count != now.count, was.contains(sounding) else { return }
-        follow(to: sounding)
+        let page = pages.page(of: notes.player.tick)
+        guard let was, was.count != now.count, was.contains(page) else { return }
+        if notes.playing { follow(to: page) } else if !now.contains(page) { pdf.go(to: page) }
     }
 
     /// Where Play starts over the pages with no place chosen (`PolkaPieceSession.playsFrom`).

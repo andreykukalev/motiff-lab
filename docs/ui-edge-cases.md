@@ -286,7 +286,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   `PolkaPdfBesideTests`, `PolkaAssistantActsTests`
 - `E-pdf-21` · The notes' sound while the PDF's pages are on the screen · a page not in view comes as the sound comes to it or
   starts on it; turned away by hand, the pages stay until the sound's next page; one page in place of
-  two, as the iPad is turned upright, is the one that sounds if it was in view; Play (Space, the assistant's words) with no place and the
+  two, as the iPad is turned upright, is the one that sounds, or that the sound was paused on, if it was in view; a sound brought back by «Вернуть как было» goes on where it was; Play (Space, the assistant's words) with no place and the
   cursor on none of the pages in view starts from the first of them, for a page has no cursor to put elsewhere · PS-12,
   «страницы листаются сами»; as the notes follow the sound; `PolkaPdfBesideTests`
 - `E-rec-1` · The recording view's strips (spec §2) · the recording's player lies on the bottom shelf, where the notes'

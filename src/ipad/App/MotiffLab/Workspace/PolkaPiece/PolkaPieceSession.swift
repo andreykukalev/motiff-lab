@@ -154,11 +154,17 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// Play or pause: the place, or the piece from the sound's position when nothing is chosen (`playsFrom`).
-    func play() {
+    func play() { press(from: playsFrom) }
+
+    /// Play from the sound's position whatever is in view: a sound that was stopped goes on where it was.
+    func playOn() { press { nil } }
+
+    /// Play or pause, a start taken from `start` when it gives one.
+    private func press(from start: () -> Double?) {
         // Play shows Stop while a take is counted: a touch lets the count go, and nothing sounds or records.
         if tools.takes.counting { return tools.takes.toggleRecording() }
         if player.state == .stopped {
-            if let start = playsFrom() { player.apply(.place(start)) }
+            if let start = start() { player.apply(.place(start)) }
             let state = PolkaSpeed.begin(PolkaSpeed.playSound)
             player.$state.first { $0 == .playing }.sink { _ in PolkaSpeed.end(PolkaSpeed.playSound, state) }.store(in: &following)
         }
