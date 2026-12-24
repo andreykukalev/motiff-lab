@@ -11,7 +11,7 @@ import { Element, body, module, page, posted, send } from "./page-stand-in.mjs";
 const { state } = await module("page-state");
 const { installSelection, select } = await module("page-selection");
 const { installColouring } = await module("page-colouring");
-const { installPlayheads } = await module("page-playheads");
+const { grabs, installPlayheads } = await module("page-playheads");
 const { input, listenPointerKind, listenTaps, pen } = await module("page-taps");
 const { pageView } = await module("page-turning");
 const { showAhead } = await module("page-ahead");
@@ -29,7 +29,7 @@ const system = (top) => ({ left: 60, right: 340, top, bottom: top + 100 });
 const bars = [system(200), system(350)].map((at, index) => ({ ...at, tick: index * 1920, end: (index + 1) * 1920, system: index, ink: at }));
 state.geometry = {
     bars, systems: bars, notes: [], band: () => [], barAt: (tick) => bars.find((bar) => tick < bar.end),
-    onsets: (bar) => [bar.tick], barNear: (_x, y) => (y < 325 ? bars[0] : bars[1]), playhead: (tick) => ({ x: 60 + ((tick % 1920) / 1920) * 280 }),
+    onsets: (bar) => [bar.tick], tickAt: (bar, x) => bar.tick + ((x - 60) / 280) * 1920, barNear: (_x, y) => (y < 325 ? bars[0] : bars[1]), playhead: (tick) => ({ x: 60 + ((tick % 1920) / 1920) * 280 }),
 };
 state.beats = [0, 480, 960, 1440, 1920, 2400, 2880, 3360, 3840];
 state.mode = "select";
@@ -61,6 +61,26 @@ test("a tap on the notes puts the cursor; a narrow gap between two systems and a
     assert.deepEqual(tap(200, 250), [{ place: { start: 960, end: 1440 } }]);
     assert.deepEqual(tap(200, 325), []);
     assert.deepEqual(tap(200, 600, 600), []);
+});
+
+test("the click WebKit sends after a short drag of the red line, where the finger came down, moves the line nowhere; the next tap does (E-pagecursor-9)", () => {
+    input(rules("touch"));
+    state.heads = {};
+    const line = Object.assign(new Element(), { removeEventListener() {}, setPointerCapture() {}, hasPointerCapture: () => false });
+    const finger = { pointerType: "touch", pointerId: 1, isPrimary: true, button: 0, clientY: 250, target: line, currentTarget: line, timeStamp: 1000, preventDefault() {}, stopPropagation() {} };
+    const lead = () => {
+        send(page, "pointerdown", { ...finger, clientX: 200 });
+        grabs.begin("black", { ...finger, clientX: 200 });
+        send(line, "pointermove", { ...finger, clientX: 237 });
+        send(line, "pointerup", { ...finger, type: "pointerup", clientX: 237 });
+        posted.length = 0;
+    };
+    lead();
+    send(body, "click", { ...finger, clientX: 200, target: body });
+    assert.deepEqual(posted, [], "the notes under the place where the finger came down are not tapped");
+    lead();
+    assert.deepEqual(tap(280, 250), [{ place: { start: 1440, end: 1920 } }], "a drag that brought no click takes none of the next tap's");
+    state.heads = null;
 });
 
 test("two quick taps on the paper right under the staves are two taps of the paper, and choose no bar", () => {
