@@ -180,12 +180,12 @@ final class PolkaWholePieceTests: XCTestCase {
         player.toggle()
         await until { player.state == .playing }
         XCTAssertEqual(player.state, .playing)
-        beside.leaveWhole(in: kit.session)
+        beside.leave(in: kit.session)
         XCTAssertNil(beside.shown)
         // The transport is the engine's to tell.
         await until { player.state != .playing }
         XCTAssertNotEqual(player.state, .playing)
-        PolkaPlacesBeside(.whole).leaveWhole(in: kit.session)
+        PolkaPlacesBeside(.whole).leave(in: kit.session)
         await until(0.3) { player.state == .playing }
         XCTAssertNotEqual(player.state, .playing, "what does not play does not start")
     }
@@ -206,7 +206,12 @@ final class PolkaWholePieceTests: XCTestCase {
         kit.session.tools.acts.beside = beside
         beside.showWhole(in: kit.session)
         XCTAssertEqual(beside.shown, .whole)
+        let player = kit.session.player
+        player.toggle()
+        await until { player.state == .playing }
         PolkaPieceAssistant(kit.session).show(BarSpan(1, 2))
         XCTAssertNil(beside.shown)
+        await until { player.state != .playing }
+        XCTAssertNotEqual(player.state, .playing, "its sound stops, as by «К нотам»")
     }
 }
