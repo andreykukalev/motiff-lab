@@ -228,7 +228,6 @@ extension PdfController {
         ink.ended = { [weak self] samples in self?.strokeEnded(samples) }
         ink.rubs = { [weak self] in self?.tool == .eraser }
         ink.rubbed = { [weak self] points, lifted in self?.rubbed(points, lifted: lifted) }
-        ink.pencil.perform = { [weak self] action, point in self?.pencilGesture(action, at: point) }
         applyInput()
     }
 
