@@ -12,7 +12,9 @@ import SwiftUI
 /// content keeps its shape. Under another screen of the piece (`covered`: the notes under a recording) it builds the
 /// content alone, where it stands. While the panels are away (`away`, PolkaPanelsAway) everything round the content stays
 /// where it is and is not shown, so the content keeps its size and place; a touch of the clean paper there brings them
-/// back. A content that is all paper, a PDF's pages, takes the whole screen meanwhile (`fills`; PS-14).
+/// back. The page being white in both themes, the whole screen is white then, as it is in sight-reading, and what is still
+/// seen there lies on the page (`onPage`; BP-10). A content that is all paper, a PDF's pages, takes the whole screen
+/// meanwhile (`fills`; PS-14).
 /// It only places: every state is its slots' owners'.
 struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Shelf: View, Over: View>: View {
     /// Only the content shows, with nothing around it (sight-reading, B-27).
@@ -88,6 +90,9 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// The content takes the whole screen now.
     private var filled: Bool { fills && away }
 
+    /// Where the panels were is the notes' page now.
+    private var onPage: Bool { !fills && (away || bare) }
+
     /// How far the content goes past its place on every side to take the whole screen.
     private func beyond(_ safe: EdgeInsets) -> EdgeInsets {
         guard filled else { return EdgeInsets() }
@@ -105,7 +110,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             let open = panelOpen && !bare
             let alone = bare || covered
             VStack(spacing: 0) {
-                if !alone { header(wide).environment(\.polkaPanelsAway, away).overlay { paper } }
+                if !alone { header(wide).environment(\.polkaPanelsAway, away).polkaOnPage(onPage).overlay { paper } }
                 ZStack(alignment: wide ? .trailing : .bottom) {
                     content(layout, open)
                         .padding(filled ? beyond(proxy.safeAreaInsets) : open ? layout.notesInset : EdgeInsets())
@@ -127,13 +132,13 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             }
             // Over the clean paper: a notice on the strip's line is still seen and touched there, the strip puts itself away.
             .overlay(alignment: .bottom) {
-                if hasStrip, !alone { strip().environment(\.polkaPanelsAway, away).padding(.bottom, shelfHeight) }
+                if hasStrip, !alone { strip().environment(\.polkaPanelsAway, away).polkaOnPage(onPage).padding(.bottom, shelfHeight) }
             }
             // Covered, the content stays under the top bar's place, which is not built.
             .padding(.top, covered && !bare ? PolkaSize.topbar : 0)
             .onChange(of: wide, initial: true) { _, now in turned(now) }
         }
-        .background(PolkaColor.paper)
+        .background(onPage ? PolkaColor.page : PolkaColor.paper)
     }
 
     /// The clean paper over a place whose panel is away.

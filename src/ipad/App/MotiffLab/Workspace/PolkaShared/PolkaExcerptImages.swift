@@ -10,7 +10,7 @@ import SwiftUI
 /// screen that lists the places (the piece's session); the pictures go with it.
 @MainActor
 final class PolkaExcerptImages {
-    /// What a picture shows: the piece, its notes as last engraved, the bars (the top staff), the key and the theme.
+    /// What a picture shows: the piece, its notes as last engraved, the bars (the top staff) and the key.
     struct Key: Hashable, Sendable {
         let piece: Int32
         /// The notes' version (`RenderQueue.engravings` on the piece's screen): the pictures of an older
@@ -18,7 +18,6 @@ final class PolkaExcerptImages {
         let notes: Int
         let bars: ClosedRange<Int>
         let semitones: Int
-        let dark: Bool
 
         /// The bars that show where a place of `bars` starts: its first two, or its one. Every list's row asks by it.
         static func start(of bars: ClosedRange<Int>) -> ClosedRange<Int> {
@@ -82,7 +81,6 @@ final class PolkaExcerptImages {
     private func make(_ key: Key) async -> Outcome {
         let engrave = self.engrave
         guard let excerpt = await MusicCore.run({ engrave(key) }), excerpt.width > 0, excerpt.height > 0 else { return .made(nil) }
-        // The page's theme is the screen's (`key.dark` only keeps the two themes' pictures apart).
         let scale = max(1, UITraitCollection.current.displayScale)
         let asked: [String: Any] = ["svg": excerpt.svg, "width": excerpt.width, "height": excerpt.height, "scale": Double(scale)]
         let answer = try? await page.call(.excerptPicture, asked)
@@ -109,6 +107,7 @@ struct PolkaExcerptStart: View {
         }
         .frame(width: PolkaMeasure.phraseRowNotes, alignment: .leading)
         .clipped()
+        .polkaNotesCard(images.kept(key) != nil)
         .task(id: key) {
             guard images.kept(key) == nil else { return }
             _ = await images.image(key)

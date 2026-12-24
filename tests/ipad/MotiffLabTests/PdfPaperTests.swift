@@ -49,6 +49,9 @@ final class PdfPaperTests: XCTestCase {
             XCTAssertNotNil(view.divider.superview, "\(height)")
             XCTAssertLessThanOrEqual(pages[0].maxX, line().minX, "\(height)")
             XCTAssertGreaterThanOrEqual(pages[1].minX, line().maxX, "\(height)")
+            let gap = view.gap.convert(view.gap.bounds, to: view)
+            XCTAssertEqual(gap.minX, pages[0].maxX, accuracy: 1, "white from one page to the other, \(height)")
+            XCTAssertEqual(gap.maxX, pages[1].minX, accuracy: 1, "\(height)")
             XCTAssertGreaterThan(pages[0].height, height * 0.95, "as high as the room, \(height)")
             XCTAssertLessThanOrEqual(pages[0].height, height, "whole, \(height)")
         }
@@ -56,6 +59,7 @@ final class PdfPaperTests: XCTestCase {
         view.layoutIfNeeded()
         await until { view.divider.superview == nil }
         XCTAssertNil(view.divider.superview, "no line beside one page")
+        XCTAssertNil(view.gap.superview, "no gap either")
         withExtendedLifetime(window) {}
     }
 

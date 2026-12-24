@@ -109,10 +109,10 @@ extension ScoreController {
         await scorePage.send(.mode, data)
     }
 
-    /// How the stroke beginning now looks while it is written, at the page's zoom and in its appearance (PenModel.liveStyle).
+    /// How the stroke beginning now looks while it is written, at the page's zoom and in its colours (PenModel.liveStyle).
     func liveStyle(at point: CGPoint) -> LiveInkView.Style? {
         penModel.liveStyle(
-            zoom: webView.scrollView.zoomScale, staffSpace: staffSpace, dark: dark,
+            zoom: webView.scrollView.zoomScale, staffSpace: staffSpace,
             origin: webView.scrollView.convert(CGPoint.zero, to: webView)
         )
     }

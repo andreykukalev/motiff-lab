@@ -165,9 +165,9 @@ function placeMarkers(geometry: ScoreGeometry, onBar: Map<number, number>, flags
 }
 
 /**
- * Hides the layers named, for a clean page; the others show. With `slate`, Night stand shows light notes on a dark page. Returns what is hidden.
+ * Hides the layers named, for a clean page; the others show. Returns what is hidden.
  */
-export function layers({ hidden, slate }: Parameters<PageCommands["layers"]>[0]): string[] {
+export function layers({ hidden }: Parameters<PageCommands["layers"]>[0]): string[] {
     const names = hidden ?? [];
     const phrasesHidden = document.body.classList.contains("hide-phrases");
     for (const layer of LAYERS) {
@@ -176,10 +176,6 @@ export function layers({ hidden, slate }: Parameters<PageCommands["layers"]>[0])
     // Hidden signs have no width to be placed by, and the labels' signs stand clear of those that show.
     if (names.includes("phrases") !== phrasesHidden) {
         placePhrases();
-    }
-    document.documentElement.toggleAttribute("data-page", false);
-    if (slate) {
-        document.documentElement.setAttribute("data-page", "slate");
     }
     return LAYERS.filter((layer) => names.includes(layer));
 }
