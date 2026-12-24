@@ -5,6 +5,8 @@
 // under it is taken (OWN_TARGETS).
 import type { PageCommands } from "../page-contract.js";
 import { type CutLine, cutLine } from "../cut-line.js";
+import type { ScoreGeometry } from "../score-geometry.js";
+import type { FootLine } from "../strip-foot.js";
 import { token } from "../../layout/tokens.js";
 import { state } from "./page-state.js";
 import { roomInView } from "./page-layout.js";
@@ -14,8 +16,13 @@ import { lineBox, lineSlack } from "./page-whole-line.js";
 
 /** The panels are away: no system is cut. */
 let only = false;
-/** The papers laid now, one to a column of pages. */
-let papers: HTMLElement[] = [];
+/**
+ * The papers, one to a column of pages. One that is not needed is hidden and stays in the document: a finger that began on
+ * it is told of there to its end, by which the turn of a page and the notes' rest are known (page-turning.ts `fingers`).
+ */
+const papers: HTMLElement[] = [];
+/** What stands over a system's top staff, higher than its engraving and the phrases' numbers reach. */
+const SIGNS = "body > :is(.label-sign, .label-mark, .phrase-sign, .phrase-mark, .marker, .check-flag, .perf-marker, .bmb)";
 /** The timer of the notes coming to rest. */
 let resting = 0;
 
@@ -48,17 +55,27 @@ function columns(): Column[] {
         }
     }
     const across = [...found.values()].sort((a, b) => a.left - b.left);
+    const signs = [...document.querySelectorAll(SIGNS)].map((sign) => sign.getBoundingClientRect());
     const view = { top: window.scrollY, foot: window.scrollY + roomInView() };
     return across.map(({ left, right, pages }, index) => {
         const before = across[index - 1];
         const after = across[index + 1];
-        const lines = geometry.systems.flatMap((system, at) => (pages.includes(system.page) ? [lineBox(geometry, at)] : []));
+        const over = signs.filter((sign) => sign.right > left && sign.left < right).map((sign) => sign.top + window.scrollY);
+        const lines = geometry.systems.flatMap((system, at) => (pages.includes(system.page) ? [withSigns(geometry, at, over)] : []));
         return {
             left: before === undefined ? 0 : (before.right + left) / 2,
             right: after === undefined ? window.innerWidth : (right + after.left) / 2,
             cut: cutLine(lines, view, lineSlack()),
         };
     });
+}
+
+/** A system whole, from the highest of the signs over it (`signs`, their tops): those below the last staff of the system before it. */
+function withSigns(geometry: ScoreGeometry, at: number, signs: number[]): FootLine {
+    const line = lineBox(geometry, at);
+    const before = geometry.systems[at - 1];
+    const above = before !== undefined && before.page === geometry.systems[at].page ? before.bottom : -Infinity;
+    return { ...line, top: Math.min(line.top, ...signs.filter((top) => top > above && top < line.top)) };
 }
 
 /** How far a turn forward within a page goes, in pixels: the room in view, or as far as the system cut at its foot, which then stands whole. */
@@ -73,29 +90,35 @@ export function coverCut(): void {
     if (!only || zoomed()) {
         return;
     }
-    for (const { left, right, cut } of columns()) {
+    columns().forEach(({ left, right, cut }, index) => {
         if (cut !== null) {
-            const paper = document.createElement("div");
-            paper.className = "cut-line";
-            paper.setAttribute("aria-hidden", "true");
+            const paper = (papers[index] ??= newPaper());
             Object.assign(paper.style, {
                 left: `${left + window.scrollX}px`, width: `${right - left}px`,
                 top: `${cut.from}px`, height: `${window.scrollY + window.innerHeight - cut.from}px`,
             });
-            paper.addEventListener("click", (event) => {
-                event.stopPropagation();
-                paperTap("paper");
-            });
-            document.body.append(paper);
-            papers.push(paper);
+            paper.hidden = false;
         }
-    }
+    });
+}
+
+function newPaper(): HTMLElement {
+    const paper = document.createElement("div");
+    paper.className = "cut-line";
+    paper.setAttribute("aria-hidden", "true");
+    paper.addEventListener("click", (event) => {
+        event.stopPropagation();
+        paperTap("paper");
+    });
+    document.body.append(paper);
+    return paper;
 }
 
 function uncover(): void {
     window.clearTimeout(resting);
-    papers.forEach((paper) => paper.remove());
-    papers = [];
+    papers.forEach((paper) => {
+        paper.hidden = true;
+    });
 }
 
 /** Once the notes stand still, with no finger on them. */

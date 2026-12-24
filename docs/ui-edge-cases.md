@@ -3829,11 +3829,12 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-25` · VoiceOver or Switch Control on two places side by side · the sheet with its actions is under them, so «Спрятать
   панели» and «Показать панели» are actions of each place's name · kit rules, «Без жеста»; self-decided
 - `E-paper-26` · The panels away, and the foot of the view cuts a system («Лентой», a page across the width) · clean paper from
-  where that system begins; the notes neither move nor change size, and the next screen by a key or a pedal begins with that
-  system. The paper goes while the notes are scrolled or zoomed and is back once they rest; with the panels back it goes · kit
+  the highest of what belongs to that system, the signs over it too; the notes neither move nor change size, and the next
+  screen by a key or a pedal (a page across the width; «Лентой» has no such turn) begins with that system, or shows it whole
+  where the page ends sooner. The paper goes while the notes are scrolled or zoomed and is back once they rest; with the panels back it goes · kit
   rules, «Только целые строки», BP-11; the scroll self-decided · `cut-line.test.mjs`, `tests/pages/cut-line.mjs`
 - `E-paper-27` · A view with no whole system in it (large notes in a low room) · the cut one stays: the screen is never left
-  without notes. A system cut at the top by the musician's own scroll stays too: the rule is of the foot · self-decided ·
+  without notes. A system cut at the top by the musician's own scroll stays too: the rule is of the foot. The bars of «Крупно» on their own card are not covered · self-decided ·
   `cut-line.test.mjs`
 - `E-paper-28` · The cursor, the place or its edge on the system under that paper · not seen and not taken: a touch there is the
   paper's; as the music comes to that system the notes scroll to it whole, as before. VoiceOver still has its bars, as they are

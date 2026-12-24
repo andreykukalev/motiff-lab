@@ -20,7 +20,7 @@ const rest = (page) => page.evaluate(() => {
  */
 const seen = (page) => page.evaluate(() => {
     const slack = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--polka-space-sm"));
-    const papers = [...document.querySelectorAll(".cut-line")].map((paper) => paper.getBoundingClientRect());
+    const papers = [...document.querySelectorAll(".cut-line:not([hidden])")].map((paper) => paper.getBoundingClientRect());
     return [...document.querySelectorAll("#pages g.system")].flatMap((system, line) => {
         const box = system.getBoundingClientRect();
         const { top, bottom } = window.motiff.wholeLine({ line });
@@ -48,7 +48,63 @@ async function faultsAt(page, scroll) {
 
 /** With the panels there nothing is covered; the paper goes as the notes scroll and as the panels come back. */
 async function papers(page) {
-    return page.evaluate(() => document.querySelectorAll(".cut-line").length);
+    return page.evaluate(() => document.querySelectorAll(".cut-line:not([hidden])").length);
+}
+
+/** A finger drawn from the foot of the notes, where the paper lies, by `by`, and lifted; the notes at rest after it. */
+async function drag(page, by) {
+    const cdp = await page.context().newCDPSession(page);
+    const { width, height } = page.viewportSize();
+    const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const from = { x: width * 0.8, y: height - 8 };
+    await touch("touchStart", [from]);
+    for (let step = 1; step <= 20; step++) {
+        await touch("touchMove", [{ x: from.x + (by.x * step) / 20, y: from.y + (by.y * step) / 20 }]);
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+    }
+    await touch("touchEnd", []);
+    await page.waitForTimeout(700);
+}
+
+/** A drag that begins on the paper is told of to its end: the paper is back after it, and a page drawn aside stays turned. */
+async function dragFaults(page, view, { scroll, width }) {
+    const faults = [];
+    await faultsAt(page, scroll);
+    await page.evaluate(() => {
+        window.ended = 0;
+        window.addEventListener("touchend", () => window.ended++);
+    });
+    await drag(page, { x: 0, y: -120 });
+    const { faults: after } = await faultsAt(page, await page.evaluate(() => window.scrollY));
+    faults.push(...after.map((fault) => `drawn up from the paper: ${fault}`));
+    if ((await page.evaluate(() => window.ended)) !== 1) {
+        faults.push("a finger drawn from the paper was not told of to its end");
+    }
+    if (view.turning === "pages") {
+        await faultsAt(page, scroll);
+        await drag(page, { x: -width * 0.7, y: 0 });
+        const aside = await page.evaluate(() => window.scrollX);
+        await page.evaluate(() => window.motiff.turn({ by: 0 }));
+        await rest(page);
+        const stays = await page.evaluate(() => window.scrollX);
+        if (aside < width / 2 || Math.abs(stays - aside) > 1) {
+            faults.push(`a page drawn aside from the paper stood at ${aside}, then at ${stays}`);
+        }
+    }
+    return faults;
+}
+
+/** The labels' signs over the system the foot cuts go with it: none shows over the paper, and none takes a touch. */
+async function signFaults(page, { line, scroll }) {
+    await faultsAt(page, scroll);
+    const onset = await page.evaluate((line) => window.motiff.placeAt({ y: window.motiff.wholeLine({ line }).top + 90 }).key, line);
+    const drawn = await page.evaluate((onset) => window.motiff.labelMarks({ labels: [{ onset, end: onset + 480, text: "трудное место", label: "трудное место" }] }), onset);
+    const bare = await page.evaluate(() => {
+        const paper = Math.min(...[...document.querySelectorAll(".cut-line:not([hidden])")].map((each) => each.getBoundingClientRect().top));
+        return [...document.querySelectorAll(".label-sign, .label-mark")].filter((sign) => sign.getBoundingClientRect().top < paper - 0.5).map((sign) => sign.className);
+    });
+    await page.evaluate(() => window.motiff.labelMarks({ labels: [] }));
+    return [...(drawn === 1 ? [] : ["no label was drawn, so nothing was checked"]), ...bare.map((name) => `${name} of the system cut shows over the paper`)];
 }
 
 /** What went wrong in one view of the notes; `open` as in the other checks. */
@@ -83,6 +139,8 @@ async function faultsOf(page, view) {
             faults.push(`the next screen does not show system ${checked.line} whole`);
         }
     }
+    await page.evaluate(() => window.motiff.turn({ by: -1 }));
+    faults.push(...(await signFaults(page, checked)), ...(await dragFaults(page, view, { ...checked, width })));
     await page.evaluate(() => window.motiff.onlyWholeLines({ on: false }));
     if ((await papers(page)) !== 0) {
         faults.push("paper left with the panels back");
