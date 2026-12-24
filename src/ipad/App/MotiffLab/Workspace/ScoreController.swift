@@ -58,6 +58,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// Check of the notes read: the flags, the drawer, the scan's variants, Fix notes, «Мои правки» and the roll's note
     /// editor (Marks/CheckModel.swift).
     let checkModel: CheckModel
+    /// What a PDF's reading left in doubt: the bars that may be wrong and the pages not read (ScoreDoubts.swift).
+    let doubts = ScoreDoubts()
     /// A draft's приёмы on its view, their numbers, the one picked and «Скрыть номера» (Sources/DraftTechniques.swift, v1.1).
     let draftModel = DraftTechniquesModel()
     /// A draft's seams on its view, their diamonds and the one picked (Sources/DraftSeams.swift, v1.1 step 7).
@@ -78,8 +80,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// A short tap of the empty paper round the notes (Scripts/score/sheet-taps.ts): it hides the panels or brings them
     /// back (PolkaPieceTools); the selection and the sound stay.
     var blankTapped: (@MainActor () -> Void)?
-    /// A Check flag tapped on the score: the screen opens the Check drawer on its bar.
-    var checkPicked: (@MainActor (Int) -> Void)?
 
     /// A version's notes to hear over a span, once (a marker's «Как в версии»): the screen's player plays them on their own.
     var hearNotes: (@MainActor ([PlaybackNote], Range<Double>) -> Void)?
@@ -365,7 +365,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .bookmark, .noteMarker, .checkFlag, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger:
+        case .bookmark, .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger:
             markEvent(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
@@ -402,7 +402,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         if !moveCardAtMark(to: point) { Task { await scorePage.send(.markForgotten) } }
     }
 
-    /// What a mark on the score says: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
+    /// What a mark on the score says: a bookmark goes there, a margin note opens, a bar in doubt and a page not read open the PDF, a version's or a
     /// draft's marker opens its card, a sign of the musician's phrases selects or edits (`PhraseSignsModel.tapped`), the
     /// sign of a place's labels, tapped or drawn anew, is its model's (`LabelSignsModel.took`), a digit of the fingering opens the pad.
     private func markEvent(_ event: PageEvent) {
@@ -411,9 +411,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             marksModel.goToBookmark(id)
         case .noteMarker(let id):
             marksModel.openNote(id)
-        case .checkFlag(let bar):
-            checkModel.showCheckBar(bar)
-            checkPicked?(bar)
+        case .checkFlag, .unreadPage:
+            doubts.took(event)
         case .differBar(let bar):
             toggleDiffers(bar)
         case let .finger(id, _, _, _):
@@ -429,11 +428,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     // MARK: - Check (Marks/CheckModel.swift)
 
-    /// The open bars as amber flags on the score (`CheckModel.flags`), and the PDF's pages no engine read at their place
-    /// (`UnreadPage.marked`, v1.5 i-7); again after «Повторить» on such a page.
+    /// The bars of the notes read that may be wrong, and the PDF's pages not read at their place; again after such a page
+    /// was read.
     func drawChecks() async {
         guard shown else { return }
-        await scorePage.send(.checks, ["flags": UnreadPage.marked(checkModel.flags(text), unreadPages, text)])
+        await doubts.show(checkModel.check.doubtful, unreadPages, on: scorePage)
     }
 
     // MARK: - The notes engraved

@@ -87,7 +87,7 @@ const isNumber = (marker: PageMarker): boolean => marker.technique !== undefined
 
 /**
  * Another version's labels above the bars' top left, under the bookmarks: one may run on over the next bar, up to the
- * next label, Check flag or note on the same system, and goes up above the flags when a narrow bar leaves it too little room.
+ * next label or note on the same system, and goes up above the flags when a narrow bar leaves it too little room.
  */
 export function placePerformance(geometry: ScoreGeometry, flags: readonly MarkFlag[]): void {
     const all = markers.map((marker) => ({ marker, bar: geometry.barAt(marker.tick) })).filter((entry): entry is Placed => entry.bar !== undefined);

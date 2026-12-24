@@ -315,6 +315,22 @@ body.hide-fingering .head-mark.own { display: none; }
 .round-chord[data-now] { border-style: solid; background: var(--polka-color-app); color: var(--polka-color-paper); }
 .round-chord[data-kind="unnamed"] { border: var(--polka-measure-control-border-width) solid var(--polka-color-hair); background: var(--polka-color-surface-2); color: var(--polka-color-text-muted); }
 
+/* Notes from a PDF (kit «PDF: все состояния», «Ноты из PDF»; canvas PD-18). A bar read with doubts (page-doubts.ts): a
+   dashed frame, its number on a plate, a touch target round it. Pages not read (page-unread.ts): in their place among the
+   systems, the PDF's picture beside the words, over them where there is no room beside; what is left of a line's room is the picture's. */
+.check-frame { position: absolute; z-index: 1; box-sizing: border-box; border: var(--polka-measure-pdf-doubt-line) dashed var(--polka-color-warn); border-radius: var(--polka-radius-sm); pointer-events: none; }
+.check-flag { position: absolute; z-index: 2; box-sizing: border-box; height: var(--polka-measure-pdf-doubt-number); margin: 0; padding: 0 var(--polka-space-sm); border: var(--polka-measure-control-border-width) solid var(--polka-color-warn); border-radius: var(--polka-radius-xs); background: var(--polka-color-page); color: var(--polka-color-warn); font: var(--polka-type-label-sm); line-height: calc(var(--polka-measure-pdf-doubt-number) - var(--polka-measure-control-border-width) * 2); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 0; min-width: 100%; width: var(--h-touch); height: var(--h-touch); transform: translateX(-50%); }
+.unread { position: absolute; z-index: 1; box-sizing: border-box; display: flex; flex-wrap: wrap; overflow: hidden; border: var(--polka-measure-pdf-doubt-line) dashed var(--polka-color-warn); border-radius: var(--polka-radius-lg); background: var(--polka-color-page); color: var(--polka-color-ink); }
+.unread-lines { flex: 999 1 var(--polka-measure-pdf-unread-lines); display: flex; flex-wrap: wrap; column-gap: var(--polka-space-lg); height: var(--polka-measure-pdf-unread-lines); margin: var(--polka-space-lg); overflow: hidden; opacity: var(--polka-measure-pdf-unread-dim); }
+.unread-line { position: relative; flex: 1 1 var(--polka-measure-pdf-unread-line-least); height: 100%; overflow: hidden; }
+.unread-line img { position: absolute; left: 0; top: 0; width: 100%; transform: translateY(calc(-100% * var(--polka-measure-pdf-unread-top))); }
+.unread-line img[data-line="1"] { transform: translateY(calc(-100% * var(--polka-measure-pdf-unread-top) - var(--polka-measure-pdf-unread-lines))); }
+.unread-words { flex: 1 0 var(--polka-measure-pdf-unread-words); max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: var(--polka-space-sm); padding: var(--polka-space-lg) var(--polka-space-xl); background: var(--polka-color-surface-2); font: var(--polka-type-body); }
+.unread-words strong { font: var(--polka-type-answer-lead); }
+.unread-words p { margin: 0; }
+.unread-words button { min-height: var(--polka-measure-pdf-unread-button); margin: 0; padding: 0 var(--polka-space-lg); border: var(--polka-measure-control-border-width) solid var(--polka-color-control-border); border-radius: var(--polka-radius-md); background: var(--polka-color-page); color: var(--polka-color-ink); font: var(--polka-type-label); -webkit-tap-highlight-color: transparent; }
+
 /* The trace of the musician's work (brief 4.3.16, canvas B-106; page-trace.ts): a dotted line under each system of a
    stretch where work went on, only while the musician asks to see it. The kit names no token for it yet: the dashed
    edge's width and `text-muted`, the nearest by name. */
@@ -327,7 +343,7 @@ body.hide-fingering .head-mark.own { display: none; }
 }
 
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
-:is(#menu-place, .ring, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.check-flag, button.perf-marker, div.taken-bar) { display: none; }
+:is(#menu-place, .ring, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.perf-marker, div.taken-bar) { display: none; }
 /* The pen's and the marker's strokes of a piece's file likewise (page-ink.ts draws them as paths with no look of their
    own): kept in the file and laid out, not shown until their stage colours them by the kit. */
 :is(#ink, #ahead .ink) { visibility: hidden; }
@@ -368,5 +384,7 @@ body.hide-fingering .head-mark.own { display: none; }
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. */
-body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .head-mark.suggested, .head-mark.anchor, .head-pick, .sign-frame, .round-chord, .work-trace) { display: none; }
+body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .check-frame, .check-flag, .head-mark.suggested, .head-mark.anchor, .head-pick, .sign-frame, .round-chord, .work-trace) { display: none; }
+/* The button's room stays, as its page is not laid out again. */
+body[data-concert] .unread-words button { visibility: hidden; }
 body[data-concert] .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

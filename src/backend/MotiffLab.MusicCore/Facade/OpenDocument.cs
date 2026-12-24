@@ -301,7 +301,7 @@ internal sealed class OpenDocument
         {
             PageMap map = PageMap.OfPdf(piece, pages, [.. request.Ints("unread"), .. request.Ints("blank")]);
             read = Project.Recognised(musicXml, request.Text("engine") ?? "unknown engine", map, now, ScanRequest.ReportsIn(request));
-            read = read with
+            read = read.WithDocumentFiled() with
             {
                 // Version 18: the PDF's pages no engine read ("unread") and those the notes have ("read"), as the app sent them.
                 Scan = read.Scan!.WithUnread(request.Ints("unread"), request.Ints("read")),

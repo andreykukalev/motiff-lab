@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-24, the panels away: an open one's room, rings, messages, what closes first and the stylus E-paper-15 to 23, 5, 8 and 10 amended, a tap on the lanes E-fall-2 and E-large-7 amended, E-notice-2 amended; the library's row of ovals E-polka-library-7 to 10, the beam at a closed stretch's edge E-closed-2 amended, the lead bar's words clear of the notes E-leadbar-5, a notice on the strip's line E-notice-2, the largest text E-row-4, E-shelf26-12, E-pupitr-top-4, an open piece's last seconds kept E-save-7, E-recscreen-33 amended, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, the PDF and the notes of one piece E-pdf-18 to 21, a PDF's line of pages E-pdf-12, 13 and 22, a PDF beside a panel and in part of the screen E-pdf-10 amended, E-pdf-23, all its pages E-pdf-24, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-24, the panels away: an open one's room, rings, messages, what closes first and the stylus E-paper-15 to 23, 5, 8 and 10 amended, a tap on the lanes E-fall-2 and E-large-7 amended, E-notice-2 amended; the library's row of ovals E-polka-library-7 to 10, the beam at a closed stretch's edge E-closed-2 amended, the lead bar's words clear of the notes E-leadbar-5, a notice on the strip's line E-notice-2, the largest text E-row-4, E-shelf26-12, E-pupitr-top-4, an open piece's last seconds kept E-save-7, E-recscreen-33 amended, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, the PDF and the notes of one piece E-pdf-18 to 21, a PDF's line of pages E-pdf-12, 13 and 22, a PDF beside a panel and in part of the screen E-pdf-10 amended, E-pdf-23, all its pages E-pdf-24, its «Ещё» and half a page ahead E-pdf-25 to 28, its metronome E-pdf-29 to 31, a file that does not open or is not here E-pdf-32 and 33, E-pdf-14 amended, sight-reading on it E-pdf-34, its notes read on the iPad E-pdf-35 to 41, what a PDF's reading left in doubt E-pdf-42 to 50, E-scan-1 and 12 amended, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -267,17 +267,98 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   sound was paused, and both come back as it closes, after the sound went from one of the two to the other as well; the
   sound still brings its page while it plays, Play goes on from the pause on either of the two, and after a turn by hand, or by the sound to a third page, the pages stay
   where they are (a page wider than it is high takes the room the panel leaves); from the bottom, upright, the page keeps its size
-  and is scrolled, and an arrow, a swipe or a pedal brings the next page at its top at once, for the arrow names that page ·
-  PD-12, PD-13 · `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`, `PolkaPdfBesideTests.testThePairComesBackAsAPanelBesideItCloses`, `testOverAPanelThePageKeepsItsSizeAndIsScrolled`
+  and is scrolled; an arrow or a swipe brings the next page at its top at once, for the arrow names that page, a pedal or a
+  key the rest of this one first (E-score-10) · PD-12, PD-13 · `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`,
+  `PolkaPdfBesideTests.testThePairComesBackAsAPanelBesideItCloses`, `testOverAPanelThePageKeepsItsSizeAndIsScrolled`
 - `E-pdf-24` · All the pages at once in a room narrower than the canvas's (upright, half and a third of the screen, beside a
   panel) · to five pages one row while each is 112 across at least, else rows of as many as fit, eight at most; a page
   chosen that is in view already only closes the list; the arrows, the line of pages and the notes' sound go on turning
   the pages, the outline and the list follow; «Спрятать панели» is not offered meanwhile, a PDF of one page has the list
   too · PD-04, PD-05 · `PolkaPdfAllPagesTests`, `PolkaPdfUITests`
+- `E-pdf-25` · «Полстраницы вперёд» on a PDF where a half cannot come (two pages on the screen, a page enlarged, over a panel,
+  no white gap or no page after it, pages of another shape, a page turned from before its half was made, a moment after it came to
+  rest) · the page turns whole, the switch stays as set and says «когда на экране одна
+  страница»; «Лентой» does not show it; with the half on the screen the shelf says «1–2», back leads to page 1 whole and
+  forward to page 2 whole, as a touch of either on the line of pages, and the notes' sound come to page 2 turns to it
+  whole · PD-06, PD-11 · `PdfViewSettingsTests`, `PdfPagingTests`, `PolkaPdfUITests`
+- `E-pdf-26` · A PDF's page made larger in «Ещё» (100 to 200 % of the page whole) · it stands with its middle in the room, its
+  margins out of it on both sides, and is scrolled; a finger across moves it and turns no page once it is wider than the
+  room, an arrow brings the page it names, a pedal or a key the rest of this one first; a pinch is measured from the size
+  chosen · PD-06 · `PdfViewSettingsTests.testAnEnlargedPageIsScrolledAndTurnsWhole`
+- `E-pdf-27` · A window narrower than the smallest iPad upright (744), or a PDF of one page · one page at a time whatever was chosen for
+  the shape, and «Страниц на экране» is not shown · kit rules, «Узко» · `PdfViewSettingsTests.testANarrowWindowHasOnePage`
+- `E-pdf-28` · A PDF «Лентой» · one page or two to a row as «Страниц на экране» says, the shelf names the row under the top
+  bar, an arrow or the line of pages brings the row with that page to the top · PD-06 · `PdfViewSettingsTests`
+- `E-pdf-29` · «Настучать темп» touched unevenly, once, or after a pause · the tempo changes from the third touch, to the mean
+  of the last six; a pause longer than the slowest beat, or a touch half as long again or shorter than the beat so far,
+  begins another tempo; under 30 and over 240 it is the metronome's nearest; touching never starts the click, and a
+  metronome that clicks goes over to the new tempo from its next beat · PD-12 · `TempoTapsTests`
+- `E-pdf-30` · The metronome's panel of a PDF: the tempo's number opens it and closes it, the shelf's button starts and
+  stops the click as over notes; «Отсчёт перед записью» is not shown until one can record oneself over a PDF; upright on
+  a window narrower than 744, and with the largest text, the tempo and the count stand one under the other · PD-12, PD-13 ·
+  `PolkaPdfUITests`
+- `E-pdf-31` · A PDF whose count was chosen gets notes later · the notes' metre is the count, the tempo the musician set
+  stays · brief 4.4.8 · `MetronomeTests`
 - `E-pdf-14` · A piece whose PDF is not on this iPad (synced from another device without it, or linked in a folder of a
-  version before 2.0) touched in the library · it stays there and «PDF не найден» says why and what to do; one that is there and cannot be read now
-  (offline, another file in its place) is said to be so, never to be added again; at the launch
-  nothing is told · a piece that does not open (B-139) · `PolkaLibraryRulesTests`
+  version before 2.0 where it is no longer, or another file is) touched in the library · its own screen says so (PD-03): the
+  kind of device it was added on, for the file keeps no device's name; what was done in the piece is kept; a file that
+  is there and cannot be read now (offline, damaged) is told in the library; at the launch nothing is told and the library
+  opens · PD-03 · `PolkaPdfTests.testAPieceWhosePdfIsElsewhereTakesTheSameFileAlone`
+- `E-pdf-32` · «Найти файл» given another PDF, one not downloaded or one that cannot be read · a notice says which and the
+  screen stays; the same PDF by its bytes, whatever its name, opens the piece; while it is read the button waits, what is changed in
+  the piece meanwhile is kept, and once the screen is left or the piece deleted nothing comes of it · PD-03 ·
+  `PolkaPdfTests`
+- `E-pdf-33` · One PDF picked that is locked or damaged · its own dialog (PD-01, PD-02), «Выбрать другой файл» chooses among
+  PDFs again; several picked, or a file sent from another app, are told as before (B-139) · `PolkaPdfTests`
+- `E-pdf-34` · «Игра с листа» on a PDF shown «Лентой», enlarged, with a panel open or its metronome clicking · the pages
+  turn one view at a time and show whole, as many as «Страниц на экране» says, under the slider and the numbers on a
+  white plate; the metronome and the notes' sound stop, Space does nothing; left, the way of showing, the size and the
+  panel are back, on the same pages; not kept, and not offered while the panels cannot be hidden (E-pdf-15); of a piece
+  with notes the notes under the PDF stay as they are · PD-14, brief 4.2.11 · `PolkaPdfTests`, `PolkaPdfUITests`
+- `E-pdf-35` · «Получить ноты»: whether a PDF's notes can be read is known only by reading · the first pages are read as the
+  panel opens, to one whose notes come, and «Прочитать ноты» goes on from there; closed without it, what was read is kept
+  until the piece is left; music-core not answering is told as a failure, to try again; of no page can they be: PD-19, a scan where every page with music is a picture, else that the
+  notes are written in a way the iPad does not know yet · PD-15, PD-19 · `PdfNotesReadingTests`
+- `E-pdf-36` · The piece left, another opened or the app in the background while its notes are read · the reading goes on, on a
+  copy of the PDF, several pieces at once too, and the notes go into the piece's file; closed by iPadOS or the player,
+  the app starts no reading again, the PDF is as it was; a piece deleted meanwhile is not written again,
+  nor is another of its name given anything of it; once every page is read «Остановить» is no longer there ·
+  PD-16 · `PdfNotesReadingTests`
+- `E-pdf-37` · The notes came while the piece is on the screen · it opens again with them, still on its PDF at the page
+  in view, once nothing it would break goes on: the panels away, which only the musician's touch brings back, the
+  metronome's click, sight-reading, an open panel or dialog, all the pages; until then «Ноты» of the switch shows them at
+  once; «Ещё» open meanwhile closes; a piece left or being deleted as it opens stays so · PD-17 · `PdfNotesReadingTests`, `PolkaPdfUITests`
+- `E-pdf-38` · The notes came while the piece was left · it opens next on its PDF and says there that they are ready; that is
+  known until the app is closed, then it opens on its notes as any piece · PD-17 · `PdfNotesReadingTests`
+- `E-pdf-39` · «Ноты готовы» · the places in doubt are counted (bars of the notes the reader was unsure of), one or two
+  unread pages are named and more are counted; the notice stays until it is closed or the notes are opened, which come at
+  the page in view, though none was turned · PD-17 · `PdfNotesReadingTests`, `PolkaPdfBesideTests`
+- `E-pdf-40` · A window with no room for «Ноты: 3 из 5» beside «PDF» · the ring alone, its words for VoiceOver and in what a
+  touch opens · PD-16, PD-10
+- `E-pdf-41` · A PDF's page with no notes of its own (a title page, one left unread) · the PDF and the notes meet at the next page
+  that has them · `PdfNotesTests.testAPageWithoutNotesLeadsToTheNextThatHasThem`
+- `E-pdf-42` · A bar in doubt or a page not read, touched in the notes · the PDF opens with that page in view, whatever page the two
+  views last met at; the notes come back at that page's bars as after a turn by hand · PD-18 ·
+  `PolkaPdfBesideTests.testABarInDoubtOpensThePdfAtItsPage`
+- `E-pdf-43` · Where the block of a page not read stands · over the line whose bar comes next, at the foot of the notes' page
+  before where that line opens a page, under the line where its place is inside one, which is not cut; after the last line for the PDF's last
+  page; the lines after it move down as engraved and the page grows, so its foot is a scroll away · PD-18 · `unread-room`
+- `E-pdf-44` · Several pages not read one after another · one block, which names one or two and counts more, shows the first and opens at it · PD-18 ·
+  `ScoreDoubtsTests`
+- `E-pdf-45` · What stands where a doubtful bar's number goes (a tempo, a volta, notes high over the staff, a phrase's or a
+  label's sign) · the number moves to the frame's other corner or higher, the shorter way; it covers nothing printed · kit
+  rules, nothing covers the notes · `page-doubts`
+- `E-pdf-46` · Notes read from a PDF that is not on this iPad, or not with them · the frames, the numbers and the block stay, with no
+  button; the block says only that the lines do not sound · PD-18 · `ScoreDoubtsTests`
+- `E-pdf-47` · What the reading left in doubt in sight-reading and in «Вся пьеса» · sight-reading has no frames, no numbers
+  and no button, the block stays, as its lines are missing from the notes; «Вся пьеса» shows none · PD-14, PD-18
+- `E-pdf-48` · Pages not read on the piece's line · a short dashed mark at their place, as they have no length in the piece's time;
+  whole at the line's ends · PD-18 · `ScoreDoubtsTests.testAMarkOnTheStripStandsWholeAtItsEnds`
+- `E-pdf-49` · A page of the notes longer than the others for the page not read in it · it scrolls to its own foot before the pages turn on, back
+  comes to that foot, and the shorter pages end at theirs; a finger that scrolls one past its end finds it back once it rests ·
+  VIEW-12 · `page-reach`
+- `E-pdf-50` · The picture of a page not read is drawn after the notes are there · its room in the block is held from the start, so
+  nothing moves when it comes; opening the piece does not wait for it · PD-18 · `page-doubts`, `ScoreDoubtsTests`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
   touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·
   `PolkaPdfTests.testThePanelsStayWhileThereAreNoPagesToTouch`
@@ -288,7 +369,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   to the PDF: the sound while it plays, else the place while the notes show it, else the first bar in view; back to the
   notes: the page's first bar, only where the pages were turned away from where the two views last met (the page the PDF
   opened at, or the one the sound last came to) and nothing sounds (while it sounds the notes are with the sound); nothing
-  moves where the pages' bars are not known · #1134:
+  moves where the pages' bars are not known; «Лентой», a scroll by the finger counts as a turn · #1134:
   the same place in both; `PolkaPdfBesideTests`, `PolkaPdfTests`
 - `E-pdf-19` · «Повтор» on the PDF of a piece with notes · with no place dimmed, a touch says «Чтобы повторять,
   выберите место в нотах» with «Открыть ноты», the switch's way to them (E-pdf-18); with a place taken in the notes it works as there · PS-12, PD-20; `PolkaPdfUITests`
@@ -1161,9 +1242,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-playlists-8` · The playlist open is deleted (here, or by a sync) · the tab goes back to the list of playlists; an
   empty one stays open, saying how to add pieces · v1.7 p-4
 
-- `E-scan-1` · A page of the PDF no engine read is marked at a bar that has a Check flag already · one flag: the page's
-  words are added to that flag's label, and a tap opens Check, which lists both · as a bar's notes sit beside its flag,
-  never on it (`page-marks.ts`); HIG: no control hidden under another · v1.5 i-7
+- `E-scan-1` · A page of the PDF not read stands before a bar that is in doubt itself · the page has its block between the
+  systems and the bar its frame and number; VoiceOver says both at the bar · canvas PD-18; before 2.0 one flag for both · v1.5 i-7,
+  2.0 #1133
 - `E-scan-2` · The unread page is the PDF's last (after every page the notes have) · its mark stands at the notes' last
   bar and says «её место после такта N»; «Показать» selects that bar · the same mark as before a bar, the one place left
   · v1.5 i-7
@@ -1240,9 +1321,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   read by no engine · the pages go with the notes the same way (`DocumentRead.request` of the `ScanResult`, one rule for
   both flows), so the score marks them and Check lists them after the app restarts · robustness rule: a page no engine
   read is never forgotten silently · v1.6 c-14a
-- `E-scan-12` · A mark «что не так» on a bar that has a Check flag already, or a mark over several bars · one flag at its
-  first bar: on a flagged bar its words join that flag's label, and a tap opens Check, which lists both · as E-scan-1;
-  HIG: no control hidden under another · v1.6 c-14b3
+- `E-scan-12` · A mark «что не так» of a version before 2.0 on the notes · kept in the piece's file and not drawn until the
+  corrections of a reading have their screens (milestone 10), as nothing there could answer a touch of it · v1.6 c-14b3, 2.0 #1133
 - `E-scan-13` · «Размер» or «Тональность» chosen from the selection menu over several bars · the mark is put at the
   selection's first bar, from where it holds until the next of its kind · music-core keeps a meter or key from its bar on;
   a time or key signature is printed once at the bar where it changes · v1.6 c-14b3
@@ -2679,10 +2759,10 @@ Format: id · the case · what the app does · source · tests.
   gone, and the pages stay; only a release past it leaves; a touch the iPad takes away springs it back too and does not
   leave, however far it was · kit rules, «Игра с листа: выход сдвигом» (a tap never leaves); a cancelled gesture puts
   everything back (as E-concert-3) ·
-  `PolkaExitSliderTests`, `PolkaPieceUITests.sightReadingExit`
+  `PolkaExitSliderTests`, `PieceControls.leaveSightReading`
 - `E-sight-2` · The slider while a finger turns the pages, and a swipe that starts on it · the slider takes its own
   touch, so a drag on it never turns a page and a tap on it is no tap on the right half; elsewhere the cover turns as
-  before · the slider's touch is its own (one gesture per touch) · `PolkaPieceUITests.sightReadingExit`
+  before · the slider's touch is its own (one gesture per touch) · `PieceControls.leaveSightReading`
 - `E-sight-3` · Esc or Cmd+. on a keyboard, VoiceOver's escape (two fingers' scrub) or Switch Control · each leaves
   in one action while sight-reading is on, the pages' web view keeping the keyboard; off, the keys are not the notes'
   (Esc is the web view's own again) · kit rules, «Игра с листа: выход сдвигом»; HIG: Cmd+. and Esc cancel ·

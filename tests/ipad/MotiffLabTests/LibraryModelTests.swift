@@ -75,11 +75,6 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertEqual(library.entries.map(\.title), ["Für Elise"])
         XCTAssertFalse(library.opening)
 
-        // Only the screen shown asks for its other view.
-        let other = OpenPiece(id: piece.id + 1000, title: "", pages: [], timemap: "")
-        await library.switchView(from: other, to: .kept)
-        XCTAssertEqual(library.piece?.id, piece.id, "a screen no longer shown switches nothing")
-
         library.piece = nil
         let shown = try XCTUnwrap(library.entries.first?.url)
         await library.delete(shown)

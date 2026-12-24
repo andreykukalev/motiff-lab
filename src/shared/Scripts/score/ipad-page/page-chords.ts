@@ -82,7 +82,7 @@ function elementOf(mark: PageRoundChord): HTMLElement {
 function spotsOf(geometry: ScoreGeometry, marks: readonly { tick: number; bar: ScoreBar; element: HTMLElement }[]): Map<number, { left: number; top: number }> {
     const measure = (name: string): number => Number.parseFloat(token(`polka-${name}`)) || 0;
     const seen = new Map<number, Rect[]>();
-    const written = boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign, .head-mark, .lead-bar-label)"));
+    const written = boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign, .head-mark, .lead-bar-label, .check-flag)"));
     const at = new Map<number, { left: number; top: number }>();
     for (const { tick, bar, element } of marks) {
         const { offsetWidth: width, offsetHeight: height } = element;

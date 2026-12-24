@@ -36,6 +36,88 @@ struct PolkaMoreHeading: View {
     }
 }
 
+/// The groups of «Ещё» (B-102, PD-06): side by side, each its own width with the kit's gap on both sides of the rule between
+/// them, in a narrow window one under the other; `foot`, what is of neither, under both.
+struct PolkaMoreGroups<Piece: View, Reading: View, Foot: View>: View {
+    @ViewBuilder let piece: Piece
+    @ViewBuilder let reading: Reading
+    @ViewBuilder let foot: Foot
+    @Environment(\.polkaPopoverWidth) private var room
+
+    private static var wide: CGFloat { PolkaMeasure.morePieceWidth + 2 * PolkaSpace.sm + PolkaSize.lineWidth + PolkaSize.panelWidth }
+
+    var body: some View {
+        if (room ?? 0) >= Self.wide {
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                HStack(alignment: .top, spacing: PolkaSpace.sm) {
+                    group { piece }.frame(width: PolkaMeasure.morePieceWidth)
+                    group { reading }.frame(width: PolkaSize.panelWidth)
+                        .padding(.leading, PolkaSpace.sm + PolkaSize.lineWidth)
+                        .overlay(alignment: .leading) {
+                            Rectangle().fill(PolkaColor.hair).frame(width: PolkaSize.lineWidth).accessibilityHidden(true)
+                        }
+                }
+                foot
+            }
+            .frame(width: Self.wide)
+        } else {
+            VStack(alignment: .leading, spacing: PolkaSpace.lg) {
+                group { piece }
+                group {
+                    reading
+                    foot
+                }
+            }
+            .frame(width: min(PolkaSize.panelWidth, room ?? .infinity))
+        }
+    }
+
+    private func group<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.sm, content: rows)
+    }
+}
+
+/// A row of a group with a choice, in the group's `Grid`: its name in the first column, its choice in the second, at the
+/// row's end. `under`, the choice stands under its name across both columns, where a large text leaves no room beside it.
+struct PolkaMoreChoice<Choice: View>: View {
+    let name: String
+    var under = false
+    @ViewBuilder let choice: Choice
+
+    var body: some View {
+        let title = Text(name).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).accessibilityHidden(true)
+        if under {
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                title
+                choice
+            }
+            .padding(.horizontal, PolkaSpace.sm)
+        } else {
+            GridRow {
+                title.padding(.leading, PolkaSpace.sm)
+                choice
+                    .gridColumnAlignment(.trailing)
+                    .padding(.trailing, PolkaSpace.sm)
+            }
+        }
+    }
+}
+
+/// A row of a group that closes «Ещё» and opens what it names, under its rule (B-102).
+struct PolkaMoreRow: View {
+    let title: String
+    let sign: PolkaMoreItem.Sign
+    let close: () -> Void
+    let action: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+            PolkaRule()
+            PolkaMoreItem(title: title, sign: sign, close: close, action: action)
+        }
+    }
+}
+
 /// A row of «Ещё» that closes it and opens what it names, its name alone and an arrow at its end (B-102), on the notes' screen and the
 /// recording's; in «Ещё» with its sign in a round `surface-3` tile at its start (B-102; answer 5 of 18.12), a kit icon
 /// or, where the kit has none, the canvas's sign. While it cannot act (`polkaUnavailable` round it) its name, arrow and

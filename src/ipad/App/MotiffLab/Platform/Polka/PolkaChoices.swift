@@ -250,6 +250,36 @@ struct PolkaDropdown<Value: Hashable>: View {
     }
 }
 
+/// A row of a panel with a drop-down list (canvas PD-12): its name, and at its end the value that stands, which a touch
+/// anywhere in the row changes in the system's menu.
+struct PolkaMenuRow<Value: Hashable>: View {
+    let name: String
+    let options: [PolkaOption<Value>]
+    @Binding var selection: Value
+
+    var body: some View {
+        let value = options.first { $0.value == selection }?.title ?? ""
+        Menu {
+            Picker(name, selection: $selection) {
+                ForEach(options) { option in Text(option.title).tag(option.value) }
+            }
+        } label: {
+            HStack(spacing: PolkaSpace.sm) {
+                Text(name).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2)
+                Spacer(minLength: 0)
+                Text(value).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).multilineTextAlignment(.trailing)
+                PolkaIcon(.updown, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
+            }
+            .frame(minHeight: PolkaSize.control)
+            .contentShape(Rectangle())
+        }
+        .menuIndicator(.hidden)
+        .tint(PolkaColor.ink)
+        .accessibilityLabel(name)
+        .accessibilityValue(value)
+    }
+}
+
 /// What the closed list shows.
 struct PolkaDropdownFace: View {
     let caption: String

@@ -177,17 +177,6 @@ enum ViewStates {
         defaults.set(milliseconds, forKey: recordingPlaceKey(project, original))
     }
 
-    /// Where a piece opened from its other view lands: as the player left this view, when it was kept on the device, else at
-    /// the landing on the same stretch of music (the first switch). Opened from the library, with no landing, it opens as
-    /// before.
-    static func landing(_ landing: Landing?, for piece: OpenPiece, in defaults: UserDefaults = .standard) -> Landing? {
-        guard let landing, let id = piece.own?.id else { return landing }
-        let kept = piece.isDocument
-            ? defaults.data(forKey: pdfKey(id)) != nil
-            : notes(id, in: defaults) != nil
-        return kept ? .kept : landing
-    }
-
     private static func read<T: Decodable>(_ data: Data?) -> T? {
         guard let data else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)
