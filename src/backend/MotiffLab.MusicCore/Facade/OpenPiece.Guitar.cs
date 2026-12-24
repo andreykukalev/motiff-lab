@@ -28,7 +28,7 @@ internal sealed partial class OpenPiece
         BarRange? bars = ExcerptOf(request);
         GuitarFingering fingering = version.Fingering();
         bool fingers = FingersAsked(request);
-        GeneratedNotation notation = version.Notation(Piece.Meter, view.Written, Piece.End, display, title, bars, view.Spelling, fingers ? fingering : null);
+        GeneratedNotation notation = version.Notation(Piece.Meter, view.Written, Piece.End, display, title, bars, view.Spelling, fingers ? fingering : null, RepeatSigns.Of(Piece));
         return Answer.Write(json => GuitarAnswer.Write(json, version, fingering, fingers, notation, display, Piece.Meter, Words));
     }
 
