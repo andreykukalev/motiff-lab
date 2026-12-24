@@ -104,10 +104,12 @@ struct PolkaPieceShelf: View {
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
                                     hint: rhythm.open && !none ? text["polkaPiece.large.repeats"] : "",
                                     selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits,
-                                    action: !none ? session.toggleRepeat : pages == nil ? session.offers.noPlace.ask : tellPlaceInNotes)
+                                    action: pressRepeat)
     }
 
-    private func tellPlaceInNotes() {
+    private func pressRepeat() {
+        if selection.selection != nil { return session.toggleRepeat() }
+        if pages == nil { return session.offers.noPlace.ask() }
         session.show(PolkaSessionNotice(text: text["polkaPdf.repeat.inNotes"]))
     }
 
