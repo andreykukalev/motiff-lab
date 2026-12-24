@@ -214,10 +214,11 @@ struct PolkaLibraryTitle: View {
     let title: String
     /// How many it holds; nil for a section that shows no number («Метки приёмов»).
     let count: Int?
+    var lines = 1
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
-            Text(title).polkaText(PolkaType.display).foregroundStyle(PolkaColor.ink).lineLimit(1)
+            Text(title).polkaText(PolkaType.display).foregroundStyle(PolkaColor.ink).lineLimit(lines)
                 .accessibilityAddTraits(.isHeader)
             if let count {
                 Text(String(count)).polkaText(PolkaType.label).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
@@ -229,7 +230,8 @@ struct PolkaLibraryTitle: View {
 
 /// The library's bar in portrait (P-05, L2-02): «Разделы», which opens the column of sections, the section's title and
 /// count, `looks`, «Подробно / Кратко», which finds no room in the row of ovals here, and «Добавить пьесу» at the end,
-/// over a `line` rule.
+/// over a `line` rule. A title with no room beside them, a playlist's on the mini, stands under them whole
+/// (E-polka-library-11).
 struct PolkaLibraryPortraitBar: View {
     let browser: PolkaLibraryBrowser
     let title: String
@@ -241,18 +243,28 @@ struct PolkaLibraryPortraitBar: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            row(titled: true)
+            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+                row(titled: false)
+                PolkaLibraryTitle(title: title, count: count, lines: 2)
+            }
+        }
+        .padding(.vertical, PolkaSpace.xs)
+        .overlay(alignment: .bottom) { PolkaRule() }
+    }
+
+    private func row(titled: Bool) -> some View {
         HStack(spacing: PolkaSpace.md) {
             Button(action: sections) {
                 Label { Text(text["polkaLibrary.sections"]) } icon: { PolkaIcon(.list, size: PolkaMeasure.iconMedium) }
             }
             .buttonStyle(PolkaOvalStyle())
-            PolkaLibraryTitle(title: title, count: count)
+            if titled { PolkaLibraryTitle(title: title, count: count) }
             Spacer(minLength: 0)
             if looks && !typeSize.isAccessibilitySize { PolkaLibraryLook(browser: browser, text: text).fixedSize() }
             PolkaLibraryAddButton(text: text, add: add)
         }
         .frame(minHeight: PolkaSize.topbar)
-        .padding(.vertical, PolkaSpace.xs)
-        .overlay(alignment: .bottom) { PolkaRule() }
     }
 }

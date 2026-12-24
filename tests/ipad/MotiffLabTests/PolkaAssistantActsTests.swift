@@ -220,6 +220,32 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(beside.shown, .phrases(places))
     }
 
+    /// Over the whole piece, which gives way to the notes, what plays stops as by «К нотам» (E-whole-10); a Play of the same
+    /// answer starts it, and «Вернуть как было» brings both back.
+    func testLeavingTheWholePieceStopsTheSound() async throws {
+        let (session, _) = try await open()
+        beside.showWhole(in: session)
+        session.play()
+        await until { session.player.state == .playing }
+        try await ask(session, "app.goTo", #"{"place": \#(phrase(2))}"#)
+        XCTAssertNil(beside.shown)
+        XCTAssertEqual(session.player.state, .stopped)
+        _ = session.tools.acts.told(for: "q1")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(beside.shown, .whole)
+        await until { session.player.state == .playing }
+        XCTAssertEqual(session.player.state, .playing)
+
+        try await ask(session, "app.choose", #"{"place": \#(phrase(3))}"#, question: "q2")
+        XCTAssertEqual(session.player.state, .stopped)
+        try await ask(session, "app.play", question: "q2")
+        XCTAssertEqual(session.player.state, .playing)
+
+        beside.showWhole(in: session)
+        try await ask(session, "app.sideBySide", #"{"one": \#(phrase(1)), "other": \#(phrase(3))}"#, question: "q3")
+        XCTAssertEqual(session.player.state, .stopped)
+    }
+
     func testTheCursorGoesToAPlaceAndBack() async throws {
         let (session, units) = try await open()
         try await ask(session, "app.goTo", #"{"place": \#(phrase(3))}"#)
