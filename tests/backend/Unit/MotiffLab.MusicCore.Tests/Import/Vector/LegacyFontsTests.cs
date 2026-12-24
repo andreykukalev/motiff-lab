@@ -39,6 +39,40 @@ public class LegacyFontsTests
     }
 
     [Fact]
+    public void A_legacy_font_printed_on_a_mac_is_read_by_mac_romans_letters()
+    {
+        Assert.Equal(MusicGlyph.NoteheadBlack, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, 'œ', macRoman: true));
+        Assert.Equal(MusicGlyph.NoteheadHalf, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, '˙', macRoman: true));
+        Assert.Equal(MusicGlyph.RestQuarter, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, 'Œ', macRoman: true));
+        // Latin-1 has this letter too, so only the font's other letters tell which it is.
+        Assert.Equal(MusicGlyph.RestHalf, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, 'Ó', macRoman: true));
+        Assert.Equal(MusicGlyph.Other, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, 'Ó'));
+        // Mac Roman's own letter at another code, not Latin-1's at the notehead's, the rest's or the dot's.
+        Assert.All(['Ï', 'Î', '¨', 'ú', 'ª'], letter => Assert.Equal(MusicGlyph.Other, MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, letter, macRoman: true)));
+        Assert.True(LegacyCharacters.IsMacRoman('œ'));
+        Assert.False(LegacyCharacters.IsMacRoman('Ó'));
+    }
+
+    [Fact]
+    public void An_octave_sign_drawn_as_a_glyph_is_read_as_what_it_shows()
+    {
+        Assert.Equal("8", OctaveSigns.Of(MusicFonts.Family.LegacySpecial, 0xF0D2, macRoman: false));
+        Assert.Equal("va", OctaveSigns.Of(MusicFonts.Family.LegacySpecial, '”', macRoman: true));
+        Assert.Equal("8vb", OctaveSigns.Of(MusicFonts.Family.Smufl, 0xE51C, macRoman: false));
+        Assert.Null(OctaveSigns.Of(MusicFonts.Family.None, '8', macRoman: false));
+    }
+
+    [Fact]
+    public void Musicnotes_font_has_its_own_clefs_and_rests()
+    {
+        Assert.Equal(MusicFonts.Family.Doremi, MusicFonts.Of("DAAAAA+Doremi"));
+        Assert.Equal(MusicGlyph.ClefG, MusicFonts.ByCodePoint(MusicFonts.Family.Doremi, 'G'));
+        Assert.Equal(MusicGlyph.ClefF, MusicFonts.ByCodePoint(MusicFonts.Family.Doremi, 'F'));
+        Assert.Equal(MusicGlyph.Rest8th, MusicFonts.ByCodePoint(MusicFonts.Family.Doremi, 0xAB));
+        Assert.Equal(MusicGlyph.NoteheadBlack, MusicFonts.ByCodePoint(MusicFonts.Family.Doremi, 0xCF));
+    }
+
+    [Fact]
     public void A_legacy_glyph_ends_where_it_is_drawn_and_another_where_its_advance_ends()
     {
         // An Opus notehead: drawn 6.2 pt wide, advancing 7.6 pt.
