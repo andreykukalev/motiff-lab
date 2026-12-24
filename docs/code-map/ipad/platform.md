@@ -101,8 +101,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   (`BarBeat.words` «такт 7, доля 2», `BarSpan.words` «такты 9–12», «с затакта по такт 4, долю 2», `afterWords` «такта 4, доли 2» after «после»). The address of a stretch
   of time, and the time of an address, are `BarBeats`' (Playback). The page's copy of `BarSpan` is `Scripts/score/bar-numerals.ts`; `tests/shared/glossary.test.mjs` lists every text that says a
   bar's number in words, each VoiceOver's.
-  `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)`,
-  `PageTurnGestures.attach(to:swipes:edgeZone:)` take the interface's measures; the old interface's are
+  `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)` take the interface's measures; the old interface's are
   `PlatformMeasures.swift` (`Room.docked`, set by `MotiffLabApp`) and `TypingFocus.swift` (`PageTurnKey()`).
 - `ConversationFiles.swift` (v2.0 A2): where a piece's conversations with the assistant are kept on this iPad, and that
   they go with it (`removeAll`), read and written on its one `queue`; what is in a file is `Assistant/AssistantStore`'s.

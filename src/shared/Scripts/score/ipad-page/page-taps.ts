@@ -17,7 +17,6 @@ import { cursorPlace, grabs, press } from "./page-playheads.js";
 import { cardGrabs, cardOwner, cardTapped } from "./page-card.js";
 import { phraseToolTap } from "./page-phrase-tool.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
-import { edgeTapped } from "./page-turning.js";
 import { paperTap, sheetOwner, shortPress } from "./page-sheet.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
 import { fingerNoteAt } from "./page-fingering.js";
@@ -287,11 +286,6 @@ export function listenTaps(): void {
         if (pressed || placed || painted || !tapActs() || target === null || target.closest(".sel-handle, .grip")) {
             return;
         }
-        // By the modes of before a tap at the screen's edge turns the page (page-turning.ts); by the kit's gestures none does.
-        const kit = byKit(lastPointer);
-        if (!kit && edgeTapped(event)) {
-            return;
-        }
         // A guitar version's tablature note names the note, its card opening at it (v1.9 и-3, E-guitar-20); in Select a
         // press picks it into the selection as any note.
         if (state.mode !== "select" && tapOnTabNote(target)) {
@@ -301,7 +295,7 @@ export function listenTaps(): void {
         if (tapOnFinger(event)) {
             return;
         }
-        if (kit) {
+        if (byKit(lastPointer)) {
             tapOnSheet(event);
             return;
         }

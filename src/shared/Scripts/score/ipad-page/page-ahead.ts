@@ -6,10 +6,9 @@
 // notes and the pencil's marks, laid exactly where that page shows once turned to, and made again when they change. The
 // selection, the bookmarks and the rings are drawn over the pages, not on them, so the picture shows none of them. Only
 // what is shown and how a press on it goes is here; when it shows is page-turning.ts's and page-following.ts's.
-import { aheadHalves, edgeTurn, type Span } from "../page-turn.js";
-import { token } from "../../layout/tokens.js";
+import { aheadHalves, type Span } from "../page-turn.js";
 import { HOLD_MS } from "../../selection/selection-gesture.js";
-import { byKit, post, state } from "./page-state.js";
+import { post, state } from "./page-state.js";
 
 /**
  * Where the halves of a page part, in the document's pixels: the line, how far down the next page shows above it, and
@@ -91,8 +90,8 @@ export function hideAheadScrolledAway(): void {
  * Shows the top half of `next` over `page` (page `number`, from 1) down to `part`'s line, from where `next`'s top comes
  * once turned to (`part`'s shift below the page's top): `next` copied with the pencil's marks on it, cut at `part`'s cut,
  * on its paper. Both pages stand in one row at the same height (score.css
- * `data-turning`), so the document's heights compare. A press on it never reaches the page under it; a tap there, away
- * from the screen's edges (which turn as ever), calls `tapped`. The picture is made again when the next page's notes or
+ * `data-turning`), so the document's heights compare. A press on it never reaches the page under it; a tap there
+ * calls `tapped`. The picture is made again when the next page's notes or
  * the marks change (a stroke, an undo, a ring). Tells Swift where it is (`ahead`), so no stroke begins on it, and the
  * listener (`onAheadChanged`).
  */
@@ -202,22 +201,16 @@ function inkCopy(next: HTMLElement, top: number): SVGElement[] {
 
 /**
  * A press on the picture stays its own (E-score-22): none starts a selection, a playhead or a phrase's drag underneath,
- * and a long press is no tap (a browser may send its click after one). By the kit's gestures a tap at the screen's edge is
- * a tap on the picture too; by the modes of before it turns there as anywhere else (page-turning.ts edgeTapped).
+ * and a long press is no tap (a browser may send its click after one).
  */
 function swallow(element: HTMLElement, tapped: () => void): void {
     let pressed = -Infinity;
-    let kit = false;
     element.addEventListener("pointerdown", (event) => {
         event.stopPropagation();
         pressed = performance.now();
-        kit = byKit(event.pointerType);
     });
     element.addEventListener("contextmenu", (event) => event.stopPropagation());
     element.addEventListener("click", (event) => {
-        if (!kit && edgeTurn(event.clientX, window.innerWidth, parseFloat(token("h-touch")) || 0) !== 0) {
-            return;
-        }
         event.stopPropagation();
         if (performance.now() - pressed < HOLD_MS) {
             tapped();
