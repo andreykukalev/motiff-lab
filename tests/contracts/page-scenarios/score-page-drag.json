@@ -173,16 +173,16 @@
           "bar": 1,
           "x": 0,
           "y": 0.5,
-          "dx": 420
+          "dx": 360
         },
         {
           "bar": 1,
           "x": 0,
           "y": 0.5,
-          "dx": 640
+          "dx": 660
         }
       ],
-      "note": "a drag to the right on page 2"
+      "note": "a drag to the right on page 2, across most of its width as the first one: a loaded browser may lift the finger before the row has made its last step or two, so the row must be well past the half by then"
     },
     {
       "wait": 600
