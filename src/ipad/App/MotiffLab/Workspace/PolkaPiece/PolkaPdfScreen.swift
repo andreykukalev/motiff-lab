@@ -64,7 +64,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 shelf(wide)
             } over: {
                 if away {
-                    PolkaPaperHint(text: session.text).polkaOnPage()
+                    PolkaAwayFoot(text: session.text, takes: session.notes?.tools.takes).polkaOnPage()
                     if let counting = session.notes?.tools.counting { PolkaPdfCount(counting: counting).polkaOnPage() }
                 }
             }
@@ -136,7 +136,7 @@ private struct PolkaPdfSheet: View {
             PolkaColor.paper
             if let document = pdf.document {
                 PdfPages(document: document, shown: PolkaPdfSession.shown(landscape: landscape), landscape: landscape, controller: pdf,
-                         away: away, touched: session.paperTouched)
+                         away: away, touched: session.paperTouched, plays: session.notes.map { notes in { notes.play() } })
                     .accessibilityHidden(true)
                 spoken
             } else if let problem = pdf.problem {

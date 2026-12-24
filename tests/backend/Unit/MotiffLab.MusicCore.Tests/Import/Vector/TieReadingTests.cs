@@ -185,4 +185,99 @@ public class TieReadingTests
 
         Assert.Equal([1], page.Read().Doubtful);
     }
+
+    [Theory]
+    [InlineData(63.7, 122.3, new[] { 1 })]
+    [InlineData(63.5, 122.4, new int[0])]
+    public void A_tie_that_stands_as_the_pages_slurs_do_leaves_a_doubt(double left, double right, int[] doubtful)
+    {
+        // The slur from B to D starts and ends a little inside the middles of its heads; so may the curve from F to F.
+        DrawnPage page = DrawnPage.TwoBars();
+        page.Note(60, up: true, [1], MusicGlyph.NoteheadHalf);
+        page.Note(120, up: true, [1], MusicGlyph.NoteheadHalf);
+        page.Curve(left, right, -0.5);
+        page.Note(190, up: false, [4], MusicGlyph.NoteheadHalf);
+        page.Note(250, up: false, [6], MusicGlyph.NoteheadHalf);
+        page.Curve(193.7, 252.3, 7);
+
+        Assert.Equal("0:F4/1920 1920:B4/960 2880:D5/960", page.Notes());
+        Assert.Equal(doubtful, page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void A_tie_that_stands_as_the_pages_other_ties_do_leaves_no_doubt()
+    {
+        DrawnPage page = DrawnPage.TwoBars();
+        foreach (double x in new[] { 60.0, 190 })
+        {
+            page.Note(x, up: true, [1], MusicGlyph.NoteheadHalf);
+            page.Note(x + 50, up: true, [1], MusicGlyph.NoteheadHalf);
+            page.Curve(x + 3.7, x + 52.3, -0.5);
+        }
+
+        Assert.Equal("0:F4/1920 1920:F4/1920", page.Notes());
+        Assert.Empty(page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void A_tie_that_stands_as_the_ties_of_a_chord_with_a_second_do_leaves_no_doubt()
+    {
+        // F and G side by side, both ties starting in line past the G: the F's own head is far from its tie, and its tie is no slur from G to F.
+        DrawnPage page = DrawnPage.TwoBars();
+        page.Note(60, up: true, [1], MusicGlyph.NoteheadHalf);
+        page.Note(120, up: true, [1], MusicGlyph.NoteheadHalf);
+        page.Curve(67, 119, -0.5);
+        foreach (double x in new[] { 190.0, 250 })
+        {
+            page.Note(x, up: true, [1], MusicGlyph.NoteheadHalf);
+            page.Glyph(MusicGlyph.NoteheadHalf, x + 6, 2);
+        }
+
+        page.Curve(203, 249, 0);
+        page.Curve(203, 255, 3);
+
+        Assert.Empty(page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void A_tie_between_half_notes_that_stands_as_a_slur_between_crotchets_does_leaves_a_doubt()
+    {
+        // Both start 0.7 past the head's right edge and end 4 past its left one; a half note's head is wider than a crotchet's.
+        DrawnPage page = DrawnPage.TwoBars();
+        foreach (double x in new[] { 60.0, 120 })
+        {
+            page.Note(x, up: true, [1], MusicGlyph.NoteheadHalf);
+            Widen(page, 6.4);
+            page.Page.Vertical[^1] = page.Page.Vertical[^1] with { X0 = x + 6.4, X1 = x + 6.4 };
+        }
+
+        page.Curve(67.1, 124, -0.5);
+        page.Quarters(190, 27, [1, 2, 4, 4]);
+        page.Curve(196.7, 221, -0.5);
+
+        Assert.StartsWith("0:F4/1920 1920:F4/480", page.Notes());
+        Assert.Equal([1], page.Read().Doubtful);
+    }
+    [Fact]
+    public void A_tie_between_whole_notes_beside_a_slur_from_middle_to_middle_leaves_no_doubt()
+    {
+        // As MuseScore draws them in Bravura: the tie from 0.65 to 0.35 of the whole notes' heads, as far from their edges
+        // as the slur from the middle to the middle of the crotchets' is from theirs.
+        var page = new DrawnPage(right: 430);
+        page.BarLine(170, 300, 430);
+        page.Whole(60, 1);
+        Widen(page, 8.6);
+        page.Whole(190, 1);
+        Widen(page, 8.6);
+        page.Curve(60 + (0.65 * 8.6), 190 + (0.35 * 8.6), -0.5);
+        page.Quarters(320, 25, [1, 2, 3, 3]);
+        page.Curve(323, 348, -0.5);
+
+        Assert.StartsWith("0:F4/3840", page.Notes());
+        Assert.Empty(page.Read().Doubtful);
+    }
+
+    /// <summary>Gives the head drawn last another width.</summary>
+    private static void Widen(DrawnPage page, double width) =>
+        page.Page.Glyphs[^1] = page.Page.Glyphs[^1] with { Right = page.Page.Glyphs[^1].X + width };
 }

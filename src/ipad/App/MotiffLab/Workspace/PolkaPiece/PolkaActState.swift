@@ -80,7 +80,7 @@ struct PolkaActState {
             player.apply(.place(at))
             await score.reveal(at)
         }
-        if case .sound(true)? = before[.sound], !sounds { session.play() }
+        if case .sound(true)? = before[.sound], !sounds { session.playOn() }
         return true
     }
 

@@ -11,19 +11,17 @@ struct PolkaPaperHint: View {
     @State private var shown = false
 
     var body: some View {
-        VStack {
-            Spacer()
+        // The task runs from the first moment, so the line's place is there before the line.
+        ZStack {
             if shown {
                 Text(text["polkaPiece.panels.hint"]).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, PolkaSpace.sm)
                     .background(PolkaColor.page, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-                    .padding(PolkaSpace.xl)
                     .accessibilityHidden(true)
             }
         }
-        .frame(maxWidth: .infinity)
         .allowsHitTesting(false)
         .task {
             guard ViewStates.takePaperHint() else { return }
