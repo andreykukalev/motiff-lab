@@ -66,7 +66,7 @@ enum PageKeyUse: Equatable {
 /// notes the finger moves the row of pages itself, ipad-page/page-turning.ts, v1.7.1), a swipe left or right by what
 /// scrolls the pages (`follow`: the same pointers and fingers as the scroll view's pan, so a stroke of the pen never
 /// turns), while the view says so (`swipes`); two fingers tapped twice, which bring the chosen size back; and, where the
-/// view has no taps of its own to put first (the PDF; the notes' page turns at its own edges), a tap within a fingertip
+/// view has no taps of its own to put first (the PDF; at the notes' edges no tap turns), a tap within a fingertip
 /// of its left or right edge (`edgeZone`, the interface's: `PolkaSize.touchMin`). Each
 /// recognises beside every other gesture.
 @MainActor

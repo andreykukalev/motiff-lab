@@ -159,8 +159,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   words (the lead's decision 30), as a scroll by hand wins over following on «Лентой» (`page-sounding.ts`) · v1.7 e-5;
   page scenario `score-page-turn`
 - `E-score-22` · A press on the next page's top half shown over the page · a tap there shows that page whole, as a
-  second «дальше», at the screen's edges too; a long press is no tap; no press reaches the page under it
-  (no selection, playhead, phrase drag or menu) and no stroke of the pen begins on it · what lies over the page takes its
+  second «дальше», on the notes at the screen's edges too, where on a PDF it turns as anywhere; a long press is
+  no tap; no press reaches the page under it (no selection, playhead, phrase drag or menu) and no stroke of the pen begins on it · what lies over the page takes its
   own presses, as the selection's menu and a card in focus do; a picture of the next page is not the page · v1.7 e-5;
   page scenario `score-page-turn`, `PageViewTests`, `PdfPagingTests`
 - `E-score-23` · A new size while the next page's top half shows (a turn of the iPad, Split View, another size or
