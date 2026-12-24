@@ -17,17 +17,41 @@ struct PieceControls {
         walk.app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Фраза \(number)")).firstMatch
     }
 
-    /// How far to the right of the number the page draws the app's own element for VoiceOver stands (#1227), the furthest
-    /// of those over the notes, of which the page's own is one.
+    /// How far to the right of the number the page draws the app's own element for VoiceOver stands (#1227): both out of
+    /// one snapshot, once two looks say the same. In run 51501117254 one of the two was not in the tree for over 2 s, and
+    /// which one was not known: a miss names it.
     func spokenAside(ofPhrase number: Int) throws -> CGFloat {
-        let notes = walk.element(id: "ml-notes").frame
-        let drawn = try walk.settled(self.number(ofPhrase: number), "number \(number) over the notes").frame
-        let named = walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Фраза \(number)")).allElementsBoundByIndex
-        let aside = named.map(\.frame).filter(notes.intersects).map { $0.midX - drawn.midX }
-        guard aside.count > 1, let furthest = aside.max(by: { abs($0) < abs($1) }) else {
-            throw walk.miss("the app's own element for number \(number) beside the page's")
+        var last: CGFloat?, missing = "both"
+        for _ in 1...20 {
+            let (drawn, spoken) = numbers(ofPhrase: number)
+            if let drawn, let spoken {
+                let aside = spoken.midX - drawn.midX
+                if let last, abs(last - aside) < 1 { return aside }
+                last = aside
+                missing = "neither, but they do not stand still"
+            } else {
+                last = nil
+                missing = drawn != nil ? "the app's own element" : spoken != nil ? "the page's number" : "both"
+            }
+            walk.pause(0.25)
         }
-        return furthest
+        let bars = walk.element(beginning: "такт ").exists ? "there" : "gone too"
+        throw walk.miss("number \(number) of the page and the app's own element over it: missing is \(missing), VoiceOver's bars \(bars)")
+    }
+
+    /// Where one snapshot has the phrase's number the page draws and the app's own element over the notes.
+    private func numbers(ofPhrase number: Int) -> (drawn: CGRect?, spoken: CGRect?) {
+        guard let root = try? walk.app.snapshot() else { return (nil, nil) }
+        var drawn: CGRect?, spoken: CGRect?
+        var left: [(node: XCUIElementSnapshot, inPage: Bool)] = [(root, false)]
+        while let (node, inPage) = left.popLast() {
+            // The app's own ends at its bars, the shelf's goes on: «Фраза 1, такты 1–4. Взять в работу».
+            if node.elementType == .button, node.label.hasPrefix("Фраза \(number),"), !node.label.contains(". ") {
+                if inPage { drawn = node.frame } else { spoken = node.frame }
+            }
+            left.append(contentsOf: node.children.map { ($0, inPage || node.elementType == .webView) })
+        }
+        return (drawn, spoken)
     }
 
     /// Bars `first` to `last` chosen as Andrei's tests say: a finger held on the first and led to the last without lifting,

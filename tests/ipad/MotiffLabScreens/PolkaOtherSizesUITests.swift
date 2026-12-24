@@ -15,13 +15,14 @@ final class PolkaOtherSizesUITests: XCTestCase {
     func testAMiniInPortrait() throws { try pictures("mini", .lightPortrait, WindowPart.arguments(744, 1133)) }
     func testA10InchIPad() throws { try pictures("10-2", .light, WindowPart.arguments(1080, 810)) }
     func testA10InchIPadInPortrait() throws { try pictures("10-2", .lightPortrait, WindowPart.arguments(810, 1080)) }
-    func testAThirdOfTheScreen() throws { try pictures("third", .light, WindowPart.arguments(375, 820)) }
+    func testAThirdOfTheScreen() throws { try pictures("third", .light, WindowPart.arguments(375, 820), fromBelow: true) }
     func testTheLargestText() throws { try pictures("largest-text", .light, Self.largest) }
     func testTheLargestTextInPortrait() throws { try pictures("largest-text", .lightPortrait, Self.largest) }
     func testTheLargestTextInHalfTheScreen() throws { try pictures("largest-text", .half, Self.largest) }
     func testEnglish() throws { try pictures("english", .light, ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]) }
 
-    private func pictures(_ name: String, _ look: ScreensLook, _ arguments: [String]) throws {
+    /// `fromBelow`: the panels open from the bottom, and the place's first system must stand whole above each.
+    private func pictures(_ name: String, _ look: ScreensLook, _ arguments: [String], fromBelow: Bool = false) throws {
         try Walk.picturesAsked()
         try WorkedPiece.launched(name, look, of: self, ["-ml-screens-worked"] + arguments) { walk in
             try walk.openNotes("К Элизе")
@@ -35,6 +36,7 @@ final class PolkaOtherSizesUITests: XCTestCase {
                 try walk.press(walk.element(id: button), "«\(button)»")
                 try walk.need(walk.element(id: panel), "«\(panel)»")
                 walk.shot("size-\(name)-\(step)-\(panel)")
+                if fromBelow { try WorkedPiece.wholeAboveThePanel(bar: 1, walk) }
                 try walk.press(walk.element(id: button), "«\(button)» again")
                 try walk.see("«\(panel)» closed") { !walk.element(id: panel).exists }
             }

@@ -95,7 +95,9 @@ final class PolkaPanelsAwayUITests: XCTestCase {
                 try walk.until("the red line after the finger, silent, the place as it was") {
                     ($0.int("tick") ?? 0) > line && !$0.on("playing") && $0.span("sel") == Self.bars6to8
                 }
+                // It stays there: a click WebKit sent after the drag took it back 45 ms later (run 51524775776).
                 try paper.stay(away: away, after: "the red line led")
+                XCTAssertGreaterThan(walk.probe()?.int("tick") ?? 0, line, "the red line where the finger left it")
 
                 try walk.press(PieceControls(walk: walk).number(ofPhrase: 3), "number 3 over the notes")
                 try piece.chosen(WorkedPiece.third)
@@ -128,8 +130,10 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             let pages = strip.value as? String
             let notes = walk.element(id: "ml-notes").frame
             let right = paper.point(notes.maxX - SheetPaper.margin, notes.midY)
-            right.press(forDuration: 0.05, thenDragTo: paper.point(notes.minX + 200, notes.midY))
-            try walk.see("the next pages by a swipe from the margin") { strip.value as? String != pages }
+            // A third of the notes' width: more than half of a page's step (642 of the 13-inch iPad's 1376) and less than the
+            // whole, past which the sheet goes two pages on and the one swipe back is not enough (run 51501117254).
+            right.press(forDuration: 0.05, thenDragTo: paper.point(notes.maxX - SheetPaper.margin - notes.width / 3, notes.midY))
+            try walk.see("the next page by a swipe from the margin") { (strip.value as? String)?.contains("стр. 2–3") == true }
             try paper.stay(away: false, after: "a swipe from the margin")
             walk.element(id: "ml-notes").swipeRight()
             try walk.see("the first pages again") { strip.value as? String == pages }
@@ -227,18 +231,25 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 9: the panels put away in «Ещё» and brought back by Escape; the touch of the paper is the first line of «Что
-    /// делает касание».
+    /// Test 9: the panels put away in «Ещё»; the touch of the paper is the first line of «Что делает касание». The arrows
+    /// turn the pages with the panels away, so the keys come to the notes then. That Escape brings the panels back is
+    /// PolkaPanelsAwayTests' and a hand's on a real keyboard: the simulator gives the app no Escape of the walk (6 of 6 in
+    /// run 51524775776, the arrows 8 of 8).
     func testThePanelsGoWithoutATouchOfThePaper() throws {
         try WorkedPiece.untouched("away-more", of: self) { walk in
             let paper = SheetPaper(walk: walk)
+            let across = walk.probe()?.int("across")
             try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
             try walk.need(walk.button("Спрятать панели"), "«Спрятать панели»")
             walk.shot("away-more-1-line")
             try walk.press(walk.button("Спрятать панели"), "«Спрятать панели»")
             try paper.gone("«Спрятать панели»")
-            walk.app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
-            try paper.there("Escape")
+            walk.app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
+            try walk.until("the next pages by the right arrow") { ($0.int("across") ?? 0) > (across ?? 0) }
+            walk.app.typeKey(XCUIKeyboardKey.leftArrow.rawValue, modifierFlags: [])
+            try walk.until("the first pages by the left arrow") { $0.int("across") == across }
+            try paper.stay(away: true, after: "the arrows")
+            try paper.show()
 
             try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
             try walk.press(walk.button("Что делает касание"), "«Что делает касание»")
