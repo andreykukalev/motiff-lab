@@ -10,7 +10,7 @@ import { token } from "../../layout/tokens.js";
 import { state } from "./page-state.js";
 import { pieceNoteId } from "./page-guitar.js";
 import { noteIdOf } from "./page-selection.js";
-import { isClosed } from "./page-closed.js";
+import { isClosed } from "./page-closed-state.js";
 import { showHeadMarks, showHeadPick } from "./page-head-marks.js";
 
 /** Whether a tap on a notehead names its note to Swift, for the 1–5 row (`fingering`). */

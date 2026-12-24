@@ -29,6 +29,11 @@ enum RecordingIntake {
     /// iTunes Store before 2009 or loaded from Apple Music.
     static let protectedExtensions: Set<String> = ["m4p"]
 
+    /// Whether the file's name alone says that it is protected.
+    static func isProtectedByName(_ url: URL) -> Bool {
+        protectedExtensions.contains(url.pathExtension.lowercased())
+    }
+
     /// What the file is by its name's extension; nil for one that is neither a sound nor a video (the caller reads it as
     /// a sound and says that it has none).
     static func kind(of url: URL) -> Kind? {
@@ -41,7 +46,7 @@ enum RecordingIntake {
     /// Whether the iPad says the file is protected from copying: by its extension, else as AVFoundation reads it, inside
     /// the file's security scope (a file picked in «Файлы»). A file it cannot read at all is not known to be protected.
     static func isProtected(_ url: URL) async -> Bool {
-        if protectedExtensions.contains(url.pathExtension.lowercased()) { return true }
+        if isProtectedByName(url) { return true }
         let lent = url.startAccessingSecurityScopedResource()
         defer { if lent { url.stopAccessingSecurityScopedResource() } }
         return (try? await AVURLAsset(url: url).load(.hasProtectedContent)) ?? false

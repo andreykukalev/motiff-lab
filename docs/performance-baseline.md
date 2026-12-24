@@ -83,7 +83,7 @@ nothing on the simulator (run 49695492277): the 550 ms were the accessibility tr
 Whether the iPad opens within the second is its check before the stage's tag.
 
 What no test times here, each a `SPEED-GAP` line: the first sound heard after Play (`play.first-buffer`: the mark ends
-as the player plays); a page turned by a swipe, a tap at the edge or a pedal (`page-turn.swipe`: turned in the page
+as the player plays); a page turned by a swipe or a pedal (`page-turn.swipe`: turned in the page
 itself, no mark from their start); a blank frame while turning (`rotation.frames`: the iPad's screen); 120 frames a second
 on ProMotion (`score-scroll.120hz`); dragging the place's handles, the pencil and a panel's edge (`drag`: no scroll view,
 no hitch marks); scrolling's hitches in the simulator. The view switch (notes, PDF, recording) has no view to switch to
@@ -117,7 +117,8 @@ a touch of a saved segment's row to the recording's player playing it, the mark 
 
 A recording that comes from outside (stage 2, lane E) adds two, not run yet either: `intake.choice`
 (`testIncomingSoundToItsChoice`: a sound's file handed to the app until «Добавить запись» asks where it goes, mark
-`intake-choice`, 150 ms as a dialog with its content; the file's protection and length are read inside it) and
+`intake-choice`, 150 ms as a dialog with its content; the file's protection and length were read inside it until
+#1283) and
 `video.first-wave` (`testVideoSoundToItsFirstWave`: «Звук из видео» shown until the first of the video's wave is
 drawn, the mark of the same name, 1000 ms; the wave of a long video grows after it, 20 seconds of sound at a time,
 and the dialog's own first frame does not wait for it). Both files come as the app is launched
@@ -146,8 +147,13 @@ simulator, milliseconds. The stage-1 actions measured again sit within a few mil
 Two of the stage's own actions are over their proposed budgets. `intake.choice` measures a sound's file handed to the
 app at its launch until «Добавить запись» shows; inside it the file's protection and length are read by AVFoundation
 (`RecordingIntake.check`), the first media read of a freshly launched app on the simulator. `video.first-wave` is the
-same for a video's first wave. Whether the iPad is within them, and whether the dialog should show at once with the
-file still being read, are the stage report's questions.
+same for a video's first wave.
+
+Timed by parts in #1283 (run 51596516424, a debug build, each part in a fresh test process): the first question to
+AVFoundation about a file 323 ms, the next 1 ms; the length 36 ms; the dialog's own first building about 60 ms after its
+parts' 130 ms. Of a video's wave with AVFoundation already asked, 150 to 210 ms: our sum over the first 20 seconds of
+samples 115 ms of them, the system's decoding 1 to 8 ms. Since then the dialog shows at once and the file is looked at
+behind it (E-intake-11), and the samples are summed by Accelerate.
 
 ## Opening a piece, #1229 (build 1.26)
 
@@ -198,9 +204,10 @@ Where the sound is ready before the notes, a touch of the tempo before them open
 ## Milestone 01
 
 A PDF's screen adds `page-turn.pdf100` (`testPdfPageTurn` in `SpeedPdfPages.swift`: the shelf's arrow forward in a PDF of
-a hundred printed pages, two in view, to the next pages laid out and at rest in view, mark `page-turn`, 100 ms), not run yet. PDFKit draws a
-page's ink after that on its own threads, with no mark of its end: a `SPEED-GAP` line (`page-turn.pdf100.ink`), the
-iPad's own check.
+a hundred printed pages, two in view, to the next pages laid out and at rest in view, mark `page-turn`, 100 ms).
+Measured on 2026-12-24 (run 51574529491, five turns): median 15 ms, 90th percentile and worst 37. PDFKit draws a page's
+ink after that on its own threads, with no mark of its end: a `SPEED-GAP` line (`page-turn.pdf100.ink`), the iPad's own
+check.
 
 ## 1.19's baseline
 

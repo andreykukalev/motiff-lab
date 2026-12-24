@@ -63,6 +63,26 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertFalse(cuts(200, 340, left: 600), "on the page beside the view")
     }
 
+    /// Names or a suggestion that come or go bring the system with the place back; a finger pinned or written does not
+    /// scroll the notes from under the musician's hand (E-fingers-26).
+    func testMarksMoveTheNotesOnlyAsTheyComeOrGo() {
+        func room(_ suggestion: FingeringModel.Suggestion?, names: Int = 0, own: [FingerChange] = []) -> PolkaPiecePlaceLineReader.Room {
+            let name = ReadingAnchorsAnswer.Anchor(noteId: "a", name: "соль¹", hand: "right", reasons: ["first"])
+            let marks = PolkaPiecePlaceLineReader.Marks(names: Array(repeating: name, count: names), suggestion: suggestion, own: own)
+            return PolkaPiecePlaceLineReader.Room(notes: 292, marks: marks)
+        }
+        let answer = FingeringAnswer(handSize: "medium", handsInferred: false, basis: "", handsNote: nil, strategies: [], differ: [],
+                                     unfingered: [], ownPhrases: false)
+        let suggested = FingeringModel.Suggestion(answer: answer, strategy: "", fixed: [:])
+        var pinned = suggested
+        pinned.fixed = ["a": 3]
+        XCTAssertEqual(room(suggested), room(pinned))
+        XCTAssertEqual(room(nil), room(nil, own: [FingerChange(setting: ["a": 3], from: [:])]))
+        XCTAssertEqual(room(nil, names: 1), room(nil, names: 2))
+        XCTAssertNotEqual(room(nil), room(suggested))
+        XCTAssertNotEqual(room(nil), room(nil, names: 1))
+    }
+
     func testHighLeavesTheSystemWithThePlaceAboveThePanel() {
         let system: CGFloat = 180
         XCTAssertEqual(layout(.high, line: system).height, room.height - system)

@@ -1,7 +1,7 @@
 {
   "id": "score-page-turn",
   "protects": ["VIEW-12", "VIEW-14", "VIEW-15", "VIEW-17"],
-  "says": "«По страницам» (ADR 0036 section 3, v1.7 e-3): the pages stand in one row and the ink layer is as large as the row; a tap within 44 pt of the screen's edge turns at once, and with the roll's drawer over the foot a page scrolls by the room above the drawer before it turns. Narrow Split View, where the page reaches into the zones. «Половина страницы заранее» (v1.7 e-5): the first «forward» lays the next page's top half over the page, which no press reaches through and a tap shows whole, never under the roll's drawer; while the music plays the view follows it, a turn by hand holds the view until «к игре» or the next Play, and a place gone to opens its page. Concert mode (v1.7 e-7): the half and the player's marks on it as «Вид страницы» chose, turning by the same rules. The robustness pass (v1.7 r-1): the half gone at once with the roll's drawer opened and with new pages, the page's top where it was; the selection's menu gone while the view shows another page or the half lies over it, none posted between, back where it was on the way back; PDF | Notes keeping a system of the view's own page. VIEW-12, VIEW-14, VIEW-15 and VIEW-17, provisional (v1.7 b-1).",
+  "says": "«По страницам» (ADR 0036 section 3, v1.7 e-3): the pages stand in one row and the ink layer is as large as the row; a tap within 44 pt of the screen's edge turns nothing (Andrei, 2026-12-23, #1221), and with the roll's drawer over the foot a page scrolls by the room above the drawer before it turns. Narrow Split View, where the page reaches to the screen's edges. «Половина страницы заранее» (v1.7 e-5): the first «forward» lays the next page's top half over the page, which no press reaches through and a tap shows whole, never under the roll's drawer; while the music plays the view follows it, a turn by hand holds the view until «к игре» or the next Play, and a place gone to opens its page. Concert mode (v1.7 e-7): the half and the player's marks on it as «Вид страницы» chose, turning by the same rules. The robustness pass (v1.7 r-1): the half gone at once with the roll's drawer opened and with new pages, the page's top where it was; the selection's menu gone while the view shows another page or the half lies over it, none posted between, back where it was on the way back; PDF | Notes keeping a system of the view's own page. VIEW-12, VIEW-14, VIEW-15 and VIEW-17, provisional (v1.7 b-1).",
   "page": "score",
   "fixture": "fur-elise-score.json",
   "viewport": { "width": 360, "height": 1366 },
@@ -43,23 +43,10 @@
     },
     {
       "expect": {
-        "posted": [{ "kinds": ["place", "blank", "bar"], "messages": [] }],
-        "marks": { "scroll": { "x": 360, "y": 0 } }
-      },
-      "note": "it turns at once to the next page (the row scrolled by the room's width), and is no tap on the music"
-    },
-    {
-      "pointer": "touch",
-      "path": [{ "bar": 1, "x": 0, "y": 0.5, "dx": 341 }],
-      "click": true,
-      "note": "a tap within 44 pt of the screen's left edge on the second page"
-    },
-    {
-      "expect": {
-        "posted": [{ "kinds": ["place", "blank", "bar"], "messages": [] }],
+        "posted": [{ "kinds": ["place", "blank", "bar"], "messages": [{ "blank": true }] }],
         "marks": { "scroll": { "x": 0, "y": 0 } }
       },
-      "note": "back to the first page"
+      "note": "the page stays: a tap off the notes, as anywhere on the margin"
     },
     {
       "call": "inset",

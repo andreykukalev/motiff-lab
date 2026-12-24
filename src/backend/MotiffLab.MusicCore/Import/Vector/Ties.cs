@@ -52,7 +52,7 @@ internal sealed class TieMap
 /// </summary>
 internal static class Ties
 {
-    public static TieMap Find(IReadOnlyList<Curve> curves, VectorStaff staff, List<PlacedGlyph> heads, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars, IReadOnlyList<VectorMeter> meters)
+    public static TieMap Find(VectorPage page, VectorStaff staff, List<PlacedGlyph> heads, IReadOnlyList<VectorEvent> events, IReadOnlyList<double> bars, IReadOnlyList<VectorMeter> meters)
     {
         double space = staff.Space;
         // A tie from a dotted note starts after its dots, as Sibelius prints it: further from the head than from an undotted one.
@@ -65,10 +65,11 @@ internal static class Ties
             return new TieMap();
         }
 
-        List<(Curve Curve, List<Tie> Ties)> read = [.. curves.Where(curve => curve.Right - curve.Left > 0.4 * space && curve.Bottom - curve.Top < 2 * space
+        List<(Curve Curve, List<Tie> Ties)> read = [.. page.Curves.Where(curve => curve.Right - curve.Left > 0.4 * space && curve.Bottom - curve.Top < 2 * space
             && curve.Bottom > staff.Top - (6 * space) && curve.Top < staff.Bottom + (6 * space))
             .Select(curve => (curve, Between(curve, heads, head => dotted.GetValueOrDefault(head, head.Right), space, bars[^1])))];
         var voices = new TieVoices(events, bars, meters, space);
+        var slurs = new Lazy<SlurStyle>(() => new SlurStyle(page));
         var map = new TieMap();
         foreach ((List<Curve> chord, List<Tie> ties) in Together(read, voices, space))
         {
@@ -85,7 +86,7 @@ internal static class Ties
             foreach (Tie tie in Match([.. chord.OrderBy(curve => curve.Ends)], [.. ties.OrderBy(tie => tie.Y)]))
             {
                 map.Add(tie);
-                if (chord.Count == 1 ? MayBeSlur(chord[0], tie, space) : voices.JoinsChords(tie) && chord.Select(curve => BowsHigh(curve, tie, space)).Distinct().Count() > 1)
+                if (chord.Count == 1 ? MayBeSlur(chord[0], tie, space) || slurs.Value.Draws(chord[0], tie) : voices.JoinsChords(tie) && chord.Select(curve => BowsHigh(curve, tie, space)).Distinct().Count() > 1)
                 {
                     map.Unsure.Add((tie, true));
                 }
@@ -156,8 +157,8 @@ internal static class Ties
 
     /// <summary>
     /// Whether the one curve between two notes of one pitch runs exactly from the middle of the first head to the middle of
-    /// the next, as LilyPond draws a slur: read as a tie, it is a guess. Sibelius draws both a little past the middle, where
-    /// nothing tells them apart, and its ties are far more: those are read as ties.
+    /// the next, as LilyPond draws a slur: read as a tie, it is a guess. Sibelius draws both a little past the middle, a
+    /// hair apart, and its ties are far more: those are read as ties, to doubt where the page draws its slurs so (<see cref="SlurStyle"/>).
     /// </summary>
     private static bool MayBeSlur(Curve curve, Tie tie, double space)
     {
