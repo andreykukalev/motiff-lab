@@ -201,7 +201,7 @@ export interface PageCommands {
      * The pages and their timemap; `screen` when they are laid out for the screen («Ноты крупнее», the spec score-reading
      * section 4.3): pages of the room's shape, one whole to a view, however they go by.
      */
-    show(shown: { pages: string[]; timemap: TimemapEntry[]; dark?: boolean; screen?: boolean }): LaidOut;
+    show(shown: { pages: string[]; timemap: TimemapEntry[]; screen?: boolean }): LaidOut;
     layout(): LaidOut;
     anchor(stroke: { points: InkPoint[]; tool: MarkTool; colour: MarkColour; width?: number }): PencilMark | Record<string, never>;
     erase(path: { points: PagePoint[] }): string[];
@@ -252,7 +252,7 @@ export interface PageCommands {
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
-    layers(given: { hidden?: string[]; slate?: boolean }): string[];
+    layers(given: { hidden?: string[] }): string[];
     playing(position: { tick: number; playing: boolean; follow?: boolean; auto?: boolean }): number | null;
     returnToPlayhead(): boolean;
     mode(chosen: { name: string | null | undefined }): void;

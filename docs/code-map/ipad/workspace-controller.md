@@ -40,7 +40,7 @@
 - v1.6 i-10, the root's parts by concern (each touches only the page and the models it names): `ScoreSelecting.swift`
   (selecting by a span, beats or bars, clearing, the band drawn, the beat lines sent, `showSpan`, `askLabel`,
   `bookmarkTitle`, the selection's Undo and Redo, `selectPassage`); `ScoreMarks.swift` (the root's side of `MarksScore`
-  since v1.6 i-10b: Check's drawer, slate, the versions drawn, and `changeMarks`, `applyLayers` for `PenScore` and
+  since v1.6 i-10b: Check's drawer, the versions drawn, and `changeMarks`, `applyLayers` for `PenScore` and
   `CheckScore`); `ScoreFocus.swift` (the root's side of `FocusScore` since v1.6 i-10b: the version shown, the page held
   still, `enterFocus` for a bookmark and the resume point); `ScoreInput.swift` (strokes and the
   eraser in the page's pixels, `applyInput`, `penOn`, `penTurned`, the mode sent, the handles on screen, the live style);

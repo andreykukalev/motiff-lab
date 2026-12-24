@@ -3,6 +3,12 @@ import XCTest
 
 @testable import MotiffLab
 
+extension ScoreController {
+    /// The call as the UX baseline's tests still have it (tests/ipad/Baseline, changed only by Andrei's merge): the page
+    /// has no theme since #1284. Goes with their next change.
+    func show(_ piece: OpenPiece, dark: Bool) { show(piece) }
+}
+
 /// The kit's piece saved to a project file and open on a piece screen's session wired as the screen wires it, its sound
 /// loaded and its three phrases marked and read (KitPiece.phraseEnds); the page is a stand-in that answers nothing
 /// (RecordingScorePage). The test closes it.
@@ -44,7 +50,7 @@ final class OpenedKitSession {
     private static func wired(_ piece: OpenPiece, folder: URL, sound: Bool = true) async throws -> OpenedKitSession {
         let session = PolkaPieceSession(piece: piece)
         session.score.scorePage = RecordingScorePage()
-        session.score.show(piece, dark: false)
+        session.score.show(piece)
         if sound { await session.player.load(piece: piece.id) }
         session.wire()
         await session.score.selectionModel.loadPhrases(of: piece.id)

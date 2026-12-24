@@ -23,7 +23,7 @@ export async function endingFaults(browser, open) {
         const { figures, numbers, names, over } = await page.evaluate(async ({ pages, timemap, phrases, end }) => {
             window.webkit = { messageHandlers: { score: { postMessage: () => {} } } };
             window.motiff.pageView({ turning: "pages", size: "page" });
-            window.motiff.show({ pages, timemap, dark: false });
+            window.motiff.show({ pages, timemap });
             window.motiff.phraseMarks({ phrases, end });
             // The page draws the signs again once the handwriting is there: that drawing is the one the musician sees.
             await document.fonts.ready;
