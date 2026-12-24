@@ -294,6 +294,20 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(session.entries, [mark, theme])
     }
 
+    /// E-library-7: a piece that is only its recording, listened to and left with nothing changed, says in its file when
+    /// it was opened, as every piece does.
+    func testARecordingLeftUnchangedKeepsInItsFileWhenItWasOpened() async throws {
+        let piece = try await piece()
+        let file = try XCTUnwrap(piece.file)
+        let longAgo = Date(timeIntervalSince1970: 1_700_000_000)
+        try await ProjectFiles.save(piece: piece.id, to: file, now: longAgo)
+        let session = try await ready(piece)
+        defer { session.disappeared() }
+        await session.settings.leave()
+        let read = await PieceSummary.read(try Data(contentsOf: file))
+        XCTAssertGreaterThan(try XCTUnwrap(read?.opened), longAgo)
+    }
+
     /// E-recsaved-13 (the stage 2 screens check, B1): names that would meet stand in lanes, a later one a lane higher,
     /// and the lowest lane stands over the cursor's knob; a lane is a touch zone tall.
     func testFlagsThatWouldMeetStandInLanesOverTheCursorsKnob() {
