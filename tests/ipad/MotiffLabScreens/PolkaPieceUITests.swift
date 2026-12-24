@@ -68,7 +68,7 @@ final class PolkaPieceUITests: XCTestCase {
         // Dimmed, the arrow's name says why (kit rules of 22.12, B-01).
         try walk.need(walk.button("Предыдущая фраза. Своих фраз нет"), "the arrow to the phrase before")
         try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
-        try walk.need(walk.said("Своих фраз нет"), "the notice of the arrow")
+        try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
         walk.shot(name)
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.45 : 0.6)
         // The place's panel, from its block: a popover in landscape, the screen's panel from the bottom in portrait.

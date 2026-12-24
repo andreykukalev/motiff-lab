@@ -164,12 +164,18 @@ final class ClosedNotes: ObservableObject {
         }
     }
 
-    /// What the page's `closed` is sent: the notes hidden (sorted, so the same state sends the same call), the stretch and the
-    /// bars' label; no notes while nothing is hidden.
-    func pageArgument(label: String) -> [String: Any] {
+    /// Whether a note that starts in `ticks`, a bar's, is hidden now.
+    func hides(_ ticks: Range<Double>) -> Bool {
+        let hidden = self.hidden
+        return notes.contains { ticks.contains($0.onset) && hidden.contains($0.id) }
+    }
+
+    /// What the page's `closed` is sent: the notes hidden (sorted, so the same state sends the same call) and the stretch;
+    /// no notes while nothing is hidden.
+    var pageArgument: [String: Any] {
         let hidden = self.hidden
         guard let span, !hidden.isEmpty else { return ["notes": [String]()] }
-        return ["notes": hidden.sorted(), "start": span.lowerBound, "end": span.upperBound, "label": label]
+        return ["notes": hidden.sorted(), "start": span.lowerBound, "end": span.upperBound]
     }
 
     /// What the page's `differs` is sent: while the notes are open after a try, each of `bars` (the place's, with its
@@ -210,7 +216,7 @@ extension ScoreController {
     /// bars with those marked «сыграл иначе» (page-differs.ts); after a render the page keeps both already, unless the
     /// web view's process was lost.
     func sendClosedNow() async {
-        await scorePage.send(.closed, closedArgument)
+        await scorePage.send(.closed, closedNotes.pageArgument)
         await scorePage.send(.differs, differsArgument)
     }
 
@@ -218,12 +224,8 @@ extension ScoreController {
     /// change of the place reaches the page before the place's band does, so no frame shows the notes between them.
     func postClosed() {
         guard shown else { return }
-        scorePage.post(.closed, closedArgument)
+        scorePage.post(.closed, closedNotes.pageArgument)
         scorePage.post(.differs, differsArgument)
-    }
-
-    private var closedArgument: [String: Any] {
-        closedNotes.pageArgument(label: text["closed.label"])
     }
 
     private var differsArgument: [String: Any] {

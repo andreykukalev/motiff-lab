@@ -117,16 +117,24 @@ final class PolkaPlaceAtCursorTests: XCTestCase {
         XCTAssertEqual(arrows.after, .to(own[1]))
     }
 
+    /// The kit's piece with phrase 4 of more than the 32 bars a place may hold and a phrase after it; `split` divides
+    /// phrase 4 before the bar at that index.
+    private func withALongPhrase(_ kit: OpenedKitSession, split: Int? = nil) async throws -> PiecePhrases {
+        let session = kit.session
+        let bars = session.player.barBeats.bars
+        let edits = bars.dropFirst(52).prefix(2).map { #"{"start": \#(Int($0.start))}"# }
+            + (split.map { [#"{"split": \#(Int(bars[$0].start))}"#] } ?? [])
+        for edit in edits { _ = MusicCore.call(piece: session.piece.id, "phrases.edit", edit) }
+        await session.score.selectionModel.loadPhrases(of: session.piece.id)
+        return try XCTUnwrap(session.score.selectionModel.phrases)
+    }
+
     /// The 32 bars a place may hold are not the end of a phrase: the arrow still leads to it, and on from it.
     func testAnArrowLeadsToAPhraseLongerThanAPlaceMayBe() async throws {
         let kit = try await opened()
         defer { kit.close() }
         let session = kit.session
-        for bar in session.player.barBeats.bars.dropFirst(52).prefix(2) {
-            _ = MusicCore.call(piece: session.piece.id, "phrases.edit", #"{"start": \#(Int(bar.start))}"#)
-        }
-        await session.score.selectionModel.loadPhrases(of: session.piece.id)
-        let own = try XCTUnwrap(session.score.selectionModel.phrases).units.map { PhrasePlace(unit: $0) }
+        let own = try await withALongPhrase(kit).units.map { PhrasePlace(unit: $0) }
         XCTAssertEqual(own.count, 5)
         XCTAssertLessThan(own[3].span.upperBound, own[3].ticks.upperBound, "phrase 4 is longer than a place")
 
@@ -141,6 +149,29 @@ final class PolkaPlaceAtCursorTests: XCTestCase {
         session.phrases.choose(own[4])
         await until { arrows.before == .to(own[3]) }
         XCTAssertEqual(arrows.before, .to(own[3]))
+    }
+
+    /// E-shelf26-10: phrase 4 and its first part, both longer than a place, are one and the same place: from it «›» leads
+    /// to the second part and only from there to phrase 5, so no bar is passed over.
+    func testAnArrowPassesNoPartOfAPhraseLongerThanAPlaceMayBe() async throws {
+        let kit = try await opened()
+        defer { kit.close() }
+        let session = kit.session
+        let phrases = try await withALongPhrase(kit, split: 50)
+        let long = PhrasePlace(unit: phrases.units[3])
+        let parts = long.unit.parts.map { PhrasePlace(unit: long.unit, part: $0) }
+        XCTAssertEqual(parts.count, 2)
+        XCTAssertEqual(parts[0].span, long.span, "the same first 32 bars")
+
+        let arrows = session.phrases.arrows
+        session.phrases.choose(parts[0])
+        await until { arrows.after == .to(parts[1]) }
+        XCTAssertEqual(arrows.after, .to(parts[1]))
+        XCTAssertEqual(arrows.before, .to(PhrasePlace(unit: phrases.units[2])))
+        session.phrases.choose(parts[1])
+        await until { arrows.after == .to(PhrasePlace(unit: phrases.units[4])) }
+        XCTAssertEqual(arrows.after, .to(PhrasePlace(unit: phrases.units[4])))
+        XCTAssertEqual(arrows.before, .to(parts[0]))
     }
 
     func testWithNoOwnPhrasesTheArrowsSaySo() {
