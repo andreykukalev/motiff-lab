@@ -132,6 +132,32 @@ final class PolkaPlaceAtCursorTests: XCTestCase {
         XCTAssertEqual(arrows.after, .to(own[1]))
     }
 
+    /// The 32 bars a place may hold are not the end of a phrase: the arrow still leads to it, and on from it.
+    func testAnArrowLeadsToAPhraseLongerThanAPlaceMayBe() async throws {
+        let kit = try await opened()
+        defer { kit.close() }
+        let session = kit.session
+        for bar in session.player.barBeats.bars.dropFirst(52).prefix(2) {
+            _ = MusicCore.call(piece: session.piece.id, "phrases.edit", #"{"start": \#(Int(bar.start))}"#)
+        }
+        await session.score.selectionModel.loadPhrases(of: session.piece.id)
+        let own = try XCTUnwrap(session.score.selectionModel.phrases).units.map { PhrasePlace(unit: $0) }
+        XCTAssertEqual(own.count, 5)
+        XCTAssertLessThan(own[3].span.upperBound, own[3].ticks.upperBound, "phrase 4 is longer than a place")
+
+        let arrows = session.phrases.arrows
+        session.phrases.choose(own[2])
+        await until { arrows.after == .to(own[3]) }
+        XCTAssertEqual(arrows.after, .to(own[3]))
+        session.phrases.choose(own[3])
+        await until { arrows.after == .to(own[4]) }
+        XCTAssertEqual(arrows.after, .to(own[4]))
+        XCTAssertEqual(arrows.before, .to(own[2]))
+        session.phrases.choose(own[4])
+        await until { arrows.before == .to(own[3]) }
+        XCTAssertEqual(arrows.before, .to(own[3]))
+    }
+
     func testWithNoOwnPhrasesTheArrowsSaySo() {
         let session = PolkaPieceSession(piece: OpenPiece(id: -1, title: "None", pages: [], timemap: ""))
         session.wire()

@@ -86,11 +86,14 @@ final class PolkaPhraseArrows: ObservableObject {
             return .nowhere(why: text["polkaPiece.noOwnPhrases"])
         }
         let cursor = player.tick
-        let from = model.selection.map { $0.onset..<$0.end } ?? phrases.whole(at: cursor)?.span
+        // A phrase or a part by its whole length, as music-core knows it: the place of a very long one is cut.
+        let place = model.selection.map { $0.onset..<$0.end }
+        let own = if let place { phrases.place(selected: place) } else { phrases.whole(at: cursor) }
+        let from = own?.ticks ?? place
         guard let next = await model.neighbour(in: piece.id, of: from, cursor: cursor, after: after),
-              let place = phrases.place(selected: next) else {
+              let found = phrases.place(lying: next) else {
             return .nowhere(why: text[after ? "polkaPiece.lastPhrase" : "polkaPiece.firstPhrase"])
         }
-        return .to(place)
+        return .to(found)
     }
 }

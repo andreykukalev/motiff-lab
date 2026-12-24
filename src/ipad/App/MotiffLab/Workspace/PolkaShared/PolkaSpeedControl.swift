@@ -129,15 +129,15 @@ private struct PolkaSpeedPopover<Extra: View>: View {
                     Spacer(minLength: 0)
                 }
                 if let step {
-                    PolkaTempo(value: text.percent(now), caption: nil, name: text["polkaPiece.tempo.name"],
+                    PolkaTempo(value: text.percent(now), caption: nil, mark: beat(at: now, PolkaType.small), name: text["polkaPiece.tempo.name"],
                                slower: PolkaAction(title: text["polkaPiece.slower"]) { step(false) },
                                faster: PolkaAction(title: text["polkaPiece.faster"]) { step(true) },
                                canSlow: now > range.lowerBound, canSpeed: now < range.upperBound, accelerates: true, spoken: spoken(now))
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
                         Text(text.percent(now)).polkaText(PolkaType.speedValue).monospacedDigit()
-                        if let mark = reading?.beat(at: now) {
-                            Text(PolkaTempoMark.line(mark, PolkaType.body)).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
+                        if let mark = beat(at: now, PolkaType.body) {
+                            Text(mark).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
                         }
                     }
                     .accessibilityElement(children: .ignore)
@@ -165,6 +165,11 @@ private struct PolkaSpeedPopover<Extra: View>: View {
         .padding(.horizontal, PolkaSpace.sm)
         .padding(.vertical, PolkaSpace.xs)
         .frame(width: min(PolkaSize.speedPopover - 2 * PolkaSpace.sm, room ?? .infinity), alignment: .leading)
+    }
+
+    /// The beat the speed is heard at, «♪ = 101», set in `style`; nil while the piece's tempo is not known.
+    private func beat(at value: Int, _ style: PolkaTextStyle) -> AttributedString? {
+        reading?.beat(at: value).map { PolkaTempoMark.line($0, style) }
     }
 
     /// The speed as VoiceOver says it: «70 %, 101 восьмых в минуту» while the beat is known.

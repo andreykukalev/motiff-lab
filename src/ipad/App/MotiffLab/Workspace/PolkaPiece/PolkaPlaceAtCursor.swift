@@ -59,7 +59,8 @@ final class PolkaPlaceAtCursor: ObservableObject {
         }.store(in: &following)
         model.$selection.map { $0 != nil }.removeDuplicates().sink { [weak self] chosen in
             guard let self else { return }
-            follow(player.tick, phrases: model.phrases, chosen: chosen)
+            // Laid out anew while a place was chosen, the line found before is of the former layout.
+            follow(player.tick, phrases: model.phrases, chosen: chosen, again: true)
         }.store(in: &following)
         // The beats are read with the hands (`Player.read`); the pages laid out anew have other lines.
         player.$handsHeld.sink { [weak self] _ in self?.again() }.store(in: &following)
