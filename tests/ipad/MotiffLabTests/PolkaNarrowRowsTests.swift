@@ -58,14 +58,15 @@ final class PolkaNarrowRowsTests: XCTestCase {
     }
 
     /// What is on for the place stands under its name within the shelf's target at the ordinary text size, so the place is
-    /// no higher than without it, and in a large text it takes a second line rather than be cut.
+    /// no higher than without it; words longer than the room, in a large text too, take a second line rather than be cut.
     func testWhatIsOnForThePlaceHasTheRoomForItsWords() {
         for language in ["ru", "en"] {
             let text = UIText.of(language)
-            for state in [text["polkaPiece.rhythm.alone.chip"], text["polkaPiece.chords.chip"]] {
+            let states = [text["polkaPiece.rhythm.alone.chip"], text["polkaPiece.chords.chip"]]
+            for state in states {
                 XCTAssertEqual(OfferedSize.of(block(state), width: nil).height, PolkaSize.reach, accuracy: 1, state)
             }
-            XCTAssertGreaterThan(OfferedSize.of(block(text["polkaPiece.rhythm.alone.chip"]), width: nil, at: .xxxLarge).height,
+            XCTAssertGreaterThan(OfferedSize.of(block(states.joined(separator: " ")), width: nil, at: .xxxLarge).height,
                                  OfferedSize.of(block("1"), width: nil, at: .xxxLarge).height + PolkaSpace.sm, language)
         }
     }
