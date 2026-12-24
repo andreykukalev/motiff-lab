@@ -18,11 +18,18 @@ struct PolkaPdfScreen: View {
 
     var body: some View {
         PolkaPanelsReader(panels: session.panels) { away in
-            PolkaPieceFrame(hasStrip: true, away: away, fills: true, bringBack: session.panels.bringBack) { _ in
+            PolkaPieceFrame(bare: session.sightReading, hasStrip: true, away: away, fills: true, bringBack: session.panels.bringBack) { _ in
                 PolkaPdfHeader(session: session, details: details, back: back)
             } content: { layout, _ in
                 PolkaPdfSheet(session: session, pdf: session.pdf, landscape: layout.landscape, away: away)
-                    .overlay { if !away { PolkaPdfTold(told: session.told, text: session.text) } }
+                    .padding(.top, session.sightReading ? PolkaMeasure.sightBand : 0)
+                    .overlay {
+                        if session.sightReading {
+                            PolkaPdfSightReading(session: session, pdf: session.pdf)
+                        } else if !away {
+                            PolkaPdfTold(told: session.told, text: session.text)
+                        }
+                    }
             } panel: { _ in
                 EmptyView()
             } strip: {
@@ -44,7 +51,7 @@ struct PolkaPdfScreen: View {
 }
 
 /// The top bar of a PDF's screen (canvas PS-09): the way back, the title as the library has it, and «Ещё» with
-/// «Сведения о пьесе» and «Спрятать панели», the way to put them away without touching a page. The pencil comes with
+/// «Игра с листа», «Сведения о пьесе» and «Спрятать панели», the way to put them away without touching a page. The pencil comes with
 /// phrases and marks on a PDF.
 private struct PolkaPdfHeader: View {
     let session: PolkaPdfSession
@@ -56,6 +63,7 @@ private struct PolkaPdfHeader: View {
         PolkaPieceTopBar(title: details?.title ?? session.piece.title, back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 VStack(spacing: 0) {
+                    PolkaMoreItem(title: text["polkaPiece.sightReading"], sign: .canvas(.sightReading), close: close, action: session.startSightReading)
                     if let open = details?.open {
                         PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: open)
                     }
@@ -80,9 +88,9 @@ private struct PolkaPdfSheet: View {
             PolkaColor.paper
             if let document = pdf.document {
                 PdfPages(document: document, shown: PolkaPdfSession.shown(landscape: landscape), landscape: landscape, controller: pdf,
-                         away: away, touched: session.paperTouched)
+                         away: away || session.sightReading, touched: session.paperTouched)
                     .accessibilityHidden(true)
-                spoken
+                if !session.sightReading { spoken }
             } else if let problem = pdf.problem {
                 PolkaMissingLine(words: problem, alignment: .center).padding(PolkaSpace.xl)
             }
@@ -103,6 +111,18 @@ private struct PolkaPdfSheet: View {
                 Button(text["pageView.previous"]) { session.turn(forward: false) }
                 if !away { Button(text["polkaPiece.panels.hide"], action: session.panels.hide) }
             }
+    }
+}
+
+/// Sight-reading over a PDF: its slider and the pages in view over the pages, never on their print.
+private struct PolkaPdfSightReading: View {
+    let session: PolkaPdfSession
+    @ObservedObject var pdf: PdfController
+
+    var body: some View {
+        let shown = PolkaPdfSession.numbers(first: pdf.page, last: pdf.lastPage) + " " + session.text.format("polkaPdf.of", String(pdf.pageCount))
+        PolkaSightReading(text: session.text, spoken: PolkaPdfShelf.spoken(pdf, session.text), shown: shown, banded: true,
+                          turn: { pdf.turn($0) }, leave: session.endSightReading)
     }
 }
 

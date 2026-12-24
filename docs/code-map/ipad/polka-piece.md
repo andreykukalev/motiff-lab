@@ -118,7 +118,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the place's popover while it is open: the zoom's, the session's (or «Звук загружается», B-14), each two to four words
   with the rest in its (i); `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceReading.swift` (the
   pages in view in words, `pagesInView`, for the open strip and the notes' VoiceOver value; sight-reading's counter is
-  `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27: the cover that turns
+  `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27, over the notes, `PolkaNotesSightReading`, and a PDF: the cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
   escape too), `PolkaPieceStrip.swift` (the whole-piece strip, kit «Лист на пюпитре», PS-01…PS-03, in the shared
   `PolkaStrip` ([polka-shared](polka-shared.md)): thin, `strip-rest`, one canvas with the piece's line to its end, the
@@ -310,7 +310,8 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   `Metronome` for the piece (`appeared`, `disappeared`); `turn(forward:)` for the arrows and VoiceOver, `paperTouched`;
   the pure rules `next` (the page an arrow brings), `numbers` («1–2») and `shown` (two in landscape, one in portrait).
 - `PolkaPdfScreen.swift`: `PolkaPdfScreen` in `PolkaPieceFrame` (`fills`), its top bar with «Ещё» («Сведения о пьесе»,
-  «Спрятать панели»), the pages with their one element for VoiceOver (`ml-pdf`), the notice.
+  «Спрятать панели», «Игра с листа»), the pages with their one element for VoiceOver (`ml-pdf`), the notice;
+  sight-reading (`PolkaPdfSession.sightReading`) is the frame `bare` with the slider's band over the pages.
 - `PolkaPdfShelf.swift`: the shelf (`PolkaShelfRows` with its left, slot and edge empty), `PolkaPdfTempo`, the metronome's
   tempo in beats a minute. `PolkaPdfStrip.swift`: a line for each page, `Map` where lines and numbers stand (E-pdf-13).
 - Not there yet: all the pages from the shelf's middle, «Ещё» whole, the metronome's beats, dark pages. Tests:

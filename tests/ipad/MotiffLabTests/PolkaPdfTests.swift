@@ -135,6 +135,20 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertFalse(session.panels.away)
     }
 
+    /// «Игра с листа» on a PDF (brief 4.2.11): Escape leaves it to the usual screen, and it is not kept.
+    func testEscapeLeavesSightReadingToTheUsualScreen() {
+        let piece = OpenPiece(id: 0, title: "Scan", pages: [], timemap: "", isDocument: true)
+        let session = PolkaPdfSession(piece: piece)
+        XCTAssertFalse(session.sightReading)
+        session.panels.hide()
+        session.startSightReading()
+        XCTAssertTrue(session.sightReading)
+        session.paperTouched()
+        XCTAssertFalse(session.sightReading)
+        XCTAssertFalse(session.panels.away, "the usual screen with its panels")
+        XCTAssertFalse(PolkaPdfSession(piece: piece).sightReading)
+    }
+
     /// E-pdf-12: an arrow at an end is pressed and says so.
     func testAnArrowAtTheEndSaysThereIsNothingFurther() {
         let session = PolkaPdfSession(piece: OpenPiece(id: 0, title: "Scan", pages: [], timemap: "", isDocument: true))

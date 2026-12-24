@@ -241,6 +241,8 @@ enum PolkaMeasure {
     static let stripPageLine: CGFloat = 2
     /// canvas PS-09: в полосе страниц PDF линия видимой страницы ink 4.5
     static let stripPageShown: CGFloat = 4.5
+    /// mockups of milestone 01, 08-land and 08-port: полоса 68 над страницей PDF для ползунка игры с листа
+    static let sightBand: CGFloat = 68
     /// canvas F-01, F-08, F-11: значок 20 в кнопке действия раскрытой полосы
     static let stripActionIcon: CGFloat = 20
     /// canvas B-17: выбранный инструмент капсулы, paper в рамке edge 2

@@ -237,7 +237,7 @@ struct PolkaPieceScreen: View {
     /// menu of a labelled place's sign.
     @ViewBuilder private func overNotes(sight: Bool, covered: Bool) -> some View {
         if sight {
-            PolkaSightReading(session: session)
+            PolkaNotesSightReading(session: session)
         } else if case .phrases(let places)? = beside.shown, !covered {
             PolkaPieceCompare(session: session, places: places, dark: colorScheme == .dark)
         } else if case .labelled(let pair)? = beside.shown, let links, !covered {

@@ -118,6 +118,7 @@
   "strip-page-gap": { "$type": "dimension", "$value": "10px", "$source": "canvas PS-09: в полосе страниц PDF 10 между линиями двух страниц" },
   "strip-page-line": { "$type": "dimension", "$value": "2px", "$source": "canvas PS-09: в полосе страниц PDF линия страницы 2" },
   "strip-page-shown": { "$type": "dimension", "$value": "4.5px", "$source": "canvas PS-09: в полосе страниц PDF линия видимой страницы ink 4.5" },
+  "sight-band": { "$type": "dimension", "$value": "68px", "$source": "mockups of milestone 01, 08-land and 08-port: полоса 68 над страницей PDF для ползунка игры с листа" },
   "strip-action-icon": { "$type": "dimension", "$value": "20px", "$source": "canvas F-01, F-08, F-11: значок 20 в кнопке действия раскрытой полосы" },
   "capsule-tool-border": { "$type": "dimension", "$value": "2px", "$source": "canvas B-17: выбранный инструмент капсулы, paper в рамке edge 2" },
   "capsule-tool-height": { "$type": "dimension", "$value": "40px", "$source": "kit rules, «Лист на пюпитре»: капсула «Карандаш», инструменты 44×40" },

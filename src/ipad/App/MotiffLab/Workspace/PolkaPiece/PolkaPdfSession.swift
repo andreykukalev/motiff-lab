@@ -11,6 +11,8 @@ final class PolkaPdfSession: ObservableObject {
     let pdf = PdfController()
     let panels = PolkaPanelsAway()
     let told = PolkaTold()
+    /// «Игра с листа»: only the pages until its slider is slid to the end (behavior.ru.md, 4.2.11). Never kept.
+    @Published private(set) var sightReading = false
     private var asked = false
     private var following: Set<AnyCancellable> = []
 
@@ -68,8 +70,23 @@ final class PolkaPdfSession: ObservableObject {
 
     // MARK: - The panels
 
-    /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the panels go or are back.
+    /// «Игра с листа» begun: the metronome stops, a pinch's size goes and the panels are not away any more, so leaving
+    /// it brings the usual screen.
+    func startSightReading() {
+        Metronome.shared.stop()
+        pdf.restoreSize()
+        panels.bringBack()
+        sightReading = true
+    }
+
+    func endSightReading() {
+        sightReading = false
+    }
+
+    /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the panels go or are back. In sight-reading
+    /// its cover has every touch, so this is Escape, which leaves it.
     func paperTouched() {
+        if sightReading { return endSightReading() }
         if panels.away { panels.bringBack() } else { panels.hide() }
     }
 }
