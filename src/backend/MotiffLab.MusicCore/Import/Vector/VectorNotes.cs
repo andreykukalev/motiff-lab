@@ -109,6 +109,9 @@ internal sealed class VectorEvent
 internal readonly record struct VectorMeter(int Beats, int BeatType)
 {
     public int Ticks => Beats * 1920 / BeatType;
+
+    /// <summary>Whether its beats are of three (3/8, 6/8, 12/8): there a group of three with no number is no triplet.</summary>
+    public bool IsCompound => BeatType >= 8 && Beats % 3 == 0;
 }
 
 /// <summary>A clef printed in a bar: on which staff, where, and which.</summary>

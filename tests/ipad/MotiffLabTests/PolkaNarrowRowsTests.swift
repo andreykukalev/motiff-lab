@@ -3,7 +3,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// Words in a narrow row are never cut and never touch its edges (E-notice-1, E-row-1 to 3): a notice's action, a
+/// Words in a narrow row are never cut and never touch its edges (E-notice-1, E-row-1 to 4): a notice's action, a
 /// row of the place's panel, a take's row, the plate of the place's block, the switch inside its frame, the numbers of
 /// «Ускорять по кругу» (E-ramp-10), a panel's header and the pencil's capsule in a third of the screen (E-shelf26-11).
 @MainActor
@@ -82,6 +82,42 @@ final class PolkaNarrowRowsTests: XCTestCase {
             Color.clear.frame(width: PolkaSize.reach, height: PolkaSpace.xl)
         }
         XCTAssertGreaterThan(OfferedSize.of(row, width: PolkaSize.panelWidth - 2 * PolkaSpace.lg).height, PolkaSize.reach + PolkaSpace.sm)
+    }
+
+    /// E-row-4: at the largest text the button stands under the row's words, which then have the row's whole width (the run
+    /// of 1.26 had «+1 посл…»); where all fits on a line, as in portrait, and at the ordinary sizes it stands beside them.
+    func testARowOfThePlacesPanelAtTheLargestTextPutsItsButtonUnderItsWords() {
+        let words = PolkaTitleAndDetail(title: ru["polkaPiece.addBar"], detail: ru.format("polkaPiece.addBar.becomes", "0.3–5"))
+        let row = PolkaPlacePanelRow(sign: .icon(.plus), title: words.title, detail: words.detail) {
+            Color.clear.frame(width: PolkaSize.reach, height: PolkaSize.control)
+        }
+        let popover = PolkaSize.panelWidth, sides = 2 * PolkaSpace.sm
+        let room = popover - sides - PolkaMeasure.iconLarge - PolkaSpace.md
+        let under = OfferedSize.of(words, width: room, at: .accessibility5).height + PolkaSpace.sm + PolkaSize.control
+        XCTAssertEqual(OfferedSize.of(row, width: popover, at: .accessibility5).height, under + sides, accuracy: 1)
+        XCTAssertEqual(OfferedSize.of(row, width: 2 * popover, at: .accessibility5).height,
+                       OfferedSize.of(words, width: nil, at: .accessibility5).height + sides, accuracy: 1)
+        XCTAssertEqual(OfferedSize.of(row, width: popover).height, PolkaSize.reach, accuracy: 1)
+    }
+
+    /// E-shelf26-12, E-pupitr-top-4: a panel's header, its row of the place and the piece's title grow to the first
+    /// accessibility size, and the row is as high as its words however low the panel is.
+    func testTheHeadersWordsStopGrowingAtTheFirstAccessibilitySize() {
+        let close = PolkaAction(title: "") {}
+        let header = PolkaPanelHeader(title: ru["polkaPiece.tools"], titleSpoken: nil, icon: nil, brassIcon: false, close: close) { _ in EmptyView() }
+        let row = PolkaPanelPlaceRow(place: PolkaPanelPlace(name: "Фраза 1", handwritten: true, bars: "0.3–4.2"))
+        let bar = PolkaPieceTopBar(title: "К Элизе", back: close) { EmptyView() }
+        func same(_ view: some View, _ what: String) {
+            let first = OfferedSize.of(view, width: nil, at: .accessibility1), largest = OfferedSize.of(view, width: nil, at: .accessibility5)
+            XCTAssertEqual(largest.width, first.width, accuracy: 1, what)
+            XCTAssertEqual(largest.height, first.height, accuracy: 1, what)
+        }
+        same(header, "a panel's header")
+        same(row, "the row of the place")
+        same(bar, "the piece's title")
+        let title = OfferedSize.of(Text("К Элизе").polkaText(PolkaType.titlePage), width: nil, at: .accessibility1)
+        XCTAssertLessThanOrEqual(title.height, PolkaSize.topbar, "whole in the top bar")
+        XCTAssertGreaterThan(OfferedSize.of(row, width: nil, at: .accessibility5).height, PolkaSize.panelContext, "the row grows with its words")
     }
 
     func testATakesRowGrowsWithItsWords() {

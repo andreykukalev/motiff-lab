@@ -40,7 +40,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
                                          text: russian, defaults: defaults)
         }
         let first = try await ready(opened, defaults: defaults)
-        XCTAssertNil(first.keptPlace)
+        XCTAssertNil(first.left.kept)
         XCTAssertEqual(card(), .notOpened, "«ещё не открывали»")
         first.place(at: 1_200)
         first.disappeared()

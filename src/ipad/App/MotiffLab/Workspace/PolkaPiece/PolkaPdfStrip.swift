@@ -77,5 +77,6 @@ struct PolkaPdfStrip: View {
         .frame(height: PolkaSize.stripRest)
         .background(PolkaColor.paper)
         .accessibilityHidden(true)
+        .polkaAwayWithPanels()
     }
 }

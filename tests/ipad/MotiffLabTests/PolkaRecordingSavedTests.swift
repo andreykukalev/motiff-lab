@@ -219,7 +219,9 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
     func testAPieceOpenedReadOnlyShowsItsEntriesAndKeepsNothingNew() async throws {
         let opened = try await piece()
         let (first, theme) = try await withTheme(opened)
-        first.disappeared()
+        // Left as `disappeared()` leaves it, and waited for: that writes the file once more, with the time, in its own time.
+        first.player.shutdown()
+        await first.settings.leave()
         let file = try XCTUnwrap(opened.file)
         var again = try await reopened(file)
         again.file = file
@@ -292,6 +294,43 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual([theme.startMs, theme.endMs], [1_000, 3_000])
         XCTAssertEqual(theme.name, "Theme")
         XCTAssertEqual(session.entries, [mark, theme])
+    }
+
+    /// E-save-7: the app may be closed with no word to the screen, so where the musician stopped is kept soon after the
+    /// cursor was put elsewhere, now and then while the recording sounds and at once as it is paused.
+    func testWhereTheMusicianStoppedIsKeptWithoutLeavingTheRecording() async throws {
+        let suite = "PolkaRecordingSavedTests.kept"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let session = try await ready(piece(seconds: 12), defaults: defaults)
+        defer { session.disappeared() }
+        session.place(at: 1_000)
+        await until { session.left.kept == 1_000 }
+        XCTAssertEqual(session.left.kept, 1_000, "soon after the cursor was put there")
+        session.play()
+        try await Task.sleep(for: ResumePlace.whileSounding)
+        await until { (session.left.kept ?? 0) > 4_000 }
+        XCTAssertEqual(session.player.state, .playing)
+        let sounding = try XCTUnwrap(session.left.kept)
+        XCTAssertGreaterThan(sounding, 4_000, "however long it sounds, not far behind it")
+        await until { session.player.heard > sounding + 500 }
+        session.play()
+        await until { (session.left.kept ?? 0) > sounding }
+        XCTAssertEqual(session.left.kept, session.player.heard, "where it was paused")
+    }
+
+    /// E-save-7: changes of the sound still on their way to music-core as another piece takes the screen are in the file:
+    /// the second waits for the first, and nobody but the closing asks for it.
+    func testChangesOfTheSoundOnTheirWayAreKeptAsAnotherPieceTakesTheScreen() async throws {
+        let opened = try await piece()
+        let session = try await ready(opened)
+        session.settings.set(.speed(70))
+        session.settings.set(.semitones(3))
+        await ClosedPieces.close(opened.id)
+        session.disappeared()
+        let again = try await ready(reopened(try XCTUnwrap(opened.file)))
+        defer { again.disappeared() }
+        XCTAssertEqual([again.player.tempo.percent, again.player.semitones], [70, 3])
     }
 
     /// E-library-7: a piece that is only its recording, listened to and left with nothing changed, says in its file when

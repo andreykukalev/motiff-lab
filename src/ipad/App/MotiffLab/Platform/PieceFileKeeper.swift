@@ -1,5 +1,13 @@
 import Foundation
 
+/// Who keeps something of an open piece in music-core in its own time (where the musician is, a recording's sound): asked
+/// for what is not kept yet before the piece's file is settled (`PieceFileKeeper.settled`).
+@MainActor
+protocol PieceWorkKeeping: AnyObject {
+    /// Ends once everything of the piece this keeps is in music-core.
+    func keepLast() async
+}
+
 /// The one writer of the open pieces' project files (2.0, the 1.25 breakage test: an app closed with no way to the
 /// background lost everything since the piece opened). Every change the musician makes to an open piece (`PieceEdits`)
 /// is written to its file at once, with no Save button and no wait for the screen to go; a caller's own
@@ -20,10 +28,16 @@ final class PieceFileKeeper {
         let task: Task<Void, Error>
     }
 
+    private struct Keeping {
+        weak var work: (any PieceWorkKeeping)?
+    }
+
     private let edits: PieceEdits
     private let writing: Writing
     /// The file each open piece's changes go to.
     private var files: [Int32: URL] = [:]
+    /// Who else keeps something of each open piece, held weakly: a screen that has gone has kept its last itself.
+    private var keepers: [Int32: [Keeping]] = [:]
     /// The last write asked for of each file, and the one of them that has not begun.
     private var last: [URL: Write] = [:]
     private var waiting: [URL: Write] = [:]
@@ -39,8 +53,10 @@ final class PieceFileKeeper {
 
     /// From here on every change of the open piece goes to its file; to no file for one opened read-only (0026), which
     /// music-core refuses to save, and for one with none. A file belongs to the piece that opened it last. Again for the
-    /// same piece changes nothing.
-    func keep(_ piece: OpenPiece) {
+    /// same piece changes nothing. `work` is asked for its last before the file is settled.
+    func keep(_ piece: OpenPiece, with work: (any PieceWorkKeeping)? = nil) {
+        keepers = keepers.mapValues { $0.filter { $0.work != nil } }.filter { !$0.value.isEmpty }
+        if let work { keepers[piece.id, default: []].append(Keeping(work: work)) }
         files[piece.id] = nil
         guard let file = piece.file?.standardizedFileURL, piece.own?.readOnly != true else { return }
         files = files.filter { $0.value != file }
@@ -54,9 +70,10 @@ final class PieceFileKeeper {
         Task { try? await save(piece, to: file) }
     }
 
-    /// Returns once every change of the piece asked of music-core so far is in its file; a write that failed is made
-    /// once more. Nothing for a piece whose changes go to no file.
+    /// Returns once every change of the piece so far is in its file, what its screens had not asked of music-core yet too
+    /// (`PieceWorkKeeping`); a write that failed is made once more. No file is written for a piece whose changes go to none.
     func settled(_ piece: Int32) async {
+        for keeper in keepers[piece] ?? [] { await keeper.work?.keepLast() }
         await MusicCore.run {}
         guard let file = files[piece] else { return }
         if waiting[file] != nil || asked[piece] ?? 0 == edits.count(of: piece) { _ = await last[file]?.task.result }

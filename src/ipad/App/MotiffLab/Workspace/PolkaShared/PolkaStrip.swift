@@ -87,7 +87,7 @@ struct PolkaStripAction {
 /// the actions of its right slot. It closes by a touch beside
 /// it (watched without being taken, so that touch still acts: the notes scroll, Play plays) or the kit's time without a
 /// touch, but as the piece opened by a choice or Play alone (PolkaStripModel). The frame lays it over the content's foot
-/// (PolkaPieceFrame), so the content keeps its size.
+/// (PolkaPieceFrame), so the content keeps its size; while the panels are away it is not seen (PolkaPanelsAway).
 /// For VoiceOver the thin strip is one element that opens it; open, its line, its buttons and its track, which closes
 /// it by the escape. `covers` is told how far the open strip rises over the content above its thin one, 0 for thin or
 /// gone, for the content to keep what matters out from under it. What the track draws and what a touch of it does are the
@@ -139,6 +139,7 @@ struct PolkaStrip<Track: View>: View {
                     .accessibilityHidden(true)
             }
         }
+        .polkaAwayWithPanels()
     }
 
     // MARK: - The track
