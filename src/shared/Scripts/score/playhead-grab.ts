@@ -112,10 +112,16 @@ export class ScoreGrab {
         return true;
     }
 
+    /** A press anywhere on the page: the click that comes after it is its own, never the last drag's. */
+    pressed(): void {
+        this.dragged = false;
+    }
+
     /**
-     * Whether the click the browser sends on a handle now ends a drag of it, and is no tap on the score. Asked only of a
-     * click on a handle: a drag may bring none (a finger), and WebKit sends a stylus' click a while after the lifting, so it
-     * holds until the handle's next press rather than for a moment.
+     * Whether the click the browser sends now ends a drag of a handle, and is no tap on the score. The click may be anywhere:
+     * after a short, quick drag WebKit sends a finger's where the finger came down, which the handle has left
+     * (E-pagecursor-9). A longer drag brings none, and a stylus' comes a while after the lifting, so it holds until the next
+     * press (`pressed`) rather than for a moment.
      */
     swallowsClick(): boolean {
         const swallow = this.dragged;
