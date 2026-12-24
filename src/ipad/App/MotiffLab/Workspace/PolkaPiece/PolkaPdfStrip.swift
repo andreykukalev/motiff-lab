@@ -36,7 +36,6 @@ struct PolkaPdfStrip: View {
         .accessibilityAdjustableAction { direction in session.turn(forward: direction == .increment) }
         .accessibilityHidden(pdf.page == 0)
         .accessibilityIdentifier("ml-pages-line")
-        .polkaAwayWithPanels()
     }
 
     private func leading(_ map: PolkaPdfLineMap) -> some Gesture {

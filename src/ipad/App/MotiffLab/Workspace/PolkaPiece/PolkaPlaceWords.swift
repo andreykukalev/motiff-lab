@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the piece screen says of a place in its notices (kit «Полка», «Такты числами» and «Уведомление»; canvas C-03,
-/// C-05): one that is new, cleared or longer by a bar, each on the screen in numerals (`BarSpan.text`) and for VoiceOver in
+/// C-05): one that is new, cleared, longer by a bar or with an edge moved, each on the screen in numerals (`BarSpan.text`) and for VoiceOver in
 /// words (`BarSpan.words`). It holds no state: the session makes it from the piece's words, and shows what it makes.
 struct PolkaPlaceWords {
     let text: UIText
@@ -23,6 +23,17 @@ struct PolkaPlaceWords {
         let shown = words(\.text)
         let said = words { $0.words(text) }
         return PolkaSessionNotice(text: shown.place, detail: shown.more, spoken: [said.place, said.more].joined(separator: ". "), bringsBack: true)
+    }
+
+    /// An edge of the place moved by the musician (BP-08): «Место теперь 1–9» with «Вернуть 1–8», the place before the
+    /// gesture's `step`; nil where the last step is another, or the gesture ended where it began.
+    func moved(_ step: SelectionHistory<SelectionSpan>.Step?, to place: ScoreSelection, beats: BarBeats) -> PolkaSessionNotice? {
+        guard let step, step.kind == .change, step.after == SelectionSpan(place), let before = step.before else { return nil }
+        let (now, back) = (place.address(in: beats), beats.address(of: before.onset..<before.end))
+        return PolkaSessionNotice(text: text.format("polkaPiece.edgeMoved", now.text), spoken: text.format("polkaPiece.edgeMoved", now.words(text)),
+                                  bringsBack: true, backTitle: back.map { text.format("polkaPiece.edgeMoved.back", $0.text) },
+                                  backSpoken: back.map { text.format("polkaPiece.edgeMoved.back", $0.words(text)) },
+                                  made: place.onset..<place.end)
     }
 
     /// The place cleared: «Снято: 10–13», with the way back.

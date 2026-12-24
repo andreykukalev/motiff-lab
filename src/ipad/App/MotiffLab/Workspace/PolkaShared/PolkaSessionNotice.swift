@@ -53,15 +53,21 @@ struct PolkaSessionNotice: Equatable {
     /// What it says must not be lost when a place's notice takes its place at once («Ускорение остановилось: 75 %»): that
     /// one says it too, behind its (i) (`saying`).
     var saidOn = false
+    /// It answers nothing the musician did, so with the panels away it is not laid over the notes but waits for them (kit
+    /// rules, «Сообщения (BP-08)»; `PolkaTold.panels`).
+    var waits = false
     var id = UUID()
+
+    /// What VoiceOver is told as it is shown.
+    var said: String { spoken ?? [text, detail].compactMap { $0 }.joined(separator: ". ") }
 
     /// This notice with `other` said after its own explanation, for VoiceOver too.
     func saying(_ other: String) -> PolkaSessionNotice {
         func after(_ own: String) -> String { [own, other].map { $0.hasSuffix(".") ? $0 : $0 + "." }.joined(separator: " ") }
-        var said = self
-        said.detail = detail.map(after) ?? other
-        said.spoken = spoken.map(after)
-        return said
+        var both = self
+        both.detail = detail.map(after) ?? other
+        both.spoken = spoken.map(after)
+        return both
     }
 
     /// «Место не выбрано», told by the shelf's «Повтор» while a panel keeps the strip thin, with the button the strip
@@ -85,7 +91,7 @@ final class PolkaNoticeWait {
 
     /// Announces `notice` and starts its wait, after which `over` is called for the screen to take it off.
     func begin(_ notice: PolkaSessionNotice, over: @escaping @MainActor () -> Void) {
-        UIAccessibility.post(notification: .announcement, argument: notice.spoken ?? [notice.text, notice.detail].compactMap { $0 }.joined(separator: ". "))
+        UIAccessibility.post(notification: .announcement, argument: notice.said)
         shown = (notice.id, over)
         restart()
     }
@@ -117,21 +123,52 @@ final class PolkaNoticeWait {
 final class PolkaTold: ObservableObject {
     @Published private(set) var notice: PolkaSessionNotice?
     private let wait = PolkaNoticeWait()
+    /// The panels are away, as their owner told last (`panels`), and the notice that waits for them.
+    private var away = false
+    private var waiting: PolkaSessionNotice?
 
     /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
     /// A place's notice says on what the one it takes the place of had to say (`saidOn`).
+    /// With the panels away one that `waits` is told to VoiceOver alone, and shown once they are back.
     func show(_ given: PolkaSessionNotice) {
+        if away, given.waits {
+            waiting = given
+            UIAccessibility.post(notification: .announcement, argument: given.said)
+            return
+        }
         let before = notice.flatMap { $0.saidOn && given.bringsBack ? $0.text : nil }
         let shown = before.map(given.saying) ?? given
         notice = shown
         wait.begin(shown) { [weak self] in
-            if self?.notice?.id == shown.id { self?.notice = nil }
+            guard let self, self.notice?.id == shown.id else { return }
+            self.notice = nil
+            self.showWaiting()
         }
     }
 
-    /// The notice taken away.
+    /// The panels went (`away`) or are back: the notice shows in another place, its (i) closed, so its wait goes on; one that
+    /// waits for the panels goes with them and is shown as they are back, after an answer that still shows.
+    func panels(away: Bool) {
+        self.away = away
+        if away, let shown = notice, shown.waits {
+            waiting = shown
+            notice = nil
+        }
+        if let notice, !wait.runs { wait.setRead(false, of: notice.id) }
+        showWaiting()
+    }
+
+    /// Shows what waited for the panels, once they are there and nothing else is shown.
+    private func showWaiting() {
+        guard !away, notice == nil, let waiting else { return }
+        self.waiting = nil
+        show(waiting)
+    }
+
+    /// The notice taken away. One that waits is shown on the main actor's next turn, unless another is told by then.
     func close() {
         notice = nil
+        if waiting != nil { Task { showWaiting() } }
     }
 
     /// The (i) of the notice `id` opened (`read`) or closed: it stays while its explanation is read.
