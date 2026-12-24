@@ -6,7 +6,9 @@
 // The view shown and how it turns are page-turning.ts's; «Лентой» follows in page-sounding.ts, as before.
 import { followed } from "../page-turn.js";
 import type { Playhead } from "../score-geometry.js";
-import { READING_LINE_PX, state } from "./page-state.js";
+import { state } from "./page-state.js";
+import { roomInView } from "./page-layout.js";
+import { topFor } from "./page-whole-line.js";
 import { aheadShown, hideAhead } from "./page-ahead.js";
 import { aheadPart, showNextAhead, showPlace, showView, viewAtSize } from "./page-turning.js";
 
@@ -34,7 +36,7 @@ export function followPlaying(at: Playhead | undefined): number | null {
         hideAhead();
     }
     if (shown.first !== view.first) {
-        showView(shown.first, at.top - READING_LINE_PX);
+        showView(shown.first, topFor(at, roomInView(), page));
     } else {
         showPlace(page, at.top, at.bottom, FOLLOW_SHARE);
     }

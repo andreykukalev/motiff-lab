@@ -9,7 +9,7 @@
 // player keeps that (page-ahead.ts, v1.7 e-5), and a place gone to opens the view that holds it (`showPlace`); while the
 // music plays the view follows it (page-following.ts). While the player has zoomed in, the row is free to look round; at
 // the chosen size it comes back to the nearest view.
-import { aheadStep, nearestView, outOfSight, pageViewOf, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
+import { aheadStep, nearestView, outOfSight, pageViewOf, placeSeen, restingTop, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
 import type { PageCommands } from "../page-contract.js";
 import { token } from "../../layout/tokens.js";
 import { READING_LINE_PX } from "./page-state.js";
@@ -18,6 +18,7 @@ import { showPage } from "./page-navigation.js";
 import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
 import { clearFoot, footHeld, releaseFoot } from "./page-foot.js";
+import { lineAround, topFor } from "./page-whole-line.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
@@ -209,7 +210,8 @@ export function showNextAhead(part: AheadPart): void {
  * «По страницам»: a place on `page` (from 1), from `top` to `bottom` in the document's pixels, brought into sight (spec
  * §4.1: the selection, the playhead, the marks, the Contents, Insights, ДНК, «Проверить» open the view that holds it). A
  * view that does not hold it, or holds it under the next page's top half, gives way to the one that does, whole; only a
- * view taller than the room scrolls to it, unless it lies within `share` of the room. False in «Лентой».
+ * view taller than the room scrolls to it, its system whole (`restingTop`), unless it is seen within `share` of the room
+ * (`placeSeen`). False in «Лентой».
  */
 export function showPlace(page: number, top: number, bottom: number, share = 1): boolean {
     const all = pages();
@@ -217,17 +219,19 @@ export function showPlace(page: number, top: number, bottom: number, share = 1):
         return false;
     }
     const { last } = viewPages(first, all.length, chosen.size);
+    const place = { top, bottom };
     if (page < first || page > last || aheadCovers(page, top)) {
-        showView(page, top - READING_LINE_PX);
+        showView(page, topFor(place, roomInView(), page));
         return true;
     }
     if (!viewTaller(all, last)) {
         return true;
     }
     const lowest = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const target = Math.min(Math.max(0, top - READING_LINE_PX), lowest);
-    const seen = top - window.scrollY >= READING_LINE_PX - 16 && (share < 1 ? top : bottom) - window.scrollY <= roomInView() * share;
-    if (!seen && Math.abs(target - window.scrollY) > 1) {
+    const line = lineAround(place, page);
+    const view = { top: window.scrollY, room: roomInView(), reading: READING_LINE_PX };
+    const target = Math.min(Math.max(0, restingTop(place, line, view)), lowest);
+    if (!placeSeen(place, line, view, share) && Math.abs(target - window.scrollY) > 1) {
         window.scrollTo({ top: target, behavior: "smooth" });
     }
     return true;

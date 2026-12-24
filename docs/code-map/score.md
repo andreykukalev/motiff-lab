@@ -44,9 +44,10 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   (`viewStart`, `turnedTo` one page at a time also for two side by side, `viewPages`), a view
   taller than the room (`withinView`), the view nearest after a pinch (`nearestView`); the half page ahead (v1.7 e-5:
   `halfLine`, `aheadCut`, `aheadStep`; `aheadHalves`, the two over what shows, the page or the room of a page across
-  the width), the view following the music (`followed`) and a selection out of sight
+  the width), the view following the music (`followed`), where the view rests for a place gone to or played
+  (`restingTop`, `placeSeen`: under the reading line, in a low room its whole system) and a selection out of sight
   (`outOfSight`, r-1: the one rule of a place out of sight across the row, through `ipad-page/page-turning.ts`
-  `besideView`, for the playhead's chip and the selection's menu). Applied by `ipad-page/page-turning.ts` ([`ipad/workspace-paging.md`](ipad/workspace-paging.md)). Tests: `page-turn`.
+  `besideView`, for the playhead's chip and the selection's menu). Applied by `ipad-page/page-turning.ts` ([`ipad/workspace-paging.md`](ipad/workspace-paging.md)). Tests: `page-turn`, `page-resting`.
 
 ## Selection
 
