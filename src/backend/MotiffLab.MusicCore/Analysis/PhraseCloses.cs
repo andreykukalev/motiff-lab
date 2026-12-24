@@ -44,7 +44,11 @@ public enum CloseKind
 /// <param name="Degree">The scale degree of that note, 1 to 7; null when it is outside the scale or there is none.</param>
 /// <param name="Attribution">Inferred, with <see cref="PhraseCloses.CloseConfidence"/>, or less when the key itself is uncertain.</param>
 /// <param name="Place">The last notes to start in the phrase; null when it has none.</param>
-public sealed record PhraseClose(PhraseSpan Phrase, CloseKind Kind, string? TopName, int? Degree, Attribution Attribution, FactPlace? Place);
+public sealed record PhraseClose(PhraseSpan Phrase, CloseKind Kind, string? TopName, int? Degree, Attribution Attribution, FactPlace? Place)
+{
+    /// <summary>The key the musician named there, which the close is read in; null for the piece's as the app reads it (<see cref="PhraseCloses.Key"/>).</summary>
+    internal MusicalKey? OwnKey { get; init; }
+}
 
 /// <summary>
 /// How each of the musician's phrases ends (#133, decision record 0013): the last notes to start in a phrase, read as scale
@@ -69,17 +73,19 @@ public sealed class PhraseCloses
     /// <summary>How each phrase ends, in phrase order.</summary>
     public IReadOnlyList<PhraseClose> Closes { get; }
 
-    /// <summary>The key the closes are read in, with how sure it is.</summary>
+    /// <summary>The key the closes are read in where the musician named none, with how sure it is.</summary>
     public KeyReading Key { get; }
 
-    /// <summary>The closes of <paramref name="phrases"/>, read from the piece's <paramref name="notes"/> and its key signature at the start, if any.</summary>
-    public static PhraseCloses Read(IReadOnlyList<PhraseSpan> phrases, IEnumerable<Note> notes, KeySignature? signature, Words words = default)
+    /// <summary>The closes of <paramref name="phrases"/>, read from the piece's <paramref name="notes"/> and its key signature at the start, if any; in the key the musician named, where <paramref name="own"/> holds one.</summary>
+    internal static PhraseCloses Read(IReadOnlyList<PhraseSpan> phrases, IEnumerable<Note> notes, KeySignature? signature, Words words = default, OwnReading? own = null)
     {
         ArgumentNullException.ThrowIfNull(phrases);
         ArgumentNullException.ThrowIfNull(notes);
         Note[] all = [.. notes];
         KeyReading key = MotifAnalyzer.ReadKey(all, signature);
-        return new PhraseCloses([.. phrases.Select(phrase => ReadClose(phrase, all, key, words))], key, words);
+        return new PhraseCloses([.. phrases.Select(phrase => own?.KeyAt(new Tick(phrase.Span.End.Value - 1)) is { } named
+            ? ReadClose(phrase, all, new KeyReading(named.Key, FactCertainty.Detected, null) { Own = true }, words) with { OwnKey = named.Key }
+            : ReadClose(phrase, all, key, words))], key, words);
     }
 
     /// <summary>How the phrase <paramref name="number"/> ends.</summary>
@@ -109,9 +115,11 @@ public sealed class PhraseCloses
             return null;
         }
 
+        MusicalKey key = close.OwnKey ?? Key.Key;
+        string named = close.OwnKey is null ? KeyBasis() : _words.T("you named it", "её назвали вы");
         string basis = _words.T(
-            $"The last notes to start in the phrase, read as degrees of {Key.Key.Name} ({KeyBasis()}). The tonic reads as a full close; the dominant, the second degree and the leading note as a half close. The harmony under them is not analysed.",
-            $"Последние ноты, начинающиеся во фразе, прочитаны как ступени тональности {Key.Key.NameIn(_words)} ({KeyBasis()}). Тоника читается как полная каденция; доминанта, вторая ступень и вводный тон — как половинная. Гармония под ними не анализируется.");
+            $"The last notes to start in the phrase, read as degrees of {key.Name} ({named}). The tonic reads as a full close; the dominant, the second degree and the leading note as a half close. The harmony under them is not analysed.",
+            $"Последние ноты, начинающиеся во фразе, прочитаны как ступени тональности {key.NameIn(_words)} ({named}). Тоника читается как полная каденция; доминанта, вторая ступень и вводный тон — как половинная. Гармония под ними не анализируется.");
         return new MotifFact($"phrase.close.{phrase.Number}", FactLens.Structure, close.Attribution.Confidence < CloseConfidence ? FactCertainty.Uncertain : FactCertainty.Inferred, text, basis)
         {
             Places = close.Place is { } place ? [place] : [],

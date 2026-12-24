@@ -166,8 +166,8 @@ public class ProjectFileTests
     [Theory]
     [InlineData("not json", "not valid JSON")]
     [InlineData("{\"format\":\"something-else\"}", "not a Motiff Lab project file")]
-    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":26}", "newer version")]
-    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":25,\"minReader\":26}", "newer version")]
+    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":27}", "newer version")]
+    [InlineData("{\"format\":\"motiff-lab-project\",\"version\":26,\"minReader\":27}", "newer version")]
     [InlineData("{\"format\":\"motiff-lab-project\",\"version\":1,\"source\":\"!!\"}", "source")]
     public void Unreadable_files_get_a_plain_reason(string json, string reason)
     {

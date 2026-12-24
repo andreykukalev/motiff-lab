@@ -55,10 +55,8 @@ enum PolkaMeasure {
     static let moreIconTile: CGFloat = 28
     /// canvas B-102: значок 16 в плитке строки «Ещё»
     static let moreIcon: CGFloat = 16
-    /// canvas B-12, B-143: поле поиска библиотеки 300 шириной
-    static let librarySearchWidth: CGFloat = 300
-    /// canvas B-58, B-59: столбец «Теги» списка пьес 176
-    static let libraryTagsColumn: CGFloat = 176
+    /// canvas L2-01, B-59, B-143: поле поиска библиотеки 330 шириной
+    static let librarySearchWidth: CGFloat = 330
     /// canvas B-58, B-59: столбец «Материалы» списка пьес 120
     static let libraryMaterialsColumn: CGFloat = 120
     /// canvas R-05: обводка бегунка ползунка скорости ink 2 (дорожка, бегунок и риски: size.slider)
