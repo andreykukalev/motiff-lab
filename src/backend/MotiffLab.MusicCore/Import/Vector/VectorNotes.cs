@@ -132,8 +132,8 @@ internal sealed class VectorBar
     public VectorMeter? InForce { get; set; }
 
     /// <summary>
-    /// Whether it may be read wrong: it does not add up, a staff is silent for a part of it with no rest printed, or something in it could not
-    /// be placed or may not be what it was read as.
+    /// Whether it may be read wrong: it does not add up, a staff is silent for a part of it with no rest printed, or
+    /// something in it could not be placed or may not be what it was read as.
     /// </summary>
     public bool Doubtful { get; set; }
 
@@ -142,9 +142,21 @@ internal sealed class VectorBar
 
     /// <summary>
     /// Whether notes read as grace notes, being small, may be notes in time printed small, a solo part's or a cue's: grace
-    /// notes have a flag or a beam, a main note on their staff, and no rest over or under them, as a cue has the player's.
+    /// notes have a flag or a beam, a main note on their staff, no rest over or under them, as a cue has the player's, and
+    /// stand close together before a beat, the first not where a main note of any staff starts.
     /// </summary>
     public bool HasSmallNotesOfTheirOwn => Staves.Any(events => events.Where(item => item.Grace).GroupBy(item => (item.Beam, item.Beam < 0 ? item.X : 0))
-        .Any(group => group.Any(item => item.Beams == 0) || !events.Exists(item => !item.Grace && !item.Rest)
+        .Any(group => group.Any(item => item.Beams == 0) || AreSpacedInTime([.. group]) || !events.Exists(item => !item.Grace && !item.Rest)
             || events.Exists(rest => rest.Rest && rest.Right > group.Min(item => item.X) && rest.X < group.Max(item => item.Right))));
+
+    /// <summary>
+    /// Whether small notes on one beam stand further apart than grace notes with accidentals, or the first starts where a
+    /// main note does; the first of two may do so by chance, as the two that end a trill run in under the other hand's notes.
+    /// </summary>
+    private bool AreSpacedInTime(VectorEvent[] notes)
+    {
+        double head = notes.Min(item => item.Right - item.X);
+        return notes.Length > 1 && (notes.Max(item => item.X) - notes.Min(item => item.X) > 2.6 * (notes.Length - 1) * head
+            || (notes.Length > 2 && Staves.Any(events => events.Exists(main => !main.Grace && !main.Rest && Math.Abs(notes.Min(item => item.Anchor) - main.Anchor) < 0.3 * head))));
+    }
 }
