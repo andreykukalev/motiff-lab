@@ -40,7 +40,8 @@ struct PolkaShelfLongerKey: LayoutValueKey {
 /// Where the shelf's groups stand (PolkaShelfRows gives them in the order of `Group`). It works by the groups' measured
 /// sizes, so a large text folds it as a narrow window does, and by nothing that is chosen, so nothing moves with it:
 /// - one row of `size.shelf`: the middle exactly in the middle of the screen, the slot beside its first arrow, the left
-///   group at the left side, the tempo beside the last arrow, the edge at the right side;
+///   group at the left side, the tempo beside the last arrow, the edge at the right side; with nothing at the left and
+///   at the side (a PDF's, PS-09, PS-16) also where the tempo leaves the middle no room there: it then stands as near as it can;
 /// - two rows (`size.shelf-portrait`: portrait, half the screen, the 10.2- and 9.7-inch iPads): over the slot, the middle
 ///   and the edge; under them the left group and the tempo at the two sides (P-01, PS-08);
 /// - three rows (a third of the screen): the middle; the left group with the slot; the tempo and the edge. The tempo
@@ -117,6 +118,7 @@ struct PolkaShelfLayout: Layout {
         if let middle = rows({ oneRow(middle: $0, clear: $1, sizes: sizes) }) {
             return inOneRow(width: width, middle: middle, sizes: sizes, hole: hole)
         }
+        if let plan = inOneRowAside(width: width, middle: usual, sizes: sizes) { return plan }
         if let middle = rows({ twoRows(middle: $0, clear: $1, sizes: sizes) }) {
             return inTwoRows(width: width, middle: middle, sizes: sizes)
         }
@@ -144,6 +146,17 @@ struct PolkaShelfLayout: Layout {
         return Plan(rows: [Row(sizes: [(.left, PolkaSpace.xl, sizes.left), (.slot, place - beside(sizes.slot), sizes.slot),
                                        (.middle, place, middle), (.right, tempo, right), (.edge, edge, sizes.edge)])],
                     width: width, least: PolkaSize.shelf)
+    }
+
+    /// One row of the middle and the tempo alone, the tempo at the right side and the middle as near the screen's middle as
+    /// it leaves it; nil where another group stands there or the two do not fit.
+    private static func inOneRowAside(width: CGFloat, middle: CGSize, sizes: Sizes) -> Plan? {
+        guard sizes.left.width == 0, sizes.slot.width == 0, sizes.edge.width == 0 else { return nil }
+        let right = sizes.right(nil)
+        let tempo = width - PolkaSpace.sm - right.width
+        let place = min((width - middle.width) / 2, tempo - gap - middle.width)
+        guard place >= gap else { return nil }
+        return Plan(rows: [Row(sizes: [(.middle, place, middle), (.right, tempo, right)])], width: width, least: PolkaSize.shelf)
     }
 
     // MARK: - More rows
