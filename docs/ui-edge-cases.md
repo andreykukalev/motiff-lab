@@ -263,18 +263,21 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-22` · A finger led along the line of pages · the pages it would open stand over it, and open as it is lifted, wherever
   it is by then; a page in view already, and the last one of two, change nothing or show with the one before · PD-07; a
   hundred pages under a finger are not drawn on the way · `PolkaPdfTests.testAFingerOnTheLineOpensThePageUnderIt`
-- `E-pdf-23` · A panel open with a PDF's pages · beside them the first of the two stays at its size and both come back as it
-  closes, but the page with the notes' sound or where it was paused stays, for Play goes on there (E-pdf-21) (a page wider
-  than it is high takes the room the panel leaves); from the bottom, upright, the page keeps its size
+- `E-pdf-23` · A panel open with a PDF's pages · beside them the first of the two stays at its size, wherever the notes'
+  sound was paused, and both come back as it closes, after the sound went from one of the two to the other as well; the
+  sound still brings its page while it plays, and after a turn by hand, or by the sound to a third page, the pages stay
+  where they are (a page wider than it is high takes the room the panel leaves); from the bottom, upright, the page keeps its size
   and is scrolled; an arrow or a swipe brings the next page at its top at once, for the arrow names that page, a pedal or a
-  key the rest of this one first (E-score-10) · PD-12, PD-13 · `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`, `testOverAPanelThePageKeepsItsSizeAndIsScrolled`
+  key the rest of this one first (E-score-10) · PD-12, PD-13 · `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`,
+  `PolkaPdfBesideTests.testThePairComesBackAsAPanelBesideItCloses`, `testOverAPanelThePageKeepsItsSizeAndIsScrolled`
 - `E-pdf-24` · All the pages at once in a room narrower than the canvas's (upright, half and a third of the screen, beside a
   panel) · to five pages one row while each is 112 across at least, else rows of as many as fit, eight at most; a page
   chosen that is in view already only closes the list; the arrows, the line of pages and the notes' sound go on turning
   the pages, the outline and the list follow; «Спрятать панели» is not offered meanwhile, a PDF of one page has the list
   too · PD-04, PD-05 · `PolkaPdfAllPagesTests`, `PolkaPdfUITests`
 - `E-pdf-25` · «Полстраницы вперёд» on a PDF where a half cannot come (two pages on the screen, a page enlarged, over a panel,
-  no white gap or no page after it) · the page turns whole, the switch stays as set and says «когда на экране одна
+  no white gap or no page after it, pages of another shape, a page turned from before its half was made, a moment after it came to
+  rest) · the page turns whole, the switch stays as set and says «когда на экране одна
   страница»; «Лентой» does not show it; with the half on the screen the shelf says «1–2», back leads to page 1 whole and
   forward to page 2 whole, as a touch of either on the line of pages, and the notes' sound come to page 2 turns to it
   whole · PD-06, PD-11 · `PdfViewSettingsTests`, `PdfPagingTests`, `PolkaPdfUITests`
@@ -302,7 +305,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   is there and cannot be read now (offline, damaged) is told in the library; at the launch nothing is told and the library
   opens · PD-03 · `PolkaPdfTests.testAPieceWhosePdfIsElsewhereTakesTheSameFileAlone`
 - `E-pdf-32` · «Найти файл» given another PDF, one not downloaded or one that cannot be read · a notice says which and the
-  screen stays; the same PDF by its bytes, whatever its name, opens the piece; while it is read the button waits · PD-03 ·
+  screen stays; the same PDF by its bytes, whatever its name, opens the piece; while it is read the button waits, what is changed in
+  the piece meanwhile is kept, and once the screen is left or the piece deleted nothing comes of it · PD-03 ·
   `PolkaPdfTests`
 - `E-pdf-33` · One PDF picked that is locked or damaged · its own dialog (PD-01, PD-02), «Выбрать другой файл» chooses among
   PDFs again; several picked, or a file sent from another app, are told as before (B-139) · `PolkaPdfTests`
@@ -321,7 +325,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   to the PDF: the sound while it plays, else the place while the notes show it, else the first bar in view; back to the
   notes: the page's first bar, only where the pages were turned away from where the two views last met (the page the PDF
   opened at, or the one the sound last came to) and nothing sounds (while it sounds the notes are with the sound); nothing
-  moves where the pages' bars are not known · #1134:
+  moves where the pages' bars are not known; «Лентой», a scroll by the finger counts as a turn · #1134:
   the same place in both; `PolkaPdfBesideTests`, `PolkaPdfTests`
 - `E-pdf-19` · «Повтор» on the PDF of a piece with notes · with no place dimmed, a touch says «Чтобы повторять,
   выберите место в нотах» with «Открыть ноты», the switch's way to them (E-pdf-18); with a place taken in the notes it works as there · PS-12, PD-20; `PolkaPdfUITests`

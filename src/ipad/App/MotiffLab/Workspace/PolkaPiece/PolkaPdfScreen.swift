@@ -159,7 +159,7 @@ private struct PolkaPdfSheet: View {
     /// How the pages show in the room: beside a panel the first of the two; in sight-reading turned, whatever was chosen, as
     /// a tap or a swipe turns them there.
     private var shown: PageViewSettings.Shown {
-        var shown = view.settings.shown(landscape: layout.landscape, alone: PdfViewSettings.narrow(layout.room.width) || (layout.landscape && panel))
+        var shown = view.settings.shown(landscape: layout.landscape, alone: PdfViewSettings.narrow(layout.room.width) || (layout.landscape && panel) || pdf.pageCount < 2)
         if sight { shown.turning = .pages }
         return shown
     }
@@ -168,7 +168,7 @@ private struct PolkaPdfSheet: View {
         ZStack {
             PolkaColor.paper
             if let document = pdf.document {
-                PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, controller: pdf, away: away,
+                PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, beside: layout.landscape && panel, controller: pdf, away: away,
                          below: panel && !layout.landscape ? layout.height : 0, touched: session.paperTouched, plays: sight ? nil : session.notes.map { notes in { notes.play() } })
                     .accessibilityHidden(true)
                 if contents.open { PolkaPdfAllPages(session: session, pdf: pdf) } else if !sight { spoken }

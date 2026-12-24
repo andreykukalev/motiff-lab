@@ -44,20 +44,18 @@ final class BarPdfView: PDFView {
     var enlarged: CGFloat = 1
     /// The first page of the view shown while the pages turn, from 1. Written only by `showView`.
     var first = 1
-    /// Whether the musician turned a page since this view was made; no turn of the iPad is one, though two pages side by
-    /// side then become one. Written only by `turn`.
-    var turned = false
-    /// How much of the room's height a panel open under the pages takes: they keep the size they have in the whole room, and
-    /// what does not show is scrolled to (canvas PD-13).
-    var below: CGFloat = 0 {
-        didSet { if below != oldValue, paging != nil, let placed = rests.placed { rest(on: placed.page, at: 0) } }
+    /// The two pages one takes the place of, and whether the musician turned a page. Written only by `apply` and the turns.
+    var pair = PdfPair()
+    /// The room the pages are fitted to, over a panel too. Written only by `fit` and as a panel opens under them.
+    var room = PdfRoom() {
+        didSet { if room.below != oldValue.below, paging != nil, let placed = rests.placed { rest(on: placed.page, at: 0) } }
     }
     /// «Половина страницы заранее» (PdfPaging.swift, v1.7 e-5): whether the player keeps it, and the next page's top half
     /// shown over the page now. Written only by `apply`, and by `showAhead` and `hideAhead`.
     var aheadOn = false
     var ahead: PdfAheadView?
-    /// The pages' bands of ink by page (from 0), for the document they were read from: each read once (`bands(ofPage:)`).
-    var inkBands: (document: PDFDocument?, bands: [Int: [PdfTurn.Span]]) = (nil, [:])
+    /// What shows of the next pages, made ready while the one in view is at rest (`makeAhead`).
+    let halves = PdfHalves()
     /// The hair line between two pages side by side (`divide`).
     let divider = UIView()
     /// A touch of a page, which is paper (canvas PS-14), and whether Escape does what it does (while the panels are away):
@@ -212,6 +210,7 @@ final class BarPdfView: PDFView {
         rests.placed = (page, fraction, bounds.size)
         takeLinksOff()
         divide()
+        makeAhead()
         rested()
     }
 
@@ -285,9 +284,11 @@ struct PdfPages: UIViewRepresentable {
     /// How the pages show in the room (PdfViewSettings), and how much larger than whole.
     let shown: PageViewSettings.Shown
     let enlarged: CGFloat
+    /// A panel is open beside the pages (`PdfPair`).
+    let beside: Bool
     let controller: PdfController
     let away: Bool
-    /// What a panel open under the pages takes of the room's height (`BarPdfView.below`).
+    /// What a panel open under the pages takes of the room's height (`PdfRoom`).
     var below: CGFloat = 0
     let touched: () -> Void
     var plays: (() -> Void)?
@@ -300,7 +301,7 @@ struct PdfPages: UIViewRepresentable {
     func makeUIView(context: Context) -> BarPdfView {
         let view = BarPdfView()
         view.displayDirection = .vertical
-        view.apply(shown, enlarged: enlarged)
+        view.apply(shown, beside: beside, enlarged: enlarged)
         view.displaysPageBreaks = true
         view.pageShadowsEnabled = false
         view.pageBreakMargins = Self.margins
@@ -324,12 +325,12 @@ struct PdfPages: UIViewRepresentable {
 
     func updateUIView(_ view: BarPdfView, context: Context) {
         view.leaves = away
-        view.below = below
+        view.room.below = below
         view.paper.touched = touched
         view.plays = plays
         view.show(document, at: controller.startPage)
         // Draws nothing again by itself: this runs at every turn, and what is marked is drawn as it is marked (`markPages`).
-        view.apply(shown, enlarged: enlarged)
+        view.apply(shown, beside: beside, enlarged: enlarged)
     }
 
     @MainActor

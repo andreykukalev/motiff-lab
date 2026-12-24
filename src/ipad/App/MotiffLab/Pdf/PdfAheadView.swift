@@ -14,6 +14,8 @@ final class PdfAheadView: UIView {
         addSubview(top)
         let seam = UIHostingConfiguration { PdfAheadSeam(page: page, text: .current) }.margins(.all, 0).makeContentView()
         seam.backgroundColor = .clear
+        // The page under it is white in the dark theme too.
+        seam.overrideUserInterfaceStyle = .light
         seam.frame = CGRect(x: 0, y: bounds.height - PolkaSize.reach, width: width, height: 2 * PolkaSize.reach)
         addSubview(seam)
         transform = CGAffineTransform(scaleX: 1 / scale, y: 1 / scale)
@@ -37,9 +39,9 @@ private struct PdfAheadSeam: View {
                 .padding(.bottom, PolkaSpace.sm)
                 .frame(maxHeight: .infinity, alignment: .bottom)
             PdfAheadLine()
-                .stroke(PolkaColor.controlBorder, style: StrokeStyle(lineWidth: PolkaMeasure.pdfAheadLine,
+                .stroke(PolkaColor.controlBorder, style: StrokeStyle(lineWidth: PolkaPdfMeasure.aheadLine,
                                                                      dash: [PolkaMeasure.placeOfferDash, PolkaMeasure.placeOfferDashGap]))
-                .frame(height: PolkaMeasure.pdfAheadLine)
+                .frame(height: PolkaPdfMeasure.aheadLine)
             name(text.format("polkaPiece.half.this", String(page)))
                 .padding(.top, PolkaSpace.lg)
                 .frame(maxHeight: .infinity, alignment: .top)
@@ -50,7 +52,7 @@ private struct PdfAheadSeam: View {
         Text(words).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted)
             .lineLimit(1)
             .padding(.horizontal, PolkaSpace.sm)
-            .frame(minHeight: PolkaMeasure.pdfAheadName)
+            .frame(minHeight: PolkaPdfMeasure.aheadName)
             .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
             .fixedSize()
             .padding(.trailing, PolkaSpace.lg)

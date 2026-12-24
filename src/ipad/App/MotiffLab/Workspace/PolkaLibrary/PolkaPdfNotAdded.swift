@@ -12,7 +12,7 @@ struct PolkaPdfNotAddedDialog: View {
     private var key: String { file.reason == .locked ? "polkaLibrary.pdfNotAdded.locked" : "polkaLibrary.pdfNotAdded.damaged" }
 
     var body: some View {
-        PolkaDialog(title: text[key], width: PolkaMeasure.pdfNotAddedWidth, close: close) {
+        PolkaDialog(title: text[key], width: PolkaPdfMeasure.notAddedWidth, close: close) {
             PolkaCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {

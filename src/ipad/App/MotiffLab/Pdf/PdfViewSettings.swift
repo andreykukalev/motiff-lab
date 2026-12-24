@@ -22,7 +22,7 @@ struct PdfViewSettings: Equatable, Sendable {
     static let keys = [turningKey, twoUprightKey, twoAcrossKey, aheadKey, percentKey]
 
     /// Whether a window `width` wide has one page at a time, whatever was chosen (kit rules, «PDF: все состояния», «Узко»).
-    static func narrow(_ width: CGFloat) -> Bool { width < PolkaMeasure.pdfPairLeast }
+    static func narrow(_ width: CGFloat) -> Bool { width < PolkaPdfMeasure.pairLeast }
 
     /// Whether two pages are chosen for the screen's shape.
     func two(landscape: Bool) -> Bool { landscape ? twoAcross : twoUpright }

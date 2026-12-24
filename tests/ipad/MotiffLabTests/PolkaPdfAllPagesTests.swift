@@ -25,7 +25,7 @@ final class PolkaPdfAllPagesTests: XCTestCase {
         for width in [818, 744, 590, 375, 320] as [CGFloat] {
             for count in [1, 5, 48] {
                 let grid = PolkaPdfGrid(count: count, width: width)
-                XCTAssertGreaterThanOrEqual(grid.page, PolkaMeasure.pdfPagesSmall, "\(count) at \(width)")
+                XCTAssertGreaterThanOrEqual(grid.page, PolkaPdfMeasure.pagesSmall, "\(count) at \(width)")
                 XCTAssertLessThanOrEqual(CGFloat(grid.columns) * (grid.page + grid.gap) - grid.gap, width, "\(count) at \(width)")
             }
         }

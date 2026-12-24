@@ -26,6 +26,11 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
   its owner `PdfViewModel`. `PdfAheadView.swift` (PD-11): the next page's top, the dashed line and the parts' names.
 - `PdfPaging.swift` (v1.7 e-4): the pages turned by the notes' rules: `PdfTurn` (the rules as
   numbers), `BarPdfView`'s and `PdfController`'s parts ([`workspace-paging.md`](workspace-paging.md), «The PDF»).
+- `PdfAhead.swift` (v1.7 e-5): `PdfAhead`, the half page ahead's rules and where the ink of a page lies.
+  `PdfHalves.swift`: `PdfHalves`, the next pages' tops made ready off the main thread while a page is at rest, and
+  `BarPdfView`'s part that shows one.
+- `PdfPair.swift`: `PdfPair`, the two pages one takes the place of beside a panel (`beside`), and whether a page was turned by hand.
+- `PdfRoom.swift`: `PdfRoom`, what a panel takes under the pages and the zoom they keep over it.
 - `PdfPictures.swift`: small pictures of the printed pages, drawn off the main thread and kept (`PolkaPdfAllPages`).
 - `PdfContents.swift`: the Contents' bookmarked pages (`PdfContents`, `PdfBookmarkRow`). `PdfMore.swift`: More,
   Sources and the Circle (from the bar, v1.11), Download the PDF. `PdfNotes.swift`: `PageMap`, `OtherView`, `Landing`; `PdfNotesSwitch.swift` (PDF | Notes).

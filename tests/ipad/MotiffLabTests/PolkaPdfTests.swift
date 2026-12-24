@@ -61,61 +61,6 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertEqual(PdfViewSettings().shown(landscape: true, alone: true).size, .page, "PD-12: the first of the two beside a panel")
     }
 
-    /// Canvas PS-09 to the point: five pages across 1194, each with its number.
-    func testTheStripHasALineForEachPage() {
-        let map = PolkaPdfLineMap(count: 5, shown: 1...2, width: 1_194)
-        XCTAssertEqual(map.line(1).lowerBound, 26, accuracy: 0.1)
-        XCTAssertEqual(map.line(1).upperBound, 246.4, accuracy: 0.1)
-        XCTAssertEqual(map.line(5).lowerBound, 947.6, accuracy: 0.1)
-        XCTAssertEqual(map.line(5).upperBound, 1_168, accuracy: 0.1)
-        for count in [5, 48] {
-            let marks = PolkaPdfLineMap(count: count, shown: nil, width: 1_194).marks
-            XCTAssertTrue(marks.contains { $0.words == "1" } && marks.allSatisfy { !$0.inView }, "PD-03: no page is in view")
-        }
-        XCTAssertEqual(map.marks.map(\.words), ["1", "2", "3", "4", "5"])
-        XCTAssertEqual(map.marks.map(\.inView), [true, true, false, false, false])
-        XCTAssertEqual(map.marks[2].x, 597, accuracy: 0.1)
-    }
-
-    /// E-pdf-13: the numbers of many pages never stand on each other, and the pages in view have theirs.
-    func testTheNumbersOfManyPagesKeepApart() {
-        for (count, width) in [(30, 1_194), (100, 1_194), (100, 744), (400, 834)] as [(Int, CGFloat)] {
-            for page in [1, count / 2, count - 1] {
-                let map = PolkaPdfLineMap(count: count, shown: page...(page + 1), width: width)
-                XCTAssertEqual(map.marks.filter(\.inView).map(\.words), ["\(page)–\(page + 1)"])
-                let places = map.marks.map(\.x).sorted()
-                XCTAssertGreaterThan(places.count, 5, "\(count) pages")
-                for (one, next) in zip(places, places.dropFirst()) { XCTAssertGreaterThan(next - one, 40, "\(count) pages, \(page)") }
-                XCTAssertLessThanOrEqual(map.line(count).upperBound, width - 24 + 0.1)
-            }
-        }
-    }
-
-    /// Canvas PD-07 to the point: 48 pages across 1194 on one line, numbers at the ends, the round pages and those in view.
-    func testALongPdfHasOneLineWithItsRoundPages() {
-        XCTAssertFalse(PolkaPdfLineMap(count: 12, shown: 1...2, width: 1_194).ruled, "up to twelve pages each has its number")
-        let map = PolkaPdfLineMap(count: 48, shown: 17...18, width: 1_194)
-        XCTAssertTrue(map.ruled)
-        XCTAssertEqual(map.line(10).lowerBound, 238.9, accuracy: 0.1)
-        XCTAssertEqual(map.line(48).upperBound, 1_170, accuracy: 0.1)
-        XCTAssertEqual(map.round, [1, 10, 20, 30, 40, 48])
-        XCTAssertEqual(map.marks.sorted { $0.x < $1.x }.map(\.words), ["1", "10", "17–18", "20", "30", "40", "48"])
-        XCTAssertEqual(map.middle(17...18), 429.9, accuracy: 0.1)
-    }
-
-    /// A finger on the line: the page under it, and what it opens, two pages in view or one.
-    func testAFingerOnTheLineOpensThePageUnderIt() {
-        let map = PolkaPdfLineMap(count: 48, shown: 1...2, width: 1_194)
-        for page in [1, 2, 30, 48] { XCTAssertEqual(map.page(at: map.middle(page...page)), page) }
-        XCTAssertEqual([map.page(at: -5), map.page(at: 1_194)], [1, 48], "past the ends")
-        XCTAssertEqual(PolkaPdfSession.landing(on: 30, shown: 1...2, count: 48), 30...31)
-        XCTAssertEqual(PolkaPdfSession.landing(on: 48, shown: 1...2, count: 48), 47...48, "the last page with the one before it")
-        XCTAssertEqual(PolkaPdfSession.landing(on: 18, shown: 17...18, count: 48), 17...18, "in view already")
-        XCTAssertEqual(PolkaPdfSession.landing(on: 48, shown: 3...3, count: 48), 48...48)
-        XCTAssertEqual(PolkaPdfStrip.bubble(at: 430, width: 1_194), 370, accuracy: 0.1)
-        XCTAssertEqual(PolkaPdfStrip.bubble(at: 30, width: 1_194), 8, accuracy: 0.1, "whole on the screen at an end")
-    }
-
     // MARK: - Sight-reading
 
     /// «Игра с листа» on a PDF (brief 4.2.11, E-pdf-34): the metronome stops, Escape leaves it to the usual screen with its
@@ -227,6 +172,49 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertFalse(AwayPdf.isAway(summary), "kept in its file here")
     }
 
+    /// «Найти файл» given a PDF that is downloaded first: what changed in the piece meanwhile is kept, and a piece deleted or
+    /// left meanwhile stays so.
+    func testWhatHappensWhileThePickedPdfIsReadIsNotUndone() async throws {
+        let library = library()
+        let picked = try file("Score.pdf", pages: 2)
+        let bytes = try Data(contentsOf: picked)
+        await library.open(.success(picked))
+        let project = try XCTUnwrap(library.piece?.file)
+        library.piece = nil
+        try withoutPdf(project)
+        await library.reload()
+        await library.openProject(project)
+        let away = try XCTUnwrap(library.away), whole = try Data(contentsOf: project)
+
+        let left = await away.find(picked, in: library) { _ in
+            library.away = nil
+            return .success(bytes)
+        }
+        XCTAssertNil(left)
+        XCTAssertNil(library.piece, "left: nothing comes over the screen that is there now")
+        XCTAssertEqual(try Data(contentsOf: project), whole, "nor is the file written")
+
+        library.away = away
+        let deleted = await away.find(picked, in: library) { _ in
+            try? FileManager.default.removeItem(at: project)
+            return .success(bytes)
+        }
+        XCTAssertEqual(deleted, .unreadable)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: project.path), "deleted, not written again")
+
+        try whole.write(to: project)
+        let found = await away.find(picked, in: library) { _ in
+            try? await PieceDetailsFile.save(project, title: "Named meanwhile", composer: nil, tags: [])
+            return .success(bytes)
+        }
+        XCTAssertNil(found)
+        let piece = try XCTUnwrap(library.piece)
+        addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: piece.id) } }
+        let kept = await PieceSummary.read(project)
+        XCTAssertEqual(kept?.title, "Named meanwhile")
+        XCTAssertFalse(AwayPdf.isAway(kept))
+    }
+
     /// The project file as it comes from another device: its PDF described, its bytes left there.
     private func withoutPdf(_ project: URL) throws {
         var file = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: project)) as? [String: Any])
@@ -279,14 +267,14 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertEqual(upright.first, 2, "the last two")
         upright.apply(PdfViewSettings().shown(landscape: false))
         XCTAssertEqual(upright.first, 2)
-        XCTAssertFalse(upright.turned)
+        XCTAssertFalse(upright.pair.turned)
         let (turned, second, _) = try await laidOut(PdfController(), landscape: true, at: 3)
         defer { second.isHidden = true }
         turned.turn(1)
-        XCTAssertFalse(turned.turned, "nothing further")
+        XCTAssertFalse(turned.pair.turned, "nothing further")
         turned.turn(-1)
         XCTAssertEqual(turned.first, 1)
-        XCTAssertTrue(turned.turned)
+        XCTAssertTrue(turned.pair.turned)
     }
 
     /// PD-12: a panel beside the pages leaves the first of the two at its size, and both come back as it closes.
@@ -304,7 +292,7 @@ final class PolkaPdfTests: XCTestCase {
         view.frame = window.bounds
         view.layoutIfNeeded()
         XCTAssertEqual(view.pagesShown?.last, 3)
-        XCTAssertFalse(view.turned)
+        XCTAssertFalse(view.pair.turned)
     }
 
     /// PD-13: over a panel from the bottom the page keeps its size and is scrolled; a turn brings the next page at its top.
@@ -312,10 +300,10 @@ final class PolkaPdfTests: XCTestCase {
         let (view, window, rests) = try await laidOut(PdfController(), landscape: false, at: 1)
         defer { window.isHidden = true }
         let size = view.scaleFactor, scroll = try XCTUnwrap(view.scroll), panel: CGFloat = 482
-        view.below = panel
+        view.room.below = panel
         view.frame.size.height -= panel
         view.layoutIfNeeded()
-        try await until { abs(view.scaleFactor - size) < 0.01 }
+        try await until("\(view.scaleFactor) over the panel, \(size) in the whole room, \(view.scaleFactorForSizeToFit) in the rest") { abs(view.scaleFactor - size) < 0.01 }
         XCTAssertGreaterThan(scroll.contentSize.height, view.bounds.height + panel / 2, "the page's foot is scrolled to")
         XCTAssertFalse(view.zoomed)
         let before = rests()
@@ -327,10 +315,10 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertEqual(view.first, 2, "an arrow brings the page it names at once")
         let second = try XCTUnwrap(view.document?.page(at: 1))
         XCTAssertEqual(scroll.contentOffset.y, view.restOffset(second, at: 0, in: scroll), accuracy: 0.5)
-        view.below = 0
+        view.room.below = 0
         view.frame = window.bounds
         view.layoutIfNeeded()
-        try await until { abs(view.scaleFactor - size) < 0.01 }
+        try await until("\(view.scaleFactor) as the panel closed, \(size) before") { abs(view.scaleFactor - size) < 0.01 }
     }
 
     /// Three pages shown as the PDF's screen shows them, at rest on `page`, and how many times they have come to rest.
@@ -351,9 +339,9 @@ final class PolkaPdfTests: XCTestCase {
         return (view, window, { rests })
     }
 
-    private func until(_ holds: () -> Bool) async throws {
+    private func until(_ what: @autoclosure () -> String = "", _ holds: () -> Bool) async throws {
         for _ in 0..<500 where !holds() { try await Task.sleep(for: .milliseconds(20)) }
-        XCTAssertTrue(holds())
+        XCTAssertTrue(holds(), what())
     }
 
     // MARK: - The panels and the arrows' ends

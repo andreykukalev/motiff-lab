@@ -30,6 +30,8 @@ final class PolkaPdfBeside: ObservableObject {
         }
         session.openNotes = { [weak materials] in materials?.showNotes() }
         materials.leavesPdf = { [weak self, weak notes] in
+            // «Открыть ноты» is done, whichever way they come.
+            if let told = notes?.told, told.notice?.offer == .openNotes { told.close() }
             guard let self, let notes, !notes.playing, session.pdf.page > 0 else { return }
             let pdf = session.pdf
             guard let tick = Self.tick(pages, turned: pdf.turned, shown: pdf.inView, of: pdf.pageCount, met: met) else { return }

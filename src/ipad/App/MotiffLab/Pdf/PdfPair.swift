@@ -1,0 +1,30 @@
+/// Two pages side by side and the one that takes their place, as a panel opens beside it or the iPad is turned upright, and
+/// whether the musician turned a page: until they do, the two come back with the room for them (kit rules, «PDF: все
+/// состояния», «Рядом с боковой панелью»).
+struct PdfPair {
+    /// Whether the musician turned a page since the view was made; no turn of the iPad is one.
+    private(set) var turned = false
+    /// Whether a panel stands beside the pages.
+    private(set) var beside = false
+    /// The first of the two; nil while two show, and once the musician turned a page.
+    private var first: Int?
+
+    /// The musician chose other pages than those in view, by a turn or, while they scroll, by the finger.
+    mutating func turnedByHand() {
+        turned = true
+        first = nil
+    }
+
+    /// Whether a panel is `beside` the pages, told before they are laid out.
+    mutating func stands(beside: Bool) {
+        self.beside = beside
+    }
+
+    /// The page to begin with as the view goes from one `size` to another with the page `shown` first: the first of the two
+    /// where `shown` is one of them, else `shown`.
+    mutating func begins(with shown: Int, from old: PageViewSettings.Size?, to size: PageViewSettings.Size?) -> Int {
+        let two = first.flatMap { size == .two && ($0...$0 + 1).contains(shown) ? $0 : nil }
+        first = old == .two && size == .page ? shown : nil
+        return two ?? shown
+    }
+}

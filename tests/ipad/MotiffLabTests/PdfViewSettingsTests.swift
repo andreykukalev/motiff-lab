@@ -123,6 +123,63 @@ final class PdfViewSettingsTests: XCTestCase {
         XCTAssertEqual(pdf.rows, 2)
     }
 
+    /// E-pdf-18: pages scrolled away from by the finger are left as by a turn, so the notes come back where they stand.
+    func testAFingersScrollIsATurnOfThePages() async throws {
+        let pdf = PdfController()
+        let (view, window) = try await laidOut(pdf, PdfViewSettings(turning: .scroll).shown(landscape: false))
+        defer { window.isHidden = true }
+        view.rest(on: try XCTUnwrap(view.document?.page(at: 1)))
+        view.layoutIfNeeded()
+        XCTAssertFalse(pdf.turned, "brought there by the app")
+        pdf.pageTurns.panned(Pan(.changed))
+        XCTAssertFalse(pdf.turned)
+        pdf.pageTurns.panned(Pan(.began))
+        XCTAssertTrue(pdf.turned)
+        let whole = PdfController()
+        let (_, other) = try await laidOut(whole, PdfViewSettings().shown(landscape: false))
+        defer { other.isHidden = true }
+        whole.pageTurns.panned(Pan(.began))
+        XCTAssertFalse(whole.turned, "a page that turns is only moved in its room")
+    }
+
+    /// The scroll view's pan in a state of its own.
+    private final class Pan: UIPanGestureRecognizer {
+        private let told: UIGestureRecognizer.State
+        override var state: UIGestureRecognizer.State {
+            get { told }
+            set {}
+        }
+
+        init(_ state: UIGestureRecognizer.State) {
+            told = state
+            super.init(target: nil, action: nil)
+        }
+    }
+
+    /// A page left before its half is ready turns whole; over a page of another shape none is laid.
+    func testAPagesHalfIsMadeAheadOfItsTurn() async throws {
+        let halves = PdfHalves(), size = CGSize(width: 595, height: 842)
+        let document = try XCTUnwrap(PDFDocument(data: UIGraphicsPDFRenderer(bounds: CGRect(origin: .zero, size: size)).pdfData { context in
+            for sheet in [size, size, size, CGSize(width: 842, height: 595)] {
+                context.beginPage(withBounds: CGRect(origin: .zero, size: sheet), pageInfo: [:])
+                UIColor.black.setFill()
+                for share in [0.1, 0.6] { context.fill(CGRect(x: 40, y: sheet.height * share, width: 500, height: sheet.height * 0.3)) }
+            }
+        }))
+        halves.make(from: 1, of: document, size: size, scale: 1)
+        XCTAssertNil(halves.half(over: 1, size: size), "not ready yet")
+        await halves.making?.value
+        let half = try XCTUnwrap(halves.half(over: 1, size: size))
+        XCTAssertEqual(half.line, 0.5, accuracy: 0.01)
+        XCTAssertEqual(half.picture.size.height, 421, accuracy: 5)
+        XCTAssertNotNil(halves.half(over: 2, size: size), "the next page's too")
+        XCTAssertNil(halves.half(over: 1, size: CGSize(width: 400, height: 566)), "drawn for another size")
+        halves.make(from: 3, of: document, size: size, scale: 1)
+        await halves.making?.value
+        XCTAssertNil(halves.half(over: 3, size: size), "the page after it lies across")
+        XCTAssertNil(halves.half(over: 1, size: size), "those behind are let go of")
+    }
+
     /// Four A4 pages with two bands of ink each, laid out in an upright window as the PDF's screen lays them out.
     private func laidOut(_ pdf: PdfController, _ shown: PageViewSettings.Shown, enlarged: CGFloat = 1) async throws -> (BarPdfView, UIWindow) {
         let sheet = CGRect(x: 0, y: 0, width: 595, height: 842)
@@ -147,6 +204,7 @@ final class PdfViewSettingsTests: XCTestCase {
         view.rest(on: try XCTUnwrap(view.document?.page(at: 0)))
         view.layoutIfNeeded()
         try await until { view.alpha == 1 }
+        await view.halves.making?.value
         pdf.shown(first: 1, last: 1)
         return (view, window)
     }

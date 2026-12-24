@@ -72,7 +72,7 @@ struct PolkaPdfAwayScreen: View {
 
     private var words: some View {
         VStack(spacing: PolkaSpace.lg) {
-            PolkaIcon(.pdf, size: PolkaMeasure.pdfAwayIcon).foregroundStyle(PolkaColor.textMuted)
+            PolkaIcon(.pdf, size: PolkaPdfMeasure.awayIcon).foregroundStyle(PolkaColor.textMuted)
             Text(text["polkaPdf.away.title"]).polkaText(PolkaType.groupLetter).accessibilityAddTraits(.isHeader)
             Text(away.reason.whereItIs(away.pdf, text)).polkaText(PolkaType.body)
             Text(text["polkaPdf.away.kept"]).polkaText(PolkaType.body)
@@ -84,7 +84,7 @@ struct PolkaPdfAwayScreen: View {
         }
         .foregroundStyle(PolkaColor.ink)
         .multilineTextAlignment(.center)
-        .frame(maxWidth: PolkaMeasure.pdfAwayWidth)
+        .frame(maxWidth: PolkaPdfMeasure.awayWidth)
         .padding(PolkaSpace.xl)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)

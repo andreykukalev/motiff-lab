@@ -106,20 +106,24 @@ enum AwayPdf {
 
     /// «Привязать оригинал» for such a piece: a PDF the player picked in Files, read and checked against the piece's
     /// fingerprint. A PDF kept by link stays where it lies (this iPad keeps a bookmark of it; its piece is not changed);
-    /// one kept in the file on another device opens and is kept in this iPad's file, a copy.
-    static func relink(_ picked: URL, piece url: URL, _ summary: PieceSummary, links: URL = OriginalLinks.folder) async -> Result<AwayFound, AwayReason> {
-        guard let project = summary.id, let original = summary.originals.first(where: \.isDocument),
-              let file = try? String(contentsOf: url, encoding: .utf8) else { return .failure(.unreadable) }
+    /// one kept in the file on another device opens and is kept in this iPad's file, a copy. The picked PDF may be downloaded
+    /// first (`read`), so the piece's file is read after it: what changed in it meanwhile is not lost.
+    static func relink(
+        _ picked: URL, piece url: URL, _ summary: PieceSummary, links: URL = OriginalLinks.folder,
+        read: (URL) async -> Result<Data, LinkProblem> = { await LinkedFile.read($0) }
+    ) async -> Result<AwayFound, AwayReason> {
+        guard let project = summary.id, let original = summary.originals.first(where: \.isDocument) else { return .failure(.unreadable) }
         let lent = picked.startAccessingSecurityScopedResource()
         defer { if lent { picked.stopAccessingSecurityScopedResource() } }
         let bookmark = try? LinkedFile.bookmark(of: picked)
         let data: Data
-        switch await LinkedFile.read(picked) {
+        switch await read(picked) {
         case .failure(let problem): return .failure(reason(problem))
-        case .success(let read): data = read
+        case .success(let bytes): data = bytes
         }
         let sha256 = CloudSync.hash(data)
         guard sha256 == original.sha256 else { return .failure(.changed) }
+        guard let file = try? String(contentsOf: url, encoding: .utf8) else { return .failure(.unreadable) }
         if original.kept == "link", let bookmark {
             let attributes = LinkedFile.attributes(of: picked)
             let link = OriginalLink(bookmark: bookmark, fileName: picked.lastPathComponent, sha256: sha256, bytes: attributes.bytes, modified: attributes.modified, linkedAt: Date())
@@ -174,13 +178,19 @@ struct AwayPrompt: Identifiable {
     var pdf: OriginalEntry? { summary.originals.first(where: \.isDocument) }
 
     /// «Найти файл»: the file picked, when it is the piece's PDF by its fingerprint, opens the piece on its screen, and a
-    /// PDF kept in the piece on another device is kept in its file here too; else why it is not taken.
+    /// PDF kept in the piece on another device is kept in its file here too; else why it is not taken. Nothing once the
+    /// piece's screen was left while the file was read: another piece may be open, or this one deleted.
     @MainActor
-    func find(_ picked: URL, in library: LibraryModel, links: URL = OriginalLinks.folder) async -> AwayReason? {
-        switch await AwayPdf.relink(picked, piece: url, summary, links: links) {
+    func find(
+        _ picked: URL, in library: LibraryModel, links: URL = OriginalLinks.folder,
+        read: (URL) async -> Result<Data, LinkProblem> = { await LinkedFile.read($0) }
+    ) async -> AwayReason? {
+        let taken = await AwayPdf.relink(picked, piece: url, summary, links: links, read: read)
+        guard library.away?.url == url else { return nil }
+        switch taken {
         case .failure(let reason): return reason
         case .success(let found):
-            await library.openFound(url, found, title: summary.playersTitle)
+            await library.openFound(url, found, title: (library.summaries[url] ?? summary).playersTitle)
             guard let piece = library.piece, piece.file == url else {
                 library.showProblem(nil)
                 return .unreadable

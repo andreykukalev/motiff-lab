@@ -169,7 +169,7 @@ struct PolkaPieceFoot: View {
     }
 
     var body: some View {
-        let tells = PolkaPieceTellsOnLine(session: session, besidePopover: popover)
+        let tells = PolkaPieceTellsOnLine(session: session, besidePopover: popover, openNotes: {})
         if fingering.taking == .tool {
             VStack(spacing: PolkaSpace.sm) {
                 tells

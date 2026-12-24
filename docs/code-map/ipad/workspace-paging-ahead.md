@@ -4,7 +4,7 @@ Part of [`workspace.md`](workspace.md), beside [`workspace-paging.md`](workspace
 v1.7 e-5, spec score-reading §4.1: «Половина страницы заранее» on the notes and the PDF, the pages turning by themselves
 while the music plays, a place gone to opening its page. The rules are pure in `Scripts/score/page-turn.ts`
 (`halfLine`, `aheadCut`, `aheadHalves`, `aheadStep`, `followed`; [`../score.md`](../score.md)); `halfLine`, `aheadCut`
-and `aheadStep` also in `PdfTurn` (`Pdf/PdfPaging.swift`), kept equal by `tests/contracts/page-turn.json`
+and `aheadStep` also in `PdfAhead` (`Pdf/PdfAhead.swift`), kept equal by `tests/contracts/page-turn.json`
 (`aheadHalves`, the half over the room of a page across the width, is the notes' alone: the PDF's view is kept code
 no screen of 2.0 shows, and its half stays with a page whole).
 Edge cases E-score-20 to 25.
@@ -39,7 +39,7 @@ Edge cases E-score-20 to 25.
 - `ScoreController.aheadArea` (published) from the page's `ahead` event; the piece screen of «Полка» names its halves; `ScorePaging.refusesInk` hands it to `InkInput.refuses`, so no
   stroke begins on the half. `ScorePlayheads.playhead` sends no follow while a stroke is written (`ink.down`).
 - The PDF, on `BarPdfView` (`PdfPaging.swift`): `aheadPart` (the line between the page's bands of ink nearest its middle,
-  `PdfTurn.inkRows` and `inkSpans` from a small picture of the page, kept per page in `inkBands`, `bands(ofPage:)`),
+  `PdfHalves`, made off the main thread as a page comes to rest, for it and the next (`makeAhead`)),
   `showAhead` (`PdfAheadView` in PDFKit's document view; turned on in the PDF's own «Ещё», `PdfViewSettings.ahead`),
   `hideAhead`, `aheadCovers` (no stroke begins on it, `PdfController.attachTurns`). The PDF does not play.
 

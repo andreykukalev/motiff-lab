@@ -84,7 +84,7 @@ struct PolkaPdfSightReading: View {
                 .polkaText(PolkaType.pageNumber).foregroundStyle(PolkaColor.textMuted)
                 .monospacedDigit()
                 .padding(.horizontal, PolkaSpace.sm)
-                .frame(minHeight: PolkaMeasure.pdfSightNumber)
+                .frame(minHeight: PolkaPdfMeasure.sightNumber)
                 .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
                 .environment(\.colorScheme, .light)
                 .padding(.bottom, PolkaSpace.sm)

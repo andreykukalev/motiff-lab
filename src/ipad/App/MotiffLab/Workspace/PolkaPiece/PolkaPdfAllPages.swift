@@ -30,14 +30,14 @@ struct PolkaPdfGrid: Equatable {
     let single: Bool
 
     init(count: Int, width: CGFloat) {
-        let room = width - 2 * PolkaSpace.xxl, least = PolkaMeasure.pdfPagesSmall
-        let one = (room - CGFloat(count - 1) * PolkaMeasure.pdfPagesRowGap) / CGFloat(max(count, 1))
-        single = count <= PolkaMeasure.pdfPagesRow && one >= least
+        let room = width - 2 * PolkaSpace.xxl, least = PolkaPdfMeasure.pagesSmall
+        let one = (room - CGFloat(count - 1) * PolkaPdfMeasure.pagesRowGap) / CGFloat(max(count, 1))
+        single = count <= PolkaPdfMeasure.pagesRow && one >= least
         if single {
-            (columns, page, gap) = (max(count, 1), min(one, PolkaMeasure.pdfPagesLarge), PolkaMeasure.pdfPagesRowGap)
+            (columns, page, gap) = (max(count, 1), min(one, PolkaPdfMeasure.pagesLarge), PolkaPdfMeasure.pagesRowGap)
         } else {
-            gap = PolkaMeasure.pdfPagesGap
-            columns = min(max(Int((room + gap) / (least + gap)), 1), PolkaMeasure.pdfPagesAcross)
+            gap = PolkaPdfMeasure.pagesGap
+            columns = min(max(Int((room + gap) / (least + gap)), 1), PolkaPdfMeasure.pagesAcross)
             page = least
         }
     }
@@ -59,7 +59,7 @@ struct PolkaPdfAllPages: View {
                 ScrollViewReader { reader in
                     ScrollView {
                         pages(grid)
-                            .padding(.top, grid.single ? PolkaMeasure.pdfPagesRowTop : PolkaSpace.xxl)
+                            .padding(.top, grid.single ? PolkaPdfMeasure.pagesRowTop : PolkaSpace.xxl)
                             .padding(.bottom, PolkaSpace.xxl)
                             .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
                             .contentShape(Rectangle())
@@ -67,8 +67,10 @@ struct PolkaPdfAllPages: View {
                     }
                     .onAppear { reader.scrollTo(pdf.page, anchor: .center) }
                     .onChange(of: pdf.page) { _, page in
-                        withAnimation(still ? nil : .default) { reader.scrollTo(page, anchor: .center) }
+                        withAnimation(still ? nil : .easeInOut(duration: PolkaMotion.panels)) { reader.scrollTo(page, anchor: .center) }
                     }
+                    // Other rows, as the iPad is turned or a panel opens: the open pages are elsewhere.
+                    .onChange(of: grid.columns) { reader.scrollTo(pdf.page, anchor: .center) }
                 }
             }
         }
@@ -88,9 +90,9 @@ struct PolkaPdfAllPages: View {
                 .keyboardShortcut(.cancelAction)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .padding(.leading, PolkaMeasure.pdfPagesHeaderInset)
+        .padding(.leading, PolkaPdfMeasure.pagesHeaderInset)
         .padding(.trailing, PolkaSpace.md)
-        .frame(minHeight: PolkaMeasure.pdfPagesHeader)
+        .frame(minHeight: PolkaPdfMeasure.pagesHeader)
     }
 
     private func pages(_ grid: PolkaPdfGrid) -> some View {
@@ -130,7 +132,7 @@ private struct PolkaPdfPagePicture: View {
             VStack(spacing: PolkaSpace.md) {
                 sheet
                 Text(String(page)).monospacedDigit().lineLimit(1)
-                    .polkaText((open ? PolkaType.tempo : PolkaType.cardComposer).sized(PolkaMeasure.pdfPagesNumber))
+                    .polkaText((open ? PolkaType.tempo : PolkaType.cardComposer).sized(PolkaPdfMeasure.pagesNumber))
                     .foregroundStyle(PolkaColor.ink)
             }
             .contentShape(Rectangle())
@@ -143,7 +145,7 @@ private struct PolkaPdfPagePicture: View {
 
     private var sheet: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaSpace.xs)
-        let outline = PolkaSpace.xxs + PolkaMeasure.pdfPagesOpen
+        let outline = PolkaSpace.xxs + PolkaPdfMeasure.pagesOpen
         return ZStack {
             PolkaColor.surface2
             if let picture { Image(uiImage: picture).resizable() }
@@ -154,7 +156,7 @@ private struct PolkaPdfPagePicture: View {
         .overlay {
             if open {
                 RoundedRectangle(cornerRadius: PolkaSpace.xs + outline)
-                    .strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.pdfPagesOpen)
+                    .strokeBorder(PolkaColor.ink, lineWidth: PolkaPdfMeasure.pagesOpen)
                     .padding(-outline)
             }
         }
