@@ -204,27 +204,4 @@ schemes:
     test:
       config: Debug
       targets:
-        - name: MotiffLabScreens
-          selectedTests:
-            - "PolkaPanelsAwayUITests"
-            - "PolkaPieceUITests/testPanelInBothOrientations()"
-            - "PolkaPieceUITests/testShelfAndReading()"
-            - "PolkaPieceUITests/testShelfAndReadingDark()"
-            - "PolkaPieceUITests/testShelfAndReadingPortrait()"
-            - "PolkaAcceptanceUITests/testOnesOwnPhrases()"
-            - "PolkaAcceptanceUITests/testAPlaceSlowlyRoundAndRound()"
-            - "PolkaPlaceInTheMiddleUITests/testAPhraseTakenFromTheMiddleDark()"
-            - "PolkaPlaceInTheMiddleUITests/testAPhraseTakenFromTheMiddleInHalfTheScreen()"
-            - "PolkaPlaceInTheMiddleUITests/testTheHandAndThePhraseChangeWhileItPlaysInHalfTheScreen()"
-            - "PolkaOtherSizesUITests/testAThirdOfTheScreen()"
-            - "PolkaOtherSizesUITests/testAMiniInPortrait()"
-            - "PolkaOtherSizesUITests/testA10InchIPadInPortrait()"
-            - "PolkaOtherSizesUITests/testTheLargestTextInHalfTheScreen()"
-            - "PolkaOtherSizesUITests/testTheLargestTextInPortrait()"
-            - "PolkaOtherSizesUITests/testARaisedPanelAsTheIPadTurns()"
-            - "PolkaToolsUITests/testChordsGoingRoundDark()"
-            - "PolkaToolsUITests/testTheRhythmOfAPlaceDark()"
-            - "PolkaAssistantUITests/testWhatIsDoneByWordsDark()"
-            - "FirstTouchUITests"
-            - "SpeedUITests/testSpeedPopoverLandscape()"
-            - "SpeedUITests/testSpeedPopoverPortrait()"
+        - MotiffLabScreens
