@@ -83,24 +83,6 @@ final class ViewStatesTests: XCTestCase {
         XCTAssertNil(ViewStates.pdf("p_1", shownPage: 5, in: defaults), "scrolled on to page 5 and left another way: page 5's top")
     }
 
-    func testAViewKeptWinsOverTheLandingOnlyFromTheOtherView() throws {
-        let own = try XCTUnwrap(PieceSummary(answer: #"{"project": {"id": "p_1", "hasNotes": true, "document": true}}"#))
-        let notes = OpenPiece(id: 7, title: "Nocturne", pages: [], timemap: "", own: own)
-        let pdf = OpenPiece(id: 8, title: "Nocturne", pages: [], timemap: "", isDocument: true, own: own)
-        // The first switch: nothing kept, the landing on the same stretch of music.
-        XCTAssertEqual(ViewStates.landing(.tick(7680), for: notes, in: defaults), .tick(7680))
-        XCTAssertEqual(ViewStates.landing(.page(2), for: pdf, in: defaults), .page(2))
-        ViewStates.keep(NotesViewState(), "p_1", in: defaults)
-        XCTAssertEqual(ViewStates.landing(.tick(7680), for: notes, in: defaults), .kept)
-        XCTAssertEqual(ViewStates.landing(.page(2), for: pdf, in: defaults), .page(2), "the PDF's own view is kept apart")
-        ViewStates.keep(PdfViewState(place: ViewAnchor(key: 2, fraction: 0)), "p_1", in: defaults)
-        XCTAssertEqual(ViewStates.landing(.page(2), for: pdf, in: defaults), .kept)
-        // From the library, with no landing, a piece opens as before.
-        XCTAssertNil(ViewStates.landing(nil, for: notes, in: defaults))
-        XCTAssertNil(Landing.kept.tick)
-        XCTAssertNil(Landing.kept.page)
-    }
-
     /// #533 6: the notes stay out of sight until they stand at their place, so the top of the first page never shows first.
     func testTheNotesWaitOutOfSightForAPlaceAndShowAtOnceWithNone() {
         XCTAssertTrue(Landing.holdsTheNotes(.tick(7680)), "from a PDF's page: held until the page of the music is shown")

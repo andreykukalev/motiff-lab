@@ -32,6 +32,8 @@ struct PolkaPieceStrip: View {
     /// The piece as it was left and its way back, and what «Место не выбрано» offers.
     @ObservedObject var asLeft: PolkaPieceAsLeft
     @ObservedObject var noPlace: PolkaNoPlaceOffer
+    /// What of the notes read from a PDF is in doubt.
+    @ObservedObject var doubts: ScoreDoubts
     @ObservedObject private var pageViews = PageViewModel.shared
     /// «Фразы»: opens the panel of the musician's phrases.
     let phrases: () -> Void
@@ -55,6 +57,7 @@ struct PolkaPieceStrip: View {
         ownPhrases = session.phrases
         asLeft = session.offers.asLeft
         noPlace = session.offers.noPlace
+        doubts = session.score.doubts
     }
 
     private var text: UIText { session.text }
@@ -278,6 +281,9 @@ struct PolkaPieceStrip: View {
                 context.fill(Path(roundedRect: window, cornerRadius: window.height / 2), with: .color(PolkaColor.viewportFill))
             }
         }
+        // Open, the rings stand on the cells' upper edge, clear of the numbers in them.
+        PolkaStripDoubts(bars: doubts.bars, unread: doubts.unread)
+            .draw(in: &context, line: y, ringsAt: y - (open ? PolkaMeasure.stripCell / 2 : PolkaPdfMeasure.doubtStripAbove), width: width) { x($0, width) }
         // The cursor whole at the piece's ends too, where half of it would fall off the track.
         let half = PolkaMeasure.soundLine / 2
         let at = min(max(x(player.tick, width), half), width - half)

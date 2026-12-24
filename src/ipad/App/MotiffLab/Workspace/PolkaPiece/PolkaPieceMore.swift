@@ -39,7 +39,6 @@ struct PolkaPieceMore: View {
     @ObservedObject private var trace: PolkaWorkTrace
     /// «Материалы» was touched: the piece's sources show in place of the groups.
     @State private var sources = false
-    @Environment(\.polkaPopoverWidth) private var room
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(session: PolkaPieceSession, landscape: Bool, materials: PolkaPieceMaterials, details: (() -> Void)? = nil,
@@ -58,106 +57,77 @@ struct PolkaPieceMore: View {
 
     private var text: UIText { session.text }
 
-    /// The two groups side by side: each its own width with the kit's gap on both sides of the rule between them.
-    private static let wide = PolkaMeasure.morePieceWidth + 2 * PolkaSpace.sm + PolkaSize.lineWidth + PolkaSize.panelWidth
-
     var body: some View {
         Group {
             if sources {
                 PolkaMaterialsList(materials: materials, close: close).frame(width: PolkaSize.panelWidth)
-            } else if (room ?? 0) >= Self.wide {
-                HStack(alignment: .top, spacing: PolkaSpace.sm) {
-                    piece.frame(width: PolkaMeasure.morePieceWidth)
-                    reading.frame(width: PolkaSize.panelWidth)
-                        .padding(.leading, PolkaSpace.sm + PolkaSize.lineWidth)
-                        .overlay(alignment: .leading) {
-                            Rectangle().fill(PolkaColor.hair).frame(width: PolkaSize.lineWidth).accessibilityHidden(true)
-                        }
-                }
             } else {
-                VStack(alignment: .leading, spacing: PolkaSpace.lg) {
-                    piece
+                PolkaMoreGroups {
+                    PolkaPieceMorePiece(text: text, materials: materials, takes: takes, details: details, sources: $sources, close: close)
+                } reading: {
                     reading
+                } foot: {
                 }
-                .frame(width: min(PolkaSize.panelWidth, room ?? .infinity))
             }
         }
         // What was worked at since the piece opened (a take, a try) is read as «Ещё» opens.
         .task { await trace.read() }
     }
 
-    /// «Эта пьеса» (B-102): what the piece has besides its notes.
-    private var piece: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaMoreHeading(words: text["polkaPiece.more.piece"])
-            if let recording = materials.recordings.first {
-                item(text["polkaPiece.more.recording"], sign: .icon(.wave)) { materials.show(recording: recording.id) }
-                    .accessibilityIdentifier("ml-materials-recording")
-                PolkaRule()
-                PolkaMoreItem(title: text["polkaPiece.more.materials"], sign: .icon(.layers), close: {}) { sources = true }
-                    .accessibilityIdentifier("ml-more-materials")
-            }
-            item(text["polkaPiece.more.takes"], sign: .icon(.mic), action: takes)
-            if let details { item(text["polkaLibrary.details"], sign: .icon(.info), action: details) }
-        }
-    }
-
     /// «Как читать» (B-102): how the notes lie on the screen, and the two ways of seeing them.
-    private var reading: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaMoreHeading(words: text["polkaPiece.more.reading"])
-            Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: PolkaSpace.sm) {
-                PolkaRule()
-                row(text["polkaPiece.more.turning"]) {
-                    PolkaSegments(name: text["polkaPiece.more.turning"], options: [
-                        PolkaOption(value: PageViewSettings.Turning.pages, title: text["polkaPiece.more.pages"]),
-                        PolkaOption(value: PageViewSettings.Turning.scroll, title: text["polkaPiece.more.scroll"]),
-                    ], selection: Binding(get: { pageViews.settings.turning }, set: { pageViews.choose($0) }))
-                }
-                if sizeApplies {
-                    row(text["polkaPiece.more.pageSize"]) {
-                        PolkaSegments(name: text["polkaPiece.more.pageSize.name"], options: PageViewSettings.sizes(landscape: landscape).map {
-                            PolkaOption(value: $0, title: text["polkaPiece.more.pageSize." + $0.rawValue])
-                        }, selection: Binding(get: { pageViews.settings.size(landscape: landscape) },
-                                              set: { pageViews.choose($0, landscape: landscape) }))
-                    }
-                }
-                if aheadApplies {
-                    PolkaToggle(title: text["polkaPiece.more.ahead"],
-                                isOn: Binding(get: { pageViews.settings.ahead }, set: { pageViews.choose(ahead: $0) }))
-                        .padding(.horizontal, PolkaSpace.sm)
-                }
-                PolkaRule()
-                row(text["polkaPiece.more.bars"]) {
-                    PolkaSegments(name: text["polkaPiece.more.bars"], options: [
-                        PolkaOption(value: true, title: text["polkaPiece.more.even"]),
-                        PolkaOption(value: false, title: text["polkaPiece.more.dense"]),
-                    ], selection: Binding(get: { settings.isOn("score.evenBars") }, set: { session.chooseEvenBars($0) }))
-                }
-                if let size = largerNotes.answer {
-                    PolkaRule()
-                    row(text["polkaPiece.more.size"], under: typeSize.isAccessibilitySize) {
-                        PolkaTempo(value: text.percent(size.percent), caption: nil,
-                                   name: text["polkaPiece.more.size"],
-                                   slower: PolkaAction(title: text["polkaPiece.more.smaller"]) { session.score.chooseLargerNotes(by: -1) },
-                                   faster: PolkaAction(title: text["polkaPiece.more.larger"]) { session.score.chooseLargerNotes(by: 1) },
-                                   canSlow: size.step > 0, canSpeed: size.step < size.maxStep)
-                    }
+    @ViewBuilder private var reading: some View {
+        PolkaMoreHeading(words: text["polkaPiece.more.reading"])
+        Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: PolkaSpace.sm) {
+            PolkaRule()
+            PolkaMoreChoice(name: text["polkaPiece.more.turning"]) {
+                PolkaSegments(name: text["polkaPiece.more.turning"], options: [
+                    PolkaOption(value: PageViewSettings.Turning.pages, title: text["polkaPiece.more.pages"]),
+                    PolkaOption(value: PageViewSettings.Turning.scroll, title: text["polkaPiece.more.scroll"]),
+                ], selection: Binding(get: { pageViews.settings.turning }, set: { pageViews.choose($0) }))
+            }
+            if sizeApplies {
+                PolkaMoreChoice(name: text["polkaPiece.more.pageSize"]) {
+                    PolkaSegments(name: text["polkaPiece.more.pageSize.name"], options: PageViewSettings.sizes(landscape: landscape).map {
+                        PolkaOption(value: $0, title: text["polkaPiece.more.pageSize." + $0.rawValue])
+                    }, selection: Binding(get: { pageViews.settings.size(landscape: landscape) },
+                                          set: { pageViews.choose($0, landscape: landscape) }))
                 }
             }
-            item(text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels)) { session.tools.panels.hide() }
-            item(text["polkaPiece.sightReading"], sign: .canvas(.sightReading)) {
-                session.startSightReading()
-            }
-            if !trace.places.isEmpty {
-                item(text[trace.shown ? "polkaPiece.trace.hide.row" : "polkaPiece.trace.show"], sign: .icon(.place)) { trace.show(!trace.shown) }
+            if aheadApplies {
+                PolkaToggle(title: text["polkaPiece.more.ahead"],
+                            isOn: Binding(get: { pageViews.settings.ahead }, set: { pageViews.choose(ahead: $0) }))
+                    .padding(.horizontal, PolkaSpace.sm)
             }
             PolkaRule()
-            PolkaToggle(title: text["polkaPiece.more.observation"], isOn: $observations.on).padding(.horizontal, PolkaSpace.sm)
-            item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
-            if let openSettings {
-                item(text["polkaLibrary.settings"], sign: .icon(.gear), action: openSettings).accessibilityIdentifier("ml-more-settings")
+            PolkaMoreChoice(name: text["polkaPiece.more.bars"]) {
+                PolkaSegments(name: text["polkaPiece.more.bars"], options: [
+                    PolkaOption(value: true, title: text["polkaPiece.more.even"]),
+                    PolkaOption(value: false, title: text["polkaPiece.more.dense"]),
+                ], selection: Binding(get: { settings.isOn("score.evenBars") }, set: { session.chooseEvenBars($0) }))
             }
+            if let size = largerNotes.answer {
+                PolkaRule()
+                PolkaMoreChoice(name: text["polkaPiece.more.size"], under: typeSize.isAccessibilitySize) {
+                    PolkaTempo(value: text.percent(size.percent), caption: nil,
+                               name: text["polkaPiece.more.size"],
+                               slower: PolkaAction(title: text["polkaPiece.more.smaller"]) { session.score.chooseLargerNotes(by: -1) },
+                               faster: PolkaAction(title: text["polkaPiece.more.larger"]) { session.score.chooseLargerNotes(by: 1) },
+                               canSlow: size.step > 0, canSpeed: size.step < size.maxStep)
+                }
+            }
+        }
+        item(text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels)) { session.tools.panels.hide() }
+        item(text["polkaPiece.sightReading"], sign: .canvas(.sightReading)) {
+            session.startSightReading()
+        }
+        if !trace.places.isEmpty {
+            item(text[trace.shown ? "polkaPiece.trace.hide.row" : "polkaPiece.trace.show"], sign: .icon(.place)) { trace.show(!trace.shown) }
+        }
+        PolkaRule()
+        PolkaToggle(title: text["polkaPiece.more.observation"], isOn: $observations.on).padding(.horizontal, PolkaSpace.sm)
+        item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
+        if let openSettings {
+            item(text["polkaLibrary.settings"], sign: .icon(.gear), action: openSettings).accessibilityIdentifier("ml-more-settings")
         }
     }
 
@@ -175,31 +145,36 @@ struct PolkaPieceMore: View {
         pageViews.settings.shown(landscape: landscape).onScreenPages(largerNotes.shown != nil).aheadComes
     }
 
-    /// A row that closes «Ещё» and opens what it names, under its rule: its name alone, no second line (B-102 of 21.12).
-    @ViewBuilder
     private func item(_ title: String, sign: PolkaMoreItem.Sign, action: @escaping () -> Void) -> some View {
-        PolkaRule()
-        PolkaMoreItem(title: title, sign: sign, close: close, action: action)
+        PolkaMoreRow(title: title, sign: sign, close: close, action: action)
     }
+}
 
-    /// A row of «Как читать» with a choice: its name in the first column, its choice in the second, at the row's end.
-    /// `under`, the choice stands under its name across both columns, where a large text leaves no room beside it.
-    @ViewBuilder
-    private func row<Choice: View>(_ name: String, under: Bool = false, @ViewBuilder choice: () -> Choice) -> some View {
-        let title = Text(name).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).accessibilityHidden(true)
-        if under {
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                title
-                choice()
-            }
-            .padding(.horizontal, PolkaSpace.sm)
-        } else {
-            GridRow {
-                title.padding(.leading, PolkaSpace.sm)
-                choice()
-                    .gridColumnAlignment(.trailing)
-                    .padding(.trailing, PolkaSpace.sm)
-            }
+/// «Эта пьеса» of «Ещё» (B-102, PD-06): what the piece has besides its notes.
+struct PolkaPieceMorePiece: View {
+    let text: UIText
+    /// The piece's notes, recordings and PDF, and its takes; nil for a piece that is only a PDF.
+    let materials: PolkaPieceMaterials?
+    /// «Получить ноты» from the piece's PDF; nil where there is nothing to get.
+    var getNotes: (() -> Void)?
+    let takes: (() -> Void)?
+    let details: (() -> Void)?
+    /// «Материалы» was touched.
+    @Binding var sources: Bool
+    let close: () -> Void
+
+    var body: some View {
+        PolkaMoreHeading(words: text["polkaPiece.more.piece"])
+        if let getNotes {
+            PolkaMoreRow(title: text["polkaPdf.notes.get"], sign: .icon(.note), close: close, action: getNotes).accessibilityIdentifier("ml-more-get-notes")
         }
+        if let materials, let recording = materials.recordings.first {
+            PolkaMoreRow(title: text["polkaPiece.more.recording"], sign: .icon(.wave), close: close) { materials.show(recording: recording.id) }
+                .accessibilityIdentifier("ml-materials-recording")
+            PolkaMoreRow(title: text["polkaPiece.more.materials"], sign: .icon(.layers), close: {}) { sources = true }
+                .accessibilityIdentifier("ml-more-materials")
+        }
+        if let takes { PolkaMoreRow(title: text["polkaPiece.more.takes"], sign: .icon(.mic), close: close, action: takes) }
+        if let details { PolkaMoreRow(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: details) }
     }
 }

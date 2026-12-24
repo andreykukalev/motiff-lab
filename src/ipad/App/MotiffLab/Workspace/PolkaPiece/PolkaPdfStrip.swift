@@ -19,7 +19,7 @@ struct PolkaPdfStrip: View {
             .gesture(leading(map))
             .overlay(alignment: .topLeading) {
                 if let touched {
-                    let pages = PolkaPdfSession.landing(on: touched, shown: pdf.inView, count: pdf.pageCount)
+                    let pages = session.landing(on: touched)
                     bubble(PolkaPdfSession.numbers(first: pages.lowerBound, last: pages.upperBound))
                         .offset(x: Self.bubble(at: map.middle(pages), width: proxy.size.width),
                                 y: -PolkaMeasure.stripBubbleHeight - PolkaSpace.sm)
@@ -61,23 +61,26 @@ struct PolkaPdfStrip: View {
         return max(min(x - half, width - PolkaMeasure.stripBubbleWidth - PolkaSpace.sm), PolkaSpace.sm)
     }
 
-    private static func draw(_ map: PolkaPdfLineMap, in context: inout GraphicsContext, size: CGSize) {
+    /// The line with its numbers, pale where no page can be shown.
+    static func draw(_ map: PolkaPdfLineMap, in context: inout GraphicsContext, size: CGSize) {
         let y = size.height - PolkaSpace.sm
+        let rest = map.shown == nil ? PolkaColor.line : PolkaColor.controlBorder
+        let numbers = map.shown == nil ? PolkaColor.nodata : PolkaColor.textMuted
         if map.ruled {
-            rule(map, y: y, in: &context)
+            rule(map, y: y, rest, in: &context)
         } else {
-            for page in 1...map.count where !map.shown.contains(page) { line(map.line(page), y: y, inView: false, in: &context) }
-            for page in map.shown { line(map.line(page), y: y, inView: true, in: &context) }
+            for page in 1...map.count where map.shown?.contains(page) != true { line(map.line(page), y: y, rest, PolkaMeasure.stripPageLine, in: &context) }
+            if let shown = map.shown { for page in shown { line(map.line(page), y: y, PolkaColor.ink, PolkaMeasure.stripPageShown, in: &context) } }
         }
         for mark in map.marks {
             let words = Text(mark.words).font((mark.inView ? PolkaType.labelSm.bolder : PolkaType.pageNumber).fixedFont)
-                .foregroundStyle(mark.inView ? PolkaColor.ink : PolkaColor.textMuted)
+                .foregroundStyle(mark.inView ? PolkaColor.ink : numbers)
             context.draw(words, at: CGPoint(x: mark.x, y: y - PolkaSpace.xs), anchor: .bottom)
         }
     }
 
     /// The line with a tick where each page starts, the round pages' longer, and the pages in view over it.
-    private static func rule(_ map: PolkaPdfLineMap, y: CGFloat, in context: inout GraphicsContext) {
+    private static func rule(_ map: PolkaPdfLineMap, y: CGFloat, _ rest: Color, in context: inout GraphicsContext) {
         var path = Path()
         path.move(to: CGPoint(x: map.start, y: y))
         path.addLine(to: CGPoint(x: map.line(map.count).upperBound, y: y))
@@ -88,16 +91,16 @@ struct PolkaPdfStrip: View {
         }
         if map.ticksEach { for page in 1...map.count { tick(page, PolkaMeasure.stripPageTick) } }
         for page in map.round { tick(page, PolkaMeasure.stripPageTickRound) }
-        context.stroke(path, with: .color(PolkaColor.controlBorder), lineWidth: PolkaMeasure.controlBorderWidth)
-        line(map.line(map.shown.lowerBound).lowerBound...map.line(map.shown.upperBound).upperBound, y: y, inView: true, in: &context)
+        context.stroke(path, with: .color(rest), lineWidth: PolkaMeasure.controlBorderWidth)
+        guard let shown = map.shown else { return }
+        line(map.line(shown.lowerBound).lowerBound...map.line(shown.upperBound).upperBound, y: y, PolkaColor.ink, PolkaMeasure.stripPageShown, in: &context)
     }
 
-    private static func line(_ line: ClosedRange<CGFloat>, y: CGFloat, inView: Bool, in context: inout GraphicsContext) {
+    private static func line(_ line: ClosedRange<CGFloat>, y: CGFloat, _ colour: Color, _ width: CGFloat, in context: inout GraphicsContext) {
         let path = Path { path in
             path.move(to: CGPoint(x: line.lowerBound, y: y))
             path.addLine(to: CGPoint(x: line.upperBound, y: y))
         }
-        context.stroke(path, with: .color(inView ? PolkaColor.ink : PolkaColor.controlBorder),
-                       style: StrokeStyle(lineWidth: inView ? PolkaMeasure.stripPageShown : PolkaMeasure.stripPageLine, lineCap: .round))
+        context.stroke(path, with: .color(colour), style: StrokeStyle(lineWidth: width, lineCap: .round))
     }
 }

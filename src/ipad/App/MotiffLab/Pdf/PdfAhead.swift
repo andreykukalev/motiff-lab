@@ -1,4 +1,3 @@
-import PDFKit
 import UIKit
 
 /// The half page ahead on a PDF (v1.7 e-5): where the halves of a page part, how far down the next page shows, and where the
@@ -7,6 +6,10 @@ import UIKit
 enum PdfAhead {
     /// What a page holds from top to bottom (page-turn.ts `Span`): here its bands of ink, as shares of its height.
     typealias Span = (top: CGFloat, bottom: CGFloat)
+
+    /// Two pages whose proportions differ by less are of one size, as a scan's never quite are: the next one's top is laid
+    /// over the page to its edges.
+    static let alike: CGFloat = 0.1
 
     /// A band of ink thinner than this share of the page's height is no system (a page number, a rule, a speck): it is
     /// dropped before the gaps are taken, so the line lands in the gap between systems nearest the middle.
@@ -56,22 +59,22 @@ enum PdfAhead {
         return spans.filter { $0.bottom - $0.top >= thinBand }
     }
 
-    /// Each row's share of ink on `page` drawn `width` pixels across on white, top row first: where its ink lies. The share
-    /// is the row's mean darkness, which smoothing keeps however the picture is scaled (PDFKit draws the thumbnail at the
-    /// screen's scale), where a count of dark pixels loses the staff lines once they are drawn thinner than a pixel.
-    static func inkRows(_ page: PDFPage, box: PDFDisplayBox, width: Int = 240) -> [CGFloat] {
-        let size = PdfTurn.shown(page.bounds(for: box).size, rotation: page.rotation)
-        guard size.width > 0, size.height > 0 else { return [] }
-        let height = max(1, Int((CGFloat(width) * size.height / size.width).rounded()))
-        guard let image = page.thumbnail(of: CGSize(width: width, height: height), for: box).cgImage,
-              let context = CGContext(
-                  data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
-                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
-              ) else { return [] }
+    /// How wide a page is drawn to read its ink, in pixels.
+    static let inkWidth: CGFloat = 240
+
+    /// Each row's share of ink in a page's `picture`, top row first: where its ink lies. The share is the row's mean
+    /// darkness, which smoothing keeps however the picture is scaled, where a count of dark pixels loses the staff lines
+    /// once they are drawn thinner than a pixel.
+    static func inkRows(_ picture: CGImage) -> [CGFloat] {
+        let width = picture.width, height = picture.height
+        guard let context = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+        ) else { return [] }
         let all = CGRect(x: 0, y: 0, width: width, height: height)
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(all)
-        context.draw(image, in: all)
+        context.draw(picture, in: all)
         guard let data = context.data else { return [] }
         let pixels = data.bindMemory(to: UInt8.self, capacity: width * height)
         return (0..<height).map { row in

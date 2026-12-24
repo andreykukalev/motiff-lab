@@ -47,6 +47,16 @@ final class PdfNotesTests: XCTestCase {
         XCTAssertEqual(OtherView.of(notesFile, own: notes, in: [pdfFile: pdf])?.pages.start(of: 2), 5760)
     }
 
+    /// Pages with no notes (a title page, one left unread) have a tick each before the next's: they lead to that one.
+    func testAPageWithoutNotesLeadsToTheNextThatHasThem() {
+        let titled = PageMap(starts: [0, 1, 7680])
+        XCTAssertEqual([1, 2, 3].map(titled.start(of:)), [0, 0, 7680], "from the first note")
+        XCTAssertEqual([0, 100, 7680].map(titled.page(of:)), [2, 2, 3])
+        let gap = PageMap(starts: [0, 5000, 9998, 9999, 10000])
+        XCTAssertEqual([2, 3, 4, 5, 9].map(gap.start(of:)), [5000, 10000, 10000, 10000, 10000])
+        XCTAssertEqual([9000, 9998, 10000].map(gap.page(of:)), [2, 5, 5])
+    }
+
     @MainActor
     func testAPdfLinkedHereIsOfferedFromTheScoresFirstFrame() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("PdfNotesTests-\(UUID().uuidString)")

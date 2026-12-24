@@ -25,6 +25,15 @@ public sealed partial record Project
     /// <summary>The project as its file holds it: without the PDF's bytes and its page map when the PDF is linked.</summary>
     public Project AsFiled() => LinksDocument && Document is not null ? this with { Document = null, DocumentPages = null } : this;
 
+    /// <summary>
+    /// The piece whose linked PDF, open now, is kept in its own file from here on: notes read from it are played over its pages
+    /// and compared with them, which a file with no PDF could not show. The file in the player's folder stays as it is; any
+    /// other piece is itself.
+    /// </summary>
+    public Project WithDocumentFiled() => LinksDocument && Document is not null
+        ? WithOriginal(FindOriginal(PieceOriginal.DocumentId)! with { Kept = OriginalKept.File })
+        : this;
+
     /// <summary>The project without its PDF's bytes and page map, every original described, as the online copy holds it.</summary>
     private static Project WithoutDocument(Project project) =>
         project with { Document = null, DocumentPages = null, KeptOriginals = [.. project.Originals] };

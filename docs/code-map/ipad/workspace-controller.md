@@ -51,8 +51,11 @@
   to Sources). `BundleSchemeHandler` is Platform's.
 - `ScoreScreenViews.swift`: `ScoreController`'s `whenRendered`, `viewPlace`, `showPlace` (where the page is scrolled,
   as a place in the notes), `arrive` and `tickInView` (resume, #327).
-- `ScoreUnreadPages.swift` (v1.5 i-7): a scanned PDF's pages no engine read, their marks among the Check flags
-  (`CheckModel.adding`, E-scan-1); v1.6 c-14a: from the project file's `unreadPages` when the queue has no item.
+- `ScoreDoubts.swift` (canvas PD-18, #1133): `ScoreDoubts`, `ScoreController.doubts`: the bars a PDF's reading is unsure of and
+  the pages not read at their places (`show`, from `drawChecks`), their words for VoiceOver (`words`), and the piece's PDF
+  they open (`reach`, given by `PolkaPdfBeside`; `took`, a touch on the page). Its page side is `page-checks.ts`
+  ([score page](../score-page.md)); the strip's marks are `PolkaPiece/PolkaStripDoubts.swift`. Tests: `ScoreDoubtsTests`.
+- `ScoreUnreadPages.swift` (v1.5 i-7): a PDF's pages not read and their words (`UnreadPage`, E-scan-1); v1.6 c-14a: from the project file's `unreadPages` when the queue has no item.
 - `ScoreMarkedReading.swift` (v1.6 c-14b3, the 1.6 plan's decision 15): «Распознать заново с отметками». `MarkedPages`
   (the notes' pages a mark «что не так» lies on, with their PDF page and bars read badly, none when the notes' pages and
   the PDF's disagree; the working notes' music from the project file `project.save` answers), `MarkedPlan` (what a

@@ -133,6 +133,10 @@ final class PieceFileKeeper {
     nonisolated static func takeBack(piece: Int32) {
         discarded.hold(piece, false)
     }
+
+    nonisolated static func isDiscarded(_ piece: Int32) -> Bool {
+        discarded.holds(piece)
+    }
 }
 
 /// The numbers of the open pieces held from a step, behind a lock: the step and the holding never overlap, on any thread.
@@ -144,6 +148,12 @@ private final class PieceNumbers: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         if on { held.insert(piece) } else { held.remove(piece) }
+    }
+
+    func holds(_ piece: Int32) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return held.contains(piece)
     }
 
     /// Runs `step` unless the piece is held; a holding asked meanwhile waits for it.

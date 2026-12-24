@@ -22,7 +22,7 @@ final class PolkaPieceMaterials: ObservableObject {
     @Published private(set) var recordings: [SourceLayers.Original] = []
     /// How the working notes came (`SourceLayers.Notes.op`); nil until read.
     @Published private(set) var notesFrom: String?
-    @Published private(set) var on = Source.notes
+    @Published private(set) var on: Source
     /// Called before the PDF comes on the screen, for its pages to open where the notes are (PolkaPdfBeside).
     var opensPdf: () -> Void = {}
     /// Awaited before the notes come back from the PDF, for them to be where its pages were turned to (PolkaPdfBeside).
@@ -35,9 +35,11 @@ final class PolkaPieceMaterials: ObservableObject {
         if case .recording(let id) = on { id } else { nil }
     }
 
-    init(piece: OpenPiece) {
+    /// `on`: what the piece opens on, the notes where it has no PDF beside them.
+    init(piece: OpenPiece, on: Source = .notes) {
         self.piece = piece
         pages = piece.own.flatMap { $0.hasNotes && $0.document ? PageMap(starts: $0.documentPages) : nil }
+        self.on = on == .pdf && pages == nil ? .notes : on
     }
 
     /// The piece's recordings and notes read from music-core, once the notes have landed (PolkaPieceScreen).
@@ -101,7 +103,7 @@ final class PolkaPieceMaterials: ObservableObject {
         #endif
     }
 
-    /// The notes by how they came (B-75): «Ноты из файла», «Ноты по скану», «Ноты по записи», else «Ноты».
+    /// The notes by how they came (B-75): «Ноты из файла», «Ноты из PDF», «Ноты по записи», else «Ноты».
     var notesName: String {
         switch notesFrom {
         case "import": text["polkaPiece.materials.notes.file"]

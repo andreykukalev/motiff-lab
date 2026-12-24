@@ -57,7 +57,7 @@ through the facade; the API references it.
   (parts and bars: `WrittenBars`, `PartPlan`, `MeasurePlan`), `StaffVoices` (staves, clefs, voices), `TupletBeats`,
   `HeardRhythm` and `HeardOnsets` (notes heard; for a recording's own notes the pedal holds a note on, `PlaybackPedal.Release`, a version's pedal from `PerformancesSession.Pedal`, v1.8 з-3а), `ControlPlan` (`ControlEvents` from `PlayingMarks`,
   `TempoMarks`), `StaffLayout` with `BarValues` (a recording's own staff, `StaffPlan.IsRecording`: common syncopations as one value, `ValueGrid.Beat`, never for rests or variations), `Beaming` and `BarAccidentals` (a staff in a bar,
-  `LayoutElements`), `RepeatSigns` (a MusicXML file's repeat signs and ending brackets by bar, none once the notes were
+  `LayoutElements`), `RepeatSigns` (a MusicXML file's repeat signs, ending brackets and double and final bar lines by bar, none once the notes were
   assembled), and `MeiWriter` with `MeiScoreDef` (meter, key, their changes) and `MeiRepeats`. «Как напечатано»: `PrintedNotation` (the source record by note id) and
   `PrintedBars` (`PrintedCell`, `PrintedTuplets`) pick the bars of a staff written as printed, `PrintedLayout` lays them out;
   `StaffPlan.TakePiece` numbers the pieces of ids in both ways.

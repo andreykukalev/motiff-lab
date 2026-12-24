@@ -101,6 +101,8 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     var refuses: (CGPoint) -> Bool = { _ in false }
     var turned: (Int) -> Void = { _ in }
     var restored: () -> Void = {}
+    /// The finger, a wheel or a trackpad begins to scroll the pages.
+    var scrolled: () -> Void = {}
 
     /// Over `view`: the two fingers' double tap; with `swipes`, the swipes.
     func attach(to view: UIView, swipes: Bool) {
@@ -119,8 +121,9 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
         }
     }
 
-    /// The swipes take the pointers and fingers the scroll view's pan takes (InkInput.apply).
+    /// The swipes take the pointers and fingers the scroll view's pan takes (InkInput.apply), and its beginning is told.
     func follow(_ pan: UIPanGestureRecognizer) {
+        pan.addTarget(self, action: #selector(panned(_:)))
         for swipe in [forward, back] {
             swipe.allowedTouchTypes = pan.allowedTouchTypes
             swipe.numberOfTouchesRequired = pan.minimumNumberOfTouches
@@ -129,6 +132,10 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
 
     @objc private func swiped(_ recognizer: UISwipeGestureRecognizer) {
         turned(recognizer.direction == .left ? 1 : -1)
+    }
+
+    @objc func panned(_ pan: UIPanGestureRecognizer) {
+        if pan.state == .began { scrolled() }
     }
 
     @objc private func tapped() {

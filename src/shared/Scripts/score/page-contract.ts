@@ -10,7 +10,7 @@ import type { CardOssia } from "./phrase-card.js";
 import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
-import type { PageCountMark, PageDifferBar, PageRoundChord } from "./page-tool-marks.js";
+import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageUnread } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
 import type { FootLine } from "./strip-foot.js";
@@ -115,13 +115,6 @@ export interface PageNote {
 export interface PageHighlight extends TickRange {
     id: string;
     ink: string;
-}
-
-/** A bar Check asks about. */
-export interface PageCheck {
-    bar: number;
-    tick: number;
-    label: string;
 }
 
 /**
@@ -235,7 +228,8 @@ export interface PageCommands {
     lineAt(place: unknown): number | null;
     reveal(shown: { start: number }): boolean;
     notes(given: { notes?: PageNote[]; highlights?: PageHighlight[] }): number;
-    checks(given: { flags?: PageCheck[] }): number;
+    /** The bars read with doubts and the pages of the PDF not read (page-doubts.ts, page-unread.ts). */
+    checks(given: { doubtful?: PageDoubt[]; unread?: PageUnread[] }): number;
     /**
      * The musician's phrases drawn as pencil signs, and `end`, where the piece ends (the last barline, where a boundary
      * closes the last phrase); with `tool` the pencil's boundary tool is on, `bars` (each bar with its printed number
@@ -326,7 +320,9 @@ export interface PageEvents {
     handles: PagePoint[];
     /** The bar the playhead is in while it is out of sight, -1 when it is back. */
     playheadAway: number;
+    /** The number of a bar read with doubts touched: the bar's printed number; or the button of pages not read: the first. */
     checkFlag: number;
+    unreadPage: number;
     /** A bar's «сыграл иначе» mark touched: the bar's printed number. */
     differBar: number;
     /** A label over a bar tapped: its bar, with where it is (`MarkerTap`). */

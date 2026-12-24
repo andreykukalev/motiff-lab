@@ -14,7 +14,7 @@ import { aheadShown } from "./page-ahead.js";
 import { cursorPlace, cursorHeld } from "./page-playheads.js";
 import { heard } from "./page-sounding.js";
 import { lineBox } from "./page-whole-line.js";
-import { besideView, placeWithin, turningPages, zoomed } from "./page-turning.js";
+import { besideView, placeWithin, turningPages, viewReach, zoomed } from "./page-turning.js";
 
 /** How much of the view's foot the open strip covers, in pixels. */
 let covered = 0;
@@ -95,10 +95,15 @@ export function holdView(top: number): void {
     ends.view = 0;
     holdRoom();
     const end = top + window.innerHeight;
-    if (end > document.documentElement.scrollHeight) {
+    if (end > viewReach()) {
         ends.view = end;
         holdRoom();
     }
+}
+
+/** How far down the room held under the notes reaches; 0 for none. */
+export function heldReach(): number {
+    return Math.max(ends.strip, ends.view);
 }
 
 /** How far down the document reaches by itself, without the room held under the notes. */
@@ -109,7 +114,7 @@ export function ownReach(): number {
 
 /** The document reaches down to where the room held ends, by a mark laid there that shows nothing; with none held, no mark. */
 function holdRoom(): void {
-    const end = Math.max(ends.strip, ends.view);
+    const end = heldReach();
     if (end === 0) {
         room?.remove();
         room = null;

@@ -12,7 +12,7 @@ internal static class NotationPlan
 {
     /// <summary>The bars written, each with its key, its parts' measures and its metronome marks over the original's top staff (the last part).</summary>
     /// <param name="symbols">Chord names over the top staff (<see cref="FrettedNotation"/>); none when null.</param>
-    /// <param name="repeats">The score's repeat signs and endings; none when null.</param>
+    /// <param name="repeats">The score's repeat signs, endings and double and final bar lines; none when null.</param>
     public static (List<MeasurePlan> Measures, int TempoMarks) PlanMeasures(WrittenBars written, KeyChange[] keyChanges, List<PartPlan> parts, TransposedSpelling? spelling, IReadOnlyList<PlaybackTempo>? tempos, MeterMap meter, IReadOnlyList<ChordSymbol>? symbols = null, RepeatSigns? repeats = null)
     {
         IReadOnlyList<TempoMark> tempoMarks = tempos is null ? [] : TempoMarks.Of(tempos, meter);
@@ -31,6 +31,7 @@ internal static class NotationPlan
                 Symbols = [.. (symbols ?? []).Where(symbol => bar.Span.Contains(symbol.At))],
                 RepeatStart = repeats?.StartsAt(bar) ?? false,
                 RepeatEnd = repeats?.EndsAt(bar) ?? false,
+                EndLine = repeats?.LineAfter(bar),
                 Ending = repeats?.Over(bar, written),
             });
         }

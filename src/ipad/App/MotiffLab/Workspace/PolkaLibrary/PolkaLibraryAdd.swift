@@ -34,8 +34,9 @@ enum PolkaLibraryWay: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Whether the way leads to Pro later (canvas B-26: «распознать скан», «распознать ноты», «ноты из записи»).
-    var pro: Bool { self != .notes }
+    /// Whether the way leads to Pro later (canvas B-26: «ноты из записи»). A PDF's and photos' do not say so until notes are
+    /// read from pictures of pages (kit rules, «Скан (PD-19)»; milestone 10): a PDF's own notes are read on the iPad, free.
+    var pro: Bool { self == .recording || self == .video }
 
     /// The ways «Добавить пьесу» offers now. Photos of pages are left out until notes are read from them (milestone 10).
     static let offered: [PolkaLibraryWay] = [.notes, .pdf, .recording, .video]
@@ -64,7 +65,7 @@ final class PolkaLibraryAdding: ObservableObject {
             for url in urls {
                 switch await addOne(url, way, library) {
                 case .success(let file): made = file
-                case .failure(let reason): failed.append(PolkaNotAdded.File(name: url.lastPathComponent, reason: reason))
+                case .failure(let reason): failed.append(PolkaNotAdded.File(name: url.lastPathComponent, reason: reason, bytes: LinkedFile.attributes(of: url).bytes))
                 }
             }
         }

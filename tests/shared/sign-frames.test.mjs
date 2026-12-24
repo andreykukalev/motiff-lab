@@ -73,6 +73,7 @@ test("a repeat's start and its end are told by the bar line each is, also in a l
     assert.equal(framed("repeatStart", [start, end]), 0);
     assert.equal(framed("repeatEnd", [start, end]), 1, "a bar repeated alone has both");
     assert.equal(framed("repeatEnd", [start, drawn({ left: 2700, lines: [1794, 2700] })]), null, "a plain bar line is no repeat");
+    assert.equal(framed("finalLine", [start, drawn({ left: 2700, lines: [1794, 2700] })]), 1, "a double or final line is the bar's last");
     assert.equal(framed("repeatStart", [drawn({ hrefs: dots, left: 900, lines: [900] })]), null, "a start drawn in the bar before, as one sign with its end: nothing");
 });
 

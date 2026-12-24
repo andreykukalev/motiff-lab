@@ -59,8 +59,8 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   `-ml-screens-worked` «К Элизе» with its musician's own phrases, parts and names (`WorkedPieceSeed`),
   with `-ml-screens-takes` recordings of oneself at its phrases (`WorkedTakesSeed`);
   `-ml-screens-microphone` a take hears a tone, with nothing to allow (`WalkMicrophone`);
-  `-ml-screens-pdf <n>` adds a PDF of n pages drawn by the app and opens it, as one picked in «Файлы» (`PdfSeed`),
-  `-ml-screens-pdf-notes <n>` puts the example's notes with such a PDF beside them in the library, «Пьеса с PDF»;
+  `-ml-screens-pdf <n>` adds a PDF of n pages drawn by the app and opens it, as one picked in «Файлы» (`PdfSeed`), `-ml-screens-pdf-file <path>` the PDF at that path,
+  `-ml-screens-pdf-notes <n>` puts the example's notes with such a PDF beside them in the library, «Пьеса с PDF»; `-ml-screens-pdf-away <n>` a piece of a PDF of `n` pages that is not on the iPad;
   `-ml-screens-spoken` keeps VoiceOver's elements over the sheet without it, so a journey finds where to touch a bar;
   `-ml-screens-server <json>` signs a player in to an API pretended on the iPad (`Platform/ScreensServer`), whose answers
   a journey says with `PretendedServer.swift` from `tests/contracts/assistant-answers.json`: no request reaches a network.

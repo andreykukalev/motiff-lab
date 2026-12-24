@@ -50,6 +50,7 @@ Policies:
 | Grace notes | Listed as `MusicXmlGraceNote` (pitch, the position of the note they ornament, slash) and kept out of `Notes`, since they take no notated time; not played or analysed yet | Dropped, counted |
 | Slurs | `<notations><slur>` start and stop paired by `number` in document order, listed as `MusicXmlSlur` from the onset of the first note to the onset of the last; `continue` is ignored. `PhraseBoundaryFinder` reads the outermost ones as phrase marks (S1-I5) | Unmatched start or stop: Dropped |
 | Repeat signs | `<barline><repeat>` listed as `MusicXmlRepeat` at the measure's start (left bar line) or end (right), once per position and direction across parts; phrase evidence for `PhraseBoundaryFinder` (S1-I5), and drawn as signs (`RepeatSigns`, #1204) | — |
+| Double and final bar lines | `<bar-style>` of `<barline>` listed as `MusicXmlBarline`; a cue for sections (`SectionCues`), and drawn (`RepeatSigns`, #1204) | — |
 | Endings | `<barline><ending>` start and next stop paired, listed as `MusicXmlEnding` with the bracket's text (else its numbers) and whether it closes, from the first part that writes any; drawn as brackets over the top staff. `print-object="no"` is not drawn. A start with no stop is kept over its own measure, open; a stop with no start is left out | Unmatched: Repaired |
 | Cue notes, unpitched notes, invalid pitches | Left out; cue and unpitched notes still take time | Dropped |
 

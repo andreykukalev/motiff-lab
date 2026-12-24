@@ -21,6 +21,9 @@ internal sealed record MeasurePlan(Bar Bar, int Fifths, PartMeasure[] Parts)
     /// <summary>A repeat sign at the bar's right bar line.</summary>
     public bool RepeatEnd { get; init; }
 
+    /// <summary>The bar's right bar line where it is a double or a final one; null for a single one.</summary>
+    public BarLine? EndLine { get; init; }
+
     /// <summary>The bracket of an ending over the bar; equal over all the bars under it.</summary>
     public EndingBracket? Ending { get; init; }
 }
