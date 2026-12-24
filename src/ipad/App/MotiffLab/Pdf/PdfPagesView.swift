@@ -45,10 +45,9 @@ final class BarPdfView: PDFView {
     var first = 1
     /// The two pages one takes the place of, and whether the musician turned a page. Written only by `apply` and the turns.
     var pair = PdfPair()
-    /// How much of the room's height a panel open under the pages takes: they keep the size they have in the whole room, and
-    /// what does not show is scrolled to (canvas PD-13).
-    var below: CGFloat = 0 {
-        didSet { if below != oldValue, paging != nil, let placed = rests.placed { rest(on: placed.page, at: 0) } }
+    /// The room the pages are fitted to, over a panel too. Written only by `fit` and as a panel opens under them.
+    var room = PdfRoom() {
+        didSet { if room.below != oldValue.below, paging != nil, let placed = rests.placed { rest(on: placed.page, at: 0) } }
     }
     /// «Половина страницы заранее» (PdfPaging.swift, v1.7 e-5): whether the player keeps it, and the next page's top half
     /// shown over the page now. Written only by `apply`, and by `showAhead` and `hideAhead`.
@@ -279,7 +278,7 @@ struct PdfPages: UIViewRepresentable {
     let landscape: Bool
     let controller: PdfController
     let away: Bool
-    /// What a panel open under the pages takes of the room's height (`BarPdfView.below`).
+    /// What a panel open under the pages takes of the room's height (`PdfRoom`).
     var below: CGFloat = 0
     let touched: () -> Void
     var plays: (() -> Void)?
@@ -318,7 +317,7 @@ struct PdfPages: UIViewRepresentable {
 
     func updateUIView(_ view: BarPdfView, context: Context) {
         view.leaves = away
-        view.below = below
+        view.room.below = below
         view.paper.touched = touched
         view.show(document, at: controller.startPage)
         // Draws nothing again by itself: this runs at every turn, and what is marked is drawn as it is marked (`markPages`).

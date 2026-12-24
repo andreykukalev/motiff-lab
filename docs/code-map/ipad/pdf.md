@@ -26,6 +26,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
   numbers), `BarPdfView`'s and `PdfController`'s parts ([`workspace-paging.md`](workspace-paging.md), «The PDF»).
 - `PdfAhead.swift` (v1.7 e-5): `PdfAhead`, the half page ahead's rules and where the ink of a page lies.
 - `PdfPair.swift`: `PdfPair`, the two pages one takes the place of beside a panel, and whether a page was turned by hand.
+- `PdfRoom.swift`: `PdfRoom`, what a panel takes under the pages and the zoom they keep over it.
 - `PdfPictures.swift`: small pictures of the printed pages, drawn off the main thread and kept (`PolkaPdfAllPages`).
 - `PdfContents.swift`: the Contents' bookmarked pages (`PdfContents`, `PdfBookmarkRow`). `PdfMore.swift`: More,
   Sources and the Circle (from the bar, v1.11), Download the PDF. `PdfNotes.swift`: `PageMap`, `OtherView`, `Landing`; `PdfNotesSwitch.swift` (PDF | Notes).

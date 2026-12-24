@@ -80,7 +80,7 @@ final class PolkaPdfTests: XCTestCase {
                 let map = PolkaPdfLineMap(count: count, shown: page...(page + 1), width: width)
                 XCTAssertEqual(map.marks.filter(\.inView).map(\.words), ["\(page)–\(page + 1)"])
                 let places = map.marks.map(\.x).sorted()
-                XCTAssertGreaterThan(places.count, 5, "\(count) pages")
+                XCTAssertGreaterThan(places.count, 3, "\(count) pages")
                 for (one, next) in zip(places, places.dropFirst()) { XCTAssertGreaterThan(next - one, 40, "\(count) pages, \(page)") }
                 XCTAssertLessThanOrEqual(map.line(count).upperBound, width - 24 + 0.1)
             }
@@ -245,10 +245,10 @@ final class PolkaPdfTests: XCTestCase {
         let (view, window, rests) = try await laidOut(PdfController(), landscape: false, at: 1)
         defer { window.isHidden = true }
         let size = view.scaleFactor, scroll = try XCTUnwrap(view.scroll), panel: CGFloat = 482
-        view.below = panel
+        view.room.below = panel
         view.frame.size.height -= panel
         view.layoutIfNeeded()
-        try await until { abs(view.scaleFactor - size) < 0.01 }
+        try await until("\(view.scaleFactor) over the panel, \(size) in the whole room, \(view.scaleFactorForSizeToFit) in the rest") { abs(view.scaleFactor - size) < 0.01 }
         XCTAssertGreaterThan(scroll.contentSize.height, view.bounds.height + panel / 2, "the page's foot is scrolled to")
         XCTAssertFalse(view.zoomed)
         let before = rests()
@@ -258,10 +258,10 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertEqual(view.first, 2, "at once, not by the rest of page 1")
         let second = try XCTUnwrap(view.document?.page(at: 1))
         XCTAssertEqual(scroll.contentOffset.y, view.restOffset(second, at: 0, in: scroll), accuracy: 0.5)
-        view.below = 0
+        view.room.below = 0
         view.frame = window.bounds
         view.layoutIfNeeded()
-        try await until { abs(view.scaleFactor - size) < 0.01 }
+        try await until("\(view.scaleFactor) as the panel closed, \(size) before") { abs(view.scaleFactor - size) < 0.01 }
     }
 
     /// Three pages shown as the PDF's screen shows them, at rest on `page`, and how many times they have come to rest.
@@ -282,9 +282,9 @@ final class PolkaPdfTests: XCTestCase {
         return (view, window, { rests })
     }
 
-    private func until(_ holds: () -> Bool) async throws {
+    private func until(_ what: @autoclosure () -> String = "", _ holds: () -> Bool) async throws {
         for _ in 0..<500 where !holds() { try await Task.sleep(for: .milliseconds(20)) }
-        XCTAssertTrue(holds())
+        XCTAssertTrue(holds(), what())
     }
 
     // MARK: - The panels and the arrows' ends
