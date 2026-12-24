@@ -13,7 +13,7 @@ final class PolkaPdfSession: ObservableObject {
     let panels = PolkaPanelsAway()
     let told = PolkaTold()
     private var asked = false
-    /// The turn under way, for the speed tests: from the arrow to its pages in view, as the notes' (`PolkaPieceSession.turn`).
+    /// The turn under way, for the speed tests: from the arrow to its pages at rest in view.
     private var turning: OSSignpostIntervalState?
     private var following: Set<AnyCancellable> = []
 
@@ -27,7 +27,7 @@ final class PolkaPdfSession: ObservableObject {
         guard !asked else { return }
         asked = true
         pdf.$page.first { $0 > 0 }.sink { _ in PolkaSpeed.endOpening() }.store(in: &following)
-        pdf.$page.dropFirst().sink { [weak self] _ in self?.turned() }.store(in: &following)
+        pdf.rested = { [weak self] in self?.turned() }
         #if DEBUG
         ScreensProbe.pages = { [weak self] in self?.probed ?? "" }
         #endif
@@ -75,7 +75,7 @@ final class PolkaPdfSession: ObservableObject {
         pdf.turn(forward ? 1 : -1)
     }
 
-    /// Other pages are in view: a turn under way has its answer.
+    /// The pages are at rest: a turn under way has its answer.
     private func turned() {
         guard let turning else { return }
         PolkaSpeed.end(PolkaSpeed.pageTurn, turning)

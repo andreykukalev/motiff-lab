@@ -170,12 +170,15 @@ final class LibraryModelTests: XCTestCase {
         let file = try XCTUnwrap(piece.file)
         let longAgo = Date(timeIntervalSince1970: 1_700_000_000)
         try await ProjectFiles.save(piece: piece.id, to: file, now: longAgo)
+        let other = folder.appendingPathComponent("Other.motiff.json")
+        try await ProjectFiles.save(piece: piece.id, to: other, now: longAgo.addingTimeInterval(86_400))
         library.piece = nil
         await library.reload()
         let read = await PieceSummary.read(try Data(contentsOf: file))
         XCTAssertEqual(read?.opened, longAgo, "the file does not know of it yet")
-        XCTAssertEqual(library.entries.first?.modified, library.recent.first?.opened)
-        XCTAssertGreaterThan(try XCTUnwrap(library.entries.first?.modified), longAgo)
+        let byDate = LibraryShelf.apply(library.entries, LibraryQuery(sort: .recent), locale: Locale(identifier: "en"))
+        XCTAssertEqual(byDate.map(\.url.lastPathComponent), [file.lastPathComponent, other.lastPathComponent], "by its file it would be the last")
+        XCTAssertEqual(byDate.first?.modified, library.recent.first?.opened)
     }
 
     func testAFailedDownloadSaysWhyAndLeavesTheLibraryAsItWas() async {
