@@ -63,3 +63,18 @@ actor PdfPictures {
         }
     }
 }
+
+extension PdfPictures {
+    /// A page (from 1) of the PDF kept in a `piece` with notes, `width` points wide, as a data URL for the page of the
+    /// notes; nil for no such page. Read from music-core and drawn off the main thread.
+    static func url(ofPage page: Int, in piece: Int32, width: CGFloat) async -> String? {
+        let pictures = await MusicCore.run { () -> PdfPictures? in
+            let object = facadeObject(PieceCore(piece: piece).send(.sourcesPdf))
+            return (object?["pdf"] as? String).flatMap { Data(base64Encoded: $0) }.flatMap(PDFDocument.init(data:)).flatMap(PdfPictures.init)
+        }
+        guard let pictures, let own = await pictures.size(ofPage: page), own.width > 0 else { return nil }
+        let size = CGSize(width: width, height: (width * own.height / own.width).rounded())
+        let picture = await pictures.picture(page, size: size, scale: 2)?.jpegData(compressionQuality: 0.8)
+        return picture.map { "data:image/jpeg;base64," + $0.base64EncodedString() }
+    }
+}

@@ -51,6 +51,8 @@ struct PolkaPieceNotes: View {
     @ObservedObject var score: ScoreController
     /// Observed for the pencil's boundary tool (`PhraseSignsModel.tool`): the boundaries are spoken while it is on.
     @ObservedObject var signs: PhraseSignsModel
+    /// What of the notes read from a PDF is in doubt: a bar's element says so and opens the PDF there.
+    @ObservedObject var doubts: ScoreDoubts
     /// Whether VoiceOver has the notes' elements: not while another screen of the piece covers the notes.
     let spoken: Bool
     /// «Все места «…»» of a labelled place's element: the library's list of the label's places; nil with no way there.
@@ -62,6 +64,7 @@ struct PolkaPieceNotes: View {
         selection = session.score.selectionModel
         score = session.score
         signs = session.score.phraseSigns
+        doubts = session.score.doubts
         self.spoken = spoken
         self.allLabelPlaces = allLabelPlaces
         _spokenBars = StateObject(wrappedValue: PolkaSpokenBars(score: session.score, player: session.player))
@@ -123,7 +126,7 @@ struct PolkaPieceNotes: View {
             .offset(x: bar.frame.minX, y: bar.frame.minY)
             .allowsHitTesting(false)
             .accessibilityElement()
-            .accessibilityLabel(bar.words(text))
+            .accessibilityLabel(doubts.words(bar.words(text), bar: bar.number))
             .accessibilityAction(named: text["polkaPiece.bar.choose"]) { session.chooseBar(bar.number) }
             .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.player.apply(.place(bar.id)) }
             .modifier(PolkaToolsBar(chords: session.tools.chords, trace: session.tools.trace, phrases: selection.phrases, bar: bar.number, tick: bar.id,
@@ -132,6 +135,8 @@ struct PolkaPieceNotes: View {
                                      text: text))
         if signs.tool, bar.id > 0 {
             element.accessibilityAction(named: text["polkaPiece.pencil.boundary.here"]) { session.phrases.editBoundary(.set(bar.id)) }
+        } else if let page = doubts.page(ofBar: bar.number) {
+            element.accessibilityAction(named: text["polkaPdf.doubt.open"]) { doubts.open(page) }
         } else {
             element
         }

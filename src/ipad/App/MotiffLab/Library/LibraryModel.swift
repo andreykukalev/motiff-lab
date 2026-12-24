@@ -448,7 +448,7 @@ final class LibraryModel: ObservableObject {
         defer { opened(piece?.file) }
         if let summary = summaries[url], AwayPdf.isAway(summary) {
             switch await AwayPdf.read(url, summary) {
-            case .success(let found): await showFound(url, found, title: summary.playersTitle)
+            case .success(let found): await showFound(url, found, title: summary.playersTitle, replacing: replacing)
             case .failure(let reason): away = AwayPrompt(url: url, summary: summary, title: entries.first { $0.url == url }?.title ?? ProjectFiles.title(of: url.lastPathComponent), reason: reason)
             }
             return
@@ -465,9 +465,9 @@ final class LibraryModel: ObservableObject {
 
     /// A piece that is only a PDF, opened with its PDF found where it lies; saved to its own file, which never takes a
     /// linked PDF's bytes.
-    private func showFound(_ url: URL, _ found: AwayFound, title: String?) async {
+    private func showFound(_ url: URL, _ found: AwayFound, title: String?, replacing: Int32? = nil) async {
         let language = self.language
-        await show(file: url) { await OpenPiece.open(fileName: url.lastPathComponent, data: Data(found.project.utf8), language: language, title: title, pdf: found.data) }
+        await show(file: url, replacing: replacing) { await OpenPiece.open(fileName: url.lastPathComponent, data: Data(found.project.utf8), language: language, title: title, pdf: found.data) }
     }
 
     /// A project file of an earlier build opened from Files names its playlists (`metadata.playlists`), which the copy saved
@@ -508,9 +508,10 @@ final class LibraryModel: ObservableObject {
                 opened.other = OtherView.of(saved, own: opened.own, in: summaries)
                 opened.family = PieceFamily.of(saved, in: summaries, playlists: playlistNames)
             }
-            if let replacing, piece?.id != replacing || PieceFileKeeper.isDiscarded(replacing) { return await ClosedPieces.close(opened.id) }
+            let gone = { [self] in replacing.map { piece?.id != $0 || PieceFileKeeper.isDiscarded($0) } ?? false }
             // Closed only as its screen gives way: before, it was closed while the files were read and its screen stayed.
-            if let earlier = piece { await ClosedPieces.close(earlier.id) }
+            if !gone(), let earlier = piece { await ClosedPieces.close(earlier.id) }
+            if gone() { return await ClosedPieces.close(opened.id) }
             piece = opened
         case .failure(let error):
             failure = .opening(error)

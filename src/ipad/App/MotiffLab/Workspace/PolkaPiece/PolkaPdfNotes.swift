@@ -109,7 +109,7 @@ struct PolkaPdfNotesSwitch: View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             Text(text.format("polkaPdf.notes.reading", String(reading.page), String(reading.count))).polkaText(PolkaType.cardTitle)
                 .accessibilityAddTraits(.isHeader)
-            Text(text["polkaPdf.notes.reading.more"]).polkaText(PolkaType.body)
+            Text(text["polkaPdf.notes.reading.more"] + (reading.step == .reading ? " " + text["polkaPdf.notes.reading.stop"] : "")).polkaText(PolkaType.body)
                 .fixedSize(horizontal: false, vertical: true)
             if reading.step == .reading {
                 Button {
