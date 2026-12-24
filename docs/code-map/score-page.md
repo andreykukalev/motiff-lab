@@ -84,7 +84,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away: clean paper (`.cut-line`, a touch of it is
   `blank`) over the system the view's foot cuts, a column of pages at a time (the pure rule `../cut-line.ts`), laid by
   `layout` and once the notes rest, gone while they move (`listenCutLine`); `stepForward`, how far a turn within a page goes
-  then. Tests: `cut-line.test.mjs`, `tests/pages/cut-line.mjs`.
+  then; `page.ts` lays it anew after what draws signs over the systems (`overPaper`). Tests: `cut-line.test.mjs`, `tests/pages/cut-line.mjs`.
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.

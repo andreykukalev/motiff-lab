@@ -22,7 +22,7 @@ let only = false;
  */
 const papers: HTMLElement[] = [];
 /** What stands over a system's top staff, higher than its engraving and the phrases' numbers reach. */
-const SIGNS = "body > :is(.label-sign, .label-mark, .phrase-sign, .phrase-mark, .marker, .check-flag, .perf-marker, .bmb)";
+const SIGNS = "body > :is(.label-sign, .label-mark, .phrase-sign, .phrase-mark, .marker, .check-frame, .check-flag, .perf-marker, .bmb)";
 /** The timer of the notes coming to rest. */
 let resting = 0;
 

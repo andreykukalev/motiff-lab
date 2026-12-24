@@ -195,11 +195,7 @@ function turnView(by: number, count: number, size: PageSize): boolean {
         return true;
     }
     // A view taller than the room scrolls by what shows above the roll's drawer, when it is open.
-<<<<<<< HEAD
-    const step = withinView(window.scrollY, half.turn > 0 ? stepForward() : roomInView(), end, half.turn);
-=======
-    const step = withinView(window.scrollY, roomInView(), lowestTop(), half.turn);
->>>>>>> claude/v20-beside-alone
+    const step = withinView(window.scrollY, half.turn > 0 ? stepForward() : roomInView(), lowestTop(), half.turn);
     const next = turnedTo(first, step.turn, count, size);
     if (step.turn !== 0 && next === first) {
         return false;

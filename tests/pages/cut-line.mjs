@@ -107,6 +107,22 @@ async function signFaults(page, { line, scroll }) {
     return [...(drawn === 1 ? [] : ["no label was drawn, so nothing was checked"]), ...bare.map((name) => `${name} of the system cut shows over the paper`)];
 }
 
+/** So do the frame and the number of each of its bars read with doubts, a high bar's too: here every bar of the piece is one. */
+async function doubtFaults(page, { scroll }) {
+    await faultsAt(page, scroll);
+    const [under, bare] = await page.evaluate(() => {
+        const bars = [...new Set(window.motiff.frames().map(({ tick }) => tick))];
+        window.motiff.checks({ doubtful: bars.map((tick, index) => ({ tick, bar: index + 1, label: `такт ${index + 1}` })) });
+        const paper = Math.min(...[...document.querySelectorAll(".cut-line:not([hidden])")].map((each) => each.getBoundingClientRect().top));
+        const numbers = [...document.querySelectorAll(".check-flag")];
+        const cut = [...document.querySelectorAll(".check-frame")].map((frame, index) => [frame, numbers[index]].map((sign) => sign.getBoundingClientRect()))
+            .filter(([frame]) => (frame.top + frame.bottom) / 2 > paper);
+        return [cut.length, cut.flat().filter((box) => box.top < paper - 0.5).length];
+    });
+    await page.evaluate(() => window.motiff.checks({}));
+    return [...(under > 0 ? [] : ["no bar in doubt under the paper, so nothing was checked"]), ...(bare > 0 ? [`${bare} frames and numbers of bars in doubt show over the paper`] : [])];
+}
+
 /** A sign over the first page's first system is not the next page's in «Лентой»: with it the paper lies where it lay without. */
 async function farSignFaults(page) {
     const laid = async () => {
@@ -160,7 +176,7 @@ async function faultsOf(page, view) {
     if (view.turning === "scroll") {
         faults.push(...(await farSignFaults(page)));
     }
-    faults.push(...(await signFaults(page, checked)), ...(await dragFaults(page, view, { ...checked, width })));
+    faults.push(...(await signFaults(page, checked)), ...(await doubtFaults(page, checked)), ...(await dragFaults(page, view, { ...checked, width })));
     await page.evaluate(() => window.motiff.onlyWholeLines({ on: false }));
     if ((await papers(page)) !== 0) {
         faults.push("paper left with the panels back");

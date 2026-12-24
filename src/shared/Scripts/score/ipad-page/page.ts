@@ -58,12 +58,14 @@ listenHandScroll();
 listenTurning();
 listenCutLine();
 
-/** The labels' signs drawn anew, and the paper over the system the view's foot cuts laid from the highest of them. */
-const labelMarksOverPaper: PageCommands["labelMarks"] = (given) => {
-    const taken = labelMarks(given);
-    coverCut();
-    return taken;
-};
+/** A command that draws signs over the systems, and the paper over the system the view's foot cuts laid from the highest of them. */
+function overPaper<Given, Taken>(command: (given: Given) => Taken): (given: Given) => Taken {
+    return (given) => {
+        const taken = command(given);
+        coverCut();
+        return taken;
+    };
+}
 
-window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, phraseSplit, placeOffer, stripFoot, wholeLine, onlyWholeLines, labelMarks: labelMarksOverPaper, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace, wholePicture } satisfies PageCommands;
+window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks: overPaper(checks), performance: showVersion, phraseMarks, phraseSplit, placeOffer, stripFoot, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace, wholePicture } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");
