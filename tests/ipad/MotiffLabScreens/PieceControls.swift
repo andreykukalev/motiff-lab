@@ -17,6 +17,19 @@ struct PieceControls {
         walk.app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Фраза \(number)")).firstMatch
     }
 
+    /// How far to the right of the number the page draws the app's own element for VoiceOver stands (#1227), the furthest
+    /// of those over the notes, of which the page's own is one.
+    func spokenAside(ofPhrase number: Int) throws -> CGFloat {
+        let notes = walk.element(id: "ml-notes").frame
+        let drawn = try walk.settled(self.number(ofPhrase: number), "number \(number) over the notes").frame
+        let named = walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Фраза \(number)")).allElementsBoundByIndex
+        let aside = named.map(\.frame).filter(notes.intersects).map { $0.midX - drawn.midX }
+        guard aside.count > 1, let furthest = aside.max(by: { abs($0) < abs($1) }) else {
+            throw walk.miss("the app's own element for number \(number) beside the page's")
+        }
+        return furthest
+    }
+
     /// Bars `first` to `last` chosen as Andrei's tests say: a finger held on the first and led to the last without lifting,
     /// from its first note to the other's last one.
     func choose(_ first: Int, _ last: Int, _ place: Range<Int>) throws {

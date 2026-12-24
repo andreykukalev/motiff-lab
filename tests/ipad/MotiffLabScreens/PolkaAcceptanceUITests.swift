@@ -112,11 +112,14 @@ final class PolkaAcceptanceUITests: XCTestCase {
             XCTAssertFalse(walk.said("Граница фразы после такта 8").exists, "the line has moved, not doubled")
             try PieceControls(walk: walk).putPencilAway()
 
+            let aside = try PieceControls(walk: walk).spokenAside(ofPhrase: 2)
             // Closed with no place chosen and nothing played since: the lines are kept by themselves.
             try closeFromTheSwitcher(walk)
             walk.launch(["-ml-screens-spoken"])
             try walk.until("the piece again", timeout: 40) { $0.screen == "score" && $0.ready }
             try WorkedPiece.soundReady(walk)
+            // After a launch into the open piece VoiceOver's elements stood about 38 to the right of the notes (#1227).
+            XCTAssertEqual(try PieceControls(walk: walk).spokenAside(ofPhrase: 2), aside, accuracy: 3, "VoiceOver's number where it was")
 
             try walk.press(PieceControls(walk: walk).number(ofPhrase: 1), "number 1 over the notes")
             try walk.until("the first phrase the place") { $0.span("sel") == first }

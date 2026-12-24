@@ -5,15 +5,17 @@ import XCTest
 /// «Тесты сборки 1.26», #1217, #1200 and #1220; canvas PS-01…PS-05, P-01, R-01), as far as the simulator can walk them: a phrase taken from the
 /// middle, the hand and the phrase changed while the music plays, a piece with no phrases, a recording's shelf beside the
 /// notes'. The metronome and the ramp (test 3, #1218) are PolkaAcceptanceUITests', the segment of a recording and its rounds
-/// PolkaRecordingUITests'. In portrait the first two are walked with the pictures (test 10, #1219); where the groups stand at every
+/// PolkaRecordingUITests'. In portrait and in half the screen the first two are walked with the pictures (test 10, #1219); where the groups stand at every
 /// width is PolkaShelfLayoutTests'.
 @MainActor
 final class PolkaPlaceInTheMiddleUITests: XCTestCase {
     func testAPhraseTakenFromTheMiddle() throws { try taken(.light) }
     func testAPhraseTakenFromTheMiddleDark() throws { try taken(.dark) }
+    func testAPhraseTakenFromTheMiddleInHalfTheScreen() throws { try taken(.half) }
 
     func testTheHandAndThePhraseChangeWhileItPlays() throws { try changed(.light) }
     func testTheHandAndThePhraseChangeWhileItPlaysDark() throws { try changed(.dark) }
+    func testTheHandAndThePhraseChangeWhileItPlaysInHalfTheScreen() throws { try changed(.half) }
 
     /// Test 1: the phrase under the red line stands in the middle, dashed, and follows a touch of the notes; taken, it is
     /// the place and nothing beside it moves; its panel opens by «^», with the count and without the metronome.
