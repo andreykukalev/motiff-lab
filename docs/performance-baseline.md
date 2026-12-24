@@ -164,6 +164,12 @@ file still being read, are the stage report's questions.
 - The rest between 1.22 and 1.25: 10–20 ms more until the pages are handed over, and the answer of `show` waiting for
   queries of the same tree, which come at random (1 to 219 ms).
 
+After both changes, run 51489413481 (2026-12-24, `claude/v20-open-faster` at d948d6c8, the same simulator): median 620,
+p90 and worst 747 of 5 (615 to 747), within the budget. From `pageview` to the paint it is now 43–188 ms, where it was
+614–709, which confirms on the simulator what WebKitGTK showed. In one repetition of five the mark ended 13 ms before
+the paint (`land@747`, `painted@760`). For an iPad with no VoiceOver only the second change counts, about 60 ms: its own
+time to open was always below these simulator numbers by what the queries cost, and stays its check before the tag.
+
 ## 1.19's baseline
 
 History: 1.19's screens and journeys, gone at the 2.0 cutover, timed on the test's clock (`by test`: from the tap
