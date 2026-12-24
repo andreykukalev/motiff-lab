@@ -94,8 +94,8 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
     let tags: [String]
     /// The playlists it is on, by name, in the order of the library's playlists file (v1.7 p-4).
     let playlists: [String]
-    /// When the piece was last opened, as its file says (`PieceSummary.opened`, written at each save on any device), else
-    /// when its file was last changed: the «Открыта» column, the line's date and the order of «Недавние» (v1.13).
+    /// When the piece was last opened: as its file says (`PieceSummary.opened`, written at each save on any device), else
+    /// when the file was last changed, or later as this iPad knows (`RecentPieces.opened`): the line's date and the order by date.
     let modified: Date
     /// The title, composer, tags and playlists in one folded text, for search.
     let folded: String
@@ -481,7 +481,7 @@ extension LibraryEntry {
     /// The line of a project file: the title the player set or the one the score names, else the file's name; the composer
     /// the player set or the score names; the player's tags; the playlists it is on (the library's playlists file, by its
     /// project id); when it was opened last; what it holds.
-    static func of(_ entry: ProjectFiles.Entry, _ summary: PieceSummary?, playlists: [String] = []) -> LibraryEntry {
+    static func of(_ entry: ProjectFiles.Entry, _ summary: PieceSummary?, playlists: [String] = [], openedHere: Date? = nil) -> LibraryEntry {
         var line = LibraryEntry(
             url: entry.url,
             project: summary?.id,
@@ -489,7 +489,7 @@ extension LibraryEntry {
             composer: summary?.composer,
             tags: summary?.tags ?? [],
             playlists: playlists,
-            modified: summary?.opened ?? entry.modified
+            modified: max(summary?.opened ?? entry.modified, openedHere ?? .distantPast)
         )
         line.originalAway = OriginalAway.of(summary)
         line.sources = LibrarySource.of(summary)

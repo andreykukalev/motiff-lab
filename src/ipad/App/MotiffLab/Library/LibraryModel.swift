@@ -236,7 +236,7 @@ final class LibraryModel: ObservableObject {
     private func shelve() {
         let locale = Locale(identifier: language)
         let names = playlistNames
-        entries = shelved.map { LibraryEntry.of($0, summaries[$0.url], playlists: summaries[$0.url]?.id.flatMap { names[$0] } ?? []) }
+        entries = shelved.map { LibraryEntry.of($0, summaries[$0.url], playlists: summaries[$0.url]?.id.flatMap { names[$0] } ?? [], openedHere: RecentPieces.opened($0.url, in: recent)) }
         composers = LibraryShelf.composers(entries, locale: locale)
         tags = LibraryShelf.tags(entries, locale: locale)
         tagsByUse = LibraryShelf.tagsByUse(entries, locale: locale)
