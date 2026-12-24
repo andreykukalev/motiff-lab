@@ -185,6 +185,7 @@ public class TieReadingTests
 
         Assert.Equal([1], page.Read().Doubtful);
     }
+
     [Theory]
     [InlineData(63.7, 122.3, new[] { 1 })]
     [InlineData(63.5, 122.4, new int[0])]
@@ -216,5 +217,45 @@ public class TieReadingTests
 
         Assert.Equal("0:F4/1920 1920:F4/1920", page.Notes());
         Assert.Empty(page.Read().Doubtful);
+    }
+    [Fact]
+    public void A_tie_that_stands_as_the_ties_of_a_chord_with_a_second_do_leaves_no_doubt()
+    {
+        // F and G side by side, both ties starting in line past the G: the F's own head is far from its tie, and its tie is no slur from G to F.
+        DrawnPage page = DrawnPage.TwoBars();
+        page.Note(60, up: true, [1], MusicGlyph.NoteheadHalf);
+        page.Note(120, up: true, [1], MusicGlyph.NoteheadHalf);
+        page.Curve(67, 119, -0.5);
+        foreach (double x in new[] { 190.0, 250 })
+        {
+            page.Note(x, up: true, [1], MusicGlyph.NoteheadHalf);
+            page.Glyph(MusicGlyph.NoteheadHalf, x + 6, 2);
+        }
+
+        page.Curve(203, 249, 0);
+        page.Curve(203, 255, 3);
+
+        Assert.Empty(page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void A_tie_between_half_notes_that_stands_as_a_slur_between_crotchets_does_leaves_a_doubt()
+    {
+        // Both start 0.7 past the head's right edge and end 4 past its left one; a half note's head is wider than a crotchet's.
+        DrawnPage page = DrawnPage.TwoBars();
+        foreach (double x in new[] { 60.0, 120 })
+        {
+            page.Note(x, up: true, [1], MusicGlyph.NoteheadHalf);
+            page.Page.Glyphs[^1] = page.Page.Glyphs[^1] with { Right = x + 6.4 };
+        }
+
+        page.Page.Vertical.RemoveAll(stem => stem.X0 is 66 or 126);
+        page.Page.Vertical.AddRange(new[] { 66.4, 126.4 }.Select(x => new Stroke(x, page.Y(8), x, page.Y(1))));
+        page.Curve(67.1, 124, -0.5);
+        page.Quarters(190, 27, [1, 2, 4, 4]);
+        page.Curve(196.7, 221, -0.5);
+
+        Assert.StartsWith("0:F4/1920 1920:F4/480", page.Notes());
+        Assert.Equal([1], page.Read().Doubtful);
     }
 }

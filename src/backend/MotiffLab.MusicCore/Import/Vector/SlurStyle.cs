@@ -7,33 +7,52 @@ namespace MotiffLab.MusicCore.Import.Vector;
 /// </summary>
 internal sealed class SlurStyle(VectorPage page)
 {
-    private readonly List<(double Start, double End)> _slurs = Of(page);
+    private readonly List<(End Start, End End)> _slurs = Of(page);
 
     /// <summary>Whether a curve stands over the two heads of the tie it was read as just as a slur of the page stands over its own.</summary>
     public bool Draws(Curve curve, Tie tie) => tie is { From: { } from, To: { } to }
-        && _slurs.Exists(slur => Math.Abs(slur.Start - Along(from, curve.Left)) < 0.01 && Math.Abs(slur.End - Along(to, curve.Right)) < 0.01);
+        && _slurs.Exists(slur => new End(from, curve.Left).IsLike(slur.Start) && new End(to, curve.Right).IsLike(slur.End));
 
-    private static List<(double Start, double End)> Of(VectorPage page)
+    private static List<(End Start, End End)> Of(VectorPage page)
     {
         List<PlacedGlyph> heads = [.. page.Glyphs.Where(glyph => glyph.Glyph.IsNotehead())];
-        var slurs = new List<(double Start, double End)>();
+        var slurs = new List<(End Start, End End)>();
         foreach (Curve curve in page.Curves)
         {
-            List<PlacedGlyph> starts = By(curve, curve.Left), ends = By(curve, curve.Right);
-            if (starts.Count > 0 && ends.Count > 0 && !starts.Exists(from => ends.Exists(to => Math.Abs(from.Y - to.Y) < 0.2 * (from.Right - from.X))))
+            List<End> starts = By(curve, curve.Left), ends = By(curve, curve.Right);
+            if (starts.Count > 0 && ends.Count > 0 && !WithNeighbours(starts).Exists(from => WithNeighbours(ends).Exists(to => Math.Abs(from.Y - to.Y) < 0.2 * Width(from))))
             {
-                slurs.Add((Nearest(starts, curve.Left), Nearest(ends, curve.Right)));
+                slurs.Add((starts.MinBy(end => Math.Abs(end.FromMiddle))!, ends.MinBy(end => Math.Abs(end.FromMiddle))!));
             }
         }
 
         return slurs;
 
-        List<PlacedGlyph> By(Curve curve, double end) => [.. heads.Where(head => Math.Abs(Along(head, end)) < 1.1
-            && head.Y > curve.Top - (1.5 * (head.Right - head.X)) && head.Y < curve.Bottom + (1.5 * (head.Right - head.X)))];
+        List<End> By(Curve curve, double x) => [.. heads.Where(head => head.Y > curve.Top - (1.5 * Width(head)) && head.Y < curve.Bottom + (1.5 * Width(head)))
+            .Select(head => new End(head, x)).Where(end => Math.Abs(end.FromMiddle) < 1.1 * Width(end.Head))];
+
+        // A second's other head stands aside in its chord, too far from the end of a tie of its own that starts in line with the chord's others.
+        List<PlacedGlyph> WithNeighbours(List<End> ends) => [.. heads.Where(head => ends.Exists(end =>
+            Math.Abs(head.X - end.Head.X) < 1.3 * Width(head) && Math.Abs(head.Y - end.Head.Y) < 3 * Width(head)))];
     }
 
-    private static double Nearest(List<PlacedGlyph> heads, double x) => heads.Select(head => Along(head, x)).MinBy(Math.Abs);
+    private static double Width(PlacedGlyph head) => head.Right - head.X;
 
-    /// <summary>Where a point stands along a notehead: 0 at its middle, a half at its right edge.</summary>
-    private static double Along(PlacedGlyph head, double x) => (x - ((head.X + head.Right) / 2)) / (head.Right - head.X);
+    /// <summary>Where an end of a curve stands by a notehead.</summary>
+    private sealed record End(PlacedGlyph Head, double X)
+    {
+        public double FromMiddle => X - ((Head.X + Head.Right) / 2);
+
+        /// <summary>
+        /// Whether another end stands by its head alike: as far from its left edge, its middle or its right edge, since a
+        /// program measures from one of them and a half note's head is wider than a crotchet's.
+        /// </summary>
+        public bool IsLike(End other)
+        {
+            double within = 0.01 * Width(Head);
+            return Math.Abs(FromMiddle - other.FromMiddle) < within
+                || Math.Abs(X - Head.X - other.X + other.Head.X) < within
+                || Math.Abs(X - Head.Right - other.X + other.Head.Right) < within;
+        }
+    }
 }
