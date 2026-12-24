@@ -310,8 +310,6 @@ struct PdfPages: UIViewRepresentable {
         controller.view = view
         controller.attachTurns(to: view)
         view.paper.attach(to: view)
-        view.paper.touched = touched
-        view.plays = plays
         context.coordinator.watch(view)
         // Out of SwiftUI's update (#675): attaching the pen puts away the colour bar's tool, a published value; nothing if
         // the screen has gone by then.
@@ -328,6 +326,7 @@ struct PdfPages: UIViewRepresentable {
         view.leaves = away
         view.below = below
         view.paper.touched = touched
+        view.plays = plays
         view.show(document, at: controller.startPage)
         // Draws nothing again by itself: this runs at every turn, and what is marked is drawn as it is marked (`markPages`).
         view.apply(shown, enlarged: enlarged)

@@ -277,6 +277,8 @@ enum PolkaMeasure {
     static let pdfPairLeast: CGFloat = 744
     /// canvas PD-11: граница половин двух страниц, пунктир 2 control-border
     static let pdfAheadLine: CGFloat = 2
+    /// canvas PD-14: номер страниц внизу при игре с листа, плашка 26 высотой
+    static let pdfSightNumber: CGFloat = 26
     /// canvas PD-11: «начало стр. 2» и «конец стр. 1», плашка 26 высотой
     static let pdfAheadName: CGFloat = 26
     /// canvas PD-07: числа у 10, 30, 40, круглые страницы через десять

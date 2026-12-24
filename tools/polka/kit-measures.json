@@ -136,6 +136,7 @@
   "pdf-pages-header-inset": { "$type": "dimension", "$value": "32px", "$source": "canvas PD-04: заголовок в 32 от левого края" },
   "pdf-pair-least": { "$type": "dimension", "$value": "744px", "$source": "kit rules, «PDF: все состояния», «Узко»: в окне уже самого узкого iPad целиком (мини 744) одна страница" },
   "pdf-ahead-line": { "$type": "dimension", "$value": "2px", "$source": "canvas PD-11: граница половин двух страниц, пунктир 2 control-border" },
+  "pdf-sight-number": { "$type": "dimension", "$value": "26px", "$source": "canvas PD-14: номер страниц внизу при игре с листа, плашка 26 высотой" },
   "pdf-ahead-name": { "$type": "dimension", "$value": "26px", "$source": "canvas PD-11: «начало стр. 2» и «конец стр. 1», плашка 26 высотой" },
   "strip-pages-round": { "$type": "number", "$value": 10, "$source": "canvas PD-07: числа у 10, 30, 40, круглые страницы через десять" },
   "strip-page-tick": { "$type": "dimension", "$value": "4px", "$source": "canvas PD-07: черта начала страницы на линии длинного PDF, 4 высотой" },

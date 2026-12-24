@@ -133,13 +133,30 @@ final class PolkaPdfSession: ObservableObject {
         first < last ? "\(first)–\(last)" : "\(first)"
     }
 
+    // MARK: - Sight-reading
+
+    /// «Игра с листа» (canvas PD-14; brief 4.2.11): the metronome and the notes' sound stop, a pinch's size goes and only
+    /// the pages show, until its exit slider is slid to the end or Esc or Cmd+. is pressed.
+    func startSightReading() {
+        Metronome.shared.stop()
+        pdf.restoreSize()
+        if let notes { return notes.startSightReading() }
+        PageViewModel.shared.choose(concert: true)
+    }
+
+    func endSightReading() {
+        PageViewModel.shared.choose(concert: false)
+    }
+
     // MARK: - The panels
 
-    /// Whether the panels may go: only with pages on the screen, whose touch brings them back.
+    /// Whether the panels may go, sight-reading too: only with pages on the screen, whose touch brings them back.
     var mayHidePanels: Bool { pdf.document != nil && !contents.open }
 
-    /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the panels go or are back.
+    /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the panels go or are back. In sight-reading
+    /// its cover has every touch, so this is Escape, which leaves it.
     func paperTouched() {
+        if PageViewModel.shared.concert { return endSightReading() }
         if panels.away { panels.bringBack() } else { panels.hide() }
     }
 

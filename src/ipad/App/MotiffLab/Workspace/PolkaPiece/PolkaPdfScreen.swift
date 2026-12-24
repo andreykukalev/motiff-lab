@@ -50,14 +50,17 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
     @ViewBuilder let panel: (PolkaPiecePanelLayout) -> Panel
     @ViewBuilder let shelf: (_ landscape: Bool) -> Shelf
     @State private var width = CGFloat.infinity
+    @ObservedObject private var pageViews = PageViewModel.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        PolkaPanelsReader(panels: session.panels) { away in
+        PolkaPanelsReader(panels: session.panels) { hidden in
+            // Sight-reading takes the whole screen as the pages do without the panels, which are back after it.
+            let sight = pageViews.concert, away = hidden || sight
             PolkaPieceFrame(panelOpen: panelOpen, panelHeight: panelHeight, hasStrip: true, away: away, fills: true, bringBack: session.panels.bringBack) { landscape in
                 header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
             } content: { layout, open in
-                PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, panel: open && !away)
+                PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, panel: open && !away, sight: sight)
                     .overlay { if !away { PolkaPdfTold(session: session) } }
             } panel: { layout in
                 panel(layout)
@@ -74,14 +77,16 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             } shelf: { wide in
                 shelf(wide)
             } over: {
-                if away {
+                if sight {
+                    PolkaPdfSightReading(session: session, pdf: session.pdf)
+                } else if away {
                     PolkaPaperHint(text: session.text)
                     if let counting = session.notes?.tools.counting { PolkaPdfCount(counting: counting) }
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             // Over the notes their own screen says it (PolkaPanelsFollow).
-            .onChange(of: away) { _, away in
+            .onChange(of: hidden) { _, away in
                 guard session.notes == nil else { return }
                 UIAccessibility.post(notification: .announcement, argument: session.text[PolkaPanelsFollow.said(away: away)])
             }
@@ -147,21 +152,26 @@ private struct PolkaPdfSheet: View {
     let away: Bool
     /// A panel is open beside the pages, or under them upright.
     let panel: Bool
+    /// Sight-reading: its cover has every touch and the pages' element for VoiceOver.
+    let sight: Bool
     @ObservedObject private var view = PdfViewModel.shared
 
-    /// How the pages show in the room: beside a panel the first of the two.
+    /// How the pages show in the room: beside a panel the first of the two; in sight-reading turned, whatever was chosen, as
+    /// a tap or a swipe turns them there.
     private var shown: PageViewSettings.Shown {
-        view.settings.shown(landscape: layout.landscape, alone: PdfViewSettings.narrow(layout.room.width) || (layout.landscape && panel))
+        var shown = view.settings.shown(landscape: layout.landscape, alone: PdfViewSettings.narrow(layout.room.width) || (layout.landscape && panel))
+        if sight { shown.turning = .pages }
+        return shown
     }
 
     var body: some View {
         ZStack {
             PolkaColor.paper
             if let document = pdf.document {
-                PdfPages(document: document, shown: shown, enlarged: view.settings.enlarged, controller: pdf, away: away,
-                         below: panel && !layout.landscape ? layout.height : 0, touched: session.paperTouched, plays: session.notes.map { notes in { notes.play() } })
+                PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, controller: pdf, away: away,
+                         below: panel && !layout.landscape ? layout.height : 0, touched: session.paperTouched, plays: sight ? nil : session.notes.map { notes in { notes.play() } })
                     .accessibilityHidden(true)
-                if contents.open { PolkaPdfAllPages(session: session, pdf: pdf) } else { spoken }
+                if contents.open { PolkaPdfAllPages(session: session, pdf: pdf) } else if !sight { spoken }
             } else if let problem = pdf.problem {
                 PolkaMissingLine(words: problem, alignment: .center).padding(PolkaSpace.xl)
             }

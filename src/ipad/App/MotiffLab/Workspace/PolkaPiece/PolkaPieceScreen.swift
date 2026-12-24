@@ -186,7 +186,7 @@ struct PolkaPieceScreen: View {
     /// The notes' screen in the piece screen's frame; `covered` by a recording's, the notes alone, with nothing over them;
     /// with the panels round them `away`, clean paper in their places.
     private func notes(covered: Bool, away: Bool) -> some View {
-        let sight = pageViews.concert
+        let sight = atSight
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelHeight: panelHeight, line: placeLine,
                                hasStrip: true, away: away, bringBack: session.tools.panels.bringBack, turned: turned) { wide in
             // In «Крупно» its own bar stands here (B-08): «К нотам», the place and «Ноты крупно | Полосы».
@@ -265,11 +265,15 @@ struct PolkaPieceScreen: View {
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.rhythm.falling.dark = scheme == .dark }
         .onChange(of: pageViews.concert, initial: true) { _, on in
+            guard materials.on != .pdf else { return }
             session.score.showConcert(on)
             showPageView()
             if on { PolkaPieceAssistant(session).clearShown() }
         }
     }
+
+    /// The notes are read at sight; over the PDF its pages are, and the notes under it stay as they are.
+    private var atSight: Bool { pageViews.concert && materials.on != .pdf }
 
     /// Two places stand side by side over the notes: two phrases, or two places of a label.
     private var comparing: Bool { beside.shown != nil }
@@ -278,7 +282,7 @@ struct PolkaPieceScreen: View {
     /// menu of a labelled place's sign.
     @ViewBuilder private func overNotes(sight: Bool, covered: Bool) -> some View {
         if sight {
-            PolkaSightReading(session: session)
+            PolkaNotesSightReading(session: session)
         } else if case .phrases(let places)? = beside.shown, !covered {
             PolkaPieceCompare(session: session, places: places, dark: colorScheme == .dark)
         } else if case .labelled(let pair)? = beside.shown, let links, !covered {
@@ -379,7 +383,7 @@ struct PolkaPieceScreen: View {
     /// turns them by a tap or a swipe.
     private func showPageView() {
         var shown = pageViews.settings.shown(landscape: landscape ?? true)
-        if pageViews.concert { shown.turning = .pages }
+        if atSight { shown.turning = .pages }
         session.score.showPageView(shown)
     }
 }

@@ -263,6 +263,29 @@ final class PolkaPdfUITests: XCTestCase {
         }
     }
 
+    /// «Игра с листа» of a PDF (canvas PD-14; #1187): only the pages, turned by a tap on a half of the screen, the slider
+    /// left short of its end changes nothing, and slid to it brings the usual screen on the same pages.
+    func testAPdfIsReadAtSight() throws {
+        try WorkedPiece.launched("pdf-sight", .light, of: self, Self.pdf) { walk in
+            try pages(walk, "1-2", "the PDF added")
+            try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
+            try walk.press(walk.button("Игра с листа"), "«Игра с листа»")
+            let cover = walk.element("Игра с листа")
+            try walk.settled(cover, "the sight-reading cover")
+            XCTAssertFalse(walk.button("Библиотека").exists, "only the pages show")
+            func tap(_ dx: CGFloat, _ shown: String) throws {
+                walk.app.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.5)).tap()
+                try walk.see(shown) { cover.value as? String == shown }
+            }
+            try tap(0.9, "Страницы 2–3 из 5")
+            try tap(0.6, "Страницы 3–4 из 5")
+            try tap(0.1, "Страницы 2–3 из 5")
+            walk.shot("pdf-sight-1")
+            try PieceControls(walk: walk).leaveSightReading()
+            try pages(walk, "2-3", "sight-reading left")
+        }
+    }
+
     /// The PDF's screen shows `pages` of its `count`, said by the probe and by the sheet's words for VoiceOver.
     private func pages(_ walk: Walk, _ pages: String, _ after: String, of count: Int = 5) throws {
         try walk.until("pages \(pages) of \(count) after \(after)", timeout: 20) { $0.screen == "pdf" && $0.ready && $0["page"] == pages && $0["of"] == String(count) }

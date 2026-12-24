@@ -116,6 +116,25 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertEqual(PolkaPdfStrip.bubble(at: 30, width: 1_194), 8, accuracy: 0.1, "whole on the screen at an end")
     }
 
+    // MARK: - Sight-reading
+
+    /// «Игра с листа» on a PDF (brief 4.2.11, E-pdf-34): the metronome stops, Escape leaves it to the usual screen with its
+    /// panels, and a piece closed ends it.
+    func testEscapeLeavesSightReadingToTheUsualScreen() {
+        let session = PolkaPdfSession(piece: OpenPiece(id: 0, title: "Scan", pages: [], timemap: "", isDocument: true))
+        addTeardownBlock { @MainActor in PageViewModel.shared.pieceClosed() }
+        XCTAssertFalse(PageViewModel.shared.concert)
+        session.startSightReading()
+        XCTAssertTrue(PageViewModel.shared.concert)
+        XCTAssertFalse(Metronome.shared.running)
+        session.paperTouched()
+        XCTAssertFalse(PageViewModel.shared.concert)
+        XCTAssertFalse(session.panels.away, "the usual screen with its panels")
+        session.startSightReading()
+        PageViewModel.shared.pieceClosed()
+        XCTAssertFalse(PageViewModel.shared.concert, "the next piece opens as usual")
+    }
+
     // MARK: - Adding and opening
 
     func testAPdfAddedOpensNamedByItsFileAndComesBackToThePageLeft() async throws {
