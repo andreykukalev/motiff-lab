@@ -69,7 +69,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   concert mode. One responsibility a module: `page-phrases.ts` takes the page's commands and draws the signs;
   `page-phrase-state.ts` is what the page was last told (`shown`, written by `page-phrases.ts` alone; `phraseToolOn`);
   `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`, `headings`, `boxesOf`, `systemRight`,
-  `systemBottom`; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`, `cutTo`);
+  `systemBottom`, `stavesOn`, `pageOf`, `roomRound` the room to the systems over and under; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`, `cutTo`);
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
 - `page-place-offer.ts`: `placeOffer`, the system «Место не выбрано» offers to choose between two dashed brackets (PS-07),
   drawn again by `layout` (`drawPlaceOffer`).
@@ -79,7 +79,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and
   as the strip closes (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
 - `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
-  and the phrases' numbers over it: what the high panel in portrait leaves in view, and `page-foot.ts` keeps above the strip (`lineBox`);
+  the phrases' numbers over it and the marks at its noteheads: what the high panel in portrait leaves in view, and `page-foot.ts` keeps above the strip (`lineBox`);
   `lineAround` and `topFor`, the system of a place and where the view's top goes for it, for every scroll to a place.
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
@@ -121,8 +121,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
 - `page-head-marks.ts` (2.0 stage 3; ADR 0039's note of 22 Dec 2026): the marks at noteheads as a layer over the
   pages, by named layer (`showHeadMarks`: "fingers", "anchors") and the ring round the note picked (`showHeadPick`);
-  `placeMarks` places them from `state.geometry` (no engraving, no read of the SVG) by `../head-marks.ts`
-  (`placeHeadMarks` with the kit's `hand-digit-*` measures as its `OwnDigitRule`, `nearestHead`), from `layout` and as notes close (`page-closed.ts`). Test: `head-marks`.
+  by `../head-marks.ts` and `../head-mark-room.ts`, engraving nothing: `placeOwnDigits` before the phrases' signs, which
+  keep clear of them (`printedOn`), `placeMarks` the app's after them and the labels, all run by `placePhrases` in
+  `page-phrases.ts`; `headMarkBoxes`, a system's marks, for `lineBox`. Tests: `head-marks`, `head-mark-room`, `page-fingering`.
 - `page-fingering.ts`: `fingering` (the musician's `own` digits and the `suggested` ones, `differ`, whether a
   notehead's tap names its note, the note `picked`); `fingerNoteAt` (the notehead within half a touch target), which
   `page-taps.ts` posts as `finger`, followed. A guitar version's fingers are still Verovio's (`g.fing`). Test:
@@ -134,7 +135,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch),
   drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
   (`engravedPages`, `card.pages`), again by `show` and `showCard`;
-  `isClosed`, which `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`drawRings`: none ringed) read. Tests:
+  `page-closed-state.ts` holds what was closed (`closing`, written by `closed` alone) and
+  `isClosed`, which `page-head-marks.ts`, `page-fingering.ts`, `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`drawRings`: none ringed) read. Tests:
   `closed-notes`, `page-closed`.
 - `page-differs.ts` (2.0 stage 3, brief 4.9.4): `differs` (the place's bars while its notes are open after a try,
   each with whether the musician marked it «сыграл иначе», and the word a marked one shows), drawn by `drawDiffers`
@@ -172,6 +174,7 @@ loads, and the objects with listeners are `let`s made by their `install…`.
   the body fills the room and is as wide as the row, so the paper under a short page is the page's).
 - `tests/pages/endings.mjs`, run with them: a phrase's number and name keep off an ending's figure; at its two
   large sizes the words stand beside the figures, at the three small ones over them, watched for a change of height.
+- `tests/pages/head-marks.mjs`, run with them: names and digits at noteheads clear of notes, signs and each other.
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
 ## Rules not to break

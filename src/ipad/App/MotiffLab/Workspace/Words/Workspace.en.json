@@ -992,6 +992,7 @@
   "polkaIntake.add.toPiece": "Add to the piece",
   "polkaIntake.add.new": "Add as a new piece",
   "polkaIntake.adding": "Adding…",
+  "polkaIntake.reading": "Reading the file…",
   "polkaIntake.piece.choose": "Choose a piece",
   "polkaIntake.piece.spoken": "Piece: {0}",
   "polkaIntake.piece.back": "Back",

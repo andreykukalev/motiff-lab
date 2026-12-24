@@ -35,7 +35,7 @@ function fakeBody() {
                 if (selector.includes(".lead-bar")) {
                     return children.filter((child) => child.className === "lead-bar" || child.className === "lead-bar-label");
                 }
-                if (selector.includes(".label-sign)")) {
+                if (selector.includes(".label-sign, .head-mark")) {
                     return signs;
                 }
                 return selector.includes(".page[") ? [drawn(0, 0, 1000, 1400)] : [];
