@@ -77,7 +77,7 @@ final class PolkaPageTests: XCTestCase {
         var pixel: [UInt8] = [0, 0, 0, 0]
         let context = try XCTUnwrap(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
                                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(image, in: CGRect(x: -100, y: -up, width: image.width, height: image.height))
+        context.draw(image, in: CGRect(x: -100, y: -up, width: CGFloat(image.width), height: CGFloat(image.height)))
         XCTAssertEqual(pixel[3], 255, "the view is not drawn")
         if pixel[0] > 250, pixel[1] > 250, pixel[2] > 250 { return .white }
         return pixel[0] < 40 && pixel[1] < 40 && pixel[2] < 40 ? .night : .other
