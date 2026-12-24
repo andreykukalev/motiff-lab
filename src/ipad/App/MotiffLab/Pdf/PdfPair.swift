@@ -4,8 +4,8 @@
 struct PdfPair {
     /// Whether the musician turned a page since the view was made; no turn of the iPad is one.
     private(set) var turned = false
-    /// Whether the pages were last laid out for a room wider than high.
-    private(set) var landscape = false
+    /// Whether a panel stands beside the pages.
+    private(set) var beside = false
     /// The first of the two; nil while two show, and once the musician turned a page.
     private var first: Int?
 
@@ -14,15 +14,15 @@ struct PdfPair {
         first.map { $0...$0 + 1 }.flatMap { $0.contains(page) ? $0 : nil }
     }
 
-    /// The musician chose other pages than those in view.
+    /// The musician chose other pages than those in view, by a turn or, while they scroll, by the finger.
     mutating func turnedByHand() {
         turned = true
         first = nil
     }
 
-    /// The room for the pages, before they are laid out.
-    mutating func fits(landscape: Bool) {
-        self.landscape = landscape
+    /// Whether a panel is `beside` the pages, told before they are laid out.
+    mutating func stands(beside: Bool) {
+        self.beside = beside
     }
 
     /// The page to begin with as the view goes from one `size` to another with the page `shown` first: the first of the two

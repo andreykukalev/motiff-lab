@@ -17,6 +17,12 @@ enum PolkaPdfMeasure {
     static let pagesRowTop: CGFloat = 82
     /// canvas PD-05: страница в рядах по восемь 112
     static let pagesSmall: CGFloat = 112
+    /// canvas PD-01, PD-02: окно файла, который не добавлен, 600 шириной
+    static let notAddedWidth: CGFloat = 600
+    /// canvas PD-03: слова о файле, которого нет на этом iPad, 500 шириной
+    static let awayWidth: CGFloat = 500
+    /// canvas PD-03: значок файла над словами 44
+    static let awayIcon: CGFloat = 44
     /// canvas PD-05: между страницами ряда 26
     static let pagesGap: CGFloat = 26
     /// kit rules, «PDF: все состояния»: открытые обведены ink 3
@@ -27,4 +33,48 @@ enum PolkaPdfMeasure {
     static let pagesHeader: CGFloat = 56
     /// canvas PD-04: заголовок в 32 от левого края
     static let pagesHeaderInset: CGFloat = 32
+    /// kit rules, «PDF: все состояния», «Узко»: в окне уже самого узкого iPad целиком (мини 744) одна страница
+    static let pairLeast: CGFloat = 744
+    /// canvas PD-11: граница половин двух страниц, пунктир 2 control-border
+    static let aheadLine: CGFloat = 2
+    /// canvas PD-14: номер страниц внизу при игре с листа, плашка 26 высотой
+    static let sightNumber: CGFloat = 26
+    /// canvas PD-16: ход чтения, кольцо 15 по середине линии
+    static let notesRing: CGFloat = 15
+    /// canvas PD-16: линия кольца 3
+    static let notesRingLine: CGFloat = 3
+    /// canvas PD-16: «Читаю ноты», 346 шириной с полями по 8
+    static let notesPopover: CGFloat = 330
+    /// canvas PD-18: рамка такта под вопросом и непрочитанных строк, пунктир 2 warn
+    static let doubtLine: CGFloat = 2
+    /// canvas PD-18: номер такта под вопросом, плашка 26 высотой
+    static let doubtNumber: CGFloat = 26
+    /// canvas PD-18: номер в 6 от края рамки
+    static let doubtNumberInset: CGFloat = 6
+    /// canvas PD-18: строки из PDF 150 высотой
+    static let unreadLines: CGFloat = 150
+    /// canvas PD-18: строка из PDF рядом с другой, не уже 324, с полями 300
+    static let unreadLineLeast: CGFloat = 300
+    /// canvas PD-18: страница без верхнего поля, 67 из 800
+    static let unreadTop: CGFloat = 0.084
+    /// canvas PD-18: строки из PDF, непрозрачность 0.6
+    static let unreadDim: CGFloat = 0.6
+    /// canvas PD-18: слова о непрочитанном 352 шириной
+    static let unreadWords: CGFloat = 352
+    /// canvas PD-18: «Открыть в PDF» 46 высотой
+    static let unreadButton: CGFloat = 46
+    /// canvas PD-18: непрочитанное на линии пьесы, толщина 3
+    static let unreadStrip: CGFloat = 3
+    /// canvas PD-18: под пунктиром бумага 7
+    static let unreadStripHalo: CGFloat = 7
+    /// canvas PD-18: штрих 5
+    static let unreadStripDash: CGFloat = 5
+    /// canvas PD-18: промежуток 4
+    static let unreadStripGap: CGFloat = 4
+    /// canvas PD-18: такт под вопросом на линии пьесы, кольцо 7, линия 2
+    static let doubtStrip: CGFloat = 7
+    /// canvas PD-18: кольцо в 10 над линией
+    static let doubtStripAbove: CGFloat = 10
+    /// canvas PD-11: «начало стр. 2» и «конец стр. 1», плашка 26 высотой
+    static let aheadName: CGFloat = 26
 }

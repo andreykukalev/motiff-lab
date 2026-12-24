@@ -119,6 +119,23 @@ struct PieceControls {
         try walk.press(walk.button("Вернуть"), "the new place's «Вернуть»")
     }
 
+    /// Sight-reading's exit slider (kit «Игра с листа: выход сдвигом», D-01…D-03), touched by place from its handle at
+    /// rest, as a finger would: a tap and a drag halfway spring back and the pages stay (E-sight-1); a drag past its end
+    /// leaves.
+    func leaveSightReading() throws {
+        let slider = try walk.settled(walk.button("Выйти из игры с листа"), "the exit slider at the top").frame
+        let origin = walk.app.coordinate(withNormalizedOffset: .zero)
+        let handle = origin.withOffset(CGVector(dx: slider.minX + slider.height / 2, dy: slider.midY))
+        handle.tap()
+        walk.pause(1)
+        XCTAssertFalse(walk.button("Библиотека").exists, "a tap on the slider does not leave")
+        handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.midX, dy: slider.midY)))
+        walk.pause(1)
+        XCTAssertFalse(walk.button("Библиотека").exists, "a drag halfway springs back")
+        handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.maxX + 20, dy: slider.midY)))
+        try walk.need(walk.button("Библиотека"), "the screen back after the slider was slid to its end", timeout: 6)
+    }
+
     func takePencil() throws {
         try walk.press(walk.element(id: "ml-pencil"), "the pencil")
         try walk.need(walk.element(id: "ml-pencil-capsule"), "its panel in the title's place")

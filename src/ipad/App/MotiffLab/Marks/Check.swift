@@ -51,6 +51,12 @@ struct CheckShelf: Equatable, Sendable {
         func holds(_ bar: Int) -> Bool { bar >= firstBar && bar <= lastBar }
     }
 
+    /// A bar whose notes may be read wrong, by its number.
+    struct DoubtfulBar: Equatable, Sendable {
+        var bar: Int
+        var span: Range<Double>
+    }
+
     var flags: [CheckFlagEntry] = []
     /// The pieces of the layer, in score order; empty without a pieces layer.
     var pieces: [PieceEntry] = []
@@ -70,6 +76,9 @@ struct CheckShelf: Equatable, Sendable {
     /// The working notes' music by its SHA-256 (v1.3 i-2), as `scan.join` named the score: what this iPad keeps of a scan's
     /// bars to check is found by it (`ScanReviewStore`).
     var fingerprint: String?
+    /// The bars of notes read from a PDF or photos that may be read wrong, in order: those with an open flag about their notes
+    /// and those the reader of a PDF was unsure of.
+    var doubtful: [DoubtfulBar] = []
     /// The player's marks «что не так» on notes read from a PDF or photos (v1.6 c-14b3), in bar order; empty for others.
     var marks: [ReadingMarkEntry] = []
 
@@ -120,6 +129,10 @@ struct CheckShelf: Equatable, Sendable {
         pageStarts = CheckPageStart.all(object["pageStarts"])
         unreadPages = (object["unreadPages"] as? [NSNumber] ?? []).map(\.intValue)
         readPages = (object["readPages"] as? [NSNumber] ?? []).map(\.intValue)
+        doubtful = (object["doubtful"] as? [[String: Any]] ?? []).compactMap { entry in
+            guard let bar = number(entry["bar"]), let span = spanOf(entry["span"]) else { return nil }
+            return DoubtfulBar(bar: Int(bar), span: span)
+        }
         marks = ReadingMarkEntry.all(object["marks"])
     }
 

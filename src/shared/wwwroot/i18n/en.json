@@ -5,6 +5,8 @@
 
   "pdf.unreadable": "This PDF could not be read. Try saving it again from the app it came from.",
   "pdf.readNone": "The scan server read no notes from this PDF.",
+  "polkaPiece.half.next": "start of p. {0}",
+  "polkaPiece.half.this": "end of p. {0}",
   "originals.changed": "The original has changed",
   "originals.unreadable": "The file could not be read.",
 

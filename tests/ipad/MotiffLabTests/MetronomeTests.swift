@@ -109,4 +109,24 @@ final class MetronomeTests: XCTestCase {
         XCTAssertEqual(metronome.note, .quarter)
         XCTAssertEqual(metronome.pattern, ClickPattern(), "and clicks every beat until its musician says otherwise")
     }
+
+    /// PD-12: a PDF has no metre of its own, so its count is the musician's, kept for the piece with its tempo.
+    @MainActor
+    func testTheCountOfAPieceWithoutNotesIsKept() throws {
+        let store = try XCTUnwrap(UserDefaults(suiteName: "metronome-count"))
+        store.removePersistentDomain(forName: "metronome-count")
+        let metronome = Metronome(store: store)
+        metronome.load(piece: "pdf")
+        metronome.change(beats: 3)
+        metronome.change(bpm: 96)
+        metronome.edit { $0.what = .first }
+        XCTAssertEqual(metronome.pattern, ClickPattern(what: .first))
+        metronome.change(beats: 13)
+        XCTAssertEqual(metronome.beats, 3, "a count no bar has")
+        metronome.load(piece: "other")
+        XCTAssertEqual(metronome.beats, 4)
+        metronome.load(piece: "pdf")
+        XCTAssertEqual(metronome.beats, 3)
+        XCTAssertEqual(metronome.bpm, 96)
+    }
 }

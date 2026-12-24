@@ -41,7 +41,7 @@ final class PolkaPdfSound {
     private func follow(to page: Int) {
         // Not read yet: it opens there.
         guard pdf.page > 0 else { return pdf.open(at: page) }
-        if pdf.inView.contains(page) { return came(pdf.page) }
+        if pdf.inWhole.contains(page) { return came(pdf.page) }
         pdf.go(to: page)
         came(page)
     }
@@ -54,11 +54,11 @@ final class PolkaPdfSound {
     /// panel the first of the two stays (kit rules, «PDF: все состояния», «Рядом с боковой панелью»).
     private func viewed() {
         guard pdf.page > 0 else { return }
-        let was = inView, now = pdf.inView
+        let was = inView, now = pdf.inWhole
         inView = now
         let page = pages.page(of: notes.player.tick)
         guard let was, was.count != now.count, was.contains(page) else { return }
-        if notes.playing { follow(to: page) } else if !pdf.landscape, !now.contains(page) { pdf.go(to: page) }
+        if notes.playing { follow(to: page) } else if !pdf.besidePanel, !now.contains(page) { pdf.go(to: page) }
     }
 
     /// Where Play starts over the pages with no place chosen (`PolkaPieceSession.playsFrom`).
