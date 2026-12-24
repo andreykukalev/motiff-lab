@@ -126,6 +126,7 @@ final class RollPageContractTests: XCTestCase {
         case .zoom: .zoom
         case .space: .space
         case .seek: .seek
+        case .blank: .blank
         case .drag: .drag
         case .key: .key
         }

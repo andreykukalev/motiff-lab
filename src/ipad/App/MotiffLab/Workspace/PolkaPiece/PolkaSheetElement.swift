@@ -2,13 +2,11 @@ import SwiftUI
 
 /// The sheet of notes for VoiceOver and Switch Control: «Ноты», its value the pages in view (`pages`; said here and in the
 /// open strip, Andrei's answer 6 of 21.12), whose actions do what the gestures do. «Показать панели» is the first of
-/// them while the panels are away, «Спрятать панели» the last while they are not (brief 4.2.16), but in «Крупно», whose
-/// bars stay (`PolkaPieceTools.hidePanels`).
+/// them while the panels are away, «Спрятать панели» the last while they are not (brief 4.2.16).
 struct PolkaSheetElement: View {
     let session: PolkaPieceSession
     let pages: String
     @ObservedObject var panels: PolkaPanelsAway
-    @ObservedObject var rhythm: PolkaRhythmModel
 
     /// What an action of the sheet does.
     enum Action {
@@ -26,11 +24,10 @@ struct PolkaSheetElement: View {
         }
     }
 
-    /// The sheet's actions in their order, by whether the panels are away and «Крупно» is open.
-    nonisolated static func actions(away: Bool, large: Bool) -> [Action] {
+    /// The sheet's actions in their order, by whether the panels are away.
+    nonisolated static func actions(away: Bool) -> [Action] {
         let always: [Action] = [.nextPage, .previousPage, .chooseBar]
-        if away { return [.showPanels] + always }
-        return large ? always : always + [.hidePanels]
+        return away ? [.showPanels] + always : always + [.hidePanels]
     }
 
     var body: some View {
@@ -44,7 +41,7 @@ struct PolkaSheetElement: View {
             .accessibilityHint(text["polkaPiece.notes.hint"])
             .accessibilityIdentifier("ml-notes")
             .accessibilityActions {
-                ForEach(Self.actions(away: panels.away, large: rhythm.open), id: \.self) { action in
+                ForEach(Self.actions(away: panels.away), id: \.self) { action in
                     Button(text[action.name]) { act(action) }
                 }
             }
@@ -56,7 +53,7 @@ struct PolkaSheetElement: View {
         case .nextPage: session.turn(1)
         case .previousPage: session.turn(-1)
         case .chooseBar: session.chooseSoundBar()
-        case .hidePanels: session.tools.hidePanels()
+        case .hidePanels: panels.hide()
         }
     }
 }

@@ -97,7 +97,7 @@ test("none stand in focus, and all go with the doubts", () => {
 test("a picture of a page not read that comes later changes nothing but itself", () => {
     const place = { page: 2, tick: 0, after: false, title: "Страница 2 не прочитана", text: "", open: "Открыть в PDF" };
     assert.equal(setUnread([place]), true);
-    assert.equal(setUnread([{ ...place, picture: "data:2" }]), false, "no new layout");
+    assert.equal(setUnread([{ picture: "data:2", ...place }]), false, "no new layout");
     assert.equal(setUnread([{ ...place, page: 3 }]), true);
     assert.equal(setUnread([]), true);
 });

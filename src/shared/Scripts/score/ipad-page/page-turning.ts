@@ -137,7 +137,7 @@ function viewTaller(all: readonly HTMLElement[], last: number): boolean {
 /**
  * How far down the view that begins with page `from` (the one shown) reaches, in the document's pixels, with the room held
  * under it. The row is as high as its longest page, and one with a place not read (page-unread.ts) is longer than the
- * others: a view of shorter pages ends sooner by the difference. «Лентой» it is the document's own end.
+ * others: a view of shorter pages ends sooner by the difference, one that fits at the room's foot. «Лентой» it is the document's own end.
  */
 export function viewReach(from = first): number {
     const all = pages();
@@ -147,7 +147,7 @@ export function viewReach(from = first): number {
     const heights = all.map((element) => element.getBoundingClientRect().height);
     const shown = viewPages(from, all.length, chosen.size);
     const shorter = Math.max(...heights) - Math.max(...heights.slice(shown.first - 1, shown.last));
-    return Math.max(ownReach() - shorter, heldReach());
+    return Math.max(ownReach() - shorter, heldReach(), window.innerHeight);
 }
 
 /** The lowest the view that begins with page `from` (the one shown) scrolls to within itself. */

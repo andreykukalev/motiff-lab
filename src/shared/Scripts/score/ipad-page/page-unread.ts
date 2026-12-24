@@ -36,9 +36,9 @@ export function setUnread(places: readonly PageUnread[]): boolean {
     return changed;
 }
 
-/** What tells the places apart: all of them but their pictures. */
+/** What tells the places apart: all of them but their pictures, in one order, as Swift's come in any. */
 function apart(places: readonly PageUnread[]): string {
-    return JSON.stringify(places.map((place) => ({ ...place, picture: undefined })));
+    return JSON.stringify(places.map(({ page, tick, after, title, text, open }) => [page, tick, after, title, text, open]));
 }
 
 function made(name: string, className: string, text = ""): HTMLElement {

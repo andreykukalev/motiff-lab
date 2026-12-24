@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { Element, module, page } from "./page-stand-in.mjs";
 
-const { lowestTop, pagesOfView, pageView, showView, turn } = await module("page-turning");
+const { lowestTop, pagesOfView, pageView, showView, turn, viewReach } = await module("page-turning");
 const { state } = await module("page-state");
 (await module("page-selection")).installSelection();
 
@@ -74,4 +74,10 @@ test("across the width a page scrolls to its own foot, not to the longest page's
     assert.deepEqual([1, 2, 3].map((from) => lowestTop(from)), [400, 700, 400]);
     showView(1, 700);
     assert.equal(window.scrollY, 400, "no blank paper under it");
+});
+
+test("a page that fits needs no room held under it, whatever the longest page is", () => {
+    row([700, 780, 1000], 1);
+    shown("page");
+    assert.deepEqual([1, 2, 3].map((from) => viewReach(from)), [800, 800, 1000]);
 });

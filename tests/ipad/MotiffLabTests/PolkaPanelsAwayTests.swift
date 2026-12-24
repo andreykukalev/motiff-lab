@@ -211,7 +211,7 @@ final class PolkaPanelsAwayTests: XCTestCase {
         let session = session()
         let view = try XCTUnwrap(session.score.webView as? TurningWebView)
         XCTAssertFalse(view.leaves())
-        session.tools.hidePanels()
+        session.tools.panels.hide()
         XCTAssertTrue(session.tools.panels.away)
         XCTAssertTrue(view.leaves())
         view.left()
@@ -224,7 +224,7 @@ final class PolkaPanelsAwayTests: XCTestCase {
         let session = session()
         let view = try XCTUnwrap(session.score.webView as? TurningWebView)
         defer { PageViewModel.shared.choose(concert: false) }
-        session.tools.hidePanels()
+        session.tools.panels.hide()
         session.startSightReading()
         session.score.showConcert(true)
         XCTAssertTrue(view.leaves())
@@ -241,12 +241,12 @@ final class PolkaPanelsAwayTests: XCTestCase {
     func testThePaperBringsThePanelsBackWithAToolOfThePencilOn() {
         let session = session()
         session.score.fingering.model.take(.tool)
-        session.tools.hidePanels()
+        session.tools.panels.hide()
         session.score.handle(.blank)
         XCTAssertFalse(session.tools.panels.away, "the fingers'")
         session.score.fingering.model.take(nil)
         session.score.phraseSigns.tool = true
-        session.tools.hidePanels()
+        session.tools.panels.hide()
         session.score.handle(.blank)
         XCTAssertFalse(session.tools.panels.away, "the boundary's tool")
         session.score.phraseSigns.tool = false
@@ -255,9 +255,8 @@ final class PolkaPanelsAwayTests: XCTestCase {
     /// The sheet's actions for VoiceOver and Switch Control (brief 4.2.16): «Показать панели» first while they are away.
     func testTheSheetsActionsBeginWithTheWayBackWhileThePanelsAreAway() {
         let turns: [PolkaSheetElement.Action] = [.nextPage, .previousPage, .chooseBar]
-        XCTAssertEqual(PolkaSheetElement.actions(away: true, large: false), [.showPanels] + turns)
-        XCTAssertEqual(PolkaSheetElement.actions(away: false, large: false), turns + [.hidePanels])
-        XCTAssertEqual(PolkaSheetElement.actions(away: false, large: true), turns, "«Крупно» keeps its bars")
+        XCTAssertEqual(PolkaSheetElement.actions(away: true), [.showPanels] + turns)
+        XCTAssertEqual(PolkaSheetElement.actions(away: false), turns + [.hidePanels])
         XCTAssertEqual(UIText(language: "ru")[PolkaSheetElement.Action.showPanels.name], "Показать панели")
     }
 
@@ -284,8 +283,8 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertFalse(session.tools.panels.away)
     }
 
-    /// In «Крупно» the bars are its own: the panels are back as it opens, and the paper puts nothing away.
-    func testLargeOpensWithItsBarsAndKeepsThem() async throws {
+    /// «Крупно» opens with its panels; there the paper round the notes and round the lanes hides them as anywhere (BP-06).
+    func testThePaperOfLargeAndOfTheLanesHidesThePanels() async throws {
         let kit = try await OpenedKitSession.open()
         defer { kit.close() }
         let session = kit.session
@@ -301,7 +300,12 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertTrue(session.tools.rhythm.open)
         XCTAssertFalse(session.tools.panels.away, "back as it opens")
         session.score.handle(.blank)
+        XCTAssertTrue(session.tools.panels.away)
+        session.tools.rhythm.falling.roll.received([.blank])
         XCTAssertFalse(session.tools.panels.away)
+        session.tools.rhythm.falling.roll.received([.blank])
+        XCTAssertTrue(session.tools.panels.away)
+        XCTAssertTrue(session.tools.rhythm.open, "«Крупно» stays")
     }
 
     func testOnlyWhatOpensBringsThePanelsBack() {
