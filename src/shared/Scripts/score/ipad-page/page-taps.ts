@@ -10,8 +10,7 @@ import { ScoreBeats } from "../selection-beats.js";
 import type { ScoreBar } from "../score-geometry.js";
 import type { PageCommands } from "../page-contract.js";
 import { BLACK_CLASS } from "../playheads.js";
-import { token } from "../../layout/tokens.js";
-import { ShortPress } from "../short-press.js";
+import { ShortPress, tapSlop } from "../short-press.js";
 import { byKit, documentPoint, pointerRules, post, state } from "./page-state.js";
 import { places, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
@@ -35,7 +34,7 @@ let lastPointer = "touch";
 const scoreBeats = new ScoreBeats({ beats: () => state.beats, tickX: (tick) => state.geometry?.playhead(tick, (id) => state.timeline?.onsetOf(id))?.x });
 
 /** Whether the last press was a short tap of one finger, which the empty paper alone answers. */
-const shortPress = new ShortPress(() => parseFloat(token("polka-behavior-tap-slop")) || 0);
+const shortPress = new ShortPress(tapSlop);
 
 /** Listens for every press first, to know which kind of pointer the tap that follows comes from, and whether it was short. */
 export function listenPointerKind(): void {

@@ -3579,7 +3579,8 @@ Format: id · the case · what the app does · source · tests.
 ## The panels put away with a touch of the empty paper, of 2.0 «Полка» (23 December)
 
 - `E-paper-1` · The very edge of the screen touched · it is paper or the notes as anywhere; the page turns by a swipe, a
-  pedal, the keyboard and the strip's buttons · agreed by Andrei, 23.12 · `sheet-taps.test.mjs`
+  pedal, the keyboard and the strip's buttons, or by a touch of the next page's picture · agreed by Andrei, 23.12 ·
+  `sheet-taps.test.mjs`, `page-paper-tap.test.mjs`
 - `E-paper-2` · A gap between two systems · paper when at least 44 is left between the two systems' own 14 of slack, else
   a touch there does nothing · agreed by Andrei, 23.12 · `sheet-taps.test.mjs`
 - `E-paper-3` · The slack of a system or a notehead reaching into the margin · within 44 of the view's side the paper wins;
@@ -3587,15 +3588,17 @@ Format: id · the case · what the app does · source · tests.
   44») · the sweep of `sheet-taps.test.mjs`
 - `E-paper-4` · Two quick touches of the paper · the panels go and are back; nothing is chosen, as two touches choose a
   bar only on the notes · «следующее касание возвращает всё» · `selection-place-layer.test.mjs`
-- `E-paper-5` · A finger held on the paper, moved 10 or more, or two fingers · nothing, as with the panels in view · kit
-  gesture table; the hold is the page's 450 ms · `sheet-taps.test.mjs`
+- `E-paper-5` · A finger or the Pencil held on the paper, moved 10 or more, or two fingers · nothing, as with the panels
+  in view; the Pencil moved less still taps · kit gesture table; the hold is the page's 450 ms · `sheet-taps.test.mjs`,
+  `selection-place-layer.test.mjs`
 - `E-paper-6` · A touch where a panel stood, the count's place among them · the panels are back, and the button that was
   there does nothing · test 6 of 1.26 · `PolkaCleanPaper`
 - `E-paper-7` · Something opens from the notes while the panels are away (a sign's «Ещё метка этому месту», «Крупно», a
   recording) · the panels come back with it: nothing is open unseen; what closes brings nothing back · self-decided ·
   `PolkaPanelsAwayTests`
-- `E-paper-8` · The keyboard open in a panel as the panels go · it goes with them, what was typed stays in its field ·
-  self-decided · `PolkaPanelsAway.hide`
+- `E-paper-8` · The keyboard open, or a question dictated, in a panel as the panels go · the keyboard goes and the
+  microphone stops with them, what was typed or heard stays in its field · self-decided · `PolkaPanelsAway.hide`,
+  `PolkaAssistantFoot`
 - `E-paper-9` · The iPad turned, the page turned or the app left while the panels are away · they stay away until the next
   touch; the piece opened again shows them · «не режим», test 11 of 1.26 · `PolkaPanelsAwayTests`
 - `E-paper-10` · «Спрятать панели» in «Ещё» while a tool of the pencil is on · they go: only the touch of the paper is the

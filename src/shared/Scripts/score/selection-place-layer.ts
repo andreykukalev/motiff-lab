@@ -15,7 +15,7 @@ import type { ScoreBar, ScoreGeometry } from "./score-geometry.js";
 import type { ScoreBeats } from "./selection-beats.js";
 import { barLines, keyLines } from "./selection-beats.js";
 import { MUSIC_REACH, bandBoxes } from "./selection-boxes.js";
-import { HOLD_MS, type SelectionChange, type TickRange, extendedRange, nextGestureId, staleGesture } from "../selection/selection-gesture.js";
+import { HOLD_MS, HOLD_SLOP, type SelectionChange, type TickRange, extendedRange, nextGestureId, staleGesture } from "../selection/selection-gesture.js";
 import { barlines, tickAt } from "./selection-handles.js";
 import {
     type PlaceEnd,
@@ -33,6 +33,7 @@ import {
     scrollStep,
 } from "../selection/selection-places.js";
 import { type RectSystem, rectPassage } from "../selection/selection-rect.js";
+import { tapSlop } from "./short-press.js";
 import { PlaceTouches } from "./selection-place-touches.js";
 import { clearOverlays, drawEdges, drawOverlays } from "./selection-place-draw.js";
 import { type PressHost, pressedPlace, ringAt } from "./selection-place-press.js";
@@ -83,6 +84,8 @@ interface PlaceDrag {
     clientX: number;
     clientY: number;
     gesture: PlaceGesture;
+    /** How far it may move and still be a tap or a hold: the kit's `tap-slop` under its `touch` rule. */
+    slop: number;
     id: string;
     selection: TickRange | null;
     pressTick: number;
@@ -227,7 +230,7 @@ export class PlaceLayer {
         const place = pressedPlace(this.root, this.host, geometry, selection, at, rule);
         const drag: PlaceDrag = {
             pointerId: event.pointerId, pointerType: event.pointerType, x: at.x, y: at.y, pressY: event.clientY, clientX: event.clientX, clientY: event.clientY,
-            gesture: placePress(place, rule), id: nextGestureId(), selection, pressTick: tickAt(geometry, at.x, at.y), bar: geometry.barNear(at.x, at.y), preview: null, timer: 0,
+            gesture: placePress(place, rule), slop: rule === "touch" ? tapSlop() : HOLD_SLOP, id: nextGestureId(), selection, pressTick: tickAt(geometry, at.x, at.y), bar: geometry.barNear(at.x, at.y), preview: null, timer: 0,
         };
         if (rule === "longPress" || rule === "touch") {
             drag.timer = window.setTimeout(() => this.step(drag, placeHeld(drag.gesture)), HOLD_MS);
@@ -243,7 +246,7 @@ export class PlaceLayer {
         drag.clientX = event.clientX;
         drag.clientY = event.clientY;
         const at = this.point(event.clientX, event.clientY);
-        this.step(drag, placeMoved(drag.gesture, Math.hypot(at.x - drag.x, at.y - drag.y)));
+        this.step(drag, placeMoved(drag.gesture, Math.hypot(at.x - drag.x, at.y - drag.y), drag.slop));
         if (this.drag === drag && this.active()) {
             this.follow(drag);
             this.autoScroll();
