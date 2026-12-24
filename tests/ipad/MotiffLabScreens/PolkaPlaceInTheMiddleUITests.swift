@@ -1,11 +1,11 @@
 import UIKit
 import XCTest
 
-/// Andrei's acceptance tests of milestone 04a on the shelf with the place in the middle (tests 1–3 of #1217 and #1200, 5
-/// of #1220; canvas PS-01…PS-05, P-01, R-01), as far as the simulator can walk them: a phrase taken from the
+/// Andrei's acceptance tests of milestone 04a on the shelf with the place in the middle (tests 1, 2 and 4 of
+/// «Тесты сборки 1.26», #1217, #1200 and #1220; canvas PS-01…PS-05, P-01, R-01), as far as the simulator can walk them: a phrase taken from the
 /// middle, the hand and the phrase changed while the music plays, a piece with no phrases, a recording's shelf beside the
-/// notes'. The metronome and the ramp (test 4, #1218) are PolkaAcceptanceUITests', the segment of a recording and its rounds
-/// PolkaRecordingUITests'. In portrait the first two are walked with the pictures (test 12, #1219); where the groups stand at every
+/// notes'. The metronome and the ramp (test 3, #1218) are PolkaAcceptanceUITests', the segment of a recording and its rounds
+/// PolkaRecordingUITests'. In portrait the first two are walked with the pictures (test 10, #1219); where the groups stand at every
 /// width is PolkaShelfLayoutTests'.
 @MainActor
 final class PolkaPlaceInTheMiddleUITests: XCTestCase {
@@ -43,12 +43,14 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
         }
     }
 
-    /// Test 2: the second phrase round at 70 %, each hand alone by one touch, the third phrase by its arrow and the fourth,
-    /// which has the longest name: the sound goes on, the hand and the speed stay, the arrow stays under the finger.
+    /// Test 2: the second phrase round at 70 %, each hand alone by one touch, the third phrase, which has a long name, by its
+    /// arrow and the fourth by the same: the sound goes on, the hand and the speed stay, the arrow stays under the finger.
     private func changed(_ look: ScreensLook) throws {
         try WorkedPiece.journey("middle-playing", look, of: self) { piece in
             let walk = piece.walk, controls = PieceControls(walk: walk)
-            try piece.next(WorkedPiece.second)
+            try piece.chooseThird()
+            try controls.name("Возвращение темы")
+            try piece.previous(WorkedPiece.second)
             try controls.speed(70)
             try piece.play()
             for name in ["left", "right"] {
@@ -67,15 +69,15 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
                 XCTAssertTrue(controls.hand("right").isSelected, "the right hand still")
                 XCTAssertEqual(walk.tempo().value as? String, "70 %")
                 XCTAssertEqual(beside(walk), before, "the arrow and the buttons where they were")
+                if place == WorkedPiece.third { walk.shot("middle-5-long-name", settle: 0) }
             }
             let back = walk.button("Предыдущая фраза").value as? String
             XCTAssertTrue(back?.hasPrefix("Фраза 3") == true, "the arrow back says where it leads: \(back ?? "nothing")")
-            walk.shot("middle-5-long-name", settle: 0)
             try piece.pause()
         }
     }
 
-    /// Test 3: with no phrases the line under the red line is offered; an arrow only says why it leads nowhere; a note of
+    /// Test 1, steps 6–8: with no phrases the line under the red line is offered; an arrow only says why it leads nowhere; a note of
     /// another line touched, that line is offered, and taken it is the place.
     func testAPieceWithNoPhrases() throws {
         try WorkedPiece.untouched("middle-no-phrases", of: self) { walk in
@@ -83,7 +85,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
             try walk.see("the first line offered") { offer.exists && offer.label.hasPrefix("Строка") }
             let first = offer.label
             try walk.press(walk.button("Предыдущая фраза. Своих фраз нет"), "the arrow back")
-            try walk.need(walk.said("Своих фраз нет"), "why it leads nowhere")
+            try walk.need(walk.element("Своих фраз нет"), "why it leads nowhere")
             try walk.until("nothing else changed") { $0.span("sel") == nil && $0.int("tick") == 0 && !$0.on("playing") }
             XCTAssertEqual(offer.label, first)
 
@@ -91,11 +93,11 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
             let line = try walk.until("the red line in bar 10") { ($0.int("tick") ?? 0) > 0 }.int("tick") ?? 0
             try walk.see("its line offered") { offer.exists && offer.label.hasPrefix("Строка") && offer.label != first }
             try walk.press(offer, "the line in the middle")
-            try walk.until("that line the place") { $0.span("sel").map { $0.contains(line) && $0.lowerBound > 0 } == true }
+            try walk.until("that line the place") { $0.span("sel").map { $0.contains(line) && $0.lowerBound > 0 && $0.count > 720 } == true }
         }
     }
 
-    /// Test 5: a recording's sound, repeat, arrows and speed stand where the notes have them, the segment's ends in place
+    /// Test 4: a recording's sound, repeat, arrows and speed stand where the notes have them, the segment's ends in place
     /// of the hands, no metronome.
     func testARecordingsShelfStandsAsTheNotes() throws {
         try WorkedPiece.launched("middle-recording", .light, of: self, ["-ml-screens-materials"]) { walk in

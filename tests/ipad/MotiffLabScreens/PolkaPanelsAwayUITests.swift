@@ -1,8 +1,8 @@
 import UIKit
 import XCTest
 
-/// Andrei's acceptance tests of milestone 04a on the panels put away by a touch of the empty paper (tests 6–11 and 13 of
-/// #1221, 14 of #1222; canvas PS-13…PS-15), as far as the simulator can walk them. That the sheet's actions of
+/// Andrei's acceptance tests of milestone 04a on the panels put away by a touch of the empty paper (tests 5–9 of
+/// «Тесты сборки 1.26», #1221 and #1222; canvas PS-13…PS-15), as far as the simulator can walk them. That the sheet's actions of
 /// VoiceOver do the same and what they say is PolkaPanelsAwayTests'; whose each point of the sheet is,
 /// tests/shared/sheet-taps.test.mjs'. A pinch on the margin and VoiceOver's own words stay for the hand.
 @MainActor
@@ -14,11 +14,11 @@ final class PolkaPanelsAwayUITests: XCTestCase {
     func testThePanelsGoWhileThePlaceSounds() throws { try whileItSounds(.light) }
     func testThePanelsGoWhileThePlaceSoundsDark() throws { try whileItSounds(.dark) }
 
-    /// Test 6: the panels go and come with a touch, the sound, the place and the notes staying as they are; they do not come
-    /// back by themselves; a touch where the shelf was brings them back too. The pencil's line of the first time is the
-    /// picture's: VoiceOver, whose tree the walk reads, is not told of it.
+    /// Test 5: the panels go and come with a touch, the sound, the place and the notes staying as they are; they do not come
+    /// back by themselves; a touch where the shelf was brings them back too. The line of the first time is the picture's:
+    /// VoiceOver, whose tree the walk reads, is not told of it. The launch says it has not been shown, whatever ran before.
     private func whileItSounds(_ look: ScreensLook) throws {
-        try WorkedPiece.journey("away-sound", look, of: self) { piece in
+        try WorkedPiece.journey("away-sound", look, of: self, ["-motiff.hint.paper", "<false/>"]) { piece in
             let walk = piece.walk, paper = SheetPaper(walk: walk)
             try piece.next(WorkedPiece.second)
             try piece.play()
@@ -48,7 +48,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 7: the place's panel and «Инструменты» go with the rest and are open again, in landscape by the margin and in
+    /// Test 6: the place's panel and «Инструменты» go with the rest and are open again, in landscape by the margin and in
     /// portrait by a gap between two systems.
     func testTheOpenPanelComesBack() throws {
         try WorkedPiece.untouched("away-panel", of: self) { walk in
@@ -76,7 +76,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 8: with the panels away the place's edge, the red line, a phrase's number and the notes work as they do with
+    /// Test 7: with the panels away the place's edge, the red line, a phrase's number and the notes work as they do with
     /// them, and none of it brings them back or puts them away.
     func testTheNotesWorkWithThePanelsAwayAndThere() throws {
         try WorkedPiece.journey("away-work", .light, of: self) { piece in
@@ -111,7 +111,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 9: what lies beside the buttons, a swipe and a long press on the margin leave the panels; a touch at the very
+    /// Test 8: what lies beside the buttons, a swipe and a long press on the margin leave the panels; a touch at the very
     /// edge of the screen puts them away and turns no page.
     func testThePanelsStayWhenTheFingerMisses() throws {
         try WorkedPiece.untouched("away-chance", of: self) { walk in
@@ -141,21 +141,25 @@ final class PolkaPanelsAwayUITests: XCTestCase {
                 try paper.show()
                 XCTAssertEqual(strip.value as? String, pages, "no page turned at the edge")
             }
+            let thin = strip.frame.height
             try walk.press(strip, "the piece's strip")
+            try walk.see("the strip open") { strip.frame.height > thin }
             try paper.stay(away: false, after: "a touch of the strip")
         }
     }
 
-    /// Test 10: the panels put away while the bar is counted (2.5 s at 50 %): the count goes on, then the music. Its digits
-    /// are the picture's, for VoiceOver is not told of them.
+    /// Test 5, steps 6–9: the panels put away while the bar is counted (4.2 s at 30 %; both touches go by places found
+    /// before): the count goes on, then the music. Its digits are the picture's, for VoiceOver is not told of them.
     func testTheCountGoesOnWithThePanelsAway() throws {
         try WorkedPiece.untouched("away-count", of: self) { walk in
             let controls = PieceControls(walk: walk), paper = SheetPaper(walk: walk)
             try controls.choose(5, 6, Self.bars5to6)
             try controls.speed(50)
+            for percent in [45, 40, 35, 30] { try controls.slower(to: percent) }
             try controls.countIn(on: true)
-            let margin = paper.left()
-            try walk.press(walk.button("Слушать место"), "Play of the place")
+            let sound = try walk.settled(walk.button("Слушать место"), "Play of the place").frame
+            let play = paper.point(sound.midX, sound.midY), margin = paper.left()
+            play.tap()
             margin.tap()
             let counted = try walk.until("the panels away, the count going") { $0["panels"] == "0" && $0.on("playing") }
             XCTAssertEqual(counted.int("tick"), Self.bars5to6.lowerBound, "no note yet")
@@ -169,7 +173,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 11: a piece opens with its panels, whether the app was closed with them away or they were put away and brought
+    /// Test 6, steps 6–8: a piece opens with its panels, whether the app was closed with them away or they were put away and brought
     /// back before. The app closed by the musician's own hand is #1116's.
     func testAPieceOpensWithItsPanels() throws {
         try WorkedPiece.untouched("away-reopened", of: self) { walk in
@@ -186,27 +190,29 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 13: the pencil has the sheet to itself: a touch of the notes sets a boundary, one of the margin nothing, and the
-    /// panels stay until «Готово».
+    /// Test 8, steps 7–9: the pencil has the sheet to itself: a touch of the notes sets a boundary, one of the margin
+    /// nothing, «Отменить» takes the boundary back, and the panels stay until «Готово».
     func testThePencilKeepsThePanels() throws {
         try WorkedPiece.untouched("away-pencil", of: self) { walk in
             let controls = PieceControls(walk: walk), paper = SheetPaper(walk: walk)
-            let boundaries = walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Граница фразы после"))
+            let boundaries = walk.app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Граница фразы после"))
             try controls.takePencil()
             try WorkedPiece.spot(of: 4, at: 0.98, walk).tap()
             try walk.need(walk.said("Граница фразы после такта 4"), "the line after bar 4")
             try paper.stay(away: false, after: "a boundary set")
-            let set = boundaries.count
+            XCTAssertEqual(boundaries.count, 1, "the one boundary")
             paper.left().tap()
             try paper.stay(away: false, after: "the margin touched with the pencil")
-            XCTAssertEqual(boundaries.count, set, "nothing set by it")
+            XCTAssertEqual(boundaries.count, 1, "nothing set by it")
+            try walk.press(walk.button("Отменить"), "«Отменить» of the pencil")
+            try walk.see("the boundary taken back") { boundaries.count == 0 }
             try controls.putPencilAway()
             try paper.hide()
             try paper.show()
         }
     }
 
-    /// Test 14: the panels put away in «Ещё» and brought back by Escape; the touch of the paper is the first line of «Что
+    /// Test 9: the panels put away in «Ещё» and brought back by Escape; the touch of the paper is the first line of «Что
     /// делает касание».
     func testThePanelsGoWithoutATouchOfThePaper() throws {
         try WorkedPiece.untouched("away-more", of: self) { walk in
@@ -223,6 +229,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try walk.press(walk.button("Что делает касание"), "«Что делает касание»")
             let first = try walk.settled(walk.said("Касание пустой бумаги"), "the touch of the paper in the list").frame
             XCTAssertLessThan(first.midY, try walk.settled(walk.said("Касание ноты"), "the touch of a note").frame.midY, "it is the first line")
+            try walk.need(walk.said("Ещё одно касание возвращает их"), "what it does")
             walk.shot("away-more-2-touches")
             try walk.press(walk.button("Закрыть"), "«Закрыть»")
         }

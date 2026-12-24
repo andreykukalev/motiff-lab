@@ -50,7 +50,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
         try WorkedPiece.untouched("slowly", of: self) { walk in
             try PieceControls(walk: walk).choose(5, 6, Self.bars5to6)
             try walk.until("the repeat lit") { $0.on("loop") }
-            for percent in [95, 90, 85, 80, 75, 70] { try slower(to: percent, walk) }
+            for percent in [95, 90, 85, 80, 75, 70] { try PieceControls(walk: walk).slower(to: percent) }
             try walk.press(walk.button("Слушать место"), "Play of the place")
             try Rounds(walk: walk, place: Self.bars5to6).unbroken(3, at: 70)
             let stopped = try pause(walk)
@@ -181,7 +181,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try pause(walk)
 
             // Slower still: at 30 % the bar counts for 4.2 s, enough to see the count going and to stop inside it.
-            for percent in [40, 35, 30] { try slower(to: percent, walk) }
+            for percent in [40, 35, 30] { try PieceControls(walk: walk).slower(to: percent) }
             try toTheFirstNote(walk)
             let line = try pauseInTheCount(walk)
             XCTAssertEqual(line, Self.bars5to6.lowerBound, "Pause in the count: nothing has sounded")
@@ -201,6 +201,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
             let metronome = walk.element(id: "ml-metronome")
             try walk.press(metronome, "the metronome on the shelf")
             try walk.see("the metronome on") { metronome.isSelected }
+            XCTAssertFalse(walk.element(id: "ml-metronome-panel").exists, "by one touch, no panel opened")
             try walk.until("the notes silent") { !$0.on("playing") }
 
             let ramp = walk.app.switches["Ускорять по кругу"]
@@ -214,9 +215,16 @@ final class PolkaAcceptanceUITests: XCTestCase {
 
             try walk.press(walk.button("Слушать место"), "Play of the place")
             var speeds: [Int: String] = [:]
+            var reached = false
             try Rounds(walk: walk, place: Self.bars5to6).listen(8, at: 70) { round, through in
-                if (0.2...0.7).contains(through) { speeds[round] = walk.tempo().value as? String }
+                if (0.2...0.7).contains(through) {
+                    speeds[round] = walk.tempo().value as? String
+                } else if round >= 5, !reached {
+                    // The notice stays for 4 s from the start of the fifth round.
+                    reached = walk.said("Цель достигнута: 80 %").exists
+                }
             }
+            XCTAssertTrue(reached, "«Цель достигнута: 80 %»")
             let heard = (1...8).map { speeds[$0]?.split(separator: " ").first.map(String.init) ?? "-" }
             XCTAssertEqual(heard, ["70", "70", "75", "75", "80", "80", "80", "80"], "the speed of each round")
             XCTAssertEqual(walk.tempo().value as? String, "80 %", "no «до 80 %» once it is there")
@@ -268,12 +276,6 @@ private extension PolkaAcceptanceUITests {
         // The player's last report of where it stopped may come after its state.
         walk.pause(0.3)
         return walk.probe()?.int("tick") ?? -1
-    }
-
-    /// The − of the shelf's speed, once.
-    func slower(to percent: Int, _ walk: Walk) throws {
-        walk.tempo().coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
-        try walk.see("«\(percent) %» between − and +") { walk.tempo().value as? String == "\(percent) %" }
     }
 
     /// The app closed as Andrei's test says: a finger up from the bottom edge, held until the switcher shows, and the

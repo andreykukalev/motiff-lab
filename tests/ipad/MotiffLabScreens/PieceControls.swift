@@ -33,6 +33,23 @@ struct PieceControls {
         try walk.see("«\(percent) %» on the shelf") { walk.tempo().value as? String == "\(percent) %" }
     }
 
+    /// The − of the shelf's speed, once.
+    func slower(to percent: Int) throws {
+        walk.tempo().coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
+        try walk.see("«\(percent) %» between − and +") { walk.tempo().value as? String == "\(percent) %" }
+    }
+
+    /// The chosen phrase named by «Назвать» of the place's panel, which goes as the name is asked.
+    func name(_ name: String) throws {
+        try walk.press(walk.element(id: "ml-place"), "the place in the middle of the shelf")
+        try walk.press(walk.element(id: "ml-place-panel").buttons["Назвать"], "«Назвать» of the place's panel")
+        let field = walk.app.textFields["Имя"]
+        try walk.press(field, "the name's field")
+        field.typeText(name)
+        try walk.press(walk.button("Назвать"), "«Назвать»")
+        try walk.need(walk.said("Названо: \(name)"), "the notice of the name")
+    }
+
     /// The place's panel opened by a touch of the place, `body` in it, and closed by another.
     func placePanel(_ body: (XCUIElement) throws -> Void) throws {
         let panel = walk.element(id: "ml-place-panel")
