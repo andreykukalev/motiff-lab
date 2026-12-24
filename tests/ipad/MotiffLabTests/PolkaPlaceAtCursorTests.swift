@@ -9,22 +9,7 @@ import XCTest
 /// counted from the phrase offered, else from the place.
 @MainActor
 final class PolkaPlaceAtCursorTests: XCTestCase {
-    /// A page that has drawn the bars given, and counts how often it is asked for them.
-    @MainActor
-    private final class DrawnPage: ScorePage {
-        var bars: [[String: Any]] = []
-        private(set) var asked = 0
-
-        func run(_ command: PageCommand, _ argument: Any?) async throws -> Any? {
-            guard command == .frames else { return nil }
-            asked += 1
-            return bars
-        }
-
-        func post(_ command: PageCommand, _ argument: Any) {}
-    }
-
-    private let page = DrawnPage()
+    private let page = DrawnScorePage()
 
     /// The kit's piece, whose page has drawn `most` bars on a line.
     private func opened(barsOnALine most: Int = 4) async throws -> OpenedKitSession {

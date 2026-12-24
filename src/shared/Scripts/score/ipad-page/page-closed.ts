@@ -16,20 +16,20 @@ import { drawRings } from "./page-rings.js";
 import { placeMarks } from "./page-head-marks.js";
 import { engravedPages } from "./page-layout.js";
 
-/** What Swift closed last: the piece's notes hidden, the stretch and the bars' label; null for none. */
-let shown: { ids: Set<string>; start: number; end: number; label: string } | null = null;
+/** What Swift closed last: the piece's notes hidden and the stretch; null for none. */
+let shown: { ids: Set<string>; start: number; end: number } | null = null;
 
 /**
  * The notes `notes` (the piece's note ids) hidden in the stretch [start, end), or none (no notes). Every part hidden before
  * shows again first. Returns how many engraved notes hide.
  */
-export function closed({ notes, start, end, label }: Parameters<PageCommands["closed"]>[0]): number {
+export function closed({ notes, start, end }: Parameters<PageCommands["closed"]>[0]): number {
     const ids = new Set(notes ?? []);
     // Nothing closed before nor now (Swift tells it after every render): no part to show again, no walk of the pages.
     if (shown === null && ids.size === 0) {
         return 0;
     }
-    shown = ids.size === 0 ? null : { ids, start: start ?? 0, end: end ?? 0, label: label ?? "" };
+    shown = ids.size === 0 ? null : { ids, start: start ?? 0, end: end ?? 0 };
     const count = closePages();
     closeCard();
     drawRings();
@@ -80,7 +80,7 @@ function stretch(timeline: ScoreTimeline | null, offset: number): ClosedStretch 
     if (shown === null) {
         return null;
     }
-    const { start, end, label } = shown;
+    const { start, end } = shown;
     const onsets = new Map((timeline === null ? [] : [...timeline.spans, ...timeline.rests]).map((span) => [span.id, span.onset + offset]));
     return {
         hides: isClosed,
@@ -88,6 +88,5 @@ function stretch(timeline: ScoreTimeline | null, offset: number): ClosedStretch 
             const onset = onsets.get(id);
             return onset !== undefined && onset >= start && onset < end;
         },
-        label,
     };
 }

@@ -29,7 +29,6 @@ function close(notes, { start = 0, end = 3840, text = svg, page = parse(text), o
     const count = closeNotes([{ svg: page, read: readPage(text, 1) }], notes === null ? null : {
         hides: (id) => ids.has(id) || ids.has(id.replace(/-\d+$/, "")),
         within: (id) => onset(id) !== undefined && onset(id) >= start && onset(id) < end,
-        label: "Ноты закрыты",
     });
     const hidden = (element) => element.classList.contains(CLOSED);
     const part = (id, name) => page.byId(id).children.find((child) => child.classList.contains(name));
@@ -55,7 +54,6 @@ test("every note closed: heads, accidentals, stems, beams, tuplets, ledger lines
         assert.ok(page.all(name).every((element) => !hidden(element)), `${name} stays`);
     }
     assert.ok(page.all("staff").flatMap((staff) => staff.children.filter((child) => child.tagName === "path")).every((line) => !hidden(line)), "the staff lines");
-    assert.ok(page.all("measure").every((bar) => bar.getAttribute("role") === "img" && bar.getAttribute("aria-label") === "Ноты закрыты"), "E-closed-15");
 });
 
 test("the right hand closed: the left hand's notes, ledger lines, rest and pedal stay, and a dynamic between the staves too (E-closed-3)", () => {
@@ -101,7 +99,6 @@ test("nothing closed shows every part again and takes the bars' label away", () 
     assert.equal(count, 0);
     const walk = (element) => [element, ...element.children.flatMap(walk)];
     assert.ok(walk(page).every((element) => !element.classList.contains(CLOSED)));
-    assert.ok(page.all("measure").every((bar) => bar.getAttribute("aria-label") === null && bar.getAttribute("role") === null));
 });
 
 test("Für Elise's first page as the app engraves it: every note closed, every head hidden, and the staves, clefs and barlines stay", () => {

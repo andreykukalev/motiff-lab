@@ -44,7 +44,7 @@ const headHidden = (shown, id) => shown.byId(id).children.find((child) => child.
 
 test("the notes Swift closed are closed, with a tied note's later piece and its tablature copy, until nothing is", async () => {
     const { closed, isClosed } = await page("page-closed");
-    closed({ notes: ["n_0003"], start: 0, end: 960, label: "Ноты закрыты" });
+    closed({ notes: ["n_0003"], start: 0, end: 960 });
     assert.ok(isClosed("n_0003") && isClosed("n_0003-2") && isClosed("tab-n_0003"));
     assert.ok(!isClosed("n_0004"));
     closed({});
@@ -59,7 +59,7 @@ test("pages engraved again close the same notes, and so does every new card in f
     (await page("page-selection")).installSelection();
     shownNow.pages = [parse(svg)];
     show({ pages: [svg], timemap });
-    assert.equal(closed({ notes: ["a1"], start: 0, end: 3840, label: "Ноты закрыты" }), 1);
+    assert.equal(closed({ notes: ["a1"], start: 0, end: 3840 }), 1);
     assert.ok(headHidden(shownNow.pages[0], "a1") && !headHidden(shownNow.pages[0], "a2"));
     // The iPad turned, «Вид страницы», «Ноты крупнее»: the same notes engraved on new pages.
     shownNow.pages = [parse(svg)];

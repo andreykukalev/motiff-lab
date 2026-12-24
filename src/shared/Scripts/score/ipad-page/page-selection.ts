@@ -9,7 +9,7 @@ import { gridLines, tupletBlocks, type GridSpan } from "../../selection/selectio
 import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PageSelection } from "../page-contract.js";
-import { pointerRules, post, state } from "./page-state.js";
+import { byKit, pointerRules, post, state } from "./page-state.js";
 import { bookmarksTop } from "./page-bookmarks.js";
 import { phraseToolOn } from "./page-phrase-state.js";
 import { showSelectedPhrase } from "./page-phrases.js";
@@ -83,7 +83,7 @@ export function installSelection(): void {
     /**
      * Selection by the place of the touch (v0.6.2, #601, Scripts/score/selection-place-layer.ts): an edge, inside or outside
      * decides what a press does, with no hold for the Pencil; what it chose goes to Swift as `chosen` (with how the selection
-     * changed), a note head tapped as `picked`, a tap on the margin as `cleared`, a double tap inside as
+     * changed), a note head tapped as `picked`, a tap on the margin as `cleared` by the modes of before (`onNotes`), a double tap inside as
      * `zoomSelection` (the band's box in the document's pixels).
      */
     places = new PlaceLayer(document.body, {
@@ -92,7 +92,7 @@ export function installSelection(): void {
         // The pencil's boundary tool takes the presses on the notes while it is on (page-phrase-tool.ts).
         on: () => placesOn() && !phraseToolOn(),
         rule: (pointerType) => {
-            // A mouse or a trackpad, which Swift names no rule for, selects at once, as the stylus does.
+            // A mouse or a trackpad, which Swift names no rule for, selects at once, as the stylus did by the modes of before.
             const rule = pointerRules(pointerType)?.select ?? (pointerType === "mouse" ? "now" : undefined);
             return rule === "now" || rule === "longPress" || rule === "touch" ? rule : "none";
         },
@@ -107,7 +107,7 @@ export function installSelection(): void {
         },
         cleared: (gesture) => post({ cleared: { gesture } }),
         zoom: () => post({ zoomSelection: bandBox() }),
-        onNotes: (at) => sheetOwner(at) === "notes",
+        onNotes: (at) => (byKit("touch") ? sheetOwner(at) === "notes" : undefined),
         // The page acts on a tap from its click (page-taps.ts `listenTaps`): this one brings none of its own.
         tapped: (event) => event.target?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: event.clientX, clientY: event.clientY })),
         view: () => scoreView(),

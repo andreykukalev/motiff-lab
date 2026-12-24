@@ -108,8 +108,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   in view as their value, the bars in
   view, with the pencil's tool on the boundaries and, while the piece is unmarked after the last one
   (`PiecePhrases.unmarked`), «Поставить границу фразы в конце пьесы» at the last barline, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
-  observes the player and the line's place (the page's report, `ScoreController.headSpots`, and the notes' scroll while
-  VoiceOver runs), its value the bar, adjustable a bar at a time),
+  observes the player and the line's place (the page's report, `ScoreController.drawnPlaces`, and the notes' scroll while
+  VoiceOver runs), its value the bar, adjustable a bar at a time), `PolkaSpokenBars.swift` (`PolkaSpokenBars`, the one
+  owner of the bars in view VoiceOver has, which the phrases' numbers and the boundaries stand on: read from the page's
+  `frames` once for each `DrawnPlaces.layouts`, moved with the scroll and the zoom without asking it, nothing while
+  VoiceOver is off, #1227),
   `PolkaPieceOverNotes.swift` (`PolkaPieceNotices`, the light notices over the notes' foot above the strip, B-64, lifted
   over the strip while it is open, beside
   the place's popover while it is open: the zoom's, the session's (or «Звук загружается», B-14), each two to four words
@@ -192,7 +195,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   screen, `end`, said by the top bar's `plate` for the kit's notice time and to VoiceOver; only the shelf's arrow
   takes it along, `carries`, set by `PolkaPhraseArrows.choosing`), `PolkaHiddenShelf.swift` (what stands in «Метка»'s
   place while hidden: `PolkaHiddenHintsButton`, «Подсказки», with its popover `PolkaHiddenHints`, the hidden hand and the rhythm in sound over the
-  hints; after a try «Спрятать снова» is in the top bar; `PolkaBrassButtonStyle` of «Показать ноты»; VoiceOver's «сыграл иначе» on a bar, `PolkaDiffersBar`),
+  hints; after a try «Спрятать снова» is in the top bar; `PolkaBrassButtonStyle` of «Показать ноты»; what VoiceOver says of the hiding on a bar, «Ноты спрятаны» and «сыграл иначе», `PolkaHidingBar`),
   `PolkaPieceShelfTools.swift` (`PolkaPieceShelfTools`, the shelf's side: the quiet icons «Инструменты» and
   «Спросить», or «Показать ноты» while hidden), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its
   signs and fingers, «Как отличить»; `PolkaSignsPanel`, B-107; `PolkaReadingRow`, `PolkaAppMark`),

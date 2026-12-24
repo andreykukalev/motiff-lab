@@ -158,7 +158,7 @@ file still being read, are the stage report's questions.
   waited. Someone must ask for the tree: VoiceOver and its like, or a UI test, whose every query of the probe while the
   piece opens is such an ask. An iPad with none of them never paid it. Measured in WebKitGTK 2.52 on the same page and
   piece: a walk of the tree 1.1–2.3 s with the page stopped for 550–620 ms at a stretch; with `#pages` `aria-hidden`,
-  no stop over 95 ms (those are the page's own layout). The app never offered that tree: `PolkaPieceNotes` reads the notes.
+  no stop over 95 ms (those are the page's own layout). The app does not need that tree: `PolkaPieceNotes` reads the notes.
 - About 60 ms: the first pages laid out twice, as «Лентой» by `show` and as chosen by `pageView` after it. The page is
   told its view first now.
 - The rest between 1.22 and 1.25: 10–20 ms more until the pages are handed over, and the answer of `show` waiting for

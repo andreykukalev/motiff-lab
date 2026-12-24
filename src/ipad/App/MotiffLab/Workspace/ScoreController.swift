@@ -141,8 +141,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let renders = RenderQueue()
     /// The selection's handles, in the document's pixels, as the page last reported them: the Pencil does not write there.
     private var handleSpots: [CGPoint] = []
-    /// The playheads' handles as the page last reported them (HeadSpots): a finger there takes the handle.
-    let headSpots = HeadSpots()
+    /// The playheads' handles as the page last reported them, a finger there takes the handle, and its layouts (ScorePage.swift).
+    let drawnPlaces = DrawnPlaces()
     /// The next page's top half over the page, in the document's pixels, as the page last reported it: no stroke begins there,
     /// and the piece screen of «Полка» names the two halves over it (B-103).
     @Published private(set) var aheadArea: CGRect?
@@ -223,7 +223,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         ink.rubs = { [weak self] in self?.penModel.tool == .eraser }
         ink.rubbed = { [weak self] points, lifted in self?.rubbed(points, lifted: lifted) }
         ink.handles = { [weak self] in self.map { $0.inView($0.handleSpots) } ?? [] }
-        ink.heads = { [weak self] in self.map { $0.inView($0.headSpots.grips) } ?? [] }
+        ink.heads = { [weak self] in self.map { $0.inView($0.drawnPlaces.grips) } ?? [] }
         ink.refuses = { [weak self] point in self?.refusesInk(at: point) ?? false }
         ink.pencil.perform = { [weak self] action, point in self?.scorePencilGesture(action, at: point) }
         ink.penDown = { [weak self] down in self?.penDown(down) }
@@ -369,8 +369,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             playheadAway = away < 0 ? nil : away
         case let .place(start, end):
             placeTapped?(start..<max(end, start + 1))
-        case .heads(let spots):
-            headSpots.grips = spots
+        case .heads, .laid:
+            drawnPlaces.took(event)
         case .drag(let gesture):
             playheadGestured?(gesture)
         case .blank:
