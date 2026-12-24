@@ -161,6 +161,59 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertFalse(again.isDocument)
     }
 
+    /// The mark of a turn's time ends as the pages it brings are at rest (`PolkaPdfSession.turned`).
+    func testATurnTellsThatItsPagesAreAtRest() async throws {
+        let pdf = PdfController()
+        let (view, window, rests) = try await laidOut(pdf, landscape: false, at: 1)
+        defer { window.isHidden = true }
+        let before = rests()
+        view.turn(1)
+        view.layoutIfNeeded()
+        try await until { rests() > before }
+        XCTAssertEqual(view.first, 2)
+    }
+
+    /// «PDF | Ноты» (E-pdf-18): the pages opened at the last one, two side by side, and the iPad turned upright show the
+    /// page before it, and no page was turned; one page back is a turn, though the page left is still in view.
+    func testATurnOfTheIPadIsNoTurnOfAPage() async throws {
+        let (upright, first, _) = try await laidOut(PdfController(), landscape: true, at: 3)
+        defer { first.isHidden = true }
+        XCTAssertEqual(upright.first, 2, "the last two")
+        upright.apply(PolkaPdfSession.shown(landscape: false), landscape: false)
+        XCTAssertEqual(upright.first, 2)
+        XCTAssertFalse(upright.turned)
+        let (turned, second, _) = try await laidOut(PdfController(), landscape: true, at: 3)
+        defer { second.isHidden = true }
+        turned.turn(1)
+        XCTAssertFalse(turned.turned, "nothing further")
+        turned.turn(-1)
+        XCTAssertEqual(turned.first, 1)
+        XCTAssertTrue(turned.turned)
+    }
+
+    /// Three pages shown as the PDF's screen shows them, at rest on `page`, and how many times they have come to rest.
+    private func laidOut(_ pdf: PdfController, landscape: Bool, at page: Int) async throws -> (BarPdfView, UIWindow, () -> Int) {
+        var rests = 0
+        pdf.rested = { rests += 1 }
+        let view = BarPdfView()
+        view.apply(PolkaPdfSession.shown(landscape: landscape), landscape: landscape)
+        view.document = PDFDocument(data: try Data(contentsOf: file("Three.pdf", pages: 3)))
+        pdf.attachTurns(to: view)
+        let window = UIWindow(frame: landscape ? CGRect(x: 0, y: 0, width: 1_194, height: 700) : CGRect(x: 0, y: 0, width: 820, height: 1_050))
+        view.frame = window.bounds
+        window.addSubview(view)
+        window.isHidden = false
+        view.showView(page)
+        view.layoutIfNeeded()
+        try await until { rests > 0 }
+        return (view, window, { rests })
+    }
+
+    private func until(_ holds: () -> Bool) async throws {
+        for _ in 0..<500 where !holds() { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(holds())
+    }
+
     // MARK: - The panels and the arrows' ends
 
     /// With no pages on the screen (still read, or unreadable) nothing would bring the panels back, so they do not go.

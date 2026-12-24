@@ -42,6 +42,8 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
     weak var session: PolkaPieceSession?
     /// What stands side by side over the notes, the screen's; set as it appears.
     weak var beside: PolkaPlacesBeside?
+    /// Something was done that only the notes show, or a place of an answer shown in them; set by the piece's PDF (PolkaPdfBeside), which gives way to them.
+    var toNotes: () -> Void = {}
     private var asked: [String: Asked] = [:]
 
     func act(_ tool: String, _ action: JSONValue, for question: String) async -> Bool {
@@ -50,11 +52,13 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
         var asked = self.asked[question] ?? Asked()
         let before = state.now(act.changes)
         let deed: PolkaDeed = if let closed = state.closed { .couldNot(closed) } else { await act.perform(action, in: state) }
-        asked.changes.note(before, state.now(act.changes), cursor: before.cursor, cursorAsked: act.asksCursor)
+        let now = state.now(act.changes)
+        asked.changes.note(before, now, cursor: before.cursor, cursorAsked: act.asksCursor)
         asked.deeds.append(deed)
         asked.sounding = state.sounding
         self.asked[question] = asked
         if case .couldNot = deed { return false }
+        if act.seenInNotes { toNotes() }
         return true
     }
 

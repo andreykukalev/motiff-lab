@@ -16,4 +16,23 @@ final class PolkaPlacesBeside: ObservableObject {
     init(_ shown: Shown? = nil) {
         self.shown = shown
     }
+
+    /// A place of the pair touched: in this piece it becomes the screen's place, as a place a label's walk comes to;
+    /// a place of another piece opens that piece with the same two side by side. Changes `shown`.
+    func choose(_ index: Int, of pair: PolkaLabelPair, _ links: PolkaLabelLinks, in session: PolkaPieceSession) {
+        var chosen = pair
+        chosen.chosen = index
+        guard links.catalogue.file(of: pair.places[index].project) == session.piece.file else { return links.open(.pair(chosen)) }
+        shown = .labelled(chosen)
+        Task { await session.labels.arrive(at: chosen.walk) }
+    }
+
+    /// «Открыть в пьесе» of a place of the pair: the notes show again at it, here or in its own piece. Changes `shown`.
+    func open(_ index: Int, of pair: PolkaLabelPair, _ links: PolkaLabelLinks, in session: PolkaPieceSession) {
+        var chosen = pair
+        chosen.chosen = index
+        guard links.catalogue.file(of: pair.places[index].project) == session.piece.file else { return links.open(.walk(chosen.walk)) }
+        shown = nil
+        Task { await session.labels.arrive(at: chosen.walk) }
+    }
 }

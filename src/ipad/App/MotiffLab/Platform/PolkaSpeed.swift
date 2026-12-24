@@ -13,7 +13,7 @@ enum PolkaSpeed {
     static let panelFirstFrame: StaticString = "panel.first-frame"
     /// The speed's number tapped to its popover's first frame (it took the place of the panel «Скорость»).
     static let speedPopoverFirstFrame: StaticString = "speed-popover.first-frame"
-    /// A page turn asked for (the strip, a button, VoiceOver) to the pages in view reported.
+    /// A page turn asked for (the strip, a button, VoiceOver) to the pages in view reported, a PDF's to its pages at rest.
     static let pageTurn: StaticString = "page-turn"
     /// The screen's shape changed to the notes back at the place in view.
     static let rotation: StaticString = "rotation.blank-frame"
@@ -31,7 +31,7 @@ enum PolkaSpeed {
     static let zoom: StaticString = "zoom"
     /// The piece's notes and one of its recordings changed places: a recording chosen among the materials to its Play
     /// able to answer (`beginOpening`, `endOpening` in `PolkaRecordingSession.appeared`), or «К нотам» to the notes back
-    /// on the screen.
+    /// on the screen; «PDF | Ноты» to the PDF's pages at rest (`PolkaPdfSession`) or to the notes back.
     static let viewSwitch: StaticString = "view-switch"
     /// A file that came from another app or «Файлы» (or the sound taken from a video) to the dialog that asks where it
     /// goes, or says why it cannot be opened, on the screen.

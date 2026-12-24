@@ -36,9 +36,9 @@ struct PolkaPieceHands: View {
             PolkaSpeed.untilDrawn(PolkaSpeed.tap)
             if session.player.sound.hands != hands { session.player.sound.hands = hands }
         } label: {
-            sign(hands)
+            sign(hands).frame(width: PolkaSize.shelfHand, height: PolkaSize.reach)
         }
-        .buttonStyle(PolkaPieceHandStyle(chosen: chosen))
+        .buttonStyle(PolkaPlateStyle(chosen: chosen, cornerRadius: PolkaRadius.lg))
         .polkaUnavailable(waits)
         .help(title)
         .accessibilityLabel(title)
@@ -58,26 +58,6 @@ struct PolkaPieceHands: View {
             }
         case .right:
             PolkaIcon(.hand, size: PolkaMeasure.iconShelfQuiet)
-        }
-    }
-}
-
-/// One of the three hands (PS-01): `size.shelf-hand` wide and as high as the shelf's targets; chosen, on `paper` in an `ink`
-/// frame, which stays where the hands cannot be changed; pressed, `line`, which shows on the plate.
-struct PolkaPieceHandStyle: ButtonStyle {
-    let chosen: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-            let ink = state.enabled ? PolkaColor.ink : PolkaColor.nodata
-            configuration.label
-                .foregroundStyle(ink)
-                .frame(width: PolkaSize.shelfHand, height: PolkaSize.reach)
-                .background(chosen ? PolkaColor.paper : state.pressed ? PolkaColor.line : Color.clear, in: shape)
-                .overlay { shape.strokeBorder(chosen ? ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
-                .contentShape(shape)
-                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.lg)
         }
     }
 }

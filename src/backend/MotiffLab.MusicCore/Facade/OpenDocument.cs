@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Facade.Sessions;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Pieces;
@@ -184,6 +185,18 @@ internal sealed class OpenDocument
         return id == PieceOriginal.DocumentId || Project.FindOriginal(id) is { Kind: OriginalKind.Pdf or OriginalKind.Images }
             ? id
             : throw FacadeException.BadRequest($"There is no PDF or photos {id} in this piece.");
+    }
+
+    /// <summary>The PDF or photos <paramref name="id"/> (null: the first PDF) kept in a piece open as its notes, with the marks on its pages.</summary>
+    internal static string Kept(SessionPiece piece, string? id)
+    {
+        KeptFile file = id is null or PieceOriginal.DocumentId ? SourcesSession.Document(piece) : SourcesSession.Original(piece, id);
+        return Answer.Write(json =>
+        {
+            json.WriteString("fileName", file.FileName);
+            json.WriteBase64String("pdf", file.Bytes);
+            Marks(json, piece.Project.PageMarksOf(id ?? PieceOriginal.DocumentId));
+        });
     }
 
     private static void Marks(Utf8JsonWriter json, DocumentMarks marks)

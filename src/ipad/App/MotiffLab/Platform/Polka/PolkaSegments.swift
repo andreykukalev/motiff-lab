@@ -95,3 +95,24 @@ struct PolkaSegmentStyle: ButtonStyle {
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
     }
 }
+
+/// One of a few side by side on a plate of `surface-2` (PS-01's three hands, PS-12's «PDF | Ноты»), as large as its label:
+/// chosen, on `paper` in an `ink` frame, which stays where the choice cannot be changed; pressed, `line`, which shows on
+/// the plate.
+struct PolkaPlateStyle: ButtonStyle {
+    let chosen: Bool
+    let cornerRadius: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        PolkaStateReader(pressed: configuration.isPressed) { state in
+            let shape = RoundedRectangle(cornerRadius: cornerRadius)
+            let ink = state.enabled ? PolkaColor.ink : PolkaColor.nodata
+            configuration.label
+                .foregroundStyle(ink)
+                .background(chosen ? PolkaColor.paper : state.pressed ? PolkaColor.line : Color.clear, in: shape)
+                .overlay { shape.strokeBorder(chosen ? ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
+                .contentShape(shape)
+                .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
+        }
+    }
+}

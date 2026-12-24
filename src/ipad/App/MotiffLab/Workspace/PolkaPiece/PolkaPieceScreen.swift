@@ -9,9 +9,9 @@ import SwiftUI
 /// (PolkaPieceNotices: the sound loading, B-14), above the strip when it is open; what is told with the way back stands on
 /// the strip's line (PolkaPieceFoot); the way back to the cursor and the pages in view are the open strip's (PolkaPieceStrip; Andrei's answer 6
 /// of 21.12: no band under the notes); in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of the speed's popover are its dialogs. A
-/// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) is shown by its own screen over the notes'
-/// (PolkaRecordingScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
-/// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the recording's screen away and the notes are where
+/// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) or its PDF (PS-12) is shown by its own
+/// screen over the notes' (PolkaRecordingScreen, PolkaPiecePdfScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
+/// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the other screen away and the notes are where
 /// they were, their panel open as it was (the screen's state). «Фразы» (PolkaPhrasesPanel) opens from the open strip; two
 /// of its rows marked stand side by side over the notes' place (PolkaPieceCompare), with «К нотам» in the top bar the one
 /// way back; the pencil's first-open line (PolkaPencilHint, B-01) stands under the pencil once for a piece. The labels
@@ -43,17 +43,9 @@ struct PolkaPieceScreen: View {
         /// «Ассистент» (PolkaAssistantPanel, B-24, B-04).
         case assistant
         case sample(String)
-    }
 
-    /// The dialog over the whole screen: «Что делает касание», «Свой темп» or «Темп пьесы» for the tempo as read, or the
-    /// name of an own phrase or part asked («Назвать»), or «Найти или написать свою метку» for the chosen place.
-    enum Dialog {
-        case touches
-        case tempo(PolkaTempoDialog.Asked, TempoReading)
-        case name(PhrasePlace)
-        /// A conversation with the assistant named («Переименовать», B-132).
-        case conversation(AssistantChat)
-        case label
+        /// Whether it opens over the piece's PDF too (PS-12); the others are of what only the notes show.
+        var standsOverPdf: Bool { [.tools, .metronome, .takes, .assistant].contains(self) }
     }
 
     @StateObject private var session: PolkaPieceSession
@@ -80,12 +72,14 @@ struct PolkaPieceScreen: View {
     @State private var panelHeight = PolkaPanelHeight.normal
     @State private var placeLine: CGFloat?
     /// The dialog shown over the screen; nil while none is.
-    @State private var dialog: Dialog?
+    @State private var dialog: PolkaPieceDialog?
     /// The rows of «Фразы» marked to stand side by side; nil while none are being marked.
     @State private var marked: [PhrasePlace]?
     /// The two places shown side by side over the notes: two phrases (PolkaPieceCompare) or two places of a label
     /// (PolkaPieceLabelCompare).
     @StateObject private var beside = PolkaPlacesBeside()
+    /// The piece's PDF, shown over the notes by «PDF | Ноты».
+    @StateObject private var pdf = PolkaPdfBeside()
     /// «Метка приёма» of the chosen place is open (the shelf's popover).
     @State private var labelPicker = false
     @State private var landscape: Bool?
@@ -113,17 +107,14 @@ struct PolkaPieceScreen: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        let recording = materials.shown
+        let covered = materials.on != .notes
         ZStack {
-            // Under a recording only the notes' own view is built (`PolkaPieceFrame.covered`): it keeps its place, and
-            // no control of the notes' screen is left under the recording's.
-            PolkaPanelsReader(panels: session.tools.panels) { away in notes(covered: recording != nil, away: away) }
-                .allowsHitTesting(recording == nil)
-            if let recording {
-                PolkaRecordingScreen(piece: session.piece, original: recording, details: details, materials: materials,
-                                     back: materials.showNotes)
-                    .id(recording)
-            }
+            // Under a recording or the PDF only the notes' own view is built (`PolkaPieceFrame.covered`): it keeps its
+            // place, and no control of the notes' screen is left under the other's.
+            PolkaPanelsReader(panels: session.tools.panels) { away in notes(covered: covered, away: away) }
+                .allowsHitTesting(!covered)
+            cover
+            if let dialog { PolkaPieceDialogView(dialog: dialog, session: session, catalogue: links?.catalogue) { self.dialog = nil } }
         }
         .background { PolkaPieceSpeedAhead(session: session) }
         .task(id: landing) {
@@ -138,7 +129,58 @@ struct PolkaPieceScreen: View {
             materials.show(recording: landing)
             landed()
         }
-        .onChange(of: recording) { _, shown in session.coverNotes(shown != nil) }
+        .onChange(of: materials.on) { _, on in covers(on) }
+    }
+
+    /// What of the piece stands over its notes: one of its recordings or its PDF.
+    @ViewBuilder private var cover: some View {
+        switch materials.on {
+        case .notes:
+            EmptyView()
+        case .recording(let recording):
+            PolkaRecordingScreen(piece: session.piece, original: recording, details: details, materials: materials,
+                                 back: materials.showNotes)
+                .id(recording)
+        case .pdf:
+            if let pages = pdf.session {
+                PolkaPiecePdfScreen(pages: pages, materials: materials, details: details, panelOpen: framePanel != nil,
+                                    panelHeight: panelHeight, back: back, panel: panels) { shelf($0, pages: pages) }
+            }
+        }
+    }
+
+    /// The materials put `on` the screen: the notes are covered or show again, and a panel of theirs goes under the PDF.
+    private func covers(_ on: PolkaPieceMaterials.Source) {
+        switch on {
+        case .notes:
+            session.coverNotes(nil)
+        case .recording:
+            session.coverNotes(.recording)
+        case .pdf:
+            labelPicker = false
+            if panel?.standsOverPdf == false { panel = nil }
+            session.coverNotes(.pdf)
+        }
+    }
+
+    /// The open panel, beside or under the notes or the PDF's pages.
+    @ViewBuilder private func panels(_ layout: PolkaPiecePanelLayout) -> some View {
+        if let open = framePanel {
+            PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: open, layout: layout, panel: $panel,
+                             panelHeight: $panelHeight, marked: $marked, dark: colorScheme == .dark, name: askName,
+                             pencil: turnPencil, compare: compare, assistant: assistant, details: details,
+                             rename: { dialog = .conversation($0) })
+        }
+    }
+
+    /// The shelf, of the notes or with the PDF's `pages` in its middle.
+    private func shelf(_ wide: Bool, pages: PolkaPdfSession? = nil) -> some View {
+        PolkaPieceShelf(session: session, landscape: wide, pages: pages,
+                        placePanel: Binding(get: { panel == .place }, set: { open in
+                            if open { panel = .place } else if panel == .place { panel = nil }
+                        }),
+                        labelPicker: Binding(get: { labelPicker }, set: openLabelPicker),
+                        panel: $panel, askTempo: askTempo, name: askName, writeLabel: writeLabel)
     }
 
     /// The notes' screen in the piece screen's frame; `covered` by a recording's, the notes alone, with nothing over them;
@@ -185,27 +227,17 @@ struct PolkaPieceScreen: View {
                     }
                 }
         } panel: { layout in
-            if let open = framePanel {
-                PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: open, layout: layout, panel: $panel,
-                                 panelHeight: $panelHeight, marked: $marked, dark: colorScheme == .dark, name: askName,
-                                 pencil: turnPencil, compare: compare, assistant: assistant, details: details,
-                                 rename: { dialog = .conversation($0) })
-            }
+            panels(layout)
         } strip: {
             PolkaPieceFoot(session: session, links: links, popover: panel == .place && landscape != false, phrases: openPhrases)
         } shelf: { wide in
-            PolkaPieceShelf(session: session, landscape: wide,
-                            placePanel: Binding(get: { panel == .place }, set: { open in
-                                if open { panel = .place } else if panel == .place { panel = nil }
-                            }),
-                            labelPicker: Binding(get: { labelPicker }, set: openLabelPicker),
-                            panel: $panel, askTempo: askTempo, name: askName, writeLabel: writeLabel)
+            shelf(wide)
         } over: {
             if away { PolkaPaperHint(text: text) }
-            dialogView
         }
         .task {
             session.tools.acts.beside = beside
+            pdf.wire(session, materials)
             await session.appeared(at: links?.arrival?.walk)
         }
         .onDisappear { session.disappeared(saved: saved) }
@@ -217,17 +249,25 @@ struct PolkaPieceScreen: View {
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
         // shows no strip, closes it too, so it is thin when the screen is back.
         .onChange(of: panel != nil || comparing || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
-        // Marking two rows of «Фразы» ends with its panel.
-        .onChange(of: panel) { _, open in if open != .phrases { marked = nil } }
+        // Marking two rows of «Фразы» ends with its panel; a panel of what only the notes show brings them back.
+        .onChange(of: panel) { _, open in
+            if open != .phrases { marked = nil }
+            if open?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }
+        }
         // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.
         .onChange(of: panel == .takes) { _, open in if !open { session.tools.takes.leave() } }
-        // An answer is written for who reads it: its panel closed, the model stops.
-        .onChange(of: panel == .assistant) { _, open in if !open { session.tools.assistant.desk.stop() } }
+        // An answer is written for who reads it: its panel closed, the model stops, and no bars of an answer stay ringed.
+        .onChange(of: panel == .assistant) { _, open in
+            guard !open else { return }
+            session.tools.assistant.desk.stop()
+            PolkaPieceAssistant(session).clearShown()
+        }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.rhythm.falling.dark = scheme == .dark }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
             showPageView()
+            if on { PolkaPieceAssistant(session).clearShown() }
         }
     }
 
@@ -243,35 +283,10 @@ struct PolkaPieceScreen: View {
             PolkaPieceCompare(session: session, places: places, dark: colorScheme == .dark)
         } else if case .labelled(let pair)? = beside.shown, let links, !covered {
             PolkaPieceLabelCompare(session: session, pair: pair, catalogue: links.catalogue, dark: colorScheme == .dark,
-                                   choose: { choosePaired($0, of: pair, links) }, open: { openPaired($0, of: pair, links) })
+                                   choose: { beside.choose($0, of: pair, links, in: session) }, open: { beside.open($0, of: pair, links, in: session) })
         } else if !covered {
             PolkaPieceOverNotes(session: session)
             PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { openLabelPicker(true) })
-        }
-    }
-
-    @ViewBuilder private var dialogView: some View {
-        switch dialog {
-        case .touches:
-            PolkaTouchGuide(text: text) { dialog = nil }
-        case .tempo(let asked, let reading):
-            PolkaTempoDialog(asked: asked, reading: reading, session: session) { dialog = nil }
-        case .name(let place):
-            PolkaNameDialog(title: text.format(place.part == nil ? "polkaPiece.name.phrase" : "polkaPiece.name.part", place.number),
-                            placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,
-                            line: text["polkaPiece.name.line"], initial: place.name, mayBeEmpty: true,
-                            save: { session.phrases.name(place, $0) }, close: { dialog = nil })
-        case .conversation(let chat):
-            PolkaNameDialog(title: text["polkaPiece.assistant.chats.rename.title"], placeholder: text["polkaPiece.name.field"],
-                            action: text["polkaPiece.assistant.chats.rename"], text: text,
-                            line: text["polkaPiece.assistant.chats.rename.line"], initial: chat.name ?? "", mayBeEmpty: true,
-                            save: { session.tools.assistant.conversations.rename(chat.id, $0) }, close: { dialog = nil })
-        case .label:
-            if let catalogue = links?.catalogue {
-                PolkaPieceLabelWriting(session: session, catalogue: catalogue) { dialog = nil }
-            }
-        case nil:
-            EmptyView()
         }
     }
 
@@ -295,25 +310,6 @@ struct PolkaPieceScreen: View {
     private func writeLabel() {
         labelPicker = false
         dialog = .label
-    }
-
-    /// A place of the pair touched: in this piece it becomes the screen's place, as a place a label's walk comes to;
-    /// a place of another piece opens that piece with the same two side by side.
-    private func choosePaired(_ index: Int, of pair: PolkaLabelPair, _ links: PolkaLabelLinks) {
-        var chosen = pair
-        chosen.chosen = index
-        guard links.catalogue.file(of: pair.places[index].project) == session.piece.file else { return links.open(.pair(chosen)) }
-        beside.shown = .labelled(chosen)
-        Task { await session.labels.arrive(at: chosen.walk) }
-    }
-
-    /// «Открыть в пьесе» of a place of the pair: the notes show again at it, here or in its own piece.
-    private func openPaired(_ index: Int, of pair: PolkaLabelPair, _ links: PolkaLabelLinks) {
-        var chosen = pair
-        chosen.chosen = index
-        guard links.catalogue.file(of: pair.places[index].project) == session.piece.file else { return links.open(.walk(chosen.walk)) }
-        beside.shown = nil
-        Task { await session.labels.arrive(at: chosen.walk) }
     }
 
     /// «Фразы» in the open strip: its panel opens, in place of any other; the pencil's lens goes, which has the notes

@@ -7,30 +7,16 @@ import SwiftUI
 /// are words until what they open is there: all the pages, and the metronome's beats.
 struct PolkaPdfShelf: View {
     let session: PolkaPdfSession
-    @ObservedObject var pdf: PdfController
-    @ScaledMetric(relativeTo: .body) private var width = PolkaSize.shelfPlace
-
-    init(session: PolkaPdfSession, pdf: PdfController) {
-        self.session = session
-        self.pdf = pdf
-    }
-
-    private var text: UIText { session.text }
+    let pdf: PdfController
 
     var body: some View {
         PolkaShelfRows {
         } slot: {
         } middle: {
-            PolkaShelfMiddle {
-                arrow(.back, text["polkaPdf.back"])
-            } place: {
-                pages
-            } forward: {
-                arrow(.forward, text["polkaPdf.forward"])
-            }
+            PolkaPdfShelfMiddle(session: session, pdf: pdf)
         } right: {
-            PolkaPieceMetronomeButton(text: text)
-            PolkaPdfTempo(text: text)
+            PolkaPieceMetronomeButton(text: session.text)
+            PolkaPdfTempo(text: session.text)
         } edge: {
         }
     }
@@ -42,6 +28,31 @@ struct PolkaPdfShelf: View {
         return pdf.page < pdf.lastPage
             ? text.format("polkaPdf.pages.spoken", String(pdf.page), String(pdf.lastPage), count)
             : text.format("polkaPdf.page.spoken", String(pdf.page), count)
+    }
+}
+
+/// The middle of the shelf while a PDF's pages are on the screen, of a piece with notes too (PS-12): the pages in view between
+/// the arrows that turn them.
+struct PolkaPdfShelfMiddle: View {
+    let session: PolkaPdfSession
+    @ObservedObject var pdf: PdfController
+    @ScaledMetric(relativeTo: .body) private var width = PolkaSize.shelfPlace
+
+    init(session: PolkaPdfSession, pdf: PdfController) {
+        self.session = session
+        self.pdf = pdf
+    }
+
+    private var text: UIText { session.text }
+
+    var body: some View {
+        PolkaShelfMiddle {
+            arrow(.back, text["polkaPdf.back"])
+        } place: {
+            pages
+        } forward: {
+            arrow(.forward, text["polkaPdf.forward"])
+        }
     }
 
     /// An arrow with the page it brings into view; at an end it is dimmed and says that there is nothing further.
@@ -68,7 +79,7 @@ struct PolkaPdfShelf: View {
         .frame(width: width)
         .frame(minHeight: PolkaSize.reach)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.spoken(pdf, text))
+        .accessibilityLabel(PolkaPdfShelf.spoken(pdf, text))
         .accessibilityHidden(pdf.page == 0)
         .accessibilityIdentifier("ml-pages")
     }

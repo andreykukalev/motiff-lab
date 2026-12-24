@@ -1258,6 +1258,7 @@ public class MusicCoreFacadeTests
         Assert.Equal("Base: the notes read from the PDF", sources.GetProperty("summary").GetString());
         Assert.Equal(3, sources.GetProperty("document").GetProperty("pages").GetInt32());
         Assert.True(sources.GetProperty("document").GetProperty("readFrom").GetBoolean());
+        Assert.Equal("Trio", Call(again, "sources.pdf").GetProperty("marks").GetProperty("bookmarks")[0].GetProperty("name").GetString());
         JsonElement asPdf = Json(again.Open("Nocturne.motiff.json", file, """{"view": "pdf"}"""));
         Assert.True(asPdf.TryGetProperty("document", out _), asPdf.ToString());
         Assert.Equal("Trio", Json(again.Call(2, "document.marks")).GetProperty("marks").GetProperty("bookmarks")[0].GetProperty("name").GetString());

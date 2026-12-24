@@ -2,16 +2,19 @@ import Combine
 import os
 import SwiftUI
 
-/// A piece that is only a PDF, open on its screen (PolkaPdfScreen; kit rules, «Полка „Место в центре“, PDF и скрытие
-/// панелей»): the pages (`pdf`, which keeps the page on this iPad), whether the panels are away, the notice, and the
-/// metronome at the piece's own tempo. It holds them and wires them; what each knows is its own.
+/// A PDF's pages open on a screen, of a piece that is only a PDF (PolkaPdfScreen; kit rules, «Полка „Место в центре“, PDF и
+/// скрытие панелей») or over the notes of one that has both (PolkaPiecePdfScreen, PolkaPdfBeside): the pages (`pdf`, which
+/// keeps the page on this iPad), whether the panels are away and the notice, the notes' own beside them, and, with no
+/// notes, the metronome at the piece's own tempo. It holds them and wires them; what each knows is its own.
 @MainActor
 final class PolkaPdfSession: ObservableObject {
     let piece: OpenPiece
     let text = UIText.current
     let pdf = PdfController()
-    let panels = PolkaPanelsAway()
-    let told = PolkaTold()
+    let panels: PolkaPanelsAway
+    let told: PolkaTold
+    /// The notes these pages stand over; nil for a piece that is only a PDF.
+    let notes: PolkaPieceSession?
     private var asked = false
     /// The turn under way, for the speed tests: from the arrow to its pages at rest in view.
     private var turning: OSSignpostIntervalState?
@@ -19,11 +22,21 @@ final class PolkaPdfSession: ObservableObject {
 
     init(piece: OpenPiece) {
         self.piece = piece
+        (panels, told, notes) = (PolkaPanelsAway(), PolkaTold(), nil)
     }
 
-    /// The pages read, back at the page left, and the metronome given the piece's tempo. The screen's `.task`; once,
-    /// though SwiftUI runs it again when the screen comes back into view.
+    /// The PDF kept in a piece with notes, with the notes' notices and panels.
+    init(over notes: PolkaPieceSession) {
+        piece = notes.piece
+        (panels, told, self.notes) = (notes.tools.panels, notes.told, notes)
+    }
+
+    /// The pages read, at the page left or the one asked for from the notes, and, with no notes, the metronome given the
+    /// piece's tempo. The screen's `.task`; once, though it runs again each time the pages come back into view.
     func appeared() async {
+        #if DEBUG
+        if pdf.document != nil { ScreensProbe.latest = "pdf" }
+        #endif
         guard !asked else { return }
         asked = true
         pdf.$page.first { $0 > 0 }.sink { _ in PolkaSpeed.endOpening() }.store(in: &following)
@@ -35,8 +48,8 @@ final class PolkaPdfSession: ObservableObject {
         // as the notes do.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
             .sink { [pdf] _ in pdf.focusPages() }.store(in: &following)
-        await pdf.load(piece: piece.id, text: text)
-        Metronome.shared.load(piece: pdf.projectId)
+        await pdf.load(piece: piece.id, beside: notes != nil, text: text)
+        if notes == nil { Metronome.shared.load(piece: pdf.projectId) }
         if pdf.document == nil { PolkaSpeed.endOpening() }
     }
 
@@ -75,8 +88,9 @@ final class PolkaPdfSession: ObservableObject {
         pdf.turn(forward ? 1 : -1)
     }
 
-    /// The pages are at rest: a turn under way has its answer.
+    /// The pages are at rest: a turn under way has its answer, and the way here from the notes.
     private func turned() {
+        PolkaSpeed.endOpening()
         guard let turning else { return }
         PolkaSpeed.end(PolkaSpeed.pageTurn, turning)
         self.turning = nil
