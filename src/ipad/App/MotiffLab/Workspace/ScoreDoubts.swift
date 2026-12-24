@@ -32,8 +32,8 @@ final class ScoreDoubts: ObservableObject {
         let page: @MainActor (Double) -> Int
         /// Shows the PDF at a page.
         let open: @MainActor (Int) -> Void
-        /// A page's picture as a data URL.
-        let picture: @MainActor (Int) async -> String?
+        /// The pictures of pages as data URLs, by page, of those that have one.
+        let pictures: @MainActor ([Int]) async -> [Int: String]
     }
 
     /// The bars whose notes may be wrong, in order.
@@ -43,6 +43,8 @@ final class ScoreDoubts: ObservableObject {
     private var pdf: Pdf?
     /// The unread pages' pictures, by page, once each is drawn.
     private var pictures: [Int: String] = [:]
+    /// The pictures being drawn, which nothing waits for.
+    private var drawing: Task<Void, Never>?
     /// The page of the notes they were last drawn on.
     private var sheet: ScorePage?
     private let text = UIText.current
@@ -64,20 +66,26 @@ final class ScoreDoubts: ObservableObject {
         Task { await draw() }
     }
 
-    /// At once without the pictures not made yet, then with them.
+    /// At once without the pictures not made yet. Starts their drawing, which draws again once they are there.
     private func draw() async {
         guard let sheet else { return }
         await sheet.send(.checks, marks)
-        guard let pdf else { return }
         let waiting = unread.compactMap(\.pages.first).filter { pictures[$0] == nil }
-        for page in waiting { pictures[page] = await pdf.picture(page) }
-        if waiting.contains(where: { pictures[$0] != nil }) { await sheet.send(.checks, marks) }
+        guard let pdf, drawing == nil, !waiting.isEmpty else { return }
+        drawing = Task { [weak self] in
+            let drawn = await pdf.pictures(waiting)
+            guard let self else { return }
+            drawing = nil
+            guard !drawn.isEmpty else { return }
+            pictures.merge(drawn) { _, new in new }
+            await draw()
+        }
     }
 
     /// What the page draws (page-tool-marks.ts, `PageDoubt`, `PageUnread`).
     var marks: [String: Any] {
         let doubtful = bars.map { bar -> [String: Any] in
-            var mark: [String: Any] = ["bar": bar.bar, "tick": bar.span.lowerBound, "end": bar.span.upperBound]
+            var mark: [String: Any] = ["bar": bar.bar, "tick": bar.span.lowerBound]
             if pdf != nil { mark["label"] = words(barsText(bar.bar, bar.bar, text), bar: bar.bar) }
             return mark
         }

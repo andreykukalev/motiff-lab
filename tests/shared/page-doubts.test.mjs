@@ -10,7 +10,7 @@ import { body, module, page, posted } from "./page-stand-in.mjs";
 const { state } = await module("page-state");
 const { tapOnDoubt } = await module("page-doubts");
 const { checks } = await module("page-checks");
-const { tapOnUnread } = await module("page-unread");
+const { setUnread, tapOnUnread } = await module("page-unread");
 
 globalThis.CSS = { escape: (id) => id };
 /** What is printed on the system, as its elements' boxes. */
@@ -52,35 +52,54 @@ afterEach(() => {
 });
 
 test("each bar in doubt has its frame, over its ink too, and its number; a button only with a PDF to open", () => {
-    assert.equal(checks({ doubtful: [{ tick: 0, end: 960, bar: 1, label: "такт 1 под вопросом" }, { tick: 960, end: 1920, bar: 2 }, { tick: 9600, end: 9700, bar: 11 }], unread: [] }), 2);
+    assert.equal(checks({ doubtful: [{ tick: 0, bar: 1, label: "такт 1 под вопросом" }, { tick: 960, bar: 2 }, { tick: 9600, bar: 11 }], unread: [] }), 2);
     assert.equal(drawn("check-frame").length, 2, "the bar the pages do not hold has none");
     const [first, second] = drawn("check-flag");
     assert.deepEqual([first.name, first.textContent, first.dataset.bar, first.attributes["aria-label"]], ["button", "1.", "1", "такт 1 под вопросом"]);
     assert.deepEqual([second.name, second.textContent, second.dataset.bar], ["span", "2.", undefined]);
     assert.equal(first.style.left, "100px");
-    checks({ doubtful: [{ tick: 0, end: 960, bar: 1 }], unread: [] });
+    checks({ doubtful: [{ tick: 0, bar: 1 }], unread: [] });
     assert.equal(drawn("check-frame").length, 1, "drawn again, not twice");
 });
 
 test("a number whose corner has something printed goes to the other corner, clear of it", () => {
     printed = [{ left: 95, right: 140, top: 40, bottom: 88, width: 45, height: 48 }];
-    checks({ doubtful: [{ tick: 0, end: 960, bar: 1 }] });
+    checks({ doubtful: [{ tick: 0, bar: 1 }] });
     const [number] = drawn("check-flag"), left = Number.parseFloat(number.style.left), top = Number.parseFloat(number.style.top);
     const over = left < 140 && left + plate.width > 95 && top < 88 && top + plate.height > 40;
     assert.equal(over, false, `at ${left}, ${top}`);
     assert.ok(left >= 100 && left + plate.width <= 300, "over its own bar");
 });
 
+test("the numbers of two short bars side by side do not lie on each other", () => {
+    plate.width = 230;
+    try {
+        checks({ doubtful: [{ tick: 0, bar: 1 }, { tick: 960, bar: 2 }] });
+        const [first, second] = drawn("check-flag").map(({ style }) => ({ left: Number.parseFloat(style.left), top: Number.parseFloat(style.top) }));
+        assert.ok(first.left + plate.width <= second.left || second.top + plate.height <= first.top, JSON.stringify([first, second]));
+    } finally {
+        plate.width = 30;
+    }
+});
+
 test("none stand in focus, and all go with the doubts", () => {
     state.focus = true;
     try {
-        assert.equal(checks({ doubtful: [{ tick: 0, end: 960, bar: 1 }] }), 0);
+        assert.equal(checks({ doubtful: [{ tick: 0, bar: 1 }] }), 0);
     } finally {
         state.focus = false;
     }
-    checks({ doubtful: [{ tick: 0, end: 960, bar: 1 }] });
+    checks({ doubtful: [{ tick: 0, bar: 1 }] });
     assert.equal(checks({}), 0);
     assert.equal(drawn("check-flag").length, 0);
+});
+
+test("a picture of a page not read that comes later changes nothing but itself", () => {
+    const place = { page: 2, tick: 0, after: false, title: "Страница 2 не прочитана", text: "", open: "Открыть в PDF" };
+    assert.equal(setUnread([place]), true);
+    assert.equal(setUnread([{ ...place, picture: "data:2" }]), false, "no new layout");
+    assert.equal(setUnread([{ ...place, page: 3 }]), true);
+    assert.equal(setUnread([]), true);
 });
 
 test("a touch of the number names its bar, of a button in the pages not read its page, of anything else nothing", () => {

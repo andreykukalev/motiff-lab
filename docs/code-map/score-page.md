@@ -91,7 +91,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   systems: `openRooms`, called by `layout`, moves the engraved systems down as they are and makes their page longer
   (nothing is engraved again), and `standingPages` of `page-layout.ts` is what holds after it, where `engravedPages` is as
   Verovio drew it; the pure rule is `../unread-room.ts` (`roomPlace`, `shifts`, `withRooms`); `tapOnUnread` posts
-  `unreadPage`. Tests: `page-doubts`, `unread-room`.
+  `unreadPage`. A page with one is longer than the others of its row, so where a view ends is `page-turning.ts`'
+  `viewReach` and `lowestTop`, never the document's height. Tests: `page-doubts`, `unread-room`, `page-reach`.
 - `page-versions.ts`: another version's or a draft's labels, numbers and seams (`performance`), tints, taken bars.
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,
   the menu commands, `beats`, `clearLeft`, the grid and tuplets, the selection `away` while the pages turn

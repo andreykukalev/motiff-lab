@@ -32,7 +32,7 @@ final class ScoreDoubtsTests: XCTestCase {
         await doubts.show(bars, pages, on: page)
         XCTAssertEqual(sent().count, 1)
         let bar = try XCTUnwrap((sent()[0]["doubtful"] as? [[String: Any]])?.first)
-        XCTAssertEqual([bar["tick"] as? Double, bar["end"] as? Double], [3840, 4800])
+        XCTAssertEqual(bar["tick"] as? Double, 3840)
         XCTAssertEqual(bar["bar"] as? Int, 5)
         XCTAssertNil(bar["label"], "a number that is no button")
         let place = try XCTUnwrap((sent()[0]["unread"] as? [[String: Any]])?.first)
@@ -48,14 +48,14 @@ final class ScoreDoubtsTests: XCTestCase {
         let doubts = ScoreDoubts(), text = UIText.current
         let (page, sent) = sheet()
         await doubts.show(bars, pages, on: page)
-        var opened: [Int] = [], drawn: [Int] = []
-        doubts.reach(ScoreDoubts.Pdf(page: { Int($0 / 1920) + 1 }, open: { opened.append($0) }, picture: { page in
-            drawn.append(page)
-            return page == 6 ? nil : "data:\(page)"
+        var opened: [Int] = [], drawn: [[Int]] = []
+        doubts.reach(ScoreDoubts.Pdf(page: { Int($0 / 1920) + 1 }, open: { opened.append($0) }, pictures: { pages in
+            drawn.append(pages)
+            return pages.contains(2) ? [2: "data:2"] : [:]
         }))
         for _ in 0..<200 where sent().count < 3 { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(sent().count, 3, "at once, then with the pictures")
-        XCTAssertEqual(drawn, [2, 6])
+        XCTAssertEqual(drawn.first, [2, 6], "of one reading of the PDF")
         let places = try XCTUnwrap(sent().last?["unread"] as? [[String: Any]])
         XCTAssertEqual(places.map { $0["picture"] as? String }, ["data:2", nil])
         XCTAssertEqual(places.map { $0["open"] as? String }, [text["polkaPdf.doubt.open"], text["polkaPdf.doubt.open"]])

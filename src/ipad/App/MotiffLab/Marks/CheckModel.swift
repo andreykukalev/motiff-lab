@@ -14,7 +14,7 @@ protocol CheckScore: AnyObject {
     func selectBars(_ first: Int, _ last: Int, extend: Bool, gesture: String?)
     /// What of the notes read is in doubt, drawn on the score (`ScoreDoubts`).
     func drawChecks() async
-    /// The page hides what it should now: Check's flags show while its drawer is open (`CheckModel.drawerOpen`).
+    /// The page hides the layers it should now (`CheckModel.drawerOpen`).
     func applyLayers() async
     /// The notes changed: the player and the roll take them, and the score is engraved again and drawn with its marks.
     func notesDidChange() async

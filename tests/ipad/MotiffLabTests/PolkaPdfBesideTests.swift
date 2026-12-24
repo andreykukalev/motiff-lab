@@ -109,10 +109,9 @@ final class PolkaPdfBesideTests: XCTestCase {
         try await until("the notes again") { materials.on == .notes }
         materials.showPdf()
         XCTAssertNil(beside.met, "the page asked for once is not asked for again: nothing is known of the notes' view")
-        let picture = await PdfPictures.url(ofPage: 2, in: session.piece.id, width: 100)
-        XCTAssertEqual(picture?.hasPrefix("data:image/jpeg;base64,"), true)
-        let none = await PdfPictures.url(ofPage: 9, in: session.piece.id, width: 100)
-        XCTAssertNil(none)
+        let pictures = await PdfPictures.urls(ofPages: [2, 9], in: session.piece.id, width: 100)
+        XCTAssertEqual(Array(pictures.keys), [2], "none for a page the PDF has not")
+        XCTAssertEqual(pictures[2]?.hasPrefix("data:image/jpeg;base64,"), true)
     }
 
     /// PD-17: a piece whose notes were just read opens on its PDF, and the notes come at the page in view, turned or not.

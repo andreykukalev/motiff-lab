@@ -15,10 +15,30 @@ const LINES = 2;
 /** What Swift sent last, each with its element. */
 let shown: { place: PageUnread; element: HTMLElement }[] = [];
 
-/** The places not read; the pages take them at their next layout. */
-export function setUnread(places: readonly PageUnread[]): void {
-    shown.forEach(({ element }) => element.remove());
-    shown = places.map((place) => ({ place, element: block(place) }));
+/**
+ * The places not read. True when they are others than before: the pages take them at their next layout. A picture that comes
+ * later fills the room its block has held for it, so it moves nothing.
+ */
+export function setUnread(places: readonly PageUnread[]): boolean {
+    const changed = apart(places) !== apart(shown.map(({ place }) => place));
+    if (changed) {
+        shown.forEach(({ element }) => element.remove());
+        shown = places.map((place) => ({ place, element: block(place) }));
+    }
+    shown.forEach(({ element }, index) => {
+        const { picture } = places[index];
+        if (picture !== undefined) {
+            element.querySelectorAll("img").forEach((image) => {
+                image.src = picture;
+            });
+        }
+    });
+    return changed;
+}
+
+/** What tells the places apart: all of them but their pictures. */
+function apart(places: readonly PageUnread[]): string {
+    return JSON.stringify(places.map((place) => ({ ...place, picture: undefined })));
 }
 
 function made(name: string, className: string, text = ""): HTMLElement {
@@ -28,14 +48,14 @@ function made(name: string, className: string, text = ""): HTMLElement {
     return element;
 }
 
-function block({ page, title, text, open, picture }: PageUnread): HTMLElement {
+function block({ page, title, text, open }: PageUnread): HTMLElement {
     const element = made("div", UNREAD_CLASS);
-    if (picture !== undefined) {
+    // Only of a PDF that can be opened does a picture come.
+    if (open !== undefined) {
         const lines = made("div", "unread-lines");
         for (let line = 0; line < LINES; line += 1) {
             const piece = made("div", "unread-line");
             const image = document.createElement("img");
-            image.src = picture;
             image.alt = "";
             image.dataset.line = String(line);
             piece.append(image);

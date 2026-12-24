@@ -48,8 +48,8 @@ final class PolkaPdfBeside: ObservableObject {
             self?.asked = page
             materials?.showPdf()
             self?.asked = nil
-        }, picture: { [piece = notes.piece.id] page in
-            await PdfPictures.url(ofPage: page, in: piece, width: PolkaPdfMeasure.unreadLineLeast * 2)
+        }, pictures: { [piece = notes.piece.id] pages in
+            await PdfPictures.urls(ofPages: pages, in: piece, width: PolkaPdfMeasure.unreadLineLeast * 2)
         }))
         let back = { [weak self, weak materials] in if let self, let materials { showChange(materials) } }
         notes.tools.acts.toNotes = back

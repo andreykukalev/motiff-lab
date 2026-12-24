@@ -67,20 +67,22 @@ function numberOf({ bar, label }: PageDoubt): HTMLElement {
 
 /**
  * Each number over its frame's left corner, its foot no lower than the notes begin; at the right corner or higher, by the
- * shorter way, where something is printed or written there.
+ * shorter way, where something is printed or written there or another number stands.
  */
 function placeNumbers(geometry: ScoreGeometry, numbers: readonly { number: HTMLElement; box: Rect; bar: ScoreBar }[]): void {
     const inset = Number.parseFloat(token("polka-measure-pdf-doubt-number-inset")) || 0;
     const signs = boxesOf(document.querySelectorAll(SIGNS));
     const printed = new Map<number, Rect[]>();
-    const spots = numbers.map(({ number, box, bar }) => {
+    const spots: Rect[] = [];
+    for (const { number, box, bar } of numbers) {
         const [width, height] = [number.offsetWidth, number.offsetHeight];
         const [left, top] = [box.left + inset, box.top + inset - height];
         const room = { width, height, clear: Number.parseFloat(token("polka-space-2xs")) || 0, ceiling: roomRound(geometry, bar, printed).ceiling, floor: Infinity };
-        const around = [...printedOn(bar, printed), ...signs];
+        const around = [...printedOn(bar, printed), ...signs, ...spots];
         const clear = [left, box.right - inset - width].flatMap((at) => clearSpot(room, at, top, around, -1)).sort((one, other) => one.moved - other.moved);
-        return clear[0] ?? { left, top };
-    });
+        const spot = clear[0] ?? { left, top };
+        spots.push({ left: spot.left, top: spot.top, right: spot.left + width, bottom: spot.top + height });
+    }
     numbers.forEach(({ number }, index) => {
         number.style.left = `${spots[index].left}px`;
         number.style.top = `${spots[index].top}px`;

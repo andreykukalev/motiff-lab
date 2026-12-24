@@ -33,11 +33,10 @@ export interface PageRoundChord {
     now: boolean;
 }
 
-/** A bar whose notes may be read wrong: its start and end, its printed number, and what a screen reader says of the number
+/** A bar whose notes may be read wrong: its start, its printed number, and what a screen reader says of the number
  * that opens it in the PDF; no label where there is no PDF to open. */
 export interface PageDoubt {
     tick: number;
-    end: number;
     bar: number;
     label?: string;
 }

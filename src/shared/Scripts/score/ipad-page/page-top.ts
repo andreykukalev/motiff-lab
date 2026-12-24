@@ -50,7 +50,9 @@ export function keepTop(within = false): () => void {
         return keepView;
     }
     const spans = () => (state.geometry === null ? [] : systemSpans(state.geometry.systems, state.geometry.bars, pagesOfView()));
-    const place = top > 0 ? anchorAt(spans(), top) : null;
+    // In the same room the page stands where it is scrolled now, told or not yet.
+    const from = within ? window.scrollY : top;
+    const place = from > 0 ? anchorAt(spans(), from) : null;
     const turned = now.width !== laid.width && now.height !== laid.height;
     return () => {
         const to = Math.max(0, (place === null ? null : lineOf(spans(), place)) ?? 0);
