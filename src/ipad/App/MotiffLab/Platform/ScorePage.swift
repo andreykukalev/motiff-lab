@@ -16,7 +16,7 @@ enum PageCommand: String, CaseIterable {
     case firstTickOn, placeAt, lineAt, reveal, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
     case mode, playheads, writing, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, count, differs
     case anchors, signFrame, placeOffer, stripFoot, wholeLine, onlyWholeLines
-    case chords, trace
+    case chords, trace, wholePicture
 }
 
 /// Calls the page's functions. `run` waits for the answer; `post` does not (the playhead, many times a second).

@@ -2,12 +2,13 @@
 // what is closed, sends the engraved notes to hide (`closed`); the page hides them by the rule of ../closed-notes.ts on its
 // pages and on the card in focus, again whenever they are engraved again (a turn of the iPad, «Вид страницы», a new card),
 // and its other parts ask it which notes are closed: the notes sounding stay unmarked (page-sounding.ts) and a fact's
-// rings leave them (page-rings.ts), while the playhead moves on. What is closed, which hand and what a hint puts back are
+// rings leave them (page-rings.ts), while the playhead moves on; the whole piece's picture (page-whole-piece.ts) has them
+// hidden too. What is closed, which hand and what a hint puts back are
 // Swift's, never decided here.
 import type { PageCommands } from "../page-contract.js";
-import { closeNotes, type ClosedStretch, type EngravedElement, type EngravedPage } from "../closed-notes.js";
-import type { PageGeometry } from "../page-reader.js";
-import type { ScoreTimeline } from "../score-timeline.js";
+import { CLOSED, closeNotes, type ClosedStretch, type EngravedElement, type EngravedPage } from "../closed-notes.js";
+import { readPage, type PageGeometry } from "../page-reader.js";
+import { ScoreTimeline, type TimemapEntry } from "../score-timeline.js";
 import { state } from "./page-state.js";
 import { closing, isClosed } from "./page-closed-state.js";
 import { card, cardScore } from "./page-card.js";
@@ -49,6 +50,17 @@ export function drawCardClosed(): void {
     if (closing.now !== null) {
         closeCard();
     }
+}
+
+/** The piece engraved on one other page (`svg`, for a picture, which has none of the page's styles) with the notes closed here left out of it. */
+export function closedIn(svg: string, timemap: readonly TimemapEntry[]): string {
+    if (closing.now === null) {
+        return svg;
+    }
+    const engraved = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
+    closeNotes([{ svg: engraved as unknown as EngravedElement, read: readPage(svg, 1) }], stretch(ScoreTimeline.fromTimemap(timemap), 0));
+    engraved.querySelectorAll(`.${CLOSED}`).forEach((part) => part.setAttribute("visibility", "hidden"));
+    return new XMLSerializer().serializeToString(engraved);
 }
 
 /** The pages marked as `closing` says; how many engraved notes hide. */

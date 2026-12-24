@@ -17,6 +17,10 @@ final class PolkaPdfSession: ObservableObject {
     let notes: PolkaPieceSession?
     /// Their sound with these pages; nil with no notes.
     let sound: PolkaPdfSound?
+    /// All the pages at once, in place of those in view.
+    let contents = PolkaPdfContents()
+    /// «Открыть ноты» of a notice: the notes at the page the pages were turned to, as the switch (PolkaPdfBeside).
+    var openNotes: () -> Void = {}
     private var asked = false
     /// The turn under way, for the speed tests: from the arrow to its pages at rest in view.
     private var turning: OSSignpostIntervalState?
@@ -69,9 +73,10 @@ final class PolkaPdfSession: ObservableObject {
         }
     }
 
-    /// How a PDF shows until its «Ещё» can choose: the pages turning, two side by side in landscape, one whole in portrait.
-    nonisolated static func shown(landscape: Bool) -> PageViewSettings.Shown {
-        PageViewSettings.Shown(turning: .pages, size: landscape ? .two : .page)
+    /// How a PDF shows until its «Ещё» can choose: the pages turning, two side by side in landscape, one whole in portrait
+    /// and `beside` an open panel, which leaves the first of the two.
+    nonisolated static func shown(landscape: Bool, beside: Bool = false) -> PageViewSettings.Shown {
+        PageViewSettings.Shown(turning: .pages, size: landscape && !beside ? .two : .page)
     }
 
     // MARK: - The pages
@@ -82,11 +87,27 @@ final class PolkaPdfSession: ObservableObject {
         return (1...max(count, 1)).contains(page) ? page : nil
     }
 
-    /// Turns by the shelf's arrows or VoiceOver; at an end it is said that there is nothing further (E-pdf-12). A page
-    /// enlarged by a pinch comes back to its size first, at an end too.
+    /// The pages in view once `page` is chosen: it first, or as they are where it is in view already; the last page shows
+    /// with the one before it where two are in view.
+    nonisolated static func landing(on page: Int, shown: ClosedRange<Int>, count: Int) -> ClosedRange<Int> {
+        if shown.contains(page) { return shown }
+        let first = max(min(page, count - shown.count + 1), 1)
+        return first...(first + shown.count - 1)
+    }
+
+    /// Opens the pages with `page` among them, chosen on the line of pages.
+    func go(to page: Int) {
+        let pages = Self.landing(on: page, shown: pdf.inView, count: pdf.pageCount)
+        guard pdf.page > 0, pages != pdf.inView else { return }
+        turning = PolkaSpeed.begin(PolkaSpeed.pageTurn)
+        pdf.turn(to: pages.lowerBound)
+    }
+
+    /// Turns by the shelf's arrows or VoiceOver; nothing at an end (E-pdf-12), but a page enlarged by a pinch comes back to
+    /// its size first, at an end too.
     func turn(forward: Bool) {
         let nowhere = Self.next(forward: forward, first: pdf.page, last: pdf.lastPage, count: pdf.pageCount) == nil
-        if nowhere, !pdf.zoomed { return told.show(PolkaSessionNotice(text: text["polkaPdf.nowhere"])) }
+        if nowhere, !pdf.zoomed { return }
         turning = nowhere ? nil : PolkaSpeed.begin(PolkaSpeed.pageTurn)
         pdf.turn(forward ? 1 : -1)
     }
@@ -107,7 +128,7 @@ final class PolkaPdfSession: ObservableObject {
     // MARK: - The panels
 
     /// Whether the panels may go: only with pages on the screen, whose touch brings them back.
-    var mayHidePanels: Bool { pdf.document != nil }
+    var mayHidePanels: Bool { pdf.document != nil && !contents.open }
 
     /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape.
     func paperTouched() {
