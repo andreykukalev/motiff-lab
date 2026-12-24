@@ -47,6 +47,11 @@ export function pointerRules(pointerType: string): PointerRules | undefined {
     return pointerType === "touch" || pointerType === "pen" ? state.input?.[pointerType] : undefined;
 }
 
+/** Whether this pointer goes by the kit «Полка»'s gesture table (InputRules.Gestures.kit), the app's own; another's rules are the bar's modes of before. */
+export function byKit(pointerType: string): boolean {
+    return pointerRules(pointerType)?.select === "touch";
+}
+
 /** A pointer's place in the document's pixels, as the geometry places the bars. */
 export function documentPoint(event: MouseEvent): PagePoint {
     const view = document.body.getBoundingClientRect();

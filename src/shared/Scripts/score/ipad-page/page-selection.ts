@@ -15,6 +15,7 @@ import { phraseToolOn } from "./page-phrase-state.js";
 import { showSelectedPhrase } from "./page-phrases.js";
 import { tint } from "./page-marks.js";
 import { besideView } from "./page-turning.js";
+import { sheetOwner } from "./page-sheet.js";
 import { onAheadChanged } from "./page-ahead.js";
 import { pieceNoteId } from "./page-guitar.js";
 
@@ -106,6 +107,7 @@ export function installSelection(): void {
         },
         cleared: (gesture) => post({ cleared: { gesture } }),
         zoom: () => post({ zoomSelection: bandBox() }),
+        onNotes: (at) => sheetOwner(at) === "notes",
         // The page acts on a tap from its click (page-taps.ts `listenTaps`): this one brings none of its own.
         tapped: (event) => event.target?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: event.clientX, clientY: event.clientY })),
         view: () => scoreView(),

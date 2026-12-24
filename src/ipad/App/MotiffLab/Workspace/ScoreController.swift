@@ -75,8 +75,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     var zoomedFrom: (scale: CGFloat, offset: CGPoint)?
     /// The tool the Pencil's «switch to previous» left for Select, which its next one goes back to (StylusRules.selectTurn).
     var toolBeforeSelect: InteractionMode?
-    /// A tap on the page that selects nothing: away from the bars, or anywhere while a passage is selected. The Insights
-    /// sheet goes away; the selection stays (#338).
+    /// A short tap of the empty paper round the notes (Scripts/score/sheet-taps.ts): it hides the panels or brings them
+    /// back (PolkaPieceTools); the selection and the sound stay.
     var blankTapped: (@MainActor () -> Void)?
     /// A Check flag tapped on the score: the screen opens the Check drawer on its bar.
     var checkPicked: (@MainActor (Int) -> Void)?
@@ -330,11 +330,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case let .bar(start, end):
             // A tap in a bar selects it only when nothing is selected: the selection stays until Clear selection or
             // another choice (a long press and drag, a handle, the roll's bar numbers), so a stray tap cannot lose it (#338).
-            if selectionModel.selection == nil {
-                Task { await select(start, end) }
-            } else {
-                blankTapped?()
-            }
+            if selectionModel.selection == nil { Task { await select(start, end) } }
         case .handles(let spots):
             handleSpots = spots
         case .ahead(let area):
@@ -378,7 +374,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case .drag(let gesture):
             playheadGestured?(gesture)
         case .blank:
-            // A tap away from the bars puts the sheet away, and leaves the selection as it is (#338).
             blankTapped?()
         case .leave:
             focusModel.leave()
