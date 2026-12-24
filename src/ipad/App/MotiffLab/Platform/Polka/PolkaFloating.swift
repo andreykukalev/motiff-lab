@@ -25,6 +25,7 @@ extension View {
             if let item {
                 GeometryReader { proxy in
                     PolkaPopoverLayer(item: item, source: proxy[item.source], room: proxy.size)
+                        .polkaAway(item.away)
                 }
             }
         }
@@ -36,6 +37,8 @@ struct PolkaPopoverItem {
     let source: Anchor<CGRect>
     let edge: Edge
     var modal = true
+    /// Its control is put away (kit rules, «Скрыть панели»): it goes and is back with it, as it was.
+    var away = false
     let close: () -> Void
     let content: AnyView
 }

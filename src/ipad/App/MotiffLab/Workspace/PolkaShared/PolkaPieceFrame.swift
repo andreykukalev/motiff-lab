@@ -71,7 +71,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     var body: some View {
         ZStack {
             screen.ignoresSafeArea(.keyboard)
-                .transformPreference(PolkaPopoverKey.self) { popover in if away { popover = nil } }
+                .transformPreference(PolkaPopoverKey.self) { $0?.away = away }
             if !covered { over() }
         }
         .polkaPopoverHost()
@@ -92,7 +92,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                 ZStack(alignment: wide ? .trailing : .bottom) {
                     content(layout, open)
                         .padding(open ? layout.notesInset : EdgeInsets())
-                    if open, !covered { panel(layout).polkaAway(away).overlay { paper } }
+                    if open, !covered { panel(layout).polkaAway(away).environment(\.polkaPanelsAway, away).overlay { paper } }
                 }
                 .frame(height: room.height)
                 .clipped()
