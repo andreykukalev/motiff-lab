@@ -222,8 +222,8 @@ struct PolkaLibraryScreen: View {
 
     // MARK: - Opening and adding
 
-    /// A piece opened on its screen where it was left; one with neither notes nor a recording, or one that did not
-    /// open, is told.
+    /// A piece opened on its screen where it was left; one with neither notes nor a PDF nor a recording, or one that did
+    /// not open, is told.
     private func open(_ entry: LibraryEntry) {
         guard PolkaLibraryRoot.mayOpen(library.summaries[entry.url]) else { return tell(.noNotes(entry.title)) }
         PolkaSpeed.beginOpening()
@@ -283,11 +283,11 @@ struct PolkaLibraryScreen: View {
         }
     }
 
-    /// After an opening: a piece that opened as a PDF alone gives way to the library again, a failure is said.
+    /// After an opening: a PDF that is not on this iPad (E-pdf-14), or a failure, is said.
     private func settled(_ title: String) {
-        if let piece = library.piece, !PolkaLibraryRoot.opens(piece) {
-            library.piece = nil
-            tell(.noNotes(title))
+        if library.away != nil {
+            library.away = nil
+            tell(.pdfElsewhere(title))
         } else if let problem = library.failure {
             library.showProblem(nil)
             tell(.notOpened(PolkaNotAdded.reason(problem, nil)))

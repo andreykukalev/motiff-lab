@@ -284,7 +284,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
     /// Kit, «Весь холст в виде «Лист на пюпитре»»: a notice is two to four words, and what explains them is in its (i).
     @MainActor
     func testALibraryNoticeIsTwoToFourWordsWithTheRestInItsInfo() {
-        let whats: [PolkaLibraryNotice.What] = [.tags, .playlists, .notDeleted("Вальс"), .noNotes("Вальс"), .notPicked,
+        let whats: [PolkaLibraryNotice.What] = [.tags, .playlists, .notDeleted("Вальс"), .noNotes("Вальс"), .pdfElsewhere("Вальс"), .notPicked,
                                                 .notOpened(.locked), .notOpened(.unread(nil))]
         for text in [russian, UIText.of("en")] {
             for what in whats {
@@ -296,8 +296,8 @@ final class PolkaLibraryRulesTests: XCTestCase {
         }
         // No promise («пока») in what is missing (brief 7.1 rule 19).
         XCTAssertEqual(PolkaLibraryNotice(.noNotes("Вальс"), russian).text, "Нот нет")
-        XCTAssertEqual(PolkaLibraryNotice(.noNotes("Вальс"), russian).detail, "У пьесы «Вальс» нет нот. PDF здесь не открывается.")
-        XCTAssertEqual(PolkaLibraryNotice(.noNotes("Waltz"), UIText.of("en")).detail, "“Waltz” has no notes. A PDF does not open here.")
+        XCTAssertEqual(PolkaLibraryNotice(.noNotes("Вальс"), russian).detail, "У пьесы «Вальс» нет ни нот, ни PDF, ни записи.")
+        XCTAssertEqual(PolkaLibraryNotice(.noNotes("Waltz"), UIText.of("en")).detail, "“Waltz” has no notes, no PDF and no recording.")
         XCTAssertEqual(PolkaLibraryNotice(.notDeleted("Вальс"), russian).detail,
                        "Пьеса «Вальс» осталась в библиотеке. Попробуйте ещё раз.")
         XCTAssertEqual(PolkaLibraryNotice(.notOpened(.locked), russian).detail,
