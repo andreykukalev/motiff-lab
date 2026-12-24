@@ -69,7 +69,8 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   before the music, the metronome, one's own recordings and the trace of the work; `PolkaOpeningUITests.swift` the piece
   opened as it was left and what «Повтор» offers with no place; `PolkaAcceptanceUITests.swift` Andrei's acceptance
   tests of milestone 04 that no other journey walks, with `Rounds.swift` (a place heard round by round through the
-  probe); `PolkaAssistantUITests.swift` the assistant from its first question to «Мои наблюдения» and
+  probe), and of milestone 04a `PolkaPlaceInTheMiddleUITests.swift` (the shelf) and `PolkaPanelsAwayUITests.swift` (the
+  panels put away, with `SheetPaper.swift`: where the empty paper is; the probe's `panels` says whether they are there); `PolkaAssistantUITests.swift` the assistant from its first question to «Мои наблюдения» and
   `PolkaSettingsUITests.swift` the account and «ИИ», over the
   pretended API. Light in landscape also asserts in the nightly walk; dark and portrait only for the pictures.
 - `ScreensUITests.swift`: the journeys through stage 1's screens, each a `Journey(name:protects:…run:)` naming the UX

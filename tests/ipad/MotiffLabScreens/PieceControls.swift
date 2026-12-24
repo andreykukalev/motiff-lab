@@ -1,7 +1,7 @@
 import XCTest
 
-/// What the journeys touch on the notes' screen by more than one word of its name: the shelf's hands, the phrases'
-/// numbers on the sheet.
+/// What the journeys do on the notes' screen by more than one word of its name: the shelf's hands and the arrows, the
+/// phrases' numbers on the sheet, bars chosen by the finger, the speed, the count and the pencil.
 @MainActor
 struct PieceControls {
     let walk: Walk
@@ -11,10 +11,54 @@ struct PieceControls {
         walk.element(id: "ml-hand-" + name)
     }
 
-    /// The number of the own phrase on the sheet, not the shelf's «Фраза 1, такты 1–4. Взять в работу» of the phrase at
-    /// the cursor.
+    /// The number of the own phrase the page draws on the sheet: not the app's own element for VoiceOver, which may stand
+    /// aside of it (#1227), nor the shelf's «Фраза 1, такты 1–4. Взять в работу».
     func number(ofPhrase number: Int) -> XCUIElement {
-        walk.app.descendants(matching: .button)
-            .matching(NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)", "Фраза \(number)", "Взять в работу")).firstMatch
+        walk.app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Фраза \(number)")).firstMatch
+    }
+
+    /// Bars `first` to `last` chosen as Andrei's tests say: a finger held on the first and led to the last without lifting,
+    /// from its first note to the other's last one.
+    func choose(_ first: Int, _ last: Int, _ place: Range<Int>) throws {
+        let to = try WorkedPiece.spot(of: last, at: 0.9, walk)
+        try WorkedPiece.spot(of: first, at: 0.12, walk).press(forDuration: 1, thenDragTo: to)
+        try walk.until("bars \(first)–\(last) the place") { $0.span("sel") == place }
+    }
+
+    /// A preset of the speed's popover.
+    func speed(_ percent: Int) throws {
+        try walk.press(walk.tempo(), "the tempo's «Скорость»")
+        try walk.press(walk.button("\(percent) %"), "the preset «\(percent) %»")
+        walk.outside()
+        try walk.see("«\(percent) %» on the shelf") { walk.tempo().value as? String == "\(percent) %" }
+    }
+
+    /// The place's panel opened by a touch of the place, `body` in it, and closed by another.
+    func placePanel(_ body: (XCUIElement) throws -> Void) throws {
+        let panel = walk.element(id: "ml-place-panel")
+        try walk.press(walk.element(id: "ml-place"), "the place in the middle of the shelf")
+        try walk.need(panel, "the place's panel")
+        try body(panel)
+        try walk.press(walk.element(id: "ml-place"), "the place again")
+        try walk.see("the place's panel closed") { !panel.exists }
+    }
+
+    func countIn(on: Bool) throws {
+        try placePanel { panel in
+            let count = panel.switches["Отсчёт"]
+            try walk.see("«Отсчёт» \(on ? "off" : "on") before the touch") { count.value as? String == (on ? "0" : "1") }
+            try walk.press(count, "«Отсчёт»")
+            try walk.see("«Отсчёт» \(on ? "on" : "off")") { count.value as? String == (on ? "1" : "0") }
+        }
+    }
+
+    func takePencil() throws {
+        try walk.press(walk.element(id: "ml-pencil"), "the pencil")
+        try walk.need(walk.element(id: "ml-pencil-capsule"), "its panel in the title's place")
+    }
+
+    func putPencilAway() throws {
+        try walk.press(walk.element(id: "ml-pencil-done"), "«Готово»")
+        try walk.see("the pencil's panel gone") { !walk.element(id: "ml-pencil-capsule").exists }
     }
 }

@@ -45,6 +45,17 @@ struct WorkedPiece {
         }
     }
 
+    /// A journey on the example piece just opened from an empty library in landscape: no place and no phrases, its sound
+    /// ready.
+    static func untouched(_ name: String, of test: XCTestCase, _ body: (Walk) throws -> Void) throws {
+        try launched(name, .light, of: test) { walk in
+            try walk.openFurElise()
+            try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
+            try soundReady(walk)
+            try body(walk)
+        }
+    }
+
     /// The open piece's sound loaded: until then «Повтор» takes no touch and the trace has no bars to lie under.
     static func soundReady(_ walk: Walk) throws {
         let play = try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 30)
