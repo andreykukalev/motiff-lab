@@ -43,6 +43,13 @@ final class PolkaPageTests: XCTestCase {
         XCTAssertEqual(try ground(of: frame(away: true, fills: true)), Ground.night)
     }
 
+    /// Under the lanes, which follow the theme, the shelf's empty place does too; over their notes it is the page.
+    func testTheFootUnderTheLanesFollowsTheTheme() throws {
+        let lanes = frame(away: true, content: Color.clear.preference(key: PolkaThemedEnds.self, value: .bottom))
+        XCTAssertEqual(try ground(of: lanes, up: 20), Ground.night)
+        XCTAssertEqual(try ground(of: lanes, up: 280), Ground.white)
+    }
+
     /// The time and the battery are dark on the white page in the dark theme, by a clear window that takes no touch, and the
     /// theme's own again once the panels are back or the screen goes.
     func testTheTimeAndTheBatteryAreDarkOnTheWhitePage() async throws {
@@ -75,13 +82,13 @@ final class PolkaPageTests: XCTestCase {
     }
 
     /// The piece screens' frame with nothing in it: its ground is seen in the middle.
-    private func frame(away: Bool, bare: Bool = false, fills: Bool = false) -> some View {
-        PolkaPieceFrame(bare: bare, away: away, fills: fills) { _ in EmptyView() } content: { _, _ in Color.clear } panel: { _ in EmptyView() }
+    private func frame<Content: View>(away: Bool, bare: Bool = false, fills: Bool = false, content: Content = Color.clear) -> some View {
+        PolkaPieceFrame(bare: bare, away: away, fills: fills) { _ in EmptyView() } content: { _, _ in content } panel: { _ in EmptyView() }
             strip: { EmptyView() } shelf: { _ in EmptyView() } over: { EmptyView() }
     }
 
-    /// The ground in the middle of a view as it is drawn on the screen in `style`, the dark theme unless said.
-    private func ground(of view: some View, in style: UIUserInterfaceStyle = .dark) throws -> Ground {
+    /// The ground in the middle of a view, or `up` from its foot, as it is drawn on the screen in `style`, the dark theme unless said.
+    private func ground(of view: some View, in style: UIUserInterfaceStyle = .dark, up: CGFloat = 150) throws -> Ground {
         // Only a window of the app's scene is drawn: the picture of any other is empty.
         let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first))
         window.frame = CGRect(x: 0, y: 0, width: 200, height: 300)
@@ -101,7 +108,7 @@ final class PolkaPageTests: XCTestCase {
         var pixel: [UInt8] = [0, 0, 0, 0]
         let context = try XCTUnwrap(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
                                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(image, in: CGRect(x: -100, y: -150, width: image.width, height: image.height))
+        context.draw(image, in: CGRect(x: -100, y: -up, width: CGFloat(image.width), height: CGFloat(image.height)))
         XCTAssertEqual(pixel[3], 255, "the view is not drawn")
         if pixel[0] > 250, pixel[1] > 250, pixel[2] > 250 { return .white }
         return pixel[0] < 40 && pixel[1] < 40 && pixel[2] < 40 ? .night : .other

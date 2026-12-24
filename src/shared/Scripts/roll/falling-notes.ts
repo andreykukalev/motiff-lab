@@ -6,6 +6,7 @@
 import { barOf, type DragMessage, PlayheadDrag, snapTick } from "../playback/playhead-drag.js";
 import type { Span } from "../playback/playback-model.js";
 import { THEME_CHANGED } from "../layout/theme.js";
+import { ShortPress, tapSlop } from "../score/short-press.js";
 import { type Heard, SoundClock } from "./fall-clock.js";
 import { FallInput, type LaneTarget } from "./fall-input.js";
 import { KeyLayout, type KeyRange } from "./fall-keys.js";
@@ -15,10 +16,14 @@ import { FallZoom, type Place, type ZoomReport, type ZoomStep } from "./fall-zoo
 import { HAND_LEFT, HAND_RIGHT, RollModel, type RollPayload } from "./roll-model.js";
 import { measures, readPalette } from "./roll-palette.js";
 
-/** What the view tells its host: the sound led (PlayheadDrag), put at a tick, a key pressed or let go, what is in view. */
+/**
+ * What the view tells its host: the sound led (PlayheadDrag), put at a tick, the empty paper touched (kit rules, «Скрыть
+ * панели»), a key pressed or let go, what is in view.
+ */
 export interface FallingHost {
     drag(message: DragMessage): void;
     seek(tick: number): void;
+    paper(): void;
     key(pitch: number, down: boolean): void;
     zoom(report: ZoomReport): void;
 }
@@ -33,6 +38,7 @@ export class FallingNotes implements LaneTarget {
     private readonly clock = new SoundClock();
     private readonly zoom = new FallZoom(() => ({ sixteenth: measures.laneSixteenth, gap: measures.laneGap }));
     private readonly input = new FallInput(this);
+    private readonly press = new ShortPress(tapSlop);
     private readonly drag: PlayheadDrag;
     private model = RollModel.fromPayload({ ids: [], notes: [], bars: [] });
     private middleC = "";
@@ -158,9 +164,16 @@ export class FallingNotes implements LaneTarget {
         this.glideTo(from, to);
     }
 
-    tap(y: number): void {
+    /** A tap on a lane puts the sound where it is; a finger's short one beside them all is the empty paper's (canvas BP-06). */
+    tap(x: number, y: number): void {
         const { layout, span } = this;
         if (layout === null || span === null || this.scale <= 0) {
+            return;
+        }
+        if (!this.onLane(layout, x, y)) {
+            if (this.press.wasTap()) {
+                this.host.paper();
+            }
             return;
         }
         const from = this.tickNow();
@@ -233,16 +246,28 @@ export class FallingNotes implements LaneTarget {
         }
     }
 
+    /** What falls now. */
+    private scene({ line, keys }: FallLayout): FallScene {
+        const lane = { gap: measures.laneGap, width: LANE_WIDTH };
+        return this.span === null
+            ? { lanes: [], bars: [] }
+            : fallScene(this.model, { span: this.span, tick: this.tickNow(), scale: this.scale, line, keys, lane });
+    }
+
+    /** Whether a point is a lane's, with the slack round it; never in the margins beside the keys. */
+    private onLane(layout: FallLayout, x: number, y: number): boolean {
+        const reach = measures.laneReach;
+        return x >= measures.laneMargin && x <= layout.width - measures.laneMargin && this.scene(layout).lanes.some((lane) =>
+            x >= lane.left - reach && x <= lane.left + lane.width + reach && y >= lane.top - reach && y <= lane.bottom + reach);
+    }
+
     private draw(): void {
         const { layout, span } = this;
         if (layout === null) {
             return;
         }
         const held = this.drag.handle !== null;
-        const lane = { gap: measures.laneGap, width: LANE_WIDTH };
-        const scene: FallScene = span === null
-            ? { lanes: [], bars: [] }
-            : fallScene(this.model, { span, tick: this.tickNow(), scale: this.scale, line: layout.line, keys: layout.keys, lane });
+        const scene = this.scene(layout);
         this.painter.drawLanes(layout, scene, this.names);
         this.drawMarks(layout, scene, held);
         if (span !== null && (held || this.glide !== null || this.clock.playing)) {
@@ -298,6 +323,7 @@ export class FallingNotes implements LaneTarget {
             const box = surface.getBoundingClientRect();
             return { id: event.pointerId, x: event.clientX - box.left, y: event.clientY - box.top };
         };
+        this.press.follow(surface);
         surface.addEventListener("pointerdown", (event) => {
             surface.setPointerCapture(event.pointerId);
             this.input.down(at(event));
