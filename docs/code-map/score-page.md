@@ -167,6 +167,7 @@ loads, and the objects with listeners are `let`s made by their `install…`.
   `PageScenarioTests.swift`, WKWebView); `PencilTests`, `EraserTests` load `Web/score.html` on macOS.
 - `tests/pages/paper.mjs`, run with them: a finger's touch of the empty paper at the edges of the app's narrow rooms (`score.css`:
   the body fills the room and is as wide as the row, so the paper under a short page is the page's).
+- `tests/pages/endings.mjs`, run with them: a phrase's number and name keep off an ending's figure at five sizes of the page.
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
 ## Rules not to break

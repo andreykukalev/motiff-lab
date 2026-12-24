@@ -3677,8 +3677,9 @@ Format: id · the case · what the app does · source · tests.
 ## Repeat signs and endings in the notes, of 2.0 «Полка» (milestone 01, #1204)
 
 - `E-repeats-1` · A phrase's number, its name or a breath comma at a bar under an ending's bracket · the number stands
-  right past the bracket's figure and may cross its thin line, the comma keeps the kit's place on it · canvas F-01 (bars 8,
-  9 and 24), kit «Знак своей фразы» · `phrase-signs.test.mjs`
+  right past the bracket's figure and may cross its thin line, the comma keeps the kit's place on it; the engraved bracket
+  never moves for them, at any size of the page · canvas F-01 (bars 8, 9 and 24), kit «Знак своей фразы» ·
+  `phrase-signs.test.mjs`, `tests/pages/endings.mjs`
 - `E-repeats-2` · An ending that goes on over a line's end, or cut by the edge of the bars opened large · it goes on with
   its figure in brackets, «(1.)», and with no hook where it is cut · as Verovio continues one on a new line ·
   `RepeatSignsTests.A_bar_opened_large_cuts_a_bracket_at_its_edges`

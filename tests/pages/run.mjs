@@ -4,7 +4,8 @@
 // would give them) and with the pointer events the replayer makes, as the WKWebView replay presses
 // (PageScenarioTests.swift). Fails with each difference. After `dotnet build src/shared`:
 //   node tests/pages/run.mjs [--show] [scenario-id ...]
-// Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs).
+// Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and looks that the
+// phrases' words keep off the endings' figures (endings.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
 // The browser is Playwright's Chromium, or with PAGES_CHANNEL=chrome the Chrome installed on the machine (CI). Meanwhile
 // `fixture.mjs --check` makes the fixtures again and fails the run when a committed one is not what the code makes now.
@@ -15,6 +16,7 @@ import { basename, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { chromium } from "playwright-core";
+import { endingFaults } from "./endings.mjs";
 import { paperFaults } from "./paper.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -166,11 +168,18 @@ try {
             console.log(`       ${line}`);
         }
     });
-    const dead = await paperFaults(browser, (page) => open(page, base, { page: "score" }));
-    failed += dead.length > 0 ? 1 : 0;
-    console.log(`${dead.length === 0 ? "ok  " : "FAIL"} the empty paper answers a touch to the edges of the room (E-paper-14) · paper.mjs`);
-    for (const line of dead) {
-        console.log(`       ${line}`);
+    const opened = (page) => open(page, base, { page: "score" });
+    const looks = [
+        { says: "the empty paper answers a touch to the edges of the room (E-paper-14) · paper.mjs", faults: paperFaults },
+        { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
+    ];
+    for (const { says, faults } of looks) {
+        const found = await faults(browser, opened);
+        failed += found.length > 0 ? 1 : 0;
+        console.log(`${found.length === 0 ? "ok  " : "FAIL"} ${says}`);
+        for (const line of found) {
+            console.log(`       ${line}`);
+        }
     }
     const stale = await fresh;
     failed += stale.length > 0 ? 1 : 0;
