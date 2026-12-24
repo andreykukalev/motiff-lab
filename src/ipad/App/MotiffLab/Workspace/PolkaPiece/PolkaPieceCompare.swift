@@ -24,6 +24,7 @@ struct PolkaPieceCompare: View {
             PolkaPlacesCompare(places: places.map { Self.shown($0, beats: beats, text: text, piece: piece.id, semitones: semitones) }, pickupBeat: beats.pickupBeat,
                                chosen: places.firstIndex { $0 == session.phrases.place }, playing: session.playing,
                                unavailable: session.soundWaits, text: text,
+                               panels: session.tools.panels, paper: session.tools.paperTouched,
                                listen: { session.phrases.listen(places[$0]) })
         }
     }

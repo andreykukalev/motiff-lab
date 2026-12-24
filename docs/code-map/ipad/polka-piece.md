@@ -369,7 +369,7 @@ screen, so the notes, their place and their sound live on under it (`PolkaPieceS
 ## The contract others may rely on
 
 - The panels go and come back by `PolkaPieceTools.panels` alone ([polka-shared](polka-shared.md), `PolkaPanelsAway`): a
-  touch of the empty paper, which the notes' page tells and in «Крупно» the lanes' (`blankTapped` of either), not while a finger writes with a pencil's
+  touch of the empty paper, which the notes' page tells and in «Крупно» the lanes' (`blankTapped` of either), or two places side by side (`PolkaPlacesCompare.paper`), not while a finger writes with a pencil's
   tool (`PolkaPencil.takesPaper`) and only once what lies on top is closed (`PolkaPanelsFollow` names it, BP-01), or
   `hide` («Ещё», the sheet's action of `PolkaSheetElement`, the notes' one element for VoiceOver and Switch Control); Esc and Cmd+. bring them back (`PolkaPieceSession.leaving`, asked by `TurningWebView`).
   `PolkaAwayFoot` is what stands at the foot of the screen meanwhile, over the notes and over a PDF: what is told now

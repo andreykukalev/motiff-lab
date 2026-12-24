@@ -88,7 +88,9 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaPlacesCompare.swift`: two places side by side (F-07, B-21; later T-05): `PolkaComparedPlace` (plain values, so
   any screen can fill it), `PlacesCompareAnswer.read` (`places.compare`), `other`, `alone` and `framed` (which bars of
   each place differ, pure), `PolkaPlacesCompare` (each place's hand number, name, bars, Play of `compare-play`, notes
-  with the differing bars framed and named under them; the card of music-core's count, no reading of why).
+  with the differing bars framed and named under them; the card of music-core's count, no reading of why). Its empty paper
+  is `paper` (`PolkaCleanPaper` behind it all), and `panels` put away take the Plays, the fact and «Открыть в пьесе» (BP-07);
+  tests `PolkaPlacesCompareTests.swift`.
   2.0 PR 8, T-05: a place carries its own `piece` (nil while it opens), `detail`, `open` and `semitones`; with
   `choose` given the places are a label's (`labelled`): each under its piece's title with «Открыть в пьесе», its notes
   in a card a touch chooses, the chosen one lit and «звучит», no Play of their own and no fact.

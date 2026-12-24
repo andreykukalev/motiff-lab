@@ -36,6 +36,7 @@ struct PolkaPieceLabelCompare: View {
             if places.count == pair.places.count {
                 PolkaPlacesCompare(places: places, pickupBeat: nil, chosen: pair.places.firstIndex { own($0) && $0.ticks == session.labels.placeTicks },
                                    playing: session.playing, unavailable: session.soundWaits, text: session.text,
+                                   panels: session.tools.panels, paper: session.tools.paperTouched,
                                    listen: { _ in }, choose: choose, open: open)
             } else {
                 PolkaColor.paper

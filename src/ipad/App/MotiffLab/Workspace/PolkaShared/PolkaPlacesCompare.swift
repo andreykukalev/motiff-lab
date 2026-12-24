@@ -55,7 +55,9 @@ extension PlacesCompareAnswer {
 /// with «Открыть в пьесе», its notes in a card that a touch chooses, the chosen one lit as the place is and named
 /// «звучит», the other «коснитесь, чтобы выбрать»; no Play of their own (the chosen one plays from the shelf) and no
 /// fact of how they are alike. One place is chosen and plays as any place does, and the screen's shelf shows it. The
-/// screen gives the way out.
+/// screen gives the way out. All but the notes, the controls and the fact is empty paper, whose touch puts the panels away
+/// (`paper`); while they are away the Plays, the fact and «Открыть в пьесе» are too, and the names, the notes and their
+/// frames stay where they were (canvas BP-07).
 struct PolkaPlacesCompare: View {
     let places: [PolkaComparedPlace]
     /// Where the piece's pickup starts, for the bars that differ from the pickup on («0.3–1», `barsList`); nil with none.
@@ -66,6 +68,9 @@ struct PolkaPlacesCompare: View {
     /// Why Play cannot act; nil when it can.
     let unavailable: String?
     let text: UIText
+    @ObservedObject var panels: PolkaPanelsAway
+    /// The empty paper touched, which hides the panels or brings them back.
+    let paper: () -> Void
     /// Play of a place pressed: chooses it and plays it, or pauses it.
     let listen: (Int) -> Void
     /// A labelled place touched: it becomes the screen's place. Nil for the musician's phrases, which Play chooses.
@@ -75,18 +80,22 @@ struct PolkaPlacesCompare: View {
     @State private var difference: PlacesCompareAnswer?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: PolkaSpace.xl) {
-                ForEach(places.indices, id: \.self) { index in
-                    if choose == nil { place(index) } else { labelled(index) }
+        GeometryReader { room in
+            ScrollView {
+                VStack(alignment: .leading, spacing: PolkaSpace.xl) {
+                    ForEach(places.indices, id: \.self) { index in
+                        if choose == nil { place(index) } else { labelled(index) }
+                    }
+                    if let difference { fact(difference).polkaAway(panels.away) }
                 }
-                if let difference { fact(difference) }
+                .padding(PolkaSpace.xl)
+                .frame(maxWidth: .infinity, minHeight: room.size.height, alignment: .topLeading)
+                .background { PolkaCleanPaper(touched: paper) }
             }
-            .padding(PolkaSpace.xl)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("ml-compare")
         }
         .background(PolkaColor.paper)
-        .accessibilityIdentifier("ml-compare")
+        .preference(key: PolkaThemedEnds.self, value: [.top, .bottom])
         .task(id: places) {
             difference = nil
             // The fact is of two places of one piece's phrases: a label's places stand with no reading of them.
@@ -108,6 +117,8 @@ struct PolkaPlacesCompare: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([place.title, place.address.words(text)].joined(separator: ", "))
             .accessibilityAddTraits(.isHeader)
+            .modifier(PolkaPanelsAction(panels: panels, text: text))
+            .allowsHitTesting(false)
             HStack(alignment: .center, spacing: PolkaSpace.lg) {
                 Button { listen(index) } label: {
                     PolkaIcon(sounding ? .pause : .play, size: PolkaMeasure.iconLarge)
@@ -121,11 +132,16 @@ struct PolkaPlacesCompare: View {
                 .accessibilityLabel(sounding ? text["polkaPiece.pause"] : place.listen)
                 .help(sounding ? text["polkaPiece.pause"] : place.listen)
                 .accessibilityIdentifier("ml-compare-play")
+                .polkaAway(panels.away)
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                     notes(place, framed: difference?.framed(second: index == 1, from: place.bars.lowerBound) ?? [])
+                        // The notes are no paper: a touch of them does nothing.
+                        .contentShape(Rectangle())
+                        .onTapGesture {}
                     if let differs = difference.flatMap({ differs($0, second: index == 1) }) {
                         Text(differs.shown).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink).monospacedDigit()
                             .accessibilityLabel(differs.spoken)
+                            .allowsHitTesting(false)
                     }
                 }
             }
@@ -137,7 +153,7 @@ struct PolkaPlacesCompare: View {
         if let piece = place.piece {
             PolkaEngravedBars(piece: piece, bars: place.bars, framed: framed, semitones: place.semitones)
         } else {
-            Color.clear.frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
+            Color.clear.frame(maxWidth: .infinity).frame(height: PolkaSize.touchMin)
         }
     }
 
@@ -161,6 +177,8 @@ struct PolkaPlacesCompare: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel([place.title, place.detail, spoken].compactMap { $0 }.joined(separator: ", "))
                 .accessibilityAddTraits(.isHeader)
+                .modifier(PolkaPanelsAction(panels: panels, text: text))
+                .allowsHitTesting(false)
                 if let open, let title = place.open {
                     Button { open(index) } label: {
                         HStack(spacing: PolkaSpace.sm) {
@@ -171,6 +189,7 @@ struct PolkaPlacesCompare: View {
                     .buttonStyle(.polka(.normal, place: .panel))
                     .accessibilityLabel(title)
                     .accessibilityIdentifier("ml-compare-open")
+                    .polkaAway(panels.away)
                 }
             }
             Button { choose?(index) } label: {
@@ -179,6 +198,7 @@ struct PolkaPlacesCompare: View {
                         .polkaText(PolkaType.labelSm).foregroundStyle(on ? PolkaColor.ink : PolkaColor.textMuted)
                         .multilineTextAlignment(.leading)
                         .frame(width: PolkaSize.reach + PolkaSpace.lg, alignment: .leading)
+                        .polkaAway(panels.away)
                     notes(place).allowsHitTesting(false)
                 }
                 .padding(PolkaSpace.md)
@@ -219,5 +239,20 @@ struct PolkaPlacesCompare: View {
         return PolkaAnswerCard(.determined, title: text["polkaPiece.compare.where"], lead: lead,
                                basis: all ? nil : text["polkaPiece.compare.framed"]) { EmptyView() }
             .accessibilityIdentifier("ml-compare-fact")
+    }
+}
+
+/// «Спрятать панели» or «Показать панели» of a place's name, for VoiceOver and Switch Control: the sheet, which has it
+/// among its actions (PolkaSheetElement), is under the two places.
+private struct PolkaPanelsAction: ViewModifier {
+    @ObservedObject var panels: PolkaPanelsAway
+    let text: UIText
+
+    func body(content: Content) -> some View {
+        content.accessibilityActions {
+            Button(text[panels.away ? "polkaPiece.panels.show" : "polkaPiece.panels.hide"]) {
+                if panels.away { panels.bringBack() } else { panels.hide() }
+            }
+        }
     }
 }

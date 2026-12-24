@@ -48,6 +48,9 @@ final class PolkaPageTests: XCTestCase {
         let lanes = frame(away: true, content: Color.clear.preference(key: PolkaThemedEnds.self, value: .bottom))
         XCTAssertEqual(try ground(of: lanes, up: 20), Ground.night)
         XCTAssertEqual(try ground(of: lanes, up: 280), Ground.white)
+        let beside = frame(away: true, content: PolkaPlacesCompare(places: [], pickupBeat: nil, chosen: nil, playing: false, unavailable: nil,
+                                                                   text: UIText(language: "ru"), panels: PolkaPanelsAway(), paper: {}, listen: { _ in }))
+        XCTAssertEqual(try ground(of: beside, up: 280), Ground.night, "two places side by side are no page")
     }
 
     /// The time and the battery are dark on the white page in the dark theme, by a clear window that takes no touch; that
