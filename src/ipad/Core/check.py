@@ -67,6 +67,12 @@ def main() -> int:
     names = [label.get("name") for entry in labelled.get("places", []) for label in entry.get("labels", [])]
     check("labels.edit", names == ["трель"] and unlabelled.get("places") == [] and unlabelled.get("previous") == labelled.get("state"), labelled, started)
     started = time.perf_counter()
+    heard = call("ownReading.edit", '{"chord": {"places": [{"onset": 0, "end": 1440}], "step": 2, "type": "major"}, "now": "2026-12-23T12:00:00Z"}')
+    unheard = call("ownReading.edit", '{"clearChord": {"onset": 0, "end": 1440}}')
+    # The musician's own reading (decision record 0046): a chord on a place, and off again, the piece as it was.
+    symbols = [chord.get("symbol") for chord in heard.get("chords", [])]
+    check("ownReading.edit", symbols == ["E"] and unheard.get("chords") == [] and unheard.get("previous") == heard.get("state"), heard, started)
+    started = time.perf_counter()
     selected = call("select", '{"bars": {"first": 1, "last": 2}}')
     check("select", "selection" in selected, selected, started)
     started = time.perf_counter()

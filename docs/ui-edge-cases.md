@@ -3699,6 +3699,28 @@ Format: id · the case · what the app does · source · tests.
   notes say, «♪ = 144 · в нотах ♩ = 72»; the dialog asks in quarters, as music-core keeps whole quarters a minute; a
   dotted quarter or a half is typed as counted · self-decided · `TempoTests`
 
+## The musician's own chords, key and sections, of 2.0 «Полка» (stage 4 PR 2, the engine)
+
+- `E-own-1` · A chord or a section set over an older one · the older gives way at the edge and keeps what is left, in two
+  parts if need be; the answer says so and Undo puts it back · brief 4.7.17 asks that they never overlap ·
+  `OwnReadingFacadeTests`
+- `E-own-2` · A key named for the whole piece after keys from a place on · it takes the place of them all; Undo brings them
+  back · the whole piece is the last thing said · `OwnReadingTests`
+- `E-own-3` · «Вернуть как было» after the reading changed again, here or by another iPad · refused, nothing is lost · as for
+  labels and phrases · `OwnReadingFacadeTests`
+- `E-own-4` · One section, or none · nothing is counted as new or repeated · there is nothing to compare ·
+  `OwnReadingFactsFacadeTests`
+- `E-own-5` · A section that repeats music no section holds, or one without a name · «уже звучало раньше»; «повтор: 40–61» ·
+  only what the musician marked is named · `OwnReadingFactsFacadeTests`
+- `E-own-6` · A section that starts inside a bar · its bars are those that start in it; a pickup before the first section
+  is not music before it · a bar is counted once · `SectionNoveltyTests`
+- `E-own-7` · A section in which no note starts · «без нот», counted neither as new nor as a repeat · `SectionNoveltyTests`
+- `E-own-8` · Other Notes made the working ones lack a bar with an own chord, key or section · it lies over those of its
+  bars that are there; with none there, or no room, it waits with the Notes it was set on and is looked for again each
+  time other Notes work, back exactly as set with its own; the toast counts what lost an end and what waits · nothing
+  leaves the file and nothing lies over music it was not said of (brief 4.7.17), as motifs wait with their Notes ·
+  `OwnReadingFollowedTests`
+
 ## An open piece saved as it is worked on, of 2.0 «Полка» (the breakage test of 1.25, 23 December)
 
 - `E-save-1` · A change of the piece (a boundary, a name, a finger, a stroke, a label, «Темп пьесы») and the app closed or

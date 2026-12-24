@@ -23,7 +23,7 @@ public enum ConsentItem
     /// <summary>The key, the meter and the tempo the musician named.</summary>
     Named,
 
-    /// <summary>The musician's work on the piece: phrases and parts with their names, labels, bookmarks, fingers.</summary>
+    /// <summary>The musician's work on the piece: phrases and parts with their names, sections, chords they set, labels, bookmarks, fingers.</summary>
     Work,
 
     /// <summary>The musician's own observations about music.</summary>
