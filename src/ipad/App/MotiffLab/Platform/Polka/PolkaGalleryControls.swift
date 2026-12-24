@@ -124,7 +124,6 @@ struct PolkaGalleryChoices: View {
     @State private var bars = "dense"
     @State private var turning = "pages"
     @State private var order = "title"
-    @State private var composer = "chopin"
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
@@ -147,9 +146,17 @@ struct PolkaGalleryChoices: View {
                     PolkaDropdown(caption: "порядок", options: [
                         PolkaOption(value: "title", title: "По названию"), PolkaOption(value: "composer", title: "По композитору"),
                     ], selection: $order)
-                    PolkaDropdown(caption: "композитор", options: [
-                        PolkaOption(value: "all", title: "Все"), PolkaOption(value: "chopin", title: "Фредерик Шопен"),
-                    ], selection: $composer, marked: composer != "all")
+                }
+            }
+            PolkaGallerySample(name: "Овалы над списком: обычный, включённый фильтр, сегменты, кнопка") {
+                PolkaFlow(spacing: PolkaSpace.sm) {
+                    PolkaOvalMenu(caption: "Композитор", value: "все") {}
+                    PolkaOvalMenu(caption: "Композитор", value: "Фредерик Шопен", on: true) {}
+                    PolkaSegments(name: "Вид списка", options: [
+                        PolkaOption(value: "dense", title: "Подробно"), PolkaOption(value: "even", title: "Кратко"),
+                    ], selection: $bars, oval: true)
+                    .fixedSize()
+                    Button("Выбрать") {}.buttonStyle(PolkaOvalStyle())
                 }
             }
             PolkaGallerySample(name: "Выход из игры с листа: ведите до конца, касание не выходит") {
