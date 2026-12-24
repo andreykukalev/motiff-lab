@@ -3941,3 +3941,42 @@ Format: id · the case · what the app does · source · tests.
 - `E-page-white-5` · The theme changes while a piece is open · the page is not told and stays as it is, nothing engraved or
   laid out again; the falling notes, which are no page, take the new colours · kit rules, «Что такое страница» ·
   `stylesheets.test.mjs`
+
+## The whole piece small, «Вся пьеса», of 2.0 «Полка» (24 December, #1127)
+
+Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
+
+- `E-whole-1` · How large the notes are · as large as shows every line at once, never larger than those of two places
+  side by side; a piece whose lines do not fit at the size the canvas draws has that size and is scrolled, opened at the line
+  where the sound is and following it while it plays · B-07, P-06 · `PolkaWholePieceTests`
+- `E-whole-2` · A phrase whose name has no room over its own first line · its number instead, and nothing where that has
+  none either; its bracket stays, and VoiceOver says the name · self-decided ·
+  `PolkaWholePieceTests.testAPhraseHasItsNameItsNumberOrNothingByTheRoom`
+- `E-whole-3` · A phrase or a place that starts or ends inside a bar · its bracket and its band start and end at the note
+  there · as in the notes, E-edge-1 · `PolkaWholePieceTests.testAStretchInsideABarStartsAndEndsAtItsNotes`
+- `E-whole-4` · What the marks mean · only the marks that are in the piece; with none, «Своих фраз нет.» alone · B-07, B-16 ·
+  `PolkaWholePieceTests.testTheLegendExplainsOnlyWhatIsThere`
+- `E-whole-5` · A bar touched · it becomes the place, in place of the one there was, with «Вернуть» as for any new place,
+  and the notes come back at it; what plays stops, by «К нотам» too; a touch up to 8 pt over or under a line's
+  noteheads is the bar's · #1127, brief 4.7.13 · `PolkaWholePieceTests.testATouchFindsItsBarAndTheMarginNone`,
+  `testTheWayBackStopsTheSound`
+- `E-whole-6` · A touch of the margin, between two lines too · the panels go or come back as round the notes; what the
+  marks mean goes with them and its room stays, so nothing moves; 44 pt at each side are margin, over a bar's end too;
+  VoiceOver and Switch Control have the same as the sheet's action · BP-13, kit `size.paper-margin` ·
+  `PolkaWholePieceTests.testThePapersLeastMarginGoesOnIntoThePicture`, `testTheSheetsActionDoesWhatTheMarginDoes`
+- `E-whole-7` · «Спрятать ноты» on for the place · the same notes are hidden here, with all that belongs to them, and the
+  staves stay; hidden while the whole piece shows, they are never seen: the picture comes back without them · brief 4.9.1 ·
+  browser `whole-piece.mjs`, `PolkaWholePieceTests.testAPictureWithNotesHiddenSinceIsNotShown`
+- `E-whole-8` · Another key, other notes or another size of the screen while the whole piece shows · it is made again; the
+  picture before stays until then, unless its width is another · self-decided · none (layout)
+- `E-whole-9` · The piece cannot be engraved or drawn, or is longer than one page of Verovio holds (some thousand bars) ·
+  «Не получилось показать пьесу целиком.»; the way back stays · self-decided ·
+  `PolkaWholePieceTests.testAPageThatDrawsNothingIsToldAsAFailure`
+- `E-whole-10` · A place of the assistant's answer shown, a place chosen or gone to by words, while the whole piece or two
+  places side by side stand over the notes · they give way to the notes, where it shows · self-decided ·
+  `PolkaWholePieceTests.testTheWholePieceStandsOverTheNotesUntilAnAnswerShowsAPlace`
+- `E-whole-11` · VoiceOver · each bar is a button over its bar: «такт 5», the phrase that starts there with its bars,
+  «выбранное место», «здесь вы уже работали», «Ноты спрятаны»; it shows the bar in the notes · self-decided ·
+  `PolkaWholePieceTests.testVoiceOverSaysWhatABarHolds`
+- `E-whole-12` · The open strip where its line has no room for «Фразы» and «Вся пьеса» in words · their signs alone, their
+  names for VoiceOver and a pointer · as the other words of the line, E-pupitr-strip-3 · none (layout)

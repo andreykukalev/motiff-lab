@@ -164,6 +164,13 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceCompare.swift` (F-07: the two marked places in the shared `PolkaPlacesCompare` over the notes' place,
   the screen's `PolkaPlacesBeside`; `header`, the top bar with «К нотам», the one way back, and the plate «Фразы 2 и 5 рядом»;
   Play of a place is `PolkaPiecePhrases.listen`: it becomes the place and plays),
+  `PolkaWholePiece.swift` («Вся пьеса», B-07, B-16, P-06; `PolkaPlacesBeside.Shown.whole`, shown by the open strip's «Вся
+  пьеса» through `showWhole`: the view over the notes' place, `header`, a touch of a bar and of the margin
+  (`PolkaPieceTools.paperTouched`), the sound's line, which alone follows the player, and the bars for VoiceOver),
+  `PolkaWholePicture.swift` (`PolkaWholePicture`, the one owner of the picture: engraved by `PolkaWholeEngraving`
+  ([polka-shared](polka-shared.md)), drawn once by the score's page, `wholePicture`, without the notes `ClosedNotes`
+  hides), `PolkaWholeBars.swift` (pure: where a stretch, the sound and a touch lie in it) and
+  `PolkaWholeMarks.swift` (`PolkaWholeMarks`, what the musician has in the piece, pure; its drawing over the picture and what the marks mean); tests `PolkaWholePieceTests.swift`,
   `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
   holds as `labels` and serves through `PolkaLabelsHost` (`show`, `closeNotice`, `bars`, `bringPlaceBack(cursor:)`),
   the one owner of the piece's labelled `places`, the `walk` and its `next`, the sign's `menu`: `read` as the piece
@@ -255,7 +262,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   line in `all`), `PolkaActState.swift` (no state: how the parts stand, `closed`, and `putBack`, each by its own Undo),
   `PolkaActChanges.swift` (pure: how the parts stood before and after, and what may go back), `PolkaActWords.swift` (pure:
   the app's line and why something could not be done), `PolkaAssistantDone.swift` (the line with «Вернуть как было»),
-  `PolkaPlacesBeside.swift` (the two places side by side over the notes, the screen's `beside`, which the actions set too);
+  `PolkaPlacesBeside.swift` (what stands over the notes, two places side by side or the whole piece, the screen's `beside`, which the actions set too),
+  `PolkaInsteadOfNotes.swift` (its views and their top bars);
   tests `PolkaAssistantActsTests.swift`, `PolkaActWordsTests.swift`,
   `PolkaLargeRepeat.swift` (brief 4.4.10: `PolkaLargeRepeat`, «Повтор» held on while «Крупно» is open and the
   musician's own put back as it closes, which `PolkaPieceTools.holdRepeat` asks; `PolkaCountAsk`, what a count was

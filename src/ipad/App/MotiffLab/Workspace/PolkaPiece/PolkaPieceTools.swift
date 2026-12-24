@@ -88,7 +88,7 @@ final class PolkaPieceTools: PolkaOwnRepeat {
 
     /// The empty paper round the notes touched: the panels go or are back. None goes while a tool of the pencil is on,
     /// which has the sheet to itself (kit rules, «Скрыть панели»).
-    private func paperTouched() {
+    func paperTouched() {
         if panels.away { return panels.bringBack() }
         guard PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking) == nil else { return }
         hidePanels()

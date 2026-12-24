@@ -67,6 +67,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   the bars to frame), `PolkaNotesExcerptView` (a transparent web view that takes no touch and is hidden from
   VoiceOver, loaded again only when its page changes; live only for two places side by side), `PolkaEngravedBars` (a
   place engraved as it comes, across the width it has).
+- `PolkaWholeEngraving.swift`: the whole piece engraved small on one page (B-07): `engrave` in `MusicCore.run`, `fitting`
+  (pure: the scale that shows every line in the room, at most three layouts, else the usual one, to be scrolled), `options`
+  with the room over a line for a phrase's name.
 - `PolkaExcerptImages.swift`: a list's starts in notes as pictures (docs/performance.md): `PolkaExcerptImages`, owned by
   the screen's session (`PolkaPiecePhrases.excerpts`), engraves each `Key` (piece, notes' version, bars, key)
   once in `MusicCore.run`, one at a time, has the score's page draw it (`ScorePage` `excerptPicture`, the web view the
