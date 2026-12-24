@@ -13,7 +13,7 @@ final class PdfPaper: NSObject, UIGestureRecognizerDelegate {
     /// Whether a touch of the type is the paper's now, not the pen's (PdfController.attachTurns).
     var takes: (UITouch.TouchType) -> Bool = { _ in true }
     private let tap = UITapGestureRecognizer()
-    /// Where and when the touch began.
+    /// Where in the window and when the touch began: the view itself may scroll with the finger.
     private var began: (place: CGPoint, time: TimeInterval) = (.zero, 0)
 
     /// What the system takes for a hold.
@@ -38,12 +38,12 @@ final class PdfPaper: NSObject, UIGestureRecognizerDelegate {
 
     @objc private func lifted() {
         let now = ProcessInfo.processInfo.systemUptime
-        guard Self.isTouch(from: began.place, to: tap.location(in: tap.view), seconds: now - began.time) else { return }
+        guard Self.isTouch(from: began.place, to: tap.location(in: nil), seconds: now - began.time) else { return }
         touched()
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        began = (touch.location(in: gestureRecognizer.view), touch.timestamp)
+        began = (touch.location(in: nil), touch.timestamp)
         return hears(touch.type)
     }
 

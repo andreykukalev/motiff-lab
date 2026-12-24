@@ -43,7 +43,8 @@ struct PolkaPanelsReader<Content: View>: View {
     var body: some View { content(panels.away) }
 }
 
-/// The clean paper where a panel was: a finger's touch of it brings the panels back, the stylus's does not (PdfPaper).
+/// Clean paper, where a panel was or behind two places side by side: what a finger's touch of it does, the stylus's never
+/// (PdfPaper).
 struct PolkaCleanPaper: UIViewRepresentable {
     let touched: () -> Void
 

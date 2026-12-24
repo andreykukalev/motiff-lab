@@ -41,6 +41,7 @@
     "placeOffer",
     "stripFoot",
     "wholeLine",
+    "onlyWholeLines",
     "labelMarks",
     "layers",
     "playing",
