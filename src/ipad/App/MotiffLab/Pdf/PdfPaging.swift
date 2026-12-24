@@ -333,9 +333,10 @@ extension BarPdfView {
     }
 
     /// While the pages turn they take the keyboard's keys and the pedals whenever nothing is typed in (`keyCommands`), so a
-    /// pedal turns them before the player first touches them; a field with the focus keeps it.
+    /// pedal turns them before the player first touches them; while the panels are away, scrolling too, for Escape
+    /// (`leaves`); a field with the focus keeps it.
     func focusPages() {
-        guard paging != nil, window != nil, !Typing.shared.focus.editing, !isFirstResponder else { return }
+        guard paging != nil || leaves, window != nil, !Typing.shared.focus.editing, !isFirstResponder else { return }
         becomeFirstResponder()
     }
 }
@@ -373,6 +374,7 @@ extension PdfController {
         pageTurns.restores = { [weak view] in view?.paging != nil }
         pageTurns.turned = { [weak self] by in self?.turn(by) }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
+        view.paper.takes = { [weak self] type in self?.ink.leaves(type) ?? true }
         // No stroke begins on the next page's top half shown over the page.
         ink.refuses = { [weak view] point in view?.aheadCovers(point) ?? false }
         view.pageKeys.turns = { [weak view] in view?.paging != nil }

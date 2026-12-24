@@ -4,10 +4,14 @@ import UIKit
 /// A touch of a PDF's page as of clean paper (kit rules, «Скрыть панели»; canvas PS-14, PS-15): the app does not know where
 /// the notes are on it, so the whole page is paper. A short touch by one finger that moved less than `tap-slop` from where
 /// it began; a swipe, a pinch, a drag and a hold are none. UIKit's own tap lets a finger move much farther, so a quick
-/// swipe would turn the page and count as a touch too. Recognises beside every other gesture of the pages.
+/// swipe would turn the page and count as a touch too. A pointer that writes there is none either (kit rules, the same item:
+/// with the pencil a touch writes; with «Only draw with Apple Pencil» the finger's is still the paper's). Recognises
+/// beside every other gesture of the pages.
 @MainActor
 final class PdfPaper: NSObject, UIGestureRecognizerDelegate {
     var touched: () -> Void = {}
+    /// Whether a touch of the type is the paper's now, not the pen's (PdfController.attachTurns).
+    var takes: (UITouch.TouchType) -> Bool = { _ in true }
     private let tap = UITapGestureRecognizer()
     /// Where and when the touch began.
     private var began: (place: CGPoint, time: TimeInterval) = (.zero, 0)
@@ -35,7 +39,7 @@ final class PdfPaper: NSObject, UIGestureRecognizerDelegate {
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         began = (touch.location(in: gestureRecognizer.view), touch.timestamp)
-        return true
+        return takes(touch.type)
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
@@ -46,10 +50,12 @@ final class PdfPaper: NSObject, UIGestureRecognizerDelegate {
 /// The pages as paper: nothing on them but what is printed, and the line between two of them.
 extension BarPdfView {
     /// The links of the pages in view go, in memory alone (the PDF is never written back): a touch of a page is a touch of
-    /// paper (PdfPaper), so none leaves the app or shows a page the view does not know of (E-pdf-9).
+    /// paper (PdfPaper), so none leaves the app or shows a page the view does not know of (E-pdf-9). As a view is turned
+    /// to, before it shows; while the pages scroll, as they come into view.
     func takeLinksOff() {
-        guard let document, let pages = pagesShown else { return }
-        for page in (pages.first...pages.last).compactMap({ document.page(at: $0 - 1) }) {
+        guard let document else { return }
+        let pages = pagesShown.map { shown in (shown.first...shown.last).compactMap { document.page(at: $0 - 1) } } ?? visiblePages
+        for page in pages {
             for link in page.annotations where link.type == "Link" { page.removeAnnotation(link) }
         }
     }

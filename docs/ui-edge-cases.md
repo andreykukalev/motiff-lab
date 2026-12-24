@@ -163,7 +163,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   page scenario `score-page-turn`
 - `E-score-22` · A press on the next page's top half shown over the page · a tap there shows that page whole, as a
   second «дальше»; at the screen's edges it turns as anywhere; a long press is no tap; no press reaches the page under it
-  (no selection, playhead, phrase drag or menu) and no stroke of the pen begins on it · what lies over the page takes its
+  (no selection, playhead, phrase drag or menu) and no stroke of the pen begins on it; since 2.0 a tap on a PDF's is the
+  paper's, as anywhere on its pages (PS-14) · what lies over the page takes its
   own presses, as the selection's menu and a card in focus do; a picture of the next page is not the page · v1.7 e-5;
   page scenario `score-page-turn`, `PageViewTests`, `PdfPagingTests`
 - `E-score-23` · A new size while the next page's top half shows (a turn of the iPad, Split View, another size or
@@ -220,7 +221,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   (`TopBar`) · v1.7 e-2
 - `E-pdf-4` · A PDF's page brought to rest (opening, PDF | Notes, a turn of the iPad, the Contents) and the first page at
   the top of the document, with no bar over the pages any more · a page rests s-4 below the top strip, as the notes'
-  page does; the first page at the top rests below PDFKit's own page break (s-4 at the pages' scale), no room kept above
+  page does; the first page at the top rests below PDFKit's own page break (`space.xs`), no room kept above
   it; while the PDF loads, the turning wheel, and why it could not be read, stand in the room; a bookmarked page's tab
   is drawn with its page and scrolls under the strips with it · the notes' `--pad-top` (#495 UX-12) · v1.7 e-2
 - `E-pdf-5` · «По страницам» on the PDF: what a view shows and what turns it · the notes' rules and choice: a page whole
@@ -247,7 +248,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   background (its line under the top strip) the pages turn as ever · v1.7 e-4
 - `E-pdf-9` · A touch of a link printed in a PDF (a shop's address, a contents page) · it is a touch of the page, as
   anywhere: no browser opens over the music and no page is jumped to; the file itself is not changed · PS-14, the whole
-  page is paper · `PdfPaperTests.testAPageInViewHasNoLinks`
+  page is paper · `PdfPaperTests.testAPageInViewHasNoLinks`, `testAPageScrolledIntoViewHasNoLinks`
 - `E-pdf-10` · A PDF's shelf upright, where the tempo leaves the middle no room in the middle of the screen (834 and
   narrower; PS-16 draws them 17 pt over each other) · one row of 88 still: the tempo at the right side, the pages beside
   it, some 21 pt left of the screen's middle at 834; no target smaller · as the two-row shelf places its middle ·
