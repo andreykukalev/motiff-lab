@@ -193,10 +193,10 @@ final class InkMark: PDFAnnotation {
         self.outlines = outlines
         // The page is paper in both appearances, so the inks are the daylight ones.
         if highlighter {
-            colour = InkPaint.marker.light.uiColor.cgColor
+            colour = InkPaint.marker.uiColor.cgColor
             layerAlpha = PenSizes.highlighterAlpha
         } else {
-            colour = InkPaint.pen(strokes.first?.colour ?? "graphite").light.uiColor.cgColor
+            colour = InkPaint.pen(strokes.first?.colour ?? "graphite").uiColor.cgColor
             // The page's coordinates run up from its bottom edge: the first tile's bottom is a tile below the top.
             grain = (origin: CGPoint(x: box.minX, y: box.maxY - InkPaint.tile), tile: InkPaint.tile)
         }
@@ -293,13 +293,13 @@ extension PdfController {
         case .pen(let colour):
             let origin = view.convert(CGPoint(x: on.box.minX, y: on.box.maxY), from: on.page)
             return LiveInkView.Style(
-                colour: InkPaint.pen(colour.rawValue).light.uiColor,
+                colour: InkPaint.pen(colour.rawValue).uiColor,
                 radius: max(0.25, PenSizes.pen[pen.pencil.width] * on.space / 2) * scale, followsPressure: true,
                 grain: (origin: origin, tile: InkPaint.tile * CGFloat(scale))
             )
         case .highlighter:
             return LiveInkView.Style(
-                colour: InkPaint.marker.light.uiColor,
+                colour: InkPaint.marker.uiColor,
                 radius: PenSizes.highlighter[pen.marker.width] * on.space / 2 * scale, followsPressure: false,
                 alpha: PenSizes.highlighterAlpha
             )

@@ -247,19 +247,18 @@ final class PenModel: ObservableObject, PenHolder {
     /// pencil in its ink with the page's grain from the page's top left corner (`origin`, in the web view's coordinates),
     /// the highlighter opaque on a layer as translucent as the page's. `staffSpace` is the page's, in its pixels. The
     /// eraser draws nothing: what it takes goes from the page as it moves (BUG-05).
-    func liveStyle(zoom: CGFloat, staffSpace: CGFloat, dark: Bool, origin: CGPoint) -> LiveInkView.Style? {
-        let style: UIUserInterfaceStyle = dark ? .dark : .light
+    func liveStyle(zoom: CGFloat, staffSpace: CGFloat, origin: CGPoint) -> LiveInkView.Style? {
         let space = Double(staffSpace * zoom)
         switch tool {
         case .pen(let colour):
             return LiveInkView.Style(
-                colour: InkPaint.pen(colour.rawValue).value(in: style).uiColor,
+                colour: InkPaint.pen(colour.rawValue).uiColor,
                 radius: PenSizes.pen[pen.pencil.width] * space / 2, followsPressure: true,
                 grain: (origin: origin, tile: InkPaint.tile * zoom)
             )
         case .highlighter:
             return LiveInkView.Style(
-                colour: InkPaint.marker.value(in: style).uiColor,
+                colour: InkPaint.marker.uiColor,
                 radius: PenSizes.highlighter[pen.marker.width] * space / 2, followsPressure: false, alpha: PenSizes.highlighterAlpha
             )
         case .colour, .eraser:

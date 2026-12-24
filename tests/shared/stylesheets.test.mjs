@@ -26,8 +26,22 @@ for (const sheet of sheets) {
     });
 }
 
-// Kit «Полка», «Тёмная тема»: «нотные знаки рисуются цветом ink». Verovio's picture names black on its inner svg and
-// fills by the default, so without this rule the dark page showed black notes (test build 1.20, the screens compared).
+// Kit «Полка», «Белая страница и тёплая бумага» (24.12, #1284): the page of notes is white in the dark theme too, and all
+// that lies on it takes the light values; only the falling notes' page follows the theme.
+test("the notes' pages know of no theme, and their ground is the page's white", () => {
+    for (const path of ["src/ipad/App/Web/score.css", "src/ipad/App/Web/excerpt.css", "src/ipad/App/Web/score.js", "src/ipad/App/Web/pictures.js",
+        "src/shared/Scripts/score/ipad-page/page-layout.ts"]) {
+        assert.doesNotMatch(readFileSync(new URL(path, root), "utf8"), /data-polka-theme/, path);
+    }
+    const text = readFileSync(new URL("src/ipad/App/Web/score.css", root), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const ground of ["body", ".page", "#ahead", "#focus"]) {
+        const rule = new RegExp(`(?:^|\\n)${ground.replace(".", "\\.")} \\{([^}]*)\\}`).exec(text)?.[1] ?? "";
+        assert.match(rule, /background: var\(--polka-color-page\)/, ground);
+    }
+});
+
+// Kit «Полка», «Тёмная тема»: «нотные знаки рисуются светлым значением ink». Verovio's picture names black on its inner svg
+// and fills by the default, so without this rule the signs were black, not the kit's ink.
 test("score.css draws the engraved signs in ink", () => {
     const text = readFileSync(new URL("src/ipad/App/Web/score.css", root), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const rule = /\.page svg\.definition-scale\s*\{([^}]*)\}/.exec(text)?.[1] ?? "";
@@ -36,12 +50,12 @@ test("score.css draws the engraved signs in ink", () => {
 });
 
 // Kit «Полка»: a mark over the notes never tints them. The place's band and the lead bar's stripes, laid over the notes at
-// `band`'s 24 %, turned a head under them from #141414 to #463B25 on the light page (S10 of the 1.22 screen check);
+// `band`'s 24 %, turned a head under them from #141414 to #463B25 (S10 of the 1.22 screen check);
 // multiplied, they leave the ink as it is and the white paper the kit's band.
-test("score.css multiplies the place's band with the light page, so the heads under it stay ink", () => {
+test("score.css multiplies the place's band with the page, so the heads under it stay ink", () => {
     const text = readFileSync(new URL("src/ipad/App/Web/score.css", root), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    const rule = /:root:not\(\[data-polka-theme="dark"\]\)\s*:is\(([^)]*)\)\s*\{([^}]*)\}/.exec(text);
-    assert.ok(rule, "a rule for the light page's marks");
+    const rule = /(?:^|\n):is\(([^)]*)\)\s*\{([^}]*mix-blend-mode[^}]*)\}/.exec(text);
+    assert.ok(rule, "a rule for the marks");
     assert.deepEqual(rule[1].split(",").map((name) => name.trim()).sort(), [".lead-bar", ".sel-band"]);
     assert.match(rule[2], /(^|;)\s*mix-blend-mode:\s*multiply/);
 });

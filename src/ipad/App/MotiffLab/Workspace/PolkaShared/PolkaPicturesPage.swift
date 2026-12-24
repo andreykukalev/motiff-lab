@@ -3,7 +3,7 @@ import WebKit
 
 /// The page that draws starts of places in notes as pictures where no score is on the screen (the library's list of a
 /// label's places): a small web view of `Web/pictures.html`, which offers the score page's `excerptPicture` alone
-/// (Scripts/score/ipad-page/page-pictures.ts) in the theme it was loaded in, and the pictures it draws (`images`). It
+/// (Scripts/score/ipad-page/page-pictures.ts), and the pictures it draws (`images`). It
 /// stands in the screen that lists the places (`PolkaPicturesPageView`), showing nothing. On a piece's own screen the
 /// score's page draws instead (`PolkaPieceSession.excerpts`). The page says «ready» once its script offers the
 /// function, as the score's page does (`pictures.js`; message handler `pictures`), and a call waits for that, never
@@ -15,8 +15,7 @@ final class PolkaPicturesPage: NSObject, ObservableObject, WKNavigationDelegate 
     let view = PolkaNotesExcerptView.webView()
     /// The starts this page draws, each made once while it stands.
     let images: PolkaExcerptImages
-    /// The theme the page was last loaded in; nil before the first.
-    private var dark: Bool?
+    private var asked = false
     private(set) var loaded = false
     /// The calls that wait for the page to say «ready».
     private var waiting: [CheckedContinuation<Void, Never>] = []
@@ -31,12 +30,11 @@ final class PolkaPicturesPage: NSObject, ObservableObject, WKNavigationDelegate 
         view.navigationDelegate = self
     }
 
-    /// Loads the page in the theme, unless it stands in it. Calls made meanwhile wait for it.
-    func load(dark: Bool) {
-        guard self.dark != dark else { return }
-        self.dark = dark
-        loaded = false
-        view.load(URLRequest(url: BundleSchemeHandler.url("Web/pictures.html" + (dark ? "?dark" : ""))))
+    /// Loads the page, once. Calls made meanwhile wait for it.
+    func load() {
+        guard !asked else { return }
+        asked = true
+        view.load(URLRequest(url: BundleSchemeHandler.url("Web/pictures.html")))
     }
 
     /// Returns once the page asked for has said «ready» or could not load (a call then fails, and its start is asked
@@ -87,16 +85,15 @@ final class PolkaPicturesPage: NSObject, ObservableObject, WKNavigationDelegate 
     }
 }
 
-/// The pictures' page standing in a screen, in its theme. It shows nothing and takes no touch (`view`).
+/// The pictures' page standing in a screen. It shows nothing and takes no touch (`view`).
 struct PolkaPicturesPageView: UIViewRepresentable {
     let page: PolkaPicturesPage
-    let dark: Bool
 
     func makeUIView(context: Context) -> WKWebView {
         page.view
     }
 
     func updateUIView(_ view: WKWebView, context: Context) {
-        page.load(dark: dark)
+        page.load()
     }
 }

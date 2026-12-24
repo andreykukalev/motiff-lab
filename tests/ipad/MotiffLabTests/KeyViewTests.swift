@@ -95,7 +95,7 @@ final class KeyViewTests: XCTestCase {
             if command == .concert { concert = fields?["on"] as? Bool }
         }
         score.scorePage = page
-        score.show(piece, dark: false)
+        score.show(piece)
         let id = "key-view-tests-\(UUID().uuidString)"
         addTeardownBlock { UserDefaults.standard.removeObject(forKey: KeyChoice.key(id)) }
         score.keyModel.open(id)

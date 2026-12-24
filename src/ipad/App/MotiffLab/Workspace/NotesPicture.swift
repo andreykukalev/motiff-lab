@@ -5,7 +5,7 @@ import WebKit
 /// PDF, shown over the page from the first frame on the way back while the live page is drawn under it, and gone as the
 /// page lands in the same place (the view kept). One picture, in memory only and
 /// given back when memory runs short, of the notes that went last; shown only by the PDF's switch back to them (`expect`),
-/// never where anything that shapes the notes changed meanwhile (the page's size, the theme, «Вид страницы», the Notes'
+/// never where anything that shapes the notes changed meanwhile (the page's size, «Вид страницы», the Notes'
 /// instrument or key chosen on the PDF, this iPad's settings; E-switch-1, E-switch-3). What is drawn over the page
 /// (cards, toasts, the drawer) is not in it. `NotesPictureView` shows it.
 @MainActor
@@ -16,20 +16,18 @@ enum NotesPicture {
         let image: UIImage
         /// The page's size in points as it was taken, the only size it shows at.
         let size: CGSize
-        let dark: Bool
         fileprivate let look: Look
 
-        fileprivate init(file: URL, image: UIImage, size: CGSize, dark: Bool, look: Look) {
+        fileprivate init(file: URL, image: UIImage, size: CGSize, look: Look) {
             self.file = file
             self.image = image
             self.size = size
-            self.dark = dark
             self.look = look
         }
 
-        /// Whether it shows over a page of `size` in this theme: the live page lands on it with no jump in place or size.
-        func fits(_ size: CGSize, dark: Bool) -> Bool {
-            dark == self.dark && abs(size.width - self.size.width) < 1 && abs(size.height - self.size.height) < 1
+        /// Whether it shows over a page of `size`: the live page lands on it with no jump in place or size.
+        func fits(_ size: CGSize) -> Bool {
+            abs(size.width - self.size.width) < 1 && abs(size.height - self.size.height) < 1
         }
     }
 
@@ -63,7 +61,7 @@ enum NotesPicture {
     /// comes; the picture before goes. Not waited for: the switch goes on at once (run 47620071158: waiting for it held
     /// the way to the PDF ~0.5 s). Taken from what is on screen (`afterScreenUpdates` false): nothing changed on the page
     /// since it was drawn, and WebKit does not wait for its next frame.
-    static func keep(of webView: WKWebView, file: URL?, project: String?, dark: Bool) {
+    static func keep(of webView: WKWebView, file: URL?, project: String?) {
         forget()
         guard let file, webView.window != nil, webView.bounds.width > 1, webView.bounds.height > 1 else { return }
         let size = webView.bounds.size
@@ -79,18 +77,18 @@ enum NotesPicture {
             // WebKit answers on the main thread.
             MainActor.assumeIsolated {
                 guard let image, ask == asked else { return }
-                keep(image, size: size, file: file, look: look, dark: dark)
+                keep(image, size: size, file: file, look: look)
             }
         }
     }
 
     /// Keeps `image`, a page `size` points large of the notes in `file`, under the look of now.
-    static func keep(_ image: UIImage, size: CGSize, file: URL, project: String?, dark: Bool) {
-        keep(image, size: size, file: file, look: Look.now(project), dark: dark)
+    static func keep(_ image: UIImage, size: CGSize, file: URL, project: String?) {
+        keep(image, size: size, file: file, look: Look.now(project))
     }
 
-    private static func keep(_ image: UIImage, size: CGSize, file: URL, look: Look, dark: Bool) {
-        kept.setObject(Kept(file: file, image: image, size: size, dark: dark, look: look), forKey: key)
+    private static func keep(_ image: UIImage, size: CGSize, file: URL, look: Look) {
+        kept.setObject(Kept(file: file, image: image, size: size, look: look), forKey: key)
     }
 
     /// The PDF's switch opens the notes in `file` now: their picture may show as their screen is made.

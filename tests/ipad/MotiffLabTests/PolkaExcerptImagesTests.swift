@@ -52,8 +52,8 @@ final class PolkaExcerptImagesTests: XCTestCase {
         throw URLError(.resourceUnavailable)
     }
 
-    private func key(bars: ClosedRange<Int> = 1...2, notes: Int = 0, dark: Bool = false) -> PolkaExcerptImages.Key {
-        PolkaExcerptImages.Key(piece: 7, notes: notes, bars: bars, semitones: 0, dark: dark)
+    private func key(bars: ClosedRange<Int> = 1...2, notes: Int = 0) -> PolkaExcerptImages.Key {
+        PolkaExcerptImages.Key(piece: 7, notes: notes, bars: bars, semitones: 0)
     }
 
     /// The alpha of the pixel at a point of `image`, from 0 to 255; with `byte` 0, its red (under its alpha).
@@ -100,18 +100,19 @@ final class PolkaExcerptImagesTests: XCTestCase {
     }
 
     /// Where no score is on the screen (the library's list of a label's places) the pictures' own page draws, standing
-    /// in the screen, in the theme it was loaded in; a start asked before it has loaded waits for it.
-    func testThePicturesPageDrawsAStartInItsThemesInk() async throws {
+    /// in the screen, in the white page's ink whatever the theme (#1284); a start asked before it has loaded waits for it.
+    func testThePicturesPageDrawsAStartInThePagesInk() async throws {
         let pictures = PolkaPicturesPage { PolkaExcerptImages(page: $0) { _ in half } }
         let holder = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        holder.overrideUserInterfaceStyle = .dark
         pictures.view.frame = holder.bounds
         holder.addSubview(pictures.view)
         holder.isHidden = false
         window = holder
-        let key = key(dark: true)
+        let key = key()
         // Asked before the page is loaded: the call waits for the page to say it is ready.
         Task { _ = await pictures.images.image(key) }
-        pictures.load(dark: true)
+        pictures.load()
         // The first web view of a run can take a while on a CI runner, as WebKit starts its processes.
         var offered = "no page"
         for _ in 0..<300 where pictures.images.kept(key) == nil {
@@ -121,7 +122,7 @@ final class PolkaExcerptImagesTests: XCTestCase {
         let image = try XCTUnwrap(pictures.images.kept(key), "the pictures' page drew the excerpt (its excerptPicture: \(offered), ready: \(pictures.loaded))")
         XCTAssertEqual(image.size.width, 40, accuracy: 1)
         XCTAssertGreaterThan(try alpha(of: image, at: CGPoint(x: 8, y: 10)), 200, "the notes' ink")
-        XCTAssertGreaterThan(try alpha(of: image, at: CGPoint(x: 8, y: 10), byte: 0), 200, "the dark theme's ink is light")
+        XCTAssertLessThan(try alpha(of: image, at: CGPoint(x: 8, y: 10), byte: 0), 60, "the page's ink is dark in the dark theme too")
         XCTAssertEqual(try alpha(of: image, at: CGPoint(x: 32, y: 10)), 0, "nothing under the notes")
     }
 

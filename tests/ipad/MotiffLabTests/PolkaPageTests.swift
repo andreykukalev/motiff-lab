@@ -1,0 +1,87 @@
+import SwiftUI
+import XCTest
+
+@testable import MotiffLab
+
+/// The page of notes is white in both themes, and what lies on it is drawn in the light one's values (kit rules, «Белая
+/// страница и тёплая бумага», 24.12; #1284); what is round it follows the theme.
+@MainActor
+final class PolkaPageTests: XCTestCase {
+    /// What a view's ground is on the screen: the page's white, the dark theme's paper, or another colour.
+    private enum Ground: Equatable {
+        case white, night, other
+    }
+
+    func testThePageAndThePenAreTheSameInBothThemes() {
+        XCTAssertEqual(PolkaPalette.page.value(in: .dark), PolkaRGBA(0xFFFFFF))
+        XCTAssertEqual(PolkaPalette.page.value(in: .light), PolkaRGBA(0xFFFFFF))
+        XCTAssertEqual(PolkaPen.graphite, PolkaPalette.pencil.light, "graphite is the pencil on the white page")
+        XCTAssertEqual(PolkaMarker.yellow, PolkaRGBA(0xF2CB2E))
+    }
+
+    /// In the dark theme what lies on the page is drawn light, and what does not lie on it now keeps the screen's theme.
+    func testWhatLiesOnThePageIsDrawnInTheLightTheme() throws {
+        let paper = PolkaColor.paper
+        XCTAssertEqual(try ground(of: paper.polkaOnPage()), Ground.white)
+        XCTAssertEqual(try ground(of: paper.polkaOnPage(false)), Ground.night)
+    }
+
+    /// A panel's notes stand on a white card in the dark theme; the light one's paper needs none.
+    func testNotesInAPanelStandOnAWhiteCardInTheDarkThemeAlone() throws {
+        let notes = Color.clear.frame(width: 60, height: 60).polkaNotesCard()
+        XCTAssertEqual(try ground(of: notes.background(PolkaColor.paper)), Ground.white)
+        XCTAssertEqual(try ground(of: Color.clear.frame(width: 60, height: 60).polkaNotesCard(false).background(PolkaColor.paper)), Ground.night)
+        XCTAssertEqual(try ground(of: notes.background(Color.red), in: .light), Ground.other, "no card in the light theme")
+    }
+
+    /// With the panels away, and in sight-reading, the whole screen is the page (canvas BP-10); with them it is the theme's
+    /// paper. A PDF's own screen stays dark round its pages (PS-17).
+    func testTheScreenIsWhiteOnceThePanelsAreAway() throws {
+        XCTAssertEqual(try ground(of: frame(away: false)), Ground.night)
+        XCTAssertEqual(try ground(of: frame(away: true)), Ground.white)
+        XCTAssertEqual(try ground(of: frame(away: false, bare: true)), Ground.white)
+        XCTAssertEqual(try ground(of: frame(away: true, fills: true)), Ground.night)
+    }
+
+    /// Under the lanes, which follow the theme, the shelf's empty place does too; over their notes it is the page.
+    func testTheFootUnderTheLanesFollowsTheTheme() throws {
+        let lanes = frame(away: true, content: Color.clear.preference(key: PolkaThemedEnds.self, value: .bottom))
+        XCTAssertEqual(try ground(of: lanes, up: 20), Ground.night)
+        XCTAssertEqual(try ground(of: lanes, up: 280), Ground.white)
+        let beside = frame(away: true, content: Color.clear.preference(key: PolkaThemedEnds.self, value: [.top, .bottom]))
+        XCTAssertEqual(try ground(of: beside, up: 280), Ground.night, "two places side by side are no page")
+    }
+
+    /// The piece screens' frame with nothing in it: its ground is seen in the middle.
+    private func frame<Content: View>(away: Bool, bare: Bool = false, fills: Bool = false, content: Content = Color.clear) -> some View {
+        PolkaPieceFrame(bare: bare, away: away, fills: fills) { _ in EmptyView() } content: { _, _ in content } panel: { _ in EmptyView() }
+            strip: { EmptyView() } shelf: { _ in EmptyView() } over: { EmptyView() }
+    }
+
+    /// The ground in the middle of a view, or `up` from its foot, as it is drawn on the screen in `style`, the dark theme unless said.
+    private func ground(of view: some View, in style: UIUserInterfaceStyle = .dark, up: CGFloat = 150) throws -> Ground {
+        // Only a window of the app's scene is drawn: the picture of any other is empty.
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first))
+        window.frame = CGRect(x: 0, y: 0, width: 200, height: 300)
+        window.overrideUserInterfaceStyle = style
+        window.rootViewController = UIHostingController(rootView: view.frame(maxWidth: .infinity, maxHeight: .infinity))
+        window.isHidden = false
+        window.layoutIfNeeded()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1)) // SwiftUI's first drawing
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        let picture = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        window.isHidden = true
+        let image = try XCTUnwrap(picture.cgImage)
+        var pixel: [UInt8] = [0, 0, 0, 0]
+        let context = try XCTUnwrap(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: -100, y: -up, width: image.width, height: image.height))
+        XCTAssertEqual(pixel[3], 255, "the view is not drawn")
+        if pixel[0] > 250, pixel[1] > 250, pixel[2] > 250 { return .white }
+        return pixel[0] < 40 && pixel[1] < 40 && pixel[2] < 40 ? .night : .other
+    }
+}

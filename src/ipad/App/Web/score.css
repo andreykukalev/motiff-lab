@@ -4,10 +4,8 @@
    the marks of stage 1 show: the chosen place, the bar before it while it sounds and the sound's cursor (kit rules,
    «Курсор звука, место и что звучит», 17.12, C-01…C-08); every other mark the score modules
    draw is hidden until its stage gives it the kit's look. The pen and the marker are a later stage's: their colours are
-   `--polka-color-pen-*` and `--polka-color-marker-*`, which polka-tokens.css sets to the dark page's own under
-   data-polka-theme="dark" (kit rules, «Перья и маркер на тёмной странице»: graphite becomes dark.pencil; the dark
-   marker's values are ready, the light colour at 0.40 over dark.paper, so they are laid without further opacity), to be
-   checked on the real dark page when that stage draws them. */
+   `--polka-color-pen-*` and `--polka-color-marker-*`. The page is white in the dark theme too, and all that lies on it
+   takes the light values (kit rules, «Белая страница и тёплая бумага», 24.12), so it knows of no theme. */
 :root {
   --page-gap: var(--polka-space-lg);
   --pad-top: var(--polka-space-lg);
@@ -22,7 +20,7 @@ body {
   box-sizing: border-box;
   min-height: 100vh;
   padding: var(--pad-top) var(--polka-space-lg) var(--pad-bottom);
-  background: var(--polka-color-paper);
+  background: var(--polka-color-page);
   position: relative;
   -webkit-user-select: none;
   user-select: none;
@@ -72,17 +70,17 @@ body[data-screen]:not([data-turning="pages"]) #pages {
   grid-template-columns: auto;
   --page-w: min(calc(100vw - var(--polka-space-lg) * 2), calc((100vh - var(--pad-top) - var(--pad-bottom)) * var(--page-ratio)));
 }
-.page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--polka-color-paper); color: var(--polka-color-ink); }
+.page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--polka-color-page); color: var(--polka-color-ink); }
 .page svg { display: block; width: 100%; height: auto; }
-/* The engraved signs in `ink` (kit rules, «Тёмная тема»: «нотные знаки рисуются цветом ink»): Verovio's picture names
-   black as its own colour (`color="black"` on `svg.definition-scale`) and leaves the fill to the default, black too,
-   which the dark page hid. */
+/* The engraved signs in `ink` (kit rules, «Тёмная тема»: «нотные знаки рисуются светлым значением ink»): Verovio's
+   picture names black as its own colour (`color="black"` on `svg.definition-scale`) and leaves the fill to the default,
+   black too. */
 .page svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); }
 #ink, #ahead .ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
 
 /* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, the seam
    where the page goes on a dashed `control-border` line under it. */
-#ahead { position: absolute; z-index: 4; overflow: hidden; box-sizing: border-box; background: var(--polka-color-paper); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
+#ahead { position: absolute; z-index: 4; overflow: hidden; box-sizing: border-box; background: var(--polka-color-page); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
 #ahead .ahead-cut { position: relative; overflow: hidden; }
 
 /* The clean paper over a system cut at the view's foot while the panels are away (page-cut-line.ts), over every mark. */
@@ -94,10 +92,10 @@ body[data-screen]:not([data-turning="pages"]) #pages {
    and in a touch target centred on its ring (`edgeRings`, `handleAt`, E-pagecursor-3). The brackets are drawn by a mask
    over one bordered box. */
 .sel-band { position: absolute; box-sizing: border-box; background: var(--polka-color-band); border-radius: var(--polka-radius-xs); pointer-events: none; }
-/* On the light page the band and the lead bar's stripes multiply with what is under them: on the white paper they are the
-   kit's `band` as before, and a note head under them stays `ink`, untinted (kit rules: a mark over the notes never tints
-   them; S10 of the 1.22 screen check). The dark page keeps them as they are, which the dark paper would swallow. */
-:root:not([data-polka-theme="dark"]) :is(.sel-band, .lead-bar) { mix-blend-mode: multiply; }
+/* The band and the lead bar's stripes multiply with what is under them: on the white page they are the kit's `band` as
+   before, and a note head under them stays `ink`, untinted (kit rules: a mark over the notes never tints them; S10 of the
+   1.22 screen check). */
+:is(.sel-band, .lead-bar) { mix-blend-mode: multiply; }
 .sel-edge { position: absolute; z-index: 2; width: 0; pointer-events: none; }
 .sel-edge::before {
   --bracket: var(--polka-measure-place-bracket);
@@ -361,7 +359,7 @@ body.hide-fingering .head-mark.own { display: none; }
   box-sizing: border-box;
   padding: var(--pad-top) var(--polka-space-lg) var(--pad-bottom);
   padding-bottom: inherit;
-  background: var(--polka-color-paper);
+  background: var(--polka-color-page);
   overflow: hidden;
 }
 #focus[hidden], #focus .veil { display: none; }

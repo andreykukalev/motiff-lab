@@ -67,7 +67,6 @@ struct PolkaPlacesCompare: View {
     let playing: Bool
     /// Why Play cannot act; nil when it can.
     let unavailable: String?
-    let dark: Bool
     let text: UIText
     @ObservedObject var panels: PolkaPanelsAway
     /// The empty paper touched, which hides the panels or brings them back.
@@ -96,6 +95,7 @@ struct PolkaPlacesCompare: View {
             .accessibilityIdentifier("ml-compare")
         }
         .background(PolkaColor.paper)
+        .preference(key: PolkaThemedEnds.self, value: [.top, .bottom])
         .task(id: places) {
             difference = nil
             // The fact is of two places of one piece's phrases: a label's places stand with no reading of them.
@@ -151,7 +151,7 @@ struct PolkaPlacesCompare: View {
     /// The place's bars across the width, once its piece is open in music-core.
     @ViewBuilder private func notes(_ place: PolkaComparedPlace, framed: [Int] = []) -> some View {
         if let piece = place.piece {
-            PolkaEngravedBars(piece: piece, bars: place.bars, framed: framed, semitones: place.semitones, dark: dark)
+            PolkaEngravedBars(piece: piece, bars: place.bars, framed: framed, semitones: place.semitones)
         } else {
             Color.clear.frame(maxWidth: .infinity).frame(height: PolkaSize.touchMin)
         }

@@ -99,7 +99,7 @@ export async function besideFaults(browser, open) {
             await open(page);
             await page.evaluate(({ shown, view }) => {
                 window.webkit = { messageHandlers: { score: { postMessage: () => {} } } };
-                window.motiff.show({ ...shown, dark: false });
+                window.motiff.show(shown);
                 window.motiff.pageView(view);
             }, { shown, view });
             for (const system of SYSTEMS) {
