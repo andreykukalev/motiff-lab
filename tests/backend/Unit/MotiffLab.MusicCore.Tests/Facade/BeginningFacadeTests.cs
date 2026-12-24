@@ -4,6 +4,7 @@ using System.Text.Json;
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade;
+using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Tests.Facade;
@@ -73,9 +74,22 @@ public class BeginningFacadeTests
         Assert.Equal(["такты 1–4", "такты 9–12"], Bars(Beginning(Phrase, Other, Other, Other, Phrase, Other)));
         // A figure repeated from the start, a beginning moved to another pitch, and one that never comes back.
         Assert.Null(Beginning(Phrase, Phrase, Other, Other));
+        Assert.Null(Beginning(Phrase, Phrase, Phrase));
+        Assert.Null(Beginning(Phrase, Phrase, Phrase, Phrase, Phrase, Phrase));
+        Assert.Equal(["такты 1–2", "такты 9–10"], Bars(Beginning(Phrase, Phrase, Phrase, Other, Phrase)));
         Assert.Null(Beginning(Phrase, Other, "62 64 66 67 69 67 66 64"));
         Assert.Null(Beginning(Phrase, Other, Other));
         Assert.Null(BeginningReturn.Of([], s_meter, NoteDoubt.None, Words.Russian));
+    }
+
+    [Fact]
+    public void Marks_on_the_pages_of_its_pdf_are_work_too()
+    {
+        DateTimeOffset now = new(2026, 12, 24, 10, 0, 0, TimeSpan.Zero);
+        Project fresh = Project.CreateDocument("p_1", "a.pdf", "%PDF-1.4"u8.ToArray(), now);
+
+        Assert.True(BeginningAnswer.IsNew(fresh));
+        Assert.False(BeginningAnswer.IsNew(fresh with { DocumentMarks = DocumentMarks.Empty.AddBookmark(1, "Coda", now, IdSource.Numbered) }));
     }
 
     [Fact]

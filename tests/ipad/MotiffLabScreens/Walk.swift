@@ -76,26 +76,12 @@ final class Walk {
 
     // MARK: - Launching
 
-    /// The half page ahead as a launch's arguments say it (`PageViewSettings.aheadKey`).
-    static let halfAhead = "-motiff.pageView.halfAhead"
-
-    /// The observation at a piece's first opening turned off, as a launch's arguments say it (`PolkaObservationSwitch.offKey`).
-    static let noObservation = "-motiff.hint.beginning.off"
-
-    /// The app launched again with `arguments`, in Russian unless they name a language, and the walk's appearance. «Вид страницы»'s turning, sizes and
-    /// half page ahead (PageViewSettings) and «Отсчёт» (CountInSwitch), which a test changes and the iPad keeps, are read as
-    /// their defaults at every launch (the launch's arguments come before what is kept), the half page unless `arguments`
-    /// say it themselves. The observation at a piece's first opening (PolkaObservationSwitch) shows only where `arguments`
-    /// ask for it, so every other journey sees the strip's line as it always did.
+    /// The app launched again with `arguments`, in the walk's appearance and with every setting a test changes at its default
+    /// (WalkLaunch).
     func launch(_ arguments: [String]) {
         app.terminate()
         app = XCUIApplication()
-        let observation = arguments.contains(Self.noObservation) ? [] : [Self.noObservation, "<true/>"]
-        let half = arguments.contains(Self.halfAhead) ? [] : [Self.halfAhead, "<false/>"]
-        let language = arguments.contains("-AppleLanguages") ? [] : ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
-        app.launchArguments = language + ["-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
-                               "-motiff.pageView.turning", "pages", "-motiff.polka.pageSize.portrait", "width",
-                               "-motiff.polka.pageSize.landscape", "two", "-motiff.countIn", "<false/>", "-ml-screens"] + half + observation + arguments
+        app.launchArguments = WalkLaunch.arguments(theme: theme, arguments)
         app.launch()
     }
 

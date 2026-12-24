@@ -3091,20 +3091,22 @@ Format: id · the case · what the app does · source · tests.
   musician has set boundaries, so the line is over for every piece on this iPad · kit rules of 22.12 («пока у
   музыканта нет ни одной своей границы ни в одной пьесе») · `PolkaPhraseCueTests`
 - `E-beginning-1` · A piece opened for the first time whose beginning comes back later · «Начало, похоже, ещё вернётся.»
-  in the app's dashed frame at the end of the thin strip's line, over no note, until its × or the piece is left; once for a
+  in the app's dashed frame at the end of the thin strip's line, as a notice there (E-notice-2), until its × or the piece is left; once for a
   piece on this iPad; it asks nothing and nothing is marked until «Показать» · canvas B-01, B-02, brief 4.7.11 (the
   canvas's «Найдёте где?» is left out: the brief wants no task) · `PolkaPieceObservationTests`
 - `E-beginning-2` · What comes back · the first four bars, else the first two, a pickup with them, the same notes in the
-  same rhythm in the upper line, after other music at least as long; where they do not, or rest on recognised notes still to
+  same rhythm in the upper line, after other music at least as long; a figure played over and over from the start is still the
+  beginning; where they do not come back, or rest on recognised notes still to
   check, nothing shows · #1131 · `BeginningFacadeTests`
-- `E-beginning-3` · A piece worked at before, on another iPad too (left at a place, with own phrases, marks, labels, bookmarks,
-  corrections or versions), a piece opened at a label's place · no observation · brief 4.7.11 («с которой ещё не
+- `E-beginning-3` · A piece worked at before, on another iPad too (left at a place, with own phrases, marks, its PDF's
+  too, labels, bookmarks, corrections or versions), a piece opened at a label's place · no observation · brief 4.7.11 («с которой ещё не
   работал») · `BeginningFacadeTests`
 - `E-beginning-4` · The observation and the pencil's line both due · the observation; the pencil's line waits for the
-  next opening · brief 4.2.14, one hint at a time · none (read in the code)
+  next opening · brief 4.2.14, one hint at a time · the walk `PolkaOpeningUITests.testTheBeginningComesBack`
 - `E-beginning-5` · «Показать» · the beginning and every return are ringed and the first return comes into view, the
-  place and the sound as they were; over the whole piece or two places side by side the notes come back first; an answer's
-  marks take the place of these, and «Показать» brings them again · self-decided · `PolkaPieceObservationTests`
+  place and the sound as they were; over the whole piece or two places side by side the notes come back first, and the
+  whole piece's sound stops (E-whole-5); an answer's marks, its panel closed and sight-reading take these marks away, and
+  «Показать» brings them again · self-decided · `PolkaPieceObservationTests`
 - `E-beginning-6` · A notice told, the strip open, the place's popover or the fingers' row there · the observation waits
   under them; the panels away take it and its marks along and bring them back · BP-02, self-decided · none (layout)
 - `E-beginning-7` · «Наблюдение при первом открытии» turned off in «Ещё» · none in any piece from then on, and the one on

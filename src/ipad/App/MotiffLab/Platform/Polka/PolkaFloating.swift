@@ -261,6 +261,7 @@ struct PolkaSmallClose: View {
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
         .accessibilityLabel(title)
+        .help(title)
     }
 }
 

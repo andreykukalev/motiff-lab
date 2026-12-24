@@ -47,10 +47,10 @@ internal static class BeginningReturn
         }
 
         long length = opening.End.Value - opening.Onset.Value;
-        TickSpan[] returns = [.. StructureAnalyzer.FindRecurrences(line, motif, meter)
-            .Where(found => found.IsExact && found.Span.Onset.Value >= opening.End.Value + length)
-            .Select(found => TickSpan.FromBounds(found.Span.Onset, new Tick(found.Span.Onset.Value + length)))
-            .Where(span => doubt.BarsIn(span).Count == 0)];
+        TickSpan[] heard = [.. StructureAnalyzer.FindRecurrences(line, motif, meter)
+            .Where(static found => found.IsExact)
+            .Select(found => TickSpan.FromBounds(found.Span.Onset, new Tick(found.Span.Onset.Value + length)))];
+        TickSpan[] returns = [.. heard.Skip(Repeated(heard, opening)).Where(span => doubt.BarsIn(span).Count == 0)];
         return returns.Length == 0 ? null : new MotifFact(
             FactId,
             FactLens.Structure,
@@ -62,5 +62,20 @@ internal static class BeginningReturn
         {
             Places = [.. returns.Prepend(opening).Select(span => new FactPlace(w.Bars(meter.BarAt(span.Onset).Number, meter.BarAt(new Tick(span.End.Value - 1)).Number), span, []))],
         };
+    }
+
+    /// <summary>How many of the places the opening is <paramref name="heard"/> again belong to it still: each begins before other music as long as the opening has passed since the one before, as in a figure played over and over.</summary>
+    private static int Repeated(TickSpan[] heard, TickSpan opening)
+    {
+        long length = opening.End.Value - opening.Onset.Value;
+        long end = opening.End.Value;
+        int count = 0;
+        while (count < heard.Length && heard[count].Onset.Value < end + length)
+        {
+            end = heard[count].End.Value;
+            count++;
+        }
+
+        return count;
     }
 }

@@ -25,7 +25,7 @@ final class ScreensUITests: XCTestCase {
     static let comeBack = Journey(name: "return", protects: [], run: { try $0.comeBack($1) })
     static let turn = Journey(name: "turn", protects: ["FRAME-02", "FRAME-03", "FRAME-04"], run: { try $0.turn($1) })
     static let half = Journey(name: "half-page", protects: ["READ-04", "VIEW-13"], orientation: .portrait,
-                              arguments: [Walk.halfAhead, "<true/>"], run: { try $0.halfPage($1) })
+                              arguments: [WalkLaunch.halfAhead, "<true/>"], run: { try $0.halfPage($1) })
     static let sections = Journey(name: "library-sections", protects: ["LIBR-01"], run: { try $0.sections($1) })
 
     func testReturnAfterAnotherPiece() throws { try walk(Self.comeBack) }

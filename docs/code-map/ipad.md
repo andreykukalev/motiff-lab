@@ -48,7 +48,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
 `tests/ipad/MotiffLabScreens` (the `Screens` scheme; the `iPad` workflow's «Walk the screens» runs all of it but
 `SwitchUITests`, and the speed step only `SpeedUITests`):
 
-- `Walk.swift` drives the app and reads the probe: `ScreensProbe.line()` (`Platform/ScreensHook.swift`, Debug only,
+- `Walk.swift` drives the app (launched with `WalkLaunch.swift`'s arguments) and reads the probe: `ScreensProbe.line()` (`Platform/ScreensHook.swift`, Debug only,
   under `-ml-screens`), one line `screen=… ready=… piece=… sel=a-b …` on the element `ml-screens-probe`; `press`, `pressRow`,
   `need`, `see`, `said(_:)` (words inside a longer label), `openFurElise()`, `openNotes(_:)`, `touchInStrip(_:)`, `turnPage()`, `shot` (`ScreenPicture.swift`
   writes the file), `failed`; `Walk.picturesAsked()`

@@ -180,7 +180,7 @@
   "polkaPiece.pencil.hint": "фразы ставят карандашом",
   "polkaPiece.pencil.hint.close": "Убрать подсказку",
   "polkaPiece.beginning.show": "Показать",
-  "polkaPiece.beginning.close": "Скрыть наблюдение",
+  "polkaPiece.beginning.close": "Скрыть. Больше не показывать: в «Ещё»",
   "polkaPiece.beginning.shown": "Отмечено в нотах: {0}",
   "polkaPiece.pencil": "Карандаш",
   "polkaPiece.pencil.open": "Карандаш: править границы фраз",

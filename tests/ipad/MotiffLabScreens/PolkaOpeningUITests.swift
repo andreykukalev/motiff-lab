@@ -19,20 +19,22 @@ final class PolkaOpeningUITests: XCTestCase {
     func testTheBeginningComesBackPortrait() throws { try beginning(.portrait) }
 
     /// The first opening of a new piece (B-01, B-02): one observation on the strip's line; «Показать» marks the beginning
-    /// and its returns in the notes, and its × takes the words and the marks away.
+    /// and its returns in the notes, and its × takes the words and the marks away. The pencil's first-open line, due too, waits
+    /// for the next opening (brief 4.2.14).
     private func beginning(_ orientation: UIDeviceOrientation) throws {
         XCUIDevice.shared.orientation = orientation
         defer { XCUIDevice.shared.orientation = .portrait }
         let walk = Walk(tag: "opening-beginning-" + (orientation.isLandscape ? "land" : "port"), dark: false, test: self)
-        walk.launch(["-ml-screens-reset", Walk.noObservation, "<false/>"])
+        walk.launch(["-ml-screens-reset", WalkLaunch.noObservation, "<false/>", "-motiff.hint.pencil.over", "<false/>"])
         defer { walk.app.terminate() }
         try walk.openFurElise()
         try walk.need(walk.said("Начало, похоже, ещё вернётся."), "the observation", timeout: 30)
+        XCTAssertFalse(walk.said("фразы ставят карандашом").exists, "one hint at a time")
         walk.shot("opening-3-beginning")
         try walk.press(walk.button("Показать"), "«Показать»")
         try walk.until("the beginning marked") { $0.span("ring") != nil }
         walk.shot("opening-4-beginning-shown")
-        try walk.press(walk.button("Скрыть наблюдение"), "the observation's ×")
+        try walk.press(walk.button(beginning: "Скрыть."), "the observation's ×")
         try walk.until("the marks gone") { $0.span("ring") == nil }
         XCTAssertFalse(walk.button("Показать").exists)
     }

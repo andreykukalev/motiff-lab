@@ -176,7 +176,7 @@
   "polkaPiece.pencil.hint": "phrases are set with the pencil",
   "polkaPiece.pencil.hint.close": "Close the hint",
   "polkaPiece.beginning.show": "Show",
-  "polkaPiece.beginning.close": "Hide the observation",
+  "polkaPiece.beginning.close": "Hide. Don’t show it again: in “More”",
   "polkaPiece.beginning.shown": "Marked in the notes: {0}",
   "polkaPiece.pencil": "Pencil",
   "polkaPiece.pencil.open": "Pencil: edit phrase boundaries",
