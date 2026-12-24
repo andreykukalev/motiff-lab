@@ -1,6 +1,7 @@
 // The names and digits at noteheads on the iPad's score page keep clear of the notes, of each other and of what the
 // musician wrote, and what the musician wrote keeps clear of their own digits (E-fingers-23, 25; #1256), at every size
-// the page is shown at. How large a digit or a name is depends on the font, which only a browser shows. Run by run.mjs.
+// the page is shown at. How large a digit or a name is depends on the font, which only a browser shows. And none shows
+// through the next page's top half (`#ahead`). Run by run.mjs.
 import { readFileSync } from "node:fs";
 
 const fixture = JSON.parse(readFileSync(new URL("../contracts/page-scenarios/fixtures/fur-elise-score.json", import.meta.url), "utf8"));
@@ -22,7 +23,36 @@ export async function headMarkFaults(browser, open) {
         faults.push(...found.map((words) => `${viewport.width} × ${viewport.height}: ${words}`));
         await page.close();
     }
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, hasTouch: true });
+    await open(page);
+    faults.push(...await page.evaluate(underAhead, { pages: fixture.pages, timemap: fixture.timemap }));
+    await page.close();
     return faults;
+}
+
+/** In the page: names drawn while the next page's top half stands over this one, and those that show through it. */
+function underAhead({ pages, timemap }) {
+    const { motiff } = window;
+    window.webkit = { messageHandlers: { score: { postMessage: () => {} } } };
+    // The next page is the same one with ids of its own, so the names go to the notes of the page in view.
+    const next = pages.map((page) => page.replace(/( id="|href="#)/g, "$1next-"));
+    motiff.show({ pages: [...pages, ...next], timemap, dark: false });
+    motiff.pageView({ turning: "pages", size: "width", ahead: true });
+    motiff.turn({ by: 1 }); // to the page's last screen
+    motiff.turn({ by: 1 }); // the half
+    motiff.anchors({ names: [...document.querySelectorAll("#pages g.note:not([id^=next-])")].map(({ id }) => ({ id, text: "соль¹" })) });
+    const half = document.getElementById("ahead");
+    if (half === null) {
+        return ["the next page's top half does not show"];
+    }
+    const { left, right, top, bottom } = half.getBoundingClientRect();
+    const middles = [...document.querySelectorAll("body > .head-mark")].map((mark) => {
+        mark.style.pointerEvents = "auto"; // so the point asked for finds the marks too
+        const box = mark.getBoundingClientRect();
+        return { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
+    }).filter(({ x, y }) => x > left && x < right && y > Math.max(top, 0) && y < bottom);
+    const through = middles.filter(({ x, y }) => !half.contains(document.elementFromPoint(x, y)));
+    return middles.length > 0 && through.length === 0 ? [] : [`${through.length} of ${middles.length} names show through the next page's top half`];
 }
 
 /** In the page: the notes with the phrases, the app's marks and then the musician's own digits, and what is wrong with each. */

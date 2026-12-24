@@ -3290,8 +3290,9 @@ are pending; each is listed in the pull request.
   printed; a number with no such room left in its bar stays at the kit's place, over the digit · issue #1256 · browser
   `head-marks.mjs`
 - `E-fingers-26` · Names or digits come or go over the high panel in portrait, or where the panel cuts their system · the
-  system left above the panel is read again with them, so its topmost and lowest are not cut · issue #1256 · node
-  `page-whole-line`, by review
+  system left above the panel is read again with them, so its topmost and lowest are not cut; a finger pinned or written
+  does not scroll the notes from where the musician has them · issue #1256 · node `page-whole-line`,
+  `PolkaPanelLayoutTests.testMarksMoveTheNotesOnlyAsTheyComeOrGo`
 
 ## The chords' round and the trace of the work, of 2.0 «Полка» (stage 3 PR 5 of 22 December)
 

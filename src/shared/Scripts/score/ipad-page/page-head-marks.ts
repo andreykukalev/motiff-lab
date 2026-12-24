@@ -39,8 +39,8 @@ export function showHeadPick(id: string | null): void {
 export function showHeadMarks(name: string, marks: readonly HeadMark[]): void {
     const had = layers.get(name) ?? [];
     layers.set(name, marks);
-    // Swift tells the marks after every render, mostly none.
-    if (had.length > 0 || marks.length > 0) {
+    // Swift tells the marks after every render and as a note is picked, mostly the same ones, which the layout has placed.
+    if (JSON.stringify(marks) !== JSON.stringify(had)) {
         placePhrases();
     }
 }

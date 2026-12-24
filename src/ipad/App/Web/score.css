@@ -82,7 +82,7 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 
 /* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, the seam
    where the page goes on a dashed `control-border` line under it. */
-#ahead { position: absolute; z-index: 3; overflow: hidden; box-sizing: border-box; background: var(--polka-color-paper); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
+#ahead { position: absolute; z-index: 4; overflow: hidden; box-sizing: border-box; background: var(--polka-color-paper); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
 #ahead .ahead-cut { position: relative; overflow: hidden; }
 
 /* The chosen place (17.12; «Лист на пюпитре», 21.12): the band over its bars on each system, the kit's corner bracket
@@ -354,7 +354,7 @@ body.hide-fingering .head-mark.own { display: none; }
 #focus {
   position: fixed;
   inset: 0;
-  z-index: 4;
+  z-index: 5;
   box-sizing: border-box;
   padding: var(--pad-top) var(--polka-space-lg) var(--pad-bottom);
   padding-bottom: inherit;
