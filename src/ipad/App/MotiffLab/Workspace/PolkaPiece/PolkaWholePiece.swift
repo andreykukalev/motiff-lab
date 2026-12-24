@@ -80,7 +80,7 @@ struct PolkaWholePiece: View {
             .accessibilityElement()
             .accessibilityLabel(text["polkaPiece.whole"])
             .accessibilityActions {
-                Button(text[Self.panels(away: away).name]) { if away { session.tools.panels.bringBack() } else { session.tools.hidePanels() } }
+                Button(text[Self.panels(away: away).name]) { if away { session.tools.panels.bringBack() } else { session.tools.panels.hide() } }
             }
     }
 
