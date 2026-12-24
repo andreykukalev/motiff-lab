@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cutLine } from "../../src/shared/wwwroot/js/score/cut-line.js";
+import { backTop, cutLine } from "../../src/shared/wwwroot/js/score/cut-line.js";
 
 /** Five systems of 120 with 40 between them, from 60 down the page. */
 const lines = [0, 1, 2, 3, 4].map((index) => ({ top: 60 + index * 160, bottom: 180 + index * 160 }));
@@ -30,4 +30,13 @@ test("the notes never give way to paper alone: a system taller than the view sta
 test("where two systems reach into each other the paper leaves the whole one its ink", () => {
     const close = [{ top: 0, bottom: 210 }, { top: 190, bottom: 400 }];
     assert.deepEqual(cut(0, 300, 8, close), { from: 202, next: 190 });
+});
+
+test("a turn back stops where the system cut at the top stands whole at the foot", () => {
+    const back = (top, foot, of = lines) => backTop(of, { top, foot }, 8);
+    assert.equal(back(600, 1100), 152, "the fourth, 540 to 660, whole over a foot at 652");
+    assert.equal(back(700, 1200), 200, "none is cut at the top: a whole view back");
+    assert.equal(back(655, 1155), 155, "only the room under the fourth's ink is over the top: it was seen whole");
+    assert.equal(back(1000, 1500, [{ top: 400, bottom: 1300 }]), 500, "taller than the view, and its top further than one");
+    assert.equal(back(700, 1200, [{ top: 400, bottom: 1300 }]), 400, "taller than the view: from its own top");
 });

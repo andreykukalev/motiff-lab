@@ -4,7 +4,7 @@
 // it goes as they scroll or are zoomed and comes once they rest. A touch of it is a touch of the empty paper, and nothing
 // under it is taken (OWN_TARGETS).
 import type { PageCommands } from "../page-contract.js";
-import { type CutLine, cutLine } from "../cut-line.js";
+import { backTop, type CutLine, cutLine } from "../cut-line.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { FootLine } from "../strip-foot.js";
 import { token } from "../../layout/tokens.js";
@@ -32,11 +32,12 @@ export function onlyWholeLines({ on }: Parameters<PageCommands["onlyWholeLines"]
     coverCut();
 }
 
-/** A column of the pages in view, from side to side of its share of the view, with the system the foot cuts in it. */
+/** A column of the pages in view, from side to side of its share of the view, with the system the foot cuts in it and where the view a turn back begins. */
 interface Column {
     left: number;
     right: number;
     cut: CutLine | null;
+    back: number;
 }
 
 /** The columns of the pages in view: one, or two where the pages stand two to a row. */
@@ -66,6 +67,7 @@ function columns(): Column[] {
             left: before === undefined ? 0 : (before.right + left) / 2,
             right: after === undefined ? window.innerWidth : (right + after.left) / 2,
             cut: cutLine(lines, view, lineSlack()),
+            back: backTop(lines, view, lineSlack()),
         };
     });
 }
@@ -78,10 +80,17 @@ function withSigns(geometry: ScoreGeometry, at: number, pageTop: number, signs: 
     return { ...line, top: Math.min(line.top, ...signs.filter((top) => top > above && top < line.top)) };
 }
 
-/** How far a turn forward within a page goes, in pixels: the room in view, or as far as the system cut at its foot, which then stands whole. */
-export function stepForward(): number {
-    const next = only ? columns().flatMap(({ cut }) => (cut === null ? [] : [cut.next - window.scrollY])) : [];
-    return Math.min(roomInView(), ...next);
+/**
+ * How far a turn within a page goes, forward (`by` 1) or back (-1), in pixels: the room in view, or less far, so that the
+ * system the view's foot, or its top on the way back, cuts stands whole in the next one.
+ */
+export function stepWithin(by: number): number {
+    const room = roomInView();
+    if (!only) {
+        return room;
+    }
+    const steps = columns().map(({ cut, back }) => (by < 0 ? window.scrollY - back : (cut?.next ?? Infinity) - window.scrollY));
+    return Math.min(room, ...steps);
 }
 
 /** Lays the paper over the systems the foot cuts now, in place of what was laid; none while the panels are there or the notes are zoomed. */

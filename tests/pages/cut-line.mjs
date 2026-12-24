@@ -140,6 +140,25 @@ async function farSignFaults(page) {
     return without === far ? [] : [`a sign on the first system moved the paper: ${without} became ${far}`];
 }
 
+/** Turned back from `above` over the first page's foot to its top: every system seen on the way stands whole on some screen, but one the first screen's foot cuts. */
+async function backFaults(page, above) {
+    await faultsAt(page, await page.evaluate((above) => document.documentElement.scrollHeight - window.innerHeight - above, above));
+    const met = new Set();
+    const whole = new Set((await seen(page)).filter((system) => system.cut).map(({ line }) => line));
+    for (let top = Infinity; ; ) {
+        for (const system of await seen(page)) {
+            (system.whole && system.bare ? whole : met).add(system.line);
+        }
+        const now = await page.evaluate(() => window.scrollY);
+        if (now < 1 || now >= top) {
+            return [...(now < 1 ? [] : [`a turn back stayed at ${now}`]), ...[...met].filter((line) => !whole.has(line)).map((line) => `system ${line} is whole on no screen on the way back`)];
+        }
+        top = now;
+        await page.evaluate(() => window.motiff.turn({ by: -1 }));
+        await rest(page);
+    }
+}
+
 /** What went wrong in one view of the notes; `open` as in the other checks. */
 async function faultsOf(page, view) {
     const faults = [];
@@ -170,6 +189,9 @@ async function faultsOf(page, view) {
         const next = (await seen(page)).find(({ line }) => line === checked.line);
         if (next === undefined || !next.whole) {
             faults.push(`the next screen does not show system ${checked.line} whole`);
+        }
+        for (const above of SCROLLS) {
+            faults.push(...(await backFaults(page, above)).map((fault) => `back from ${above} over the foot: ${fault}`));
         }
     }
     await page.evaluate(() => window.motiff.turn({ by: -1 }));

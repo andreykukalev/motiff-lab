@@ -19,7 +19,7 @@ import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, show
 import { turnedByHand } from "./page-following.js";
 import { clearFoot, footHeld, heldReach, ownReach, releaseFoot } from "./page-foot.js";
 import { lineAround, topFor } from "./page-whole-line.js";
-import { stepForward } from "./page-cut-line.js";
+import { stepWithin } from "./page-cut-line.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
@@ -195,7 +195,7 @@ function turnView(by: number, count: number, size: PageSize): boolean {
         return true;
     }
     // A view taller than the room scrolls by what shows above the roll's drawer, when it is open.
-    const step = withinView(window.scrollY, half.turn > 0 ? stepForward() : roomInView(), lowestTop(), half.turn);
+    const step = withinView(window.scrollY, stepWithin(half.turn), lowestTop(), half.turn);
     const next = turnedTo(first, step.turn, count, size);
     if (step.turn !== 0 && next === first) {
         return false;
