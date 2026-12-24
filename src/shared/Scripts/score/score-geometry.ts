@@ -380,6 +380,12 @@ export class ScoreGeometry {
         return tickInBar(bar, index < 0 ? [] : this.timePoints(index, onsetOf), x);
     }
 
+    /** The line a bar's time takes across it, from its start to its end, as the playhead crosses it (placeInBar). */
+    timeLine(bar: ScoreBar, onsetOf: (id: string) => number | undefined): { tick: number; x: number }[] {
+        const index = this.bars.indexOf(bar);
+        return barLine(bar, index < 0 ? [] : this.timePoints(index, onsetOf));
+    }
+
     /** The starts of a bar's engraved notes, in time order: where a dragged playhead may stand on a note (#582 item 12). */
     onsets(bar: ScoreBar, onsetOf: (id: string) => number | undefined): number[] {
         const index = this.bars.indexOf(bar);

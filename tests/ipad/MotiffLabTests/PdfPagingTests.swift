@@ -68,19 +68,19 @@ final class PdfPagingTests: XCTestCase {
 
     /// The half page ahead's cases of the shared table (v1.7 e-5); false for a rule it does not know.
     private func aheadCase(_ fn: String, _ args: [Any], _ expect: Any?, _ name: String) throws -> Bool {
-        let spans = { (index: Int) throws -> [PdfTurn.Span] in
+        let spans = { (index: Int) throws -> [PdfAhead.Span] in
             try XCTUnwrap(args[index] as? [[String: NSNumber]], name).map { (CGFloat($0["top"]?.doubleValue ?? 0), CGFloat($0["bottom"]?.doubleValue ?? 0)) }
         }
         let number = { (index: Int) throws -> CGFloat in CGFloat(try XCTUnwrap(args[index] as? NSNumber, name).doubleValue) }
         switch fn {
         case "halfLine":
-            let line = try PdfTurn.halfLine(spans(0), top: number(1), bottom: number(2))
+            let line = try PdfAhead.halfLine(spans(0), top: number(1), bottom: number(2))
             XCTAssertEqual(line.map { Double($0) }, (expect as? NSNumber)?.doubleValue, name)
         case "aheadCut":
-            let cut = try PdfTurn.aheadCut(spans(0), line: number(1))
+            let cut = try PdfAhead.aheadCut(spans(0), line: number(1))
             XCTAssertEqual(cut.map { Double($0) }, (expect as? NSNumber)?.doubleValue, name)
         case "aheadStep":
-            let step = PdfTurn.aheadStep(
+            let step = PdfAhead.aheadStep(
                 half: try XCTUnwrap(args[0] as? Bool, name), by: try XCTUnwrap(args[1] as? NSNumber, name).intValue,
                 ahead: try XCTUnwrap(args[2] as? Bool, name)
             )
@@ -96,13 +96,13 @@ final class PdfPagingTests: XCTestCase {
     /// On a PDF's page no systems are known: its bands of ink stand for them, read row by row (v1.7 e-5).
     func testTheBandsOfInkAreTheRunsOfDarkRows() {
         let rows: [CGFloat] = [0, 0.5, 0.6, 0, 0, 0.002, 0.3, 0, 0.4, 0.4]
-        let spans = PdfTurn.inkSpans(rows)
+        let spans = PdfAhead.inkSpans(rows)
         XCTAssertEqual(spans.map { $0.top }, [0.1, 0.6, 0.8], "a speck of dust (0.2 %) is no ink")
         XCTAssertEqual(spans.map { $0.bottom }, [0.3, 0.7, 1.0], "a band at the page's foot ends there")
-        XCTAssertTrue(PdfTurn.inkSpans([0, 0, 0]).isEmpty, "a blank page")
+        XCTAssertTrue(PdfAhead.inkSpans([0, 0, 0]).isEmpty, "a blank page")
         var numbered = [CGFloat](repeating: 0.5, count: 40) + [CGFloat](repeating: 0, count: 160)
         numbered[190] = 0.05
-        XCTAssertEqual(PdfTurn.inkSpans(numbered).count, 1, "a band of one row in 200 (a page number) is no system")
+        XCTAssertEqual(PdfAhead.inkSpans(numbered).count, 1, "a band of one row in 200 (a page number) is no system")
     }
 
     /// Review e-5 3: on a printed score the line is the gap between systems nearest the page's middle, never one the
@@ -112,7 +112,7 @@ final class PdfPagingTests: XCTestCase {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/fur-elise-a4.pdf")
         let page = try XCTUnwrap(PDFDocument(url: url)?.page(at: 1), url.path)
-        let line = try XCTUnwrap(PdfTurn.halfLine(PdfTurn.inkSpans(PdfTurn.inkRows(page, box: .cropBox)), top: 0, bottom: 1))
+        let line = try XCTUnwrap(PdfAhead.halfLine(PdfAhead.inkSpans(PdfAhead.inkRows(page, box: .cropBox)), top: 0, bottom: 1))
         XCTAssertEqual(line, CGFloat(154.5) / 340, accuracy: 0.015)
     }
 
