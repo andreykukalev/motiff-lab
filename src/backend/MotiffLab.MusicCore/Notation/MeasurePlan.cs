@@ -14,6 +14,15 @@ internal sealed record MeasurePlan(Bar Bar, int Fifths, PartMeasure[] Parts)
 
     /// <summary>The chord names written over the top staff in the bar (<see cref="FrettedNotation"/>).</summary>
     public ChordSymbol[] Symbols { get; init; } = [];
+
+    /// <summary>A repeat sign at the bar's left bar line (<see cref="RepeatSigns"/>).</summary>
+    public bool RepeatStart { get; init; }
+
+    /// <summary>A repeat sign at the bar's right bar line.</summary>
+    public bool RepeatEnd { get; init; }
+
+    /// <summary>The bracket of an ending over the bar; equal over all the bars under it.</summary>
+    public EndingBracket? Ending { get; init; }
 }
 
 /// <summary>One part's staves in a bar, with the marks of the playing that start there.</summary>

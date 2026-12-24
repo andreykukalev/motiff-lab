@@ -127,7 +127,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-fingering`.
 - `page-reading.ts` (2.0 stage 3, B-22, B-107): `anchors` (the reference notes' names, a layer of the head marks) and
   `signFrame` (a frame round the sign of a kind in a bar, found by `../sign-frames.ts`: the kind's Verovio class and
-  SMuFL glyph, a `dir`'s words, the way a hairpin opens, `showsSign`; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). Test: `sign-frames`.
+  SMuFL glyph, a `dir`'s words, the way a hairpin opens, which bar line a repeat is, `showsSign`; a bracket over the bar,
+  `isOver`; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). Test: `sign-frames`.
 - `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch),
   drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
   (`engravedPages`, `card.pages`), again by `show` and `showCard`;
@@ -167,6 +168,8 @@ loads, and the objects with listeners are `let`s made by their `install…`.
   `PageScenarioTests.swift`, WKWebView); `PencilTests`, `EraserTests` load `Web/score.html` on macOS.
 - `tests/pages/paper.mjs`, run with them: a finger's touch of the empty paper at the edges of the app's narrow rooms (`score.css`:
   the body fills the room and is as wide as the row, so the paper under a short page is the page's).
+- `tests/pages/endings.mjs`, run with them: a phrase's number and name keep off an ending's figure; at its two
+  large sizes the words stand beside the figures, at the three small ones over them, watched for a change of height.
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
 ## Rules not to break

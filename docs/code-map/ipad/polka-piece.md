@@ -67,7 +67,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPieceResume.swift`: `PolkaPieceResume`, the resume point of a visit as music-core keeps it, the one owner of
   which point the visit keeps and of when: `read` (`resume`), `now`, `follow` (from the opening on: as the sound stops, soon after the
   place, the cursor, the speed, the hand or the repeat changed, `ResumePlace.settled`, and while the notes sound every
-  `ResumePlace.whileSounding`), `keep` (`resume.save`, `at` the cursor; one call after another, `allKept`), `leave`; `PolkaPieceAsLeft` holds it as `point`,
+  `ResumePlace.whileSounding`: `Workspace/KeepingSoon.swift`, `KeepingSoon`, the one rule of when, a recording's place too),
+  `keepLast` (asked by `PieceFileKeeper.settled`, so another piece opened while this sounds loses nothing), its own `keep` (`resume.save`, `at` the cursor; one call after another, `allKept`), `leave`; `PolkaPieceAsLeft` holds it as `point`,
   and tells what to keep as the piece is left (`leaving`: nothing while it still opens).
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens, and followed from there
   (`leavingNow`, what is kept); kept and written as the app is no longer the active one and as the screen goes (every other change of

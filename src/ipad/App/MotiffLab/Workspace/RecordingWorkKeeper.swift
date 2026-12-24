@@ -7,7 +7,7 @@ import Foundation
 /// The player (`RecordingPlayer`) is the owner of what is heard now: a change of the sound goes to it at once and to
 /// music-core after it. A piece opened read-only keeps no new segment or mark, and its file is never written.
 @MainActor
-final class RecordingWorkKeeper: ObservableObject {
+final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
     /// The recording's segments, marks, sound and limits as music-core keeps them; nil until read, and when the piece
     /// cannot say.
     @Published private(set) var work: RecordingWorkAnswer?
@@ -44,7 +44,7 @@ final class RecordingWorkKeeper: ObservableObject {
         self.piece = piece
         self.original = original
         self.player = player
-        PieceFileKeeper.shared.keep(piece)
+        PieceFileKeeper.shared.keep(piece, with: self)
     }
 
     /// A piece a later version of the app saved: the settings change what is heard and are not saved, and no segment
@@ -132,8 +132,12 @@ final class RecordingWorkKeeper: ObservableObject {
     /// Everything changed so far is in the piece's file (`PieceFileKeeper`, which writes each change as it is made);
     /// nothing for a piece opened read-only.
     func save() async {
-        await kept()
         await PieceFileKeeper.shared.settled(piece.id)
+    }
+
+    /// Every change asked so far has reached the piece, the calls still waiting for those before them too.
+    func keepLast() async {
+        await kept()
     }
 
     /// The recording's screen goes: everything changed is in the piece's file, and the file of a piece that is only its

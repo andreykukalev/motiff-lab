@@ -13,7 +13,7 @@ internal sealed record DrawnSign(string Kind, string Text, string Where, int? Ba
 /// <summary>
 /// «Как читать эти знаки» (v1.16 plan item 3, lead decision 6): the signs drawn in a stretch of bars, read from the MEI
 /// music-core writes for the score (<see cref="MeiWriter"/>), so the list is exactly what the player sees and never the
-/// source file's marks the score does not draw: what MeiWriter never writes (staccato, 8va, repeats) is never listed. Each
+/// source file's marks the score does not draw: what MeiWriter never writes (staccato, 8va) is never listed. Each
 /// kind once, in the order of its first appearance, its line from <see cref="SignCatalogue"/>. The clef and the key
 /// signature in force count as drawn, since each line of the page starts with them; the time signature only where it is
 /// written, at the piece's start or a change. Not a textbook: only these signs, one short line each. Pure.
@@ -77,6 +77,7 @@ internal static class DrawnSigns
                 case "measure":
                     bar = Number(Attribute(element, "n") ?? "0");
                     key = Measure(found, bar.Value, pending, key, atStart);
+                    AtBarLines(found, element, bar.Value);
                     pending = null;
                     break;
                 default:
@@ -126,6 +127,30 @@ internal static class DrawnSigns
         }
 
         return key;
+    }
+
+    /// <summary>What stands at a bar's lines and over it: an ending's bracket, the repeat signs.</summary>
+    private static void AtBarLines(Found found, XElement measure, int bar)
+    {
+        if (bar < found.First || bar > found.Last)
+        {
+            return;
+        }
+
+        if (measure.Parent?.Name.LocalName == "ending")
+        {
+            found.Add("ending", SignCatalogue.Ending(found.W), bar);
+        }
+
+        if (Attribute(measure, "left") == "rptstart")
+        {
+            found.Add("repeatStart", SignCatalogue.RepeatStart(found.W), bar);
+        }
+
+        if (Attribute(measure, "right") == "rptend")
+        {
+            found.Add("repeatEnd", SignCatalogue.RepeatEnd(found.W), bar);
+        }
     }
 
     /// <summary>A staff's clef, drawn at the start of every line.</summary>
