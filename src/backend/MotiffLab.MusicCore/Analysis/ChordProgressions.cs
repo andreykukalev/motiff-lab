@@ -367,7 +367,7 @@ internal static class ChordProgressions
 
     /// <summary>A bar's chord named as <paramref name="triad"/>, its symbol, step and function in the key the chord is spelt in.</summary>
     internal static ProgressionChord Named(DnaChord chord, ChordLabel triad) =>
-        new(triad.Symbol(chord.Key), HarmonyAnalyzer.Numeral(triad, chord.Key), HarmonyAnalyzer.FunctionOf(triad, chord.Key));
+        new(chord.Own?.SymbolOf(triad) ?? triad.Symbol(chord.Key), HarmonyAnalyzer.Numeral(triad, chord.Key), HarmonyAnalyzer.FunctionOf(triad, chord.Key));
 
     /// <summary>A chord as a move names it (also the hands' figures, <see cref="HandFigures"/>): its triad, a dominant and a diminished seventh kept.</summary>
     internal static ChordLabel Triad(ChordLabel chord) => chord with

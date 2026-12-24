@@ -29,16 +29,18 @@ public sealed class PieceStructure
     private readonly Tick _end;
     private readonly KeySignature? _signature;
     private readonly Words _words;
+    private readonly OwnReading? _reading;
     private PhraseCloses? _closes;
     private IReadOnlyList<DnaSection>? _sections;
 
-    private PieceStructure(IReadOnlyList<Note> notes, MeterMap meter, OwnPhrases own, Tick end, KeySignature? signature, Words words)
+    private PieceStructure(IReadOnlyList<Note> notes, MeterMap meter, OwnPhrases own, Tick end, KeySignature? signature, Words words, OwnReading? reading)
     {
         _notes = notes;
         _meter = meter;
         _end = end;
         _signature = signature;
         _words = words;
+        _reading = reading;
         Own = own;
         Phrases = PhraseSpan.Of(own, meter, end);
     }
@@ -50,7 +52,7 @@ public sealed class PieceStructure
     public IReadOnlyList<PhraseSpan> Phrases { get; }
 
     /// <summary>How each phrase ends, full, half or no close.</summary>
-    public PhraseCloses Closes => _closes ??= PhraseCloses.Read(Phrases, _notes, _signature, _words);
+    public PhraseCloses Closes => _closes ??= PhraseCloses.Read(Phrases, _notes, _signature, _words, _reading);
 
     /// <summary>The sections of the form, in time order, lettered by the material they share; empty without notes or phrases.</summary>
     public IReadOnlyList<DnaSection> Sections => _sections ??= FormAnalyzer.Sections(_notes, _meter, Closes);
@@ -64,13 +66,16 @@ public sealed class PieceStructure
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
         ArgumentNullException.ThrowIfNull(phrases);
-        return new PieceStructure(notes, meter, phrases, end, signature, words);
+        return new PieceStructure(notes, meter, phrases, end, signature, words, null);
     }
+
+    /// <summary>The same with the closes read in the keys the musician named, where they did.</summary>
+    internal PieceStructure In(OwnReading reading) => new(_notes, _meter, Own, _end, _signature, _words, reading);
 
     /// <summary>The same notes over other phrases, after the musician changed a boundary.</summary>
     public PieceStructure With(OwnPhrases phrases)
     {
         ArgumentNullException.ThrowIfNull(phrases);
-        return phrases.Equals(Own) ? this : new PieceStructure(_notes, _meter, phrases, _end, _signature, _words);
+        return phrases.Equals(Own) ? this : new PieceStructure(_notes, _meter, phrases, _end, _signature, _words, _reading);
     }
 }

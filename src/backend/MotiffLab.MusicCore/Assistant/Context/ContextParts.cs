@@ -20,6 +20,8 @@ internal static class ContextParts
         new PieceFactsPart(),
         new NamedPart(),
         new PhrasesPart(),
+        new SectionsPart(),
+        new ChordsPart(),
         new LabelsPart(),
         new BookmarksPart(),
         new FingersPart(),
