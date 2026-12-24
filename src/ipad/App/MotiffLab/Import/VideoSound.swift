@@ -1,3 +1,4 @@
+import Accelerate
 import AVFoundation
 import Foundation
 
@@ -55,37 +56,40 @@ enum VideoSound {
 
     /// The levels summed as the sound is read: for each window the sum of its frames' loudness and how many frames.
     struct Levels {
-        private var sums: [Int]
+        private var sums: [Double]
         private var counts: [Int]
         let window: Int
 
         init(length: Int, window: Int) {
             self.window = max(1, window)
             let count = max(1, (max(0, length) + self.window - 1) / self.window)
-            sums = [Int](repeating: 0, count: count)
+            sums = [Double](repeating: 0, count: count)
             counts = [Int](repeating: 0, count: count)
         }
 
         /// A block of 16-bit samples, `channels` side by side in each frame at `rate` frames a second, that starts
-        /// `start` seconds into the sound. A frame before the start or past the length is left out.
+        /// `start` seconds into the sound. A frame before the start or past the length is left out. Summed a window at a
+        /// time by Accelerate: a loop over the samples cost most of the wait for the first wave in a debug build (#1283).
         mutating func add(_ samples: [Int16], channels: Int, rate: Double, start: Double) {
             guard channels > 0, rate > 0 else { return }
             let first = start.isFinite ? start * 1000 : 0
-            let frameLength = 1000 / rate
-            for frame in 0..<samples.count / channels {
-                let moment = first + Double(frame) * frameLength
-                guard moment >= 0 else { continue }
-                let at = Int(moment) / window
+            let frames = samples.count / channels
+            let loudness = vDSP.integerToFloatingPoint(samples, floatingPointType: Float.self)
+            /// The first frame at or after a moment.
+            func frame(at moment: Double) -> Int { Int(min(Double(frames), ((moment - first) * rate / 1000).rounded(.up))) }
+            var from = max(0, frame(at: 0))
+            while from < frames {
+                let at = Int(first + Double(from) * 1000 / rate) / window
                 guard at < sums.count else { break }
-                var loud = 0
-                for channel in 0..<channels { loud += abs(Int(samples[frame * channels + channel])) }
-                sums[at] += loud / channels
-                counts[at] += 1
+                let to = max(from + 1, frame(at: Double((at + 1) * window)))
+                sums[at] += Double(vDSP.sumOfMagnitudes(loudness[from * channels..<to * channels])) / Double(channels)
+                counts[at] += to - from
+                from = to
             }
         }
 
         var levels: [Int] {
-            zip(sums, counts).map { sum, count in count > 0 ? Int((Double(sum) / Double(count)).rounded()) : 0 }
+            zip(sums, counts).map { sum, count in count > 0 ? Int((sum / Double(count)).rounded()) : 0 }
         }
     }
 

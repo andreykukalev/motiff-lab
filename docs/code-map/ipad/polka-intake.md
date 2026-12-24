@@ -19,8 +19,9 @@ here; the test build's download is the one exception, started only by the musici
 - `PolkaIntake.swift`: `PolkaIntake`, the one owner of what is asked (`step`: `choosing` a place for a `Sound`,
   `video` with its session, `refused` with a `Why`; `byLink` only under `INTERNAL_TOOLS`), of `busy`, of `landing`
   (the recording a piece opens on) and of `pickingVideo`. `arrived(_:)` looks at the file (a video goes to its
-  session, a sound through `RecordingIntake.check`, `busy` meanwhile, so a second file is not taken), marked
-  `intake-choice` for the speed tests; `picked(_:)` takes the system picker's video (`PickedVideo`);
+  session; a sound is asked about at once, its length (`Sound.milliseconds`) nil until `RecordingIntake.check` in
+  `looking` answers; `busy` meanwhile, so a second file is not taken, and `dismiss` gives the look up), marked
+  `intake-choice` for the speed tests until the dialog is drawn; `picked(_:)` takes the system picker's video (`PickedVideo`);
   `refuse(video:_:)`; `takeSound(of:named:to:in:)` writes the stretch (`writing`, which «Отмена» stops,
   `stoppable`) and adds it; `add(_:to:in:)` is the one adding: a new piece by `RecordingPiece.make`, or to a piece of
   the library, opened first when it is not on the screen, by `RecordingIntake.add` (a file not written then is told

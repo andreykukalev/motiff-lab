@@ -2478,6 +2478,12 @@ Format: id · the case · what the app does · source · tests.
   the piece opens on the recording all the same · brief 6.5: say what is true ·
   `RecordingIntakeTests.testARecordingAddedWhosePiecesFileIsNotWrittenIsStillInThePiece`,
   `PolkaIntakeTests.testEveryRefusalSaysWhatHappened…`
+- `E-intake-11` · A sound's file came and the iPad still looks at it (the first file of a launch takes longest) ·
+  «Добавить запись» stands at once with the file's name; «Файл читается…» in its length's place until it is read, the
+  main button waits, «Отмена» gives the file up. A file found protected or without sound turns the dialog into the
+  refusal; one whose name says so (`.m4p`, no sound's extension) is refused with no dialog before · as «Звук из видео»
+  waits, E-video-4 · `PolkaIntakeTests.testASoundIsAskedWhereItGoesBeforeItsFileIsReadAndCanBeGivenUpMeanwhile`; the
+  speed journey `intake.choice`
 - `E-video-8` · «Отмена» while the stretch is being written · the writing stops, nothing of it is left and the
   dialog goes; «Отмена» is the one button that does not wait then · brief 6.5 ·
   `VideoSoundTests.testAStretchBeingWrittenStopsWithItsTaskAndLeavesNothing`
