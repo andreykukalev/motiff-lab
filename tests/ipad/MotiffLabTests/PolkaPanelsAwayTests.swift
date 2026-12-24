@@ -56,6 +56,17 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertEqual(open, .tools, "and is open when they are back")
     }
 
+    /// The strip closed by the touch that put a PDF over the notes: the first touch of its page hides the panels.
+    func testTheTouchThatLeftTheNotesIsNotThePdfs() {
+        let session = session()
+        session.tools.panels.onTop = [session.strip.takeClosing]
+        session.strip.take(.touch)
+        session.strip.touchBegan(beside: true)
+        session.strip.leftScreen()
+        PolkaPdfSession(over: session).paperTouched()
+        XCTAssertTrue(session.tools.panels.away)
+    }
+
     /// The strip the piece opened with stays until a choice, so one touch leaves the notes alone (Andrei, 24 December).
     func testAPieceJustOpenedHidesAllWithOneTouch() {
         let session = session()

@@ -115,10 +115,10 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try walk.see("the speed's window closed") { !walk.button("50 %").exists }
             try paper.stay(away: false, after: "the window closed")
 
-            let thin = strip.frame.height
+            // Touched at once by a place found before: open by a touch, the strip closes by itself after 3 seconds.
+            let thin = strip.frame.height, margin = paper.left()
             try walk.press(strip, "the piece's strip")
-            try walk.see("the strip open") { strip.frame.height > thin }
-            paper.left().tap()
+            margin.tap()
             try walk.see("the strip thin") { strip.frame.height == thin }
             try paper.stay(away: false, after: "the strip closed")
             try paper.hide()

@@ -2,8 +2,8 @@ import PDFKit
 import UIKit
 
 /// A touch of a PDF's page as of clean paper (kit rules, «Скрыть панели»; canvas PS-14, PS-15): the app does not know where
-/// the notes are on it, so the whole page is paper; and of the clean paper where a panel was (PolkaCleanPaper). A short touch by one finger that moved less than `tap-slop` from where
-/// it began; a swipe, a pinch, a drag and a hold are none. UIKit's own tap lets a finger move much farther, so a quick
+/// the notes are on it, so the whole page is paper; and of the clean paper where a panel was (PolkaCleanPaper). A short
+/// touch by one finger that moved less than `tap-slop` from where it began; a swipe, a pinch, a drag and a hold are none. UIKit's own tap lets a finger move much farther, so a quick
 /// swipe would turn the page and count as a touch too. The stylus's never is (kit rules, «Жесты»; ST-01), nor a pointer's
 /// that writes there (with «Only draw with Apple Pencil» the finger's is still the paper's). Recognises beside every other
 /// gesture of the view.

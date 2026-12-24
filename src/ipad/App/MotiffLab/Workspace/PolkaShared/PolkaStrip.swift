@@ -130,7 +130,10 @@ struct PolkaStrip<Track: View>: View {
         .overlay(alignment: .top) { if open { PolkaRule(colour: PolkaColor.hair) } }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
         .onGeometryChange(for: CGFloat.self) { max($0.size.height - PolkaSize.stripRest, 0) } action: { covers?($0) }
-        .onDisappear { covers?(0) }
+        .onDisappear {
+            covers?(0)
+            model.leftScreen()
+        }
         .background {
             // E-pupitr-strip-1: a touch beside the open strip closes it and still does what it does.
             TouchesBegan { place in model.touchBegan(beside: !frame.contains(place)) }

@@ -3806,7 +3806,7 @@ Format: id · the case · what the app does · source · tests.
   Andrei, 24 December; the card self-decided · `testWhatLiesOnTopClosesBeforeThePanels`,
   `testAPieceJustOpenedHidesAllWithOneTouch`, `testWhatLiesOnTopClosesFirst`
 - `E-paper-20` · The stylus on the empty paper, on a PDF's page or where a panel was · nothing: it neither hides the panels
-  nor brings them back; on the notes it puts the cursor, as before, until writing is built (#1135) · ST-01, PS-15; the
+  nor brings them back (an open strip closes, as by any touch beside it, E-pupitr-strip-1); on the notes it puts the cursor, as before, until writing is built (#1135) · ST-01, PS-15; the
   cursor self-decided · `page-paper-tap.test.mjs`, `testAPointerThatWritesTouchesNoPaper`
 
 ## VoiceOver's bars over the notes, of 2.0 «Полка» (24 December, #1227)

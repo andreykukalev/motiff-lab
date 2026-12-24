@@ -124,6 +124,12 @@ final class PolkaStripModel: ObservableObject {
         return closedByTouch
     }
 
+    /// The strip is off the screen (a PDF or a recording over the notes, the fingers' row in its place) and hears no touch:
+    /// one that closed it as it went is no touch of the paper that comes. Changes what `takeClosing` tells.
+    func leftScreen() {
+        closedByTouch = false
+    }
+
     /// A panel of the screen opened or closed: open, the strip is thin and stays so; closed, the strip the piece opened
     /// with is open again (`opensAgain`). Changes `opening`.
     func panel(open: Bool) {
