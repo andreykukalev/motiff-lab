@@ -137,6 +137,27 @@ final class PolkaShelfLayoutTests: XCTestCase {
         XCTAssertEqual(rows(recording(375)), 3)
     }
 
+    /// PS-09 and PS-16: a PDF's shelf, the pages between their arrows and the metronome with the tempo alone, is one row of
+    /// 88 in both orientations, on a mini too; upright the middle gives the tempo its room (E-pdf-10).
+    func testAPdfsShelfIsOneRowUprightToo() {
+        let nothing = CGSize.zero
+        let whole = sizes()
+        let pdf = PolkaShelfLayout.Sizes(left: nothing, middle: whole.middle, right: whole.right, edge: nothing)
+        let wide = PolkaShelfLayout.plan(width: 1_194, sizes: pdf)
+        XCTAssertEqual(wide[.middle].minX, 421, "PS-09")
+        XCTAssertEqual(wide[.right].minX, 787, "PS-09")
+        for width in [1_194, 1_024, 834, 820, 744] as [CGFloat] {
+            let plan = PolkaShelfLayout.plan(width: width, sizes: pdf)
+            XCTAssertEqual(plan.size.height, PolkaSize.shelf, "\(width)")
+            XCTAssertGreaterThanOrEqual(plan[.right].minX, plan[.middle].maxX + PolkaShelfLayout.gap, "\(width)")
+            XCTAssertLessThanOrEqual(plan[.right].maxX, width, "\(width)")
+            XCTAssertGreaterThanOrEqual(plan[.middle].minX, 0, "\(width)")
+        }
+        let upright = PolkaShelfLayout.plan(width: 834, sizes: pdf)
+        XCTAssertEqual(upright[.right].maxX, 834 - PolkaSpace.sm, "PS-16")
+        XCTAssertEqual(upright[.middle].midX, 834 / 2, accuracy: PolkaSpace.xxl, "as near the middle as the tempo leaves it")
+    }
+
     /// At every width of a window, also with the words of the place grown by the text size.
     func testNoTargetIsSmallerNothingOverlapsAndNothingLeavesTheShelf() {
         for width in stride(from: CGFloat(320), through: 1_400, by: 7) {
