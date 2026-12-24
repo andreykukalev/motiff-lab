@@ -303,7 +303,7 @@ internal static class PieceParts
 
         (int First, int Last)? onPages = pages is null ? null
             : range.Unit == PartUnit.Pages ? (range.First, range.Last)
-            : (pages.PageOf(span.Onset), pages.PageOf(new Tick(span.End.Value - 1)));
+            : pages.PagesOf(span);
         Project collection = shared.Collection;
         Project project = shared.Create(range, number, cut.Extension, cut.Source) with { Transcription = cut.Transcription, Check = [] };
         if (collection.Scan is { } scan)

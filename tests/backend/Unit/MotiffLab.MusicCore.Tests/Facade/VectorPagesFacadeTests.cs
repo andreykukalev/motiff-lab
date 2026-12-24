@@ -137,6 +137,29 @@ public class VectorPagesFacadeTests
         Assert.Equal(pages, $"[{string.Join(",", part.Project.DocumentPages!.Starts.Select(static start => start.Value))}]");
     }
 
+    /// <summary>Bars 3 to 6 begin inside page 2 and end inside page 4; bars 1 to 4 end with page 2, before the page not read.</summary>
+    [Theory]
+    [InlineData(3, 6, 2, 4, "[0,3839,3840]")]
+    [InlineData(1, 4, 2, 2, "[0]")]
+    public void A_part_by_bars_names_the_pages_its_notes_are_on(int from, int to, int first, int last, string pages)
+    {
+        Project project = ProjectFile.Read(Encoding.UTF8.GetBytes((string)Read()["file"]!));
+        PiecePart part = Assert.Single(PieceParts.Split(project, [new("Part", PartUnit.Bars, from, to) { Pdf = PiecePartsTests.Pdf(last - first + 1) }], PiecePartsTests.Options()).Parts);
+
+        Assert.Equal((first, last), part.Pages);
+        Assert.Equal(pages, $"[{string.Join(",", part.Project.DocumentPages!.Starts.Select(static start => start.Value))}]");
+    }
+
+    [Fact]
+    public void Pages_put_in_the_place_of_the_pdf_are_read_from_the_first()
+    {
+        int pdf = Open("promenade.pdf", s_pdf);
+        Call(pdf, "document.vector", Page(1));
+        Call(pdf, "document.replace", new JsonObject { ["pdf"] = Convert.ToBase64String(s_pdf) });
+
+        Assert.Equal("badRequest", (string?)Call(pdf, "document.vector", Page(2))["error"]);
+    }
+
     [Fact]
     public void A_part_of_pages_with_no_notes_is_refused()
     {

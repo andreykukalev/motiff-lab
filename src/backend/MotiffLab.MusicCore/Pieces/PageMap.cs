@@ -42,7 +42,8 @@ public sealed record PageMap(IReadOnlyList<Tick> Starts)
     public PageMap Of(int first, int last, TickSpan span)
     {
         int[] withNotes = [.. Enumerable.Range(first, last - first + 1).Where(page => WithNotes(page) == page)];
-        Tick[] starts = [.. withNotes.Select(page => new Tick(StartOf(page).Value - span.Onset.Value))];
+        // The first may begin before the span: a part by bars begins inside a page.
+        Tick[] starts = [.. withNotes.Select(page => new Tick(Math.Max(0, StartOf(page).Value - span.Onset.Value)))];
         return Spread(starts, [.. withNotes.Select(page => page - first + 1)], last - first + 1, new Tick(span.Duration));
     }
 
@@ -57,6 +58,11 @@ public sealed record PageMap(IReadOnlyList<Tick> Starts)
 
         return WithNotes(page);
     }
+
+    /// <summary>The first and the last page the notes at <paramref name="span"/> are on.</summary>
+    public (int First, int Last) PagesOf(TickSpan span) =>
+        // The pages with no notes before the next one take at most a tick each at the span's end.
+        (PageOf(span.Onset), PageOf(new Tick(Math.Max(span.Onset.Value, span.End.Value - Pages))));
 
     /// <summary>The page itself, or the next with notes for one the notes have nothing of.</summary>
     private int WithNotes(int page)
