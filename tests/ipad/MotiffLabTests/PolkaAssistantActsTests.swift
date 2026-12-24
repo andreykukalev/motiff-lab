@@ -296,6 +296,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(back, 3, "the bars gone to")
         PolkaPieceAssistant(session).show(BarSpan(bars: 1...2))
         XCTAssertEqual(back, 4, "the bars of an answer touched")
+        XCTAssertEqual(session.score.ringed.count, 1, "ringed in the notes that come back")
     }
 
     /// Every tool of music-core that asks something of the app is one the app does, and nothing else is.

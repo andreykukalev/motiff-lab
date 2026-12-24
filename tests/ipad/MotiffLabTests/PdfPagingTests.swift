@@ -193,6 +193,25 @@ final class PdfPagingTests: XCTestCase {
         return (view, window)
     }
 
+    /// «PDF | Ноты» (E-pdf-18): the pages opened at the last one, two side by side, and the iPad turned upright show the
+    /// page before it, and no page was turned; one page back is a turn, the page left still in view.
+    func testATurnOfTheIPadIsNoTurnOfAPage() async throws {
+        let room = CGRect(x: 0, y: 0, width: 1_194, height: 700)
+        let (upright, first) = try await laidOut(.two, landscape: true, at: 3, room)
+        defer { first.isHidden = true }
+        XCTAssertEqual(upright.first, 2, "the last two")
+        upright.apply(PageViewSettings.Shown(turning: .pages, size: .page), landscape: false)
+        XCTAssertEqual(upright.first, 2)
+        XCTAssertFalse(upright.turned)
+        let (turned, second) = try await laidOut(.two, landscape: true, at: 3, room)
+        defer { second.isHidden = true }
+        turned.turn(1)
+        XCTAssertFalse(turned.turned, "nothing further")
+        turned.turn(-1)
+        XCTAssertEqual(turned.first, 1)
+        XCTAssertTrue(turned.turned)
+    }
+
     /// Waits for `condition`, polled, failing after `timeout`: the view is placed a turn of the main queue after its
     /// layout, however loaded the machine.
     private func until(_ what: @autoclosure () -> String, timeout: TimeInterval = 10, _ condition: () -> Bool) async throws {

@@ -78,7 +78,7 @@ struct PolkaPieceAssistant {
         }
     }
 
-    /// The panel closed: nothing it ringed stays in the notes.
+    /// The panel closed, not gone from over the PDF to the notes: nothing it ringed stays in them.
     func clearShown() {
         session.score.highlight([], scroll: false)
     }

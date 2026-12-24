@@ -276,7 +276,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   to the PDF: the sound while it plays, else the place while the notes show it, else the first bar in view; back to the
   notes: the page's first bar, only where a page was turned and nothing sounds (while it sounds the notes are with the
   sound); nothing moves where the pages' bars are not known · #1134:
-  the same place in both; `PolkaPdfBesideTests`
+  the same place in both; `PolkaPdfBesideTests`, `PdfPagingTests`
 - `E-pdf-19` · «Повтор» on the PDF of a piece with notes · with no place dimmed, a touch says «Место для повтора выбирают в
   нотах»; with a place taken in the notes it works as there · PS-12; `PolkaPdfUITests`
 - `E-pdf-20` · A tool opened over the PDF whose work only the notes show («Ритм», «Аккорды по кругу», «Помощь в чтении»,
