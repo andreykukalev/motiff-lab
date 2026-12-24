@@ -215,9 +215,9 @@ export function listenResize(): void {
         cancelAnimationFrame(resizing);
         resizing = requestAnimationFrame(() => {
             releaseFoot();
-            const top = keepTop();
+            const bringBack = keepTop();
             layout();
-            keepView(top());
+            bringBack();
             placeOssias();
             layoutCard();
             drawCardHeads();

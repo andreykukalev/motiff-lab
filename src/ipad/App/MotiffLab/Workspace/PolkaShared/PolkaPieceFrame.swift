@@ -37,7 +37,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
     let header: (_ landscape: Bool) -> Header
-    /// The content, given where the panel stands and whether one is seen, for what it does around the panel itself.
+    /// The content, given where the panel stands and whether one is open, for what it does around the panel itself.
     let content: (_ layout: PolkaPiecePanelLayout, _ panelOpen: Bool) -> Content
     let panel: (PolkaPiecePanelLayout) -> Panel
     let strip: () -> Strip
@@ -108,8 +108,9 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             VStack(spacing: 0) {
                 if !alone { header(wide).environment(\.polkaPanelsAway, away).overlay { paper } }
                 ZStack(alignment: wide ? .trailing : .bottom) {
-                    let beside = open && !away
-                    content(layout, beside)
+                    // Covered, they are not laid out again for panels that go and come over what covers them.
+                    let beside = open && (covered || !away)
+                    content(layout, open)
                         .padding(filled ? beyond(proxy.safeAreaInsets) : beside ? layout.notesInset : EdgeInsets())
                         // At its new size at once: the pages are fitted anew at every size they are given.
                         .transaction(value: away) { $0.animation = nil }

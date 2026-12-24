@@ -3783,7 +3783,9 @@ Format: id · the case · what the app does · source · tests.
 
 - `E-paper-15` · The panels put away with a panel open beside or under the notes · the notes have its room at once, as large
   as with no panel open; where a page is taller than the room or the pages run on, the system at the top stays at the
-  top, though their scale is another. The same on the way back, in Split View and as the panel is closed by its × · kit
+  top, though their scale is another. In a taller room, where the page ends sooner, clean paper is held under it until a
+  page is turned or the room is another again, so the same system is at the top as the panel comes back. The same in Split
+  View and as the panel is closed by its ×; a turn of the iPad keeps the system in view and holds no paper · kit
   rules, «Открытая панель (BP-02)»; the size: Andrei, 24 December · `tests/pages/panel-beside.mjs`, `testTheOpenPanelComesBack`
 - `E-paper-16` · Bars ringed by an answer as the panels go · the rings go with the answer and are back with it, unless
   another panel opened in its place · BP-02 · `testAnAnswersBarsGoAndComeWithIt`, `testBarsOfAnAnswerOverThePdfShowInTheNotes`

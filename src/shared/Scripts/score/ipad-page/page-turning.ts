@@ -66,6 +66,7 @@ export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
     const same = chosen !== null && chosen.turning === next.turning && chosen.size === next.size;
     chosen = next;
     if (!same) {
+        releaseFoot();
         document.body.dataset.turning = next.turning;
         document.body.dataset.size = next.size;
         layout();

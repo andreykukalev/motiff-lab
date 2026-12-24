@@ -47,7 +47,8 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   `showView` (for `showPage` in `page-navigation.ts`), `showPlace` (a place gone to), `edgeTapped` (from
   `page-taps.ts`, after the marks, the handles and a pointer that writes; never by the kit's gestures, under which the
   screen's edge is the paper's as anywhere, #1221), `keepView` after a resize, scrolled so that the system at the top stays there
-  (`page-top.ts`: the view's top noted at the width laid out, `keepTop`; `tests/pages/panel-beside.mjs`); owns the view
+  (`page-top.ts`: the view's top noted in the room laid out, `keepTop`; room held under a page too short for it by
+  `page-foot.ts`, `holdView`; `tests/pages/panel-beside.mjs`); owns the view
   shown. A finger moves the row (v1.7.1): `score.css` snaps a view into the room, a flick one view, up and down only
   on a view taller than it (`data-taller`, by `placeView`); the row at rest with no finger on it and no stroke written
   (`holdTurningWhileWriting`), it rests on the nearest view only when the player moved it (a finger, a wheel: a turn by

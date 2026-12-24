@@ -77,6 +77,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
                     walk.shot("away-panel-\(panel)-\(side)")
                     try paper.show(spot)
                     XCTAssertEqual(try walk.settled(walk.element(id: panel), "«\(panel)» open again").frame, open)
+                    let back = try walk.settled(walk.element("такт 6"), "the chosen bar with the panel again").frame
+                    XCTAssertEqual(back.minY, line, accuracy: 2, "the notes as they were")
                     try walk.press(walk.element(id: button), "«\(button)» again")
                     try walk.see("«\(panel)» closed by its button") { !walk.element(id: panel).exists }
                     try walk.until("the place as it was") { $0.span("sel") == Self.bars6to7 && $0.on("panels") }
