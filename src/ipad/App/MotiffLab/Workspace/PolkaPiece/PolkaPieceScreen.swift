@@ -225,7 +225,6 @@ struct PolkaPieceScreen: View {
                 .overlay {
                     if !sight, !covered, !comparing {
                         PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel, text: text)
-                            .polkaOnPage()
                     }
                 }
         } panel: { layout in
