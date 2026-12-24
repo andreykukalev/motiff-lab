@@ -7,6 +7,7 @@ import XCTest
 @MainActor
 final class ScanJobsTests: XCTestCase {
     let english = UIText(language: "en")
+    let russian = UIText(language: "ru")
     /// The experiment as it was before a test turned it on (`ScanSupport.jobsOn`).
     private var jobsBefore: String?
 
