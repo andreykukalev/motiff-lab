@@ -198,9 +198,10 @@ Where the sound is ready before the notes, a touch of the tempo before them open
 ## Milestone 01
 
 A PDF's screen adds `page-turn.pdf100` (`testPdfPageTurn` in `SpeedPdfPages.swift`: the shelf's arrow forward in a PDF of
-a hundred printed pages, two in view, to the next pages laid out and at rest in view, mark `page-turn`, 100 ms), not run yet. PDFKit draws a
-page's ink after that on its own threads, with no mark of its end: a `SPEED-GAP` line (`page-turn.pdf100.ink`), the
-iPad's own check.
+a hundred printed pages, two in view, to the next pages laid out and at rest in view, mark `page-turn`, 100 ms).
+Measured on 2026-12-24 (run 51574529491, five turns): median 15 ms, 90th percentile and worst 37. PDFKit draws a page's
+ink after that on its own threads, with no mark of its end: a `SPEED-GAP` line (`page-turn.pdf100.ink`), the iPad's own
+check.
 
 ## 1.19's baseline
 
