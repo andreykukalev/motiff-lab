@@ -285,7 +285,7 @@ export function holdTurningWhileWriting(on: boolean): void {
     }
 }
 
-/** The row comes to rest at once when its timer (`settleSoon`) is still running; nothing when it is not. */
+/** The row comes to rest at once when its timer (`settleSoon`) still runs or the frame after it is waited for; nothing when neither. */
 function restNow(): void {
     if (settling === 0) {
         return;

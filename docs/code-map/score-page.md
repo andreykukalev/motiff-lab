@@ -158,6 +158,8 @@ loads, and the objects with listeners are `let`s made by their `install…`.
 
 - The page scenarios `tests/contracts/page-scenarios/score-*.json` (`node tests/pages/run.mjs`, Chromium;
   `PageScenarioTests.swift`, WKWebView); `PencilTests`, `EraserTests` load `Web/score.html` on macOS.
+- `tests/pages/paper.mjs`, run with them: a finger's touch of the empty paper at the edges of the app's narrow rooms (`score.css`:
+  the body fills the room and is as wide as the row, so the paper under a short page is the page's).
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
 ## Rules not to break

@@ -77,10 +77,12 @@ test("a mouse's click on the paper is a finger's tap there: the place stays, cho
     assert.deepEqual([click(200, 325), click(200, 600, 600)], [[], []], "a narrow gap, a button held down");
     assert.equal(click(200, 400)[0].chosen?.start, 1920, "on the notes it chooses at once, as before");
     pen(true);
+    state.mode = "pen";
     assert.deepEqual(click(200, 600), [{ blank: true }], "with the pencil on, where a finger does not write");
-    input({ ...rules("touch"), touch: { select: "touch", tap: false, handles: false } });
+    input({ ...rules("touch"), touch: { select: "none", tap: false, handles: false } });
     assert.deepEqual(click(200, 600), [], "where a finger writes");
     pen(false);
+    state.mode = "select";
     input(rules("now"));
     assert.deepEqual(click(200, 600).map((message) => Object.keys(message)[0]), ["cleared"], "by the modes of before the margin takes the place away");
     select(null);

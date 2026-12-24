@@ -4,6 +4,7 @@
 // would give them) and with the pointer events the replayer makes, as the WKWebView replay presses
 // (PageScenarioTests.swift). Fails with each difference. After `dotnet build src/shared`:
 //   node tests/pages/run.mjs [--show] [scenario-id ...]
+// Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
 // The browser is Playwright's Chromium, or with PAGES_CHANNEL=chrome the Chrome installed on the machine (CI). Meanwhile
 // `fixture.mjs --check` makes the fixtures again and fails the run when a committed one is not what the code makes now.
@@ -14,6 +15,7 @@ import { basename, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { chromium } from "playwright-core";
+import { paperFaults } from "./paper.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const scenarios = join(repo, "tests/contracts/page-scenarios");
@@ -164,6 +166,12 @@ try {
             console.log(`       ${line}`);
         }
     });
+    const dead = await paperFaults(browser, (page) => open(page, base, { page: "score" }));
+    failed += dead.length > 0 ? 1 : 0;
+    console.log(`${dead.length === 0 ? "ok  " : "FAIL"} the empty paper answers a touch to the edges of the room (E-paper-14) · paper.mjs`);
+    for (const line of dead) {
+        console.log(`       ${line}`);
+    }
     const stale = await fresh;
     failed += stale.length > 0 ? 1 : 0;
     console.log(`${stale.length === 0 ? "ok  " : "FAIL"} the fixtures are what fixture.mjs makes from the code now · fixture.mjs --check`);
