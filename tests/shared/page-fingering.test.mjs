@@ -110,7 +110,7 @@ test("the layer «Аппликатура» is one of the page's layers", async (
     globalThis.document = {
         body: { classList: { toggle: (name, on) => toggled.push([name, on]), contains: () => false } },
         documentElement: { toggleAttribute: () => {}, setAttribute: () => {} },
-        querySelectorAll: () => [],
+        querySelector: () => null, querySelectorAll: () => [], fonts: { status: "loaded" },
     };
     assert.deepEqual(layers({ hidden: ["fingering"] }), ["fingering"]);
     assert.deepEqual(toggled.find(([name]) => name === "hide-fingering"), ["hide-fingering", true]);

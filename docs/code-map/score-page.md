@@ -174,6 +174,7 @@ loads, and the objects with listeners are `let`s made by their `install…`.
   the body fills the room and is as wide as the row, so the paper under a short page is the page's).
 - `tests/pages/endings.mjs`, run with them: a phrase's number and name keep off an ending's figure; at its two
   large sizes the words stand beside the figures, at the three small ones over them, watched for a change of height.
+- `tests/pages/head-marks.mjs`, run with them: names and digits at noteheads clear of notes, signs and each other.
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
 ## Rules not to break

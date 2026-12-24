@@ -92,7 +92,8 @@ struct PolkaPiecePlaceLineReader: ViewModifier {
         self.found = found
     }
 
-    /// What the page draws at the place's notes: the reference notes' names, a suggestion's digits, the musician's own.
+    /// What the page draws at the place's notes: the reference notes' names, a suggestion's digits, and the musician's own,
+    /// told by what the fingers' tool has written.
     private struct Marks: Equatable {
         let names: [ReadingAnchorsAnswer.Anchor]
         let suggestion: FingeringModel.Suggestion?
