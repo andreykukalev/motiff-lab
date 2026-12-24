@@ -127,7 +127,7 @@ enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
         case pages, laid, menu, chosen, cleared, picked, zoomSelection, bar, bookmark
-        case noteMarker, handles, playheadAway, checkFlag, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
+        case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
         case phraseBoundary, phraseMoved
         case place, heads, drag, blank
         case leave, cardLayout, coloured, tabNote, chordName, finger, markMoved, markAway, ahead
@@ -147,7 +147,9 @@ enum PageEvent {
     case noteMarker(String)
     case handles([CGPoint])
     case playheadAway(Double)
+    /// The number of a bar in doubt touched, and the button of a page of the PDF not read (page-doubts.ts, page-unread.ts).
     case checkFlag(Int)
+    case unreadPage(Int)
     /// A bar's mark «сыграл иначе» touched (2.0 stage 3, page-differs.ts): the bar's printed number.
     case differBar(Int)
     /// A label over a bar tapped: its bar, and where it is: its bottom left and its top (`top`, v1.4 a-1, for a card opened
@@ -270,6 +272,8 @@ enum PageEvent {
             return (value as? String).map { .noteMarker($0) }
         case .checkFlag:
             return number(value).map { .checkFlag(Int($0)) }
+        case .unreadPage:
+            return number(value).map { .unreadPage(Int($0)) }
         case .differBar:
             return number(value).map { .differBar(Int($0)) }
         case .phraseMark:

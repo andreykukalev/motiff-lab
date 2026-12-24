@@ -8,26 +8,43 @@ struct PolkaSourceSwitch: View {
 
     var body: some View {
         if materials.pages != nil {
-            HStack(spacing: 0) {
-                button(materials.text["polkaPiece.materials.pdf"], .pdf, id: "ml-source-pdf", action: materials.showPdf)
-                button(materials.text["polkaPiece.materials.notes"], .notes, id: "ml-source-notes", action: materials.showNotes)
+            PolkaSourcePlate(name: materials.text["polkaPiece.materials.switch"]) {
+                PolkaSourceTab(title: materials.text["polkaPiece.materials.pdf"], chosen: materials.on == .pdf, action: materials.showPdf)
+                    .accessibilityIdentifier("ml-source-pdf")
+                PolkaSourceTab(title: materials.text["polkaPiece.materials.notes"], chosen: materials.on == .notes, action: materials.showNotes)
+                    .accessibilityIdentifier("ml-source-notes")
             }
+        }
+    }
+}
+
+/// The plate the tabs of a piece's two views stand on.
+struct PolkaSourcePlate<Tabs: View>: View {
+    let name: String
+    @ViewBuilder let tabs: Tabs
+
+    var body: some View {
+        HStack(spacing: 0) { tabs }
             .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.lg))
             .fixedSize()
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(materials.text["polkaPiece.materials.switch"])
-        }
+            .accessibilityLabel(name)
     }
+}
 
-    private func button(_ title: String, _ source: PolkaPieceMaterials.Source, id: String, action: @escaping () -> Void) -> some View {
-        let chosen = materials.on == source
-        return Button(action: action) {
+/// One of the piece's two views, by its name.
+struct PolkaSourceTab: View {
+    let title: String
+    let chosen: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
             Text(title).polkaText(PolkaType.label).lineLimit(1)
                 .padding(.horizontal, PolkaSpace.md)
                 .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.touchMin)
         }
         .buttonStyle(PolkaPlateStyle(chosen: chosen, cornerRadius: PolkaRadius.md))
         .polkaSelected(chosen)
-        .accessibilityIdentifier(id)
     }
 }

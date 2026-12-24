@@ -11,6 +11,16 @@ struct VectorPage: Sendable {
     let musicXml: String?
     /// Its page report, as the scan server's `X-Page-Report` header writes one page.
     let report: String?
+    /// Why the reader left the page ("image": it is a picture of one; "font", "layout", "unsure"); nil for one it read.
+    let reason: String?
+
+    /// A page as `scan.vector` lists it and `document.vector` answers it.
+    init?(_ page: [String: Any]) {
+        guard let number = page["page"] as? Int, let kind = page["kind"] as? String else { return nil }
+        (self.number, self.kind) = (number, kind)
+        (musicXml, reason) = (page["musicxml"] as? String, page["reason"] as? String)
+        report = (page["report"] as? [String: Any]).flatMap { try? JSONSerialization.data(withJSONObject: [$0]) }.map { String(decoding: $0, as: UTF8.self) }
+    }
 }
 
 extension ScanServer {
@@ -25,11 +35,15 @@ extension ScanServer {
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.scanVector, json) }
         guard let object = facadeObject(answer), object["error"] == nil, let engine = object["engine"] as? String,
               let pages = object["pages"] as? [[String: Any]] else { return nil }
-        return (engine, pages.compactMap { page in
-            guard let number = page["page"] as? Int, let kind = page["kind"] as? String else { return nil }
-            let report = (page["report"] as? [String: Any]).flatMap { try? JSONSerialization.data(withJSONObject: [$0]) }
-            return VectorPage(number: number, kind: kind, musicXml: page["musicxml"] as? String, report: report.map { String(decoding: $0, as: UTF8.self) })
-        })
+        return (engine, pages.compactMap(VectorPage.init))
+    }
+
+    /// The pages' MusicXML joined in their order by music-core (`scan.join`); nil when it cannot join them.
+    static func join(_ scores: [String]) async -> String? {
+        let json = facadeRequest(["pages": scores])
+        let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.scanJoin, json) }
+        guard let object = facadeObject(answer), object["error"] == nil else { return nil }
+        return object["score"] as? String
     }
 
     /// «Авто», as the web app's `ScoreScan`: the pages read on the device are kept as read; the others go to the server one
@@ -66,11 +80,7 @@ extension ScanServer {
         }
         guard !read.isEmpty else { return .failure(.noneRead) }
         let ordered = read.keys.sorted().compactMap { read[$0] }
-        let json = facadeRequest(["pages": ordered.map(\.score)])
-        let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.scanJoin, json) }
-        guard let object = facadeObject(answer), object["error"] == nil, let score = object["score"] as? String else {
-            return .failure(.notJoined)
-        }
+        guard let score = await join(ordered.map(\.score)) else { return .failure(.notJoined) }
         let reports = ordered.compactMap(\.report)
         return .success(ScanResult(musicXml: Data(score.utf8), engine: engines.joined(separator: " + "), pages: document.pageCount, report: nil,
                                    partReports: reports.count == ordered.count ? reports : nil))

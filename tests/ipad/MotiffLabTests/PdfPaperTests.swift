@@ -12,7 +12,7 @@ final class PdfPaperTests: XCTestCase {
         let view = BarPdfView()
         view.displaysPageBreaks = true
         view.pageBreakMargins = PdfPages.margins
-        view.apply(PageViewSettings.Shown(turning: turning, size: size), landscape: landscape)
+        view.apply(PageViewSettings.Shown(turning: turning, size: size))
         let data = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { context in
             for _ in 0..<count { context.beginPage() }
         }
@@ -55,7 +55,7 @@ final class PdfPaperTests: XCTestCase {
             XCTAssertGreaterThan(pages[0].height, height * 0.95, "as high as the room, \(height)")
             XCTAssertLessThanOrEqual(pages[0].height, height, "whole, \(height)")
         }
-        view.apply(PageViewSettings.Shown(turning: .pages, size: .page), landscape: false)
+        view.apply(PageViewSettings.Shown(turning: .pages, size: .page))
         view.layoutIfNeeded()
         await until { view.divider.superview == nil }
         XCTAssertNil(view.divider.superview, "neither beside one page")

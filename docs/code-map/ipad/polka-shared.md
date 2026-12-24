@@ -111,9 +111,10 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaCountBeats.swift` (PS-06; brief 4.4.16): `PolkaCountCover` over the title, `PolkaCountBeats` the beats bar by bar, the
   sounding one on brass, where they do not fit the bar counted or that beat alone; hidden from VoiceOver, no animation. It observes `CountInBeats` ([playback](playback.md)) alone, so the bar is not drawn again with a beat.
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
-  `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
+  `PolkaMoreGroups` (the two groups side by side, one under the other in a narrow window), `PolkaMoreRow` and
+  `PolkaMoreChoice` (its rows), `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
   while it cannot act). The notes'
-  «Ещё» itself is `PolkaPieceMore`, the recording's is in its screen.
+  «Ещё» itself is `PolkaPieceMore`, a PDF's `PolkaPdfMore`, the recording's is in its screen.
 - `PolkaMissingLine.swift`: `PolkaMissingLine`, the one look of «what is missing» on every screen (brief 7.1 rule 19;
   kit, «Работа музыканта как опора»; O-08): two to four words in `typography.lacking` after the `nodata` sign and,
   where the screen has one, the action right under them. Never a second look beside it: a new «missing» state uses it.
@@ -126,8 +127,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor
   hidden), the bars its PDF's pages start with (`pages`, nil with no PDF) and which of all these is on the screen
   (`on`, its one owner: `.notes`, `.pdf`, `.recording`; `show(recording:)`, `showPdf` and `showNotes` mark `view-switch`;
-  `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s); the names the menu says. `PolkaSourceSwitch.swift`: «PDF | Ноты» of
-  a piece with both, in the notes' top bar and the PDF's (PS-12; `ml-source-pdf`, `ml-source-notes`). `PolkaMaterialsList`, the notes and the recordings as rows (`ml-materials-notes`, `ml-materials-recording`), in the
+  `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s; `init(piece:on:)` opens on the PDF a piece whose notes were just read from it); the names the menu says. `PolkaSourceSwitch.swift`: «PDF | Ноты» of
+  a piece with both, in the notes' top bar and the PDF's (PS-12; `ml-source-pdf`, `ml-source-notes`), of `PolkaSourcePlate` and `PolkaSourceTab`, which `PolkaPdfNotesSwitch` uses too. `PolkaMaterialsList`, the notes and the recordings as rows (`ml-materials-notes`, `ml-materials-recording`), in the
   notes' «Ещё» and in `PolkaMaterialsButton`, the top bar's picker, which stands only while a source that is not the
   main one is open (Andrei's answer 7 of 21.12: on the recording of a piece with notes). The rest of B-75 (a scan, the versions of the notes) is later.
 - `PolkaPieceDetails.swift`: what the library's root gives the screen for «Сведения о пьесе» of its piece (Andrei,

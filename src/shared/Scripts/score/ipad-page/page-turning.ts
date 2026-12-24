@@ -17,7 +17,7 @@ import { inView, layout, roomInView } from "./page-layout.js";
 import { showPage } from "./page-navigation.js";
 import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
-import { clearFoot, footHeld, releaseFoot } from "./page-foot.js";
+import { clearFoot, footHeld, heldReach, ownReach, releaseFoot } from "./page-foot.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { stepForward } from "./page-cut-line.js";
 
@@ -118,7 +118,7 @@ function placeView(page: number, top: number): boolean {
     document.body.toggleAttribute("data-taller", taller);
     // The view's pages centred in the room: the row's gaps keep its neighbours out of sight (score.css). A row already
     // there is left alone, so the browser's snapping to the same view never meets a scroll of a fraction of a pixel.
-    const to = { left: window.scrollX + (left + right) / 2 - window.innerWidth / 2, top: taller ? top : 0 };
+    const to = { left: window.scrollX + (left + right) / 2 - window.innerWidth / 2, top: taller ? Math.min(top, lowestTop()) : 0 };
     if (Math.abs(to.left - window.scrollX) >= 1 || Math.abs(to.top - window.scrollY) >= 1) {
         window.scrollTo({ ...to, behavior: "instant" });
     }
@@ -133,6 +133,27 @@ function placeView(page: number, top: number): boolean {
  */
 function viewTaller(all: readonly HTMLElement[], last: number): boolean {
     return footHeld() || all.slice(first - 1, last).some((element) => element.getBoundingClientRect().height > roomInView() + 1);
+}
+
+/**
+ * How far down the view that begins with page `from` (the one shown) reaches, in the document's pixels, with the room held
+ * under it. The row is as high as its longest page, and one with a place not read (page-unread.ts) is longer than the
+ * others: a view of shorter pages ends sooner by the difference, one that fits at the room's foot. «Лентой» it is the document's own end.
+ */
+export function viewReach(from = first): number {
+    const all = pages();
+    if (!turningPages() || chosen === null || all.length === 0) {
+        return Math.max(ownReach(), heldReach());
+    }
+    const heights = all.map((element) => element.getBoundingClientRect().height);
+    const shown = viewPages(from, all.length, chosen.size);
+    const shorter = Math.max(...heights) - Math.max(...heights.slice(shown.first - 1, shown.last));
+    return Math.max(ownReach() - shorter, heldReach(), window.innerHeight);
+}
+
+/** The lowest the view that begins with page `from` (the one shown) scrolls to within itself. */
+export function lowestTop(from = first): number {
+    return Math.max(0, viewReach(from) - window.innerHeight);
 }
 
 /**
@@ -173,9 +194,12 @@ function turnView(by: number, count: number, size: PageSize): boolean {
         }
         return true;
     }
-    const end = document.documentElement.scrollHeight - window.innerHeight;
     // A view taller than the room scrolls by what shows above the roll's drawer, when it is open.
+<<<<<<< HEAD
     const step = withinView(window.scrollY, half.turn > 0 ? stepForward() : roomInView(), end, half.turn);
+=======
+    const step = withinView(window.scrollY, roomInView(), lowestTop(), half.turn);
+>>>>>>> claude/v20-beside-alone
     const next = turnedTo(first, step.turn, count, size);
     if (step.turn !== 0 && next === first) {
         return false;
@@ -184,7 +208,8 @@ function turnView(by: number, count: number, size: PageSize): boolean {
     if (step.turn === 0) {
         placeView(next, step.top);
     } else {
-        showView(next, step.top);
+        // Back goes to the end of the view before, which may be another than this one's.
+        showView(next, step.turn < 0 ? lowestTop(next) : step.top);
     }
     return window.scrollX !== before.x || window.scrollY !== before.y;
 }
@@ -201,7 +226,7 @@ export function aheadPart(page: number): AheadPart | null {
     if (chosen === null || !chosen.ahead || chosen.size === "two" || element === undefined || page >= all.length || zoomed()) {
         return null;
     }
-    return partOn(element, page, roomInView(), chosen.size === "width");
+    return partOn(element, page, roomInView(), chosen.size === "width" ? lowestTop(page) : null);
 }
 
 /** The next page's top half over the view's page as `part` parts it; a tap on it shows the next page whole, as a turn by hand. */
@@ -234,10 +259,9 @@ export function showPlace(page: number, top: number, bottom: number, share = 1):
     if (!viewTaller(all, last)) {
         return true;
     }
-    const lowest = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     const line = lineAround(place, page);
     const view = { top: window.scrollY, room: roomInView(), reading: READING_LINE_PX };
-    const target = Math.min(Math.max(0, restingTop(place, line, view)), lowest);
+    const target = Math.min(Math.max(0, restingTop(place, line, view)), lowestTop());
     if (!placeSeen(place, line, view, share) && Math.abs(target - window.scrollY) > 1) {
         window.scrollTo({ top: target, behavior: "smooth" });
     }

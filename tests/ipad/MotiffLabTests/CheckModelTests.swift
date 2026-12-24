@@ -107,7 +107,7 @@ final class CheckModelTests: XCTestCase {
         await until("a call again") { !model.puttingVariant }
     }
 
-    func testCheckIsReadForAPieceAndItsFlagsDrawnOnce() async throws {
+    func testCheckIsReadForAPieceAndDrawnOnce() async throws {
         let fake = FakeCheckScore()
         let model = made(fake)
         let piece = try await kitPiece()
@@ -115,7 +115,7 @@ final class CheckModelTests: XCTestCase {
         await model.load(in: piece)
         XCTAssertEqual(fake.asked, ["drawChecks"])
         XCTAssertFalse(model.check.hasFlags, "notes imported from MusicXML have no doubt")
-        XCTAssertTrue(model.flags(UIText.current).isEmpty)
+        XCTAssertTrue(model.check.doubtful.isEmpty)
         XCTAssertNil(model.scanReview, "scan jobs off: nothing kept of a scan")
         model.showCheckBar(3)
         XCTAssertEqual(fake.shown, [], "a bar with no flag shows nothing")

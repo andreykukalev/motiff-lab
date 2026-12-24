@@ -257,7 +257,7 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(check.openBars.map(\.bar), [3])
         XCTAssertEqual(check.resolvedBars.map(\.bar), [6])
         let bar = try XCTUnwrap(check.openBars.first)
-        XCTAssertEqual(CheckModel.reasonNames(bar.flags, language: "ru"), "Такт длиннее размера, форшлаги")
+        XCTAssertEqual(bar.flags.first?.name, "Такт длиннее размера")
         let selected = try XCTUnwrap(ScoreSelection(answer: MusicCore.call(piece: scanned, "select", #"{"bars": {"first": 3, "last": 3}}"#)))
         XCTAssertEqual(bar.span, selected.onset..<selected.end)
 

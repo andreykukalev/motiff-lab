@@ -142,8 +142,10 @@ struct PhotoReadings: Equatable, Sendable {
 /// `scan.join` takes them. music-core keeps them with the notes (`scan.pages`) and flags the bars of a poor page
 /// (`PageQuality`); reports it refuses as not one per page (`badRequest`) are left out, and the notes read without them.
 enum DocumentRead {
-    /// `unread` and `read` (project file 18): the PDF's pages no engine read and those the notes have, kept with the notes.
-    static func request(musicXml: Data, engine: String, pages: Int, reports: [String]?, language: String, now: Date, unread: [Int] = [], read: [Int] = []) -> [String: Any] {
+    /// `unread` and `read` (project file 18): the PDF's pages no engine read and those the notes have, kept with the notes;
+    /// `blank`: those with no music.
+    static func request(musicXml: Data, engine: String, pages: Int, reports: [String]?, language: String, now: Date, unread: [Int] = [], read: [Int] = [],
+                        blank: [Int] = []) -> [String: Any] {
         var request: [String: Any] = [
             "musicXml": musicXml.base64EncodedString(),
             "engine": engine,
@@ -156,6 +158,7 @@ enum DocumentRead {
             request["unread"] = unread
             request["read"] = read
         }
+        if !blank.isEmpty { request["blank"] = blank }
         return request
     }
 

@@ -78,6 +78,7 @@
     "handles",
     "playheadAway",
     "checkFlag",
+    "unreadPage",
     "differBar",
     "performanceBar",
     "phraseMark",

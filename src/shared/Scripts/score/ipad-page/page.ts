@@ -10,7 +10,8 @@ import { frames, inView, inset, layout, listenResize, listenScroll, show } from 
 import { anchor, draw, erase, eraseAlongPath, rub, rubEnd } from "./page-ink.js";
 import { inkHidden } from "./page-ink-hidden.js";
 import { bookmarks } from "./page-bookmarks.js";
-import { checks, layers, notes } from "./page-marks.js";
+import { layers, notes } from "./page-marks.js";
+import { checks } from "./page-checks.js";
 import { showVersion } from "./page-versions.js";
 import { wholeLine } from "./page-whole-line.js";
 import { labelMarks } from "./page-labels.js";
