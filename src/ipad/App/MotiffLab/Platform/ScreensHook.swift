@@ -174,6 +174,7 @@ enum ScreensProbe {
         let offset = score.webView.scrollView.contentOffset
         line += " scroll=\(Int(offset.y)) across=\(Int(offset.x))"
         line += " key=\(score.keyModel.shown) closed=\(score.closedNotes.hidden.count)"
+        line += " heard=\((score.webView.title ?? "none").replacingOccurrences(of: " ", with: "_"))"
         line += " ring=\(span(score.ringed.first?.onset, score.ringed.first?.end))"
         return line + (Self.sound?() ?? " tick=none loop=0 playing=0 sounds=none panels=0")
     }

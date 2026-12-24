@@ -3955,6 +3955,17 @@ Format: id · the case · what the app does · source · tests.
   in portrait), or in the strip over a later page of the row · it is paper to the edges of the room: a touch hides the
   panels or brings them back · brief 4.2.16 («место … ниже последней системы») · `tests/pages/paper.mjs`
 
+- `E-paper-26` · The panels away, and the foot of the view cuts a system («Лентой», a page across the width) · clean paper from
+  the highest of what belongs to that system, the signs over it and the frame and number of a bar read with doubts too; the notes neither move nor change size, and the next
+  screen by a key or a pedal (a page across the width; «Лентой» has no such turn) begins with that system, or shows it whole
+  where the page ends sooner; a turn back goes only so far that the system cut at the top stands whole at the foot. The paper goes while the notes are scrolled or zoomed and is back once they rest; with the panels back it goes · kit
+  rules, «Только целые строки», BP-11; the scroll self-decided · `cut-line.test.mjs`, `tests/pages/cut-line.mjs`
+- `E-paper-27` · A view with no whole system in it (large notes in a low room) · the cut one stays: the screen is never left
+  without notes. A system cut at the top by the musician's own scroll stays too: the rule is of the foot. The bars of «Крупно» on their own card are not covered, nor is a page of a PDF not read, which is no notes · self-decided ·
+  `cut-line.test.mjs`
+- `E-paper-28` · The cursor, the place or its edge on the system under that paper · not seen and not taken: a touch there is the
+  paper's; as the music comes to that system the notes scroll to it whole, as before. VoiceOver still has its bars, as they are
+  in view · self-decided · `tests/pages/cut-line.mjs`
 - `E-paper-15` · The panels put away with a panel open beside or under the notes · the notes have its room at once, as large
   as with no panel open; where a page is taller than the room or the pages run on, the system at the top stays at the
   top, though their scale is another. In a taller room, where the page ends sooner, clean paper is held under it until a

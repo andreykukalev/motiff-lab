@@ -33,9 +33,19 @@ let lastPointer = "touch";
 /** The piece's beats as the selection reads them, for a tap to find the beat under it (version 0.5). */
 const scoreBeats = new ScoreBeats({ beats: () => state.beats, tickX: (tick) => state.geometry?.playhead(tick, (id) => state.timeline?.onsetOf(id))?.x });
 
+function note(what: string): void {
+    document.title = `${document.title},${what}`.slice(-700);
+}
+
 /** Listens for every press first: which kind of pointer the tap that follows comes from, whether it was short, and that its click is no drag's. */
 export function listenPointerKind(): void {
     shortPress.follow(document);
+    for (const kind of ["pointerdown", "pointerup", "pointercancel", "mousedown", "mouseup", "touchstart", "touchend", "click"]) {
+        document.addEventListener(kind, (event) => {
+            const e = event as PointerEvent;
+            note(`${kind}/${e.pointerType}/${e.pointerId}/${e.isPrimary}/${(e.target as Element | null)?.tagName}/${Math.round(e.clientX)}.${Math.round(e.clientY)}/${Math.round(e.timeStamp)}/${shortPress.wasTap()}`);
+        }, true);
+    }
     document.addEventListener("pointerdown", (event) => {
         lastPointer = event.pointerType;
         grabs.pressed();
@@ -105,6 +115,7 @@ function tapUnderModes(event: MouseEvent): void {
 function tapOnSheet(event: MouseEvent): void {
     const point = documentPoint(event);
     const owner = sheetOwner(point, cursorPlace());
+    note(`owner:${owner}/${shortPress.wasTap()}`);
     if (paperTap(owner)) {
         return;
     }
@@ -280,6 +291,7 @@ export function listenTaps(): void {
         const pressed = press.swallowsClick();
         const placed = places.swallowsClick();
         const painted = colouring.swallowsClick();
+        note(`body:${pressed}/${placed}/${painted}/${tapActs()}/${lastPointer}`);
         if (pressed || placed || painted || !tapActs() || target === null || target.closest(".sel-handle, .grip")) {
             return;
         }

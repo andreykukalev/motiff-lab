@@ -51,7 +51,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
 
     /// П1 of milestone 01: «Инструменты» go with the rest and are open again, at the row they were scrolled to, in
     /// landscape by the margin and in portrait by a gap between two systems; the notes have the panel's room
-    /// meanwhile, their lines where they were.
+    /// meanwhile, their lines where they were. That no line is cut at the foot is the picture's (`tests/pages/cut-line.mjs`).
     func testTheOpenPanelComesBack() throws {
         try WorkedPiece.untouched("away-panel", of: self) { walk in
             try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
@@ -326,6 +326,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try walk.until("a place in bar 3 after a click on it") { $0.span("sel") != nil }
             try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
             paper.left().click()
+            walk.pause(1)
+            print("SCREEN-PROBE click: \(walk.probe()?.line ?? "none")")
             try paper.gone("a click on the margin")
             paper.left().click()
             try paper.there("another click")
