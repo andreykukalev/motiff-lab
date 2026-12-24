@@ -76,11 +76,11 @@ final class PdfViewSettingsTests: XCTestCase {
         pdf.turn(1, whole: true)
         XCTAssertEqual(view.first, 2)
         view.layoutIfNeeded()
-        try await until { pdf.inView == 2...2 }
+        try await settled { pdf.inView == 2...2 }
         pdf.turn(1, whole: true)
         view.apply(PdfViewSettings().shown(landscape: false))
         view.layoutIfNeeded()
-        try await until { pdf.inView == 2...2 }
+        try await settled { pdf.inView == 2...2 }
         XCTAssertFalse(pdf.ahead, "turned off: the page whole")
     }
 
@@ -92,14 +92,14 @@ final class PdfViewSettingsTests: XCTestCase {
         let whole = view.scaleFactor
         view.apply(PdfViewSettings(ahead: true).shown(landscape: false), enlarged: 1.5)
         view.layoutIfNeeded()
-        try await until { abs(view.scaleFactor - whole * 1.5) < 0.01 }
+        try await settled { abs(view.scaleFactor - whole * 1.5) < 0.01 }
         XCTAssertFalse(view.zoomed, "the size chosen, not a pinch")
         XCTAssertNil(view.aheadPart())
         let scroll = try XCTUnwrap(view.scroll)
-        try await until { view.wide }
+        try await settled { view.wide }
         XCTAssertFalse(pdf.pageTurns.swipes(), "a finger across moves the page")
         let middle = (scroll.contentSize.width - scroll.bounds.width) / 2
-        try await until { abs(scroll.contentOffset.x - middle) < 1 }
+        try await settled { abs(scroll.contentOffset.x - middle) < 1 }
         pdf.turn(1)
         XCTAssertEqual(view.first, 1, "the rest of the page first")
         pdf.turn(1, whole: true)
@@ -112,14 +112,14 @@ final class PdfViewSettingsTests: XCTestCase {
         let (view, window) = try await laidOut(pdf, PdfViewSettings(turning: .scroll).shown(landscape: false), enlarged: 1.2)
         defer { window.isHidden = true }
         XCTAssertEqual(pdf.rows, 1)
-        try await until { abs(view.scaleFactor - view.scaleFactorForSizeToFit * 1.2) < 0.01 }
+        try await settled { abs(view.scaleFactor - view.scaleFactorForSizeToFit * 1.2) < 0.01 }
         let scroll = try XCTUnwrap(view.scroll), third = try XCTUnwrap(view.document?.page(at: 2))
         view.rest(on: third)
         view.layoutIfNeeded()
-        try await until { abs(scroll.contentOffset.y - view.restOffset(third, at: 0, in: scroll)) < 1 }
+        try await settled { abs(scroll.contentOffset.y - view.restOffset(third, at: 0, in: scroll)) < 1 }
         view.frame.size.width = 600
         view.layoutIfNeeded()
-        try await until { abs(view.scaleFactor - view.scaleFactorForSizeToFit * 1.2) < 0.01 }
+        try await settled { abs(view.scaleFactor - view.scaleFactorForSizeToFit * 1.2) < 0.01 }
         view.apply(PdfViewSettings(turning: .scroll).shown(landscape: true))
         XCTAssertEqual(pdf.rows, 2)
     }
@@ -204,13 +204,13 @@ final class PdfViewSettingsTests: XCTestCase {
         window.isHidden = false
         view.rest(on: try XCTUnwrap(view.document?.page(at: 0)))
         view.layoutIfNeeded()
-        try await until { view.alpha == 1 }
+        try await settled { view.alpha == 1 }
         await view.halves.making?.value
         pdf.shown(first: 1, last: 1)
         return (view, window)
     }
 
-    private func until(line: UInt = #line, _ holds: () -> Bool) async throws {
+    private func settled(line: UInt = #line, _ holds: () -> Bool) async throws {
         for _ in 0..<500 where !holds() { try await Task.sleep(for: .milliseconds(20)) }
         XCTAssertTrue(holds(), line: line)
     }
