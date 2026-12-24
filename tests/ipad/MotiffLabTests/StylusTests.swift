@@ -343,11 +343,10 @@ final class StylusTests: XCTestCase {
         for action in [PencilGesture.Action.eraser, .previous, .palette] {
             score.ink.pencil.perform(action, nil)
             pdf.ink.pencil.perform(action, nil)
+            XCTAssertFalse(score.penModel.penOn || pdf.penOn, "\(action)")
+            XCTAssertFalse(score.ink.gesture.isEnabled || pdf.ink.gesture.isEnabled, "no finger and no stylus writes or rubs out: \(action)")
+            XCTAssertTrue(score.penModel.pencilPalette == nil && pdf.pencilPalette == nil, "\(action)")
         }
-        XCTAssertFalse(score.penModel.penOn)
-        XCTAssertFalse(pdf.penOn)
-        XCTAssertFalse(score.ink.gesture.isEnabled, "no finger and no stylus writes or rubs out")
-        XCTAssertFalse(pdf.ink.gesture.isEnabled)
     }
 
     @MainActor
