@@ -26,10 +26,12 @@ final class PolkaPdfBesideTests: XCTestCase {
     }
 
     func testTheNotesComeBackWhereThePagesWereTurnedTo() {
-        XCTAssertEqual(PolkaPdfBeside.tick(pages, turned: true, page: 3, met: 1), 8000)
-        XCTAssertNil(PolkaPdfBeside.tick(pages, turned: true, page: 3, met: 3), "turned back, or brought back by a change made in the notes")
-        XCTAssertNil(PolkaPdfBeside.tick(pages, turned: false, page: 3, met: 4), "no page was turned: the notes as they were")
-        XCTAssertNil(PolkaPdfBeside.tick(PageMap(starts: [0]), turned: true, page: 3, met: 1), "nothing is known of the pages")
+        XCTAssertEqual(PolkaPdfBeside.tick(pages, turned: true, shown: 3...3, of: 5, met: 1), 8000)
+        XCTAssertNil(PolkaPdfBeside.tick(pages, turned: true, shown: 3...4, of: 5, met: 3), "turned back, or brought back by a change made in the notes")
+        XCTAssertNil(PolkaPdfBeside.tick(pages, turned: true, shown: 4...5, of: 5, met: 5), "the last page shows with the one before it")
+        XCTAssertEqual(PolkaPdfBeside.tick(pages, turned: true, shown: 2...3, of: 5, met: 3), 4000, "one page back is another view")
+        XCTAssertNil(PolkaPdfBeside.tick(pages, turned: false, shown: 3...3, of: 5, met: 4), "no page was turned: the notes as they were")
+        XCTAssertNil(PolkaPdfBeside.tick(PageMap(starts: [0]), turned: true, shown: 3...3, of: 5, met: 1), "nothing is known of the pages")
     }
 
     func testWithNoPlacePlayStartsOnThePagesInView() {
@@ -101,6 +103,8 @@ final class PolkaPdfBesideTests: XCTestCase {
         view.showView(2)
         pages.pdf.shown(first: 2, last: 2)
 
+        var came: [Int] = []
+        pages.sound?.came = { came.append($0) }
         pages.sound?.play()
         try await until("the sound on page 2") { session.playing && session.player.tick >= starts[1] }
         XCTAssertLessThan(session.player.tick, starts[2])
@@ -114,6 +118,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertEqual(view.first, 1, "turned away by hand")
         session.player.go(to: starts[4], play: false)
         try await until("page 5 with the sound") { view.first == 5 }
+        XCTAssertEqual(came, [2, 4, 5], "where both views are with the sound: on a page in view too")
         pages.sound?.play()
         try await until("the sound stopped") { !session.playing }
     }
