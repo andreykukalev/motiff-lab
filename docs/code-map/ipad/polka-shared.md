@@ -31,20 +31,20 @@ screen that had it first; a part every app could use and that knows nothing of a
   of a screen's notice: `PolkaPieceOverFoot` (what stands at the foot of the content, above the shelf, from its lower left
   corner, past `inset`, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays on the strip's line
   (`PolkaPieceTellsOnLine`) and the recording's over its wave. While the panels are `away` every slot but the content stays
-  laid out, unseen and untouched (`polkaAway`; the strip puts itself away, `polkaAwayWithPanels`, so what is told on its
-  line is seen), clean paper over it, so the notes keep their place; an open panel is kept as it is and the notes have its
+  laid out, unseen and untouched (`polkaAway`; what is told stands at the clean paper's foot then,
+  `PolkaAwayFoot`), clean paper over it, so the notes keep their place; an open panel is kept as it is and the notes have its
   room (BP-02); a content
   that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaPanelsAway.swift` (kit rules, «Скрыть панели»; brief 4.2.16; PS-13…PS-15): `PolkaPanelsAway`, the one owner of
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`); `PolkaPanelsReader`, which draws a screen by it without telling its session;
   `PolkaCleanPaper`, the paper where a panel was; `polkaAway` and the environment's `polkaPanelsAway`, by which the top bar
-  leaves only the count and a strip goes (`polkaAwayWithPanels`). Test: `PolkaPanelsAwayTests`.
-- `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait and what the one before it still had to say (`saidOn`; `show`, `close`,
+  leaves only the count. Test: `PolkaPanelsAwayTests`.
+- `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait, the one that waits for the panels (`waits`, `panels`) and what the one before it still had to say (`saidOn`; `show`, `close`,
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
   the way back and its name, the cursor and the place it takes back, or `offer`, the one action of a notice that is no
   place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back, `choosePlace`, «Выбрать фразу N» or «Выбрать
-  строку N–M» of «Место не выбрано», `noPlace`; the screen's `PolkaPieceTellsOnLine` does it); `PolkaPieceSession` and `PolkaRecordingSession`
+  строку N–M» of «Место не выбрано», `noPlace`; the screen's `PolkaPieceTells` does it); `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
 - `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
