@@ -23,7 +23,7 @@ internal static class Tuplets
         double space = system.Space;
         double top = system.Staves[0].Top - (8 * space), bottom = system.Staves[^1].Bottom + (8 * space);
         foreach (PlacedNumber number in page.Numbers.Where(number => number.Value >= 2 && number.Middle > top && number.Middle < bottom
-            && number.X > system.Left && number.X < system.Right))
+            && number.X > system.Left && number.X < system.Right && !Ottavas.IsSign(page, number, space)))
         {
             List<VectorEvent> group = Bracketed(page, number, events, space) ?? Beamed(page, number, events, space);
             foreach (VectorEvent item in group.Where(item => !item.Grace && item.Tuplet == (1, 1)))

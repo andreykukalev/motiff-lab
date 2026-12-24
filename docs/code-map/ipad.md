@@ -58,6 +58,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   example's notes with that recording (`RecordingSeed`; `openNotesWithRecording()`, `chooseRecording()`),
   `-ml-screens-worked` «К Элизе» with its musician's own phrases, parts and names (`WorkedPieceSeed`),
   with `-ml-screens-takes` recordings of oneself at its phrases (`WorkedTakesSeed`);
+  `-ml-screens-pdf <n>` adds a PDF of n pages drawn by the app and opens it, as one picked in «Файлы» (`PdfSeed`);
   `-ml-screens-spoken` keeps VoiceOver's elements over the sheet without it, so a journey finds where to touch a bar;
   `-ml-screens-server <json>` signs a player in to an API pretended on the iPad (`Platform/ScreensServer`), whose answers
   a journey says with `PretendedServer.swift` from `tests/contracts/assistant-answers.json`: no request reaches a network.
@@ -71,6 +72,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   tests of milestone 04 that no other journey walks, with `Rounds.swift` (a place heard round by round through the
   probe), and of milestone 04a `PolkaPlaceInTheMiddleUITests.swift` (the shelf) and `PolkaPanelsAwayUITests.swift` (the
   panels put away, with `SheetPaper.swift`: where the empty paper is; the probe's `panels` says whether they are there);
+  `PolkaPdfUITests.swift` a PDF without notes (#1132): its pages, the metronome, the panels put away, the page kept;
   `PolkaOtherSizesUITests.swift` the notes' screen on the smaller iPads, in a third of the screen, with the largest text
   and in English, pictures only, the app laid out in a part of its window (`-ml-screens-window`);
   `PolkaAssistantUITests.swift` the assistant from its first question to «Мои наблюдения» and

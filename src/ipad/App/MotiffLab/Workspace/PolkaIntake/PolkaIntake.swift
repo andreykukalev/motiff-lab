@@ -303,7 +303,7 @@ final class PolkaIntake: ObservableObject {
 
     /// The pieces a recording can be added to, as the library orders them: those with notes that are not opened to
     /// read (canvas B-149: «Запись станет ещё одним материалом пьесы, рядом с нотами»). A piece that is only a
-    /// recording shows its one recording, and one that is only a PDF has no screen yet.
+    /// recording shows its one recording, and one that is only a PDF its pages alone.
     static func pieces(of library: LibraryModel) -> [LibraryEntry] {
         library.entries.filter { entry in
             library.summaries[entry.url].map { $0.hasNotes && !$0.readOnly } ?? false

@@ -10,9 +10,9 @@ import type { PageCommands, PageLabelMark, PageLabelSpot } from "../page-contrac
 import { type LabelAround, type LabelSizes, type PlacedLabel, meet, nameBeside, placeLabel, takesName } from "../label-signs.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
-import { endAnchor, printedOn, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
+import { endAnchor, printedAbove, printedOn, startAnchor, stavesAbove, systemRight } from "./page-phrase-places.js";
 import { cutTo, moveTo } from "./page-phrase-elements.js";
-import { moveName, phraseNames, phraseSignBoxes, phraseTargetBoxes, placePhrases } from "./page-phrases.js";
+import { moveName, phraseNames, phraseSignBoxes, phraseStrokeBoxes, phraseTargetBoxes, placePhrases } from "./page-phrases.js";
 import { post, state } from "./page-state.js";
 
 /** Everything this module draws on the page. */
@@ -41,14 +41,12 @@ function sizes(): LabelSizes {
 
 /** What is printed on a bar's system and on the one above it, whose lowest notes hang where a sign in an upper row comes. */
 function aroundOn(geometry: ScoreGeometry, bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
-    const above = geometry.bars.find((other) => other.system === bar.system - 1);
-    return [...printedOn(bar, seen), ...(above === undefined ? [] : printedOn(above, seen))];
+    return [...printedOn(bar, seen), ...printedAbove(geometry, bar, seen)];
 }
 
 /** Where the staves of the system above a bar end, 0 with none over it: the page's top. */
 function ceilingOver(geometry: ScoreGeometry, bar: ScoreBar, staffTop: number): number {
-    const above = geometry.bars.filter((other) => other.system === bar.system - 1);
-    return Math.max(0, ...above.map(systemBottom).filter((bottom) => bottom <= staffTop));
+    return Math.max(0, ...stavesAbove(geometry, bar).map(({ bottom }) => bottom).filter((bottom) => bottom <= staffTop));
 }
 
 /**
@@ -60,20 +58,25 @@ function endOn(geometry: ScoreGeometry, system: number, end: number, measures: L
     return anchor?.system === system ? anchor.x + measures.right : systemRight(geometry, system) + measures.target;
 }
 
-/** The names once those that reach under the icon `placed` gave way to it; their numbers' `targets` give up the same room. */
-function namesBeside(placed: PlacedLabel, names: ReturnType<typeof phraseNames>, around: Pick<LabelAround, "printed" | "written">, targets: Rect[], limit: number, measures: LabelSizes): ReturnType<typeof phraseNames> {
+/**
+ * The names once those that reach under the icon `placed` gave way to it; their numbers' `targets` give up the same room. A
+ * name keeps clear of its own system's print (`around`); one that came down between close systems, of what is `low` too.
+ */
+function namesBeside(placed: PlacedLabel, names: ReturnType<typeof phraseNames>, around: Pick<LabelAround, "printed" | "written">, low: Rect[], targets: Rect[], limit: number, measures: LabelSizes): ReturnType<typeof phraseNames> {
     const reach = { ...placed.target, right: placed.left + placed.width };
     return names.flatMap((each) => {
         if (!meet(each.box, reach)) {
             return [each];
         }
-        const box = nameBeside(each.box, placed, around, limit, measures.gap);
+        const ink = nameBeside(each.ink, placed, each.low ? { ...around, printed: [...around.printed, ...low] } : around, limit, measures.gap);
+        // With less room than its line is high it would show no letter, as where its phrase drew it.
+        const box = ink === null || ink.right - ink.left < each.box.bottom - each.box.top ? null : { ...each.box, left: ink.left, right: ink.right };
         const right = box !== null && box.left === each.box.left ? box.right : each.box.left;
         for (const target of targets.filter((other) => takesName(other, each.box))) {
             target.right = Math.min(target.right, Math.max(right, target.left + measures.target));
         }
         moveName(each, box, right, measures.target);
-        return box === null ? [] : [{ ...each, box }];
+        return box === null ? [] : [{ ...each, box, ink: { ...each.ink, left: box.left, right: box.right } }];
     });
 }
 
@@ -111,6 +114,7 @@ export function placeLabels(): void {
     // its target of the phrases' targets and of the targets before it.
     const written = phraseSignBoxes();
     let names = phraseNames();
+    const strokes = phraseStrokeBoxes();
     const targets = phraseTargetBoxes();
     const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, marks: aroundOn(geometry, each.start.bar, printed) }));
     const spots: PageLabelSpot[] = [];
@@ -122,8 +126,7 @@ export function placeLabels(): void {
         const around = { printed: marks, written, names: names.map(({ box }) => box), targets };
         const placed = placeLabel(anchor, width, height, around, measures);
         if (placed.movesNames === true) {
-            // A name keeps clear of its own system's print alone, as where its phrase drew it.
-            names = namesBeside(placed, names, { written, printed: printedOn(start.bar, printed) }, targets, anchor.limit, measures);
+            names = namesBeside(placed, names, { written, printed: printedOn(start.bar, printed) }, [...strokes, ...printedAbove(geometry, start.bar, printed)], targets, anchor.limit, measures);
         }
         moveTo(sign, placed.left, placed.top);
         if (placed.width < width) {

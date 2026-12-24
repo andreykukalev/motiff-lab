@@ -391,7 +391,7 @@ final class SpeedUITests: XCTestCase {
     private func speedPopover(_ walk: Walk, _ action: String) throws {
         let open = walk.tempo()
         let ramp = walk.element("Ускорять по кругу")
-        Speed.signposts([SpeedMark(action: action, signpost: "speed-popover.first-frame", budget: .panel)], in: self, act: {
+        Speed.signposts([SpeedMark(action: action, signpost: "speed-popover.first-frame", budget: .panel)], in: self, fromTheFirst: true, act: {
             open.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }, until: { ramp.exists }, back: {
             walk.outside()
@@ -440,7 +440,7 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    private func session(_ orientation: UIDeviceOrientation, _ arguments: [String], _ body: (Walk) throws -> Void) throws {
+    func session(_ orientation: UIDeviceOrientation, _ arguments: [String], _ body: (Walk) throws -> Void) throws {
         try Speed.asked()
         continueAfterFailure = true
         XCUIDevice.shared.orientation = orientation

@@ -91,9 +91,10 @@ enum Speed {
     /// values: […]`), giving no test a way to read them, so this announces each with `SPEED-SIGNPOST <action> <signpost>
     /// budget <ms>`, and tests/ipad/speed-hitches.awk turns them into `SPEED … by app` lines and enforces the budgets. Each
     /// repetition should draw each interval once. XCTest measures once per test method: one call of this, or of `hitches`,
-    /// per test.
+    /// per test. It runs once more than asked and leaves the first run out: with `fromTheFirst` that run does nothing, so
+    /// the action's first time in the app is counted too.
     static func signposts(_ marks: [SpeedMark], in test: XCTestCase, timeout: TimeInterval = 10, settle: TimeInterval = 0,
-                          act: @escaping () -> Void, until done: @escaping () -> Bool, back: @escaping () -> Void) {
+                          fromTheFirst: Bool = false, act: @escaping () -> Void, until done: @escaping () -> Bool, back: @escaping () -> Void) {
         for mark in marks { print("SPEED-SIGNPOST \(mark.action) \(mark.signpost) budget \(mark.budget.limit)") }
         let metrics: [XCTMetric] = marks.map { XCTOSSignpostMetric(subsystem: subsystem, category: category, name: $0.signpost) }
         let actions = marks.map(\.action).joined(separator: ",")
@@ -103,6 +104,7 @@ enum Speed {
         var repetition = 0
         test.measure(metrics: metrics, options: options) {
             repetition += 1
+            if fromTheFirst, repetition == 1 { return test.stopMeasuring() }
             let start = now()
             act()
             if !wait(since: start, timeout: timeout, until: done) { print("SPEED-MISS \(actions) \(repetition): not done in time") }

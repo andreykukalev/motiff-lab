@@ -117,7 +117,7 @@ struct PolkaPlayStyle: ButtonStyle {
 
 /// An arrow beside the place in the shelf's middle (kit rules, «Полка „Место в центре“»; canvas PS-01…PS-08, R-01):
 /// `size.shelf-step` wide, a chevron and, on the place's side of it, the pencil number of the phrase it leads to; plain on a
-/// recording. An arrow is always there: with nothing to go to it is dimmed, with no number, and its name and its press
+/// recording; on a PDF the number of the page, `printed` (canvas PS-09). An arrow is always there: with nothing to go to it is dimmed, with no number, and its name and its press
 /// say `why`.
 struct PolkaShelfArrow: View {
     enum Way {
@@ -132,14 +132,17 @@ struct PolkaShelfArrow: View {
     /// агенту реализации» of 22.12; canvas B-01, B-02), on the notes and on a recording alike.
     var why: String?
     var unavailable: String?
+    /// The number is a printed page's, not the musician's own phrase's.
+    var printed = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: PolkaSpace.xs) {
                 if way == .back { PolkaIcon(.left, size: PolkaMeasure.iconShelf) }
-                Text(why == nil && unavailable == nil ? leads?.number ?? "" : "").polkaText(PolkaType.handMark)
-                    .foregroundStyle(PolkaColor.pencil)
+                Text(why == nil && unavailable == nil ? leads?.number ?? "" : "")
+                    .polkaText(printed ? PolkaType.label.sized(PolkaMeasure.shelfPageNumber) : PolkaType.handMark)
+                    .foregroundStyle(printed ? PolkaColor.textMuted : PolkaColor.pencil)
                     .lineLimit(1)
                     .fixedSize()
                     // The number's room stays without one and the target keeps its width, so nothing moves.
