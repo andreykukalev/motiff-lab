@@ -168,6 +168,8 @@ struct PolkaPlaceBlock: View {
                 Text(state).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
+                    // Wider than the name's room, under «^» and the cross, whose signs stand higher (B-41): on one line.
+                    .padding(.horizontal, -PolkaSpace.md)
             } else if !detail.isEmpty {
                 Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
             }
