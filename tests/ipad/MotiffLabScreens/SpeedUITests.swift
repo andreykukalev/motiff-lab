@@ -391,9 +391,11 @@ final class SpeedUITests: XCTestCase {
     private func speedPopover(_ walk: Walk, _ action: String) throws {
         let open = walk.tempo()
         let ramp = walk.element("Ускорять по кругу")
+        var touched = ""
         Speed.signposts([SpeedMark(action: action, signpost: "speed-popover.first-frame", budget: .panel)], in: self, act: {
+            touched = "\(open.frame)"
             open.tap()
-        }, until: { ramp.exists }, back: {
+        }, until: { ramp.exists }, missed: { "touched at \(touched), then:\n\(walk.app.debugDescription)" }, back: {
             walk.outside()
             _ = Speed.wait(since: Speed.now()) { !ramp.exists }
             walk.pause(0.5)

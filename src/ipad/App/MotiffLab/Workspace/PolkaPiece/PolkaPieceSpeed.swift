@@ -88,3 +88,19 @@ struct PolkaPieceSpeed: View {
         }
     }
 }
+
+/// The notes' speed popover made once a run ahead of its first touch (PolkaMadeAhead): its slider, switch and lists cost
+/// iPadOS some 0.35 s the first time (docs/performance-baseline.md). It is made when the notes are on the screen, while the
+/// sound loads and the speed cannot be touched yet, so it takes nothing from the piece's opening.
+struct PolkaPieceSpeedAhead: View {
+    let session: PolkaPieceSession
+
+    var body: some View {
+        PolkaMadeAhead(once: .speedPopover, ready: session.score.whenRendered) {
+            PolkaSpeedPopover(percent: .constant(TempoReading.percentRange.upperBound), text: session.text, range: TempoReading.percentRange,
+                              reading: session.player.tempo.reading, target: nil, hint: nil, own: nil, step: nil) {
+                PolkaPieceSpeed(session: session) {}
+            }
+        }
+    }
+}

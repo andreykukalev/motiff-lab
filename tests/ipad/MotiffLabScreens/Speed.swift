@@ -85,15 +85,16 @@ enum Speed {
 
     /// The app's own timing of an action, `repetitions` times: the intervals of `marks` the app draws while `act` runs and
     /// until `done` holds (within `timeout` seconds; a repetition where it never came is a `SPEED-MISS <actions>
-    /// <repetition>` line) and `settle` seconds more, for an interval that ends a moment after its answer shows, each
-    /// followed by `back`, not measured, which puts the screen back for the next. XCTest records
+    /// <repetition>` line with what `missed` tells of the screen then) and `settle` seconds more, for an interval that ends
+    /// a moment after its answer shows, each followed by `back`, not measured, which puts the screen back for the next. XCTest records
     /// the intervals (XCTOSSignpostMetric) and prints their durations itself (`measured [Duration (<signpost>), s] …
     /// values: […]`), giving no test a way to read them, so this announces each with `SPEED-SIGNPOST <action> <signpost>
     /// budget <ms>`, and tests/ipad/speed-hitches.awk turns them into `SPEED … by app` lines and enforces the budgets. Each
     /// repetition should draw each interval once. XCTest measures once per test method: one call of this, or of `hitches`,
     /// per test.
     static func signposts(_ marks: [SpeedMark], in test: XCTestCase, timeout: TimeInterval = 10, settle: TimeInterval = 0,
-                          act: @escaping () -> Void, until done: @escaping () -> Bool, back: @escaping () -> Void) {
+                          act: @escaping () -> Void, until done: @escaping () -> Bool, missed: @escaping () -> String = { "" },
+                          back: @escaping () -> Void) {
         for mark in marks { print("SPEED-SIGNPOST \(mark.action) \(mark.signpost) budget \(mark.budget.limit)") }
         let metrics: [XCTMetric] = marks.map { XCTOSSignpostMetric(subsystem: subsystem, category: category, name: $0.signpost) }
         let actions = marks.map(\.action).joined(separator: ",")
@@ -105,7 +106,9 @@ enum Speed {
             repetition += 1
             let start = now()
             act()
-            if !wait(since: start, timeout: timeout, until: done) { print("SPEED-MISS \(actions) \(repetition): not done in time") }
+            if !wait(since: start, timeout: timeout, until: done) {
+                print("SPEED-MISS \(actions) \(repetition): not done in time \(missed())")
+            }
             Thread.sleep(forTimeInterval: settle)
             test.stopMeasuring()
             back()

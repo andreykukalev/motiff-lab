@@ -181,6 +181,12 @@ others), so the first opening was left out. The popover itself changed little be
 the screen, VoiceOver's words). Not known: why the first tap, right as the sound is loaded, opens nothing; journeys that wait for
 the shelf to stand still first open it every time.
 
+What the first opening makes (#1262; the parts laid out and drawn one by one in a fresh app, run 51546832494, the first time
+against the second): the slider 140 ms against 9, the first list (`Menu`) and the ramp's four 104 + 44 + 32 against 13 + 7 +
+14, the switch 61 against 7, the presets 23 against 8. No one of them is the cause, so none is left out: the popover is
+made once a run behind the paper as soon as the first piece's notes are on the screen, while its sound loads
+(`PolkaMadeAhead`, `PolkaPieceSpeedAhead`).
+
 ## 1.19's baseline
 
 History: 1.19's screens and journeys, gone at the 2.0 cutover, timed on the test's clock (`by test`: from the tap
