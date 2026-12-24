@@ -215,7 +215,7 @@ final class PolkaIntakeTests: XCTestCase {
         if let opened = library.piece?.id { addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: opened) } } }
         let (made, _) = try await newPieces(since: before)
         XCTAssertEqual(library.piece?.file, made.first, "the piece of the recording is on the screen")
-        XCTAssertTrue(library.piece.map(PolkaLibraryRoot.opens) ?? false, "and it has a screen: its recording's")
+        XCTAssertNotNil(library.piece?.recording, "on its recording's screen")
     }
 
     func testAProtectedTrackPickedInAddPieceIsRefusedAsProtected() async throws {

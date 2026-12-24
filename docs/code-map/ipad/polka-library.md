@@ -10,8 +10,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 
 - `PolkaLibraryRoot.swift`: `PolkaLibraryRoot` (the app's root, `Workspace/MotiffLabApp.swift`), the one owner of the library's state (`LibraryModel`, `LibrarySync`, `PolkaLibraryAdding`,
   `PolkaLibraryBrowser`, `PolkaLibraryFacts`), which also hosts the dialogs of a recording that comes from outside over
-  whichever screen is on and hands the piece screen the recording to open on ([polka-intake](polka-intake.md)): the launch (the piece opened last when it has a screen, `opens`: not a PDF alone; `mayOpen` says of a line whether it is worth opening), the piece screen
-  while a piece is open (the notes', [polka-piece](polka-piece.md), or for a piece that is only its recording the recording's, [polka-recording](polka-recording.md)), the sync passes, «Загрузить сохранённые онлайн», the deleting
+  whichever screen is on and hands the piece screen the recording to open on ([polka-intake](polka-intake.md)): the launch (the piece opened last; `mayOpen` says of a line whether it is worth opening), the piece screen
+  while a piece is open (the notes', [polka-piece](polka-piece.md), or for a piece that is only its recording the recording's, [polka-recording](polka-recording.md), for one that is only a PDF `PolkaPdfScreen`), the sync passes, «Загрузить сохранённые онлайн», the deleting
   here and online (`LibrarySync.deleteHereAndOnline`, one pass for several pieces), and «Сведения о пьесе» of the
   piece on the screen: the library's dialog over it (the details set on the open piece, `PieceDetailsFile.save(open:)`)
   and its deleting (`deleteOpen`: the piece discarded first, `PieceFileKeeper.discard`, so no save writes its file back;
@@ -67,7 +67,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   left unsaved, kept on this iPad until saved or dropped (E-observations-8). Shown by `PolkaLibraryBrowser.Section.observations`;
   `listsPieces` says whether the search, the filters and the count stand over the list.
 - `PolkaLibraryAdd.swift`: `PolkaLibraryWay` (notes, PDF, photos of pages, recording, and the sound of a video, which
-  opens the system's picker of «Фото», not Files: [polka-intake](polka-intake.md)); `offered`, the ways «Добавить пьесу» lists: no PDF or photos of pages until stage 7 opens them; one recording added opens on its screen, `PolkaLibraryAdding` (files
+  opens the system's picker of «Фото», not Files: [polka-intake](polka-intake.md)); `offered`, the ways «Добавить пьесу» lists: no photos of pages until notes are read from them; one file added opens on its screen, `PolkaLibraryAdding` (files
   added one by one through the kept paths, the pictures picked as one piece of pages, what made no piece and why; a
   recording's file is a sound's alone and a protected one is refused first, `RecordingIntake.isProtected`),
   «Добавить пьесу» (B-26; `PolkaLibraryWayRow`, and in the test build alone the row of «Добавить по ссылке»);

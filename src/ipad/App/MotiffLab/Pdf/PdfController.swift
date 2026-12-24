@@ -208,6 +208,7 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
                 page.addAnnotation(BookmarkTab(on: page))
             }
         }
+        view?.setNeedsDisplay()
         view?.documentView?.setNeedsDisplay()
     }
 

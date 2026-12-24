@@ -280,6 +280,7 @@
   --polka-measure-shelf-gap: 6px;
   --polka-measure-shelf-beside: 14px;
   --polka-measure-shelf-step-number: 14px;
+  --polka-measure-shelf-page-number: 19px;
   --polka-measure-shelf-hands-radius: 16px;
   --polka-measure-icon-shelf-quiet: 24px;
   --polka-measure-icon-shelf-edge: 28px;
@@ -301,6 +302,10 @@
   --polka-measure-strip-wave-bar: 1.4px;
   --polka-measure-strip-part-line: 1.2px;
   --polka-measure-strip-cell-cursor: 2px;
+  --polka-measure-strip-page-inset: 26px;
+  --polka-measure-strip-page-gap: 10px;
+  --polka-measure-strip-page-line: 2px;
+  --polka-measure-strip-page-shown: 4.5px;
   --polka-measure-strip-action-icon: 20px;
   --polka-measure-capsule-tool-border: 2px;
   --polka-measure-capsule-tool-height: 40px;
