@@ -183,6 +183,24 @@ export interface FactPlace {
     noteIds?: string[];
 }
 
+/** The whole piece small (`wholePicture`): its picture, a PNG as a data URL, `width` by `height` points, and its bars there. */
+export interface PageWhole {
+    picture: string;
+    height: number;
+    bars: WholeBar[];
+}
+
+/** A bar of the whole piece small: its time, its system from 0, and its staves' box in the picture's points; `end` is null for the last bar. */
+export interface WholeBar {
+    tick: number;
+    end: number | null;
+    system: number;
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+}
+
 /** A page as Contents' Pages tab shows it: its stretch of the piece and its picture as a PNG data URL ("" for none). */
 export interface PageOutline extends TickRange {
     page: number;
@@ -226,6 +244,7 @@ export interface PageCommands {
     clearLeft(drawer: { width?: number }): void;
     outline(size: { width: number }): Promise<PageOutline[]>;
     excerptPicture(excerpt: { svg: string; width: number; height: number; scale: number }): Promise<string>;
+    wholePicture(engraved: { svg: string; width: number; scale: number }): Promise<PageWhole>;
     showPage(shown: { page: number; instant?: boolean }): boolean;
     showTick(shown: { tick: number; instant?: boolean }): boolean;
     firstTickOn(on: { page: number }): number | null;
