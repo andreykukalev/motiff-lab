@@ -90,8 +90,9 @@ struct PolkaPieceSpeed: View {
 }
 
 /// The notes' speed popover made once a run ahead of its first touch (PolkaMadeAhead): its slider, switch and lists cost
-/// iPadOS some 0.35 s the first time (docs/performance-baseline.md). It is made when the notes are on the screen, while the
-/// sound loads and the speed cannot be touched yet, so it takes nothing from the piece's opening.
+/// iPadOS some 0.35 s the first time (docs/performance-baseline.md). It is made when the notes are on the screen, after
+/// the piece's opening and as a rule while the sound still loads, when the speed cannot be touched yet. The percent shown is
+/// any one of the range: only the parts being made counts.
 struct PolkaPieceSpeedAhead: View {
     let session: PolkaPieceSession
 
