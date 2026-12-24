@@ -8,35 +8,23 @@ internal sealed class Chords(VectorPage page, VectorStaff staff, int index, IRea
 {
     private readonly double _space = staff.Space;
 
-    /// <summary>What could not be placed, in words for the page report.</summary>
-    public List<string> Issues { get; } = [];
+    /// <summary>What could not be placed: where it is printed, and in words for the page report.</summary>
+    public List<(double X, string Text)> Issues { get; } = [];
 
     /// <summary>The events of the staff, left to right; spelling and timing come later.</summary>
     public List<VectorEvent> Read(IReadOnlyList<PlacedGlyph> glyphs)
     {
-        List<PlacedGlyph> dots = [.. glyphs.Where(glyph => glyph.Glyph == MusicGlyph.AugmentationDot
-            && !barLines.Any(x => Math.Abs(glyph.X - x) < 1.2 * _space))];
         // A flag hangs at its stem's tip, which may stand nearer the next staff: flags are looked for on the whole page.
         List<PlacedGlyph> flags = [.. page.Glyphs.Where(glyph => glyph.Glyph.IsFlag())];
         var events = new List<VectorEvent>();
-        var stems = new Dictionary<Stroke, List<PlacedGlyph>>();
-        foreach (PlacedGlyph head in glyphs.Where(glyph => glyph.Glyph.IsNotehead()))
+        PlacedGlyph[] noteheads = [.. glyphs.Where(glyph => glyph.Glyph.IsNotehead())];
+        foreach (PlacedGlyph head in noteheads.Where(IsStemless))
         {
-            if (head.Glyph is MusicGlyph.NoteheadWhole or MusicGlyph.NoteheadDoubleWhole)
-            {
-                events.Add(Note(head.Glyph, [head], null, 0));
-            }
-            else if (StemOf(head) is { } stem)
-            {
-                stems.TryAdd(stem, []);
-                stems[stem].Add(head);
-            }
-            else
-            {
-                Issues.Add($"a notehead at x {head.X:F0} has no stem");
-            }
+            events.Add(Note(head.Glyph, [head], null, 0));
         }
 
+        (Dictionary<Stroke, List<PlacedGlyph>> stems, List<PlacedGlyph> without) = new Stems(page, staff, barLines, normalSize).Join([.. noteheads.Where(head => !IsStemless(head))]);
+        Issues.AddRange(without.Select(head => (head.X, $"a notehead at x {head.X:F0} has no stem")));
         foreach ((Stroke stem, List<PlacedGlyph> heads) in stems)
         {
             events.Add(Stemmed(stem, heads, flags));
@@ -57,7 +45,8 @@ internal sealed class Chords(VectorPage page, VectorStaff staff, int index, IRea
             });
         }
 
-        AssignDots(events, dots);
+        NotGrace(events);
+        new Dots(staff, barLines).Assign(glyphs, events);
         return [.. events.OrderBy(item => item.X)];
     }
 
@@ -69,7 +58,8 @@ internal sealed class Chords(VectorPage page, VectorStaff staff, int index, IRea
         (int beams, int beam) = Beams(stem.X0, tip, up);
         foreach (PlacedGlyph flag in flags.Where(flag => Math.Abs(flag.X - stem.X0) < 0.5 * _space && Math.Abs(flag.Y - tip) < 1.2 * _space))
         {
-            beams = Math.Max(beams, flag.Glyph.FlagCount());
+            // A stem with a flag is on no beam: a grace note's may reach the beam of the notes it stands among.
+            (beams, beam) = (Math.Max(beam < 0 ? beams : 0, flag.Glyph.FlagCount()), -1);
         }
 
         VectorEvent note = Note(heads[0].Glyph, heads, up, beams);
@@ -108,27 +98,6 @@ internal sealed class Chords(VectorPage page, VectorStaff staff, int index, IRea
         };
     }
 
-    /// <summary>The stem a notehead hangs on: an upright line at its left or right edge that reaches it.</summary>
-    private Stroke? StemOf(PlacedGlyph head)
-    {
-        double reach = 0.35 * _space;
-        Stroke? best = null;
-        double distance = double.MaxValue;
-        foreach (Stroke line in page.Vertical)
-        {
-            double gap = Math.Min(Math.Abs(line.X0 - head.X), Math.Abs(line.X0 - head.Right));
-            if (gap < reach && gap < distance && line.Y1 - line.Y0 > 1.5 * _space
-                && head.Y >= line.Y0 - (0.6 * _space) && head.Y <= line.Y1 + (0.6 * _space)
-                && !barLines.Any(x => Math.Abs(x - line.X0) < 0.3 * _space && line.Y1 - line.Y0 > 3.5 * _space))
-            {
-                best = line;
-                distance = gap;
-            }
-        }
-
-        return best;
-    }
-
     /// <summary>The beams across a stem near its tip: filled shapes a beam thick, the first at the tip, the rest toward the heads.</summary>
     /// <returns>How many, and the one at the tip (its place in the page's shapes, -1 for none).</returns>
     private (int Count, int Outer) Beams(double x, double tip, bool up)
@@ -158,40 +127,17 @@ internal sealed class Chords(VectorPage page, VectorStaff staff, int index, IRea
         return (Math.Min(count, 4), outer);
     }
 
-    /// <summary>
-    /// Gives each augmentation dot to the note or rest it follows: the first dot stands close after its right edge, at a
-    /// head's height or half a space above it; each next dot close after the one before. A dot between a grace note and the
-    /// main note it leads to belongs to the main note.
-    /// </summary>
-    private void AssignDots(List<VectorEvent> events, List<PlacedGlyph> dots)
+    private static bool IsStemless(PlacedGlyph head) => head.Glyph is MusicGlyph.NoteheadWhole or MusicGlyph.NoteheadDoubleWhole;
+
+    /// <summary>Small notes under one beam with a full-sized one are a run in time, printed small, not grace notes.</summary>
+    private static void NotGrace(List<VectorEvent> events)
     {
-        // The dots of a chord stand in columns, one dot a head; each column is one dot of length.
-        var columns = new Dictionary<VectorEvent, List<PlacedGlyph>>();
-        foreach (PlacedGlyph dot in dots.OrderBy(dot => dot.X))
+        foreach (IGrouping<int, VectorEvent> beam in events.Where(item => item.Beam >= 0).GroupBy(item => item.Beam).Where(beam => beam.Any(item => !item.Grace)))
         {
-            VectorEvent? owner = columns.FirstOrDefault(pair => pair.Value.Any(column => dot.X - column.X > 0.3 * _space && dot.X - column.X < 1.6 * _space)
-                    && AtHeight(pair.Key, dot.Y, 1.0)).Key
-                ?? events.Where(item => dot.X - item.Right > -0.1 * _space && dot.X - item.Right < 2.6 * _space && AtHeight(item, dot.Y, 0.6))
-                    .OrderBy(item => item.Grace ? 1 : 0).ThenBy(item => dot.X - item.Right).FirstOrDefault();
-            if (owner is null)
+            foreach (VectorEvent item in beam)
             {
-                continue;
+                item.Grace = false;
             }
-
-            columns.TryAdd(owner, []);
-            if (!columns[owner].Any(column => Math.Abs(column.X - dot.X) < 0.3 * _space))
-            {
-                columns[owner].Add(dot);
-            }
-        }
-
-        foreach ((VectorEvent item, List<PlacedGlyph> dotsOf) in columns)
-        {
-            item.Dots = dotsOf.Count;
-            item.DotsRight = dotsOf.Max(dot => dot.Right);
         }
     }
-
-    private bool AtHeight(VectorEvent item, double y, double within) =>
-        item.Rest ? Math.Abs(item.RestY - y) < 1.0 * _space : item.Heads.Any(head => Math.Abs(head.Y - y) < within * _space);
 }

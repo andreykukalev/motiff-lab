@@ -236,7 +236,7 @@ final class LibraryModel: ObservableObject {
     private func shelve() {
         let locale = Locale(identifier: language)
         let names = playlistNames
-        entries = shelved.map { LibraryEntry.of($0, summaries[$0.url], playlists: summaries[$0.url]?.id.flatMap { names[$0] } ?? []) }
+        entries = shelved.map { LibraryEntry.of($0, summaries[$0.url], playlists: summaries[$0.url]?.id.flatMap { names[$0] } ?? [], openedHere: RecentPieces.opened($0.url, in: recent)) }
         composers = LibraryShelf.composers(entries, locale: locale)
         tags = LibraryShelf.tags(entries, locale: locale)
         tagsByUse = LibraryShelf.tagsByUse(entries, locale: locale)
@@ -308,17 +308,12 @@ final class LibraryModel: ObservableObject {
         return recent.first { files.contains($0.file) }
     }
 
-    /// Opens the piece opened last where it was left, in the view it showed (its PDF at the page it was left on, else as
-    /// the library opens it); false when there is none or it did not open.
+    /// Opens the piece opened last where it was left, as the library opens it; false when there is none or it did not
+    /// open. A piece with notes and a PDF opens as its notes, whichever a version before 2.0 showed last: the screen of
+    /// a PDF is for a piece without notes until both show on one (#1134).
     func reopenLast() async -> Bool {
         guard let last = lastPiece else { return false }
-        let url = folder().appendingPathComponent(last.file)
-        if last.pdf, let summary = summaries[url], summary.hasNotes {
-            let page = summary.id.map { defaults.integer(forKey: ViewStates.pdfPageKey($0)) } ?? 0
-            await openFile(url, at: .page(max(1, page)))
-        } else {
-            await openProject(url)
-        }
+        await openProject(folder().appendingPathComponent(last.file))
         return piece != nil
     }
 

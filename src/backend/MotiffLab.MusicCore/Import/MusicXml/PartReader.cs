@@ -10,6 +10,12 @@ namespace MotiffLab.MusicCore.Import.MusicXml;
 /// <summary>Walks one part: keeps a position cursor per measure and collects notes, attributes and directions.</summary>
 internal sealed partial class PartReader(int index, string id, string? name, string? instrumentName, ImportIssueCollector issues)
 {
+    /// <summary>
+    /// The longest duration read, in quarter notes: more than a day at ♩ = 60, longer than a whole piece written in one
+    /// measure takes, and short enough that the positions summed from it stay exact.
+    /// </summary>
+    private const int LongestDuration = 100_000;
+
     private MusicXmlDivisions? _divisions;
     private int _transpose;
     private int? _velocity;
@@ -44,9 +50,7 @@ internal sealed partial class PartReader(int index, string id, string? name, str
 
     public List<PartSlurMark> Slurs { get; } = [];
 
-    public List<PartRepeat> Repeats { get; } = [];
-
-    public List<PartBarline> Barlines { get; } = [];
+    public PartBarlines Barlines { get; } = new(index, issues);
 
     public List<PartText> Texts { get; } = [];
 
@@ -122,18 +126,17 @@ internal sealed partial class PartReader(int index, string id, string? name, str
                         ReadSound(element);
                         break;
                     case "barline":
-                        ReadBarline(element);
+                        Barlines.Read(element, _measureIndex);
                         break;
                 }
             }
 
             bool isImplicit = string.Equals(measure.Attribute("implicit")?.Value.Trim(), "yes", StringComparison.Ordinal);
             string[] hidden = [.. measure.Elements("direction").Elements("direction-type").Elements("other-direction").Select(static other => other.Value.Trim())];
-            Measures.Add(new MeasureInfo(_measureNumber, isImplicit, _measureLength, hidden.Contains(MusicXmlImport.EnginesDisagreeMark))
-            {
-                ReadAgain = hidden.Contains(MusicXmlImport.ReadAgainMark),
-            });
+            Measures.Add(new MeasureInfo(_measureNumber, isImplicit, _measureLength, hidden));
         }
+
+        Barlines.Finish();
     }
 
     private void Advance(QuarterFraction duration)
@@ -230,37 +233,6 @@ internal sealed partial class PartReader(int index, string id, string? name, str
         }
     }
 
-    private void ReadBarline(XElement barline)
-    {
-        string location = barline.Attribute("location")?.Value.Trim() ?? "right";
-        if (location == "middle")
-        {
-            return;
-        }
-
-        XElement? repeat = barline.Element("repeat");
-        if (XmlValues.Trimmed(barline.Element("bar-style")?.Value) is { } style && style != "regular")
-        {
-            Barlines.Add(new PartBarline(_measureIndex, location == "right", style, repeat is not null));
-        }
-
-        if (repeat?.Attribute("direction")?.Value.Trim() is not string direction)
-        {
-            return;
-        }
-
-        MusicXmlRepeatDirection? parsed = direction switch
-        {
-            "forward" => MusicXmlRepeatDirection.Forward,
-            "backward" => MusicXmlRepeatDirection.Backward,
-            _ => null,
-        };
-        if (parsed is { } value)
-        {
-            Repeats.Add(new PartRepeat(_measureIndex, location == "right", value));
-        }
-    }
-
     /// <summary>A grace note takes no time: it is listed at the cursor, before the note it ornaments.</summary>
     private void ReadGraceNote(XElement note, XElement grace)
     {
@@ -342,20 +314,26 @@ internal sealed partial class PartReader(int index, string id, string? name, str
             return null;
         }
 
+        bool isNumber = XmlValues.TryParseDecimal(text, out decimal written) && written >= 0;
+        if (isNumber && written / Divisions.DivisionsPerQuarter > LongestDuration)
+        {
+            throw DamagedDuration("lasts longer than any music does");
+        }
+
         if (long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out long duration))
         {
             return Divisions.ToQuarters(duration);
         }
 
-        if (XmlValues.TryParseDecimal(text, out decimal fractional) && fractional >= 0)
-        {
-            throw FractionalTiming();
-        }
+        throw isNumber ? FractionalTiming() : DamagedDuration("is not a number");
+    }
 
+    private MusicXmlImportException DamagedDuration(string what)
+    {
         string where = _measureNumber is null ? $"measure {_measureIndex + 1}" : $"measure {_measureNumber}";
-        throw new MusicXmlImportException(
+        return new(
             MusicXmlImportFailure.Damaged,
-            $"This MusicXML file is damaged: a duration in {where} of {name ?? id} is not a number, so the notes after it cannot be placed.");
+            $"This MusicXML file is damaged: a duration in {where} of {name ?? id} {what}, so the notes after it cannot be placed.");
     }
 
     private static MusicXmlImportException FractionalTiming() => new(

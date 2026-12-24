@@ -13,6 +13,7 @@ import type { Rect } from "./page-reader.js";
 import type { PageCountMark, PageDifferBar, PageRoundChord } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
+import type { FootLine } from "./strip-foot.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
 import type { ScoreSelection } from "./selection-layer.js";
 import type { ViewAnchor } from "./view-anchor.js";
@@ -246,6 +247,8 @@ export interface PageCommands {
     /** How far the open whole-piece strip rises over the notes' foot, 0 once it is thin (page-foot.ts); true when the notes
      * scrolled for the line with the cursor to stand above it. */
     stripFoot(strip: { height: number }): boolean;
+    /** The system `line` from the top of what belongs to it to its lowest ink, in the document's pixels (page-whole-line.ts). */
+    wholeLine(of: { line: number }): FootLine | null;
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
@@ -274,8 +277,8 @@ export interface PageCommands {
      * piece in another key), as the strokes lie over the written notes (page-ink-hidden.ts). */
     inkHidden(chosen: { on: boolean }): void;
     /** Closed notes (v1.18 «Сначала сам», page-closed.ts): the piece's notes `notes` hidden in the stretch [start, end), none
-     * for nothing closed; `label` is what a screen reader says of their bars. Answers how many engraved notes hide. */
-    closed(chosen: { notes?: string[]; start?: number; end?: number; label?: string }): number;
+     * for nothing closed. Answers how many engraved notes hide. */
+    closed(chosen: { notes?: string[]; start?: number; end?: number }): number;
     /** «Счёт над нотами» (brief 4.4.14, page-count.ts): the place's count as music-core gives it (`rhythm.count`), each mark
      * over the top staff at its tick; none takes it away. Answers how many marks it placed. */
     count(shown: { marks?: PageCountMark[] }): number;
@@ -304,6 +307,8 @@ export interface NoteText {
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */
 export interface PageEvents {
     pages: PagesInView;
+    /** The bars were laid out, by `show`, a new width, size or room: `frames` tells where they are now. After the marks placed on them. */
+    laid: true;
     /** Where Swift's selection menu goes, in window pixels; null for none. */
     menu: { left: number; top: number; below: boolean } | null;
     /** A span chosen: by bars, by beats (`beats`) or by places on the notes (`places`), both hands. */

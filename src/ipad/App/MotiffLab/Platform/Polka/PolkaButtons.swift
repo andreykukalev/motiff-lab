@@ -11,22 +11,24 @@ struct PolkaButtonStyle: ButtonStyle {
 
     let kind: Kind
     var place: Place = .screen
+    /// The room at the words' two sides: less only where a narrow window would cut the words (PolkaPencilCapsule).
+    var sides = PolkaSpace.lg
 
     func makeBody(configuration: Configuration) -> some View {
         PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(kind, place: place, state: state) { configuration.label }
+            Self.look(kind, place: place, sides: sides, state: state) { configuration.label }
         }
     }
 
     /// The button in a state, for the style and for the gallery, which shows the states a finger cannot hold.
-    static func look<Label: View>(_ kind: Kind, place: Place = .screen, state: PolkaControlState,
+    static func look<Label: View>(_ kind: Kind, place: Place = .screen, sides: CGFloat = PolkaSpace.lg, state: PolkaControlState,
                                   @ViewBuilder label: () -> Label) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return label()
             .polkaText(PolkaType.label)
             .underline(kind == .text)
             .foregroundStyle(ink(kind, state))
-            .padding(.horizontal, PolkaSpace.lg)
+            .padding(.horizontal, sides)
             .frame(minWidth: PolkaSize.touchMin, minHeight: place == .panel ? PolkaSize.controlCompact : PolkaSize.control)
             .background(fill(kind, state), in: shape)
             .overlay { shape.strokeBorder(frame(kind, state), lineWidth: PolkaMeasure.controlBorderWidth) }
@@ -62,8 +64,8 @@ struct PolkaButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == PolkaButtonStyle {
     /// `.buttonStyle(.polka(.main))`, `.buttonStyle(.polka(.normal, place: .panel))`.
-    static func polka(_ kind: PolkaButtonStyle.Kind, place: PolkaButtonStyle.Place = .screen) -> PolkaButtonStyle {
-        PolkaButtonStyle(kind: kind, place: place)
+    static func polka(_ kind: PolkaButtonStyle.Kind, place: PolkaButtonStyle.Place = .screen, sides: CGFloat = PolkaSpace.lg) -> PolkaButtonStyle {
+        PolkaButtonStyle(kind: kind, place: place, sides: sides)
     }
 }
 

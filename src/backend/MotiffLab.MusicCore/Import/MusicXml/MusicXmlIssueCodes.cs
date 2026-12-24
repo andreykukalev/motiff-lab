@@ -25,6 +25,7 @@ internal static class MusicXmlIssueCodes
     public const string DivisionsInvalid = "musicxml.divisions-invalid";
     public const string NoteWithoutDuration = "musicxml.note-without-duration";
     public const string TieWithoutStart = "musicxml.tie-without-start";
+    public const string EndingUnmatched = "musicxml.ending-unmatched";
 
     // Dropped
     public const string GraceNotesFlagged = "musicxml.grace-notes-flagged";
@@ -113,11 +114,18 @@ internal static class MusicXmlIssueCodes
         MeterInPickup => words.T(
             $"{Words.EnglishCount(count, "time signature inside the pickup bar was", "time signatures inside the pickup bar were")} left out.",
             $"Пропущено размеров внутри затакта: {count}."),
-        SlurUnmatched => words.T(
-            $"{Words.EnglishCount(count, "slur mark has", "slur marks have")} no matching start or end and were left out, so no phrase boundary is taken from them.",
-            $"Пропущено лиг без пары начала или конца: {count}; границы фраз из них не берутся."),
+        SlurUnmatched or EndingUnmatched => Unmatched(code, count, words),
         _ => throw new ArgumentOutOfRangeException(nameof(code), code, "Unknown MusicXML issue code."),
     };
+
+    /// <summary>Marks over several notes or bars whose start or end the file does not give.</summary>
+    private static string Unmatched(string code, int count, Words words) => code == SlurUnmatched
+        ? words.T(
+            $"{Words.EnglishCount(count, "slur mark has", "slur marks have")} no matching start or end and were left out, so no phrase boundary is taken from them.",
+            $"Пропущено лиг без пары начала или конца: {count}; границы фраз из них не берутся.")
+        : words.T(
+            $"{Words.EnglishCount(count, "ending bracket has", "ending brackets have")} no matching start or end: one with no end is drawn over a single measure, one with no start is left out.",
+            $"Скобок вольты без пары начала или конца: {count}; скобка без конца нарисована над одним тактом, скобка без начала пропущена.");
 
     private static string Notes(int count) => Words.EnglishCount(count, "note", "notes");
 }

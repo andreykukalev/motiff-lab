@@ -12,7 +12,7 @@ struct PolkaPieceNotices: View {
     @ObservedObject var strip: PolkaStripModel
     /// Observed for the notice the session tells (PolkaTold).
     @ObservedObject var told: PolkaTold
-    /// How far from the left they start: past the place's popover while it is open, which would lie over them.
+    /// How far from the right they end: before the place's popover while it is open, which would lie over them.
     let inset: CGFloat
     @StateObject private var zoom: PolkaZoomWatch
 

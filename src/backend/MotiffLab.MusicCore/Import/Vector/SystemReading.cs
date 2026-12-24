@@ -67,24 +67,49 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
 
     public List<VectorBar> Read(IReadOnlyList<List<PlacedGlyph>> glyphsByStaff)
     {
-        List<double> bounds = Bounds();
+        List<double> bounds = Bounds(glyphsByStaff);
         List<VectorBar> bars = [.. Enumerable.Range(0, bounds.Count - 1)
             .Select(_ => new VectorBar { Staves = [.. system.Staves.Select(_ => new List<VectorEvent>())] })];
         List<Ottava>[] ottavas = Ottavas.Find(page, system, pageStaves, state);
+        StaffGlyphs[] staves = [.. glyphsByStaff.Select((glyphs, index) => GlyphsOf(index, [.. glyphs.OrderBy(glyph => glyph.X)]))];
+        Keys[] keys = Keys.Find([.. staves.Select((staff, index) => KeySignsOf(staff, index, bounds))], bars.Count, _space);
+        List<VectorEvent> events = [.. staves.SelectMany(staff => staff.Events)];
+        LeaveOthersBeams(events);
+        Tuplets.Mark(page, system, events);
         for (int staff = 0; staff < system.Staves.Count; staff++)
         {
-            ReadStaff(staff, [.. glyphsByStaff[staff].OrderBy(glyph => glyph.X)], bounds, bars, ottavas[staff]);
+            ReadStaff(staff, staves[staff], keys[staff], bounds, bars, ottavas[staff]);
         }
-
-        Tuplets.Mark(page, system, [.. bars.SelectMany(bar => bar.Staves.SelectMany(events => events))]);
 
         // The narrow gap between the two lines of a repeat or a double bar line is no bar.
         return [.. bars.Where((bar, index) => bar.Meter is not null || bar.Staves.Any(events => events.Count > 0)
             || bounds[index + 1] - bounds[index] > 6 * _space)];
     }
 
-    /// <summary>Where the bars start and end: the system's left edge, every bar line, and its right edge when no bar line closes it.</summary>
-    private List<double> Bounds()
+    /// <summary>
+    /// Takes off a beam the notes whose stem only reaches into it from the other staff: of two notes that start together, the
+    /// beam is that of the one whose stem is at its end, or in its middle of the one whose staff has more of its notes.
+    /// </summary>
+    private void LeaveOthersBeams(List<VectorEvent> events)
+    {
+        double ToEnd(VectorEvent item) => Math.Min(Math.Abs(item.StemX!.Value - page.Quads[item.Beam].Left), Math.Abs(item.StemX!.Value - page.Quads[item.Beam].Right));
+        bool IsOthers(VectorEvent item, VectorEvent other, IEnumerable<VectorEvent> beam) => Math.Min(ToEnd(item), ToEnd(other)) < 0.5 * _space
+            ? ToEnd(other) < ToEnd(item) - (0.5 * _space)
+            : Math.Abs(other.StemX!.Value - item.StemX!.Value) > 0.5 * _space && beam.Sum(note => note.Staff == other.Staff ? 1 : note.Staff == item.Staff ? -1 : 0) > 0;
+        List<VectorEvent> strangers = [.. events.Where(item => item.Beam >= 0).GroupBy(item => item.Beam).SelectMany(beam => beam.Where(item => beam.Any(other =>
+            other.Staff != item.Staff && Math.Abs(other.Anchor - item.Anchor) < 0.5 * _space && IsOthers(item, other, beam))))];
+        foreach (VectorEvent item in strangers)
+        {
+            (item.Beam, item.Beams) = (-1, 0);
+        }
+    }
+
+    /// <summary>
+    /// Where the bars start and end: the system's left edge, every bar line, and its right edge when no bar line closes it.
+    /// What stands between two bar lines with no note or rest is no bar: a key set between a double bar line and a repeat's,
+    /// or after the last bar line a key, a meter or a clef that warns of the next system's.
+    /// </summary>
+    private List<double> Bounds(IReadOnlyList<List<PlacedGlyph>> glyphsByStaff)
     {
         List<double> bounds = [system.Left, .. system.BarLines.Where(x => x > system.Left + _space)];
         if (system.Right - bounds[^1] > 4 * _space)
@@ -92,47 +117,95 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             bounds.Add(system.Right);
         }
 
-        return bounds;
-    }
-
-    private void ReadStaff(int index, List<PlacedGlyph> glyphs, List<double> bounds, List<VectorBar> bars, List<Ottava> ottavas)
-    {
-        VectorStaff staff = system.Staves[index];
-        List<PlacedGlyph> heads = [.. glyphs.Where(glyph => glyph.Glyph.IsNotehead())];
-        var chords = new Chords(page, staff, index, system.BarLines, normalSize);
-        List<VectorEvent> events = chords.Read(glyphs);
-        Issues.AddRange(chords.Issues.Select(issue => $"staff {index + 1}: {issue}"));
-
-        List<(double X, VectorClef Clef)> clefs = [.. glyphs.Where(glyph => glyph.Glyph.IsClef()).Select(glyph => (glyph.X, VectorClef.Of(glyph.Glyph, staff, glyph.Y)))];
-        VectorClef before = state.ClefOf(index);
-        VectorClef ClefAt(double x) => clefs.FindLastIndex(clef => clef.X <= x) is int at and >= 0 ? clefs[at].Clef : before;
-
-        List<PlacedGlyph> accidentals = [.. glyphs.Where(glyph => glyph.Glyph.IsAccidental())];
-        var keys = new List<(int Bar, int Fifths)>();
-        var used = new HashSet<PlacedGlyph>();
-        for (int bar = 0; bar < bars.Count; bar++)
+        for (int bar = bounds.Count - 2; bar > 0; bar--)
         {
-            double start = bar == 0 ? StartOfSystem(glyphs, clefs, events) : bounds[bar];
-            double firstEvent = events.Where(item => item.X >= bounds[bar]).Select(item => item.X).DefaultIfEmpty(bounds[bar + 1]).First();
-            // Inside a system a lone accidental after a bar line is a note's (in a chord, set apart): a key change has two or more.
-            if (Signatures.Key(accidentals.Where(glyph => glyph.X < firstEvent), heads, staff, ClefAt(start), start) is { } key && (bar == 0 || key.Glyphs.Count > 1))
+            if (OnlySigns(glyphsByStaff, bounds[bar], bounds[bar + 1], last: bar == bounds.Count - 2))
             {
-                keys.Add((bar, key.Fifths));
-                used.UnionWith(key.Glyphs);
-            }
-            else if (bar == 0)
-            {
-                keys.Add((0, 0));
+                bounds.RemoveAt(bar + 1);
             }
         }
 
-        Dictionary<PlacedGlyph, MusicGlyph> written = Attach(accidentals.Where(glyph => !used.Contains(glyph)), heads, staff, bounds[^1], index);
+        return bounds;
+    }
+
+    /// <summary>
+    /// Whether all between two bar lines is a key, or after the last one a key, a meter or a clef, from line to line. In a
+    /// wider cell something stands that is not read, a repeated bar's sign say: that is a bar, and an empty one is doubted.
+    /// </summary>
+    private bool OnlySigns(IReadOnlyList<List<PlacedGlyph>> glyphsByStaff, double from, double to, bool last)
+    {
+        List<PlacedGlyph> inside = [.. glyphsByStaff.SelectMany(glyphs => glyphs).Where(glyph => glyph.X > from && glyph.X < to)];
+        double read = from;
+        // A meter's digits, not a number over the staff, as a rest of many bars has.
+        List<double> meters = last ? [.. glyphsByStaff.SelectMany((glyphs, staff) => Signatures.Meters([.. glyphs.Where(inside.Contains)], system.Staves[staff], normalSize)).Select(meter => meter.X)] : [];
+        foreach (PlacedGlyph sign in inside.Where(glyph => glyph.Glyph.IsAccidental() || (last && (glyph.Glyph.IsClef() || (glyph.Glyph.IsMeter() && meters.Exists(x => glyph.X >= x - (0.1 * _space) && glyph.X < x + (4 * _space))))))
+            .OrderBy(glyph => glyph.X).TakeWhile(sign => sign.X - read < 5 * _space))
+        {
+            read = Math.Max(read, sign.Right);
+        }
+
+        return read > from && !inside.Any(glyph => glyph.Glyph.IsNotehead() || glyph.Glyph.IsRest()) && to - read < 5 * _space;
+    }
+
+    /// <summary>What a staff prints, before its keys are told from its notes' accidentals.</summary>
+    private sealed record StaffGlyphs(VectorStaff Staff, List<PlacedGlyph> Glyphs, List<PlacedGlyph> Heads, List<PlacedGlyph> Accidentals,
+        List<(double X, VectorClef Clef)> Clefs, VectorClef Before, Chords Chords, List<VectorEvent> Events)
+    {
+        public VectorClef ClefAt(double x) => Clefs.FindLastIndex(clef => clef.X <= x) is int at and >= 0 ? Clefs[at].Clef : Before;
+    }
+
+    private StaffGlyphs GlyphsOf(int index, List<PlacedGlyph> glyphs)
+    {
+        VectorStaff staff = system.Staves[index];
+        var chords = new Chords(page, staff, index, system.BarLines, normalSize);
+        return new StaffGlyphs(staff, glyphs, [.. glyphs.Where(glyph => glyph.Glyph.IsNotehead())], [.. glyphs.Where(glyph => glyph.Glyph.IsAccidental())],
+            [.. glyphs.Where(glyph => glyph.Glyph.IsClef()).Select(glyph => (glyph.X, VectorClef.Of(glyph.Glyph, staff, glyph.Y)))], state.ClefOf(index), chords, chords.Read(glyphs));
+    }
+
+    /// <summary>The signs at the start of each bar of a staff that may be its key.</summary>
+    private KeyStaff KeySignsOf(StaffGlyphs read, int index, List<double> bounds)
+    {
+        List<double> meters = [.. Signatures.Meters(read.Glyphs, read.Staff, normalSize).Select(meter => meter.X)];
+        KeySigns? At(int bar)
+        {
+            double start = bar == 0 ? StartOfSystem(read.Glyphs, read.Clefs, read.Events) : bounds[bar];
+            // A key stands before the meter and the first note.
+            double end = read.Events.Select(item => item.X).Concat(meters).Where(x => x >= bounds[bar]).DefaultIfEmpty(bounds[bar + 1]).Min();
+            return Signatures.Key(read.Accidentals.Where(glyph => glyph.X < end), read.Heads, read.Staff, read.ClefAt(start), start);
+        }
+
+        return new KeyStaff(read.Heads, read.Accidentals, [.. Enumerable.Range(0, bounds.Count - 1).Select(At)], state.Fifths.Count > 0 ? state.FifthsOf(index) : null);
+    }
+
+    /// <summary>The key printed after the last bar line, which warns of the next system's; null for none.</summary>
+    private static int? WarnedOf(StaffGlyphs read, double end) =>
+        Signatures.Key(read.Accidentals.Where(glyph => glyph.X > end), [], read.Staff, read.ClefAt(end), end) is { } signs ? signs.Direction * signs.Signs.Count : null;
+
+    private void ReadStaff(int index, StaffGlyphs read, Keys keys, List<double> bounds, List<VectorBar> bars, List<Ottava> ottavas)
+    {
+        (VectorStaff staff, List<PlacedGlyph> glyphs, List<PlacedGlyph> heads, List<PlacedGlyph> accidentals, List<(double X, VectorClef Clef)> clefs, _, Chords chords, List<VectorEvent> events) = read;
+        foreach ((int bar, double x) in keys.Guesses)
+        {
+            Issues.Add($"staff {index + 1}: whether the accidentals at x {x:F0} are a key or a note's is a guess");
+            foreach (int held in keys.HeldFrom(bar, bars.Count))
+            {
+                bars[held].Doubtful = true;
+            }
+        }
+
+        Dictionary<PlacedGlyph, MusicGlyph> written = Attach(accidentals.Where(glyph => !keys.Glyphs.Contains(glyph)), heads, staff, bounds[^1], chords.Issues);
+        foreach ((double x, string text) in chords.Issues)
+        {
+            Issues.Add($"staff {index + 1}: {text}");
+            bars[Math.Clamp(bounds.FindLastIndex(bound => bound <= x), 0, bars.Count - 1)].Doubtful = true;
+        }
+
         PlaceMeters(Signatures.Meters(glyphs, staff, normalSize), bounds, bars);
         PlaceClefs(index, clefs, bounds, bars);
         int Octaves(double x) => ottavas.Where(ottava => x >= ottava.From - (0.5 * _space) && x <= ottava.To + (0.5 * _space)).Sum(ottava => ottava.Octaves);
         TieMap ties = Ties.Find(page.Curves, staff, heads, events, heads.Count > 0 ? heads.Min(head => head.X) : system.Right, bounds[^1]);
-        Spell(index, events, (bounds, bars), keys, new Spelling(staff, written, ties, (ClefAt, Octaves)) { FromBefore = state.TiesOf(index) });
-        state.Set(index, clefs.Count > 0 ? clefs[^1].Clef : state.ClefOf(index), keys[^1].Fifths);
+        Spell(index, events, (bounds, bars), keys, new Spelling(staff, written, ties, (read.ClefAt, Octaves)) { FromBefore = state.TiesOf(index) });
+        state.Set(index, clefs.Count > 0 ? clefs[^1].Clef : state.ClefOf(index), WarnedOf(read, bounds[^1]) ?? keys.Starts[^1].Fifths);
     }
 
     /// <summary>Where a system's key signature may start: after the clef that opens it, or at its left edge.</summary>
@@ -143,22 +216,22 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         return opening?.Right ?? (clefs.Count > 0 && clefs[0].X < firstEvent ? clefs[0].X : system.Left);
     }
 
-    /// <summary>The accidental written before each notehead: the nearest one to its left at its height. One that fits no head is reported.</summary>
-    private Dictionary<PlacedGlyph, MusicGlyph> Attach(IEnumerable<PlacedGlyph> accidentals, List<PlacedGlyph> heads, VectorStaff staff, double end, int index)
+    /// <summary>
+    /// The accidental written before each notehead: the nearest one to its left at its height. One that fits no head,
+    /// over a trill say or an editor's over the note, is added to <paramref name="unplaced"/>.
+    /// </summary>
+    private Dictionary<PlacedGlyph, MusicGlyph> Attach(IEnumerable<PlacedGlyph> accidentals, List<PlacedGlyph> heads, VectorStaff staff, double end, List<(double X, string Text)> unplaced)
     {
         var written = new Dictionary<PlacedGlyph, MusicGlyph>();
         foreach (PlacedGlyph accidental in accidentals.OrderByDescending(glyph => glyph.X))
         {
-            PlacedGlyph? head = heads.Where(head => !written.ContainsKey(head) && Math.Abs(head.Y - accidental.Y) < 0.3 * staff.Space
-                    && head.X - accidental.Right > -0.3 * staff.Space && head.X - accidental.Right < 5 * staff.Space)
-                .OrderBy(head => head.X - accidental.Right).FirstOrDefault();
-            if (head is not null)
+            if (Keys.NoteOf(accidental, heads.Where(head => !written.ContainsKey(head)), _space) is { } head)
             {
                 written[head] = accidental.Glyph;
             }
             else if (accidental.X < end)
             {
-                Issues.Add($"staff {index + 1}: an accidental at x {accidental.X:F0} is before no notehead");
+                unplaced.Add((accidental.X, $"an accidental at x {accidental.X:F0} is before no notehead"));
             }
         }
 
@@ -193,13 +266,13 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         }
     }
 
-    private void Spell(int index, List<VectorEvent> events, (List<double> Bounds, List<VectorBar> Bars) cut, List<(int Bar, int Fifths)> keys, Spelling spelling)
+    private void Spell(int index, List<VectorEvent> events, (List<double> Bounds, List<VectorBar> Bars) cut, Keys keys, Spelling spelling)
     {
         (List<double> bounds, List<VectorBar> bars) = cut;
         for (int bar = 0; bar < bars.Count; bar++)
         {
-            int fifths = keys.Last(key => key.Bar <= bar).Fifths;
-            if (keys.Any(key => key.Bar == bar) && index == 0)
+            int fifths = keys.At(bar);
+            if (keys.Starts.Exists(key => key.Bar == bar) && index == 0)
             {
                 bars[bar].Fifths = fifths;
             }

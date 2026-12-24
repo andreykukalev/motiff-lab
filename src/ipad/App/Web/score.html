@@ -1,7 +1,9 @@
 <!doctype html>
 <!-- The notes of the piece screen in the kit «Полка» (version 2.0, 0041): the score modules (score.js, the entry of
      Scripts/score/ipad-page), Verovio's pages on paper, and the marks of stage 1 (the place, the sound's position) in the
-     kit's look, from polka-tokens.css by name. -->
+     kit's look, from polka-tokens.css by name. The pages are kept out of the accessibility tree: the app's own elements
+     over them read the notes (PolkaPieceNotes), and WebKit held the page for half a second to describe every sign of
+     Verovio's to VoiceOver as a piece opened (docs/performance-baseline.md, issue #1229). -->
 <html>
 <head>
   <meta charset="utf-8">
@@ -11,7 +13,7 @@
   <script type="module" src="score.js"></script>
 </head>
 <body>
-  <div id="pages"></div>
+  <div id="pages" aria-hidden="true"></div>
   <svg id="ink" aria-hidden="true"></svg>
 </body>
 </html>

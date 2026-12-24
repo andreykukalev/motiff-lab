@@ -122,7 +122,7 @@ final class PolkaRecordingSession: ObservableObject {
     func disappeared() {
         keepPlace()
         player.shutdown()
-        Task { [settings] in await settings.save() }
+        Task { [settings] in await settings.leave() }
     }
 
     /// The app is no longer the active one, or left the screen: where the musician stopped is kept on this iPad, and

@@ -79,7 +79,7 @@ final class Walk {
     /// The half page ahead as a launch's arguments say it (`PageViewSettings.aheadKey`).
     static let halfAhead = "-motiff.pageView.halfAhead"
 
-    /// The app launched again with `arguments`, in Russian and the walk's appearance. «Вид страницы»'s turning, sizes and
+    /// The app launched again with `arguments`, in Russian unless they name a language, and the walk's appearance. «Вид страницы»'s turning, sizes and
     /// half page ahead (PageViewSettings) and «Отсчёт» (CountInSwitch), which a test changes and the iPad keeps, are read as
     /// their defaults at every launch (the launch's arguments come before what is kept), the half page unless `arguments`
     /// say it themselves.
@@ -87,7 +87,8 @@ final class Walk {
         app.terminate()
         app = XCUIApplication()
         let half = arguments.contains(Self.halfAhead) ? [] : [Self.halfAhead, "<false/>"]
-        app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
+        let language = arguments.contains("-AppleLanguages") ? [] : ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
+        app.launchArguments = language + ["-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
                                "-motiff.pageView.turning", "pages", "-motiff.polka.pageSize.portrait", "width",
                                "-motiff.polka.pageSize.landscape", "two", "-motiff.countIn", "<false/>", "-ml-screens"] + half + arguments
         app.launch()
@@ -363,9 +364,9 @@ final class Walk {
     // MARK: - Pictures
 
     /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else; at `place` of the
-    /// screen when the popover lies over the usual one.
+    /// app when the popover lies over the usual one.
     func outside(at place: CGVector = CGVector(dx: 0.2, dy: 0.6)) {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: place).tap()
+        WindowPart.spot(place, of: app).tap()
     }
 
     /// The screen as it is now, for the mockups, once it has settled for `settle` seconds: attached to the test and

@@ -35,6 +35,11 @@ internal sealed record PartSlurMark(int MeasureIndex, QuarterFraction Offset, in
 /// <summary>A repeat sign on the left (start) or right (end) bar line of a measure.</summary>
 internal sealed record PartRepeat(int MeasureIndex, bool IsAtEnd, MusicXmlRepeatDirection Direction);
 
+/// <summary>An ending's bracket, from one bar line to another, each named by the measure after it.</summary>
+/// <param name="Label">What is written under the bracket (<see cref="MusicXmlEnding.Label"/>).</param>
+/// <param name="IsClosed">Whether the bracket ends in a hook.</param>
+internal sealed record PartEnding(int StartLine, int StopLine, string? Label, bool IsClosed);
+
 /// <summary>A bar line drawn other than single (its <c>&lt;bar-style&gt;</c>), on the left or right of a measure.</summary>
 internal sealed record PartBarline(int MeasureIndex, bool IsAtEnd, string Style, bool IsRepeat);
 
@@ -42,11 +47,11 @@ internal sealed record PartBarline(int MeasureIndex, bool IsAtEnd, string Style,
 internal sealed record PartText(int MeasureIndex, QuarterFraction Offset, string Text, bool IsRehearsal, bool IsBold);
 
 /// <summary>
-/// A measure of a part: its number as written, whether it is implicit (a pickup), how long its content lasts, and whether a
-/// scan merge marked it as one the engines disagree on (<see cref="Pieces.MusicXmlImport.EnginesDisagreeMark"/>).
+/// A measure of a part: its number as written, whether it is implicit (a pickup), how long its content lasts, and its
+/// hidden directions, by which a scan merge and the vector reader mark it.
 /// </summary>
-internal sealed record MeasureInfo(string? Number, bool IsImplicit, QuarterFraction Length, bool EnginesDisagree)
+internal sealed record MeasureInfo(string? Number, bool IsImplicit, QuarterFraction Length, IReadOnlyList<string> Hidden)
 {
-    /// <summary>Whether a scan merge marked it as read again from another engine (<see cref="Pieces.MusicXmlImport.ReadAgainMark"/>).</summary>
-    public bool ReadAgain { get; init; }
+    /// <summary>Whether it has the mark, as <see cref="Pieces.MusicXmlImport.EnginesDisagreeMark"/>.</summary>
+    public bool Has(string mark) => Hidden.Contains(mark);
 }

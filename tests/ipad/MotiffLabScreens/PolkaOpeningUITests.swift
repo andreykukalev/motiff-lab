@@ -21,10 +21,10 @@ final class PolkaOpeningUITests: XCTestCase {
         try WorkedPiece.journey("opening", look, of: self) { piece in
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
-            let hand = walk.element(id: "ml-hand")
-            try walk.see("the hand ready with the sound", timeout: 30) { hand.isEnabled }
-            try walk.press(hand, "the hand")
-            try walk.see("the left hand") { hand.label == "Руки: Левая. Сменить" }
+            let hand = PieceControls(walk: walk).hand("left")
+            try walk.see("the hands ready with the sound", timeout: 30) { hand.isEnabled }
+            try walk.press(hand, "the left hand")
+            try walk.see("the left hand alone") { hand.isSelected }
             try walk.press(walk.tempo(), "the tempo's «Скорость»")
             try walk.press(walk.button("70 %"), "the preset «70 %»")
             walk.outside()
@@ -36,7 +36,7 @@ final class PolkaOpeningUITests: XCTestCase {
                 $0.ready && $0.span("sel") == WorkedPiece.second && !$0.on("playing")
             }
             try walk.see("the left hand and the speed back", timeout: 30) {
-                hand.label == "Руки: Левая. Сменить" && walk.tempo().value as? String == "70 %"
+                hand.isSelected && walk.tempo().value as? String == "70 %"
             }
             walk.shot("opening-1-as-left")
 

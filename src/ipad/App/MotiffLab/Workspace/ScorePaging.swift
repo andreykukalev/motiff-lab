@@ -100,8 +100,8 @@ extension ScoreController {
 /// The score's web view, which takes the page-turn keys (`pageKeys`) while they turn («По страницам», outside Expand,
 /// nothing typed in), ahead of WebKit's own scrolling by the same keys. A field with the focus is the first responder
 /// instead, so its keys stay its own; in «Лентой» the keys do what the web view does with them, as before. While
-/// sight-reading is on (`leaves`, ScoreController's concert mode), Esc and Cmd+. leave it (`left`; kit «Игра с листа:
-/// выход сдвигом»). Space plays and stops while the screen over the notes says so (`plays`, `played`; kit rules, «Зоны
+/// sight-reading is on or the panels are away (`leaves`, ScoreController's `leaving`), Esc and Cmd+. leave that (`left`;
+/// kit «Игра с листа: выход сдвигом», «Скрыть панели»). Space plays and stops while the screen over the notes says so (`plays`, `played`; kit rules, «Зоны
 /// касания и жесты»: «Пробел — играть и остановить»), ahead of WebKit's scrolling by it, never while a field is typed in.
 final class TurningWebView: WKWebView {
     let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
@@ -109,8 +109,6 @@ final class TurningWebView: WKWebView {
     var left: () -> Void = {}
     var plays: () -> Bool = { false }
     var played: () -> Void = {}
-    /// Esc, and Cmd+. as everywhere on Apple's systems that cancels.
-    static let leaveKeys: [(input: String, modifiers: UIKeyModifierFlags)] = [(UIKeyCommand.inputEscape, []), (".", .command)]
 
     override var keyCommands: [UIKeyCommand]? {
         var turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
@@ -119,12 +117,7 @@ final class TurningWebView: WKWebView {
             space.wantsPriorityOverSystemBehavior = true
             turns.append(space)
         }
-        guard leaves() else { return turns }
-        return Self.leaveKeys.map { key in
-            let command = UIKeyCommand(input: key.input, modifierFlags: key.modifiers, action: #selector(leaveKey(_:)))
-            command.wantsPriorityOverSystemBehavior = true
-            return command
-        } + turns
+        return leaves() ? PageTurnKey.leaveCommands(#selector(leaveKey(_:))) + turns : turns
     }
 
     @objc private func turnKey(_ command: UIKeyCommand) {

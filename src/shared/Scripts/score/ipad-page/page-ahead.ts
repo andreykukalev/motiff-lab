@@ -9,7 +9,7 @@
 import { aheadHalves, edgeTurn, type Span } from "../page-turn.js";
 import { token } from "../../layout/tokens.js";
 import { HOLD_MS } from "../../selection/selection-gesture.js";
-import { post, state } from "./page-state.js";
+import { byKit, post, state } from "./page-state.js";
 
 /**
  * Where the halves of a page part, in the document's pixels: the line, how far down the next page shows above it, and
@@ -202,18 +202,20 @@ function inkCopy(next: HTMLElement, top: number): SVGElement[] {
 
 /**
  * A press on the picture stays its own (E-score-22): none starts a selection, a playhead or a phrase's drag underneath,
- * and a long press is no tap (a browser may send its click after one).
+ * and a long press is no tap (a browser may send its click after one). By the kit's gestures a tap at the screen's edge is
+ * a tap on the picture too; by the modes of before it turns there as anywhere else (page-turning.ts edgeTapped).
  */
 function swallow(element: HTMLElement, tapped: () => void): void {
     let pressed = -Infinity;
+    let kit = false;
     element.addEventListener("pointerdown", (event) => {
         event.stopPropagation();
         pressed = performance.now();
+        kit = byKit(event.pointerType);
     });
     element.addEventListener("contextmenu", (event) => event.stopPropagation());
     element.addEventListener("click", (event) => {
-        // At the screen's edge the tap turns as anywhere else (page-taps.ts, page-turning.ts edgeTapped).
-        if (edgeTurn(event.clientX, window.innerWidth, parseFloat(token("h-touch")) || 0) !== 0) {
+        if (!kit && edgeTurn(event.clientX, window.innerWidth, parseFloat(token("h-touch")) || 0) !== 0) {
             return;
         }
         event.stopPropagation();

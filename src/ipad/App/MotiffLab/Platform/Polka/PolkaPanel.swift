@@ -38,12 +38,13 @@ struct PolkaPanel<Row: View, Content: View, Accessory: View, Footer: View>: View
     /// The side the panel meets the notes on: `.leading` on the right of the screen, `.top` from the bottom.
     let edge: Edge
     let close: PolkaAction
-    let accessory: Accessory
+    /// What the header has before the close button; `narrow`, with its words on two lines (PolkaPanelHeader).
+    let accessory: (_ narrow: Bool) -> Accessory
     let content: Content
     let footer: Footer
 
     init(title: String, titleSpoken: String? = nil, icon: PolkaIconName? = nil, brassIcon: Bool = false, row: Row, edge: Edge = .leading, close: PolkaAction,
-         @ViewBuilder accessory: () -> Accessory, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+         @ViewBuilder accessory: @escaping (_ narrow: Bool) -> Accessory, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
         self.title = title
         self.titleSpoken = titleSpoken
         self.icon = icon
@@ -51,14 +52,14 @@ struct PolkaPanel<Row: View, Content: View, Accessory: View, Footer: View>: View
         self.row = row
         self.edge = edge
         self.close = close
-        self.accessory = accessory()
+        self.accessory = accessory
         self.content = content()
         self.footer = footer()
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            header
+            PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon, close: close, accessory: accessory)
             row
             ScrollView {
                 content
@@ -76,38 +77,12 @@ struct PolkaPanel<Row: View, Content: View, Accessory: View, Footer: View>: View
         .accessibilityElement(children: .contain)
         .accessibilityLabel(titleSpoken ?? title)
     }
-
-    private var header: some View {
-        HStack(spacing: PolkaSpace.md) {
-            if let icon {
-                PolkaIcon(icon, size: brassIcon ? PolkaMeasure.iconMedium : PolkaMeasure.iconLarge)
-                    .frame(width: PolkaSize.panelIconTile, height: PolkaSize.panelIconTile)
-                    .foregroundStyle(brassIcon ? PolkaColor.onBrass : PolkaColor.ink)
-                    .background(brassIcon ? PolkaColor.brass : Color.clear, in: Circle())
-            }
-            Text(title).polkaText(PolkaType.titlePanel).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                .accessibilityLabel(titleSpoken ?? title)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            accessory
-            Button(action: close.perform) {
-                PolkaIcon(.x, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-            }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
-            .accessibilityLabel(close.title)
-        }
-        .padding(.leading, PolkaSpace.lg)
-        .padding(.trailing, PolkaSpace.sm)
-        .frame(minHeight: PolkaSize.panelHeader)
-        .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { PolkaRule() }
-    }
 }
 
 extension PolkaPanel where Row == PolkaPanelPlaceRow? {
     /// A panel about a `place`, in its row under the header; nil for a panel about none, which has no row.
     init(title: String, titleSpoken: String? = nil, icon: PolkaIconName? = nil, place: PolkaPanelPlace? = nil, edge: Edge = .leading, close: PolkaAction,
-         @ViewBuilder accessory: () -> Accessory, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+         @ViewBuilder accessory: @escaping (_ narrow: Bool) -> Accessory, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
         self.init(title: title, titleSpoken: titleSpoken, icon: icon, row: place.map { PolkaPanelPlaceRow(place: $0) }, edge: edge, close: close,
                   accessory: accessory, content: content, footer: footer)
     }

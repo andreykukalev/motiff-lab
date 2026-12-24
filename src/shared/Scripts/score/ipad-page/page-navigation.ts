@@ -9,6 +9,8 @@ import { READING_LINE_PX, state } from "./page-state.js";
 import { engravedPages, inView } from "./page-layout.js";
 import { showPlace, showView, turningPages } from "./page-turning.js";
 import { drawn } from "./page-pictures.js";
+import { lineAround, topFor } from "./page-whole-line.js";
+import { placeSeen } from "../page-turn.js";
 
 /**
  * The pages as the Contents drawer's Pages tab shows them: each { page, start, end, image }, its stretch of the piece in
@@ -64,7 +66,7 @@ export function showPage({ page, instant = false }: Parameters<PageCommands["sho
 }
 
 /**
- * Brings the bar that holds `start` into view, a third of the way down, unless it is in view already. «По страницам» opens
+ * Brings the bar that holds `start` into view, a third of the way down, unless its system is in view already. «По страницам» opens
  * the view that holds its page instead (page-turning.ts `showPlace`), so a resume point, the selection, a mark or a place
  * gone to never lies beside the room or under the next page's top half.
  */
@@ -76,9 +78,9 @@ export function reveal({ start }: Parameters<PageCommands["reveal"]>[0]): boolea
     if (showPlace(bar.page, bar.top, bar.bottom)) {
         return true;
     }
-    const top = bar.top - window.scrollY;
-    if (top < READING_LINE_PX || bar.bottom - window.scrollY > window.innerHeight) {
-        window.scrollTo({ top: Math.max(0, bar.top - window.innerHeight / 3), behavior: "smooth" });
+    const room = window.innerHeight;
+    if (!placeSeen(bar, lineAround(bar, bar.page), { top: window.scrollY, room, reading: READING_LINE_PX })) {
+        window.scrollTo({ top: topFor(bar, room, bar.page, room / 3), behavior: "smooth" });
     }
     return true;
 }

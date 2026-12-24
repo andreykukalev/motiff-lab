@@ -67,7 +67,7 @@ final class ClosedNotesTests: XCTestCase {
         notes.open()
         XCTAssertTrue(notes.opened)
         XCTAssertEqual(notes.hidden, [])
-        XCTAssertEqual(notes.pageArgument(label: "")["notes"] as? [String], [])
+        XCTAssertEqual(notes.pageArgument["notes"] as? [String], [])
         XCTAssertEqual(notes.span, 960..<2400, "kept for «Закрыть снова»")
         notes.close(selection, hands: .both)
         XCTAssertFalse(notes.opened)
@@ -88,13 +88,12 @@ final class ClosedNotesTests: XCTestCase {
         XCTAssertEqual(notes.shown, [], "no hint while nothing is closed")
     }
 
-    func testThePageIsSentTheNotesHiddenSortedWithTheStretchAndTheLabel() async {
+    func testThePageIsSentTheNotesHiddenSortedWithTheStretch() async {
         let (notes, _) = await closed()
-        let argument = notes.pageArgument(label: "Ноты закрыты")
+        let argument = notes.pageArgument
         XCTAssertEqual(argument["notes"] as? [String], ["n1", "n2", "n3", "n4"])
         XCTAssertEqual(argument["start"] as? Double, 960)
         XCTAssertEqual(argument["end"] as? Double, 2400)
-        XCTAssertEqual(argument["label"] as? String, "Ноты закрыты")
     }
 
     func testEachNotesHandAndOnsetAreReadFromTheRollAnswer() throws {

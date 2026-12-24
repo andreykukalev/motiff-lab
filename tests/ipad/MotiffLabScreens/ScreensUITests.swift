@@ -60,9 +60,9 @@ final class ScreensUITests: XCTestCase {
     private func comeBack(_ walk: Walk) throws {
         try walk.openFurElise()
         let place = try choosePlace(walk)
-        let hand = try walk.need(walk.element(id: "ml-hand"), "the hand on the shelf")
-        try walk.see("the hand ready with the sound", timeout: 30) { hand.isEnabled }
-        try walk.press(hand, "the hand")
+        let hand = try walk.need(PieceControls(walk: walk).hand("left"), "the left hand on the shelf")
+        try walk.see("the hands ready with the sound", timeout: 30) { hand.isEnabled }
+        try walk.press(hand, "the left hand")
         try walk.need(walk.tempo(), "the shelf's tempo").coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
         try walk.see("a step slower") { walk.tempo().value as? String == "95 %" }
         try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор», off")
@@ -77,7 +77,7 @@ final class ScreensUITests: XCTestCase {
 
         try walk.until("the place back, the repeat off", timeout: 30) { $0.ready && $0.span("sel") == place && !$0.on("loop") }
         try walk.see("the tempo back", timeout: 20) { walk.tempo().value as? String == "95 %" }
-        try walk.see("the left hand back", timeout: 20) { walk.element(id: "ml-hand").label == "Руки: Левая. Сменить" }
+        try walk.see("the left hand back", timeout: 20) { PieceControls(walk: walk).hand("left").isSelected }
     }
 
     /// A bar chosen, the next page turned to, the speed's popover opened; the iPad turned to portrait and back keeps all

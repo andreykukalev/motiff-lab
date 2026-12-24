@@ -74,7 +74,7 @@ public sealed record ScanCheck
         var notesByMeasure = import.SourceNotes.Zip(import.Notes)
             .ToLookup(static pair => pair.First.MeasureIndex);
         var restsByMeasure = import.Rests.ToLookup(static rest => rest.MeasureIndex);
-        var graceByMeasure = import.GraceNotes.ToLookup(static grace => grace.MeasureIndex);
+        HashSet<int> grace = [.. import.GraceNotes.Select(static note => note.MeasureIndex).Except(import.GraceAsPrinted)];
         HashSet<int> disagreed = [.. import.EnginesDisagree];
         HashSet<int> readAgain = [.. import.ReadAgain];
 
@@ -108,7 +108,7 @@ public sealed record ScanCheck
                 flags.Add(ScanFlag.OutOfPianoRange);
             }
 
-            flags.AddRange(Marked(graceByMeasure[measure.Index].Any(), disagreed.Contains(measure.Index), readAgain.Contains(measure.Index)));
+            flags.AddRange(Marked(grace.Contains(measure.Index), disagreed.Contains(measure.Index), readAgain.Contains(measure.Index)));
 
             int? page = map?.PageOf(measure.Span.Onset);
             PageQuality? quality = page is { } number ? pages![number - 1].Quality : null;
@@ -132,7 +132,7 @@ public sealed record ScanCheck
         return new ScanCheck(bars, PagesOf(pages, bars));
     }
 
-    /// <summary>The flags of what the score marks in a measure: grace notes, and a scan merge's bar the engines disagree on or read again from another engine.</summary>
+    /// <summary>The flags of what the score marks in a measure: grace notes read from a picture, and a scan merge's bar the engines disagree on or read again from another engine.</summary>
     private static IEnumerable<ScanFlag> Marked(bool graceNotes, bool enginesDisagree, bool readAgain)
     {
         if (graceNotes)

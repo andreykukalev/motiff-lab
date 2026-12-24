@@ -25,6 +25,15 @@ enum ScreensHook {
     /// Library/ being above this folder).
     static let resets = ProcessInfo.processInfo.arguments.contains("-ml-screens-reset")
 
+    /// `-ml-screens-window <width>x<height>`: the app laid out in that much of its window, from the top left, as in a part of
+    /// the screen or on a smaller iPad; nil fills the window.
+    static let window: CGSize? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-ml-screens-window"), arguments.indices.contains(index + 1) else { return nil }
+        let sides = arguments[index + 1].split(separator: "x").compactMap { Double($0) }
+        return sides.count == 2 ? CGSize(width: sides[0], height: sides[1]) : nil
+    }()
+
     static func start(arguments: [String] = ProcessInfo.processInfo.arguments) async {
         guard !used else { return }
         used = true
@@ -61,9 +70,12 @@ enum ScreensProbe {
     static weak var score: ScoreController? { didSet { latest = "score" } }
     static weak var pdf: PdfController? { didSet { latest = "pdf" } }
     /// The notes' sound as the piece's session says it (`PolkaPieceSession`, which sets this as it is made), ending the
-    /// score's line: ` tick=480 loop=1 playing=0 sounds=0-2400` (what the player sounds round, `none` with no place). A
-    /// closure, so Platform names no type above it.
+    /// score's line: ` tick=480 loop=1 playing=0 sounds=0-2400 panels=1` (what the player sounds round, `none` with no
+    /// place; 0 while the panels round the notes are put away). A closure, so Platform names no type above it.
     static var sound: (@MainActor () -> String)?
+    /// A PDF's screen as its session says it (`PolkaPdfSession`), ending its line: ` page=1-2 of=5 panels=1 click=0 bpm=80`
+    /// (the pages in view, whether the panels are there, whether the metronome clicks and its beats a minute).
+    static var pages: (@MainActor () -> String)?
     /// The recording's screen as its session says it (`PolkaRecordingSession`, which sets this as its screen appears):
     /// the piece, whether its sound is ready for Play, and its state as the UI tests assert it, ` at=19040 length=50000
     /// sel=12000-26000 loop=1 playing=1 tempo=70 wave=1 zoom=0 pause=0 pitch=0/0` (the sound's position, the recording's
@@ -96,7 +108,8 @@ enum ScreensProbe {
             ready = score.rendered && score.webView.alpha > 0.99
         } else if screen == "pdf", let pdf = Self.pdf {
             piece = pdf.piece
-            ready = pdf.document != nil
+            ready = pdf.document != nil && pdf.page > 0
+            state = pages?() ?? ""
         }
         let counts = ProbeCounts.shared.snapshot()
         let live = ["score", "roll", "pdf", "player"].map { "\($0):\(counts[$0] ?? 0)" }.joined(separator: ",")
@@ -134,13 +147,14 @@ enum ScreensProbe {
 
     /// The score's screen as the UI tests assert it, empty on any other screen: ` sel=480-2400 range=480-2400 focus=0
     /// as=notes mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 across=0 key=0 closed=0 tick=480 loop=1 playing=0
-    /// sounds=0-2400`.
+    /// sounds=0-2400 panels=1`.
     /// The selection and what Play takes for it in ticks (`none` without one), Expand and whether it shows the passage as a
     /// roll, the mode, the Pen, the ink's strokes and whether the Pen's history has a step to undo, the pen's gesture
     /// (`stroke`), the page's scroll in points, down (`scroll`) and along the row of pages that turn (`across`), the key
     /// shown in semitones from the written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18), and the sound's
-    /// one cursor in ticks as the engine reports it, «Повтор», whether it plays and what it sounds (17.12, `sound`; `none`
-    /// and 0 before a piece's session says them), so a walk checks the state the notes draw, not only the picture.
+    /// one cursor in ticks as the engine reports it, «Повтор», whether it plays, what it sounds and whether the panels are
+    /// there (17.12, `sound`; `none` and 0 before a piece's session says them), so a walk checks the state the notes draw,
+    /// not only the picture.
     static func workspace() -> String {
         guard latest == "score", let score = Self.score else { return "" }
         func span(_ from: Double?, _ to: Double?) -> String {
@@ -160,7 +174,7 @@ enum ScreensProbe {
         let offset = score.webView.scrollView.contentOffset
         line += " scroll=\(Int(offset.y)) across=\(Int(offset.x))"
         line += " key=\(score.keyModel.shown) closed=\(score.closedNotes.hidden.count)"
-        return line + (Self.sound?() ?? " tick=none loop=0 playing=0 sounds=none")
+        return line + (Self.sound?() ?? " tick=none loop=0 playing=0 sounds=none panels=0")
     }
 
     /// The app's own memory in MB, as the system counts it against the app (WebKit's processes not included).
@@ -171,6 +185,22 @@ enum ScreensProbe {
             pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
         }
         return result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : -1
+    }
+}
+
+/// The app in the part of its window the walk asked for (`ScreensHook.window`); as it is when it asked for none.
+struct ScreensWindow: ViewModifier {
+    let size: CGSize?
+
+    func body(content: Content) -> some View {
+        if let size {
+            content
+                .frame(width: size.width, height: size.height)
+                .clipped()
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+        } else {
+            content
+        }
     }
 }
 

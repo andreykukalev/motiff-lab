@@ -208,6 +208,7 @@ extension BarPdfView {
         guard let paging, let document, document.pageCount > 0 else { return }
         first = PdfTurn.viewStart(page, count: document.pageCount, size: paging)
         guard let start = document.page(at: first - 1) else { return }
+        takeLinksOff()
         if displayMode == .twoUp { displaysAsBook = PdfTurn.asBook(first) }
         go(to: start)
         fit()
@@ -294,7 +295,8 @@ extension BarPdfView {
 
     /// Shows the next page's top half over the page down to `part`'s line, cut where its ink parts above the line, a
     /// hairline at the line one point thick on the screen, in PDFKit's document view, so it zooms and scrolls with the page.
-    /// A tap on it shows the next page whole; no stroke begins on it (`aheadCovers`, PdfController.attachTurns).
+    /// No stroke begins on it (`aheadCovers`, PdfController.attachTurns); a touch of it is one of the paper, as anywhere on
+    /// the page (PdfPaper).
     func showAhead(_ part: (line: CGFloat, cut: CGFloat)) {
         hideAhead()
         guard let document, let page = document.page(at: first - 1), let next = document.page(at: first), let host = documentView else { return }
@@ -307,9 +309,7 @@ extension BarPdfView {
         let rule = UIView(frame: CGRect(x: 0, y: picture.bounds.height - hairline, width: picture.bounds.width, height: hairline))
         rule.backgroundColor = .polka(PolkaPalette.hair)
         picture.addSubview(rule)
-        picture.isUserInteractionEnabled = true
         picture.accessibilityElementsHidden = true
-        picture.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tappedAhead(_:))))
         host.addSubview(picture)
         ahead = picture
     }
@@ -326,12 +326,6 @@ extension BarPdfView {
         return ahead.frame.contains(host.convert(point, from: self))
     }
 
-    /// A tap on the next page's top half shows that page whole (E-score-22); at the screen's edges it turns as anywhere.
-    @objc private func tappedAhead(_ tap: UITapGestureRecognizer) {
-        guard PageTurnGestures.edgeTurn(tap.location(in: self).x, width: bounds.width, zone: PolkaSize.touchMin) == 0 else { return }
-        showView(first + 1)
-    }
-
     /// Back to the chosen size after a pinch (two fingers tapped twice, «Вернуть размер»), at the same place on the page.
     func restoreSize() {
         guard paging != nil else { return }
@@ -339,9 +333,10 @@ extension BarPdfView {
     }
 
     /// While the pages turn they take the keyboard's keys and the pedals whenever nothing is typed in (`keyCommands`), so a
-    /// pedal turns them before the player first touches them; a field with the focus keeps it.
+    /// pedal turns them before the player first touches them; while the panels are away, scrolling too, for Escape
+    /// (`leaves`); a field with the focus keeps it.
     func focusPages() {
-        guard paging != nil, window != nil, !Typing.shared.focus.editing, !isFirstResponder else { return }
+        guard paging != nil || leaves, window != nil, !Typing.shared.focus.editing, !isFirstResponder else { return }
         becomeFirstResponder()
     }
 }
@@ -352,7 +347,7 @@ extension PdfController {
     /// Whether a pinch has zoomed the pages in from the chosen size, for «Вернуть размер».
     var zoomed: Bool { pages?.zoomed ?? false }
 
-    /// Turns the pages `by` views (the keys, the pedals, the swipes, the edges, VoiceOver), never while a stroke is being
+    /// Turns the pages `by` views (the arrows, the keys, the pedals, the swipes, VoiceOver), never while a stroke is being
     /// written, so the stroke stays on the page it was begun on (#521 10, as the notes' swipes; E-pdf-6).
     func turn(_ by: Int) {
         guard !ink.down else { return }
@@ -367,24 +362,24 @@ extension PdfController {
         pages?.focusPages()
     }
 
-    /// What turns the pages' view (PageTurnGestures, the keys): only while the pages turn, the swipes and the taps at the
-    /// edges at the chosen size and while no stroke is being written; two fingers tapped twice bring the size back. On a
-    /// PDF linked in Files too, which takes no ink (E-pdf-5).
+    /// What turns the pages' view (PageTurnGestures, the keys): only while the pages turn, the swipes at the chosen size
+    /// and while no stroke is being written; two fingers tapped twice bring the size back. A tap turns nowhere: the whole
+    /// page is paper (PdfPaper; canvas PS-14). On a PDF linked in Files too, which takes no ink (E-pdf-5).
     func attachTurns(to view: BarPdfView) {
-        pageTurns.attach(to: view, swipes: true, edgeZone: PolkaSize.touchMin)
-        let turns: () -> Bool = { [weak self, weak view] in
+        pageTurns.attach(to: view, swipes: true, edgeZone: nil)
+        pageTurns.swipes = { [weak self, weak view] in
             guard let self, let view else { return false }
             return view.paging != nil && !view.zoomed && !self.ink.down
         }
-        pageTurns.swipes = turns
-        pageTurns.edgeTaps = turns
         pageTurns.restores = { [weak view] in view?.paging != nil }
         pageTurns.turned = { [weak self] by in self?.turn(by) }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
-        // No stroke begins on the next page's top half shown over the page: a press there shows that page whole.
+        view.paper.takes = { [weak self] type in self?.ink.leaves(type) ?? true }
+        // No stroke begins on the next page's top half shown over the page.
         ink.refuses = { [weak view] point in view?.aheadCovers(point) ?? false }
         view.pageKeys.turns = { [weak view] in view?.paging != nil }
         view.pageKeys.turned = { [weak self] by in self?.turn(by) }
+        view.rested = { [weak self] in self?.rested() }
         if let pan = view.scroll?.panGestureRecognizer { pageTurns.follow(pan) }
     }
 }

@@ -3,17 +3,19 @@
 // nothing here draws.
 import type { Rect } from "../page-reader.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
-import type { SignAnchor, SignSizes } from "../phrase-signs.js";
+import type { CloseSystems, SignAnchor, SignSizes } from "../phrase-signs.js";
 import { token } from "../../layout/tokens.js";
+import { inkOf } from "./page-phrase-elements.js";
 import { state } from "./page-state.js";
 import { shown } from "./page-phrase-state.js";
 
 /**
  * What is printed on a system that a number moves right of where it would lie on it: tempo, a volta's number, words,
- * rehearsal marks, bar numbers, and the notes, slurs and ornaments that reach up there.
+ * rehearsal marks, bar numbers, and the notes, slurs and ornaments that reach up there; and what hangs under it, pedal
+ * marks included, which the signs of the next system keep clear of.
  */
 const PRINTED = "g.dir, g.dynam, g.reh, g.harm, g.mNum, g.ending text, g.fermata, g.note, g.chord, g.rest, g.beam, g.ledgerLines, "
-    + "g.slur, g.tie, g.tuplet, g.octave, g.fing, g.artic, g.trill, g.mordent, g.turn";
+    + "g.slur, g.tie, g.tuplet, g.octave, g.pedal, g.hairpin, g.fing, g.artic, g.trill, g.mordent, g.turn";
 
 /** The signs' measures, the kit's tokens read from the page. */
 export function sizes(): SignSizes {
@@ -74,6 +76,34 @@ export function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
         seen.set(bar.system, boxes);
     }
     return boxes;
+}
+
+/** What is printed on the system above a bar's, whose lowest notes hang where a sign over the bar comes; none over the first. */
+export function printedAbove(geometry: ScoreGeometry, bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
+    const above = geometry.bars.find((other) => other.system === bar.system - 1);
+    return above === undefined ? [] : printedOn(above, seen);
+}
+
+/** What is round the signs of one drawing, read once for it: what is printed (`printedOn`), and the commas and the parts' strokes drawn. */
+export interface Surroundings {
+    printed: Map<number, Rect[]>;
+    written: Rect[];
+}
+
+/** What a sign over `bar` comes down for where its system stands close to the one above (phrase-signs.ts `placeSign`); undefined with none above. */
+export function closeSystems(geometry: ScoreGeometry, bar: ScoreBar, { printed, written }: Surroundings, head: HTMLElement, name: HTMLElement | null): CloseSystems | undefined {
+    const above = [...printedAbove(geometry, bar, printed), ...stavesAbove(geometry, bar)];
+    if (above.length === 0) {
+        return undefined;
+    }
+    const ink = inkOf(head);
+    return { above, written, head: ink, name: name === null ? ink : inkOf(name), clear: Number.parseFloat(token("polka-space-2xs")) || 0 };
+}
+
+/** The bars' staves of the system above a bar's, each from its top staff to its lowest. */
+export function stavesAbove(geometry: ScoreGeometry, bar: ScoreBar): Rect[] {
+    return geometry.bars.filter((other) => other.system === bar.system - 1)
+        .map((other) => ({ left: other.left, right: other.right, top: other.staves[0]?.top ?? other.top, bottom: systemBottom(other) }));
 }
 
 /**
