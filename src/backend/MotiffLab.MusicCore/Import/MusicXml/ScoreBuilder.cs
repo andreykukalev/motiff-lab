@@ -69,6 +69,7 @@ internal static class ScoreBuilder
             EnginesDisagree = Marked(MusicXmlImport.EnginesDisagreeMark),
             ReadAgain = Marked(MusicXmlImport.ReadAgainMark),
             GraceAsPrinted = Marked(MusicXmlImport.GraceAsPrintedMark),
+            Doubtful = Marked(MusicXmlImport.DoubtfulMark),
         };
     }
 

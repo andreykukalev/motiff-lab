@@ -39,30 +39,29 @@ internal static class VectorRequest
             foreach (VectorPageReading page in pages)
             {
                 json.WriteStartObject();
-                json.WriteNumber("page", page.Number);
-                json.WriteString("kind", JsonNamingPolicy.CamelCase.ConvertName(page.Kind.ToString()));
-                json.WriteNumber("notes", page.Notes);
-                json.WriteNumber("bars", page.Bars);
-                json.WriteString("reason", page.Reason is { } reason ? JsonNamingPolicy.CamelCase.ConvertName(reason.ToString()) : null);
-                json.WriteStartArray("doubtful");
-                foreach (int bar in page.Doubtful)
-                {
-                    json.WriteNumberValue(bar);
-                }
-
-                json.WriteEndArray();
-                JsonWrite.Texts(json, "issues", page.Issues);
-                if (page.MusicXml is { } musicXml)
-                {
-                    json.WriteString("musicxml", Encoding.UTF8.GetString(musicXml));
-                    Report(json, page.Report);
-                }
-
+                Page(json, page);
                 json.WriteEndObject();
             }
 
             json.WriteEndArray();
         });
+    }
+
+    /// <summary>One page's fields, for scan.vector and document.vector.</summary>
+    internal static void Page(Utf8JsonWriter json, VectorPageReading page)
+    {
+        json.WriteNumber("page", page.Number);
+        json.WriteString("kind", JsonNamingPolicy.CamelCase.ConvertName(page.Kind.ToString()));
+        json.WriteNumber("notes", page.Notes);
+        json.WriteNumber("bars", page.Bars);
+        json.WriteString("reason", page.Reason is { } reason ? JsonNamingPolicy.CamelCase.ConvertName(reason.ToString()) : null);
+        JsonWrite.Numbers(json, "doubtful", page.Doubtful);
+        JsonWrite.Texts(json, "issues", page.Issues);
+        if (page.MusicXml is { } musicXml)
+        {
+            json.WriteString("musicxml", Encoding.UTF8.GetString(musicXml));
+            Report(json, page.Report);
+        }
     }
 
     /// <summary>A page report with the keys of the scan server's X-Page-Report header.</summary>
