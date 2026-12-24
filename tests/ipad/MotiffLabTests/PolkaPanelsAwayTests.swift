@@ -61,6 +61,77 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertTrue(session.tools.panels.away)
     }
 
+    /// Test 14: put away without the paper, and back by Esc or Cmd+., which are the notes' own keys again after.
+    func testEscapeBringsThePanelsBackAndIsNoKeyOfTheNotesOtherwise() throws {
+        let session = session()
+        let view = try XCTUnwrap(session.score.webView as? TurningWebView)
+        XCTAssertFalse(view.leaves())
+        session.tools.hidePanels()
+        XCTAssertTrue(session.tools.panels.away)
+        XCTAssertTrue(view.leaves())
+        view.left()
+        XCTAssertFalse(session.tools.panels.away)
+        XCTAssertFalse(view.leaves())
+    }
+
+    /// E-paper-12: in sight-reading Esc and Cmd+. leave that first, and the panels put away before it only after.
+    func testEscapeLeavesSightReadingBeforeItBringsThePanelsBack() throws {
+        let session = session()
+        let view = try XCTUnwrap(session.score.webView as? TurningWebView)
+        defer { PageViewModel.shared.choose(concert: false) }
+        session.tools.hidePanels()
+        session.startSightReading()
+        session.score.showConcert(true)
+        XCTAssertTrue(view.leaves())
+        view.left()
+        XCTAssertFalse(PageViewModel.shared.concert, "sight-reading left")
+        XCTAssertTrue(session.tools.panels.away, "the panels still away")
+        session.score.showConcert(false)
+        view.left()
+        XCTAssertFalse(session.tools.panels.away)
+    }
+
+    /// The panels put away in «Ещё» while a tool of the pencil is on: a touch of the paper still brings them back. The
+    /// page tells of it with the boundary's tool on too: tests/shared/page-paper-tap.test.mjs.
+    func testThePaperBringsThePanelsBackWithAToolOfThePencilOn() {
+        let session = session()
+        session.score.fingering.model.take(.tool)
+        session.tools.hidePanels()
+        session.score.handle(.blank)
+        XCTAssertFalse(session.tools.panels.away, "the fingers'")
+        session.score.fingering.model.take(nil)
+        session.score.phraseSigns.tool = true
+        session.tools.hidePanels()
+        session.score.handle(.blank)
+        XCTAssertFalse(session.tools.panels.away, "the boundary's tool")
+        session.score.phraseSigns.tool = false
+    }
+
+    /// The sheet's actions for VoiceOver and Switch Control (brief 4.2.16): «Показать панели» first while they are away.
+    func testTheSheetsActionsBeginWithTheWayBackWhileThePanelsAreAway() {
+        let turns: [PolkaSheetElement.Action] = [.nextPage, .previousPage, .chooseBar]
+        XCTAssertEqual(PolkaSheetElement.actions(away: true, large: false), [.showPanels] + turns)
+        XCTAssertEqual(PolkaSheetElement.actions(away: false, large: false), turns + [.hidePanels])
+        XCTAssertEqual(PolkaSheetElement.actions(away: false, large: true), turns, "«Крупно» keeps its bars")
+        XCTAssertEqual(UIText(language: "ru")[PolkaSheetElement.Action.showPanels.name], "Показать панели")
+    }
+
+    /// Brief 4.2.16: the line on how to bring them back shows the first time on this iPad, and never again.
+    func testTheLineOnThePaperShowsOnce() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaPanelsAwayTests"))
+        defer { defaults.removePersistentDomain(forName: "PolkaPanelsAwayTests") }
+        XCTAssertTrue(ViewStates.takePaperHint(in: defaults))
+        XCTAssertFalse(ViewStates.takePaperHint(in: defaults))
+    }
+
+    /// B-70: the touch of the paper is the list's first line, and every line has its words in both languages.
+    func testTheListOfTouchesBeginsWithThePaper() {
+        XCTAssertEqual(PolkaTouch.allCases.first, .tapPaper)
+        XCTAssertEqual(UIText(language: "ru")[PolkaTouch.tapPaper.name], "Касание пустой бумаги")
+        XCTAssertEqual(UIText(language: "ru")[PolkaPanelsFollow.said(away: true)], "Панели спрятаны")
+        XCTAssertEqual(UIText(language: "en")[PolkaPanelsFollow.said(away: false)], "Panels shown")
+    }
+
     func testARecordingOverTheNotesBringsThePanelsBack() {
         let session = session()
         session.score.handle(.blank)

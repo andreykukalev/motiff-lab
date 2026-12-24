@@ -94,7 +94,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
             self?.player.handle(gesture)
             self?.syncPlayheads()
         }
-        score.concertLeft = { [weak self] in self?.endSightReading() }
+        score.leaving = { [weak self] in self?.leaving }
         score.playPressed = { [weak self] in self?.play() }
         player.$tick.sink { [weak self] tick in self?.playerMoved(tick) }.store(in: &following)
         player.$state.removeDuplicates().sink { [weak self] state in self?.playerStateChanged(to: state) }.store(in: &following)

@@ -3,9 +3,13 @@
 import { token } from "../../layout/tokens.js";
 import { bandBoxes } from "../selection-boxes.js";
 import { edgeRings } from "../selection-place-draw.js";
+import { ShortPress, tapSlop } from "../short-press.js";
 import { type SheetNow, type TapOwner, type TapZones, tapOwner } from "../sheet-taps.js";
 import type { PagePoint } from "../page-contract.js";
-import { state } from "./page-state.js";
+import { post, state } from "./page-state.js";
+
+/** Whether the last press was a short tap of one finger, which the empty paper alone answers; page-taps.ts hands it each pointer. */
+export const shortPress = new ShortPress(tapSlop);
 
 function zones(): TapZones {
     const size = (name: string): number => Number.parseFloat(token(`polka-size-${name}`)) || 0;
@@ -21,4 +25,13 @@ export function sheetOwner({ x, y }: PagePoint, cursor: SheetNow["cursor"] = nul
     const left = -document.body.getBoundingClientRect().left;
     const view = { left, right: left + document.documentElement.clientWidth };
     return tapOwner(state.geometry, { view, place, rings: edgeRings(document.body, place).rings, cursor }, zones(), x, y);
+}
+
+/** Tells Swift of a short tap on the empty paper (`blank`), which hides the panels or brings them back; false where it is none. */
+export function paperTap(owner: TapOwner): boolean {
+    if (owner !== "paper" || !shortPress.wasTap()) {
+        return false;
+    }
+    post({ blank: true });
+    return true;
 }

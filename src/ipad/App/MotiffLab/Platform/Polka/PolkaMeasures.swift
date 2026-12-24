@@ -259,6 +259,8 @@ enum PolkaMeasure {
     static let labelTitle: CGFloat = 30
     /// kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний
     static let stripCloses: TimeInterval = 3
+    /// kit rules, «Скрыть панели»: строка карандашом «Коснитесь пустой бумаги, чтобы вернуть» держится 3 с, один раз
+    static let paperHint: TimeInterval = 3
     /// kit rules, «Семь правок» (23.12), canvas PS-06: доля отсчёта 28 text-muted
     static let countBeat: CGFloat = 28
     /// kit rules, «Семь правок» (23.12), canvas PS-06: звучащая доля отсчёта 42 на плашке 48 brass

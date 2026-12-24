@@ -6,9 +6,9 @@ import SwiftUI
 /// O-03) and «Сведения о пьесе». «Как читать»: the pages turned one at a time or the piece as one scroll, under that
 /// choice «Размер» (Andrei, 2026-12-17: a page whole or across the width, in landscape two side by side too, kept for
 /// each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4: off until turned
-/// on here; shown only where a half page comes, answer 7 of 1.20), the bars' density and the notes' size, «Игра с
-/// листа», once the musician has worked somewhere in the piece «Где вы работали» (brief 4.3.16: the trace of the work
-/// shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, and «Что делает касание»
+/// on here; shown only where a half page comes, answer 7 of 1.20), the bars' density and the notes' size, «Спрятать
+/// панели» (brief 4.2.16, without its touch of the paper), «Игра с листа», once the musician has worked somewhere in the
+/// piece «Где вы работали» (brief 4.3.16: the trace of the work shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, and «Что делает касание»
 /// (brief 4.2.15); the canvas draws neither, so they stand last. A row whose screen is a later stage's is not shown: the
 /// contents, the drafts, what shows in the notes, another key. «Настройки» stand last, over the piece as from the library. Every choice is its owner's: PageViewModel,
 /// the device's settings, the piece's step of «Ноты крупнее»; this only shows and asks them. As B-102 draws it: the two
@@ -143,6 +143,7 @@ struct PolkaPieceMore: View {
                     }
                 }
             }
+            item(text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels)) { session.tools.hidePanels() }
             item(text["polkaPiece.sightReading"], sign: .canvas(.sightReading)) {
                 session.startSightReading()
             }

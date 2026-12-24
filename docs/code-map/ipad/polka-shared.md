@@ -33,7 +33,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   (`PolkaPieceNotices`) and the recording's over its wave. While the panels are `away` every slot but the content stays
   laid out, unseen and untouched (`polkaAway`), clean paper over it, so the notes keep their size and place. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaPanelsAway.swift` (kit rules, «Скрыть панели»; brief 4.2.16; PS-13…PS-15): `PolkaPanelsAway`, the one owner of
-  whether the panels are away (`hide`, `bringBack`, `paperTouched`; no mode, never kept), which the notes' tools hold
+  whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`); `PolkaPanelsReader`, which draws a screen by it without telling its session;
   `PolkaCleanPaper`, the paper where a panel was; `polkaAway` and the environment's `polkaPanelsAway`, by which the top bar
   leaves only the count. Test: `PolkaPanelsAwayTests`.

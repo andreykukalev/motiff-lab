@@ -98,7 +98,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes). By the kit's
   gestures (`byKit`, `page-state.ts`) `tapOnSheet` asks `page-sheet.ts` `sheetOwner` whose the point is
-  (`../sheet-taps.ts`): the notes post `place`, a short tap of the empty paper posts `blank`, which puts the panels away
+  (`../sheet-taps.ts`): the notes post `place`, a short tap of the empty paper posts `blank` (`paperTap`, which the
+  boundary tool asks too), which puts the panels away
   or back (Swift's `PolkaPanelsAway`), a narrow gap nothing; it never turns the page. A click on the
   black line's strip is on what lies beneath it, none after a drag of the line (`tapTarget`, E-shelf-5).
 - `page-pictures.ts`: engraved notes as PNG pictures, Verovio's SVG drawn on a canvas in the page's ink: `drawn` (for

@@ -8,7 +8,7 @@ import SwiftUI
 /// stylus yet: it goes as a finger does (`InputRules.Gestures.kit`) until the stage of writing gives it its modes (brief
 /// 6.8.6, 4.11.9).
 enum PolkaTouch: String, CaseIterable, Identifiable {
-    case tapNote, dragSound, doubleTapBar, holdAndDrag, dragHandle, swipe, pinch, pedal
+    case tapPaper, tapNote, dragSound, doubleTapBar, holdAndDrag, dragHandle, swipe, pinch, pedal
 
     var id: String { rawValue }
     /// The words' keys of the touch's name and of what it does.
@@ -18,6 +18,7 @@ enum PolkaTouch: String, CaseIterable, Identifiable {
     /// B-70's sign at the line's start.
     var sign: PolkaSignName {
         switch self {
+        case .tapPaper: .touchTapPaper
         case .tapNote: .touchTapNote
         case .dragSound: .touchDragSound
         case .doubleTapBar: .touchDoubleTapBar

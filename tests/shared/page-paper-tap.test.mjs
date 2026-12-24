@@ -68,6 +68,7 @@ const { installPlayheads } = await module("page-playheads");
 const { input, listenPointerKind, listenTaps } = await module("page-taps");
 const { pageView } = await module("page-turning");
 const { showAhead } = await module("page-ahead");
+const { shown } = await module("page-phrase-state");
 
 listenPointerKind();
 installSelection();
@@ -81,7 +82,7 @@ const system = (top) => ({ left: 60, right: 340, top, bottom: top + 100 });
 const bars = [system(200), system(350)].map((at, index) => ({ ...at, tick: index * 1920, end: (index + 1) * 1920, system: index, ink: at }));
 state.geometry = {
     bars, systems: bars, notes: [], band: () => [], barAt: (tick) => bars.find((bar) => tick < bar.end),
-    barNear: (_x, y) => (y < 325 ? bars[0] : bars[1]), playhead: (tick) => ({ x: 60 + ((tick % 1920) / 1920) * 280 }),
+    onsets: (bar) => [bar.tick], barNear: (_x, y) => (y < 325 ? bars[0] : bars[1]), playhead: (tick) => ({ x: 60 + ((tick % 1920) / 1920) * 280 }),
 };
 state.beats = [0, 480, 960, 1440, 1920, 2400, 2880, 3360, 3840];
 state.mode = "select";
@@ -120,6 +121,15 @@ test("a tap on the notes puts the cursor; a narrow gap between two systems and a
 test("two quick taps on the paper right under the staves are two taps of the paper, and choose no bar", () => {
     input(rules("touch"));
     assert.deepEqual([tap(200, 468), tap(200, 468)], [[{ blank: true }], [{ blank: true }]]);
+});
+
+test("with the pencil's boundary tool on the bars are the tool's, and the paper beside them still tells the app", () => {
+    input(rules("touch"));
+    shown.tool = true;
+    assert.deepEqual(tap(2, 250), [{ blank: true }]);
+    assert.deepEqual(tap(2, 250, 600), [], "a hold");
+    assert.equal(tap(130, 250).some((message) => message.blank || message.place), false, "on a bar the tap is the tool's");
+    shown.tool = false;
 });
 
 test("by the modes of before a tap at the edge is the turn's, and tells the app nothing", () => {
