@@ -37,8 +37,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaPanelsAway.swift` (kit rules, «Скрыть панели»; brief 4.2.16; PS-13…PS-15): `PolkaPanelsAway`, the one owner of
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
-  (`PolkaPieceTools.panels`); `PolkaPanelsReader`, which draws a screen by it without telling its session;
-  `PolkaCleanPaper`, the paper where a panel was; `polkaAway` and the environment's `polkaPanelsAway`, by which the top bar
+  (`PolkaPieceTools.panels`), and of what a touch of the paper does (`paperTouched`: the keyboard, then what the notes'
+  screen named in `onTop`, closes before any panel goes, BP-01); `PolkaPanelsReader`, which draws a screen by it without telling its session;
+  `PolkaCleanPaper`, the paper where a panel was (a `PdfPaper` hears it, so the stylus does not touch it); `polkaAway` and the environment's `polkaPanelsAway`, by which the top bar
   leaves only the count. Test: `PolkaPanelsAwayTests`.
 - `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait, the one that waits for the panels (`waits`, `panels`) and what the one before it still had to say (`saidOn`; `show`, `close`,
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
@@ -52,7 +53,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   beside it or `strip-closes` without one; opened by the app (`Hold`: a jump that left the cursor out of
   sight, a label's walk, «Место не выбрано») it stays until a choice, Play or a touch beside, and as the piece opened
   until a choice or Play alone, open again after a panel; never by the cursor leaving the screen, never with a panel
-  open), and `PolkaStripModel`, its one owner in each session (`take`, `panel(open:)`; the time is not counted while
+  open), and `PolkaStripModel`, its one owner in each session (`take`, `panel(open:)`, `touchBegan` with `takeClosing`, whether the
+  touch now lifted closed it; the time is not counted while
   VoiceOver runs; `tap` marked as it opens).
 - `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone,
   a button `touch-min` in reach; open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view

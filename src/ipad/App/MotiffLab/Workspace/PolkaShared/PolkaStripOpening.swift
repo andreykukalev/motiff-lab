@@ -82,6 +82,8 @@ final class PolkaStripModel: ObservableObject {
     /// again as the panel closes.
     private var opensAgain = false
     private var closes: Task<Void, Never>?
+    /// Whether the last touch, beside the strip, closed it.
+    private var closedByTouch = false
 
     var isOpen: Bool { opening != nil }
 
@@ -105,6 +107,27 @@ final class PolkaStripModel: ObservableObject {
             guard !Task.isCancelled else { return }
             self?.take(.idle)
         }
+    }
+
+    /// A touch began anywhere in the window, on the strip or `beside` it: an open one closes by the second or has its time
+    /// anew. Changes `opening` and what `takeClosing` tells.
+    func touchBegan(beside: Bool) {
+        let was = isOpen
+        if was { take(beside ? .outside : .touch) }
+        closedByTouch = was && !isOpen
+    }
+
+    /// Whether the touch that has just lifted closed the strip, told once: on the empty paper it does no more
+    /// (PolkaPanelsAway.paperTouched).
+    func takeClosing() -> Bool {
+        defer { closedByTouch = false }
+        return closedByTouch
+    }
+
+    /// The strip is off the screen (a PDF or a recording over the notes, the fingers' row in its place) and hears no touch:
+    /// one that closed it as it went is no touch of the paper that comes. Changes what `takeClosing` tells.
+    func leftScreen() {
+        closedByTouch = false
     }
 
     /// A panel of the screen opened or closed: open, the strip is thin and stays so; closed, the strip the piece opened
