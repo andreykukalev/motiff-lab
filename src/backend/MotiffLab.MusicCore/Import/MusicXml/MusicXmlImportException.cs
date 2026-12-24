@@ -5,7 +5,7 @@ internal sealed class MusicXmlImportException(MusicXmlImportFailure failure, str
 {
     public MusicXmlImportFailure Failure { get; } = failure;
 
-    /// <summary>The reason in Russian; null where the caller words the failure itself.</summary>
+    /// <summary>The reason in Russian; null leaves it to the caller's general words.</summary>
     public string? RussianMessage { get; } = russian;
 }
 

@@ -50,10 +50,10 @@ internal sealed class RepeatSigns
     /// <summary>Whether a repeated part ends at the bar's right bar line.</summary>
     public bool EndsAt(Bar bar) => IsAtEnd(_ends, bar);
 
-    /// <summary>The bar's right bar line where the score prints another than a single one; null for a single one, and where a repeat sign stands in its place.</summary>
+    /// <summary>The bar's right bar line where the score prints another than a single one; null for a single one, and where a repeated part ends there.</summary>
     public BarLine? LineAfter(Bar bar)
     {
-        if (EndsAt(bar) || _starts.Contains(bar.Span.End.Value))
+        if (EndsAt(bar))
         {
             return null;
         }

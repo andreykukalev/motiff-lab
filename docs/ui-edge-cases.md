@@ -3905,8 +3905,9 @@ Format: id · the case · what the app does · source · tests.
   operation say so in words of their own, never "damaged" · self-decided ·
   `ProjectFileTests.Unreadable_files_get_a_plain_reason`
 - `E-repeats-8` · A double or a final bar line of the file · drawn at the end of its bar, also in the middle of a piece
-  of several parts and at a short last bar; a repeat sign there, or a repeat that starts at the next bar, stands in its
-  place; a last bar the file ends with a plain line keeps it · as the score prints them, self-decided 24.12 ·
+  of several parts and at a short last bar; a repeat sign that closes there stands in its
+  place; before a repeat that starts at the next bar it is seen where the line of notes ends, on one line only the
+  repeat's sign is; a last bar the file ends with a plain line keeps it · as the score prints them, self-decided 24.12 ·
   `RepeatSignsTests.Double_and_final_bar_lines_stand_where_the_file_has_them`
 - `E-repeats-9` · A MusicXML file that cannot be read (its XML breaks off, no parts, written measure by measure,
   fractional or absurd durations, a broken archive) · the refusal says in Russian too what is wrong and, for a duration,

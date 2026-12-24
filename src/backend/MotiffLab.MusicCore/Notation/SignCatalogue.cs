@@ -88,9 +88,9 @@ internal static class SignCatalogue
         "Repeat sign with its dots on the left: go back to the sign with dots on the right, or to the beginning if there is none, and play once more",
         "Знак повтора, точки слева: вернуться к знаку с точками справа, а если его нет, к началу, и сыграть ещё раз");
 
-    public static string DoubleLine(Words w) => w.T("Double bar line, two thin lines: a section ends here", "Двойная тактовая черта, две тонкие линии: здесь кончается раздел");
+    public static string DoubleLine(Words w) => w.T("Double bar line: a section ends here", "Двойная тактовая черта: здесь кончается раздел");
 
-    public static string FinalLine(Words w) => w.T("Final bar line, a thin and a thick line: the piece or a movement ends here", "Конечная тактовая черта, тонкая и толстая линии: здесь кончается пьеса или её часть");
+    public static string FinalLine(Words w) => w.T("Final bar line, a thin and a thick line: the piece or a movement ends here", "Заключительная тактовая черта, тонкая и толстая линии: здесь кончается пьеса или её часть");
 
     public static string Ending(Words w) => w.T(
         "Endings, the numbered brackets: play the bars under 1 the first time, and on the repeat skip them for the bars under 2",

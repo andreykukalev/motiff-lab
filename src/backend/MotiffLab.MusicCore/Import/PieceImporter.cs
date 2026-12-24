@@ -102,13 +102,13 @@ public static class PieceImporter
                 MusicXmlImportFailure.NotMusicXml => Rejection(ImportRejectionReason.NotMusic, exception.Message),
                 MusicXmlImportFailure.Unsupported => new(ImportRejectionReason.Unsupported, exception.Message, "Open the score in a notation app and export it as MusicXML again.")
                 {
-                    RussianMessage = exception.RussianMessage,
+                    RussianMessage = exception.RussianMessage ?? "Motiff Lab не читает этот вид файлов MusicXML.",
                     RussianTip = RussianMusicXmlTip,
                 },
                 MusicXmlImportFailure.TooLarge => Rejection(ImportRejectionReason.TooLarge),
                 _ => new(ImportRejectionReason.Damaged, exception.Message, "Open the score in a notation app and export it as MusicXML again.")
                 {
-                    RussianMessage = exception.RussianMessage,
+                    RussianMessage = exception.RussianMessage ?? "Этот файл MusicXML повреждён, и Motiff Lab не может его прочитать.",
                     RussianTip = RussianMusicXmlTip,
                 },
             });
