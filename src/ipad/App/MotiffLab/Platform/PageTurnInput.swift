@@ -90,6 +90,7 @@ enum PageKeyUse: Equatable {
 /// one finger turns: it is the page's own. Each recognises beside every other gesture.
 @MainActor
 final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
+    static var asked = 0, touched = 0, done = 0
     private let forward = UISwipeGestureRecognizer()
     private let back = UISwipeGestureRecognizer()
     private let restore = UITapGestureRecognizer()
@@ -131,6 +132,7 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     }
 
     @objc private func swiped(_ recognizer: UISwipeGestureRecognizer) {
+        Self.done += 1
         turned(recognizer.direction == .left ? 1 : -1)
     }
 
@@ -144,11 +146,13 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
 
     /// A swipe takes no touch the view refuses (`refuses`).
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        gestureRecognizer === restore || !refuses(touch.location(in: gestureRecognizer.view))
+        if gestureRecognizer === forward { Self.touched += 1 }
+        return gestureRecognizer === restore || !refuses(touch.location(in: gestureRecognizer.view))
     }
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        gestureRecognizer === restore ? restores() : swipes()
+        if gestureRecognizer !== restore { Self.asked += 1 }
+        return gestureRecognizer === restore ? restores() : swipes()
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {

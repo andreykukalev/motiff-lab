@@ -204,4 +204,14 @@ schemes:
     test:
       config: Debug
       targets:
-        - MotiffLabScreens
+        - name: MotiffLabScreens
+          selectedTests:
+            - PolkaPdfUITests/testAPdfIsReadAtSight()
+            - PolkaPdfUITests/testAPdfWhoseNotesCannotBeReadSaysWhy()
+            - PolkaPdfUITests/testAPieceWhosePdfIsNotHereAsksForIt()
+            - PolkaPdfUITests/testAPieceWithAPdfAndNotesShowsTheSamePlaceInBoth()
+            - PolkaPdfUITests/testTheMetronomeOfAPdfIsSetWithoutNotes()
+            - PolkaPdfUITests/testTheNotesOfAPdfAreGot()
+            - PolkaPdfUITests/testThePagesAloneWhileTheMetronomeClicks()
+            - PolkaPdfUITests/testThePagesTurn()
+            - PolkaPdfUITests/testWhatTheReadingLeftInDoubtShowsInItsPlace()

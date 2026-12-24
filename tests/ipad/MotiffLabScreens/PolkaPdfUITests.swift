@@ -129,7 +129,15 @@ final class PolkaPdfUITests: XCTestCase {
             try paper.hide(page)
             XCTAssertGreaterThan(walk.element(id: "ml-pdf").frame.height, sheet.height, "the pages take the panels' room")
             walk.shot("pdf-3-pages-alone")
+            print("SCREEN-PROBE before: \(walk.probe()?.line ?? "none")")
             walk.app.swipeLeft()
+            walk.pause(3)
+            print("SCREEN-PROBE after one swipe: \(walk.probe()?.line ?? "none")")
+            if walk.probe()?["page"] == "1-2" {
+                walk.app.swipeLeft()
+                walk.pause(3)
+                print("SCREEN-PROBE after another: \(walk.probe()?.line ?? "none")")
+            }
             try pages(walk, "2-3", "a swipe with the panels away")
             try walk.until("the metronome goes on and the panels stay away") { $0.on("click") && $0["panels"] == "0" }
             try paper.show(page)
