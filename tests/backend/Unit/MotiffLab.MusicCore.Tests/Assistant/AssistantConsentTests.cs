@@ -29,7 +29,7 @@ public class AssistantConsentTests
     [
         "place.notes: placeNotes", "question.notes: questionNotes", "draft.notes: questionNotes", "written: facts", "doubt: facts",
         "place.facts: facts", "piece.facts: facts",
-        "named: named", "phrases: work", "labels: work", "bookmarks: work", "fingers: work", "corrections: placeNotes", "observations: observations",
+        "named: named", "phrases: work", "sections: work", "chords: work", "labels: work", "bookmarks: work", "fingers: work", "corrections: placeNotes", "observations: observations",
     ];
 
     [Fact]

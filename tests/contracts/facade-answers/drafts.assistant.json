@@ -1110,13 +1110,25 @@
       "musician": [
        {
         "part": "named",
-        "about": "The key signature (\"fifths\": sharps, or flats below 0), the time signature and the tempo (quarter notes a minute) the musician named themselves, each from its bar on. The meter and key are what they say the page prints.",
+        "about": "The key signature (\"fifths\": sharps, or flats below 0), the time signature and the tempo (quarter notes a minute) the musician named themselves, each from its bar on: \"meter\" and \"fifths\" are what they say the page prints, \"key\" the key they say the music is in.",
         "state": "none",
         "items": []
        },
        {
         "part": "phrases",
         "about": "The musician's own phrases, numbered in order, with their parts by letter and the names they gave. The app sets none: where they end is the musician's reading, not a fact. None: they have marked none.",
+        "state": "none",
+        "items": []
+       },
+       {
+        "part": "sections",
+        "about": "The sections of the form the musician marked, with the names they gave: two may bear one name. The app marks none: they are the musician's reading, not a fact. None: they have marked none.",
+        "state": "none",
+        "items": []
+       },
+       {
+        "part": "chords",
+        "about": "The chords the musician set on places where the app read another or named none: what they hear there, to be used and named as theirs.",
         "state": "none",
         "items": []
        },
