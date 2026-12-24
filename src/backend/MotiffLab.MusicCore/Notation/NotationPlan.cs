@@ -12,7 +12,8 @@ internal static class NotationPlan
 {
     /// <summary>The bars written, each with its key, its parts' measures and its metronome marks over the original's top staff (the last part).</summary>
     /// <param name="symbols">Chord names over the top staff (<see cref="FrettedNotation"/>); none when null.</param>
-    public static (List<MeasurePlan> Measures, int TempoMarks) PlanMeasures(WrittenBars written, KeyChange[] keyChanges, List<PartPlan> parts, TransposedSpelling? spelling, IReadOnlyList<PlaybackTempo>? tempos, MeterMap meter, IReadOnlyList<ChordSymbol>? symbols = null)
+    /// <param name="repeats">The score's repeat signs and endings; none when null.</param>
+    public static (List<MeasurePlan> Measures, int TempoMarks) PlanMeasures(WrittenBars written, KeyChange[] keyChanges, List<PartPlan> parts, TransposedSpelling? spelling, IReadOnlyList<PlaybackTempo>? tempos, MeterMap meter, IReadOnlyList<ChordSymbol>? symbols = null, RepeatSigns? repeats = null)
     {
         IReadOnlyList<TempoMark> tempoMarks = tempos is null ? [] : TempoMarks.Of(tempos, meter);
         var measures = new List<MeasurePlan>(written.Count);
@@ -23,7 +24,15 @@ internal static class NotationPlan
             int fifths = KeyAt(keyChanges, bar.Span.Onset);
             TempoMark[] inBar = [.. tempoMarks.Where(mark => bar.Span.Onset <= mark.At && mark.At < bar.Span.End)];
             markCount += inBar.Length;
-            measures.Add(new MeasurePlan(bar, fifths, [.. parts.Select(part => part.Measure(bar, index, fifths, spelling))]) { Tempos = inBar, TempoStaff = parts[^1].FirstStaff, Symbols = [.. (symbols ?? []).Where(symbol => bar.Span.Contains(symbol.At))] });
+            measures.Add(new MeasurePlan(bar, fifths, [.. parts.Select(part => part.Measure(bar, index, fifths, spelling))])
+            {
+                Tempos = inBar,
+                TempoStaff = parts[^1].FirstStaff,
+                Symbols = [.. (symbols ?? []).Where(symbol => bar.Span.Contains(symbol.At))],
+                RepeatStart = repeats?.StartsAt(bar) ?? false,
+                RepeatEnd = repeats?.EndsAt(bar) ?? false,
+                Ending = repeats?.Over(bar, written),
+            });
         }
 
         return (measures, markCount);

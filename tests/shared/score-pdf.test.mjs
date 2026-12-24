@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { num, parseSvg, parseTransform } from "../../src/shared/wwwroot/js/score/svg-parse.js";
+import { cardLayout } from "../../src/shared/wwwroot/js/score/phrase-card.js";
 import { A4_LAYOUT, A4_PDF_LAYOUT, EVEN_SPACING, NOTE_SPACING, pdfFileName, withTitle } from "../../src/shared/wwwroot/js/score/score-page.js";
 import createVerovioModule from "../../src/shared/wwwroot/lib/verovio/verovio-module.mjs";
 import { VerovioToolkit } from "../../src/shared/wwwroot/lib/verovio/verovio.mjs";
@@ -94,6 +95,22 @@ test("the iPad app engraves its A4 pages with the web app's Verovio options", as
     const byNotes = swift.match(/static let noteSpacing = """\n([\s\S]*?)\n\s*"""/);
     assert.ok(byNotes, "Engraver.noteSpacing is a multi-line string literal");
     assert.deepEqual(JSON.parse(byNotes[1]), { ...NOTE_SPACING });
+});
+
+test("a repeat is drawn, and neither the pages' timemap nor the card's plays it twice: the time is the written one", async () => {
+    const bars = Array.from({ length: 6 }, (_, bar) => {
+        const sign = bar === 1 ? ' left="rptstart"' : bar === 3 ? ' right="rptend"' : "";
+        return `<measure xml:id="m${bar + 1}" n="${bar + 1}"${sign}><staff n="1"><layer n="1"><note pname="c" oct="5" dur="1"/></layer></staff></measure>`;
+    }).join("");
+    const mei = `<?xml version="1.0" encoding="UTF-8"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1"><meiHead><fileDesc><titleStmt><title>Repeat</title></titleStmt><pubStmt/></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count="4" meter.unit="4"><staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"/></staffGrp></scoreDef><section>${bars}</section></score></mdiv></body></music></mei>`;
+    for (const options of [A4_LAYOUT, cardLayout(964)]) {
+        const engraver = new VerovioToolkit(await createVerovioModule());
+        engraver.setOptions({ ...options });
+        assert.ok(engraver.loadData(mei));
+        assert.equal(engraver.renderToSVG(1).match(/<use [^>]*#E044/g).length, 4, "two dots at each sign");
+        const measures = engraver.renderToTimemap({ includeMeasures: true }).filter((entry) => entry.measureOn);
+        assert.deepEqual(measures.map((entry) => [entry.measureOn, entry.qstamp]), [["m1", 0], ["m2", 4], ["m3", 8], ["m4", 12], ["m5", 16], ["m6", 20]]);
+    }
 });
 
 test("with even bars, a bar of long notes is about as wide as a bar of runs, so the playhead keeps one pace (testing item 35)", async () => {
