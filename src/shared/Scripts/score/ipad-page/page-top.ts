@@ -1,0 +1,60 @@
+// The first system in view stays the first when the notes get another room (a panel beside or under them gone or back, Split
+// View, a turn of the iPad; kit rules, «Открытая панель (BP-02)»): the pages change their scale with it, and a taller room
+// cannot scroll as far, so the scroll alone would leave other bars at the top. The view's top is noted as the page
+// scrolls, in the room the pages were laid out in: by the time the new size is told, the browser may have moved a page
+// grown shorter.
+import { anchorAt, lineOf, systemSpans } from "../view-anchor.js";
+import { state } from "./page-state.js";
+import { holdView } from "./page-foot.js";
+import { keepView, pagesOfView } from "./page-turning.js";
+
+interface Room {
+    width: number;
+    height: number;
+}
+
+/** The view's top, in the document's pixels, and the room the pages were laid out in. */
+let top = 0;
+let laid: Room = { width: 0, height: 0 };
+
+/** The room the pages have; a pinch does not change it. */
+function room(): Room {
+    return { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight };
+}
+
+function same(one: Room, other: Room): boolean {
+    return one.width === other.width && one.height === other.height;
+}
+
+/** The pages were laid out in the room they have now. */
+export function laidOut(): void {
+    laid = room();
+}
+
+/** The page scrolled: its view's top, unless the pages have another room than they were laid out in. */
+export function noteTop(): void {
+    if (same(room(), laid)) {
+        top = window.scrollY;
+    }
+}
+
+/**
+ * Before the pages are laid out again in another room: what brings, after it, the same place of the same system to the
+ * view's top. The page's very top stays the top. Where the pages end too soon for that, room is held under them; not
+ * after a turn of the iPad, which makes both sides of the room others: there the notes fill the screen.
+ */
+export function keepTop(): () => void {
+    const now = room();
+    if (same(now, laid)) {
+        return keepView;
+    }
+    const spans = () => (state.geometry === null ? [] : systemSpans(state.geometry.systems, state.geometry.bars, pagesOfView()));
+    const place = top > 0 ? anchorAt(spans(), top) : null;
+    const turned = now.width !== laid.width && now.height !== laid.height;
+    return () => {
+        const to = Math.max(0, (place === null ? null : lineOf(spans(), place)) ?? 0);
+        holdView(turned ? 0 : to);
+        keepView(to);
+        top = window.scrollY;
+    };
+}

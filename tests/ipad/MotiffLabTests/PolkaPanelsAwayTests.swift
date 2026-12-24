@@ -46,6 +46,18 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertFalse(session.tools.panels.away)
     }
 
+    /// BP-02: the bars an answer ringed go with its panel and are ringed again with it.
+    func testAnAnswersBarsGoAndComeWithIt() {
+        let session = session()
+        let bars = Fact.Place(label: "", onset: 0, end: 3840, noteIds: [])
+        session.score.highlight([bars], scroll: false)
+        let assistant = PolkaPieceAssistant(session)
+        let shown = assistant.hideShown()
+        XCTAssertTrue(session.score.ringed.isEmpty)
+        assistant.bringBackShown(shown)
+        XCTAssertEqual(session.score.ringed.map(\.end), [3840])
+    }
+
     /// Sight-reading shows neither the panel of the takes nor the sign, so the microphone never goes on there (#1298).
     func testSightReadingEndsATakeBeingRecorded() async {
         WalkMicrophone.asked = PretendedMicrophone()

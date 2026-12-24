@@ -3823,6 +3823,15 @@ Format: id · the case · what the app does · source · tests.
   in portrait), or in the strip over a later page of the row · it is paper to the edges of the room: a touch hides the
   panels or brings them back · brief 4.2.16 («место … ниже последней системы») · `tests/pages/paper.mjs`
 
+- `E-paper-15` · The panels put away with a panel open beside or under the notes · the notes have its room at once, as large
+  as with no panel open; where a page is taller than the room or the pages run on, the system at the top stays at the
+  top, though their scale is another. In a taller room, where the page ends sooner, clean paper is held under it until a
+  page is turned or the room is another again, so the same system is at the top as the panel comes back. The same in Split
+  View and as the panel is closed by its ×; a turn of the iPad keeps the system in view and holds no paper · kit
+  rules, «Открытая панель (BP-02)»; the size: Andrei, 24 December · `tests/pages/panel-beside.mjs`, `testTheOpenPanelComesBack`
+- `E-paper-16` · Bars ringed by an answer as the panels go · the rings go with the answer and are back with it, unless
+  another panel opened in its place · BP-02 · `testAnAnswersBarsGoAndComeWithIt`, `testBarsOfAnAnswerOverThePdfShowInTheNotes`
+
 ## VoiceOver's bars over the notes, of 2.0 «Полка» (24 December, #1227)
 
 - `E-vo-bars-1` · The notes laid out again with the same pages in view (another «Вид страницы»), scrolled or zoomed
