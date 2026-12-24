@@ -9,7 +9,7 @@ import Foundation
 final class PolkaPdfBeside: ObservableObject {
     /// The pages; nil for a piece with no PDF.
     private(set) var session: PolkaPdfSession?
-    /// The page the two views last met at: the one the PDF was opened at, or the notes were brought to.
+    /// The page the two views last met at: the one the PDF was opened at, the notes were brought to, or the sound brought both to.
     private var met: Int?
     private var following: AnyCancellable?
 
@@ -18,6 +18,7 @@ final class PolkaPdfBeside: ObservableObject {
         guard session == nil, let pages = materials.pages else { return }
         let session = PolkaPdfSession(over: notes, pages: pages)
         self.session = session
+        session.sound?.brought = { [weak self] page in self?.met = page }
         materials.opensPdf = { [weak self, weak notes] in
             guard let self, let notes else { return }
             let place = notes.score.selectionModel.selection.map { $0.onset..<$0.end }

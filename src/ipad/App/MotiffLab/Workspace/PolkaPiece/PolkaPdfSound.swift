@@ -9,6 +9,8 @@ final class PolkaPdfSound {
     private let notes: PolkaPieceSession
     private let pdf: PdfController
     private let pages: PageMap
+    /// Told the page the sound brought: the notes, which follow the sound too, are at it.
+    var brought: (Int) -> Void = { _ in }
     private var following: AnyCancellable?
 
     init(_ notes: PolkaPieceSession, _ pdf: PdfController, _ pages: PageMap) {
@@ -31,6 +33,7 @@ final class PolkaPdfSound {
     private func follow(to page: Int) {
         guard pdf.page > 0, !(pdf.page...max(pdf.page, pdf.lastPage)).contains(page) else { return }
         pdf.go(to: page)
+        brought(page)
     }
 
     /// Play or pause, by the shelf or Space: the place, or with none the piece from the cursor. A cursor on none of the pages
