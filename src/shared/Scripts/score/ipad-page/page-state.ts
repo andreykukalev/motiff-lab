@@ -33,9 +33,11 @@ export interface PageState {
     /** The playback model under the modes; null draws the playhead of before the modes. */
     heads: PagePlayheads | null;
     input: InputRules | null;
+    /** A finger on the page: what moves under it does not come to rest. */
+    touching: boolean;
 }
 
-export const state: PageState = { svgs: [], timeline: null, geometry: null, frames: [], byTick: new Map(), painted: [], pen: false, focus: false, beats: null, mode: null, heads: null, input: null };
+export const state: PageState = { svgs: [], timeline: null, geometry: null, frames: [], byTick: new Map(), painted: [], pen: false, focus: false, beats: null, mode: null, heads: null, input: null, touching: false };
 
 /** Posts a message to the app (`webkit.messageHandlers.score`); nothing outside the app. */
 export function post(message: PageMessage): void {
