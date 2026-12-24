@@ -18,6 +18,7 @@ import { listenPhraseTool } from "./page-phrase-tool.js";
 import { phraseMarks, phraseSplit } from "./page-phrases.js";
 import { placeOffer } from "./page-place-offer.js";
 import { stripFoot } from "./page-foot.js";
+import { listenCutLine, onlyWholeLines } from "./page-cut-line.js";
 import { beats, clearLeft, installMenu, installSelection, menuClosed, menuMoved, menuSize, select } from "./page-selection.js";
 import { installColouring } from "./page-colouring.js";
 import { installPlayheads, playheads, returnToPlayhead } from "./page-playheads.js";
@@ -53,6 +54,7 @@ listenResize();
 installCard();
 listenHandScroll();
 listenTurning();
+listenCutLine();
 
-window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, phraseSplit, placeOffer, stripFoot, wholeLine, labelMarks, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace } satisfies PageCommands;
+window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, phraseSplit, placeOffer, stripFoot, wholeLine, onlyWholeLines, labelMarks, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

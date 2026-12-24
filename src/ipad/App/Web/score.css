@@ -85,6 +85,9 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 #ahead { position: absolute; z-index: 3; overflow: hidden; box-sizing: border-box; background: var(--polka-color-paper); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
 #ahead .ahead-cut { position: relative; overflow: hidden; }
 
+/* The clean paper over a system cut at the view's foot while the panels are away (page-cut-line.ts), over every mark. */
+.cut-line { position: absolute; z-index: 3; background: var(--polka-color-paper); }
+
 /* The chosen place (17.12; «Лист на пюпитре», 21.12): the band over its bars on each system, the kit's corner bracket
    at the foot of each of its two ends, and, only while the place's panel is open, a ring under each end's foot (an edge
    without one is `plain`); no line down its height. A press near an end takes it (selection-place-layer.ts `placeAt`),

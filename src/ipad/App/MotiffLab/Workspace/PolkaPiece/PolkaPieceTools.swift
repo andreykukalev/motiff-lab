@@ -81,6 +81,9 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             self?.score.focusPage()
             self?.paperTouched()
         }
+        // With the panels away no system is cut at the foot of the notes (BP-11); told again to a page that shows anew.
+        panels.$away.removeDuplicates().combineLatest(score.$shown.removeDuplicates()).filter { $1 }
+            .sink { [weak self] away, _ in Task { await self?.score.scorePage.send(.onlyWholeLines, ["on": away]) } }.store(in: &following)
         score.focusModel.placeKeys = stepPlace
         rhythm.$open.removeDuplicates().filter { $0 }.sink { [panels] _ in
             large()

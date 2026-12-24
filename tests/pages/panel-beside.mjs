@@ -17,7 +17,7 @@ const SYSTEMS = [1, 3, 4];
 const PAGES = 4;
 
 /** The fixture's one page as `PAGES` pages of a piece, one after another in time, each with ids of its own. */
-function piece() {
+export function piece() {
     const [svg] = fixture.pages;
     const held = fixture.timemap.filter((entry) => entry.measureOn !== undefined && svg.includes(` id="${entry.measureOn}"`));
     const next = fixture.timemap.find((entry) => entry.measureOn !== undefined && entry.qstamp > held.at(-1).qstamp);

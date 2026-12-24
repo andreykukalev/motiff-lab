@@ -249,6 +249,8 @@ export interface PageCommands {
     stripFoot(strip: { height: number }): boolean;
     /** The system `line` from the top of what belongs to it to its lowest ink, in the document's pixels (page-whole-line.ts). */
     wholeLine(of: { line: number }): FootLine | null;
+    /** Whether the panels are away, so that no system is cut at the view's foot: clean paper lies over one that is (page-cut-line.ts). */
+    onlyWholeLines(given: { on: boolean }): void;
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;

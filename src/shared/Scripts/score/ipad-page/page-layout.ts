@@ -31,6 +31,7 @@ import { keepTop, laidOut, noteTop } from "./page-top.js";
 import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
+import { coverCut } from "./page-cut-line.js";
 
 /** What each engraved page holds, read when it is shown. */
 let engraved: PageGeometry[] = [];
@@ -116,6 +117,7 @@ export function layout(): LaidOut {
         reportPlace(drawHeads());
     }
     placeCount();
+    coverCut();
     reportPages();
     post({ laid: true });
     return { bars: state.frames.length, space: state.frames[0]?.space ?? 0 };

@@ -22,7 +22,7 @@ thread (#1229). What a UI test looks for in the page (`webViews.buttons`) lies i
 
 ## The contract
 
-`page-contract.ts`: `PageCommands` (the 44 functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
+`page-contract.ts`: `PageCommands` (the functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
 answers), `PageEvents` (the 25 message kinds, Swift's `PageEvent.Kind`, with what each carries; `performanceBar` with
 `MarkerTap`), `PageMessage`, and the `Window` globals. `page-tool-marks.ts`: what the tools of 2.0 stage 3 lay over
 the notes, as the commands take them (`PageCountMark`, `PageDifferBar`, `PageRoundChord`). The names are `tests/contracts/score-page.json`:
@@ -81,6 +81,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
   and the phrases' numbers over it: what the high panel in portrait leaves in view, and `page-foot.ts` keeps above the strip (`lineBox`);
   `lineAround` and `topFor`, the system of a place and where the view's top goes for it, for every scroll to a place.
+- `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away: clean paper (`.cut-line`, a touch of it is
+  `blank`) over the system the view's foot cuts, a column of pages at a time (the pure rule `../cut-line.ts`), laid by
+  `layout` and once the notes rest, gone while they move (`listenCutLine`); `stepForward`, how far a turn within a page goes
+  then. Tests: `cut-line.test.mjs`, `tests/pages/cut-line.mjs`.
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.

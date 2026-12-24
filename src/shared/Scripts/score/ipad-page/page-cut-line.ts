@@ -1,0 +1,117 @@
+// Only whole systems at the foot of the notes while the panels are away (kit rules, «Скрыть панели», «Только целые строки»;
+// canvas BP-11; Swift's `onlyWholeLines`): clean paper over the one the foot cuts (the rule: ../cut-line.ts), in «Лентой» and on
+// a page taller than the room. The notes are not laid out again and do not move. The paper is there while the notes stand:
+// it goes as they scroll or are zoomed and comes once they rest. A touch of it is a touch of the empty paper, and nothing
+// under it is taken (OWN_TARGETS).
+import type { PageCommands } from "../page-contract.js";
+import { type CutLine, cutLine } from "../cut-line.js";
+import { token } from "../../layout/tokens.js";
+import { state } from "./page-state.js";
+import { roomInView } from "./page-layout.js";
+import { paperTap } from "./page-sheet.js";
+import { zoomed } from "./page-turning.js";
+import { lineBox, lineSlack } from "./page-whole-line.js";
+
+/** The panels are away: no system is cut. */
+let only = false;
+/** The papers laid now, one to a column of pages. */
+let papers: HTMLElement[] = [];
+/** The timer of the notes coming to rest. */
+let resting = 0;
+
+/** Swift says whether the panels are away (`on`). */
+export function onlyWholeLines({ on }: Parameters<PageCommands["onlyWholeLines"]>[0]): void {
+    only = on;
+    coverCut();
+}
+
+/** A column of the pages in view, from side to side of its share of the view, with the system the foot cuts in it. */
+interface Column {
+    left: number;
+    right: number;
+    cut: CutLine | null;
+}
+
+/** The columns of the pages in view: one, or two where the pages stand two to a row. */
+function columns(): Column[] {
+    const geometry = state.geometry;
+    if (geometry === null) {
+        return [];
+    }
+    const found = new Map<number, { left: number; right: number; pages: number[] }>();
+    for (const page of document.querySelectorAll<HTMLElement>("#pages > .page")) {
+        const box = page.getBoundingClientRect();
+        if (box.right > 1 && box.left < window.innerWidth - 1 && box.bottom > 0 && box.top < window.innerHeight) {
+            const column = found.get(Math.round(box.left)) ?? { left: box.left, right: box.right, pages: [] };
+            column.pages.push(Number(page.dataset.page));
+            found.set(Math.round(box.left), column);
+        }
+    }
+    const across = [...found.values()].sort((a, b) => a.left - b.left);
+    const view = { top: window.scrollY, foot: window.scrollY + roomInView() };
+    return across.map(({ left, right, pages }, index) => {
+        const before = across[index - 1];
+        const after = across[index + 1];
+        const lines = geometry.systems.flatMap((system, at) => (pages.includes(system.page) ? [lineBox(geometry, at)] : []));
+        return {
+            left: before === undefined ? 0 : (before.right + left) / 2,
+            right: after === undefined ? window.innerWidth : (right + after.left) / 2,
+            cut: cutLine(lines, view, lineSlack()),
+        };
+    });
+}
+
+/** How far a turn forward within a page goes, in pixels: the room in view, or as far as the system cut at its foot, which then stands whole. */
+export function stepForward(): number {
+    const next = only ? columns().flatMap(({ cut }) => (cut === null ? [] : [cut.next - window.scrollY])) : [];
+    return Math.min(roomInView(), ...next);
+}
+
+/** Lays the paper over the systems the foot cuts now, in place of what was laid; none while the panels are there or the notes are zoomed. */
+export function coverCut(): void {
+    uncover();
+    if (!only || zoomed()) {
+        return;
+    }
+    for (const { left, right, cut } of columns()) {
+        if (cut !== null) {
+            const paper = document.createElement("div");
+            paper.className = "cut-line";
+            paper.setAttribute("aria-hidden", "true");
+            Object.assign(paper.style, {
+                left: `${left + window.scrollX}px`, width: `${right - left}px`,
+                top: `${cut.from}px`, height: `${window.scrollY + window.innerHeight - cut.from}px`,
+            });
+            paper.addEventListener("click", (event) => {
+                event.stopPropagation();
+                paperTap("paper");
+            });
+            document.body.append(paper);
+            papers.push(paper);
+        }
+    }
+}
+
+function uncover(): void {
+    window.clearTimeout(resting);
+    papers.forEach((paper) => paper.remove());
+    papers = [];
+}
+
+/** Once the notes stand still, with no finger on them. */
+function coverSoon(): void {
+    window.clearTimeout(resting);
+    resting = window.setTimeout(() => (state.touching ? coverSoon() : coverCut()), Number.parseFloat(token("t-base")) || 0);
+}
+
+/** Listens to the scroll and the pinch: the paper goes, and comes back once the notes rest. */
+export function listenCutLine(): void {
+    const moved = (): void => {
+        if (only) {
+            uncover();
+            coverSoon();
+        }
+    };
+    window.addEventListener("scroll", moved, { passive: true });
+    window.visualViewport?.addEventListener("resize", moved);
+}

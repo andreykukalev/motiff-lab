@@ -95,8 +95,8 @@ interface PlaceDrag {
     timer: number;
 }
 
-/** What is pressed for its own sake, never a place of the selection: a phrase's mark, a margin note, a bookmark, a version's label, a Check flag, a bar's «сыграл иначе», the next page's half. */
-const OWN_TARGETS = "#ahead, .phrase-mark, .label-mark, .marker, .bmb, .perf-marker, .check-flag, .differ-mark";
+/** What is pressed for its own sake, never a place of the selection: a phrase's mark, a margin note, a bookmark, a version's label, a Check flag, a bar's «сыграл иначе», the next page's half, the paper over a system cut at the foot. */
+const OWN_TARGETS = "#ahead, .phrase-mark, .label-mark, .marker, .bmb, .perf-marker, .check-flag, .differ-mark, .cut-line";
 
 export class PlaceLayer {
     private drag: PlaceDrag | null = null;
