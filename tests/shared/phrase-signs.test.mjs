@@ -99,7 +99,8 @@ test("a sign that came down goes round its own notes and the commas; with no cle
     const beside = placeSign(anchor, ink, [note], sizes, 400, between([low]));
     assert.deepEqual([beside.number, beside.top], [138, 257], "past its own high note");
     const comma = { left: 180, top: 273, right: 193, bottom: 293 };
-    assert.deepEqual([placeSign(anchor, ink, [], sizes, 400, between([], [comma])).nameWidth, placeSign(anchor, ink, [], sizes, 400, between([low], [comma])).nameWidth],
+    const short = { ...anchor, limit: 200 };
+    assert.deepEqual([placeSign(short, ink, [], sizes, 400, between([], [comma])).nameWidth, placeSign(short, ink, [], sizes, 400, between([low], [comma])).nameWidth],
         [60, 38], "the name ends before a comma it came down to");
     const full = { ...note, right: 395 };
     assert.deepEqual(placeSign(anchor, ink, [full], sizes, 400, between([low])), placeSign(anchor, ink, [full], sizes, 400));
