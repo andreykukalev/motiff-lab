@@ -185,4 +185,36 @@ public class TieReadingTests
 
         Assert.Equal([1], page.Read().Doubtful);
     }
+    [Theory]
+    [InlineData(63.7, 122.3, new[] { 1 })]
+    [InlineData(63.5, 122.4, new int[0])]
+    public void A_tie_that_stands_as_the_pages_slurs_do_leaves_a_doubt(double left, double right, int[] doubtful)
+    {
+        // The slur from B to D starts and ends a little inside the middles of its heads; so may the curve from F to F.
+        DrawnPage page = DrawnPage.TwoBars();
+        page.Note(60, up: true, [1], MusicGlyph.NoteheadHalf);
+        page.Note(120, up: true, [1], MusicGlyph.NoteheadHalf);
+        page.Curve(left, right, -0.5);
+        page.Note(190, up: false, [4], MusicGlyph.NoteheadHalf);
+        page.Note(250, up: false, [6], MusicGlyph.NoteheadHalf);
+        page.Curve(193.7, 252.3, 7);
+
+        Assert.Equal("0:F4/1920 1920:B4/960 2880:D5/960", page.Notes());
+        Assert.Equal(doubtful, page.Read().Doubtful);
+    }
+
+    [Fact]
+    public void A_tie_that_stands_as_the_pages_other_ties_do_leaves_no_doubt()
+    {
+        DrawnPage page = DrawnPage.TwoBars();
+        foreach (double x in new[] { 60.0, 190 })
+        {
+            page.Note(x, up: true, [1], MusicGlyph.NoteheadHalf);
+            page.Note(x + 50, up: true, [1], MusicGlyph.NoteheadHalf);
+            page.Curve(x + 3.7, x + 52.3, -0.5);
+        }
+
+        Assert.Equal("0:F4/1920 1920:F4/1920", page.Notes());
+        Assert.Empty(page.Read().Doubtful);
+    }
 }

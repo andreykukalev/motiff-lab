@@ -195,7 +195,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
 
         Dictionary<PlacedGlyph, MusicGlyph> written = Attach(accidentals.Where(glyph => !keys.Glyphs.Contains(glyph)), heads, staff, bounds[^1], chords.Issues);
         PlaceMeters(Signatures.Meters(glyphs, staff, normalSize), bounds, bars);
-        TieMap ties = Ties.Find(page.Curves, staff, heads, events, bounds, MetersOf(bars));
+        TieMap ties = Ties.Find(page, staff, heads, events, bounds, MetersOf(bars));
         PlaceClefs(index, clefs, bounds, bars);
         int Octaves(double x) => ottavas.Where(ottava => x >= ottava.From - (0.5 * _space) && x <= ottava.To + (0.5 * _space)).Sum(ottava => ottava.Octaves);
         Spell(index, events, (bounds, bars), keys, new Spelling(staff, written, ties, (read.ClefAt, Octaves)) { FromBefore = state.TiesOf(index) });
