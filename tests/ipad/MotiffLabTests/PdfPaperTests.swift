@@ -94,22 +94,23 @@ final class PdfPaperTests: XCTestCase {
         withExtendedLifetime(window) {}
     }
 
-    /// With the pen on, the pointer that writes touches no paper: the Pencil, or without «Only draw with Apple Pencil» a
-    /// finger too; beside the Pencil a finger's touch is the paper's, but not while a stroke is being written.
+    /// The Pencil never touches the paper (ST-01); with the pen on, without «Only draw with Apple Pencil», neither does a
+    /// finger, which writes; beside the Pencil a finger's touch is the paper's, but not while a stroke is being written.
     func testAPointerThatWritesTouchesNoPaper() throws {
         let view = try pages(1, .page, landscape: false)
         let controller = PdfController()
         controller.attachTurns(to: view)
-        XCTAssertTrue(view.paper.takes(.direct))
-        XCTAssertTrue(view.paper.takes(.pencil), "with no pen on")
+        XCTAssertTrue(view.paper.hears(.direct))
+        XCTAssertTrue(view.paper.hears(.indirectPointer))
+        XCTAssertFalse(view.paper.hears(.pencil), "with no pen on")
         controller.ink.apply(InputRules(stylus: true, tool: .pen, surface: .pdf))
-        XCTAssertFalse(view.paper.takes(.pencil))
-        XCTAssertTrue(view.paper.takes(.direct))
+        XCTAssertFalse(view.paper.hears(.pencil))
+        XCTAssertTrue(view.paper.hears(.direct))
         controller.ink.hold(true, pencil: true)
-        XCTAssertFalse(view.paper.takes(.direct), "beside a stroke")
+        XCTAssertFalse(view.paper.hears(.direct), "beside a stroke")
         controller.ink.hold(false, pencil: true)
         controller.ink.apply(InputRules(stylus: false, tool: .pen, surface: .pdf))
-        XCTAssertFalse(view.paper.takes(.direct))
+        XCTAssertFalse(view.paper.hears(.direct))
     }
 
     /// E-pdf-9: a link on a page in view is no more than the page, so a touch of it stays in the app.
