@@ -308,6 +308,17 @@
   --polka-measure-strip-page-shown: 4.5px;
   --polka-measure-strip-pages-numbered: 12;
   --polka-measure-shelf-pages-narrow: 160px;
+  --polka-measure-pdf-pages-row: 5;
+  --polka-measure-pdf-pages-across: 8;
+  --polka-measure-pdf-pages-large: 196px;
+  --polka-measure-pdf-pages-row-gap: 30px;
+  --polka-measure-pdf-pages-row-top: 82px;
+  --polka-measure-pdf-pages-small: 112px;
+  --polka-measure-pdf-pages-gap: 26px;
+  --polka-measure-pdf-pages-open: 3px;
+  --polka-measure-pdf-pages-number: 17px;
+  --polka-measure-pdf-pages-header: 56px;
+  --polka-measure-pdf-pages-header-inset: 32px;
   --polka-measure-strip-pages-round: 10;
   --polka-measure-strip-page-tick: 4px;
   --polka-measure-strip-page-tick-round: 8px;

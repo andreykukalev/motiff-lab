@@ -17,6 +17,8 @@ final class PolkaPdfSession: ObservableObject {
     let notes: PolkaPieceSession?
     /// Their sound with these pages; nil with no notes.
     let sound: PolkaPdfSound?
+    /// All the pages at once, in place of those in view.
+    let contents = PolkaPdfContents()
     /// «Открыть ноты» of a notice: the notes at the page the pages were turned to, as the switch (PolkaPdfBeside).
     var openNotes: () -> Void = {}
     private var asked = false
@@ -126,7 +128,7 @@ final class PolkaPdfSession: ObservableObject {
     // MARK: - The panels
 
     /// Whether the panels may go: only with pages on the screen, whose touch brings them back.
-    var mayHidePanels: Bool { pdf.document != nil }
+    var mayHidePanels: Bool { pdf.document != nil && !contents.open }
 
     /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the panels go or are back.
     func paperTouched() {

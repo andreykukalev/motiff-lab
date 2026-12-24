@@ -37,7 +37,8 @@ final class PolkaPdfUITests: XCTestCase {
         }
     }
 
-    /// A long PDF (canvas PD-07, PD-08): a finger led along the line of pages opens the ones under it as it is lifted, and at
+    /// A long PDF (canvas PD-07, PD-08): a finger led along the line of pages opens the ones under it as it is lifted, a
+    /// touch of the shelf's middle all of them at once (PD-05), and at
     /// the last page the arrow forward leads nowhere.
     func testTheLineOfALongPdfOpensItsPages() throws {
         try WorkedPiece.launched("pdf-long", .light, of: self, ["-ml-screens-pdf", "48"]) { walk in
@@ -49,6 +50,16 @@ final class PolkaPdfUITests: XCTestCase {
             point(0.2).press(forDuration: 0.1, thenDragTo: point(thirtieth))
             try pages(walk, "30-31", "a finger led to page 30", of: 48)
             walk.shot("pdf-5-long")
+            let middle = walk.element(id: "ml-pages")
+            try walk.press(middle, "the shelf's middle")
+            try walk.settled(walk.element(id: "ml-all-pages"), "all the pages")
+            XCTAssertTrue(try walk.need(walk.button("страница 30"), "page 30 in the list").isSelected, "outlined, for it is open")
+            walk.shot("pdf-8-all-pages")
+            try walk.press(walk.button("страница 25"), "page 25")
+            try pages(walk, "25-26", "a page of the list", of: 48)
+            try walk.press(middle, "the shelf's middle again")
+            try walk.press(walk.button("Закрыть панель"), "the list's close")
+            try pages(walk, "25-26", "the list closed", of: 48)
             point(0.975).tap()
             try pages(walk, "47-48", "a touch at the line's end", of: 48)
             try walk.press(walk.button("Вперёд. Дальше некуда"), "the arrow forward at the last page")

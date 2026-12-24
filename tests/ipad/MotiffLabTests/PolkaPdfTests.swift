@@ -128,6 +128,11 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertEqual(session.pdf.pageCount, 5)
         XCTAssertTrue(session.mayHidePanels)
         XCTAssertEqual(session.pdf.startPage, 1)
+        session.contents.toggle(session.pdf)
+        XCTAssertTrue(session.contents.open, "PD-04: all the pages")
+        XCTAssertFalse(session.mayHidePanels, "no page is in view alone")
+        session.contents.toggle(session.pdf)
+        XCTAssertTrue(session.mayHidePanels)
         let id = try XCTUnwrap(session.pdf.projectId)
         addTeardownBlock { UserDefaults.standard.removeObject(forKey: PdfController.pageKey(id)) }
         session.pdf.shown(first: 3, last: 4)

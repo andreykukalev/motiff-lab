@@ -4,8 +4,7 @@ import SwiftUI
 /// shelf without what needs a sound, so nothing at the left and at the side: in the middle the pages in view, «1–2» over
 /// «из 5» with no frame, between the arrows that turn them, each with the number of the page it brings; then the
 /// metronome and its tempo in beats a minute. One row in portrait and in half the screen too, two in a third (PD-09, PD-10;
-/// PolkaShelfLayout). The middle and the tempo's number
-/// are words until what they open is there: all the pages, and the metronome's beats.
+/// PolkaShelfLayout). The middle opens all the pages; the tempo's number is words until the metronome's beats are there.
 struct PolkaPdfShelf: View {
     let session: PolkaPdfSession
     let pdf: PdfController
@@ -33,16 +32,18 @@ struct PolkaPdfShelf: View {
 }
 
 /// The middle of the shelf while a PDF's pages are on the screen, of a piece with notes too (PS-12): the pages in view between
-/// the arrows that turn them.
+/// the arrows that turn them; a touch of them opens all the pages, or closes them (canvas PD-04).
 struct PolkaPdfShelfMiddle: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController
+    @ObservedObject private var contents: PolkaPdfContents
     @ScaledMetric(relativeTo: .body) private var width = PolkaSize.shelfPlace
     @ScaledMetric(relativeTo: .body) private var narrow = PolkaMeasure.shelfPagesNarrow
 
     init(session: PolkaPdfSession, pdf: PdfController) {
         self.session = session
         self.pdf = pdf
+        contents = session.contents
     }
 
     private var text: UIText { session.text }
@@ -69,6 +70,19 @@ struct PolkaPdfShelfMiddle: View {
     }
 
     private var pages: some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
+        return Button { contents.toggle(pdf) } label: { numbers }
+            .buttonStyle(PolkaPlaceBlockStyle())
+            .background(contents.open ? PolkaColor.surface3 : Color.clear, in: shape)
+            .overlay { if contents.open { shape.strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) } }
+            .accessibilityLabel(PolkaPdfShelf.spoken(pdf, text))
+            .accessibilityHint(contents.open ? "" : text["polkaPdf.all.hint"])
+            .accessibilityAddTraits(contents.open ? .isSelected : [])
+            .accessibilityHidden(pdf.page == 0)
+            .accessibilityIdentifier("ml-pages")
+    }
+
+    private var numbers: some View {
         VStack(spacing: PolkaSpace.xs) {
             if pdf.page > 0 {
                 Text(PolkaPdfSession.numbers(first: pdf.page, last: pdf.lastPage)).polkaText(PolkaType.speedValue).monospacedDigit()
@@ -80,10 +94,6 @@ struct PolkaPdfShelfMiddle: View {
         .lineLimit(1)
         .frame(minWidth: narrow, idealWidth: width, maxWidth: width)
         .frame(minHeight: PolkaSize.reach)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(PolkaPdfShelf.spoken(pdf, text))
-        .accessibilityHidden(pdf.page == 0)
-        .accessibilityIdentifier("ml-pages")
     }
 }
 

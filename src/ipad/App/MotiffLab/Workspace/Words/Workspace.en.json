@@ -378,6 +378,8 @@
   "polkaPdf.nowhere": "No more pages",
   "polkaPdf.repeat.inNotes": "To repeat, choose a place in the notes.",
   "polkaPdf.openNotes": "Open the notes",
+  "polkaPdf.all": "All pages",
+  "polkaPdf.all.hint": "Opens all the pages",
   "polkaPdf.line": "Pages",
   "polkaPdf.line.hint": "Touch or drag to turn the pages",
   "polkaPdf.page.spoken": "Page {0} of {1}",

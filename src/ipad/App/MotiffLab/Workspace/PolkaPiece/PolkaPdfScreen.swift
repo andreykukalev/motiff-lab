@@ -46,7 +46,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             PolkaPieceFrame(panelOpen: panelOpen, panelHeight: panelHeight, hasStrip: true, away: away, fills: true, bringBack: session.panels.bringBack) { _ in
                 header()
             } content: { layout, open in
-                PolkaPdfSheet(session: session, pdf: session.pdf, landscape: layout.landscape, away: away, panel: open && !away ? layout : nil)
+                PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, landscape: layout.landscape, away: away, panel: open && !away ? layout : nil)
                     .overlay { if !away { PolkaPdfTold(session: session) } }
             } panel: { layout in
                 panel(layout)
@@ -75,6 +75,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             }
         }
         .task { await session.appeared() }
+        .onDisappear(perform: session.contents.close)
         .onChange(of: scenePhase) { _, phase in if phase != .active { session.pdf.keepView() } }
     }
 }
@@ -128,6 +129,7 @@ struct PolkaPdfHeader: View {
 private struct PolkaPdfSheet: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController
+    @ObservedObject var contents: PolkaPdfContents
     let landscape: Bool
     let away: Bool
     /// The panel open beside the pages, or under them upright.
@@ -140,7 +142,7 @@ private struct PolkaPdfSheet: View {
                 PdfPages(document: document, shown: PolkaPdfSession.shown(landscape: landscape, beside: panel != nil), landscape: landscape,
                          controller: pdf, away: away, below: landscape ? 0 : panel?.height ?? 0, touched: session.paperTouched, plays: session.notes.map { notes in { notes.play() } })
                     .accessibilityHidden(true)
-                spoken
+                if contents.open { PolkaPdfAllPages(session: session, pdf: pdf) } else { spoken }
             } else if let problem = pdf.problem {
                 PolkaMissingLine(words: problem, alignment: .center).padding(PolkaSpace.xl)
             }

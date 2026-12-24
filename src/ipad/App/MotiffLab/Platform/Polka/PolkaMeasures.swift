@@ -245,6 +245,28 @@ enum PolkaMeasure {
     static let stripPagesNumbered: Int = 12
     /// kit-rules «PDF: все состояния», canvas PD-09: в узком окне середина 204 сужается до 160
     static let shelfPagesNarrow: CGFloat = 160
+    /// kit rules, «PDF: все состояния», «Все страницы»: до пяти страниц один ряд
+    static let pdfPagesRow: Int = 5
+    /// kit rules, «PDF: все состояния», «Все страницы»: больше пяти, по восемь в ряд
+    static let pdfPagesAcross: Int = 8
+    /// canvas PD-04: страница в одном ряду 196
+    static let pdfPagesLarge: CGFloat = 196
+    /// canvas PD-04: между страницами одного ряда 30
+    static let pdfPagesRowGap: CGFloat = 30
+    /// canvas PD-04: один ряд в 82 под заголовком
+    static let pdfPagesRowTop: CGFloat = 82
+    /// canvas PD-05: страница в рядах по восемь 112
+    static let pdfPagesSmall: CGFloat = 112
+    /// canvas PD-05: между страницами ряда 26
+    static let pdfPagesGap: CGFloat = 26
+    /// kit rules, «PDF: все состояния»: открытые обведены ink 3
+    static let pdfPagesOpen: CGFloat = 3
+    /// canvas PD-04: номер под страницей 17
+    static let pdfPagesNumber: CGFloat = 17
+    /// canvas PD-04: заголовок «Все страницы» 56 высотой
+    static let pdfPagesHeader: CGFloat = 56
+    /// canvas PD-04: заголовок в 32 от левого края
+    static let pdfPagesHeaderInset: CGFloat = 32
     /// canvas PD-07: числа у 10, 30, 40, круглые страницы через десять
     static let stripPagesRound: Int = 10
     /// canvas PD-07: черта начала страницы на линии длинного PDF, 4 высотой
