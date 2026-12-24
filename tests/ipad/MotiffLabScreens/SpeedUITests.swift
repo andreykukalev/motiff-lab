@@ -387,12 +387,12 @@ final class SpeedUITests: XCTestCase {
         }, until: { shown(walk) }, back: { walk.app.terminate() })
     }
 
-    /// The speed's popover opened by the tempo's number until its ramp shows, closed again by a touch outside, not timed.
+    /// The speed's popover by a touch of the number's middle (`tap()` pressed −) until its ramp shows; closing is not timed.
     private func speedPopover(_ walk: Walk, _ action: String) throws {
         let open = walk.tempo()
         let ramp = walk.element("Ускорять по кругу")
         Speed.signposts([SpeedMark(action: action, signpost: "speed-popover.first-frame", budget: .panel)], in: self, act: {
-            open.tap()
+            open.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }, until: { ramp.exists }, back: {
             walk.outside()
             _ = Speed.wait(since: Speed.now()) { !ramp.exists }
