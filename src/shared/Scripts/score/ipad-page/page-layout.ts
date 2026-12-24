@@ -27,6 +27,7 @@ import { drawDiffers } from "./page-differs.js";
 import { placeChords } from "./page-chords.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
+import { keepTop, laidOut, noteTop } from "./page-top.js";
 import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
@@ -95,6 +96,7 @@ export function layout(): LaidOut {
     state.geometry = geometry;
     state.frames = geometry.barFrames();
     state.byTick = framesByTick(state.frames);
+    laidOut();
     redraw();
     // And the marks at noteheads and the bar before the place, whose words keep clear of them.
     placePhrases();
@@ -191,6 +193,7 @@ export function inset({ bottom }: Parameters<PageCommands["inset"]>[0]): LaidOut
 export function listenScroll(): void {
     let scrolling = 0;
     window.addEventListener("scroll", () => {
+        noteTop();
         cancelAnimationFrame(scrolling);
         scrolling = requestAnimationFrame(() => {
             reportPages();
@@ -203,7 +206,8 @@ export function listenScroll(): void {
 
 /**
  * Listens to the window's size: the pages, the card in focus and its marks are laid out again, the view turned to stays in
- * view (a turn of the iPad, Split View), and a card follows its mark.
+ * view with its first system the first (a turn of the iPad, Split View, a panel beside the notes), and a card follows its
+ * mark.
  */
 export function listenResize(): void {
     let resizing = 0;
@@ -211,8 +215,9 @@ export function listenResize(): void {
         cancelAnimationFrame(resizing);
         resizing = requestAnimationFrame(() => {
             releaseFoot();
+            const bringBack = keepTop();
             layout();
-            keepView();
+            bringBack();
             placeOssias();
             layoutCard();
             drawCardHeads();

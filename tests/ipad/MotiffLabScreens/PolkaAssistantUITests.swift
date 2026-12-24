@@ -45,6 +45,13 @@ final class PolkaAssistantUITests: XCTestCase {
             try walk.until("the ring stays, its bars in view") {
                 $0.span("ring") == ring && $0["scroll"] == start["scroll"] && $0["across"] == start["across"]
             }
+            // Test П1: the answer put away takes its ring with it, and is back with it.
+            let paper = SheetPaper(walk: walk)
+            try paper.hide()
+            try walk.until("no ring without the answer") { $0.span("ring") == nil }
+            walk.shot("assistant-pdf-ring-away")
+            try paper.show()
+            try walk.until("the ring with the answer again") { $0.span("ring") == ring }
             try piece.closePanel("ml-assistant")
             try walk.until("no ring with the panel closed") { $0.span("ring") == nil }
         }
