@@ -321,7 +321,9 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   `PolkaPdfLineMap.swift`: where pages, ticks and numbers stand on it (E-pdf-13).
 - `PolkaPdfAllPages.swift` (PD-04, PD-05; E-pdf-24): `PolkaPdfContents`, whether the list of all the pages is open and
   their pictures (`Pdf/PdfPictures.swift`), the session's `contents`; `PolkaPdfGrid`, how they stand; the list, over the pages in `PolkaPdfSheet`.
-- Not there yet: the metronome's beats. Tests: `PdfViewSettingsTests`,
+- `PolkaPdfMetronome.swift` (PD-12, PD-13; E-pdf-29 to 31): `PolkaPdfMetronomePanel`, opened by the shelf's tempo: the tempo,
+  tapped too (`Playback/TempoTaps.swift`), the count and the click pattern of `Metronome.shared`.
+- Tests: `PdfViewSettingsTests`,
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 
 ## The PDF of a piece with notes

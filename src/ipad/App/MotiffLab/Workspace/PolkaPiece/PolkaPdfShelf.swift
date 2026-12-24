@@ -4,10 +4,11 @@ import SwiftUI
 /// shelf without what needs a sound, so nothing at the left and at the side: in the middle the pages in view, «1–2» over
 /// «из 5» with no frame, between the arrows that turn them, each with the number of the page it brings; then the
 /// metronome and its tempo in beats a minute. One row in portrait and in half the screen too, two in a third (PD-09, PD-10;
-/// PolkaShelfLayout). The middle opens all the pages; the tempo's number is words until the metronome's beats are there.
+/// PolkaShelfLayout). The middle opens all the pages, the tempo's number the metronome's panel (PD-12), or closes it.
 struct PolkaPdfShelf: View {
     let session: PolkaPdfSession
     let pdf: PdfController
+    let metronome: () -> Void
 
     var body: some View {
         PolkaShelfRows {
@@ -16,7 +17,7 @@ struct PolkaPdfShelf: View {
             PolkaPdfShelfMiddle(session: session, pdf: pdf)
         } right: {
             PolkaPieceMetronomeButton(text: session.text)
-            PolkaPdfTempo(text: session.text)
+            PolkaPdfTempo(text: session.text, open: metronome)
         } edge: {
         }
     }
@@ -101,6 +102,7 @@ struct PolkaPdfShelfMiddle: View {
 /// metronome, so the shelf is not drawn again as a held + steps.
 private struct PolkaPdfTempo: View {
     let text: UIText
+    let open: () -> Void
     @ObservedObject var metronome = Metronome.shared
 
     var body: some View {
@@ -109,6 +111,6 @@ private struct PolkaPdfTempo: View {
                    slower: PolkaAction(title: text["polkaPiece.slower"]) { metronome.slower() },
                    faster: PolkaAction(title: text["polkaPiece.faster"]) { metronome.faster() },
                    canSlow: metronome.bpm > Metronome.minBpm, canSpeed: metronome.bpm < Metronome.maxBpm,
-                   accelerates: true, shelf: true, spoken: text.format("polkaPiece.metronome.perMinute", bpm))
+                   open: PolkaAction(title: text["polkaPdf.metronome.open"], perform: open), accelerates: true, shelf: true, spoken: text.format("polkaPiece.metronome.perMinute", bpm))
     }
 }

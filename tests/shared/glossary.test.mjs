@@ -54,6 +54,8 @@ const ALLOWED = new Map([
     ["polkaPiece.metronome.silence.note", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars.caption", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPdf.metronome.clicks", "the metronome's own sound, not a mouse's word: the canvas's words (PD-12)"],
+    ["polkaPdf.metronome.silence", "the metronome's own sound, not a mouse's word: the canvas's words (PD-12)"],
     ["polkaPiece.takes.clickAt", "the metronome's own sound, not a mouse's word: the canvas's words (B-48)"],
     ["polkaPiece.takes.click", "the metronome's own sound, not a mouse's word: the brief's words (4.9.6; canvas B-48)"],
 ]);

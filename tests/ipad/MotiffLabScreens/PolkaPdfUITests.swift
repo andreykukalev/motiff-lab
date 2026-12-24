@@ -144,6 +144,32 @@ final class PolkaPdfUITests: XCTestCase {
         }
     }
 
+    /// PD-12: the tempo's number opens «Метроном» beside the page, where the tempo is tapped and the count chosen without
+    /// starting the click; the shelf shows the same tempo, and the panel's switch and the shelf's button are one.
+    func testTheMetronomeOfAPdfIsSetWithoutNotes() throws {
+        try WorkedPiece.launched("pdf-metronome", .light, of: self, Self.pdf) { walk in
+            try pages(walk, "1-2", "the PDF added")
+            try walk.press(walk.button("Открыть метроном"), "the tempo's number")
+            let panel = walk.element(id: "ml-metronome-panel")
+            try walk.need(panel, "«Метроном»")
+            try pages(walk, "1-1", "beside the panel")
+            let tap = walk.button(beginning: "Настучать темп")
+            try walk.need(tap, "«Настучать темп»")
+            // The simulator's touches are not quite even: touched on until three of them make a tempo.
+            for _ in 0..<12 where tap.value as? String == "80" { tap.tap() }
+            XCTAssertNotEqual(tap.value as? String, "80", "the tapped tempo")
+            try walk.press(walk.button("Счёт на 3"), "«3»")
+            XCTAssertTrue(walk.button("Счёт на 3").isSelected, "the count chosen")
+            walk.shot("pdf-10-metronome")
+            XCUIDevice.shared.orientation = .portrait
+            try walk.settled(panel, "the panel under the pages")
+            walk.shot("pdf-11-metronome-upright")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            try walk.press(walk.button("Закрыть панель"), "the panel's close")
+            try pages(walk, "1-2", "both pages back")
+        }
+    }
+
     /// Left for the library, the app closed and opened again: the PDF opens where it was left, and once left again it is
     /// opened from its line in the library at the same pages.
     func testThePageLeftIsThePageOpened() throws {

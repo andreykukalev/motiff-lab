@@ -6,6 +6,8 @@ enum MetronomeTempo {
     static let range = 30...240
     /// The beats to a bar music-core clicks (`metronome.clicks`).
     static let beatRange = 1...12
+    /// The counts offered for a piece without notes (kit rules, «PDF: все состояния», «Метроном»).
+    static let counts = [2, 3, 4, 6]
     /// The piece tempo while nothing states one: music-core's `PlaybackTempo.PieceDefaultPerMinute` (version 0.5.5).
     static let pieceDefault = 80
 
@@ -225,6 +227,22 @@ final class Metronome: ObservableObject {
         readBar()
         readClicks()
         keep()
+    }
+
+    /// Another count of beats to a bar, for a piece whose metre the app does not know (a PDF), heard from a bar's start and
+    /// kept for the piece.
+    func change(beats: Int) {
+        guard beats != self.beats, MetronomeTempo.beatRange.contains(beats) else { return }
+        self.beats = beats
+        readBar()
+        keep()
+    }
+
+    /// The click pattern changed in part (`change(pattern:)`).
+    func edit(_ change: (inout ClickPattern) -> Void) {
+        var next = pattern
+        change(&next)
+        self.change(pattern: next)
     }
 
     private func keep() {

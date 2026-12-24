@@ -11,6 +11,9 @@ struct PolkaPdfScreen: View {
     let settings: () -> Void
     let saved: @MainActor (URL) -> Void
     let back: () -> Void
+    /// The metronome's panel is open, and how high it stands upright.
+    @State private var metronome = false
+    @State private var panelHeight = PolkaPanelHeight.normal
 
     init(piece: OpenPiece, details: PolkaPieceDetails? = nil, settings: @escaping () -> Void,
          saved: @escaping @MainActor (URL) -> Void, back: @escaping () -> Void) {
@@ -22,12 +25,15 @@ struct PolkaPdfScreen: View {
     }
 
     var body: some View {
-        PolkaPdfFrame(session: session) { room in
+        PolkaPdfFrame(session: session, panelOpen: metronome, panelHeight: panelHeight) { room in
             PolkaPdfHeader(session: session, room: room, details: details, settings: settings, back: back)
-        } panel: { _ in
-            EmptyView()
+        } panel: { layout in
+            PolkaPdfMetronomePanel(layout: layout, text: session.text, close: { metronome = false }, resize: { panelHeight = $0 })
         } shelf: { _ in
-            PolkaPdfShelf(session: session, pdf: session.pdf)
+            PolkaPdfShelf(session: session, pdf: session.pdf) {
+                if !metronome { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+                metronome.toggle()
+            }
         }
         .onDisappear { session.disappeared(saved: saved) }
         .onChange(of: details?.told) { _, told in if let told { session.told.show(told) } }
