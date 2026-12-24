@@ -6,66 +6,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const TOKENS = {
-    "--h-touch": "44px", "--polka-behavior-tap-slop": "10px", "--polka-size-paper-margin": "44px", "--polka-size-hit-place-edge": "48px",
-    "--polka-size-hit-cursor": "48px", "--polka-size-hit-staff": "14px", "--polka-size-hit-notehead": "14px",
-};
+import { Element, body, module, page, posted, send } from "./page-stand-in.mjs";
 
-/** An element just big enough for the page's modules: its listeners, looks and children; it is under no mark of the page's. */
-class Element {
-    constructor() {
-        Object.assign(this, { listeners: {}, children: [], dataset: {}, style: { setProperty() {} }, classList: { add() {}, remove() {}, toggle() {} }, scrollLeft: 0, scrollTop: 0 });
-    }
-    addEventListener(name, listener) {
-        (this.listeners[name] ??= []).push(listener);
-    }
-    append(...children) {
-        this.children.push(...children);
-    }
-    getBoundingClientRect() {
-        return { left: 0, top: 0, right: 400, bottom: 800, width: 400, height: 800 };
-    }
-    closest() {
-        return null;
-    }
-    cloneNode() {
-        return new Element();
-    }
-    querySelectorAll() {
-        return [];
-    }
-    querySelector() {
-        return null;
-    }
-    replaceChildren() {}
-    setAttribute() {}
-    toggleAttribute() {}
-    hasAttribute() {
-        return false;
-    }
-    remove() {}
-    removeAttribute() {}
-}
-
-const body = new Element();
-const root = Object.assign(new Element(), { clientWidth: 400, scrollWidth: 400, scrollHeight: 800 });
-const posted = [];
-const page = Object.assign(new Element(), { body, documentElement: root, fonts: { status: "loaded" }, createElement: () => new Element(), createElementNS: () => new Element(), getElementById: () => new Element() });
-Object.assign(globalThis, {
-    Element, HTMLElement: Element, SVGElement: Element, document: page, getComputedStyle: () => ({ getPropertyValue: (name) => TOKENS[name] ?? "" }),
-    MutationObserver: class { observe() {} disconnect() {} }, ResizeObserver: class { observe() {} }, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
-});
-globalThis.window = Object.assign(new Element(), {
-    innerWidth: 400, innerHeight: 800, scrollX: 0, scrollY: 0, setTimeout, clearTimeout, scrollTo() {}, cancelAnimationFrame() {}, requestAnimationFrame: () => 0,
-    webkit: { messageHandlers: { score: { postMessage: (message) => posted.push(message) } } },
-});
-
-const module = (name) => import(`../../src/shared/wwwroot/js/score/ipad-page/${name}.js`);
 const { state } = await module("page-state");
-const { installSelection } = await module("page-selection");
+const { installSelection, select } = await module("page-selection");
 const { installColouring } = await module("page-colouring");
 const { installPlayheads } = await module("page-playheads");
-const { input, listenPointerKind, listenTaps } = await module("page-taps");
+const { input, listenPointerKind, listenTaps, pen } = await module("page-taps");
 const { pageView } = await module("page-turning");
 const { showAhead } = await module("page-ahead");
 const { shown } = await module("page-phrase-state");
@@ -90,12 +37,10 @@ state.mode = "select";
 /** The rules Swift sends for a finger: the kit's gestures (InputRules.Gestures.kit). */
 const rules = { touch: { select: "touch", tap: true, handles: false }, places: true };
 
-const send = (element, name, event) => (element.listeners[name] ?? []).forEach((listener) => listener(event));
-
-/** One finger down at `x`, `y`, lifted `held` ms later, and the browser's click; what the page told the app. */
-function tap(x, y, held = 50, target = body) {
+/** One finger, or a `pointer`, down at `x`, `y`, lifted `held` ms later, and the browser's click; what the page told the app. */
+function tap(x, y, held = 50, target = body, pointer = "touch") {
     posted.length = 0;
-    const event = { pointerType: "touch", pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y, target, timeStamp: 1000, preventDefault() {}, stopPropagation() {} };
+    const event = { pointerType: pointer, pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y, target, timeStamp: 1000, preventDefault() {}, stopPropagation() {} };
     for (const [name, timeStamp] of [["pointerdown", 1000], ["pointerup", 1000 + held], ["click", 1000 + held]]) {
         for (const element of target === body ? [page, body] : [page, target]) {
             send(element, name, { ...event, timeStamp });
@@ -121,6 +66,26 @@ test("a tap on the notes puts the cursor; a narrow gap between two systems and a
 test("two quick taps on the paper right under the staves are two taps of the paper, and choose no bar", () => {
     input(rules);
     assert.deepEqual([tap(200, 468), tap(200, 468)], [[{ blank: true }], [{ blank: true }]]);
+});
+
+test("a mouse's click on the paper is a finger's tap there: the place stays, chosen or not, and the panels are told", () => {
+    const click = (x, y, held) => tap(x, y, held, body, "mouse");
+    input(rules("touch"));
+    assert.deepEqual([click(2, 250), click(200, 600)], [[{ blank: true }], [{ blank: true }]]);
+    select({ start: 0, end: 1920 });
+    assert.deepEqual([click(2, 250), click(200, 600)], [[{ blank: true }], [{ blank: true }]], "beside a chosen place, which stays");
+    assert.deepEqual([click(200, 325), click(200, 600, 600)], [[], []], "a narrow gap, a button held down");
+    assert.equal(click(200, 400)[0].chosen?.start, 1920, "on the notes it chooses at once, as before");
+    pen(true);
+    state.mode = "pen";
+    assert.deepEqual(click(200, 600), [{ blank: true }], "with the pencil on, where a finger does not write");
+    input({ ...rules("touch"), touch: { select: "none", tap: false, handles: false } });
+    assert.deepEqual(click(200, 600), [], "where a finger writes");
+    pen(false);
+    state.mode = "select";
+    input(rules("now"));
+    assert.deepEqual(click(200, 600).map((message) => Object.keys(message)[0]), ["cleared"], "by the modes of before the margin takes the place away");
+    select(null);
 });
 
 test("with the pencil's boundary tool on the bars are the tool's, and the paper beside them still tells the app", () => {

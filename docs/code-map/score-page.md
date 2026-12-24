@@ -14,7 +14,11 @@ from `Web/*.js` through these modules into the bundled folders.
 
 The page is loaded before a piece opens: `ScorePageSpare` (Workspace) keeps one web view with `score.html` loading or ready,
 made as the library shows and a second after a piece lands; `ScoreController` takes it and only draws, else makes one
-(a new web view took about 2.3 s on the simulator before WebKit started its page).
+(a new web view took about 2.3 s on the simulator before WebKit started its page). A page with nothing on it is told
+`pageView` before `show` (`ScoreController.render`), so its first pages are laid out once. `#pages` is `aria-hidden`:
+VoiceOver reads the app's elements over the notes (`PolkaPieceNotes`), and any client of the accessibility tree
+(VoiceOver, the UI tests' queries) made WebKit describe every sign of Verovio's, half a second of the page's one
+thread (#1229). What a UI test looks for in the page (`webViews.buttons`) lies in `body`, beside `#pages`.
 
 ## The contract
 
@@ -31,9 +35,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   elements (the order a press reaches the layers), sets `window.motiff` (`satisfies PageCommands`), posts `"ready"`.
 - `page-state.ts`: what several modules read (`state`: the pages' SVG, timeline, geometry and frames, pen, mode, input
   rules, focus, the playback model, beats, highlights' bands), each field written by one module; `post` (the only way to
-  Swift), `pointerRules`, `documentPoint`, `READING_LINE_PX`. DOM-free at load (node test `score-page-state.test.mjs`).
+  Swift), `pointerRules`, `tapRules` (a mouse taps by the finger's rules), `documentPoint`, `READING_LINE_PX`. DOM-free at load (node test `score-page-state.test.mjs`).
 - `page-layout.ts`: `show` (with `screen`, pages laid out for the screen: `markPageShape` of `../page-shape.ts`, v1.7
-  e-6), `engravedPages`, `layout` (places every mark again), `inView`, `inset`, `frames`; the scroll and resize listeners.
+  e-6), `engravedPages`, `layout` (places every mark again and posts `laid`, the same
+  pages in view or not: what Swift read from `frames` is old), `inView`, `inset`, `frames`; the scroll and resize listeners.
 - `page-mark-place.ts` (r-1): the mark a card shows at, followed (`markMoved` on a scroll or layout, in points with its
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
 - `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing.
@@ -100,7 +105,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   gestures (`byKit`, `page-state.ts`) `tapOnSheet` asks `page-sheet.ts` `sheetOwner` whose the point is
   (`../sheet-taps.ts`): the notes post `place`, a short tap of the empty paper posts `blank` (`paperTap`, which the
   boundary tool asks too), which puts the panels away
-  or back (Swift's `PolkaPanelsAway`), a narrow gap nothing; it never turns the page. A click on the
+  or back (Swift's `PolkaPanelsAway`), a narrow gap nothing; it never turns the page. A mouse's click goes by the finger's
+  gestures where the place layer leaves it to the page: on the paper. A click on the
   black line's strip is on what lies beneath it, none after a drag of the line (`tapTarget`, E-shelf-5).
 - `page-pictures.ts`: engraved notes as PNG pictures, Verovio's SVG drawn on a canvas in the page's ink: `drawn` (for
   `outline`'s pages) and `excerptPicture` (the start of a place for a list's row, nothing under the notes;
@@ -119,8 +125,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-reading.ts` (2.0 stage 3, B-22, B-107): `anchors` (the reference notes' names, a layer of the head marks) and
   `signFrame` (a frame round the sign of a kind in a bar, found by `../sign-frames.ts`: the kind's Verovio class and
   SMuFL glyph, a `dir`'s words, the way a hairpin opens, `showsSign`; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). Test: `sign-frames`.
-- `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch, the bars'
-  label), drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
+- `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch),
+  drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
   (`engravedPages`, `card.pages`), again by `show` and `showCard`;
   `isClosed`, which `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`drawRings`: none ringed) read. Tests:
   `closed-notes`, `page-closed`.
@@ -156,6 +162,8 @@ loads, and the objects with listeners are `let`s made by their `install…`.
 
 - The page scenarios `tests/contracts/page-scenarios/score-*.json` (`node tests/pages/run.mjs`, Chromium;
   `PageScenarioTests.swift`, WKWebView); `PencilTests`, `EraserTests` load `Web/score.html` on macOS.
+- `tests/pages/paper.mjs`, run with them: a finger's touch of the empty paper at the edges of the app's narrow rooms (`score.css`:
+  the body fills the room and is as wide as the row, so the paper under a short page is the page's).
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
 ## Rules not to break

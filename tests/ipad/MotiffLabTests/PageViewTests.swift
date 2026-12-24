@@ -175,6 +175,24 @@ final class PageViewTests: XCTestCase {
         XCTAssertEqual(asked.map(\.command), [.lineAt], "«Лентой»: scrolled to the place's line, as before")
     }
 
+    /// #1229: the page is told «Вид страницы» before the pages come, so it lays them out once.
+    func testThePageKnowsItsViewBeforeThePagesCome() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru").get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let score = ScoreController()
+        let page = RecordingScorePage()
+        var asked: [PageCommand] = []
+        page.called = { command, _ in asked.append(command) }
+        score.scorePage = page
+        score.showPageView(PageViewSettings.Shown(turning: .pages, size: .two))
+        score.show(piece, dark: false)
+        await score.render()
+        let pages = try XCTUnwrap(asked.firstIndex(of: .show))
+        XCTAssertTrue(asked[..<pages].contains(.pageView))
+        XCTAssertTrue(asked[pages...].contains(.pageView), "and once more after them, to bring its view into the room")
+    }
+
     /// E-score-9, as the PDF (E-pdf-6): no key, pedal or VoiceOver action turns the page while a stroke is written.
     func testNoKeyPedalOrVoiceOverTurnsWhileAStrokeIsWritten() {
         let score = ScoreController()

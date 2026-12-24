@@ -245,8 +245,9 @@ export function keepView(): void {
     }
 }
 
-/** The timer of the row coming to rest on a view (`settleSoon`). */
+/** The timer of the row coming to rest on a view and the frame it then waits for (`settleSoon`); no timer, and the row rests. */
 let settling = 0;
+let settlingFrame = 0;
 /** A finger on the page: the row is under it, so it does not come to rest (`listenTurning`). */
 let touching = false;
 /**
@@ -268,20 +269,32 @@ export function holdTurningWhileWriting(on: boolean): void {
     }
 }
 
-/** The row comes to rest at once when its timer (`settleSoon`) is still running; nothing when it is not. */
+/** The row comes to rest at once when its timer (`settleSoon`) still runs or the frame after it is waited for; nothing when neither. */
 function restNow(): void {
     if (settling === 0) {
         return;
     }
-    window.clearTimeout(settling);
-    settling = 0;
+    stopSettling();
     settle();
 }
 
-/** Starts the timer after which the row, standing still, comes to rest on the nearest view (`settle`). */
+/**
+ * Starts the timer after which the row, standing still, comes to rest on the nearest view (`settle`). It then waits for the
+ * next frame, which brings where the browser has the row by now: with the frames late, the timer alone would read the row
+ * where the finger found it, take the drag for one that led nowhere and bring the page turned to back (E-score-29).
+ */
 function settleSoon(): void {
+    stopSettling();
+    settling = window.setTimeout(() => {
+        settlingFrame = window.requestAnimationFrame(settle);
+    }, parseFloat(token("t-base")) || 0);
+}
+
+/** The timer stopped, and the frame after it no longer waited for. */
+function stopSettling(): void {
     window.clearTimeout(settling);
-    settling = window.setTimeout(settle, parseFloat(token("t-base")) || 0);
+    window.cancelAnimationFrame(settlingFrame);
+    settling = 0;
 }
 
 /**

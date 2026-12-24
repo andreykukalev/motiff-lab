@@ -42,8 +42,8 @@ the arrows or the place's block on the left. Tokens: `size.play` 64 (was the cir
 `shelf-place-long`, `shelf-step`, `shelf-hand`, `shelf-tempo-step`, `shelf-tempo`, `paper-margin`, `hit-place-edge`,
 `hit-cursor`, `hit-staff`, `hit-notehead`, `motion.panels` and `behavior.tap-slop`. `behavior.ru.md` adds 4.2.16, and
 phrases in a PDF in 4.3.11, and changes 4.3.12, 4.3.14, 4.11.10 and, at its end, the numbered answers about «Метка»
-and the place in the shelf's middle; the icons did not change. The shelf is still drawn with the circle of 76
-(`play-circle` in `tools/polka/kit-measures.json`) until it is rebuilt.
+and the place in the shelf's middle; the icons did not change. The shelf is built to it since build 1.26 (the drafts' shelf comes with
+their screen); hiding the panels and the PDF are not yet part of this list: the code maps say what is built.
 
 | File | What it is |
 | --- | --- |

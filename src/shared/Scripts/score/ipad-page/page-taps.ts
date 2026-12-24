@@ -10,7 +10,7 @@ import { ScoreBeats } from "../selection-beats.js";
 import type { ScoreBar } from "../score-geometry.js";
 import type { PageCommands } from "../page-contract.js";
 import { BLACK_CLASS } from "../playheads.js";
-import { byKit, documentPoint, pointerRules, post, state } from "./page-state.js";
+import { byKit, documentPoint, post, state, tapRules } from "./page-state.js";
 import { places, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
 import { cursorPlace, grabs, press } from "./page-playheads.js";
@@ -77,7 +77,7 @@ export function pen(on: boolean): void {
 
 /** Whether the tap just made acts on the page: not by a pointer that writes. */
 function tapActs(): boolean {
-    const rule = pointerRules(lastPointer);
+    const rule = tapRules(lastPointer);
     return rule === undefined ? !state.pen : rule.tap;
 }
 

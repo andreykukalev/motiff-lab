@@ -109,8 +109,13 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.until("a bar sounds before the place, the place as it was") { probe in
                 probe.span("sel") == WorkedPiece.second && (probe.span("sounds")?.lowerBound ?? .max) < WorkedPiece.second.lowerBound
             }
-            try walk.need(walk.element(id: "ml-lead-bar-chip"), "its sign on the shelf")
             walk.shot("place-2-bar-before")
+            // Silent, «Метка» stands left of the arrow; sounding, «+1 перед местом» (Andrei, 23.12).
+            XCTAssertFalse(walk.element(id: "ml-lead-bar-chip").exists)
+            try walk.press(walk.button("Слушать место"), "the sound with the bar before the place")
+            try walk.need(walk.element(id: "ml-lead-bar-chip"), "its sign on the shelf while it sounds")
+            try piece.pause()
+            try walk.see("the sign gone in silence") { !walk.element(id: "ml-lead-bar-chip").exists }
             try walk.press(walk.element(id: "ml-place"), "the place's block again")
             try walk.see("the place's panel gone") { !walk.element(id: "ml-place-panel").exists }
             try walk.press(walk.button("Снять место"), "«Снять место»")
@@ -118,7 +123,7 @@ final class PolkaPhrasesUITests: XCTestCase {
             walk.shot("place-3-cleared", settle: 0)
             try walk.until("no place") { $0.span("sel") == nil }
             // Clearing the place leaves the musician's own marks (#1172).
-            for phrase in 1...2 { try walk.need(walk.button(beginning: "Фраза \(phrase)"), "phrase \(phrase) still on the sheet") }
+            for phrase in 1...2 { try walk.need(PieceControls(walk: walk).number(ofPhrase: phrase), "phrase \(phrase) still on the sheet") }
         }
     }
 
@@ -139,7 +144,7 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.need(walk.element(id: "ml-fingers-row"), "the digits in the strip's place")
             walk.shot("pencil-3-fingers")
             try walk.press(walk.element(id: "ml-pencil-done"), "«Готово»")
-            try walk.need(walk.button(beginning: "Фраза 1"), "the phrase's number on the sheet")
+            try walk.need(PieceControls(walk: walk).number(ofPhrase: 1), "the phrase's number on the sheet")
             walk.shot("pencil-4-phrase")
         }
     }

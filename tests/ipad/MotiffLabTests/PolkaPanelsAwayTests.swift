@@ -46,7 +46,7 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertFalse(session.tools.panels.away)
     }
 
-    /// Test 13: a tool of the pencil has the sheet to itself, so a touch of the margin puts nothing away.
+    /// Test 8 of 1.26: a tool of the pencil has the sheet to itself, so a touch of the margin puts nothing away.
     func testWithAToolOfThePencilOnThePaperDoesNothing() {
         let session = session()
         session.score.phraseSigns.tool = true
@@ -61,7 +61,7 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertTrue(session.tools.panels.away)
     }
 
-    /// Test 14: put away without the paper, and back by Esc or Cmd+., which are the notes' own keys again after.
+    /// Test 9 of 1.26: put away without the paper, and back by Esc or Cmd+., which are the notes' own keys again after.
     func testEscapeBringsThePanelsBackAndIsNoKeyOfTheNotesOtherwise() throws {
         let session = session()
         let view = try XCTUnwrap(session.score.webView as? TurningWebView)

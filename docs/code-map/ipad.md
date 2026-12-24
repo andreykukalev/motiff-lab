@@ -69,9 +69,12 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   before the music, the metronome, one's own recordings and the trace of the work; `PolkaOpeningUITests.swift` the piece
   opened as it was left and what «Повтор» offers with no place; `PolkaAcceptanceUITests.swift` Andrei's acceptance
   tests of milestone 04 that no other journey walks, with `Rounds.swift` (a place heard round by round through the
-  probe); `PolkaAssistantUITests.swift` the assistant from its first question to «Мои наблюдения» and
-  `PolkaSettingsUITests.swift` the account and «ИИ», over the
-  pretended API. Light in landscape also asserts in the nightly walk; dark and portrait only for the pictures.
+  probe), and of milestone 04a `PolkaPlaceInTheMiddleUITests.swift` (the shelf) and `PolkaPanelsAwayUITests.swift` (the
+  panels put away, with `SheetPaper.swift`: where the empty paper is; the probe's `panels` says whether they are there);
+  `PolkaOtherSizesUITests.swift` the notes' screen on the smaller iPads, in a third of the screen, with the largest text
+  and in English, pictures only, the app laid out in a part of its window (`-ml-screens-window`);
+  `PolkaAssistantUITests.swift` the assistant from its first question to «Мои наблюдения» and
+  `PolkaSettingsUITests.swift` the account and «ИИ», over the pretended API. Light in landscape also asserts in the nightly walk; dark and portrait only for the pictures.
 - `ScreensUITests.swift`: the journeys through stage 1's screens, each a `Journey(name:protects:…run:)` naming the UX
   baseline ids it protects (`return`, `turn`, `half-page`, `library-sections`), asserting by accessibility ids
   (`ml-notes`, `ml-shelf`, `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`, `ml-library-list`) and the probe,
