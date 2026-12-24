@@ -16,10 +16,12 @@ export interface PressHost {
      */
     handles?(): boolean;
     /**
-     * Whether a point of the content is the notes' under the kit's `touch` rule (sheet-taps.ts), where a hold and a double
-     * tap choose a bar; elsewhere they choose nothing. Without it, the music is within MUSIC_REACH of a system (`onMusic`).
+     * Whether a point of the content is the notes' by the kit's gestures (sheet-taps.ts), where a hold and a double tap
+     * choose a bar; elsewhere they choose nothing, and a tap there, a mouse's too, is the page's own. Without it, or
+     * undefined by the modes of before, the music is within MUSIC_REACH of a system (`onMusic`), and a tap off it by a
+     * pointer that selects at once takes the selection away.
      */
-    onNotes?(at: PressPoint): boolean;
+    onNotes?(at: PressPoint): boolean | undefined;
 }
 
 /** A point of the content, in its pixels. */
@@ -45,6 +47,6 @@ export function ringAt(root: HTMLElement, host: PressHost, at: PressPoint): "edg
 export function pressedPlace(root: HTMLElement, host: PressHost, geometry: ScoreGeometry, selection: TickRange | null, at: PressPoint, rule: PlaceRule): Place {
     const boxes = bandBoxes(root);
     const kit = rule === "touch";
-    const notes = (kit ? host.onNotes?.(at) : undefined) ?? onMusic(geometry, at.x, at.y);
+    const notes = host.onNotes?.(at) ?? onMusic(geometry, at.x, at.y);
     return (selection === null ? undefined : ringAt(root, host, at)) ?? placeAt(selection, at.x, at.y, boxes, notes, kit ? edgeRings(root, boxes).reach : undefined);
 }
