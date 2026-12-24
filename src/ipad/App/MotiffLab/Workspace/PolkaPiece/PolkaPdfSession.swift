@@ -61,15 +61,17 @@ final class PolkaPdfSession: ObservableObject {
     }
 
     /// The screen goes: the page is kept on this iPad, the metronome stops, and the project file is written, which says when
-    /// the piece was opened last («По дате открытия»); then `saved` is told the file, as after the notes' screen.
-    func disappeared(saved: @escaping @MainActor (URL) -> Void) {
+    /// the piece was opened last («По дате открытия»); then `saved` is told the file, as after the notes' screen. `ended`:
+    /// the screen writes the file no more.
+    func disappeared(saved: @escaping @MainActor (URL) -> Void, ended: @escaping @MainActor () -> Void) {
         pdf.keepView()
         Metronome.shared.stop()
         let id = piece.id
         guard let file = piece.file else { return }
         Task {
-            guard (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
-            saved(file)
+            let written = (try? await ProjectFiles.save(piece: id, to: file)) != nil
+            ended()
+            if written { saved(file) }
         }
     }
 

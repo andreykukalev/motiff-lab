@@ -9,6 +9,8 @@ struct PolkaPdfMore: View {
     let room: PolkaPdfRoom
     /// The piece's sources and takes; nil for a piece that is only a PDF.
     let materials: PolkaPieceMaterials?
+    /// «Получить ноты»; nil where the piece has them, or they are being read.
+    let getNotes: (() -> Void)?
     let details: (() -> Void)?
     let settings: (() -> Void)?
     let takes: (() -> Void)?
@@ -18,10 +20,10 @@ struct PolkaPdfMore: View {
     @State private var sources = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(session: PolkaPdfSession, room: PolkaPdfRoom, materials: PolkaPieceMaterials?, details: (() -> Void)?,
+    init(session: PolkaPdfSession, room: PolkaPdfRoom, materials: PolkaPieceMaterials?, getNotes: (() -> Void)?, details: (() -> Void)?,
          settings: (() -> Void)?, takes: (() -> Void)?, close: @escaping () -> Void) {
         (self.session, self.room, self.materials) = (session, room, materials)
-        (self.details, self.settings, self.takes, self.close) = (details, settings, takes, close)
+        (self.getNotes, self.details, self.settings, self.takes, self.close) = (getNotes, details, settings, takes, close)
     }
 
     private var text: UIText { session.text }
@@ -31,7 +33,7 @@ struct PolkaPdfMore: View {
             PolkaMaterialsList(materials: materials, close: close).frame(width: PolkaSize.panelWidth)
         } else {
             PolkaMoreGroups {
-                PolkaPieceMorePiece(text: text, materials: materials, takes: takes, details: details, sources: $sources, close: close)
+                PolkaPieceMorePiece(text: text, materials: materials, getNotes: getNotes, takes: takes, details: details, sources: $sources, close: close)
             } reading: {
                 reading
             } foot: {

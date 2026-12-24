@@ -16,7 +16,7 @@ import { putCountAway } from "./page-count.js";
 import { drawRings } from "./page-rings.js";
 import { placeHeadPick } from "./page-head-marks.js";
 import { placePhrases } from "./page-phrases.js";
-import { engravedPages } from "./page-layout.js";
+import { standingPages } from "./page-layout.js";
 
 /**
  * The notes `notes` (the piece's note ids) hidden in the stretch [start, end), or none (no notes). Every part hidden before
@@ -65,7 +65,7 @@ export function closedIn(svg: string, timemap: readonly TimemapEntry[]): string 
 
 /** The pages marked as `closing` says; how many engraved notes hide. */
 function closePages(): number {
-    return closeNotes(pagesIn(document, "#pages > .page > svg", engravedPages()), stretch(state.timeline, 0));
+    return closeNotes(pagesIn(document, "#pages > .page > svg", standingPages()), stretch(state.timeline, 0));
 }
 
 /** The card's pages marked as `closing` says, its ticks counted from `card.offset` in the piece. */

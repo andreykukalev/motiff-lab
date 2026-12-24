@@ -107,11 +107,12 @@ final class PolkaPdfTests: XCTestCase {
         let file = try XCTUnwrap(piece.file)
         try await ProjectFiles.save(piece: piece.id, to: file, now: Date(timeIntervalSince1970: 0))
         let saved = expectation(description: "its file written")
-        session.disappeared { url in
+        let ended = expectation(description: "the screen writes the file no more")
+        session.disappeared(saved: { url in
             XCTAssertEqual(url, file)
             saved.fulfill()
-        }
-        await fulfillment(of: [saved], timeout: 10)
+        }, ended: { ended.fulfill() })
+        await fulfillment(of: [ended, saved], timeout: 10, enforceOrder: true)
         let summary = await PieceSummary.read(file)
         let opened = try XCTUnwrap(summary?.opened)
         XCTAssertLessThan(abs(opened.timeIntervalSinceNow), 60, "«По дате открытия» has it as opened now")

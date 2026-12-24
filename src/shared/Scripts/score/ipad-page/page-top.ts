@@ -41,15 +41,18 @@ export function noteTop(): void {
 /**
  * Before the pages are laid out again in another room: what brings, after it, the same place of the same system to the
  * view's top. The page's very top stays the top. Where the pages end too soon for that, room is held under them; not
- * after a turn of the iPad, which makes both sides of the room others: there the notes fill the screen.
+ * after a turn of the iPad, which makes both sides of the room others: there the notes fill the screen. `within`: the
+ * room is the same and the systems will lie elsewhere (page-unread.ts).
  */
-export function keepTop(): () => void {
+export function keepTop(within = false): () => void {
     const now = room();
-    if (same(now, laid)) {
+    if (!within && same(now, laid)) {
         return keepView;
     }
     const spans = () => (state.geometry === null ? [] : systemSpans(state.geometry.systems, state.geometry.bars, pagesOfView()));
-    const place = top > 0 ? anchorAt(spans(), top) : null;
+    // In the same room the page stands where it is scrolled now, told or not yet.
+    const from = within ? window.scrollY : top;
+    const place = from > 0 ? anchorAt(spans(), from) : null;
     const turned = now.width !== laid.width && now.height !== laid.height;
     return () => {
         const to = Math.max(0, (place === null ? null : lineOf(spans(), place)) ?? 0);

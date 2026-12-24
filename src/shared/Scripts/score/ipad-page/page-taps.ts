@@ -21,6 +21,8 @@ import { paperTap, sheetOwner, shortPress } from "./page-sheet.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
 import { fingerNoteAt } from "./page-fingering.js";
 import { tapOnDiffer } from "./page-differs.js";
+import { tapOnDoubt } from "./page-doubts.js";
+import { tapOnUnread } from "./page-unread.js";
 
 /** How far above or below a bar's staves a tap still lands on that bar, in pixels. */
 const BAR_REACH = 24;
@@ -150,7 +152,7 @@ function tapOnChordName(target: Element | null): boolean {
 }
 
 /**
- * A tap on a mark over the bars names it to Swift: a Check flag, a version's label, a margin note, a bookmark, a phrase's
+ * A tap on a mark over the bars names it to Swift: a version's label, a margin note, a bookmark, a phrase's
  * number or a part's letter, which Swift selects, or the sign of a place's labels, whose menu Swift opens.
  */
 function tapOnMark(target: Element | null): boolean {
@@ -167,11 +169,6 @@ function tapOnMark(target: Element | null): boolean {
         const place = windowPoint(box);
         const right = place.left + box.width * (window.visualViewport?.scale ?? 1);
         post({ labelMark: { onset: Number(label.dataset.onset), end: Number(label.dataset.end), ...place, right } });
-        return true;
-    }
-    const flag = target?.closest<HTMLElement>(".check-flag");
-    if (flag) {
-        post({ checkFlag: Number(flag.dataset.bar) });
         return true;
     }
     const version = target?.closest<HTMLElement>(".perf-marker");
@@ -272,7 +269,7 @@ export function listenTaps(): void {
         if (phraseToolTap(event, target, barUnder(event))) {
             return;
         }
-        if (tapOnChordName(target) || tapOnMark(target) || tapOnDiffer(target)) {
+        if (tapOnChordName(target) || tapOnMark(target) || tapOnDiffer(target) || tapOnDoubt(target) || tapOnUnread(target)) {
             return;
         }
         // A press on a grip is the grip's, a tap on it included: it never places the playhead or selects a bar.

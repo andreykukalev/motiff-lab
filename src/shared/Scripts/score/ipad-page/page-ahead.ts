@@ -58,15 +58,14 @@ function spansOn(page: number): Span[] {
 
 /**
  * Where the halves of the page `element` (page `page`, from 1) part, in the document's pixels: over the page where it is
- * whole in a room `room` high, else (`within`: «По ширине») over the room once the page is scrolled to its last screen.
+ * whole in a room `room` high, else (`lowest`, the lowest it scrolls to at «По ширине»; null at another size) over the room once the page is scrolled to its last screen.
  * Null where nothing parts, where a system of the next page crosses the line with none above it (`aheadHalves`), or on a
  * page taller than the room anywhere else: then it scrolls or turns whole.
  */
-export function partOn(element: HTMLElement, page: number, room: number, within: boolean): AheadPart | null {
+export function partOn(element: HTMLElement, page: number, room: number, lowest: number | null): AheadPart | null {
     const box = element.getBoundingClientRect();
     const whole = box.height <= room + 1;
-    const lowest = document.documentElement.scrollHeight - window.innerHeight;
-    if (!whole && (!within || window.scrollY < lowest - 1)) {
+    if (!whole && (lowest === null || window.scrollY < lowest - 1)) {
         return null;
     }
     const shift = whole ? 0 : window.scrollY;

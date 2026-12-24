@@ -8,18 +8,28 @@ struct PageMap: Equatable, Sendable {
     /// Where each page starts in the notes, in ticks, from page 1.
     let starts: [Double]
 
-    /// Where a page starts; a page past the last starts where the last does.
+    /// Where a page starts, the next with notes for one the notes have nothing of; a page past the last starts where the last
+    /// does. The first with notes starts with them, though the pages before it have taken their first ticks.
     func start(of page: Int) -> Double {
         guard !starts.isEmpty else { return 0 }
-        return starts[min(max(page, 1), starts.count) - 1]
+        let page = withNotes(min(max(page, 1), starts.count))
+        return starts[page - 1] == Double(page - 1) ? 0 : starts[page - 1]
     }
 
-    /// The page a place in the notes is on, from 1: the last page that starts at or before it.
+    /// The page a place in the notes is on, from 1: the last with notes that starts at or before it.
     func page(of tick: Double) -> Int {
         var page = 1
         while page < starts.count && starts[page] <= tick {
             page += 1
         }
+        return withNotes(page)
+    }
+
+    /// The page itself, or the next with notes for one the notes have nothing of: music-core gives that a tick, right
+    /// before the next (`PageMap.OfPdf`).
+    private func withNotes(_ page: Int) -> Int {
+        var page = page
+        while page < starts.count && starts[page] - starts[page - 1] == 1 { page += 1 }
         return page
     }
 }

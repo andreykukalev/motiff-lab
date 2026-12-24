@@ -151,6 +151,8 @@ struct PolkaPieceMorePiece: View {
     let text: UIText
     /// The piece's notes, recordings and PDF, and its takes; nil for a piece that is only a PDF.
     let materials: PolkaPieceMaterials?
+    /// «Получить ноты» from the piece's PDF; nil where there is nothing to get.
+    var getNotes: (() -> Void)?
     let takes: (() -> Void)?
     let details: (() -> Void)?
     /// «Материалы» was touched.
@@ -159,6 +161,9 @@ struct PolkaPieceMorePiece: View {
 
     var body: some View {
         PolkaMoreHeading(words: text["polkaPiece.more.piece"])
+        if let getNotes {
+            PolkaMoreRow(title: text["polkaPdf.notes.get"], sign: .icon(.note), close: close, action: getNotes).accessibilityIdentifier("ml-more-get-notes")
+        }
         if let materials, let recording = materials.recordings.first {
             PolkaMoreRow(title: text["polkaPiece.more.recording"], sign: .icon(.wave), close: close) { materials.show(recording: recording.id) }
                 .accessibilityIdentifier("ml-materials-recording")
