@@ -173,8 +173,9 @@ internal static class PiecesRequest
             else
             {
                 json.WriteStartObject("pages");
-                json.WriteNumber("first", Pages.PageOf(span.Onset));
-                json.WriteNumber("last", Pages.PageOf(new Tick(span.End.Value - 1)));
+                (int first, int last) = Pages.PagesOf(span);
+                json.WriteNumber("first", first);
+                json.WriteNumber("last", last);
                 json.WriteEndObject();
             }
 
