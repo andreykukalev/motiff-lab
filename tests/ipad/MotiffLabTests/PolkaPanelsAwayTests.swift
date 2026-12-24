@@ -113,7 +113,10 @@ final class PolkaPanelsAwayTests: XCTestCase {
         defer { kit.close() }
         let session = kit.session
         session.score.shown = true
-        session.phrases.choose(PhrasePlace(unit: kit.units[1]))
+        let second = PhrasePlace(unit: kit.units[1])
+        session.phrases.choose(second)
+        for _ in 0..<50 where session.player.selection != second.span { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(session.player.selection, second.span, "a place to show large")
         session.score.handle(.blank)
         XCTAssertTrue(session.tools.panels.away)
         session.tools.rhythm.enter(.notes)

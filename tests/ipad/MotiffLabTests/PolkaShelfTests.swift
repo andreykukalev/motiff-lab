@@ -13,9 +13,11 @@ final class PolkaShelfTests: XCTestCase {
     // MARK: - The notes' shelf
 
     private let reach = PolkaSize.reach
+    /// The arrows with Play between them, as PolkaShelfTransport measures.
+    private let transport = CGSize(width: 2 * PolkaSize.reach + 2 * PolkaSpace.md + PolkaMeasure.playCircle, height: PolkaMeasure.playCircle)
     /// The notes' set as it measures: the arrows with Play, «Повтор», the hand with «− N +»; and with the number alone.
-    private let set = [CGSize(width: 228, height: 76), CGSize(width: 64, height: 64), CGSize(width: 256, height: 64)]
-    private let narrowSet = [CGSize(width: 228, height: 76), CGSize(width: 64, height: 64), CGSize(width: 140, height: 64)]
+    private var set: [CGSize] { [transport, CGSize(width: 64, height: 64), CGSize(width: 256, height: 64)] }
+    private var narrowSet: [CGSize] { [transport, CGSize(width: 64, height: 64), CGSize(width: 140, height: 64)] }
     private let slots = CGSize(width: 136, height: 64)
     private let tools = CGSize(width: 128, height: 64)
     /// The left group: nothing chosen, the place's block, the block with «Метка» after it, a long name in a large text.
@@ -94,7 +96,7 @@ final class PolkaShelfTests: XCTestCase {
     /// R-07: the recording's set (the arrows with Play, «Повтор», «Отсюда» and «Досюда», the speed) in the middle of one
     /// row, else under the sides, its speed the number alone where that saves a row.
     func testTheRecordingsSetIsInTheMiddleAndInHalfTheScreenItsSpeedIsTheNumberAlone() {
-        let recording = [CGSize(width: 228, height: 76), CGSize(width: 64, height: 64), CGSize(width: 136, height: 64),
+        let recording = [transport, CGSize(width: 64, height: 64), CGSize(width: 136, height: 64),
                          CGSize(width: 192, height: 64)]
         let narrow = Array(recording.dropLast()) + [CGSize(width: 76, height: 64)]
         func plan(_ width: CGFloat) -> PolkaShelfLayout.Plan {
