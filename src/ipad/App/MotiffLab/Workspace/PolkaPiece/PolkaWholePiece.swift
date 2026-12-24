@@ -3,7 +3,8 @@ import SwiftUI
 /// «Вся пьеса» (canvas B-07, B-16, P-06; brief 4.7.13): all the piece's lines small over the notes' place, with the
 /// musician's own phrases by their names, the chosen place, where they worked and where the sound is; what the marks
 /// mean stands under them. A touch of a bar makes it the place and shows it in the notes; the margin puts the panels away
-/// and brings them back as it does round the notes (kit rules, «Скрыть панели»), and what the marks mean goes with them.
+/// and brings them back as it does round the notes (kit rules, «Скрыть панели»), and what the marks mean goes with them;
+/// for VoiceOver and Switch Control the sheet, «Вся пьеса», has an action for it.
 /// The notes' own view stays under it as it was, and the strip and the shelf stay.
 /// It only shows: the phrases, the place, the trace and the hidden notes are their owners'.
 struct PolkaWholePiece: View {
@@ -16,7 +17,7 @@ struct PolkaWholePiece: View {
     @ObservedObject var picture: PolkaWholePicture
     /// The panels round the notes are put away.
     let away: Bool
-    /// The notes come back.
+    /// The notes come back, and the sound stops (`PolkaPlacesBeside.leaveWhole`).
     let toNotes: () -> Void
     /// How high what the marks mean is, so every line of the notes shows over it.
     @State private var legendHeight: CGFloat = 0
@@ -49,7 +50,7 @@ struct PolkaWholePiece: View {
             ScrollViewReader { scroll in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        sheet(marks, scroll: scroll).frame(width: room.width, alignment: .topLeading)
+                        sheet(marks, margin: margin, scroll: scroll).frame(width: room.width, alignment: .topLeading)
                         PolkaWholeLegend(marks: marks, text: text)
                             .padding(.vertical, PolkaSpace.md)
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { legendHeight = $0 }
@@ -68,15 +69,34 @@ struct PolkaWholePiece: View {
                 if let wanted = wanted(room), legendHeight > 0 { await picture.make(wanted, page: score.scorePage) }
             }
         }
-        .background(PolkaColor.page)
+        .background { paper }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(text["polkaPiece.whole"])
         .accessibilityIdentifier("ml-whole-piece")
     }
 
+    /// The paper under it all: the sheet for VoiceOver and Switch Control, whose action does what a touch of the margin does.
+    private var paper: some View {
+        PolkaColor.page
+            .accessibilityElement()
+            .accessibilityLabel(text["polkaPiece.whole"])
+            .accessibilityActions {
+                Button(text[Self.panels(away: away).name]) { if away { session.tools.panels.bringBack() } else { session.tools.hidePanels() } }
+            }
+    }
+
+    /// What the sheet's action does with the panels.
+    nonisolated static func panels(away: Bool) -> PolkaSheetElement.Action { away ? .showPanels : .hidePanels }
+
+    /// Where across a picture `width` wide with `margin` at its sides a bar takes a touch: the paper's least margin (kit
+    /// token `paper-margin`) goes on into the picture where the margin drawn is narrower.
+    nonisolated static func touched(_ width: CGFloat, margin: CGFloat) -> ClosedRange<Double> {
+        let paper = Double(max(PolkaSize.paperMargin - margin, 0))
+        return paper...max(Double(width) - paper, paper)
+    }
+
     /// The picture with everything over it, or why there is none.
-    @ViewBuilder private func sheet(_ marks: PolkaWholeMarks, scroll: ScrollViewProxy) -> some View {
-        if let drawn = picture.drawn {
+    @ViewBuilder private func sheet(_ marks: PolkaWholeMarks, margin: CGFloat, scroll: ScrollViewProxy) -> some View {
+        if let drawn = picture.shown(hiding: closed.hidden) {
             ZStack(alignment: .topLeading) {
                 VStack(spacing: 0) {
                     ForEach(Array(drawn.bars.lines(of: drawn.size.height).enumerated()), id: \.offset) { line in
@@ -90,7 +110,8 @@ struct PolkaWholePiece: View {
             .frame(width: drawn.size.width, height: drawn.size.height)
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { tap in
-                if let bar = drawn.bars.bar(under: tap.location, reach: PolkaSpace.sm) { show(bar) } else { session.tools.paperTouched() }
+                let across = Self.touched(drawn.size.width, margin: margin)
+                if let bar = drawn.bars.bar(under: tap.location, reach: PolkaSpace.sm, across: across) { show(bar) } else { session.tools.paperTouched() }
             })
             .overlay(alignment: .topLeading) {
                 if PolkaPieceNotes.speaks { PolkaWholeSpokenBars(marks: marks, bars: drawn.bars, session: session, choose: show) }
@@ -104,7 +125,7 @@ struct PolkaWholePiece: View {
     /// What the picture is made for now; nil before the notes are drawn.
     private func wanted(_ room: CGSize) -> PolkaWholePicture.Key? {
         guard let piece = score.piece, score.shown else { return nil }
-        return PolkaWholePicture.Key(piece: piece.id, notes: score.renders.engravings, semitones: key.shown, room: room)
+        return PolkaWholePicture.Key(piece: piece.id, notes: score.renders.engravings, semitones: key.shown, room: room, hidden: closed.hidden)
     }
 
     private var marks: PolkaWholeMarks {
@@ -112,15 +133,16 @@ struct PolkaWholePiece: View {
                         worked: trace.places.map(\.span), hidden: closed.opened ? nil : closed.span)
     }
 
-    /// A bar touched: it becomes the place, and the notes come back at it. Changes the place and scrolls the notes.
+    /// A bar touched: it becomes the place, and the notes come back at it, without the sound. Changes the place and
+    /// scrolls the notes.
     private func show(_ bar: PolkaWholeBars.Bar) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        toNotes()
         let score = self.score
         Task {
             await score.select(bar.tick, bar.end, replaces: true)
             await score.reveal(bar.tick)
         }
-        toNotes()
     }
 }
 

@@ -1,5 +1,5 @@
-// «Вся пьеса» (whole-piece.ts): where the bars of the whole piece engraved small lie, and when each of
-// their notes sounds, on Für Elise laid out as PolkaWholeEngraving lays it out for an 11-inch iPad.
+// «Вся пьеса» (whole-piece.ts): where the bars of the whole piece engraved small lie, and how the
+// time of each goes across it, on Für Elise laid out as PolkaWholeEngraving lays it out for an 11-inch iPad.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -15,10 +15,10 @@ const SMALL = {
 };
 const WIDTH = 1130;
 
-async function whole() {
+async function whole(music = FUR_ELISE) {
     const toolkit = new VerovioToolkit(await createVerovioModule());
     toolkit.setOptions(SMALL);
-    assert.ok(toolkit.loadData(FUR_ELISE));
+    assert.ok(toolkit.loadData(music));
     assert.equal(toolkit.getPageCount(), 1);
     return wholePiece(toolkit.renderToSVG(1), toolkit.renderToTimemap({ includeRests: true, includeMeasures: true }), WIDTH);
 }
@@ -45,13 +45,34 @@ test("every bar of the whole piece lies in the picture, one after another in tim
     }
 });
 
-test("a bar's onsets stand in it from its start to its end, in time and from left to right", async () => {
-    const { bars } = await whole();
-    for (const bar of bars) {
-        assert.ok(bar.onsets.length > 0);
-        bar.onsets.forEach(({ tick, x }, index) => {
-            assert.ok(tick >= bar.tick && tick < bar.end && x >= bar.left && x <= bar.right);
-            assert.ok(index === 0 || (tick > bar.onsets[index - 1].tick && x >= bar.onsets[index - 1].x));
-        });
+/** The whole time of each of `bars` goes across it, from its start to its end, and from left to right. */
+function goAcross(bars) {
+    for (const { tick, end, left, right, times } of bars) {
+        assert.equal(times[0].tick, tick);
+        assert.deepEqual(times.at(-1), { tick: end, x: right });
+        assert.ok(times[0].x >= left);
+        times.slice(1).forEach((moment, index) => assert.ok(moment.tick > times[index].tick && moment.x >= times[index].x));
     }
+}
+
+test("a bar's time goes across it from its start through its notes to its end", async () => {
+    const { bars } = await whole();
+    goAcross(bars);
+    assert.ok(bars.every((bar) => bar.times.length > 2), "its notes too");
+});
+
+test("a bar of rests is crossed evenly, and one that starts with a rest from before its first note, as in the notes (placeInBar)", async () => {
+    const staff = '<staffDef n="1" lines="5" clef.shape="G" clef.line="2" meter.count="4" meter.unit="4"/>';
+    const bar = (n, inside) => `<measure n="${n}"><staff n="1"><layer n="1">${inside}</layer></staff></measure>`;
+    const note = (id) => `<note xml:id="${id}" dur="4" pname="c" oct="5"/>`;
+    const { bars } = await whole(`<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><meiHead><fileDesc><titleStmt><title>t</title></titleStmt><pubStmt/></fileDesc></meiHead>
+<music><body><mdiv><score><scoreDef><staffGrp>${staff}</staffGrp></scoreDef><section>
+${bar(1, note("a1") + note("a2") + note("a3") + note("a4"))}${bar(2, "<mRest/>")}${bar(3, `<rest dur="2"/>${note("c1")}${note("c2")}`)}
+</section></score></mdiv></body></music></mei>`);
+    goAcross(bars);
+    const [, rests, later] = bars;
+    assert.deepEqual(rests.times.map((moment) => moment.x), [rests.left, rests.right]);
+    assert.ok(later.times[0].x < later.times[1].x, "the sound moves while the rest lasts");
+    assert.equal(later.times.length, 4);
 });

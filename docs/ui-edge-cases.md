@@ -3887,12 +3887,16 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-whole-4` · What the marks mean · only the marks that are in the piece; with none, «Своих фраз нет.» alone · B-07, B-16 ·
   `PolkaWholePieceTests.testTheLegendExplainsOnlyWhatIsThere`
 - `E-whole-5` · A bar touched · it becomes the place, in place of the one there was, with «Вернуть» as for any new place,
-  and the notes come back at it, playing on if they played; a touch up to 8 pt over or under a line's noteheads is the
-  bar's · #1127 · `PolkaWholePieceTests.testATouchFindsItsBarAndTheMarginNone`
+  and the notes come back at it; what plays stops, by «К нотам» too; a touch up to 8 pt over or under a line's
+  noteheads is the bar's · #1127, brief 4.7.13 · `PolkaWholePieceTests.testATouchFindsItsBarAndTheMarginNone`,
+  `testTheWayBackStopsTheSound`
 - `E-whole-6` · A touch of the margin, between two lines too · the panels go or come back as round the notes; what the
-  marks mean goes with them and its room stays, so nothing moves · BP-13 · none (the walk)
-- `E-whole-7` · «Спрятать ноты» on for the place · its notes are covered here too, by clean paper · brief 4.9.1: a hidden
-  place is not to be read elsewhere · none (pictures)
+  marks mean goes with them and its room stays, so nothing moves; 44 pt at each side are margin, over a bar's end too;
+  VoiceOver and Switch Control have the same as the sheet's action · BP-13, kit `size.paper-margin` ·
+  `PolkaWholePieceTests.testThePapersLeastMarginGoesOnIntoThePicture`, `testTheSheetsActionDoesWhatTheMarginDoes`
+- `E-whole-7` · «Спрятать ноты» on for the place · the same notes are hidden here, with all that belongs to them, and the
+  staves stay; hidden while the whole piece shows, they are never seen: the picture comes back without them · brief 4.9.1 ·
+  browser `whole-piece.mjs`, `PolkaWholePieceTests.testAPictureWithNotesHiddenSinceIsNotShown`
 - `E-whole-8` · Another key, other notes or another size of the screen while the whole piece shows · it is made again; the
   picture before stays until then, unless its width is another · self-decided · none (layout)
 - `E-whole-9` · The piece cannot be engraved or drawn, or is longer than one page of Verovio holds (some thousand bars) ·

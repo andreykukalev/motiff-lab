@@ -116,9 +116,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-pictures.ts`: engraved notes as PNG pictures, Verovio's SVG drawn on a canvas in the page's ink: `drawn` (for
   `outline`'s pages) and `excerptPicture` (the start of a place for a list's row, nothing under the notes;
   `PolkaExcerptImages`, checked in WebKit by `PolkaExcerptImagesTests`). It rejects with the reason.
-- `page-whole-piece.ts` (brief 4.7.13, B-07): `wholePicture`, the whole piece engraved small on one page as a picture, with where its bars and their onsets
+- `page-whole-piece.ts` (brief 4.7.13, B-07): `wholePicture`, the whole piece engraved small on one page as a picture, with where its bars and their time
   lie in it (`wholePiece` of `../whole-piece.ts`: `ScoreGeometry`, timed by the engraving's own timemap); nothing of the
-  page shown changes. Swift's `PolkaWholePicture` asks. Tests: `whole-piece.test.mjs`, `PolkaWholePieceTests`.
+  page shown changes, and the notes hidden on it are hidden there too (`page-closed.ts` `closedIn`). Swift's
+  `PolkaWholePicture` asks. Tests: `whole-piece.test.mjs`, `tests/pages/whole-piece.mjs`, `PolkaWholePieceTests`.
 - `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
@@ -177,7 +178,8 @@ loads, and the objects with listeners are `let`s made by their `install…`.
   the body fills the room and is as wide as the row, so the paper under a short page is the page's).
 - `tests/pages/endings.mjs`, run with them: a phrase's number and name keep off an ending's figure; at its two
   large sizes the words stand beside the figures, at the three small ones over them, watched for a change of height.
-- `tests/pages/head-marks.mjs`, run with them: names and digits at noteheads clear of notes, signs and each other.
+- `tests/pages/head-marks.mjs`, run with them: names and digits at noteheads clear of notes, signs and each other;
+  `tests/pages/whole-piece.mjs`: the hidden notes out of the whole piece's picture.
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
 ## Rules not to break

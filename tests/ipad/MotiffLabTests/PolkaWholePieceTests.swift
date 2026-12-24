@@ -7,12 +7,12 @@ import XCTest
 /// are, what is said of its marks, and the piece engraved and drawn on the iPad itself.
 @MainActor
 final class PolkaWholePieceTests: XCTestCase {
-    /// Four bars of 100 ticks, two on a line, each 50 wide and 20 high with an onset at its start and its middle.
+    /// Four bars of 100 ticks, two on a line, each 50 wide and 20 high with a note at its start and its middle.
     private let bars = PolkaWholeBars(bars: (0..<4).map { index in
         let tick = Double(index) * 100, left = Double(index % 2) * 50, top = Double(index / 2) * 100 + 40
         return PolkaWholeBars.Bar(tick: tick, end: tick + 100, line: index / 2, frame: CGRect(x: left, y: top, width: 50, height: 20),
                                   above: top - 5, below: top + 25,
-                                  onsets: [.init(tick: tick, x: left + 10), .init(tick: tick + 50, x: left + 30)])
+                                  times: [.init(tick: tick, x: left + 10), .init(tick: tick + 50, x: left + 30), .init(tick: tick + 100, x: left + 50)])
     })
 
     private func phrase(_ number: Int, _ name: String, _ ticks: Range<Double>) throws -> PhraseUnit {
@@ -48,11 +48,29 @@ final class PolkaWholePieceTests: XCTestCase {
         XCTAssertNil(PolkaWholeBars(bars: []).bar(at: 0))
     }
 
+    func testTheSoundMovesInABarWithoutNotesToo() {
+        let rests = PolkaWholeBars.Bar(tick: 100, end: 200, line: 0, frame: CGRect(x: 50, y: 0, width: 50, height: 20), above: 0, below: 20,
+                                       times: [.init(tick: 100, x: 50), .init(tick: 200, x: 100)])
+        XCTAssertEqual([100, 150, 200].map(rests.x(of:)), [50, 75, 100])
+    }
+
     func testATouchFindsItsBarAndTheMarginNone() {
-        XCTAssertEqual(bars.bar(under: CGPoint(x: 60, y: 50), reach: 8)?.tick, 100)
-        XCTAssertEqual(bars.bar(under: CGPoint(x: 10, y: 130), reach: 8)?.tick, 200, "its noteheads and a little over them are the bar")
-        XCTAssertNil(bars.bar(under: CGPoint(x: 10, y: 100), reach: 8), "between the lines")
-        XCTAssertNil(bars.bar(under: CGPoint(x: 120, y: 50), reach: 8), "beside the lines")
+        func bar(_ x: Double, _ y: Double) -> Double? { bars.bar(under: CGPoint(x: x, y: y), reach: 8, across: 0...100)?.tick }
+        XCTAssertEqual(bar(60, 50), 100)
+        XCTAssertEqual(bar(10, 130), 200, "its noteheads and a little over them are the bar")
+        XCTAssertNil(bar(10, 100), "between the lines")
+        XCTAssertNil(bar(120, 50), "beside the lines")
+        XCTAssertNil(bars.bar(under: CGPoint(x: 10, y: 50), reach: 8, across: 12...88), "on the paper of the side, a bar's staves too")
+    }
+
+    func testThePapersLeastMarginGoesOnIntoThePicture() {
+        XCTAssertEqual(PolkaWholePiece.touched(600, margin: PolkaSize.paperMargin - 12), 12...588)
+        XCTAssertEqual(PolkaWholePiece.touched(600, margin: PolkaSize.paperMargin + 12), 0...600, "a wider margin is paper enough")
+    }
+
+    func testTheSheetsActionDoesWhatTheMarginDoes() {
+        XCTAssertEqual(PolkaWholePiece.panels(away: false), .hidePanels)
+        XCTAssertEqual(PolkaWholePiece.panels(away: true), .showPanels)
     }
 
     func testTheLinesTakeThePictureWhole() {
@@ -135,6 +153,39 @@ final class PolkaWholePieceTests: XCTestCase {
         await picture.make(.init(piece: kit.session.piece.id, notes: 0, semitones: 0, room: room), page: kit.session.score.scorePage)
         XCTAssertTrue(picture.drawn?.image === drawn.image, "asked again for the same, it is the same picture")
         XCTAssertEqual(drawn.bars.runs(of: kit.units[1].onset..<kit.units[1].end).first?.opens, true)
+    }
+
+    /// How the notes go out of the picture is tests/pages/whole-piece.mjs'.
+    func testAPictureWithNotesHiddenSinceIsNotShown() async throws {
+        let kit = try await OpenedKitSession.open(sound: false)
+        defer { kit.close() }
+        let shown = try await ScorePageOnScreen.offering(.wholePicture)
+        let picture = PolkaWholePicture()
+        var key = PolkaWholePicture.Key(piece: kit.session.piece.id, notes: 0, semitones: 0, room: CGSize(width: 700, height: 500))
+        await picture.make(key, page: shown.page)
+        XCTAssertNotNil(picture.shown(hiding: []))
+        XCTAssertNil(picture.shown(hiding: ["a"]), "the notes in it are hidden now")
+        key.hidden = ["a", "b"]
+        await picture.make(key, page: shown.page)
+        withExtendedLifetime(shown.window) {}
+        XCTAssertNotNil(picture.shown(hiding: ["a", "b"]))
+        XCTAssertNotNil(picture.shown(hiding: ["a"]), "a hint gave one back: the picture stays until the next one")
+        XCTAssertNil(picture.shown(hiding: ["c"]))
+    }
+
+    func testTheWayBackStopsTheSound() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        let beside = PolkaPlacesBeside(.whole), player = kit.session.player
+        player.toggle()
+        for _ in 0..<100 where player.state != .playing { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertEqual(player.state, .playing)
+        beside.leaveWhole(in: kit.session)
+        XCTAssertNil(beside.shown)
+        XCTAssertNotEqual(player.state, .playing)
+        let stopped = player.state
+        PolkaPlacesBeside(.whole).leaveWhole(in: kit.session)
+        XCTAssertEqual(player.state, stopped, "what does not play does not start")
     }
 
     func testAPageThatDrawsNothingIsToldAsAFailure() async throws {

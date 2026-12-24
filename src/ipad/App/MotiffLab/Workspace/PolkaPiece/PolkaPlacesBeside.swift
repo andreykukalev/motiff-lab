@@ -28,6 +28,12 @@ final class PolkaPlacesBeside: ObservableObject {
         shown = .whole
     }
 
+    /// The notes come back from the whole piece, and what plays stops (brief 4.7.13). Changes `shown` and the transport.
+    func leaveWhole(in session: PolkaPieceSession) {
+        if session.player.state == .playing { session.player.apply(.press) }
+        shown = nil
+    }
+
     /// A place of the pair touched: in this piece it becomes the screen's place, as a place a label's walk comes to;
     /// a place of another piece opens that piece with the same two side by side. Changes `shown`.
     func choose(_ index: Int, of pair: PolkaLabelPair, _ links: PolkaLabelLinks, in session: PolkaPieceSession) {

@@ -3,8 +3,8 @@ import Foundation
 /// Where the bars of the whole piece small lie in its picture (the page's `wholePicture`, Scripts/score/whole-piece.ts), in the picture's
 /// points, and when each sounds: what a stretch of the piece covers, where the sound stands, which bar a touch is on.
 struct PolkaWholeBars: Equatable, Sendable {
-    /// Where across a bar an onset stands.
-    struct Onset: Equatable, Sendable {
+    /// Where across a bar a moment of it stands.
+    struct Moment: Equatable, Sendable {
         let tick: Double
         let x: Double
     }
@@ -18,15 +18,15 @@ struct PolkaWholeBars: Equatable, Sendable {
         let frame: CGRect
         let above: Double
         let below: Double
-        let onsets: [Onset]
+        /// The line its time takes across it, from its start through its notes to its end, as in the notes themselves.
+        let times: [Moment]
 
         var id: Double { tick }
 
-        /// Where `tick` stands in the bar: from the first onset's note to the barline, evenly between two onsets.
+        /// Where `tick` stands in the bar: evenly between two moments of its line.
         func x(of tick: Double) -> Double {
-            let ends = Onset(tick: end, x: frame.maxX)
-            guard let next = (onsets + [ends]).first(where: { $0.tick > tick }) else { return ends.x }
-            guard let last = onsets.last(where: { $0.tick <= tick }), next.tick > last.tick else { return next.x }
+            guard let next = times.first(where: { $0.tick > tick }) else { return times.last?.x ?? frame.maxX }
+            guard let last = times.last(where: { $0.tick <= tick }) else { return next.x }
             return last.x + (next.x - last.x) * (tick - last.tick) / (next.tick - last.tick)
         }
     }
@@ -62,9 +62,11 @@ struct PolkaWholeBars: Equatable, Sendable {
         bars.first { $0.tick <= tick && tick < $0.end } ?? bars.last.flatMap { tick >= $0.end ? $0 : nil }
     }
 
-    /// The bar touched at `point`: on its staves and noteheads, or `reach` above or below them; nil for the margin.
-    func bar(under point: CGPoint, reach: Double) -> Bar? {
-        bars.first { bar in
+    /// The bar touched at `point`: on its staves and noteheads, or `reach` above or below them; nil for the paper, which
+    /// a touch off `across` is too.
+    func bar(under point: CGPoint, reach: Double, across: ClosedRange<Double>) -> Bar? {
+        guard across.contains(point.x) else { return nil }
+        return bars.first { bar in
             (bar.frame.minX..<bar.frame.maxX).contains(point.x) && (bar.above - reach...bar.below + reach).contains(point.y)
         }
     }
@@ -85,12 +87,12 @@ extension PolkaWholeBars {
             func number(_ key: String) -> Double? { (bar[key] as? NSNumber)?.doubleValue }
             guard let tick = number("tick"), let end = number("end"), let line = number("system"), let left = number("left"),
                   let right = number("right"), let top = number("top"), let bottom = number("bottom") else { return nil }
-            let onsets = (bar["onsets"] as? [[String: Any]] ?? []).compactMap { onset -> Onset? in
-                guard let at = (onset["tick"] as? NSNumber)?.doubleValue, let x = (onset["x"] as? NSNumber)?.doubleValue else { return nil }
-                return Onset(tick: at, x: x)
+            let times = (bar["times"] as? [[String: Any]] ?? []).compactMap { moment -> Moment? in
+                guard let at = (moment["tick"] as? NSNumber)?.doubleValue, let x = (moment["x"] as? NSNumber)?.doubleValue else { return nil }
+                return Moment(tick: at, x: x)
             }
             return Bar(tick: tick, end: end, line: Int(line), frame: CGRect(x: left, y: top, width: right - left, height: bottom - top),
-                       above: number("above") ?? top, below: number("below") ?? bottom, onsets: onsets)
+                       above: number("above") ?? top, below: number("below") ?? bottom, times: times)
         }
         if bars.isEmpty { return nil }
     }

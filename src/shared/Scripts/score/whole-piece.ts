@@ -1,5 +1,5 @@
 // «Вся пьеса» (canvas B-07, B-16, P-06; brief 4.7.13): the whole piece engraved small on one page, and where each of its
-// bars and their onsets lies in it, so the musician's marks and the sound are laid over its picture and a touch finds
+// bars lies in it and its time across it, so the musician's marks and the sound are laid over its picture and a touch finds
 // its bar (PolkaWholeBars.swift). Read from Verovio's SVG by the score's own geometry and put in time by the engraving's
 // own timemap. Kept free of the DOM so Node can test it; the picture is the iPad page's (ipad-page/page-whole-piece.ts).
 import { type Rect, readPage } from "./page-reader.js";
@@ -12,14 +12,14 @@ export interface WholePiece {
     bars: WholeBar[];
 }
 
-/** A bar there: its staves' box, how far its noteheads go `above` and `below` it, its system from 0, its time, and where across it each of its onsets stands. */
+/** A bar there: its staves' box, how far its noteheads go `above` and `below` it, its system from 0, its time, and the line its time takes across it, from its start to its end. */
 export interface WholeBar extends Rect {
     tick: number;
     end: number;
     system: number;
     above: number;
     below: number;
-    onsets: { tick: number; x: number }[];
+    times: { tick: number; x: number }[];
 }
 
 /** The piece engraved on the one page `svg` with its `timemap`, shown `width` points wide. */
@@ -35,7 +35,7 @@ export function wholePiece(svg: string, timemap: readonly TimemapEntry[], width:
         bars: geometry.bars.map((bar) => ({
             tick: bar.tick, end: bar.end, system: bar.system,
             left: bar.left, right: bar.right, top: bar.top, bottom: bar.bottom, above: bar.ink.top, below: bar.ink.bottom,
-            onsets: geometry.onsets(bar, onsetOf).map((tick) => ({ tick, x: geometry.playhead(tick, onsetOf)?.x ?? bar.left })),
+            times: geometry.timeLine(bar, onsetOf),
         })),
     };
 }

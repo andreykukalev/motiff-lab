@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What the musician has in the piece, as the whole piece shows it: their own phrases, the chosen place, the stretches
-/// they worked at, and the stretch whose notes are hidden, which stays hidden here too.
+/// they worked at, and the stretch whose notes are hidden, which the picture leaves out too (PolkaWholePicture).
 struct PolkaWholeMarks: Equatable {
     var phrases: [PhraseUnit] = []
     var place: Range<Double>?
@@ -42,28 +42,20 @@ struct PolkaWholeMarks: Equatable {
 }
 
 /// The marks over the picture of the whole piece (canvas B-07): a phrase as a pencil bracket over its lines with its name
-/// by hand where it starts, the place as `band` in its corners, a dotted line under the bars worked at, and clean paper
-/// over the notes that are hidden. Drawn over the notes: no mark engraves them again.
+/// by hand where it starts, the place as `band` in its corners, a dotted line under the bars worked at. Drawn
+/// over the notes: no mark engraves them again.
 struct PolkaWholeMarksView: View {
     let marks: PolkaWholeMarks
     let bars: PolkaWholeBars
 
     var body: some View {
         Canvas { context, _ in
-            if let hidden = marks.hidden { cover(hidden, in: &context) }
             if let place = marks.place { band(place, in: &context) }
             for worked in marks.worked { dots(worked, in: &context) }
             for phrase in marks.phrases { bracket(phrase, in: &context) }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private func cover(_ ticks: Range<Double>, in context: inout GraphicsContext) {
-        for run in bars.runs(of: ticks) {
-            let notes = CGRect(x: run.frame.minX, y: run.above, width: run.frame.width, height: run.below - run.above)
-            context.fill(Path(notes.insetBy(dx: 0, dy: -PolkaSpace.sm)), with: .color(PolkaColor.page))
-        }
     }
 
     private func band(_ ticks: Range<Double>, in context: inout GraphicsContext) {
