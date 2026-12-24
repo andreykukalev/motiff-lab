@@ -90,26 +90,28 @@ internal static class VectorReader
     public static IReadOnlyList<VectorPageReading> Read(byte[] pdf)
     {
         ArgumentNullException.ThrowIfNull(pdf);
-        PigDocument document;
+        using PigDocument document = Open(pdf);
+        var state = new ReadingState();
+        var pages = new List<VectorPageReading>();
+        foreach (Page page in document.GetPages())
+        {
+            pages.Add(ReadPage(VectorPage.Read(document, page), state));
+        }
+
+        return pages;
+    }
+
+    /// <summary>The PDF open to read its pages.</summary>
+    /// <exception cref="ArgumentException">The bytes are not a PDF the reader can open.</exception>
+    internal static PigDocument Open(byte[] pdf)
+    {
         try
         {
-            document = PigDocument.Open(pdf);
+            return PigDocument.Open(pdf);
         }
         catch (Exception exception) when (exception is PdfDocumentFormatException or InvalidOperationException or ArgumentException or IndexOutOfRangeException)
         {
             throw new ArgumentException("The file is not a PDF that can be read.", nameof(pdf), exception);
-        }
-
-        using (document)
-        {
-            var state = new ReadingState();
-            var pages = new List<VectorPageReading>();
-            foreach (Page page in document.GetPages())
-            {
-                pages.Add(ReadPage(VectorPage.Read(document, page), state));
-            }
-
-            return pages;
         }
     }
 

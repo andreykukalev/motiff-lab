@@ -54,11 +54,11 @@ struct PolkaNotesExcerpt: Equatable, Sendable {
         return PolkaNotesExcerpt(svg: svg, width: size.width, height: size.height)
     }
 
-    /// The page that shows the excerpt: the kit's tokens (the dark theme's with `dark`), the excerpt's stylesheet and
-    /// module, and the bars to frame, counted from 0 in the excerpt's order.
-    func page(framed: [Int], dark: Bool) -> String {
+    /// The page that shows the excerpt: the kit's tokens, the excerpt's stylesheet and module, and the bars to frame,
+    /// counted from 0 in the excerpt's order.
+    func page(framed: [Int]) -> String {
         """
-        <!doctype html><html\(dark ? " data-polka-theme=\"dark\"" : "")><head><meta charset="utf-8">\
+        <!doctype html><html><head><meta charset="utf-8">\
         <meta name="viewport" content="width=device-width, initial-scale=1">\
         <link rel="stylesheet" href="polka-tokens.css"><link rel="stylesheet" href="excerpt.css">\
         <script type="module" src="excerpt.js"></script></head>\
@@ -73,12 +73,11 @@ struct PolkaNotesExcerpt: Equatable, Sendable {
 }
 
 /// An excerpt live: a web view of its own page, with nothing under the notes, that takes no touch and is hidden from
-/// VoiceOver (the place it stands in says what it shows). Drawn again only when the excerpt, the framed bars or the
-/// theme change. Only for the two places side by side: a list's rows show pictures (PolkaExcerptImages).
+/// VoiceOver (the place it stands in says what it shows). Drawn again only when the excerpt or the framed bars
+/// change. Only for the two places side by side: a list's rows show pictures (PolkaExcerptImages).
 struct PolkaNotesExcerptView: UIViewRepresentable {
     let excerpt: PolkaNotesExcerpt
     var framed: [Int] = []
-    let dark: Bool
 
     func makeCoordinator() -> Shown { Shown() }
 
@@ -102,7 +101,7 @@ struct PolkaNotesExcerptView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: WKWebView, context: Context) {
-        let page = excerpt.page(framed: framed, dark: dark)
+        let page = excerpt.page(framed: framed)
         guard context.coordinator.page != page else { return }
         context.coordinator.page = page
         view.loadHTMLString(page, baseURL: BundleSchemeHandler.url("Web/"))
@@ -121,7 +120,6 @@ struct PolkaEngravedBars: View {
     let bars: ClosedRange<Int>
     var framed: [Int] = []
     let semitones: Int
-    let dark: Bool
     @State private var excerpt: PolkaNotesExcerpt?
     @State private var room: CGFloat = 0
 
@@ -134,8 +132,9 @@ struct PolkaEngravedBars: View {
 
     @ViewBuilder private var shown: some View {
         if let excerpt, room > 0 {
-            PolkaNotesExcerptView(excerpt: excerpt, framed: framed, dark: dark)
+            PolkaNotesExcerptView(excerpt: excerpt, framed: framed)
                 .frame(width: room, height: excerpt.height(at: Double(room)))
+                .polkaNotesCard()
         } else {
             Color.clear.frame(height: 0)
         }

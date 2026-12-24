@@ -65,7 +65,6 @@ struct PolkaPlacesCompare: View {
     let playing: Bool
     /// Why Play cannot act; nil when it can.
     let unavailable: String?
-    let dark: Bool
     let text: UIText
     /// Play of a place pressed: chooses it and plays it, or pauses it.
     let listen: (Int) -> Void
@@ -136,7 +135,7 @@ struct PolkaPlacesCompare: View {
     /// The place's bars across the width, once its piece is open in music-core.
     @ViewBuilder private func notes(_ place: PolkaComparedPlace, framed: [Int] = []) -> some View {
         if let piece = place.piece {
-            PolkaEngravedBars(piece: piece, bars: place.bars, framed: framed, semitones: place.semitones, dark: dark)
+            PolkaEngravedBars(piece: piece, bars: place.bars, framed: framed, semitones: place.semitones)
         } else {
             Color.clear.frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
         }

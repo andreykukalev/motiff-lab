@@ -449,12 +449,9 @@ final class PencilTests: XCTestCase {
         _ = try await call(view, "layers", ["hidden": ["check"]])
         let hidden = try await view.evaluateJavaScript("getComputedStyle(document.querySelector('body > .check-flag')).display") as? String
         XCTAssertEqual(hidden, "none")
-        // The analysis can be hidden, a name the page does not know is left out (the phrase brackets are gone, #479 item
-        // 14), and a slate page shows light notes on a dark page.
-        let hiddenNow = try await call(view, "layers", ["hidden": ["analysis", "brackets"], "slate": true]) as? [String]
+        // The analysis can be hidden, a name the page does not know is left out (the phrase brackets are gone, #479 item 14).
+        let hiddenNow = try await call(view, "layers", ["hidden": ["analysis", "brackets"]]) as? [String]
         XCTAssertEqual(hiddenNow, ["analysis"])
-        let page = try await view.evaluateJavaScript("document.documentElement.getAttribute('data-page')") as? String
-        XCTAssertEqual(page, "slate")
         _ = try await call(view, "checks", ["flags": [[String: Any]]()])
         let gone = try await view.evaluateJavaScript("document.querySelectorAll('body > .check-flag').length") as? NSNumber
         XCTAssertEqual(gone?.intValue, 0)

@@ -20,7 +20,6 @@ struct PolkaLibraryLabelPlaces: View {
     @State private var places: [LabelPlaceRef] = []
     /// The places ticked for «Два места рядом»; nil while none are being ticked.
     @State private var ticked: [LabelPlaceRef]?
-    @Environment(\.colorScheme) private var colorScheme
 
     init(label: LabelsAnswer.Label, order: Binding<LabelOrder>, catalogue: LabelCatalogue, text: UIText,
          open: @escaping (PolkaLabelArrival) -> Void) {
@@ -78,7 +77,7 @@ struct PolkaLibraryLabelPlaces: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(alignment: .topLeading) {
-            PolkaPicturesPageView(page: pictures, dark: colorScheme == .dark)
+            PolkaPicturesPageView(page: pictures)
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
         }
         .task(id: Asked(label: label.name, order: order, listed: catalogue.listed)) {
@@ -200,7 +199,7 @@ struct PolkaLibraryLabelPlaces: View {
                 if let open = read?.open, let span = known?.bars {
                     // As written: the key shown is a choice of the piece's own screen, which the list has not got.
                     PolkaExcerptStart(images: pictures.images, key: PolkaExcerptImages.Key(
-                        piece: open, notes: 0, bars: PolkaExcerptImages.Key.start(of: span), semitones: 0, dark: colorScheme == .dark))
+                        piece: open, notes: 0, bars: PolkaExcerptImages.Key.start(of: span), semitones: 0))
                 }
                 if on == nil { PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted) }
             }

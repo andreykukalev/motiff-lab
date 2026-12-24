@@ -318,7 +318,7 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   `PolkaPdfLineMap.swift`: where pages, ticks and numbers stand on it (E-pdf-13).
 - `PolkaPdfAllPages.swift` (PD-04, PD-05; E-pdf-24): `PolkaPdfContents`, whether the list of all the pages is open and
   their pictures (`Pdf/PdfPictures.swift`), the session's `contents`; `PolkaPdfGrid`, how they stand; the list, over the pages in `PolkaPdfSheet`.
-- Not there yet: «Ещё» whole, the metronome's beats, dark pages. Tests:
+- Not there yet: «Ещё» whole, the metronome's beats. Tests:
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 
 ## The PDF of a piece with notes

@@ -71,7 +71,7 @@ function entries(group) {
 
 /**
  * A token's value with its references followed: `{color.dark.text-2}` is the value of that token (DTCG aliases; the kit's
- * state, dark pen and dark marker colours name others so).
+ * state colours name others so).
  */
 export function resolve(tokens, value) {
     const alias = typeof value === "string" ? /^\{([\w.-]+)\}$/.exec(value) : null;
@@ -164,14 +164,9 @@ function palette(tokens) {
     return lines;
 }
 
-/** A palette the musician picks from (`color.pen`, `color.marker`), each with its value on the dark page (`color.dark.*`). */
-function swatches(tokens, group, dark) {
-    return pairs(tokens, group, dark).flatMap(([, swift, description, value]) => [...doc(description), `    static let ${swift} = ${value}`]);
-}
-
-/** The colours that fill bars (`color.fill`): one value in both themes. */
-function fills(tokens, group) {
-    return colourValues(tokens, group).map(([name, value]) => `    static let ${swiftName(name)} = ${swiftColour(value)}`);
+/** What is laid on the page (`color.pen`, `color.marker`, `color.fill`): one value in both themes, the page being white in both. */
+function pageColours(tokens, group) {
+    return colourValues(tokens, group).flatMap(([name, value]) => [...doc(group[name].$description), `    static let ${swiftName(name)} = ${swiftColour(value)}`]);
 }
 
 /** The `Color`s the views use, one per pair, each resolved by the theme the view is drawn in. */
@@ -317,11 +312,10 @@ export function swiftTokens(tokens) {
         swiftEnum("PolkaPalette", "The colours (`color`, `color.state`): each light value with its dark one (`color.dark`); nil where none.",
             palette(tokens)),
         swiftEnum("PolkaColor", "The colours as SwiftUI resolves them in the theme a view is drawn in.", colours(tokens)),
-        swiftEnum("PolkaPen", "The pen's colours (`color.pen`), the musician's to choose from, each with its value on the dark page "
-            + "(`color.dark.pen`).", swatches(tokens, c.pen, c.dark.pen)),
-        swiftEnum("PolkaMarker", "The marker's colours (`color.marker`), each with its value on the dark page (`color.dark.marker`).",
-            swatches(tokens, c.marker, c.dark.marker)),
-        swiftEnum("PolkaFill", "The colours that fill bars (`color.fill`).", fills(tokens, c.fill)),
+        swiftEnum("PolkaPen", "The pen's colours (`color.pen`), the musician's to choose from: the same in both themes, as the page is.",
+            pageColours(tokens, c.pen)),
+        swiftEnum("PolkaMarker", "The marker's colours (`color.marker`), the same in both themes.", pageColours(tokens, c.marker)),
+        swiftEnum("PolkaFill", "The colours that fill bars (`color.fill`), the same in both themes.", pageColours(tokens, c.fill)),
     ]).replace(/ = PolkaColorPair\(light: (.*), dark: nil\)/g, " = PolkaColorPair(light: $1)");
 }
 
@@ -447,9 +441,6 @@ function cssColours(tokens, colour, prefix = []) {
     return colourValues(tokens, colour).map(([name, value]) => `  ${cssName("color", ...prefix, name)}: ${value};`);
 }
 
-/** The colour groups each theme has under its own names: in the dark theme their dark values take the same names. */
-const COLOUR_GROUPS = ["state", "pen", "marker"];
-
 /** Sizes as CSS: a dimension; a width and a height as two (`-width`, `-height`), with any other part; a stroke style as its dash and its cap. */
 function cssSizes(group) {
     return entries(group).flatMap(([name, t]) => {
@@ -483,7 +474,7 @@ function cssIcon(name, drawing) {
 }
 
 /**
- * The notes page's tokens: the light theme on :root, the dark one when the app sets data-polka-theme="dark"; and the
+ * The web pages' tokens: the light theme on :root, the dark one when the app sets data-polka-theme="dark"; and the notes
  * page's own icons of the kit (`icons`, name → drawing; PAGE_ICONS of them).
  */
 export function css(tokens, measures, faces, icons = {}) {
@@ -491,15 +482,15 @@ export function css(tokens, measures, faces, icons = {}) {
     const quote = (family) => (/[\s]/.test(family) && !family.includes("-apple") ? `"${family}"` : family);
     const lines = [
         `/* ${HEADER} */`,
-        "/* The kit «Полка»'s values for the notes page (WKWebView): the light theme on :root; the dark one where the app sets",
-        "   data-polka-theme=\"dark\" on <html>, which it does for the dark theme with its notes on a dark page (brief 4.15.2).",
+        "/* The kit «Полка»'s values for the app's web pages (WKWebView): the light theme on :root; the dark one where the app",
+        "   sets data-polka-theme=\"dark\" on <html>, which only the falling notes' page has: the notes stay on a white page.",
         "   The faces are the app's own (the page runs in another process, which the app's registered fonts do not reach). */",
         ...faces.map((face) => `@font-face { font-family: "${tokens.font.family[face.family].$value[0]}"; font-weight: ${face.weight}; `
             + `src: url("../${FONTS.split("/").pop()}/${face.file}"); }`),
         "",
         ":root {",
         ...cssColours(tokens, c),
-        ...[...COLOUR_GROUPS, "fill"].flatMap((group) => cssColours(tokens, c[group], [group])),
+        ...["state", "pen", "marker", "fill"].flatMap((group) => cssColours(tokens, c[group], [group])),
         ...entries(tokens.font.family).map(([name, t]) => `  ${cssName("font", name)}: ${t.$value.map(quote).join(", ")};`),
         ...entries(tokens.typography).map(([name, t]) =>
             `  ${cssName("type", name)}: ${t.$value.fontWeight} ${t.$value.fontSize}/${t.$value.lineHeight ?? 1} var(${cssName("font", familyOf(t))});`),
@@ -520,7 +511,7 @@ export function css(tokens, measures, faces, icons = {}) {
         ':root[data-polka-theme="dark"] {',
         ...cssColours(tokens, c.dark),
         ...cssAliasDark(tokens),
-        ...COLOUR_GROUPS.flatMap((group) => cssColours(tokens, c.dark[group], [group])),
+        ...cssColours(tokens, c.dark.state, ["state"]),
         "}",
         "",
     ];

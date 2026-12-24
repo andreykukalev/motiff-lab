@@ -233,7 +233,7 @@ extension BarPdfView {
         // The document view is scaled with the page: the hair line is the kit's one point on the screen, whatever the scale.
         let hairline = 1 / max(host.convert(CGRect(x: 0, y: 0, width: 1, height: 1), to: self).height, 0.01)
         let rule = UIView(frame: CGRect(x: 0, y: picture.bounds.height - hairline, width: picture.bounds.width, height: hairline))
-        rule.backgroundColor = .polka(PolkaPalette.hair)
+        rule.backgroundColor = PolkaPalette.hair.light.uiColor
         picture.addSubview(rule)
         picture.accessibilityElementsHidden = true
         host.addSubview(picture)
