@@ -64,6 +64,31 @@ async function faultsFrom(page, system, { open, gone }) {
     ];
 }
 
+/**
+ * The room held under a page that ends too soon goes as a page is turned, though marks were drawn while it was held: else
+ * every later page would scroll into blank paper.
+ */
+async function heldFaults(page, { open, gone }) {
+    const reach = () => page.evaluate(() => document.documentElement.scrollHeight);
+    await resized(page, gone);
+    await page.evaluate(() => window.motiff.turn({ by: 1 }));
+    const own = await reach();
+    await page.evaluate(() => window.motiff.showPage({ page: 1 }));
+    await resized(page, open);
+    const line = await page.evaluate((line) => window.motiff.wholeLine({ line }), SYSTEMS.at(-1));
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), line.top);
+    await resized(page, open);
+    await resized(page, gone);
+    const held = await reach();
+    await page.evaluate(() => window.motiff.draw({ marks: [] }));
+    await page.evaluate(() => window.motiff.turn({ by: 1 }));
+    const after = await reach();
+    return [
+        ...(held > own ? [] : ["no room was held, so nothing was checked"]),
+        ...(after === own ? [] : [`the pages reach ${own}, and ${after} after the room held under one of them`]),
+    ];
+}
+
 /** The views whose first system changed; `open` opens the score's page in a page of the browser's. */
 export async function besideFaults(browser, open) {
     const faults = [];
@@ -79,6 +104,9 @@ export async function besideFaults(browser, open) {
             }, { shown, view });
             for (const system of SYSTEMS) {
                 faults.push(...(await faultsFrom(page, system, rooms)).map((fault) => `${side}, ${view.turning}, system ${system}: ${fault}`));
+            }
+            if (side === "portrait" && view.turning === "pages") {
+                faults.push(...(await heldFaults(page, rooms)).map((fault) => `${side}, ${view.turning}: ${fault}`));
             }
             await page.close();
         }
