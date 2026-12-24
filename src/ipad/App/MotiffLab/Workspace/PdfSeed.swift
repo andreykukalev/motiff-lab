@@ -35,6 +35,15 @@ enum PdfSeed {
         _ = await saveWithNotes(pages: count, language: language)
     }
 
+    /// Makes the piece the launch asks for (`-ml-screens-pdf-away`), of a PDF of so many pages that is not on this iPad.
+    @MainActor
+    static func makeAway(arguments: [String] = ProcessInfo.processInfo.arguments) async {
+        guard let count = asked("-ml-screens-pdf-away", arguments) else { return }
+        let sha256 = CloudSync.hash(Data(title.utf8))
+        guard let file = await LibraryLink.create(fileName: "\(title).pdf", folder: "", sha256: sha256, bytes: 1, pages: count) else { return }
+        try? Data(file.utf8).write(to: ProjectFiles.newURL(for: title, in: ProjectFiles.folder), options: .atomic)
+    }
+
     /// The example piece with a PDF of `count` pages, in a new project file of the library; nil when it cannot be made.
     @MainActor
     static func saveWithNotes(pages count: Int, language: String) async -> URL? {

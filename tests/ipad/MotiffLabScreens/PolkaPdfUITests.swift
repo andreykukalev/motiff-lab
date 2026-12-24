@@ -170,6 +170,24 @@ final class PolkaPdfUITests: XCTestCase {
         }
     }
 
+    /// PD-03: a piece whose PDF is not on this iPad says where the file is and asks for it; its pages cannot be turned and
+    /// its metronome works. Choosing the file in «Файлы» stays for the hand.
+    func testAPieceWhosePdfIsNotHereAsksForIt() throws {
+        try WorkedPiece.launched("pdf-away", .light, of: self, ["-ml-screens-pdf-away", "5"]) { walk in
+            try walk.press(walk.button(beginning: "Все пьесы"), "«Все пьесы»", timeout: 10)
+            try walk.press(walk.button(beginning: Self.title), "the piece in the library", timeout: 10)
+            try walk.need(walk.element("Этого PDF нет на этом iPad"), "what is told", timeout: 10)
+            try walk.need(walk.button("Найти файл"), "«Найти файл»")
+            try walk.need(walk.button("Вперёд. Дальше некуда"), "the arrow with no page")
+            walk.shot("pdf-12-away")
+            try walk.press(walk.button("Открыть метроном"), "the tempo's number")
+            try walk.need(walk.element(id: "ml-metronome-panel"), "«Метроном»")
+            try walk.press(walk.button("Закрыть панель"), "the panel's close")
+            try walk.press(walk.button("Библиотека"), "«Библиотека»")
+            try walk.need(walk.element(id: "ml-library-sections"), "the library", timeout: 10)
+        }
+    }
+
     /// Left for the library, the app closed and opened again: the PDF opens where it was left, and once left again it is
     /// opened from its line in the library at the same pages.
     func testThePageLeftIsThePageOpened() throws {

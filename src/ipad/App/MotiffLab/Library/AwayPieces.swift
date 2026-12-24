@@ -14,6 +14,15 @@ enum AwayReason: Error, Equatable, Sendable {
     case changed
     case unreadable
 
+    /// The PDF is not on this iPad, so the piece's screen says where it is and takes it again (canvas PD-03); a file that is
+    /// there and only cannot be read now is told of in the library.
+    var isAway: Bool {
+        switch self {
+        case .elsewhere, .missing, .folderLost, .changed: true
+        case .offline, .unreadable: false
+        }
+    }
+
     /// One line on why the file could not be read.
     func text(_ text: UIText) -> String {
         switch self {
@@ -153,14 +162,32 @@ enum LibraryLink {
     }
 }
 
-/// What the library asks when a piece's PDF could not be read (the approved screen import-web-7-missing.png, on the iPad):
-/// «Файл не найден. Возможно, папку переорганизовали.» with «Проверить папку» when the piece came from a folder, «Нужна
-/// сеть, чтобы открыть» without a connection, a folder iOS no longer lets the app into, a file that changed, or a PDF on
-/// another device; and always «Привязать оригинал», a file picked in Files with the same fingerprint.
+/// A piece that is only a PDF, touched in the library, whose PDF could not be read, and why: its screen says where the file
+/// is and takes it again (canvas PD-03, `AwayReason.isAway`), or the library tells of it.
 struct AwayPrompt: Identifiable {
     let url: URL
     let summary: PieceSummary
     let title: String
     let reason: AwayReason
     var id: URL { url }
+    /// The PDF as the piece describes it.
+    var pdf: OriginalEntry? { summary.originals.first(where: \.isDocument) }
+
+    /// «Найти файл»: the file picked, when it is the piece's PDF by its fingerprint, opens the piece on its screen, and a
+    /// PDF kept in the piece on another device is kept in its file here too; else why it is not taken.
+    @MainActor
+    func find(_ picked: URL, in library: LibraryModel, links: URL = OriginalLinks.folder) async -> AwayReason? {
+        switch await AwayPdf.relink(picked, piece: url, summary, links: links) {
+        case .failure(let reason): return reason
+        case .success(let found):
+            await library.openFound(url, found, title: summary.playersTitle)
+            guard let piece = library.piece, piece.file == url else {
+                library.showProblem(nil)
+                return .unreadable
+            }
+            library.away = nil
+            try? await ProjectFiles.save(piece: piece.id, to: url)
+            return nil
+        }
+    }
 }

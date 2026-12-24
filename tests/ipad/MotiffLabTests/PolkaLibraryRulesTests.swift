@@ -284,7 +284,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
     /// Kit, «Весь холст в виде «Лист на пюпитре»»: a notice is two to four words, and what explains them is in its (i).
     @MainActor
     func testALibraryNoticeIsTwoToFourWordsWithTheRestInItsInfo() {
-        let whats: [PolkaLibraryNotice.What] = [.tags, .playlists, .notDeleted("Вальс"), .noNotes("Вальс"), .pdfAway("Вальс", .elsewhere), .pdfAway("Вальс", .offline), .notPicked,
+        let whats: [PolkaLibraryNotice.What] = [.tags, .playlists, .notDeleted("Вальс"), .noNotes("Вальс"), .pdfUnread("Вальс"), .notPicked,
                                                 .notOpened(.locked), .notOpened(.unread(nil))]
         for text in [russian, UIText.of("en")] {
             for what in whats {

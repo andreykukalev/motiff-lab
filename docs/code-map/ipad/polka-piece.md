@@ -323,6 +323,8 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   their pictures (`Pdf/PdfPictures.swift`), the session's `contents`; `PolkaPdfGrid`, how they stand; the list, over the pages in `PolkaPdfSheet`.
 - `PolkaPdfMetronome.swift` (PD-12, PD-13; E-pdf-29 to 31): `PolkaPdfMetronomePanel`, opened by the shelf's tempo: the tempo,
   tapped too (`Playback/TempoTaps.swift`), the count and the click pattern of `Metronome.shared`.
+- `PolkaPdfAway.swift` (PD-03; E-pdf-14, 32): `PolkaPdfAwayScreen`, a piece whose PDF is not on this iPad, shown by the root
+  while `LibraryModel.away` is one (`AwayReason.isAway`); «Найти файл» is `AwayPrompt.find`.
 - Tests: `PdfViewSettingsTests`,
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 

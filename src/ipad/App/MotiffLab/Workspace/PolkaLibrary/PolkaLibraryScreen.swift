@@ -196,6 +196,12 @@ struct PolkaLibraryScreen: View {
                 way = chosen
                 picking = true
             }
+        } else if let pdf = adding.notAdded?.pdf {
+            PolkaPdfNotAddedDialog(file: pdf, text: text, another: {
+                adding.notAdded = nil
+                way = .pdf
+                picking = true
+            }, close: { adding.notAdded = nil })
         } else if let report = adding.notAdded {
             PolkaNotAddedDialog(report: report, text: text) { adding.notAdded = nil }
         } else if let entry = details {
@@ -283,11 +289,12 @@ struct PolkaLibraryScreen: View {
         }
     }
 
-    /// After an opening: a PDF that is not on this iPad (E-pdf-14), or a failure, is said.
+    /// After an opening: a PDF that cannot be read now, or a failure, is said; one not on this iPad has its screen (PD-03).
     private func settled(_ title: String) {
         if let away = library.away {
+            guard !away.reason.isAway else { return }
             library.away = nil
-            tell(.pdfAway(title, away.reason))
+            tell(.pdfUnread(title))
         } else if let problem = library.failure {
             library.showProblem(nil)
             tell(.notOpened(PolkaNotAdded.reason(problem, nil)))

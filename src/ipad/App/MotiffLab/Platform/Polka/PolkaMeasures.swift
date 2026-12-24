@@ -257,6 +257,12 @@ enum PolkaMeasure {
     static let pdfPagesRowTop: CGFloat = 82
     /// canvas PD-05: страница в рядах по восемь 112
     static let pdfPagesSmall: CGFloat = 112
+    /// canvas PD-01, PD-02: окно файла, который не добавлен, 600 шириной
+    static let pdfNotAddedWidth: CGFloat = 600
+    /// canvas PD-03: слова о файле, которого нет на этом iPad, 500 шириной
+    static let pdfAwayWidth: CGFloat = 500
+    /// canvas PD-03: значок файла над словами 44
+    static let pdfAwayIcon: CGFloat = 44
     /// canvas PD-05: между страницами ряда 26
     static let pdfPagesGap: CGFloat = 26
     /// kit rules, «PDF: все состояния»: открытые обведены ink 3

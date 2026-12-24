@@ -314,6 +314,9 @@
   --polka-measure-pdf-pages-row-gap: 30px;
   --polka-measure-pdf-pages-row-top: 82px;
   --polka-measure-pdf-pages-small: 112px;
+  --polka-measure-pdf-not-added-width: 600px;
+  --polka-measure-pdf-away-width: 500px;
+  --polka-measure-pdf-away-icon: 44px;
   --polka-measure-pdf-pages-gap: 26px;
   --polka-measure-pdf-pages-open: 3px;
   --polka-measure-pdf-pages-number: 17px;

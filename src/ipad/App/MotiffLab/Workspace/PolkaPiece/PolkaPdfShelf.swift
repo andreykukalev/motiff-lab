@@ -100,7 +100,7 @@ struct PolkaPdfShelfMiddle: View {
 
 /// The metronome's own tempo where the notes have their speed (PS-09): «80» over «в минуту». It alone observes the
 /// metronome, so the shelf is not drawn again as a held + steps.
-private struct PolkaPdfTempo: View {
+struct PolkaPdfTempo: View {
     let text: UIText
     let open: () -> Void
     @ObservedObject var metronome = Metronome.shared

@@ -64,7 +64,7 @@ final class PolkaLibraryAdding: ObservableObject {
             for url in urls {
                 switch await addOne(url, way, library) {
                 case .success(let file): made = file
-                case .failure(let reason): failed.append(PolkaNotAdded.File(name: url.lastPathComponent, reason: reason))
+                case .failure(let reason): failed.append(PolkaNotAdded.File(name: url.lastPathComponent, reason: reason, bytes: LinkedFile.attributes(of: url).bytes))
                 }
             }
         }

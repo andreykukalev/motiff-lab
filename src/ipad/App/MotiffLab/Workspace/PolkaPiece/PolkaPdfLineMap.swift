@@ -11,14 +11,15 @@ struct PolkaPdfLineMap {
     }
 
     let count: Int
-    let shown: ClosedRange<Int>
+    /// The pages in view; nil while there is none to show, the file not on this iPad (canvas PD-03).
+    let shown: ClosedRange<Int>?
     let ruled: Bool
     /// From the start of one page to the start of the next, the gap between two, and where the first starts.
     let step: CGFloat
     let gap: CGFloat
     let start: CGFloat
 
-    init(count: Int, shown: ClosedRange<Int>, width: CGFloat) {
+    init(count: Int, shown: ClosedRange<Int>?, width: CGFloat) {
         self.count = max(count, 1)
         self.shown = shown
         ruled = count > PolkaMeasure.stripPagesNumbered
@@ -58,11 +59,10 @@ struct PolkaPdfLineMap {
 
     var marks: [Mark] {
         guard ruled else {
-            return (1...count).map { Mark(words: String($0), x: middle($0...$0), inView: shown.contains($0)) }
+            return (1...count).map { Mark(words: String($0), x: middle($0...$0), inView: shown?.contains($0) == true) }
         }
-        let now = Mark(words: PolkaPdfSession.numbers(first: shown.lowerBound, last: shown.upperBound), x: middle(shown), inView: true)
         // The pages in view, the first and the last come before a round number that has no room beside them.
-        var marks = [now]
+        var marks = shown.map { [Mark(words: PolkaPdfSession.numbers(first: $0.lowerBound, last: $0.upperBound), x: middle($0), inView: true)] } ?? []
         for page in [1, count] + round.dropFirst().dropLast() {
             let mark = Mark(words: String(page), x: middle(page...page), inView: false)
             if marks.allSatisfy({ abs($0.x - mark.x) >= PolkaSize.touchMin }) { marks.append(mark) }

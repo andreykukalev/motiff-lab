@@ -68,6 +68,10 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertEqual(map.line(1).upperBound, 246.4, accuracy: 0.1)
         XCTAssertEqual(map.line(5).lowerBound, 947.6, accuracy: 0.1)
         XCTAssertEqual(map.line(5).upperBound, 1_168, accuracy: 0.1)
+        for count in [5, 48] {
+            let marks = PolkaPdfLineMap(count: count, shown: nil, width: 1_194).marks
+            XCTAssertTrue(marks.contains { $0.words == "1" } && marks.allSatisfy { !$0.inView }, "PD-03: no page is in view")
+        }
         XCTAssertEqual(map.marks.map(\.words), ["1", "2", "3", "4", "5"])
         XCTAssertEqual(map.marks.map(\.inView), [true, true, false, false, false])
         XCTAssertEqual(map.marks[2].x, 597, accuracy: 0.1)
@@ -157,14 +161,58 @@ final class PolkaPdfTests: XCTestCase {
     func testAPdfThatDoesNotOpenMakesNoPieceAndSaysWhy() async throws {
         let library = library()
         let adding = PolkaLibraryAdding()
-        await adding.add([try file("Locked.pdf", pages: 1, password: "secret")], as: .pdf, to: library)
-        XCTAssertEqual(adding.notAdded, PolkaNotAdded(picked: 1, files: [PolkaNotAdded.File(name: "Locked.pdf", reason: .locked)]))
+        let locked = try file("Locked.pdf", pages: 1, password: "secret")
+        await adding.add([locked], as: .pdf, to: library)
+        let told = try XCTUnwrap(adding.notAdded?.pdf, "PD-01: the file, told on its own")
+        XCTAssertEqual([told.name, "\(told.reason)"], ["Locked.pdf", "locked"])
+        XCTAssertEqual(told.bytes, Int64(try Data(contentsOf: locked).count))
         let damaged = try file("Damaged.pdf", pages: 1)
         try Data("%PDF-1.7 and nothing more".utf8).write(to: damaged)
         await adding.add([damaged], as: .pdf, to: library)
-        XCTAssertEqual(adding.notAdded, PolkaNotAdded(picked: 1, files: [PolkaNotAdded.File(name: "Damaged.pdf", reason: .unreadablePdf)]))
+        XCTAssertEqual(adding.notAdded?.pdf?.reason, .unreadablePdf, "PD-02")
+        await adding.add([locked, damaged], as: .pdf, to: library)
+        XCTAssertEqual(adding.notAdded?.files.map(\.name), ["Locked.pdf", "Damaged.pdf"])
+        XCTAssertNil(adding.notAdded?.pdf, "several are told together (B-139)")
         XCTAssertNil(library.piece)
         XCTAssertTrue(projects().isEmpty)
+    }
+
+    /// Canvas PD-03: a piece synced without its PDF takes that PDF alone, and then keeps it in its file on this iPad.
+    func testAPieceWhosePdfIsElsewhereTakesTheSameFileAlone() async throws {
+        let library = library()
+        let picked = try file("Score.pdf", pages: 2)
+        await library.open(.success(picked))
+        let first = try XCTUnwrap(library.piece)
+        let project = try XCTUnwrap(first.file)
+        library.piece = nil
+        try withoutPdf(project)
+        await library.reload()
+        await library.openProject(project)
+        XCTAssertNil(library.piece)
+        let away = try XCTUnwrap(library.away)
+        XCTAssertEqual(away.reason, .elsewhere)
+        XCTAssertTrue(away.reason.isAway)
+
+        let other = await away.find(try file("Other.pdf", pages: 3), in: library)
+        XCTAssertEqual(other, .changed)
+        XCTAssertNil(library.piece)
+        XCTAssertNotNil(library.away, "its screen stays")
+
+        let refused = await away.find(picked, in: library)
+        XCTAssertNil(refused)
+        let found = try XCTUnwrap(library.piece)
+        addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: found.id) } }
+        XCTAssertTrue(found.isDocument)
+        XCTAssertNil(library.away)
+        let summary = await PieceSummary.read(project)
+        XCTAssertFalse(AwayPdf.isAway(summary), "kept in its file here")
+    }
+
+    /// The project file as it comes from another device: its PDF described, its bytes left there.
+    private func withoutPdf(_ project: URL) throws {
+        var file = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: project)) as? [String: Any])
+        XCTAssertNotNil(file.removeValue(forKey: "document"))
+        try JSONSerialization.data(withJSONObject: file).write(to: project)
     }
 
     /// A piece with notes and a PDF that a version before 2.0 left in its PDF opens as its notes: this screen has no sound.
