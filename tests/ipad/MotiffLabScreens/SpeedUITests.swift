@@ -138,7 +138,7 @@ final class SpeedUITests: XCTestCase {
                 _ = Speed.wait(since: Speed.now()) { strip.value as? String == first }
                 walk.pause(0.5)
             })
-            Speed.gap("page-turn.swipe", .pageTurn, "a swipe, a tap at the edge and a pedal turn the page in the page itself: no mark from their start")
+            Speed.gap("page-turn.swipe", .pageTurn, "a swipe and a pedal turn the page in the page itself: no mark from their start")
         }
     }
 

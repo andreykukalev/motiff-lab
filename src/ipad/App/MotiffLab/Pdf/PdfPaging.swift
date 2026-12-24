@@ -6,7 +6,8 @@ import UIKit
 // PDFKit shows one view at a time (a page, or two side by side) and a turn shows the next at once; nothing here runs in
 // «Лентой», the continuous document of before. One page whole turns first to the next one's top half over it («Половина
 // страницы заранее», v1.7 e-5); its line is between the bands of ink nearest the page's middle, as no systems are known on
-// a PDF's page. Nothing here plays, so nothing turns by itself.
+// a PDF's page. Nothing here turns by itself; a piece's sound turns the
+// pages from outside (Workspace/PolkaPiece/PolkaPdfSound.swift).
 
 /// The rules as plain numbers, so the tests check them without a PDF view. They are the notes' rules
 /// (Scripts/score/page-turn.ts: `pagesPerView`, `viewStart`, `turnedTo`, `viewPages`, `withinView`, `halfLine`,
@@ -370,7 +371,7 @@ extension PdfController {
     /// and while no stroke is being written; two fingers tapped twice bring the size back. A tap turns nowhere: the whole
     /// page is paper (PdfPaper; canvas PS-14). On a PDF linked in Files too, which takes no ink (E-pdf-5).
     func attachTurns(to view: BarPdfView) {
-        pageTurns.attach(to: view, swipes: true, edgeZone: nil)
+        pageTurns.attach(to: view, swipes: true)
         pageTurns.swipes = { [weak self, weak view] in
             guard let self, let view else { return false }
             return view.paging != nil && !view.zoomed && !self.ink.down

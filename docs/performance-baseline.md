@@ -83,7 +83,7 @@ nothing on the simulator (run 49695492277): the 550 ms were the accessibility tr
 Whether the iPad opens within the second is its check before the stage's tag.
 
 What no test times here, each a `SPEED-GAP` line: the first sound heard after Play (`play.first-buffer`: the mark ends
-as the player plays); a page turned by a swipe, a tap at the edge or a pedal (`page-turn.swipe`: turned in the page
+as the player plays); a page turned by a swipe or a pedal (`page-turn.swipe`: turned in the page
 itself, no mark from their start); a blank frame while turning (`rotation.frames`: the iPad's screen); 120 frames a second
 on ProMotion (`score-scroll.120hz`); dragging the place's handles, the pencil and a panel's edge (`drag`: no scroll view,
 no hitch marks); scrolling's hitches in the simulator. The view switch (notes, PDF, recording) has no view to switch to
@@ -204,9 +204,10 @@ Where the sound is ready before the notes, a touch of the tempo before them open
 ## Milestone 01
 
 A PDF's screen adds `page-turn.pdf100` (`testPdfPageTurn` in `SpeedPdfPages.swift`: the shelf's arrow forward in a PDF of
-a hundred printed pages, two in view, to the next pages laid out and at rest in view, mark `page-turn`, 100 ms), not run yet. PDFKit draws a
-page's ink after that on its own threads, with no mark of its end: a `SPEED-GAP` line (`page-turn.pdf100.ink`), the
-iPad's own check.
+a hundred printed pages, two in view, to the next pages laid out and at rest in view, mark `page-turn`, 100 ms).
+Measured on 2026-12-24 (run 51574529491, five turns): median 15 ms, 90th percentile and worst 37. PDFKit draws a page's
+ink after that on its own threads, with no mark of its end: a `SPEED-GAP` line (`page-turn.pdf100.ink`), the iPad's own
+check.
 
 ## 1.19's baseline
 
