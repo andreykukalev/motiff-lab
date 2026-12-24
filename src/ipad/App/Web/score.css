@@ -299,11 +299,10 @@ body.hide-fingering .head-mark.own { display: none; }
 /* «Аккорды по кругу» (brief 4.4.15, canvas B-49; page-chords.ts): the name of each chord of the round over the bar where
    it is struck, the app's layer in the app's colour, never engraved. A chord the app reads is a guess: a dashed `app`
    outline (kit «Аккорд приложения, предположенный»); the one sounding now is filled; a bar whose chord has no name says
-   so in the grey plate of «Данных нет». Its foot stands a small space above the bar's staves and ink. */
+   so in the grey plate of «Данных нет». Its foot stands a small space above the bar's staves and ink, or where it is clear of the signs there. */
 .round-chord {
   position: absolute;
   z-index: 1;
-  transform: translateY(calc(-100% - var(--polka-space-xs)));
   padding: var(--polka-space-xs) var(--polka-space-sm);
   border: var(--polka-measure-control-border-width) dashed var(--polka-color-app);
   border-radius: var(--polka-radius-xs);

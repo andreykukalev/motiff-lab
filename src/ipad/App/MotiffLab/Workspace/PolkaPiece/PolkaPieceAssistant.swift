@@ -54,10 +54,11 @@ struct PolkaPieceAssistant {
     }
 
     /// A place an answer names, ringed in the notes and brought into view, over the piece's PDF and in
-    /// place of what stands over the notes (PolkaPlacesBeside) the notes with it; the musician's own place stays.
+    /// place of what stands over the notes (PolkaPlacesBeside) the notes with it; the musician's own place stays. The whole
+    /// piece's sound stops.
     func show(_ place: BarSpan) {
         session.score.ring(place, beats: session.player.barBeats)
-        session.tools.acts.beside?.shown = nil
+        session.tools.acts.beside?.leave(in: session)
         session.tools.acts.toNotes()
     }
 

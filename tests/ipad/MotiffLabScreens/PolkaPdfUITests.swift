@@ -43,7 +43,7 @@ final class PolkaPdfUITests: XCTestCase {
         try WorkedPiece.launched("pdf-view", .light, of: self, Self.pdf) { walk in
             try pages(walk, "1-2", "the PDF added")
             let more = walk.button("Ещё: о пьесе, источники нот, настройки"), half = walk.app.switches["Полстраницы вперёд"]
-            func choose(_ what: String, _ act: () throws -> Void) throws {
+            @MainActor func choose(_ what: String, _ act: @MainActor () throws -> Void) throws {
                 try walk.press(more, "«Ещё»")
                 try act()
                 walk.shot("pdf-view-" + what)
@@ -273,7 +273,7 @@ final class PolkaPdfUITests: XCTestCase {
             let cover = walk.element("Игра с листа")
             try walk.settled(cover, "the sight-reading cover")
             XCTAssertFalse(walk.button("Библиотека").exists, "only the pages show")
-            func tap(_ dx: CGFloat, _ shown: String) throws {
+            @MainActor func tap(_ dx: CGFloat, _ shown: String) throws {
                 walk.app.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.5)).tap()
                 try walk.see(shown) { cover.value as? String == shown }
             }

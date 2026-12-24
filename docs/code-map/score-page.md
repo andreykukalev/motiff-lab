@@ -149,8 +149,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-differs`.
 - `page-chords.ts` (2.0 stage 3, brief 4.4.15, B-49): `chords` (the marks of «Аккорды по кругу» while it sounds: a
   chord's name over the bar where it is struck, «без имени» over a bar whose chord has none, the one sounding now
-  told apart), placed by `placeChords` from `layout` at the bar's left, above its staves and its ink; none in focus and
-  in concert mode. Swift's `PolkaChordRound` owns them. `page-trace.ts` (brief 4.3.16, B-106): `trace` (the stretches the
+  told apart), at the bar's left, above its staves and its ink, or in the nearest clear spot by the bar
+  (`../lead-label.ts` `spotByBar`; `placeChordsAmongSigns` from `placePhrases`, after every other sign); none in focus
+  and in concert mode. Swift's `PolkaChordRound` owns them. `page-trace.ts` (brief 4.3.16, B-106): `trace` (the stretches the
   musician worked at, while asked for), drawn by `placeTrace` from `layout` as one dotted line under each system a
   stretch touches, stretches that meet on a system joined; Swift's `PolkaWorkTrace` owns them. Neither posts a
   message: a touch of a stretch is the notes' own tap. Test: `page-chords`.
@@ -179,6 +180,7 @@ loads, and the objects with listeners are `let`s made by their `install…`.
 - `tests/pages/endings.mjs`, run with them: a phrase's number and name keep off an ending's figure; at its two
   large sizes the words stand beside the figures, at the three small ones over them, watched for a change of height.
 - `tests/pages/head-marks.mjs`, run with them: names and digits at noteheads clear of notes, signs and each other;
+  `tests/pages/round-chords.mjs`: the names of «Аккорды по кругу» likewise;
   `tests/pages/whole-piece.mjs`: the hidden notes out of the whole piece's picture.
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
