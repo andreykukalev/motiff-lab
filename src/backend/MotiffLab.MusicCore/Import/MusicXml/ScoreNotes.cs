@@ -78,27 +78,19 @@ internal static class ScoreNotes
 
     /// <summary>
     /// Merges each chain of tied notes in a part into its first note (S1-I2, AC-S1-02). A tie stop
-    /// continues the open tie of the same pitch that ends where it starts, else the one in the same
-    /// voice and staff; with neither, the note stays on its own and is reported.
+    /// continues the open tie of the same pitch that ends where it starts, its own voice's first, else the one in the same
+    /// voice and staff, else one of the staff's other voices that ended before it in this measure or the one before,
+    /// as an arpeggio is held into a chord; with none, the note stays on its own and is reported.
     /// </summary>
     private static List<TiedNote> MergeTies(PartReader part, Func<int, QuarterFraction, QuarterFraction> at, ImportIssueCollector issues)
     {
         var merged = new List<TiedNote>();
         var open = new List<int>(); // indexes into merged of notes whose tie continues
-        foreach (PartNote note in part.Notes)
+        // In time order: a voice written earlier in the measure may hold a tie of one written after it.
+        foreach ((PartNote note, QuarterFraction onset) in part.Notes.Select(note => (note, at(note.MeasureIndex, note.Offset))).OrderBy(note => note.Item2))
         {
-            QuarterFraction onset = at(note.MeasureIndex, note.Offset);
             QuarterFraction end = onset + note.Duration;
-            int match = -1;
-            if (note.TieStop)
-            {
-                match = open.FindIndex(i => merged[i].Note.Pitch == note.Pitch && merged[i].End == onset);
-                if (match < 0)
-                {
-                    match = open.FindIndex(i => merged[i].Note.Pitch == note.Pitch && merged[i].Note.Voice == note.Voice && merged[i].Note.Staff == note.Staff);
-                }
-            }
-
+            int match = note.TieStop ? OpenTie(merged, open, note, onset) : -1;
             if (match >= 0)
             {
                 int target = open[match];
@@ -128,6 +120,17 @@ internal static class ScoreNotes
         }
 
         return merged;
+    }
+
+    /// <summary>Which of the open ties a tie stop continues, -1 for none.</summary>
+    private static int OpenTie(List<TiedNote> merged, List<int> open, PartNote note, QuarterFraction onset)
+    {
+        List<TiedNote> ties = [.. open.Select(index => merged[index])];
+        bool OnStaff(TiedNote tied) => tied.Note.Pitch == note.Pitch && tied.Note.Staff == note.Staff;
+        int match = ties.FindIndex(tied => OnStaff(tied) && tied.Note.Voice == note.Voice && tied.End == onset);
+        match = match >= 0 ? match : ties.FindIndex(tied => tied.Note.Pitch == note.Pitch && tied.End == onset);
+        match = match >= 0 ? match : ties.FindIndex(tied => OnStaff(tied) && tied.Note.Voice == note.Voice);
+        return match >= 0 ? match : ties.FindLastIndex(tied => OnStaff(tied) && tied.End < onset && note.MeasureIndex - tied.Pieces[^1].MeasureIndex <= 1);
     }
 
     /// <summary>Each part as imported: its names, its staves and how many notes it has.</summary>

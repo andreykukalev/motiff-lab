@@ -219,7 +219,9 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
     func testAPieceOpenedReadOnlyShowsItsEntriesAndKeepsNothingNew() async throws {
         let opened = try await piece()
         let (first, theme) = try await withTheme(opened)
-        first.disappeared()
+        // Left as `disappeared()` leaves it, and waited for: that writes the file once more, with the time, in its own time.
+        first.player.shutdown()
+        await first.settings.leave()
         let file = try XCTUnwrap(opened.file)
         var again = try await reopened(file)
         again.file = file
