@@ -229,10 +229,10 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   room's full height (one finger writing, the Pen on an iPad without a stylus, keeps its tap as ink; since 2.0 no tap
   turns a PDF: the whole page is paper, PS-14, and the shelf's arrows turn it),
   keys and pedals (PDFKit's own commands by the same keys dropped, so no key moves a page behind the bar's count),
-  VoiceOver's actions; zoomed in, swipes and edges are the pinch's and a key brings the size back with
+  VoiceOver's actions; zoomed in, swipes are the pinch's and a key brings the size back with
   the turn (E-score-12); a PDF of one page does not turn; the bookmark in the bar marks the view's first page, as with
   two to a row before; «Лентой» as before · as on the notes (E-score-8 to 12) · v1.7 e-4; `PdfPagingTests`
-- `E-pdf-6` · A turn while a stroke is written on the PDF · nothing turns, a swipe, an edge tap, nor a key or a pedal, so
+- `E-pdf-6` · A turn while a stroke is written on the PDF · nothing turns, neither a swipe nor a key or a pedal, so
   the stroke stays on the page it was begun on (PDFKit shows one page at a time: a turn mid-stroke would end it on the
   next) · #521 10, as the notes' swipes (E-score-9) · v1.7 e-4; `PdfPagingTests`
 - `E-pdf-7` · Switching views and shapes on the PDF · PDF | Notes lands on the page it did, now in its view; a turn of the
