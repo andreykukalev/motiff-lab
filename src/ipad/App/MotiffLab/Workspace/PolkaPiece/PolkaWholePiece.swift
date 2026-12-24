@@ -17,7 +17,7 @@ struct PolkaWholePiece: View {
     @ObservedObject var picture: PolkaWholePicture
     /// The panels round the notes are put away.
     let away: Bool
-    /// The notes come back, and the sound stops (`PolkaPlacesBeside.leaveWhole`).
+    /// The notes come back, and the sound stops (`PolkaPlacesBeside.leave`).
     let toNotes: () -> Void
     /// How high what the marks mean is, so every line of the notes shows over it.
     @State private var legendHeight: CGFloat = 0

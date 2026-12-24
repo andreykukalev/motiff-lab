@@ -2571,6 +2571,9 @@ L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `Pol
 - `E-polka-library-10` · «Только PDF без нот» with a tag · both narrow the pieces, and the tag's oval says both; the
   item is in the tag's menu only while the library has a piece without notes, or while it is on · kit rules, «Ширины» ·
   `PolkaLibraryTopTests.testTheTagsOvalSaysWhatItsMenuNarrowsBy`
+- `E-polka-library-11` · Upright a playlist's or a tag's long name finds no room beside «Разделы» and the look (the mini,
+  half a screen) · it stands under them on its own line, whole, two lines at most · self-decided, 24.12 ·
+  `PolkaLibraryTopTests.testALongTitleStandsUnderThePortraitBarsButtons`
 
 ## The speed of the notes and the recording, of 2.0 «Полка» (lane speed control, 18 December)
 
@@ -3358,6 +3361,9 @@ the pull request. Format: id · the case · what the app does · source · tests
   the notes agree; an answer for the key before is left · review of #1085 · the same test (the request)
 - `E-chords-8` · The place's notes hidden while the round is on · the chords leave the notes (a chord's name is a hint
   the musician has not taken) and stay in the panel; the round sounds on · brief 4.9.3 · none (device check)
+- `E-chords-14` · A phrase's number or name, a bar's number or a note where a chord's name goes · the name moves to the
+  nearest clear spot by its bar, beside or higher, never into the system above; with none it is not shown over the
+  notes, and the panel has it · #1257, self-decided 24.12 · `page-chords.test.mjs`, browser `round-chords.mjs`
 - `E-chords-9` · Sight-reading and «Крупно» in focus · no chord over the notes · as the place's other marks ·
   `page-chords.test.mjs`
 - `E-chords-10` · VoiceOver · a bar in the notes reads its chord in words, «такт 2, ля минор», «аккорда нет», «аккорд без
@@ -3982,8 +3988,10 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   «Не получилось показать пьесу целиком.»; the way back stays · self-decided ·
   `PolkaWholePieceTests.testAPageThatDrawsNothingIsToldAsAFailure`
 - `E-whole-10` · A place of the assistant's answer shown, a place chosen or gone to by words, while the whole piece or two
-  places side by side stand over the notes · they give way to the notes, where it shows · self-decided ·
-  `PolkaWholePieceTests.testTheWholePieceStandsOverTheNotesUntilAnAnswerShowsAPlace`
+  places side by side stand over the notes · they give way to the notes, where it shows; from the whole piece, for two
+  phrases side by side too, what plays stops, as by «К нотам», and «Вернуть как было» plays on · self-decided, 24.12 ·
+  `PolkaWholePieceTests.testTheWholePieceStandsOverTheNotesUntilAnAnswerShowsAPlace`,
+  `PolkaAssistantActsTests.testLeavingTheWholePieceStopsTheSound`
 - `E-whole-11` · VoiceOver · each bar is a button over its bar: «такт 5», the phrase that starts there with its bars,
   «выбранное место», «здесь вы уже работали», «Ноты спрятаны»; it shows the bar in the notes · self-decided ·
   `PolkaWholePieceTests.testVoiceOverSaysWhatABarHolds`
