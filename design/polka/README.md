@@ -50,13 +50,17 @@ a PDF and of a draft is white in the dark theme too (`color.page`), and what lie
 `color.dark.pen` and `color.dark.marker` are gone; what surrounds the page stays dark. `color.page-warm` («Тёплая бумага»)
 is a proposal Andrei has not approved and is not built (#1279). The icons did not change. What the app does not have of it
 yet: `product/v20/m01/kit-2412-differences.md` in the project files.
+Rules revision 176 (2026-12-24, afternoon; revisions 169–175 included; the tokens' page is 1798123435-0bc4) adds «Стилус без
+панелей» (ST-01…ST-21; `behavior.ru.md`, 4.11.9): the stylus writes at once and has no modes, «Назад» on the margin, the
+palette at the tip, and × for «Готово» in the pen's capsule. It is not built: milestone 03. New is the icon `fill`
+(«Закраска» with its own sign, no longer the marker's); no token changed.
 
 | File | What it is |
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
 | `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2026-12-24; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
 | `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds, steps and times. Units are iOS points |
-| `icons/` | 81 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
+| `icons/` | 82 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 
 The kit beats the canvas on values; the brief decides behaviour; what none of them says goes to Andrei. The canvas, the
 brief and the vision live in the project files, not here. Fonts (Golos Text, Old Standard TT, Caveat, Noto Music, all
