@@ -42,9 +42,9 @@ final class PolkaIntakeTests: XCTestCase {
         return piece
     }
 
-    /// Waits until the intake asks something, as its dialogs would show it.
+    /// Waits until the intake asks something, as its dialogs would show it, and has looked at the file.
     private func asked(_ intake: PolkaIntake) async throws -> PolkaIntake.Step {
-        for _ in 0..<200 where intake.step == nil { try await Task.sleep(nanoseconds: 20_000_000) }
+        for _ in 0..<200 where intake.step == nil || intake.busy { try await Task.sleep(nanoseconds: 20_000_000) }
         return try XCTUnwrap(intake.step, "the intake asks or tells within four seconds")
     }
 
@@ -97,6 +97,29 @@ final class PolkaIntakeTests: XCTestCase {
         XCTAssertEqual(refused.name, bought.lastPathComponent)
         XCTAssertFalse(FileManager.default.fileExists(atPath: bought.path), "nothing half-made is left")
         XCTAssertNil(intake.landing)
+    }
+
+    func testASoundIsAskedWhereItGoesBeforeItsFileIsReadAndCanBeGivenUpMeanwhile() async throws {
+        let intake = PolkaIntake()
+        let inbox = RecordingIntake.documents.appendingPathComponent("Inbox", isDirectory: true)
+        let first = try intakeTone(2_000, named: "First-\(UUID().uuidString).wav", in: inbox)
+        intake.arrived(first)
+        guard case .choosing(let asked) = intake.step else { return XCTFail("the dialog does not wait for the file") }
+        XCTAssertNil(asked.milliseconds, "its length is not known yet")
+        XCTAssertEqual(PolkaIntakeWords.detail(of: asked, UIText.of("ru")), "из другого приложения · копия останется на этом iPad")
+        intake.dismiss()
+        XCTAssertNil(intake.step, "«Отмена» does not wait for the file either")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: first.path), "nothing of it is left")
+
+        // Another file is taken at once, and what was read of the first says nothing of itself later.
+        let second = try intakeTone(1_000, named: "Second.wav")
+        intake.arrived(second)
+        guard case .choosing(let shown) = intake.step else { return XCTFail("the second file is asked about") }
+        guard case .choosing(let read) = try await self.asked(intake) else { return XCTFail("the second file is asked about still") }
+        XCTAssertEqual(read.url, second)
+        XCTAssertEqual(read.milliseconds, 1_000)
+        XCTAssertEqual(read.id, shown.id, "the dialog on the screen gets the length, it is not built again")
+        intake.dismiss()
     }
 
     func testAVideoThatCameOpensItsSound() async throws {

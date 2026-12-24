@@ -21,6 +21,17 @@ final class VideoSoundTests: XCTestCase {
         XCTAssertEqual(levels.levels, [200, 50, 80], "a block with no channels adds nothing")
     }
 
+    func testAnEvenSoundIsEvenHoweverItsBlocksFallAcrossTheWindows() {
+        // 1024 frames a block at 44 100 a second: a window's end falls inside a block, and between two frames.
+        var levels = VideoSound.Levels(length: 1_000, window: 100)
+        let block = [Int16](repeating: -500, count: 2 * 1024)
+        for index in 0..<44 { levels.add(block, channels: 2, rate: 44_100, start: Double(index * 1024) / 44_100) }
+        XCTAssertEqual(levels.levels, [Int](repeating: 500, count: 10))
+        var loudest = VideoSound.Levels(length: 100, window: 100)
+        loudest.add([Int16](repeating: .min, count: 4_410), channels: 1, rate: 44_100, start: -0.05)
+        XCTAssertEqual(loudest.levels, [32_768], "the loudest sample has a size too, and what is before the start is left out")
+    }
+
     func testAVideosSoundIsKnownAndAVideoWithoutSoundSaysSo() async throws {
         let facts = try await VideoSound.facts(of: intakeVideo()).get()
         XCTAssertEqual(Double(facts.milliseconds), 3_000, accuracy: 100)

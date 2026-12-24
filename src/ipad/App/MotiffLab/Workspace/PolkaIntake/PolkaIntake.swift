@@ -35,7 +35,8 @@ final class PolkaIntake: ObservableObject {
         let url: URL
         /// Its name as the musician sees it: the file's, or the name given to a video's sound.
         let name: String
-        let milliseconds: Int
+        /// How long it is; nil while the iPad still looks at the file.
+        var milliseconds: Int?
         let origin: Origin
         /// The folder made for the sound under the temporary folder, removed once it is added or given up.
         var temporary: URL?
@@ -85,6 +86,8 @@ final class PolkaIntake: ObservableObject {
     /// A file that came is being looked at, a recording added or a video's stretch written: the dialog waits, and a
     /// file that comes meanwhile is not taken.
     @Published private(set) var busy = false
+    /// The file that came being looked at (`arrived`), which «Отмена» gives up; nil while none is.
+    private var looking: Task<Void, Never>?
     /// The video's stretch being written (`takeSound`), which «Отмена» stops; nil while none is.
     private var writing: Task<Result<URL, RecordingIntake.Refusal>, Never>?
     @Published private(set) var landing: Landing?
@@ -94,9 +97,10 @@ final class PolkaIntake: ObservableObject {
     // MARK: - What comes
 
     /// A file another app shared with the app or «Файлы» opened with it (`onOpenURL`): a video goes to «Звук из
-    /// видео», a sound is looked at and then asked where it goes, or refused in words. A file that comes while another
-    /// is looked at or a recording is being added is not taken (one thing at a time, `busy` from this call on), and a
-    /// copy iPadOS made of it is removed at once.
+    /// видео», a sound is asked at once where it goes while the iPad looks at its file, then added or refused in words
+    /// (E-intake-11, docs/ui-edge-cases.md); one that its name says is no sound or protected is looked at first. A file
+    /// that comes while another is looked at or a recording is being added is not taken (one thing at a time, `busy`
+    /// from this call on), and a copy iPadOS made of it is removed at once.
     func arrived(_ url: URL) {
         guard url.isFileURL else { return }
         guard !busy else { return RecordingIntake.finished(with: url) }
@@ -108,18 +112,27 @@ final class PolkaIntake: ObservableObject {
             return Self.endWhenDrawn(mark)
         }
         busy = true
-        Task {
+        let sound = Sound(url: url, name: url.lastPathComponent, origin: RecordingIntake.isInboxCopy(url) ? .shared : .files)
+        let asksAtOnce = RecordingIntake.kind(of: url) == .sound && !RecordingIntake.isProtectedByName(url)
+        if asksAtOnce {
+            step = .choosing(sound)
+            Self.endWhenDrawn(mark)
+        }
+        looking = Task {
             let checked = await RecordingIntake.check(url)
+            guard !Task.isCancelled else { return }
+            looking = nil
             busy = false
             switch checked {
             case .success(let milliseconds):
-                let origin: Origin = RecordingIntake.isInboxCopy(url) ? .shared : .files
-                step = .choosing(Sound(url: url, name: url.lastPathComponent, milliseconds: milliseconds, origin: origin))
+                var read = sound
+                read.milliseconds = milliseconds
+                step = .choosing(read)
             case .failure(let refusal):
                 RecordingIntake.finished(with: url)
                 step = .refused(Refused(name: url.lastPathComponent, why: .sound(refusal)))
             }
-            Self.endWhenDrawn(mark)
+            if !asksAtOnce { Self.endWhenDrawn(mark) }
         }
     }
 
@@ -266,10 +279,15 @@ final class PolkaIntake: ObservableObject {
 
     /// The dialog closed, by «Отмена», «Понятно» or a touch outside: what was asked is given up, and nothing of the
     /// file is left behind (a copy iPadOS made, a folder made for a sound; a video's copy goes with its session as the
-    /// step is left). While a video's stretch is written the writing stops, and the dialog goes once it has; not while
-    /// a recording is being added.
+    /// step is left). A file still looked at is given up with it. While a video's stretch is written the writing stops,
+    /// and the dialog goes once it has; not while a recording is being added.
     func dismiss() {
         if let writing { return writing.cancel() }
+        if let looking {
+            looking.cancel()
+            self.looking = nil
+            busy = false
+        }
         guard !busy else { return }
         if case .choosing(let sound) = step { finish(sound) }
         step = nil
