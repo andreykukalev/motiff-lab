@@ -110,7 +110,7 @@ test("a mouse's click on the paper is a finger's tap there: the place stays, cho
 
 test("the stylus on the paper tells the app nothing, with the boundary tool or without; on the notes it puts the cursor", () => {
     const stylus = (x, y) => tap(x, y, 50, body, "pen");
-    input(rules("touch"));
+    input(rules);
     assert.deepEqual([stylus(2, 250), stylus(200, 600)], [[], []]);
     assert.deepEqual(stylus(200, 250), [{ place: { start: 960, end: 1440 } }]);
     shown.tool = true;
