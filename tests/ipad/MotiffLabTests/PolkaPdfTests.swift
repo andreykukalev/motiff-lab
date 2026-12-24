@@ -58,6 +58,7 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertEqual(PolkaPdfSession.numbers(first: 5, last: 5), "5")
         XCTAssertEqual(PolkaPdfSession.shown(landscape: true).size, .two)
         XCTAssertEqual(PolkaPdfSession.shown(landscape: false).size, .page)
+        XCTAssertEqual(PolkaPdfSession.shown(landscape: true, beside: true).size, .page, "PD-12: the first of the two beside a panel")
     }
 
     /// Canvas PS-09 to the point: five pages across 1194, each with its number.
@@ -214,6 +215,48 @@ final class PolkaPdfTests: XCTestCase {
         turned.turn(-1)
         XCTAssertEqual(turned.first, 1)
         XCTAssertTrue(turned.turned)
+    }
+
+    /// PD-12: a panel beside the pages leaves the first of the two at its size, and both come back as it closes.
+    func testBesideAPanelTheFirstPageKeepsItsSize() async throws {
+        let (view, window, _) = try await laidOut(PdfController(), landscape: true, at: 2)
+        defer { window.isHidden = true }
+        let size = view.scaleFactor
+        view.apply(PolkaPdfSession.shown(landscape: true, beside: true), landscape: true)
+        view.frame.size.width -= PolkaSize.panelWidth
+        view.layoutIfNeeded()
+        XCTAssertEqual(view.pagesShown?.first, 2)
+        XCTAssertEqual(view.pagesShown?.last, 2)
+        try await until { abs(view.scaleFactor - size) < 0.01 }
+        view.apply(PolkaPdfSession.shown(landscape: true), landscape: true)
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        XCTAssertEqual(view.pagesShown?.last, 3)
+        XCTAssertFalse(view.turned)
+    }
+
+    /// PD-13: over a panel from the bottom the page keeps its size and is scrolled; a turn brings the next page at its top.
+    func testOverAPanelThePageKeepsItsSizeAndIsScrolled() async throws {
+        let (view, window, rests) = try await laidOut(PdfController(), landscape: false, at: 1)
+        defer { window.isHidden = true }
+        let size = view.scaleFactor, scroll = try XCTUnwrap(view.scroll), panel: CGFloat = 482
+        view.below = panel
+        view.frame.size.height -= panel
+        view.layoutIfNeeded()
+        try await until { abs(view.scaleFactor - size) < 0.01 }
+        XCTAssertGreaterThan(scroll.contentSize.height, view.bounds.height + panel / 2, "the page's foot is scrolled to")
+        XCTAssertFalse(view.zoomed)
+        let before = rests()
+        view.turn(1)
+        view.layoutIfNeeded()
+        try await until { rests() > before }
+        XCTAssertEqual(view.first, 2, "at once, not by the rest of page 1")
+        let second = try XCTUnwrap(view.document?.page(at: 1))
+        XCTAssertEqual(scroll.contentOffset.y, view.restOffset(second, at: 0, in: scroll), accuracy: 0.5)
+        view.below = 0
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        try await until { abs(view.scaleFactor - size) < 0.01 }
     }
 
     /// Three pages shown as the PDF's screen shows them, at rest on `page`, and how many times they have come to rest.

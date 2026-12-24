@@ -3,7 +3,8 @@ import SwiftUI
 /// The shelf of a piece that is only a PDF (kit rules, «PDF без нот (PS-09)»; canvas PS-09, PS-16): the piece screens' one
 /// shelf without what needs a sound, so nothing at the left and at the side: in the middle the pages in view, «1–2» over
 /// «из 5» with no frame, between the arrows that turn them, each with the number of the page it brings; then the
-/// metronome and its tempo in beats a minute. One row in portrait too (PolkaShelfLayout). The middle and the tempo's number
+/// metronome and its tempo in beats a minute. One row in portrait and in half the screen too, two in a third (PD-09, PD-10;
+/// PolkaShelfLayout). The middle and the tempo's number
 /// are words until what they open is there: all the pages, and the metronome's beats.
 struct PolkaPdfShelf: View {
     let session: PolkaPdfSession
@@ -37,6 +38,7 @@ struct PolkaPdfShelfMiddle: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController
     @ScaledMetric(relativeTo: .body) private var width = PolkaSize.shelfPlace
+    @ScaledMetric(relativeTo: .body) private var narrow = PolkaMeasure.shelfPagesNarrow
 
     init(session: PolkaPdfSession, pdf: PdfController) {
         self.session = session
@@ -76,7 +78,7 @@ struct PolkaPdfShelfMiddle: View {
             }
         }
         .lineLimit(1)
-        .frame(width: width)
+        .frame(minWidth: narrow, idealWidth: width, maxWidth: width)
         .frame(minHeight: PolkaSize.reach)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(PolkaPdfShelf.spoken(pdf, text))

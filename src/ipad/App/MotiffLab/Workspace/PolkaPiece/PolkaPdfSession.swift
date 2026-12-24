@@ -71,9 +71,10 @@ final class PolkaPdfSession: ObservableObject {
         }
     }
 
-    /// How a PDF shows until its «Ещё» can choose: the pages turning, two side by side in landscape, one whole in portrait.
-    nonisolated static func shown(landscape: Bool) -> PageViewSettings.Shown {
-        PageViewSettings.Shown(turning: .pages, size: landscape ? .two : .page)
+    /// How a PDF shows until its «Ещё» can choose: the pages turning, two side by side in landscape, one whole in portrait
+    /// and `beside` an open panel, which leaves the first of the two.
+    nonisolated static func shown(landscape: Bool, beside: Bool = false) -> PageViewSettings.Shown {
+        PageViewSettings.Shown(turning: .pages, size: landscape && !beside ? .two : .page)
     }
 
     // MARK: - The pages

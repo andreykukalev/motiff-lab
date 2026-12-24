@@ -131,6 +131,15 @@ final class PolkaPdfUITests: XCTestCase {
                 try pages(walk, shown, "the arrow forward")
             }
             walk.shot("pdf-4-with-notes")
+            try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
+            try pages(walk, "4-4", "the first of the two beside the panel")
+            walk.shot("pdf-6-beside-a-panel")
+            XCUIDevice.shared.orientation = .portrait
+            try walk.settled(walk.element(id: "ml-tools-panel"), "the panel under the pages")
+            walk.shot("pdf-7-over-a-panel")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            try walk.press(walk.button("Закрыть панель"), "the panel's close")
+            try pages(walk, "4-5", "both pages back")
             try walk.press(walk.button("Слушать пьесу"), "Play with no place")
             try walk.press(walk.button("Пауза"), "‖ with no place", timeout: 10)
             try pages(walk, "4-5", "Play from the pages in view")

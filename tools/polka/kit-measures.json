@@ -119,6 +119,7 @@
   "strip-page-line": { "$type": "dimension", "$value": "2px", "$source": "canvas PS-09: в полосе страниц PDF линия страницы 2" },
   "strip-page-shown": { "$type": "dimension", "$value": "4.5px", "$source": "canvas PS-09: в полосе страниц PDF линия видимой страницы ink 4.5" },
   "strip-pages-numbered": { "$type": "number", "$value": 12, "$source": "kit rules, «PDF: все состояния», «Линия страниц»: до 12 страниц число у каждой" },
+  "shelf-pages-narrow": { "$value": "160px", "$source": "kit-rules «PDF: все состояния», canvas PD-09: в узком окне середина 204 сужается до 160" },
   "strip-pages-round": { "$type": "number", "$value": 10, "$source": "canvas PD-07: числа у 10, 30, 40, круглые страницы через десять" },
   "strip-page-tick": { "$type": "dimension", "$value": "4px", "$source": "canvas PD-07: черта начала страницы на линии длинного PDF, 4 высотой" },
   "strip-page-tick-round": { "$type": "dimension", "$value": "8px", "$source": "canvas PD-07: черта у первой, последней и круглых страниц, 8 высотой" },

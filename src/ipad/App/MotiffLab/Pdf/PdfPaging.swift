@@ -172,12 +172,17 @@ enum PdfTurn {
     /// that limits it, the page and that much round it fill the room; across, the page with as much round it fills the
     /// room's width. 0 where nothing is laid out.
     static func widthFit(whole: CGFloat, page: CGSize, room: CGSize, margins: UIEdgeInsets) -> CGFloat {
+        fit(whole: whole, page: page, room: room, margins: margins, into: CGSize(width: room.width, height: .infinity))
+    }
+
+    /// The zoom at which a page shows whole in `other` than the `room` it was fitted to, with as much round it (`widthFit`).
+    static func fit(whole: CGFloat, page: CGSize, room: CGSize, margins: UIEdgeInsets, into other: CGSize) -> CGFloat {
         guard whole > 0, page.width > 0, room.width > 0 else { return 0 }
         let across = margins.left + margins.right
         let high = margins.top + margins.bottom
         let times = [(room.width / whole - page.width, across), (room.height / whole - page.height, high)]
             .compactMap { (extra, margin) -> CGFloat? in margin > 0 ? max(0, extra / margin) : nil }.min() ?? 0
-        return room.width / (page.width + times * across)
+        return min(other.width / (page.width + times * across), other.height / (page.height + times * high))
     }
 }
 
@@ -226,12 +231,17 @@ extension BarPdfView {
     }
 
     /// The zoom of the chosen size for the view shown and the room now: PDFKit's own fit of the whole view for «Страница» and
-    /// «Две рядом» (its layout, its margins), across the room for «По ширине» (`PdfTurn.widthFit`); 0 with no size or pages.
+    /// «Две рядом» (its layout, its margins), across the room for «По ширине» (`PdfTurn.widthFit`), as in the whole room over a
+    /// panel (`below`); 0 with no size or pages.
     var fitted: CGFloat {
         guard let paging, let page = document?.page(at: first - 1), bounds.width > 0, bounds.height > 0 else { return 0 }
         let whole = scaleFactorForSizeToFit
-        guard paging == .width else { return whole.isFinite ? max(0, whole) : 0 }
+        guard paging == .width || below > 0 else { return whole.isFinite ? max(0, whole) : 0 }
         let shown = PdfTurn.shown(page.bounds(for: displayBox).size, rotation: page.rotation)
+        if paging != .width {
+            let room = CGSize(width: bounds.width, height: bounds.height + below)
+            return PdfTurn.fit(whole: whole, page: shown, room: bounds.size, margins: pageBreakMargins, into: room)
+        }
         return PdfTurn.widthFit(whole: whole, page: shown, room: bounds.size, margins: pageBreakMargins)
     }
 
@@ -264,7 +274,8 @@ extension BarPdfView {
         let rest = restOffset(start, at: 0, in: scroll)
         let end = restOffset(start, at: 1, in: scroll) - rest
         let zoomedIn = zoomed
-        let step = zoomedIn ? (turn: by.signum(), top: CGFloat(0)) : PdfTurn.within(top: scroll.contentOffset.y - rest, room: scroll.bounds.height, end: end, by: by)
+        // Over a panel a turn brings the page it names, whatever of this one is under the panel's edge.
+        let step = zoomedIn || below > 0 ? (turn: by.signum(), top: CGFloat(0)) : PdfTurn.within(top: scroll.contentOffset.y - rest, room: scroll.bounds.height, end: end, by: by)
         guard step.turn != 0 else {
             scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: rest + step.top), animated: false)
             return
@@ -272,14 +283,14 @@ extension BarPdfView {
         let next = PdfTurn.turnedTo(first, by: step.turn, count: document.pageCount, size: paging)
         guard next != first || zoomedIn else { return }
         turned = turned || next != first
-        showView(next, fraction: step.turn < 0 && next != first ? 1 : 0)
+        showView(next, fraction: step.turn < 0 && next != first && below == 0 ? 1 : 0)
     }
 
     /// Where the halves of the page shown part for the half page ahead, and how far down the next page shows above the
     /// line, as shares of a page's height: only where the player keeps it on, at «Страница» (one page whole), at the chosen
     /// size (not zoomed in, E-score-24), with a page after it whose top shows uncut; else nil, and it turns whole.
     func aheadPart() -> (line: CGFloat, cut: CGFloat)? {
-        guard aheadOn, paging == .page, !zoomed, let document, first < document.pageCount,
+        guard aheadOn, paging == .page, !zoomed, below == 0, let document, first < document.pageCount,
               let line = PdfTurn.halfLine(bands(ofPage: first - 1), top: 0, bottom: 1),
               let cut = PdfTurn.aheadCut(bands(ofPage: first), line: line) else { return nil }
         return (line, cut)

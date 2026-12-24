@@ -45,8 +45,8 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
         PolkaPanelsReader(panels: session.panels) { away in
             PolkaPieceFrame(panelOpen: panelOpen, panelHeight: panelHeight, hasStrip: true, away: away, fills: true, bringBack: session.panels.bringBack) { _ in
                 header()
-            } content: { layout, _ in
-                PolkaPdfSheet(session: session, pdf: session.pdf, landscape: layout.landscape, away: away)
+            } content: { layout, open in
+                PolkaPdfSheet(session: session, pdf: session.pdf, landscape: layout.landscape, away: away, panel: open && !away ? layout : nil)
                     .overlay { if !away { PolkaPdfTold(session: session) } }
             } panel: { layout in
                 panel(layout)
@@ -130,13 +130,15 @@ private struct PolkaPdfSheet: View {
     @ObservedObject var pdf: PdfController
     let landscape: Bool
     let away: Bool
+    /// The panel open beside the pages, or under them upright.
+    let panel: PolkaPiecePanelLayout?
 
     var body: some View {
         ZStack {
             PolkaColor.paper
             if let document = pdf.document {
-                PdfPages(document: document, shown: PolkaPdfSession.shown(landscape: landscape), landscape: landscape, controller: pdf,
-                         away: away, touched: session.paperTouched, plays: session.notes.map { notes in { notes.play() } })
+                PdfPages(document: document, shown: PolkaPdfSession.shown(landscape: landscape, beside: panel != nil), landscape: landscape,
+                         controller: pdf, away: away, below: landscape ? 0 : panel?.height ?? 0, touched: session.paperTouched, plays: session.notes.map { notes in { notes.play() } })
                     .accessibilityHidden(true)
                 spoken
             } else if let problem = pdf.problem {

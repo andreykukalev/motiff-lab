@@ -243,6 +243,8 @@ enum PolkaMeasure {
     static let stripPageShown: CGFloat = 4.5
     /// kit rules, «PDF: все состояния», «Линия страниц»: до 12 страниц число у каждой
     static let stripPagesNumbered: Int = 12
+    /// kit-rules «PDF: все состояния», canvas PD-09: в узком окне середина 204 сужается до 160
+    static let shelfPagesNarrow: CGFloat = 160
     /// canvas PD-07: числа у 10, 30, 40, круглые страницы через десять
     static let stripPagesRound: Int = 10
     /// canvas PD-07: черта начала страницы на линии длинного PDF, 4 высотой
