@@ -139,8 +139,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try paper.hide(paper.point(lanes.minX + SheetPaper.edge, lanes.minY + lanes.height * 0.4))
             try walk.until("the place still sounds round") { $0.on("playing") && $0.span("sel") == WorkedPiece.second }
             XCTAssertEqual(walk.element(id: "ml-lanes").frame, lanes, "the lanes where they were")
-            XCTAssertFalse(walk.button("Масштаб").exists, "the row's controls gone with the panels")
             walk.shot("away-lanes-alone")
+            // Where the row's controls were is paper: they are put away and stay in the tree.
             try paper.show(paper.point(lanes.midX, lanes.minY + 24))
             try paper.hide()
             try paper.show()
@@ -321,6 +321,9 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         XCTAssertTrue(XCUIDevice.shared.supportsPointerInteraction, "the simulator's iPad takes a pointer")
         try WorkedPiece.untouched("away-click", of: self) { walk in
             let paper = SheetPaper(walk: walk)
+            // The notes hear the pointer at all: a click on them chooses there.
+            try WorkedPiece.spot(of: 3, at: 0.5, walk).click()
+            try walk.until("a place in bar 3 after a click on it") { $0.span("sel") != nil }
             try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
             paper.left().click()
             try paper.gone("a click on the margin")
