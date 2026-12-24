@@ -21,7 +21,30 @@ public sealed record PageMap(IReadOnlyList<Tick> Starts)
     public int Pages => Starts.Count;
 
     /// <summary>Where a page starts; a page past the last starts where the last does.</summary>
-    public Tick StartOf(int page) => Starts[WithNotes(Math.Clamp(page, 1, Pages)) - 1];
+    public Tick StartOf(int page)
+    {
+        int shown = WithNotes(Math.Clamp(page, 1, Pages));
+        // The pages before it, if any, take the piece's first ticks: its notes start with the piece.
+        return Starts[shown - 1].Value == shown - 1 ? Tick.Zero : Starts[shown - 1];
+    }
+
+    /// <summary>The notes of the pages <paramref name="first"/> to <paramref name="last"/>, in a piece that ends at <paramref name="end"/>.</summary>
+    /// <exception cref="ArgumentException">The notes have nothing of those pages.</exception>
+    public TickSpan NotesOf(int first, int last, Tick end)
+    {
+        Tick start = StartOf(first), next = last < Pages ? StartOf(last + 1) : end;
+        // The pages after the last with notes take the piece's last ticks.
+        Tick until = end.Value - next.Value <= Pages - last ? end : next;
+        return until > start ? TickSpan.FromBounds(start, until) : throw new ArgumentException($"The notes have nothing of the pages {first}–{last}.", nameof(first));
+    }
+
+    /// <summary>The map of the pages <paramref name="first"/> to <paramref name="last"/> alone, for the notes at <paramref name="span"/> alone, both from the beginning.</summary>
+    public PageMap Of(int first, int last, TickSpan span)
+    {
+        int[] withNotes = [.. Enumerable.Range(first, last - first + 1).Where(page => WithNotes(page) == page)];
+        Tick[] starts = [.. withNotes.Select(page => new Tick(StartOf(page).Value - span.Onset.Value))];
+        return Spread(starts, [.. withNotes.Select(page => page - first + 1)], last - first + 1, new Tick(span.Duration));
+    }
 
     /// <summary>The page a place in the piece is on, from 1.</summary>
     public int PageOf(Tick position)

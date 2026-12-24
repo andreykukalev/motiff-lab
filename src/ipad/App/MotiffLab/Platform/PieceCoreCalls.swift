@@ -106,7 +106,6 @@ extension PieceCore {
         case document = "document"
         case documentRead = "document.read"
         case documentReplace = "document.replace"
-        case documentVector = "document.vector"
         case documentInkAdd = "document.ink.add"
         case documentInkRemove = "document.ink.remove"
         case documentBookmarkAdd = "document.bookmark.add"

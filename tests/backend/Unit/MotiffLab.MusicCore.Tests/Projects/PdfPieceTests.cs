@@ -302,7 +302,10 @@ public class PdfPieceTests
         long last = piece.End.Value - 1;
         Assert.Equal([0, 1, bars[9].Value - 1, bars[9].Value, last - 1, last], six.Starts.Select(static start => start.Value));
         Assert.Equal([2, 2, 4, 4], ((Tick[])[Tick.Zero, bars[8], bars[9], bars[31]]).Select(six.PageOf));
-        Assert.Equal([1, 1, bars[9].Value, bars[9].Value], Enumerable.Range(1, 4).Select(page => six.StartOf(page).Value));
+        Assert.Equal([0, 0, bars[9].Value, bars[9].Value], Enumerable.Range(1, 4).Select(page => six.StartOf(page).Value));
+        Assert.Equal(TickSpan.FromBounds(Tick.Zero, bars[9]), six.NotesOf(1, 2, piece.End));
+        Assert.Equal(TickSpan.FromBounds(bars[9], piece.End), six.NotesOf(3, 4, piece.End));
+        Assert.Throws<ArgumentException>(() => six.NotesOf(3, 3, piece.End));
     }
 
     [Fact]

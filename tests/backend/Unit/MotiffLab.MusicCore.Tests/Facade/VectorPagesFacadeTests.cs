@@ -5,7 +5,9 @@ using System.Text.Json.Nodes;
 using MotiffLab.MusicCore.Facade;
 using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Import.Vector;
+using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Tests.Import.Vector;
+using MotiffLab.MusicCore.Tests.Projects;
 
 namespace MotiffLab.MusicCore.Tests.Facade;
 
@@ -96,6 +98,51 @@ public class VectorPagesFacadeTests
         Assert.Empty(check["flags"]!.AsArray());
         JsonNode bar = Assert.Single(check["doubtful"]!.AsArray())!;
         Assert.Equal((6, 5L * 1920), ((int)bar["bar"]!, (long)bar["span"]!["onset"]!));
+    }
+
+    [Fact]
+    public void The_notes_of_a_bar_in_doubt_are_less_sure_and_a_bar_the_player_confirmed_is_in_doubt_no_more()
+    {
+        Project project = ProjectFile.Read(Encoding.UTF8.GetBytes((string)Read()["file"]!));
+        ScanBar[] bars = [.. project.Scan!.CheckOf(OpenedProject.Open(project).Piece).Bars];
+        Assert.Equal([6], bars.Where(static bar => bar.Confidence == 0.4).Select(static bar => bar.Bar));
+
+        int notes = Open("promenade.motiff.json", ProjectFile.Save(project with { Scan = project.Scan.Confirm([6]) }));
+        Assert.Empty(Call(notes, "check")["doubtful"]!.AsArray());
+    }
+
+    [Fact]
+    public void Page_1_asked_for_again_begins_anew()
+    {
+        // Für Elise begins with a pickup, which only the first bar of a reading may be.
+        int pdf = Open("elise.pdf", File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "Vector", "Fixtures", "fur-elise-a4.pdf")));
+        string first = Call(pdf, "document.vector", Page(1)).ToJsonString();
+
+        Assert.Equal(first, Call(pdf, "document.vector", Page(1)).ToJsonString());
+    }
+
+    /// <summary>A part by pages keeps every note, whether the pages the notes lack are before, between or after those they have.</summary>
+    [Theory]
+    [InlineData(1, 2, 4, "[0,1]")]
+    [InlineData(2, 2, 4, "[0]")]
+    [InlineData(1, 4, 8, "[0,1,7679,7680]")]
+    [InlineData(2, 3, 4, "[0,7679]")]
+    [InlineData(3, 4, 4, "[0,1]")]
+    public void A_part_by_pages_keeps_its_notes_beside_pages_with_none(int from, int to, int notes, string pages)
+    {
+        Project project = ProjectFile.Read(Encoding.UTF8.GetBytes((string)Read()["file"]!));
+        PiecePart part = Assert.Single(PieceParts.Split(project, [new("Part", PartUnit.Pages, from, to) { Pdf = PiecePartsTests.Pdf(to - from + 1) }], PiecePartsTests.Options()).Parts);
+
+        Assert.Equal(notes, OpenedProject.Open(part.Project).Piece.Notes.Count);
+        Assert.Equal(pages, $"[{string.Join(",", part.Project.DocumentPages!.Starts.Select(static start => start.Value))}]");
+    }
+
+    [Fact]
+    public void A_part_of_pages_with_no_notes_is_refused()
+    {
+        Project project = ProjectFile.Read(Encoding.UTF8.GetBytes((string)Read()["file"]!));
+
+        Assert.Contains("have nothing of the pages 3–3", Assert.Throws<ArgumentException>(() => PieceParts.Split(project, [new("Part", PartUnit.Pages, 3, 3)], PiecePartsTests.Options())).Message, StringComparison.Ordinal);
     }
 
     [Fact]

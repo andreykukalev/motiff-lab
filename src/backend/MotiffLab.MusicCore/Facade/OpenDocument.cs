@@ -24,7 +24,7 @@ internal sealed class OpenDocument
     }
 
     /// <summary>The PDF's pages being read on the device one by one («Получить ноты»), kept between the calls.</summary>
-    private readonly VectorPagesRequest reading = new();
+    private VectorPagesRequest reading = new();
 
     public Project Project { get; private set; }
 
@@ -356,6 +356,7 @@ internal sealed class OpenDocument
         }
 
         Project = replaced.Fingerprinted();
+        reading = new();
         return Answer.Write(json => Answer.Project(json, "project", Project));
     }
 }

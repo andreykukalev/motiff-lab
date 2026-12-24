@@ -301,7 +301,9 @@ internal static class PieceParts
             throw new ArgumentException("These notes have no pages, so a part keeps no PDF of its own.", nameof(range));
         }
 
-        (int First, int Last)? onPages = pages is null ? null : (pages.PageOf(span.Onset), pages.PageOf(new Tick(span.End.Value - 1)));
+        (int First, int Last)? onPages = pages is null ? null
+            : range.Unit == PartUnit.Pages ? (range.First, range.Last)
+            : (pages.PageOf(span.Onset), pages.PageOf(new Tick(span.End.Value - 1)));
         Project collection = shared.Collection;
         Project project = shared.Create(range, number, cut.Extension, cut.Source) with { Transcription = cut.Transcription, Check = [] };
         if (collection.Scan is { } scan)
@@ -356,11 +358,10 @@ internal static class PieceParts
             throw new ArgumentException("A part's \"pdf\" is not a PDF.", nameof(pdf));
         }
 
-        Tick[] starts = [Tick.Zero, .. Enumerable.Range(first + 1, last - first).Select(page => new Tick(pages.StartOf(page).Value - span.Onset.Value))];
         return (project with
         {
             Document = pdf,
-            DocumentPages = new PageMap(starts),
+            DocumentPages = pages.Of(first, last, span),
             Scan = project.Scan is { } scan ? scan with { From = PieceOriginal.DocumentId } : null,
         }).Fingerprinted();
     }
@@ -403,8 +404,7 @@ internal static class PieceParts
             }
 
             CheckRange(range, 0, pages.Pages, "page");
-            Tick next = range.Last < pages.Pages ? pages.StartOf(range.Last + 1) : piece.End;
-            return TickSpan.FromBounds(pages.StartOf(range.First), next);
+            return pages.NotesOf(range.First, range.Last, piece.End);
         }
 
         MeterMap meter = piece.Meter;
