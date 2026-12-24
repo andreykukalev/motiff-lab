@@ -101,7 +101,8 @@ extension PolkaPieceSession {
     /// 4.2.16); nil for neither.
     var leaving: (() -> Void)? {
         if score.concertWanted { return { [weak self] in self?.endSightReading() } }
-        return tools.panels.away ? tools.panels.bringBack : nil
+        guard tools.panels.away else { return nil }
+        return { [panels = tools.panels] in panels.bringBack() }
     }
 }
 
