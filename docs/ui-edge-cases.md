@@ -331,8 +331,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-38` · The notes came while the piece was left · it opens next on its PDF and says there that they are ready; that is
   known until the app is closed, then it opens on its notes as any piece · PD-17 · `PdfNotesReadingTests`
 - `E-pdf-39` · «Ноты готовы» · the places in doubt are counted (bars of the notes the reader was unsure of), one or two
-  unread pages are named and more are counted; the notice stays until it is closed or the notes are opened, which come at
-  the page in view, though none was turned · PD-17 · `PdfNotesReadingTests`, `PolkaPdfBesideTests`
+  unread pages are named and more are counted; the notice goes after the kit's 4 s, and «Ноты» of the switch stays;
+  either way the notes come at the page in view, though none was turned · PD-17 · `PdfNotesReadingTests`, `PolkaPdfBesideTests`
 - `E-pdf-40` · A window with no room for «Ноты: 3 из 5» beside «PDF» · the ring alone, its words for VoiceOver and in what a
   touch opens · PD-16, PD-10
 - `E-pdf-41` · A PDF's page with no notes of its own (a title page, one left unread) · the PDF and the notes meet at the next page
@@ -2767,6 +2767,10 @@ Format: id · the case · what the app does · source · tests.
   in one action while sight-reading is on, the pages' web view keeping the keyboard; off, the keys are not the notes'
   (Esc is the web view's own again) · kit rules, «Игра с листа: выход сдвигом»; HIG: Cmd+. and Esc cancel ·
   `ConcertModeTests.testEscAndCommandPeriodLeaveOnlyWhileSightReading`
+- `E-sight-4` · A finger that leads the slider at the very top of the screen · the slider stands 24 pt under the status bar's
+  strip over the notes and over a PDF's pages alike: iPadOS 26 takes a drag that begins in the top 30 points for one of the
+  app's window, and the pages went into a window in place of the slider's way out · the kit's 24 pt; Apple's window
+  dragging · `PolkaPdfUITests.testAPdfIsReadAtSight`
 
 ## The cursor, the place and the bar before it on the page, of 2.0 «Полка» (lane P2 of 17 December)
 
@@ -3959,6 +3963,17 @@ Format: id · the case · what the app does · source · tests.
   in portrait), or in the strip over a later page of the row · it is paper to the edges of the room: a touch hides the
   panels or brings them back · brief 4.2.16 («место … ниже последней системы») · `tests/pages/paper.mjs`
 
+- `E-paper-26` · The panels away, and the foot of the view cuts a system («Лентой», a page across the width) · clean paper from
+  the highest of what belongs to that system, the signs over it and the frame and number of a bar read with doubts too; the notes neither move nor change size, and the next
+  screen by a key or a pedal (a page across the width; «Лентой» has no such turn) begins with that system, or shows it whole
+  where the page ends sooner; a turn back goes only so far that the system cut at the top stands whole at the foot. The paper goes while the notes are scrolled or zoomed and is back once they rest; with the panels back it goes · kit
+  rules, «Только целые строки», BP-11; the scroll self-decided · `cut-line.test.mjs`, `tests/pages/cut-line.mjs`
+- `E-paper-27` · A view with no whole system in it (large notes in a low room) · the cut one stays: the screen is never left
+  without notes. A system cut at the top by the musician's own scroll stays too: the rule is of the foot. The bars of «Крупно» on their own card are not covered, nor is a page of a PDF not read, which is no notes · self-decided ·
+  `cut-line.test.mjs`
+- `E-paper-28` · The cursor, the place or its edge on the system under that paper · not seen and not taken: a touch there is the
+  paper's; as the music comes to that system the notes scroll to it whole, as before. VoiceOver still has its bars, as they are
+  in view · self-decided · `tests/pages/cut-line.mjs`
 - `E-paper-15` · The panels put away with a panel open beside or under the notes · the notes have its room at once, as large
   as with no panel open; where a page is taller than the room or the pages run on, the system at the top stays at the
   top, though their scale is another. In a taller room, where the page ends sooner, clean paper is held under it until a
@@ -3989,6 +4004,13 @@ Format: id · the case · what the app does · source · tests.
   `roll-rhythm.test.mjs`
 - `E-paper-23` · The row over the lanes while the panels are away · what the colours mean stays, «Что показывают полосы» and
   «Масштаб» go, and a touch of the row brings the panels back · BP-06; the row's touch self-decided · `testThePanelsGoOverTheLanes`
+- `E-paper-24` · Two phrases, or two places of a label, side by side · all but the notes, the controls and the card of
+  the fact is paper, the names and the words under the notes too; a touch of the notes of a phrase does nothing. The
+  names, the notes, the frames of the differing bars and their words stay where they were; the Plays, the fact, «Открыть
+  в пьесе» and a label's «звучит» go. A label's notes touched still choose their place · BP-07; the labels' self-decided
+  · `PolkaPlacesCompareTests`, `besideAlone` in `PolkaPhrasesUITests`
+- `E-paper-25` · VoiceOver or Switch Control on two places side by side · the sheet with its actions is under them, so «Спрятать
+  панели» and «Показать панели» are actions of each place's name · kit rules, «Без жеста»; self-decided
 
 ## VoiceOver's bars over the notes, of 2.0 «Полка» (24 December, #1227)
 
@@ -4025,7 +4047,8 @@ Format: id · the case · what the app does · source · tests.
 - `E-repeats-8` · A double or a final bar line of the file · drawn at the end of its bar, also in the middle of a piece
   of several parts and at a short last bar; a repeat sign that closes there stands in its
   place; before a repeat that starts at the next bar it is seen where the line of notes ends, on one line only the
-  repeat's sign is; a last bar the file ends with a plain line keeps it · as the score prints them, self-decided 24.12 ·
+  repeat's sign is, and «Знаки в тактах» names the bar line but frames nothing, as in E-repeats-5; a last bar the file
+  ends with a plain line keeps it · as the score prints them, self-decided 24.12 ·
   `RepeatSignsTests.Double_and_final_bar_lines_stand_where_the_file_has_them`
 - `E-repeats-9` · A MusicXML file that cannot be read (its XML breaks off, no parts, written measure by measure,
   fractional or absurd durations, a broken archive) · the refusal says in Russian too what is wrong and, for a duration,
@@ -4048,9 +4071,10 @@ Format: id · the case · what the app does · source · tests.
 - `E-page-white-5` · The theme changes while a piece is open · the page is not told and stays as it is, nothing engraved or
   laid out again; the falling notes, which are no page, take the new colours · kit rules, «Что такое страница» ·
   `stylesheets.test.mjs`
-- `E-page-white-6` · The panels away over the lanes in the dark theme · the lanes and the shelf's empty place under them are
-  dark, their notes and the top bar's place white · kit rules, «Что такое страница» (the lanes follow the theme); the foot
-  self-decided · `PolkaPageTests.testTheFootUnderTheLanesFollowsTheTheme`
+- `E-page-white-6` · The panels away over the lanes, or over two places side by side, in the dark theme · the lanes and the
+  shelf's empty place under them are dark, their notes and the top bar's place white; two places side by side are on the dark
+  paper to every edge, their notes on white cards · kit rules, «Что такое страница» (the lanes and the panels follow the
+  theme); the rest self-decided · `PolkaPageTests.testTheFootUnderTheLanesFollowsTheTheme`
 
 ## The whole piece small, «Вся пьеса», of 2.0 «Полка» (24 December, #1127)
 

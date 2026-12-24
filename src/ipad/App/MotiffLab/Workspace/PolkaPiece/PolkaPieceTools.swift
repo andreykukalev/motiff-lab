@@ -81,6 +81,9 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             self?.score.focusPage()
             self?.paperTouched()
         }
+        // With the panels away no system is cut at the foot of the notes (BP-11); told again to a page that shows anew.
+        panels.$away.removeDuplicates().combineLatest(score.$shown.removeDuplicates()).filter { $1 }
+            .sink { [weak self] away, _ in Task { await self?.score.scorePage.send(.onlyWholeLines, ["on": away]) } }.store(in: &following)
         score.focusModel.placeKeys = stepPlace
         rhythm.$open.removeDuplicates().filter { $0 }.sink { [panels] _ in
             large()
@@ -91,8 +94,8 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             .sink { [weak self] _ in Task { [weak self] in self?.holdRepeat() } }.store(in: &following)
     }
 
-    /// The empty paper round the notes, or in «Крупно» round the lanes, touched by a finger (PolkaPanelsAway.paperTouched).
-    /// None of the panels goes while the finger writes with a tool of the pencil.
+    /// The empty paper round the notes, in «Крупно» round the lanes, or round two places side by side, touched by a finger
+    /// (PolkaPanelsAway.paperTouched). None of the panels goes while the finger writes with a tool of the pencil.
     func paperTouched() {
         let tool = PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking)
         guard panels.away || !PolkaPencil.takesPaper(tool, pencilOnly: InkInput.stylusPreferred) else { return }

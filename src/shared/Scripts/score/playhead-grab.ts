@@ -220,8 +220,8 @@ export interface ScorePressHost {
     moved(): void;
 }
 
-/** The marks over the score that are their own targets: a long press there is theirs. */
-const OWN_TARGETS = "button, a, input, .grip, .sel-handle";
+/** What lies over the score and is its own target, the paper over a cut system too: a long press there is theirs. */
+const OWN_TARGETS = "button, a, input, .grip, .sel-handle, .cut-line";
 
 /**
  * The long press in Navigate on the score (#543 3.1 and 5.5): held still on a bar it takes the black playhead to the place

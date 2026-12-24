@@ -22,7 +22,6 @@ export function wholeLine({ line }: Parameters<PageCommands["wholeLine"]>[0]): F
 export function lineBox(geometry: ScoreGeometry, system: number): FootLine {
     const bars = geometry.systems[system].bars.map((index) => geometry.bars[index]);
     const above = Number.parseFloat(token("polka-measure-phrase-number-above")) || 0;
-    const under = Number.parseFloat(token("polka-space-sm")) || 0;
     const engraved = document.getElementById(bars[0]?.id ?? "")?.closest("g.system")?.getBoundingClientRect();
     const tops = bars.map((bar) => Math.min(bar.ink.top, (bar.staves[0]?.top ?? bar.top) - above));
     const bottoms = [geometry.lineInkBottom(system)];
@@ -34,7 +33,12 @@ export function lineBox(geometry: ScoreGeometry, system: number): FootLine {
         tops.push(engraved.top + window.scrollY);
         bottoms.push(engraved.bottom + window.scrollY);
     }
-    return { top: Math.min(...tops), bottom: Math.max(...bottoms) + under };
+    return { top: Math.min(...tops), bottom: Math.max(...bottoms) + lineSlack() };
+}
+
+/** The room kept under a system's lowest ink, in pixels. */
+export function lineSlack(): number {
+    return Number.parseFloat(token("polka-space-sm")) || 0;
 }
 
 /** The whole system `place`'s staves are on, on `page` (from 1; without it, wherever they are); the place itself where it is on none. */
