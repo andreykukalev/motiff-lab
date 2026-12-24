@@ -98,6 +98,11 @@ internal static class VectorMusicXml
             ScanMerge.Mark(measure, MusicXmlImport.GraceAsPrintedMark);
         }
 
+        if (bar.Doubtful)
+        {
+            ScanMerge.Mark(measure, MusicXmlImport.DoubtfulMark);
+        }
+
         return measure;
     }
 

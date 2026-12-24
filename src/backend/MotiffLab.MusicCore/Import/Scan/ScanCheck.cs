@@ -77,6 +77,7 @@ public sealed record ScanCheck
         HashSet<int> grace = [.. import.GraceNotes.Select(static note => note.MeasureIndex).Except(import.GraceAsPrinted)];
         HashSet<int> disagreed = [.. import.EnginesDisagree];
         HashSet<int> readAgain = [.. import.ReadAgain];
+        HashSet<int> doubtful = [.. import.Doubtful];
 
         var bars = new List<ScanBar>(import.Measures.Count);
         for (int i = 0; i < import.Measures.Count; i++)
@@ -126,6 +127,7 @@ public sealed record ScanCheck
             {
                 Page = page,
                 PageQuality = quality,
+                ReaderDoubts = doubtful.Contains(measure.Index),
             });
         }
 
@@ -237,10 +239,16 @@ public sealed record ScanBar(int Bar, string? Measure, TickSpan Span, IReadOnlyL
     public PageQuality? PageQuality { get; init; }
 
     /// <summary>
-    /// How sure the reading of the bar is: <see cref="ScanCheck.FlaggedConfidence"/> when flagged,
+    /// Whether the reader of a drawn PDF marked the measure as one it may have read wrong (<see cref="MusicXmlImport.DoubtfulMark"/>),
+    /// whether or not a check here flags it.
+    /// </summary>
+    public bool ReaderDoubts { get; init; }
+
+    /// <summary>
+    /// How sure the reading of the bar is: <see cref="ScanCheck.FlaggedConfidence"/> when flagged or doubted by its reader,
     /// <see cref="ScanCheck.WeakPageConfidence"/> on a weak page, otherwise <see cref="ScanCheck.CleanConfidence"/>.
     /// </summary>
-    public double Confidence => IsFlagged ? ScanCheck.FlaggedConfidence
+    public double Confidence => IsFlagged || ReaderDoubts ? ScanCheck.FlaggedConfidence
         : PageQuality == Scan.PageQuality.Weak ? ScanCheck.WeakPageConfidence
         : ScanCheck.CleanConfidence;
 

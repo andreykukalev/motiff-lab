@@ -56,8 +56,8 @@ final class BarPdfView: PDFView {
     var ahead: PdfAheadView?
     /// What shows of the next pages, made ready while the one in view is at rest (`makeAhead`).
     let halves = PdfHalves()
-    /// The hair line between two pages side by side (`divide`).
-    let divider = UIView()
+    /// What stands between two pages side by side (`divide`).
+    let divider = PdfDivider()
     /// A touch of a page, which is paper (canvas PS-14), and whether Escape does what it does (while the panels are away):
     /// the pages take the keys for it, scrolling too.
     let paper = PdfPaper()
@@ -255,7 +255,7 @@ final class BookmarkTab: PDFAnnotation {
         let bounds = CGRect(x: box.maxX - width, y: box.maxY - box.height * 0.06 - height, width: width, height: height)
         super.init(bounds: bounds, forType: .square, withProperties: nil)
         // The page is paper in both appearances, so the tab takes the daylight red of the kit's pen.
-        fill = PolkaPen.red.light.uiColor.cgColor
+        fill = PolkaPen.red.uiColor.cgColor
         radius = min(width / 2, PolkaRadius.xs)
         shouldDisplay = true
         shouldPrint = false

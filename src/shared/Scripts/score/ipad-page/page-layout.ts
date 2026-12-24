@@ -39,12 +39,7 @@ let engraved: PageGeometry[] = [];
  * Shows the pages and reads where their bars are; `timemap` is Verovio's, with measures and rests. The pages take the shape
  * Verovio gave them (score.css `--page-ratio`: A4, or the room's for pages laid out for the screen, `screen`).
  */
-export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["show"]>[0]): LaidOut {
-    // The kit «Полка»'s theme (polka-tokens.css).
-    document.documentElement.toggleAttribute("data-polka-theme", false);
-    if (dark) {
-        document.documentElement.setAttribute("data-polka-theme", "dark");
-    }
+export function show({ pages, timemap, screen }: Parameters<PageCommands["show"]>[0]): LaidOut {
     reported = "";
     forgetRings();
     // Other pages: no card shows at a mark of the ones before (r-1), and no half of a page of before over them (a new

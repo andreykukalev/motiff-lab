@@ -63,19 +63,19 @@ screen that had it first; a part every app could use and that knows nothing of a
   opened by its action, closed by the escape or «Свернуть карту».
 - `PolkaNotesExcerpt.swift`: bars of the piece engraved on their own: `PolkaNotesExcerpt` (`request`: `notation` with
   `bars`, `staff: top` for a row's start, the key shown; `options`, the Reference's layout at its own scales; `engrave`
-  in `MusicCore.run`; `page`, the HTML the view loads from `Web/` with `excerpt.css` and `excerpt.js`, the dark theme
-  and the bars to frame), `PolkaNotesExcerptView` (a transparent web view that takes no touch and is hidden from
+  in `MusicCore.run`; `page`, the HTML the view loads from `Web/` with `excerpt.css` and `excerpt.js` and
+  the bars to frame), `PolkaNotesExcerptView` (a transparent web view that takes no touch and is hidden from
   VoiceOver, loaded again only when its page changes; live only for two places side by side), `PolkaEngravedBars` (a
   place engraved as it comes, across the width it has).
 - `PolkaExcerptImages.swift`: a list's starts in notes as pictures (docs/performance.md): `PolkaExcerptImages`, owned by
-  the screen's session (`PolkaPiecePhrases.excerpts`), engraves each `Key` (piece, notes' version, bars, key, theme)
+  the screen's session (`PolkaPiecePhrases.excerpts`), engraves each `Key` (piece, notes' version, bars, key)
   once in `MusicCore.run`, one at a time, has the score's page draw it (`ScorePage` `excerptPicture`, the web view the
   screen already shows, called once it is ready; a web view of its own, called as its navigation ended, gave no picture on the iPad) and keeps the
   image; an older notes' version is forgotten, and a start the page did not draw is asked again. `PolkaExcerptStart` is the row's `Image`, cut at
   `phrase-row-notes`. Rule: a row never makes a web view or engraves.
 - `PolkaPicturesPage.swift`: the page that draws those pictures where no score is on the screen (the library's list of
-  a label's places): a small web view of `Web/pictures.html` (`pictures.js`: the score page's `excerptPicture` alone,
-  `?dark` for the dark theme), its `images`, and `PolkaPicturesPageView`, which stands in the screen showing nothing.
+  a label's places): a small web view of `Web/pictures.html` (`pictures.js`: the score page's `excerptPicture` alone),
+  its `images`, and `PolkaPicturesPageView`, which stands in the screen showing nothing.
   A call waits for the page to say «ready» (message handler `pictures`), never for WebKit's end of the navigation.
 - `PolkaPlacesCompare.swift`: two places side by side (F-07, B-21; later T-05): `PolkaComparedPlace` (plain values, so
   any screen can fill it), `PlacesCompareAnswer.read` (`places.compare`), `other`, `alone` and `framed` (which bars of

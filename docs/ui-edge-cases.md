@@ -936,7 +936,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   (also with no view kept or no render) or by the render's `catch`, and the picture goes with the landing. Not carried
   over to the live page: WebKit takes no made-up touch · the lead's decision for 1.12 (a tap on the picture is not
   replayed, accepted); as the pages held out of sight before · v1.12 switch-speed
-- `E-switch-3` · The picture is not what the notes will show: the iPad turned, the theme, «Вид страницы» or concert mode
+- `E-switch-3` · The picture is not what the notes will show: the iPad turned, «Вид страницы» or concert mode
   changed, the Notes' instrument or key chosen on the PDF, this iPad's settings changed in the PDF's Settings, the notes
   opened again from the PDF («Сделать рабочими», Undo, the first notes heard, the pieces confirmed, a new language) or
   opened another way, the PDF left for the library · no picture: the desk until the page lands, as before · only a
@@ -3925,3 +3925,19 @@ Format: id · the case · what the app does · source · tests.
   получилось.»; which field it is stays in the English reason only; a file of another kind and a variation by a newer
   operation say so in words of their own, never "damaged" · self-decided ·
   `ProjectFileTests.Unreadable_files_get_a_plain_reason`
+
+## The white page in the dark theme, of 2.0 «Полка» (24 December, #1284)
+
+- `E-page-white-1` · The panels away, or sight-reading, in the dark theme · the whole screen is the white page, the places
+  of the panels and the system's bar too; the count, a notice and «Здесь вы работали» still seen there are drawn light · canvas BP-10 («у нот,
+  которые идут во всю ширину, белый весь экран») · `PolkaPageTests.testTheScreenIsWhiteOnceThePanelsAreAway`
+- `E-page-white-2` · The time and the battery on that white screen · the system draws them light in the dark theme, so they
+  are not seen until the panels are back; hiding the bar would move the notes · BP-10 draws none · none (the system's)
+- `E-page-white-3` · Notes in a panel, a list or two places side by side in the dark theme · on a white card `xs` past them;
+  in the light theme, whose panels are white, no card · kit rules, «Что такое страница» ·
+  `PolkaPageTests.testNotesInAPanelStandOnAWhiteCardInTheDarkThemeAlone`
+- `E-page-white-4` · «Коснитесь пустой бумаги» or an answer over a PDF whose page does not reach the screen's foot · its card
+  is light, as on the page, though the ground beside a PDF's page is dark · canvas PS-17 · none (pictures)
+- `E-page-white-5` · The theme changes while a piece is open · the page is not told and stays as it is, nothing engraved or
+  laid out again; the falling notes, which are no page, take the new colours · kit rules, «Что такое страница» ·
+  `stylesheets.test.mjs`

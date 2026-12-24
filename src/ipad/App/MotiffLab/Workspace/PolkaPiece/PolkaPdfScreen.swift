@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The piece screen of the kit «Полка» for a piece that is only a PDF (kit rules, «Полка „Место в центре“, PDF и скрытие
-/// панелей»; canvas PS-09, PS-14, PS-16): the pages on white paper between the top bar and the strip of pages, over the
+/// панелей»; canvas PS-09, PS-14, PS-16, PS-17): the pages, white in both themes, between the top bar and the strip of pages, over the
 /// shelf without what needs a sound (PolkaPdfShelf). Laid out by the piece screen's one frame (PolkaPieceFrame); a touch
 /// of a page puts the panels away and the pages take the whole screen. Its state is its session's (PolkaPdfSession).
 struct PolkaPdfScreen: View {
@@ -61,7 +61,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
             } content: { layout, open in
                 PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, panel: open && !away, sight: sight)
-                    .overlay { if !away { PolkaPdfTold(session: session) } }
+                    .overlay { if !away { PolkaPdfTold(session: session).polkaOnPage() } }
             } panel: { layout in
                 panel(layout)
             } strip: {
@@ -76,12 +76,13 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 shelf(wide)
             } over: {
                 if sight {
-                    PolkaPdfSightReading(session: session, pdf: session.pdf)
+                    PolkaPdfSightReading(session: session, pdf: session.pdf).polkaOnPage()
                 } else if away {
                     PolkaAwayFoot(text: session.text, takes: session.notes?.tools.takes) {
                         if let notes = session.notes { PolkaPieceTells(session: notes, openNotes: session.openNotes) } else { PolkaPdfTells(session: session) }
                     }
-                    if let counting = session.notes?.tools.counting { PolkaPdfCount(counting: counting) }
+                    .polkaOnPage()
+                    if let counting = session.notes?.tools.counting { PolkaPdfCount(counting: counting).polkaOnPage() }
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
