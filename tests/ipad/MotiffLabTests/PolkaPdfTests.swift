@@ -107,11 +107,12 @@ final class PolkaPdfTests: XCTestCase {
         let file = try XCTUnwrap(piece.file)
         try await ProjectFiles.save(piece: piece.id, to: file, now: Date(timeIntervalSince1970: 0))
         let saved = expectation(description: "its file written")
-        session.disappeared { url in
+        let ended = expectation(description: "the screen writes the file no more")
+        session.disappeared(saved: { url in
             XCTAssertEqual(url, file)
             saved.fulfill()
-        }
-        await fulfillment(of: [saved], timeout: 10)
+        }, ended: { ended.fulfill() })
+        await fulfillment(of: [ended, saved], timeout: 10, enforceOrder: true)
         let summary = await PieceSummary.read(file)
         let opened = try XCTUnwrap(summary?.opened)
         XCTAssertLessThan(abs(opened.timeIntervalSinceNow), 60, "«По дате открытия» has it as opened now")
@@ -218,7 +219,10 @@ final class PolkaPdfTests: XCTestCase {
     /// The project file as it comes from another device: its PDF described, its bytes left there.
     private func withoutPdf(_ project: URL) throws {
         var file = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: project)) as? [String: Any])
-        XCTAssertNotNil(file.removeValue(forKey: "document"))
+        var originals = try XCTUnwrap(file["originals"] as? [[String: Any]])
+        let pdf = try XCTUnwrap(originals.firstIndex { $0["id"] as? String == OriginalEntry.documentId })
+        XCTAssertNotNil(originals[pdf].removeValue(forKey: "data"))
+        file["originals"] = originals
         try JSONSerialization.data(withJSONObject: file).write(to: project)
     }
 
