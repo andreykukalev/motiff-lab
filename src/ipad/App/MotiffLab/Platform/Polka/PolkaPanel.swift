@@ -89,7 +89,8 @@ extension PolkaPanel where Row == PolkaPanelPlaceRow? {
 }
 
 /// The panel's row of the place: a swatch of the selected place (`band` between `edge` lines), the name, the bars, and
-/// the (i) of its footnote, whose words a touch shows under the row and VoiceOver reads with it.
+/// the (i) of its footnote, whose words a touch shows under the row and VoiceOver reads with it. Its words grow as the
+/// header's do, and the row with them (E-shelf26-12).
 struct PolkaPanelPlaceRow: View {
     let place: PolkaPanelPlace
     @State private var noteShown = false
@@ -101,7 +102,10 @@ struct PolkaPanelPlaceRow: View {
                 Spacer(minLength: 0)
                 if let note = place.note { PolkaInfoButton(detail: note, shown: $noteShown) }
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .frame(minHeight: PolkaSize.panelContext)
+            // A low panel would otherwise take the row's height back from words higher than 44.
+            .fixedSize(horizontal: false, vertical: true)
             if noteShown, let note = place.note { PolkaInfoText(detail: note).padding(.bottom, PolkaSpace.sm) }
         }
         .padding(.horizontal, PolkaSpace.lg)
