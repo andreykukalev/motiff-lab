@@ -196,15 +196,16 @@ enum ViewStates {
 
 /// The pieces the library closed in music-core as another took their screen (PDF | Notes, the notes read from a PDF): it
 /// closes them as the next screen opens, before the old screen's `onDisappear`, which then wrote the resume point and the
-/// project file to a closed piece (#511 section 10). The screen saves before it hands the piece over, and, going, saves
-/// nothing more for a piece closed. Music-core never gives a closed piece's number again.
+/// project file to a closed piece (#511 section 10). So its file is settled before it is closed, and its screen, going,
+/// saves nothing more for a piece closed. Music-core never gives a closed piece's number again.
 @MainActor
 enum ClosedPieces {
     private static var closed: Set<Int32> = []
 
     static func close(_ piece: Int32) async {
         closed.insert(piece)
-        // Its last changes are in its file first: music-core refuses to write a closed piece.
+        // Its last changes are in its file first, where the musician is while it sounds too: music-core refuses to write a
+        // closed piece.
         await PieceFileKeeper.shared.settled(piece)
         _ = await MusicCore.run { MusicCore.close(piece: piece) }
         ProbeCounts.shared.mark("closed")

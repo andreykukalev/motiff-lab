@@ -29,6 +29,7 @@ extension PolkaPieceSession {
     /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
     /// deleted from its details while on the screen, `PieceFileKeeper.discard`), then `saved` is told the file. The library's
     /// cards are on the screen before the file is written, so it reads the piece's card again then (B1 of the 1.22 check).
+    /// A piece another took the screen from is closed already, its file written before that (`ClosedPieces.close`).
     func disappeared(saved: @escaping @MainActor (URL) -> Void) {
         let point = offers.asLeft.point
         point.leave(leavingNow())
@@ -40,7 +41,8 @@ extension PolkaPieceSession {
         let file = piece.file
         Task {
             await point.allKept()
-            guard let file, (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
+            guard let file else { return }
+            if !ClosedPieces.take(id) { guard (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return } }
             saved(file)
         }
     }
@@ -81,7 +83,6 @@ extension PolkaPieceSession {
         let (point, id) = (offers.asLeft.point, piece.id)
         point.keep(leavingNow())
         BackgroundTime.run {
-            await point.allKept()
             await PieceFileKeeper.shared.settled(id)
         }
     }

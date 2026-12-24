@@ -92,6 +92,24 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
         XCTAssertEqual(phrases?.units.count, 4)
     }
 
+    /// While the notes sound the cursor is kept only now and then, so another piece opened over this one asks for it first;
+    /// the screen, going after that, still tells the library the file was written.
+    func testAnotherPieceOpenedWhileTheNotesSoundKeepsTheCursorAndTheSpeed() async throws {
+        let (session, units, file) = try await opened()
+        follow(session)
+        let second = PhrasePlace(unit: units[1])
+        try await choose(second, in: session, file)
+        try await Task.sleep(for: ResumePlace.settled * 2)
+        session.play()
+        await until { session.player.state == .playing && session.player.tick > second.span.lowerBound + 480 }
+        session.player.tempoPercent = 70
+        await ClosedPieces.close(session.piece.id)
+        let there = try await left(file)
+        XCTAssertGreaterThan(there?.at ?? 0, second.span.lowerBound + 400, "where the sound was")
+        XCTAssertEqual(there?.tempoPercent, 70)
+        await leave(session)
+    }
+
     func testEveryKindOfChangeIsWrittenAsItIsMade() async throws {
         let (session, _, file) = try await opened()
         let id = session.piece.id

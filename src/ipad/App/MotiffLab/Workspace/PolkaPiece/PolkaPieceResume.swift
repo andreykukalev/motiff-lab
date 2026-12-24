@@ -8,7 +8,7 @@ import Foundation
 /// one owner of which point this visit keeps and of when. What the screen does with the place read is
 /// PolkaPieceAsLeft's. Music-core runs off the main thread (`MusicCore.run`).
 @MainActor
-final class PolkaPieceResume {
+final class PolkaPieceResume: PieceWorkKeeping {
     /// The resume point this visit keeps (music-core's id), once read or saved.
     private var point: String?
     private let piece: Int32
@@ -18,8 +18,8 @@ final class PolkaPieceResume {
     private var place: @MainActor () -> ResumePlace.Now? = { nil }
     /// The place kept last, so one that has not changed is not kept again.
     private var kept: ResumePlace.Now?
-    /// The keeping of the changes made since the last, on its way.
-    private var due: Task<Void, Never>?
+    /// When a change of the place is kept.
+    private let soon = KeepingSoon()
     /// The calls to music-core, one after another: the first makes the visit's point and the next change it.
     private var keeping: Task<Void, Never>?
     private var following: Set<AnyCancellable> = []
@@ -61,6 +61,7 @@ final class PolkaPieceResume {
         guard !gone else { return }
         self.place = place
         kept = place()
+        soon.keep = { [weak self] in self?.keepChange() }
         Publishers.MergeMany([
             player.$tick.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             player.$loop.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
@@ -76,27 +77,18 @@ final class PolkaPieceResume {
             .sink { [weak self] alone in self?.stopped(alone: alone) }.store(in: &following)
     }
 
-    /// Something of the place changed: it is kept soon, with what changes meanwhile; while the notes sound, whose cursor
-    /// always moves, not before `ResumePlace.whileSounding`.
+    /// Something of the place changed: it is kept in its time.
     private func changed() {
-        guard due == nil else { return }
-        let wait = player.state == .playing ? ResumePlace.whileSounding : ResumePlace.settled
-        due = Task { [weak self] in
-            try? await Task.sleep(for: wait)
-            if !Task.isCancelled { self?.keepChange() }
-        }
+        soon.changed(sounding: player.state == .playing)
     }
 
     private func stopped(alone: Bool) {
-        guard alone else { return keepChange() }
-        due?.cancel()
-        due = nil
+        guard alone else { return soon.now() }
+        soon.stop()
         changed()
     }
 
     private func keepChange() {
-        due?.cancel()
-        due = nil
         if let now = place(), now != kept { keep(now) }
     }
 
@@ -116,9 +108,16 @@ final class PolkaPieceResume {
     func leave(_ now: ResumePlace.Now?) {
         gone = true
         following = []
-        due?.cancel()
-        due = nil
+        place = { nil }
+        soon.stop()
         keep(now)
+    }
+
+    /// Where the musician is now is kept, though its time has not come: another piece is taking the screen while the notes
+    /// sound, or the app is left.
+    func keepLast() async {
+        keepChange()
+        await allKept()
     }
 
     /// Ends when everything asked to be kept is.
