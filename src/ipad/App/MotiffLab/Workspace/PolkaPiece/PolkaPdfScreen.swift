@@ -80,7 +80,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 if sight {
                     PolkaPdfSightReading(session: session, pdf: session.pdf)
                 } else if away {
-                    PolkaPaperHint(text: session.text)
+                    PolkaAwayFoot(text: session.text, takes: session.notes?.tools.takes)
                     if let counting = session.notes?.tools.counting { PolkaPdfCount(counting: counting) }
                 }
             }
