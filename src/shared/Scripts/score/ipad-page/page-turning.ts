@@ -12,13 +12,14 @@
 import { aheadStep, nearestView, outOfSight, pageViewOf, placeSeen, restingTop, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
 import type { PageCommands } from "../page-contract.js";
 import { token } from "../../layout/tokens.js";
-import { READING_LINE_PX } from "./page-state.js";
+import { READING_LINE_PX, state } from "./page-state.js";
 import { inView, layout, roomInView } from "./page-layout.js";
 import { showPage } from "./page-navigation.js";
 import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
 import { clearFoot, footHeld, heldReach, ownReach, releaseFoot } from "./page-foot.js";
 import { lineAround, topFor } from "./page-whole-line.js";
+import { stepWithin } from "./page-cut-line.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
@@ -194,7 +195,7 @@ function turnView(by: number, count: number, size: PageSize): boolean {
         return true;
     }
     // A view taller than the room scrolls by what shows above the roll's drawer, when it is open.
-    const step = withinView(window.scrollY, roomInView(), lowestTop(), half.turn);
+    const step = withinView(window.scrollY, stepWithin(half.turn), lowestTop(), half.turn);
     const next = turnedTo(first, step.turn, count, size);
     if (step.turn !== 0 && next === first) {
         return false;
@@ -283,8 +284,6 @@ export function keepView(top = window.scrollY): void {
 /** The timer of the row coming to rest on a view and the frame it then waits for (`settleSoon`); no timer, and the row rests. */
 let settling = 0;
 let settlingFrame = 0;
-/** A finger on the page: the row is under it, so it does not come to rest (`listenTurning`). */
-let touching = false;
 /**
  * Whether the player moved the row since it last came to rest (a finger on the page, a wheel or a trackpad): only then
  * does it rest on another view, turned to by hand.
@@ -341,7 +340,7 @@ function stopSettling(): void {
 function settle(): void {
     settling = 0;
     const all = pages();
-    if (!turningPages() || zoomed() || chosen === null || all.length === 0 || touching || writingOn) {
+    if (!turningPages() || zoomed() || chosen === null || all.length === 0 || state.touching || writingOn) {
         return;
     }
     // The room's width changed since the view was placed (the iPad turning, its pages laid out again): the scroll that
@@ -384,9 +383,9 @@ export function listenTurning(): void {
         }
     }, { passive: true });
     const fingers = (event: TouchEvent): void => {
-        touching = event.touches.length > 0;
-        touched ||= touching;
-        if (!touching) {
+        state.touching = event.touches.length > 0;
+        touched ||= state.touching;
+        if (!state.touching) {
             settleSoon();
         }
     };

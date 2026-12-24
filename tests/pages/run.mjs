@@ -23,6 +23,7 @@ import { endingFaults } from "./endings.mjs";
 import { headMarkFaults } from "./head-marks.mjs";
 import { roundChordFaults } from "./round-chords.mjs";
 import { paperFaults } from "./paper.mjs";
+import { cutFaults } from "./cut-line.mjs";
 import { wholePieceFaults } from "./whole-piece.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -187,6 +188,7 @@ try {
     const looks = [
         { says: "the empty paper answers a touch to the edges of the room (E-paper-14, E-paper-21) · paper.mjs", faults: paperFaults },
         { says: "the first system stays the first as a panel beside the notes goes and comes (E-paper-15) · panel-beside.mjs", faults: besideFaults },
+        { says: "with the panels away no system is cut at the foot of the notes (E-paper-26) · cut-line.mjs", faults: cutFaults },
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
         { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },
         { says: "the round's chords lie on no number, sign or note (E-chords-14) · round-chords.mjs", faults: roundChordFaults },

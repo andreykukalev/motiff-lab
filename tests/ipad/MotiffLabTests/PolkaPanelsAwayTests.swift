@@ -29,6 +29,23 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertEqual(told, 0, "the session is not told: only the frame round the notes is drawn again")
     }
 
+    /// BP-11: the page is told that the panels went and that they are back, once its notes show, so it cuts no system meanwhile.
+    func testThePageIsToldToShowWholeSystemsWhileThePanelsAreAway() async throws {
+        let page = RecordingScorePage()
+        var told: [Bool] = []
+        page.called = { command, argument in
+            if command == .onlyWholeLines, let on = (argument as? [String: Any])?["on"] as? Bool { told.append(on) }
+        }
+        let session = session()
+        session.score.scorePage = page
+        session.tools.panels.hide()
+        for (happens, answer) in [({ session.score.shown = true }, [true]), ({ session.tools.panels.bringBack() }, [true, false])] {
+            happens()
+            for _ in 0..<50 where told != answer { try await Task.sleep(for: .milliseconds(20)) }
+            XCTAssertEqual(told, answer)
+        }
+    }
+
     /// BP-01: what lies on top closes with the first touch, one thing at a time, and the panels go with the next.
     func testWhatLiesOnTopClosesBeforeThePanels() {
         let session = session()
