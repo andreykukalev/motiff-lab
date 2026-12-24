@@ -51,11 +51,14 @@ final class PolkaPageTests: XCTestCase {
 
     /// The ground in the middle of a view as it is drawn on the screen in `style`, the dark theme unless said.
     private func ground(of view: some View, in style: UIUserInterfaceStyle = .dark) throws -> Ground {
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 300))
+        // Only a window of the app's scene is drawn: the picture of any other is empty.
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first))
+        window.frame = CGRect(x: 0, y: 0, width: 200, height: 300)
         window.overrideUserInterfaceStyle = style
         window.rootViewController = UIHostingController(rootView: view.frame(maxWidth: .infinity, maxHeight: .infinity))
         window.isHidden = false
         window.layoutIfNeeded()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1)) // SwiftUI's first drawing
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.preferredRange = .standard
@@ -68,6 +71,7 @@ final class PolkaPageTests: XCTestCase {
         let context = try XCTUnwrap(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
                                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.draw(image, in: CGRect(x: -100, y: -150, width: image.width, height: image.height))
+        XCTAssertEqual(pixel[3], 255, "the view is not drawn")
         if pixel[0] > 250, pixel[1] > 250, pixel[2] > 250 { return .white }
         return pixel[0] < 40 && pixel[1] < 40 && pixel[2] < 40 ? .night : .other
     }
