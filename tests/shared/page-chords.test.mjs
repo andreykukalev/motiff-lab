@@ -1,7 +1,7 @@
 // «Аккорды по кругу» and the work trace on the iPad's score page (2.0 stage 3, brief 4.4.15 and 4.3.16;
-// ipad-page/page-chords.ts, page-trace.ts): the round's marks stand over their bars, above the staves and the ink; the
-// trace is one dotted line under each system a worked stretch touches. Both are drawn again where the bars are and never
-// in focus. Run in Node on the compiled modules:
+// ipad-page/page-chords.ts, page-trace.ts): the round's marks stand over their bars, above the staves and the ink, on no
+// sign written there (E-chords-14); the trace is one dotted line under each system a worked stretch touches. Both are
+// drawn again where the bars are and never in focus. Run in Node on the compiled modules:
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
@@ -11,7 +11,7 @@ import { test } from "node:test";
 function fakeBody() {
     const children = [];
     const element = () => {
-        const made = { className: "", style: {}, dataset: {}, textContent: "", hidden: false, setAttribute() {}, remove: () => children.splice(children.indexOf(made), 1) };
+        const made = { className: "", style: {}, dataset: {}, textContent: "", hidden: false, offsetWidth: 40, offsetHeight: 20, setAttribute() {}, remove: () => children.splice(children.indexOf(made), 1) };
         return made;
     };
     return {
@@ -26,41 +26,53 @@ function fakeBody() {
 
 const js = "../../src/shared/wwwroot/js/score/ipad-page/";
 
-test("a chord of the round stands at its bar's left, above the staves and above ink that rises over them", async () => {
+test("a chord of the round stands at its bar's left, above the staves and ink that rises over them, and off the signs there", async () => {
     const { children, document } = fakeBody();
-    globalThis.document = document;
+    const signs = [];
+    const drawn = document.querySelectorAll;
+    Object.assign(globalThis, {
+        document: { ...document, documentElement: {}, querySelector: () => null, querySelectorAll: (selector) => selector.includes(".phrase-sign") ? signs : drawn(selector) },
+        getComputedStyle: () => ({ getPropertyValue: (name) => ({ "--polka-space-xs": "4px", "--polka-space-2xs": "2px" })[name] ?? "" }),
+        window: { scrollX: 0, scrollY: 0 }, CSS: { escape: (id) => id },
+    });
     try {
         const { state } = await import(`${js}page-state.js`);
-        const { chords, placeChords } = await import(`${js}page-chords.js`);
-        const bars = [
-            { tick: 0, end: 1920, left: 100, top: 50, ink: { top: 30 } },
-            { tick: 1920, end: 3840, left: 300, top: 50, ink: { top: 70 } },
-        ];
-        state.geometry = { barAt: (tick) => bars.find((bar) => bar.tick <= tick && tick < bar.end) };
+        const { chords, placeChordsAmongSigns } = await import(`${js}page-chords.js`);
+        const bar = (tick, left, top, ink) => ({ id: `m${tick}`, tick, end: tick + 1920, left, right: left + 200, top, bottom: 200, ink: { top: ink }, staves: [], system: 0, page: 1 });
+        const bars = [bar(0, 100, 50, 30), bar(1920, 300, 50, 70)];
+        state.geometry = { bars, barAt: (tick) => bars.find((one) => one.tick <= tick && tick < one.end) };
         const marks = [
             { tick: 0, text: "Am", kind: "chord", now: true },
             { tick: 1920, text: "без имени", kind: "unnamed", now: false },
             { tick: 9999, text: "E", kind: "chord", now: false },
         ];
         assert.equal(chords({ marks }), 2, "a bar the pages do not hold has none");
+        const places = () => children.map(({ textContent, style }) => [textContent, style.left, style.top]);
+        assert.deepEqual(places(), [["Am", "100px", "6px"], ["без имени", "300px", "26px"]], "20 high, 4 over the ink or the staves");
         const [first, second] = children;
-        assert.deepEqual([first.style.left, first.style.top, first.textContent], ["100px", "30px", "Am"]);
-        assert.deepEqual([second.style.left, second.style.top, second.textContent], ["300px", "50px", "без имени"]);
         assert.deepEqual([first.dataset.kind, "now" in first.dataset], ["chord", true], "the one sounding now is told apart");
         assert.deepEqual([second.dataset.kind, "now" in second.dataset], ["unnamed", false]);
         assert.equal(first.hidden, false);
 
-        assert.equal(placeChords(), 2);
-        assert.equal(children.length, 2, "laid out again: placed again, not twice");
+        signs.push({ getBoundingClientRect: () => ({ left: 290, right: 306, top: 20, bottom: 40, width: 16, height: 20 }) });
+        assert.equal(chords({ marks: marks.map((mark) => ({ ...mark, now: !mark.now })) }), 2);
+        assert.equal(children[1].style.left, "300px", "as the sound goes on they stay where they are");
+        placeChordsAmongSigns();
+        assert.deepEqual(places(), [["Am", "100px", "6px"], ["без имени", "308px", "26px"]], "past a phrase's number; drawn again, not twice");
 
         state.focus = true;
-        assert.equal(placeChords(), 0, "none in focus");
+        assert.equal(chords({ marks }), 0, "none in focus");
         state.focus = false;
 
+        signs.push({ getBoundingClientRect: () => ({ left: 0, right: 900, top: 0, bottom: 48, width: 900, height: 48 }) });
+        placeChordsAmongSigns();
+        assert.equal(children.length, 0, "with no room by its bar it is not over the notes; the panel has it");
+
         assert.equal(chords({}), 0, "none sent takes them away");
-        assert.equal(children.length, 0);
     } finally {
-        delete globalThis.document;
+        for (const name of ["document", "getComputedStyle", "window", "CSS"]) {
+            delete globalThis[name];
+        }
     }
 });
 
