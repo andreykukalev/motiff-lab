@@ -84,7 +84,15 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
-- `page-marks.ts`: margin notes and highlights (`notes`), Check flags (`checks`), `layers`, `tint`, highlight bands.
+- `page-marks.ts`: margin notes and highlights (`notes`), `layers`, `tint`, highlight bands.
+- `page-checks.ts` (canvas PD-18, #1133): `checks`, what a PDF's reading left in doubt, as Swift's `ScoreDoubts` sends it.
+  `page-doubts.ts` draws the doubtful bars over the notes (`drawDoubts`, by `layout` and after the phrases' and labels'
+  signs, which a bar's number keeps clear of; `tapOnDoubt` posts `checkFlag`). `page-unread.ts` lays the pages not read among the
+  systems: `openRooms`, called by `layout`, moves the engraved systems down as they are and makes their page longer
+  (nothing is engraved again), and `standingPages` of `page-layout.ts` is what holds after it, where `engravedPages` is as
+  Verovio drew it; the pure rule is `../unread-room.ts` (`roomPlace`, `shifts`, `withRooms`); `tapOnUnread` posts
+  `unreadPage`. A page with one is longer than the others of its row, so where a view ends is `page-turning.ts`'
+  `viewReach` and `lowestTop`, never the document's height. Tests: `page-doubts`, `unread-room`, `page-reach`.
 - `page-versions.ts`: another version's or a draft's labels, numbers and seams (`performance`), tints, taken bars.
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,
   the menu commands, `beats`, `clearLeft`, the grid and tuplets, the selection `away` while the pages turn

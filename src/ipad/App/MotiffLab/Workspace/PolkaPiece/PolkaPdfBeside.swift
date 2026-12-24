@@ -4,7 +4,8 @@ import Foundation
 /// The PDF of a piece with notes, shown over them (kit rules, «У пьесы есть и PDF, и ноты, открыт PDF (PS-12)»; brief 4.2.1):
 /// its pages' session, kept read while the piece is open, where each view opens after the other, and what brings the notes
 /// back by itself. The PDF opens at the page with what the notes show, the notes at the page its pages were turned to; where
-/// none was turned, each is as it was left. As rough as what is known of the pages: the bar each one starts with (`PageMap`).
+/// none was turned, each is as it was left. As rough as what is known of the pages: the bar each one starts with (`PageMap`). A
+/// bar in doubt or a page not read, touched in the notes, opens the PDF at its own page.
 @MainActor
 final class PolkaPdfBeside: ObservableObject {
     /// The pages; nil for a piece with no PDF.
@@ -12,6 +13,8 @@ final class PolkaPdfBeside: ObservableObject {
     /// The page the two views last met at: the one the PDF was opened at, the notes were brought to, or the sound came to in
     /// both.
     private(set) var met: Int?
+    /// The page the PDF is being opened at from what is in doubt in the notes (`ScoreDoubts`).
+    private var asked: Int?
     /// The piece opened on its PDF, and the notes have not shown yet: they come at the page in view, turned or not.
     private var apart = false
     private var following: AnyCancellable?
@@ -26,7 +29,7 @@ final class PolkaPdfBeside: ObservableObject {
         materials.opensPdf = { [weak self, weak notes] in
             guard let self, let notes else { return }
             let place = notes.score.selectionModel.selection.map { $0.onset..<$0.end }
-            met = Self.page(pages, sound: notes.playing ? notes.player.tick : nil, place: place, view: notes.inView, met: met)
+            met = asked ?? Self.page(pages, sound: notes.playing ? notes.player.tick : nil, place: place, view: notes.inView, met: met)
             session.sound?.opens()
             // Else at the pages last on the screen; not read yet, where they were left.
             if let page = met ?? (session.pdf.page > 0 ? session.pdf.page : nil) { session.pdf.open(at: page) }
@@ -41,6 +44,13 @@ final class PolkaPdfBeside: ObservableObject {
             (met, apart) = (pdf.page, false)
             await notes.score.reveal(tick)
         }
+        notes.score.doubts.reach(ScoreDoubts.Pdf(page: { pages.page(of: $0) }, open: { [weak self, weak materials] page in
+            self?.asked = page
+            materials?.showPdf()
+            self?.asked = nil
+        }, pictures: { [piece = notes.piece.id] pages in
+            await PdfPictures.urls(ofPages: pages, in: piece, width: PolkaPdfMeasure.unreadLineLeast * 2)
+        }))
         let back = { [weak self, weak materials] in if let self, let materials { showChange(materials) } }
         notes.tools.acts.toNotes = back
         // What only the notes can show, chosen in a panel beside the pages: a new place, «Крупно», hidden notes. The place a

@@ -46,12 +46,7 @@ struct PolkaPieceLands: ViewModifier {
     static func ready(_ check: CheckShelf, offer: Bool, _ text: UIText) -> PolkaSessionNotice {
         var facts: [String] = []
         if !check.doubtful.isEmpty { facts.append(text.count("polkaPdf.notes.doubtful", check.doubtful.count)) }
-        switch check.unreadPages.count {
-        case 0: break
-        case 1: facts.append(text.format("polkaPdf.notes.page", String(check.unreadPages[0])))
-        case 2: facts.append(text.format("polkaPdf.notes.pages", text.listed(check.unreadPages.map(String.init))))
-        default: facts.append(text.count("polkaPdf.notes.unread", check.unreadPages.count))
-        }
+        if !check.unreadPages.isEmpty { facts.append(UnreadPage.words(check.unreadPages, text)) }
         let more = facts.joined(separator: ", ")
         let words = [text["polkaPdf.notes.ready"], more.isEmpty ? nil : more.prefix(1).uppercased() + more.dropFirst()].compactMap { $0 }
         return PolkaSessionNotice(text: words.map { $0 + "." }.joined(separator: " "), offer: offer ? .openNotes : nil, waits: true)

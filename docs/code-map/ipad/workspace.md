@@ -21,7 +21,7 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
   `RecordingWaveRows`, `RecordingWaveZoom`, `RecordingSoundChoices`, `RecordingWorkKeeper`, `RecordingEntries`, `RecordingMarkPresses`
   and the walk's `RecordingSeed`; `WorkedPieceSeed`, the walk's piece worked at, and its takes `WorkedTakesSeed`, and `WalkMicrophone`, a microphone that
   hears a tone for the walk (`-ml-screens-microphone`).
-- Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreFocus`, `ScoreInput`,
+- Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreDoubts`, `ScoreFocus`, `ScoreInput`,
   `ScoreMarks`, `ScorePageLayout`, `PhraseSignsModel` (with `PhraseBoundaryEdit`), `LabelSignsModel`, `ScorePlayheads`, `ScorePractice`,
   `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
 - Drafts ([drafts](workspace-drafts.md)): `DraftVisitPieces`, `DraftPlaceChanges`, `ScoreDraftPlaces`.

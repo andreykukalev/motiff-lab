@@ -28,17 +28,31 @@ struct UnreadPage: Equatable, Identifiable {
         }
     }
 
+    /// «страница 2 не прочитана», «страницы 2 и 5 не прочитаны», more of them counted, as the words of a sentence.
+    static func words(_ pages: [Int], _ text: UIText) -> String {
+        switch pages.count {
+        case 1: text.format("polkaPdf.notes.page", String(pages[0]))
+        case 2: text.format("polkaPdf.notes.pages", text.listed(pages.map(String.init)))
+        default: text.count("polkaPdf.notes.unread", pages.count)
+        }
+    }
+
+    // The flags of before `ScoreDoubts`, which SCAN-05 of the UX baseline alone still reads; they go with its new words (#1268).
+
     /// «Стр. 3 не распознана · её место перед тактом 9».
     func line(_ text: UIText) -> String {
         text.format(after ? "recognition.unreadAfter" : "recognition.unreadBefore", String(page), String(bar))
     }
 
-    /// The Check flags with each of `pages` marked, the amber flag a bar to check has (spec part 6: «тем же знаком»): its
-    /// own at the bar beside its place, or its words added to the label of the flag that bar has already, so two never lie
-    /// on one another. A tap opens Check.
+    /// `flags` with each of `pages` marked at the bar beside its place: a flag of its own, or its words on the bar's flag.
     static func marked(_ flags: [[String: Any]], _ pages: [UnreadPage], _ text: UIText) -> [[String: Any]] {
-        // E-scan-1: one flag on a bar, its label telling both.
-        CheckModel.adding(pages.map { (bar: $0.bar, tick: $0.tick, label: $0.line(text)) }, to: flags)
+        pages.reduce(into: flags) { all, page in
+            if let index = all.firstIndex(where: { $0["bar"] as? Int == page.bar }) {
+                all[index]["label"] = "\(all[index]["label"] as? String ?? "") · \(page.line(text))"
+            } else {
+                all.append(["bar": page.bar, "tick": page.tick, "label": page.line(text)])
+            }
+        }
     }
 }
 
