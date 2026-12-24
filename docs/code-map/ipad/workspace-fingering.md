@@ -49,14 +49,15 @@ their view went with the guitar's interface (ADR 0041 decision 5).
 
 `Scripts/score/head-marks.ts` (pure: `placeHeadMarks`, where each digit or name stands from the score's geometry;
 `nearestHead`, the notehead a touch means), `ipad-page/page-head-marks.ts` (`showHeadMarks` by layer, `showHeadPick`,
-`placeMarks` from `layout` and as notes close), `ipad-page/page-fingering.ts` (`fingering`; `fingerNoteAt`, half a
+`placeOwnDigits` and `placeMarks` with the phrases' signs, from `layout` and as notes close), `head-mark-room.ts` (pure:
+the app's marks clear of each other and of what is round them), `ipad-page/page-fingering.ts` (`fingering`; `fingerNoteAt`, half a
 touch target round a notehead), `Scripts/score/sign-frames.ts` and `ipad-page/page-reading.ts` (`anchors`,
 `signFrame`), `page-taps.ts` (`finger` posted, followed), `page-marks.ts` (layer `fingering`), `Web/score.css`
 (`.head-mark.own`, `.suggested`, `.anchor`, `[data-differ]`, `.head-pick`, `.sign-frame`).
 
 ## Rules not to break
 
-- The piano's digits are never engraved: a layer over the notes, placed from geometry already read. Showing, keeping,
+- The piano's digits are never engraved: a layer over the notes, placed from geometry and from what is printed round them. Showing, keeping,
   pinning or removing one engraves nothing.
 - The musician's own digits are never changed by a suggestion and are drawn in their hand; the app's are printed in
   its frame, only at the way's points.
@@ -68,5 +69,5 @@ touch target round a notehead), `Scripts/score/sign-frames.ts` and `ipad-page/pa
 
 `FingeringTests` (answer, request, ways, the way's points, keep, pinning, the tool, what the page is sent, no fingers
 in the notation, marks, tap, hand), `FingerToolTests` (the capsule's Undo, «Нота»'s steps); the guitar's: `GuitarViewTests`; `PenModelTests` (Undo/Redo of fingers),
-`MarksModelTests` (the layer); node `head-marks`, `sign-frames`, `page-fingering`; music-core `ReadingAnchorsTests`,
+`MarksModelTests` (the layer); node `head-marks`, `head-mark-room`, `sign-frames`, `page-fingering`; music-core `ReadingAnchorsTests`,
 `ReadingFacadeTests`, `FingeringFacadeTests`, `DrawnSignsTests`.

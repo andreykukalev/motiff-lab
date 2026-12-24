@@ -27,9 +27,11 @@ final class PolkaAssistantUITests: XCTestCase {
             let start = try walk.until("the notes at their start") { $0.int("scroll") != nil }
             try walk.press(walk.element(id: "ml-source-pdf"), "«PDF»")
             try walk.until("the PDF", timeout: 20) { $0.screen == "pdf" && $0.ready }
-            // A page turned: the notes come back at the bars all the same, not at the page's.
-            try walk.press(walk.button("Вперёд"), "the arrow forward")
-            try walk.until("the next pages") { $0["page"] == "2-3" }
+            // Turned to the last pages: the notes come back at the bars all the same, not at the page's.
+            for page in ["2-3", "3-4", "4-5"] {
+                try walk.press(walk.button("Вперёд"), "the arrow forward")
+                try walk.until("pages \(page)") { $0["page"] == page }
+            }
             try open(piece)
             try ask(server.question("whatIsThis"), piece)
             try agree(piece) {}

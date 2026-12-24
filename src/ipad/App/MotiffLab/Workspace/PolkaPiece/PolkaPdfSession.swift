@@ -15,6 +15,8 @@ final class PolkaPdfSession: ObservableObject {
     let told: PolkaTold
     /// The notes these pages stand over; nil for a piece that is only a PDF.
     let notes: PolkaPieceSession?
+    /// Their sound with these pages; nil with no notes.
+    let sound: PolkaPdfSound?
     private var asked = false
     /// The turn under way, for the speed tests: from the arrow to its pages at rest in view.
     private var turning: OSSignpostIntervalState?
@@ -22,13 +24,14 @@ final class PolkaPdfSession: ObservableObject {
 
     init(piece: OpenPiece) {
         self.piece = piece
-        (panels, told, notes) = (PolkaPanelsAway(), PolkaTold(), nil)
+        (panels, told, notes, sound) = (PolkaPanelsAway(), PolkaTold(), nil, nil)
     }
 
-    /// The PDF kept in a piece with notes, with the notes' notices and panels.
-    init(over notes: PolkaPieceSession) {
+    /// The PDF kept in a piece with notes, whose bars are on its `pages`, with the notes' notices and panels.
+    init(over notes: PolkaPieceSession, pages: PageMap) {
         piece = notes.piece
         (panels, told, self.notes) = (notes.tools.panels, notes.told, notes)
+        sound = PolkaPdfSound(notes, pdf, pages)
     }
 
     /// The pages read, at the page left or the one asked for from the notes, and, with no notes, the metronome given the

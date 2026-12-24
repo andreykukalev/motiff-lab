@@ -293,7 +293,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Ускорять по кругу» with its four numbers, `PolkaRampNumbers.swift`, in a row while they fit, E-ramp-10, and the lap and the next step in its line, `rampLine`; the piece's tempo on one line in the note the meter counts, `pieceLine` with
   `TempoReading.countedText`, «Темп пьесы: ♪ = 144 · в нотах ♩ = 72», and «Изменить»), `PolkaTempoDialog.swift` (the dialog with one number field, the docked keyboard on its digits when touched, for «Свой темп» in the meter's beat, its percent or the bound it passed beside it, `OwnTempo`, and for «Темп пьесы» in the note its own is written in, `TempoReading.printed`),
   `PolkaPiecePlaceLine.swift` (the bars and systems from the
-  page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top; over the normal one they do where that system would not show whole, `cuts`).
+  page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top; over the normal one they do where that system would not show whole, `cuts`; read again as the names and digits at its notes come or go).
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place chosen) or `ml-place-offer` (the phrase or line at the cursor),
   `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-hide`, `ml-tools-show`, `ml-tools-hide-again`,
   `ml-tools-takes`, `ml-hand-left`, `ml-hand-both`, `ml-hand-right` (the shelf's hands), `ml-metronome`, `ml-lead-bar-chip` (in the slot), `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,
@@ -329,7 +329,8 @@ screen, so the notes, their place and their sound live on under it (`PolkaPieceS
   `Panel.standsOverPdf`).
 - `PolkaPiecePdfScreen.swift`: the PDF's frame and top bar with the notes' own panel and shelf, whose middle is the pages
   (`PolkaPieceShelf.pages`, `PolkaPdfShelfMiddle`). The dialogs are the screen's, over either (`PolkaPieceDialogView`).
-- The pages do not follow the sound yet. Tests: `PolkaPdfBesideTests`, `PolkaPdfUITests`.
+- `PolkaPdfSound.swift`: `PolkaPdfSound`, the notes' sound over the pages: they turn after it, and give Play its start on
+  the pages in view (`PolkaPieceSession.playsFrom`; E-pdf-21). Tests: `PolkaPdfBesideTests`, `PolkaPdfUITests`.
 
 ## The contract others may rely on
 
@@ -338,7 +339,7 @@ screen, so the notes, their place and their sound live on under it (`PolkaPieceS
   `hidePanels` («Ещё», the sheet's action of `PolkaSheetElement`, the notes' one element for VoiceOver and Switch Control),
   never in «Крупно»; Esc and Cmd+. bring them back (`PolkaPieceSession.leaving`, asked by `TurningWebView`).
   `PolkaAwayFoot` is what stands at the foot of the screen meanwhile, over the notes and over a PDF: what is told now
-  (`PolkaPieceTells`, BP-08; `PolkaAwayTold` tells a failed take or sound there), `PolkaPaperHint`, the first time's words, and `PolkaTakeSign`, the time and «Стоп» of a take being recorded (BP-05). What is open stays its owner's while they are away; `PolkaPanelsFollow.swift` takes the place's handles and an answer's rings off with them
+  (`PolkaPieceTells`, BP-08; `PolkaAwayTold` tells a failed take or sound there), `PolkaPaperHint`, the first time's words, and `PolkaTakeSign`, the time and «Стоп» of a take being recorded (BP-05). What is open stays its owner's while they are away; `PolkaPanelsFollow.swift` takes the place's rings and an answer's off with them
   and brings them back when something opens. A screen that must be seen whole calls `bringBack`.
 - One layout: a screen of a piece is `PolkaPieceFrame` with its slots filled, never a second copy of the layout.
   `PolkaSessionNotice` is the notice of either screen (`PolkaNoticeWait` posts it to VoiceOver and waits the kit's time, not while its (i) is open, E-pupitr-rest-1).

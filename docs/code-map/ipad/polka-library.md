@@ -23,7 +23,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   the one current for the headers in view (`indexLetter(shown:)`); the count without the filters (B-143), `tagged`; the search's words
   (`words`), the fields they were found in (`matchedBy`, «Найдено по названию») and where they stand in a line (`marks`,
   the band of B-59).
-- `PolkaLibraryBrowser.swift`: `PolkaLibraryBrowser`: the section shown and the count beside its title (`shownCount`), the list made off the main thread for each
+- `PolkaLibraryBrowser.swift`: `PolkaLibraryBrowser`: the section shown, the count beside its title (`shownCount`) and whether what is found is told under the row (`tellsFound`), the list made off the main thread for each
   change of the query, the pieces or the selections (the one before cancelled; signpost `library-search`) with how many
   each saved selection finds, the groups folded, the saved selections (save, show, delete) and the pieces ticked with
   «Выбрать» (`chosen`, `tick`, `chosenPieces`), and «Подробно/Кратко» (`look`, kept in `UserDefaults`, key
@@ -43,11 +43,11 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   notice; signposts `library.first-frame` and `open-piece` (`PolkaSpeed.beginOpening` as a piece with notes or a
   starter opens); the card's layout by width (`narrowScreen`, under `PolkaMeasure.libraryNarrow` the compact card) and
   «Кратко», and the actions of a card's «⋯» (details, playlist, tag, delete through `PolkaLibraryAsking`).
-  `PolkaLibraryTop.swift`: title, count, search, order, «Выбрать», filters (in a narrow window behind «Отбор», a
-  popover), «Подробно/Кратко»,
-  the choosing bar or «N из M. Найдено по …» (`PolkaLibraryFoundWords`); the portrait bar. `PolkaLibrarySections.swift`:
-  the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы» with «Мои наблюдения», «Настройки»). `PolkaLibraryHeader.swift`: the filters, «Сбросить всё»
-  (`PolkaLibraryClearAll`, in portrait outside the row that scrolls, before «Выбрать», L2-02), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
+  `PolkaLibraryTop.swift`: title, count and search; under them the row of ovals (`PolkaOvalMenu`, `PolkaOvalStyle`; order,
+  filters, `PolkaLibraryLook`, «Выбрать»; in a narrow window the filters and the look behind «Отбор»,
+  `PolkaLibraryFiltersPopover`), then the choosing bar or `PolkaLibraryFoundLine`, «N из M. Найдено по …»
+  (`PolkaLibraryFoundWords`) with «Сохранить подборку» and «Сбросить всё»; the portrait bar, which has the look. `PolkaLibrarySections.swift`:
+  the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы» with «Мои наблюдения», «Настройки»). `PolkaLibraryHeader.swift`: the filters (`PolkaLibraryFilters`; `tagValue`, what the tag's oval says), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
 - `PolkaLibraryPieces.swift` (lazy list, pinned group headers with letter and count, folding;
   `PolkaLibraryShownGroups`, the headers in view, which only the index observes), `PolkaLibraryIndex.swift` (the letters
   at the edge in every width, thinned with dots to the lines its room holds: `LibraryShelf.indexMarks`; the current
@@ -137,6 +137,7 @@ None in `docs/ux-baseline.md` yet; the stage-1 draft's journey `library-sections
 201 pieces. Tests: `tests/ipad/MotiffLabTests/PolkaLibraryListTests.swift` (the search's rules, the groups, 201 pieces
 within a key, groups from 20 pieces, the index and its current letter), `PolkaLibraryRulesTests.swift` (marks,
 «Найдено по …», the card and its words, «Ваше место», material words, the look kept, selections, tag edits, the notices' words),
+`PolkaLibraryTopTests.swift` (the row of ovals: one line on every board, never past its room),
 `PolkaLibraryPlaceTests.swift` («Ваше место» at an own phrase or part, from `tests/contracts/facade-answers/project.card.json`),
 `tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/ProjectCardFacadeTests.cs` (`project.card`),
 `tests/ipad/MotiffLabScreens/PolkaLibraryUITests.swift` (the pictures, «Кратко», details through «⋯»), `PolkaPieceUITests.swift`
