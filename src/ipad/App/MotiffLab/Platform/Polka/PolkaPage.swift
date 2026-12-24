@@ -12,8 +12,8 @@ extension View {
     func polkaNotesCard(_ drawn: Bool = true) -> some View { modifier(PolkaNotesCard(drawn: drawn)) }
 }
 
-/// The ends of a piece's screen where its content is no page of notes and follows the theme (the lanes at the foot, two places side by side at both), told
-/// to the screen's frame, whose ground goes on from them there once the panels are away.
+/// The ends of a piece's screen where its content is no page of notes and follows the theme (the lanes at the foot, two
+/// places side by side at both), told to the screen's frame, whose ground goes on from them there once the panels are away.
 struct PolkaThemedEnds: PreferenceKey {
     static let defaultValue: VerticalEdge.Set = []
 
