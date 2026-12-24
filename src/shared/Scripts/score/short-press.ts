@@ -1,0 +1,54 @@
+// Whether the press just lifted was a short tap of one finger (kit «Полка», «Скрыть панели», «Жесты»): the empty paper
+// answers only that (sheet-taps.ts), never a swipe, a pinch, a hold or a drag, though a browser may send a click after
+// some of them. Pure; the page hands it its pointer events (ipad-page/page-taps.ts).
+
+import { HOLD_MS } from "../selection/selection-gesture.js";
+
+/** What it reads of a pointer event. */
+export interface PressEvent {
+    isPrimary: boolean;
+    pointerId: number;
+    clientX: number;
+    clientY: number;
+    timeStamp: number;
+}
+
+export class ShortPress {
+    private from: PressEvent | null = null;
+    private short = false;
+
+    /** @param slop how far the finger may move, in pixels, at the time it is asked (`tap-slop`). */
+    constructor(private readonly slop: () => number) {}
+
+    /** A pointer came down: the first begins a press, a second beside it (a pinch) makes it no tap. */
+    down(event: PressEvent): void {
+        if (event.isPrimary) {
+            this.from = event;
+        }
+        this.short = event.isPrimary;
+    }
+
+    moved(event: PressEvent): void {
+        this.short &&= this.near(event);
+    }
+
+    lifted(event: PressEvent): void {
+        this.short &&= this.near(event) && event.timeStamp - (this.from?.timeStamp ?? 0) < HOLD_MS;
+    }
+
+    /** The browser took the press for a scroll or a zoom. */
+    cancelled(): void {
+        this.short = false;
+    }
+
+    /** Whether the last press was a short tap of one finger. */
+    wasTap(): boolean {
+        return this.short;
+    }
+
+    /** Whether `event` is the press's own pointer less than the slop from where it came down. */
+    private near({ pointerId, clientX, clientY }: PressEvent): boolean {
+        const from = this.from;
+        return from !== null && from.pointerId === pointerId && Math.hypot(clientX - from.clientX, clientY - from.clientY) < this.slop();
+    }
+}

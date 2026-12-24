@@ -4,9 +4,10 @@ import Foundation
 /// Stage 3's tools of one open piece, each the one owner of its state: «Крупно», the lanes and the place's rhythm
 /// (PolkaRhythmModel), how that rhythm is made (PolkaRhythmFindings), «Спрятать ноты» for the chosen place and what
 /// ends it (PolkaHiddenNotes), the musician's takes of the place (PolkaTakes), «Аккорды по кругу» (PolkaChordRound),
-/// the trace of the musician's work (PolkaWorkTrace), the piece's assistant (AssistantController), what its answers let
-/// hear (PolkaHeardAlone) and what it does by the musician's words (PolkaAssistantActs). Made with the session (PolkaPieceSession), which holds no tool's state: this makes them,
-/// wires them to the piece and to each other, and tells them what the screen does to all of them.
+/// the trace of the musician's work (PolkaWorkTrace), whether the panels round the notes are away (PolkaPanelsAway), the
+/// piece's assistant (AssistantController), what its answers let hear (PolkaHeardAlone) and what it does by the
+/// musician's words (PolkaAssistantActs). Made with the session (PolkaPieceSession), which holds no tool's state: this
+/// makes them, wires them to the piece and to each other, and tells them what the screen does to all of them.
 @MainActor
 final class PolkaPieceTools: PolkaOwnRepeat {
     let rhythm: PolkaRhythmModel
@@ -15,6 +16,7 @@ final class PolkaPieceTools: PolkaOwnRepeat {
     let takes: PolkaTakes
     let chords: PolkaChordRound
     let trace: PolkaWorkTrace
+    let panels = PolkaPanelsAway()
     let assistant: AssistantController
     /// The answer's action that sounds («Сыграть 1–8», «Сыграть оба варианта»), by its place in the conversation.
     let answersSound: PolkaHeardAlone<String>
@@ -73,11 +75,22 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             }
             .store(in: &following)
         trace.wire()
+        score.blankTapped = { [weak self] in self?.paperTouched() }
         score.focusModel.placeKeys = stepPlace
-        rhythm.$open.removeDuplicates().filter { $0 }.sink { _ in large() }.store(in: &following)
+        rhythm.$open.removeDuplicates().filter { $0 }.sink { [panels] _ in
+            large()
+            panels.bringBack()
+        }.store(in: &following)
         // «Крупно» opened or closed, or «Повтор» pressed: looked at once the model and the player have their new values.
         rhythm.$open.removeDuplicates().combineLatest(player.$cycle.removeDuplicates())
             .sink { [weak self] _ in Task { [weak self] in self?.holdRepeat() } }.store(in: &following)
+    }
+
+    /// The empty paper round the notes touched: the panels go or are back. Not while a tool of the pencil is on, which
+    /// has the sheet to itself, nor in «Крупно», which has bars of its own (kit rules, «Скрыть панели»).
+    private func paperTouched() {
+        guard !rhythm.open, PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking) == nil else { return }
+        panels.paperTouched()
     }
 
     var ownRepeat: Bool? { largeRepeat.before }
@@ -98,10 +111,12 @@ final class PolkaPieceTools: PolkaOwnRepeat {
     }
 
     /// Another view covers the notes (a recording of the piece): hidden notes show again (brief 4.9.1), a take stops
-    /// and the trace is put away. Ends the hiding, the take's sound or recording and the trace's showing.
+    /// and the trace is put away; the panels are back, for the way out. Ends the hiding, the take's sound or recording
+    /// and the trace's showing.
     func endForCover() {
         hiding.end()
         takes.leave()
         trace.show(false)
+        panels.bringBack()
     }
 }

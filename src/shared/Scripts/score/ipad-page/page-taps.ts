@@ -10,14 +10,17 @@ import { ScoreBeats } from "../selection-beats.js";
 import type { ScoreBar } from "../score-geometry.js";
 import type { PageCommands } from "../page-contract.js";
 import { BLACK_CLASS } from "../playheads.js";
-import { documentPoint, pointerRules, post, state } from "./page-state.js";
+import { token } from "../../layout/tokens.js";
+import { ShortPress } from "../short-press.js";
+import { byKit, documentPoint, pointerRules, post, state } from "./page-state.js";
 import { places, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
-import { grabs, press } from "./page-playheads.js";
+import { cursorPlace, grabs, press } from "./page-playheads.js";
 import { cardGrabs, cardTapped } from "./page-card.js";
 import { phraseToolTap } from "./page-phrase-tool.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
 import { edgeTapped } from "./page-turning.js";
+import { sheetOwner } from "./page-sheet.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
 import { fingerNoteAt } from "./page-fingering.js";
 import { tapOnDiffer } from "./page-differs.js";
@@ -31,9 +34,18 @@ let lastPointer = "touch";
 /** The piece's beats as the selection reads them, for a tap to find the beat under it (version 0.5). */
 const scoreBeats = new ScoreBeats({ beats: () => state.beats, tickX: (tick) => state.geometry?.playhead(tick, (id) => state.timeline?.onsetOf(id))?.x });
 
-/** Listens for every press first, to know which kind of pointer the tap that follows comes from. */
+/** Whether the last press was a short tap of one finger, which the empty paper alone answers. */
+const shortPress = new ShortPress(() => parseFloat(token("polka-behavior-tap-slop")) || 0);
+
+/** Listens for every press first, to know which kind of pointer the tap that follows comes from, and whether it was short. */
 export function listenPointerKind(): void {
-    document.addEventListener("pointerdown", (event) => { lastPointer = event.pointerType; }, true);
+    document.addEventListener("pointerdown", (event) => {
+        lastPointer = event.pointerType;
+        shortPress.down(event);
+    }, true);
+    document.addEventListener("pointermove", (event) => shortPress.moved(event), { capture: true, passive: true });
+    document.addEventListener("pointerup", (event) => shortPress.lifted(event), true);
+    document.addEventListener("pointercancel", () => shortPress.cancelled(), true);
 }
 
 /**
@@ -88,6 +100,28 @@ function tapUnderModes(event: MouseEvent): void {
     const { x, y } = documentPoint(event);
     const beat = beatUnder(geometry, scoreBeats, x, y);
     post(beat === undefined ? { blank: true } : { place: { start: beat.start, end: beat.end } });
+}
+
+/**
+ * A tap by the kit's gestures (kit rules, «Скрыть панели»; ../sheet-taps.ts): on the notes, the chosen place and the
+ * cursor it puts the cursor on the beat under it; a short one on the empty paper goes to Swift (`blank`), which hides the
+ * panels round the notes or brings them back; in a narrow gap between two systems it does nothing. It never turns the page.
+ */
+function tapOnSheet(event: MouseEvent): void {
+    const point = documentPoint(event);
+    const owner = sheetOwner(point, cursorPlace());
+    if (owner === "paper" && shortPress.wasTap()) {
+        post({ blank: true });
+        return;
+    }
+    const lines = scoreBeats.lines();
+    if (owner !== "notes" || state.geometry === null || lines === null) {
+        return;
+    }
+    const beat = scoreBeats.near(state.geometry, lines, point.x, point.y);
+    if (beat !== undefined) {
+        post({ place: { start: beat.start, end: beat.end } });
+    }
 }
 
 /**
@@ -253,8 +287,9 @@ export function listenTaps(): void {
         if (pressed || placed || painted || !tapActs() || target === null || target.closest(".sel-handle, .grip")) {
             return;
         }
-        // «По страницам»: a tap at the screen's edge turns the page (page-turning.ts); beyond the edge it is a tap as ever.
-        if (edgeTapped(event)) {
+        // By the modes of before a tap at the screen's edge turns the page (page-turning.ts); by the kit's gestures none does.
+        const kit = byKit(lastPointer);
+        if (!kit && edgeTapped(event)) {
             return;
         }
         // A guitar version's tablature note names the note, its card opening at it (v1.9 и-3, E-guitar-20); in Select a
@@ -264,6 +299,10 @@ export function listenTaps(): void {
         }
         // A notehead while the fingers' tool is on or a finger is being pinned: its note, for the 1–5 row.
         if (tapOnFinger(event)) {
+            return;
+        }
+        if (kit) {
+            tapOnSheet(event);
             return;
         }
         if (state.mode !== null) {
