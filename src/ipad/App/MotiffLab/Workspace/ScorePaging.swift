@@ -48,6 +48,7 @@ extension ScoreController {
     /// turns pages nobody sees, whoever asks it to take them meanwhile (a render's end, a field that let the keyboard
     /// go, «Вид страницы» told again); shown again, it takes them back as `focusPage` says.
     func coverChanged() {
+        stylus.look()
         if covered { webView.resignFirstResponder() } else { focusPage() }
     }
 

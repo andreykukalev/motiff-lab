@@ -608,7 +608,7 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   again, «Пюпитр» on the same page with nothing open · HIG: a full-screen presentation puts popovers away; Keynote's Play
   and Books' reading view start clean; the screen's «one thing at a time» · v1.7 e-7; `ConcertModeTests`
 - `E-concert-2` · The Pencil's double tap and squeeze, the keys and pedals in concert mode · the Pencil changes nothing
-  (no palette, no tool), the marks shown and not changed (answer 8а); keys and pedals turn as in «Вид страницы» (§4.1),
+  (no palette, no tool), and writes nothing: the marks are shown and not changed (answer 8а; E-stylus-1); keys and pedals turn as in «Вид страницы» (§4.1),
   the pages' view keeping the keyboard under the cover; «Лентой» they do what the view does with them · spec §5 · v1.7
   e-7; `ConcertModeTests`
 - `E-concert-3` · (1.x; in 2.0 the exit slider leaves instead: `E-sight-1`) A tap in the corner to hold, and a hold cut short · a quick tap there is a tap on the right half and
@@ -3981,11 +3981,11 @@ Format: id · the case · what the app does · source · tests.
   Andrei, 24 December; the card self-decided · `testWhatLiesOnTopClosesBeforeThePanels`,
   `testAPieceJustOpenedHidesAllWithOneTouch`, `testWhatLiesOnTopClosesFirst`
 - `E-paper-20` · The stylus on the empty paper, on a PDF's page or where a panel was · nothing: it neither hides the panels
-  nor brings them back (an open strip closes, as by any touch beside it, E-pupitr-strip-1); on the notes it puts the cursor, as before, until writing is built (#1135) · ST-01, PS-15; the
-  cursor self-decided · `page-paper-tap.test.mjs`, `testAPointerThatWritesTouchesNoPaper`
-- `E-paper-29` · The Pencil's double tap or squeeze over the notes or a PDF, before writing is built (#1138) · nothing: no
-  screen shows the pen, so it must not come on unseen, when a finger would write or rub the marks out · found in the code,
-  24.12 · `testTheDoubleTapTurnsNoPenOnOverTheNotesNorAPdf`
+  nor brings them back (an open strip closes, as by any touch beside it, E-pupitr-strip-1); on the notes and the paper round them it writes (E-stylus-1); on a PDF until #1304 nothing · ST-01, PS-15 ·
+  `page-paper-tap.test.mjs`, `testAPointerThatWritesTouchesNoPaper`
+- `E-paper-29` · The Pencil's double tap or squeeze over the notes or a PDF, before the eraser's sign (#1301) and the palette
+  (#1303) are built · nothing: no screen shows the tool, so it must not change unseen · found in the code, 24.12 ·
+  `StylusTests.testTheDoubleTapChangesNoTool`
 
 - `E-paper-21` · «Крупно» · the paper at the sides of the notes, over and under them takes the touch by the same zones as the
   pages; its top bar and the shelf go, the notes stay as large. It still opens with its panels. It has no «Ещё», so without
@@ -4111,3 +4111,32 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   `PolkaWholePieceTests.testVoiceOverSaysWhatABarHolds`
 - `E-whole-12` · The open strip where its line has no room for «Фразы» and «Вся пьеса» in words · their signs alone, their
   names for VoiceOver and a pointer · as the other words of the line, E-pupitr-strip-3 · none (layout)
+
+## The stylus writes at once (#1138, 24.12; canvas ST-01, brief 4.11.9)
+
+- `E-stylus-1` · Where the stylus writes · on the notes and the paper round them, the panels shown or away, with nothing chosen
+  first; the finger does the rest. In sight-reading, «Крупно» and the whole piece, on a draft, another source's notes or another
+  key, and while a phrase's boundary or a finger's digit waits for its place, it does what a finger does · ST-01; the words that
+  say where one can write wait for a screen that needs them · `ScoreStylusTests.testTheStylusWritesWithNothingChosenFirstAndNotWhereNothingIsDrawn`
+- `E-stylus-2` · A stroke begun on the cursor, an edge of the place, a phrase's number or a sign · a stroke: nothing under it
+  moves or opens · ST-01; the edges' rings take the stylus with #1302 · `StylusTests.testAStrokeAtAHandleOrTheCursorIsThePensAndAFingerThatWritesLeavesThemAlone`
+- `E-stylus-3` · The stylus lifted within 4 of where it came down · on a phrase's number, a part's letter, a note's sign or a
+  bookmark's title, within 24 by 24 round it, the sign is pressed and no dot stays; anywhere else the dot stays. A line that
+  comes back to where it began is a line · ST-01; a part's letter as its phrase's number, self-decided ·
+  `page-stylus.test.mjs`, `ScoreStylusTests.testAPressOfASignLeavesNothingAndADotOnPaperOrALineOverASignStays`
+- `E-stylus-4` · The stroke leaves the sheet, onto the shelf, the top or a panel · it ends at the edge, and does not go on where
+  the stylus comes back · ST-01 · `StylusTests.testAStrokeStopsWhereItLeavesTheSheetAndAStillPressIsADot`
+- `E-stylus-5` · The drawings hidden in the notes · shown again with the first stroke kept, for this piece; a press of a sign
+  shows nothing · ST-01 · `ScoreStylusTests.testTheFirstStrokeShowsTheDrawingsHiddenInTheNotes`
+- `E-stylus-6` · The palm on the sheet before the stylus · what it began is let go; the panels it hid or brought back, the cursor
+  it moved and the place it chose within half a second before the stylus are put back, the place with its notice. An act older
+  than that is a finger's own and stays; so does a phrase the stylus pressed itself · ST-01 ·
+  `ScoreStylusTests.testWhatTheHandDidJustBeforeTheStylusIsPutBackAndNothingOlder`, `testThePalmNeitherHidesThePanelsNorMovesTheSound`
+- `E-stylus-7` · The palm on the sheet while the stylus writes and half a second after · heard by nothing on the sheet: no
+  scroll, no pinch, no tap, no place, though it lifts long after. The shelf and the panels still take a finger, so the other hand
+  can stop the sound; a palm there is the system's to refuse · ST-01; the shelf self-decided · `page-palm.test.mjs`,
+  `ScoreStylusTests.testTheSheetTakesAFingerAgainOnlyAfterThePalmsTime`
+- `E-stylus-8` · The sound plays while the stylus writes · it goes on; the sheet stands until two seconds after the stylus, then
+  goes to the cursor at once, though the same note still sounds · ST-01 · `page-stylus.test.mjs`
+- `E-stylus-9` · The eraser or the bars' colour was the last tool in version 1 · the tool before it comes in hand, so the first
+  touch writes · self-decided: no screen showed it · `ScoreStylusTests.testAnEraserOrColourLeftFromAnOlderVersionDoesNotComeInHand`

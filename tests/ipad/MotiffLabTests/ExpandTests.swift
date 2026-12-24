@@ -5,13 +5,6 @@ import XCTest
 /// Expand as a focused practice view (#521 17, 19; #533 2): the way back by the way in, only with a selection, Play and the
 /// playhead scoped to the passage, and nothing in it that changes the selection or edits notes.
 final class ExpandTests: XCTestCase {
-    /// Only with a selection, never while the Pen writes (#521 19.1).
-    func testExpandOpensOnlyOnASelection() {
-        XCTAssertTrue(ExpandRules.opens(selected: true, penOn: false))
-        XCTAssertFalse(ExpandRules.opens(selected: false, penOn: false), "no selection: the button says why instead")
-        XCTAssertFalse(ExpandRules.opens(selected: true, penOn: true))
-    }
-
     /// Play starts at the playhead inside the passage, else at its start; a playhead moved stays inside (#521 19.4).
     func testPlayInExpandStaysInThePassage() {
         let passage = 1920.0..<3840.0
@@ -78,11 +71,5 @@ final class ExpandTests: XCTestCase {
         XCTAssertEqual(taken.drag, PlayheadDrag(handle: .blue, resume: false, last: 1920))
         let moved = ExpandRules.gesture(.move(2400), in: passage, drag: taken.drag, tick: 100, transport: .stopped)
         XCTAssertEqual(moved.steps, [.scrub(from: 1920, to: 2400)])
-    }
-
-    /// No Undo or Redo in Expand (#521 19.3).
-    func testNothingInExpandUndoes() {
-        XCTAssertEqual(ExpandRules.undoOwner(focused: true, otherwise: .selection), .nothing)
-        XCTAssertEqual(ExpandRules.undoOwner(focused: false, otherwise: .ink), .ink)
     }
 }

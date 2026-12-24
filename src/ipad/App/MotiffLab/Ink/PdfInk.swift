@@ -266,11 +266,9 @@ extension PdfController {
         return rubbing?.shown(settled) ?? settled
     }
 
-    /// Who writes and who scrolls, as on the score (InputRules): the stylus follows the tool, a finger scrolls; on an
-    /// iPad without a stylus one finger writes with Pen on and two scroll. Again when the app comes back, as the iPad's
-    /// setting «Only draw with Apple Pencil» may have changed.
+    /// Who writes and who scrolls, as on the score (InputRules): the stylus while `penOn`, a finger scrolls.
     func applyInput() {
-        ink.apply(InputRules(stylus: InkInput.stylusPreferred, tool: .init(mode: .navigate, penOn: penOn), surface: .pdf))
+        ink.apply(InputRules(writers: penOn ? [.stylus] : [], surface: .pdf))
         // A swipe turns the pages by what scrolls them (PdfPaging.swift).
         if let pan = view?.scroll?.panGestureRecognizer { pageTurns.follow(pan) }
     }

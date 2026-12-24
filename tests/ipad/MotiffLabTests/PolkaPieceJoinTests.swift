@@ -62,7 +62,7 @@ final class PolkaPieceJoinTests: XCTestCase {
         let beats = elise(bars: 23)
         let phrase = ScoreSelection(onset: 2_880, end: 7_200, firstBar: 4, lastBar: 10)
         func moved(start: Bool, by: Int) -> String? {
-            PolkaPieceSession.moved(phrase, start: start, by: by, beats: beats).flatMap { beats.address(of: $0)?.text }
+            PolkaPlaceEdge.moved(phrase, start: start, by: by, beats: beats).flatMap { beats.address(of: $0)?.text }
         }
         XCTAssertEqual(phrase.address(in: beats).text, "4.3–10.2")
         XCTAssertEqual(moved(start: true, by: 1), "5–10.2")
@@ -78,7 +78,7 @@ final class PolkaPieceJoinTests: XCTestCase {
         let beats = threeFour(1, 4)
         func moved(_ from: Double, _ to: Double, start: Bool) -> String? {
             let place = ScoreSelection(onset: from, end: to, firstBar: 1, lastBar: 4)
-            return PolkaPieceSession.moved(place, start: start, by: start ? -1 : 1, beats: beats).flatMap { beats.address(of: $0)?.text }
+            return PolkaPlaceEdge.moved(place, start: start, by: start ? -1 : 1, beats: beats).flatMap { beats.address(of: $0)?.text }
         }
         XCTAssertEqual(moved(480, 4_800, start: true), "1–4.1")
         XCTAssertEqual(moved(480, 4_800, start: false), "1.2–4")

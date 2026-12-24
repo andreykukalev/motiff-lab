@@ -42,8 +42,10 @@
   `bookmarkTitle`, the selection's Undo and Redo, `selectPassage`); `ScoreMarks.swift` (the root's side of `MarksScore`
   since v1.6 i-10b: Check's drawer, the versions drawn, and `changeMarks`, `applyLayers` for `PenScore` and
   `CheckScore`); `ScoreFocus.swift` (the root's side of `FocusScore` since v1.6 i-10b: the version shown, the page held
-  still, `enterFocus` for a bookmark and the resume point); `ScoreInput.swift` (strokes and the
-  eraser in the page's pixels, `applyInput`, `penOn`, `penTurned`, the mode sent, the handles on screen, the live style);
+  still, `enterFocus` for a bookmark and the resume point); `ScoreInput.swift` (`applyInput`,
+  `penTurned`, the mode sent, the handles on screen); `ScoreStylus.swift` (`ScoreController.stylus`, a type of its own: whether
+  the notes are open for writing, `opens`, looked at again by `look`; the strokes and the eraser in the page's pixels, a press of
+  a sign, the live style; the hand beside the stylus, `hand`; tests: `ScoreStylusTests`);
   `ScoreRender.swift` (`RenderQueue`, one render at a time; `scheduleRender`, `render`, v1.7 e-6);
   `ScorePageLayout.swift` (room for drawers and the menu, the outline, a page or a tick in view, Insights' rings);
   `ScorePlayheads.swift` (where the player is, the playback position drawn); `ScoreVersions.swift` (the root's side of

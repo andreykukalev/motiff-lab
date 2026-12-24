@@ -103,13 +103,13 @@ final class PdfPaperTests: XCTestCase {
         XCTAssertTrue(view.paper.hears(.direct))
         XCTAssertTrue(view.paper.hears(.indirectPointer))
         XCTAssertFalse(view.paper.hears(.pencil), "with no pen on")
-        controller.ink.apply(InputRules(stylus: true, tool: .pen, surface: .pdf))
+        controller.ink.apply(InputRules(writers: [.stylus], surface: .pdf))
         XCTAssertFalse(view.paper.hears(.pencil))
         XCTAssertTrue(view.paper.hears(.direct))
         controller.ink.hold(true, pencil: true)
         XCTAssertFalse(view.paper.hears(.direct), "beside a stroke")
         controller.ink.hold(false, pencil: true)
-        controller.ink.apply(InputRules(stylus: false, tool: .pen, surface: .pdf))
+        controller.ink.apply(InputRules(writers: [.finger], surface: .pdf))
         XCTAssertFalse(view.paper.hears(.direct))
     }
 

@@ -7,9 +7,8 @@ import WebKit
 /// and to draw the marks. The pen writes through InkInput, which draws the stroke as it is written with the outline and
 /// grain the page keeps it with (#479 item 7): when a stroke ends, its points go to the page to be kept against the bar
 /// they start in, music-core saves the stroke in the project file (`ink.add`, `marks.ink` in project file version 12),
-/// and the marks are drawn again from what music-core answers, so a mark lives only in the project file and shows in
-/// the same place in the web app. Who writes, selects and scrolls with a finger or the Pencil is InputRules' (#479
-/// item 18): the stylus follows the tool, a finger moves around the music. The composition root over the models (ADR
+/// and the marks are drawn again from what music-core answers, so a mark lives only in the project file. Who takes a touch is
+/// InputRules' (#479 item 18): the stylus writes (ScoreStylus), a finger does the rest. The composition root over the models (ADR
 /// 0031): this file holds its state, the page's events and the render; its parts by concern are extensions beside it
 /// (ScoreSelecting, ScoreMarks, ScoreFocus, ScoreInput, ScorePageLayout, ScorePlayheads, ScoreVersions and the others the
 /// code map `workspace-controller.md` lists).
@@ -28,7 +27,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case graphite, carmine, forest, ochre
     }
 
-    /// The mode the bar chose (version 0.5; the only model since v0.6.5), other than the Pen.
+    /// How the page answers a tap (`InteractionMode`): `.select` on 2.0's piece screen.
     @Published var mode: InteractionMode {
         didSet {
             guard mode != oldValue else { return }
@@ -50,7 +49,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let focusModel: FocusModel
     /// The other versions, the version's words, the marker tapped and the score as last engraved (Sources/SourcesModel.swift).
     let sourcesModel: SourcesModel
-    /// The pen, the bar's Pen, the pencil palette, the Pen's Undo and Redo, the eraser and the ink queue (Ink/PenModel.swift).
+    /// The pen's tool, whether the stylus writes, the Pen's Undo and Redo, the eraser and the ink queue (Ink/PenModel.swift).
     let penModel: PenModel
     /// The marks drawn and changed, the note being written, the layers hidden and what the page hides, the piece's own
     /// settings and the bookmarks drawn and gone to (Marks/MarksModel.swift, through `MarksScore`).
@@ -75,8 +74,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let labelSigns = LabelSignsModel()
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
     var zoomedFrom: (scale: CGFloat, offset: CGPoint)?
-    /// The tool the Pencil's «switch to previous» left for Select, which its next one goes back to (StylusRules.selectTurn).
-    var toolBeforeSelect: InteractionMode?
     /// A short tap of the empty paper round the notes (Scripts/score/sheet-taps.ts): it hides the panels or brings them
     /// back (PolkaPieceTools); the selection and the sound stay.
     var blankTapped: (@MainActor () -> Void)?
@@ -116,8 +113,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     let webView: WKWebView
-    /// Whose gesture table the page follows (InputRules.Gestures).
-    let gestures: InputRules.Gestures
     /// Whether the place's edges show their handles (`InputRules.placeHandles`): the kit «Полка»'s piece screen turns
     /// them off but while the place's panel is open. The page is told as it changes.
     var placeHandles = true {
@@ -129,6 +124,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     var scorePage: ScorePage
     /// The pen, and who writes and who scrolls (#479 items 7 and 18; ScoreInput.swift).
     let ink = InkInput()
+    /// The stylus: whether it writes on the notes now, what it wrote and the hand beside it (ScoreStylus.swift).
+    let stylus = ScoreStylus()
     private(set) var piece: OpenPiece?
     private var pageReady = false
     /// Whether the pages are drawn, so marks and calls can go to them; written as they go and by `render`. Published for
@@ -183,9 +180,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     /// `mode` is the bar's mode the screen opens with, known before the screen's first frame (v0.6.4 spec section 13).
-    init(mode: InteractionMode = .navigate, gestures: InputRules.Gestures = .modes) {
+    init(mode: InteractionMode = .navigate) {
         _mode = Published(initialValue: mode)
-        self.gestures = gestures
         ProbeCounts.shared.add("score")
         ProbeCounts.shared.mark("made")
         // The spare page, loaded before the piece opened, else one made now (ScorePageSpare).
@@ -221,14 +217,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
         // The pen's gesture and the stroke being written lie over the web view; the rules say which pointers they take.
         ink.attach(to: webView, pan: webView.scrollView.panGestureRecognizer)
-        ink.style = { [weak self] point in self?.liveStyle(at: point) }
-        ink.ended = { [weak self] samples in self?.strokeEnded(samples) }
-        ink.rubs = { [weak self] in self?.penModel.tool == .eraser }
-        ink.rubbed = { [weak self] points, lifted in self?.rubbed(points, lifted: lifted) }
+        stylus.follow(self)
         ink.handles = { [weak self] in self.map { $0.inView($0.handleSpots) } ?? [] }
         ink.heads = { [weak self] in self.map { $0.inView($0.drawnPlaces.grips) } ?? [] }
         ink.refuses = { [weak self] point in self?.refusesInk(at: point) ?? false }
-        ink.penDown = { [weak self] down in self?.penDown(down) }
         pageTurns.attach(to: webView, swipes: false)
         pageTurns.restores = { [weak self] in self?.turnsPages ?? false }
         pageTurns.restored = { [weak self] in self?.restoreSize() }

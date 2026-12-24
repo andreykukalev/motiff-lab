@@ -32,7 +32,6 @@ final class FocusModelTests: XCTestCase {
         var scorePage: ScorePage { page }
         var pieceId: Int32?
         var shown = true
-        var penOn = false
         var versionShown: VersionEntry?
         var versionShownId: String? { versionShown?.id }
         var versionDiffering: [Int] = []
@@ -140,15 +139,11 @@ final class FocusModelTests: XCTestCase {
         XCTAssertNil(focus.place)
     }
 
-    func testExpandOpensOnASelectionOnDrawnPagesWithThePenOffUntilTheWayBack() async throws {
+    func testExpandOpensOnASelectionOnDrawnPagesUntilTheWayBack() async throws {
         XCTAssertFalse(focus.focused, "a piece opens out of Expand")
         focus.enter()
         XCTAssertFalse(focus.focused, "nothing to lift without a selection")
         let chosen = try await select(0, 1920)
-        score.penOn = true
-        focus.enter()
-        XCTAssertFalse(focus.focused, "not with the Pen on")
-        score.penOn = false
         score.shown = false
         focus.enter()
         XCTAssertFalse(focus.focused, "not before the pages are drawn")

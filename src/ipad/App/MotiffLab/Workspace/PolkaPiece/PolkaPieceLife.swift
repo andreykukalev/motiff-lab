@@ -83,10 +83,9 @@ extension PolkaPieceSession {
     }
 
     /// The app is no longer the active one (in a window it may stay in view and be closed from there) or has left the
-    /// screen: where the musician is is kept, and iPadOS gives the time to write every change made; back, the iPad's
-    /// setting «Only draw with Apple Pencil» may have changed.
+    /// screen: where the musician is is kept, and iPadOS gives the time to write every change made.
     func scenePhaseChanged(_ phase: ScenePhase) {
-        guard phase != .active else { return score.applyInput() }
+        guard phase != .active else { return }
         if phase == .background { tools.takes.leave() }
         let id = piece.id
         BackgroundTime.run {
