@@ -214,6 +214,17 @@ is on the screen: Verovio's one page of the whole piece and its drawing by the s
 the picture is kept while it is open. The budget is a view switch's 1000 ms, proposed here as `docs/performance.md` names
 none.
 
+Measured on 2026-12-24 (run 51661245074, `develop` at c5acb321, iPad Pro 13-inch (M5) simulator, five of each):
+
+| Action | Budget | Median | Worst | Verdict |
+| --- | --- | --- | --- | --- |
+| `intake.choice` | 150 ms (proposed) | 40 | 164 | the first only, 14 ms over |
+| `whole-piece.picture` | 1000 ms (proposed) | 846 | 860 | ok |
+| `video.first-wave` | 1000 ms (proposed) | 913 | 969 | ok (median 1301 before #1283) |
+
+164 ms is the first dialog the app ever makes, the other four took 40 to 46. Every other action of the run is within its
+budget; `open-piece.library201` took 601 ms, 773 at worst.
+
 ## Milestone 01
 
 A PDF's screen adds `page-turn.pdf100` (`testPdfPageTurn` in `SpeedPdfPages.swift`: the shelf's arrow forward in a PDF of
