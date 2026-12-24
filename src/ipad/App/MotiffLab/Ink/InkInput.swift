@@ -204,21 +204,6 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     }
 }
 
-/// Changes to the ink one after another, each once the one before has finished (BUG-05): the eraser's moves, the save
-/// when it lifts, a stroke kept and Undo, so a move never meets a press half saved and Undo takes back the step just saved.
-@MainActor
-final class InkQueue {
-    private var last: Task<Void, Never>?
-
-    func then(_ work: @escaping @MainActor () async -> Void) {
-        let before = last
-        last = Task { @MainActor in
-            await before?.value
-            await work()
-        }
-    }
-}
-
 /// One stroke of the pen as it is written: the touch it began with, every point the iPad reports for it (the Pencil's
 /// coalesced touches, up to 240 a second) with its pressure, and the points the iPad predicts, drawn ahead to cut the
 /// lag. A second touch lets a finger's stroke go: two fingers scroll. Beside the Pencil writing, a palm or a finger is not
