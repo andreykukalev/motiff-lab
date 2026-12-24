@@ -14,6 +14,8 @@ final class PdfNotesReading: ObservableObject {
         /// Of no page can they be: all are pictures (`scan`), or drawn in a way the reader does not know.
         case refused(scan: Bool)
         case reading
+        /// Every page was read and the notes are being put into the piece's file: there is nothing left to stop.
+        case placing
         /// The notes are in the piece's file.
         case ready
         case failed
@@ -23,10 +25,13 @@ final class PdfNotesReading: ObservableObject {
     /// The page being read, from 1, of `count`; `count` 0 until the first is.
     @Published private(set) var page = 1
     @Published private(set) var count = 0
+    /// The notes show at once as the piece opens with them, asked for in the top bar, rather than its PDF.
+    var showsNotes = false
 
     /// The piece's project file.
     let file: URL
-    private let project: String?
+    /// The piece itself: another may come to the file once this one is deleted.
+    let project: String?
     /// Told as the notes are in the file, before `step` is.
     private let finished: () async -> Void
     /// The piece while its screen shows it and until the screen's last save: the notes go into it, and its save has them.
@@ -40,7 +45,7 @@ final class PdfNotesReading: ObservableObject {
     }
 
     /// Whether «Получить ноты» has something to offer.
-    var mayAsk: Bool { ![.reading, .ready].contains(step) }
+    var mayAsk: Bool { ![.reading, .placing, .ready].contains(step) }
 
     // MARK: - The piece's screen
 
@@ -72,7 +77,8 @@ final class PdfNotesReading: ObservableObject {
             }
             guard self.reader === reader else { return reader.close() }
             if !reader.pages.read.isEmpty { return step = .offered }
-            end(.refused(scan: reader.pages.isScan))
+            // Pages left unasked: music-core did not answer, which says nothing of the PDF.
+            end(reader.pages.next == nil ? .refused(scan: reader.pages.isScan) : .failed)
         }
     }
 
@@ -90,6 +96,7 @@ final class PdfNotesReading: ObservableObject {
             }
             let notes = await reader.notes()
             guard self.reader === reader else { return }
+            step = .placing
             guard let notes, await put(notes) else { return end(.failed) }
             self.notes = notes
             await finished()
@@ -97,8 +104,9 @@ final class PdfNotesReading: ObservableObject {
         }
     }
 
-    /// «Остановить»: no notes come, and the PDF is as it was.
+    /// «Остановить», until the last page is read: no notes come, and the PDF is as it was.
     func stop() {
+        guard step != .placing else { return }
         end(.none)
     }
 
@@ -162,12 +170,10 @@ final class PdfNotesReading: ObservableObject {
     }
 }
 
-/// The PDFs whose notes are being read, by their files, kept by the library while their pieces are left; and the pieces
-/// whose notes came and were not shown yet: each opens on its PDF, which tells that the notes are ready (canvas PD-17).
+/// The PDFs whose notes are being read, by their files, kept by the library while their pieces are left, and until the
+/// notes that came are shown: such a piece opens on its PDF, which tells that they are ready (canvas PD-17).
 @MainActor
 final class PdfNotesReadings: ObservableObject {
-    /// By the piece's file: whether its notes show at once, asked for in the top bar, rather than its PDF.
-    @Published private(set) var arrived: [URL: Bool] = [:]
     private var readings: [URL: PdfNotesReading] = [:]
     private let library: LibraryModel
 
@@ -175,35 +181,38 @@ final class PdfNotesReadings: ObservableObject {
         self.library = library
     }
 
-    /// The reading of the PDF of `piece`, the same while the app runs; nil where the notes could not be kept.
+    /// The reading of the PDF of `piece`, the same while the app runs; nil where the notes could not be kept. That of a piece
+    /// deleted, whose file's name this one has now, is over.
     func reading(of piece: OpenPiece) -> PdfNotesReading? {
         guard let file = piece.file, piece.own?.readOnly != true else { return nil }
+        if let reading = kept(for: piece) { return reading }
         let key = file.standardizedFileURL
-        if let reading = readings[key] { return reading }
-        let reading = PdfNotesReading(file: file, project: piece.own?.id) { [weak self] in
-            self?.arrived[key] = false
-            await self?.library.reload()
-        }
+        readings[key]?.stop()
+        let reading = PdfNotesReading(file: file, project: piece.own?.id) { [library] in await library.reload() }
         readings[key] = reading
         return reading
     }
 
     /// How the piece on the screen came by its notes, for its screen to begin on its PDF; nil for one that did not just now.
     func landing(of piece: OpenPiece) -> PolkaPieceLanding? {
-        piece.file.flatMap { arrived[$0.standardizedFileURL] }.map { .notesOfPdf(shown: $0) }
+        guard !piece.isDocument, let reading = kept(for: piece), [.placing, .ready].contains(reading.step) else { return nil }
+        return .notesOfPdf(shown: reading.showsNotes)
     }
 
-    /// The piece opened again in its place, with its notes: on its PDF, or `onNotes`.
-    func show(_ reading: PdfNotesReading, onNotes: Bool) {
-        arrived[reading.file.standardizedFileURL] = onNotes
+    /// `piece` opened again in its place, with its notes: on its PDF, or `onNotes`; not once it is left.
+    func show(_ piece: OpenPiece, onNotes: Bool) {
+        kept(for: piece)?.showsNotes = onNotes
         let library = library
-        Task { await library.openProject(reading.file) }
+        Task { await library.reopen(piece) }
     }
 
-    /// The notes of the piece of `file` are on its screen, or told of: it opens as any other from here on.
-    func landed(_ file: URL?) {
-        guard let file = file?.standardizedFileURL else { return }
-        arrived[file] = nil
-        readings[file] = nil
+    /// The notes of `piece` are on its screen, or told of: it opens as any other from here on.
+    func landed(_ piece: OpenPiece) {
+        guard kept(for: piece) != nil, let file = piece.file else { return }
+        readings[file.standardizedFileURL] = nil
+    }
+
+    private func kept(for piece: OpenPiece) -> PdfNotesReading? {
+        piece.file.flatMap { readings[$0.standardizedFileURL] }.flatMap { $0.project == piece.own?.id ? $0 : nil }
     }
 }

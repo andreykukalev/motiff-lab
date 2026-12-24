@@ -431,40 +431,17 @@ final class LibraryModel: ObservableObject {
         await openOnce { await showFound(url, found, title: title) }
     }
 
-    /// PDF | Notes (0023): the piece's other view replaces it, at the page or place given. The screen has saved the piece.
-    /// Only the screen shown asks, and only once at a time (#582 item 2): a second press while the first was still opening
-    /// opened the piece twice, the second time closing in music-core the piece the first had just put on screen.
-    func switchView(from current: OpenPiece, to landing: Landing) async {
-        guard piece?.id == current.id else { return }
-        // A PDF kept in the piece since it was opened is in its own file: the PDF view of the same piece.
-        guard let file = current.other?.file ?? current.file else { return }
-        await openFile(file, at: landing)
-    }
-
-    /// Opens a project file in the folder in place of the piece shown, at a page or place: at a page, a piece with notes and
-    /// a PDF inside it opens in its PDF view.
-    func openFile(_ file: URL, at landing: Landing) async {
-        await openOnce {
-            opened(file)
-            // Not opened: the batch is told the piece still on screen (opened, `piece` tells it the new one).
-            defer { opened(piece?.file) }
-            do {
-                let data = try Data(contentsOf: file)
-                let language = self.language
-                let asPdf = landing.page != nil
-                await show(file: file, landing: landing) {
-                    await OpenPiece.open(fileName: file.lastPathComponent, data: data, language: language, asPdf: asPdf)
-                }
-            } catch {
-                failure = .said(error.localizedDescription)
-            }
-        }
+    /// The piece on the screen opened again from its file, changed under it (the notes read from its PDF came, `PdfNotesReadings`).
+    /// By itself, not asked for: a piece left, replaced or deleted before it is open stays so.
+    func reopen(_ current: OpenPiece) async {
+        guard let file = current.file, piece?.id == current.id else { return }
+        await openOnce { await project(file, replacing: current.id) }
     }
 
     /// Opens a project in the folder where it was left, titled as the player titled it in the library, if they did. A piece
     /// that is only a PDF whose PDF is not in its file (version 0.5) opens with the PDF read where this iPad links it, or
-    /// says why it cannot and what can be done.
-    private func project(_ url: URL) async {
+    /// says why it cannot and what can be done. `replacing`: only while that piece is on the screen.
+    private func project(_ url: URL, replacing: Int32? = nil) async {
         // Open for the batch before its file is read, so notes it writes meanwhile are not lost under the screen.
         opened(url)
         // Not opened: the batch is told the piece still on screen (opened, `piece` tells it the new one).
@@ -480,7 +457,7 @@ final class LibraryModel: ObservableObject {
             let data = try Data(contentsOf: url)
             let language = self.language
             let title = summaries[url]?.playersTitle
-            await show(file: url) { await OpenPiece.open(fileName: url.lastPathComponent, data: data, language: language, title: title) }
+            await show(file: url, replacing: replacing) { await OpenPiece.open(fileName: url.lastPathComponent, data: data, language: language, title: title) }
         } catch {
             failure = .said(error.localizedDescription)
         }
@@ -506,7 +483,7 @@ final class LibraryModel: ObservableObject {
     /// title, the one its line shows (the player's, the score's, else the file's name; v1.5 r-2b), not by the file it came from.
     /// The playlists an `original` project file of an earlier build names go into the playlists file (`movePlaylists`).
     private func show(
-        file: URL? = nil, saveNew: Bool = false, original: Data? = nil, landing: Landing? = nil, _ opener: () async -> Result<OpenPiece, EngraveError>
+        file: URL? = nil, saveNew: Bool = false, original: Data? = nil, replacing: Int32? = nil, _ opener: () async -> Result<OpenPiece, EngraveError>
     ) async {
         failure = nil
         switch await opener() {
@@ -531,7 +508,7 @@ final class LibraryModel: ObservableObject {
                 opened.other = OtherView.of(saved, own: opened.own, in: summaries)
                 opened.family = PieceFamily.of(saved, in: summaries, playlists: playlistNames)
             }
-            opened.landing = ViewStates.landing(landing, for: opened)
+            if let replacing, piece?.id != replacing || PieceFileKeeper.isDiscarded(replacing) { return await ClosedPieces.close(opened.id) }
             // Closed only as its screen gives way: before, it was closed while the files were read and its screen stayed.
             if let earlier = piece { await ClosedPieces.close(earlier.id) }
             piece = opened

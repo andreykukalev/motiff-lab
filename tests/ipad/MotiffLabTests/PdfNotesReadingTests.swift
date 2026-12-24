@@ -1,4 +1,4 @@
-import PDFKit
+import Combine
 import XCTest
 @testable import MotiffLab
 
@@ -69,11 +69,9 @@ final class PdfNotesReadingTests: XCTestCase {
 
     /// The PDF added to a library and on its screen, and the reading of its notes.
     private func opened(_ pdf: Data, _ name: String) async throws -> (library: LibraryModel, readings: PdfNotesReadings, reading: PdfNotesReading, piece: OpenPiece) {
-        let folder = folder!, picked = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)-\(name)")
-        try pdf.write(to: picked)
-        addTeardownBlock { try? FileManager.default.removeItem(at: picked) }
+        let folder = folder!
         let library = LibraryModel(language: "en", folder: { folder }, defaults: defaults)
-        await library.open(.success(picked))
+        await library.open(.success(try picked(pdf, name)))
         let piece = try XCTUnwrap(library.piece)
         addTeardownBlock { @MainActor in
             for id in Set([piece.id, library.piece?.id ?? piece.id]) { _ = await MusicCore.run { MusicCore.close(piece: id) } }
@@ -84,6 +82,16 @@ final class PdfNotesReadingTests: XCTestCase {
         XCTAssertTrue(readings.reading(of: piece) === reading, "one for the piece, however often its screen is made")
         reading.opened(piece.id)
         return (library, readings, reading, piece)
+    }
+
+    /// The PDF in a file of that name, as one picked in «Файлы».
+    private func picked(_ pdf: Data, _ name: String) throws -> URL {
+        let place = FileManager.default.temporaryDirectory.appendingPathComponent("picked-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: place) }
+        let url = place.appendingPathComponent(name)
+        try pdf.write(to: url)
+        return url
     }
 
     private func furElise() throws -> Data {
@@ -103,7 +111,6 @@ final class PdfNotesReadingTests: XCTestCase {
         XCTAssertTrue(reading.mayAsk)
         try await offered(reading)
         XCTAssertEqual([reading.page, reading.count], [1, 3], "looked no further than the first page read")
-        XCTAssertNil(readings.landing(of: piece))
 
         reading.start()
         XCTAssertFalse(reading.mayAsk)
@@ -112,19 +119,19 @@ final class PdfNotesReadingTests: XCTestCase {
         let kept = await PieceSummary.read(file)
         XCTAssertEqual([kept?.hasNotes, kept?.document], [true, true])
         XCTAssertEqual(kept?.documentPages.count, 3)
-        XCTAssertEqual(readings.landing(of: piece), .notesOfPdf(shown: false))
+        XCTAssertNil(readings.landing(of: piece), "the PDF alone is still on the screen")
 
         // The PDF's screen writes the file as it goes: the notes are in its piece too.
         try await ProjectFiles.save(piece: piece.id, to: file)
         let saved = await PieceSummary.read(file)
         XCTAssertEqual(saved?.hasNotes, true)
 
-        readings.show(reading, onNotes: true)
+        readings.show(piece, onNotes: true)
         try await ScanSupport.wait("the piece with its notes") { library.piece?.isDocument == false }
         let whole = try XCTUnwrap(library.piece)
         XCTAssertFalse(whole.pages.isEmpty)
         XCTAssertEqual(readings.landing(of: whole), .notesOfPdf(shown: true))
-        readings.landed(whole.file)
+        readings.landed(whole)
         XCTAssertNil(readings.landing(of: whole), "told once")
     }
 
@@ -137,7 +144,53 @@ final class PdfNotesReadingTests: XCTestCase {
         try await ScanSupport.wait("the notes read", seconds: 60) { reading.step == .ready }
         let kept = try await PieceSummary.read(XCTUnwrap(piece.file))
         XCTAssertEqual([kept?.hasNotes, kept?.document], [true, true])
-        XCTAssertEqual(readings.landing(of: piece), .notesOfPdf(shown: false), "opened next, it is told there")
+        try await library.openProject(XCTUnwrap(piece.file))
+        let next = try XCTUnwrap(library.piece)
+        XCTAssertFalse(next.isDocument)
+        XCTAssertEqual(readings.landing(of: next), .notesOfPdf(shown: false), "it is told there")
+    }
+
+    /// The piece opens again by itself: the musician who went back to the library meanwhile, or is deleting it, stays there.
+    func testAPieceLeftOrBeingDeletedDoesNotComeBackByItself() async throws {
+        let (library, _, _, piece) = try await opened(furElise(), "Elise.pdf")
+        let again = Task { await library.reopen(piece) }
+        for _ in 0..<1000 where !library.opening { await Task.yield() }
+        XCTAssertTrue(library.opening)
+        library.piece = nil
+        await again.value
+        XCTAssertNil(library.piece)
+
+        library.piece = piece
+        PieceFileKeeper.discard(piece: piece.id)
+        await library.reopen(piece)
+        XCTAssertEqual(library.piece?.id, piece.id)
+        PieceFileKeeper.takeBack(piece: piece.id)
+        await library.reopen(piece)
+        XCTAssertNotEqual(library.piece?.id, piece.id, "in its own place it does")
+    }
+
+    /// The name of a piece deleted is free: what was read for it is not another's.
+    func testAnotherPieceOfTheSameNameGetsNothingOfAPieceDeleted() async throws {
+        let (library, readings, reading, piece) = try await opened(furElise(), "Elise.pdf")
+        let file = try XCTUnwrap(piece.file)
+        try await offered(reading)
+        reading.start()
+        library.piece = nil
+        reading.left(piece.id)
+        try await ScanSupport.wait("the notes read", seconds: 60) { reading.step == .ready }
+        await library.delete(file)
+
+        await library.open(.success(try picked(Data(contentsOf: ScanSupport.promenade), "Elise.pdf")))
+        let next = try XCTUnwrap(library.piece)
+        addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: next.id) } }
+        XCTAssertEqual(next.file?.standardizedFileURL, file.standardizedFileURL, "the same file's name")
+        let its = try XCTUnwrap(readings.reading(of: next))
+        XCTAssertFalse(its === reading)
+        its.opened(next.id)
+        XCTAssertEqual(its.step, .none)
+        try await Task.sleep(for: .milliseconds(500))
+        let kept = await PieceSummary.read(file)
+        XCTAssertEqual(kept?.hasNotes, false)
     }
 
     /// The piece deleted while its notes are read stays deleted.
@@ -154,7 +207,7 @@ final class PdfNotesReadingTests: XCTestCase {
     }
 
     func testAReadingStoppedOrNotBegunLeavesThePdfAsItWas() async throws {
-        let (_, readings, reading, piece) = try await opened(furElise(), "Elise.pdf")
+        let (_, _, reading, piece) = try await opened(furElise(), "Elise.pdf")
         try await offered(reading)
         reading.start()
         reading.stop()
@@ -163,13 +216,47 @@ final class PdfNotesReadingTests: XCTestCase {
         XCTAssertEqual(reading.step, .none, "what was being read has no effect")
         let kept = try await PieceSummary.read(XCTUnwrap(piece.file))
         XCTAssertEqual(kept?.hasNotes, false)
-        XCTAssertNil(readings.landing(of: piece))
 
         try await offered(reading)
         reading.left(piece.id)
         XCTAssertEqual(reading.step, .none, "«Прочитать ноты» was not pressed")
         reading.look()
         XCTAssertEqual(reading.step, .none, "there is no piece on the screen to look at")
+    }
+
+    /// Every page read, the notes go into the file: what can no longer be stopped is not offered to be.
+    func testNothingStopsTheNotesOnTheirWayIntoTheFile() async throws {
+        let (_, _, reading, piece) = try await opened(furElise(), "Elise.pdf")
+        try await offered(reading)
+        var steps: [PdfNotesReading.Step] = []
+        let following = reading.$step.sink { step in
+            steps.append(step)
+            // Pressed just as the last page is done.
+            if step == .placing { DispatchQueue.main.async { MainActor.assumeIsolated { reading.stop() } } }
+        }
+        defer { following.cancel() }
+        reading.start()
+        try await ScanSupport.wait("the notes read", seconds: 60) { reading.step == .ready }
+        XCTAssertEqual(steps, [.offered, .reading, .placing, .ready])
+        let kept = try await PieceSummary.read(XCTUnwrap(piece.file))
+        XCTAssertEqual(kept?.hasNotes, true)
+    }
+
+    /// music-core not answering says nothing of the PDF: it failed, and may be asked again.
+    func testAPieceThatCannotBeReadAtAllFails() async throws {
+        let (_, _, reading, piece) = try await opened(ScanSupport.scannedPdf(pages: 1), "Photos.pdf")
+        _ = await MusicCore.run { MusicCore.close(piece: piece.id) }
+        reading.look()
+        try await ScanSupport.wait("tried") { reading.step != .looking }
+        XCTAssertEqual(reading.step, .failed)
+        reading.told()
+        XCTAssertEqual(reading.step, .none)
+    }
+
+    func testThePieceOpensAgainOnlyWhereItBreaksNothing() {
+        typealias Quiet = PolkaPdfNotesFollow.Quiet
+        XCTAssertTrue(Quiet().holds)
+        for busy in [Quiet(panelsAway: true), Quiet(covered: true), Quiet(metronome: true), Quiet(sightReading: true)] { XCTAssertFalse(busy.holds, "\(busy)") }
     }
 
     /// PD-19.

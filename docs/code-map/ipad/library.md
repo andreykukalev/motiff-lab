@@ -65,8 +65,8 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 
 - Every way of opening a piece goes through the model: `open(_:)` (Files, Add piece), `openStarter` (Für Elise and the other pieces the app carries), `openDownloaded`
   (Get it here, the download run inside the opening), `openProject` (a line, a folder's piece), `openFound`,
-  `openFile(_:at:)` (a screen's file in its place, the language's reopen) and `switchView(from:to:)` (PDF | Notes, only
-  from the screen shown). One at a time (`openOnce`, E-library-4): an ask meanwhile does nothing.
+  and `reopen(_:)` (the piece on the screen again by itself, its PDF's notes read; only while it is still there and not being
+  deleted). One at a time (`openOnce`, E-library-4): an ask meanwhile does nothing.
 - A piece opened from Files (or the example) is saved as a new project file named by its title, `OpenPiece.title`
   (`ProjectFiles.newURL`; v1.5 r-2b), not by the file it came from: the score's, else since v1.13 the file's name as
   music-core cleans it (`FileNameDetails.CleanTitle`; a recording or a picture too); existing files keep their names. A PDF this iPad
@@ -78,8 +78,8 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 
 ## PDF | Notes (lifecycle, `../ui-review-2026-11.md`)
 
-- `switchView` → `openFile` → `show`: opens the other view, reads only that file's summary, closes the old piece
-  (`ClosedPieces`) as its screen gives way, swaps `piece`. The screens' own `handingOver` only keeps their save before
+- Since #1133 `switchView` and `openFile` are gone with the old interface that used them; `reopen` → `project` → `show` reads
+  only that file's summary, closes the old piece (`ClosedPieces`) as its screen gives way, swaps `piece`. The screens' own `handingOver` only keeps their save before
   they ask. The screen's model is set in its `init` (`ScoreController()` in Navigate, the handed `SourcesHandover.layers`),
   never after an await; `sources.reopen` (it holds the screen) is set only while the screen's `.task` is not cancelled,
   and `onDisappear` clears it.

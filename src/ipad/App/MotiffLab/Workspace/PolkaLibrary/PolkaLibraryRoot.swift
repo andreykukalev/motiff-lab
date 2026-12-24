@@ -196,13 +196,13 @@ struct PolkaLibraryRoot: View {
 
     private func landed(_ piece: OpenPiece) {
         intake.landed()
-        readings.landed(piece.file)
+        readings.landed(piece)
     }
 
     /// The reading of the notes of a piece that is only a PDF, for its screen.
     private func notes(of piece: OpenPiece) -> PolkaPdfNotes? {
         readings.reading(of: piece).map { reading in
-            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil) { readings.show(reading, onNotes: $0) }
+            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil) { readings.show(piece, onNotes: $0) }
         }
     }
 

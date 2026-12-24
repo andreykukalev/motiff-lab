@@ -317,15 +317,17 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   with notes the notes under the PDF stay as they are · PD-14, brief 4.2.11 · `PolkaPdfTests`, `PolkaPdfUITests`
 - `E-pdf-35` · «Получить ноты»: whether a PDF's notes can be read is known only by reading · the first pages are read as the
   panel opens, to one whose notes come, and «Прочитать ноты» goes on from there; closed without it, what was read is kept
-  until the piece is left; of no page can they be: PD-19, a scan where every page with music is a picture, else that the
+  until the piece is left; music-core not answering is told as a failure, to try again; of no page can they be: PD-19, a scan where every page with music is a picture, else that the
   notes are written in a way the iPad does not know yet · PD-15, PD-19 · `PdfNotesReadingTests`
 - `E-pdf-36` · The piece left, another opened or the app in the background while its notes are read · the reading goes on, on a
   copy of the PDF, several pieces at once too, and the notes go into the piece's file; closed by iPadOS or the player,
-  the app starts no reading again, the PDF is as it was; a piece deleted meanwhile is not written again ·
+  the app starts no reading again, the PDF is as it was; a piece deleted meanwhile is not written again,
+  nor is another of its name given anything of it; once every page is read «Остановить» is no longer there ·
   PD-16 · `PdfNotesReadingTests`
 - `E-pdf-37` · The notes came while the piece is on the screen · it opens again with them, still on its PDF at the page
-  in view, once nothing it would break goes on: the metronome's click, sight-reading, an open panel or dialog, all the
-  pages; until then «Ноты» of the switch shows them at once · PD-17 · `PdfNotesReadingTests`, `PolkaPdfUITests`
+  in view, once nothing it would break goes on: the panels away, which only the musician's touch brings back, the
+  metronome's click, sight-reading, an open panel or dialog, all the pages; until then «Ноты» of the switch shows them at
+  once; «Ещё» open meanwhile closes; a piece left or being deleted as it opens stays so · PD-17 · `PdfNotesReadingTests`, `PolkaPdfUITests`
 - `E-pdf-38` · The notes came while the piece was left · it opens next on its PDF and says there that they are ready; that is
   known until the app is closed, then it opens on its notes as any piece · PD-17 · `PdfNotesReadingTests`
 - `E-pdf-39` · «Ноты готовы» · the places in doubt are counted (bars of the notes the reader was unsure of), one or two

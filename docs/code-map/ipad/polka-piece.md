@@ -337,8 +337,8 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 - The notes read from it (#1133; PD-15 to PD-17, PD-19; E-pdf-35 to 40). `Workspace/PdfNotesReading.swift`:
   `PdfNotesReading`, the reading of one piece's PDF and the owner of its `step` (`look`, `start`, `stop`; `opened` and
   `left` tell it whether the piece is on the screen, so the notes go into that piece or into its file), and
-  `PdfNotesReadings`, the root's: the readings by the piece's file, which go on while it is left, and the pieces whose notes
-  came and were not shown (`landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
+  `PdfNotesReadings`, the root's: the readings by the piece's file and project, which go on while it is left and stay until the notes
+  that came are shown (`landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
   piece for the one with notes (`PolkaPdfNotesFollow`), «PDF | Ноты: 3 из 5» (`PolkaPdfNotesSwitch`).
   `PolkaPdfNotesPanel.swift`: «Получить ноты», opened from «Ещё».
 - Tests: `PdfViewSettingsTests`, `PdfNotesReadingTests`,

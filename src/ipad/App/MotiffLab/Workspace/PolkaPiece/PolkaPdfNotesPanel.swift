@@ -22,6 +22,8 @@ struct PolkaPdfNotesPanel: View {
             if reading.step == .offered { start }
         }
         .onAppear(perform: reading.look)
+        // Not read at all: the screen tells it (PolkaPdfNotesFollow).
+        .onChange(of: reading.step) { _, step in if step == .failed || step == .none { close() } }
     }
 
     @ViewBuilder private var content: some View {
@@ -39,7 +41,7 @@ struct PolkaPdfNotesPanel: View {
                 (.icon(.metro), "polkaPdf.notes.without.metronome"), (.canvas(.sightReading), "polkaPdf.notes.without.sight"),
             ])
             words("polkaPdf.notes.without.file")
-        case .none, .looking, .reading, .ready, .failed:
+        case .none, .looking, .reading, .placing, .ready, .failed:
             words("polkaPdf.notes.looking")
         }
     }

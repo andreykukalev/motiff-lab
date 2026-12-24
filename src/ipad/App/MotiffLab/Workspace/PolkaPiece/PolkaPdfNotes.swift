@@ -11,16 +11,28 @@ struct PolkaPdfNotes {
 }
 
 /// Follows the reading on the piece's screen: the notes read, the piece opens again with them, still on its PDF, once
-/// nothing is going on that it would break: a click of the metronome, sight-reading, an open panel or dialog, all the
-/// pages. Until then «Ноты» in the top bar shows them. A reading that failed is told.
+/// nothing is going on that it would break (`Quiet`). Until then «Ноты» in the top bar shows them. A reading that failed is told.
 struct PolkaPdfNotesFollow: ViewModifier {
     let session: PolkaPdfSession
     let notes: PolkaPdfNotes?
     let panelOpen: Bool
 
+    /// What the piece opened again would break, none of it going on.
+    struct Quiet {
+        /// The musician plays with the panels away, which only their next touch brings back (PS-14, BP-08).
+        var panelsAway = false
+        /// An open panel, a dialog, or all the pages.
+        var covered = false
+        var metronome = false
+        var sightReading = false
+        var holds: Bool { !panelsAway && !covered && !metronome && !sightReading }
+    }
+
     func body(content: Content) -> some View {
         content.background {
-            if let notes { Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panelOpen: panelOpen) }
+            if let notes {
+                Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panels: session.panels, panelOpen: panelOpen)
+            }
         }
     }
 
@@ -29,11 +41,15 @@ struct PolkaPdfNotesFollow: ViewModifier {
         let notes: PolkaPdfNotes
         @ObservedObject var reading: PdfNotesReading
         @ObservedObject var contents: PolkaPdfContents
+        @ObservedObject var panels: PolkaPanelsAway
         let panelOpen: Bool
         @ObservedObject private var metronome = Metronome.shared
         @ObservedObject private var pageViews = PageViewModel.shared
 
-        private var quiet: Bool { !panelOpen && !notes.covered && !contents.open && !metronome.running && !pageViews.concert }
+        private var quiet: Bool {
+            Quiet(panelsAway: panels.away, covered: panelOpen || notes.covered || contents.open, metronome: metronome.running,
+                  sightReading: pageViews.concert).holds
+        }
 
         var body: some View {
             Color.clear
@@ -95,14 +111,16 @@ struct PolkaPdfNotesSwitch: View {
                 .accessibilityAddTraits(.isHeader)
             Text(text["polkaPdf.notes.reading.more"]).polkaText(PolkaType.body)
                 .fixedSize(horizontal: false, vertical: true)
-            Button {
-                open = false
-                reading.stop()
-            } label: {
-                Text(text["polkaPdf.notes.stop"]).frame(maxWidth: .infinity)
+            if reading.step == .reading {
+                Button {
+                    open = false
+                    reading.stop()
+                } label: {
+                    Text(text["polkaPdf.notes.stop"]).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.polka(.normal))
+                .accessibilityIdentifier("ml-notes-stop")
             }
-            .buttonStyle(.polka(.normal))
-            .accessibilityIdentifier("ml-notes-stop")
         }
         .foregroundStyle(PolkaColor.ink)
         .padding(PolkaSpace.sm)
