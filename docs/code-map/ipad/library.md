@@ -36,8 +36,8 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   for their labelled places and opened in music-core beside it only to engrave bars from (`want`, each file once;
   `close` closes them all).
 - `LibraryShelf.swift`: the shelf's values and rules: tabs («Пьесы», «Плейлисты»), sort, query, `LibraryEntry` (and
-  `LibraryEntry.of`, a line from a project file and its summary; `modified` is when it was opened, the file's
-  `lastOpened`, v1.13; `recording`, the original of a piece that is only its recording, for «Ваше место»), `LibraryPage`, search, filters, order, the tags by use (`tagsByUse`, and `columnTags`: the column's `columnTagCount`
+  `LibraryEntry.of`, a line from a project file and its summary; `modified` is when it was opened, the later of the file's
+  `lastOpened` and this iPad's `RecentPieces.opened`, E-library-7; `recording`, the original of a piece that is only its recording, for «Ваше место»), `LibraryPage`, search, filters, order, the tags by use (`tagsByUse`, and `columnTags`: the column's `columnTagCount`
   most used with the one chosen), `byComposer` (`LibrarySection`, the panel's «По
   композитору»; the composers there, in the order by composer and in the filter go by `surname`, the one rule, 1.20), the index's letters (`indexAlphabets`, and `indexMarks`: thinned to the lines the index has room for), `LibrarySource` (what a piece holds: sources, recognised notes, the player's marks,
   drafts, the guitar last; v1.13). Its words (`when`, the one «вчера» of a line, a panel row and a card;

@@ -44,6 +44,8 @@ final class BarPdfView: PDFView {
     /// the pages take the keys for it, scrolling too.
     let paper = PdfPaper()
     var leaves = false { didSet { if leaves, !oldValue { focusPages() } } }
+    /// The pages brought to a place have come to rest there (`place`): a turn is done but for PDFKit's own drawing.
+    var rested: () -> Void = {}
     /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
     let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
     /// The page to bring under the top strip once the pages are laid out, and how far down it the strip is to rest (0 at its
@@ -187,6 +189,7 @@ final class BarPdfView: PDFView {
         placed = (page, fraction, bounds.size)
         takeLinksOff()
         divide()
+        rested()
     }
 
     // The page-turn keys and pedals while the pages turn (`pageKeys`, PdfPaging.swift `focusPages`), as the notes' web

@@ -51,6 +51,8 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     private(set) var startPage = 1
     private(set) var startState: PdfViewState?
     weak var view: PDFView?
+    /// The pages turned or brought to a page are at rest in the view (`BarPdfView.rested`), for the speed tests' mark.
+    var rested: () -> Void = {}
     /// The pen over the pages, and who writes and who scrolls (#479 items 7 and 18).
     let ink = InkInput()
     /// The swipes, the taps at the edges and the two fingers' double tap that turn the pages (PdfPaging.swift).
