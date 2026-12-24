@@ -74,7 +74,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         let strip = PolkaStripModel()
         self.strip = strip
         phrases = PolkaPiecePhrases(piece: piece, score: score, player: player, strip: strip, text: text)
-        offers = PolkaStripOffers(piece: piece.id, score: score, player: player, strip: strip, atCursor: phrases.atCursor, text: text)
+        offers = PolkaStripOffers(piece: piece, score: score, player: player, strip: strip, atCursor: phrases.atCursor, text: text)
         labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, strip: strip, text: text, catalogue: catalogue)
         tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text, consent: consent ?? AssistantConsent())
         phrases.host = self

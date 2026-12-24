@@ -7,6 +7,7 @@
     { "name": "assistant.context", "on": ["piece"] },
     { "name": "assistant.digest", "on": ["piece"] },
     { "name": "assistant.tools", "on": ["piece0"] },
+    { "name": "beginning", "on": ["piece"] },
     { "name": "bookmark.add", "on": ["piece"] },
     { "name": "bookmark.change", "on": ["piece"] },
     { "name": "bookmark.form", "on": ["piece"] },

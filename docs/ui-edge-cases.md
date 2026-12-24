@@ -3159,7 +3159,7 @@ Format: id · the case · what the app does · source · tests.
   4.3.18 («one place chosen and playing from the shelf») · read in the code (`PolkaPiecePhrases.listen`)
 - `E-compare-5` · The notes cannot be engraved for an excerpt · its room stays empty; the row or the place keeps its
   words and buttons · degrade without blocking · `PolkaExcerptImagesTests` (a start), read in the code (`PolkaEngravedBars`)
-- `E-pencil-hint-1` · A piece with no phrases opens for the first time · «фразы ставят карандашом» under the pencil,
+- `E-pencil-hint-1` · A piece with no phrases opens for the first time with no observation to say (E-beginning-4) · «фразы ставят карандашом» under the pencil,
   once: it goes by its × or as the pencil is taken, and is kept as shown the moment it shows, so leaving the piece
   with it open does not bring it back · canvas B-01 · `PolkaPhraseCueTests`
 - `E-pencil-hint-2` · A piece that already has phrases, a piece not saved to a project yet, sight-reading, a recording
@@ -3170,6 +3170,27 @@ Format: id · the case · what the app does · source · tests.
 - `E-pencil-hint-4` · A piece opens that already has own phrases (set before this rule, or on another iPad) · the
   musician has set boundaries, so the line is over for every piece on this iPad · kit rules of 22.12 («пока у
   музыканта нет ни одной своей границы ни в одной пьесе») · `PolkaPhraseCueTests`
+- `E-beginning-1` · A piece opened for the first time whose beginning comes back later · «Начало, похоже, ещё вернётся.»
+  in the app's dashed frame at the end of the thin strip's line, as a notice there (E-notice-2), until its × or the piece is left; once for a
+  piece on this iPad; it asks nothing and nothing is marked until «Показать» · canvas B-01, B-02, brief 4.7.11 (the
+  canvas's «Найдёте где?» is left out: the brief wants no task) · `PolkaPieceObservationTests`
+- `E-beginning-2` · What comes back · the first four bars, else the first two, a pickup with them, the same notes in the
+  same rhythm in the upper line, after other music at least as long; a figure played over and over from the start is still the
+  beginning; where they do not come back, or rest on recognised notes still to
+  check, nothing shows · #1131 · `BeginningFacadeTests`
+- `E-beginning-3` · A piece worked at before, on another iPad too (left at a place, with own phrases, marks, its PDF's
+  too, labels, bookmarks, corrections or versions), a piece opened at a label's place · no observation · brief 4.7.11 («с которой ещё не
+  работал») · `BeginningFacadeTests`
+- `E-beginning-4` · The observation and the pencil's line both due · the observation; the pencil's line waits for the
+  next opening · brief 4.2.14, one hint at a time · the walk `PolkaOpeningUITests.testTheBeginningComesBack`
+- `E-beginning-5` · «Показать» · the beginning and every return are ringed and the first return comes into view, the
+  place and the sound as they were; over the whole piece or two places side by side the notes come back first, and the
+  whole piece's sound stops (E-whole-5); an answer's marks, its panel closed and sight-reading take these marks away, and
+  «Показать» brings them again · self-decided · `PolkaPieceObservationTests`
+- `E-beginning-6` · A notice told, the strip open, the place's popover or the fingers' row there · the observation waits
+  under them; the panels away take it and its marks along and bring them back · BP-02, self-decided · none (layout)
+- `E-beginning-7` · «Наблюдение при первом открытии» turned off in «Ещё» · none in any piece from then on, and the one on
+  the screen goes with its marks · canvas B-01 · `PolkaPieceObservationTests`
 - `E-place-name-1` · A place that is no own phrase starts with the pickup · its block says «0.3–4», never «0–4» ·
   Andrei's answer 5 and section 3 of 22.12 · `PolkaPhraseCueTests`
 - `E-place-name-2` · An own name is longer than 11 characters · two lines in `hand-place-long`, and past two lines

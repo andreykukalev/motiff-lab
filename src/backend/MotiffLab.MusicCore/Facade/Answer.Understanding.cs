@@ -48,19 +48,19 @@ internal static partial class Answer
     }
 
     /// <summary>
-    /// "returns" (v1.17, «Где ещё звучит эта гармония»): written as a fact ({"id": "harmony.returns", "lens", "certainty", "text",
-    /// "basis", "places"}), or null where the selection holds fewer than two clear chords in a row.
+    /// A field that is one fact or null: understand's "returns" (v1.17, «Где ещё звучит эта гармония»: null where the selection
+    /// holds fewer than two clear chords in a row) and "beginning" (<see cref="BeginningAnswer"/>).
     /// </summary>
-    public static void Returns(Utf8JsonWriter json, MotifFact? returns, Words words)
+    public static void FactOrNull(Utf8JsonWriter json, string name, MotifFact? fact, Words words)
     {
-        if (returns is null)
+        if (fact is null)
         {
-            json.WriteNull("returns");
+            json.WriteNull(name);
             return;
         }
 
-        json.WritePropertyName("returns");
-        Fact(json, returns, null, words);
+        json.WritePropertyName(name);
+        Fact(json, fact, null, words);
     }
 
     /// <summary>A fact as an element of a list or a field's value: {"id", "lens", "certainty", "text", "brief", "basis", "doubt", "doubtSpoken" (only where set), "supports" (only where set, <see cref="Supports"/>), "places", "tryChips" (with <paramref name="chips"/>)}.</summary>

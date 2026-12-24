@@ -50,8 +50,8 @@ final class PolkaPageTests: XCTestCase {
         XCTAssertEqual(try ground(of: lanes, up: 280), Ground.white)
     }
 
-    /// The time and the battery are dark on the white page in the dark theme, by a clear window that takes no touch, and the
-    /// theme's own again once the panels are back or the screen goes.
+    /// The time and the battery are dark on the white page in the dark theme, by a clear window that takes no touch; that
+    /// window is gone once the panels are back or the screen goes, and there is none in the light theme.
     func testTheTimeAndTheBatteryAreDarkOnTheWhitePage() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         func over() -> PolkaStatusBarWindow? { scene.windows.lazy.compactMap { $0 as? PolkaStatusBarWindow }.first { !$0.isHidden } }
@@ -77,7 +77,7 @@ final class PolkaPageTests: XCTestCase {
 
         window.overrideUserInterfaceStyle = .light
         window.rootViewController = UIHostingController(rootView: frame(away: true))
-        window.layoutIfNeeded()
+        await until(0.5) { over() != nil }
         XCTAssertNil(over(), "the light theme's bar is dark already")
     }
 

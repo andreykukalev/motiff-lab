@@ -13,6 +13,7 @@ import type { PageCommands } from "../page-contract.js";
 import type { PageRoundChord } from "../page-tool-marks.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { boxesOf, pageOf, printedOn, roomRound } from "./page-phrase-places.js";
+import { placePhrases } from "./page-phrases.js";
 import { state } from "./page-state.js";
 
 const CHORD_CLASS = "round-chord";
@@ -22,10 +23,24 @@ let shown: PageRoundChord[] = [];
 /** Where each of the marks shown stands on these pages among the signs drawn, by its bar's start: the chord that sounds moves on without looking for them again. */
 let spots: { geometry: ScoreGeometry; names: string; at: Map<number, { left: number; top: number }> } | null = null;
 
-/** The round's marks to show: each { tick, text, kind, now } in the piece's ticks; none takes them away. Answers how many it placed. */
+/**
+ * The round's marks to show: each { tick, text, kind, now } in the piece's ticks; none takes them away. Other names than
+ * those shown are placed with all the signs, which are placed again once a font they are the first to need has loaded
+ * (page-phrases.ts `placePhrases`). Answers how many it placed.
+ */
 export function chords({ marks }: Parameters<PageCommands["chords"]>[0]): number {
+    const had = namesOf(shown);
     shown = marks ?? [];
-    return placeChords();
+    if (shown.length === 0 || namesOf(shown) === had) {
+        return placeChords();
+    }
+    placePhrases();
+    return document.querySelectorAll(`body > .${CHORD_CLASS}`).length;
+}
+
+/** What the marks say and where: all of a mark that its spot follows. */
+function namesOf(marks: readonly PageRoundChord[]): string {
+    return JSON.stringify(marks.map(({ tick, text }) => [tick, text]));
 }
 
 /** The pages were laid out or the signs on them drawn again (page-phrases.ts `placePhrases`): the marks look for their spots anew. */
@@ -47,7 +62,7 @@ function placeChords(): number {
         const bar = geometry.barAt(mark.tick);
         return bar === undefined ? [] : [{ tick: mark.tick, bar, element: elementOf(mark) }];
     });
-    const names = JSON.stringify(shown.map(({ tick, text }) => [tick, text]));
+    const names = namesOf(shown);
     if (spots?.geometry !== geometry || spots.names !== names) {
         spots = { geometry, names, at: spotsOf(geometry, drawn) };
     }

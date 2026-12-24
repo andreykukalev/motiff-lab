@@ -30,8 +30,9 @@ test("a chord of the round stands at its bar's left, above the staves and ink th
     const { children, document } = fakeBody();
     const signs = [];
     const drawn = document.querySelectorAll;
+    const { promise: ready, resolve: loaded } = Promise.withResolvers();
     Object.assign(globalThis, {
-        document: { ...document, documentElement: {}, querySelector: () => null, querySelectorAll: (selector) => selector.includes(".phrase-sign") ? signs : drawn(selector) },
+        document: { ...document, documentElement: {}, fonts: { status: "loading", ready }, querySelector: () => null, querySelectorAll: (selector) => selector.includes(".phrase-sign") ? signs : drawn(selector) },
         getComputedStyle: () => ({ getPropertyValue: (name) => ({ "--polka-space-xs": "4px", "--polka-space-2xs": "2px" })[name] ?? "" }),
         window: { scrollX: 0, scrollY: 0 }, CSS: { escape: (id) => id },
     });
@@ -53,6 +54,11 @@ test("a chord of the round stands at its bar's left, above the staves and ink th
         assert.deepEqual([first.dataset.kind, "now" in first.dataset], ["chord", true], "the one sounding now is told apart");
         assert.deepEqual([second.dataset.kind, "now" in second.dataset], ["unnamed", false]);
         assert.equal(first.hidden, false);
+
+        loaded();
+        await ready;
+        assert.notEqual(children[0], first, "measured and placed again once the names' font has loaded");
+        assert.equal(children.length, 2);
 
         signs.push({ getBoundingClientRect: () => ({ left: 290, right: 306, top: 20, bottom: 40, width: 16, height: 20 }) });
         assert.equal(chords({ marks: marks.map((mark) => ({ ...mark, now: !mark.now })) }), 2);

@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// What the notes' screen does as its panels go and come (PolkaPanelsAway): the place's edges show their handles only
-/// while its panel is open and seen (kit «Лист на пюпитре»), the bars an answer ringed go and come with the answer
-/// (BP-02), and what opens from the notes while the panels are away, a sign's «Ещё метка этому месту» or an answer's
+/// while its panel is open and seen (kit «Лист на пюпитре»), the bars an answer or the observation ringed go and
+/// come with it (BP-02), and what opens from the notes while the panels are away, a sign's «Ещё метка этому месту» or an answer's
 /// action, comes with them, so it is never open unseen. What a touch of the paper closes before the panels is named here
 /// too (BP-01): the open strip, the card of the work's trace and the place's panel. VoiceOver is told that they went or are back, whatever put them
 /// away (brief 4.2.16).
@@ -15,7 +15,7 @@ struct PolkaPanelsFollow: ViewModifier {
     let answer: Bool
     /// What can be open round and over the notes, each open or not.
     let open: [Bool]
-    /// What the answer put away had ringed.
+    /// What the answer or the observation put away had ringed.
     @State private var ringed: [Fact.Place] = []
 
     /// Whether something opened from one state to the next.
@@ -54,9 +54,10 @@ struct PolkaPanelsFollow: ViewModifier {
             .onChange(of: place.wrappedValue && !away, initial: true) { _, shown in session.score.placeHandles = shown }
             .onChange(of: away) { _, away in
                 UIAccessibility.post(notification: .announcement, argument: session.text[Self.said(away: away)])
+                let observation = session.offers.observation
                 if away {
-                    ringed = answer ? PolkaPieceAssistant(session).hideShown() : []
-                } else if answer, !ringed.isEmpty {
+                    ringed = answer || observation.marks(session.score.ringed) ? PolkaPieceAssistant(session).hideShown() : []
+                } else if !ringed.isEmpty, answer || observation.marks(ringed) {
                     PolkaPieceAssistant(session).bringBackShown(ringed)
                 }
             }

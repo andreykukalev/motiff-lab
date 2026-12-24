@@ -44,6 +44,7 @@ extension PieceCore {
         case bookmarkForm = "bookmark.form"
         // Insights: the map, understanding and «Сам»'s rhythm, the circle, Try and its ideas; the reference's key on the piece.
         case dna = "dna"
+        case beginning = "beginning"
         case understand = "understand"
         case tryFirstRhythm = "tryFirst.rhythm"
         case circle = "circle"

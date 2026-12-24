@@ -8,7 +8,8 @@ import SwiftUI
 /// each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4: off until turned
 /// on here; shown only where a half page comes, answer 7 of 1.20), the bars' density and the notes' size, «Спрятать
 /// панели» (brief 4.2.16, without its touch of the paper), «Игра с листа», once the musician has worked somewhere in the
-/// piece «Где вы работали» (brief 4.3.16: the trace of the work shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, and «Что делает касание»
+/// piece «Где вы работали» (brief 4.3.16: the trace of the work shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, the switch of the one observation at
+/// a first opening (PolkaObservationSwitch; brief 4.7.11), and «Что делает касание»
 /// (brief 4.2.15); the canvas draws neither, so they stand last. A row whose screen is a later stage's is not shown: the
 /// contents, the drafts, what shows in the notes, another key. «Настройки» stand last, over the piece as from the library. Every choice is its owner's: PageViewModel,
 /// the device's settings, the piece's step of «Ноты крупнее»; this only shows and asks them. As B-102 draws it: the two
@@ -33,6 +34,7 @@ struct PolkaPieceMore: View {
     let close: () -> Void
     @ObservedObject private var pageViews = PageViewModel.shared
     @ObservedObject private var settings = DeviceSettings.shared
+    @ObservedObject private var observations = PolkaObservationSwitch.shared
     @ObservedObject private var largerNotes: LargerNotesModel
     @ObservedObject private var trace: PolkaWorkTrace
     /// «Материалы» was touched: the piece's sources show in place of the groups.
@@ -121,6 +123,8 @@ struct PolkaPieceMore: View {
         if !trace.places.isEmpty {
             item(text[trace.shown ? "polkaPiece.trace.hide.row" : "polkaPiece.trace.show"], sign: .icon(.place)) { trace.show(!trace.shown) }
         }
+        PolkaRule()
+        PolkaToggle(title: text["polkaPiece.more.observation"], isOn: $observations.on).padding(.horizontal, PolkaSpace.sm)
         item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
         if let openSettings {
             item(text["polkaLibrary.settings"], sign: .icon(.gear), action: openSettings).accessibilityIdentifier("ml-more-settings")
