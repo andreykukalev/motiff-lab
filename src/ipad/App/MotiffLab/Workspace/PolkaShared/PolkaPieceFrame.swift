@@ -14,7 +14,8 @@ import SwiftUI
 /// and the shelf stay where they are and are not shown, so the content keeps its place; a touch of the clean paper there
 /// brings them back. An open panel is kept as it is, unseen, and the content has its room too: the size it has with no
 /// panel open (BP-02; Andrei, 24 December). The page being white in both themes, the whole screen is white then, as it is
-/// in sight-reading, and what is still seen there lies on the page (`onPage`; BP-10). A content that is all paper, a PDF's
+/// in sight-reading, and what is still seen there lies on the page (`onPage`; BP-10); beside a content that is no page at
+/// that end, the lanes, it follows the theme as they do (`PolkaThemedEnds`). A content that is all paper, a PDF's
 /// pages, takes the whole screen meanwhile (`fills`; PS-14).
 /// It only places: every state is its slots' owners'.
 struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Shelf: View, Over: View>: View {
@@ -47,6 +48,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     let over: () -> Over
     /// The shelf's height as it lays itself out: one row, or more where its groups do not fit one (PolkaShelfLayout).
     @State private var shelfHeight = PolkaSize.shelf
+    /// The ends of the screen where the content is no page of notes now.
+    @State private var themed: VerticalEdge.Set = []
     @Environment(\.accessibilityReduceMotion) private var still
 
     init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelHeight: PolkaPanelHeight = .normal,
@@ -79,8 +82,9 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     var body: some View {
         ZStack {
             screen.ignoresSafeArea(.keyboard)
+                .onPreferenceChange(PolkaThemedEnds.self) { themed = $0 }
                 .transformPreference(PolkaPopoverKey.self) { $0?.away = away }
-            if !covered { over() }
+            if !covered { over().polkaOnPage(onPage(.bottom)) }
         }
         .polkaPopoverHost()
         .animation(still ? nil : .easeInOut(duration: PolkaMotion.panels), value: away)
@@ -91,8 +95,10 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// The content takes the whole screen now.
     private var filled: Bool { fills && away }
 
-    /// Where the panels were is the notes' page now.
-    private var onPage: Bool { !fills && (away || bare) }
+    /// Where the panels were at this end of the screen is the notes' page now.
+    private func onPage(_ end: VerticalEdge) -> Bool { !fills && (away || bare) && !themed.contains(VerticalEdge.Set(end)) }
+
+    private func ground(_ end: VerticalEdge) -> Color { onPage(end) ? PolkaColor.page : PolkaColor.paper }
 
     /// How far the content goes past its place on every side to take the whole screen.
     private func beyond(_ safe: EdgeInsets) -> EdgeInsets {
@@ -111,7 +117,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             let open = panelOpen && !bare
             let alone = bare || covered
             VStack(spacing: 0) {
-                if !alone { header(wide).environment(\.polkaPanelsAway, away).polkaOnPage(onPage).overlay { paper } }
+                if !alone { header(wide).environment(\.polkaPanelsAway, away).polkaOnPage(onPage(.top)).overlay { paper } }
                 ZStack(alignment: wide ? .trailing : .bottom) {
                     // Covered, they are not laid out again for panels that go and come over what covers them.
                     let beside = open && (covered || !away)
@@ -141,7 +147,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             .padding(.top, covered && !bare ? PolkaSize.topbar : 0)
             .onChange(of: wide, initial: true) { _, now in turned(now) }
         }
-        .background(onPage ? PolkaColor.page : PolkaColor.paper)
+        // The content lies over where the two meet.
+        .background { VStack(spacing: 0) { ground(.top); ground(.bottom) }.ignoresSafeArea() }
     }
 
     /// The clean paper over a place whose panel is away.

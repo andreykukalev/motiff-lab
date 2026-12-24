@@ -3912,3 +3912,6 @@ Format: id · the case · what the app does · source · tests.
 - `E-page-white-5` · The theme changes while a piece is open · the page is not told and stays as it is, nothing engraved or
   laid out again; the falling notes, which are no page, take the new colours · kit rules, «Что такое страница» ·
   `stylesheets.test.mjs`
+- `E-page-white-6` · The panels away over the lanes in the dark theme · the lanes and the shelf's empty place under them are
+  dark, their notes and the top bar's place white · kit rules, «Что такое страница» (the lanes follow the theme); the foot
+  self-decided · `PolkaPageTests.testTheFootUnderTheLanesFollowsTheTheme`
