@@ -164,6 +164,13 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceCompare.swift` (F-07: the two marked places in the shared `PolkaPlacesCompare` over the notes' place,
   the screen's `PolkaPlacesBeside`; `header`, the top bar with «К нотам», the one way back, and the plate «Фразы 2 и 5 рядом»;
   Play of a place is `PolkaPiecePhrases.listen`: it becomes the place and plays),
+  `PolkaWholePiece.swift` («Вся пьеса», B-07, B-16, P-06; `PolkaPlacesBeside.Shown.whole`, shown by the open strip's «Вся
+  пьеса» through `showWhole`: the view over the notes' place, `header`, a touch of a bar and of the margin
+  (`PolkaPieceTools.paperTouched`), the sound's line, which alone follows the player, and the bars for VoiceOver),
+  `PolkaWholePicture.swift` (`PolkaWholePicture`, the one owner of the picture: engraved by `PolkaWholeEngraving`
+  ([polka-shared](polka-shared.md)), drawn once by the score's page, `wholePicture`, without the notes `ClosedNotes`
+  hides), `PolkaWholeBars.swift` (pure: where a stretch, the sound and a touch lie in it) and
+  `PolkaWholeMarks.swift` (`PolkaWholeMarks`, what the musician has in the piece, pure; its drawing over the picture and what the marks mean); tests `PolkaWholePieceTests.swift`,
   `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
   holds as `labels` and serves through `PolkaLabelsHost` (`show`, `closeNotice`, `bars`, `bringPlaceBack(cursor:)`),
   the one owner of the piece's labelled `places`, the `walk` and its `next`, the sign's `menu`: `read` as the piece
@@ -255,7 +262,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   line in `all`), `PolkaActState.swift` (no state: how the parts stand, `closed`, and `putBack`, each by its own Undo),
   `PolkaActChanges.swift` (pure: how the parts stood before and after, and what may go back), `PolkaActWords.swift` (pure:
   the app's line and why something could not be done), `PolkaAssistantDone.swift` (the line with «Вернуть как было»),
-  `PolkaPlacesBeside.swift` (the two places side by side over the notes, the screen's `beside`, which the actions set too);
+  `PolkaPlacesBeside.swift` (what stands over the notes, two places side by side or the whole piece, the screen's `beside`, which the actions set too),
+  `PolkaInsteadOfNotes.swift` (its views and their top bars);
   tests `PolkaAssistantActsTests.swift`, `PolkaActWordsTests.swift`,
   `PolkaLargeRepeat.swift` (brief 4.4.10: `PolkaLargeRepeat`, «Повтор» held on while «Крупно» is open and the
   musician's own put back as it closes, which `PolkaPieceTools.holdRepeat` asks; `PolkaCountAsk`, what a count was
@@ -310,13 +318,16 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 
 - `PolkaPdfSession.swift`: `PolkaPdfSession`, holds and wires `pdf` (`PdfController`), `panels`, `told` and the shared
   `Metronome` for the piece (`appeared`; `disappeared`, which writes the project file, for «По дате открытия»); `turn(forward:)` for the arrows and VoiceOver, `paperTouched`;
-  the pure rules `next` (the page an arrow brings), `numbers` («1–2») and `shown` (two in landscape, one in portrait).
+  `go(to:)` for a page chosen; the pure rules `next` (the page an arrow brings), `landing` (the pages a chosen one opens), `numbers` («1–2») and `shown` (two in landscape, one in portrait and beside a panel; E-pdf-23).
 - `PolkaPdfScreen.swift`: `PolkaPdfScreen` in `PolkaPdfFrame` (`PolkaPieceFrame` with `fills`), its top bar with «Ещё» («Сведения о пьесе»,
-  «Спрятать панели»), the pages with their one element for VoiceOver (`ml-pdf`), the notice.
+  «Спрятать панели»), the pages with their one element for VoiceOver (`ml-pdf`), given the open panel, the notice.
 - `PolkaPdfShelf.swift`: the shelf (`PolkaShelfRows` with its left, slot and edge empty), `PolkaPdfTempo`, the metronome's
-  tempo in beats a minute. `PolkaPdfStrip.swift`: a line for each page, `Map` where lines and numbers stand (E-pdf-13).
-- Not there yet: all the pages from the shelf's middle, «Ещё» whole, the metronome's beats. Tests:
-  `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`.
+  tempo in beats a minute. `PolkaPdfStrip.swift`: the line of pages and a finger on it (E-pdf-22);
+  `PolkaPdfLineMap.swift`: where pages, ticks and numbers stand on it (E-pdf-13).
+- `PolkaPdfAllPages.swift` (PD-04, PD-05; E-pdf-24): `PolkaPdfContents`, whether the list of all the pages is open and
+  their pictures (`Pdf/PdfPictures.swift`), the session's `contents`; `PolkaPdfGrid`, how they stand; the list, over the pages in `PolkaPdfSheet`.
+- Not there yet: «Ещё» whole, the metronome's beats. Tests:
+  `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 
 ## The PDF of a piece with notes
 

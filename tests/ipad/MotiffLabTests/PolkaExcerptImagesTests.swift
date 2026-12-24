@@ -33,23 +33,10 @@ final class PolkaExcerptImagesTests: XCTestCase {
         window = nil
     }
 
-    /// The score's page in the app's own web view on screen, once it offers `excerptPicture`.
     private func scorePage() async throws -> ScorePage {
-        let view = ScorePageSpare.make()
-        view.frame = CGRect(x: 0, y: 0, width: 1024, height: 1366)
-        let holder = UIWindow(frame: view.frame)
-        holder.addSubview(view)
-        holder.isHidden = false
-        window = holder
-        view.load(URLRequest(url: BundleSchemeHandler.url("Web/score.html")))
-        // The first web view of a run can take a while on a CI runner, as WebKit starts its processes.
-        for _ in 0..<300 {
-            if (try? await view.evaluateJavaScript("typeof window.motiff?.excerptPicture")) as? String == "function" {
-                return WebScorePage(view)
-            }
-            try await Task.sleep(nanoseconds: 100_000_000)
-        }
-        throw URLError(.resourceUnavailable)
+        let shown = try await ScorePageOnScreen.offering(.excerptPicture)
+        window = shown.window
+        return shown.page
     }
 
     private func key(bars: ClosedRange<Int> = 1...2, notes: Int = 0) -> PolkaExcerptImages.Key {

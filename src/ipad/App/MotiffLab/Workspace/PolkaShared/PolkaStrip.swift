@@ -106,8 +106,8 @@ struct PolkaStrip<Track: View>: View {
     var pages: PolkaStripPages?
     var cue: PolkaStripCue?
     var actions: [PolkaStripAction] = []
-    /// The action that always ends the line, after the pages («Фразы», canvas C-07).
-    var last: PolkaStripAction?
+    /// The actions that always end the line, after the pages («Фразы» and «Вся пьеса», canvas C-07).
+    var last: [PolkaStripAction] = []
     /// VoiceOver's step along the piece: a screen later or earlier.
     var step: ((_ later: Bool) -> Void)?
     /// The height the open strip covers over its thin one.
@@ -175,8 +175,8 @@ struct PolkaStrip<Track: View>: View {
     /// The line at the left (after `leading`, where there is one), or the way back to the cursor in its place (canvas
     /// F-03); the pages and the actions at the right, a touch target high. In a narrow window or at a large text size
     /// the line gives way first (the right slot is laid out before it), then what an action makes under its name
-    /// (VoiceOver keeps it as the value), then the pages' words (the notes' value keeps them); an action's name is
-    /// never cut.
+    /// (VoiceOver keeps it as the value), then the pages' words (the notes' value keeps them), then the words of the
+    /// actions that always end the line, whose signs stay; an action's name is never cut.
     private var row: some View {
         HStack(spacing: PolkaSpace.md) {
             if let leading { button(leading, detailed: true) }
@@ -196,25 +196,26 @@ struct PolkaStrip<Track: View>: View {
                 slot(details: true, pageWords: true)
                 slot(details: false, pageWords: true)
                 slot(details: false, pageWords: false)
+                slot(details: false, pageWords: false, lastWords: false)
             }
             .layoutPriority(1)
         }
         .frame(minHeight: PolkaSize.touchMin)
     }
 
-    /// The right slot: the actions about the phrases, then the pages in view right before the slot's last button
+    /// The right slot: the actions about the phrases, then the pages in view right before the slot's last buttons
     /// («Фразы»; kit rules, «Лист на пюпитре»: the page's number stands before «Фразы»), with or without what each
-    /// action makes and the pages' words.
-    private func slot(details: Bool, pageWords: Bool) -> some View {
+    /// action makes, the pages' words and the last buttons' own.
+    private func slot(details: Bool, pageWords: Bool, lastWords: Bool = true) -> some View {
         HStack(spacing: PolkaSpace.md) {
             ForEach(actions.indices, id: \.self) { button(actions[$0], detailed: details) }
             if let pages { turner(pages, words: pageWords) }
-            if let last { button(last, detailed: details) }
+            ForEach(last.indices, id: \.self) { button(last[$0], detailed: details, words: lastWords) }
         }
     }
 
     /// An action of the right slot: its sign and its words, never cut (the line beside it gives way).
-    private func button(_ action: PolkaStripAction, detailed: Bool) -> some View {
+    private func button(_ action: PolkaStripAction, detailed: Bool, words: Bool = true) -> some View {
         Button(action: action.perform) {
             HStack(spacing: PolkaSpace.sm) {
                 switch action.symbol {
@@ -222,10 +223,12 @@ struct PolkaStrip<Track: View>: View {
                 case .sign(let name)?: PolkaSign(name, size: CGSize(width: PolkaMeasure.stripActionIcon, height: PolkaMeasure.stripActionIcon))
                 case nil: EmptyView()
                 }
-                VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
-                    Text(action.title).polkaText(PolkaType.label).lineLimit(1)
-                    if detailed, let detail = action.detail {
-                        Text(detail).polkaText(PolkaType.shelfSub).monospacedDigit().lineLimit(1)
+                if words {
+                    VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
+                        Text(action.title).polkaText(PolkaType.label).lineLimit(1)
+                        if detailed, let detail = action.detail {
+                            Text(detail).polkaText(PolkaType.shelfSub).monospacedDigit().lineLimit(1)
+                        }
                     }
                 }
             }
@@ -328,7 +331,7 @@ struct PolkaStripActionStyle: ButtonStyle {
 
 /// What a touch of the thin strip reaches: its own height and, over it, what a touch target lacks (the strip is
 /// `strip-rest` high, a target `touch-min`): the page's own margin under the last system, never the shelf under it.
-private struct PolkaStripReach: Shape {
+struct PolkaStripReach: Shape {
     func path(in rect: CGRect) -> Path {
         let height = max(rect.height, PolkaSize.touchMin)
         return Path(CGRect(x: rect.minX, y: rect.maxY - height, width: rect.width, height: height))
