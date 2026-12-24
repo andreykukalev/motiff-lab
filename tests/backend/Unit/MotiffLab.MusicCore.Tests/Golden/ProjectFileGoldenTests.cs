@@ -22,47 +22,6 @@ public partial class ProjectFileGoldenTests
 
     private const string Paterlini = "v12-paterlini-all-my-joy";
     private const string Einaudi = "v12-einaudi-santiago";
-    /// <summary>The worked file as version 0.5 wrote it, in version 15: an input, never rewritten.</summary>
-    private const string Worked15 = "v15-worked.motiff.json";
-
-    /// <summary>What versions 0.6 to 1.0 made of <see cref="Worked15"/>, in version 16: an input since version 17, never rewritten.</summary>
-    private const string Worked16 = "v16-worked.motiff.json";
-
-    /// <summary>What versions 1.1 to 1.5 made of <see cref="Worked15"/>, in version 17: an input since version 18, never rewritten.</summary>
-    private const string Worked17 = "v17-worked.motiff.json";
-
-    /// <summary>What version 1.6 made of <see cref="Worked15"/>, in version 18: an input since version 19, never rewritten.</summary>
-    private const string Worked18 = "v18-worked.motiff.json";
-
-    /// <summary>What version 1.7 made of <see cref="Worked15"/>, in version 19: an input since version 20, never rewritten.</summary>
-    private const string Worked19 = "v19-worked.motiff.json";
-
-    /// <summary>What version 1.8 made of <see cref="Worked15"/>, in version 20: an input since version 21, never rewritten.</summary>
-    private const string Worked20 = "v20-worked.motiff.json";
-
-    /// <summary>What version 1.9 to 1.15 made of <see cref="Worked15"/>, in version 21: an input since version 22, never rewritten.</summary>
-    private const string Worked21 = "v21-worked.motiff.json";
-
-    /// <summary>What versions 1.16 and 1.17 made of <see cref="Worked15"/>, in version 22: an input since version 23, never rewritten.</summary>
-    private const string Worked22 = "v22-worked.motiff.json";
-
-    /// <summary>What versions 1.18 and 1.19 made of <see cref="Worked15"/>, in version 23: an input since version 24, never rewritten.</summary>
-    private const string Worked23 = "v23-worked.motiff.json";
-
-    /// <summary>What versions 1.20 and 1.21 made of <see cref="Worked15"/>, in version 24: an input since version 25, never rewritten.</summary>
-    private const string Worked24 = "v24-worked.motiff.json";
-
-    /// <summary>What today's writer makes of <see cref="Worked15"/> to <see cref="Worked24"/>, in version 25.</summary>
-    private const string Worked = "v25-worked.motiff.json";
-
-    /// <summary>The future file made while version 15 was today's: the version 15 file with version 16.</summary>
-    private const string Future15 = "v16-future.motiff.json";
-
-    /// <summary>The future file made while version 16 was today's: the version 16 file with version 17.</summary>
-    private const string Future16 = "v17-future.motiff.json";
-
-    /// <summary>The future file made while version 17 was today's: the version 17 file with version 18.</summary>
-    private const string Future17 = "v18-future.motiff.json";
 
     /// <summary>
     /// Where the future file puts an unknown value of each enum type the reader names (council fact V28: 24 types then;
@@ -198,7 +157,7 @@ public partial class ProjectFileGoldenTests
     }
 
     /// <summary>
-    /// An earlier file of the layers as this version writes it: version 25, "minReader", without the piece's phrase level
+    /// An earlier file of the layers as this version writes it: its version, "minReader", without the piece's phrase level
     /// "phrases.granularity" (gone in version 18) and with the phrases of version 25, none where the musician had changed
     /// no boundary (decision record 0043).
     /// </summary>
@@ -323,10 +282,10 @@ public partial class ProjectFileGoldenTests
     }
 
     /// <summary>
-    /// Versions 17 to 25 keep the layout of version 16: the version 16 to 24 files read and are written as the version 25
+    /// Versions 17 to 26 keep the layout of version 16: the version 16 to 25 files read and are written as the version 26
     /// file, which is each with the version raised, "minReader", without the piece's phrase level (version 18) and with the
     /// musician's own phrases in place of the found ones' boundaries (version 25); a file before 19 has no «Ноты крупнее»
-    /// step and one before 22 no path memory, and the file written has neither.
+    /// step, one before 22 no path memory and one before 26 no reading of the musician's own, and the file written has none.
     /// </summary>
     [Theory]
     [InlineData(Worked16, 16)]
@@ -338,7 +297,8 @@ public partial class ProjectFileGoldenTests
     [InlineData(Worked22, 22)]
     [InlineData(Worked23, 23)]
     [InlineData(Worked24, 24)]
-    public void The_version_16_to_24_files_read_and_are_written_as_the_version_25_file_with_only_the_version_and_the_phrasing_changed(string golden, int version)
+    [InlineData(Worked25, 25)]
+    public void The_version_16_to_25_files_read_and_are_written_as_the_version_26_file_with_only_the_version_and_the_phrasing_changed(string golden, int version)
     {
         byte[] earlier = File(golden);
 
@@ -346,13 +306,14 @@ public partial class ProjectFileGoldenTests
 
         AssertWritten(written, Worked);
         Assert.Equal(version, Node(earlier)["version"]!.GetValue<int>());
-        Assert.True(JsonNode.DeepEquals(AsThisVersion(Node(earlier)), Node(written)), "the version 25 file is the earlier file with version 25, minReader, no phrase level and the phrases of version 25");
+        Assert.True(JsonNode.DeepEquals(AsThisVersion(Node(earlier)), Node(written)), "the version 26 file is the earlier file with version 26, minReader, no phrase level and the phrases of version 25");
         Assert.Equal(0, ProjectFile.Read(earlier).LargerNotes);
         Assert.Empty(ProjectFile.Read(earlier).PathPlaces);
+        Assert.True(ProjectFile.Read(earlier).OwnReading.IsEmpty);
     }
 
     [Fact]
-    public void The_version_25_file_reads_opens_and_is_written_back_unchanged()
+    public void The_version_26_file_reads_opens_and_is_written_back_unchanged()
     {
         byte[] golden = File(Worked);
 
