@@ -1,4 +1,5 @@
 import Combine
+import os
 import SwiftUI
 
 /// A piece that is only a PDF, open on its screen (PolkaPdfScreen; kit rules, «Полка „Место в центре“, PDF и скрытие
@@ -12,6 +13,8 @@ final class PolkaPdfSession: ObservableObject {
     let panels = PolkaPanelsAway()
     let told = PolkaTold()
     private var asked = false
+    /// The turn under way, for the speed tests: from the arrow to its pages in view, as the notes' (`PolkaPieceSession.turn`).
+    private var turning: OSSignpostIntervalState?
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece) {
@@ -24,6 +27,10 @@ final class PolkaPdfSession: ObservableObject {
         guard !asked else { return }
         asked = true
         pdf.$page.first { $0 > 0 }.sink { _ in PolkaSpeed.endOpening() }.store(in: &following)
+        pdf.$page.dropFirst().sink { [weak self] _ in self?.turned() }.store(in: &following)
+        #if DEBUG
+        ScreensProbe.pages = { [weak self] in self?.probed ?? "" }
+        #endif
         // A field over the screen let the keyboard go («Сведения о пьесе»): the pages take the keys and the pedals back,
         // as the notes do.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
@@ -64,8 +71,15 @@ final class PolkaPdfSession: ObservableObject {
     func turn(forward: Bool) {
         let nowhere = Self.next(forward: forward, first: pdf.page, last: pdf.lastPage, count: pdf.pageCount) == nil
         if nowhere, !pdf.zoomed { return told.show(PolkaSessionNotice(text: text["polkaPdf.nowhere"])) }
-        PolkaSpeed.untilDrawn(PolkaSpeed.pageTurn)
+        turning = nowhere ? nil : PolkaSpeed.begin(PolkaSpeed.pageTurn)
         pdf.turn(forward ? 1 : -1)
+    }
+
+    /// Other pages are in view: a turn under way has its answer.
+    private func turned() {
+        guard let turning else { return }
+        PolkaSpeed.end(PolkaSpeed.pageTurn, turning)
+        self.turning = nil
     }
 
     /// The pages in view: «1–2».
@@ -82,4 +96,13 @@ final class PolkaPdfSession: ObservableObject {
     func paperTouched() {
         if panels.away { panels.bringBack() } else { panels.hide() }
     }
+
+    #if DEBUG
+    /// The screen's state for the UI tests' probe (`ScreensProbe.pages`): the pages in view and how many there are,
+    /// whether the panels are there, and the metronome.
+    private var probed: String {
+        let metronome = Metronome.shared
+        return " page=\(pdf.page)-\(pdf.lastPage) of=\(pdf.pageCount) panels=\(panels.away ? 0 : 1) click=\(metronome.running ? 1 : 0) bpm=\(metronome.bpm)"
+    }
+    #endif
 }

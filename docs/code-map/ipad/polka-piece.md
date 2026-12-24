@@ -314,7 +314,7 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 - `PolkaPdfShelf.swift`: the shelf (`PolkaShelfRows` with its left, slot and edge empty), `PolkaPdfTempo`, the metronome's
   tempo in beats a minute. `PolkaPdfStrip.swift`: a line for each page, `Map` where lines and numbers stand (E-pdf-13).
 - Not there yet: all the pages from the shelf's middle, «Ещё» whole, the metronome's beats, dark pages. Tests:
-  `PolkaPdfTests`.
+  `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`.
 
 ## The contract others may rely on
 
