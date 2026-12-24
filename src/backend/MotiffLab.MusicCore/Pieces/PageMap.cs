@@ -8,6 +8,8 @@ namespace MotiffLab.MusicCore.Pieces;
 /// The rough link between a PDF's pages and the notes recognised from them (0023; Andrei, 2026-11-04): where in the piece
 /// each page starts, so switching between the "PDF" and "Notes" views lands on the same stretch of music. It is rough by
 /// design: a page starts at the bar the scan began it with, and a bar is on the last page that starts at or before it.
+/// A page the notes have nothing of (a title page, a page not read) is one tick long, so that every page still starts after
+/// the one before: no place is on it, and it starts where the next page with notes does.
 /// </summary>
 /// <remarks>Compares by value.</remarks>
 /// <param name="Starts">Where each page starts, from page 1, in increasing order; page 1 starts at the beginning.</param>
@@ -19,13 +21,53 @@ public sealed record PageMap(IReadOnlyList<Tick> Starts)
     public int Pages => Starts.Count;
 
     /// <summary>Where a page starts; a page past the last starts where the last does.</summary>
-    public Tick StartOf(int page) => Starts[Math.Clamp(page, 1, Pages) - 1];
+    public Tick StartOf(int page)
+    {
+        int shown = WithNotes(Math.Clamp(page, 1, Pages));
+        // The pages before it, if any, take the piece's first ticks: its notes start with the piece.
+        return Starts[shown - 1].Value == shown - 1 ? Tick.Zero : Starts[shown - 1];
+    }
+
+    /// <summary>The notes of the pages <paramref name="first"/> to <paramref name="last"/>, in a piece that ends at <paramref name="end"/>.</summary>
+    /// <exception cref="ArgumentException">The notes have nothing of those pages.</exception>
+    public TickSpan NotesOf(int first, int last, Tick end)
+    {
+        Tick start = StartOf(first), next = last < Pages ? StartOf(last + 1) : end;
+        // The pages after the last with notes take the piece's last ticks.
+        Tick until = end.Value - next.Value <= Pages - last ? end : next;
+        return until > start ? TickSpan.FromBounds(start, until) : throw new ArgumentException($"The notes have nothing of the pages {first}–{last}.", nameof(first));
+    }
+
+    /// <summary>The map of the pages <paramref name="first"/> to <paramref name="last"/> alone, for the notes at <paramref name="span"/> alone, both from the beginning.</summary>
+    public PageMap Of(int first, int last, TickSpan span)
+    {
+        int[] withNotes = [.. Enumerable.Range(first, last - first + 1).Where(page => WithNotes(page) == page)];
+        // The first may begin before the span: a part by bars begins inside a page.
+        Tick[] starts = [.. withNotes.Select(page => new Tick(Math.Max(0, StartOf(page).Value - span.Onset.Value)))];
+        return Spread(starts, [.. withNotes.Select(page => page - first + 1)], last - first + 1, new Tick(span.Duration));
+    }
 
     /// <summary>The page a place in the piece is on, from 1.</summary>
     public int PageOf(Tick position)
     {
         int page = 1;
         while (page < Pages && Starts[page] <= position)
+        {
+            page++;
+        }
+
+        return WithNotes(page);
+    }
+
+    /// <summary>The first and the last page the notes at <paramref name="span"/> are on.</summary>
+    public (int First, int Last) PagesOf(TickSpan span) =>
+        // The pages with no notes before the next one take at most a tick each at the span's end.
+        (PageOf(span.Onset), PageOf(new Tick(Math.Max(span.Onset.Value, span.End.Value - Pages))));
+
+    /// <summary>The page itself, or the next with notes for one the notes have nothing of.</summary>
+    private int WithNotes(int page)
+    {
+        while (page < Pages && Starts[page].Value - Starts[page - 1].Value == 1)
         {
             page++;
         }
@@ -39,7 +81,11 @@ public sealed record PageMap(IReadOnlyList<Tick> Starts)
     /// marks are missing or do not match the pages, the bars shared evenly between the pages.
     /// </summary>
     /// <exception cref="ArgumentException">The piece is not MusicXML.</exception>
-    public static PageMap Of(ImportedPiece piece, int pages)
+    public static PageMap Of(ImportedPiece piece, int pages) => OfPdf(piece, pages, []);
+
+    /// <summary>As <see cref="Of"/>, for a PDF with pages the notes have nothing of: <paramref name="without"/>, each from 1.</summary>
+    /// <exception cref="ArgumentException">The piece is not MusicXML.</exception>
+    public static PageMap OfPdf(ImportedPiece piece, int pages, IReadOnlyCollection<int> without)
     {
         ArgumentNullException.ThrowIfNull(piece);
         ArgumentOutOfRangeException.ThrowIfLessThan(pages, 1);
@@ -55,10 +101,33 @@ public sealed record PageMap(IReadOnlyList<Tick> Starts)
         }
 
         IReadOnlyList<int> marked = NewPages(xml);
-        IEnumerable<int> firsts = marked.Count + 1 == pages && marked.All(index => index > 0 && index < measures.Count)
-            ? [0, .. marked]
-            : Enumerable.Range(0, Math.Min(pages, measures.Count)).Select(page => page * measures.Count / Math.Min(pages, measures.Count));
-        return new PageMap([.. firsts.Select(index => index == 0 ? Tick.Zero : measures[index]).Distinct()]);
+        int[] withNotes = [.. Enumerable.Range(1, pages).Except(without)];
+        if (marked.Count + 1 == withNotes.Length && marked.All(index => index > 0 && index < measures.Count))
+        {
+            return Spread([Tick.Zero, .. marked.Select(index => measures[index])], withNotes, pages, import.End);
+        }
+
+        int shared = Math.Min(pages, measures.Count);
+        return new PageMap([.. Enumerable.Range(0, shared).Select(page => page == 0 ? Tick.Zero : measures[page * measures.Count / shared]).Distinct()]);
+    }
+
+    /// <summary>
+    /// The map of all <paramref name="pages"/> when only <paramref name="withNotes"/> have notes, each from its of
+    /// <paramref name="starts"/>: the pages between them take a tick each, the last before the next page with notes (or
+    /// before <paramref name="end"/>); those before the first take the first ticks of the piece.
+    /// </summary>
+    private static PageMap Spread(IReadOnlyList<Tick> starts, int[] withNotes, int pages, Tick end)
+    {
+        var all = new List<Tick>(pages);
+        for (int page = 1; page <= pages; page++)
+        {
+            int next = Array.FindIndex(withNotes, number => number >= page);
+            all.Add(next == 0 ? new Tick(page - 1)
+                : next > 0 ? new Tick(starts[next].Value - (withNotes[next] - page))
+                : new Tick(end.Value - (pages + 1 - page)));
+        }
+
+        return new PageMap(all);
     }
 
     /// <summary>
