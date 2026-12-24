@@ -125,6 +125,7 @@ struct PolkaPieceScreen: View {
                     .id(recording)
             }
         }
+        .background { PolkaPieceSpeedAhead(session: session) }
         .task(id: landing) {
             // Once the notes have landed with their marks: the materials' call to music-core is not in a piece's opening.
             // Again for a recording added from outside, which is then shown; not when that is done (`landing` nil again).
