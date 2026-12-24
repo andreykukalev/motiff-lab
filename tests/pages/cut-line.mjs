@@ -180,7 +180,7 @@ export async function cutFaults(browser, open) {
                 window.told = [];
                 window.webkit = { messageHandlers: { score: { postMessage: (message) => window.told.push(message) } } };
                 const kit = { select: "touch", tap: true, handles: false };
-                window.motiff.show({ ...shown, dark: false });
+                window.motiff.show(shown);
                 window.motiff.input({ touch: kit, pen: kit, places: true });
                 window.motiff.mode({ name: "select" });
                 window.motiff.pageView(view);
