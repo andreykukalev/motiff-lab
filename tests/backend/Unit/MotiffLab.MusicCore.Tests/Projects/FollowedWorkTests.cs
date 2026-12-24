@@ -24,7 +24,7 @@ public class FollowedWorkTests
     private static TickSpan Bars(int first, int last) => TickSpan.FromBounds(new Tick((first - 1) * Bar), new Tick(last * Bar));
 
     /// <summary>A piece read as <paramref name="working"/>, with other Notes "n_2" read as <paramref name="other"/>.</summary>
-    private static Project Piece(string working, string other) =>
+    internal static Project Piece(string working, string other) =>
         Project.Create("p_1", "a.musicxml", ReadingXml(working), s_now)
             .AddNotes(new OtherNotes("n_2", "b.musicxml", ReadingXml(other), new NotesProvenance(NotesProvenance.Import)));
 

@@ -118,7 +118,11 @@ internal sealed partial class OpenPiece
     {
         PieceDna dna = Selection.Dna(State, musicalIdeas: request.Text("ideas") == "musical");
         (DnaSection Section, IReadOnlyList<string> Chips)? playNow = Selection.PlayNow(State, dna);
-        return Answer.Write(json => DnaAnswer.Dna(json, dna, Words, Piece.End, Piece.Meter, playNow));
+        return Answer.Write(json =>
+        {
+            DnaAnswer.Dna(json, dna, Words, Piece.End, Piece.Meter, playNow);
+            SectionNoveltyAnswer.Write(json, State);
+        });
     }
 
     private string ClearVariation()

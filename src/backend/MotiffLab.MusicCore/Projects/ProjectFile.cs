@@ -39,6 +39,10 @@ public static class ProjectFile
     public const string FormatName = "motiff-lab-project";
 
     /// <summary>
+    /// 26 (version 2.0 stage 4, decision record 0046) keeps the musician's own reading in "workspace"."ownReading": the chords
+    /// they set on places, the keys they named and the sections they marked; a file of 25 or earlier has none, and a build of
+    /// 1.24 opens a file of 26 read-only ("minReader" stays 25), keeping it as an unknown field of the workspace, written back
+    /// as it came (checked with 1.24's music-core, <c>Golden/README.md</c>);
     /// 25 (version 2.0, decision record 0043) keeps the musician's own phrases and their parts in "workspace"."phrases"
     /// ({ends, cuts, names, partNames}, "remembered") in place of the changes to the phrases the app found, which are gone
     /// with the phrase anchors ("anchors" there, "anchor" on an idea and a resume point); a file of 24 or earlier is
@@ -106,7 +110,7 @@ public static class ProjectFile
     /// change the whole selection, versions 1 and 2 have no corrections, and version 1 holds one
     /// step per variation.
     /// </summary>
-    public const int Version = 25;
+    public const int Version = 26;
 
     /// <summary>
     /// The oldest build version that reads a file this build writes (0026 S6, "minReader"): the first with the tolerant reader

@@ -14,7 +14,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class RecordingWorkFormatTests
 {
-    private const string Golden = "v25-recording-work.motiff.json";
+    private const string Golden = "v26-recording-work.motiff.json";
 
     private const string Second = "src_rec_2";
 
@@ -60,7 +60,7 @@ public class RecordingWorkFormatTests
     [Fact]
     public void The_file_written_is_the_golden_and_reads_back_as_the_same_segments_and_sound()
     {
-        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Worked()), ["v24-recording-work.motiff.json"]);
+        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Worked()), ["v24-recording-work.motiff.json", "v25-recording-work.motiff.json"]);
 
         Project read = ProjectFile.Read(GoldenFiles.Kept(Golden));
         Assert.True(read.IsOnlyRecording);

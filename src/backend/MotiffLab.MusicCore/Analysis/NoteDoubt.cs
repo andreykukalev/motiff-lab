@@ -144,11 +144,11 @@ public sealed class NoteDoubt
         return Sentence(BarsUnder(fact, selection)) is { } doubt ? Doubted(fact, doubt) : fact;
     }
 
-    /// <summary>The bars of the doubtful notes a fact rests on: the notes of its places, or the whole selection when it names none.</summary>
+    /// <summary>The bars of the doubtful notes a fact rests on: the notes of its places, or the whole selection when it names none, but for those under what the musician named (<see cref="MotifFact.Named"/>).</summary>
     internal IReadOnlyList<int> BarsUnder(MotifFact fact, IEnumerable<string> selection)
     {
         string[] placed = [.. fact.Places.SelectMany(static place => place.NoteIds)];
-        return BarsOf(placed.Length > 0 ? placed : selection);
+        return BarsOf((placed.Length > 0 ? placed : selection).Except(fact.Named, StringComparer.Ordinal));
     }
 
     /// <summary>
@@ -215,7 +215,7 @@ public sealed class NoteDoubt
 
         return harmony with
         {
-            Chords = [.. harmony.Chords.Select(chord => chord with { Doubt = Sentence(BarsOf(chord.NoteIds)) })],
+            Chords = [.. harmony.Chords.Select(chord => chord.Own is null ? chord with { Doubt = Sentence(BarsOf(chord.NoteIds)) } : chord)],
             Facts = On(harmony.Facts, selection),
         };
     }
@@ -235,7 +235,7 @@ public sealed class NoteDoubt
             return dna;
         }
 
-        DnaChord[] harmony = [.. dna.Harmony.Select(chord => Sentence(BarsIn(chord.Span)) is { } doubt
+        DnaChord[] harmony = [.. dna.Harmony.Select(chord => chord.Own is null && Sentence(BarsIn(chord.Span)) is { } doubt
             ? chord with { Clear = false, Doubt = doubt }
             : chord)];
         DnaKey[] keys = [.. dna.Keys.Select(key => key.Inferred && Sentence(BarsIn(key.Span)) is { } doubt ? key with { Doubt = doubt } : key)];

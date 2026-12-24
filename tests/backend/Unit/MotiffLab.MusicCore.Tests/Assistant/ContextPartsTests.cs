@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
@@ -41,7 +42,7 @@ public class ContextPartsTests
         JsonElement[] parts = [.. context.GetProperty("layers").EnumerateObject().SelectMany(static layer => layer.Value.EnumerateArray())];
         Assert.Equal(ContextParts.All.Select(static part => part.Name), parts.Select(static part => part.GetProperty("part").GetString()));
         Assert.All(parts, static part => Assert.NotEqual("", part.GetProperty("about").GetString()));
-        Assert.All(["question.notes", "draft.notes", "named", "phrases", "labels", "bookmarks", "fingers", "corrections", "observations"], part => Assert.Equal("none", State(context, part)));
+        Assert.All(["question.notes", "draft.notes", "named", "phrases", "sections", "chords", "labels", "bookmarks", "fingers", "corrections", "observations"], part => Assert.Equal("none", State(context, part)));
         Assert.All(["place.notes", "written", "place.facts", "piece.facts"], part => Assert.Equal("given", State(context, part)));
         Assert.Equal(JsonValueKind.Null, context.GetProperty("composer").ValueKind);
     }
@@ -127,6 +128,9 @@ public class ContextPartsTests
         {
             Phrases = OwnPhrases.Of([edge, worked.Meter.GetBar(8).Span.End], [], [], [], null),
             Labels = [new PlaceLabel(first, "тихо", DateTimeOffset.UnixEpoch)],
+            OwnReading = OwnReading.None
+                .WithChord(new OwnChord(first, new SpelledName(5, 0), ChordQuality.Minor, DateTimeOffset.UnixEpoch))
+                .WithSection(new OwnSection(first, "Тема")),
         });
 
         JsonElement context = AssistantContext.OfQuestion(piece, first, AskScope.Selection)!.Value;
@@ -135,7 +139,7 @@ public class ContextPartsTests
         Assert.Equal("""{"from":0,"to":4}""", context.GetProperty("question").GetProperty("bars").GetRawText());
         JsonElement[] phrases = Part(context, "phrases");
         Assert.Equal(["0.3–4.2", "4.3–8"], phrases.Take(2).Select(static phrase => phrase.GetProperty("address").GetString()));
-        Assert.Equal("0.3–4.2", Assert.Single(Part(context, "labels")).GetProperty("address").GetString());
+        Assert.All(["labels", "chords", "sections"], part => Assert.Equal("0.3–4.2", Assert.Single(Part(context, part)).GetProperty("address").GetString()));
         Assert.False(Part(context, "bookmarks")[0].TryGetProperty("address", out _), "whole bars say themselves");
     }
 
@@ -244,6 +248,29 @@ public class ContextPartsTests
         Assert.Equal(
             ["""{"fromBar":3,"meter":"3/8"}""", """{"fromBar":9,"fifths":-1}""", """{"fromBar":0,"tempo":72}"""],
             Part(AssistantContext.OfRange(named, 5, 8), "named").Select(static item => item.GetRawText()));
+    }
+
+    [Fact]
+    public void The_musicians_own_chords_key_and_sections_go_as_theirs_with_nothing_but_their_bars()
+    {
+        AssistantPiece piece = Worked();
+        TickSpan Bars(int from, int to) => TickSpan.FromBounds(piece.Meter.GetBar(from).Span.Onset, piece.Meter.GetBar(to).Span.End);
+        AssistantPiece read = With(piece, project => project with
+        {
+            OwnReading = OwnReading.None
+                .WithChord(new OwnChord(Bars(13, 13), new SpelledName(2, 0), ChordQuality.Major, DateTimeOffset.UnixEpoch))
+                .InKey(new MusicalKey(0, KeyMode.Minor))
+                .WithSection(new OwnSection(Bars(1, 23), "Theme"))
+                .WithSection(new OwnSection(Bars(24, 39), null)),
+        });
+
+        JsonElement context = AssistantContext.OfRange(read, 9, 15);
+
+        Assert.Equal(["""{"bars":{"from":13,"to":13},"chord":"E"}"""], Part(context, "chords").Select(static item => item.GetRawText()));
+        Assert.Equal(["""{"fromBar":0,"key":"A minor"}"""], Part(context, "named").Select(static item => item.GetRawText()));
+        Assert.Equal(["""{"bars":{"from":1,"to":23},"name":"Theme"}""", """{"bars":{"from":24,"to":39}}"""], Part(context, "sections").Select(static item => item.GetRawText()));
+        Assert.Null(AssistantContext.Refusal(context));
+        Assert.Equal("2.0", AssistantConsent.Version);
     }
 
     [Fact]

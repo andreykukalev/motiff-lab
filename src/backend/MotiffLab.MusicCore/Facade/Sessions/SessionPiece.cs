@@ -13,6 +13,9 @@ namespace MotiffLab.MusicCore.Facade.Sessions;
 /// </summary>
 internal readonly record struct SessionPiece(Project Project, ImportedPiece Piece, IReadOnlyList<Note> Notes, PieceStructure Structure, Words Words, IdSource Ids)
 {
+    /// <summary>What the facts about the piece stand on of the musician's (decision record 0046).</summary>
+    public OwnSupports Supports() => new(Project.OwnReading, Project.PlayerTempo, Piece.Meter, Words);
+
     /// <summary>The recognised notes still to check: in the bars with an open Check flag about the notes (#352).</summary>
     public NoteDoubt Doubt() => NoteDoubt.Of(Notes, Piece.Meter, CheckFlag.DoubtfulBars(Project.Check), Words);
 }

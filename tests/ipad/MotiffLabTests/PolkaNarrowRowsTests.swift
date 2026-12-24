@@ -161,7 +161,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
                 ("polkaPiece.ramp.every", TempoRamp.everyChoices.map { text.count("polkaPiece.laps", $0) })
             ]
             for size in sizes {
-                let faces = numbers.map { PolkaDropdownFace(caption: text[$0.caption], value: $0.values[0], marked: false, widest: $0.values, tight: true) }
+                let faces = numbers.map { PolkaDropdownFace(caption: text[$0.caption], value: $0.values[0], widest: $0.values, tight: true) }
                 let own = faces.map { OfferedSize.of($0, width: nil, at: size) }
                 for (face, whole) in zip(faces, own) {
                     let squeezed = OfferedSize.of(face, width: 0, at: size)
