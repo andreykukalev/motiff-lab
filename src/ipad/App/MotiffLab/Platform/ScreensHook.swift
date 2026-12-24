@@ -193,7 +193,7 @@ struct ScreensWindow: ViewModifier {
             content
                 .frame(width: size.width, height: size.height)
                 .clipped()
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
         } else {
             content
         }

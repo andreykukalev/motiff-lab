@@ -4,6 +4,7 @@ import XCTest
 /// The screens' two appearances the journeys of a piece worked at are taken in: light in landscape, which also asserts
 /// in the walk without pictures, and dark in portrait, only when the pictures are asked for (SCREENS_DIR); and light in
 /// portrait where the screen differs in kind, or in half the screen beside another app.
+@MainActor
 enum ScreensLook {
     case light, dark, lightPortrait, half
 
@@ -11,7 +12,7 @@ enum ScreensLook {
     var wide: Bool { self == .light }
     var landscape: Bool { self == .light || self == .half }
     /// What the launch says of it: half of an 11-inch iPad's screen in landscape.
-    var arguments: [String] { self == .half ? ["-ml-screens-window", "590x820"] : [] }
+    var arguments: [String] { self == .half ? WindowPart.arguments(590, 820) : [] }
     /// The end of each picture's name.
     var tag: String {
         switch self {

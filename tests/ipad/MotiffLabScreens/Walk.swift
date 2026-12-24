@@ -364,9 +364,9 @@ final class Walk {
     // MARK: - Pictures
 
     /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else; at `place` of the
-    /// screen when the popover lies over the usual one.
+    /// app when the popover lies over the usual one.
     func outside(at place: CGVector = CGVector(dx: 0.2, dy: 0.6)) {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: place).tap()
+        WindowPart.spot(place, of: app).tap()
     }
 
     /// The screen as it is now, for the mockups, once it has settled for `settle` seconds: attached to the test and

@@ -11,17 +11,15 @@ import XCTest
 final class PolkaOtherSizesUITests: XCTestCase {
     private static let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
 
-    func testAMini() throws { try pictures("mini", .light, Self.window("1133x744")) }
-    func testAMiniInPortrait() throws { try pictures("mini", .lightPortrait, Self.window("744x1133")) }
-    func testA10InchIPad() throws { try pictures("10-2", .light, Self.window("1080x810")) }
-    func testA10InchIPadInPortrait() throws { try pictures("10-2", .lightPortrait, Self.window("810x1080")) }
-    func testAThirdOfTheScreen() throws { try pictures("third", .light, Self.window("375x820")) }
+    func testAMini() throws { try pictures("mini", .light, WindowPart.arguments(1133, 744)) }
+    func testAMiniInPortrait() throws { try pictures("mini", .lightPortrait, WindowPart.arguments(744, 1133)) }
+    func testA10InchIPad() throws { try pictures("10-2", .light, WindowPart.arguments(1080, 810)) }
+    func testA10InchIPadInPortrait() throws { try pictures("10-2", .lightPortrait, WindowPart.arguments(810, 1080)) }
+    func testAThirdOfTheScreen() throws { try pictures("third", .light, WindowPart.arguments(375, 820)) }
     func testTheLargestText() throws { try pictures("largest-text", .light, Self.largest) }
     func testTheLargestTextInPortrait() throws { try pictures("largest-text", .lightPortrait, Self.largest) }
     func testTheLargestTextInHalfTheScreen() throws { try pictures("largest-text", .half, Self.largest) }
     func testEnglish() throws { try pictures("english", .light, ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]) }
-
-    private static func window(_ size: String) -> [String] { ["-ml-screens-window", size] }
 
     private func pictures(_ name: String, _ look: ScreensLook, _ arguments: [String]) throws {
         try Walk.picturesAsked()
