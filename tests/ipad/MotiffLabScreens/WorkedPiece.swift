@@ -163,14 +163,14 @@ struct WorkedPiece {
     }
 
     func pressInPanel(_ name: String) throws {
-        try show(inPanel(name))
+        try Self.show(inPanel(name), walk)
         try walk.press(inPanel(name), "«\(name)» in the panel")
     }
 
     /// A switch of the open panel turned, once it can be; it then reads `on`.
     func turn(_ name: String, on: Bool) throws {
         let control = walk.element(id: "ml-panel").switches[name]
-        try show(control)
+        try Self.show(control, walk)
         try walk.see("«\(name)» can be turned", timeout: 30) { control.isEnabled }
         try walk.press(control, "«\(name)»")
         try walk.see("«\(name)» \(on ? "on" : "off")") { control.value as? String == (on ? "1" : "0") }
@@ -178,7 +178,7 @@ struct WorkedPiece {
 
     /// What the panel scrolls, moved until `control` is in view: a touch goes by place, and past the panel's edge it
     /// would be the shelf's. A list makes its lower rows only as they come into view.
-    private func show(_ control: XCUIElement) throws {
+    static func show(_ control: XCUIElement, _ walk: Walk) throws {
         let list = try walk.need(walk.element(id: "ml-panel").scrollViews.firstMatch, "what the open panel holds")
         for _ in 1...5 {
             guard control.exists else {
