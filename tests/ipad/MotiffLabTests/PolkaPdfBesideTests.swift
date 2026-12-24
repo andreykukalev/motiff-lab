@@ -216,6 +216,13 @@ final class PolkaPdfBesideTests: XCTestCase {
         try await until("the cursor on page 3") { session.player.tick >= starts[2] }
         try await panel(true)
         XCTAssertEqual(pages.pdf.inView, 2...2, "the first of the two, though the sound was paused on the second")
+        session.play()
+        try await until("the sound from the pause") { session.playing }
+        try await until("its page") { view.first == 3 }
+        XCTAssertGreaterThanOrEqual(session.player.tick, starts[2], "not from the top of page 2")
+        try await settle()
+        session.play()
+        try await until("the sound paused") { !session.playing }
         try await panel(false)
         XCTAssertEqual(pages.pdf.inView, 2...3)
 

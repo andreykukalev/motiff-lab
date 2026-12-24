@@ -273,6 +273,9 @@ extension PdfController {
     /// The pages in view, from 1; 0 with none yet.
     var inView: ClosedRange<Int> { page...max(page, lastPage) }
 
+    /// The pages in view, and with one that stands for two, as beside a panel, both: the musician turned from neither.
+    var inViewOrPair: ClosedRange<Int> { pages?.pair.two(with: page) ?? inView }
+
     /// Whether a pinch has zoomed the pages in from the chosen size, for «Вернуть размер».
     var zoomed: Bool { pages?.zoomed ?? false }
 
