@@ -133,6 +133,7 @@
   "label-column-width": { "$type": "dimension", "$value": "250px", "$source": "canvas T-03: колонка меток в «Метки приёмов» 250 шириной" },
   "label-title": { "$type": "dimension", "$value": "30px", "$source": "canvas T-03: имя метки над списком её мест рукописным 30" },
   "strip-closes": { "$type": "duration", "$value": "3000ms", "$source": "kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний" },
+  "paper-hint": { "$type": "duration", "$value": "3000ms", "$source": "kit rules, «Скрыть панели»: строка карандашом «Коснитесь пустой бумаги, чтобы вернуть» держится 3 с, один раз" },
   "count-beat": { "$type": "dimension", "$value": "28px", "$source": "kit rules, «Семь правок» (23.12), canvas PS-06: доля отсчёта 28 text-muted" },
   "count-beat-sounding": { "$type": "dimension", "$value": "42px", "$source": "kit rules, «Семь правок» (23.12), canvas PS-06: звучащая доля отсчёта 42 на плашке 48 brass" },
   "count-bar-line-width": { "$type": "dimension", "$value": "2px", "$source": "canvas PS-06: черта между тактами отсчёта 2×28 control-border" },

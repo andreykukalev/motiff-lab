@@ -11,6 +11,7 @@ import { token } from "../../layout/tokens.js";
 import { documentPoint, post, state } from "./page-state.js";
 import { button, moveTo } from "./page-phrase-elements.js";
 import { endAnchor, endOf, onsetOf, sizes, systemBottom } from "./page-phrase-places.js";
+import { paperTap, sheetOwner } from "./page-sheet.js";
 import { phraseToolOn, shown } from "./page-phrase-state.js";
 
 /** A boundary the tool shows: where it stands and whether it ends a phrase or divides one into parts. */
@@ -67,7 +68,8 @@ function stopAt(geometry: ScoreGeometry, x: number, y: number): number | undefin
 
 /**
  * A tap while the boundary tool is on (page-taps.ts): on a boundary's line it takes that boundary away, on a bar it
- * sets one at the nearest barline or note, or takes away the one there. False while the tool is off, and in
+ * sets one at the nearest barline or note, or takes away the one there; beside the bars, on the empty paper, it is the
+ * paper's, which brings back panels put away in «Ещё» (kit rules, «Скрыть панели»). False while the tool is off, and in
  * sight-reading: the tap is the page's. With the tool on a tap never places the cursor or chooses a bar.
  */
 export function phraseToolTap(event: MouseEvent, target: Element | null, bar: ScoreBar | undefined): boolean {
@@ -89,6 +91,8 @@ export function phraseToolTap(event: MouseEvent, target: Element | null, bar: Sc
         if (asked !== null) {
             post({ phraseBoundary: asked });
         }
+    } else if (geometry !== null) {
+        paperTap(sheetOwner(documentPoint(event)));
     }
     return true;
 }

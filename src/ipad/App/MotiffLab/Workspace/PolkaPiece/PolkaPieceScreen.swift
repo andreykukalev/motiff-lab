@@ -201,6 +201,7 @@ struct PolkaPieceScreen: View {
                             labelPicker: Binding(get: { labelPicker }, set: openLabelPicker),
                             panel: $panel, askTempo: askTempo, name: askName, writeLabel: writeLabel)
         } over: {
+            if away { PolkaPaperHint(text: text) }
             dialogView
         }
         .task {
