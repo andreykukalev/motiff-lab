@@ -68,12 +68,16 @@ extension PolkaPieceSession {
 
 /// While the panel is high in portrait: the height of the system with the place goes to `found` as the place changes or
 /// the panel becomes high (the iPad turned to portrait too), and the notes bring that system to their top whenever their
-/// height changes, so it is the one left above the panel. Read again only for a new place, so the height never chases
-/// its own result. Over a panel of the normal height they bring it there only where it would not show whole (`cuts`,
+/// height changes, so it is the one left above the panel. Read again only for a new place and for other marks at its notes
+/// (`Marks`, E-fingers-26), which stand over and under its staves, so the height never chases its own result. Names or a
+/// suggestion that come or go bring it there too; a finger pinned or written leaves the notes where the musician has
+/// them (`Room`). Over a panel of the normal height they bring it there only where it would not show whole (`cuts`,
 /// E-polka-panel-6).
 struct PolkaPiecePlaceLineReader: ViewModifier {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
+    @ObservedObject var reading: ReadingHelpModel
+    @ObservedObject var fingering: FingeringModel
     let layout: PolkaPiecePanelLayout
     let high: Bool
     let normal: Bool
@@ -82,10 +86,40 @@ struct PolkaPiecePlaceLineReader: ViewModifier {
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, open: Bool, found: @escaping (CGFloat) -> Void) {
         self.session = session
         selection = session.score.selectionModel
+        reading = session.score.reading.model
+        fingering = session.score.fingering.model
         self.layout = layout
         high = open && !layout.landscape && layout.chosen == .high
         normal = open && !layout.landscape && layout.chosen == .normal
         self.found = found
+    }
+
+    /// What the page draws at the place's notes: the reference notes' names, a suggestion's digits, and the musician's own,
+    /// told by what the fingers' tool has written.
+    struct Marks: Equatable {
+        let names: [ReadingAnchorsAnswer.Anchor]
+        let suggestion: FingeringModel.Suggestion?
+        let own: [FingerChange]
+    }
+
+    /// What the system is read again for: the place it starts at, and the marks on it.
+    private struct Read: Equatable {
+        let place: Double?
+        let marks: Marks
+    }
+
+    /// What the notes are brought to the system again for: the height the panel leaves them, and whether names and a
+    /// suggestion show at all, not which.
+    struct Room: Equatable {
+        let notes: CGFloat
+        let named: Bool
+        let suggested: Bool
+
+        init(notes: CGFloat, marks: Marks) {
+            self.notes = notes
+            named = !marks.names.isEmpty
+            suggested = marks.suggestion != nil
+        }
     }
 
     /// Whether `line`, a system in the notes' view, shows only in part over a panel that leaves them `notes` of their
@@ -96,14 +130,15 @@ struct PolkaPiecePlaceLineReader: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        let place: Double?? = high ? .some(selection.selection?.onset) : .none
+        let marks = Marks(names: reading.anchors, suggestion: fingering.suggestion, own: fingering.digits)
+        let read = high ? Read(place: selection.selection?.onset, marks: marks) : nil
         let notes = layout.room.height - layout.height
         return content
-            .task(id: place) {
+            .task(id: read) {
                 guard high, let line = await session.placeLine() else { return }
                 found(line.height)
             }
-            .task(id: high || normal ? notes : nil) {
+            .task(id: high || normal ? Room(notes: notes, marks: marks) : nil) {
                 guard high || normal && selection.selection != nil, let line = await session.placeLine() else { return }
                 guard high || Self.cuts(line, room: layout.room, notes: notes) else { return }
                 await session.scrollToTop(line)

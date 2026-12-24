@@ -67,12 +67,16 @@ export function endAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & 
     return bar === undefined ? null : anchorIn(bar, tick >= endOf(bar) ? bar.right : noteLeft(geometry, bar, tick));
 }
 
-/** The boxes of what is printed on a bar's system, and of the pages' headings (the title and what stands beside it), in the document's pixels, read once for each system drawn on. */
+/**
+ * The boxes of what is printed on a bar's system, of the musician's own digits at its notes, which stand there as if
+ * printed, and of the pages' headings (the title and what stands beside it), in the document's pixels, read once for
+ * each system drawn on.
+ */
 export function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
     let boxes = seen.get(bar.system);
     if (boxes === undefined) {
         const system = document.querySelector(`#pages [id="${CSS.escape(bar.id)}"]`)?.closest("g.system");
-        boxes = [...boxesOf(system?.querySelectorAll(PRINTED) ?? []), ...tempoBoxes(system), ...boxesOf(document.querySelectorAll("#pages g.pgHead text"))];
+        boxes = [...boxesOf(system?.querySelectorAll(PRINTED) ?? []), ...tempoBoxes(system), ...boxesOf(document.querySelectorAll(`#pages g.pgHead text, body > .head-mark.own[data-system="${bar.system}"]`))];
         seen.set(bar.system, boxes);
     }
     return boxes;
@@ -102,8 +106,34 @@ export function closeSystems(geometry: ScoreGeometry, bar: ScoreBar, { printed, 
 
 /** The bars' staves of the system above a bar's, each from its top staff to its lowest. */
 export function stavesAbove(geometry: ScoreGeometry, bar: ScoreBar): Rect[] {
-    return geometry.bars.filter((other) => other.system === bar.system - 1)
+    return stavesOn(geometry, bar.system - 1);
+}
+
+/** The bars' staves of a system, each from its top staff to its lowest. */
+export function stavesOn(geometry: ScoreGeometry, system: number): Rect[] {
+    return geometry.bars.filter((other) => other.system === system)
         .map((other) => ({ left: other.left, right: other.right, top: other.staves[0]?.top ?? other.top, bottom: systemBottom(other) }));
+}
+
+/**
+ * The room round a bar's system: how far up and down something by it may stand, to the staves of the systems over and
+ * under it, and what is printed on those two. Side by side with another page, the system before or after stands beside
+ * this one, not over or under it.
+ */
+export function roomRound(geometry: ScoreGeometry, bar: ScoreBar, seen: Map<number, Rect[]>): { ceiling: number; floor: number; printed: Rect[] } {
+    const next = geometry.bars.find((other) => other.system === bar.system + 1);
+    const before = geometry.bars.find((other) => other.system === bar.system - 1);
+    const top = next === undefined ? Infinity : next.staves[0]?.top ?? next.top;
+    const bottom = before === undefined ? 0 : systemBottom(before);
+    return {
+        ceiling: bottom <= bar.top ? bottom : 0, floor: top >= bar.bottom ? top : Infinity,
+        printed: [...printedAbove(geometry, bar, seen), ...(next === undefined ? [] : printedOn(next, seen))],
+    };
+}
+
+/** The page a bar is on, in the document's pixels; undefined while it is not shown. */
+export function pageOf(bar: ScoreBar): Rect | undefined {
+    return boxesOf(document.querySelectorAll(`#pages > .page[data-page="${bar.page}"]`)).at(0);
 }
 
 /**

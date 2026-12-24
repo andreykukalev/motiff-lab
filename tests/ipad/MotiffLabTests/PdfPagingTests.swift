@@ -31,7 +31,7 @@ final class PdfPagingTests: XCTestCase {
         let cases = try XCTUnwrap(table["cases"] as? [[String: Any]])
         XCTAssertEqual(
             Set(cases.compactMap { $0["fn"] as? String }),
-            ["pagesPerView", "viewStart", "turnedTo", "viewPages", "edgeTurn", "withinView", "halfLine", "aheadCut", "aheadStep"]
+            ["pagesPerView", "viewStart", "turnedTo", "viewPages", "withinView", "halfLine", "aheadCut", "aheadStep"]
         )
         for entry in cases {
             let fn = try XCTUnwrap(entry["fn"] as? String)
@@ -53,11 +53,6 @@ final class PdfPagingTests: XCTestCase {
             case "viewPages":
                 let shown = try PdfTurn.viewPages(number(0).intValue, count: number(1).intValue, size: size(2))
                 XCTAssertEqual([shown.first, shown.last], [expected?["first"]?.intValue, expected?["last"]?.intValue], name)
-            case "edgeTurn":
-                let x = try CGFloat(number(0).doubleValue)
-                let width = try CGFloat(number(1).doubleValue)
-                let zone = try CGFloat(number(2).doubleValue)
-                XCTAssertEqual(PageTurnGestures.edgeTurn(x, width: width, zone: zone), answer, name)
             case "withinView":
                 let step = try PdfTurn.within(
                     top: CGFloat(number(0).doubleValue), room: CGFloat(number(1).doubleValue),
@@ -321,7 +316,6 @@ final class PdfPagingTests: XCTestCase {
         view.showView(1)
         XCTAssertTrue(view.pageKeys.turns(), "the keys turn while the pages do")
         XCTAssertTrue(pdf.pageTurns.swipes())
-        XCTAssertFalse(pdf.pageTurns.edgeTaps(), "the whole page is paper (PS-14)")
         pdf.ink.hold(true, pencil: true)
         XCTAssertFalse(pdf.pageTurns.swipes(), "a palm beside the Pencil")
         pdf.turn(1)
