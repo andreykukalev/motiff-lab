@@ -64,7 +64,7 @@ test("a tap on the notes puts the cursor; a narrow gap between two systems and a
 });
 
 test("the click WebKit sends after a short drag of the red line, where the finger came down, moves the line nowhere; the next tap does (E-pagecursor-9)", () => {
-    input(rules("touch"));
+    input(rules);
     state.heads = {};
     const line = Object.assign(new Element(), { removeEventListener() {}, setPointerCapture() {}, hasPointerCapture: () => false });
     const finger = { pointerType: "touch", pointerId: 1, isPrimary: true, button: 0, clientY: 250, target: line, currentTarget: line, timeStamp: 1000, preventDefault() {}, stopPropagation() {} };
