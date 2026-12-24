@@ -1,24 +1,23 @@
 import SwiftUI
 
-/// What stands over the library's list (canvas B-12, B-58, B-59, B-60, P-05): in landscape the section's title in
-/// `display` with its count, the search at the end and, over the pieces, the order; under them the filters and, while
-/// they or the search narrow the pieces, how many are found of all and where («5 из 214. Найдено по названию, композитор
-/// Фредерик Шопен.», B-59). «Выбрать» follows the order (B-58); while pieces are chosen its bar stands under the filters.
-/// «Подробно / Кратко» ends the filters' row (kit rules; L2-01, L2-06), for «Недавние» too. In portrait the bar holds the
-/// title, so the search takes the width and the order, the filters and the look scroll sideways under it (L2-02),
-/// «Сбросить всё» and «Выбрать» beside them at the end; narrower than 640 the filters wait behind «Отбор» (L2-04).
+/// What stands over the library's list (canvas L2-01, L2-02, L2-04, B-59, B-60, B-142, B-143): in landscape the section's
+/// title in `display` with its count and the search at the end; under them one row of ovals: the order, the filters and,
+/// at the end, «Подробно / Кратко» and «Выбрать» (B-58). While the search or a filter narrows the pieces, one line under
+/// the row says how many are found of all and where (`PolkaLibraryFoundLine`); while pieces are chosen, their bar stands
+/// there. In portrait the bar holds the title and the look, so the search takes the width (L2-02); narrower than 640 the
+/// filters and the look wait behind «Отбор» (L2-04). «Недавние» has only the title and the search (B-12). An oval that
+/// finds no room in the row starts the next one, none is cut.
 struct PolkaLibraryTop: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
     let wide: Bool
     let narrow: Bool
     let title: String
-    let count: Int
+    let count: Int?
     let text: UIText
     let ask: (PolkaLibraryAsking) -> Void
     @State private var filtersOpen = false
-
-    private var pieces: Bool { !browser.recentShown }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
@@ -28,84 +27,157 @@ struct PolkaLibraryTop: View {
                     Spacer(minLength: PolkaSpace.md)
                     PolkaSearchField(search: $library.query.search, text: text)
                         .frame(maxWidth: PolkaMeasure.librarySearchWidth)
-                    if pieces {
-                        PolkaLibraryOrder(sort: $library.query.sort, text: text)
-                        chooseButton
-                    }
-                }
-                HStack(spacing: PolkaSpace.sm) {
-                    if pieces { filters(clearsAll: true) }
-                    Spacer(minLength: PolkaSpace.sm)
-                    look
                 }
             } else {
                 PolkaSearchField(search: $library.query.search, text: text)
-                HStack(spacing: PolkaSpace.sm) {
-                    // L2-02's order: «Порядок», the filters, the look; the row scrolls when they run past the edge (P-05).
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: PolkaSpace.sm) {
-                            if pieces {
-                                PolkaLibraryOrder(sort: $library.query.sort, text: text)
-                                if narrow { filtersButton } else { filters(clearsAll: false) }
-                            }
-                            look
-                        }
-                    }
-                    // Outside the row that scrolls, so the screen's edge never cuts it to its «×» (S18 of the 1.22 check),
-                    // and «Выбрать» at the right end (L2-02).
-                    if pieces && !narrow && library.query.narrows { PolkaLibraryClearAll(browser: browser, text: text) }
-                    if pieces { chooseButton }
-                }
             }
-            if pieces, browser.chosen != nil {
-                let chosen = browser.chosenPieces
-                PolkaLibraryChoosingBar(count: chosen.count, playlists: library.playlistsEditable, text: text,
-                                        tag: { ask(.tagPieces(chosen)) }, playlist: { ask(.playlistPieces(chosen)) },
-                                        delete: { ask(.delete(chosen)) }, done: { browser.choose(false) })
-            } else if pieces && library.query.narrows && browser.list.found > 0 {
-                Text(PolkaLibraryFoundWords.line(browser.list, library.query, text))
-                    .polkaText(PolkaType.body).foregroundStyle(PolkaColor.text2)
+            if !browser.recentShown {
+                row
+                if browser.chosen != nil {
+                    let chosen = browser.chosenPieces
+                    PolkaLibraryChoosingBar(count: chosen.count, playlists: library.playlistsEditable, text: text,
+                                            tag: { ask(.tagPieces(chosen)) }, playlist: { ask(.playlistPieces(chosen)) },
+                                            delete: { ask(.delete(chosen)) }, done: { browser.choose(false) })
+                } else if browser.tellsFound {
+                    PolkaLibraryFoundLine(library: library, browser: browser, stacked: narrow || typeSize.isAccessibilitySize,
+                                          text: text) { ask(.saveSelection) }
+                }
             }
         }
     }
 
-    private func filters(clearsAll: Bool) -> some View {
-        PolkaLibraryFilters(library: library, browser: browser, text: text, clearsAll: clearsAll, saveSelection: { ask(.saveSelection) })
+    /// The row of ovals: the look and «Выбрать» keep the row's end whatever the filters say (E-polka-library-8). At the
+    /// accessibility sizes, and in a window where one line has no room for them, every oval goes where it finds room.
+    @ViewBuilder private var row: some View {
+        let loose = PolkaFlow(spacing: PolkaSpace.sm) {
+            filters
+            if !narrow { PolkaLibraryLook(browser: browser, text: text) }
+            chooseButton
+        }
+        if typeSize.isAccessibilitySize {
+            loose
+        } else if narrow {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: PolkaSpace.sm) {
+                    filters
+                    Spacer(minLength: 0)
+                    chooseButton
+                }
+                loose
+            }
+        } else {
+            HStack(alignment: .top, spacing: PolkaSpace.sm) {
+                PolkaFlow(spacing: PolkaSpace.sm) { filters }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if wide { PolkaLibraryLook(browser: browser, text: text).fixedSize() }
+                chooseButton
+            }
+        }
     }
 
-    /// «Отбор» (L2-04): the filters in a popover, the button in the kit's selected look while one narrows the pieces.
+    @ViewBuilder private var filters: some View {
+        PolkaLibraryOrder(sort: $library.query.sort, text: text)
+        if narrow { filtersButton } else { PolkaLibraryFilters(library: library, text: text) }
+    }
+
+    /// «Отбор» (L2-04): the filters and the look in a popover, the button in the app's colours while a filter narrows the
+    /// pieces.
     private var filtersButton: some View { // E-polka-library-5
         Button { filtersOpen = true } label: {
             Label { Text(text["polkaLibrary.filters"]) } icon: { PolkaIcon(.tools, size: PolkaMeasure.iconMedium) }
         }
-        .buttonStyle(.polka(.normal))
+        .buttonStyle(PolkaOvalStyle(on: browser.filtered))
         .polkaSelected(browser.filtered)
         .accessibilityValue(browser.filtered ? text["polkaLibrary.filters.on"] : "")
-        .polkaPopover(isPresented: $filtersOpen) {
-            PolkaLibraryFilters(library: library, browser: browser, text: text, axis: .vertical, saveSelection: {
-                filtersOpen = false
-                ask(.saveSelection)
-            })
-        }
+        .polkaPopover(isPresented: $filtersOpen) { PolkaLibraryFiltersPopover(library: library, browser: browser, text: text) }
     }
 
-    /// «Подробно / Кратко» (kit rules: kept on this iPad, `PolkaLibraryBrowser.look`).
-    private var look: some View {
-        PolkaSegments(name: text["polkaLibrary.look"], options: [
-            PolkaOption(value: PolkaLibraryBrowser.Look.detailed, title: text["polkaLibrary.look.detailed"]),
-            PolkaOption(value: PolkaLibraryBrowser.Look.brief, title: text["polkaLibrary.look.brief"]),
-        ], selection: $browser.look)
-        .fixedSize()
-    }
-
-    /// «Выбрать» (B-58): several pieces chosen, to put a tag on, add to a playlist or delete at once. As high as the
-    /// dropdowns it stands with (kit rules: no buttons of different heights in one row).
+    /// «Выбрать» (B-58): several pieces chosen, to put a tag on, add to a playlist or delete at once.
     @ViewBuilder private var chooseButton: some View {
         if browser.chosen == nil && browser.list.found > 0 {
             Button(text["polkaLibrary.choose"]) { browser.choose(true) }
-                .buttonStyle(.polka(.normal))
+                .buttonStyle(PolkaOvalStyle())
+                .fixedSize()
                 .accessibilityHint(text["polkaLibrary.choose.hint"])
         }
+    }
+}
+
+/// «Подробно / Кратко» (kit rules: «Сегменты в шапке», kept on this iPad, `PolkaLibraryBrowser.look`), of every list but
+/// «Недавние» (B-12).
+struct PolkaLibraryLook: View {
+    @ObservedObject var browser: PolkaLibraryBrowser
+    let text: UIText
+
+    var body: some View {
+        PolkaSegments(name: text["polkaLibrary.look"], options: [
+            PolkaOption(value: PolkaLibraryBrowser.Look.detailed, title: text["polkaLibrary.look.detailed"]),
+            PolkaOption(value: PolkaLibraryBrowser.Look.brief, title: text["polkaLibrary.look.brief"]),
+        ], selection: $browser.look, oval: true)
+    }
+}
+
+/// What «Отбор» opens: the filters one under the other, then the look, no wider than the window.
+struct PolkaLibraryFiltersPopover: View {
+    let library: LibraryModel
+    let browser: PolkaLibraryBrowser
+    let text: UIText
+    @Environment(\.polkaPopoverWidth) private var room
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+            PolkaLibraryFilters(library: library, text: text, listed: true)
+            PolkaLibraryLook(browser: browser, text: text)
+        }
+        .frame(width: room.map { typeSize.isAccessibilitySize ? $0 : min($0, PolkaSize.librarySidebar) }, alignment: .leading)
+    }
+}
+
+/// The line under the filters while they or the search narrow the pieces (canvas B-59): how many are found and where, and
+/// as words at its end «Сохранить подборку» (kept by name, it updates itself; not offered for a selection already saved)
+/// and «Сбросить всё», the search and the filters cleared at once; `stacked`, the words stand under the line.
+struct PolkaLibraryFoundLine: View {
+    @ObservedObject var library: LibraryModel
+    @ObservedObject var browser: PolkaLibraryBrowser
+    let stacked: Bool
+    let text: UIText
+    let save: () -> Void
+
+    var body: some View {
+        let line = Text(PolkaLibraryFoundWords.line(browser.list, library.query, text))
+            .polkaText(PolkaType.body).foregroundStyle(PolkaColor.text2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        if stacked {
+            VStack(alignment: .leading, spacing: 0) {
+                line
+                // The words stand on the line's edge, their touch room reaches outside it.
+                PolkaFlow(spacing: 0) { words }.padding(.leading, -PolkaSpace.md)
+            }
+        } else {
+            HStack(spacing: 0) {
+                line
+                words.fixedSize()
+            }
+        }
+    }
+
+    @ViewBuilder private var words: some View {
+        if browser.shownSelection == nil {
+            word("polkaLibrary.selections.save", .plus, save)
+                .accessibilityHint(text["polkaLibrary.selections.save.line"])
+        }
+        word("polkaLibrary.clearAll", .x, browser.clearAll)
+    }
+
+    private func word(_ key: String, _ icon: PolkaIconName, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label { Text(text[key]) } icon: { PolkaIcon(icon, size: PolkaMeasure.iconSmall) }
+                .polkaText(PolkaType.label)
+                .padding(.horizontal, PolkaSpace.md)
+                .frame(minHeight: PolkaSize.touchMin)
+        }
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
     }
 }
 
@@ -143,23 +215,28 @@ struct PolkaLibraryTitle: View {
     }
 }
 
-/// The library's bar in portrait (P-05): «Разделы», which opens the column of sections, the section's title and count,
-/// and «Добавить пьесу» at the end, over a `line` rule.
+/// The library's bar in portrait (P-05, L2-02): «Разделы», which opens the column of sections, the section's title and
+/// count, `looks`, «Подробно / Кратко», which finds no room in the row of ovals here, and «Добавить пьесу» at the end,
+/// over a `line` rule.
 struct PolkaLibraryPortraitBar: View {
+    let browser: PolkaLibraryBrowser
     let title: String
     let count: Int?
+    let looks: Bool
     let text: UIText
     let sections: () -> Void
     let add: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: PolkaSpace.md) {
             Button(action: sections) {
                 Label { Text(text["polkaLibrary.sections"]) } icon: { PolkaIcon(.list, size: PolkaMeasure.iconMedium) }
             }
-            .buttonStyle(.polka(.normal))
+            .buttonStyle(PolkaOvalStyle())
             PolkaLibraryTitle(title: title, count: count)
             Spacer(minLength: 0)
+            if looks && !typeSize.isAccessibilitySize { PolkaLibraryLook(browser: browser, text: text).fixedSize() }
             PolkaLibraryAddButton(text: text, add: add)
         }
         .frame(minHeight: PolkaSize.topbar)

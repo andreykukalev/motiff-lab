@@ -160,7 +160,7 @@ final class PolkaLibraryBrowser: ObservableObject {
         return query.playlist
     }
 
-    /// Whether a filter narrows the pieces (composer, tag, playlist or «Только PDF без нот»), for «Сбросить всё».
+    /// Whether a filter narrows the pieces (composer, tag, playlist or «Только PDF без нот»), for «Отбор» (L2-04).
     var filtered: Bool {
         let query = library.query
         return query.composer != nil || query.tag != nil || query.playlist != nil || query.withoutNotes
@@ -182,11 +182,22 @@ final class PolkaLibraryBrowser: ObservableObject {
         if folded.contains(group.id) { folded.remove(group.id) } else { folded.insert(group.id) }
     }
 
-    /// The count beside the section's title: the pieces opened last; a saved selection's pieces, as the column counts
-    /// them (S5 of the 1.22 screen check: the title said the library's 3 of a selection of 1); else the library's.
-    var shownCount: Int {
+    /// The count beside the section's title: the pieces opened last; the pieces of a saved selection, a tag or a playlist
+    /// the title names, as the column counts them (S5 of the 1.22 screen check: the title said the library's 3 of a
+    /// selection of 1; canvas B-60); else the library's, and none while nothing is found (B-143).
+    var shownCount: Int? {
         if recentShown { return library.continuing.count }
-        return shownSelection == nil ? list.total : list.found
+        if list.found == 0 && library.query.narrows { return nil }
+        return shownSelection != nil || namesOneFilter ? list.found : list.total
+    }
+
+    /// Whether the title names the one filter there is, a tag or a playlist.
+    private var namesOneFilter: Bool { onlyTag != nil || onlyPlaylist != nil }
+
+    /// Whether the line of what is found stands over the pieces (B-59): while the search or a filter narrows them and any
+    /// is found; not under a title that says it all (B-60), nor over «ничего не нашлось», which has its own way out (B-143).
+    var tellsFound: Bool {
+        library.query.narrows && list.found > 0 && !namesOneFilter
     }
 
     // MARK: - Saved selections
