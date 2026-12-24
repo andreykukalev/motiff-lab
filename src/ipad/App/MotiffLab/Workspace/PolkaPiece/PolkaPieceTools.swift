@@ -76,7 +76,11 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             .store(in: &following)
         trace.wire()
         score.blankTapped = { [weak self] in self?.paperTouched() }
-        rhythm.falling.roll.blankTapped = { [weak self] in self?.paperTouched() }
+        rhythm.falling.roll.blankTapped = { [weak self] in
+            // The touch gave the lanes the keyboard's keys: the notes' page takes them back, for Escape.
+            self?.score.focusPage()
+            self?.paperTouched()
+        }
         score.focusModel.placeKeys = stepPlace
         rhythm.$open.removeDuplicates().filter { $0 }.sink { [panels] _ in
             large()

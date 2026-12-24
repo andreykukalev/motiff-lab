@@ -139,7 +139,10 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try paper.hide(paper.point(lanes.minX + SheetPaper.edge, lanes.minY + lanes.height * 0.4))
             try walk.until("the place still sounds round") { $0.on("playing") && $0.span("sel") == WorkedPiece.second }
             XCTAssertEqual(walk.element(id: "ml-lanes").frame, lanes, "the lanes where they were")
+            XCTAssertFalse(walk.button("Масштаб").exists, "the row's controls gone with the panels")
             walk.shot("away-lanes-alone")
+            try paper.show(paper.point(lanes.midX, lanes.minY + 24))
+            try paper.hide()
             try paper.show()
             try walk.until("it sounds on") { $0.on("playing") }
             try walk.press(walk.button("К нотам"), "«К нотам»")

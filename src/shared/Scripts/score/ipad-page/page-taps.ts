@@ -250,9 +250,10 @@ function tapTarget(event: MouseEvent): Element | null | undefined {
     return document.elementsFromPoint(event.clientX, event.clientY).find((element) => !line.contains(element)) ?? null;
 }
 
-/** A tap in «Крупно»: the paper round the card's bars is the panels', as the pages' is (canvas BP-06), the bars the card's. */
+/** A tap in «Крупно»: the paper round the card's bars is the panels', as the pages' is (canvas BP-06), the notes the card's. */
 function tapInLarge(event: MouseEvent, target: Element): void {
-    if (!(byKit(lastPointer) && paperTap(cardOwner(event))) && target.closest(".card-score") !== null) {
+    const owner = byKit(lastPointer) ? cardOwner(event) : "notes";
+    if (!paperTap(owner) && owner === "notes" && target.closest(".card-score") !== null) {
         cardTapped(event);
     }
 }
