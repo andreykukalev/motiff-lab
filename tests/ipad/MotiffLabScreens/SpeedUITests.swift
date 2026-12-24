@@ -352,8 +352,8 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// A sound's file that came from another app until «Добавить запись» asks where it goes (`intake-choice`: the file
-    /// looked at, the dialog drawn). The file comes as the app is launched (`-ml-screens-incoming`), so each
+    /// A sound's file that came from another app until «Добавить запись» asks where it goes (`intake-choice`: the
+    /// dialog drawn, the file still being looked at). The file comes as the app is launched (`-ml-screens-incoming`), so each
     /// repetition launches the app again; the launch itself is outside the mark.
     func testIncomingSoundToItsChoice() throws {
         try incoming("sound", SpeedMark(action: "intake.choice", signpost: "intake-choice", budget: .panel)) { walk in

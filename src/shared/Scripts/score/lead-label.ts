@@ -20,8 +20,8 @@ export interface LeadLabel {
     page: { left: number; right: number };
 }
 
-/** A spot for the words, and how far it is from where C-04 has them. */
-interface Spot {
+/** A spot for some words, and how far it is from where the search began. */
+export interface Spot {
     left: number;
     top: number;
     moved: number;
@@ -43,8 +43,8 @@ export function placeLeadLabel(label: LeadLabel, around: readonly Rect[]): { lef
     return found === undefined ? null : { left: found.left, top: found.top };
 }
 
-/** The first clear spot from `from` down (`way` 1) or up (-1) at `left`; none within the room. */
-function clearSpot({ width, height, clear, ceiling, floor }: LeadLabel, left: number, from: number, around: readonly Rect[], way: 1 | -1): Spot[] {
+/** The first clear spot from `from` down (`way` 1) or up (-1) at `left`; none within the room. The marks at noteheads look for theirs by it too (head-mark-room.ts). */
+export function clearSpot({ width, height, clear, ceiling, floor }: Pick<LeadLabel, "width" | "height" | "clear" | "ceiling" | "floor">, left: number, from: number, around: readonly Rect[], way: 1 | -1): Spot[] {
     let top = from;
     while (top >= ceiling && top + height <= floor) {
         const met = around.filter((mark) => meet(mark, { left, right: left + width, top, bottom: top + height }));

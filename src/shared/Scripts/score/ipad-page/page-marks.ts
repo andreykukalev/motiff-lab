@@ -169,12 +169,13 @@ function placeMarkers(geometry: ScoreGeometry, onBar: Map<number, number>, flags
  */
 export function layers({ hidden }: Parameters<PageCommands["layers"]>[0]): string[] {
     const names = hidden ?? [];
-    const phrasesHidden = document.body.classList.contains("hide-phrases");
+    const isHidden = (layer: string): boolean => document.body.classList.contains(`hide-${layer}`);
+    const [phrasesHidden, digitsHidden] = [isHidden("phrases"), isHidden("fingering")];
     for (const layer of LAYERS) {
         document.body.classList.toggle(`hide-${layer}`, names.includes(layer));
     }
-    // Hidden signs have no width to be placed by, and the labels' signs stand clear of those that show.
-    if (names.includes("phrases") !== phrasesHidden) {
+    // Hidden signs and digits have no size to be placed by, and the rest stands clear of those that show.
+    if (names.includes("phrases") !== phrasesHidden || names.includes("fingering") !== digitsHidden) {
         placePhrases();
     }
     return LAYERS.filter((layer) => names.includes(layer));
