@@ -30,7 +30,7 @@ internal sealed class TransposedSpelling
     internal SpelledPitch Spell(Note note, int fifths)
     {
         int moved = note.Pitch.MidiNumber;
-        Section section = _sections.LastOrDefault(candidate => candidate.At <= note.Span.Onset) ?? _sections[0];
+        Section section = SectionAt(note.Span.Onset);
         // Only the letter of the note before matters: its octave comes from where the note is now.
         SpelledPitch original = PitchSpeller.Spell(60 + (((moved - section.Semitones) % 12) + 12) % 12, section.OriginalFifths);
         int letter = (original.Octave * 7) + original.Step + section.Letters;
@@ -42,6 +42,11 @@ internal sealed class TransposedSpelling
         alter -= 12 * octaves;
         return Math.Abs(alter) <= 2 ? new SpelledPitch(step, alter, octave + octaves) : PitchSpeller.Spell(moved, fifths);
     }
+
+    /// <summary>How many letters what is written at <paramref name="at"/> moves.</summary>
+    internal int LettersAt(Tick at) => SectionAt(at).Letters;
+
+    private Section SectionAt(Tick at) => _sections.LastOrDefault(candidate => candidate.At <= at) ?? _sections[0];
 
     private sealed record Section(Tick At, int OriginalFifths, int Semitones, int Letters);
 }

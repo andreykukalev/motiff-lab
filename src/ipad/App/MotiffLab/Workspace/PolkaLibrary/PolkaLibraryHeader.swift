@@ -1,83 +1,73 @@
 import SwiftUI
 
-/// The order and the filters over the pieces (brief 4.1.5, 4.1.6, 6.8.2 item 6; canvas B-58, B-59, B-60): «порядок» by
-/// title, by composer or by the date opened; one composer, one tag, one playlist and «Только PDF без нот»; a filter set
-/// has the kit's selected look (PolkaDropdown's `marked`); while they or the search narrow the pieces, at the end
-/// «Сохранить подборку» (B-59: kept by name, it updates itself; not offered for a selection already saved, nor while
-/// nothing is found, B-143) and «Сбросить всё», which clears the search and the filters at once. In a row over the pieces,
-/// or one under the other in «Отбор» (L2-04).
+/// The filters over the pieces (brief 4.1.6, 6.8.2 item 6; canvas L2-01, B-59, B-60): one composer and one tag, with «Только
+/// PDF без нот» the last of the tag's menu (kit rules, «Ширины»), each an oval in the app's colours while it narrows the
+/// pieces. A playlist is chosen in the column of sections, which the canvas's row leaves out: it stands in the row only
+/// while it narrows the pieces. `listed`, one under the other in «Отбор» (L2-04): the playlists always, «Только PDF без
+/// нот» a tick box of its own.
 struct PolkaLibraryFilters: View {
     @ObservedObject var library: LibraryModel
-    @ObservedObject var browser: PolkaLibraryBrowser
     let text: UIText
-    var axis = Axis.horizontal
-    /// «Сбросить всё» at the end; the portrait row that scrolls puts it outside itself (`PolkaLibraryClearAll`).
-    var clearsAll = true
-    let saveSelection: () -> Void
+    var listed = false
 
     var body: some View {
-        let stack = axis == .horizontal ? AnyLayout(HStackLayout(spacing: PolkaSpace.sm))
-            : AnyLayout(VStackLayout(alignment: .leading, spacing: PolkaSpace.sm))
-        stack {
-            dropdown("polkaLibrary.composer", library.composers, $library.query.composer)
-            dropdown("polkaLibrary.tag", library.tags, $library.query.tag)
-            if !library.playlists.isEmpty {
-                dropdown("polkaLibrary.playlist", library.playlists, $library.query.playlist)
+        oval("polkaLibrary.composer.caption", library.composers, $library.query.composer)
+        PolkaOvalMenu(caption: text["polkaLibrary.tag.caption"], value: Self.tagValue(library.query, listed: listed, text),
+                      on: library.query.tag != nil || (!listed && library.query.withoutNotes)) {
+            choices("polkaLibrary.tag.caption", library.tags, $library.query.tag)
+            if !listed && offersWithoutNotes {
+                Section { Toggle(text["polkaLibrary.withoutNotes"], isOn: $library.query.withoutNotes) }
             }
-            if library.entries.contains(where: \.withoutNotes) {
-                PolkaLibraryCheckbox(title: text["polkaLibrary.withoutNotes"], isOn: $library.query.withoutNotes)
-            }
-            if library.query.narrows {
-                Spacer(minLength: 0)
-                if browser.shownSelection == nil, browser.list.found > 0 {
-                    Button(action: saveSelection) {
-                        Label { Text(text["polkaLibrary.selections.save"]) } icon: { PolkaIcon(.plus, size: PolkaMeasure.iconMedium) }
-                    }
-                    .buttonStyle(.polka(.normal))
-                    .accessibilityHint(text["polkaLibrary.selections.save.line"])
-                }
-                if clearsAll { PolkaLibraryClearAll(browser: browser, text: text) }
-            }
+        }
+        if library.query.playlist != nil || (listed && !library.playlists.isEmpty) {
+            oval("polkaLibrary.playlist.caption", library.playlists, $library.query.playlist)
+        }
+        if listed && offersWithoutNotes {
+            PolkaLibraryCheckbox(title: text["polkaLibrary.withoutNotes"], isOn: $library.query.withoutNotes)
+        }
+    }
+
+    /// «Только PDF без нот» is offered while the library has such a piece, or while it narrows the pieces.
+    private var offersWithoutNotes: Bool {
+        library.query.withoutNotes || library.entries.contains(where: \.withoutNotes)
+    }
+
+    /// The tag's oval names what its menu narrows by: the tag, «только PDF без нот», both, or «все».
+    static func tagValue(_ query: LibraryQuery, listed: Bool = false, _ text: UIText) -> String {
+        let set = [query.tag, !listed && query.withoutNotes ? text["polkaLibrary.foundWith.withoutNotes"] : nil].compactMap { $0 }
+        return set.isEmpty ? text["polkaLibrary.any.value"] : set.joined(separator: ", ")
+    }
+
+    private func oval(_ caption: String, _ values: [String], _ selection: Binding<String?>) -> some View {
+        PolkaOvalMenu(caption: text[caption], value: selection.wrappedValue ?? text["polkaLibrary.any.value"],
+                      on: selection.wrappedValue != nil) {
+            choices(caption, values, selection)
         }
     }
 
     /// One filter's list: «Все» and the library's values, each once whatever its letter case.
-    private func dropdown(_ caption: String, _ values: [String], _ selection: Binding<String?>) -> some View {
-        let options = [PolkaOption<String?>(value: nil, title: text["polkaLibrary.any"])]
-            + values.map { PolkaOption<String?>(value: $0, title: $0) }
-        return PolkaDropdown(caption: text[caption], options: options, selection: selection, marked: selection.wrappedValue != nil)
-            .frame(maxWidth: PolkaMeasure.libraryTagsColumn)
-    }
-}
-
-/// «Сбросить всё»: the search and the filters cleared at once.
-struct PolkaLibraryClearAll: View {
-    let browser: PolkaLibraryBrowser
-    let text: UIText
-
-    var body: some View {
-        Button {
-            browser.clearAll()
-        } label: {
-            Label { Text(text["polkaLibrary.clearAll"]) } icon: { PolkaIcon(.x, size: PolkaMeasure.iconSmall) }
+    private func choices(_ caption: String, _ values: [String], _ selection: Binding<String?>) -> some View {
+        Picker(text[caption], selection: selection) {
+            Text(text["polkaLibrary.any"]).tag(String?.none)
+            ForEach(values, id: \.self) { Text($0).tag(String?.some($0)) }
         }
-        .buttonStyle(.polka(.text))
     }
 }
 
-/// The order of the pieces: by title (the letters and the index), by composer (groups) or by the date opened (today,
-/// this week, earlier).
+/// The order of the pieces (brief 4.1.5): by title (the letters and the index), by composer (groups) or by the date opened
+/// (today, this week, earlier).
 struct PolkaLibraryOrder: View {
     @Binding var sort: LibrarySort
     let text: UIText
 
+    private static let offered: [LibrarySort] = [.title, .composer, .recent]
+
     var body: some View {
-        PolkaDropdown(caption: text["polkaLibrary.order"], options: [
-            PolkaOption(value: LibrarySort.title, title: text["polkaLibrary.order.title"]),
-            PolkaOption(value: LibrarySort.composer, title: text["polkaLibrary.order.composer"]),
-            PolkaOption(value: LibrarySort.recent, title: text["polkaLibrary.order.recent"]),
-        ], selection: $sort, fitsAll: true)
-        .fixedSize(horizontal: true, vertical: false)
+        PolkaOvalMenu(caption: text["polkaLibrary.order"], value: text["polkaLibrary.order.\(sort.rawValue).value"]) {
+            Picker(text["polkaLibrary.order"], selection: $sort) {
+                ForEach(Self.offered, id: \.self) { Text(text["polkaLibrary.order." + $0.rawValue]).tag($0) }
+            }
+        }
     }
 }
 

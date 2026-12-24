@@ -13,7 +13,7 @@ namespace MotiffLab.MusicCore.Assistant.Context;
 
 /// <summary>The key, the meter and the tempo the musician named where the notes did not say them, or said them wrong.</summary>
 internal sealed class NamedPart() : ContextPart("named", ContextLayer.Musician, ConsentItem.Named,
-    "The key signature (\"fifths\": sharps, or flats below 0), the time signature and the tempo (quarter notes a minute) the musician named themselves, each from its bar on. The meter and key are what they say the page prints.")
+    "The key signature (\"fifths\": sharps, or flats below 0), the time signature and the tempo (quarter notes a minute) the musician named themselves, each from its bar on: \"meter\" and \"fifths\" are what they say the page prints, \"key\" the key they say the music is in.")
 {
     protected override PartItems Of(ContextQuestion question)
     {
@@ -29,6 +29,11 @@ internal sealed class NamedPart() : ContextPart("named", ContextLayer.Musician, 
             {
                 items.Add(FromBar(mark.Bar, json => json.WriteNumber("fifths", mark.Fifths)));
             }
+        }
+
+        foreach (OwnKey key in project?.OwnReading.Keys ?? [])
+        {
+            items.Add(FromBar(question.Piece.Meter.BarAt(key.From).Number, json => json.WriteString("key", key.Key.NameIn(question.Words))));
         }
 
         if (project?.PlayerTempo is { } tempo)
@@ -73,6 +78,33 @@ internal sealed class PhrasesPart() : ContextPart("phrases", ContextLayer.Musici
             json.WriteString("name", name);
         }
     }
+}
+
+/// <summary>The sections of the form the musician marked (decision record 0046).</summary>
+internal sealed class SectionsPart() : ContextPart("sections", ContextLayer.Musician, ConsentItem.Work,
+    "The sections of the form the musician marked, with the names they gave: two may bear one name. The app marks none: they are the musician's reading, not a fact. None: they have marked none.")
+{
+    protected override PartItems Of(ContextQuestion question) => PartItems.OfWork(question, (question.Piece.Project?.OwnReading.Sections ?? []).Select(section =>
+        new PlacedItem(question.Piece.BarsOf(section.Span), json =>
+        {
+            JsonBars.WriteAddress(json, question.Piece, section.Span);
+            if (section.Name is { } name)
+            {
+                json.WriteString("name", name);
+            }
+        })));
+}
+
+/// <summary>The chords the musician set on places (decision record 0046).</summary>
+internal sealed class ChordsPart() : ContextPart("chords", ContextLayer.Musician, ConsentItem.Work,
+    "The chords the musician set on places where the app read another or named none: what they hear there, to be used and named as theirs.")
+{
+    protected override PartItems Of(ContextQuestion question) => PartItems.OfWork(question, (question.Piece.Project?.OwnReading.Chords ?? []).Select(chord =>
+        new PlacedItem(question.Piece.BarsOf(chord.Span), json =>
+        {
+            JsonBars.WriteAddress(json, question.Piece, chord.Span);
+            json.WriteString("chord", chord.Symbol);
+        })));
 }
 
 /// <summary>The labels the musician put on places.</summary>

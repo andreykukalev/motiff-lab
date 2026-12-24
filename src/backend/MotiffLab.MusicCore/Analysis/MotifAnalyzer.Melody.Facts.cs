@@ -187,8 +187,8 @@ internal static partial class MotifAnalyzer
     {
         string keyName = key.Key.NameIn(w);
         string basis = w.IsRussian
-            ? $"Отсчитано от тоники ({keyName}); ♯ и ♭ отмечают ноты вне {(key.Key.Mode == KeyMode.Minor ? "натурального минора" : "мажорной гаммы")}. {(key.Certainty == FactCertainty.Detected ? "Тональность указана в файле." : "Тональность прочитана по нотам, поэтому ступени тоже.")}"
-            : $"Counted from the tonic of {keyName}; ♯ and ♭ mark notes outside its {(key.Key.Mode == KeyMode.Minor ? "natural minor" : "major")} scale. {(key.Certainty == FactCertainty.Detected ? "The key is stated by the file." : "The key is a reading of the notes, so the degrees are too.")}";
+            ? $"Отсчитано от тоники ({keyName}); ♯ и ♭ отмечают ноты вне {(key.Key.Mode == KeyMode.Minor ? "натурального минора" : "мажорной гаммы")}. {(key.Own ? "Тональность назвали вы." : key.Certainty == FactCertainty.Detected ? "Тональность указана в файле." : "Тональность прочитана по нотам, поэтому ступени тоже.")}"
+            : $"Counted from the tonic of {keyName}; ♯ and ♭ mark notes outside its {(key.Key.Mode == KeyMode.Minor ? "natural minor" : "major")} scale. {(key.Own ? "You named the key." : key.Certainty == FactCertainty.Detected ? "The key is stated by the file." : "The key is a reading of the notes, so the degrees are too.")}";
 
         // The notes outside the scale, which the degrees mark with ♯ or ♭.
         int[] outside = [.. Enumerable.Range(0, degrees.Length).Where(i => degrees[i].Length > 1)];
