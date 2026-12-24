@@ -2906,10 +2906,12 @@ Format: id · the case · what the app does · source · tests.
   the signs are placed again as they come back, so a name does not lie on its number · `page-concert.test.mjs`
 - `E-phrase-name-4` · The page is small (an iPad mini or 10.2″ on its side, a third of the screen), so 50 pt over the staff
   lies on the low notes of the system above · the number comes down with its name between the two systems, just clear of
-  those notes, past its own high notes and before the commas; where nothing is in the way it stands at the kit's 50 pt, and
-  its touch target stays there. The notes are not engraved again and the systems do not move. Only in a bar too narrow
-  for its number beside its own comma (phrases of one bar) does it stay at 50 pt · decided without Andrei (the kit gives one
-  height, and «ноты ничем не закрыты») · `phrase-signs.test.mjs`
+  those notes, past its own high notes and before the commas, beside a label's icon too; where nothing is in the way it
+  stands at the kit's 50 pt, and its touch target stays there. It stays at 50 pt where it has no clear place lower: its own
+  high notes, or in a phrase of one bar its comma, fill the bar. A name with no room there is left out (E-phrase-name-1) ·
+  decided without Andrei: the kit's «где места нет, система раздвигается» is set aside, since a mark never moves the notes
+  nor has them engraved again (kit, «Отметки не сдвигают ноты») and the gap has the room · `phrase-signs.test.mjs`,
+  `page-labels.test.mjs`
 - `E-phrase-cue-1` · The cursor stands in a phrase that is not the place, or the place is a part of another phrase ·
   the open strip offers «Выбрать фразу N» for the cursor's phrase; nothing when that phrase is already the place ·
   kit «Знак своей фразы», canvas F-03 · `PolkaPhraseCueTests`

@@ -82,7 +82,8 @@ export interface CloseSystems {
 /**
  * The number of a phrase that starts at `anchor`, with its first part's letter and its name after it, at the kit's
  * height over the staff (`placeInRow`). Where it would lie there on the system above it, it comes down between the two
- * systems, just clear of what hangs there; it stays at the kit's height when its number has no clear place lower down.
+ * systems, just clear of what hangs there; it stays at the kit's height when its number has no clear place lower down
+ * (E-phrase-name-4).
  */
 export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit, close?: CloseSystems): PlacedSign {
     const top = anchor.staffTop - sizes.numberAbove;

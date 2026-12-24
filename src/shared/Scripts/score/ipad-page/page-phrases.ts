@@ -15,7 +15,7 @@ import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contr
 import { type SignAnchor, type SignSizes, placeSign, splitTargets, targetOver } from "../phrase-signs.js";
 import { placeLabels } from "./page-labels.js";
 import { state } from "./page-state.js";
-import { button, cutTo, moveTo, sign } from "./page-phrase-elements.js";
+import { button, cutTo, inkOf, moveTo, sign } from "./page-phrase-elements.js";
 import { type Surroundings, boxesOf, closeSystems, endAnchor, printedOn, sizes, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
 import { shown } from "./page-phrase-state.js";
 import { drawBoundaries, endDrag } from "./page-phrase-tool.js";
@@ -93,9 +93,28 @@ export function phraseSignBoxes(): Rect[] {
     return boxesOf(document.querySelectorAll("body > .phrase-sign:is(.number, .letter)"));
 }
 
-/** The names by hand and where they lie now, in the document's pixels: a label's sign moves past them, or has them moved (`moveName`). */
-export function phraseNames(): { name: HTMLElement; box: Rect }[] {
-    return [...document.querySelectorAll<HTMLElement>("body > .phrase-sign.name")].flatMap((name) => boxesOf([name]).map((box) => ({ name, box })));
+/** A name by hand where it lies now, in the document's pixels: its box, and the part of it that nothing may meet. */
+export interface WrittenName {
+    name: HTMLElement;
+    box: Rect;
+    /** Its box, or its ink alone where it came down between close systems, just clear of what is round it. */
+    ink: Rect;
+    /** It came down there, among the commas and under the notes of the system above (phrase-signs.ts `placeSign`). */
+    low: boolean;
+}
+
+/** The names by hand: a label's sign moves past them, or has them moved (`moveName`). */
+export function phraseNames(): WrittenName[] {
+    return [...document.querySelectorAll<HTMLElement>("body > .phrase-sign.name")].flatMap((name) => boxesOf([name]).map((box) => {
+        const low = name.dataset.low !== undefined;
+        const ink = low ? inkOf(name) : { top: 0, bottom: box.bottom - box.top };
+        return { name, box, ink: { ...box, top: box.top + ink.top, bottom: box.top + ink.bottom }, low };
+    }));
+}
+
+/** The commas and the parts' strokes now, in the document's pixels: they stand under the kit's row of numbers. */
+export function phraseStrokeBoxes(): Rect[] {
+    return boxesOf(document.querySelectorAll("body > .phrase-sign:is(.comma, .part)"));
 }
 
 /**
@@ -103,7 +122,7 @@ export function phraseNames(): { name: HTMLElement; box: Rect }[] {
  * away for null; its number's touch target ends at `right` then, no less than `least` wide. Writes only, so the page is
  * not laid out again for it.
  */
-export function moveName({ name, box }: { name: HTMLElement; box: Rect }, now: Rect | null, right: number, least: number): void {
+export function moveName({ name, box }: Pick<WrittenName, "name" | "box">, now: Rect | null, right: number, least: number): void {
     const target = document.querySelector<HTMLElement>(`body > button.phrase-mark[data-phrase="${name.dataset.phrase}"]:not([data-part])`);
     if (target !== null) {
         target.style.width = `${Math.max(least, Math.min(Number.parseFloat(target.style.width), right - Number.parseFloat(target.style.left)))}px`;
@@ -159,7 +178,7 @@ function draw(): void {
         made.push(...makeLetters(geometry, phrase, parts.slice(1), measures, around, targets));
         drawEnds(geometry, phrase, measures);
     }
-    around.written.push(...boxesOf(document.querySelectorAll("body > .phrase-sign:is(.comma, .part)")));
+    around.written.push(...phraseStrokeBoxes());
     for (const move of made.map((measure) => measure())) {
         move();
     }
@@ -254,6 +273,9 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
             }
             if (name !== null && placed.name !== null) {
                 moveTo(name, placed.name, middle - ink.nameHeight / 2);
+                if (placed.top > start.staffTop - measures.numberAbove) {
+                    name.dataset.low = "";
+                }
                 if (placed.nameWidth < ink.name) {
                     cutTo(name, placed.nameWidth);
                 }

@@ -47,7 +47,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
   `mtag` (the generated `--polka-icon-mtag` of `polka-tokens.css`, a mask in `score.css`) and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by
   `label-signs.ts` `placeLabel` clear of what is printed on its system and the one above, of the title and of the phrases' signs
-  (`page-phrase-places.ts` `printedOn`, `startAnchor`, `systemRight`; cut with `page-phrase-elements.ts` `cutTo`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`). Its 44 pt target (`button.label-mark`, which the
+  (`page-phrase-places.ts` `printedOn`, `startAnchor`, `systemRight`; cut with `page-phrase-elements.ts` `cutTo`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`, `phraseNames`, `phraseStrokeBoxes`). Its 44 pt target (`button.label-mark`, which the
   place layer leaves alone: `selection-place-layer.ts` `OWN_TARGETS`) posts `labelMark` with the place and the sign's
   box in the web view's points (`page-taps.ts`). Each drawing posts `labelSpots`, the targets in the document's pixels, for VoiceOver's elements. Placed again after the phrases' signs each time they are drawn
   (`placeLabels`); hidden in concert mode, not by the layer `phrases`. The words and the spoken name are Swift's.
