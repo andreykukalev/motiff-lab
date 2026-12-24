@@ -195,8 +195,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             let screen = walk.app.windows.firstMatch.frame
             XCTAssertEqual(place.midX, screen.midX, accuracy: 1)
             XCTAssertGreaterThanOrEqual(place.height, 56)
-            let first = sign.value as? String
-            try walk.see("the time goes on", timeout: 5) { sign.value as? String != first }
+            let first = sign.label
+            try walk.see("the time goes on", timeout: 5) { sign.label != first }
             walk.shot("away-take-1-sign", settle: 0)
             try walk.press(sign, "«Стоп»")
             try walk.see("the sign gone with the microphone") { !sign.exists }

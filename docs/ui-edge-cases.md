@@ -3379,11 +3379,12 @@ listed in the pull request.
   (a take belongs to the place it was begun at) · none (layout)
 - `E-takes-2` · The microphone is not allowed · a line under the record card says so with «Открыть Настройки» right
   there; nothing else changes · rule 19's missing context, as `Dictation` · none (device check)
-- `E-takes-3` · While a take is recorded the panel closes, the app leaves the screen or the screen goes · the take
+- `E-takes-3` · While a take is recorded the panel closes, «Игра с листа» begins, the app leaves the screen or the screen goes · the take
   stops and is kept at the place it was begun at. The place is cleared or another is chosen · the take goes on, still
   the earlier place's, and its card stays with «Идёт запись», the time and Stop; Stop keeps it at that earlier place,
   and only then does «Место не выбрано» stand there, where no place is chosen · brief 4.9.6 ·
-  `PolkaTakeGroupsTests.testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared`, device check (Stop)
+  `PolkaTakeGroupsTests.testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared`,
+  `PolkaPanelsAwayTests.testSightReadingEndsATakeBeingRecorded`, device check (Stop)
 - `E-takes-12` · The panels put away while a take is recorded, over the notes or over their PDF · the take goes on, and at
   the middle of the screen's foot stand its time and «Стоп»; they come with the microphone when the panels went during
   the count, whose beats stand at the top. «Стоп» keeps the take as the panel's button does and brings no panel back; a

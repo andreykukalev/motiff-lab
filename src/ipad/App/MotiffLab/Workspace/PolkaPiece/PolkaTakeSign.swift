@@ -12,12 +12,9 @@ struct PolkaTakeSign: View {
             TimelineView(.periodic(from: since, by: 1)) { moment in
                 Button(action: takes.toggleRecording) { sign(since, at: moment.date) }
                     .buttonStyle(PolkaPressStyle(cornerRadius: PolkaMeasure.takeSign / 2))
-                    .accessibilityLabel(text["polkaPiece.takes.sign"])
-                    .accessibilityValue(Self.spoken(PolkaTakeTime.seconds(since, at: moment.date), text))
+                    .accessibilityLabel(text.format("polkaPiece.takes.sign", Self.spoken(PolkaTakeTime.seconds(since, at: moment.date), text)))
                     .accessibilityIdentifier("ml-takes-sign")
             }
-            // It comes and goes with the microphone, not with the panels' 160 ms.
-            .transaction { $0.animation = nil }
         }
     }
 
@@ -31,7 +28,7 @@ struct PolkaTakeSign: View {
                 .background(PolkaColor.ink, in: Circle())
         }
         .padding(.leading, PolkaMeasure.takeSignLead)
-        .padding(.trailing, (PolkaMeasure.takeSign - PolkaSize.touchMin) / 2)
+        .padding(.trailing, PolkaSpace.sm)
         .frame(minHeight: PolkaMeasure.takeSign)
         .background(PolkaColor.paper, in: Capsule())
         .overlay { Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }

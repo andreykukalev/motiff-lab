@@ -3,20 +3,20 @@ import Foundation
 /// The microphone of a take: the iPad's own (`TakeRecorder`) unless the UI tests' walk asks for one that needs no one to
 /// allow it and no one to play (`-ml-screens-microphone`, Debug builds only).
 enum WalkMicrophone {
-    /// The walk's, where the launch asks for it; else nil.
-    @MainActor static var asked: (any TakeMicrophone)? {
+    /// The walk's, where the launch asks for it; else nil. A unit test sets its own.
+    @MainActor static var asked: (any TakeMicrophone)? = {
         #if DEBUG
         return ProcessInfo.processInfo.arguments.contains("-ml-screens-microphone") ? PretendedMicrophone() : nil
         #else
         return nil
         #endif
-    }
+    }()
 }
 
 #if DEBUG
 /// Always allowed; what it «records» is a tone as long as the take was, in the recorder's own format.
 @MainActor
-private final class PretendedMicrophone: TakeMicrophone {
+final class PretendedMicrophone: TakeMicrophone {
     private var began: Date?
 
     func prepare() async -> TakeRecorder.Problem? { nil }

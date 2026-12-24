@@ -46,6 +46,22 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertFalse(session.tools.panels.away)
     }
 
+    /// Sight-reading shows neither the panel of the takes nor the sign, so the microphone never goes on there (#1298).
+    func testSightReadingEndsATakeBeingRecorded() async {
+        WalkMicrophone.asked = PretendedMicrophone()
+        defer {
+            WalkMicrophone.asked = nil
+            PageViewModel.shared.choose(concert: false)
+        }
+        let session = session()
+        let refused = await session.tools.takes.run.start()
+        XCTAssertNil(refused)
+        session.score.handle(.blank)
+        XCTAssertTrue(session.tools.takes.recording, "the panels going leave the take as it is")
+        session.startSightReading()
+        XCTAssertFalse(session.tools.takes.recording)
+    }
+
     /// Test 8 of 1.26: a tool of the pencil has the sheet to itself, so a touch of the margin puts nothing away.
     func testWithAToolOfThePencilOnThePaperDoesNothing() {
         let session = session()
