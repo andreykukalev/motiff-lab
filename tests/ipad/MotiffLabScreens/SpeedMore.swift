@@ -32,10 +32,12 @@ extension SpeedUITests {
             let ready = { walk.probe().map { $0.screen == "score" && $0.ready } ?? false }
             XCTAssertTrue(Speed.wait(since: Speed.now(), timeout: 60, until: ready), "the notes ready")
             let whole = walk.element(id: "ml-whole-piece")
-            // The probe does not say when the picture is there: the mark ends within `settle`.
-            Speed.signposts([SpeedMark(action: "whole-piece.picture", signpost: "whole-piece.picture", budget: .openPiece)], in: self, settle: 3, act: {
+            Speed.signposts([SpeedMark(action: "whole-piece.picture", signpost: "whole-piece.picture", budget: .openPiece)], in: self, timeout: 20, act: {
                 try? walk.touchInStrip("Вся пьеса")
-            }, until: { whole.exists }, back: {
+            }, until: {
+                // The phases since the piece was opened (ProbeCounts): none of a picture that failed.
+                walk.probe()?["phases"]?.contains("whole@") ?? false
+            }, back: {
                 walk.button("К нотам").tap()
                 _ = Speed.wait(since: Speed.now()) { !whole.exists }
                 walk.button("Библиотека").tap()

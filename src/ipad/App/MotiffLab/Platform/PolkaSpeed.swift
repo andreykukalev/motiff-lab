@@ -34,7 +34,7 @@ enum PolkaSpeed {
     /// on the screen; «PDF | Ноты» to the PDF's pages at rest (`PolkaPdfSession`) or to the notes back.
     static let viewSwitch: StaticString = "view-switch"
     /// «Вся пьеса» shown, or its room or notes changed, to its picture on the screen: engraved whole and drawn.
-    /// One given up for another room or other notes never ends.
+    /// One that fails, or is given up for another room or other notes, never ends.
     static let wholePicture: StaticString = "whole-piece.picture"
     /// A file that came from another app or «Файлы» (or the sound taken from a video) to the dialog that asks where it
     /// goes, or says why it cannot be opened, on the screen.

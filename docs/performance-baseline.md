@@ -121,8 +121,9 @@ A recording that comes from outside (stage 2, lane E) adds two, not run yet eith
 #1283) and
 `video.first-wave` (`testVideoSoundToItsFirstWave`: «Звук из видео» shown until the first of the video's wave is
 drawn, the mark of the same name, 1000 ms; the wave of a long video grows after it, 20 seconds of sound at a time,
-and the dialog's own first frame does not wait for it). Both files come as the app is launched
-(`-ml-screens-incoming`), so each repetition launches the app again and the launch is outside the mark. The two
+and the dialog's own first frame does not wait for it). The video comes as the app is launched
+(`-ml-screens-incoming`), so each repetition launches the app again and the launch is outside the mark; the sound did too until
+24 December (below). The two
 budgets are proposed here, not in `docs/performance.md`: Andrei's to confirm. The stretch written at the end
 (`AVAssetExportSession`) has no mark: its time is the length of the stretch, and the dialog says «Добавляется…».
 

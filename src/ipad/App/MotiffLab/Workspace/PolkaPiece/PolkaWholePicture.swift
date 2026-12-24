@@ -57,7 +57,11 @@ final class PolkaWholePicture: ObservableObject {
         drawn = now
         failed = now == nil
         made = failed ? nil : key
-        DispatchQueue.main.async { PolkaSpeed.end(PolkaSpeed.wholePicture, mark) }
+        guard now != nil else { return }
+        DispatchQueue.main.async {
+            PolkaSpeed.end(PolkaSpeed.wholePicture, mark)
+            ProbeCounts.shared.mark("whole")
+        }
     }
 
     private static func draw(_ engraved: PolkaWholeEngraving, for key: Key, page: ScorePage) async -> Drawn? {
