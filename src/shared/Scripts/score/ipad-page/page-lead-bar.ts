@@ -9,7 +9,7 @@ import type { Rect } from "../page-reader.js";
 import { overlayMark } from "../playheads.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import { setBox } from "../selection-boxes.js";
-import { boxesOf, printedAbove, printedOn, startAnchor, systemBottom } from "./page-phrase-places.js";
+import { boxesOf, pageOf, printedOn, roomRound, startAnchor } from "./page-phrase-places.js";
 import { state } from "./page-state.js";
 
 const LEAD_CLASS = "lead-bar";
@@ -65,27 +65,23 @@ function placeWords(label: HTMLElement, lead: PageLeadBar, bar: Rect, geometry: 
 
 function spotFor(label: HTMLElement, lead: PageLeadBar, bar: Rect, geometry: ScoreGeometry): { left: number; top: number } | null {
     const on = startAnchor(geometry, lead.start)?.bar;
-    const page = on === undefined ? undefined : boxesOf(document.querySelectorAll(`#pages > .page[data-page="${on.page}"]`)).at(0);
+    const page = on === undefined ? undefined : pageOf(on);
     if (on === undefined || page === undefined) {
         return null;
     }
     const measure = (name: string): number => Number.parseFloat(token(name)) || 0;
     const seen = new Map<number, Rect[]>();
-    const next = geometry.bars.find((other) => other.system === on.system + 1);
-    const before = geometry.bars.find((other) => other.system === on.system - 1);
-    const top = next === undefined ? Infinity : next.staves[0]?.top ?? next.top;
-    const bottom = before === undefined ? 0 : systemBottom(before);
+    const { ceiling, floor, printed } = roomRound(geometry, on, seen);
     // The place's own handle hangs from its start, where the bar before it ends.
     const ring = measure("polka-measure-place-ring") + measure("polka-measure-place-bracket-width");
     const around = [
-        ...printedOn(on, seen), ...printedAbove(geometry, on, seen), ...(next === undefined ? [] : printedOn(next, seen)),
-        ...boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign), #pages g.clef")),
+        ...printedOn(on, seen), ...printed,
+        ...boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign, .head-mark), #pages g.clef")),
         { left: bar.right - ring / 2, right: bar.right + ring / 2, top: bar.bottom - ring / 2, bottom: bar.bottom + ring },
     ];
-    // Side by side with another page, the system before or after stands beside this one, not over or under it.
     return placeLeadLabel({
         bar, width: label.offsetWidth, height: label.offsetHeight, inset: measure("polka-space-sm"), clear: measure("polka-space-2xs"),
-        ceiling: bottom <= bar.top ? bottom : 0, floor: top >= bar.bottom ? top : Infinity, page,
+        ceiling, floor, page,
     }, around);
 }
 

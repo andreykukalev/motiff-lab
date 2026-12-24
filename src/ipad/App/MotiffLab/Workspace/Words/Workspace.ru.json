@@ -994,6 +994,7 @@
   "polkaIntake.add.toPiece": "Добавить к пьесе",
   "polkaIntake.add.new": "Добавить новой пьесой",
   "polkaIntake.adding": "Добавляется…",
+  "polkaIntake.reading": "Файл читается…",
   "polkaIntake.piece.choose": "Выбрать пьесу",
   "polkaIntake.piece.spoken": "Пьеса: {0}",
   "polkaIntake.piece.back": "Назад",

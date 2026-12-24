@@ -28,7 +28,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   `ipad-page/page-closed.ts`. `closed-beams.ts`: a beam's bar cut to its open notes (`cutBar`, `openSpans`), whole again
   from the points it keeps. Test: `closed-notes` (its page: `closed-page.mjs`).
 - `lead-label.ts` (DOM-free): `placeLeadLabel`, the clear spot for the words of the bar before the place, or none
-  (E-leadbar-5); `ipad-page/page-lead-bar.ts` tells it what is printed there. Test: `lead-label`.
+  (E-leadbar-5), and `clearSpot`, the first clear spot up or down; `ipad-page/page-lead-bar.ts` tells it what is printed there. Test: `lead-label`.
 - `chord-legend.ts` (v1.9 и-1, ADR 0038, DOM-free): a guitar version's chord legend, each shape once as a small diagram
   (× and ○, four frets, the fret it starts from, under a capo the chord it sounds) under a caption; `legendLayout` fits
   it to its box in rows, never larger than a staff space; `legendSvg` writes it. Test: `chord-legend`.
@@ -42,6 +42,9 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `head-marks.ts`: `placeHeadMarks` (where the marks at noteheads stand, pure, from the geometry: the musician's own
   digit beside its notehead or beyond the note by `OwnDigitRule`, a chord's digits a column; the app's digits and
   names clear of the staff and the bar's notes, a row beyond an own digit there), `nearestHead`. Test: `head-marks`.
+- `head-mark-room.ts` (DOM-free, issue #1256): `homeBox`, a mark's box at that place by its size; `settleHeadMarks`, the
+  app's marks clear of each other and of all round them, none for one with no room by its note (E-fingers-23, 24); looks
+  by `lead-label.ts` `clearSpot`. Test: `head-mark-room`.
 
 ## Turning the pages
 

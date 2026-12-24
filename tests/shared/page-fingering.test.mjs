@@ -23,21 +23,28 @@ const page = () => import("../../src/shared/wwwroot/js/score/ipad-page/page-fing
 /** The score's geometry with the noteheads `notes`, each 10 wide and 8 high at its left top corner, in one bar of one staff. */
 const geometryOf = (notes) => {
     const heads = notes.map(([id, left, top]) => ({ id, bar: 0, staff: 1, left, top, right: left + 10, bottom: top + 8, cx: left + 5, cy: top + 4, room: 100 }));
-    return { notes: heads, bars: [{ staves: [{ n: 1, top: 100, bottom: 140, space: 10 }] }], note: (id) => heads.find((head) => head.id === id) };
+    const bar = { id: "bar-1", system: 0, page: 1, left: 0, right: 800, top: 100, bottom: 140, staves: [{ n: 1, top: 100, bottom: 140, space: 10 }] };
+    return { notes: heads, bars: [bar], note: (id) => heads.find((head) => head.id === id) };
 };
 
 /** A document that keeps the marks appended to its body, and finds an engraved element by its id. */
 const pageWith = (touch = "44px") => {
     const marks = [];
+    const own = (mark) => mark.className === "head-mark own";
+    // The marks as the page asks for them: its musician's digits, the app's, and the ring; nothing else is on it.
+    const found = (selector) => marks.filter((mark) => (mark.className === "head-pick" ? selector.includes(".head-pick")
+        : selector.includes(".head-mark:not(.own)") ? !own(mark) : selector.includes(".head-mark.own") && own(mark)));
     const element = () => {
-        const own = { style: { setProperty: (name, value) => (own.style[name] = value) }, dataset: {}, attributes: new Set(), setAttribute: () => {}, toggleAttribute: (name, on) => on && own.attributes.add(name), remove: () => marks.splice(marks.indexOf(own), 1) };
+        const own = { style: { setProperty: (name, value) => (own.style[name] = value) }, dataset: {}, attributes: new Set(), setAttribute: () => {}, toggleAttribute: (name, on) => on && own.attributes.add(name), getBoundingClientRect: () => ({ left: 0, right: 10, top: 0, bottom: 20, width: 10, height: 20 }), remove: () => marks.splice(marks.indexOf(own), 1) };
         return own;
     };
     globalThis.document = {
         createElement: element,
         body: { append: (mark) => marks.push(mark) },
         documentElement: {},
-        querySelectorAll: () => [...marks],
+        querySelector: (selector) => found(selector)[0] ?? null,
+        querySelectorAll: found,
+        fonts: { status: "loaded" },
         getElementById: (id) => ({ id }),
     };
     const tokens = { "--h-touch": touch, "--polka-measure-hand-digit-beside": "14px", "--polka-measure-hand-digit-room": "24px", "--polka-measure-hand-digit-clear": "6px" };
@@ -86,8 +93,8 @@ test("the digits are drawn over the notes: the musician's own and the suggested 
     const digits = marks.filter((mark) => mark.className.startsWith("head-mark"));
     assert.deepEqual(digits.map((mark) => [mark.className, mark.textContent, mark.dataset.note, mark.attributes.has("data-differ")]),
         [["head-mark own", "1", "n_1", false], ["head-mark suggested", "3", "n_2", true]], "a note not engraved now has no digit");
-    assert.deepEqual([digits[0].style.left, digits[0].style.top, digits[0].dataset.at], ["124px", "114px", "beside"], "the kit's 14 right of its notehead, level with it");
-    assert.deepEqual([digits[1].style.left, digits[1].style.top, digits[1].dataset.at], ["205px", "90px", "above"], "the app's over its notehead, a staff space clear of the staff");
+    assert.deepEqual([digits[0].style.left, digits[0].style.top], ["124px", "104px"], "the kit's 14 right of its notehead, level with it");
+    assert.deepEqual([digits[1].style.left, digits[1].style.top], ["200px", "70px"], "the app's over its notehead, a staff space clear of the staff");
     const ring = marks.find((mark) => mark.className === "head-pick");
     assert.deepEqual([ring.style.left, ring.style.top, ring.style.width, ring.style.height], ["200px", "120px", "10px", "8px"]);
     fingering({ notes: false });
@@ -103,7 +110,7 @@ test("the layer «Аппликатура» is one of the page's layers", async (
     globalThis.document = {
         body: { classList: { toggle: (name, on) => toggled.push([name, on]), contains: () => false } },
         documentElement: { toggleAttribute: () => {}, setAttribute: () => {} },
-        querySelectorAll: () => [],
+        querySelector: () => null, querySelectorAll: () => [], fonts: { status: "loaded" },
     };
     assert.deepEqual(layers({ hidden: ["fingering"] }), ["fingering"]);
     assert.deepEqual(toggled.find(([name]) => name === "hide-fingering"), ["hide-fingering", true]);

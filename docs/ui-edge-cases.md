@@ -2478,6 +2478,12 @@ Format: id · the case · what the app does · source · tests.
   the piece opens on the recording all the same · brief 6.5: say what is true ·
   `RecordingIntakeTests.testARecordingAddedWhosePiecesFileIsNotWrittenIsStillInThePiece`,
   `PolkaIntakeTests.testEveryRefusalSaysWhatHappened…`
+- `E-intake-11` · A sound's file came and the iPad still looks at it (the first file of a launch takes longest) ·
+  «Добавить запись» stands at once with the file's name; «Файл читается…» in its length's place until it is read, the
+  main button waits, «Отмена» gives the file up. A file found protected or without sound turns the dialog into the
+  refusal; one whose name says so (`.m4p`, no sound's extension) is refused with no dialog before · as «Звук из видео»
+  waits, E-video-4 · `PolkaIntakeTests.testASoundIsAskedWhereItGoesBeforeItsFileIsReadAndCanBeGivenUpMeanwhile`; the
+  speed journey `intake.choice`
 - `E-video-8` · «Отмена» while the stretch is being written · the writing stops, nothing of it is left and the
   dialog goes; «Отмена» is the one button that does not wait then · brief 6.5 ·
   `VideoSoundTests.testAStretchBeingWrittenStopsWithItsTaskAndLeavesNothing`
@@ -3277,6 +3283,22 @@ are pending; each is listed in the pull request.
 - `E-fingers-14` · A turn of the iPad, «Вид страницы», «Ноты крупнее», a narrow window · the pages are laid out again
   and every digit, name, ring and frame is placed again from the new geometry; the row of the tool folds onto two
   lines · node `page-fingering` (placed from geometry), by review
+- `E-fingers-23` · Names or suggested digits of quick notes that would lie on each other, on a note, on another system or
+  on a phrase's number, name or label · they stand side by side round their notes, each over or under its notehead or
+  edge to edge with it, else in the nearest clear spot on their side of the staff, nearer it than the next system; the
+  digits first, then the names · issue #1256 · node `head-mark-room`, browser `head-marks.mjs`
+- `E-fingers-24` · Small notes (two pages with a panel beside them) leave no such spot · that name or digit is left out
+  and shows as the notes are larger or upright, where there is room: one that covers a note or stands by another system
+  tells less than none. The words of the bar before the place and a phrase's name go the same way (E-leadbar-5,
+  E-phrase-name-4) · issue #1256 · node `head-mark-room`
+- `E-fingers-25` · A digit of the musician's own where a phrase's sign would lie · the digit keeps its place by the kit
+  (E-fingers-15) and always shows; the number moves right past it, the name moves or is cut before it, as at what is
+  printed; a number with no such room left in its bar stays at the kit's place, over the digit · issue #1256 · browser
+  `head-marks.mjs`
+- `E-fingers-26` · Names or digits come or go over the high panel in portrait, or where the panel cuts their system · the
+  system left above the panel is read again with them, so its topmost and lowest are not cut; a finger pinned or written
+  does not scroll the notes from where the musician has them · issue #1256 · node `page-whole-line`,
+  `PolkaPanelLayoutTests.testMarksMoveTheNotesOnlyAsTheyComeOrGo`
 
 ## The chords' round and the trace of the work, of 2.0 «Полка» (stage 3 PR 5 of 22 December)
 
