@@ -159,13 +159,15 @@ struct PolkaPopoverTip: Shape {
 /// was opened or closed, for a screen that keeps the notice while its explanation is read. `spoken` and `actionSpoken`
 /// are VoiceOver's words where the notice or its action writes bars in numerals (kit, «Такты числами»). The action's words
 /// are never cut (E-notice-1): where one line is too narrow the notice's words wrap, and where they would have less than
-/// `wordsLeast` the action goes under them.
+/// `wordsLeast` the action goes under them. With `dismiss` it is the app's own remark, which stays until its × (canvas
+/// B-01): the frame is the app's dashed line, as round all that the app guesses.
 struct PolkaNotice: View {
     let text: String
     var detail: String?
     var spoken: String?
     var action: PolkaAction?
     var actionSpoken: String?
+    var dismiss: PolkaAction?
     var detailToggled: (Bool) -> Void = { _ in }
     @State private var detailShown = false
     /// The least width the words wrap to beside the action, grown with the text size: about one long word.
@@ -206,7 +208,7 @@ struct PolkaNotice: View {
         .padding(.trailing, PolkaSpace.xs)
         .frame(minHeight: PolkaSize.control)
         .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-        .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
+        .overlay { edge }
         .accessibilityElement(children: .contain)
         .onChange(of: detailShown) { _, shown in detailToggled(shown) }
     }
@@ -222,15 +224,43 @@ struct PolkaNotice: View {
         if let detail { PolkaInfoButton(detail: detail, shown: $detailShown) }
     }
 
+    @ViewBuilder private var edge: some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        if dismiss == nil {
+            shape.strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth)
+        } else {
+            shape.strokeBorder(PolkaColor.app, style: StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, lineCap: PolkaSize.guessDashCap,
+                                                                  dash: PolkaSize.guessDash))
+        }
+    }
+
     private func button(_ action: PolkaAction) -> some View {
-        Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
-            .accessibilityLabel(actionSpoken ?? action.title)
+        HStack(spacing: 0) {
+            Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
+                .accessibilityLabel(actionSpoken ?? action.title)
+            if let dismiss { PolkaSmallClose(title: dismiss.title, close: dismiss.perform) }
+        }
     }
 
     /// How long a notice stays: the kit's 4 s, or nil (until it is closed) while VoiceOver or Switch Control runs (kit
     /// rules, «Имена и объявления»).
     static var shownFor: TimeInterval? {
         UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning ? nil : PolkaMotion.toast
+    }
+}
+
+/// The small × of what the app says by itself over or under the notes (canvas B-01): the touch at least 44 pt.
+struct PolkaSmallClose: View {
+    let title: String
+    let close: () -> Void
+
+    var body: some View {
+        Button(action: close) {
+            PolkaIcon(.x, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
+                .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+        }
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
+        .accessibilityLabel(title)
     }
 }
 

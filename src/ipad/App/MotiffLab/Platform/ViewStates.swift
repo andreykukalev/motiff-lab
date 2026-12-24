@@ -138,6 +138,9 @@ enum ViewStates {
         defaults.set(true, forKey: pencilHintOverKey)
     }
 
+    /// The one observation about the piece has shown (canvas B-01; PolkaPieceObservation): once for a piece, on this iPad.
+    static func observationKey(_ id: String) -> String { "motiff.hint.beginning.\(id)" }
+
     /// The line «Коснитесь пустой бумаги, чтобы вернуть» (brief 4.2.16) shows once on this iPad, as the panels go for the
     /// first time in any piece.
     static let paperHintKey = "motiff.hint.paper"

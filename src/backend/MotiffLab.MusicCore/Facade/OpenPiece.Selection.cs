@@ -102,7 +102,7 @@ internal sealed partial class OpenPiece
         {
             Answer.Understanding(json, understood.Context, understood.PhraseFacts, understood.Chips);
             ReadingRequest.Signs(json, signs, Piece.Meter);
-            Answer.Returns(json, returns, Words);
+            Answer.FactOrNull(json, "returns", returns, Words);
             Answer.Facts(json, "tryFirst", tryFirst, words: Words);
         });
     }

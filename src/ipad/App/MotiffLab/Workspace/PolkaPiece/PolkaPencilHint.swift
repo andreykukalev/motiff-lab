@@ -26,12 +26,7 @@ struct PolkaPencilHint: View {
             HStack(spacing: 0) {
                 Text(text["polkaPiece.pencil.hint"]).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(action: close) {
-                    PolkaIcon(.x, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
-                        .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                }
-                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
-                .accessibilityLabel(text["polkaPiece.pencil.hint.close"])
+                PolkaSmallClose(title: text["polkaPiece.pencil.hint.close"], close: close)
             }
             .padding(.leading, PolkaSpace.md)
             .background(PolkaColor.paper, in: shape)

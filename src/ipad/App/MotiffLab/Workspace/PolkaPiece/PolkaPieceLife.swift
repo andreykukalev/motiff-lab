@@ -20,7 +20,10 @@ extension PolkaPieceSession {
         // The piece stands as it was left: the strip says so (Andrei's answer 5 of 23.12; E-phrase-open-2: a piece at its
         // start with no place has it thin). A label's walk opens it with its own ways on.
         if walk == nil { offers.asLeft.opened() }
-        phrases.offerPencilHint()
+        // One hint at a time (brief 4.2.14): beside the observation the pencil's line waits for the next opening.
+        var observed = false
+        if walk == nil { observed = await offers.observation.offer() }
+        if !observed { phrases.offerPencilHint() }
         await labels.read()
         if let walk { await labels.arrive(at: walk) }
         await tools.assistant.conversations.load(piece: piece.own?.id)

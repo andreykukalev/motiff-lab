@@ -57,6 +57,9 @@ struct PolkaActChanges {
         for (part, value) in from.values {
             if let left = after[part] {
                 if !left.stands(value), part != .cursor || self.cursorAsked { broken = true }
+            } else if part != .cursor, let left = to.values[part], value.isSame(left) {
+                // Left as it was, it is none of theirs: the music may end by itself before the next of them.
+                continue
             } else {
                 before[part] = value
             }
