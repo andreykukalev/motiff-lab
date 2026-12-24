@@ -151,7 +151,8 @@ struct PolkaPlacePanel: View {
 }
 
 /// A row of the place's panel, and of «Ритм» (PolkaRhythmPanel): 64 high, an icon of 22, its name in `label` over a
-/// second line where it has one (`detail`, what it makes or why it cannot act), and its control at its end. Its footnote
+/// second line where it has one (`detail`, what it makes or why it cannot act), and its control at its end, or under its
+/// words where an accessibility size of the text leaves them no room beside it (E-row-4). Its footnote
 /// (`note`) is folded into an (i) beside the name: a touch shows it under the row, and VoiceOver has it as the
 /// control's hint, so the (i) is not VoiceOver's.
 struct PolkaPlacePanelRow<Control: View>: View {
@@ -162,20 +163,43 @@ struct PolkaPlacePanelRow<Control: View>: View {
     var enabled = true
     @ViewBuilder let control: () -> Control
     @State private var noteShown = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: PolkaSpace.md) {
-                sign.drawn(PolkaMeasure.iconLarge).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
-                PolkaTitleAndDetail(title: title, detail: detail, enabled: enabled).accessibilityHidden(true)
-                if let note { PolkaInfoButton(detail: note, shown: $noteShown) }
-                Spacer(minLength: PolkaSpace.md)
-                control()
+            Group {
+                if typeSize.isAccessibilitySize {
+                    ViewThatFits(in: .horizontal) {
+                        beside
+                        VStack(alignment: .trailing, spacing: PolkaSpace.sm) {
+                            words.frame(maxWidth: .infinity, alignment: .leading)
+                            control()
+                        }
+                    }
+                } else {
+                    beside
+                }
             }
             .padding(.vertical, PolkaSpace.sm)
             .frame(minHeight: PolkaSize.reach)
             if noteShown, let note { PolkaInfoText(detail: note).padding(.bottom, PolkaSpace.md) }
         }
         .padding(.horizontal, PolkaSpace.sm)
+    }
+
+    private var beside: some View {
+        HStack(spacing: PolkaSpace.md) {
+            words
+            Spacer(minLength: PolkaSpace.md)
+            control()
+        }
+    }
+
+    private var words: some View {
+        HStack(spacing: PolkaSpace.md) {
+            sign.drawn(PolkaMeasure.iconLarge).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
+            PolkaTitleAndDetail(title: title, detail: detail, enabled: enabled).accessibilityHidden(true)
+            if let note { PolkaInfoButton(detail: note, shown: $noteShown) }
+        }
     }
 }

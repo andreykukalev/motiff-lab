@@ -7,6 +7,7 @@
 // fermatas after the staves of their bar, with no link to their notes. Where the heads and the staves are is the page's
 // reading of the same SVG (page-reader.ts `PageGeometry`), never read here again. Which notes are closed is not decided
 // here (Swift's ClosedNotes); the sounding notes and the rings are the page's (ipad-page/page-closed.ts).
+import { cutBar, openSpans } from "./closed-beams.js";
 import { FING, apply, placedMatrix, type PageGeometry } from "./page-reader.js";
 import { numbers, type Matrix } from "./svg-parse.js";
 
@@ -137,28 +138,26 @@ function readStaff(element: EngravedElement, matrix: Matrix, staff: Staff, stret
             const lines = placedMatrix(matrix, child.getAttribute("transform") ?? undefined);
             staff.ledgers.push(...childrenOf(child).map((dash) => ({ element: dash, xs: pointsOf(dash, lines).map((point) => point.x) })));
         } else if (child.classList.contains("layer")) {
-            readLayer(child, staff, stretch, false);
+            readLayer(child, staff, stretch);
         }
     }
 }
 
-/**
- * The notes, chords, beams, tuplets and rests inside `element`. `keepStems`: the notes are under a beam that stays drawn
- * because some of its notes are open, so their stems stay with it rather than hang from nothing (E-closed-2).
- */
-function readLayer(element: EngravedElement, staff: Staff, stretch: ClosedStretch | null, keepStems: boolean): void {
+/** The notes, chords, beams, tuplets and rests inside `element`. */
+function readLayer(element: EngravedElement, staff: Staff, stretch: ClosedStretch | null): void {
     for (const child of childrenOf(element)) {
         if (child.classList.contains("note")) {
-            markNote(child, stretch?.hides(child.id) === true, keepStems);
+            markNote(child, stretch?.hides(child.id) === true);
         } else if (hasClass(child, ["rest", "mRest", "multiRest"])) {
             staff.rests.push(child);
         } else if (hasClass(child, ["chord", "beam", "tuplet"])) {
-            const notes = notesIn(child);
-            const all = stretch !== null && notes.length > 0 && notes.every((note) => stretch.hides(note.id));
-            readLayer(child, staff, stretch, keepStems || (child.classList.contains("beam") && !all));
-            markGroup(child, all, keepStems);
+            readLayer(child, staff, stretch);
+            markGroup(child, allClosed(child, stretch));
+            if (child.classList.contains("beam")) {
+                markBeam(child, stretch);
+            }
         } else {
-            readLayer(child, staff, stretch, keepStems);
+            readLayer(child, staff, stretch);
         }
     }
 }
@@ -167,30 +166,47 @@ function notesIn(element: EngravedElement): EngravedElement[] {
     return childrenOf(element).flatMap((child) => (child.classList.contains("note") ? [child] : notesIn(child)));
 }
 
-/** Whether a stem hides with its note or chord: it stays under a beam still drawn (E-closed-2). */
-function stemHides(part: EngravedElement, hidden: boolean, keepStems: boolean): boolean {
-    return hidden && !(keepStems && part.classList.contains("stem"));
+/** Whether every note in a chord, a beam or a tuplet is closed. */
+function allClosed(group: EngravedElement, stretch: ClosedStretch | null): boolean {
+    const notes = notesIn(group);
+    return stretch !== null && notes.length > 0 && notes.every((note) => stretch.hides(note.id));
 }
 
-/**
- * A chord's, a beam's or a tuplet's own parts, hidden when every note in it is: a chord's stem, dots and articulation, a
- * beam's bars, a tuplet's number and bracket.
- */
-function markGroup(group: EngravedElement, all: boolean, keepStems: boolean): void {
+/** A chord's or a tuplet's own parts, hidden when every note in it is: a chord's stem, dots and articulation, a tuplet's number and bracket. */
+function markGroup(group: EngravedElement, all: boolean): void {
     for (const part of childrenOf(group)) {
-        if (hasClass(part, ["stem", "dots", "artic"])) {
-            hide(part, stemHides(part, all, keepStems));
-        } else if (part.tagName.toLowerCase() === "polygon" || hasClass(part, ["tupletNum", "tupletBracket"])) {
+        if (hasClass(part, ["stem", "dots", "artic", "tupletNum", "tupletBracket"])) {
             hide(part, all);
         }
     }
 }
 
+/** A beam's bars, left only over its open notes (closed-beams.ts, E-closed-2). */
+function markBeam(beam: EngravedElement, stretch: ClosedStretch | null): void {
+    const open = openSpans(stemsUnder(beam, stretch));
+    for (const part of childrenOf(beam).filter((child) => child.tagName.toLowerCase() === "polygon")) {
+        hide(part, !cutBar(part, open));
+    }
+}
+
+/** The stems under a beam, each with its x where the beam's bars are drawn, its chord's or its note's; not those of grace notes among them. */
+function stemsUnder(element: EngravedElement, stretch: ClosedStretch | null): { x: number; hidden: boolean }[] {
+    return childrenOf(element).flatMap((child) => {
+        const stem = hasClass(child, ["note", "chord"]) ? childrenOf(child).find((part) => part.classList.contains("stem")) : undefined;
+        if (stem === undefined) {
+            return child.classList.contains("graceGrp") ? [] : stemsUnder(child, stretch);
+        }
+        const x = childrenOf(stem).map((line) => ownNumbers(line)[0]).find((value) => value !== undefined);
+        const hidden = child.classList.contains("note") ? stretch?.hides(child.id) === true : allClosed(child, stretch);
+        return x === undefined ? [] : [{ x, hidden }];
+    });
+}
+
 /** A note's head, accidental, dots, articulation and stem hidden or shown. */
-function markNote(note: EngravedElement, hidden: boolean, keepStems: boolean): void {
+function markNote(note: EngravedElement, hidden: boolean): void {
     for (const part of childrenOf(note)) {
         if (hasClass(part, ["notehead", "accid", "artic", "dots", "stem"])) {
-            hide(part, stemHides(part, hidden, keepStems));
+            hide(part, hidden);
         }
     }
 }

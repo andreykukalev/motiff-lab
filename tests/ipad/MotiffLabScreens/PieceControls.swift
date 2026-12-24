@@ -109,6 +109,16 @@ struct PieceControls {
         }
     }
 
+    /// «Вернуть» of the notice of a new place, which stands on the strip's line, close over the shelf, and not on the notes
+    /// over it (E-notice-2): it reaches over the strip only by what it is higher than the strip.
+    func bringPlaceBack() throws {
+        let back = try walk.settled(walk.button("Вернуть"), "the new place's «Вернуть»").frame
+        let shelf = walk.element(id: "ml-shelf").frame
+        XCTAssertLessThanOrEqual(back.maxY, shelf.minY + 1, "«Вернуть» is over the shelf, not on it")
+        XCTAssertGreaterThan(back.minY, shelf.minY - 50, "and close over it, on the strip's line")
+        try walk.press(walk.button("Вернуть"), "the new place's «Вернуть»")
+    }
+
     func takePencil() throws {
         try walk.press(walk.element(id: "ml-pencil"), "the pencil")
         try walk.need(walk.element(id: "ml-pencil-capsule"), "its panel in the title's place")

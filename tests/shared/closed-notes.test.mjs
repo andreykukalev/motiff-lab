@@ -84,13 +84,51 @@ test("a stretch from the middle of a bar: a slur that starts before it stays, a 
     assert.ok(!hidden(part("b1", "notehead")) && !hidden(mark("pedal")));
 });
 
-test("a beam only partly closed stays, with the stems of its closed notes under it; their heads go (E-closed-2)", () => {
-    const { page, hidden, part } = close(["a2"], { start: 360, end: 480 });
-    assert.ok(hidden(part("a2", "notehead")) && hidden(part("a2", "accid")));
-    assert.ok(!hidden(part("a2", "stem")));
-    assert.ok(page.all("beam")[0].children.filter((child) => child.tagName === "polygon").every((bar) => !hidden(bar)));
+/** The bars of a page's first beam: hidden or not, and from where to where across each piece of it goes. */
+function beamBars({ page, hidden }) {
+    return page.all("beam")[0].children.filter((child) => child.tagName === "polygon").map((bar) => {
+        const points = bar.getAttribute("points").split(" ").map((point) => point.split(",").map(Number));
+        return { hidden: hidden(bar), from: Math.min(...points.map(([x]) => x)), to: Math.max(...points.map(([x]) => x)), points };
+    });
+}
+
+/** Where a note's stem is across. */
+const stemX = ({ part }, id) => Number(part(id, "stem").children[0].getAttribute("d").match(/M([\d.]+)/)[1]);
+
+test("a beam only partly closed is cut to its open note, whose stem stays; nothing of it tells the closed one (E-closed-2)", () => {
+    const whole = beamBars(close(null));
+    const last = close(["a2"], { start: 360, end: 480 });
+    assert.ok(last.hidden(last.part("a2", "notehead")) && last.hidden(last.part("a2", "accid")) && last.hidden(last.part("a2", "stem")));
+    assert.ok(!last.hidden(last.part("a1", "stem")));
+    const middle = (stemX(last, "a1") + stemX(last, "a2")) / 2;
+    const [eighth, sixteenth] = beamBars(last);
+    assert.deepEqual([eighth.hidden, eighth.from, eighth.to], [false, whole[0].from, middle], "the eighth's bar ends halfway");
+    assert.ok(sixteenth.hidden, "the sixteenth's own bar goes");
+    const slope = (bar) => (bar.points[1][1] - bar.points[0][1]) / (bar.points[1][0] - bar.points[0][0]);
+    assert.ok(Math.abs(slope(eighth) - slope(whole[0])) < 0.001, "as slanted as it was");
+
     const first = close(["a1"], { start: 0, end: 360 });
-    assert.ok(!first.hidden(first.part("a1", "stem")) && first.hidden(first.part("a1", "dots")), "the stem stays, the dot by the head goes");
+    assert.ok(first.hidden(first.part("a1", "stem")) && first.hidden(first.part("a1", "dots")) && !first.hidden(first.part("a2", "stem")));
+    assert.deepEqual(beamBars(first).map((bar) => [bar.hidden, bar.from, bar.to]),
+        [[false, middle, whole[0].to], [false, Math.max(middle, whole[1].from), whole[1].to]], "the open sixteenth has both bars");
+});
+
+test("a beam closed in its middle keeps an end over the open notes at both sides, and is whole again once nothing is closed", () => {
+    const fixture = JSON.parse(readFileSync(new URL("tests/contracts/page-scenarios/fixtures/fur-elise-score.json", root), "utf8"));
+    const page = parse(fixture.pages[0]);
+    const beam = page.all("beam").find((one) => one.all("note").length === 6);
+    const notes = beam.all("note").map((note) => note.id);
+    const bars = () => beam.children.filter((child) => child.tagName === "polygon");
+    const before = bars().map((bar) => bar.getAttribute("points"));
+    const on = ScoreTimeline.fromTimemap(fixture.timemap);
+    const middle = close(notes.slice(2, 4), { text: fixture.pages[0], page, end: Infinity, on });
+    const stems = notes.map((id) => stemX(middle, id));
+    const xs = bars().filter((bar) => !middle.hidden(bar)).flatMap((bar) => bar.getAttribute("points").split(" ").map((point) => Number(point.split(",")[0])));
+    assert.ok(xs.some((x) => x < stems[1]) && xs.some((x) => x > stems[4]), "it stays over the open notes");
+    assert.ok(xs.every((x) => x <= (stems[1] + stems[2]) / 2 || x >= (stems[3] + stems[4]) / 2), "no corner over the closed notes");
+    close(null, { text: fixture.pages[0], page });
+    assert.deepEqual(bars().map((bar) => bar.getAttribute("points")), before);
+    assert.ok(bars().every((bar) => bar.getAttribute("data-whole") === null));
 });
 
 test("nothing closed shows every part again and takes the bars' label away", () => {
