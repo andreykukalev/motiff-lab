@@ -122,6 +122,17 @@ struct WorkedPiece {
 
     // MARK: - The panels
 
+    /// Bar `number`, and so its system's staves, stands whole between the title's row and `panel` open from the bottom: a
+    /// panel moves the notes up and covers none of the place (kit rules, «Панель»; run 51501117254 in half the screen).
+    static func whole(bar number: Int, above panel: XCUIElement, _ walk: Walk) throws {
+        let bar = walk.element("такт \(number)"), title = walk.element(id: "ml-pencil")
+        try walk.see("bar \(number) whole above the panel") {
+            guard bar.exists else { return false }
+            let frame = bar.frame
+            return frame.minY >= title.frame.maxY && frame.maxY <= panel.frame.minY
+        }
+    }
+
     /// «Инструменты» open; in portrait raised by «Выше или ниже», so that its rows show.
     func tools() throws {
         try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")

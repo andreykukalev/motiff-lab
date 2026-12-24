@@ -128,8 +128,10 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             let pages = strip.value as? String
             let notes = walk.element(id: "ml-notes").frame
             let right = paper.point(notes.maxX - SheetPaper.margin, notes.midY)
-            right.press(forDuration: 0.05, thenDragTo: paper.point(notes.minX + 200, notes.midY))
-            try walk.see("the next pages by a swipe from the margin") { strip.value as? String != pages }
+            // One page's step (642 of the 13-inch iPad's 1376), so that the one swipe back leads to the first pages: the finger
+            // led further left the sheet two pages on (run 51501117254).
+            right.press(forDuration: 0.05, thenDragTo: paper.point(notes.midX - SheetPaper.margin, notes.midY))
+            try walk.see("the next page by a swipe from the margin") { (strip.value as? String)?.contains("стр. 2–3") == true }
             try paper.stay(away: false, after: "a swipe from the margin")
             walk.element(id: "ml-notes").swipeRight()
             try walk.see("the first pages again") { strip.value as? String == pages }
@@ -228,7 +230,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
     }
 
     /// Test 9: the panels put away in «Ещё» and brought back by Escape; the touch of the paper is the first line of «Что
-    /// делает касание». The arrows turn the pages first, so a miss of Escape is Escape's and not the walk's keyboard's.
+    /// делает касание». The arrows turn the pages first: whether the walk's keys reach the notes at all, before a miss
+    /// of Escape is laid on the app.
     func testThePanelsGoWithoutATouchOfThePaper() throws {
         try WorkedPiece.untouched("away-more", of: self) { walk in
             let paper = SheetPaper(walk: walk), strip = walk.element(id: "ml-strip")
