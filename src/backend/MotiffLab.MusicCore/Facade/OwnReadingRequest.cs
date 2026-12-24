@@ -42,8 +42,7 @@ internal static class OwnReadingRequest
         OwnReading before = piece.Project.OwnReading;
         KeyView view = piece.InKey(request);
         (OwnReading after, IReadOnlyList<GivenWay> gaveWay) = Edited(before, request, view, piece.Piece.End, piece.Words);
-        piece.Keep(piece.Project with { OwnReading = after });
-        piece.Selection.ForgetUnderstanding();
+        piece.Keep(after);
         return Answer.Write(json =>
         {
             OwnReadingAnswer.Write(json, piece.State, view);
@@ -215,10 +214,9 @@ internal static class OwnReadingRequest
     /// <summary>The chord the app names in the bars of <paramref name="place"/>; null when it names none there, or not the same in each.</summary>
     private static DnaChord? AppChord(PieceDna harmony, MeterMap meter, TickSpan place)
     {
-        int first = meter.BarAt(place.Onset).Number;
-        int last = meter.BarAt(new Tick(place.End.Value - 1)).Number;
-        DnaChord[] bars = [.. harmony.Harmony.Where(chord => chord.Bar >= first && chord.Bar <= last)];
-        return bars.Length == last - first + 1 && bars.All(chord => chord.Clear && chord.Chord == bars[0].Chord) ? bars[0] : null;
+        int[] asked = OwnPlaces.Bars(meter, place);
+        DnaChord[] bars = [.. harmony.Harmony.Where(chord => asked.Contains(chord.Bar))];
+        return bars.Length == asked.Length && bars.All(chord => chord.Clear && chord.Chord == bars[0].Chord) ? bars[0] : null;
     }
 
     private static Request Fields(JsonElement element) =>

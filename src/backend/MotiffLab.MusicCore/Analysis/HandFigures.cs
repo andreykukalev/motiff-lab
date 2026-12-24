@@ -69,13 +69,13 @@ internal static class HandFigures
     /// <summary>The lines a hand says at most, over the most bars, a both-hands line counting in each hand: so the row holds four lines at most (lead decision 4).</summary>
     public const int MostPerHand = 2;
 
-    /// <summary>The chords a line names at most as a move: more would be a list, not a move.</summary>
-    private const int MostChords = 4;
-
     /// <summary>A run of bars where one hand (or both, <c>Hand</c> null) plays one figure, with its notes and its words.</summary>
     private sealed record Run(Hand? Hand, Figure Figure, int FirstBar, int LastBar, List<Note> Notes)
     {
         public string Text { get; set; } = "";
+
+        /// <summary>The musician's chords among those the words name.</summary>
+        public IReadOnlyList<OwnChord> Own { get; set; } = [];
     }
 
     /// <summary>
@@ -100,7 +100,7 @@ internal static class HandFigures
         runs = Together(runs);
         foreach (Run run in runs)
         {
-            run.Text = Line(run, chosen, meter, chords, key ?? MusicalKey.CMajor, w);
+            (run.Text, run.Own) = Line(run, chosen, meter, chords, key ?? MusicalKey.CMajor, w);
         }
 
         IGrouping<(Hand?, string), Run>[] lines = Said(runs);
@@ -116,6 +116,7 @@ internal static class HandFigures
             string.Join("; ", lines.Select(static line => line.Key.Item2)) + ".",
             inferred ? $"{basis} {w.T("The hands were worked out by the app: check them.", "Руки определены приложением, проверьте.")}" : basis)
         {
+            OwnChords = [.. runs.SelectMany(static run => run.Own)],
             Places = [.. lines.Select(line => FactPlace.Of(line.Key.Item2, line.SelectMany(static run => run.Notes)) with
             {
                 Bars = w.Bars(string.Join(", ", line.Select(static run => Words.Range(run.FirstBar, run.LastBar))), line.Count() == 1 && line.First().FirstBar == line.First().LastBar),
@@ -330,7 +331,7 @@ internal static class HandFigures
         line.Length >= 4 && line.Chunk(4).Where(static four => four.Length == 4).All(static four => four[0] < four[2] && four[2] < four[1] && four[1] == four[3]);
 
     /// <summary>"Left hand: broken chord up, a chord a bar: Am → E → Am"; «Левая: разложенный аккорд вверх, по аккорду на такт: Am → E → Am».</summary>
-    private static string Line(Run run, IReadOnlyList<Note> chosen, MeterMap meter, IReadOnlyList<ChordSpan> chords, MusicalKey key, Words w)
+    private static (string Text, IReadOnlyList<OwnChord> Own) Line(Run run, IReadOnlyList<Note> chosen, MeterMap meter, IReadOnlyList<ChordSpan> chords, MusicalKey key, Words w)
     {
         string who = run.Hand switch
         {
@@ -338,10 +339,10 @@ internal static class HandFigures
             Hand.Left => w.T("Left hand", "Левая"),
             _ => w.T("Both hands", "Обе руки"),
         };
-        string after = run.Figure.Kind is FigureKind.Steps or FigureKind.Leaps or FigureKind.Scale or FigureKind.Held or FigureKind.Repeated
-            ? Sequence(run, chosen, meter, w)
-            : Moves(run, chosen, meter, chords, key, w);
-        return $"{who}: {Named(run.Figure, run.Hand, w)}{after}";
+        (string after, IReadOnlyList<OwnChord> own) = run.Figure.Kind is FigureKind.Steps or FigureKind.Leaps or FigureKind.Scale or FigureKind.Held or FigureKind.Repeated
+            ? (Sequence(run, chosen, meter, w), [])
+            : FigureMove.Of((run.FirstBar, run.LastBar), chosen, meter, chords, key, w);
+        return ($"{who}: {Named(run.Figure, run.Hand, w)}{after}", own);
     }
 
     /// <summary>The figure in words: «разложенный аккорд вверх», "Alberti bass".</summary>
@@ -370,30 +371,6 @@ internal static class HandFigures
         WorkShape.DownAndBack => w.T(" down and back", " вниз и обратно"),
         _ => "",
     };
-
-    /// <summary>
-    /// The run's chords as a move: ", a chord a bar: Am → E → Am" where each bar holds one and the next differs; " — Am"
-    /// for one; empty where a bar's chord is unclear or missing, or the move would name more than <see cref="MostChords"/>.
-    /// </summary>
-    private static string Moves(Run run, IReadOnlyList<Note> chosen, MeterMap meter, IReadOnlyList<ChordSpan> chords, MusicalKey key, Words w)
-    {
-        var named = new List<string>();
-        for (int bar = run.FirstBar; bar <= run.LastBar; bar++)
-        {
-            if (BarChord.Of(chords, chosen, meter.GetBar(bar).Span) is not { IsUncertain: false } chord)
-            {
-                return "";
-            }
-
-            named.Add(ChordProgressions.Triad(chord.Chord).Symbol(key));
-        }
-
-        bool eachBar = named.Count > 1 && named.Zip(named.Skip(1)).All(static pair => pair.First != pair.Second);
-        string[] moves = [.. named.Where((symbol, i) => i == 0 || symbol != named[i - 1])];
-        return moves.Length > MostChords ? ""
-            : moves.Length == 1 ? $" — {moves[0]}"
-            : (eachBar ? w.T(", a chord a bar: ", ", по аккорду на такт: ") : ": ") + string.Join(" → ", moves);
-    }
 
     /// <summary>
     /// "; then the same figure a step lower" where the run's first bar is heard again in the next bar of the selection moved
