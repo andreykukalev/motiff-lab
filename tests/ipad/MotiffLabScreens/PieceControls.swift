@@ -35,7 +35,8 @@ struct PieceControls {
             }
             walk.pause(0.25)
         }
-        throw walk.miss("number \(number) of the page and the app's own element over it: missing is \(missing)")
+        let bars = walk.element(beginning: "такт ").exists ? "there" : "gone too"
+        throw walk.miss("number \(number) of the page and the app's own element over it: missing is \(missing), VoiceOver's bars \(bars)")
     }
 
     /// Where one snapshot has the phrase's number the page draws and the app's own element over the notes.
