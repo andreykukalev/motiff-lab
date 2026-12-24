@@ -8,7 +8,7 @@ import { drawHeads, placePlayhead, playheadAt, reportPlace } from "./page-playhe
 import { card, cardScore, drawCardHeads } from "./page-card.js";
 import { holdTurningWhileWriting, turningPages } from "./page-turning.js";
 import { followPlaying, followTurnsAgain } from "./page-following.js";
-import { isClosed } from "./page-closed.js";
+import { isClosed } from "./page-closed-state.js";
 import { placeSeen } from "../page-turn.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 

@@ -43,7 +43,8 @@ const page = (name) => import(`../../src/shared/wwwroot/js/score/ipad-page/${nam
 const headHidden = (shown, id) => shown.byId(id).children.find((child) => child.classList.contains("notehead")).classList.contains(CLOSED);
 
 test("the notes Swift closed are closed, with a tied note's later piece and its tablature copy, until nothing is", async () => {
-    const { closed, isClosed } = await page("page-closed");
+    const { closed } = await page("page-closed");
+    const { isClosed } = await page("page-closed-state");
     closed({ notes: ["n_0003"], start: 0, end: 960 });
     assert.ok(isClosed("n_0003") && isClosed("n_0003-2") && isClosed("tab-n_0003"));
     assert.ok(!isClosed("n_0004"));
