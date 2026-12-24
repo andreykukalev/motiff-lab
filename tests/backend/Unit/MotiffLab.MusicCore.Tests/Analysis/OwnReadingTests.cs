@@ -56,13 +56,16 @@ public class OwnReadingTests
     }
 
     [Fact]
-    public void A_key_is_kept_in_time_order_one_at_a_tick_and_one_for_the_whole_piece_replaces_all()
+    public void A_key_holds_from_its_place_until_the_next_one_and_before_the_first_there_is_none()
     {
         var c = new OwnKey(new Tick(1000), s_cMajor);
         var a = new OwnKey(new Tick(3000), s_aMinor);
         OwnReading own = OwnReading.None.WithKey(a).WithKey(c);
 
         Assert.Equal([c, a], own.Keys);
+        Assert.Null(own.KeyAt(new Tick(999)));
+        Assert.Equal(c, own.KeyAt(new Tick(2999)));
+        Assert.Equal(a, own.KeyAt(new Tick(3000)));
         Assert.Equal([c with { Key = s_aMinor }, a], own.WithKey(c with { Key = s_aMinor }).Keys);
         Assert.Equal([a], own.WithoutKey(c.From).Keys);
         Assert.Equal([new OwnKey(Tick.Zero, s_aMinor)], own.InKey(s_aMinor).Keys);
@@ -75,6 +78,9 @@ public class OwnReadingTests
         OwnReading own = OwnReading.None.WithSection(Section(240, 2000, " Тема ")).WithSection(Section(3000, 4000)).WithSection(Section(5000, 6000, "Тема"));
 
         Assert.Equal([(240, 2000, "Тема"), (3000, 4000, null), (5000, 6000, "Тема")], Sections(own));
+        Assert.Null(own.SectionAt(new Tick(239)));
+        Assert.Equal("Тема", own.SectionAt(new Tick(240))!.Name);
+        Assert.Null(own.SectionAt(new Tick(2000)));
         Assert.Equal([(240, 1500, "Тема"), (1500, 3500, "Середина"), (3500, 4000, null), (5000, 6000, "Тема")], Sections(own.WithSection(Section(1500, 3500, "Середина"))));
         Assert.Equal([(240, 2000, "Тема"), (3000, 4000, null)], Sections(own.WithoutSection(own.Sections[2])));
     }

@@ -3690,6 +3690,20 @@ Format: id · the case · what the app does · source · tests.
 
 ## The musician's own chords, key and sections, of 2.0 «Полка» (stage 4 PR 2, the engine)
 
+- `E-own-1` · A chord or a section set over an older one · the older gives way at the edge and keeps what is left, in two
+  parts if need be; the answer says so and Undo puts it back · brief 4.7.17 asks that they never overlap ·
+  `OwnReadingFacadeTests`
+- `E-own-2` · A key named for the whole piece after keys from a place on · it takes the place of them all; Undo brings them
+  back · the whole piece is the last thing said · `OwnReadingTests`
+- `E-own-3` · «Вернуть как было» after the reading changed again, here or by another iPad · refused, nothing is lost · as for
+  labels and phrases · `OwnReadingFacadeTests`
+- `E-own-4` · One section, or none · nothing is counted as new or repeated · there is nothing to compare ·
+  `OwnReadingFactsFacadeTests`
+- `E-own-5` · A section that repeats music no section holds, or one without a name · «уже звучало раньше»; «повтор: 40–61» ·
+  only what the musician marked is named · `OwnReadingFactsFacadeTests`
+- `E-own-6` · A section that starts inside a bar · its bars are those that start in it; a pickup before the first section
+  is not music before it · a bar is counted once · `SectionNoveltyTests`
+- `E-own-7` · A section in which no note starts · «без нот», counted neither as new nor as a repeat · `SectionNoveltyTests`
 - `E-own-8` · Other Notes made the working ones lack a bar with an own chord, key or section · it lies over those of its
   bars that are there; with none there, or no room, it waits with the Notes it was set on and is looked for again each
   time other Notes work, back exactly as set with its own; the toast counts what lost an end and what waits · nothing

@@ -49,8 +49,18 @@ question 1).
 ### 5. Facts stand on them and say so
 
 What is read from chords, a key or sections is read with the musician's where they gave one, and names each support as
-data («ваш аккорд, 13.», «ваша тональность», «ваши разделы») for the screens to draw. A value the musician gave is a
-fact: never «похоже», and never doubted for unchecked notes under it.
+data (`FactSupport`: «ваш аккорд, 13.», «ваша тональность», «ваши разделы», «ваш темп») for the screens to draw. A value
+the musician gave is a fact: never «похоже», and never doubted for unchecked notes under it.
+
+- An own chord takes the place of the chords found under it (`OwnChords.Over`); a bar's chord is still the one held
+  longest in it. An own key holds over the app's key lane from its tick on (`KeyLane`).
+- `OwnSupports` lays the supports over facts already made, so no analyser knows whose a value is.
+- Stops are read with the musician's chord as the harmony under the note, and in their key; how a phrase ends, in the key
+  they named there. A place of a return or a stop no phrase of theirs names is named by their section.
+- What is new is counted by the musician's sections (`SectionNovelty`): a bar repeats an earlier one when both hands play
+  it again, note for note or moved whole, and a section is held against what sounds before it, never against itself. With
+  a quarter of its bars new or fewer it is a repeat, told by the earlier section it shares the most bars with. These
+  rules give the numbers of canvas O-06 on «К Элизе».
 
 ### 6. The file: version 26, `minReader` 25
 
@@ -69,7 +79,8 @@ on both is no conflict.
 
 The chords, the sections and the key go in the musician's layer, as theirs, with nothing but their bars (parts
 `chords`, `sections` and `named`). The consent already names the key, the sections and the corrected chords (0045,
-section 4), so its version stays.
+section 4), so its version stays. In the app's own facts a chord or a key of theirs is marked so, and a fact standing on
+one names it, so the assistant tells it as theirs and not as the app's finding.
 
 ## Consequences
 

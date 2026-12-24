@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
@@ -11,13 +12,23 @@ internal sealed record OwnChord(TickSpan Span, SpelledName Root, ChordQuality Qu
     public ChordLabel Chord => new(Root.PitchClass, Quality);
 
     /// <summary>The symbol with the root as the musician wrote it, whatever the key: "E", "B♭m".</summary>
-    public string Symbol => $"{Root.Letter}{ChordReference.Suffix(Chord.Type)}";
+    public string Symbol => SymbolOf(Chord);
+
+    /// <summary>The symbol of the plainer chord a move names it by (<see cref="ChordProgressions.Triad"/>), on the same letter.</summary>
+    public string SymbolOf(ChordLabel plainer) => $"{Root.Letter}{ChordReference.Suffix(plainer.Type)}";
 
     public OwnHome? Home { get; init; }
 
     public OwnChord On(TickSpan span) => From(null, span);
 
     public OwnChord From(OwnHome? home, TickSpan span) => this with { Span = span, Home = home };
+
+    /// <summary>The chord once its notes move by <paramref name="semitones"/> and their letters by <paramref name="letters"/>; one that would take a double accidental is written on the plainer letter.</summary>
+    public OwnChord Moved(int semitones, int letters)
+    {
+        var root = SpelledName.On(Root.Step + letters, Root.PitchClass + semitones);
+        return this with { Root = Math.Abs(root.Alter) <= 1 ? root : KeyReference.Roots.First(plain => plain.PitchClass == root.PitchClass) };
+    }
 
     /// <summary>Whether the two say the same chord, whenever each was set.</summary>
     public bool Says(OwnChord other) => (Root, Quality) == (other.Root, other.Quality);
@@ -28,6 +39,9 @@ internal sealed record OwnKey(Tick From, MusicalKey Key) : IOwnWord
 {
     /// <summary>Where it was set and held.</summary>
     public OwnHome? Home { get; init; }
+
+    /// <summary>The key once its notes move by <paramref name="semitones"/>, written as the page writes it (<see cref="Transposition.Moved(int, int)"/>).</summary>
+    public OwnKey Moved(int semitones) => this with { Key = new MusicalKey(Transposition.Moved(Key.Fifths, semitones), Key.Mode) };
 }
 
 /// <summary>A section of the form as the musician marked it, with the name they gave, if any; two may bear one name.</summary>
@@ -77,11 +91,27 @@ internal sealed record OwnReading
 
     public bool IsEmpty => Chords.Count == 0 && Keys.Count == 0 && Sections.Count == 0 && Waiting.Count == 0;
 
+    /// <summary>The chord the musician set where <paramref name="at"/> lies; null where they set none.</summary>
+    public OwnChord? ChordAt(Tick at) => Chords.FirstOrDefault(chord => chord.Span.Contains(at));
+
+    /// <summary>The name of the section that holds <paramref name="span"/> whole; null where there is none or it has no name.</summary>
+    public string? NameOf(TickSpan span) => Sections.FirstOrDefault(section => section.Span.Onset <= span.Onset && span.End <= section.Span.End)?.Name;
+
     /// <summary>The reading from what a file, another copy or other notes hold, in any order; places that overlap are parted (<see cref="OwnPlaces.InOrder"/>), of two keys at one tick the last stays.</summary>
     public static OwnReading Of(IEnumerable<OwnChord> chords, IEnumerable<OwnKey> keys, IEnumerable<OwnSection> sections) => new(
         OwnPlaces.InOrder(chords),
         [.. keys.GroupBy(static key => key.From).Select(static same => same.Last()).OrderBy(static key => key.From)],
         OwnPlaces.InOrder(sections));
+
+    /// <summary>The key the musician named that holds at <paramref name="at"/>, or null.</summary>
+    public OwnKey? KeyAt(Tick at) => Keys.LastOrDefault(key => key.From <= at);
+
+    /// <summary>The key of a place that starts at <paramref name="at"/> as the motif analysis takes one: the musician's where they named one, else the file's signature in force there.</summary>
+    public KeySignature? SignatureAt(Tick at, IEnumerable<KeySignature> keys) =>
+        KeyAt(at) is { } named ? new KeySignature(named.From, named.Key.Fifths, named.Key.Mode) { Own = true } : KeySignature.InForce(keys, at);
+
+    /// <summary>The section of the musician's that holds <paramref name="at"/>, or null.</summary>
+    public OwnSection? SectionAt(Tick at) => Sections.FirstOrDefault(section => section.Span.Contains(at));
 
     /// <summary><paramref name="chord"/> set on its place; an older one there gives way.</summary>
     public OwnReading WithChord(OwnChord chord) => this with { Chords = OwnPlaces.With(Chords, chord) };
@@ -119,6 +149,16 @@ internal sealed record OwnReading
 
     /// <summary>Without <paramref name="section"/>.</summary>
     public OwnReading WithoutSection(OwnSection section) => this with { Sections = [.. Sections.Where(each => each != section)] };
+
+    /// <summary>
+    /// The reading of the piece shown in another key, <paramref name="semitones"/> away and written as <paramref name="spelling"/>
+    /// writes the notes (null when nothing moved); the piece keeps the one of its own key.
+    /// </summary>
+    public OwnReading Moved(int semitones, TransposedSpelling? spelling) => spelling is null ? this : this with
+    {
+        Chords = [.. Chords.Select(chord => chord.Moved(semitones, spelling.LettersAt(chord.Span.Onset)))],
+        Keys = [.. Keys.Select(key => key.Moved(semitones))],
+    };
 
     public bool Equals(OwnReading? other) =>
         other is not null && Chords.SequenceEqual(other.Chords) && Keys.SequenceEqual(other.Keys) && Sections.SequenceEqual(other.Sections) && Waiting.SequenceEqual(other.Waiting);

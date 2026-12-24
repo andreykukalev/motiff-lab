@@ -22,7 +22,7 @@ public class NoteDoubtFacadeTests
     }
 
     /// <summary>Transkun's Für Elise heard in two parts, so the seam between them is always flagged (0016).</summary>
-    private static MusicCoreFacade Heard(string language = "en")
+    internal static MusicCoreFacade Heard(string language = "en")
     {
         string midi = Convert.ToBase64String(Fixture("Import", "Transcription", "Fixtures", "transkun-fur-elise.mid"));
         string request = $$$"""{"id": "p_heard", "language": "{{{language}}}", "now": "2026-11-11T12:00:00Z", "transcription": {"engine": "transkun", "milliseconds": 130000, "parts": [{"index": 0, "midi": "{{{midi}}}"}, {"index": 1, "midi": "{{{midi}}}"}]}}""";
