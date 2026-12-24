@@ -99,6 +99,9 @@ final class PolkaPhrasesUITests: XCTestCase {
     private func besideAlone(_ walk: Walk) throws {
         let paper = SheetPaper(walk: walk), beside = walk.element(id: "ml-compare").frame
         let margin = paper.point(beside.minX + SheetPaper.edge, beside.midY)
+        let name = try walk.need(walk.said("Фраза 1"), "the first phrase's name").frame
+        paper.point(beside.midX, name.maxY + 60).tap()
+        try paper.stay(away: false, after: "a touch of its notes")
         try paper.hide(margin)
         try walk.see("the Plays and the fact gone") { !walk.button("Слушать фразу 1").exists && !walk.said("Где расходятся").exists }
         try walk.need(walk.said("Фраза 1"), "the first phrase's name")

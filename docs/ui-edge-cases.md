@@ -3821,11 +3821,11 @@ Format: id · the case · what the app does · source · tests.
   `roll-rhythm.test.mjs`
 - `E-paper-23` · The row over the lanes while the panels are away · what the colours mean stays, «Что показывают полосы» and
   «Масштаб» go, and a touch of the row brings the panels back · BP-06; the row's touch self-decided · `testThePanelsGoOverTheLanes`
-- `E-paper-24` · Two phrases, or two places of a label, side by side · all but the notes and the controls is paper, the names
-  and the words under the notes too; a touch of the notes of a phrase does nothing. The names, the notes, the frames of the
-  differing bars and their words stay where they were; the Plays, the fact, «Открыть в пьесе» and a label's «звучит» go. A
-  label's notes touched still choose their place · BP-07; the labels' self-decided · `PolkaPlacesCompareTests`,
-  `besideAlone` in `PolkaPhrasesUITests`
+- `E-paper-24` · Two phrases, or two places of a label, side by side · all but the notes, the controls and the card of
+  the fact is paper, the names and the words under the notes too; a touch of the notes of a phrase does nothing. The
+  names, the notes, the frames of the differing bars and their words stay where they were; the Plays, the fact, «Открыть
+  в пьесе» and a label's «звучит» go. A label's notes touched still choose their place · BP-07; the labels' self-decided
+  · `PolkaPlacesCompareTests`, `besideAlone` in `PolkaPhrasesUITests`
 - `E-paper-25` · VoiceOver or Switch Control on two places side by side · the sheet with its actions is under them, so «Спрятать
   панели» and «Показать панели» are actions of each place's name · kit rules, «Без жеста»; self-decided
 

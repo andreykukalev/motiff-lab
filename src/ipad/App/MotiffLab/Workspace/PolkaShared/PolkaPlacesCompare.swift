@@ -55,7 +55,7 @@ extension PlacesCompareAnswer {
 /// with «Открыть в пьесе», its notes in a card that a touch chooses, the chosen one lit as the place is and named
 /// «звучит», the other «коснитесь, чтобы выбрать»; no Play of their own (the chosen one plays from the shelf) and no
 /// fact of how they are alike. One place is chosen and plays as any place does, and the screen's shelf shows it. The
-/// screen gives the way out. All but the notes and the controls is empty paper, whose touch puts the panels away
+/// screen gives the way out. All but the notes, the controls and the fact is empty paper, whose touch puts the panels away
 /// (`paper`); while they are away the Plays, the fact and «Открыть в пьесе» are too, and the names, the notes and their
 /// frames stay where they were (canvas BP-07).
 struct PolkaPlacesCompare: View {
@@ -153,7 +153,7 @@ struct PolkaPlacesCompare: View {
         if let piece = place.piece {
             PolkaEngravedBars(piece: piece, bars: place.bars, framed: framed, semitones: place.semitones, dark: dark)
         } else {
-            Color.clear.frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
+            Color.clear.frame(maxWidth: .infinity).frame(height: PolkaSize.touchMin)
         }
     }
 
