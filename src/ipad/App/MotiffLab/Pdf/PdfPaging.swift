@@ -10,10 +10,10 @@ import UIKit
 // pages from outside (Workspace/PolkaPiece/PolkaPdfSound.swift).
 
 /// The rules as plain numbers, so the tests check them without a PDF view. They are the notes' rules
-/// (Scripts/score/page-turn.ts: `pagesPerView`, `viewStart`, `turnedTo`, `viewPages`, `withinView`, `halfLine`,
-/// `aheadCut`, `aheadStep`), held here for PDFKit
-/// as `PageRest` holds the notes' rest: the notes' pages are a web page and the PDF's are PDFKit's, and neither runs the
-/// other's code (the lead's decision 25). One case table keeps the two the same: tests/contracts/page-turn.json.
+/// (Scripts/score/page-turn.ts: `pagesPerView`, `viewStart`, `turnedTo`, `viewPages`, `withinView`; the half page ahead's
+/// are PdfAhead's), held here for PDFKit as `PageRest` holds the notes' rest: the notes' pages are a web page and the
+/// PDF's are PDFKit's, and neither runs the other's code (the lead's decision 25). One case table keeps the two the same:
+/// tests/contracts/page-turn.json.
 enum PdfTurn {
     /// PDFKit's layout: one view at a time while the pages turn (`paging`), two side by side or one, else the continuous
     /// document, two to a row in landscape.
@@ -67,100 +67,6 @@ enum PdfTurn {
         return (0, min(max(0, top), lowest))
     }
 
-    /// What a page holds from top to bottom (page-turn.ts `Span`): here its bands of ink, as shares of its height.
-    typealias Span = (top: CGFloat, bottom: CGFloat)
-
-    /// A band of ink thinner than this share of the page's height is no system (a page number, a rule, a speck): it is
-    /// dropped before the gaps are taken, so the line lands in the gap between systems nearest the middle.
-    static let thinBand: CGFloat = 0.01
-
-    /// Where the halves of a page from `top` to `bottom` part, between its `spans`: the middle of the gap nearest the page's
-    /// middle; nil where nothing parts (the page turns whole).
-    static func halfLine(_ spans: [Span], top: CGFloat, bottom: CGFloat) -> CGFloat? {
-        let middle = (top + bottom) / 2
-        return zip(spans, spans.dropFirst()).filter { $0.1.top > $0.0.bottom }.map { ($0.0.bottom + $0.1.top) / 2 }
-            .min { abs($0 - middle) < abs($1 - middle) }
-    }
-
-    /// How far down the next page shows above the `line`: to the middle of the gap after the last of its `spans` that ends
-    /// above the line, no lower than the line, so nothing shows cut; the line itself when none reaches it. Nil where one
-    /// crosses the line and none ends above it: the half would cut through it, so the page turns whole.
-    static func aheadCut(_ spans: [Span], line: CGFloat) -> CGFloat? {
-        guard let last = spans.lastIndex(where: { $0.bottom <= line }) else {
-            return spans.contains { $0.top < line && $0.bottom > line } ? nil : line
-        }
-        guard last + 1 < spans.count else { return line }
-        return min(line, (spans[last].bottom + spans[last + 1].top) / 2)
-    }
-
-    /// A «forward» (`by` 1) or a «back» (-1) with the half page ahead: forward first shows the next page's top half where it
-    /// may (`ahead`), then the next page whole (`turn` 1); back from the half shows the page whole again (E-score-20).
-    static func aheadStep(half: Bool, by: Int, ahead: Bool) -> (half: Bool, turn: Int) {
-        if by > 0 { return half || !ahead ? (false, 1) : (true, 0) }
-        if by < 0 { return half ? (false, 0) : (false, -1) }
-        return (half, 0)
-    }
-
-    /// The bands of ink of a page from each row's share of ink (`rows`, top first, `inkRows`): the runs of rows darker than
-    /// `ink`, as shares of the page's height, but those thinner than `thinBand`.
-    static func inkSpans(_ rows: [CGFloat], ink: CGFloat = 0.01) -> [Span] {
-        let count = CGFloat(rows.count)
-        var spans: [Span] = []
-        var start: Int?
-        // A blank row after the last ends a band that reaches the page's foot.
-        for (index, share) in (rows + [0]).enumerated() {
-            if share > ink, start == nil { start = index }
-            if share <= ink, let begun = start {
-                spans.append((CGFloat(begun) / count, CGFloat(index) / count))
-                start = nil
-            }
-        }
-        return spans.filter { $0.bottom - $0.top >= thinBand }
-    }
-
-    /// Each row's share of ink on `page` drawn `width` pixels across on white, top row first: where its ink lies. The share
-    /// is the row's mean darkness, which smoothing keeps however the picture is scaled (PDFKit draws the thumbnail at the
-    /// screen's scale), where a count of dark pixels loses the staff lines once they are drawn thinner than a pixel.
-    static func inkRows(_ page: PDFPage, box: PDFDisplayBox, width: Int = 240) -> [CGFloat] {
-        let size = shown(page.bounds(for: box).size, rotation: page.rotation)
-        guard size.width > 0, size.height > 0 else { return [] }
-        let height = max(1, Int((CGFloat(width) * size.height / size.width).rounded()))
-        guard let image = page.thumbnail(of: CGSize(width: width, height: height), for: box).cgImage,
-              let context = CGContext(
-                  data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
-                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
-              ) else { return [] }
-        let all = CGRect(x: 0, y: 0, width: width, height: height)
-        context.setFillColor(gray: 1, alpha: 1)
-        context.fill(all)
-        context.draw(image, in: all)
-        guard let data = context.data else { return [] }
-        let pixels = data.bindMemory(to: UInt8.self, capacity: width * height)
-        return (0..<height).map { row in
-            CGFloat((0..<width).reduce(0) { $0 + 255 - Int(pixels[row * width + $1]) }) / CGFloat(255 * width)
-        }
-    }
-
-    /// The top of a page's picture down to `line` (a share of its height), the page cut at `cut` above it and its own paper,
-    /// the row at the cut, carried down to the line.
-    static func top(of image: UIImage, cut: CGFloat, line: CGFloat) -> UIImage {
-        let size = CGSize(width: image.size.width, height: image.size.height * line)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = image.scale
-        return UIGraphicsImageRenderer(size: size, format: format).image { context in
-            let shown = image.size.height * min(cut, line)
-            context.cgContext.saveGState()
-            context.cgContext.clip(to: CGRect(x: 0, y: 0, width: size.width, height: shown))
-            image.draw(at: .zero)
-            context.cgContext.restoreGState()
-            guard size.height > shown, let picture = image.cgImage else { return }
-            let row = min(picture.height - 1, Int(shown * image.scale))
-            if let paper = picture.cropping(to: CGRect(x: 0, y: row, width: picture.width, height: 1)) {
-                UIImage(cgImage: paper).draw(in: CGRect(x: 0, y: shown, width: size.width, height: size.height - shown))
-            }
-        }
-    }
-
     /// A page's size as it shows: a page turned a quarter shows its height across.
     static func shown(_ page: CGSize, rotation: Int) -> CGSize {
         abs(rotation) % 180 == 0 ? page : CGSize(width: page.height, height: page.width)
@@ -190,6 +96,7 @@ extension BarPdfView {
     /// The view for the screen's shape (PageViewModel): PDFKit's layout for it, and the page in view stays in view
     /// (E-score-11, E-pdf-7). With no document yet, only the layout.
     func apply(_ shown: PageViewSettings.Shown, landscape: Bool) {
+        pair.fits(landscape: landscape)
         if aheadOn != shown.ahead {
             aheadOn = shown.ahead
             hideAhead()
@@ -197,7 +104,8 @@ extension BarPdfView {
         let size: PageViewSettings.Size? = shown.turning == .pages ? shown.size : nil
         let mode = PdfTurn.mode(size, landscape: landscape)
         guard size != paging || mode != displayMode else { return }
-        let inView = paging != nil ? first : currentPage.flatMap { page in document.map { $0.index(for: page) + 1 } } ?? first
+        let shown = paging != nil ? first : currentPage.flatMap { page in document.map { $0.index(for: page) + 1 } } ?? first
+        let inView = pair.begins(with: shown, from: paging, to: size)
         paging = size
         displayMode = mode
         // The book's pairs are only for two side by side turned one page at a time (`showView`).
@@ -264,7 +172,7 @@ extension BarPdfView {
         guard let paging, let document, let scroll, let start = document.page(at: first - 1), by != 0 else { return }
         // One page whole: forward first shows the next one's top half over it, back from that shows the page whole again.
         let part = aheadPart()
-        let half = PdfTurn.aheadStep(half: ahead != nil, by: by, ahead: part != nil)
+        let half = PdfAhead.aheadStep(half: ahead != nil, by: by, ahead: part != nil)
         if half.turn == 0 {
             if half.half, let part { showAhead(part) } else { hideAhead() }
             return
@@ -282,7 +190,7 @@ extension BarPdfView {
         }
         let next = PdfTurn.turnedTo(first, by: step.turn, count: document.pageCount, size: paging)
         guard next != first || zoomedIn else { return }
-        turned = turned || next != first
+        if next != first { pair.turnedByHand() }
         showView(next, fraction: step.turn < 0 && next != first && below == 0 ? 1 : 0)
     }
 
@@ -291,17 +199,17 @@ extension BarPdfView {
     /// size (not zoomed in, E-score-24), with a page after it whose top shows uncut; else nil, and it turns whole.
     func aheadPart() -> (line: CGFloat, cut: CGFloat)? {
         guard aheadOn, paging == .page, !zoomed, below == 0, let document, first < document.pageCount,
-              let line = PdfTurn.halfLine(bands(ofPage: first - 1), top: 0, bottom: 1),
-              let cut = PdfTurn.aheadCut(bands(ofPage: first), line: line) else { return nil }
+              let line = PdfAhead.halfLine(bands(ofPage: first - 1), top: 0, bottom: 1),
+              let cut = PdfAhead.aheadCut(bands(ofPage: first), line: line) else { return nil }
         return (line, cut)
     }
 
     /// The bands of ink of the page at `index` (from 0), read from a small picture of it once and then kept for the
     /// document (`inkBands`), so a turn stays instant (the spec's check 8).
-    func bands(ofPage index: Int) -> [PdfTurn.Span] {
+    func bands(ofPage index: Int) -> [PdfAhead.Span] {
         if inkBands.document !== document { inkBands = (document, [:]) }
         if let kept = inkBands.bands[index] { return kept }
-        let read = document?.page(at: index).map { PdfTurn.inkSpans(PdfTurn.inkRows($0, box: displayBox)) } ?? []
+        let read = document?.page(at: index).map { PdfAhead.inkSpans(PdfAhead.inkRows($0, box: displayBox)) } ?? []
         inkBands.bands[index] = read
         return read
     }
@@ -315,7 +223,7 @@ extension BarPdfView {
         guard let document, let page = document.page(at: first - 1), let next = document.page(at: first), let host = documentView else { return }
         let shown = convert(page.bounds(for: displayBox), from: page)
         let frame = host.convert(shown, from: self)
-        let picture = UIImageView(image: PdfTurn.top(of: next.thumbnail(of: shown.size, for: displayBox), cut: part.cut, line: part.line))
+        let picture = UIImageView(image: PdfAhead.top(of: next.thumbnail(of: shown.size, for: displayBox), cut: part.cut, line: part.line))
         picture.frame = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height * part.line)
         // The document view is scaled with the page: the hair line is the kit's one point on the screen, whatever the scale.
         let hairline = 1 / max(host.convert(CGRect(x: 0, y: 0, width: 1, height: 1), to: self).height, 0.01)
@@ -363,8 +271,11 @@ extension PdfController {
     /// Whether a pinch has zoomed the pages in from the chosen size, for «Вернуть размер».
     var zoomed: Bool { pages?.zoomed ?? false }
 
-    /// Whether the musician turned a page since the pages came on the screen (`BarPdfView.turned`).
-    var turned: Bool { pages?.turned ?? false }
+    /// Whether the pages' room is wider than high (`PdfPair`).
+    var landscape: Bool { pages?.pair.landscape ?? false }
+
+    /// Whether the musician turned a page since the pages came on the screen (`PdfPair`).
+    var turned: Bool { pages?.pair.turned ?? false }
 
     /// Turns the pages `by` views (the arrows, the keys, the pedals, the swipes, VoiceOver), never while a stroke is being
     /// written, so the stroke stays on the page it was begun on (#521 10, as the notes' swipes; E-pdf-6).
@@ -376,7 +287,7 @@ extension PdfController {
     /// Opens the view that begins with `page`, chosen by the musician; never while a stroke is being written, as a turn.
     func turn(to page: Int) {
         guard !ink.down else { return }
-        pages?.turned = true
+        pages?.pair.turnedByHand()
         go(to: page)
     }
 

@@ -185,6 +185,68 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertEqual(view.first, 1, "opened from the notes on another page, not on the one it was paused on")
     }
 
+    /// Kit rules, «PDF: все состояния»: beside a panel the first of the two stays, wherever the sound was paused, and both
+    /// come back as it closes; so they do after the sound went from one to the other, not after a turn by hand.
+    func testThePairComesBackAsAPanelBesideItCloses() async throws {
+        let (session, materials, beside) = try await opened()
+        let starts = try XCTUnwrap(materials.pages?.starts), pages = try XCTUnwrap(beside.session)
+        session.wire()
+        await session.player.load(piece: session.piece.id)
+        await pages.appeared()
+        let view = BarPdfView()
+        view.document = pages.pdf.document
+        pages.pdf.view = view
+        // The pages in view told, as `PdfPages` tells them, until none is turned by itself any more.
+        func settle() async throws {
+            for _ in 0..<3 {
+                let shown = try XCTUnwrap(view.pagesShown)
+                pages.pdf.shown(first: shown.first, last: shown.last)
+                try await Task.sleep(for: .milliseconds(100))
+            }
+        }
+        func panel(_ open: Bool) async throws {
+            view.apply(PolkaPdfSession.shown(landscape: true, beside: open), landscape: true)
+            try await settle()
+        }
+        session.coverNotes(.pdf)
+        try await panel(false)
+        view.showView(2)
+        try await settle()
+        session.player.go(to: starts[2], play: false)
+        try await until("the cursor on page 3") { session.player.tick >= starts[2] }
+        try await panel(true)
+        XCTAssertEqual(pages.pdf.inView, 2...2, "the first of the two, though the sound was paused on the second")
+        try await panel(false)
+        XCTAssertEqual(pages.pdf.inView, 2...3)
+
+        try await panel(true)
+        session.player.go(to: starts[1], play: false)
+        session.play()
+        try await until("the sound on page 2") { session.playing && session.player.tick >= starts[1] }
+        session.player.go(to: starts[2], play: false)
+        try await until("page 3 with the sound") { view.first == 3 }
+        try await settle()
+        session.play()
+        try await until("the sound stopped") { !session.playing }
+        try await panel(false)
+        XCTAssertEqual(pages.pdf.inView, 2...3, "the two before the panel")
+
+        try await panel(true)
+        pages.pdf.turn(to: 3)
+        try await settle()
+        try await panel(false)
+        XCTAssertEqual(pages.pdf.inView, 3...4, "turned by hand")
+    }
+
+    func testTheWayToTheNotesIsNoLongerOfferedOverThem() async throws {
+        let (session, materials, _) = try await opened()
+        materials.showPdf()
+        session.show(PolkaSessionNotice(text: "Choose a place", offer: .openNotes))
+        materials.showNotes()
+        try await until("the notes back") { materials.on == .notes }
+        XCTAssertNil(session.told.notice)
+    }
+
     /// The sound came to another page while the PDF was still being read: it opens there.
     func testThePdfReadWhileTheNotesSoundOpensWithThem() async throws {
         let (session, materials, beside) = try await opened()

@@ -263,11 +263,12 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-22` · A finger led along the line of pages · the pages it would open stand over it, and open as it is lifted, wherever
   it is by then; a page in view already, and the last one of two, change nothing or show with the one before · PD-07; a
   hundred pages under a finger are not drawn on the way · `PolkaPdfTests.testAFingerOnTheLineOpensThePageUnderIt`
-- `E-pdf-23` · A panel open with a PDF's pages · beside them the first of the two stays at its size and both come back as it
-  closes, but the page with the notes' sound or where it was paused stays, for Play goes on there (E-pdf-21) (a page wider
-  than it is high takes the room the panel leaves); from the bottom, upright, the page keeps its size
+- `E-pdf-23` · A panel open with a PDF's pages · beside them the first of the two stays at its size, wherever the notes'
+  sound was paused, and both come back as it closes, after the sound went from one of the two to the other as well; the
+  sound still brings its page while it plays, and after a turn by hand, or by the sound to a third page, the pages stay
+  where they are (a page wider than it is high takes the room the panel leaves); from the bottom, upright, the page keeps its size
   and is scrolled, and an arrow, a swipe or a pedal brings the next page at its top at once, for the arrow names that page ·
-  PD-12, PD-13 · `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`, `testOverAPanelThePageKeepsItsSizeAndIsScrolled`
+  PD-12, PD-13 · `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`, `PolkaPdfBesideTests.testThePairComesBackAsAPanelBesideItCloses`, `testOverAPanelThePageKeepsItsSizeAndIsScrolled`
 - `E-pdf-24` · All the pages at once in a room narrower than the canvas's (upright, half and a third of the screen, beside a
   panel) · to five pages one row while each is 112 across at least, else rows of as many as fit, eight at most; a page
   chosen that is in view already only closes the list; the arrows, the line of pages and the notes' sound go on turning

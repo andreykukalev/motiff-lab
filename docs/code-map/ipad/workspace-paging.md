@@ -33,7 +33,8 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   `turnedTo`, `viewPages`, two side by side as PDFKit's pairs from page 1 or as a book from page 2, `within` for «По
   ширине», `widthFit` for «По ширине» read from PDFKit's own whole fit, `fit` the same for the whole room over a panel
   (`BarPdfView.below`), a page `shown` as turned); the copies of page-turn.ts's rules are kept equal by one
-  case table, `tests/contracts/page-turn.json` (node test `page-turn`, `PdfPagingTests`). `BarPdfView`'s part: `apply`
+  case table, `tests/contracts/page-turn.json` (node test `page-turn`, `PdfPagingTests`). `BarPdfView`'s part: `apply` (two pages
+  come back after the one that took their place, unless the musician turned a page: `PdfPair`)
   (the view for the shape, the page in view kept), `showView`, `fit` (in `layoutSubviews`, once the view has its size),
   `fitted`, `turn` (measured from where the page rests, `restOffset`), `restoreSize`, `zoomed`, `pagesShown` (the bar's
   pages), `focusPages`; `PdfController`'s: `turn` (none while a stroke is written), `attachTurns`

@@ -43,9 +43,8 @@ final class BarPdfView: PDFView {
     var paging: PageViewSettings.Size?
     /// The first page of the view shown while the pages turn, from 1. Written only by `showView`.
     var first = 1
-    /// Whether the musician turned a page since this view was made; no turn of the iPad is one, though two pages side by
-    /// side then become one. Written only by `turn`.
-    var turned = false
+    /// The two pages one takes the place of, and whether the musician turned a page. Written only by `apply` and the turns.
+    var pair = PdfPair()
     /// How much of the room's height a panel open under the pages takes: they keep the size they have in the whole room, and
     /// what does not show is scrolled to (canvas PD-13).
     var below: CGFloat = 0 {
@@ -56,7 +55,7 @@ final class BarPdfView: PDFView {
     var aheadOn = false
     var ahead: UIView?
     /// The pages' bands of ink by page (from 0), for the document they were read from: each read once (`bands(ofPage:)`).
-    var inkBands: (document: PDFDocument?, bands: [Int: [PdfTurn.Span]]) = (nil, [:])
+    var inkBands: (document: PDFDocument?, bands: [Int: [PdfAhead.Span]]) = (nil, [:])
     /// The hair line between two pages side by side (`divide`).
     let divider = UIView()
     /// A touch of a page, which is paper (canvas PS-14), and whether Escape does what it does (while the panels are away):

@@ -54,10 +54,10 @@ struct PolkaPieceTellsOnLine: View {
     @ObservedObject var told: PolkaTold
     /// The place's popover stands over the middle of the shelf: what is told ends before it.
     let besidePopover: Bool
-    /// Over the piece's PDF, the way to the notes.
+    /// Over the piece's PDF, the way to the notes; over them nothing, as they are there (`PolkaPdfBeside`).
     let openNotes: () -> Void
 
-    init(session: PolkaPieceSession, besidePopover: Bool, openNotes: @escaping () -> Void = {}) {
+    init(session: PolkaPieceSession, besidePopover: Bool, openNotes: @escaping () -> Void) {
         self.session = session
         told = session.told
         self.besidePopover = besidePopover

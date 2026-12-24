@@ -212,14 +212,14 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertEqual(upright.first, 2, "the last two")
         upright.apply(PolkaPdfSession.shown(landscape: false), landscape: false)
         XCTAssertEqual(upright.first, 2)
-        XCTAssertFalse(upright.turned)
+        XCTAssertFalse(upright.pair.turned)
         let (turned, second, _) = try await laidOut(PdfController(), landscape: true, at: 3)
         defer { second.isHidden = true }
         turned.turn(1)
-        XCTAssertFalse(turned.turned, "nothing further")
+        XCTAssertFalse(turned.pair.turned, "nothing further")
         turned.turn(-1)
         XCTAssertEqual(turned.first, 1)
-        XCTAssertTrue(turned.turned)
+        XCTAssertTrue(turned.pair.turned)
     }
 
     /// PD-12: a panel beside the pages leaves the first of the two at its size, and both come back as it closes.
@@ -237,7 +237,7 @@ final class PolkaPdfTests: XCTestCase {
         view.frame = window.bounds
         view.layoutIfNeeded()
         XCTAssertEqual(view.pagesShown?.last, 3)
-        XCTAssertFalse(view.turned)
+        XCTAssertFalse(view.pair.turned)
     }
 
     /// PD-13: over a panel from the bottom the page keeps its size and is scrolled; a turn brings the next page at its top.

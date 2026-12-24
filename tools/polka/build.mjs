@@ -5,7 +5,8 @@
 // writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads: the colours,
 //   …/PolkaTypeTokens.swift and …/PolkaSizeTokens.swift        the families and text styles, and the sizes and the rest
-//   src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift  the kit's measures that are no tokens yet, the same way
+//   src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift  the kit's measures that are no tokens yet, the same way,
+//   …/PolkaPdfMeasures.swift                                   and those of a PDF's screens (`pdf-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -35,6 +36,8 @@ export const SWIFT_SIZE_TOKENS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaSiz
 export const SWIFT_TOKEN_FILES = [SWIFT_TOKENS, SWIFT_TYPE_TOKENS, SWIFT_SIZE_TOKENS];
 /** The measures apart from the tokens, so neither file outgrows the size the quality checks allow a file. */
 export const SWIFT_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift";
+/** and those of a PDF's screens, which `pdf-` begins the name of. */
+export const SWIFT_PDF_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaPdfMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
 export const CATALOGUE = "src/ipad/App/MotiffLab/PolkaIcons.xcassets";
 export const CSS = "src/ipad/App/Web/polka-tokens.css";
@@ -344,16 +347,27 @@ export function swiftSizeTokens(tokens) {
     ]);
 }
 
-/** The Swift file of the kit's measures (kit-measures.json). */
-export function swiftMeasures(measures) {
+/** A Swift file of the kit's measures (kit-measures.json): the enum `name` of those `about` tells of. */
+function swiftMeasureFile(name, about, measures) {
     return [
         `// ${HEADER}`,
-        "// What the kit «Полка» gives in its rules or on the canvas, not in tokens.json (tools/polka/kit-measures.json): each",
-        "// moves to PolkaTokens.swift when a kit has a token for it.",
+        `// What the kit «Полка» gives ${about} in its rules or on the canvas, not in tokens.json`,
+        "// (tools/polka/kit-measures.json): each moves to PolkaSizeTokens.swift when a kit has a token for it.",
         "import SwiftUI",
-        ...swiftEnum("PolkaMeasure", "What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).", dimensions(measures)),
+        ...swiftEnum(name, `What the kit's rules or the canvas give ${about} in words, not in tokens.json (tools/polka/kit-measures.json).`, dimensions(measures)),
         "",
     ].join("\n");
+}
+
+/** The two Swift files of the kit's measures: a PDF's screens' (`pdf-…`, named without it) and the rest. */
+export function swiftMeasures(measures) {
+    const isPdf = ([name]) => name.startsWith("pdf-");
+    const all = Object.entries(measures);
+    return {
+        [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", Object.fromEntries(all.filter((entry) => !isPdf(entry)))),
+        [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens",
+            Object.fromEntries(all.filter(isPdf).map(([name, measure]) => [name.slice("pdf-".length), measure]))),
+    };
 }
 
 /** The canvas's signs the icons lack (canvas-signs.json): name → { viewBox, strokeWidth, drawing }. */
@@ -524,7 +538,7 @@ export function outputs() {
         [SWIFT_TOKENS]: swiftTokens(tokens),
         [SWIFT_TYPE_TOKENS]: swiftTypeTokens(tokens, faces),
         [SWIFT_SIZE_TOKENS]: swiftSizeTokens(tokens),
-        [SWIFT_MEASURES]: swiftMeasures(measures),
+        ...swiftMeasures(measures),
         [SWIFT_ICONS]: swiftIconNames(icons, signs),
         [CSS]: css(tokens, measures, faces, icons),
     };
@@ -539,5 +553,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         mkdirSync(dirname(`${root}${path}`), { recursive: true });
         writeFileSync(`${root}${path}`, content);
     }
-    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKEN_FILES.join(", ")}, ${SWIFT_MEASURES}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
+    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKEN_FILES.join(", ")}, ${SWIFT_MEASURES}, ${SWIFT_PDF_MEASURES}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
 }
