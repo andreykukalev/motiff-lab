@@ -345,6 +345,9 @@ extension BarPdfView {
 extension PdfController {
     private var pages: BarPdfView? { view as? BarPdfView }
 
+    /// The pages in view, from 1; 0 with none yet.
+    var inView: ClosedRange<Int> { page...max(page, lastPage) }
+
     /// Whether a pinch has zoomed the pages in from the chosen size, for «Вернуть размер».
     var zoomed: Bool { pages?.zoomed ?? false }
 
@@ -356,6 +359,13 @@ extension PdfController {
     func turn(_ by: Int) {
         guard !ink.down else { return }
         pages?.turn(by)
+    }
+
+    /// Opens the view that begins with `page`, chosen by the musician; never while a stroke is being written, as a turn.
+    func turn(to page: Int) {
+        guard !ink.down else { return }
+        pages?.turned = true
+        go(to: page)
     }
 
     func restoreSize() {

@@ -20,6 +20,8 @@ struct PolkaSessionNotice: Equatable {
         /// or «Выбрать строку N–M», which makes these ticks the place. The one button that notice has (Andrei's answer 6
         /// of 23.12).
         case choosePlace(Range<Double>, title: String)
+        /// «Повтор» with no place over the piece's PDF: «Открыть ноты», where one is chosen (canvas PD-20).
+        case openNotes
 
         /// The words on its button.
         func title(_ text: UIText) -> String {
@@ -27,6 +29,7 @@ struct PolkaSessionNotice: Equatable {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
             case .putLabelBack, .putConversationBack, .undoKeptFingers: text["polkaPiece.bringBack"]
             case .choosePlace(_, let title): title
+            case .openNotes: text["polkaPdf.openNotes"]
             }
         }
     }

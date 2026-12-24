@@ -9,8 +9,8 @@ final class PolkaPdfUITests: XCTestCase {
     private static let title = "Этюд из файла"
     private static let pdf = ["-ml-screens-pdf", "5"]
 
-    /// A PDF just added is on the screen, its title the file's name: its pages turn by the arrows and a swipe, an arrow
-    /// at the first page says there is nothing before it, and turned upright the iPad shows one page whole.
+    /// A PDF just added is on the screen, its title the file's name: its pages turn by the arrows and a swipe, the
+    /// arrow back at the first page does nothing, and turned upright the iPad shows one page whole.
     func testThePagesTurn() throws {
         try WorkedPiece.launched("pdf-turn", .light, of: self, Self.pdf) { walk in
             try pages(walk, "1-2", "the PDF added")
@@ -34,6 +34,25 @@ final class PolkaPdfUITests: XCTestCase {
             walk.shot("pdf-2-upright")
             try walk.press(forward, "the arrow forward, upright")
             try pages(walk, "3-3", "the arrow forward, upright")
+        }
+    }
+
+    /// A long PDF (canvas PD-07, PD-08): a finger led along the line of pages opens the ones under it as it is lifted, and at
+    /// the last page the arrow forward leads nowhere.
+    func testTheLineOfALongPdfOpensItsPages() throws {
+        try WorkedPiece.launched("pdf-long", .light, of: self, ["-ml-screens-pdf", "48"]) { walk in
+            try pages(walk, "1-2", "the PDF added", of: 48)
+            let line = try walk.need(walk.element(id: "ml-pages-line"), "the line of pages")
+            func point(_ across: CGFloat) -> XCUICoordinate { line.coordinate(withNormalizedOffset: CGVector(dx: across, dy: 0.5)) }
+            // 24 at each side, 48 pages between: the middle of page 30.
+            let width = line.frame.width, thirtieth = (24 + 29.5 * (width - 48) / 48) / width
+            point(0.2).press(forDuration: 0.1, thenDragTo: point(thirtieth))
+            try pages(walk, "30-31", "a finger led to page 30", of: 48)
+            walk.shot("pdf-5-long")
+            point(0.975).tap()
+            try pages(walk, "47-48", "a touch at the line's end", of: 48)
+            try walk.press(walk.button("Вперёд. Дальше некуда"), "the arrow forward at the last page")
+            try pages(walk, "47-48", "the arrow at the last page", of: 48)
         }
     }
 
@@ -102,7 +121,11 @@ final class PolkaPdfUITests: XCTestCase {
             try walk.press(pdf, "«PDF»")
             try pages(walk, "1-2", "«PDF»")
             try walk.press(walk.button("Повтор места. Место не выбрано"), "«Повтор» with no place")
-            try walk.need(walk.said("Место для повтора выбирают в нотах"), "where the place is chosen")
+            try walk.need(walk.said("Чтобы повторять, выберите место в нотах"), "where the place is chosen")
+            try walk.press(walk.button("Открыть ноты"), "«Открыть ноты»")
+            try walk.until("the notes", timeout: 10) { $0.screen == "score" && $0.ready }
+            try walk.press(pdf, "«PDF» after them")
+            try pages(walk, "1-2", "«PDF» after them")
             for shown in ["2-3", "3-4", "4-5"] {
                 try walk.press(walk.button("Вперёд"), "the arrow forward")
                 try pages(walk, shown, "the arrow forward")
@@ -132,11 +155,11 @@ final class PolkaPdfUITests: XCTestCase {
         }
     }
 
-    /// The PDF's screen shows `pages` of its five, said by the probe and by the sheet's words for VoiceOver.
-    private func pages(_ walk: Walk, _ pages: String, _ after: String) throws {
-        try walk.until("pages \(pages) of 5 after \(after)", timeout: 20) { $0.screen == "pdf" && $0.ready && $0["page"] == pages && $0["of"] == "5" }
+    /// The PDF's screen shows `pages` of its `count`, said by the probe and by the sheet's words for VoiceOver.
+    private func pages(_ walk: Walk, _ pages: String, _ after: String, of count: Int = 5) throws {
+        try walk.until("pages \(pages) of \(count) after \(after)", timeout: 20) { $0.screen == "pdf" && $0.ready && $0["page"] == pages && $0["of"] == String(count) }
         let ends = pages.split(separator: "-")
-        let spoken = ends[0] == ends[1] ? "Страница \(ends[0]) из 5" : "Страницы \(ends[0])–\(ends[1]) из 5"
+        let spoken = ends[0] == ends[1] ? "Страница \(ends[0]) из \(count)" : "Страницы \(ends[0])–\(ends[1]) из \(count)"
         XCTAssertEqual(walk.element(id: "ml-pdf").value as? String, spoken, after)
     }
 }

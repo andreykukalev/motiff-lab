@@ -51,11 +51,11 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             } panel: { layout in
                 panel(layout)
             } strip: {
-                PolkaPdfStrip(pdf: session.pdf).overlay(alignment: .bottom) {
+                PolkaPdfStrip(session: session, pdf: session.pdf).overlay(alignment: .bottom) {
                     // What the notes tell stands on the line as over them (E-notice-2), but on no page once the pages take
                     // the whole screen.
                     if let notes = session.notes {
-                        PolkaPieceTellsOnLine(session: notes, besidePopover: false)
+                        PolkaPieceTellsOnLine(session: notes, besidePopover: false, openNotes: session.openNotes)
                             .fixedSize(horizontal: false, vertical: true)
                             .polkaAwayWithPanels()
                     }

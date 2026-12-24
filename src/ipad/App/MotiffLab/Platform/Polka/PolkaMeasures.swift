@@ -241,6 +241,20 @@ enum PolkaMeasure {
     static let stripPageLine: CGFloat = 2
     /// canvas PS-09: в полосе страниц PDF линия видимой страницы ink 4.5
     static let stripPageShown: CGFloat = 4.5
+    /// kit rules, «PDF: все состояния», «Линия страниц»: до 12 страниц число у каждой
+    static let stripPagesNumbered: Int = 12
+    /// canvas PD-07: числа у 10, 30, 40, круглые страницы через десять
+    static let stripPagesRound: Int = 10
+    /// canvas PD-07: черта начала страницы на линии длинного PDF, 4 высотой
+    static let stripPageTick: CGFloat = 4
+    /// canvas PD-07: черта у первой, последней и круглых страниц, 8 высотой
+    static let stripPageTickRound: CGFloat = 8
+    /// canvas PD-07: номер страницы над линией под пальцем, плашка 120×50
+    static let stripBubbleWidth: CGFloat = 120
+    /// canvas PD-07: номер страницы над линией под пальцем, плашка 120×50
+    static let stripBubbleHeight: CGFloat = 50
+    /// canvas PD-07: номер страницы над линией под пальцем, Golos 700 20
+    static let stripBubbleNumber: CGFloat = 20
     /// canvas F-01, F-08, F-11: значок 20 в кнопке действия раскрытой полосы
     static let stripActionIcon: CGFloat = 20
     /// canvas B-17: выбранный инструмент капсулы, paper в рамке edge 2

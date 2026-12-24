@@ -27,11 +27,11 @@ final class PolkaPdfBeside: ObservableObject {
             // Else at the pages last on the screen; not read yet, where they were left.
             if let page = met ?? (session.pdf.page > 0 ? session.pdf.page : nil) { session.pdf.open(at: page) }
         }
+        session.openNotes = { [weak materials] in materials?.showNotes() }
         materials.leavesPdf = { [weak self, weak notes] in
             guard let self, let notes, !notes.playing, session.pdf.page > 0 else { return }
             let pdf = session.pdf
-            let shown = pdf.page...max(pdf.page, pdf.lastPage)
-            guard let tick = Self.tick(pages, turned: pdf.turned, shown: shown, of: pdf.pageCount, met: met) else { return }
+            guard let tick = Self.tick(pages, turned: pdf.turned, shown: pdf.inView, of: pdf.pageCount, met: met) else { return }
             met = pdf.page
             await notes.score.reveal(tick)
         }

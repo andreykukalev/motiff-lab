@@ -32,7 +32,7 @@ final class PolkaPdfSound {
     /// next one the musician may turn away.
     private func follow(to page: Int) {
         guard pdf.page > 0 else { return }
-        if (pdf.page...max(pdf.page, pdf.lastPage)).contains(page) { return came(pdf.page) }
+        if pdf.inView.contains(page) { return came(pdf.page) }
         pdf.go(to: page)
         came(page)
     }
@@ -46,7 +46,7 @@ final class PolkaPdfSound {
 
     private var startInView: Double? {
         guard known, notes.player.state == .stopped, !notes.tools.takes.counting, notes.score.selectionModel.selection == nil else { return nil }
-        return Self.start(pages, cursor: notes.player.tick, shown: pdf.page...max(pdf.page, pdf.lastPage))
+        return Self.start(pages, cursor: notes.player.tick, shown: pdf.inView)
     }
 
     /// Where the sound starts with the pages `shown` in view: the start of the first; nil: at the `cursor`, which is on them.
