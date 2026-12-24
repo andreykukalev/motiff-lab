@@ -7,7 +7,8 @@ import SwiftUI
 /// While the pencil's lens is on, its capsule stands in the title's place (`middle`), in the room between the back
 /// button and the controls and never over them. Nothing else of the piece stands here: its composer, key, metre and tempo are in «Сведения о
 /// пьесе» (Andrei's answer 7 of 21.12). A title longer than its room is cut, the title alone and never a control's
-/// name, whole for VoiceOver and a pointer (E-pupitr-top-1). The screen's state stands before the title on a light
+/// name, whole for VoiceOver and a pointer (E-pupitr-top-1); it grows with the text to the first accessibility size, what
+/// the bar has the height for (E-pupitr-top-4). The screen's state stands before the title on a light
 /// plate, in the middle with it (`plate`; kit rules, «Состояние экрана светлой плашкой»). While the panels are away
 /// (PolkaPanelsAway) nothing of it is seen but the count before the music, where it always stands (kit rules, «Скрыть панели»).
 struct PolkaPieceTopBar<Trailing: View>: View {
@@ -47,6 +48,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
                     .accessibilityLabel(titleSpoken ?? title)
                     .accessibilityAddTraits(.isHeader)
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.horizontal, PolkaSpace.sm)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
