@@ -45,14 +45,15 @@ internal sealed class SlurStyle(VectorPage page)
 
         /// <summary>
         /// Whether another end stands by its head alike: as far from its left edge, its middle or its right edge, since a
-        /// program measures from one of them and a half note's head is wider than a crotchet's.
+        /// program measures from one of them and a half note's head is wider than a crotchet's. One that stands at the middle
+        /// is measured from there: from the edges of a wider head, MuseScore's tie between whole notes stands as far.
         /// </summary>
         public bool IsLike(End other)
         {
             double within = 0.01 * Width(Head);
             return Math.Abs(FromMiddle - other.FromMiddle) < within
-                || Math.Abs(X - Head.X - other.X + other.Head.X) < within
-                || Math.Abs(X - Head.Right - other.X + other.Head.Right) < within;
+                || (Math.Abs(other.FromMiddle) > within
+                    && (Math.Abs(X - Head.X - other.X + other.Head.X) < within || Math.Abs(X - Head.Right - other.X + other.Head.Right) < within));
         }
     }
 }
