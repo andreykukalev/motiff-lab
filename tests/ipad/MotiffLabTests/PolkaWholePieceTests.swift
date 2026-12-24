@@ -178,14 +178,16 @@ final class PolkaWholePieceTests: XCTestCase {
         defer { kit.close() }
         let beside = PolkaPlacesBeside(.whole), player = kit.session.player
         player.toggle()
-        for _ in 0..<100 where player.state != .playing { try await Task.sleep(nanoseconds: 50_000_000) }
+        await until { player.state == .playing }
         XCTAssertEqual(player.state, .playing)
         beside.leaveWhole(in: kit.session)
         XCTAssertNil(beside.shown)
+        // The transport is the engine's to tell.
+        await until { player.state != .playing }
         XCTAssertNotEqual(player.state, .playing)
-        let stopped = player.state
         PolkaPlacesBeside(.whole).leaveWhole(in: kit.session)
-        XCTAssertEqual(player.state, stopped, "what does not play does not start")
+        await until(0.3) { player.state == .playing }
+        XCTAssertNotEqual(player.state, .playing, "what does not play does not start")
     }
 
     func testAPageThatDrawsNothingIsToldAsAFailure() async throws {
