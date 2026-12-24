@@ -10,14 +10,17 @@ struct PolkaPiecePdfScreen<Panel: View, Shelf: View>: View {
     let details: PolkaPieceDetails?
     let panelOpen: Bool
     let panelHeight: PolkaPanelHeight
+    /// «Настройки» and «Записи себя» of «Ещё».
+    let settings: (() -> Void)?
+    let takes: () -> Void
     let back: () -> Void
     @ViewBuilder let panel: (PolkaPiecePanelLayout) -> Panel
     @ViewBuilder let shelf: (_ landscape: Bool) -> Shelf
 
     var body: some View {
-        PolkaPdfFrame(session: pages, panelOpen: panelOpen, panelHeight: panelHeight) {
-            PolkaPdfHeader(session: pages, pdf: pages.pdf, details: details, materials: materials,
-                           counting: pages.notes?.tools.counting, back: back)
+        PolkaPdfFrame(session: pages, panelOpen: panelOpen, panelHeight: panelHeight) { room in
+            PolkaPdfHeader(session: pages, room: room, details: details, materials: materials,
+                           counting: pages.notes?.tools.counting, settings: settings, takes: takes, back: back)
         } panel: { layout in
             panel(layout)
         } shelf: { wide in

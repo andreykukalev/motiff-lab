@@ -40,7 +40,7 @@ Edge cases E-score-20 to 25.
   stroke begins on the half. `ScorePlayheads.playhead` sends no follow while a stroke is written (`ink.down`).
 - The PDF, on `BarPdfView` (`PdfPaging.swift`): `aheadPart` (the line between the page's bands of ink nearest its middle,
   `PdfTurn.inkRows` and `inkSpans` from a small picture of the page, kept per page in `inkBands`, `bands(ofPage:)`),
-  `showAhead` (a picture of the next page's top in PDFKit's document view, its hairline one point on the screen),
+  `showAhead` (`PdfAheadView` in PDFKit's document view; turned on in the PDF's own «Ещё», `PdfViewSettings.ahead`),
   `hideAhead`, `aheadCovers` (no stroke begins on it, `PdfController.attachTurns`). The PDF does not play.
 
 ## Tests

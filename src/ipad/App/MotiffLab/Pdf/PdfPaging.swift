@@ -1,8 +1,8 @@
 import PDFKit
 import UIKit
 
-// «Вид страницы» on a PDF's pages (ADR 0036 section 3, spec score-reading §4.1–4.2, v1.7 e-4): by the notes' rules and
-// the same choice (PageViewModel), turned by the same keys and gestures (Platform/PageTurnInput.swift). In «По страницам»
+// How a PDF's pages show (ADR 0036 section 3, spec score-reading §4.1–4.2, v1.7 e-4): by the notes' rules and a choice of
+// their own (PdfViewModel), turned by the same keys and gestures (Platform/PageTurnInput.swift). In «Страницами»
 // PDFKit shows one view at a time (a page, or two side by side) and a turn shows the next at once; nothing here runs in
 // «Лентой», the continuous document of before. One page whole turns first to the next one's top half over it («Половина
 // страницы заранее», v1.7 e-5); its line is between the bands of ink nearest the page's middle, as no systems are known on
@@ -15,14 +15,18 @@ import UIKit
 /// as `PageRest` holds the notes' rest: the notes' pages are a web page and the PDF's are PDFKit's, and neither runs the
 /// other's code (the lead's decision 25). One case table keeps the two the same: tests/contracts/page-turn.json.
 enum PdfTurn {
-    /// PDFKit's layout: one view at a time while the pages turn (`paging`), two side by side or one, else the continuous
-    /// document, two to a row in landscape.
-    static func mode(_ paging: PageViewSettings.Size?, landscape: Bool) -> PDFDisplayMode {
-        switch paging {
-        case nil: return landscape ? .twoUpContinuous : .singlePageContinuous
-        case .two: return .twoUp
-        case .page, .width: return .singlePage
+    /// PDFKit's layout: one view at a time while the pages turn, else the continuous document; two side by side or one.
+    static func mode(_ shown: PageViewSettings.Shown) -> PDFDisplayMode {
+        switch shown.turning {
+        case .pages: return shown.size == .two ? .twoUp : .singlePage
+        case .scroll: return shown.size == .two ? .twoUpContinuous : .singlePageContinuous
         }
+    }
+
+    /// The pages of the continuous document's row with `page` in it, `across` to a row, the first row from page 1.
+    static func row(of page: Int, across: Int, count: Int) -> ClosedRange<Int> {
+        let first = page - (page - 1) % across
+        return first...max(first, min(first + across - 1, count))
     }
 
     /// How many pages a view shows: two side by side when there are two, else one.
@@ -187,19 +191,19 @@ enum PdfTurn {
 }
 
 extension BarPdfView {
-    /// The view for the screen's shape (PageViewModel): PDFKit's layout for it, and the page in view stays in view
-    /// (E-score-11, E-pdf-7). With no document yet, only the layout.
-    func apply(_ shown: PageViewSettings.Shown, landscape: Bool) {
-        if aheadOn != shown.ahead {
-            aheadOn = shown.ahead
-            hideAhead()
-        }
+    /// The view for the screen's shape (PdfViewSettings), the pages `enlarged` from their whole size: PDFKit's layout for it,
+    /// and the page in view stays in view (E-score-11, E-pdf-7). With no document yet, only the layout.
+    func apply(_ shown: PageViewSettings.Shown, enlarged: CGFloat = 1) {
+        let whole = aheadOn != shown.ahead && ahead != nil
+        aheadOn = shown.ahead
         let size: PageViewSettings.Size? = shown.turning == .pages ? shown.size : nil
-        let mode = PdfTurn.mode(size, landscape: landscape)
-        guard size != paging || mode != displayMode else { return }
+        let mode = PdfTurn.mode(shown)
+        guard whole || size != paging || mode != displayMode || enlarged != self.enlarged else { return }
+        hideAhead()
         let inView = paging != nil ? first : currentPage.flatMap { page in document.map { $0.index(for: page) + 1 } } ?? first
         paging = size
         displayMode = mode
+        self.enlarged = enlarged
         // The book's pairs are only for two side by side turned one page at a time (`showView`).
         if mode != .twoUp { displaysAsBook = false }
         autoScales = true
@@ -232,9 +236,18 @@ extension BarPdfView {
 
     /// The zoom of the chosen size for the view shown and the room now: PDFKit's own fit of the whole view for «Страница» and
     /// «Две рядом» (its layout, its margins), across the room for «По ширине» (`PdfTurn.widthFit`), as in the whole room over a
-    /// panel (`below`); 0 with no size or pages.
+    /// panel (`below`), and `enlarged` from it; 0 with no size or pages. While the pages scroll, PDFKit's own fit `enlarged`; 0
+    /// where that is the fit itself, which PDFKit keeps by itself (`autoScales`).
     var fitted: CGFloat {
-        guard let paging, let page = document?.page(at: first - 1), bounds.width > 0, bounds.height > 0 else { return 0 }
+        guard bounds.width > 0, bounds.height > 0 else { return 0 }
+        guard paging == nil else { return chosen * enlarged }
+        let across = scaleFactorForSizeToFit
+        return enlarged == 1 || !across.isFinite ? 0 : max(0, across * enlarged)
+    }
+
+    /// The zoom of the chosen size while the pages turn, not enlarged.
+    private var chosen: CGFloat {
+        guard let paging, let page = document?.page(at: first - 1) else { return 0 }
         let whole = scaleFactorForSizeToFit
         guard paging == .width || below > 0 else { return whole.isFinite ? max(0, whole) : 0 }
         let shown = PdfTurn.shown(page.bounds(for: displayBox).size, rotation: page.rotation)
@@ -251,22 +264,28 @@ extension BarPdfView {
         return chosen > 0 && scaleFactor > chosen * 1.01
     }
 
-    /// The pages the view shows while they turn, from 1; nil while they scroll.
+    /// The pages the view shows while they turn, from 1, the next one too while its top shows; nil while they scroll.
     var pagesShown: (first: Int, last: Int)? {
         guard let paging, let count = document?.pageCount, count > 0 else { return nil }
-        return PdfTurn.viewPages(first, count: count, size: paging)
+        let shown = PdfTurn.viewPages(first, count: count, size: paging)
+        return ahead == nil ? shown : (shown.first, min(shown.last + 1, count))
     }
 
+    /// Whether the pages at the size chosen are wider than the room, so that a finger led across moves them.
+    var wide: Bool { enlarged > 1 && (scroll.map { $0.contentSize.width > $0.bounds.width + 1 } ?? false) }
+
     /// Turns `by` views forward (1) or back (-1) at the chosen size; a view taller than the room scrolls within itself
-    /// first (`PdfTurn.within`). Zoomed in, the turn brings the chosen size back with the next view (E-score-12). Nothing
-    /// while the pages scroll, nor past the first or the last view.
-    func turn(_ by: Int) {
+    /// first (`PdfTurn.within`), but not where the turn names its page (`whole`: an arrow with a number, a swipe). Zoomed in,
+    /// the turn brings the chosen size back with the next view (E-score-12). Nothing while the pages scroll, nor past the
+    /// first or the last view.
+    func turn(_ by: Int, whole: Bool = false) {
         guard let paging, let document, let scroll, let start = document.page(at: first - 1), by != 0 else { return }
         // One page whole: forward first shows the next one's top half over it, back from that shows the page whole again.
         let part = aheadPart()
         let half = PdfTurn.aheadStep(half: ahead != nil, by: by, ahead: part != nil)
         if half.turn == 0 {
             if half.half, let part { showAhead(part) } else { hideAhead() }
+            rested()
             return
         }
         // Measured from where the view rests (`place`), a gap below the top strip, not from the scroll view's top: else
@@ -274,8 +293,8 @@ extension BarPdfView {
         let rest = restOffset(start, at: 0, in: scroll)
         let end = restOffset(start, at: 1, in: scroll) - rest
         let zoomedIn = zoomed
-        // Over a panel a turn brings the page it names, whatever of this one is under the panel's edge.
-        let step = zoomedIn || below > 0 ? (turn: by.signum(), top: CGFloat(0)) : PdfTurn.within(top: scroll.contentOffset.y - rest, room: scroll.bounds.height, end: end, by: by)
+        let step = zoomedIn || whole
+            ? (turn: by.signum(), top: CGFloat(0)) : PdfTurn.within(top: scroll.contentOffset.y - rest, room: scroll.bounds.height, end: end, by: by)
         guard step.turn != 0 else {
             scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: rest + step.top), animated: false)
             return
@@ -283,14 +302,14 @@ extension BarPdfView {
         let next = PdfTurn.turnedTo(first, by: step.turn, count: document.pageCount, size: paging)
         guard next != first || zoomedIn else { return }
         turned = turned || next != first
-        showView(next, fraction: step.turn < 0 && next != first && below == 0 ? 1 : 0)
+        showView(next, fraction: step.turn < 0 && next != first && !whole ? 1 : 0)
     }
 
     /// Where the halves of the page shown part for the half page ahead, and how far down the next page shows above the
-    /// line, as shares of a page's height: only where the player keeps it on, at «Страница» (one page whole), at the chosen
-    /// size (not zoomed in, E-score-24), with a page after it whose top shows uncut; else nil, and it turns whole.
+    /// line, as shares of a page's height: only where the player keeps it on, with one page on the screen, whole (not
+    /// enlarged, not zoomed in, E-score-24), and a page after it whose top shows uncut; else nil, and it turns whole.
     func aheadPart() -> (line: CGFloat, cut: CGFloat)? {
-        guard aheadOn, paging == .page, !zoomed, below == 0, let document, first < document.pageCount,
+        guard aheadOn, paging == .page, enlarged == 1, !zoomed, below == 0, let document, first < document.pageCount,
               let line = PdfTurn.halfLine(bands(ofPage: first - 1), top: 0, bottom: 1),
               let cut = PdfTurn.aheadCut(bands(ofPage: first), line: line) else { return nil }
         return (line, cut)
@@ -306,25 +325,19 @@ extension BarPdfView {
         return read
     }
 
-    /// Shows the next page's top half over the page down to `part`'s line, cut where its ink parts above the line, a
-    /// hairline at the line one point thick on the screen, in PDFKit's document view, so it zooms and scrolls with the page.
-    /// No stroke begins on it (`aheadCovers`, PdfController.attachTurns); a touch of it is one of the paper, as anywhere on
-    /// the page (PdfPaper).
+    /// Shows the next page's top half over the page down to `part`'s line, cut where its ink parts above the line
+    /// (PdfAheadView). No stroke begins on it (`aheadCovers`, PdfController.attachTurns); a touch of it is one of the paper,
+    /// as anywhere on the page (PdfPaper).
     func showAhead(_ part: (line: CGFloat, cut: CGFloat)) {
         hideAhead()
         guard let document, let page = document.page(at: first - 1), let next = document.page(at: first), let host = documentView else { return }
         let shown = convert(page.bounds(for: displayBox), from: page)
-        let frame = host.convert(shown, from: self)
-        let picture = UIImageView(image: PdfTurn.top(of: next.thumbnail(of: shown.size, for: displayBox), cut: part.cut, line: part.line))
-        picture.frame = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height * part.line)
-        // The document view is scaled with the page: the hair line is the kit's one point on the screen, whatever the scale.
-        let hairline = 1 / max(host.convert(CGRect(x: 0, y: 0, width: 1, height: 1), to: self).height, 0.01)
-        let rule = UIView(frame: CGRect(x: 0, y: picture.bounds.height - hairline, width: picture.bounds.width, height: hairline))
-        rule.backgroundColor = .polka(PolkaPalette.hair)
-        picture.addSubview(rule)
-        picture.accessibilityElementsHidden = true
-        host.addSubview(picture)
-        ahead = picture
+        let picture = PdfTurn.top(of: next.thumbnail(of: shown.size, for: displayBox), cut: part.cut, line: part.line)
+        let scale = max(host.convert(CGRect(x: 0, y: 0, width: 1, height: 1), to: self).height, 0.01)
+        let half = PdfAheadView(picture, over: shown, width: bounds.width, line: part.line, page: first, scale: scale)
+        half.center = host.convert(CGPoint(x: bounds.midX, y: shown.minY + half.bounds.height / 2), from: self)
+        host.addSubview(half)
+        ahead = half
     }
 
     /// The page shown whole again.
@@ -360,17 +373,26 @@ extension PdfController {
     /// The pages in view, from 1; 0 with none yet.
     var inView: ClosedRange<Int> { page...max(page, lastPage) }
 
+    /// The pages in view whole: without the next one, whose top shows over the last (`ahead`).
+    var inWhole: ClosedRange<Int> { ahead ? page...page : inView }
+
+    /// Whether the next page's top shows over the page in view.
+    var ahead: Bool { pages?.ahead != nil }
+
+    /// How many pages the continuous document has to a row; nil while the pages turn.
+    var rows: Int? { pages.flatMap { $0.paging == nil ? ($0.displayMode == .twoUpContinuous ? 2 : 1) : nil } }
+
     /// Whether a pinch has zoomed the pages in from the chosen size, for «Вернуть размер».
     var zoomed: Bool { pages?.zoomed ?? false }
 
     /// Whether the musician turned a page since the pages came on the screen (`BarPdfView.turned`).
     var turned: Bool { pages?.turned ?? false }
 
-    /// Turns the pages `by` views (the arrows, the keys, the pedals, the swipes, VoiceOver), never while a stroke is being
-    /// written, so the stroke stays on the page it was begun on (#521 10, as the notes' swipes; E-pdf-6).
-    func turn(_ by: Int) {
+    /// Turns the pages `by` views (the arrows, the keys, the pedals, the swipes, VoiceOver; `whole`, BarPdfView.turn), never
+    /// while a stroke is being written, so the stroke stays on the page it was begun on (#521 10, as the notes' swipes; E-pdf-6).
+    func turn(_ by: Int, whole: Bool = false) {
         guard !ink.down else { return }
-        pages?.turn(by)
+        pages?.turn(by, whole: whole)
     }
 
     /// Opens the view that begins with `page`, chosen by the musician; never while a stroke is being written, as a turn.
@@ -395,17 +417,20 @@ extension PdfController {
         pageTurns.attach(to: view, swipes: true, edgeZone: nil)
         pageTurns.swipes = { [weak self, weak view] in
             guard let self, let view else { return false }
-            return view.paging != nil && !view.zoomed && !self.ink.down
+            return view.paging != nil && !view.zoomed && !view.wide && !self.ink.down
         }
         pageTurns.restores = { [weak view] in view?.paging != nil }
-        pageTurns.turned = { [weak self] by in self?.turn(by) }
+        pageTurns.turned = { [weak self] by in self?.turn(by, whole: true) }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
         view.paper.takes = { [weak self] type in self?.ink.leaves(type) ?? true }
         // No stroke begins on the next page's top half shown over the page.
         ink.refuses = { [weak view] point in view?.aheadCovers(point) ?? false }
         view.pageKeys.turns = { [weak view] in view?.paging != nil }
         view.pageKeys.turned = { [weak self] by in self?.turn(by) }
-        view.rested = { [weak self] in self?.rested() }
+        view.rested = { [weak self, weak view] in
+            if let shown = view?.pagesShown { self?.shown(first: shown.first, last: shown.last) }
+            self?.rested()
+        }
         if let pan = view.scroll?.panGestureRecognizer { pageTurns.follow(pan) }
     }
 }

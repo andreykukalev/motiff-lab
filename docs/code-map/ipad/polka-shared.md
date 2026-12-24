@@ -100,9 +100,10 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaCountBeats.swift` (PS-06; brief 4.4.16): `PolkaCountCover` over the title, `PolkaCountBeats` the beats bar by bar, the
   sounding one on brass, where they do not fit the bar counted or that beat alone; hidden from VoiceOver, no animation. It observes `CountInBeats` ([playback](playback.md)) alone, so the bar is not drawn again with a beat.
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
-  `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
+  `PolkaMoreGroups` (the two groups side by side, one under the other in a narrow window), `PolkaMoreRow` and
+  `PolkaMoreChoice` (its rows), `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
   while it cannot act). The notes'
-  «Ещё» itself is `PolkaPieceMore`, the recording's is in its screen.
+  «Ещё» itself is `PolkaPieceMore`, a PDF's `PolkaPdfMore`, the recording's is in its screen.
 - `PolkaMissingLine.swift`: `PolkaMissingLine`, the one look of «what is missing» on every screen (brief 7.1 rule 19;
   kit, «Работа музыканта как опора»; O-08): two to four words in `typography.lacking` after the `nodata` sign and,
   where the screen has one, the action right under them. Never a second look beside it: a new «missing» state uses it.

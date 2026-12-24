@@ -61,7 +61,7 @@ struct PolkaPdfShelfMiddle: View {
     /// An arrow with the page it brings into view; at an end it is dimmed and says that there is nothing further.
     private func arrow(_ way: PolkaShelfArrow.Way, _ title: String) -> some View {
         let forward = way == .forward
-        let page = PolkaPdfSession.next(forward: forward, first: pdf.page, last: pdf.lastPage, count: pdf.pageCount).map(String.init)
+        let page = session.next(forward: forward).map(String.init)
         return PolkaShelfArrow(way: way, title: title, leads: page.map { (number: $0, spoken: text.format("polkaPdf.page", $0)) },
                                why: page == nil ? text["polkaPdf.nowhere"] : nil, printed: true) {
             session.turn(forward: forward)

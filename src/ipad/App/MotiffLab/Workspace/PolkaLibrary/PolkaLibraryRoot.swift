@@ -64,13 +64,13 @@ struct PolkaLibraryRoot: View {
 
     #if DEBUG
     /// The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
-    /// pieces opened last, the selections saved, the cards' look, the assistant's consent, «Отсчёт» and the musician's
+    /// pieces opened last, the selections saved, the cards' look, the assistant's consent, «Отсчёт», how a PDF shows and the musician's
     /// observations (ScreensHook.resets). Once a launch: this view is made again as the account changes.
     private static let forgotten: Void = {
         guard ScreensHook.resets else { return }
         RecentPieces.save([], ProjectFiles.folder, to: .standard)
         PolkaLibrarySelections.write([])
-        for key in [PolkaLibraryBrowser.lookKey, AssistantConsent.key, CountInSwitch.key] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [PolkaLibraryBrowser.lookKey, AssistantConsent.key, CountInSwitch.key] + PdfViewSettings.keys { UserDefaults.standard.removeObject(forKey: key) }
         try? FileManager.default.removeItem(at: ProjectFiles.folder.appendingPathComponent(ObservationsRecord.fileName))
     }()
     #endif
@@ -97,7 +97,8 @@ struct PolkaLibraryRoot: View {
                         PolkaRecordingScreen(piece: piece, details: details(of: piece)) { library.piece = nil }
                             .id(piece.id)
                     } else if piece.isDocument {
-                        PolkaPdfScreen(piece: piece, details: details(of: piece), saved: saved) { library.piece = nil }
+                        PolkaPdfScreen(piece: piece, details: details(of: piece),
+                                       settings: { pieceAsking = .account(signingIn: false) }, saved: saved) { library.piece = nil }
                             .id(piece.id)
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece), links: links(of: piece),

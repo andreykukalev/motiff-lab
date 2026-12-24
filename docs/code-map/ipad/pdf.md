@@ -22,7 +22,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
   and Escape while the panels are away.
 - `PdfPaper.swift` (PS-14, PS-15): `PdfPaper`, a short touch of one finger that moved less than `tap-slop`; `BarPdfView`'s
   `divide` (the hair line between two pages) and `takeLinksOff` (E-pdf-9).
-- `PdfPaging.swift` (v1.7 e-4): «Вид страницы» on the pages, by the notes' rules and choice: `PdfTurn` (the rules as
+- `PdfViewSettings.swift` (PD-06): `PdfViewSettings`, how every PDF shows on this iPad, apart from the notes' choices, and
+  its owner `PdfViewModel`. `PdfAheadView.swift` (PD-11): the next page's top, the dashed line and the parts' names.
+- `PdfPaging.swift` (v1.7 e-4): the pages turned by the notes' rules: `PdfTurn` (the rules as
   numbers), `BarPdfView`'s and `PdfController`'s parts ([`workspace-paging.md`](workspace-paging.md), «The PDF»).
 - `PdfPictures.swift`: small pictures of the printed pages, drawn off the main thread and kept (`PolkaPdfAllPages`).
 - `PdfContents.swift`: the Contents' bookmarked pages (`PdfContents`, `PdfBookmarkRow`). `PdfMore.swift`: More,
@@ -35,13 +37,13 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
 
 ## The contract others may rely on
 
-- `PdfController` (`load`, of a PDF piece or `beside` a piece's notes; `open(at:)`, the page the next view opens at; `turn`, `page`, `lastPage`, `pageCount`, `keepView`) and `PdfPages(document:shown:landscape:controller:away:touched:)`:
+- `PdfController` (`load`, of a PDF piece or `beside` a piece's notes; `open(at:)`, the page the next view opens at; `turn`, `page`, `lastPage`, `pageCount`, `keepView`) and `PdfPages(document:shown:enlarged:controller:away:touched:)`:
   what `PolkaPdfSession` and its views use.
 - A PDF loaded again (a page photographed again, `PhotoReadingPanel`) is shown in place of the old (`BarPdfView.show`).
 
 ## The state it owns
 
-`BarPdfView`: «Вид страницы» as shown (`paging`, written by `apply`) and the view's first page (`first`, by `showView`).
+`BarPdfView`: the view as shown (`paging`, `enlarged`, written by `apply`) and the view's first page (`first`, by `showView`).
 `PdfController`: the document, page, last page, page count, bookmarks, strokes, the pen and its history, the problem
 line, the family (written by the screen's `.task` and a split made). `PieceSplitter`: the rows, the playlist, the split
 in progress (`making`, set before the collection is saved, so the button is off meanwhile), what was made. Rule (#675):

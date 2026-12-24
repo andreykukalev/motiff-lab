@@ -96,8 +96,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   time (`take`, `tool(boundary:taking:)`; no state of its own: `PhraseSignsModel.tool` through `PolkaPiecePhrases.setPencil`,
   `FingeringModel.taking` through `ScoreFingering.take`); `putAway`, by «Крупно», sight-reading and a cover; `undo` and `canUndo`, the capsule's «Отменить» by tool),
   `PolkaPiecePanels.swift` (the open `Panel` as its view; the screen owns which panel is open and its height),
-  `PolkaPieceMore.swift` («Ещё», B-102, two groups side by side, one under the other in a narrow window: `piece`, «Эта
-  пьеса», with a recording beside the notes «Запись пьесы» and «Материалы», which shows the shared `PolkaMaterialsList` in
+  `PolkaPieceMore.swift` («Ещё», B-102, in the shared `PolkaMoreGroups`: `PolkaPieceMorePiece`, «Эта
+  пьеса», a PDF's too, with a recording beside the notes «Запись пьесы» and «Материалы», which shows the shared `PolkaMaterialsList` in
   the groups' place, «Записи себя» (the screen's `Panel.takes`) and «Сведения о пьесе»; `reading`, «Как читать»: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the
@@ -310,15 +310,18 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 
 - `PolkaPdfSession.swift`: `PolkaPdfSession`, holds and wires `pdf` (`PdfController`), `panels`, `told` and the shared
   `Metronome` for the piece (`appeared`; `disappeared`, which writes the project file, for «По дате открытия»); `turn(forward:)` for the arrows and VoiceOver, `paperTouched`;
-  `go(to:)` for a page chosen; the pure rules `next` (the page an arrow brings), `landing` (the pages a chosen one opens), `numbers` («1–2») and `shown` (two in landscape, one in portrait and beside a panel; E-pdf-23).
-- `PolkaPdfScreen.swift`: `PolkaPdfScreen` in `PolkaPdfFrame` (`PolkaPieceFrame` with `fills`), its top bar with «Ещё» («Сведения о пьесе»,
-  «Спрятать панели»), the pages with their one element for VoiceOver (`ml-pdf`), given the open panel, the notice.
+  `go(to:)` for a page chosen; the pure rules `next` (the page an arrow brings), `landing` (the pages a chosen one opens), `numbers` («1–2»).
+- `PolkaPdfScreen.swift`: `PolkaPdfScreen` in `PolkaPdfFrame` (`PolkaPieceFrame` with `fills`), its top bar with «Ещё», told the
+  screen's shape (`PolkaPdfRoom`), the pages with their one element for VoiceOver (`ml-pdf`), given the open panel (beside
+  one, or in a narrow window, one page; E-pdf-23, 27), the notice.
+- `PolkaPdfMore.swift` (PD-06): «Ещё»; its choices are `PdfViewModel`'s ([`pdf.md`](pdf.md)); «Эта пьеса» is the notes'
+  own group, `PolkaPieceMorePiece` (`PolkaPieceMore.swift`).
 - `PolkaPdfShelf.swift`: the shelf (`PolkaShelfRows` with its left, slot and edge empty), `PolkaPdfTempo`, the metronome's
   tempo in beats a minute. `PolkaPdfStrip.swift`: the line of pages and a finger on it (E-pdf-22);
   `PolkaPdfLineMap.swift`: where pages, ticks and numbers stand on it (E-pdf-13).
 - `PolkaPdfAllPages.swift` (PD-04, PD-05; E-pdf-24): `PolkaPdfContents`, whether the list of all the pages is open and
   their pictures (`Pdf/PdfPictures.swift`), the session's `contents`; `PolkaPdfGrid`, how they stand; the list, over the pages in `PolkaPdfSheet`.
-- Not there yet: «Ещё» whole, the metronome's beats, dark pages. Tests:
+- Not there yet: the metronome's beats. Tests: `PdfViewSettingsTests`,
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 
 ## The PDF of a piece with notes

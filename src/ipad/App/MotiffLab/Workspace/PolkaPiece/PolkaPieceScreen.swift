@@ -144,7 +144,7 @@ struct PolkaPieceScreen: View {
         case .pdf:
             if let pages = pdf.session {
                 PolkaPiecePdfScreen(pages: pages, materials: materials, details: details, panelOpen: framePanel != nil,
-                                    panelHeight: panelHeight, back: back, panel: panels) { shelf($0, pages: pages) }
+                                    panelHeight: panelHeight, settings: settings, takes: openTakes, back: back, panel: panels) { shelf($0, pages: pages) }
             }
         }
     }

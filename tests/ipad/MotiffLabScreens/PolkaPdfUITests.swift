@@ -37,6 +37,50 @@ final class PolkaPdfUITests: XCTestCase {
         }
     }
 
+    /// «Ещё» of a PDF (canvas PD-06): one page on the screen in landscape, half a page ahead (PD-11), the page larger, the
+    /// pages as one scroll, and upright still the page alone.
+    func testHowThePagesShowIsChosen() throws {
+        try WorkedPiece.launched("pdf-view", .light, of: self, Self.pdf) { walk in
+            try pages(walk, "1-2", "the PDF added")
+            let more = walk.button("Ещё: о пьесе, источники нот, настройки"), half = walk.app.switches["Полстраницы вперёд"]
+            func choose(_ what: String, _ act: () throws -> Void) throws {
+                try walk.press(more, "«Ещё»")
+                try act()
+                walk.shot("pdf-view-" + what)
+                walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
+                try walk.see("«Ещё» closed") { !half.exists && !walk.button("Лентой").exists }
+            }
+            try choose("1-more") {
+                try walk.press(walk.button("Одна"), "«Страниц на экране: одна»")
+                try walk.press(half, "«Полстраницы вперёд»")
+                try walk.see("half a page ahead on") { half.value as? String == "1" }
+            }
+            try pages(walk, "1-1", "one page")
+            let forward = walk.button("Вперёд")
+            try walk.press(forward, "the arrow forward")
+            try pages(walk, "1-2", "the next page's start")
+            XCTAssertEqual([walk.button("Назад").value as? String, forward.value as? String], ["страница 1", "страница 2"])
+            walk.shot("pdf-view-2-half")
+            try walk.press(forward, "the arrow forward again")
+            try pages(walk, "2-2", "page 2 whole")
+            try choose("3-larger") {
+                for _ in 0..<3 { try walk.press(walk.button("Размер страницы: больше"), "the page larger") }
+            }
+            try walk.press(forward, "the arrow forward, the page larger")
+            try pages(walk, "3-3", "an enlarged page turns whole")
+            walk.shot("pdf-view-4-larger")
+            try choose("5-scroll") {
+                try walk.press(walk.button("Лентой"), "«Листать: лентой»")
+                try walk.press(walk.button("Две"), "«Страниц на экране: две»")
+            }
+            try pages(walk, "3-4", "the pages as one scroll")
+            try walk.press(walk.button("Назад"), "the arrow back in the scroll")
+            try pages(walk, "1-2", "the row before")
+            XCUIDevice.shared.orientation = .portrait
+            try pages(walk, "1-1", "upright, one page as it was chosen for that shape")
+        }
+    }
+
     /// A long PDF (canvas PD-07, PD-08): a finger led along the line of pages opens the ones under it as it is lifted, a
     /// touch of the shelf's middle all of them at once (PD-05), and at
     /// the last page the arrow forward leads nowhere.

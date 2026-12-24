@@ -19,7 +19,7 @@ struct PolkaPdfStrip: View {
             .gesture(leading(map))
             .overlay(alignment: .topLeading) {
                 if let touched {
-                    let pages = PolkaPdfSession.landing(on: touched, shown: pdf.inView, count: pdf.pageCount)
+                    let pages = session.landing(on: touched)
                     bubble(PolkaPdfSession.numbers(first: pages.lowerBound, last: pages.upperBound))
                         .offset(x: Self.bubble(at: map.middle(pages), width: proxy.size.width),
                                 y: -PolkaMeasure.stripBubbleHeight - PolkaSpace.sm)

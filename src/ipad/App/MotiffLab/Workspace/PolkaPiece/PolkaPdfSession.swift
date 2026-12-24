@@ -73,31 +73,38 @@ final class PolkaPdfSession: ObservableObject {
         }
     }
 
-    /// How a PDF shows until its «Ещё» can choose: the pages turning, two side by side in landscape, one whole in portrait
-    /// and `beside` an open panel, which leaves the first of the two.
-    nonisolated static func shown(landscape: Bool, beside: Bool = false) -> PageViewSettings.Shown {
-        PageViewSettings.Shown(turning: .pages, size: landscape && !beside ? .two : .page)
-    }
-
     // MARK: - The pages
 
-    /// The page an arrow brings into view, and whether there is one.
-    nonisolated static func next(forward: Bool, first: Int, last: Int, count: Int) -> Int? {
+    /// The page an arrow brings into view, and whether there is one. With the last one's top `ahead` over the first, forward
+    /// brings it whole and back the first (canvas PD-11).
+    nonisolated static func next(forward: Bool, first: Int, last: Int, count: Int, ahead: Bool = false) -> Int? {
+        if ahead { return forward ? last : first }
         let page = forward ? last + 1 : first - 1
         return (1...max(count, 1)).contains(page) ? page : nil
     }
 
+    /// The page an arrow brings now.
+    func next(forward: Bool) -> Int? {
+        Self.next(forward: forward, first: pdf.page, last: pdf.lastPage, count: pdf.pageCount, ahead: pdf.ahead)
+    }
+
     /// The pages in view once `page` is chosen: it first, or as they are where it is in view already; the last page shows
-    /// with the one before it where two are in view.
-    nonisolated static func landing(on page: Int, shown: ClosedRange<Int>, count: Int) -> ClosedRange<Int> {
+    /// with the one before it where two are in view. «Лентой», its row of `rows` pages.
+    nonisolated static func landing(on page: Int, shown: ClosedRange<Int>, count: Int, rows: Int? = nil) -> ClosedRange<Int> {
         if shown.contains(page) { return shown }
+        if let rows { return PdfTurn.row(of: page, across: rows, count: count) }
         let first = max(min(page, count - shown.count + 1), 1)
         return first...(first + shown.count - 1)
     }
 
+    /// The pages in view once `page` is chosen now.
+    func landing(on page: Int) -> ClosedRange<Int> {
+        Self.landing(on: page, shown: pdf.inWhole, count: pdf.pageCount, rows: pdf.rows)
+    }
+
     /// Opens the pages with `page` among them, chosen on the line of pages.
     func go(to page: Int) {
-        let pages = Self.landing(on: page, shown: pdf.inView, count: pdf.pageCount)
+        let pages = landing(on: page)
         guard pdf.page > 0, pages != pdf.inView else { return }
         turning = PolkaSpeed.begin(PolkaSpeed.pageTurn)
         pdf.turn(to: pages.lowerBound)
@@ -106,10 +113,11 @@ final class PolkaPdfSession: ObservableObject {
     /// Turns by the shelf's arrows or VoiceOver; nothing at an end (E-pdf-12), but a page enlarged by a pinch comes back to
     /// its size first, at an end too.
     func turn(forward: Bool) {
-        let nowhere = Self.next(forward: forward, first: pdf.page, last: pdf.lastPage, count: pdf.pageCount) == nil
-        if nowhere, !pdf.zoomed { return }
-        turning = nowhere ? nil : PolkaSpeed.begin(PolkaSpeed.pageTurn)
-        pdf.turn(forward ? 1 : -1)
+        let page = next(forward: forward)
+        if page == nil, !pdf.zoomed { return }
+        turning = page == nil ? nil : PolkaSpeed.begin(PolkaSpeed.pageTurn)
+        if pdf.rows != nil, let page { return pdf.turn(to: page) }
+        pdf.turn(forward ? 1 : -1, whole: true)
     }
 
     /// The pages are at rest: a turn under way has its answer, and the way here from the notes.

@@ -56,9 +56,9 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertNil(PolkaPdfSession.next(forward: false, first: 1, last: 1, count: 1))
         XCTAssertEqual(PolkaPdfSession.numbers(first: 1, last: 2), "1–2")
         XCTAssertEqual(PolkaPdfSession.numbers(first: 5, last: 5), "5")
-        XCTAssertEqual(PolkaPdfSession.shown(landscape: true).size, .two)
-        XCTAssertEqual(PolkaPdfSession.shown(landscape: false).size, .page)
-        XCTAssertEqual(PolkaPdfSession.shown(landscape: true, beside: true).size, .page, "PD-12: the first of the two beside a panel")
+        XCTAssertEqual(PdfViewSettings().shown(landscape: true).size, .two)
+        XCTAssertEqual(PdfViewSettings().shown(landscape: false).size, .page)
+        XCTAssertEqual(PdfViewSettings().shown(landscape: true, alone: true).size, .page, "PD-12: the first of the two beside a panel")
     }
 
     /// Canvas PS-09 to the point: five pages across 1194, each with its number.
@@ -210,7 +210,7 @@ final class PolkaPdfTests: XCTestCase {
         let (upright, first, _) = try await laidOut(PdfController(), landscape: true, at: 3)
         defer { first.isHidden = true }
         XCTAssertEqual(upright.first, 2, "the last two")
-        upright.apply(PolkaPdfSession.shown(landscape: false), landscape: false)
+        upright.apply(PdfViewSettings().shown(landscape: false))
         XCTAssertEqual(upright.first, 2)
         XCTAssertFalse(upright.turned)
         let (turned, second, _) = try await laidOut(PdfController(), landscape: true, at: 3)
@@ -227,13 +227,13 @@ final class PolkaPdfTests: XCTestCase {
         let (view, window, _) = try await laidOut(PdfController(), landscape: true, at: 2)
         defer { window.isHidden = true }
         let size = view.scaleFactor
-        view.apply(PolkaPdfSession.shown(landscape: true, beside: true), landscape: true)
+        view.apply(PdfViewSettings().shown(landscape: true, alone: true))
         view.frame.size.width -= PolkaSize.panelWidth
         view.layoutIfNeeded()
         XCTAssertEqual(view.pagesShown?.first, 2)
         XCTAssertEqual(view.pagesShown?.last, 2)
         try await until { abs(view.scaleFactor - size) < 0.01 }
-        view.apply(PolkaPdfSession.shown(landscape: true), landscape: true)
+        view.apply(PdfViewSettings().shown(landscape: true))
         view.frame = window.bounds
         view.layoutIfNeeded()
         XCTAssertEqual(view.pagesShown?.last, 3)
@@ -253,9 +253,11 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertFalse(view.zoomed)
         let before = rests()
         view.turn(1)
+        XCTAssertEqual(view.first, 1, "a pedal scrolls to the page's foot first")
+        view.turn(1, whole: true)
         view.layoutIfNeeded()
         try await until { rests() > before }
-        XCTAssertEqual(view.first, 2, "at once, not by the rest of page 1")
+        XCTAssertEqual(view.first, 2, "an arrow brings the page it names at once")
         let second = try XCTUnwrap(view.document?.page(at: 1))
         XCTAssertEqual(scroll.contentOffset.y, view.restOffset(second, at: 0, in: scroll), accuracy: 0.5)
         view.below = 0
@@ -269,7 +271,7 @@ final class PolkaPdfTests: XCTestCase {
         var rests = 0
         pdf.rested = { rests += 1 }
         let view = BarPdfView()
-        view.apply(PolkaPdfSession.shown(landscape: landscape), landscape: landscape)
+        view.apply(PdfViewSettings().shown(landscape: landscape))
         view.document = PDFDocument(data: try Data(contentsOf: file("Three.pdf", pages: 3)))
         pdf.attachTurns(to: view)
         let window = UIWindow(frame: landscape ? CGRect(x: 0, y: 0, width: 1_194, height: 700) : CGRect(x: 0, y: 0, width: 820, height: 1_050))

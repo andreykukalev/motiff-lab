@@ -5,6 +5,8 @@
 
   "pdf.unreadable": "Этот PDF не удалось прочитать. Попробуйте заново сохранить его из программы, где он сделан.",
   "pdf.readNone": "Сервер распознавания не нашёл нот в этом PDF.",
+  "polkaPiece.half.next": "начало стр. {0}",
+  "polkaPiece.half.this": "конец стр. {0}",
   "originals.changed": "Оригинал изменился",
   "originals.unreadable": "Файл не прочитался.",
 

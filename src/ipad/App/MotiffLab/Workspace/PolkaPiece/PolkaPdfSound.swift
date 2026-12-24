@@ -11,7 +11,7 @@ final class PolkaPdfSound {
     private let pages: PageMap
     /// Told the first page in view once the sound came to a page: the notes, which follow the sound too, are on the same pages.
     var came: (Int) -> Void = { _ in }
-    /// The pages in view when last told; nil before the first.
+    /// The pages in view whole when last told; nil before the first.
     private var shown: ClosedRange<Int>?
     private var following: Set<AnyCancellable> = []
 
@@ -41,7 +41,7 @@ final class PolkaPdfSound {
     private func follow(to page: Int) {
         // Not read yet: it opens there.
         guard pdf.page > 0 else { return pdf.open(at: page) }
-        if pdf.inView.contains(page) { return came(pdf.page) }
+        if pdf.inWhole.contains(page) { return came(pdf.page) }
         pdf.go(to: page)
         came(page)
     }
@@ -50,7 +50,7 @@ final class PolkaPdfSound {
     /// sounds: it comes back. After a turn by hand it does not.
     private func viewed() {
         guard pdf.page > 0 else { return }
-        let was = shown, now = pdf.inView
+        let was = shown, now = pdf.inWhole
         shown = now
         guard let was, let sounding, was.count != now.count, was.contains(sounding) else { return }
         follow(to: sounding)

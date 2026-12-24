@@ -267,6 +267,12 @@ enum PolkaMeasure {
     static let pdfPagesHeader: CGFloat = 56
     /// canvas PD-04: заголовок в 32 от левого края
     static let pdfPagesHeaderInset: CGFloat = 32
+    /// kit rules, «PDF: все состояния», «Узко»: в окне уже самого узкого iPad целиком (мини 744) одна страница
+    static let pdfPairLeast: CGFloat = 744
+    /// canvas PD-11: граница половин двух страниц, пунктир 2 control-border
+    static let pdfAheadLine: CGFloat = 2
+    /// canvas PD-11: «начало стр. 2» и «конец стр. 1», плашка 26 высотой
+    static let pdfAheadName: CGFloat = 26
     /// canvas PD-07: числа у 10, 30, 40, круглые страницы через десять
     static let stripPagesRound: Int = 10
     /// canvas PD-07: черта начала страницы на линии длинного PDF, 4 высотой

@@ -97,7 +97,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         await session.player.load(piece: session.piece.id)
         await pages.appeared()
         let view = BarPdfView()
-        view.apply(PolkaPdfSession.shown(landscape: false), landscape: false)
+        view.apply(PdfViewSettings().shown(landscape: false))
         view.document = pages.pdf.document
         pages.pdf.view = view
         view.showView(2)
@@ -134,7 +134,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         view.document = pages.pdf.document
         pages.pdf.view = view
         func turn(landscape: Bool) async throws {
-            view.apply(PolkaPdfSession.shown(landscape: landscape), landscape: landscape)
+            view.apply(PdfViewSettings().shown(landscape: landscape))
             pages.pdf.shown(first: view.first, last: landscape ? view.first + 1 : view.first)
             try await Task.sleep(for: .milliseconds(200))
         }
