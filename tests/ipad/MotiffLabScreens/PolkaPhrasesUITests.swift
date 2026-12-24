@@ -87,10 +87,25 @@ final class PolkaPhrasesUITests: XCTestCase {
             walk.shot("compare-4-beside", settle: 2)
             try walk.press(walk.button("Слушать фразу 4"), "Play of the theme's return", timeout: 30)
             try walk.until("the return sounds and is the place", timeout: 10) { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
+            try besideAlone(walk)
             try piece.pause()
             try walk.press(walk.button("К нотам"), "«К нотам»")
             try walk.see("the notes again") { !walk.button("Слушать фразу 4").exists }
         }
+    }
+
+    /// П4 of milestone 01, steps 4 and 5: a touch of the margin leaves the two phrases with their names, the sound going on;
+    /// the next brings everything back.
+    private func besideAlone(_ walk: Walk) throws {
+        let paper = SheetPaper(walk: walk), beside = walk.element(id: "ml-compare").frame
+        let margin = paper.point(beside.minX + SheetPaper.edge, beside.midY)
+        try paper.hide(margin)
+        try walk.see("the Plays and the fact gone") { !walk.button("Слушать фразу 1").exists && !walk.said("Где расходятся").exists }
+        try walk.need(walk.said("Фраза 1"), "the first phrase's name")
+        try walk.until("the return sounds on") { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
+        walk.shot("compare-5-alone")
+        try paper.show(margin)
+        try walk.need(walk.button("Слушать фразу 1"), "the Plays again")
     }
 
     /// The place's panel at the phrase that starts the piece, where no bar can sound before it, and at the one after,

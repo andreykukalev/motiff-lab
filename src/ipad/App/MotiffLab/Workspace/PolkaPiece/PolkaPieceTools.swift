@@ -91,9 +91,9 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             .sink { [weak self] _ in Task { [weak self] in self?.holdRepeat() } }.store(in: &following)
     }
 
-    /// The empty paper round the notes, or in «Крупно» round the lanes, touched by a finger (PolkaPanelsAway.paperTouched).
-    /// None of the panels goes while the finger writes with a tool of the pencil.
-    private func paperTouched() {
+    /// The empty paper round the notes, in «Крупно» round the lanes, or round two places side by side, touched by a finger
+    /// (PolkaPanelsAway.paperTouched). None of the panels goes while the finger writes with a tool of the pencil.
+    func paperTouched() {
         let tool = PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking)
         guard panels.away || !PolkaPencil.takesPaper(tool, pencilOnly: InkInput.stylusPreferred) else { return }
         panels.paperTouched()
