@@ -21,7 +21,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
   The pages lie on `paper` with no shadow, `PdfPages.margins` round them (PS-09); `away` and `touched`: a touch of a page
   and Escape while the panels are away.
 - `PdfPaper.swift` (PS-14, PS-15): `PdfPaper`, a short touch of one finger that moved less than `tap-slop`; `BarPdfView`'s
-  `divide` (the hair line between two pages) and `takeLinksOff` (E-pdf-9).
+  `divide` (the hair line between two pages, on the white that joins them) and `takeLinksOff` (E-pdf-9).
 - `PdfPaging.swift` (v1.7 e-4): «Вид страницы» on the pages, by the notes' rules and choice: `PdfTurn` (the rules as
   numbers), `BarPdfView`'s and `PdfController`'s parts ([`workspace-paging.md`](workspace-paging.md), «The PDF»).
 - `PdfContents.swift`: the Contents' bookmarked pages (`PdfContents`, `PdfBookmarkRow`). `PdfMore.swift`: More,

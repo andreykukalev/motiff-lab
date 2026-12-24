@@ -15,7 +15,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     `PolkaTokens.swift` the colours, `PolkaTypeTokens.swift` the families and the text styles, `PolkaSizeTokens.swift`
     the spacing, radii, sizes, shadows, durations, opacities and behaviour. `PolkaPalette` (each colour and pressed or on state, `state…`, as a `PolkaColorPair`, light and
     dark, references followed, `byName`), `PolkaColor` (the same as SwiftUI colours, built once), `PolkaPen` and
-    `PolkaMarker` (pairs: their dark page's values), `PolkaFill`, `PolkaFontFamily.faces`, `PolkaType`
+    `PolkaMarker` and `PolkaFill` (one value in both themes, as the page they lie on), `PolkaFontFamily.faces`, `PolkaType`
     (the kit's 36 text styles, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as
     `exitSliderHandle`, each a dimension of its own, and all the parts of one without both, `slider` → `sliderTrack` …
     `sliderHeight`), `PolkaShadow`, `PolkaMotion` (seconds), `PolkaOpacity`, `PolkaBehavior` (a fraction, the
@@ -26,7 +26,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   - `PolkaIconName.swift`: the 81 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template), and `PolkaSignName`, the canvas's signs (namespace `PolkaCanvas`), drawn by `PolkaSign` (`PolkaIcon.swift`)
     at the size its place gives; `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`
-    rules for the notes page (dark colours under `:root[data-polka-theme="dark"]`), and the icons the page draws as
+    rules for the app's web pages (dark colours under `:root[data-polka-theme="dark"]`, which only the falling notes' page sets), and the icons the page draws as
     `--polka-icon-*` mask pictures (`PAGE_ICONS` in the tool: `mtag`, the label's sign).
 - `PolkaValues.swift`: the types the tokens are made of (`PolkaRGBA`, `PolkaColorPair`, `PolkaTextStyle`,
   `PolkaShadowToken`; `PolkaTextStyle.bolder`, the next face up; `sized(_:)` and `fixedFont`, a style's face at a size a rule gives, whatever the system's text size, for a mark drawn on the strip's map), `UIColor.polka(_:)`, `Color(polka:)`, `View.polkaText(_:)`, `View.polkaShadow(_:)`. `PolkaFonts.swift`: a style's face.
@@ -35,6 +35,8 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
 - `PolkaTheme.swift`: `PolkaAppearance` (the device's, light or dark), `PolkaControlState`, `PolkaStateReader`, `PolkaPressStyle` (every control stands on paper, the light shelf included: `surface-2` while pressed), the focus ring (the
   system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
+- `PolkaPage.swift`: the page of notes is white in both themes (`color.page`, #1284): `polkaOnPage`, what lies on it drawn in the light
+  theme; `polkaNotesCard`, a panel's notes on a white card in the dark one.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
   screen or in a panel), `PolkaShelfLayout.swift` (`PolkaShelfRows`, the light shelf itself of either
   piece screen, in five groups: `left`, `slot`, `middle`, `right`, `edge`; `PolkaShelfLayout`, where they stand, its pure
@@ -70,7 +72,8 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
 - Components take every text from their caller (the 2.0 words), and a reason with every unavailable state, read as
   VoiceOver's hint. Every target is at least `PolkaSize.touchMin`; text scales with Dynamic Type (`relativeTo: .body`).
 - A colour follows the theme it is drawn in: the system's, or the one `PolkaAppearance` sets with
-  `preferredColorScheme`.
+  `preferredColorScheme`. What lies on the page of notes is drawn in the light one always (`polkaOnPage`; the web page's
+  marks by score.css, which has no theme).
 
 ## The state it owns
 

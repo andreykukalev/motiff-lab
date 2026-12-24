@@ -43,6 +43,8 @@ final class BarPdfView: PDFView {
     var inkBands: (document: PDFDocument?, bands: [Int: [PdfTurn.Span]]) = (nil, [:])
     /// The hair line between two pages side by side (`divide`).
     let divider = UIView()
+    /// The white between them, one sheet with the pages in the dark theme too (PS-17).
+    let gap = UIView()
     /// A touch of a page, which is paper (canvas PS-14), and whether Escape does what it does (while the panels are away):
     /// the pages take the keys for it, scrolling too.
     let paper = PdfPaper()
@@ -231,7 +233,7 @@ final class BookmarkTab: PDFAnnotation {
         let bounds = CGRect(x: box.maxX - width, y: box.maxY - box.height * 0.06 - height, width: width, height: height)
         super.init(bounds: bounds, forType: .square, withProperties: nil)
         // The page is paper in both appearances, so the tab takes the daylight red of the kit's pen.
-        fill = PolkaPen.red.light.uiColor.cgColor
+        fill = PolkaPen.red.uiColor.cgColor
         radius = min(width / 2, PolkaRadius.xs)
         shouldDisplay = true
         shouldPrint = false

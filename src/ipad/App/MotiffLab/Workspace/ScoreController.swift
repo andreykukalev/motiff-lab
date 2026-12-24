@@ -130,7 +130,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// The pen, and who writes and who scrolls (#479 items 7 and 18; ScoreInput.swift).
     let ink = InkInput()
     private(set) var piece: OpenPiece?
-    private(set) var dark = false
     private var pageReady = false
     /// Whether the pages are drawn, so marks and calls can go to them; written as they go and by `render`. Published for
     /// what is read from the page once it is drawn (the piece screen's strip).
@@ -217,6 +216,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         webView.configuration.userContentController.add(MessageRelay(self), name: "score")
         webView.isOpaque = false
         webView.backgroundColor = .clear
+        // White in the dark theme too (`color.page`), and so its scroll's marks are the light theme's.
+        webView.overrideUserInterfaceStyle = .light
 
         // The pen's gesture and the stroke being written lie over the web view; the rules say which pointers they take.
         ink.attach(to: webView, pan: webView.scrollView.panGestureRecognizer)
@@ -271,12 +272,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         ProbeCounts.shared.add("score", -1)
     }
 
-    /// Shows a piece's pages and its marks; again when the appearance changes.
-    func show(_ piece: OpenPiece, dark: Bool) {
-        let changed = self.piece?.id != piece.id || self.dark != dark
+    /// Shows a piece's pages and its marks. The page is white in both themes, so a change of theme is nothing to it.
+    func show(_ piece: OpenPiece) {
+        let changed = self.piece?.id != piece.id
         guard changed || !shown else { return }
         // The same piece keeps the pages engraved here after its notes changed or its comparison layer came on.
-        if self.piece?.id != piece.id {
+        if changed {
             self.piece = piece
             checkModel.open(edits: piece.edits)
             #if DEBUG
@@ -295,7 +296,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             sourcesModel.open(evenBars: DeviceSettings.shared.isOn("score.evenBars"), appWrittenBars: piece.appWrittenBars, greyNotes: piece.greyNotes)
             focusModel.forgetVersionNotes()
         }
-        self.dark = dark
         // Every update of the web view came here until the first render had shown the pages, and each started another
         // render over it: the pages sent and laid out again and again as the screen opened (v0.6.4 spec section 11).
         if pageReady && (changed || renders.idle) { scheduleRender() }
@@ -514,7 +514,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             NotesPicture.forget()
             return
         }
-        NotesPicture.keep(of: webView, file: piece?.file, project: piece?.own?.id, dark: dark)
+        NotesPicture.keep(of: webView, file: piece?.file, project: piece?.own?.id)
     }
 
     /// The beat lines a selection snaps to (#349): the player's while selecting by beats is on, none otherwise.

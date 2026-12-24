@@ -1,0 +1,74 @@
+import SwiftUI
+import XCTest
+
+@testable import MotiffLab
+
+/// The page of notes is white in both themes, and what lies on it is drawn in the light one's values (kit rules, «Белая
+/// страница и тёплая бумага», 24.12; #1284); what is round it follows the theme.
+@MainActor
+final class PolkaPageTests: XCTestCase {
+    /// What a view's ground is on the screen: the page's white, the dark theme's paper, or another colour.
+    private enum Ground: Equatable {
+        case white, night, other
+    }
+
+    func testThePageAndThePenAreTheSameInBothThemes() {
+        XCTAssertEqual(PolkaPalette.page.value(in: .dark), PolkaRGBA(0xFFFFFF))
+        XCTAssertEqual(PolkaPalette.page.value(in: .light), PolkaRGBA(0xFFFFFF))
+        XCTAssertEqual(PolkaPen.graphite, PolkaPalette.pencil.light, "graphite is the pencil on the white page")
+        XCTAssertEqual(PolkaMarker.yellow, PolkaRGBA(0xF2CB2E))
+    }
+
+    /// In the dark theme what lies on the page is drawn light, and what does not lie on it now keeps the screen's theme.
+    func testWhatLiesOnThePageIsDrawnInTheLightTheme() throws {
+        let paper = PolkaColor.paper
+        XCTAssertEqual(try ground(of: paper.polkaOnPage()), Ground.white)
+        XCTAssertEqual(try ground(of: paper.polkaOnPage(false)), Ground.night)
+    }
+
+    /// A panel's notes stand on a white card in the dark theme; the light one's paper needs none.
+    func testNotesInAPanelStandOnAWhiteCardInTheDarkThemeAlone() throws {
+        let notes = Color.clear.frame(width: 60, height: 60).polkaNotesCard()
+        XCTAssertEqual(try ground(of: notes.background(PolkaColor.paper)), Ground.white)
+        XCTAssertEqual(try ground(of: Color.clear.frame(width: 60, height: 60).polkaNotesCard(false).background(PolkaColor.paper)), Ground.night)
+        XCTAssertEqual(try ground(of: notes.background(Color.red), in: .light), Ground.other, "no card in the light theme")
+    }
+
+    /// With the panels away, and in sight-reading, the whole screen is the page (canvas BP-10); with them it is the theme's
+    /// paper. A PDF's own screen stays dark round its pages (PS-17).
+    func testTheScreenIsWhiteOnceThePanelsAreAway() throws {
+        XCTAssertEqual(try ground(of: frame(away: false)), Ground.night)
+        XCTAssertEqual(try ground(of: frame(away: true)), Ground.white)
+        XCTAssertEqual(try ground(of: frame(away: false, bare: true)), Ground.white)
+        XCTAssertEqual(try ground(of: frame(away: true, fills: true)), Ground.night)
+    }
+
+    /// The piece screens' frame with nothing in it: its ground is seen in the middle.
+    private func frame(away: Bool, bare: Bool = false, fills: Bool = false) -> some View {
+        PolkaPieceFrame(bare: bare, away: away, fills: fills) { _ in EmptyView() } content: { _, _ in Color.clear } panel: { _ in EmptyView() }
+            strip: { EmptyView() } shelf: { _ in EmptyView() } over: { EmptyView() }
+    }
+
+    /// The ground in the middle of a view as it is drawn on the screen in `style`, the dark theme unless said.
+    private func colour(of view: some View, in style: UIUserInterfaceStyle = .dark) throws -> Ground {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 300))
+        window.overrideUserInterfaceStyle = style
+        window.rootViewController = UIHostingController(rootView: view.frame(maxWidth: .infinity, maxHeight: .infinity))
+        window.isHidden = false
+        window.layoutIfNeeded()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        let picture = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        window.isHidden = true
+        let image = try XCTUnwrap(picture.cgImage)
+        var pixel: [UInt8] = [0, 0, 0, 0]
+        let context = try XCTUnwrap(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: -100, y: -150, width: image.width, height: image.height))
+        if pixel[0] > 250, pixel[1] > 250, pixel[2] > 250 { return .white }
+        return pixel[0] < 40 && pixel[1] < 40 && pixel[2] < 40 ? .night : .other
+    }
+}
