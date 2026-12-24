@@ -218,7 +218,10 @@ final class PolkaPdfTests: XCTestCase {
     /// The project file as it comes from another device: its PDF described, its bytes left there.
     private func withoutPdf(_ project: URL) throws {
         var file = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: project)) as? [String: Any])
-        XCTAssertNotNil(file.removeValue(forKey: "document"))
+        var originals = try XCTUnwrap(file["originals"] as? [[String: Any]])
+        let pdf = try XCTUnwrap(originals.firstIndex { $0["id"] as? String == OriginalEntry.documentId })
+        XCTAssertNotNil(originals[pdf].removeValue(forKey: "data"))
+        file["originals"] = originals
         try JSONSerialization.data(withJSONObject: file).write(to: project)
     }
 
