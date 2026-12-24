@@ -315,6 +315,7 @@
   --polka-measure-label-column-width: 250px;
   --polka-measure-label-title: 30px;
   --polka-measure-strip-closes: 3000ms;
+  --polka-measure-paper-hint: 3000ms;
   --polka-measure-count-beat: 28px;
   --polka-measure-count-beat-sounding: 42px;
   --polka-measure-count-bar-line-width: 2px;

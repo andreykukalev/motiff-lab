@@ -72,7 +72,7 @@ final class ConcertModeTests: XCTestCase {
         let score = ScoreController()
         let view = try XCTUnwrap(score.webView as? TurningWebView)
         var left = 0
-        score.concertLeft = { left += 1 }
+        score.leaving = { [unowned score] in score.concertWanted ? { left += 1 } : nil }
         let own = view.keyCommands?.count ?? 0
         score.showConcert(true)
         let commands = view.keyCommands ?? []

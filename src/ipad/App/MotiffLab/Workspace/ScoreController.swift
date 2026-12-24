@@ -162,9 +162,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
     /// Concert mode as the page was last told it, sent again after each render (ScoreConcert.swift).
     var concertWanted = false
-    /// Esc or Cmd+. pressed while in concert mode (`TurningWebView`): the screen that owns the mode leaves it (the piece
-    /// screen's `endSightReading`).
-    var concertLeft: () -> Void = {}
+    /// What Esc or Cmd+. (`TurningWebView`) leaves now, asked of the screen over the notes (the piece screen's
+    /// `leaving`: sight-reading, or the panels put away); nil where they are the notes' own keys.
+    var leaving: () -> (() -> Void)? = { nil }
     /// Space pressed over the notes (`TurningWebView`): the screen that plays them plays or stops (the piece screen's
     /// `play`); nil where Space does nothing. Not while another screen covers the notes or in concert mode, where
     /// nothing but the pages turns (brief 4.2.11).
@@ -232,8 +232,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         pageTurns.restored = { [weak self] in self?.restoreSize() }
         turning.pageKeys.turns = { [weak self] in self.map { PageKeyUse.of(turnsPages: $0.turnsPages, focused: $0.focusModel.focused) != nil } ?? false }
         turning.pageKeys.turned = { [weak self] by in self.map { $0.focusModel.focused ? $0.focusModel.placeKey(by) : $0.turn(by) } }
-        turning.leaves = { [weak self] in self?.concertWanted ?? false }
-        turning.left = { [weak self] in self?.concertLeft() }
+        turning.leaves = { [weak self] in self?.leaving() != nil }
+        turning.left = { [weak self] in self?.leaving()?() }
         turning.plays = { [weak self] in self.map { $0.playPressed != nil && !$0.covered && !$0.concertWanted } ?? false }
         turning.played = { [weak self] in self?.playPressed?() }
         applyInput()

@@ -10,7 +10,6 @@ import { ScoreBeats } from "../selection-beats.js";
 import type { ScoreBar } from "../score-geometry.js";
 import type { PageCommands } from "../page-contract.js";
 import { BLACK_CLASS } from "../playheads.js";
-import { ShortPress, tapSlop } from "../short-press.js";
 import { byKit, documentPoint, pointerRules, post, state } from "./page-state.js";
 import { places, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
@@ -18,7 +17,7 @@ import { cursorPlace, grabs, press } from "./page-playheads.js";
 import { cardGrabs, cardTapped } from "./page-card.js";
 import { phraseToolTap } from "./page-phrase-tool.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
-import { sheetOwner } from "./page-sheet.js";
+import { paperTap, sheetOwner, shortPress } from "./page-sheet.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
 import { fingerNoteAt } from "./page-fingering.js";
 import { tapOnDiffer } from "./page-differs.js";
@@ -31,9 +30,6 @@ let lastPointer = "touch";
 
 /** The piece's beats as the selection reads them, for a tap to find the beat under it (version 0.5). */
 const scoreBeats = new ScoreBeats({ beats: () => state.beats, tickX: (tick) => state.geometry?.playhead(tick, (id) => state.timeline?.onsetOf(id))?.x });
-
-/** Whether the last press was a short tap of one finger, which the empty paper alone answers. */
-const shortPress = new ShortPress(tapSlop);
 
 /** Listens for every press first, to know which kind of pointer the tap that follows comes from, and whether it was short. */
 export function listenPointerKind(): void {
@@ -108,8 +104,7 @@ function tapUnderModes(event: MouseEvent): void {
 function tapOnSheet(event: MouseEvent): void {
     const point = documentPoint(event);
     const owner = sheetOwner(point, cursorPlace());
-    if (owner === "paper" && shortPress.wasTap()) {
-        post({ blank: true });
+    if (paperTap(owner)) {
         return;
     }
     const lines = scoreBeats.lines();

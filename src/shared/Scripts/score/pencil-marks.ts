@@ -60,7 +60,7 @@ export interface BarFrame {
     tick: number;
     left: number;
     right: number;
-    /** The top and bottom of everything engraved in the bar. */
+    /** The top and bottom of the bar's staves and noteheads; its beams and slurs may reach further (page-whole-line.ts). */
     top: number;
     bottom: number;
     /** The bar's top staff line. */

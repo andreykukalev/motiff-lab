@@ -298,8 +298,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 ## The contract others may rely on
 
 - The panels go and come back by `PolkaPieceTools.panels` alone ([polka-shared](polka-shared.md), `PolkaPanelsAway`): a
-  touch of the empty paper, which the page tells (`ScoreController.blankTapped`), not in «Крупно» nor with a pencil's tool
-  on. What is open stays its owner's while they are away; `PolkaPanelsFollow.swift` takes the place's rings off with them
+  touch of the empty paper, which the page tells (`ScoreController.blankTapped`), not with a pencil's tool on, or
+  `hidePanels` («Ещё», the sheet's action of `PolkaSheetElement`, the notes' one element for VoiceOver and Switch Control),
+  never in «Крупно»; Esc and Cmd+. bring them back (`PolkaPieceSession.leaving`, asked by `TurningWebView`).
+  `PolkaPaperHint` is the first time's line on the paper. What is open stays its owner's while they are away; `PolkaPanelsFollow.swift` takes the place's rings off with them
   and brings them back when something opens. A screen that must be seen whole calls `bringBack`.
 - One layout: a screen of a piece is `PolkaPieceFrame` with its slots filled, never a second copy of the layout.
   `PolkaSessionNotice` is the notice of either screen (`PolkaNoticeWait` posts it to VoiceOver and waits the kit's time, not while its (i) is open, E-pupitr-rest-1).
