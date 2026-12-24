@@ -16,6 +16,10 @@ enum ScreensHook {
     /// sees the first hints only in their own journey, so every other journey sees the page as it always did.
     static let intro = ProcessInfo.processInfo.arguments.contains("-ml-screens-intro")
 
+    /// `-ml-screens-spoken`: the notes' elements of VoiceOver (the bars, the phrases, the labels' signs, PolkaPieceNotes)
+    /// are there without it, so the walk finds where on the sheet to touch. Asked for by the journeys that touch it.
+    static let spoken = ProcessInfo.processInfo.arguments.contains("-ml-screens-spoken")
+
     /// `-ml-screens-reset`: the library starts empty and the pieces opened last are forgotten with it, or a copy written
     /// under a former name would be reopened at launch (PolkaLibraryRoot forgets them before the library reads them,
     /// Library/ being above this folder).

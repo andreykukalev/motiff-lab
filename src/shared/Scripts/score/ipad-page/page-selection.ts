@@ -106,6 +106,8 @@ export function installSelection(): void {
         },
         cleared: (gesture) => post({ cleared: { gesture } }),
         zoom: () => post({ zoomSelection: bandBox() }),
+        // The page acts on a tap from its click (page-taps.ts `listenTaps`): this one brings none of its own.
+        tapped: (event) => event.target?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: event.clientX, clientY: event.clientY })),
         view: () => scoreView(),
         grid: (geometry) => selectionGrid(geometry),
         handles: () => state.input?.placeHandles !== false,

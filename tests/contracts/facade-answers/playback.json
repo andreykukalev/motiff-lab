@@ -6336,6 +6336,7 @@
      "source": "notated",
      "beat": "quarter",
      "beatsPerMinute": 72,
+     "countTicks": 240,
      "piece": {
       "perMinute": 72,
       "source": "notated",
@@ -8243,7 +8244,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": true,
-      "firstBeat": 3
+      "firstBeat": 3,
+      "origin": -480,
+      "countTicks": 240
      },
      {
       "number": 1,
@@ -8252,7 +8255,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 240,
+      "countTicks": 240
      },
      {
       "number": 2,
@@ -8261,7 +8266,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 960,
+      "countTicks": 240
      },
      {
       "number": 3,
@@ -8270,7 +8277,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 1680,
+      "countTicks": 240
      },
      {
       "number": 4,
@@ -8279,7 +8288,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 2400,
+      "countTicks": 240
      },
      {
       "number": 5,
@@ -8288,7 +8299,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 3120,
+      "countTicks": 240
      },
      {
       "number": 6,
@@ -8297,7 +8310,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 3840,
+      "countTicks": 240
      },
      {
       "number": 7,
@@ -8306,7 +8321,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 4560,
+      "countTicks": 240
      },
      {
       "number": 8,
@@ -8315,7 +8332,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 5280,
+      "countTicks": 240
      },
      {
       "number": 9,
@@ -8324,7 +8343,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 5760,
+      "countTicks": 240
      },
      {
       "number": 10,
@@ -8333,7 +8354,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 6480,
+      "countTicks": 240
      },
      {
       "number": 11,
@@ -8342,7 +8365,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 7200,
+      "countTicks": 240
      },
      {
       "number": 12,
@@ -8351,7 +8376,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 7920,
+      "countTicks": 240
      },
      {
       "number": 13,
@@ -8360,7 +8387,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 8640,
+      "countTicks": 240
      },
      {
       "number": 14,
@@ -8369,7 +8398,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 9360,
+      "countTicks": 240
      },
      {
       "number": 15,
@@ -8378,7 +8409,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 10080,
+      "countTicks": 240
      },
      {
       "number": 16,
@@ -8387,7 +8420,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 10800,
+      "countTicks": 240
      },
      {
       "number": 17,
@@ -8396,7 +8431,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 11520,
+      "countTicks": 240
      },
      {
       "number": 18,
@@ -8405,7 +8442,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 12240,
+      "countTicks": 240
      },
      {
       "number": 19,
@@ -8414,7 +8453,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 12960,
+      "countTicks": 240
      },
      {
       "number": 20,
@@ -8423,7 +8464,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 13680,
+      "countTicks": 240
      },
      {
       "number": 21,
@@ -8432,7 +8475,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 14400,
+      "countTicks": 240
      },
      {
       "number": 22,
@@ -8441,7 +8486,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 15120,
+      "countTicks": 240
      },
      {
       "number": 23,
@@ -8450,7 +8497,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 15840,
+      "countTicks": 240
      },
      {
       "number": 24,
@@ -8459,7 +8508,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 16560,
+      "countTicks": 240
      },
      {
       "number": 25,
@@ -8468,7 +8519,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 17280,
+      "countTicks": 240
      },
      {
       "number": 26,
@@ -8477,7 +8530,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 18000,
+      "countTicks": 240
      },
      {
       "number": 27,
@@ -8486,7 +8541,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 18720,
+      "countTicks": 240
      },
      {
       "number": 28,
@@ -8495,7 +8552,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 19440,
+      "countTicks": 240
      },
      {
       "number": 29,
@@ -8504,7 +8563,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 20160,
+      "countTicks": 240
      },
      {
       "number": 30,
@@ -8513,7 +8574,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 20880,
+      "countTicks": 240
      },
      {
       "number": 31,
@@ -8522,7 +8585,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 21600,
+      "countTicks": 240
      },
      {
       "number": 32,
@@ -8531,7 +8596,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 22320,
+      "countTicks": 240
      },
      {
       "number": 33,
@@ -8540,7 +8607,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 23040,
+      "countTicks": 240
      },
      {
       "number": 34,
@@ -8549,7 +8618,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 23760,
+      "countTicks": 240
      },
      {
       "number": 35,
@@ -8558,7 +8629,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 24480,
+      "countTicks": 240
      },
      {
       "number": 36,
@@ -8567,7 +8640,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 25200,
+      "countTicks": 240
      },
      {
       "number": 37,
@@ -8576,7 +8651,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 25920,
+      "countTicks": 240
      },
      {
       "number": 38,
@@ -8585,7 +8662,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 26640,
+      "countTicks": 240
      },
      {
       "number": 39,
@@ -8594,7 +8673,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 27360,
+      "countTicks": 240
      },
      {
       "number": 40,
@@ -8603,7 +8684,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 28080,
+      "countTicks": 240
      },
      {
       "number": 41,
@@ -8612,7 +8695,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 28800,
+      "countTicks": 240
      },
      {
       "number": 42,
@@ -8621,7 +8706,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 29520,
+      "countTicks": 240
      },
      {
       "number": 43,
@@ -8630,7 +8717,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 30240,
+      "countTicks": 240
      },
      {
       "number": 44,
@@ -8639,7 +8728,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 30960,
+      "countTicks": 240
      },
      {
       "number": 45,
@@ -8648,7 +8739,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 31680,
+      "countTicks": 240
      },
      {
       "number": 46,
@@ -8657,7 +8750,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 32400,
+      "countTicks": 240
      },
      {
       "number": 47,
@@ -8666,7 +8761,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 33120,
+      "countTicks": 240
      },
      {
       "number": 48,
@@ -8675,7 +8772,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 33840,
+      "countTicks": 240
      },
      {
       "number": 49,
@@ -8684,7 +8783,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 34560,
+      "countTicks": 240
      },
      {
       "number": 50,
@@ -8693,7 +8794,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 35280,
+      "countTicks": 240
      },
      {
       "number": 51,
@@ -8702,7 +8805,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 36000,
+      "countTicks": 240
      },
      {
       "number": 52,
@@ -8711,7 +8816,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 36720,
+      "countTicks": 240
      },
      {
       "number": 53,
@@ -8720,7 +8827,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 37440,
+      "countTicks": 240
      },
      {
       "number": 54,
@@ -8729,7 +8838,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 38160,
+      "countTicks": 240
      },
      {
       "number": 55,
@@ -8738,7 +8849,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 38880,
+      "countTicks": 240
      },
      {
       "number": 56,
@@ -8747,7 +8860,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 39600,
+      "countTicks": 240
      },
      {
       "number": 57,
@@ -8756,7 +8871,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 40320,
+      "countTicks": 240
      },
      {
       "number": 58,
@@ -8765,7 +8882,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 41040,
+      "countTicks": 240
      },
      {
       "number": 59,
@@ -8774,7 +8893,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 41760,
+      "countTicks": 240
      },
      {
       "number": 60,
@@ -8783,7 +8904,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 42480,
+      "countTicks": 240
      },
      {
       "number": 61,
@@ -8792,7 +8915,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 43200,
+      "countTicks": 240
      },
      {
       "number": 62,
@@ -8801,7 +8926,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 43920,
+      "countTicks": 240
      },
      {
       "number": 63,
@@ -8810,7 +8937,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 44640,
+      "countTicks": 240
      },
      {
       "number": 64,
@@ -8819,7 +8948,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 45360,
+      "countTicks": 240
      },
      {
       "number": 65,
@@ -8828,7 +8959,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 46080,
+      "countTicks": 240
      },
      {
       "number": 66,
@@ -8837,7 +8970,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 46800,
+      "countTicks": 240
      },
      {
       "number": 67,
@@ -8846,7 +8981,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 47520,
+      "countTicks": 240
      },
      {
       "number": 68,
@@ -8855,7 +8992,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 48240,
+      "countTicks": 240
      },
      {
       "number": 69,
@@ -8864,7 +9003,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 48960,
+      "countTicks": 240
      },
      {
       "number": 70,
@@ -8873,7 +9014,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 49680,
+      "countTicks": 240
      },
      {
       "number": 71,
@@ -8882,7 +9025,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 50400,
+      "countTicks": 240
      },
      {
       "number": 72,
@@ -8891,7 +9036,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 51120,
+      "countTicks": 240
      },
      {
       "number": 73,
@@ -8900,7 +9047,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 51840,
+      "countTicks": 240
      },
      {
       "number": 74,
@@ -8909,7 +9058,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 52560,
+      "countTicks": 240
      },
      {
       "number": 75,
@@ -8918,7 +9069,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 53280,
+      "countTicks": 240
      },
      {
       "number": 76,
@@ -8927,7 +9080,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 54000,
+      "countTicks": 240
      },
      {
       "number": 77,
@@ -8936,7 +9091,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 54720,
+      "countTicks": 240
      },
      {
       "number": 78,
@@ -8945,7 +9102,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 55440,
+      "countTicks": 240
      },
      {
       "number": 79,
@@ -8954,7 +9113,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 56160,
+      "countTicks": 240
      },
      {
       "number": 80,
@@ -8963,7 +9124,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 56880,
+      "countTicks": 240
      },
      {
       "number": 81,
@@ -8972,7 +9135,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 57600,
+      "countTicks": 240
      },
      {
       "number": 82,
@@ -8981,7 +9146,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 58320,
+      "countTicks": 240
      },
      {
       "number": 83,
@@ -8990,7 +9157,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 59040,
+      "countTicks": 240
      },
      {
       "number": 84,
@@ -8999,7 +9168,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 59760,
+      "countTicks": 240
      },
      {
       "number": 85,
@@ -9008,7 +9179,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 60480,
+      "countTicks": 240
      },
      {
       "number": 86,
@@ -9017,7 +9190,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 61200,
+      "countTicks": 240
      },
      {
       "number": 87,
@@ -9026,7 +9201,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 61920,
+      "countTicks": 240
      },
      {
       "number": 88,
@@ -9035,7 +9212,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 62640,
+      "countTicks": 240
      },
      {
       "number": 89,
@@ -9044,7 +9223,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 63360,
+      "countTicks": 240
      },
      {
       "number": 90,
@@ -9053,7 +9234,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 64080,
+      "countTicks": 240
      },
      {
       "number": 91,
@@ -9062,7 +9245,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 64800,
+      "countTicks": 240
      },
      {
       "number": 92,
@@ -9071,7 +9256,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 65520,
+      "countTicks": 240
      },
      {
       "number": 93,
@@ -9080,7 +9267,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 66240,
+      "countTicks": 240
      },
      {
       "number": 94,
@@ -9089,7 +9278,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 66960,
+      "countTicks": 240
      },
      {
       "number": 95,
@@ -9098,7 +9289,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 67680,
+      "countTicks": 240
      },
      {
       "number": 96,
@@ -9107,7 +9300,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 68400,
+      "countTicks": 240
      },
      {
       "number": 97,
@@ -9116,7 +9311,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 69120,
+      "countTicks": 240
      },
      {
       "number": 98,
@@ -9125,7 +9322,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 69840,
+      "countTicks": 240
      },
      {
       "number": 99,
@@ -9134,7 +9333,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 70560,
+      "countTicks": 240
      },
      {
       "number": 100,
@@ -9143,7 +9344,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 71280,
+      "countTicks": 240
      },
      {
       "number": 101,
@@ -9152,7 +9355,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 72000,
+      "countTicks": 240
      },
      {
       "number": 102,
@@ -9161,7 +9366,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 72720,
+      "countTicks": 240
      },
      {
       "number": 103,
@@ -9170,7 +9377,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 73440,
+      "countTicks": 240
      },
      {
       "number": 104,
@@ -9179,7 +9388,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 74160,
+      "countTicks": 240
      },
      {
       "number": 105,
@@ -9188,7 +9399,9 @@
       "beatTicks": 240,
       "beatsPerBar": 3,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 74880,
+      "countTicks": 240
      }
     ],
     "hands": {

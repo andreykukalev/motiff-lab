@@ -241,6 +241,11 @@ export interface PageCommands {
     phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; boundary?: string }): number;
     /** Where «Разделить здесь» would set a part's boundary, dashed; no tick takes the line away. */
     phraseSplit(given: { tick?: number | null }): boolean;
+    /** The system «Место не выбрано» offers to choose, its edges dashed (page-place-offer.ts); null takes them away. */
+    placeOffer(given: { start: number; end: number } | null | undefined): boolean;
+    /** How far the open whole-piece strip rises over the notes' foot, 0 once it is thin (page-foot.ts); true when the notes
+     * scrolled for the line with the cursor to stand above it. */
+    stripFoot(strip: { height: number }): boolean;
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
@@ -325,6 +330,8 @@ export interface PageEvents {
     partMark: { phrase: number; part: number };
     /** The sign of a place's labels tapped: the place (ticks), with where the sign is, its right edge too (`MarkPlace`). */
     labelMark: MarkPlace & { onset: number; end: number; right: number };
+    /** Where the signs of the labelled places are after each drawing of them, their touch targets in the document's pixels. */
+    labelSpots: PageLabelSpot[];
     /** A tap of the pencil's boundary tool: a boundary to set at a tick, or the one there to take away. */
     phraseBoundary: BoundaryTap;
     /** A boundary dragged with the pencil's tool and let go: the tick it stood at and the tick it goes to. */
@@ -348,6 +355,12 @@ export interface PageEvents {
     markAway: true;
     /** The next page's top half shown over the page («Половина страницы заранее»), in the document's pixels; null for none. */
     ahead: Rect | null;
+}
+
+/** Where the sign of a labelled place (ticks) takes its tap, in the document's pixels. */
+export interface PageLabelSpot extends Rect {
+    onset: number;
+    end: number;
 }
 
 /** Where a mark is, in the web view's points (`windowPoint`): its left, and its top and bottom, so a card opens under it or above it. */

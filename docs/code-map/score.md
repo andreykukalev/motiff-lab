@@ -56,7 +56,9 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   `input`, went in v1.6 r-3 (the lead's decision 33): every press on the notes is the place layer's.
 - `selection-place-layer.ts` (v0.6.2 S2): `PlaceLayer` takes the presses while `placesOn()` (`page-selection.ts`:
   `input.places` and Select), shows the gesture through `SelectionLayer.showPlaced`, posts `chosen`, `picked`,
-  `cleared`, `zoomSelection`; autoscroll in `view()`; prevents the stylus' touches while on; `handleAt` (only an edge's
+  `cleared`, `zoomSelection`; autoscroll in `view()`; `selection-place-touches.ts` (`PlaceTouches`) keeps from
+  WebKit the stylus' touches while on and a finger's on an edge, and the layer hands a tap of such a touch, which brings no
+  click, to the page (`PlaceHost.tapped`: a click at its point); `handleAt` (only an edge's
   ring, a touch target round its centre under the foot, `edgeRings` of the draw file, beats a playhead's, 0.9: `onEdgeHandle`); a span let
   go is read as the selection until `settle()`. Its edges and
   overlays (`.sel-edge`, ghost, addition, targets, `.sel-trace`) are drawn by `selection-place-draw.ts` (W3.14).
@@ -74,7 +76,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   address of a stretch of time in the `NumberedBar`s the app sends («0.3–4.2», «4.3–8»), the copy of Swift's `BarSpan`
   (`Platform/BarSpan.swift`) and `BarBeats.address(of:)`.
 - `phrase-signs.ts` (2.0, the phrases on the sheet): where a sign by hand stands and what the boundary tool does, with no
-  DOM: `placeSign` and `clearOf` (right of a printed mark, never over it), `targetOver` and `splitTargets` (the 44 pt
+  DOM: `placeSign` and `clearOf` (right of a printed mark, never over it; a name cut before a printed mark and at the sign's end), `targetOver` and `splitTargets` (the 44 pt
   targets, two that meet share the gap), `boundaryStops`, `nearestStop`, `stopIn` (the stop nearest an x across a bar; in the piece's last bar past the last
   note, the piece's end, where a boundary closes the last phrase), `boundaryTap` (set, or remove on a boundary),
   `boundaryDrop` (a boundary dragged, kept between its neighbours), `boundaryCaption` («1–4 · 5–8»). Drawn by
@@ -82,7 +84,10 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `label-signs.ts` (2.0 PR 8, the labels of приёмы on the sheet): `placeLabel`, where a place's sign stands, with no
   DOM: right of the place's start above the staff, moved right past whatever is printed or written by hand there
   (`clearOf`) and until its target covers no other target (`targets`: the phrases' numbers and letters, the signs
-  placed before it) while it ends inside its system, else at its place; its target a touch target high (`targetOver`).
+  placed before it) while it starts in the place's first bar, else a row or more higher, never into the system above
+  (`LabelAnchor.ceiling`), else its icon alone (`placeIcon`): over the numbers, in their row after the name or at the
+  place's end, or under the number; its target a touch target high (`targetOver`). A name in the icon's way
+  (`movesNames`) is cut before it or moved after it (`nameBeside`, drawn by page-phrases.ts `moveName`).
   Drawn by `ipad-page/page-labels.ts`. Tests: `tests/shared/label-signs.test.mjs`.
 
 ## Not reached by the iPad's pages (W0.6, measured 2026-11-16; written down, not cut)

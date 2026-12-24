@@ -29,6 +29,8 @@ import { placeChords } from "./page-chords.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
 import { hideAhead } from "./page-ahead.js";
+import { releaseFoot } from "./page-foot.js";
+import { drawPlaceOffer } from "./page-place-offer.js";
 
 /** What each engraved page holds, read when it is shown. */
 let engraved: PageGeometry[] = [];
@@ -49,6 +51,7 @@ export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["
     // layout for «Ноты крупнее», the notes corrected; E-score-23), not even for the frame before the view is told again.
     forgetMark();
     hideAhead();
+    releaseFoot();
     forgetSounding("page");
     const host = document.getElementById("pages") as HTMLElement;
     host.innerHTML = pages.map((svg, index) => `<div class="page" data-page="${index + 1}">${svg}</div>`).join("");
@@ -92,6 +95,7 @@ export function layout(): LaidOut {
     state.byTick = framesByTick(state.frames);
     redraw();
     placePhrases();
+    drawPlaceOffer();
     placeBookmarks();
     placeNotes();
     drawDiffers();
@@ -203,6 +207,7 @@ export function listenResize(): void {
     window.addEventListener("resize", () => {
         cancelAnimationFrame(resizing);
         resizing = requestAnimationFrame(() => {
+            releaseFoot();
             layout();
             keepView();
             placeOssias();

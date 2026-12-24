@@ -196,7 +196,6 @@ extension ScoreController {
         guard let piece else { return }
         Task {
             guard await largerNotes.step(by: change, on: piece.id) else { return }
-            if let file = piece.file { try? await ProjectFiles.save(piece: piece.id, to: file) }
             await layOutAgain()
         }
     }

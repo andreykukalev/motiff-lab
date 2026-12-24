@@ -50,11 +50,11 @@ const NEVER = {
 /** Texts that keep such a word, with why. */
 const ALLOWED = new Map([
     ["polkaPiece.metronome.what", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.metronome.silence", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.silence.note", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
-    ["polkaPiece.metronome.clickBars.unit.one", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
-    ["polkaPiece.metronome.clickBars.unit.few", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
-    ["polkaPiece.metronome.clickBars.unit.many", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.metronome.clickBars.caption", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.takes.clickAt", "the metronome's own sound, not a mouse's word: the canvas's words (B-48)"],
     ["polkaPiece.takes.click", "the metronome's own sound, not a mouse's word: the brief's words (4.9.6; canvas B-48)"],
 ]);
 
@@ -105,8 +105,6 @@ const SPOKEN_BARS = new Map([
     ["polkaPiece.compare.other.bars", "VoiceOver's label of «7–8: ноты другие»"],
     ["polkaPiece.compare.alone.bar", "VoiceOver's label of «9.: пары нет»"],
     ["polkaPiece.compare.alone.bars", "VoiceOver's label of «9–10: пары нет»"],
-    ["polkaPiece.pencil.boundary.after", "a boundary's accessibility label"],
-    ["polkaPiece.pencil.boundary.part", "a part boundary's accessibility label"],
     ["polkaPiece.fromBar", "the hint of «+1 перед местом» for VoiceOver"],
     ["polkaPiece.addBar.hint", "VoiceOver's hint of «+1 после места»"],
     ["closed.differs.on", "the aria-label of the page's mark under a bar"],

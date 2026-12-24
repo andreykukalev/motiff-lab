@@ -4,7 +4,8 @@ import SwiftUI
 /// name in the musician's hand (`hand-place`; an own name longer than 11 characters on two lines in
 /// `hand-place-long`, kit of 22.12) over its bars in `caption` (a recording's segment by its length over its
 /// times; a place that goes by its bars alone, «10–13», has no second line, canvas T-01; with a `state`, what is on
-/// for the place stands over the name in a small plate and the bars' line gives it its room), and beside it the cross
+/// for the place stands over the name in a small plate as wide as the block's words and chevron together, and the bars'
+/// line gives it its room), and beside it the cross
 /// that takes the place off, 52×64, the one way back to the clean sheet. With `panel`
 /// the words are a button in a frame that opens the place's panel, a chevron beside the name (up while the panel is
 /// closed, down while it is open, when the block is filled `surface-2`). With no place it says where the sound is in the
@@ -69,11 +70,14 @@ struct PolkaPlaceBlock: View {
 
     /// The words, and the panel's chevron beside them, in the room the cross leaves.
     private func face(chevron: Bool) -> some View {
-        HStack(spacing: PolkaSpace.sm) {
-            words
-            Spacer(minLength: 0)
-            if chevron {
-                PolkaIcon(panelOpen ? .down : .up, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
+        VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
+            if hasPlace, let state { plate(state) }
+            HStack(spacing: PolkaSpace.sm) {
+                words
+                Spacer(minLength: 0)
+                if chevron {
+                    PolkaIcon(panelOpen ? .down : .up, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
+                }
             }
         }
         .padding(.horizontal, PolkaSpace.md)
@@ -97,24 +101,25 @@ struct PolkaPlaceBlock: View {
         }
     }
 
-    /// A place's name over its bars, or under its state's plate while one is on.
+    /// A place's name over its bars, or alone while its state's plate stands over it.
     @ViewBuilder
     private func placed(_ name: String, _ detail: String) -> some View {
-        if let state {
-            VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
-                plate(state)
-                Text(name).polkaText(PolkaType.handPlace).foregroundStyle(PolkaColor.ink).lineLimit(1)
-            }
+        if state != nil {
+            Text(name).polkaText(PolkaType.handPlace).foregroundStyle(PolkaColor.ink).lineLimit(1)
         } else {
             lines(name, detail, style: PolkaType.handPlace)
         }
     }
 
     /// The state's plate: light, `paper` in an `edge` outline, its words in `ink` (the kit names no token of its own
-    /// for it: the nearest by name).
+    /// for it: the nearest by name). On two lines in a large text, which grows as far as the shelf's brass button does; the
+    /// shelf is as high as its highest group.
     private func plate(_ words: String) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xs)
-        return Text(words).polkaText(PolkaType.small).foregroundStyle(PolkaColor.ink).lineLimit(1)
+        return Text(words).polkaText(PolkaType.small).foregroundStyle(PolkaColor.ink)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.horizontal, PolkaSpace.xs)
             .background(PolkaColor.paper, in: shape)
             .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaSize.lineWidth) }

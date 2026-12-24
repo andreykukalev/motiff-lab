@@ -12,7 +12,7 @@ import { shown } from "./page-phrase-state.js";
  * What is printed on a system that a number moves right of where it would lie on it: tempo, a volta's number, words,
  * rehearsal marks, bar numbers, and the notes, slurs and ornaments that reach up there.
  */
-const PRINTED = "g.tempo, g.dir, g.dynam, g.reh, g.harm, g.mNum, g.ending text, g.fermata, g.note, g.chord, g.rest, g.beam, g.ledgerLines, "
+const PRINTED = "g.dir, g.dynam, g.reh, g.harm, g.mNum, g.ending text, g.fermata, g.note, g.chord, g.rest, g.beam, g.ledgerLines, "
     + "g.slur, g.tie, g.tuplet, g.octave, g.fing, g.artic, g.trill, g.mordent, g.turn";
 
 /** The signs' measures, the kit's tokens read from the page. */
@@ -65,17 +65,45 @@ export function endAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & 
     return bar === undefined ? null : anchorIn(bar, tick >= endOf(bar) ? bar.right : noteLeft(geometry, bar, tick));
 }
 
-/** The boxes of what is printed on a bar's system, in the document's pixels, read once for each system drawn on. */
+/** The boxes of what is printed on a bar's system, and of the pages' headings (the title and what stands beside it), in the document's pixels, read once for each system drawn on. */
 export function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
     let boxes = seen.get(bar.system);
     if (boxes === undefined) {
         const system = document.querySelector(`#pages [id="${CSS.escape(bar.id)}"]`)?.closest("g.system");
-        boxes = [...(system?.querySelectorAll(PRINTED) ?? [])].map((element) => element.getBoundingClientRect())
-            .filter((box) => box.width > 0 || box.height > 0)
-            .map((box) => ({ left: box.left + window.scrollX, top: box.top + window.scrollY, right: box.right + window.scrollX, bottom: box.bottom + window.scrollY }));
+        boxes = [...boxesOf(system?.querySelectorAll(PRINTED) ?? []), ...tempoBoxes(system), ...boxesOf(document.querySelectorAll("#pages g.pgHead text"))];
         seen.set(bar.system, boxes);
     }
     return boxes;
+}
+
+/**
+ * The tempo marks' boxes: as high as their words on their line. The note in one is a glyph of the music font, whose own
+ * box is thrice as high as what it prints and would send the first phrase's name away from its number.
+ */
+function tempoBoxes(system: Element | null | undefined): Rect[] {
+    return [...system?.querySelectorAll<SVGTextElement>("g.tempo text") ?? []].flatMap((text) => {
+        const matrix = text.getScreenCTM();
+        const size = Math.max(...[...text.querySelectorAll("[font-size]")].map((part) => Number.parseFloat(part.getAttribute("font-size") ?? "")));
+        const line = Number.parseFloat(text.getAttribute("y") ?? "");
+        const drawn = boxesOf([text]);
+        if (matrix === null || !Number.isFinite(size) || !Number.isFinite(line)) {
+            return drawn;
+        }
+        const at = (y: number): number => matrix.d * y + matrix.f + window.scrollY;
+        return drawn.map((box) => ({ ...box, top: Math.max(box.top, at(line - size)), bottom: Math.min(box.bottom, at(line + size / 3)) }));
+    });
+}
+
+/** Where elements are now, in the document's pixels, those that show nothing left out. */
+export function boxesOf(elements: Iterable<Element>): Rect[] {
+    return [...elements].map((element) => element.getBoundingClientRect())
+        .filter((box) => box.width > 0 || box.height > 0)
+        .map((box) => ({ left: box.left + window.scrollX, top: box.top + window.scrollY, right: box.right + window.scrollX, bottom: box.bottom + window.scrollY }));
+}
+
+/** Where a system ends across: its last bar's right edge. */
+export function systemRight(geometry: ScoreGeometry, system: number): number {
+    return Math.max(...geometry.bars.filter((bar) => bar.system === system).map((bar) => bar.right));
 }
 
 /** Where the lowest staff of a bar's system ends. */

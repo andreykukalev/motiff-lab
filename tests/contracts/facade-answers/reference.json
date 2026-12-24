@@ -1658,6 +1658,7 @@
      "source": "assumed",
      "beat": "quarter",
      "beatsPerMinute": 72,
+     "countTicks": 480,
      "piece": {
       "perMinute": 72,
       "source": "assumed",
@@ -1771,7 +1772,9 @@
       "beatTicks": 480,
       "beatsPerBar": 4,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 0,
+      "countTicks": 480
      },
      {
       "number": 2,
@@ -1780,7 +1783,9 @@
       "beatTicks": 480,
       "beatsPerBar": 4,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 1920,
+      "countTicks": 480
      },
      {
       "number": 3,
@@ -1789,7 +1794,9 @@
       "beatTicks": 480,
       "beatsPerBar": 4,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 3840,
+      "countTicks": 480
      },
      {
       "number": 4,
@@ -1798,7 +1805,9 @@
       "beatTicks": 480,
       "beatsPerBar": 4,
       "pickup": false,
-      "firstBeat": 1
+      "firstBeat": 1,
+      "origin": 5760,
+      "countTicks": 480
      }
     ],
     "textures": [

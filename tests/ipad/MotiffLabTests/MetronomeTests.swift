@@ -56,7 +56,8 @@ final class MetronomeTests: XCTestCase {
         XCTAssertNil(MetronomeTempo.kept("-,3")?.own)
         XCTAssertEqual(MetronomeTempo.kept("-,3")?.beats, 3)
         XCTAssertEqual(MetronomeTempo.kept("100,5")?.own, 100)
-        XCTAssertEqual(MetronomeTempo.kept("100,5")?.beats, 4, "beats not offered are four")
+        XCTAssertEqual(MetronomeTempo.kept("100,5")?.beats, 5, "a bar of 5/4")
+        XCTAssertEqual(MetronomeTempo.kept("100,13")?.beats, 4, "beats no bar has are four")
         XCTAssertEqual(MetronomeTempo.kept("500,4")?.own, 240)
         XCTAssertNil(MetronomeTempo.kept("x,4"))
         XCTAssertNil(MetronomeTempo.kept(nil))
@@ -64,41 +65,47 @@ final class MetronomeTests: XCTestCase {
         XCTAssertEqual(MetronomeTempo.keptText(own: 96, beats: 4), "96,4")
     }
 
+    /// Brief 4.4.8, kit rules «Доля метронома есть доля размера»: ♩ = 72 in 3/8 at 70 % is «♪ = 101».
     @MainActor
-    func testTheMetronomeFollowsThePieceTempoNotThePaceUntilThePlayerGivesItOne() throws {
+    func testTheMetronomeCountsTheMetersBeatAtTheSpeedHeardUntilThePlayerGivesItATempo() throws {
         let name = "motiff-metronome-follow-test"
         let store = try XCTUnwrap(UserDefaults(suiteName: name))
         store.removePersistentDomain(forName: name)
         defer { store.removePersistentDomain(forName: name) }
 
         let metronome = Metronome(store: store)
-        metronome.load(piece: "p", tempo: 96, note: "♩.", beats: 2)
-        XCTAssertEqual(metronome.bpm, 96, "the piece tempo, as the score's mark shows it")
+        metronome.load(piece: "p", tempo: 144, note: .eighth, beats: 3)
+        XCTAssertEqual(metronome.bpm, 144)
         XCTAssertNil(metronome.own)
-        XCTAssertEqual(metronome.beats, 2, "the first bar's beats")
-        XCTAssertEqual(metronome.note, "♩.")
+        XCTAssertEqual(metronome.beats, 3, "the first bar's beats")
+        XCTAssertEqual(metronome.note, .eighth)
+        metronome.pace(70)
+        XCTAssertEqual(metronome.bpm, 101, "it follows the speed")
 
-        metronome.change(bpm: 100, beats: 2)
-        XCTAssertEqual(metronome.own, 100)
-        metronome.load(piece: "p", tempo: 120)
-        XCTAssertEqual(metronome.bpm, 100, "the player's own tempo stays when the piece tempo changes")
+        metronome.change(bpm: 120)
+        XCTAssertEqual(metronome.own, 120)
+        metronome.pace(80)
+        XCTAssertEqual(metronome.bpm, 120, "the player's own tempo stays when the speed changes")
+        metronome.load(piece: "p", tempo: 150)
+        XCTAssertEqual(metronome.bpm, 120, "and when the piece tempo does")
 
-        metronome.change(bpm: 120, beats: 2)
-        XCTAssertNil(metronome.own, "set back to the piece tempo, it follows the piece again")
-        XCTAssertEqual(store.string(forKey: "motiff.pdf.metronome.p"), "-,2")
-        metronome.load(piece: "p", tempo: 90)
-        XCTAssertEqual(metronome.bpm, 90)
+        metronome.change(bpm: 121)
+        metronome.change(bpm: 120)
+        XCTAssertNil(metronome.own, "set back to the tempo heard, 80 % of 150, it follows the notes again")
+        XCTAssertEqual(store.string(forKey: "motiff.pdf.metronome.p"), "-,3")
+        metronome.pace(100)
+        XCTAssertEqual(metronome.bpm, 150)
 
         metronome.change(pattern: ClickPattern(what: .halves))
-        XCTAssertEqual(store.string(forKey: "motiff.pdf.metronome.p"), "-,2,halves,2,2,0", "the pattern is kept with the piece")
+        XCTAssertEqual(store.string(forKey: "motiff.pdf.metronome.p"), "-,3,halves,2,2,0", "the pattern is kept with the piece")
 
         metronome.load(piece: "p")
-        XCTAssertEqual(metronome.bpm, 90, "the PDF view of the same piece keeps its piece tempo")
+        XCTAssertEqual(metronome.bpm, 150, "the same piece keeps its tempo")
         XCTAssertEqual(metronome.pattern.what, .halves)
         metronome.load(piece: "q")
         XCTAssertEqual(metronome.bpm, 80, "another piece with no tempo is at the default")
         XCTAssertEqual(metronome.beats, 4)
-        XCTAssertEqual(metronome.note, "♩")
+        XCTAssertEqual(metronome.note, .quarter)
         XCTAssertEqual(metronome.pattern, ClickPattern(), "and clicks every beat until its musician says otherwise")
     }
 }

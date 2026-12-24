@@ -91,7 +91,10 @@ public class LabelsFacadeTests
         Call(_facade, "phrases.edit", """{"start": 2880}""");
         Call(_facade, "phrases.edit", """{"name": {"at": 0, "name": "тема"}}""");
 
-        Assert.Equal("тема", Add(0, 2880, "тихие повторы").GetProperty("places")[0].GetProperty("name").GetString());
+        JsonElement place = Add(0, 2880, "тихие повторы").GetProperty("places")[0];
+        Assert.Equal("тема", place.GetProperty("name").GetString());
+        // Its address has the beats it starts and ends at (Andrei, 23.12, item 4).
+        Assert.Equal(("0.3–4.2", "с затакта по такт 4, долю 2"), (place.GetProperty("address").GetString(), place.GetProperty("addressSpoken").GetString()));
     }
 
     [Fact]
@@ -180,7 +183,7 @@ public class LabelsFacadeTests
         // A piece with no labels says nothing of them.
         Assert.False(Library("project.summary", JsonSerializer.Serialize(new { file = FileWith("p_plain") })).GetProperty("project").TryGetProperty("labels", out _));
         // The file's places with their bars, without opening the piece: what a label's list of places shows.
-        JsonElement places = Library("project.labels", JsonSerializer.Serialize(new { file }));
+        JsonElement places = Library("project.labels", JsonSerializer.Serialize(new { file, language = "ru" }));
         Assert.Equal(Call(_facade, "labels").GetProperty("places").GetRawText(), places.GetProperty("places").GetRawText());
         Assert.Equal("badRequest", Library("project.labels", """{"file": "{}"}""").GetProperty("error").GetString());
     }

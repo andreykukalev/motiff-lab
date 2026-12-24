@@ -26,13 +26,15 @@ protocol LabelSignsScore: AnyObject {
 /// (`Scripts/score/ipad-page/page-labels.ts`), never engraving them again. They stand only on the piece's working
 /// notes, as the phrases' signs do: none on a view only shown (`OpenPiece.shownOnly`). A tap on a sign is told to the
 /// piece's screen (`signTapped`), which opens the label's menu; the signs change neither the place nor the labels. The
-/// one owner of the signs shown; the labels themselves are music-core's.
+/// one owner of the signs shown and of where the page drew them; the labels themselves are music-core's.
 @MainActor
-final class LabelSignsModel {
+final class LabelSignsModel: ObservableObject {
     /// The score the signs stand on; set once by it.
     weak var score: LabelSignsScore?
     /// The labelled places' signs the page draws, set by the piece's screen (`show`).
     private(set) var marks: [ScoreLabelMark] = []
+    /// Where the page drew the signs, as it told after its last drawing (`labelSpots`).
+    @Published private(set) var spots: [LabelSpot] = []
     /// A sign's tap: its place and where the sign is in the web view.
     var signTapped: (@MainActor (Range<Double>, CGRect) -> Void)?
 
@@ -43,10 +45,17 @@ final class LabelSignsModel {
         Task { await draw() }
     }
 
-    /// A sign touched on the page (`labelMark`) is told to the screen. True for an event of the signs, false for any other.
-    func tapped(_ event: PageEvent) -> Bool {
-        guard case let .labelMark(place, at) = event else { return false }
-        signTapped?(place, at)
+    /// A sign touched on the page (`labelMark`) is told to the screen; signs drawn anew (`labelSpots`) change `spots` when
+    /// they moved. True for an event of the signs, false for any other.
+    func took(_ event: PageEvent) -> Bool {
+        switch event {
+        case let .labelMark(place, at):
+            signTapped?(place, at)
+        case .labelSpots(let drawn):
+            if drawn != spots { spots = drawn }
+        default:
+            return false
+        }
         return true
     }
 

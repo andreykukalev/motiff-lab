@@ -50,7 +50,7 @@ struct PolkaFingersRow: View {
                 .fixedSize()
                 .polkaSwitchFrame()
             Text(text["polkaPiece.fingers.row.showOwn"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
         }
         Spacer(minLength: 0)

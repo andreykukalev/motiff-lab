@@ -107,7 +107,7 @@ final class LibraryModelTests: XCTestCase {
             if let before { try? before.write(to: records) } else { try? FileManager.default.removeItem(at: records) }
         }
 
-        ProjectFiles.discard(piece: piece.id)
+        PieceFileKeeper.discard(piece: piece.id)
         let told = expectation(description: "the screen told")
         LibrarySync(copyTitle: { _ in "" }).deleteHereAndOnline([file], account, library, syncOn: false) {
             XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "the file has gone")
@@ -119,7 +119,7 @@ final class LibraryModelTests: XCTestCase {
         try await ProjectFiles.save(piece: piece.id, to: file)
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "a discarded piece's save writes no file back")
 
-        ProjectFiles.keep(piece: piece.id)
+        PieceFileKeeper.takeBack(piece: piece.id)
         try await ProjectFiles.save(piece: piece.id, to: file)
         XCTAssertTrue(FileManager.default.fileExists(atPath: file.path), "a piece kept after all is saved again")
     }

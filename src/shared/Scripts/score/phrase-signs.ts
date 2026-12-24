@@ -2,8 +2,8 @@
 // canvas F-01…F-13; brief 4.3.9, 4.3.19): the phrase's number by hand right of its first barline with its name beside
 // it, a breath comma left of the barline it ends at, a short stroke at a part's boundary, and the parts' letters only on
 // the chosen phrase (the first right after the number). Only pencil signs: no plate, frame or arc. A number never lies on
-// a printed mark: it moves right past it inside its bar. And the rule of the pencil's boundary tool (canvas B-17; brief
-// 4.3.11): a tap sets a boundary at the nearest barline or note of the bar tapped, or takes away the one that stands
+// a printed mark: it moves right past it inside its bar; a name never lies on one nor reaches the next sign: it is cut before it.
+// And the rule of the pencil's boundary tool (canvas B-17; brief 4.3.11): a tap sets a boundary at the nearest barline or note of the bar tapped, or takes away the one that stands
 // there; a boundary dragged goes to another one; the piece's last barline is the stop that closes the last phrase. Kept free of the DOM, so Node tests the rules
 // (tests/shared/phrase-signs.test.mjs); the iPad's page draws by them (ipad-page/page-phrases.ts).
 import type { Rect } from "./page-reader.js";
@@ -36,7 +36,7 @@ export interface SignAnchor {
     limit: number;
 }
 
-/** A sign's words as drawn: how wide each is, and how high its tallest is. */
+/** A sign's words as drawn: how wide each is, how high its number is, the tallest, and its name, centred beside it. */
 export interface SignInk {
     number: number;
     /** The first part's letter, 0 while the phrase is not the chosen one or is not divided. */
@@ -44,6 +44,7 @@ export interface SignInk {
     /** The name, 0 for none. */
     name: number;
     height: number;
+    nameHeight: number;
 }
 
 /** A phrase's sign at its start, placed: the left of each word it has, and their common top. */
@@ -51,23 +52,56 @@ export interface PlacedSign {
     top: number;
     number: number;
     letter: number | null;
+    /** Null with no name, and where not even its first letters have room before the next sign. */
     name: number | null;
+    /** How wide the name is drawn: less than its words are where it is cut before the next sign. */
+    nameWidth: number;
     right: number;
 }
 
 /**
  * The number of a phrase that starts at `anchor`, with its first part's letter and its name after it: from the kit's
  * place right of the barline, moved right past whatever is printed where it would lie (`printed`, the boxes on its
- * system), as long as it still ends inside its bar; where there is no such room it stays at the kit's place.
+ * system), as long as the number and the letter still end inside their bar; where there is no such room they stay at the
+ * kit's place. The name reaches to `end` at most, where the next sign begins or the system ends, and never lies on
+ * what is printed: of the number's places the first with room for the whole name is taken, else the one with the most,
+ * and the name is cut there; with no room for a letter of it beside any of them it stands past what is printed.
  */
-export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes): PlacedSign {
-    const width = ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0) + (ink.name > 0 ? sizes.gap + ink.name : 0);
+export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit): PlacedSign {
+    const head = ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0);
     const top = anchor.staffTop - sizes.numberAbove;
     const home = anchor.x + sizes.numberRight;
-    const left = clearOf({ left: home, top, right: home + width, bottom: top + ink.height }, printed, sizes.gap, anchor.limit) ?? home;
-    const letter = ink.letter > 0 ? left + ink.number + sizes.gap : null;
-    const afterLetter = letter === null ? left + ink.number : letter + ink.letter;
-    return { top, number: left, letter, name: ink.name > 0 ? afterLetter + sizes.gap : null, right: left + width };
+    const nameTop = top + (ink.height - ink.nameHeight) / 2;
+    const inRow = printed.filter((mark) => mark.bottom > nameTop && mark.top < nameTop + ink.nameHeight);
+    const headAt = (from: number): number | null =>
+        clearOf({ left: from, top, right: from + head, bottom: top + ink.height }, printed, sizes.gap, Math.min(anchor.limit, end));
+    const nameRoom = (nameAt: number): { nameAt: number; room: number; past: number } => {
+        const next = inRow.filter((mark) => mark.right > nameAt).sort((a, b) => a.left - b.left)[0];
+        return { nameAt, room: Math.min(ink.name, end - nameAt, (next?.left ?? Infinity) - sizes.gap - nameAt), past: (next?.right ?? Infinity) + sizes.gap };
+    };
+    const afterHead = head + sizes.gap;
+    let left = headAt(home) ?? home;
+    let name = nameRoom(left + afterHead);
+    // Each place of the number starts past one more printed mark, so the places are no more than the marks.
+    for (let tried = name; ink.name > 0 && name.room < ink.name;) {
+        const further = headAt(tried.past);
+        if (further === null) {
+            break;
+        }
+        tried = nameRoom(further + afterHead);
+        [left, name] = tried.room > name.room ? [further, tried] : [left, name];
+    }
+    // A name with less room than it is high would show no letter before its «…».
+    const least = Math.min(ink.name, ink.height);
+    if (ink.name > 0 && name.room < least) {
+        const box = { left: name.nameAt, top: nameTop, right: name.nameAt + least, bottom: nameTop + ink.nameHeight };
+        name = nameRoom(clearOf(box, inRow, sizes.gap, end) ?? end);
+    }
+    const nameWidth = ink.name > 0 && name.room >= least ? name.room : 0;
+    return {
+        top, number: left, letter: ink.letter > 0 ? left + ink.number + sizes.gap : null,
+        name: nameWidth > 0 ? name.nameAt : null, nameWidth, right: nameWidth > 0 ? name.nameAt + nameWidth : left + head,
+    };
 }
 
 /**
@@ -114,7 +148,8 @@ export function splitTargets(targets: readonly { rect: Rect; system: number }[])
     });
 }
 
-function centre(rect: Rect): number {
+/** The middle of a box across. */
+export function centre(rect: Rect): number {
     return (rect.left + rect.right) / 2;
 }
 

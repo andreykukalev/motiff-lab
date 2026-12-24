@@ -1,8 +1,8 @@
 import Foundation
 
 /// One of the musician's own phrases whole, or one part of it (music-core's `OwnPlace`): what a number or a letter on
-/// the sheet selects, what the shelf names («тема», «Фраза 2», «Часть 3б»), what «Выбрать фразу», «Назвать» and
-/// «Продолжить с фразы N» name (kit «Полка», «Знак своей фразы» and «Части фразы»; brief 4.3.9, 4.3.19).
+/// the sheet selects, what the shelf names («тема», «Фраза 2», «Часть 3б»), what «Выбрать фразу» and «Назвать»
+/// name (kit «Полка», «Знак своей фразы» and «Части фразы»; brief 4.3.9, 4.3.19).
 struct PhrasePlace: Equatable, Sendable {
     var unit: PhraseUnit
     /// The part; nil for the phrase whole.
@@ -117,10 +117,5 @@ extension PiecePhrases {
     /// The phrase that holds `tick`, whole also where it is divided; nil where nothing is marked.
     func whole(at tick: Double) -> PhrasePlace? {
         unit(at: tick).map { PhrasePlace(unit: $0) }
-    }
-
-    /// The phrase or part the musician stopped at («Продолжить с фразы N»), as the phrases are now; nil for none.
-    var rememberedPlace: PhrasePlace? {
-        remembered.flatMap { place(phrase: $0.phrase, part: $0.part) }
     }
 }

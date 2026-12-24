@@ -5,7 +5,7 @@ import XCTest
 /// The light shelf of «Лист на пюпитре» (kit rules of 21.12 and «Семь правок» of 23.12; brief 6.8.4 item 13; Andrei's
 /// answers of 21.12): at the notes Play stands exactly in the shelf's middle in every state, at a recording the whole
 /// set does; short of room the shelf is two rows, `size.shelf-portrait` high, no target smaller and nothing off the
-/// shelf (canvas P-01, PS-08, R-07); the hand is always there and goes both, right, left, both; «+1 перед местом» and
+/// shelf (canvas P-01, PS-08, R-07); the hand is always there and goes both, left, right, both; «+1 перед местом» and
 /// the metronome have each its own slot; the arrows go to the neighbouring own phrase (the saved segment, on a
 /// recording); the place's handles show only while the place's panel is open; the recording's time mark is a
 /// «Закладка»; a dimmed arrow's name says why; a place from the pickup is «с затакта по такт N».
@@ -172,11 +172,11 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertEqual(PolkaPieceShelfSlots.items(leadBar: false, metronome: false), [nil, nil])
     }
 
-    /// Kit of 23.12: a touch goes both, right, left, both; the letter names the hand the app plays.
+    /// Kit of 23.12, the order Andrei's of that day: a touch goes both, left, right, both; the letter names the hand the app plays.
     func testATouchOfTheHandGoesToTheNextOneAndItsLetterNamesTheHandThatSounds() {
-        XCTAssertEqual(PolkaPieceHandButton.next(after: .both), .right)
-        XCTAssertEqual(PolkaPieceHandButton.next(after: .right), .left)
-        XCTAssertEqual(PolkaPieceHandButton.next(after: .left), .both)
+        XCTAssertEqual(PolkaPieceHandButton.next(after: .both), .left)
+        XCTAssertEqual(PolkaPieceHandButton.next(after: .left), .right)
+        XCTAssertEqual(PolkaPieceHandButton.next(after: .right), .both)
 
         XCTAssertEqual(PolkaPieceHandButton.alone(.left, apart: true), .left)
         XCTAssertEqual(PolkaPieceHandButton.alone(.right, apart: true), .right)

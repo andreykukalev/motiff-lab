@@ -98,7 +98,8 @@ final class BarCaptionsTests: XCTestCase {
         while start < end {
             // The pickup holds only the beats of its full bar from the piece's start on.
             let missing = max(0, -start / beat)
-            bars.append(.init(number: number, onset: max(0, start), beatTicks: beat, beatsPerBar: meter[0], firstBeat: Int(missing) + 1))
+            bars.append(.init(number: number, onset: max(0, start), beatTicks: beat, beatsPerBar: meter[0], firstBeat: Int(missing) + 1, origin: start,
+                              countTicks: beat))
             for index in Int(missing.rounded(.up))..<Int(meter[0]) where start + Double(index) * beat < end {
                 marks.append(.init(at: start + Double(index) * beat, downbeat: index == 0, bar: number, beat: index + 1))
             }
@@ -115,6 +116,26 @@ final class BarCaptionsTests: XCTestCase {
         XCTAssertNil(beats.ticks(of: BarSpan(40, 44)))
         XCTAssertNil(BarBeats().ticks(of: BarSpan(1, 4)), "before the beats are read")
         XCTAssertEqual(BarBeats().address(of: 0..<2880, bars: 0...4), BarSpan(0, 4), "its bars alone until then")
+    }
+
+    /// VoiceOver on the notes (E-edge-7): the pickup is «затакт», never «такт 0», and a phrase's or a part's boundary is said
+    /// with its beat, by the rule of a place's end.
+    func testTheBarsAndTheBoundariesOnTheNotesAreSaidByTheirAddress() {
+        let beats = Self.beats(meter: [3, 8], pickup: 240, end: 16800)
+        func bar(_ number: Int) -> PolkaPieceNotes.SpokenBar { .init(id: 0, number: number, frame: .zero) }
+        XCTAssertEqual([bar(0).words(russian), bar(0).words(english)], ["затакт", "pickup"])
+        XCTAssertEqual([bar(5).words(russian), bar(5).words(english)], ["такт 5", "bar 5"])
+        func boundary(_ at: Double, after bar: Int, part: Bool = false) -> PolkaPieceNotes.SpokenBoundary {
+            .init(id: at, part: part, after: bar, frame: .zero)
+        }
+        XCTAssertEqual(boundary(2880, after: 4).words(in: beats, russian), "Граница фразы после такта 4, доли 2")
+        XCTAssertEqual(boundary(2880, after: 4).words(in: beats, english), "Phrase boundary after bar 4, beat 2")
+        XCTAssertEqual(boundary(2760, after: 4, part: true).words(in: beats, russian), "Граница части после такта 4, доли 2 с половиной")
+        XCTAssertEqual(boundary(3120, after: 4).words(in: beats, russian), "Граница фразы после такта 4", "at the bar's end the bar alone")
+        XCTAssertEqual(boundary(960, after: 1, part: true).words(in: beats, english), "Part boundary after bar 1")
+        XCTAssertEqual(boundary(240, after: 0).words(in: beats, russian), "Граница фразы после затакта")
+        XCTAssertEqual(boundary(240, after: 0).words(in: beats, english), "Phrase boundary after the pickup")
+        XCTAssertEqual(boundary(2880, after: 4).words(in: BarBeats(), russian), "Граница фразы после такта 4", "before the beats are read")
     }
 
     func testSeveralBarsAreAListWithNeighboursAsAStretch() {

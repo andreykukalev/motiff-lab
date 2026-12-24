@@ -4,7 +4,7 @@ import SwiftUI
 /// explains them in an (i); canvas B-64, B-104, B-105), laid by the screen over the notes' foot, above the strip (the
 /// open one too, `lift`), so the shelf's controls stay in reach: the notes zoomed by a pinch with the way back to
 /// their size (kit rules, «У каждого жеста есть видимая альтернатива кнопкой»), what the session tells (the digits
-/// just kept as the musician's among it, with the way back, and «Место не выбрано» with «Выбрать фразу N»), else
+/// just kept as the musician's among it, with the way back, and «Место не выбрано» while a panel is open), else
 /// that the sound is still loading (B-14), and, while the trace of the work shows, its strip (PolkaWorkTraceNotice).
 /// The page draws none of these, so none engraves the notes again.
 struct PolkaPieceNotices: View {
@@ -43,7 +43,7 @@ struct PolkaPieceNotices: View {
     }
 
     /// What a notice's own button does (`PolkaSessionNotice.Offer`): each the step of the part that owns it. The
-    /// phrase chosen, its notice goes: the notice of the new place stands in its place (E-rule19-3).
+    /// place chosen, its notice goes: the notice of the new place stands in its place (E-rule19-3).
     private func action(_ offer: PolkaSessionNotice.Offer) -> PolkaAction {
         let title = offer.title(text)
         switch offer {
@@ -51,10 +51,10 @@ struct PolkaPieceNotices: View {
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
         case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
         case .undoKeptFingers: return PolkaAction(title: title, perform: session.score.fingering.undoKept)
-        case .choosePhrase(let number, _):
+        case .choosePlace(let ticks, _):
             return PolkaAction(title: title) {
                 told.close()
-                if let own = session.score.selectionModel.phrases?.place(phrase: number, part: nil) { session.phrases.choose(own) }
+                session.offers.noPlace.choose(ticks)
             }
         }
     }

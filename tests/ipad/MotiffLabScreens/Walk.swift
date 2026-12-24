@@ -80,15 +80,16 @@ final class Walk {
     static let halfAhead = "-motiff.pageView.halfAhead"
 
     /// The app launched again with `arguments`, in Russian and the walk's appearance. «Вид страницы»'s turning, sizes and
-    /// half page ahead, which a test changes and the iPad keeps (PageViewSettings), are read as their defaults at every
-    /// launch (the launch's arguments come before what is kept), the half page unless `arguments` say it themselves.
+    /// half page ahead (PageViewSettings) and «Отсчёт» (CountInSwitch), which a test changes and the iPad keeps, are read as
+    /// their defaults at every launch (the launch's arguments come before what is kept), the half page unless `arguments`
+    /// say it themselves.
     func launch(_ arguments: [String]) {
         app.terminate()
         app = XCUIApplication()
         let half = arguments.contains(Self.halfAhead) ? [] : [Self.halfAhead, "<false/>"]
         app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
                                "-motiff.pageView.turning", "pages", "-motiff.polka.pageSize.portrait", "width",
-                               "-motiff.polka.pageSize.landscape", "two", "-ml-screens"] + half + arguments
+                               "-motiff.polka.pageSize.landscape", "two", "-motiff.countIn", "<false/>", "-ml-screens"] + half + arguments
         app.launch()
     }
 
@@ -169,6 +170,10 @@ final class Walk {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
+    func element(beginning prefix: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    }
+
     /// The shelf's tempo or speed, whose number at its middle opens the speed's popover (PolkaSpeedControl): one
     /// adjustable element for VoiceOver («Темп», «Открыть скорость» its named action, PolkaTempo), so no button of its own
     /// in the tree; its − at its left and + at its right step by 5 %.
@@ -192,9 +197,13 @@ final class Walk {
     /// The control is there and stands still on the screen, and gets a touch at its middle: by place, as a finger
     /// would, not through XCTest's own hit test, which answered for the wrong element (the search's whole text field over
     /// its «✕», #1028; a library row under a dialog's row, #1035; the system's number pad, #1031). Whether the touch did
-    /// what it should, the journey's next step asks (the probe or what the screen shows).
+    /// what it should, the journey's next step asks (the probe or what the screen shows). A switch on a card of a panel
+    /// has the whole card as its frame (run 51363182264), so a switch is touched near the right end, where it is drawn.
     func press(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4) throws {
-        touch(try settled(element, what, timeout: timeout))
+        let control = try settled(element, what, timeout: timeout)
+        let frame = control.frame
+        let width = control.elementType == .switch ? min(frame.width, 80) : frame.width
+        touch(CGRect(x: frame.maxX - width, y: frame.minY, width: width, height: frame.height))
         pause(0.5)
     }
 
@@ -207,9 +216,9 @@ final class Walk {
     /// points, at two looks a quarter of a second apart, so a control on a sheet, a palette, a drawer or a popover still
     /// moving in is not pressed or measured on its way (a label that changes, as the pill's place while it plays, may
     /// shift it a little), within `standing` seconds of being there; a look then that found it on the screen gets the
-    /// next, as late as twice that. Its frame then.
+    /// next, as late as twice that. What the tree said of it then.
     @discardableResult
-    func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4, standing: TimeInterval = 3) throws -> CGRect {
+    func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4, standing: TimeInterval = 3) throws -> XCUIElementSnapshot {
         try need(element, what, timeout: timeout)
         let window = app.windows.firstMatch.frame
         let start = Date()
@@ -218,9 +227,9 @@ final class Walk {
             // One snapshot says whether it is there and where, where `exists` and two `frame`s took a query of the tree
             // each: with Insights or a popover open a query took about 0.7 s (run 47931147621), so a look of five queries
             // took 3 s and the look that finds it standing still never came. No isHittable: the press goes by place.
-            if let frame = try? element.snapshot().frame, window.contains(CGPoint(x: frame.midX, y: frame.midY)) {
-                let middle = CGPoint(x: frame.midX, y: frame.midY)
-                if let before = last, abs(before.x - middle.x) <= 4, abs(before.y - middle.y) <= 4 { return frame }
+            if let seen = try? element.snapshot(), window.contains(CGPoint(x: seen.frame.midX, y: seen.frame.midY)) {
+                let middle = CGPoint(x: seen.frame.midX, y: seen.frame.midY)
+                if let before = last, abs(before.x - middle.x) <= 4, abs(before.y - middle.y) <= 4 { return seen }
                 last = middle
             } else {
                 last = nil
@@ -267,33 +276,37 @@ final class Walk {
         try need(element(id: "ml-notes"), "the notes", timeout: 20)
     }
 
-    /// The walk's recording (`-ml-screens-recording`: «Этюд на слух», a piece that is only its recording, RecordingSeed)
-    /// opened from the library on the recording's screen, its sound ready for Play. Its line is found under «Все пьесы»
-    /// when the library does not show it at once (behind «Разделы» in portrait).
-    func openRecording() throws {
-        let line = button(beginning: "Этюд на слух")
+    /// The line of the piece `title` pressed in the library, which the walk's launch put there. Its line is found under
+    /// «Все пьесы» when the library does not show it at once (behind «Разделы» in portrait).
+    private func open(_ title: String) throws {
+        let line = button(beginning: title)
         if !line.waitForExistence(timeout: 20) {
             let sections = button("Разделы")
             if sections.exists { try press(sections, "«Разделы»") }
             try press(button(beginning: "Все пьесы"), "«Все пьесы»")
         }
-        try press(line, "the recording's line in the library", timeout: 10)
+        try press(line, "«\(title)» in the library", timeout: 10)
+    }
+
+    /// The walk's recording (`-ml-screens-recording`: «Этюд на слух», a piece that is only its recording, RecordingSeed)
+    /// opened from the library on the recording's screen, its sound ready for Play.
+    func openRecording() throws {
+        try open("Этюд на слух")
         try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
+    }
+
+    /// A piece with notes that the walk's launch put in the library (`title`), opened from it on its notes, drawn.
+    func openNotes(_ title: String) throws {
+        try open(title)
+        try need(element(id: "ml-notes"), "the notes", timeout: 30)
+        try until("the notes drawn", timeout: 30) { $0.screen == "score" && $0.ready }
     }
 
     /// The walk's piece with notes and a recording (`-ml-screens-materials`: «Пьеса с записью», RecordingSeed) opened
     /// from the library on its notes; its recording is a row of «Ещё» there (the top bar names a source only while one
     /// that is not the main one is open, Andrei's answer 7 of 21.12).
     func openNotesWithRecording() throws {
-        let line = button(beginning: "Пьеса с записью")
-        if !line.waitForExistence(timeout: 20) {
-            let sections = button("Разделы")
-            if sections.exists { try press(sections, "«Разделы»") }
-            try press(button(beginning: "Все пьесы"), "«Все пьесы»")
-        }
-        try press(line, "the piece's line in the library", timeout: 10)
-        try need(element(id: "ml-notes"), "the notes", timeout: 30)
-        try until("the notes drawn", timeout: 30) { $0.screen == "score" && $0.ready }
+        try openNotes("Пьеса с записью")
         try need(button("Ещё: о пьесе, источники нот, настройки"), "«Ещё», where the piece's sources are", timeout: 10)
     }
 
@@ -305,24 +318,30 @@ final class Walk {
         try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
     }
 
-    /// The page turned by «Следующая страница» in the whole-piece strip (Andrei's answer 6 of 21.12). The strip a touch
-    /// opened closes by itself 3 s after the last touch (kit, `strip-closes`), less than `press` takes to see a control
-    /// stand still, so the button is touched at the first look that finds it, and a strip gone before that look is
-    /// touched open again. One open already may close at any moment, so its time is waited out first; one that stays
-    /// is held open by the app and its button is touched as it stands. Whether the page turned, the next step asks.
+    /// The page turned by «Следующая страница» in the whole-piece strip (Andrei's answer 6 of 21.12). Whether the page
+    /// turned, the next step asks.
     func turnPage() throws {
-        let turn = button("Следующая страница")
+        try touchInStrip("Следующая страница")
+    }
+
+    /// A button of the open whole-piece strip, by the start of its name. The strip a touch opened closes by itself 3 s
+    /// after the last touch (kit, `strip-closes`), less than `press` takes to see a control stand still, so the button
+    /// is touched at the first look that finds it, and a strip gone before that look is touched open again. One open
+    /// already may close at any moment, so its time is waited out first; one that stays is held open by the app and its
+    /// button is touched as it stands. Whether the touch did what it should, the next step asks.
+    func touchInStrip(_ name: String) throws {
+        let wanted = button(beginning: name)
         let start = Date()
-        while turn.exists, Date().timeIntervalSince(start) < 4 { pause(0.25) }
+        while wanted.exists, Date().timeIntervalSince(start) < 4 { pause(0.25) }
         for _ in 1...3 {
-            if !turn.exists { touch(try settled(element(id: "ml-strip"), "the thin strip, which opens by a touch")) }
+            if !wanted.exists { touch(try settled(element(id: "ml-strip"), "the thin strip, which opens by a touch").frame) }
             // `exists` first: a snapshot of a button gone is asked for again and again for 3 s.
-            guard turn.exists, let frame = try? turn.snapshot().frame else { continue }
+            guard wanted.exists, let frame = try? wanted.snapshot().frame else { continue }
             touch(frame)
             pause(0.5)
             return
         }
-        throw miss("«Следующая страница» is not in the strip touched open three times")
+        throw miss("«\(name)» is not in the strip touched open three times")
     }
 
     /// «Вся запись» over the wave drawn close (B-146), not the whole recording's strip, a button of the same name
@@ -343,9 +362,10 @@ final class Walk {
 
     // MARK: - Pictures
 
-    /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else.
-    func outside() {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).tap()
+    /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else; at `place` of the
+    /// screen when the popover lies over the usual one.
+    func outside(at place: CGVector = CGVector(dx: 0.2, dy: 0.6)) {
+        app.windows.firstMatch.coordinate(withNormalizedOffset: place).tap()
     }
 
     /// The screen as it is now, for the mockups, once it has settled for `settle` seconds: attached to the test and
@@ -357,27 +377,8 @@ final class Walk {
     }
 
     private func take(_ name: String) {
-        let screenshot = XCUIScreen.main.screenshot()
-        let attachment = XCTAttachment(screenshot: screenshot)
-        attachment.name = "\(name)-\(tag)"
-        attachment.lifetime = .keepAlways
-        test.add(attachment)
-        if let folder = ProcessInfo.processInfo.environment["SCREENS_DIR"], !folder.isEmpty {
-            let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name)-\(tag).png")
-            do { try upright(screenshot.image).write(to: url) } catch { print("SCREEN-WRITE \(url.path): \(error)") }
-        }
-        print("SCREEN \(name)-\(tag)")
-    }
-
-    /// The screen comes in the device's portrait pixels; in landscape (left), which the window's shape says at the moment
-    /// of the picture (a journey may turn the iPad), it is turned so the picture reads upright.
-    private func upright(_ image: UIImage) -> Data {
         let window = app.windows.firstMatch.frame
-        guard window.width > window.height, let cg = image.cgImage else { return image.pngData() ?? Data() }
-        let turned = UIImage(cgImage: cg, scale: 1, orientation: .left)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: turned.size, format: format).pngData { _ in turned.draw(at: .zero) }
+        ScreenPicture(name: "\(name)-\(tag)", landscape: window.width > window.height).take(for: test)
     }
 
     /// What the screen showed when a journey failed: its picture and the buttons there (one snapshot of the screen; an

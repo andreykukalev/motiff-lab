@@ -95,6 +95,12 @@ struct BarBeats: Equatable, Sendable {
         address(of: span) ?? BarSpan(bars: bars, pickup: pickupBeat)
     }
 
+    /// The address of all that sounds before `tick`, whose end says where a boundary there stands (`BarSpan.afterWords`).
+    /// nil before the beats are read.
+    func address(before tick: Double) -> BarSpan? {
+        bars.first.flatMap { address(of: $0.start..<max(tick, $0.start)) }
+    }
+
     /// The time an address names, the way back from `address(of:)`; bars the piece has not are left out, nil when it has
     /// none of them.
     func ticks(of place: BarSpan) -> Range<Double>? {

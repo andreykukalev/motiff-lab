@@ -11,7 +11,7 @@ internal static class SectionNoveltyAnswer
 {
     /// <summary>
     /// dna's "newBySections", left out with fewer than two sections of the musician's: {"headline" («Новое только в двух.»),
-    /// "supports" («ваши разделы»), "sections": each {"onset", "end", "firstBar", "lastBar", "name" (or null), "bars" (those
+    /// "supports" («ваши разделы»), "sections": each its place (<see cref="OwnReadingAnswer.Place"/>) with "name" (or null), "bars" (those
     /// with notes), "new" (how many of them repeat nothing before the section), "kind" ("opening", "new", "repeat", "empty": no note starts in it), "text"
     /// («начало пьесы», «все новые», «новые, 22 из 23», «повтор начала»), "spoken"}}.
     /// </summary>
@@ -30,7 +30,7 @@ internal static class SectionNoveltyAnswer
         Answer.Supports(json, [OwnSupports.Sections(words)]);
         OwnReadingAnswer.List(json, "sections", sections, news =>
         {
-            OwnReadingAnswer.Place(json, news.Section.Span, meter);
+            OwnReadingAnswer.Place(json, news.Section.Span, state);
             json.WriteString("name", news.Section.Name);
             json.WriteNumber("bars", news.Bars);
             json.WriteNumber("new", news.New);

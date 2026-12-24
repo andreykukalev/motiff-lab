@@ -87,6 +87,7 @@ internal sealed class SectionsPart() : ContextPart("sections", ContextLayer.Musi
     protected override PartItems Of(ContextQuestion question) => PartItems.OfWork(question, (question.Piece.Project?.OwnReading.Sections ?? []).Select(section =>
         new PlacedItem(question.Piece.BarsOf(section.Span), json =>
         {
+            JsonBars.WriteAddress(json, question.Piece, section.Span);
             if (section.Name is { } name)
             {
                 json.WriteString("name", name);
@@ -99,7 +100,11 @@ internal sealed class ChordsPart() : ContextPart("chords", ContextLayer.Musician
     "The chords the musician set on places where the app read another or named none: what they hear there, to be used and named as theirs.")
 {
     protected override PartItems Of(ContextQuestion question) => PartItems.OfWork(question, (question.Piece.Project?.OwnReading.Chords ?? []).Select(chord =>
-        new PlacedItem(question.Piece.BarsOf(chord.Span), json => json.WriteString("chord", chord.Symbol))));
+        new PlacedItem(question.Piece.BarsOf(chord.Span), json =>
+        {
+            JsonBars.WriteAddress(json, question.Piece, chord.Span);
+            json.WriteString("chord", chord.Symbol);
+        })));
 }
 
 /// <summary>The labels the musician put on places.</summary>

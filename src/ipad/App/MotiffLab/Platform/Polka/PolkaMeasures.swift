@@ -141,6 +141,18 @@ enum PolkaMeasure {
     static let phraseBoundaryRingBorder: CGFloat = 3
     /// kit rules, «Части фразы» (20.12, F-09…F-13): «Разделить здесь», будущая граница пунктиром (F-11); толщина как край места, 2
     static let phraseSplitLine: CGFloat = 2
+    /// canvas PS-07: края строки, где курсор, скобками пунктиром в нотах, левая скобка на 12 левее начала системы
+    static let placeOfferLeft: CGFloat = 12
+    /// canvas PS-07: края строки, где курсор, скобками пунктиром в нотах, скобка от 24 над верхней линией до низа системы
+    static let placeOfferAbove: CGFloat = 24
+    /// canvas PS-07: края строки, где курсор, скобками пунктиром в нотах, усики скобки по 8
+    static let placeOfferArm: CGFloat = 8
+    /// canvas PS-07: края строки, где курсор, скобками пунктиром в нотах, линия pencil 2
+    static let placeOfferLine: CGFloat = 2
+    /// canvas PS-07: края строки, где курсор, скобками пунктиром в нотах, штрих пунктира 5
+    static let placeOfferDash: CGFloat = 5
+    /// canvas PS-07: края строки, где курсор, скобками пунктиром в нотах, просвет пунктира 4
+    static let placeOfferDashGap: CGFloat = 4
     /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): отступ внутри карточки 14×16 (14 сверху и снизу; 16 по бокам space.lg)
     static let cardInset: CGFloat = 14
     /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): колонка «Ваше место» справа 132
@@ -207,8 +219,6 @@ enum PolkaMeasure {
     static let stripCellCursor: CGFloat = 2
     /// canvas F-01, F-08, F-11: значок 20 в кнопке действия раскрытой полосы
     static let stripActionIcon: CGFloat = 20
-    /// canvas F-08: «Продолжить с фразы 4», заливка brass в рамке edge 2
-    static let stripActionMainBorder: CGFloat = 2
     /// canvas B-17: выбранный инструмент капсулы, paper в рамке edge 2
     static let capsuleToolBorder: CGFloat = 2
     /// kit rules, «Лист на пюпитре»: капсула «Карандаш», инструменты 44×40
@@ -247,6 +257,12 @@ enum PolkaMeasure {
     static let labelTitle: CGFloat = 30
     /// kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний
     static let stripCloses: TimeInterval = 3
+    /// kit rules, «Семь правок» (23.12), canvas PS-06: доля отсчёта 28 text-muted
+    static let countBeat: CGFloat = 28
+    /// kit rules, «Семь правок» (23.12), canvas PS-06: звучащая доля отсчёта 42 на плашке 48 brass
+    static let countBeatSounding: CGFloat = 42
+    /// canvas PS-06: черта между тактами отсчёта 2×28 control-border
+    static let countBarLineWidth: CGFloat = 2
     /// canvas O-03, B-20: кнопка «Записать себя» 60, кольцо ink 3
     static let takeRecordButton: CGFloat = 60
     /// canvas O-03, B-20: кнопка «Записать себя» 60, кольцо ink 3

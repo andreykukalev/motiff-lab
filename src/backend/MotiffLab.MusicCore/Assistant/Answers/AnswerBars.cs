@@ -114,6 +114,17 @@ internal sealed partial class AnswerBars
         return _written.Span(new BarSpan(place.From, place.To, from, to));
     }
 
+    /// <summary>
+    /// The place by its bar alone where its beats are all the bar has: a pickup of one beat is one place as «0.3» and as «0.».
+    /// </summary>
+    public AnswerPlace Whole(AnswerPlace place)
+    {
+        BeatPlace opening = place.From == 0 && _written.Pickup is { } pickup ? pickup : new BeatPlace(place.From, 1);
+        bool opens = place.FromBeat is not { } first || new BeatPlace(place.From, first, BeatPart.Signed(place.FromPart)) == opening;
+        bool closes = place.ToPart is null && (place.ToBeat ?? place.FromBeat) == Beats(place.To);
+        return place.From == place.To && opens && closes ? new AnswerPlace(place.From, place.To) : place;
+    }
+
     /// <summary>The place without what the bars alone say: its first bar's first beat and its last bar's last one.</summary>
     private AnswerPlace Tidied(int from, BeatPlace? start, int to, BeatPlace? end)
     {

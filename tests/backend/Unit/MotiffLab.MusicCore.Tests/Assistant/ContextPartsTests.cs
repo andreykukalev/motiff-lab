@@ -128,6 +128,9 @@ public class ContextPartsTests
         {
             Phrases = OwnPhrases.Of([edge, worked.Meter.GetBar(8).Span.End], [], [], [], null),
             Labels = [new PlaceLabel(first, "тихо", DateTimeOffset.UnixEpoch)],
+            OwnReading = OwnReading.None
+                .WithChord(new OwnChord(first, new SpelledName(5, 0), ChordQuality.Minor, DateTimeOffset.UnixEpoch))
+                .WithSection(new OwnSection(first, "Тема")),
         });
 
         JsonElement context = AssistantContext.OfQuestion(piece, first, AskScope.Selection)!.Value;
@@ -136,7 +139,7 @@ public class ContextPartsTests
         Assert.Equal("""{"from":0,"to":4}""", context.GetProperty("question").GetProperty("bars").GetRawText());
         JsonElement[] phrases = Part(context, "phrases");
         Assert.Equal(["0.3–4.2", "4.3–8"], phrases.Take(2).Select(static phrase => phrase.GetProperty("address").GetString()));
-        Assert.Equal("0.3–4.2", Assert.Single(Part(context, "labels")).GetProperty("address").GetString());
+        Assert.All(["labels", "chords", "sections"], part => Assert.Equal("0.3–4.2", Assert.Single(Part(context, part)).GetProperty("address").GetString()));
         Assert.False(Part(context, "bookmarks")[0].TryGetProperty("address", out _), "whole bars say themselves");
     }
 

@@ -46,10 +46,14 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `starter`, a piece the app carries opened with its title, composer and tag set (`project.metadata` on the open piece,
   v1.17). `StarterPieces.swift` (v1.17): `StarterPiece` and `StarterPieces`, the list the app carries
   (`src/shared/Playback/Starter/StarterLibrary.json`, Für Elise first; `others`, `details`). `ProjectFiles.swift`:
-  `ProjectFileCache`, the projects' folder, `save`, `discard` and `keep` (an open piece being deleted: no save writes
-  its file from then on, until kept), `saveNew`, `newURL(for:)` (the one naming of a new project file, by
+  `ProjectFileCache`, the projects' folder, `save` (through `PieceFileKeeper`), `saveNew`, `newURL(for:)` (the one naming of a new project file, by
   the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (`isCopy(of:bytes:)`, a piece the app carries as it gave it, v1.17; since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
-  `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `LabelFiles.swift` (2.0 PR 7, decision record 0044):
+  `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `PieceFileKeeper.swift` (2.0, build 1.25): `PieceFileKeeper`, the one writer of the open pieces' files: `keep`
+  (the screens' sessions: from here on every change of the piece goes to its file), `edited`, `save` (one write of a file
+  at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left),
+  `discard` and `takeBack` (an open piece being deleted: nothing writes its file); `PieceEdits`, which counts the changes
+  as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps).
+  `LabelFiles.swift` (2.0 PR 7, decision record 0044):
   `PlaceLabelEntry`, a label as music-core answers it; `LabelFiles.apply(_:to:open:language:write:)`, a label renamed or
   deleted in every piece file as one step (music-core's `library.labels.edit` changes them all, the files are written
   by `PieceDetailsFile.write`, and a failed write puts the written ones back; the piece on the screen takes
@@ -93,7 +97,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   «4.2½»). `BarSpan.swift`: a stretch's address, the one way the app writes and says one (kit «Такты числами», 22.12;
   edges inside a bar, 23.12): on the screen numerals, the same in every language (`BarBeat.text` «6.2», `BarSpan.text`
   «8.», «5–8», «0.3–4.2», «4.3–8», `barsSpan` for whole bars, `barsList` «1., 3., 5–8»); for VoiceOver words
-  (`BarBeat.words` «такт 7, доля 2», `BarSpan.words` «такты 9–12», «с затакта по такт 4, долю 2»). The address of a stretch
+  (`BarBeat.words` «такт 7, доля 2», `BarSpan.words` «такты 9–12», «с затакта по такт 4, долю 2», `afterWords` «такта 4, доли 2» after «после»). The address of a stretch
   of time, and the time of an address, are `BarBeats`' (Playback). The page's copy of `BarSpan` is `Scripts/score/bar-numerals.ts`; `tests/shared/glossary.test.mjs` lists every text that says a
   bar's number in words, each VoiceOver's.
   `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)`,
@@ -144,7 +148,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   through `ScreensProbe.recording`, a closure, so Platform names no type above it, and the notes' sound, the one
   cursor, «Повтор» and the transport (`tick=`, `loop=`, `playing=`), through `ScreensProbe.sound`, the same way;
   `over=` and `first=`: the view controllers UIKit presents over the app's windows and the view with the keyboard); `ProbeCounts.swift` (what the probe counts, kept code too: the switch's phases,
-  the main thread's longest stall `stall=`, the files served `served=`; out of `ScreensHook` in v2.0 stage 0).
+  the main thread's longest stall `stall=`, the files served `served=`; out of `ScreensHook` in v2.0 stage 0);
+  `ScreensServer.swift` (Debug, `-ml-screens-server`: the Motiff Lab API pretended for the UI walk, given to `Account` as its session).
 
 ## The contract others may rely on
 
@@ -157,15 +162,17 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `RollPageContractTests`); no other file builds a roll call.
 - Every `language:` sent to music-core or the assistant is `text.language`.
 - music-core's calls run in the order `MusicCore.run` is reached: an async helper around it that would hop off the
-  caller's actor first takes `isolation: isolated (any Actor)? = #isolation` (as `PieceCore` and `ProjectFiles.save`
-  do) where its calls must keep their order with the caller's others. A work never waits for another call.
+  caller's actor first takes `isolation: isolated (any Actor)? = #isolation` (as `PieceCore`
+  does) where its calls must keep their order with the caller's others. A work never waits for another call.
+- An open piece's file has one writer, `PieceFileKeeper`; a call that changes the piece is in `PieceEdits.calls`, or
+  among the calls known not to be written after them in `tests/shared/facade-calls-contract.test.mjs`.
 
 ## The state it owns
 
 The interface's language (`motiff.language`) and the device's settings (`motiff.settings`, `DeviceSettings.shared`,
 written only by its `set`, `apply(preset:)` and `update`). The rest: not recorded yet.
 - `TypedTempo.swift`: a tempo as a field takes it (digits, three at most; nil when empty or 0), for the recording's
-  frame (`FrameEntry.tempo(typed:)`) and «Свой темп» (`TempoReading.ownTempo`).
+  frame (`FrameEntry.tempo(typed:)`) and for «Свой темп» and «Темп пьесы» (`PolkaTempoDialog`).
 
 ## Baseline entries that protect it
 

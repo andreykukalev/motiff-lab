@@ -9,7 +9,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Selection`.
 - `Phrases.swift`: `PiecePhrases`, the musician's own phrases (decision record 0043; a piece has none until they set
   them): its `PhraseUnit`s (number, name, bars, ticks, the bar and beat of the start, the parts «3а», «3б»), the
   `FormSection`s over them (`Platform/FormSection.swift`), what the project keeps (`state`, and `previous` after an
-  edit: `PhraseState`, a step of Undo), the place stopped at (`remembered`) and the rest after the last boundary, which
+  edit: `PhraseState`, a step of Undo) and the rest after the last boundary, which
   is no phrase (`unmarked`, with `pieceEnd`; nil once a boundary at the piece's end closes the last phrase), from `PhrasesAnswer` (the text of
   `phrases` and `phrases.edit` by `init?(answer:)`); `unit(selected:)`, the one rule of a selection that is a phrase
   exactly (its selectable span), `unit(at:)`, `unit(enclosing:)` («Вся фраза»); and `ScoreSelection`, built from

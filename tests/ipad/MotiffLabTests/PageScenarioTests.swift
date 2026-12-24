@@ -34,8 +34,10 @@ final class PageScenarioTests: XCTestCase {
             let text = try String(contentsOf: file, encoding: .utf8)
             let scenario = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any], file.lastPathComponent)
             if scenario["chromiumOnly"] as? Bool == true { continue }
-            let found = try await play(scenario, text, replayer: replayer)
             let id = scenario["id"] as? String ?? file.lastPathComponent
+            // When the app's process ends in the middle, the log's last «Page scenario» line names where.
+            NSLog("Page scenario %@", id)
+            let found = try await play(scenario, text, replayer: replayer)
             let protects = (scenario["protects"] as? [String] ?? []).joined(separator: ", ")
             XCTAssertTrue(found.isEmpty, "\(id) (\(protects)) in WebKit:\n" + found.joined(separator: "\n"))
             played += 1
@@ -51,6 +53,7 @@ final class PageScenarioTests: XCTestCase {
         let viewport = scenario["viewport"] as? [String: Any]
         let size = CGSize(width: (viewport?["width"] as? NSNumber)?.doubleValue ?? 1024, height: (viewport?["height"] as? NSNumber)?.doubleValue ?? 1366)
         let page = try await webPage(roll ? "Web/roll.html" : "Web/score.html", ready: roll ? "window.roll?.load" : "window.motiff?.show", size: size)
+        defer { close(page) }
         // As a function's body, which answers nothing (evaluateJavaScript would have to bridge the script's undefined).
         _ = try await page.callAsyncJavaScript(replayer, arguments: [:], contentWorld: .page)
         // As text, parsed by the page: what JSON says reaches the page as it is (a true stays a boolean, not a number).
@@ -58,6 +61,15 @@ final class PageScenarioTests: XCTestCase {
             "return await window.pageScenario.play(JSON.parse(scenario), JSON.parse(fixture))",
             arguments: ["scenario": text, "fixture": fixture], contentWorld: .page)
         return (found as? [Any] ?? ["the replayer answered nothing"]).map { "\($0)" }
+    }
+
+    /// Stops a played page and takes it off the screen, before the next scenario's page is made: assigning the next
+    /// window let the old page go while the new one was starting.
+    private func close(_ page: WKWebView) {
+        page.stopLoading()
+        page.removeFromSuperview()
+        window?.isHidden = true
+        window = nil
     }
 
     /// A page of the app's in a web view on screen at the scenario's size, once its script has defined the command `ready`.

@@ -63,11 +63,12 @@ struct HandsHeld: Equatable, Sendable {
 
 /// Where the player stopped in a piece (#327): the latest of the project's resume
 /// points, as music-core's `resume` lists them, most recent first. The web app saves the same points in the same project
-/// file, so a piece left on the web resumes here at its passage too. The point is kept with `resume.save` when the piece
-/// closes or the app goes to the background; the project file's format does not change.
+/// file, so a piece left on the web resumes here at its passage too. The point is kept with `resume.save` while the piece
+/// is open (`PolkaPieceResume`); the project file's format does not change.
 struct ResumePlace: Equatable, Sendable {
     var id: String
-    /// Where the player was, in ticks: the passage's start, or the place in the piece when nothing was selected.
+    /// Where the cursor stood, in ticks, inside the passage or outside it. A point saved before 1.25 holds the passage's
+    /// start, or with none the top of the pages in view.
     var at: Double
     var passage: Range<Double>?
     var focused: Bool
@@ -110,15 +111,19 @@ struct ResumePlace: Equatable, Sendable {
         var loop: Bool
     }
 
+    /// How soon after a change of where the player is it is kept: with the notes silent, and while they sound.
+    static let settled = Duration.milliseconds(500)
+    static let whileSounding = Duration.seconds(5)
+
     /// The tempo a resume point can hold (music-core's `ResumePoint`): 25 to 150 percent.
     static let tempoRange = 25...150
 
     /// What `resume.save` is sent when the piece closes: the point `id` brought up to date (a new one without it), with the
-    /// passage selected or none, the place, focus, the tempo, the loop and, when given, the hands; hands not given stay as
+    /// passage selected or none, the cursor (`at`), focus, the tempo, the loop and, when given, the hands; hands not given stay as
     /// the point has them (#327 item 5).
     static func saveRequest(id: String?, passage: Range<Double>?, at: Double, focused: Bool, tempoPercent: Int, hands: PlayerHands?, loop: Bool, now: Date) -> String {
         var fields: [String: Any] = [
-            "at": Int(max(0, passage?.lowerBound ?? at)),
+            "at": Int(max(0, at)),
             "focused": focused && passage != nil,
             "tempoPercent": min(tempoRange.upperBound, max(tempoRange.lowerBound, tempoPercent)),
             "loop": loop && passage != nil,

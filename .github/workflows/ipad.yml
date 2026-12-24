@@ -357,14 +357,14 @@ jobs:
           grep -q "\*\* TEST SUCCEEDED \*\*" speed.log
 
       # The journeys of the walk (tests/ipad/MotiffLabScreens/ScreensUITests.swift) without pictures: without SCREENS_DIR
-      # the walk asserts in one appearance, about 25 minutes since 1.15's 22 journeys (the tag run 48148734719 hit the old
-      # limit of 10 minutes). On every tag (version.yml starts the tag's run by hand, so the
+      # the walk asserts in one appearance, about 25 minutes, and more with every new journey (run 51292561866: 24:37 of the
+      # limit of 35 it had then). On every tag (version.yml starts the tag's run by hand, so the
       # ref decides, not the event), nightly and when ticked; not when the pictures are asked for, which walk as well.
       # The switch test runs only when asked (above, and by its own variable). A stuck walk stops at the step's limit
       # instead of holding the only Mac for the job's hour; a failed run keeps walk.log in the ipad-test-log artifact.
       - name: Walk the screens
         if: (startsWith(github.ref, 'refs/tags/') || inputs.walk) && !inputs.screenshots
-        timeout-minutes: 35
+        timeout-minutes: 60
         working-directory: src/ipad/App
         run: |
           set -o pipefail

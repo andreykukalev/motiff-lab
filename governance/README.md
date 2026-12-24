@@ -26,20 +26,67 @@ to undo it), and each version note lists them under «Решено без вас
 ## Branches
 
 - `main`: stable versions only. Moves by a release (Andrei's decision 5) or a hotfix. Agents never push or merge to it.
-- `develop`: the line of development. Always builds, always green. Agents open pull requests to it and merge them
-  themselves when `build-test` (with the code-quality checks) and `ipad-gate` are green and the review is done
+- `develop`: the line of development, shared by every developer of the milestone. Always builds, always green: a red one
+  stops every merge until it is fixed or reverted (`roles/developer.md`, step 10). Agents open pull requests to it and
+  merge them themselves when `build-test` (with the code-quality checks) and `ipad-gate` are green and the review is done
   (`roles/pr-reviewer.md`). While the web is archived (0032), no web is deployed (the API and scan server deploy as
   before).
 - Task branches: short, one per change, `claude/*`. Parallel agents work on branches whose files do not overlap.
 - `hotfix/<version>`: from the last stable tag, for an urgent fix of a stable version.
 
+## Milestones
+
+Andrei, 2026-12-23: the work is planned by scope, not by days, and what it means that a feature works is his to say. A
+milestone is one agreed scope and gives one test version, whenever that scope is accepted. The checks are fast while it
+is written; everything heavy runs once, at the end.
+
+1. **Scope.** Andrei agrees what goes into the milestone: one thing a musician can now do, not a list of functions,
+   small enough to try in one sitting. It is recorded as a GitHub milestone with its issues, the one place where every
+   agent and Andrei see what is planned and what is in work. The next one is agreed while the current one is built. Only
+   he adds to it or takes out of it.
+2. **Development**: up to three developers, each merging its part in small pull requests, each with a fast answer from
+   CI.
+3. **Andrei's acceptance tests**, at the same time: one for each usage scenario of the milestone, in a musician's
+   words. The lead drafts them, he reads and corrects them. They are the meaning of the milestone: no agent changes
+   one without him, and a place where the meaning is unclear is a question to him, never a guess. The tester breaks
+   each into detailed checks (`roles/tester.md`).
+4. **Candidate**, once the parts are in and he has read the tests: only its fixes and the tests of it merge. Every
+   check runs once on it, and agents who did not write the code test it.
+5. **Version**, once every acceptance test is passed or can only be tried on an iPad. The milestone is closed when
+   Andrei has gone through all its tests on the iPad; after that it is touched only for its defects. What he finds
+   becomes a test and stays checked from then on.
+
+How the lead runs it: `roles/product-lead.md`, "A milestone".
+
+On GitHub (Andrei, 2026-12-23: every agent gets the same context, and he can look up what is planned):
+
+- **A milestone** is named by a two-digit number for the order and what the musician can now do, in English, with the
+  version in brackets once it is known, and has no due date. Its description holds the story, a **Scope** line
+  («agreed by Andrei», with the date, or «proposed»), what is not in it and when it is done. Work starts only from an
+  agreed one. Each capability of the brief lives in one milestone; a scenario that needs a piece of another says so in
+  its issue and proposes the border.
+- **Every milestone is finished in itself**: VoiceOver and Dynamic Type, Russian and English, the dark theme, empty
+  states, errors and work without a network are accepted in it, not left for the last one.
+- **What is built but not yet accepted may stay in a build** (Andrei, 2026-12-23). A bug in it gets an issue in its
+  own milestone and holds the version back only when it breaks a scenario being accepted or spoils data. Every build
+  comes with a short list: what is accepted now, and what is visible but not accepted yet. The build for a beginner
+  after milestone 05 does not show «Спросить» («Ask»): the assistant is not accepted by then.
+- **An issue** is one usage scenario from its start to its result («Loop a phrase that starts inside a bar»), in a
+  musician's words, not a function or a pull request. Only issues carry the milestone; a pull request names its issue
+  («Part of #1115»), never with a word that closes it. Whoever merges the last part writes «State: built» with the
+  pull requests in the issue; it stays open until Andrei has passed its test on the iPad, and the lead closes it then.
+  A test that fails puts the issue back in work; a new bug gets an issue in its own milestone, which says so if it
+  holds another version back.
+- **The acceptance test** is in every issue: the actions, each saying literally what to tap, and the result to see or
+  hear after it (Andrei, 2026-12-23). The template and its rules, the same for every milestone: `acceptance-tests.md`.
+
 ## Versions
 
-- A **test version** is a snapshot of `develop`, tagged `v<major>.<minor>` by the `Version` workflow
-  when a pull request changes the file `VERSION` (agents cannot push tags from a cloud thread). It is cut when `develop`
-  has at least one change Andrei can see and everything is green, at most once every 2–3 days. What has merged goes
-  in; the rest waits for the next one. Nothing waits for a feature.
-- If the two previous versions have no feedback yet, no new version is cut; work goes on.
+- A **test version** is the accepted candidate of a milestone, tagged `v<major>.<minor>` by the `Version` workflow
+  when a pull request changes the file `VERSION` (agents cannot push tags from a cloud thread). It has no
+  date: it waits for its scope, and Andrei may take a part out so that the rest comes out sooner.
+- If the two previous versions have no feedback yet, no new version is cut and no candidate is frozen for one;
+  `develop` stays open and the next milestone's work goes on.
 - A **stable version** is the test version Andrei calls «в стабильную»: one independent review of everything since the
   last stable version (`roles/release-reviewer.md`), then `develop` is merged to `main` by a pull request Andrei merges,
   and the tag stays.
@@ -56,7 +103,8 @@ to undo it), and each version note lists them under «Решено без вас
 
 No experimental switches (Andrei, 2026-11-25): never add an `experimental.*` switch or any other on/off toggle for new
 behaviour. A new idea is built only after Andrei says go on its plan, straight into its natural place in the existing
-flows, or into a normal setting where the player chooses. Big features merge in parts that each leave `develop` working.
+flows, or into a normal setting where the player chooses. Big features merge in steps that each leave `develop`
+working; the entry to a new screen comes with the last step, so no player reaches an unfinished one.
 When Andrei tries it and says «убрать», its code leaves `develop` and work continues from the present state; the ideas
 bank keeps "tried, rejected, because …". An approved behaviour (`docs/ux-baseline.md`) never depends on a setting the
 player has to change; the protected scenarios run with the defaults of a fresh install.
@@ -84,10 +132,10 @@ controls, and nobody designed the screen as a whole, so the interface got worse 
 - **Version 2.0 «Полка»** (0041): the kit `design/polka` and the canvas «Полка» are the approved design of every
   screen of 2.0, so its screens need no new mockup; a screen, state or text they do not show goes to Andrei as a
   question, never to an agent's taste. The UX designer's review of live screenshots before each tag stays, against the
-  canvas and the kit, as does the speed check (`docs/performance.md`), except for the test build in the middle of a
-  stage (`roles/product-lead.md`, «A stage of 2.0»).
+  canvas and the kit, as does the speed check (`docs/performance.md`).
 - **Feature freeze** from 2026-12-11: no new features until the app's interface has been redesigned and rebuilt from
-  approved mockups. Versions in this period only rework what exists. Andrei lifts the freeze.
+  approved mockups. Versions in this period only rework what exists. Andrei lifts the freeze. A milestone whose scope he
+  agreed is his word for the features in it.
 
 ## Feedback
 
@@ -133,14 +181,15 @@ project instructions give.
 | Ideas partner | `roles/ideas-partner.md` | When Andrei brings an idea or asks |
 | Architect | `roles/architect.md` | A change touches Music Core, both apps or saved data |
 | UX designer | `roles/ux-designer.md` | Before any change the player sees; the review before each tag |
-| Developer | `roles/developer.md` | One per pull request, in its own thread |
+| Developer | `roles/developer.md` | One per part of a milestone, in its own thread |
 | Pull request reviewer | `roles/pr-reviewer.md` | Every pull request to `develop`, on green `build-test` and `ipad-gate`; one round |
 | Version mechanics | `roles/product-lead.md` | Tag, note, thread |
-| Release reviewer | `roles/release-reviewer.md` | Before a release to `main` |
+| Tester | `roles/tester.md` | Each milestone: the checks under Andrei's acceptance tests, then the candidate |
+| Release reviewer | `roles/release-reviewer.md` | Before a release to `main`; a milestone's whole diff on its candidate |
 
 Two or three Developers in parallel are the norm when their tasks share no files (Andrei, 2026-12-22); more than three
-only fill the queue of the one Mac. Each works in its own project thread, a new one for every pull request, and takes
-that pull request to the merge itself, the review included. A Developer is never the lead's sub-agent: in a cloud
+only fill the queue of the one Mac. Each works in its own project thread, a new one for every part of a milestone, and
+takes the part's small pull requests to the merge itself, the review included. A Developer is never the lead's sub-agent: in a cloud
 thread an `Agent` call holds the caller until the sub-agent ends, and a sub-agent cannot start another one (checked
 2026-12-22), so the lead would hear nobody and the Developer could start no reviewer. No threads or sub-agents for
 routine steps; `Explore` sub-agents for a survey of the code (`roles/common.md`, "Context and completeness").
