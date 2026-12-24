@@ -61,6 +61,9 @@ extension ScoreController {
         ProbeCounts.shared.add("renders")
         let timemap = (try? JSONSerialization.jsonObject(with: Data(shownPages.timemap.utf8))) ?? []
         do {
+            // A page with nothing on it yet is told its view first, so its first pages are laid out once, as they will
+            // show, not first as «Лентой»; one that shows pages knows it.
+            if !shown { await sendPageViewNow() }
             let laid = try await scorePage.call(.show, ["pages": shownPages.pages, "timemap": timemap, "dark": dark, "screen": shownPages.screen]) as? [String: Any]
             if let space = (laid?["space"] as? NSNumber)?.doubleValue, space > 0 {
                 staffSpace = space
@@ -76,7 +79,7 @@ extension ScoreController {
                 ProbeCounts.shared.mark("painted")
             }
             #endif
-            // The pages turned or scrolled as «Вид страницы» says before the notes land on their page.
+            // The pages brought to the view «Вид страницы» says before the notes land on their page.
             await sendPageViewNow()
             ProbeCounts.shared.mark("pageview")
             await sendConcertNow()

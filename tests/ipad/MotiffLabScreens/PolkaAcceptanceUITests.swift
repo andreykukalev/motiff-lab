@@ -14,10 +14,10 @@ final class PolkaAcceptanceUITests: XCTestCase {
     /// #1116: stopped inside bars 5–8, the app closed as a musician closes it and opened again: the same piece, place and
     /// red line, silent, and Play goes on from the line.
     func testTheAppGoesOnFromWhereItStopped() throws {
-        try opened("stopped") { walk in
-            try choose(5, 8, Self.bars5to8, walk)
+        try WorkedPiece.untouched("stopped", of: self) { walk in
+            try PieceControls(walk: walk).choose(5, 8, Self.bars5to8)
             // Slowly, so that neither stretch of the sound comes to the end of the round.
-            try halfTheSpeed(walk)
+            try PieceControls(walk: walk).speed(50)
             try walk.press(walk.button("Слушать место"), "Play of the place")
             try walk.until("a bar and more heard", timeout: 10) { $0.on("playing") && ($0.int("tick") ?? 0) > 3900 }
             let stopped = try pause(walk)
@@ -47,10 +47,10 @@ final class PolkaAcceptanceUITests: XCTestCase {
     /// #1170: a place round at 70 %, set by −, with nothing between its rounds; a touch of the notes moves the red line
     /// alone, and a page turned by the finger and back loses nothing.
     func testAPlaceSlowlyRoundAndRound() throws {
-        try opened("slowly") { walk in
-            try choose(5, 6, Self.bars5to6, walk)
+        try WorkedPiece.untouched("slowly", of: self) { walk in
+            try PieceControls(walk: walk).choose(5, 6, Self.bars5to6)
             try walk.until("the repeat lit") { $0.on("loop") }
-            for percent in [95, 90, 85, 80, 75, 70] { try slower(to: percent, walk) }
+            for percent in [95, 90, 85, 80, 75, 70] { try PieceControls(walk: walk).slower(to: percent) }
             try walk.press(walk.button("Слушать место"), "Play of the place")
             try Rounds(walk: walk, place: Self.bars5to6).unbroken(3, at: 70)
             let stopped = try pause(walk)
@@ -76,8 +76,8 @@ final class PolkaAcceptanceUITests: XCTestCase {
 
     /// #1118, #1200: the three hands while the music plays: left, right, both, each by one touch, and nothing else changed.
     func testTheHandChangesWhileItPlays() throws {
-        try opened("hand") { walk in
-            try choose(5, 8, Self.bars5to8, walk)
+        try WorkedPiece.untouched("hand", of: self) { walk in
+            try PieceControls(walk: walk).choose(5, 8, Self.bars5to8)
             XCTAssertTrue(PieceControls(walk: walk).hand("both").isSelected)
             try walk.press(walk.button("Слушать место"), "Play of the place")
             for next in ["left", "right", "both"] {
@@ -97,10 +97,10 @@ final class PolkaAcceptanceUITests: XCTestCase {
     /// #1171: only the musician's edges: two set at barlines, the second dragged a bar further, both there after the app is
     /// closed, and from the first phrase to the second with one touch while the music plays.
     func testOnesOwnPhrases() throws {
-        try opened("own-phrases") { walk in
+        try WorkedPiece.untouched("own-phrases", of: self) { walk in
             let first = 0..<3120, second = 3120..<6480
             XCTAssertFalse(walk.button(beginning: "Фраза ").exists, "the app set no phrase by itself")
-            try takePencil(walk)
+            try PieceControls(walk: walk).takePencil()
             XCTAssertTrue(walk.button("Граница фразы").isSelected, "the pencil's first tool, the phrases' boundary, is on")
             try WorkedPiece.spot(of: 4, at: 0.98, walk).tap()
             try walk.need(walk.said("Граница поставлена"), "«Граница поставлена»")
@@ -110,17 +110,18 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try WorkedPiece.spot(of: 8, at: 1, walk).press(forDuration: 0.1, thenDragTo: WorkedPiece.spot(of: 9, at: 0.98, walk))
             try walk.need(walk.said("Граница фразы после такта 9"), "the line a bar further")
             XCTAssertFalse(walk.said("Граница фразы после такта 8").exists, "the line has moved, not doubled")
-            try putPencilAway(walk)
+            try PieceControls(walk: walk).putPencilAway()
 
+            let aside = try PieceControls(walk: walk).spokenAside(ofPhrase: 2)
             // Closed with no place chosen and nothing played since: the lines are kept by themselves.
             try closeFromTheSwitcher(walk)
             walk.launch(["-ml-screens-spoken"])
             try walk.until("the piece again", timeout: 40) { $0.screen == "score" && $0.ready }
             try WorkedPiece.soundReady(walk)
+            // After a launch into the open piece VoiceOver's elements stood about 38 to the right of the notes (#1227).
+            XCTAssertEqual(try PieceControls(walk: walk).spokenAside(ofPhrase: 2), aside, accuracy: 3, "VoiceOver's number where it was")
 
-            // The number the page draws: after a launch the app's own element for it may stand 38 points aside (run 51461049191).
-            let drawn = walk.app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Фраза 1")).firstMatch
-            try walk.press(drawn, "number 1 over the notes")
+            try walk.press(PieceControls(walk: walk).number(ofPhrase: 1), "number 1 over the notes")
             try walk.until("the first phrase the place") { $0.span("sel") == first }
             try walk.press(walk.button("Слушать место"), "Play of the phrase")
             try walk.until("the first phrase sounds") { $0.on("playing") && first.contains($0.int("tick") ?? -1) }
@@ -136,12 +137,12 @@ final class PolkaAcceptanceUITests: XCTestCase {
     /// #1115: a phrase from the upbeat to the second beat of bar 4 is exactly that, round and round, and «+1 после места»
     /// moves its end alone.
     func testAPhraseFromTheUpbeat() throws {
-        try opened("upbeat") { walk in
+        try WorkedPiece.untouched("upbeat", of: self) { walk in
             let phrase = 0..<2880
-            try takePencil(walk)
+            try PieceControls(walk: walk).takePencil()
             try WorkedPiece.spot(of: 4, at: 0.75, walk).tap()
             try walk.need(walk.said("Граница фразы после такта 4"), "the line before the note touched, inside bar 4")
-            try putPencilAway(walk)
+            try PieceControls(walk: walk).putPencilAway()
             try walk.press(PieceControls(walk: walk).number(ofPhrase: 1), "number 1 over the notes")
             try walk.until("the place from the upbeat to the line") { $0.span("sel") == phrase }
             let block = walk.element(id: "ml-place")
@@ -159,15 +160,15 @@ final class PolkaAcceptanceUITests: XCTestCase {
     /// #1117: with «Отсчёт» off the music starts at once; on, a bar is counted before the first round alone; a change of
     /// the speed counts again, slower; Pause takes the count back; off again, at once. At 50 % the bar lasts 2.5 s.
     func testABarIsCountedOnceBeforeThePlace() throws {
-        try opened("count-in") { walk in
-            try choose(5, 6, Self.bars5to6, walk)
-            try halfTheSpeed(walk)
+        try WorkedPiece.untouched("count-in", of: self) { walk in
+            try PieceControls(walk: walk).choose(5, 6, Self.bars5to6)
+            try PieceControls(walk: walk).speed(50)
             let rounds = Rounds(walk: walk, place: Self.bars5to6)
             let uncounted = try rounds.wait(after: play(walk), at: 50)
             XCTAssertLessThan(uncounted, 1.25, "no count: at once")
             try pause(walk)
 
-            try countIn(on: true, walk)
+            try PieceControls(walk: walk).countIn(on: true)
             try toTheFirstNote(walk)
             let counted = try rounds.wait(after: play(walk), at: 50)
             XCTAssertGreaterThan(counted, 1.5, "a bar counted first")
@@ -183,26 +184,27 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try pause(walk)
 
             // Slower still: at 30 % the bar counts for 4.2 s, enough to see the count going and to stop inside it.
-            for percent in [40, 35, 30] { try slower(to: percent, walk) }
+            for percent in [40, 35, 30] { try PieceControls(walk: walk).slower(to: percent) }
             try toTheFirstNote(walk)
             let line = try pauseInTheCount(walk)
             XCTAssertEqual(line, Self.bars5to6.lowerBound, "Pause in the count: nothing has sounded")
 
-            try countIn(on: false, walk)
+            try PieceControls(walk: walk).countIn(on: false)
             let off = try rounds.wait(after: play(walk), at: 30)
             XCTAssertLessThan(off, 1.25, "at once again")
             try pause(walk)
         }
     }
 
-    /// #1174: under the metronome, which clicks before the music starts, two rounds at 70 %, two at 75 % and then 80 %,
-    /// where it stays; then the metronome and the ramp turned off.
+    /// #1174, #1218: under the metronome, which clicks before the music starts, two rounds at 70 %, two at 75 % and then
+    /// 80 %, where it stays; then the metronome turned off while the music goes on, and the ramp.
     func testFasterEveryTwoRounds() throws {
-        try opened("faster") { walk in
-            try choose(5, 6, Self.bars5to6, walk)
+        try WorkedPiece.untouched("faster", of: self) { walk in
+            try PieceControls(walk: walk).choose(5, 6, Self.bars5to6)
             let metronome = walk.element(id: "ml-metronome")
             try walk.press(metronome, "the metronome on the shelf")
             try walk.see("the metronome on") { metronome.isSelected }
+            XCTAssertFalse(walk.element(id: "ml-metronome-panel").exists, "by one touch, no panel opened")
             try walk.until("the notes silent") { !$0.on("playing") }
 
             let ramp = walk.app.switches["Ускорять по кругу"]
@@ -216,15 +218,24 @@ final class PolkaAcceptanceUITests: XCTestCase {
 
             try walk.press(walk.button("Слушать место"), "Play of the place")
             var speeds: [Int: String] = [:]
+            var reached = false
             try Rounds(walk: walk, place: Self.bars5to6).listen(8, at: 70) { round, through in
-                if (0.2...0.7).contains(through) { speeds[round] = walk.tempo().value as? String }
+                if (0.2...0.7).contains(through) {
+                    speeds[round] = walk.tempo().value as? String
+                } else if round >= 5, !reached {
+                    // The notice stays for 4 s from the start of the fifth round.
+                    reached = walk.said("Цель достигнута: 80 %").exists
+                }
             }
+            XCTAssertTrue(reached, "«Цель достигнута: 80 %»")
             let heard = (1...8).map { speeds[$0]?.split(separator: " ").first.map(String.init) ?? "-" }
             XCTAssertEqual(heard, ["70", "70", "75", "75", "80", "80", "80", "80"], "the speed of each round")
-            try pause(walk)
+            XCTAssertEqual(walk.tempo().value as? String, "80 %", "no «до 80 %» once it is there")
 
             try walk.press(metronome, "the metronome on the shelf")
             try walk.see("the metronome off") { !metronome.isSelected }
+            try walk.until("the music goes on without the clicks") { $0.on("playing") && $0.span("sel") == Self.bars5to6 }
+            try pause(walk)
             try walk.press(walk.tempo(), "the per cent of the speed")
             try walk.press(ramp, "«Ускорять по кругу» again")
             try walk.see("the ramp off") { ramp.value as? String == "0" }
@@ -237,24 +248,6 @@ final class PolkaAcceptanceUITests: XCTestCase {
 // MARK: - The steps they share
 
 private extension PolkaAcceptanceUITests {
-    /// Für Elise just opened in landscape, no place and no phrases, its sound ready.
-    func opened(_ name: String, _ body: (Walk) throws -> Void) throws {
-        try WorkedPiece.launched(name, .light, of: self) { walk in
-            try walk.openFurElise()
-            try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
-            try WorkedPiece.soundReady(walk)
-            try body(walk)
-        }
-    }
-
-    /// Bars `first` to `last` chosen as Andrei's tests say: a finger held on the first and led to the last without lifting,
-    /// from its first note to the other's last one.
-    func choose(_ first: Int, _ last: Int, _ place: Range<Int>, _ walk: Walk) throws {
-        let to = try WorkedPiece.spot(of: last, at: 0.9, walk)
-        try WorkedPiece.spot(of: first, at: 0.12, walk).press(forDuration: 1, thenDragTo: to)
-        try walk.until("bars \(first)–\(last) the place") { $0.span("sel") == place }
-    }
-
     /// Play pressed; about when the finger came down (`Walk.press` waits half a second after it).
     @discardableResult
     func play(_ walk: Walk) throws -> Date {
@@ -288,12 +281,6 @@ private extension PolkaAcceptanceUITests {
         return walk.probe()?.int("tick") ?? -1
     }
 
-    /// The − of the shelf's speed, once.
-    func slower(to percent: Int, _ walk: Walk) throws {
-        walk.tempo().coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
-        try walk.see("«\(percent) %» between − and +") { walk.tempo().value as? String == "\(percent) %" }
-    }
-
     /// The app closed as Andrei's test says: a finger up from the bottom edge, held until the switcher shows, and the
     /// app's card flicked up. It is ended still in the foreground, never told of the background (run 51426975186). The
     /// finger does not open the switcher each time (run 51451251850), so it is made again when the app still runs. The
@@ -316,28 +303,11 @@ private extension PolkaAcceptanceUITests {
         guard walk.app.state == .notRunning else { throw walk.miss("the app closed from the switcher") }
     }
 
-    func halfTheSpeed(_ walk: Walk) throws {
-        try walk.press(walk.tempo(), "the tempo's «Скорость»")
-        try walk.press(walk.button("50 %"), "the preset «50 %»")
-        walk.outside()
-        try walk.see("half the speed") { walk.tempo().value as? String == "50 %" }
-    }
-
     /// A tap on the first note of the chosen bars 5–6 itself, as Andrei's test says: at the very edge of the place, which
     /// a finger may also take hold of to move.
     func toTheFirstNote(_ walk: Walk) throws {
         try WorkedPiece.spot(of: 5, at: 0.12, walk).tap()
         try walk.until("the red line at the place's first note") { $0.int("tick") == Self.bars5to6.lowerBound }
-    }
-
-    func takePencil(_ walk: Walk) throws {
-        try walk.press(walk.element(id: "ml-pencil"), "the pencil")
-        try walk.need(walk.element(id: "ml-pencil-capsule"), "its panel in the title's place")
-    }
-
-    func putPencilAway(_ walk: Walk) throws {
-        try walk.press(walk.element(id: "ml-pencil-done"), "«Готово»")
-        try walk.see("the pencil's panel gone") { !walk.element(id: "ml-pencil-capsule").exists }
     }
 
     /// The piece leafed to its end by the finger: the two phrases on the first pages, no other anywhere.
@@ -353,25 +323,6 @@ private extension PolkaAcceptanceUITests {
             if strip.value as? String == pages { return }
         }
         throw walk.miss("the piece's end in six turns")
-    }
-
-    /// The place's panel opened by a touch of the place, `body` in it, and closed by another.
-    func placePanel(_ walk: Walk, _ body: (XCUIElement) throws -> Void) throws {
-        let panel = walk.element(id: "ml-place-panel")
-        try walk.press(walk.element(id: "ml-place"), "the place in the middle of the shelf")
-        try walk.need(panel, "the place's panel")
-        try body(panel)
-        try walk.press(walk.element(id: "ml-place"), "the place again")
-        try walk.see("the place's panel closed") { !panel.exists }
-    }
-
-    func countIn(on: Bool, _ walk: Walk) throws {
-        try placePanel(walk) { panel in
-            let count = panel.switches["Отсчёт"]
-            try walk.see("«Отсчёт» \(on ? "off" : "on") before the touch") { count.value as? String == (on ? "0" : "1") }
-            try walk.press(count, "«Отсчёт»")
-            try walk.see("«Отсчёт» \(on ? "on" : "off")") { count.value as? String == (on ? "1" : "0") }
-        }
     }
 
     /// `value` chosen in the drop-down `list` of the speed's popover, unless it stands there already. The presets over it

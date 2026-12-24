@@ -9,6 +9,8 @@ import { card, cardScore, drawCardHeads } from "./page-card.js";
 import { holdTurningWhileWriting, turningPages } from "./page-turning.js";
 import { followPlaying, followTurnsAgain } from "./page-following.js";
 import { isClosed } from "./page-closed.js";
+import { placeSeen } from "../page-turn.js";
+import { lineAround, topFor } from "./page-whole-line.js";
 
 /** After the player scrolls by hand, playback leaves the page where they put it for this long before following again (score-view.ts). */
 const FOLLOW_PAUSE_MS = 4000;
@@ -124,10 +126,12 @@ function keepInView(note: Element | null): number | null {
         return null;
     }
     const box = target.getBoundingClientRect();
-    if (box.top >= READING_LINE_PX - 16 && box.bottom <= window.innerHeight) {
+    const place = { top: box.top + window.scrollY, bottom: box.bottom + window.scrollY };
+    const room = window.innerHeight;
+    if (placeSeen(place, lineAround(place), { top: window.scrollY, room, reading: READING_LINE_PX })) {
         return null;
     }
-    const top = Math.max(0, window.scrollY + box.top - READING_LINE_PX);
+    const top = topFor(place, room);
     window.scrollTo({ top, behavior: "smooth" });
     return top;
 }

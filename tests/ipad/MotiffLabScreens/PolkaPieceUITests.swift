@@ -68,9 +68,9 @@ final class PolkaPieceUITests: XCTestCase {
         // Dimmed, the arrow's name says why (kit rules of 22.12, B-01).
         try walk.need(walk.button("Предыдущая фраза. Своих фраз нет"), "the arrow to the phrase before")
         try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
-        try walk.need(walk.said("Своих фраз нет"), "the notice of the arrow")
+        try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
         walk.shot(name)
-        try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.45 : 0.6)
+        try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.42 : 0.6)
         // The place's panel, from its block: a popover in landscape, the screen's panel from the bottom in portrait.
         let block = walk.element(id: "ml-place")
         try walk.press(block, "the place's block")
@@ -115,9 +115,9 @@ final class PolkaPieceUITests: XCTestCase {
 
     /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state
     /// (the probe's `sel`, `tick`, `loop`, `playing`), not the picture: with «Повтор» on and the place playing round, a
-    /// double tap on another bar of the first system (at `x` across the screen) makes it the place and takes the cursor to
-    /// its start, playing on; «Вернуть» brings the place before back and the cursor into it, still playing; then
-    /// the sound pauses.
+    /// double tap on another bar of the first system (at `x` across the screen, on its staves: past its end is empty paper)
+    /// makes it the place and takes the cursor to its start, playing on; «Вернуть» brings the place before back and the
+    /// cursor into it, still playing; then the sound pauses.
     private func oneCursor(_ walk: Walk, otherBarAt x: CGFloat) throws {
         let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
         guard let place = chosen.span("sel") else { return }

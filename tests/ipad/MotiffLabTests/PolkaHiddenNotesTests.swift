@@ -57,4 +57,27 @@ final class PolkaHiddenNotesTests: XCTestCase {
         let chords = PolkaHiddenNotes.HintWords(try XCTUnwrap(TryFirst.words(.chords, understanding)))
         XCTAssertEqual([chords.shown, chords.spoken], ["Am → E → Am.", "Am → E → Am."], "sure of it: the hint alone")
     }
+
+    /// E-closed-15: VoiceOver's element of a bar with hidden notes says so, and no other bar's; shown for the check, the
+    /// place's bars say how they were played.
+    func testABarSaysThatItsNotesAreHidden() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        let session = kit.session
+        let hiding = session.tools.hiding
+        func spoken(_ bar: Int) -> String? { hiding.spoken(bar: bar, ticks: session.player.barBeats.span(bars: bar...bar)) }
+        session.phrases.choose(PhrasePlace(unit: kit.units[1]))
+        await until { session.phrases.place?.number == "2" }
+        XCTAssertNil(spoken(6), "nothing is hidden")
+        hiding.hide()
+        await until { hiding.closed.notes.contains { $0.right != nil } }
+        XCTAssertEqual(spoken(6), session.text["closed.label"])
+        XCTAssertNil(spoken(12), "a bar outside the place")
+        XCTAssertNil(hiding.spoken(bar: 6, ticks: nil), "before the beats are read")
+        hiding.closed.open()
+        XCTAssertEqual(spoken(6), "")
+        hiding.toggleDiffers(6)
+        XCTAssertEqual(spoken(6), session.text["closed.differs.word"])
+        XCTAssertNil(spoken(12))
+    }
 }
