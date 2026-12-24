@@ -112,11 +112,7 @@ final class TurningWebView: WKWebView {
 
     override var keyCommands: [UIKeyCommand]? {
         var turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
-        if plays(), !Typing.shared.focus.editing {
-            let space = UIKeyCommand(input: " ", modifierFlags: [], action: #selector(playKey(_:)))
-            space.wantsPriorityOverSystemBehavior = true
-            turns.append(space)
-        }
+        if plays() { turns += pageKeys.playCommand(#selector(playKey(_:))) }
         return leaves() ? PageTurnKey.leaveCommands(#selector(leaveKey(_:))) + turns : turns
     }
 

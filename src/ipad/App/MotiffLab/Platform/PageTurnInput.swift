@@ -31,6 +31,15 @@ final class PageTurnKey {
         }
     }
 
+    /// Space calling `action`, the view's, ahead of the system's scrolling by it: it plays and stops (kit rules, «Зоны касания
+    /// и жесты»). None while a field is typed in.
+    func playCommand(_ action: Selector) -> [UIKeyCommand] {
+        guard !typing() else { return [] }
+        let space = UIKeyCommand(input: " ", modifierFlags: [], action: action)
+        space.wantsPriorityOverSystemBehavior = true
+        return [space]
+    }
+
     /// Whether the keys turn the pages now, and the turn a key asks for (ScoreController, PdfController.attachTurns).
     var turns: () -> Bool = { false }
     var turned: (Int) -> Void = { _ in }
