@@ -16,7 +16,7 @@ import { type SignAnchor, type SignSizes, placeSign, splitTargets, targetOver } 
 import { placeLabels } from "./page-labels.js";
 import { state } from "./page-state.js";
 import { button, cutTo, moveTo, sign } from "./page-phrase-elements.js";
-import { boxesOf, endAnchor, printedOn, sizes, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
+import { type Surroundings, boxesOf, closeSystems, endAnchor, printedOn, sizes, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
 import { shown } from "./page-phrase-state.js";
 import { drawBoundaries, endDrag } from "./page-phrase-tool.js";
 
@@ -147,7 +147,7 @@ function draw(): void {
         return;
     }
     const measures = sizes();
-    const printed = new Map<number, Rect[]>();
+    const around: Surroundings = { printed: new Map(), written: [] };
     const targets: Target[] = [];
     // Three passes, so the page is laid out once for all the signs and not once for each (docs/performance.md, a tap
     // answers within 100 ms): every sign is made, then all are measured with what is printed round them, then moved.
@@ -155,10 +155,11 @@ function draw(): void {
     const ends = signEnds(geometry, measures);
     for (const phrase of shown.phrases) {
         const parts = partsShown(phrase);
-        made.push(...makeNumber(geometry, phrase, parts[0], measures, printed, ends, targets));
-        made.push(...makeLetters(geometry, phrase, parts.slice(1), measures, printed, targets));
+        made.push(...makeNumber(geometry, phrase, parts[0], measures, around, ends, targets));
+        made.push(...makeLetters(geometry, phrase, parts.slice(1), measures, around, targets));
         drawEnds(geometry, phrase, measures);
     }
+    around.written.push(...boxesOf(document.querySelectorAll("body > .phrase-sign:is(.comma, .part)")));
     for (const move of made.map((measure) => measure())) {
         move();
     }
@@ -202,9 +203,12 @@ function drawEnds(geometry: ScoreGeometry, phrase: PagePhraseMark, measures: Sig
     }
 }
 
-/** The middle of a target that starts at the top of its sign: the row over it is a label's icon's (label-signs.ts). */
-function targetMiddle(top: number, measures: SignSizes): number {
-    return top + measures.target / 2;
+/**
+ * The middle of a sign's target, which starts at the kit's height over the staff, `staffTop`: the row over it is a label's
+ * icon's (label-signs.ts), and a sign that came down between close systems still lies in it.
+ */
+function targetMiddle(staffTop: number, measures: SignSizes): number {
+    return staffTop - measures.numberAbove + measures.target / 2;
 }
 
 /** The numbers' and the letters' touch targets, close ones sharing the room between them. */
@@ -221,7 +225,7 @@ function drawTargets(targets: Target[]): void {
 
 /** A phrase's number with its name, and on the chosen phrase its first part's letter (`first`) right after the number. */
 function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: PagePhrasePart | undefined, measures: SignSizes,
-    printed: Map<number, Rect[]>, ends: (start: SignAnchor) => number, targets: Target[]): Made[] {
+    around: Surroundings, ends: (start: SignAnchor) => number, targets: Target[]): Made[] {
     const start = startAnchor(geometry, phrase.tick);
     if (start === null) {
         return [];
@@ -235,9 +239,9 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
     return [() => {
         const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight, nameHeight: name?.offsetHeight ?? 0 };
         const letterHeight = letter?.offsetHeight ?? 0;
-        const placed = placeSign(start, ink, printedOn(start.bar, printed), measures, ends(start));
+        const placed = placeSign(start, ink, printedOn(start.bar, around.printed), measures, ends(start), closeSystems(geometry, start.bar, around, number, name));
         const middle = placed.top + ink.height / 2;
-        const press = targetMiddle(placed.top, measures);
+        const press = targetMiddle(start.staffTop, measures);
         return () => {
             moveTo(number, placed.number, placed.top);
             // The number's target takes its name too, as on the canvas.
@@ -262,7 +266,7 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
 
 /** On the chosen phrase, the letter of each part after the first where the part starts. */
 function makeLetters(geometry: ScoreGeometry, phrase: PagePhraseMark, parts: PagePhrasePart[], measures: SignSizes,
-    printed: Map<number, Rect[]>, targets: Target[]): Made[] {
+    around: Surroundings, targets: Target[]): Made[] {
     const made: Made[] = [];
     for (const part of parts) {
         const at = startAnchor(geometry, part.tick);
@@ -272,10 +276,10 @@ function makeLetters(geometry: ScoreGeometry, phrase: PagePhraseMark, parts: Pag
         const letter = sign("letter", part.letter);
         made.push(() => {
             const ink = { number: letter.offsetWidth, letter: 0, name: 0, height: letter.offsetHeight, nameHeight: 0 };
-            const placed = placeSign(at, ink, printedOn(at.bar, printed), measures);
+            const placed = placeSign(at, ink, printedOn(at.bar, around.printed), measures, at.limit, closeSystems(geometry, at.bar, around, letter, null));
             return () => {
                 moveTo(letter, placed.number, placed.top);
-                targets.push({ rect: targetOver(placed.number, ink.number, targetMiddle(placed.top, measures), measures.target), system: at.system, label: part.label, phrase: phrase.number, part: part.index });
+                targets.push({ rect: targetOver(placed.number, ink.number, targetMiddle(at.staffTop, measures), measures.target), system: at.system, label: part.label, phrase: phrase.number, part: part.index });
             };
         });
     }

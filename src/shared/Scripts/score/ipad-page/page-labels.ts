@@ -10,7 +10,7 @@ import type { PageCommands, PageLabelMark, PageLabelSpot } from "../page-contrac
 import { type LabelAround, type LabelSizes, type PlacedLabel, meet, nameBeside, placeLabel, takesName } from "../label-signs.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
-import { endAnchor, printedOn, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
+import { endAnchor, printedAbove, printedOn, startAnchor, stavesAbove, systemRight } from "./page-phrase-places.js";
 import { cutTo, moveTo } from "./page-phrase-elements.js";
 import { moveName, phraseNames, phraseSignBoxes, phraseTargetBoxes, placePhrases } from "./page-phrases.js";
 import { post, state } from "./page-state.js";
@@ -41,14 +41,12 @@ function sizes(): LabelSizes {
 
 /** What is printed on a bar's system and on the one above it, whose lowest notes hang where a sign in an upper row comes. */
 function aroundOn(geometry: ScoreGeometry, bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
-    const above = geometry.bars.find((other) => other.system === bar.system - 1);
-    return [...printedOn(bar, seen), ...(above === undefined ? [] : printedOn(above, seen))];
+    return [...printedOn(bar, seen), ...printedAbove(geometry, bar, seen)];
 }
 
 /** Where the staves of the system above a bar end, 0 with none over it: the page's top. */
 function ceilingOver(geometry: ScoreGeometry, bar: ScoreBar, staffTop: number): number {
-    const above = geometry.bars.filter((other) => other.system === bar.system - 1);
-    return Math.max(0, ...above.map(systemBottom).filter((bottom) => bottom <= staffTop));
+    return Math.max(0, ...stavesAbove(geometry, bar).map(({ bottom }) => bottom).filter((bottom) => bottom <= staffTop));
 }
 
 /**

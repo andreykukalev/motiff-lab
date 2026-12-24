@@ -77,6 +77,36 @@ test("a name never lies on a printed mark: it is cut before it, from the number'
     assert.equal(placeSign(anchor, ink, [over], sizes, 400).name, null, "no clear room at all");
 });
 
+/** Between close systems: the number's ink 7 to 25 under its box's top, the name's 3 to 20, 2 kept clear. */
+const between = (above, written = []) => ({ above, written, head: { top: 7, bottom: 25 }, name: { top: 3, bottom: 20 }, clear: 2 });
+
+test("where the systems stand close a sign comes down just clear of the notes of the one above", () => {
+    const ink = { number: 14, letter: 0, name: 60, height: 28, nameHeight: 22 };
+    const placed = (above, printed = [], written = []) => placeSign(anchor, ink, printed, sizes, 400, between(above, written));
+    assert.equal(placed([{ left: 0, top: 200, right: 500, bottom: 250 }]).top, 250, "what ends over its ink leaves it at the kit's height");
+    const low = { left: 105, top: 220, right: 125, bottom: 262 };
+    assert.deepEqual([placed([low]).top, placed([low]).number], [257, 112], "its ink starts 2 under the lowest note over it");
+    assert.equal(placed([{ ...low, left: 150, right: 170 }]).top, 258, "the name comes down for a note over it, its number with it");
+    assert.equal(placed([low, { ...low, left: 150, right: 170, bottom: 270 }]).top, 266, "under the lowest of them");
+    assert.equal(placed([{ ...low, left: 300, right: 320 }]).top, 250, "a note over neither moves nothing");
+    assert.equal(placed([{ ...low, top: 330, bottom: 400 }]).top, 250, "a system that stands lower, a page back, is not over it");
+});
+
+test("a sign that came down goes round its own notes and the commas; with no clear place lower it stays at the kit's height", () => {
+    const ink = { number: 14, letter: 0, name: 60, height: 28, nameHeight: 22 };
+    const low = { left: 105, top: 220, right: 130, bottom: 262 };
+    const note = { left: 105, top: 280, right: 130, bottom: 320 };
+    const beside = placeSign(anchor, ink, [note], sizes, 400, between([low]));
+    assert.deepEqual([beside.number, beside.top], [138, 257], "past its own high note");
+    const comma = { left: 180, top: 273, right: 193, bottom: 293 };
+    assert.deepEqual([placeSign(anchor, ink, [], sizes, 400, between([], [comma])).nameWidth, placeSign(anchor, ink, [], sizes, 400, between([low], [comma])).nameWidth],
+        [60, 38], "the name ends before a comma it came down to");
+    const full = { ...note, right: 395 };
+    assert.deepEqual(placeSign(anchor, ink, [full], sizes, 400, between([low])), placeSign(anchor, ink, [full], sizes, 400));
+    const narrow = placeSign({ ...anchor, limit: 120 }, { ...ink, name: 0 }, [], sizes, 400, between([low]));
+    assert.equal(narrow.top, 257, "a number wider than its bar comes down too");
+});
+
 test("a touch target is 44 at least, centred on its word", () => {
     assert.deepEqual(targetOver(112, 14, 264, 44), { left: 97, right: 141, top: 242, bottom: 286 });
     assert.deepEqual(targetOver(100, 60, 264, 44), { left: 100, right: 160, top: 242, bottom: 286 });

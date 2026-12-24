@@ -58,6 +58,8 @@ function signedDocument() {
             tag, className: "", style: {}, dataset: {}, textContent: "", inner: "",
             setAttribute() {}, append(child) { made.inner = child.textContent; }, remove: () => children.splice(children.indexOf(made), 1),
             classList: { add: (name) => { made.className += ` ${name}`; } },
+            // A canvas: the words' ink as high as their line, 24.
+            getContext: () => ({ measureText: () => ({ fontBoundingBoxAscent: 18, fontBoundingBoxDescent: 6, actualBoundingBoxAscent: 18, actualBoundingBoxDescent: 6 }) }),
             get offsetWidth() { return made.className.startsWith("label-sign") ? 21 + made.inner.length * 9 : made.textContent.length * 9; },
             get offsetHeight() { return made.className.includes("number") ? 28 : 24; },
             getBoundingClientRect() {
@@ -164,3 +166,10 @@ test("a low note of the system above does not take the name away: it moves after
         labelMarks({ labels: [{ onset: 1920, end: 3840, text: "арпеджио", label: "Метка" }] });
         assert.deepEqual([box("name")?.left, box("name")?.width], [box("label-sign").right + 8, whole.width]);
     }, [{ left: 165, top: 150, right: 490, bottom: 180 }]));
+
+test("a number comes down between close systems, clear of a low note above it; its touch target stays at the kit's height", () =>
+    onCloseSystems(300, ({ phraseMarks, box }) => {
+        phraseMarks({ end: 5760, phrases: [{ number: 2, tick: 1920, end: 3840, label: "2" }] });
+        assert.equal(box("number").top, 188, "its ink, 2 under its box's top, starts where the note ends");
+        assert.equal(box("phrase-mark").top, 175);
+    }, [{ left: 105, top: 150, right: 130, bottom: 190 }]));
