@@ -71,7 +71,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         let strip = PolkaStripModel()
         self.strip = strip
         phrases = PolkaPiecePhrases(piece: piece, score: score, player: player, strip: strip, text: text)
-        offers = PolkaStripOffers(piece: piece.id, score: score, player: player, strip: strip, text: text)
+        offers = PolkaStripOffers(piece: piece.id, score: score, player: player, strip: strip, atCursor: phrases.atCursor, text: text)
         labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, strip: strip, text: text, catalogue: catalogue)
         tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text, consent: consent ?? AssistantConsent())
         phrases.host = self
@@ -130,7 +130,11 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
                    playPlace: { [weak self] in self?.playPlaceFromStart() },
                    // «Крупно» takes no pencil (brief 4.4.10): its lens goes as «Крупно» opens.
                    large: { [weak self] in self.map { PolkaPencil($0).putAway() } },
-                   stepPlace: { [weak self] by in by > 0 ? self?.nextPlace() : self?.previousPlace() })
+                   stepPlace: { [weak self] by in self?.phrases.arrows.go(after: by > 0) })
+        // The neighbouring own phrase arrives with its notes hidden while the notes are (brief 4.9.5).
+        phrases.arrows.choosing = { [weak self] on in
+            self.map { $0.tools.hiding.carries = on && $0.tools.hiding.closed.span != nil }
+        }
     }
 
     // MARK: - The sound

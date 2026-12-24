@@ -382,7 +382,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.openFurElise()
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
         try walk.need(walk.element("Карта пьесы и фраз"), "the whole-piece strip")
-        XCTAssertFalse(walk.element(id: "ml-place").exists, "a clean shelf with no place: no place block (PS-01)")
+        try walk.need(walk.element(id: "ml-place-offer"), "no place: the line at the cursor, to take in work (PS-01)", timeout: 20)
         try walk.need(walk.button(beginning: "Следующая фраза"), "the shelf's arrows, there in every state")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
         // Andrei's answer 7 of 21.12: the key, metre and tempo left the top bar for «Сведения о пьесе» (`details`).

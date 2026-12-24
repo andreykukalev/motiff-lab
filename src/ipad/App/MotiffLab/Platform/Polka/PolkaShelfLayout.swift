@@ -1,26 +1,27 @@
 import SwiftUI
 
-/// The shelf of a piece screen (kit rules, «Лист на пюпитре», «Весь холст в виде «Лист на пюпитре»», 21.12, and «Семь
-/// правок», 23.12; canvas PS-01, PS-02, PS-08, R-01, P-01): light (`color.shelf`, the paper «ночью» in the dark theme)
-/// under a hairline, always at the bottom, with no words under its icons. The place's group on the left (`leading`), what
-/// is on beside the set (`held`: the notes' two slots, as wide empty as full), the set, which is the same in every state
-/// (`centre`, each view one group of it, never broken; brief 6.8.4 item 13), and the screen's own on the right
-/// (`trailing`). Where they stand is PolkaShelfLayout's: `middle` says what the shelf's middle is the middle of, and
-/// `reserve` is the most the left group needs in any state, so the rows are the same whatever is chosen.
-struct PolkaShelfRows<Leading: View, Held: View, Centre: View, Trailing: View>: View {
-    let middle: PolkaShelfLayout.Middle
-    let reserve: CGFloat
-    @ViewBuilder let leading: () -> Leading
-    @ViewBuilder let held: () -> Held
-    @ViewBuilder let centre: () -> Centre
-    @ViewBuilder let trailing: () -> Trailing
+/// The shelf of a piece screen (kit rules, «Полка „Место в центре“», 23.12; canvas PS-01…PS-08, P-01, R-01…R-07): light
+/// (`color.shelf`, the paper «ночью» in the dark theme) under a hairline, always at the bottom, with no words under its
+/// icons; the same groups on the notes and on a recording. On the left the sound, the repeat and the hands or the
+/// segment's edges (`left`); in the middle the place between its arrows (`middle`), and at its left one place for what is
+/// shown now and then (`slot`, as wide empty as full; none on a recording); then the metronome and the tempo (`right`),
+/// and at the side the screen's own (`edge`). Where they stand is PolkaShelfLayout's.
+struct PolkaShelfRows<Left: View, Slot: View, Middle: View, Right: View, Edge: View>: View {
+    /// The empty place of the metronome before the tempo, on a recording (PolkaShelfLayout.hole).
+    var hole: CGFloat = 0
+    @ViewBuilder let left: () -> Left
+    @ViewBuilder let slot: () -> Slot
+    @ViewBuilder let middle: () -> Middle
+    @ViewBuilder let right: () -> Right
+    @ViewBuilder let edge: () -> Edge
 
     var body: some View {
-        PolkaShelfLayout(middle: middle, reserve: reserve) {
-            HStack(spacing: 0) { leading() }
-            HStack(spacing: 0) { held() }
-            HStack(spacing: 0) { trailing() }
-            centre()
+        PolkaShelfLayout(hole: hole) {
+            HStack(spacing: PolkaMeasure.shelfGap) { left() }
+            HStack(spacing: 0) { slot() }
+            middle()
+            HStack(spacing: 0) { right() }
+            HStack(spacing: 0) { edge() }
         }
         .frame(maxWidth: .infinity)
         .background(PolkaColor.shelf.ignoresSafeArea(edges: .bottom))
@@ -30,57 +31,55 @@ struct PolkaShelfRows<Leading: View, Held: View, Centre: View, Trailing: View>: 
     }
 }
 
-/// Where the shelf's groups stand (PolkaShelfRows): the first view is the left group, the second what is held beside
-/// the set, the third the right group, the rest the set's groups in order. One row of `size.shelf` while everything fits
-/// on both sides of the shelf's middle, which is the middle of the whole set (a recording) or of its first group (the
-/// notes: Play, exactly in the middle in every state; kit of 23.12). Else two rows, `size.shelf-portrait` high (portrait,
-/// half the screen, the 8-inch iPad, a large text; canvas P-01…P-07, PS-08): over the set the left group, what is held
-/// and the right group; under them the set in the middle as one group, as P-01 and PS-08 draw it, so Play stands still
-/// there too. No target is made smaller and nothing goes into «Ещё»: where the set does not fit its row, a group that
-/// has a lesser form takes it (the speed as its number alone, canvas R-07); narrower still its groups go on to further
-/// rows whole, and the right groups under the left one.
+/// How much wider the shelf's middle is than its usual form (`size.shelf-place-long` less `size.shelf-place`), for
+/// PolkaShelfLayout, which gives it that only where there is the room; 0 where the piece has no long name.
+struct PolkaShelfLongerKey: LayoutValueKey {
+    static let defaultValue: CGFloat = 0
+}
+
+/// Where the shelf's groups stand (PolkaShelfRows gives them in the order of `Group`). It works by the groups' measured
+/// sizes, so a large text folds it as a narrow window does, and by nothing that is chosen, so nothing moves with it:
+/// - one row of `size.shelf`: the middle exactly in the middle of the screen, the slot beside its first arrow, the left
+///   group at the left side, the tempo beside the last arrow, the edge at the right side;
+/// - two rows (`size.shelf-portrait`: portrait, half the screen, the 10.2- and 9.7-inch iPads): over the slot, the middle
+///   and the edge; under them the left group and the tempo at the two sides (P-01, PS-08);
+/// - three rows (a third of the screen): the middle; the left group with the slot; the tempo and the edge. The tempo
+///   takes its lesser form, the number alone, only here and only where it does not fit; narrower still the slot goes to
+///   the last row, and what fits beside nothing has a row of its own.
+/// The middle takes its longer form only where that leaves the kit's `sm` clear round it, and never in a narrow window
+/// (`shelf-long-least`). No target is made smaller and nothing goes into «Ещё».
 struct PolkaShelfLayout: Layout {
-    /// What stands in the middle of the shelf in one row.
-    enum Middle {
-        case set
-        case firstGroup
+    enum Group: Int, CaseIterable {
+        case left, slot, middle, right, edge
     }
 
-    /// The views before the set's, in their order.
-    private enum Side: Int, CaseIterable {
-        case leading, held, trailing
-    }
-
-    /// Between two groups; between rows and round them (kit: 152 is 64 and 76 with three of these).
-    static let gap = PolkaSpace.sm
-    static let rowGap = PolkaSpace.xs
-    /// The least and the most from the screen's sides.
-    static let edge = PolkaSpace.xs...PolkaSpace.lg
-
-    let middle: Middle
-    var reserve: CGFloat = 0
-
-    /// The groups' sizes: `reserve` the least room the left group needs in any state, `leading` its size with all the
-    /// room, `narrow` the set's groups at their least widths.
+    /// The groups' sizes: `middle` and `right` in the width offered them, or with all the room (nil), 0 for the least.
     struct Sizes {
-        var reserve: CGFloat
-        var leading = CGSize.zero
-        var held = CGSize.zero
-        var trailing = CGSize.zero
-        var centre: [CGSize]
-        var narrow: [CGSize]
+        var left: CGSize
+        var slot = CGSize.zero
+        var middle: (CGFloat?) -> CGSize
+        /// How much of the middle's width with all the room is its longer form.
+        var longer: CGFloat = 0
+        var right: (CGFloat?) -> CGSize
+        var edge: CGSize
     }
 
-    /// The shelf's size and each view's frame in it, in the order of the views.
+    /// The shelf's size and each group's frame in it.
     struct Plan: Equatable {
         var size: CGSize
-        var leading: CGRect
-        var held: CGRect
-        var trailing: CGRect
-        var centre: [CGRect]
+        var frames: [Group: CGRect]
 
-        var frames: [CGRect] { [leading, held, trailing] + centre }
+        subscript(_ group: Group) -> CGRect { frames[group] ?? .zero }
     }
+
+    /// The least between two groups and from the sides; between the rows and round them (152 is two rows of 64 and three
+    /// of these).
+    static let gap = PolkaSpace.xs
+    static let rowGap = PolkaSpace.sm
+
+    /// An empty place kept before the tempo in one row, where the notes have the metronome, so that nothing moves between
+    /// a piece's notes and its recording; given up where it does not fit (Andrei, 23.12).
+    var hole: CGFloat = 0
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         plan(width: proposal.width, subviews: subviews)?.size ?? .zero
@@ -88,108 +87,148 @@ struct PolkaShelfLayout: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard let plan = plan(width: bounds.width, subviews: subviews) else { return }
-        for (subview, frame) in zip(subviews, plan.frames) {
-            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                          proposal: ProposedViewSize(frame.size))
+        for group in Group.allCases {
+            let frame = plan[group]
+            subviews[group.rawValue].place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                                           proposal: ProposedViewSize(frame.size))
         }
     }
 
     private func plan(width: CGFloat?, subviews: Subviews) -> Plan? {
-        let sides = Side.allCases.count
-        guard subviews.count > sides else { return nil }
-        let narrowest = ProposedViewSize(width: 0, height: nil)
-        let centre = subviews.dropFirst(sides)
-        func whole(_ side: Side) -> CGSize { subviews[side.rawValue].sizeThatFits(.unspecified) }
-        let sizes = Sizes(reserve: max(reserve, subviews[Side.leading.rawValue].sizeThatFits(narrowest).width),
-                          leading: whole(.leading), held: whole(.held), trailing: whole(.trailing), centre: centre.map { $0.sizeThatFits(.unspecified) },
-                          narrow: centre.map { $0.sizeThatFits(narrowest) })
-        return Self.plan(width: width, middle: middle, sizes: sizes)
+        guard subviews.count == Group.allCases.count else { return nil }
+        func size(_ group: Group, _ width: CGFloat?) -> CGSize {
+            subviews[group.rawValue].sizeThatFits(ProposedViewSize(width: width, height: nil))
+        }
+        let sizes = Sizes(left: size(.left, nil), slot: size(.slot, nil), middle: { size(.middle, $0) },
+                          longer: subviews[Group.middle.rawValue][PolkaShelfLongerKey.self], right: { size(.right, $0) },
+                          edge: size(.edge, nil))
+        return Self.plan(width: width, sizes: sizes, hole: hole)
     }
 
     /// The plan for a shelf `width` wide, or as wide as one row needs (nil).
-    static func plan(width: CGFloat?, middle: Middle, sizes: Sizes) -> Plan {
-        // What must stand on each side of the shelf's middle.
-        let before = middle == .set ? span(of: sizes.centre) / 2 : (sizes.centre.first?.width ?? 0) / 2
-        let left = before + beside(sizes.held) + gap + sizes.reserve
-        let right = span(of: sizes.centre) - before + beside(sizes.trailing)
-        let needed = 2 * (max(left, right) + edge.lowerBound)
-        let width = width.flatMap { $0.isFinite ? $0 : nil } ?? needed
-        guard needed <= width else { return folded(width: width, sizes: sizes) }
-        let height = max(([sizes.leading, sizes.held, sizes.trailing] + sizes.centre).map(\.height).max() ?? 0, PolkaSize.shelf)
-        let set = width / 2 - before
-        let start = margin(width / 2 - left)
-        let held = set - beside(sizes.held)
-        return Plan(size: CGSize(width: width, height: height),
-                    leading: frame(sizes.leading, at: start, upTo: held - gap, top: 0, height: height),
-                    held: frame(sizes.held, at: held, top: 0, height: height),
-                    trailing: frame(sizes.trailing, at: width - margin(width / 2 - right) - sizes.trailing.width, top: 0, height: height),
-                    centre: row(sizes.centre, from: set, top: 0, height: height))
-    }
-
-    /// The sides over the set: the left group, what is held and the right group in a row (the two last under the left
-    /// one where they do not fit beside it), then the set's rows.
-    private static func folded(width: CGFloat, sizes: Sizes) -> Plan {
-        let right = beside(sizes.held) + sizes.trailing.width
-        let together = sizes.reserve + gap + right + 2 * edge.lowerBound <= width
-        let side = margin((width - (together ? sizes.reserve + gap + right : max(sizes.reserve, right))) / 2)
-        let trailing = width - side - sizes.trailing.width
-        let held = trailing - beside(sizes.held)
-        let height = max(sizes.leading.height, PolkaSize.reach)
-        let leading = frame(sizes.leading, at: side, upTo: (together ? held : width - side + gap) - gap, top: rowGap, height: height)
-        var top = rowGap + height + rowGap
-        let rightTop = together ? rowGap : top
-        let rightHeight = max(sizes.held.height, sizes.trailing.height, PolkaSize.reach)
-        if !together { top += rightHeight + rowGap }
-        var centre: [CGRect] = []
-        let room = width - 2 * edge.lowerBound
-        let whole = span(of: sizes.centre) <= room || span(of: sizes.narrow) > room
-        for groups in rows(whole ? sizes.centre : sizes.narrow, in: room) {
-            let height = max(groups.map(\.height).max() ?? 0, PolkaSize.reach)
-            centre += row(groups, from: max((width - span(of: groups)) / 2, 0), top: top, height: height)
-            top += height + rowGap
+    static func plan(width: CGFloat?, sizes: Sizes, hole: CGFloat = 0) -> Plan {
+        let whole = sizes.middle(nil)
+        let usual = sizes.longer > 0 ? sizes.middle(whole.width - sizes.longer) : whole
+        let width = width.flatMap { $0.isFinite ? $0 : nil } ?? oneRow(middle: usual, clear: gap, sizes: sizes)
+        func rows(_ needed: (CGSize, CGFloat) -> CGFloat) -> CGSize? {
+            if sizes.longer > 0, width >= PolkaMeasure.shelfLongLeast, needed(whole, PolkaSpace.sm) <= width { return whole }
+            return needed(usual, gap) <= width ? usual : nil
         }
-        return Plan(size: CGSize(width: width, height: top), leading: leading,
-                    held: frame(sizes.held, at: held, top: rightTop, height: rightHeight),
-                    trailing: frame(sizes.trailing, at: trailing, top: rightTop, height: rightHeight), centre: centre)
-    }
-
-    /// The set's groups in rows, as many to a row as fit `room`.
-    private static func rows(_ groups: [CGSize], in room: CGFloat) -> [[CGSize]] {
-        groups.reduce(into: []) { rows, group in
-            if let last = rows.last, span(of: last + [group]) <= room {
-                rows[rows.count - 1].append(group)
-            } else {
-                rows.append([group])
-            }
+        if let middle = rows({ oneRow(middle: $0, clear: $1, sizes: sizes) }) {
+            return inOneRow(width: width, middle: middle, sizes: sizes, hole: hole)
         }
+        if let middle = rows({ twoRows(middle: $0, clear: $1, sizes: sizes) }) {
+            return inTwoRows(width: width, middle: middle, sizes: sizes)
+        }
+        return inThreeRows(width: width, usual: usual, sizes: sizes)
     }
 
-    /// How wide `groups` are side by side.
-    private static func span(of groups: [CGSize]) -> CGFloat {
-        groups.reduce(0) { $0 + $1.width } + gap * CGFloat(max(groups.count - 1, 0))
+    // MARK: - One row
+
+    /// How wide one row is with `clear` between the middle and what stands beside it: twice its wider half.
+    private static func oneRow(middle: CGSize, clear: CGFloat, sizes: Sizes) -> CGFloat {
+        let left = PolkaSpace.xl + sizes.left.width + clear + beside(sizes.slot)
+        let right = clear + sizes.right(nil).width + clear + sizes.edge.width + PolkaSpace.md
+        return 2 * max(left, right) + middle.width
     }
 
-    /// The room a side group takes beside its neighbour, its gap with it; none for an empty one.
+    private static func inOneRow(width: CGFloat, middle: CGSize, sizes: Sizes, hole: CGFloat) -> Plan {
+        let right = sizes.right(nil)
+        let place = (width - middle.width) / 2
+        let end = place + middle.width
+        let edge = width - PolkaSpace.md - sizes.edge.width
+        let spare = edge - end - right.width
+        let kept = spare >= hole ? hole : 0
+        // Beside the empty place the tempo stands as far as on the notes, up to the edge (R-01); else between the two.
+        let tempo = end + min(kept > 0 ? spare - kept : spare / 2, PolkaMeasure.shelfBeside) + kept
+        return Plan(rows: [Row(sizes: [(.left, PolkaSpace.xl, sizes.left), (.slot, place - beside(sizes.slot), sizes.slot),
+                                       (.middle, place, middle), (.right, tempo, right), (.edge, edge, sizes.edge)])],
+                    width: width, least: PolkaSize.shelf)
+    }
+
+    // MARK: - More rows
+
+    /// How wide two rows are: the wider of the slot, the middle and the edge, and of the left group and the tempo.
+    private static func twoRows(middle: CGSize, clear: CGFloat, sizes: Sizes) -> CGFloat {
+        let above = beside(sizes.slot) + middle.width + clear + sizes.edge.width
+        return max(above, sizes.left.width + gap + sizes.right(nil).width) + 2 * gap
+    }
+
+    private static func inTwoRows(width: CGFloat, middle: CGSize, sizes: Sizes) -> Plan {
+        let right = sizes.right(nil)
+        let edge = width - gap - sizes.edge.width
+        // In the middle of the screen, or as near it as the slot and the edge leave it.
+        let place = max(min((width - middle.width) / 2, edge - gap - middle.width), gap + beside(sizes.slot))
+        // The canvas's `xxl` from the sides (P-01) where that leaves a target's room between the two, else the least (PS-08).
+        let roomy = width - sizes.left.width - right.width >= 2 * PolkaSpace.xxl + PolkaSize.reach
+        let side = roomy ? PolkaSpace.xxl : gap
+        return Plan(rows: [Row(sizes: [(.slot, place - beside(sizes.slot), sizes.slot), (.middle, place, middle), (.edge, edge, sizes.edge)]),
+                           Row(sizes: [(.left, side, sizes.left), (.right, width - side - right.width, right)])],
+                    width: width)
+    }
+
+    private static func inThreeRows(width: CGFloat, usual: CGSize, sizes: Sizes) -> Plan {
+        let room = width - 2 * gap
+        let middle = usual.width <= room ? usual : sizes.middle(room)
+        var rows = [Row(sizes: [(.middle, (width - middle.width) / 2, middle)])]
+        let slotFits = sizes.left.width + gap + sizes.slot.width <= room
+        rows.append(sides(width, [(.left, sizes.left)] + (slotFits ? [(.slot, sizes.slot)] : [])))
+        let slot = slotFits ? [] : [(Group.slot, sizes.slot)]
+        // Edge to edge where the least margins do not fit.
+        func fits(_ right: CGSize) -> Bool {
+            right.width + sizes.edge.width + gap + (slotFits ? 0 : gap + sizes.slot.width) <= width
+        }
+        let whole = sizes.right(nil)
+        let right = fits(whole) ? whole : sizes.right(0)
+        if fits(right) {
+            rows.append(sides(width, [(.right, right)] + slot + [(.edge, sizes.edge)]))
+        } else {
+            rows.append(sides(width, [(.right, whole.width <= room ? whole : right)]))
+            rows.append(sides(width, slot + [(.edge, sizes.edge)]))
+        }
+        return Plan(rows: rows, width: width)
+    }
+
+    /// Groups from side to side of the shelf, the room left shared between them; one alone at the left.
+    private static func sides(_ width: CGFloat, _ groups: [(Group, CGSize)]) -> Row {
+        let taken = groups.reduce(0) { $0 + $1.1.width }
+        let between = CGFloat(max(groups.count - 1, 1))
+        let side = max(min(gap, (width - taken - between * gap) / 2), 0)
+        let step = (width - 2 * side - taken) / between
+        var x = side
+        return Row(sizes: groups.map { group, size in
+            defer { x += size.width + step }
+            return (group, x, size)
+        })
+    }
+
+    /// The room a group takes beside its neighbour, its gap with it; none for an empty one.
     private static func beside(_ group: CGSize) -> CGFloat {
         group.width == 0 ? 0 : group.width + gap
     }
 
-    /// How far a side group stands from its side of the screen, of the `spare` room there.
-    private static func margin(_ spare: CGFloat) -> CGFloat {
-        min(max(spare, edge.lowerBound), edge.upperBound)
+    /// The groups of one row, each from its x.
+    fileprivate struct Row {
+        let sizes: [(Group, CGFloat, CGSize)]
+        /// As high as its highest group, and never lower than the shelf's targets.
+        var height: CGFloat { max(sizes.map(\.2.height).max() ?? 0, PolkaSize.reach) }
     }
+}
 
-    /// `group` from `x`, no further than `end`, in the middle of the row's `height`.
-    private static func frame(_ group: CGSize, at x: CGFloat, upTo end: CGFloat = .infinity, top: CGFloat, height: CGFloat) -> CGRect {
-        CGRect(x: x, y: top + (height - group.height) / 2, width: min(group.width, max(end - x, 0)), height: group.height)
-    }
-
-    /// `groups` side by side from `x`, each in the middle of the row's `height`.
-    private static func row(_ groups: [CGSize], from x: CGFloat, top: CGFloat, height: CGFloat) -> [CGRect] {
-        var x = x
-        return groups.map { group in
-            defer { x += group.width + gap }
-            return frame(group, at: x, top: top, height: height)
+extension PolkaShelfLayout.Plan {
+    /// `rows` one under another, each group in the middle of its row's height; the shelf at least `least` high.
+    fileprivate init(rows: [PolkaShelfLayout.Row], width: CGFloat, least: CGFloat = 0) {
+        let gap = rows.count == 1 ? 0 : PolkaShelfLayout.rowGap
+        let single = rows.count == 1 ? least : 0
+        var frames: [PolkaShelfLayout.Group: CGRect] = [:]
+        var top = gap
+        for row in rows {
+            let height = max(row.height, single)
+            for (group, x, size) in row.sizes {
+                frames[group] = CGRect(x: x, y: top + (height - size.height) / 2, width: size.width, height: size.height)
+            }
+            top += height + gap
         }
+        self.init(size: CGSize(width: width, height: top), frames: frames)
     }
 }

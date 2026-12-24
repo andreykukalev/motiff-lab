@@ -167,16 +167,30 @@ enum PolkaMeasure {
     static let libraryNarrow: CGFloat = 640
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
-    /// kit rules, «Лист на пюпитре» (до ревизии 143): круг звука 76, как полка нарисована сейчас; с новой полкой (size.play 64) круга на ней нет
-    static let playCircle: CGFloat = 76
-    /// canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте
-    static let shelfPlaceWidth: CGFloat = 176
-    /// kit rules, «Семь правок», «Полка» (23.12): у нот блок места одной ширины 172, × всегда в одной точке
-    static let shelfPlaceBlockWidth: CGFloat = 172
+    /// canvas B-152: круглая кнопка звука 48 в диалоге «Звук из видео»; на полке круга нет (kit rules, «Полка „Место в центре“», 23.12)
+    static let playCircle: CGFloat = 48
+    /// kit rules, size.shelf-place; canvas PS-02: слева в месте «^» 40
+    static let placeOpenWidth: CGFloat = 40
+    /// kit rules, size.shelf-place; canvas PS-02: справа в месте «×» 48
+    static let placeClearWidth: CGFloat = 48
+    /// kit rules, size.shelf-place-long: место шире, когда имя длиннее девяти знаков; одна ширина на всю пьесу (ответ Андрея 23.12)
+    static let placeNameWide: Int = 9
+    /// ответ Андрея 23.12: на мини и в узком окне место всегда 204; книжный мини 744, половина экрана до 683
+    static let shelfLongLeast: CGFloat = 768
     /// kit rules of 22.12, «Новые токены»: своё имя места длиннее 11 знаков в блоке места пишется в две строки typography.hand-place-long
     static let placeNameLong: Int = 11
-    /// canvas PS-02, C-01: крестик «Снять место» в блоке места 52×64; «Отсюда» и «Досюда» с 22.12 в цели 64 (кит, строка «Запись: отрезок, курсор, скорость»; ответ Андрея 2)
-    static let shelfIconButtonWidth: CGFloat = 52
+    /// kit rules, «Полка „Место в центре“»: с края «Инструменты» и «Спросить» по 52
+    static let shelfEdgeWidth: CGFloat = 52
+    /// canvas R-01: с края у записи три кнопки по 48
+    static let shelfEdgeNarrow: CGFloat = 48
+    /// canvas PS-01: 6 между кнопками левой группы полки
+    static let shelfGap: CGFloat = 6
+    /// canvas PS-01: метроном в 14 от стрелки вперёд
+    static let shelfBeside: CGFloat = 14
+    /// canvas PS-02, R-01: место номера у стрелки не уже 14, и пустое
+    static let shelfStepNumber: CGFloat = 14
+    /// canvas PS-01: плашка трёх рук, углы 16
+    static let shelfHandsRadius: CGFloat = 16
     /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
     static let iconShelfQuiet: CGFloat = 24
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28
@@ -195,8 +209,6 @@ enum PolkaMeasure {
     static let waveLoupeHeight: CGFloat = 160
     /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
     static let waveLoupeSecond: CGFloat = 150
-    /// canvas PS-01, PS-02: ширина самого длинного числа скорости на полке, «150 %» стилем speed-value; число одной ширины при любом значении, чтобы набор полки не сдвигался (бриф 6.8.4 п. 13)
-    static let shelfSpeedValueWidth: CGFloat = 76
     /// canvas PS-01: отрезок своей фразы в тонкой полосе, линия pencil 3 со скруглёнными концами
     static let stripPhraseLine: CGFloat = 3
     /// kit rules, «Лист на пюпитре»: в полосе в покое выбранное место линией edge 6; окно видимого той же высоты (PS-01)

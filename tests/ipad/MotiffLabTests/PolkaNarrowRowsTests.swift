@@ -57,9 +57,9 @@ final class PolkaNarrowRowsTests: XCTestCase {
         XCTAssertGreaterThan(OfferedSize.of(row, width: room).height, PolkaMeasure.takeRow + PolkaSpace.sm)
     }
 
-    /// The plate's words stand on one line at the ordinary text size, so the block is no higher than without them, and in
-    /// a large text they take a second line rather than be cut.
-    func testThePlateOverThePlacesNameHasTheRoomForItsWords() {
+    /// What is on for the place stands under its name within the shelf's target at the ordinary text size, so the place is
+    /// no higher than without it, and in a large text it takes a second line rather than be cut.
+    func testWhatIsOnForThePlaceHasTheRoomForItsWords() {
         for language in ["ru", "en"] {
             let text = UIText.of(language)
             for state in [text["polkaPiece.rhythm.alone.chip"], text["polkaPiece.chords.chip"]] {
@@ -72,7 +72,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
 
     private func block(_ state: String) -> PolkaPlaceBlock {
         PolkaPlaceBlock(place: .phrase(name: "Фраза 2", bars: "4.3–8"), spoken: "", clear: PolkaAction(title: "") {},
-                        panel: PolkaAction(title: "") {}, state: state, width: PolkaPlaceBlock.notesWidth)
+                        panel: PolkaAction(title: "") {}, state: state)
     }
 
     /// The four numbers keep their words whole and on their lines however little width each is offered, so they are of one

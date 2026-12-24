@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The speed on either piece screen's shelf, the notes' tempo and the recording's speed alike (kit rules, «Скорость (и
 /// у нот, и у записи)»; brief 4.4.5, 4.13.10, 7.26; canvas R-05): «−, число, +» (PolkaTempo; the number alone
-/// where the shelf has no room for − and +, canvas R-07), whose − and + go to the
+/// where the shelf has no room for − and +, a third of the screen: they stand in the popover then, Andrei, 23.12), under
+/// the number the beat it is heard at («♪ = 101», PS-01), whose − and + go to the
 /// next value of 5 % (`behavior.speed-step`, `ClosedRange.stepped`: no steps of 1 %; a value between stays until then),
 /// faster the longer they are held (PolkaHold), and whose number opens the popover: the speed large with
 /// the beat it is heard at («♪ = 108», while the piece's tempo is known) and «Ввести свой» beside it (`own`, the notes',
@@ -19,8 +20,8 @@ struct PolkaSpeedControl<Extra: View>: View {
     var range = TempoReading.percentRange
     /// The piece's tempo as read, for the beat the speed is heard at; nil where there is none (a recording).
     var reading: TempoReading?
-    /// Where the ramp takes the speed while it has not come there: «до 100» under the number, which keeps its one width,
-    /// so the shelf's centre never moves (brief 6.8.4 item 13), «75 % → 100» for VoiceOver, and brass on the slider.
+    /// Where the ramp takes the speed while it has not come there: «до 100 %» under the number in the beat's place, «75 % →
+    /// 100» for VoiceOver, and brass on the slider.
     var target: Int?
     /// What the recording's popover adds to the hint under the slider («Высота звука не меняется»); with it the popover
     /// has a title and a hint (R-05), without it neither (B-65).
@@ -35,19 +36,22 @@ struct PolkaSpeedControl<Extra: View>: View {
     /// What the screen adds under the slider, given the way to close the popover.
     @ViewBuilder let extra: (_ close: @escaping () -> Void) -> Extra
     @State private var ownOpen = false
+    /// The shelf shows the number alone, so − and + are the popover's.
+    @State private var stepsInside = false
 
     private var open: Binding<Bool> {
         isOpen ?? $ownOpen
     }
 
     var body: some View {
-        // R-07: «− N +» where the shelf gives it the room, else the number alone (PolkaShelfLayout decides the room).
+        // «− N +» where the shelf gives it the room, else the number alone (PolkaShelfLayout decides the room).
         ViewThatFits(in: .horizontal) {
-            tempo(compact: false)
-            tempo(compact: true)
+            tempo(compact: false).onAppear { stepsInside = false }
+            tempo(compact: true).onAppear { stepsInside = true }
         }
         .polkaPopover(isPresented: open, arrowEdge: .bottom) {
-            PolkaSpeedPopover(percent: percent, text: text, range: range, reading: reading, target: target, hint: hint, own: closing(own)) {
+            PolkaSpeedPopover(percent: percent, text: text, range: range, reading: reading, target: target, hint: hint, own: closing(own),
+                              step: stepsInside ? { step(up: $0) } : nil) {
                 extra { open.wrappedValue = false }
             }
         }
@@ -65,14 +69,17 @@ struct PolkaSpeedControl<Extra: View>: View {
 
     private func tempo(compact: Bool) -> some View {
         let now = percent.wrappedValue
-        return PolkaTempo(value: text.percent(now), caption: target.map { text.format("polkaPiece.speed.upTo", String($0)) }, name: text["polkaPiece.tempo.name"],
+        return PolkaTempo(value: text.percent(now), caption: target.map { text.format("polkaPiece.speed.upTo", text.percent($0)) },
+                          mark: target == nil ? reading?.beat(at: now).map { PolkaTempoMark.line($0, PolkaType.small) } : nil,
+                          name: text["polkaPiece.tempo.name"],
                           slower: PolkaAction(title: text["polkaPiece.slower"]) { step(up: false) },
                           faster: PolkaAction(title: text["polkaPiece.faster"]) { step(up: true) },
                           canSlow: now > range.lowerBound, canSpeed: now < range.upperBound,
                           open: PolkaAction(title: text["polkaPiece.speed.open"], perform: show), accelerates: true, shelf: true,
                           compact: compact,
                           spoken: target.map { text.format("polkaPiece.tempo.ramp", String(now), String($0)) })
-            .polkaUnavailable(unavailable)
+            // The beat, which the number's caption shows, in words.
+            .polkaUnavailable(unavailable, hint: target == nil ? reading?.beatSpoken(at: now, text) ?? "" : "")
     }
 
     /// A step of − or + to the next value of the grid; none past the range's end.
@@ -107,6 +114,8 @@ private struct PolkaSpeedPopover<Extra: View>: View {
     let target: Int?
     let hint: String?
     let own: PolkaAction?
+    /// A step slower or faster, where the shelf shows the number alone; nil where it has − and + itself.
+    let step: ((_ up: Bool) -> Void)?
     @ViewBuilder let extra: () -> Extra
     @Environment(\.polkaPopoverWidth) private var room
 
@@ -119,14 +128,21 @@ private struct PolkaSpeedPopover<Extra: View>: View {
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
                 }
-                HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
-                    Text(text.percent(now)).polkaText(PolkaType.speedValue).monospacedDigit()
-                    if let mark = beat(at: now) {
-                        Text(PolkaTempoMark.line(mark, PolkaType.body)).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
+                if let step {
+                    PolkaTempo(value: text.percent(now), caption: nil, name: text["polkaPiece.tempo.name"],
+                               slower: PolkaAction(title: text["polkaPiece.slower"]) { step(false) },
+                               faster: PolkaAction(title: text["polkaPiece.faster"]) { step(true) },
+                               canSlow: now > range.lowerBound, canSpeed: now < range.upperBound, accelerates: true, spoken: spoken(now))
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
+                        Text(text.percent(now)).polkaText(PolkaType.speedValue).monospacedDigit()
+                        if let mark = reading?.beat(at: now) {
+                            Text(PolkaTempoMark.line(mark, PolkaType.body)).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
+                        }
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(hint == nil ? "\(text["polkaPiece.speed"]): \(spoken(now))" : spoken(now))
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(hint == nil ? "\(text["polkaPiece.speed"]): \(spoken(now))" : spoken(now))
                 if hint == nil { Spacer(minLength: 0) }
                 if let own {
                     Button(own.title, action: own.perform).buttonStyle(.polka(.normal, place: .panel))
@@ -151,19 +167,24 @@ private struct PolkaSpeedPopover<Extra: View>: View {
         .frame(width: min(PolkaSize.speedPopover - 2 * PolkaSpace.sm, room ?? .infinity), alignment: .leading)
     }
 
-    /// The beat the speed is heard at as a metronome mark writes it, in the note the meter counts as «Темп пьесы» does
-    /// («♪ = 108» in 3/8, «𝅗𝅥 = 18» in 2/2, «♩ ≈ 39» for notes whose tempo a recording gave); nil while the piece's tempo
-    /// is not known, and on a recording, which knows no bars yet (Andrei's answer 6 of 18.12: the line comes when a
-    /// recording's bars are known, no guess before).
-    private func beat(at percent: Int) -> String? {
-        guard let reading, reading.known else { return nil }
-        return reading.heardText(at: percent)
-    }
-
     /// The speed as VoiceOver says it: «70 %, 101 восьмых в минуту» while the beat is known.
     private func spoken(_ value: Int) -> String {
-        guard let reading, reading.known else { return text.percent(value) }
-        return [text.percent(value), text.perMinute(reading.heard(at: value), reading.counted)].joined(separator: ", ")
+        [text.percent(value), reading?.beatSpoken(at: value, text)].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+private extension TempoReading {
+    /// The beat the speed is heard at as a metronome mark writes it, in the note the meter counts as «Темп пьесы» does
+    /// («♪ = 108» in 3/8, «𝅗𝅥 = 18» in 2/2, «♩ ≈ 39» for notes whose tempo a recording gave); nil while the piece's tempo
+    /// is not known (a recording has no reading: it knows no bars yet; Andrei's answer 6 of 18.12: the line comes when a
+    /// recording's bars are known, no guess before).
+    func beat(at percent: Int) -> String? {
+        known ? heardText(at: percent) : nil
+    }
+
+    /// The same for VoiceOver, which reads no note signs: «101 восьмых в минуту».
+    func beatSpoken(at percent: Int, _ text: UIText) -> String? {
+        known ? text.perMinute(heard(at: percent), counted) : nil
     }
 }
 

@@ -74,16 +74,15 @@ final class PolkaAcceptanceUITests: XCTestCase {
         }
     }
 
-    /// #1118: the hand's one button while the music plays: left, right, both, with no panel, and nothing else changed.
+    /// #1118, #1200: the three hands while the music plays: left, right, both, each by one touch, and nothing else changed.
     func testTheHandChangesWhileItPlays() throws {
         try opened("hand") { walk in
             try choose(5, 8, Self.bars5to8, walk)
-            let hand = walk.element(id: "ml-hand")
-            XCTAssertEqual(hand.label, "Руки: Обе. Сменить")
+            XCTAssertTrue(PieceControls(walk: walk).hand("both").isSelected)
             try walk.press(walk.button("Слушать место"), "Play of the place")
-            for next in ["Левая", "Правая", "Обе"] {
-                try walk.press(hand, "the hand")
-                try walk.see("the hand «\(next)»") { hand.label == "Руки: \(next). Сменить" }
+            for next in ["left", "right", "both"] {
+                try walk.press(PieceControls(walk: walk).hand(next), "the hand «\(next)»")
+                try walk.see("the hand «\(next)» chosen") { PieceControls(walk: walk).hand(next).isSelected }
                 try walk.until("the music, the place and the repeat went on") {
                     $0.on("playing") && $0.on("loop") && $0.span("sel") == Self.bars5to8
                 }
@@ -143,7 +142,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try WorkedPiece.spot(of: 4, at: 0.75, walk).tap()
             try walk.need(walk.said("Граница фразы после такта 4"), "the line before the note touched, inside bar 4")
             try putPencilAway(walk)
-            try walk.press(walk.button(beginning: "Фраза 1"), "number 1 over the notes")
+            try walk.press(PieceControls(walk: walk).number(ofPhrase: 1), "number 1 over the notes")
             try walk.until("the place from the upbeat to the line") { $0.span("sel") == phrase }
             let block = walk.element(id: "ml-place")
             XCTAssertTrue(block.label.contains("затакта") && block.label.contains("долю 2"), "the place by bar and beat: \(block.label)")
@@ -151,7 +150,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try Rounds(walk: walk, place: phrase).unbroken(3)
             try pause(walk)
 
-            try walk.press(block, "the bar numbers")
+            try walk.press(block, "the place in the middle of the shelf")
             try walk.press(walk.button("+1 после места"), "«До 5.»")
             try walk.until("the end at bar 5's, the beginning where it was") { $0.span("sel") == 0..<3840 }
         }
@@ -197,14 +196,13 @@ final class PolkaAcceptanceUITests: XCTestCase {
     }
 
     /// #1174: under the metronome, which clicks before the music starts, two rounds at 70 %, two at 75 % and then 80 %,
-    /// where it stays; the metronome and the ramp turned off leave the shelf.
+    /// where it stays; then the metronome and the ramp turned off.
     func testFasterEveryTwoRounds() throws {
         try opened("faster") { walk in
             try choose(5, 6, Self.bars5to6, walk)
-            try placePanel(walk) { panel in
-                try walk.press(panel.switches["Метроном"], "«Метроном» in the place's panel")
-            }
-            let chip = try walk.need(walk.element(id: "ml-metronome-chip"), "the metronome on the shelf")
+            let metronome = walk.element(id: "ml-metronome")
+            try walk.press(metronome, "the metronome on the shelf")
+            try walk.see("the metronome on") { metronome.isSelected }
             try walk.until("the notes silent") { !$0.on("playing") }
 
             let ramp = walk.app.switches["Ускорять по кругу"]
@@ -214,7 +212,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
                 try pick(value, in: list, walk)
             }
             walk.outside()
-            try walk.see("«70 %» and «до 80» on the shelf") { walk.tempo().value as? String == "70 % → 80" }
+            try walk.see("«70 %» and «до 80 %» on the shelf") { walk.tempo().value as? String == "70 % → 80" }
 
             try walk.press(walk.button("Слушать место"), "Play of the place")
             var speeds: [Int: String] = [:]
@@ -225,14 +223,13 @@ final class PolkaAcceptanceUITests: XCTestCase {
             XCTAssertEqual(heard, ["70", "70", "75", "75", "80", "80", "80", "80"], "the speed of each round")
             try pause(walk)
 
-            try walk.press(chip, "the metronome's icon on the shelf")
-            try walk.press(walk.element(id: "ml-panel").switches["Метроном"], "the metronome's switch")
-            try walk.see("no metronome on the shelf") { !chip.exists }
+            try walk.press(metronome, "the metronome on the shelf")
+            try walk.see("the metronome off") { !metronome.isSelected }
             try walk.press(walk.tempo(), "the per cent of the speed")
             try walk.press(ramp, "«Ускорять по кругу» again")
             try walk.see("the ramp off") { ramp.value as? String == "0" }
             walk.outside()
-            try walk.see("no «до 80» on the shelf") { (walk.tempo().value as? String)?.contains("→") == false }
+            try walk.see("no «до 80 %» on the shelf") { (walk.tempo().value as? String)?.contains("→") == false }
         }
     }
 }
@@ -346,8 +343,8 @@ private extension PolkaAcceptanceUITests {
     /// The piece leafed to its end by the finger: the two phrases on the first pages, no other anywhere.
     func onlyTwoPhrases(_ walk: Walk) throws {
         let strip = walk.element(id: "ml-strip")
-        try walk.need(walk.button(beginning: "Фраза 1"), "the first phrase's number")
-        try walk.need(walk.button(beginning: "Фраза 2"), "the second phrase's number")
+        try walk.need(PieceControls(walk: walk).number(ofPhrase: 1), "the first phrase's number")
+        try walk.need(PieceControls(walk: walk).number(ofPhrase: 2), "the second phrase's number")
         for _ in 1...6 {
             XCTAssertFalse(walk.button(beginning: "Фраза 3").exists, "a phrase no one set, \(strip.value ?? "")")
             let pages = strip.value as? String
@@ -358,13 +355,13 @@ private extension PolkaAcceptanceUITests {
         throw walk.miss("the piece's end in six turns")
     }
 
-    /// The place's panel opened by the bar numbers, `body` in it, and closed by them again.
+    /// The place's panel opened by a touch of the place, `body` in it, and closed by another.
     func placePanel(_ walk: Walk, _ body: (XCUIElement) throws -> Void) throws {
         let panel = walk.element(id: "ml-place-panel")
-        try walk.press(walk.element(id: "ml-place"), "the bar numbers")
+        try walk.press(walk.element(id: "ml-place"), "the place in the middle of the shelf")
         try walk.need(panel, "the place's panel")
         try body(panel)
-        try walk.press(walk.element(id: "ml-place"), "the bar numbers again")
+        try walk.press(walk.element(id: "ml-place"), "the place again")
         try walk.see("the place's panel closed") { !panel.exists }
     }
 
