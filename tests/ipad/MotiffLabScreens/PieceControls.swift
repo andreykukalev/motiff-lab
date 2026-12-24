@@ -18,12 +18,19 @@ struct PieceControls {
     }
 
     /// How far to the right of the number the page draws the app's own element for VoiceOver stands (#1227), the furthest
-    /// of those over the notes, of which the page's own is one.
+    /// of those over the notes, of which the page's own is one. All of them from one snapshot: the page is laid out again
+    /// meanwhile, and an element asked for by its number in the list may be gone (run 51501117254).
     func spokenAside(ofPhrase number: Int) throws -> CGFloat {
         let notes = walk.element(id: "ml-notes").frame
         let drawn = try walk.settled(self.number(ofPhrase: number), "number \(number) over the notes").frame
-        let named = walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Фраза \(number)")).allElementsBoundByIndex
-        let aside = named.map(\.frame).filter(notes.intersects).map { $0.midX - drawn.midX }
+        var aside: [CGFloat] = []
+        var left: [XCUIElementSnapshot] = [try walk.app.snapshot()]
+        while let next = left.popLast() {
+            if next.elementType == .button, next.label.hasPrefix("Фраза \(number)"), notes.intersects(next.frame) {
+                aside.append(next.frame.midX - drawn.midX)
+            }
+            left.append(contentsOf: next.children)
+        }
         guard aside.count > 1, let furthest = aside.max(by: { abs($0) < abs($1) }) else {
             throw walk.miss("the app's own element for number \(number) beside the page's")
         }

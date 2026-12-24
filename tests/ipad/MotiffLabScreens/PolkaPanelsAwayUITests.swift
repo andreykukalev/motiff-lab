@@ -228,10 +228,15 @@ final class PolkaPanelsAwayUITests: XCTestCase {
     }
 
     /// Test 9: the panels put away in «Ещё» and brought back by Escape; the touch of the paper is the first line of «Что
-    /// делает касание».
+    /// делает касание». The arrows turn the pages first, so a miss of Escape is Escape's and not the walk's keyboard's.
     func testThePanelsGoWithoutATouchOfThePaper() throws {
         try WorkedPiece.untouched("away-more", of: self) { walk in
-            let paper = SheetPaper(walk: walk)
+            let paper = SheetPaper(walk: walk), strip = walk.element(id: "ml-strip")
+            let pages = strip.value as? String
+            walk.app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
+            try walk.see("the next pages by the right arrow") { strip.value as? String != pages }
+            walk.app.typeKey(XCUIKeyboardKey.leftArrow.rawValue, modifierFlags: [])
+            try walk.see("the first pages by the left arrow") { strip.value as? String == pages }
             try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
             try walk.need(walk.button("Спрятать панели"), "«Спрятать панели»")
             walk.shot("away-more-1-line")
