@@ -31,7 +31,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   elements (the order a press reaches the layers), sets `window.motiff` (`satisfies PageCommands`), posts `"ready"`.
 - `page-state.ts`: what several modules read (`state`: the pages' SVG, timeline, geometry and frames, pen, mode, input
   rules, focus, the playback model, beats, highlights' bands), each field written by one module; `post` (the only way to
-  Swift), `pointerRules`, `documentPoint`, `READING_LINE_PX`. DOM-free at load (node test `score-page-state.test.mjs`).
+  Swift), `pointerRules`, `tapRules` (a mouse taps by the finger's rules), `documentPoint`, `READING_LINE_PX`. DOM-free at load (node test `score-page-state.test.mjs`).
 - `page-layout.ts`: `show` (with `screen`, pages laid out for the screen: `markPageShape` of `../page-shape.ts`, v1.7
   e-6), `engravedPages`, `layout` (places every mark again and posts `laid`, the same
   pages in view or not: what Swift read from `frames` is old), `inView`, `inset`, `frames`; the scroll and resize listeners.
