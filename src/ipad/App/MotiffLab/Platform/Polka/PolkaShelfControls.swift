@@ -62,7 +62,8 @@ struct PolkaShelfIconStyle: ButtonStyle {
     }
 }
 
-/// Play (kit rules, «Лист на пюпитре»): a circle of `size.play`, an `ink` outline with the play icon while the sound
+/// Play (kit rules, «Лист на пюпитре»): a circle of 76 (`play-circle`, until the shelf of
+/// kit revision 143, where the sound is a target like the others), an `ink` outline with the play icon while the sound
 /// stands, filled brass with the pause icon in `on-brass` while it plays. It cannot act in `nodata` with a `hair` ring,
 /// as the kit's «Недоступное» says for any control; while the finger is on it, it takes `surface-2`, playing
 /// `state.play-pressed` («Нажатие и включение»).
@@ -100,11 +101,11 @@ struct PolkaPlayStyle: ButtonStyle {
         let ring = !state.enabled ? PolkaColor.hair : sounding ? Color.clear : PolkaColor.ink
         return label()
             .foregroundStyle(!state.enabled ? PolkaColor.nodata : sounding ? PolkaColor.onBrass : PolkaColor.ink)
-            .frame(width: PolkaSize.play, height: PolkaSize.play)
+            .frame(width: PolkaMeasure.playCircle, height: PolkaMeasure.playCircle)
             .background(fill, in: Circle())
             .overlay { Circle().strokeBorder(ring, lineWidth: PolkaMeasure.selectedBorder) }
             .contentShape(Circle())
-            .polkaFocusRing(state.focused, cornerRadius: PolkaSize.play / 2)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaMeasure.playCircle / 2)
     }
 }
 

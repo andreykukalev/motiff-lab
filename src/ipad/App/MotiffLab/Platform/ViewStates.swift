@@ -138,6 +138,17 @@ enum ViewStates {
         defaults.set(true, forKey: pencilHintOverKey)
     }
 
+    /// The line «Коснитесь пустой бумаги, чтобы вернуть» (brief 4.2.16) shows once on this iPad, as the panels go for the
+    /// first time in any piece.
+    static let paperHintKey = "motiff.hint.paper"
+
+    /// Whether the line shows now; from then on it is kept as shown.
+    static func takePaperHint(in defaults: UserDefaults = .standard) -> Bool {
+        guard !defaults.bool(forKey: paperHintKey) else { return false }
+        defaults.set(true, forKey: paperHintKey)
+        return true
+    }
+
     static func notes(_ id: String, in defaults: UserDefaults = .standard) -> NotesViewState? {
         read(defaults.data(forKey: notesKey(id)))
     }
@@ -193,6 +204,8 @@ enum ClosedPieces {
 
     static func close(_ piece: Int32) async {
         closed.insert(piece)
+        // Its last changes are in its file first: music-core refuses to write a closed piece.
+        await PieceFileKeeper.shared.settled(piece)
         _ = await MusicCore.run { MusicCore.close(piece: piece) }
         ProbeCounts.shared.mark("closed")
     }

@@ -5,13 +5,12 @@
 // Looked at as the strip opens, as the standing cursor comes to another line and as a view is turned to; never while the
 // piece plays or the cursor is held, and never against a scroll by hand.
 import type { PageCommands } from "../page-contract.js";
-import type { ScoreGeometry } from "../score-geometry.js";
-import { clearOfFoot, type FootLine } from "../strip-foot.js";
-import { token } from "../../layout/tokens.js";
+import { clearOfFoot } from "../strip-foot.js";
 import { state } from "./page-state.js";
 import { aheadShown } from "./page-ahead.js";
 import { cursorPlace, cursorHeld } from "./page-playheads.js";
 import { heard } from "./page-sounding.js";
+import { lineBox } from "./page-whole-line.js";
 import { besideView, placeWithin, turningPages, zoomed } from "./page-turning.js";
 
 /** How much of the view's foot the open strip covers, in pixels. */
@@ -49,7 +48,7 @@ export function clearFoot(): boolean {
     }
     const systems = geometry.systems.map((_, index) => index).filter((index) => geometry.systems[index].page === cursor.page);
     const at = systems.indexOf(geometry.barAt(cursor.bar)?.system ?? -1);
-    const to = clearOfFoot(systems.map((system) => footLine(geometry, system)), at, { top: window.scrollY, height: window.innerHeight, covered });
+    const to = clearOfFoot(systems.map((system) => lineBox(geometry, system)), at, { top: window.scrollY, height: window.innerHeight, covered });
     if (to === null) {
         return false;
     }
@@ -78,16 +77,6 @@ export function releaseFoot(): void {
     room.remove();
     room = null;
     placeWithin(window.scrollY);
-}
-
-/** A system with the phrases' numbers over it, and a little under its lowest ink. */
-function footLine(geometry: ScoreGeometry, system: number): FootLine {
-    const bars = geometry.systems[system].bars.map((index) => geometry.bars[index]);
-    const above = Number.parseFloat(token("polka-measure-phrase-number-above")) || 0;
-    return {
-        top: Math.min(...bars.map((bar) => Math.min(bar.ink.top, (bar.staves[0]?.top ?? bar.top) - above))),
-        bottom: geometry.lineInkBottom(system) + (Number.parseFloat(token("polka-space-sm")) || 0),
-    };
 }
 
 /** The document reaches down to `end` at least, by a mark laid there that shows nothing. */

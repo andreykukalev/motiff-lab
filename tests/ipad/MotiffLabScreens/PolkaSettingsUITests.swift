@@ -16,8 +16,9 @@ final class PolkaSettingsUITests: XCTestCase {
         try settings("settings", look, PretendedServer().arguments()) { piece in
             let walk = piece.walk
             try walk.need(walk.said("Тариф: Pro"), "the plan", timeout: 15)
-            try walk.need(walk.said("Сохранено"), "the pieces saved online", timeout: 15)
-            walk.shot("settings-1-account")
+            // How many are saved is the switch's hint, which XCTest cannot read: «Сохранить» waits while the saving goes on.
+            try walk.see("the pieces saved online", timeout: 15) { walk.button("Сохранить").isEnabled }
+            walk.shot("settings-1-account", settle: 2)
             try walk.press(walk.button("Имя и фото"), "«Имя и фото»")
             try walk.need(walk.button("Сохранить имя и фото"), "the profile's dialog")
             walk.shot("settings-2-profile")

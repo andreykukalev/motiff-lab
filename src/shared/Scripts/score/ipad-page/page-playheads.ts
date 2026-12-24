@@ -204,8 +204,8 @@ export function reportPlace(at: Playhead | undefined): void {
 }
 
 /** Where the cursor was last drawn, in the document's pixels, with its page and the tick of its bar; null while it is not. */
-export function cursorPlace(): { x: number; top: number; page: number; bar: number } | null {
-    return playhead.shown ? { x: playhead.x, top: playhead.top, page: playhead.page, bar: playhead.bar } : null;
+export function cursorPlace(): { x: number; top: number; bottom: number; page: number; bar: number } | null {
+    return playhead.shown ? { x: playhead.x, top: playhead.top, bottom: playhead.bottom, page: playhead.page, bar: playhead.bar } : null;
 }
 
 /** Whether the cursor is held by a finger or the Pencil now. */

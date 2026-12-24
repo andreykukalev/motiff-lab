@@ -15,17 +15,17 @@ final class PolkaShelfUITests: XCTestCase {
         defer { walk.app.terminate() }
         try walk.openFurElise()
         try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
-        let clean = try walk.settled(walk.button("Слушать пьесу"), "Play with no place", timeout: 30)
+        let clean = try walk.settled(walk.button("Слушать пьесу"), "Play with no place", timeout: 30).frame
         XCTAssertEqual(clean.midX, walk.app.frame.midX, accuracy: 1, "Play in the middle of the shelf")
         try hand(walk)
 
         walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).doubleTap()
-        let placed = try walk.settled(walk.button("Слушать место"), "Play of the place chosen", timeout: 6)
+        let placed = try walk.settled(walk.button("Слушать место"), "Play of the place chosen", timeout: 6).frame
         XCTAssertEqual(placed.midX, clean.midX, accuracy: 1, "Play does not move as a place is chosen")
         try hand(walk)
         walk.shot("polka-shelf-place")
         try walk.press(walk.button("Снять место"), "the place's cross")
-        let cleared = try walk.settled(walk.button("Слушать пьесу"), "Play with no place again", timeout: 6)
+        let cleared = try walk.settled(walk.button("Слушать пьесу"), "Play with no place again", timeout: 6).frame
         XCTAssertEqual(cleared.midX, clean.midX, accuracy: 1)
     }
 

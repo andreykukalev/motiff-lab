@@ -46,7 +46,7 @@ struct PolkaPieceCompare: View {
 
     /// The top bar while two places stand side by side: «К нотам», the plate and the piece's title, nothing else.
     static func header(_ places: [PhrasePlace], piece: String, text: UIText, back: @escaping () -> Void) -> some View {
-        PolkaPieceTopBar(title: piece, badge: title(places, text: text),
+        PolkaPieceTopBar(title: piece, plate: title(places, text: text),
                          back: PolkaAction(title: text["polkaPiece.compare.back"], perform: back)) { EmptyView() }
     }
 }

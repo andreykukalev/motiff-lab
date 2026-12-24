@@ -8,7 +8,8 @@ import SwiftUI
 /// popover, PolkaSpeedControl), and VoiceOver has it as the element's named action. `wide`, the group takes the width
 /// and the height it is given, its number in the middle (the steppers of «Звук записи», B-147, side by side as tall as
 /// each other): its caption is never broken inside a word, so where it does not fit between − and + on one line it
-/// goes under them across the whole group (the stage 2 screens check, B2: «полутонов»). `shelf`, it is the light
+/// goes under them across the whole group (the stage 2 screens check, B2: «полутонов»). The number is never cut in any
+/// form: the group is at least as wide as it, and what stands beside the group gives way (E-metro-11). `shelf`, it is the light
 /// shelf's speed (kit rules, «Лист на пюпитре»: «− число +», no caption, no frame): − and + are targets of `size.reach`
 /// and the number, in `speed-value`, has one width whatever it reads, so the shelf's set never moves. `compact`, it
 /// is the number alone, which opens the popover (canvas R-07: the shelf in half the screen); VoiceOver's element is the
@@ -97,7 +98,7 @@ struct PolkaTempo: View {
         VStack(spacing: PolkaSpace.xs) {
             Text(value).polkaText(shelf ? PolkaType.speedValue : PolkaType.tempo).monospacedDigit()
                 .lineLimit(1)
-                .fixedSize(horizontal: shelf, vertical: false)
+                .fixedSize(horizontal: true, vertical: false)
                 .frame(width: shelf ? numberWidth : nil)
             if let caption {
                 Text(caption).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
@@ -126,5 +127,18 @@ struct PolkaTempo: View {
         .disabled(!enabled)
         .help(action.title)
         .accessibilityLabel(action.title)
+    }
+}
+
+/// Two `wide` groups side by side, each half the width it is given; one under the other at the accessibility sizes of
+/// text, where two numbers with their − and + are wider than a panel (E-metro-11).
+struct PolkaTempoPair<Groups: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder let groups: Groups
+
+    var body: some View {
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PolkaSpace.sm))
+            : AnyLayout(HStackLayout(spacing: PolkaSpace.sm))
+        row { groups }
     }
 }

@@ -65,6 +65,13 @@ struct PolkaSwitch: UIViewRepresentable {
         view.accessibilityHint = hint
     }
 
+    /// The switch's whole size as it draws itself, which it keeps whatever it is given: its intrinsic size alone leaves
+    /// out its alignment insets, a strip at its end that the frame round it (`polkaSwitchFrame`) then left outside.
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISwitch, context: Context) -> CGSize? {
+        let whole = uiView.frame(forAlignmentRect: CGRect(origin: .zero, size: uiView.intrinsicContentSize)).size
+        return CGSize(width: max(whole.width, uiView.bounds.width), height: max(whole.height, uiView.bounds.height))
+    }
+
     /// The thumb takes the kit's colour while the switch is on, the system's while it is off.
     static func paintThumb(_ view: UISwitch) {
         view.thumbTintColor = view.isOn ? thumb : nil
@@ -199,14 +206,13 @@ struct PolkaChoiceRowStyle: ButtonStyle {
 }
 
 extension View {
-    /// A choice row's fill and frame: `paper`, or `surface-selected` in an `ink` frame of 2 while chosen, its words and
-    /// marks in the light theme's colours there. Round a row and what it holds besides under its words, as one card
-    /// (canvas B-149: the piece a recording goes to), the row inside not `framed`; not framed, only those colours.
+    /// A choice row's fill and frame: `paper`, or `surface-selected` in an `ink` frame of 2 while chosen. Round a
+    /// row and what it holds besides under its words, as one card (canvas B-149: the piece a recording goes to), the row
+    /// inside not `framed`, which draws neither.
     func polkaChoiceCard(chosen: Bool, framed: Bool = true) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return background(framed ? (chosen ? PolkaColor.surfaceSelected : PolkaColor.paper) : Color.clear, in: shape)
             .overlay { shape.strokeBorder(framed && chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
-            .polkaOnSelected(chosen)
     }
 }
 
@@ -221,7 +227,8 @@ struct PolkaDropdown<Value: Hashable>: View {
     @Binding var selection: Value
     var marked = false
     var fitsAll = false
-    /// Four side by side in the speed's popover (B-65): less room round the words.
+    /// Four side by side in the speed's popover (B-65): less room round the words, which are never cut nor broken
+    /// (E-ramp-10).
     var tight = false
 
     var body: some View {
@@ -267,7 +274,8 @@ struct PolkaDropdownFace: View {
                     Text(value).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
                 }
             }
-            Spacer(minLength: 0)
+            .fixedSize(horizontal: tight, vertical: false)
+            .frame(maxWidth: .infinity, alignment: .leading)
             PolkaIcon(.updown, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
         }
         .padding(.horizontal, tight ? PolkaSpace.sm : PolkaSpace.md)
@@ -278,7 +286,6 @@ struct PolkaDropdownFace: View {
             shape.strokeBorder(marked ? PolkaColor.ink : PolkaColor.controlBorder,
                                lineWidth: marked ? PolkaMeasure.selectedBorder : PolkaMeasure.controlBorderWidth)
         }
-        .polkaOnSelected(marked)
         .contentShape(shape)
     }
 }

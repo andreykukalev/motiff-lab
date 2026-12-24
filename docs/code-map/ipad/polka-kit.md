@@ -19,7 +19,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     (the kit's 36 text styles, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as
     `exitSliderHandle`, each a dimension of its own, and all the parts of one without both, `slider` → `sliderTrack` …
     `sliderHeight`), `PolkaShadow`, `PolkaMotion` (seconds), `PolkaOpacity`, `PolkaBehavior` (a fraction, the
-    sight-reading slider's threshold; a count, declared by name in the generator's `WHOLE_BEHAVIOURS`, as an `Int`, the speed's step; a duration in seconds, the hold's
+    sight-reading slider's threshold; a distance in points, the touch's slip; a count, declared by name in the generator's `WHOLE_BEHAVIOURS`, as an `Int`, the speed's step; a duration in seconds, the hold's
     times).
   - `PolkaMeasures.swift`: `PolkaMeasure`, what the kit's rules or the canvas give that is no token yet
     (`tools/polka/kit-measures.json`), a file of its own so neither outgrows the size a file may have.
@@ -33,8 +33,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   The faces: `src/ipad/App/PolkaFonts` (SIL OFL, each family's licence beside them), registered by `Info.plist`'s
   `UIAppFonts`.
 - `PolkaTheme.swift`: `PolkaAppearance` (the device's, light or dark), `PolkaControlState`, `PolkaStateReader`, `PolkaPressStyle` (every control stands on paper, the light shelf included: `surface-2` while pressed), the focus ring (the
-  system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `polkaOnSelected` (what
-  stands on `surface-selected`, which has no dark value, in the light theme's colours in both themes), `PolkaAction`,
+  system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
   screen or in a panel), `PolkaShelfLayout.swift` (`PolkaShelfRows`, the light shelf itself of either
@@ -42,7 +41,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   stand, its pure `plan`: one row while everything fits on both sides of the middle, which is the set's at a recording
   and Play's at the notes, `Middle`; else two rows, `size.shelf-portrait`, the sides over the set; where the set fits its
   row only at its groups' least widths, the speed as its number alone, it takes them, R-07; nothing leaves the shelf),
-  `PolkaShelfControls.swift` (`PolkaShelfIconButton`, an icon alone in a target of `size.reach` named for VoiceOver and the pointer, `selected` in `band` with an `edge` frame, `dimmed` when it only says why, another size for the place's cross; Play, `size.play`, an outline that fills brass while it plays; `PolkaShelfTransport`, an arrow, Play and an arrow, a dimmed arrow's `name` saying why, «Предыдущая фраза. Своих фраз нет»), `PolkaTempo.swift` (`shelf`: the light shelf's speed, no frame, targets of `size.reach`, the number in one width; `compact`: the number alone, R-07; `wide`: the group takes the width and height it is given, the steppers of «Звук записи», its unit on one line or under − and +; its number a button with
+  `PolkaShelfControls.swift` (`PolkaShelfIconButton`, an icon alone in a target of `size.reach` named for VoiceOver and the pointer, `selected` in `band` with an `edge` frame, `dimmed` when it only says why, another size for the place's cross; Play, `size.play`, an outline that fills brass while it plays; `PolkaShelfTransport`, an arrow, Play and an arrow, a dimmed arrow's `name` saying why, «Предыдущая фраза. Своих фраз нет»), `PolkaTempo.swift` (`shelf`: the light shelf's speed, no frame, targets of `size.reach`, the number in one width; `compact`: the number alone, R-07; `wide`: the group takes the width and height it is given, the steppers of «Звук записи», its unit on one line or under − and +; the number is never cut, E-metro-11, `PolkaTempoTests.swift` (what else is never cut in a narrow row, a notice's action among it: `PolkaNarrowRowsTests.swift`, both by `OfferedSize`); `PolkaTempoPair`: two of them side by side, one under the other at the accessibility sizes of text; its number a button with
   `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the tokens `behavior.repeat-…`,
   a press's tap-or-hold decision `PolkaHold.Press` (E-speed-2) and the held button), `PolkaSegments.swift` (the chosen segment white in an `ink` outline, kit of 21.12; an option's `spoken` words; `PolkaSegmentsRow`, the segments' widths by their words,
   tested by `PolkaSegmentsRowTests.swift`), `PolkaPresets.swift` (R-05's ready values: separate

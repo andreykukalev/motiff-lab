@@ -96,6 +96,14 @@ extension PolkaPieceSession {
     func endSightReading() {
         PageViewModel.shared.choose(concert: false)
     }
+
+    /// What Esc and Cmd+. leave over the notes now: sight-reading, else the paper alone, whose panels come back (brief
+    /// 4.2.16); nil for neither.
+    var leaving: (() -> Void)? {
+        if score.concertWanted { return { [weak self] in self?.endSightReading() } }
+        guard tools.panels.away else { return nil }
+        return { [panels = tools.panels] in panels.bringBack() }
+    }
 }
 
 /// How far a pinch has zoomed the notes in from the chosen size, as the notice over them says it (B-104): «160 %», nil at

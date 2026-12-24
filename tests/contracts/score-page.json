@@ -39,6 +39,7 @@
     "phraseSplit",
     "placeOffer",
     "stripFoot",
+    "wholeLine",
     "labelMarks",
     "layers",
     "playing",

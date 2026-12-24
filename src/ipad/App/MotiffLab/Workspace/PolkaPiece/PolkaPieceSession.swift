@@ -88,12 +88,13 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// The controllers' callbacks and what follows the player and the place. Once, as the screen appears.
     func wire() {
+        PieceFileKeeper.shared.keep(piece)
         score.placeTapped = { [weak self] beat in self?.placeTapped(beat) }
         score.playheadGestured = { [weak self] gesture in
             self?.player.handle(gesture)
             self?.syncPlayheads()
         }
-        score.concertLeft = { [weak self] in self?.endSightReading() }
+        score.leaving = { [weak self] in self?.leaving }
         score.playPressed = { [weak self] in self?.play() }
         player.$tick.sink { [weak self] tick in self?.playerMoved(tick) }.store(in: &following)
         player.$state.removeDuplicates().sink { [weak self] state in self?.playerStateChanged(to: state) }.store(in: &following)

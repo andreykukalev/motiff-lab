@@ -167,6 +167,8 @@ enum PolkaMeasure {
     static let libraryNarrow: CGFloat = 640
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
+    /// kit rules, «Лист на пюпитре» (до ревизии 143): круг звука 76, как полка нарисована сейчас; с новой полкой (size.play 64) круга на ней нет
+    static let playCircle: CGFloat = 76
     /// canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте
     static let shelfPlaceWidth: CGFloat = 176
     /// kit rules, «Семь правок», «Полка» (23.12): у нот блок места одной ширины 172, × всегда в одной точке
@@ -257,6 +259,8 @@ enum PolkaMeasure {
     static let labelTitle: CGFloat = 30
     /// kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний
     static let stripCloses: TimeInterval = 3
+    /// kit rules, «Скрыть панели»: строка карандашом «Коснитесь пустой бумаги, чтобы вернуть» держится 3 с, один раз
+    static let paperHint: TimeInterval = 3
     /// kit rules, «Семь правок» (23.12), canvas PS-06: доля отсчёта 28 text-muted
     static let countBeat: CGFloat = 28
     /// kit rules, «Семь правок» (23.12), canvas PS-06: звучащая доля отсчёта 42 на плашке 48 brass

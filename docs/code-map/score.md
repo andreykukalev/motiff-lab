@@ -56,10 +56,20 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   `input`, went in v1.6 r-3 (the lead's decision 33): every press on the notes is the place layer's.
 - `selection-place-layer.ts` (v0.6.2 S2): `PlaceLayer` takes the presses while `placesOn()` (`page-selection.ts`:
   `input.places` and Select), shows the gesture through `SelectionLayer.showPlaced`, posts `chosen`, `picked`,
-  `cleared`, `zoomSelection`; autoscroll in `view()`; prevents the stylus' touches while on; `handleAt` (only an edge's
-  ring, a touch target round its centre under the foot, `edgeRings` of the draw file, beats a playhead's, 0.9: `onEdgeHandle`); a span let
+  `cleared`, `zoomSelection`; autoscroll in `view()`; `selection-place-touches.ts` (`PlaceTouches`) keeps from
+  WebKit the stylus' touches while on and a finger's on an edge, and the layer hands a tap of such a touch, which brings no
+  click, to the page (`PlaceHost.tapped`: a click at its point); where a press landed is `selection-place-press.ts`
+  (`pressedPlace`, `ringAt`, their `PressHost`); `handleAt` (only an edge's
+  ring, the kit's `hit-place-edge` round its centre under the foot, `edgeRings` of the draw file, beats a playhead's, 0.9: `onEdgeHandle`); a span let
   go is read as the selection until `settle()`. Its edges and
   overlays (`.sel-edge`, ghost, addition, targets, `.sel-trace`) are drawn by `selection-place-draw.ts` (W3.14).
+- `sheet-taps.ts` (kit rules, «Скрыть панели»; 2.0): `tapOwner`, pure: whose a point of the sheet is, `notes` (the place
+  whole, its edges, the cursor's strip, a system with its slack, a notehead with its own), `paper` (a margin or a gap of at
+  least `polka-size-paper-margin`; the slack gives way to it along the view's sides) or `neither` (a narrower gap). The one
+  owner of the zones: the page's taps and the place layer (`PressHost.onNotes`) both ask it through
+  `ipad-page/page-sheet.ts`, and nobody measures a zone beside it. `short-press.ts`: `ShortPress`, whether the last press
+  was a short tap of one finger, and `tapSlop`, how far a tap may move, which the place layer goes by too. Tests:
+  `sheet-taps` (a sweep over the whole view of both appearances of the page), `page-paper-tap` (what the page tells the app).
 - `selection-boxes.ts` (`bandBoxes`, `setBox`, `ordered`, `onMusic`), `selection-beats.ts`
   (`ScoreBeats`), `selection-menu.ts`, `menu-drag.ts` (the menu keeps below the top the page gives, `--menu-top`: on the
   iPad its strips, v1.7 e-1; else the web's bar, `MENU_TOP`).
@@ -82,7 +92,10 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `label-signs.ts` (2.0 PR 8, the labels of приёмы on the sheet): `placeLabel`, where a place's sign stands, with no
   DOM: right of the place's start above the staff, moved right past whatever is printed or written by hand there
   (`clearOf`) and until its target covers no other target (`targets`: the phrases' numbers and letters, the signs
-  placed before it) while it starts in the place's first bar, else a row or more higher, else cut short or to its icon; its target a touch target high (`targetOver`).
+  placed before it) while it starts in the place's first bar, else a row or more higher, never into the system above
+  (`LabelAnchor.ceiling`), else its icon alone (`placeIcon`): over the numbers, in their row after the name or at the
+  place's end, or under the number; its target a touch target high (`targetOver`). A name in the icon's way
+  (`movesNames`) is cut before it or moved after it (`nameBeside`, drawn by page-phrases.ts `moveName`).
   Drawn by `ipad-page/page-labels.ts`. Tests: `tests/shared/label-signs.test.mjs`.
 
 ## Not reached by the iPad's pages (W0.6, measured 2026-11-16; written down, not cut)

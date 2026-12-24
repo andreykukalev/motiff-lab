@@ -34,7 +34,9 @@ final class PolkaToolsUITests: XCTestCase {
             walk.shot("lanes-1-keyboard", settle: 2)
             try piece.play()
             walk.shot("lanes-2-playing", settle: 1)
+            try Rounds(walk: walk, place: WorkedPiece.second).unbroken(2)
             try piece.pause()
+            try leadLanes(walk)
             try walk.press(walk.button("Масштаб"), "«Масштаб»")
             try walk.need(walk.button("Показать место целиком"), "its buttons")
             walk.shot("lanes-3-scale")
@@ -48,6 +50,19 @@ final class PolkaToolsUITests: XCTestCase {
             try walk.press(walk.button("К нотам"), "«К нотам»")
             try walk.need(walk.button("Библиотека"), "the pages again")
             try piece.chosen(WorkedPiece.second)
+        }
+    }
+
+    /// The falling notes led down by the finger while the sound is paused: the music goes on under it, inside the place,
+    /// and stays where it was let go (#1119).
+    private func leadLanes(_ walk: Walk) throws {
+        let before = walk.probe()?.int("tick") ?? 0
+        let lanes = try walk.need(walk.element(id: "ml-lanes"), "the lanes")
+        lanes.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+            .press(forDuration: 0.1, thenDragTo: lanes.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        try walk.until("the music further on, inside the place, paused") { probe in
+            let tick = probe.int("tick") ?? 0
+            return tick > before && WorkedPiece.second.contains(tick) && !probe.on("playing")
         }
     }
 
@@ -123,7 +138,9 @@ final class PolkaToolsUITests: XCTestCase {
             try walk.press(walk.button("Подсказки"), "«Подсказки»")
             try walk.press(walk.button("Первая нота каждой руки"), "the lightest hint", timeout: 10)
             walk.shot("hidden-2-hints")
-            walk.outside()
+            // The hints stand over the left of the page, down to the shelf.
+            walk.outside(at: CGVector(dx: 0.8, dy: 0.3))
+            try walk.see("the hints closed") { !walk.button("Первая нота каждой руки").exists }
             walk.shot("hidden-3-first-notes")
             try walk.press(walk.button("Показать ноты фразы 2"), "«Показать ноты»")
             try walk.need(walk.button("Спрятать снова"), "the way back after a try")
