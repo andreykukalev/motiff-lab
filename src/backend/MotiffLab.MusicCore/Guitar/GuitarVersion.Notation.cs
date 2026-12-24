@@ -20,7 +20,7 @@ internal sealed partial record GuitarVersion
     /// under the bass: on the staff every note's, 0 for an open string (the spec); in the tablature each fretted note's
     /// (an open string's 0 is its fret there). None when null.
     /// </param>
-    /// <param name="repeats">The piece's repeat signs and endings; none when null.</param>
+    /// <param name="repeats">The piece's repeat signs, endings and double and final bar lines; none when null.</param>
     public GeneratedNotation Notation(MeterMap meter, IEnumerable<KeyChange> keys, Tick end, GuitarDisplay display, string? title = null, BarRange? bars = null, TransposedSpelling? spelling = null, GuitarFingering? fingering = null, RepeatSigns? repeats = null)
     {
         ArgumentNullException.ThrowIfNull(meter);

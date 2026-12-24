@@ -2,7 +2,7 @@ using System.Xml;
 
 namespace MotiffLab.MusicCore.Notation;
 
-/// <summary>The score's repeat signs and endings (<see cref="RepeatSigns"/>) in the MEI <see cref="MeiWriter"/> writes.</summary>
+/// <summary>The score's repeat signs, endings and double and final bar lines (<see cref="RepeatSigns"/>) in the MEI <see cref="MeiWriter"/> writes.</summary>
 internal static class MeiRepeats
 {
     /// <summary>Ends the <c>ending</c> the bar before stands in, where its bracket does not go on over <paramref name="measure"/>.</summary>
@@ -39,7 +39,7 @@ internal static class MeiRepeats
         }
     }
 
-    /// <summary>The repeat signs at a bar's own bar lines, attributes of its <c>measure</c>.</summary>
+    /// <summary>The repeat signs at a bar's own bar lines and a double or final line at its end, attributes of its <c>measure</c>.</summary>
     public static void WriteSigns(XmlWriter xml, MeasurePlan measure)
     {
         if (measure.RepeatStart)
@@ -50,6 +50,10 @@ internal static class MeiRepeats
         if (measure.RepeatEnd)
         {
             xml.WriteAttributeString("right", "rptend");
+        }
+        else if (measure.EndLine is { } line)
+        {
+            xml.WriteAttributeString("right", line == BarLine.Final ? "end" : "dbl");
         }
     }
 }

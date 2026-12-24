@@ -3898,6 +3898,14 @@ Format: id · the case · what the app does · source · tests.
   получилось.»; which field it is stays in the English reason only; a file of another kind and a variation by a newer
   operation say so in words of their own, never "damaged" · self-decided ·
   `ProjectFileTests.Unreadable_files_get_a_plain_reason`
+- `E-repeats-8` · A double or a final bar line of the file · drawn at the end of its bar, also in the middle of a piece
+  of several parts and at a short last bar; a repeat sign there, or a repeat that starts at the next bar, stands in its
+  place; a last bar the file ends with a plain line keeps it · as the score prints them, self-decided 24.12 ·
+  `RepeatSignsTests.Double_and_final_bar_lines_stand_where_the_file_has_them`
+- `E-repeats-9` · A MusicXML file that cannot be read (its XML breaks off, no parts, written measure by measure,
+  fractional or absurd durations, a broken archive) · the refusal says in Russian too what is wrong and, for a duration,
+  in which bar of which part · #1204, 24.12 ·
+  `RussianImportTextTests.A_musicxml_file_that_cannot_be_read_says_what_is_wrong_in_russian`
 
 ## The white page in the dark theme, of 2.0 «Полка» (24 December, #1284)
 

@@ -99,6 +99,25 @@ public class RepeatSignsTests
     }
 
     [Fact]
+    public void Double_and_final_bar_lines_stand_where_the_file_has_them()
+    {
+        const string Double = "<barline location=\"right\"><bar-style>light-light</bar-style></barline>";
+        const string Final = "<barline location=\"right\"><bar-style>light-heavy</bar-style></barline>";
+        static string[] Ends(string mei) => [.. XDocument.Parse(mei).Descendants().Where(static element => element.Name.LocalName == "measure").Select(static measure => (string?)measure.Attribute("right") ?? "")];
+
+        Assert.Equal(["dbl", "", "end", "", "end"], Ends(Mei(Import(Double, "", Final, "", Final))));
+        Assert.Equal(["dbl", ""], Ends(Mei(Import("", Double.Replace("right", "left", StringComparison.Ordinal)))));
+        Assert.Equal(["", "rptend"], Ends(Mei(Import(Double, Forward + Backward.Replace("<repeat", "<bar-style>light-heavy</bar-style><repeat", StringComparison.Ordinal)))));
+
+        var facade = new MusicCoreFacade();
+        int piece = JsonNode.Parse(facade.Open("lines.musicxml", Score(Double, Final), "{\"language\":\"ru\"}"))!["piece"]!.GetValue<int>();
+        facade.Call(piece, "select", "{\"bars\":{\"first\":1,\"last\":2}}");
+        string[] signs = [.. JsonNode.Parse(facade.Call(piece, "understand"))!["signs"]!.AsArray().Select(static sign => $"{sign!["kind"]} {sign["bar"]}")];
+        Assert.Contains("doubleLine 1", signs);
+        Assert.Contains("finalLine 2", signs);
+    }
+
+    [Fact]
     public void A_sign_inside_one_of_the_apps_bars_is_left_out_rather_than_drawn_at_a_wrong_one()
     {
         // The meter changes to 3/4 after two beats of the second measure, so from there the app's bars part from the file's.

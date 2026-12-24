@@ -91,5 +91,6 @@ internal static class MxlArchive
 
     private static MusicXmlImportException Damaged(string reason) => new(
         MusicXmlImportFailure.Damaged,
-        $"This compressed MusicXML file (.mxl) is damaged: {reason}. Try exporting it again, or export uncompressed MusicXML (.musicxml).");
+        $"This compressed MusicXML file (.mxl) is damaged: {reason}. Try exporting it again, or export uncompressed MusicXML (.musicxml).",
+        "Этот сжатый файл MusicXML (.mxl) повреждён: ноты из него не распаковать.");
 }

@@ -102,13 +102,13 @@ public static class PieceImporter
                 MusicXmlImportFailure.NotMusicXml => Rejection(ImportRejectionReason.NotMusic, exception.Message),
                 MusicXmlImportFailure.Unsupported => new(ImportRejectionReason.Unsupported, exception.Message, "Open the score in a notation app and export it as MusicXML again.")
                 {
-                    RussianMessage = "Motiff Lab не читает этот вид файлов MusicXML.",
+                    RussianMessage = exception.RussianMessage,
                     RussianTip = RussianMusicXmlTip,
                 },
                 MusicXmlImportFailure.TooLarge => Rejection(ImportRejectionReason.TooLarge),
                 _ => new(ImportRejectionReason.Damaged, exception.Message, "Open the score in a notation app and export it as MusicXML again.")
                 {
-                    RussianMessage = "Этот файл MusicXML повреждён, и Motiff Lab не может его прочитать.",
+                    RussianMessage = exception.RussianMessage,
                     RussianTip = RussianMusicXmlTip,
                 },
             });
@@ -315,7 +315,7 @@ public sealed record PieceImportResult(ImportedPiece? Piece, ImportRejection? Re
 /// <param name="Message">Why, in plain English; for a damaged or unsupported file, the reader's own words about where it failed.</param>
 public sealed record ImportRejection(ImportRejectionReason Reason, string Message, string Tip)
 {
-    /// <summary>Why, in Russian; for a damaged or unsupported file, said in general without the reader's English detail.</summary>
+    /// <summary>Why, in Russian; for a damaged or unsupported MIDI file, said in general without the reader's English detail.</summary>
     public string? RussianMessage { get; init; }
 
     /// <summary>What to try instead, in Russian.</summary>
