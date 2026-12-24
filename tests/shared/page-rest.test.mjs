@@ -44,7 +44,7 @@ const pages = [0, 1].map((index) => Object.assign(new Element(), {
 page.querySelectorAll = (selector) => (selector === "#pages > .page" ? pages : []);
 
 const { installSelection } = await module("page-selection");
-const { listenTurning, pageView, viewAtSize } = await module("page-turning");
+const { listenTurning, pageView, turn, viewAtSize } = await module("page-turning");
 installSelection();
 listenTurning();
 pageView({ turning: "pages", size: "page" });
@@ -78,4 +78,14 @@ test("a short drag comes back, and a scroll nobody made turns nothing", () => {
     assert.deepEqual(rested(), [2, WIDTH], "nearest to page 2 still");
     frame(0);
     assert.deepEqual(rested(), [2, WIDTH], "the browser's own snapping, no finger since");
+});
+
+test("a key after the timer and before its frame turns from the page the finger led to (E-score-28)", () => {
+    assert.equal(viewAtSize().first, 2);
+    finger(true);
+    frame(0);
+    finger(false);
+    timersRunOut();
+    assert.equal(turn({ by: 1 }), true, "page 1 first, then on to page 2");
+    assert.deepEqual(rested(), [2, WIDTH]);
 });
