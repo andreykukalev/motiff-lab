@@ -73,16 +73,35 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         List<Ottava>[] ottavas = Ottavas.Find(page, system, pageStaves, state);
         StaffGlyphs[] staves = [.. glyphsByStaff.Select((glyphs, index) => GlyphsOf(index, [.. glyphs.OrderBy(glyph => glyph.X)]))];
         Keys[] keys = Keys.Find([.. staves.Select((staff, index) => KeySignsOf(staff, index, bounds))], bars.Count, _space);
+        List<VectorEvent> events = [.. staves.SelectMany(staff => staff.Events)];
+        LeaveOthersBeams(events);
+        Tuplets.Mark(page, system, events);
         for (int staff = 0; staff < system.Staves.Count; staff++)
         {
             ReadStaff(staff, staves[staff], keys[staff], bounds, bars, ottavas[staff]);
         }
 
-        Tuplets.Mark(page, system, [.. bars.SelectMany(bar => bar.Staves.SelectMany(events => events))]);
-
         // The narrow gap between the two lines of a repeat or a double bar line is no bar.
         return [.. bars.Where((bar, index) => bar.Meter is not null || bar.Staves.Any(events => events.Count > 0)
             || bounds[index + 1] - bounds[index] > 6 * _space)];
+    }
+
+    /// <summary>
+    /// Takes off a beam the notes whose stem only reaches into it from the other staff: of two notes that start together, the
+    /// beam is that of the one whose stem is at its end, or in its middle of the one whose staff has more of its notes.
+    /// </summary>
+    private void LeaveOthersBeams(List<VectorEvent> events)
+    {
+        double ToEnd(VectorEvent item) => Math.Min(Math.Abs(item.StemX!.Value - page.Quads[item.Beam].Left), Math.Abs(item.StemX!.Value - page.Quads[item.Beam].Right));
+        bool IsOthers(VectorEvent item, VectorEvent other, IEnumerable<VectorEvent> beam) => Math.Min(ToEnd(item), ToEnd(other)) < 0.5 * _space
+            ? ToEnd(other) < ToEnd(item) - (0.5 * _space)
+            : Math.Abs(other.StemX!.Value - item.StemX!.Value) > 0.5 * _space && beam.Sum(note => note.Staff == other.Staff ? 1 : note.Staff == item.Staff ? -1 : 0) > 0;
+        List<VectorEvent> strangers = [.. events.Where(item => item.Beam >= 0).GroupBy(item => item.Beam).SelectMany(beam => beam.Where(item => beam.Any(other =>
+            other.Staff != item.Staff && Math.Abs(other.Anchor - item.Anchor) < 0.5 * _space && IsOthers(item, other, beam))))];
+        foreach (VectorEvent item in strangers)
+        {
+            (item.Beam, item.Beams) = (-1, 0);
+        }
     }
 
     /// <summary>
