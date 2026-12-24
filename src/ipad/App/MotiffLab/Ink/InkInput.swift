@@ -375,7 +375,7 @@ enum InkPaint {
 
     /// An ink of the pencil, by its name in the project file, in the kit's pen colours (`color.pen`): carmine the red,
     /// forest the green, ochre the orange, graphite and any other name graphite.
-    static func pen(_ name: String) -> PolkaColorPair {
+    static func pen(_ name: String) -> PolkaRGBA {
         switch name {
         case "carmine": PolkaPen.red
         case "forest": PolkaPen.green

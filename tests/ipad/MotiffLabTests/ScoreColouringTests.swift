@@ -41,7 +41,7 @@ final class ScoreColouringTests: XCTestCase {
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         let score = ScoreController()
         score.scorePage = RecordingScorePage()
-        score.show(piece, dark: false)
+        score.show(piece)
         return (score, piece)
     }
 

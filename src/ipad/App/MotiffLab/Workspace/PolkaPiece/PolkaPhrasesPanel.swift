@@ -36,18 +36,16 @@ struct PolkaPhrasesPanel: View {
     @ObservedObject var selection: SelectionModel
     /// The rows marked to stand side by side; nil while none are being marked.
     @Binding var marked: [PhrasePlace]?
-    let dark: Bool
     /// «Назвать»: asks the name of a phrase or part.
     let name: (PhrasePlace) -> Void
     /// The pencil taken, to set the first phrases.
     let pencil: () -> Void
 
-    init(session: PolkaPieceSession, marked: Binding<[PhrasePlace]?>, dark: Bool, name: @escaping (PhrasePlace) -> Void,
+    init(session: PolkaPieceSession, marked: Binding<[PhrasePlace]?>, name: @escaping (PhrasePlace) -> Void,
          pencil: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         _marked = marked
-        self.dark = dark
         self.name = name
         self.pencil = pencil
     }
@@ -123,7 +121,7 @@ struct PolkaPhrasesPanel: View {
                 if let piece = session.score.piece {
                     PolkaExcerptStart(images: session.phrases.excerpts, key: PolkaExcerptImages.Key(
                         piece: piece.id, notes: session.score.renders.engravings, bars: PolkaExcerptImages.Key.start(of: address.bars),
-                        semitones: session.score.keyModel.shown, dark: dark))
+                        semitones: session.score.keyModel.shown))
                 }
             }
             Spacer(minLength: 0)
@@ -231,7 +229,6 @@ struct PolkaPhrasesPanelHost: View {
     @ObservedObject var selection: SelectionModel
     let layout: PolkaPiecePanelLayout
     @Binding var marked: [PhrasePlace]?
-    let dark: Bool
     let name: (PhrasePlace) -> Void
     let pencil: () -> Void
     let show: ([PhrasePlace]) -> Void
@@ -242,7 +239,7 @@ struct PolkaPhrasesPanelHost: View {
         let text = session.text
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.phrases"], icon: nil, place: listed, text: text,
                             close: close, resize: resize) {
-            PolkaPhrasesPanel(session: session, marked: $marked, dark: dark, name: name, pencil: pencil)
+            PolkaPhrasesPanel(session: session, marked: $marked, name: name, pencil: pencil)
         } footer: {
             PolkaPhrasesFooter(phrases: selection.phrases, marked: $marked, text: text, show: show)
         }

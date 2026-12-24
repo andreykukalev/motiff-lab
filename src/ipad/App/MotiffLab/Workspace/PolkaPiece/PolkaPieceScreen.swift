@@ -167,7 +167,7 @@ struct PolkaPieceScreen: View {
     @ViewBuilder private func panels(_ layout: PolkaPiecePanelLayout) -> some View {
         if let open = framePanel {
             PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: open, layout: layout, panel: $panel,
-                             panelHeight: $panelHeight, marked: $marked, dark: colorScheme == .dark, name: askName,
+                             panelHeight: $panelHeight, marked: $marked, name: askName,
                              pencil: turnPencil, compare: compare, assistant: assistant, details: details,
                              rename: { dialog = .conversation($0) })
         }
@@ -202,12 +202,12 @@ struct PolkaPieceScreen: View {
             }
         } content: { layout, open in
             PolkaLanesUnder(rhythm: session.tools.rhythm, panels: session.tools.panels, player: session.player, text: text) { session.moveSound(by: $0, inPlace: true) } notes: {
-                PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered && !comparing,
+                PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
                     .overlay { overNotes(sight: sight, covered: covered) }
                     .overlay {
-                        if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, text: text) }
+                        if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, text: text).polkaOnPage() }
                     }
             }
                 // The panel in portrait leaves the system with the place.
@@ -216,7 +216,7 @@ struct PolkaPieceScreen: View {
                 .overlay {
                     if !sight, !covered {
                         PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? layout.room.width / 2 + PolkaPlacePanel.popoverReach : 0)
-                            .polkaAway(away)
+                            .polkaOnPage(!comparing).polkaAway(away)
                     }
                 }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
@@ -233,7 +233,7 @@ struct PolkaPieceScreen: View {
         } shelf: { wide in
             shelf(wide)
         } over: {
-            if away { PolkaAwayFoot(text: text, takes: session.tools.takes) { PolkaPieceTells(session: session) } }
+            if away { PolkaAwayFoot(text: text, takes: session.tools.takes) { PolkaPieceTells(session: session) }.polkaOnPage() }
         }
         .task {
             session.tools.acts.beside = beside
@@ -279,14 +279,14 @@ struct PolkaPieceScreen: View {
     /// menu of a labelled place's sign.
     @ViewBuilder private func overNotes(sight: Bool, covered: Bool) -> some View {
         if sight {
-            PolkaSightReading(session: session)
+            PolkaSightReading(session: session).polkaOnPage()
         } else if case .phrases(let places)? = beside.shown, !covered {
-            PolkaPieceCompare(session: session, places: places, dark: colorScheme == .dark)
+            PolkaPieceCompare(session: session, places: places)
         } else if case .labelled(let pair)? = beside.shown, let links, !covered {
-            PolkaPieceLabelCompare(session: session, pair: pair, catalogue: links.catalogue, dark: colorScheme == .dark,
+            PolkaPieceLabelCompare(session: session, pair: pair, catalogue: links.catalogue,
                                    choose: { beside.choose($0, of: pair, links, in: session) }, open: { beside.open($0, of: pair, links, in: session) })
         } else if !covered {
-            PolkaPieceOverNotes(session: session)
+            PolkaPieceOverNotes(session: session).polkaOnPage()
             PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { openLabelPicker(true) })
         }
     }
