@@ -108,8 +108,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   in view as their value, the bars in
   view, with the pencil's tool on the boundaries and, while the piece is unmarked after the last one
   (`PiecePhrases.unmarked`), «Поставить границу фразы в конце пьесы» at the last barline, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
-  observes the player and the line's place (the page's report, `ScoreController.headSpots`, and the notes' scroll while
-  VoiceOver runs), its value the bar, adjustable a bar at a time),
+  observes the player and the line's place (the page's report, `ScoreController.drawnPlaces`, and the notes' scroll while
+  VoiceOver runs), its value the bar, adjustable a bar at a time), `PolkaSpokenBars.swift` (`PolkaSpokenBars`, the one
+  owner of the bars in view VoiceOver has, which the phrases' numbers and the boundaries stand on: read from the page's
+  `frames` once for each `DrawnPlaces.layouts`, moved with the scroll and the zoom without asking it, nothing while
+  VoiceOver is off, #1227),
   `PolkaPieceOverNotes.swift` (`PolkaPieceNotices`, the light notices over the notes' foot above the strip, B-64, lifted
   over the strip while it is open, beside
   the place's popover while it is open: the zoom's, the session's (or «Звук загружается», B-14), each two to four words

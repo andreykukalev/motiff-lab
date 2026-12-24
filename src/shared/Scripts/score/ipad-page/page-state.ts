@@ -47,9 +47,12 @@ export function pointerRules(pointerType: string): PointerRules | undefined {
     return pointerType === "touch" || pointerType === "pen" ? state.input?.[pointerType] : undefined;
 }
 
-/** Whether this pointer goes by the kit «Полка»'s gesture table (InputRules.Gestures.kit), the app's own; another's rules are the bar's modes of before. */
+/**
+ * Whether this pointer goes by the kit «Полка»'s gesture table (InputRules.Gestures.kit), the app's own; another's rules are
+ * the bar's modes of before. The taps of a mouse or a trackpad, which Swift names no rules for, go by the finger's.
+ */
 export function byKit(pointerType: string): boolean {
-    return pointerRules(pointerType)?.select === "touch";
+    return pointerRules(pointerType === "mouse" ? "touch" : pointerType)?.select === "touch";
 }
 
 /** A pointer's place in the document's pixels, as the geometry places the bars. */

@@ -307,6 +307,8 @@ export interface NoteText {
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */
 export interface PageEvents {
     pages: PagesInView;
+    /** The bars were laid out, by `show`, a new width, size or room: `frames` tells where they are now. After the marks placed on them. */
+    laid: true;
     /** Where Swift's selection menu goes, in window pixels; null for none. */
     menu: { left: number; top: number; below: boolean } | null;
     /** A span chosen: by bars, by beats (`beats`) or by places on the notes (`places`), both hands. */
