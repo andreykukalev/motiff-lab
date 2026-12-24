@@ -3,7 +3,8 @@ import SwiftUI
 /// An icon alone on the shelf (kit rules, «Лист на пюпитре»: no words under the icons, targets `size.reach`): an icon of
 /// 26 in a target of 64, `ink` on the light shelf, pressed `surface-2`. `selected` is on (the sound while it plays, the
 /// repeat, the metronome, an open panel, the recording's open end): filled `band` in an `edge` frame, read by VoiceOver as selected.
-/// `dimmed`, it has nothing to do now but still takes a press, which says why (the phrase arrows with no own phrases);
+/// `dimmed`, it has nothing to do now but still takes a press, which says why («Повтор» with no place): in `control-border`,
+/// not in what cannot act's `nodata` (kit rules, PD-20);
 /// with `unavailable` it cannot act and says why. Its name is VoiceOver's and the pointer's hover hint, unless
 /// `pointerHint` gives the pointer other words («+1 перед местом», where the name says «такт») or none ("": «Отсюда»
 /// and «Досюда» are words for VoiceOver alone; kit, «Такты числами»); `hint` says what a press does now. `size` and
@@ -33,7 +34,7 @@ struct PolkaShelfIconButton: View {
                 PolkaIcon(icon, size: iconSize)
             }
         }
-        .buttonStyle(PolkaShelfIconStyle(selected: selected, dimmed: dimmed, size: size))
+        .buttonStyle(PolkaShelfIconStyle(selected: selected, dimmed: dimmed ? PolkaColor.controlBorder : nil, size: size))
         .polkaUnavailable(unavailable, hint: hint)
         .accessibilityLabel(title)
         .polkaSelected(selected && saysSelected)
@@ -44,7 +45,8 @@ struct PolkaShelfIconButton: View {
 /// The icon button's colours in each state.
 struct PolkaShelfIconStyle: ButtonStyle {
     let selected: Bool
-    var dimmed = false
+    /// The colour of one with nothing to do now; nil for one that has.
+    var dimmed: Color?
     var size = CGSize(width: PolkaSize.reach, height: PolkaSize.reach)
 
     func makeBody(configuration: Configuration) -> some View {
@@ -53,14 +55,14 @@ struct PolkaShelfIconStyle: ButtonStyle {
         }
     }
 
-    static func look<Label: View>(selected: Bool, dimmed: Bool = false, state: PolkaControlState,
+    static func look<Label: View>(selected: Bool, dimmed: Color? = nil, state: PolkaControlState,
                                   size: CGSize = CGSize(width: PolkaSize.reach, height: PolkaSize.reach),
                                   @ViewBuilder label: () -> Label) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
-        let quiet = dimmed || !state.enabled
-        let lit = selected && !quiet
+        let quiet = state.enabled ? dimmed : PolkaColor.nodata
+        let lit = selected && quiet == nil
         return label()
-            .foregroundStyle(quiet ? PolkaColor.nodata : PolkaColor.ink)
+            .foregroundStyle(quiet ?? PolkaColor.ink)
             .frame(width: size.width, height: size.height)
             .background(lit ? PolkaColor.band : state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
             .overlay { shape.strokeBorder(lit ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.placeEdge) }
@@ -151,7 +153,7 @@ struct PolkaShelfArrow: View {
                 if way == .forward { PolkaIcon(.right, size: PolkaMeasure.iconShelf) }
             }
         }
-        .buttonStyle(PolkaShelfIconStyle(selected: false, dimmed: why != nil, size: CGSize(width: PolkaSize.shelfStep, height: PolkaSize.reach)))
+        .buttonStyle(PolkaShelfIconStyle(selected: false, dimmed: why != nil ? PolkaColor.nodata : nil, size: CGSize(width: PolkaSize.shelfStep, height: PolkaSize.reach)))
         .polkaUnavailable(unavailable)
         .help(name)
         .accessibilityLabel(name)

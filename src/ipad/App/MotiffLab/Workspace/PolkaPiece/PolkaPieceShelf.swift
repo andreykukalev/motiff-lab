@@ -110,7 +110,7 @@ struct PolkaPieceShelf: View {
     private func pressRepeat() {
         if selection.selection != nil { return session.toggleRepeat() }
         if pages == nil { return session.offers.noPlace.ask() }
-        session.show(PolkaSessionNotice(text: text["polkaPdf.repeat.inNotes"]))
+        session.show(PolkaSessionNotice(text: text["polkaPdf.repeat.inNotes"], offer: .openNotes))
     }
 
     /// The speed: «70 %» over the beat it is heard at, «♪ = 101», or over «до 100 %» while the ramp has not come to its

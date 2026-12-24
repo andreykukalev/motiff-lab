@@ -54,18 +54,21 @@ struct PolkaPieceTellsOnLine: View {
     @ObservedObject var told: PolkaTold
     /// The place's popover stands over the middle of the shelf: what is told ends before it.
     let besidePopover: Bool
+    /// What «Открыть ноты» does (PolkaPieceTells).
+    let openNotes: () -> Void
     @Environment(\.polkaPanelsAway) private var away
 
-    init(session: PolkaPieceSession, besidePopover: Bool) {
+    init(session: PolkaPieceSession, besidePopover: Bool, openNotes: @escaping () -> Void) {
         self.session = session
         told = session.told
         self.besidePopover = besidePopover
+        self.openNotes = openNotes
     }
 
     var body: some View {
         if told.notice != nil, !away {
             HStack(spacing: 0) {
-                PolkaPieceTells(session: session)
+                PolkaPieceTells(session: session, openNotes: openNotes)
                     .padding(.horizontal, PolkaSpace.md)
                     .padding(.trailing, besidePopover ? PolkaPlacePanel.popoverReach : 0)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -80,10 +83,13 @@ struct PolkaPieceTellsOnLine: View {
 struct PolkaPieceTells: View {
     let session: PolkaPieceSession
     @ObservedObject private var told: PolkaTold
+    /// Over the piece's PDF, the way to the notes; over them nothing, as they are there (`PolkaPdfBeside`).
+    private let openNotes: () -> Void
 
-    init(session: PolkaPieceSession) {
+    init(session: PolkaPieceSession, openNotes: @escaping () -> Void) {
         self.session = session
         told = session.told
+        self.openNotes = openNotes
     }
 
     private var text: UIText { session.text }
@@ -104,6 +110,11 @@ struct PolkaPieceTells: View {
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
         case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
         case .undoKeptFingers: return PolkaAction(title: title, perform: session.score.fingering.undoKept)
+        case .openNotes:
+            return PolkaAction(title: title) {
+                told.close()
+                openNotes()
+            }
         case .choosePlace(let ticks, _):
             return PolkaAction(title: title) {
                 told.close()

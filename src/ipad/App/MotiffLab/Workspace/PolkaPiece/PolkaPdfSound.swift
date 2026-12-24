@@ -41,7 +41,7 @@ final class PolkaPdfSound {
     private func follow(to page: Int) {
         // Not read yet: it opens there.
         guard pdf.page > 0 else { return pdf.open(at: page) }
-        if (pdf.page...max(pdf.page, pdf.lastPage)).contains(page) { return came(pdf.page) }
+        if pdf.inView.contains(page) { return came(pdf.page) }
         pdf.go(to: page)
         came(page)
     }
@@ -49,21 +49,24 @@ final class PolkaPdfSound {
     /// The PDF opens again from the notes, on a page of its own: the pages of the view before are no longer in view.
     func opens() { inView = nil }
 
-    /// Other pages came into view. One page in place of two, as the iPad is turned upright, may leave out the one that
-    /// sounds, or the one it was paused on, where Play goes on: it comes back. After a turn by hand it does not.
+    /// Other pages came into view. One page in place of two may leave out the one that sounds: it comes back, but not after
+    /// a turn by hand. As the iPad is turned upright so does the one the sound was paused on, where Play goes on; beside a
+    /// panel the first of the two stays (kit rules, «PDF: все состояния», «Рядом с боковой панелью»).
     private func viewed() {
         guard pdf.page > 0 else { return }
-        let was = inView, now = pdf.page...max(pdf.page, pdf.lastPage)
+        let was = inView, now = pdf.inView
         inView = now
         let page = pages.page(of: notes.player.tick)
         guard let was, was.count != now.count, was.contains(page) else { return }
-        if notes.playing { follow(to: page) } else if !now.contains(page) { pdf.go(to: page) }
+        if notes.playing { follow(to: page) } else if !pdf.landscape, !now.contains(page) { pdf.go(to: page) }
     }
 
     /// Where Play starts over the pages with no place chosen (`PolkaPieceSession.playsFrom`).
     private var startInView: Double? {
         guard notes.score.cover == .pdf, notes.score.selectionModel.selection == nil else { return nil }
-        return Self.start(pages, cursor: notes.player.tick, shown: pdf.page...max(pdf.page, pdf.lastPage))
+        // Paused on the second of two pages with the first alone beside a panel: from the pause, and the page comes.
+        if pdf.inViewOrPair.contains(pages.page(of: notes.player.tick)) { return nil }
+        return Self.start(pages, cursor: notes.player.tick, shown: pdf.inView)
     }
 
     /// Where the sound starts with the pages `shown` in view: the start of the first; nil: at the `cursor`, which is on them.
