@@ -317,7 +317,7 @@ internal sealed partial class PartReader(int index, string id, string? name, str
         bool isNumber = XmlValues.TryParseDecimal(text, out decimal written) && written >= 0;
         if (isNumber && written / Divisions.DivisionsPerQuarter > LongestDuration)
         {
-            throw DamagedDuration("lasts longer than any music does");
+            throw DamagedDuration("lasts longer than any music does", "длиннее, чем бывает в музыке");
         }
 
         if (long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out long duration))
@@ -325,18 +325,20 @@ internal sealed partial class PartReader(int index, string id, string? name, str
             return Divisions.ToQuarters(duration);
         }
 
-        throw isNumber ? FractionalTiming() : DamagedDuration("is not a number");
+        throw isNumber ? FractionalTiming() : DamagedDuration("is not a number", "записана не числом");
     }
 
-    private MusicXmlImportException DamagedDuration(string what)
+    private MusicXmlImportException DamagedDuration(string what, string russianWhat)
     {
-        string where = _measureNumber is null ? $"measure {_measureIndex + 1}" : $"measure {_measureNumber}";
+        string measure = _measureNumber ?? (_measureIndex + 1).ToString(CultureInfo.InvariantCulture);
         return new(
             MusicXmlImportFailure.Damaged,
-            $"This MusicXML file is damaged: a duration in {where} of {name ?? id} {what}, so the notes after it cannot be placed.");
+            $"This MusicXML file is damaged: a duration in measure {measure} of {name ?? id} {what}, so the notes after it cannot be placed.",
+            $"Этот файл MusicXML повреждён: длительность в такте {measure} партии «{name ?? id}» {russianWhat}, и ноты после неё не поставить на место.");
     }
 
     private static MusicXmlImportException FractionalTiming() => new(
         MusicXmlImportFailure.Unsupported,
-        "This MusicXML file uses fractional durations, which Motiff Lab cannot read yet. Exporting it again from a notation app usually fixes this.");
+        "This MusicXML file uses fractional durations, which Motiff Lab cannot read yet. Exporting it again from a notation app usually fixes this.",
+        "В этом файле MusicXML дробные длительности, а такие Motiff Lab пока не читает.");
 }

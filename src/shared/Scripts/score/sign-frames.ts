@@ -53,6 +53,8 @@ const LOOKS = new Map<string, SignLook>(Object.entries({
     aTempo: { classes: ["dir"], text: "a tempo" },
     repeatStart: { classes: ["barLine"], glyphs: ["E044"], line: "first" },
     repeatEnd: { classes: ["barLine"], glyphs: ["E044"], line: "last" },
+    doubleLine: { classes: ["barLine"], line: "last" },
+    finalLine: { classes: ["barLine"], line: "last" },
     ending: { classes: ["ending"], overBars: true },
 }));
 

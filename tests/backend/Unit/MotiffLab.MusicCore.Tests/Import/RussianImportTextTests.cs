@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text;
 
 using MotiffLab.MusicCore.Import.Transcription;
 using MotiffLab.MusicCore.Import;
@@ -98,5 +99,21 @@ public class RussianImportTextTests
         Assert.True(IsRussian(rejection.TipIn(Words.Russian)));
         Assert.Equal(rejection.Message, rejection.Text(Words.English));
         Assert.Equal(rejection.Tip, rejection.TipIn(Words.English));
+    }
+
+    [Theory]
+    [InlineData("<score-timewise/>", "Этот файл MusicXML записан по тактам (timewise)")]
+    [InlineData("<score-partwise/>", "В этом файле MusicXML нет ни партий, ни тактов.")]
+    [InlineData("<score-partwise>\n<part>", "Этот файл MusicXML повреждён: он обрывается или испорчен около строки 2.")]
+    [InlineData("PK\u0003\u0004", "Этот сжатый файл MusicXML (.mxl) повреждён")]
+    [InlineData("999999999999", "Этот файл MusicXML повреждён: длительность в такте 57 партии «Фортепиано» длиннее, чем бывает в музыке, и ноты после неё не поставить на место.")]
+    [InlineData("долго", "Этот файл MusicXML повреждён: длительность в такте 57 партии «Фортепиано» записана не числом")]
+    [InlineData("1.5", "В этом файле MusicXML дробные длительности")]
+    public void A_musicxml_file_that_cannot_be_read_says_what_is_wrong_in_russian(string given, string russian)
+    {
+        string file = given[0] is '<' or 'P' ? given : $"<score-partwise><part-list><score-part id='P1'><part-name>Фортепиано</part-name></score-part></part-list>"
+            + $"<part id='P1'><measure number='57'><note><rest/><duration>{given}</duration></note></measure></part></score-partwise>";
+
+        Assert.StartsWith(russian, PieceImporter.Import("file.musicxml", Encoding.UTF8.GetBytes(file)).Rejection!.Text(Words.Russian), StringComparison.Ordinal);
     }
 }

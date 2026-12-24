@@ -161,7 +161,7 @@ internal static class NotationGenerator
     /// </param>
     /// <param name="rhythm">Each staff a rhythm without pitch, one line and a percussion clef (<see cref="RhythmLine"/>, v1.18).</param>
     /// <param name="topStaff">Only the top staff of the original is written: the start of a phrase as a small line of notes in the phrase map (brief 4.3.18).</param>
-    /// <param name="repeats">The repeat signs and the endings' brackets of the notes' MusicXML score (<see cref="RepeatSigns"/>); none when null.</param>
+    /// <param name="repeats">The repeat signs, the endings' brackets and the double and final bar lines of the notes' MusicXML score (<see cref="RepeatSigns"/>); none when null.</param>
     public static GeneratedNotation Generate(IEnumerable<Note> notes, MeterMap meter, IEnumerable<KeyChange> keys, Tick end, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? playedTempos = null, IEnumerable<TickSpan>? pedal = null, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, PlayedMarks marks = PlayedMarks.All, TransposedSpelling? spelling = null, IReadOnlyList<PlaybackTempo>? tempos = null, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null, FrettedNotation? fretted = null, IReadOnlyDictionary<string, WrittenFinger>? fingers = null, bool rhythm = false, bool topStaff = false, RepeatSigns? repeats = null)
     {
         ArgumentNullException.ThrowIfNull(notes);

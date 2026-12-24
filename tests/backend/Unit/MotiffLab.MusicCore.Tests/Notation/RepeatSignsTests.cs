@@ -91,11 +91,35 @@ public class RepeatSignsTests
     public void A_repeat_ends_at_a_short_last_bar_and_a_one_bar_repeat_has_both_signs()
     {
         // The last bar holds two beats of four: the sign is at its end, before a whole bar's.
-        string xml = Encoding.UTF8.GetString(Score("", Forward + Backward));
-        int last = xml.LastIndexOf("<duration>4", StringComparison.Ordinal);
-        MusicXmlImport import = MusicXmlImporter.Import(Encoding.UTF8.GetBytes(xml.Remove(last, 11).Insert(last, "<duration>2")));
+        Assert.Equal(["1", "‖:2:‖"], Drawn(Mei(ImportWithShortLastBar("", Forward + Backward))));
+    }
 
-        Assert.Equal(["1", "‖:2:‖"], Drawn(Mei(import)));
+    private static MusicXmlImport ImportWithShortLastBar(params string[] barlines)
+    {
+        string xml = Encoding.UTF8.GetString(Score(barlines));
+        int last = xml.LastIndexOf("<duration>4", StringComparison.Ordinal);
+        return MusicXmlImporter.Import(Encoding.UTF8.GetBytes(xml.Remove(last, 11).Insert(last, "<duration>2")));
+    }
+
+    [Fact]
+    public void Double_and_final_bar_lines_stand_where_the_file_has_them()
+    {
+        const string Double = "<barline location=\"right\"><bar-style>light-light</bar-style></barline>";
+        const string Final = "<barline location=\"right\"><bar-style>light-heavy</bar-style></barline>";
+        static string[] Ends(string mei) => [.. XDocument.Parse(mei).Descendants().Where(static element => element.Name.LocalName == "measure").Select(static measure => (string?)measure.Attribute("right") ?? "")];
+
+        Assert.Equal(["dbl", "", "end", "", "end"], Ends(Mei(Import(Double, "", Final, "", Final))));
+        Assert.Equal(["dbl", ""], Ends(Mei(Import("", Double.Replace("right", "left", StringComparison.Ordinal)))));
+        Assert.Equal(["", "end"], Ends(Mei(ImportWithShortLastBar("", Final))));
+        Assert.Equal(["end", ""], Ends(Mei(Import(Final, Forward))));
+        Assert.Equal(["dbl", "rptend"], Ends(Mei(Import(Double, Forward + Backward.Replace("<repeat", "<bar-style>light-heavy</bar-style><repeat", StringComparison.Ordinal)))));
+
+        var facade = new MusicCoreFacade();
+        int piece = JsonNode.Parse(facade.Open("lines.musicxml", Score(Double, Final), "{\"language\":\"ru\"}"))!["piece"]!.GetValue<int>();
+        facade.Call(piece, "select", "{\"bars\":{\"first\":1,\"last\":2}}");
+        string[] signs = [.. JsonNode.Parse(facade.Call(piece, "understand"))!["signs"]!.AsArray().Select(static sign => $"{sign!["kind"]} {sign["bar"]}")];
+        Assert.Contains("doubleLine 1", signs);
+        Assert.Contains("finalLine 2", signs);
     }
 
     [Fact]
