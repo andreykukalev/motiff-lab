@@ -1,0 +1,72 @@
+import PDFKit
+import UIKit
+
+/// A touch of a PDF's page as of clean paper (kit rules, «Скрыть панели»; canvas PS-14, PS-15): the app does not know where
+/// the notes are on it, so the whole page is paper. A short touch by one finger that moved less than `tap-slop` from where
+/// it began; a swipe, a pinch, a drag and a hold are none. UIKit's own tap lets a finger move much farther, so a quick
+/// swipe would turn the page and count as a touch too. Recognises beside every other gesture of the pages.
+@MainActor
+final class PdfPaper: NSObject, UIGestureRecognizerDelegate {
+    var touched: () -> Void = {}
+    private let tap = UITapGestureRecognizer()
+    /// Where and when the touch began.
+    private var began: (place: CGPoint, time: TimeInterval) = (.zero, 0)
+
+    /// What the system takes for a hold.
+    static let hold = UILongPressGestureRecognizer().minimumPressDuration
+
+    func attach(to view: UIView) {
+        tap.addTarget(self, action: #selector(lifted))
+        tap.delegate = self
+        tap.cancelsTouchesInView = false
+        view.addGestureRecognizer(tap)
+    }
+
+    /// Whether a finger that went from one place to another and was down for `seconds` touched the paper.
+    static func isTouch(from start: CGPoint, to end: CGPoint, seconds: TimeInterval) -> Bool {
+        hypot(end.x - start.x, end.y - start.y) < PolkaBehavior.tapSlop && seconds < hold
+    }
+
+    @objc private func lifted() {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard Self.isTouch(from: began.place, to: tap.location(in: tap.view), seconds: now - began.time) else { return }
+        touched()
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        began = (touch.location(in: gestureRecognizer.view), touch.timestamp)
+        return true
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        true
+    }
+}
+
+/// The pages as paper: nothing on them but what is printed, and the line between two of them.
+extension BarPdfView {
+    /// The links of the pages in view go, in memory alone (the PDF is never written back): a touch of a page is a touch of
+    /// paper (PdfPaper), so none leaves the app or shows a page the view does not know of (E-pdf-9).
+    func takeLinksOff() {
+        guard let document, let pages = pagesShown else { return }
+        for page in (pages.first...pages.last).compactMap({ document.page(at: $0 - 1) }) {
+            for link in page.annotations where link.type == "Link" { page.removeAnnotation(link) }
+        }
+    }
+
+    /// The hair line between two pages side by side, `sm` short of their ends (canvas PS-09, PS-14); none with one page. In
+    /// PDFKit's document view, as the page ahead is, so it zooms and scrolls with the pages.
+    func divide() {
+        guard displayMode == .twoUp, let document, let left = document.page(at: first - 1), let right = document.page(at: first),
+              let host = documentView else {
+            divider.removeFromSuperview()
+            return
+        }
+        let (one, two) = (convert(left.bounds(for: displayBox), from: left), convert(right.bounds(for: displayBox), from: right))
+        let top = min(one.minY, two.minY)
+        let line = CGRect(x: (one.maxX + two.minX - PolkaSize.lineWidth) / 2, y: top, width: PolkaSize.lineWidth, height: max(one.maxY, two.maxY) - top)
+        divider.backgroundColor = .polka(PolkaPalette.hair)
+        divider.frame = host.convert(line.insetBy(dx: 0, dy: PolkaSpace.sm), from: self)
+        host.addSubview(divider)
+    }
+}

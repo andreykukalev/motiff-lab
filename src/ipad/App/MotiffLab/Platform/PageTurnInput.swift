@@ -19,6 +19,18 @@ final class PageTurnKey {
         keys.first { $0.input == input }?.by ?? 0
     }
 
+    /// Esc, and Cmd+. as everywhere on Apple's systems that cancels: they leave what shows the pages alone.
+    static let leaveKeys: [(input: String, modifiers: UIKeyModifierFlags)] = [(UIKeyCommand.inputEscape, []), (".", .command)]
+
+    /// The leave keys' commands calling `action`, the view's, ahead of the system's own.
+    static func leaveCommands(_ action: Selector) -> [UIKeyCommand] {
+        leaveKeys.map { key in
+            let command = UIKeyCommand(input: key.input, modifierFlags: key.modifiers, action: action)
+            command.wantsPriorityOverSystemBehavior = true
+            return command
+        }
+    }
+
     /// Whether the keys turn the pages now, and the turn a key asks for (ScoreController, PdfController.attachTurns).
     var turns: () -> Bool = { false }
     var turned: (Int) -> Void = { _ in }

@@ -38,6 +38,11 @@ final class BarPdfView: PDFView {
     var ahead: UIView?
     /// The pages' bands of ink by page (from 0), for the document they were read from: each read once (`bands(ofPage:)`).
     var inkBands: (document: PDFDocument?, bands: [Int: [PdfTurn.Span]]) = (nil, [:])
+    /// The hair line between two pages side by side (`divide`).
+    let divider = UIView()
+    /// A touch of a page, which is paper (canvas PS-14), and whether Escape does what it does (while the panels are away).
+    let paper = PdfPaper()
+    var leaves = false
     /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
     let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
     /// The page to bring under the top strip once the pages are laid out, and how far down it the strip is to rest (0 at its
@@ -114,8 +119,8 @@ final class BarPdfView: PDFView {
         super.layoutSubviews()
         guard let scroll, bounds.height > 0, scroll.contentSize.height > 0 else { return }
         // A new size (PDFKit fitting the pages as the screen settles, a turn of the iPad) keeps the page brought under the
-        // top strip there while it is still the page in view.
-        if waiting == nil, let placed, placed.size != bounds.size, currentPage == placed.page {
+        // top strip there while it is still the page in view; while the pages turn it always is.
+        if waiting == nil, let placed, placed.size != bounds.size, paging != nil || currentPage == placed.page {
             waiting = (placed.page, placed.fraction)
         }
         // A new size shows the page whole (E-score-23): the next page's top half was laid for the old one.
@@ -179,6 +184,7 @@ final class BarPdfView: PDFView {
         }
         scroll.setContentOffset(CGPoint(x: x, y: y), animated: false)
         placed = (page, fraction, bounds.size)
+        divide()
     }
 
     // The page-turn keys and pedals while the pages turn (`pageKeys`, PdfPaging.swift `focusPages`), as the notes' web
@@ -186,11 +192,16 @@ final class BarPdfView: PDFView {
     override var canBecomeFirstResponder: Bool { true }
 
     override var keyCommands: [UIKeyCommand]? {
-        pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        let turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        return leaves ? PageTurnKey.leaveCommands(#selector(leaveKey(_:))) + turns : turns
     }
 
     @objc private func turnKey(_ command: UIKeyCommand) {
         pageKeys.press(command)
+    }
+
+    @objc private func leaveKey(_ command: UIKeyCommand) {
+        paper.touched()
     }
 
     override func didMoveToWindow() {
@@ -232,15 +243,21 @@ final class BookmarkTab: PDFAnnotation {
     }
 }
 
-/// The pages on the desk between the strips, each at its own proportions, as «Вид страницы» says (PdfPaging.swift): one
-/// view at a time in «По страницам», else one continuously scrolling document (0018 section 2), one column in portrait,
-/// two to a row in landscape; PDFKit draws pages as they come near and lets go of them when far.
+/// The pages on white paper, each at its own proportions and as large as the room lets them be (canvas PS-09, PS-16), as
+/// `shown` says (PdfPaging.swift): one view at a time while they turn, else one continuously scrolling document, one
+/// column in portrait, two to a row in landscape; PDFKit draws pages as they come near and lets go of them when far. A
+/// touch of a page is `touched`'s, as Escape is while the panels round the pages are `away`.
 struct PdfPages: UIViewRepresentable {
     let document: PDFDocument
     /// «Вид страницы» for the screen's shape (PageViewModel), and the shape.
     let shown: PageViewSettings.Shown
     let landscape: Bool
     let controller: PdfController
+    let away: Bool
+    let touched: () -> Void
+
+    /// The paper round a page (PS-09, PS-14): the least, so that two side by side are as high as the whole screen.
+    static let margins = UIEdgeInsets(top: PolkaSpace.xs, left: PolkaSpace.xs, bottom: PolkaSpace.xs, right: PolkaSpace.xs)
 
     func makeCoordinator() -> Coordinator { Coordinator(controller: controller) }
 
@@ -249,13 +266,15 @@ struct PdfPages: UIViewRepresentable {
         view.displayDirection = .vertical
         view.apply(shown, landscape: landscape)
         view.displaysPageBreaks = true
-        view.pageShadowsEnabled = true
-        view.pageBreakMargins = UIEdgeInsets(top: PolkaSpace.lg, left: PolkaSpace.lg, bottom: PolkaSpace.lg, right: PolkaSpace.lg)
-        view.backgroundColor = .polka(PolkaPalette.ground)
+        view.pageShadowsEnabled = false
+        view.pageBreakMargins = Self.margins
+        view.backgroundColor = .polka(PolkaPalette.paper)
         view.document = document
         view.autoScales = true
         controller.view = view
         controller.attachTurns(to: view)
+        view.paper.attach(to: view)
+        view.paper.touched = touched
         context.coordinator.watch(view)
         // Out of SwiftUI's update (#675): attaching the pen puts away the colour bar's tool, a published value; nothing if
         // the screen has gone by then.
@@ -269,6 +288,8 @@ struct PdfPages: UIViewRepresentable {
     }
 
     func updateUIView(_ view: BarPdfView, context: Context) {
+        view.leaves = away
+        view.paper.touched = touched
         view.show(document, at: controller.startPage)
         view.apply(shown, landscape: landscape)
         // The tabs of pages bookmarked since are drawn with the pages again.

@@ -31,7 +31,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   of a screen's notice: `PolkaPieceOverFoot` (what stands at the foot of the content, above the shelf, from its lower left
   corner, past `inset`, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays over the notes' foot
   (`PolkaPieceNotices`) and the recording's over its wave. While the panels are `away` every slot but the content stays
-  laid out, unseen and untouched (`polkaAway`), clean paper over it, so the notes keep their size and place. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
+  laid out, unseen and untouched (`polkaAway`), clean paper over it, so the notes keep their size and place; a content
+  that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaPanelsAway.swift` (kit rules, «Скрыть панели»; brief 4.2.16; PS-13…PS-15): `PolkaPanelsAway`, the one owner of
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`); `PolkaPanelsReader`, which draws a screen by it without telling its session;

@@ -178,10 +178,8 @@ final class PdfPagingTests: XCTestCase {
         _ size: PageViewSettings.Size, landscape: Bool, at page: Int, _ frame: CGRect, ahead: Bool = false, document: PDFDocument? = nil
     ) async throws -> (BarPdfView, UIWindow) {
         let view = BarPdfView()
-        // PdfPages' page breaks: a page rests below its margin, the gap below the top strip.
         view.displaysPageBreaks = true
-        let margin = PolkaSpace.lg
-        view.pageBreakMargins = UIEdgeInsets(top: margin, left: margin, bottom: margin, right: margin)
+        view.pageBreakMargins = PdfPages.margins
         view.apply(PageViewSettings.Shown(turning: .pages, size: size, ahead: ahead), landscape: landscape)
         view.document = try document ?? a4(3)
         view.showView(page)
@@ -232,6 +230,71 @@ final class PdfPagingTests: XCTestCase {
         XCTAssertLessThanOrEqual(box.maxY, view.bounds.height + 1, "its foot in view")
         XCTAssertLessThan(box.width, view.bounds.width, "fitted by its height")
         withExtendedLifetime(window) {}
+    }
+
+    /// Where the view's second and third page stand in it.
+    private func boxes(of view: BarPdfView) throws -> [CGRect] {
+        try [1, 2].map { index -> CGRect in
+            let page = try XCTUnwrap(view.document?.page(at: index))
+            return view.convert(page.bounds(for: view.displayBox), from: page)
+        }
+    }
+
+    /// Canvas PS-09 and PS-14: two pages whole side by side with a hair line between them, in the room between the panels and
+    /// on the whole screen as the panels go; one page has none.
+    func testTwoPagesStandSideBySideWithALineBetweenThemAtEverySize() async throws {
+        let (view, window) = try await laidOut(.two, landscape: true, at: 2, CGRect(x: 0, y: 0, width: 1_194, height: 662))
+        for height in [662, 834] as [CGFloat] {
+            view.frame = CGRect(x: 0, y: 0, width: 1_194, height: height)
+            view.layoutIfNeeded()
+            let line = { view.divider.convert(view.divider.bounds, to: view) }
+            try await until("the line between the pages, \(height)") {
+                guard let pages = try? boxes(of: view), view.divider.superview != nil else { return false }
+                return abs(line().midX - (pages[0].maxX + pages[1].minX) / 2) < 1 && abs(line().minY - pages[0].minY - PolkaSpace.sm) < 1
+            }
+            let pages = try boxes(of: view)
+            XCTAssertLessThanOrEqual(pages[0].maxX, line().minX, "\(height)")
+            XCTAssertGreaterThanOrEqual(pages[1].minX, line().maxX, "\(height)")
+            XCTAssertGreaterThan(pages[0].height, height * 0.95, "as high as the room, \(height)")
+            XCTAssertLessThanOrEqual(pages[0].height, height, "whole, \(height)")
+        }
+        view.apply(PageViewSettings.Shown(turning: .pages, size: .page), landscape: false)
+        view.layoutIfNeeded()
+        try await until("no line beside one page") { view.divider.superview == nil }
+        withExtendedLifetime(window) {}
+    }
+
+    /// PS-14, PS-15: a short touch of a page is the paper's; a swipe, however quick, and a hold are not.
+    func testOnlyAShortTouchThatStayedInItsPlaceIsThePapers() {
+        let start = CGPoint(x: 400, y: 300)
+        XCTAssertTrue(PdfPaper.isTouch(from: start, to: CGPoint(x: 409, y: 300), seconds: 0.1))
+        XCTAssertFalse(PdfPaper.isTouch(from: start, to: CGPoint(x: 390, y: 300), seconds: 0.1), "moved ten points")
+        XCTAssertFalse(PdfPaper.isTouch(from: start, to: CGPoint(x: 360, y: 300), seconds: 0.05), "a quick swipe")
+        XCTAssertFalse(PdfPaper.isTouch(from: start, to: start, seconds: PdfPaper.hold), "held")
+    }
+
+    /// Escape brings the panels back as a touch does, and is the pages' key only while they are away.
+    func testEscapeIsThePagesOnlyWhileThePanelsAreAway() throws {
+        let view = try pages(2, landscape: false, PageViewSettings.Shown(turning: .pages, size: .page))
+        let escapes = { (view.keyCommands ?? []).filter { $0.input == UIKeyCommand.inputEscape } }
+        XCTAssertTrue(escapes().isEmpty)
+        var touches = 0
+        view.paper.touched = { touches += 1 }
+        view.leaves = true
+        let command = try XCTUnwrap(escapes().first)
+        _ = view.perform(try XCTUnwrap(command.action), with: command)
+        XCTAssertEqual(touches, 1)
+    }
+
+    /// E-pdf-9: a link on a page in view is no more than the page, so a touch of it stays in the app.
+    func testAPageInViewHasNoLinks() throws {
+        let view = try pages(3, landscape: false, PageViewSettings.Shown(turning: .pages, size: .page))
+        let page = try XCTUnwrap(view.document?.page(at: 1))
+        let link = PDFAnnotation(bounds: CGRect(x: 10, y: 10, width: 100, height: 20), forType: .link, withProperties: nil)
+        link.url = URL(string: "https://example.com")
+        page.addAnnotation(link)
+        view.showView(2)
+        XCTAssertTrue(page.annotations.isEmpty)
     }
 
     /// Review e-4 2 and E-score-10: «back» at the top of a page taller than the room shows the end of the one before, and
@@ -323,10 +386,9 @@ final class PdfPagingTests: XCTestCase {
         view.showView(1)
         XCTAssertTrue(view.pageKeys.turns(), "the keys turn while the pages do")
         XCTAssertTrue(pdf.pageTurns.swipes())
-        XCTAssertTrue(pdf.pageTurns.edgeTaps())
+        XCTAssertFalse(pdf.pageTurns.edgeTaps(), "the whole page is paper (PS-14)")
         pdf.ink.hold(true, pencil: true)
         XCTAssertFalse(pdf.pageTurns.swipes(), "a palm beside the Pencil")
-        XCTAssertFalse(pdf.pageTurns.edgeTaps())
         pdf.turn(1)
         XCTAssertEqual(view.first, 1, "a pedal pressed mid-stroke waits")
         pdf.ink.hold(false, pencil: true)

@@ -11,7 +11,8 @@ import SwiftUI
 /// screen, which alone ignores the keyboard, so a dialog with a field moves into the room the keyboard leaves and the
 /// content keeps its shape. Under another screen of the piece (`covered`: the notes under a recording) it builds the
 /// content alone, where it stands. While the panels are away (`away`, PolkaPanelsAway) everything round the content stays
-/// where it is and is not shown, so the content keeps its size and place; a touch of the clean paper there brings them back.
+/// where it is and is not shown, so the content keeps its size and place; a touch of the clean paper there brings them
+/// back. A content that is all paper, a PDF's pages, takes the whole screen meanwhile (`fills`; PS-14).
 /// It only places: every state is its slots' owners'.
 struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Shelf: View, Over: View>: View {
     /// Only the content shows, with nothing around it (sight-reading, B-27).
@@ -28,6 +29,9 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     let hasStrip: Bool
     /// The top bar, the strip, the shelf and the open panel, a popover of the shelf too, are put away.
     let away: Bool
+    /// While the panels are away the content takes the whole screen, under the system's bars too, and every touch is its
+    /// own: a PDF's pages.
+    let fills: Bool
     let bringBack: () -> Void
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
@@ -43,7 +47,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     @Environment(\.accessibilityReduceMotion) private var still
 
     init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelHeight: PolkaPanelHeight = .normal,
-         line: CGFloat? = nil, hasStrip: Bool = false, away: Bool = false, bringBack: @escaping () -> Void = {},
+         line: CGFloat? = nil, hasStrip: Bool = false, away: Bool = false, fills: Bool = false, bringBack: @escaping () -> Void = {},
          turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
          @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ panelOpen: Bool) -> Content,
@@ -58,6 +62,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         self.line = line
         self.hasStrip = hasStrip
         self.away = away
+        self.fills = fills
         self.bringBack = bringBack
         self.turned = turned
         self.header = header
@@ -76,6 +81,18 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         }
         .polkaPopoverHost()
         .animation(still ? nil : .easeInOut(duration: PolkaMotion.panels), value: away)
+        .statusBarHidden(filled)
+        .persistentSystemOverlays(filled ? .hidden : .automatic)
+    }
+
+    /// The content takes the whole screen now.
+    private var filled: Bool { fills && away }
+
+    /// How far the content goes past its place on every side to take the whole screen.
+    private func beyond(_ safe: EdgeInsets) -> EdgeInsets {
+        guard filled else { return EdgeInsets() }
+        return EdgeInsets(top: -(PolkaSize.topbar + safe.top), leading: -safe.leading,
+                          bottom: -(shelfHeight + (hasStrip ? PolkaSize.stripRest : 0) + safe.bottom), trailing: -safe.trailing)
     }
 
     /// The top bar, the content with the panel, the strip and the shelf.
@@ -91,11 +108,13 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                 if !alone { header(wide).environment(\.polkaPanelsAway, away).overlay { paper } }
                 ZStack(alignment: wide ? .trailing : .bottom) {
                     content(layout, open)
-                        .padding(open ? layout.notesInset : EdgeInsets())
+                        .padding(filled ? beyond(proxy.safeAreaInsets) : open ? layout.notesInset : EdgeInsets())
+                        // At its new size at once: a PDF's pages are fitted anew at every size they are given.
+                        .transaction(value: filled) { if fills { $0.animation = nil } }
                     if open, !covered { panel(layout).polkaAway(away).environment(\.polkaPanelsAway, away).overlay { paper } }
                 }
                 .frame(height: room.height)
-                .clipped()
+                .modifier(PolkaContentEdge(clips: !fills))
                 if !alone {
                     if hasStrip { Color.clear.frame(height: PolkaSize.stripRest) }
                     shelf(wide)
@@ -118,7 +137,16 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 
     /// The clean paper over a place whose panel is away.
     @ViewBuilder private var paper: some View {
-        if away { PolkaCleanPaper(touched: bringBack) }
+        if away, !fills { PolkaCleanPaper(touched: bringBack) }
+    }
+}
+
+/// Cuts a content at its place, but one that can go past it (`PolkaPieceFrame.fills`).
+private struct PolkaContentEdge: ViewModifier {
+    let clips: Bool
+
+    func body(content: Content) -> some View {
+        if clips { content.clipped() } else { content }
     }
 }
 

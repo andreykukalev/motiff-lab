@@ -16,7 +16,7 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   same keys dropped, none while a field is typed in, and `press`) and `PageTurnGestures`:
   with `swipes` (the PDF; on the notes a finger moves the row itself, v1.7.1) the swipes, by the pointers and fingers of
   the scroll view's pan (`follow`), none where the view `refuses` the touch; two fingers tapped twice restore the size;
-  with `edgeTaps` (the PDF) a tap within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
+  with `edgeTaps` (no view since 2.0: a PDF's page is paper, PS-14; goes after #1236) a tap within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
 - `ScorePaging.swift`, `ScoreController`'s part: `showPageView` (the page is told the view now and after every render,
   `sendPageViewNow`), `focusPage` (the web view takes the keys while it `takesKeys`: nothing typed in, and the notes not `covered` by
   another screen of the piece; `coverChanged` gives the keys up once and takes them back), `turn`, `restoreSize`,
@@ -36,8 +36,8 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   (the view for the shape, the page in view kept), `showView`, `fit` (in `layoutSubviews`, once the view has its size),
   `fitted`, `turn` (measured from where the page rests, `restOffset`), `restoreSize`, `zoomed`, `pagesShown` (the bar's
   pages), `focusPages`; `PdfController`'s: `turn` (none while a stroke is written), `attachTurns`
-  (its `pageTurns` with edge taps; follows the pan in `PdfInk.applyInput`). `BarPdfView` (`PdfPagesView.swift`) holds
-  `paging` and `first` and takes the keys. No 2.0 screen shows the PDF until stage 6.
+  (its `pageTurns`, no edge taps; follows the pan in `PdfInk.applyInput`). `BarPdfView` (`PdfPagesView.swift`) holds
+  `paging` and `first` and takes the keys.
 - In «По страницам» PDFKit shows one view (`.singlePage`, `.twoUp`), so a turn is `go(to:)` at once and nothing scrolls to
   another page; «Лентой» is the continuous document of before.
 
