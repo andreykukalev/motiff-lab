@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Scan;
@@ -59,6 +60,19 @@ public sealed partial record Project(
 
     /// <summary>The musician's own phrases and their parts (decision record 0043): the only phrases the piece has; none are found for them.</summary>
     public OwnPhrases Phrases { get; init; } = OwnPhrases.None;
+
+    /// <summary>
+    /// The chords, keys and sections the musician set where the app read the piece otherwise or could not (project file 26,
+    /// decision record 0046), changed only by them. None in a file that has no "ownReading".
+    /// </summary>
+    internal OwnReading OwnReading { get; init; } = OwnReading.None;
+
+    /// <summary>
+    /// The labels of приёмы the musician put on places of the piece (project file 25, decision record 0044), one entry to a
+    /// place and name, in the order of <see cref="PlaceLabels.Ordered"/>; changed only by them (<see cref="PlaceLabels"/>).
+    /// None in a file that has no "labels".
+    /// </summary>
+    public IReadOnlyList<PlaceLabel> Labels { get; init; } = [];
 
     /// <summary>
     /// The phrasing a file before version 25 held, as JSON, kept for a way back (decision record 0043): its "phrases" as

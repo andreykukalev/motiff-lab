@@ -26,10 +26,10 @@ internal sealed partial class OpenPiece
             new("tempo.set", static (piece, request) => piece.SetTempo(request), CallFlags.Showing),
             new("roll", static (piece, request) => piece.Roll(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("project.save", static (piece, request) => piece.Save(request)),
-            new("reference.key", static (piece, request) => ReferenceRequest.Key(request, PieceDna.OpeningKey(piece.Notes, piece.Piece.Meter, piece.Piece.Keys, piece.Piece.End))),
+            new("reference.key", static (piece, request) => ReferenceRequest.Key(request, PieceDna.OpeningKey(piece.Notes, piece.Piece.Meter, piece.Piece.Keys, piece.Piece.End, piece.Project.OwnReading))),
         ];
 
-        /// <summary>What the project keeps with the piece: resume points, ideas, settings, Check, pieces, tempo, «Ноты крупнее», the path memory, the labels of приёмы (the marks and bookmarks: <see cref="Marks"/>).</summary>
+        /// <summary>What the project keeps with the piece: resume points, ideas, settings, Check, pieces, tempo, «Ноты крупнее», the path memory (the marks and bookmarks: <see cref="Marks"/>).</summary>
         public static readonly FacadeCall<OpenPiece>[] Project =
         [
             new("resume", static (piece, _) => Answer.Write(json => Answer.ResumePoints(json, piece.Project, piece.Piece.Meter)), CallFlags.OpenFirst),
@@ -60,8 +60,6 @@ internal sealed partial class OpenPiece
             new("largerNotes.set", static (piece, request) => piece.SetLargerNotes(request)),
             new("path", static (piece, request) => piece.PathPlaces(request), CallFlags.OpenFirst),
             new("path.step", static (piece, request) => piece.KeepPathStep(request)),
-            new("labels", static (piece, _) => Answer.Write(piece.LabelsAnswer), CallFlags.OpenFirst),
-            new("labels.edit", static (piece, request) => piece.EditLabels(request)),
         ];
     }
 }

@@ -29,20 +29,21 @@ public sealed partial class FactsDigest
     {
         ArgumentNullException.ThrowIfNull(piece);
         Words w = piece.Words;
-        PieceDna dna = piece.Doubt.On(PieceDna.Build(piece.Notes, piece.Meter, piece.Piece.Keys, piece.Piece.End, null, null, w, piece.Structure));
+        PieceDna dna = piece.Map();
+        OwnSupports supports = piece.Supports;
         var shown = BarText.OnScreen(w, piece.Meter);
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        List<DigestItem> items = [.. MapItems(dna, ids, w), .. TempoItems(piece, ids), .. Lines(piece.Notes, ids, w, "piece."), .. DenseItems(dna.Density, ids, shown)];
+        List<DigestItem> items = [.. MapItems(dna, supports, ids, w), .. TempoItems(piece, ids), .. Lines(piece.Notes, ids, w, "piece."), .. DenseItems(dna.Density, ids, shown)];
         items.AddRange(NewMaterialItems(dna.NewMaterialBars, ids, shown));
         items.AddRange(ReturnItems(dna.Ideas, piece.Doubt, ids, shown));
-        items.AddRange(ChordItems(dna, ids, w));
-        items.AddRange(dna.Cadences.Select(cadence => CadenceItem(cadence.Bar, cadence.Kind == CloseKind.Full, ids, shown)));
+        items.AddRange(ChordItems(dna, supports, ids, w));
+        items.AddRange(dna.Cadences.Select(cadence => CadenceItem(cadence.Bar, cadence.Kind == CloseKind.Full, ids, shown) with { Supports = Said(cadence.Supports) }));
         items.AddRange(ChecksIn(piece, piece.FirstBar, piece.LastBar, ids, openOnly: true));
         return new FactsDigest("piece", piece.FirstBar, piece.LastBar, null, items, [("meter", Meters(piece.Meter, piece.FirstBar, piece.LastBar))]);
     }
 
     /// <summary>The map's keys, its summary line and the sections of the form.</summary>
-    private static IEnumerable<DigestItem> MapItems(PieceDna dna, HashSet<string> ids, Words w)
+    private static IEnumerable<DigestItem> MapItems(PieceDna dna, OwnSupports supports, HashSet<string> ids, Words w)
     {
         foreach ((DnaKey key, int index) in dna.Keys.Select(static (key, index) => (key, index)))
         {
@@ -51,12 +52,16 @@ public sealed partial class FactsDigest
                 "key",
                 key.KeyInferred || key.ModeInferred ? "inferred" : "detected",
                 $"{key.Key.NameIn(w)}, {w.Bars(key.FirstBar, key.LastBar)}")
-            { Bars = (key.FirstBar, key.LastBar), Shows = key.Key.NameIn(w), Key = key.Key };
+            { Bars = (key.FirstBar, key.LastBar), Shows = key.Key.NameIn(w), Key = key.Key, Own = key.Own };
         }
 
         if (dna.Summary.Length > 0)
         {
-            yield return new DigestItem(Unique("summary", ids), "summary", "inferred", dna.Summary);
+            yield return new DigestItem(Unique("summary", ids), "summary", "inferred", dna.Summary)
+            {
+                // It names the keys and counts the stops.
+                Supports = Said([.. dna.Keys.Any(static key => key.Own) ? new[] { supports.Key } : [], .. dna.Cadences.SelectMany(static stop => stop.Supports)]),
+            };
         }
 
         foreach (DnaSection section in dna.Form)
@@ -158,14 +163,15 @@ public sealed partial class FactsDigest
     /// chord with its step and how many bars hold it, the most held first (<see cref="MainChords.Held"/>, the map's rule; here
     /// the uncertain ones too, the digest marking every chord inferred), at most <see cref="MaxSectionChords"/>.
     /// </summary>
-    private static IEnumerable<DigestItem> ChordItems(PieceDna dna, HashSet<string> ids, Words w)
+    private static IEnumerable<DigestItem> ChordItems(PieceDna dna, OwnSupports supports, HashSet<string> ids, Words w)
     {
         IEnumerable<(string Id, string? Label, int From, int To)> stretches = dna.Form.Count > 0
             ? dna.Form.Select(static section => (section.Id, (string?)section.Label, section.FirstBar, section.LastBar))
             : [("piece", null, dna.FirstBar, dna.LastBar)];
         foreach ((string id, string? label, int from, int to) in stretches)
         {
-            IReadOnlyList<MainChord> held = MainChords.Held(dna.Harmony.Where(chord => chord.Bar >= from && chord.Bar <= to));
+            DnaChord[] bars = [.. dna.Harmony.Where(chord => chord.Bar >= from && chord.Bar <= to)];
+            IReadOnlyList<MainChord> held = MainChords.Held(bars);
             if (held.Count == 0)
             {
                 continue;
@@ -179,7 +185,10 @@ public sealed partial class FactsDigest
                 "chords",
                 "inferred",
                 w.T($"Chords of {of} ({w.Bars(from, to)}), bars each: {chords}{more}", $"Аккорды {of} ({w.Bars(from, to)}), тактов у каждого: {chords}{more}"))
-            { Bars = (from, to) };
+            {
+                Bars = (from, to),
+                Supports = Said([.. bars.Select(static chord => chord.Own).OfType<OwnChord>().Select(chord => supports.Of(chord.Span)), .. dna.Keys.Any(key => key.Own && key.FirstBar <= to && key.LastBar >= from) ? new[] { supports.Key } : []]),
+            };
         }
     }
 }

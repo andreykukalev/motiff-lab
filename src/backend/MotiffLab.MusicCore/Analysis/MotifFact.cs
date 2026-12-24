@@ -118,6 +118,18 @@ public sealed record MotifFact(string Id, FactLens Lens, FactCertainty Certainty
     /// <summary>The doubt for a screen reader, where <see cref="Doubt"/> writes its bars as a screen of version 2.0 does (<see cref="BarText"/>); null where it is said as it is.</summary>
     public string? DoubtSpoken { get; init; }
 
+    /// <summary>The notes under what the musician named, their key or their chords: the fact takes their word there, so no note still to check doubts it (<see cref="NoteDoubt"/>).</summary>
+    internal IReadOnlyList<string> Named { get; init; } = [];
+
+    /// <summary>The musician's chords the fact names, where it names only some of those of its place (<see cref="HandFigures"/>, <see cref="OwnInMove"/>).</summary>
+    internal IReadOnlyList<OwnChord> OwnChords { get; init; } = [];
+
+    /// <summary>Steps the fact states are counted in a key the musician named, where only the fact knows which bars it counts (<see cref="OwnInMove"/>).</summary>
+    internal bool InOwnKey { get; init; }
+
+    /// <summary>What the musician gave that the fact stands on, their chords first (<see cref="OwnSupports"/>, decision record 0046); empty for a fact read from the notes and the file alone.</summary>
+    public IReadOnlyList<FactSupport> Supports { get; init; } = [];
+
     public bool Equals(MotifFact? other) =>
         other is not null
         && Id == other.Id
@@ -128,7 +140,8 @@ public sealed record MotifFact(string Id, FactLens Lens, FactCertainty Certainty
         && Basis == other.Basis
         && Doubt == other.Doubt
         && DoubtSpoken == other.DoubtSpoken
-        && Places.SequenceEqual(other.Places);
+        && Places.SequenceEqual(other.Places)
+        && Supports.SequenceEqual(other.Supports);
 
     public override int GetHashCode() => HashCode.Combine(Id, Lens, Certainty, Text, Places.Count);
 }
