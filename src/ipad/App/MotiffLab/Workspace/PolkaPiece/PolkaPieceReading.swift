@@ -83,9 +83,11 @@ extension PolkaPieceSession {
     /// is slid to the end, or Esc or Cmd+. is pressed. The mode is never kept: the piece closed or the app opened again is in the normal view (brief 4.2.11,
     /// `PageViewModel.pieceClosed`). The pencil is put away, whichever tool it had: its boundaries are not shown
     /// there, so no touch may set or take one (review of #1072, MUST 1), nor a notehead's a digit (review of #1081).
-    /// Changes the transport, the pencil's tools and PageViewModel's concert mode.
+    /// A take being recorded is kept as it is: nothing there would say that the microphone is on (E-takes-3).
+    /// Changes the transport, the microphone, the pencil's tools and PageViewModel's concert mode.
     func startSightReading() {
         if player.state == .playing { player.apply(.press) }
+        tools.takes.leave()
         PolkaPencil(self).putAway()
         score.restoreSize()
         PageViewModel.shared.choose(concert: true)

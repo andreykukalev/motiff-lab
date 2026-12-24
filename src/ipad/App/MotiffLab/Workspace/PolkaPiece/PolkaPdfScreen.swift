@@ -69,7 +69,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 shelf(wide)
             } over: {
                 if away {
-                    PolkaPaperHint(text: session.text)
+                    PolkaAwayFoot(text: session.text, takes: session.notes?.tools.takes)
                     if let counting = session.notes?.tools.counting { PolkaPdfCount(counting: counting) }
                 }
             }

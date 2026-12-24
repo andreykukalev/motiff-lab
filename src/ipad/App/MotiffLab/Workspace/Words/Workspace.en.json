@@ -1106,6 +1106,7 @@
   "polkaPiece.takes.counting.detail": "The take begins with the first note",
   "polkaPiece.takes.stop": "Stop recording",
   "polkaPiece.takes.recording": "Recording",
+  "polkaPiece.takes.sign": "Recording, {0}. Stop",
   "polkaPiece.takes.shownOnly": "Takes are made in the piece’s working notes",
   "polkaPiece.takes.heading": "Your takes of this place",
   "polkaPiece.takes.inside": "Inside {0}",

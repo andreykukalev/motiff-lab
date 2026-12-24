@@ -3448,11 +3448,17 @@ listed in the pull request.
   (a take belongs to the place it was begun at) · none (layout)
 - `E-takes-2` · The microphone is not allowed · a line under the record card says so with «Открыть Настройки» right
   there; nothing else changes · rule 19's missing context, as `Dictation` · none (device check)
-- `E-takes-3` · While a take is recorded the panel closes, the app leaves the screen or the screen goes · the take
+- `E-takes-3` · While a take is recorded the panel closes, «Игра с листа» begins, the app leaves the screen or the screen goes · the take
   stops and is kept at the place it was begun at. The place is cleared or another is chosen · the take goes on, still
   the earlier place's, and its card stays with «Идёт запись», the time and Stop; Stop keeps it at that earlier place,
   and only then does «Место не выбрано» stand there, where no place is chosen · brief 4.9.6 ·
-  `PolkaTakeGroupsTests.testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared`, device check (Stop)
+  `PolkaTakeGroupsTests.testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared`,
+  `PolkaPanelsAwayTests.testSightReadingEndsATakeBeingRecorded`, device check (Stop)
+- `E-takes-12` · The panels put away while a take is recorded, over the notes or over their PDF · the take goes on, and at
+  the middle of the screen's foot stand its time and «Стоп»; they come with the microphone when the panels went during
+  the count, whose beats stand at the top. «Стоп» keeps the take as the panel's button does and brings no panel back; a
+  touch beside the sign is the paper's · kit rules, «Запись себя (BP-05)»; canvas BP-05 ·
+  `PolkaPanelsAwayUITests.testATakeIsStoppedWithThePanelsAway`
 - `E-takes-4` · The place's edge moved, a bar added or a phrase's boundary moved after takes were made · no take is
   deleted or rewritten: a take keeps the stretch it was played at and shows at that stretch and at every place that
   holds it whole, there under «Внутри …» by its own bars («5–8»); at a place that no longer holds it whole it is not
@@ -3843,6 +3849,15 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-14` · The paper over or under a page shorter than the notes' room (a third of the screen in landscape, half of it
   in portrait), or in the strip over a later page of the row · it is paper to the edges of the room: a touch hides the
   panels or brings them back · brief 4.2.16 («место … ниже последней системы») · `tests/pages/paper.mjs`
+
+- `E-paper-15` · The panels put away with a panel open beside or under the notes · the notes have its room at once, as large
+  as with no panel open; where a page is taller than the room or the pages run on, the system at the top stays at the
+  top, though their scale is another. In a taller room, where the page ends sooner, clean paper is held under it until a
+  page is turned or the room is another again, so the same system is at the top as the panel comes back. The same in Split
+  View and as the panel is closed by its ×; a turn of the iPad keeps the system in view and holds no paper · kit
+  rules, «Открытая панель (BP-02)»; the size: Andrei, 24 December · `tests/pages/panel-beside.mjs`, `testTheOpenPanelComesBack`
+- `E-paper-16` · Bars ringed by an answer as the panels go · the rings go with the answer and are back with it, unless
+  another panel opened in its place · BP-02 · `testAnAnswersBarsGoAndComeWithIt`, `testBarsOfAnAnswerOverThePdfShowInTheNotes`
 
 ## VoiceOver's bars over the notes, of 2.0 «Полка» (24 December, #1227)
 

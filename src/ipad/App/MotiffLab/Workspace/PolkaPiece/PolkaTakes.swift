@@ -28,7 +28,7 @@ final class PolkaTakes: ObservableObject {
     /// The takes of the chosen place and of the stretches inside it, the newest first.
     @Published private(set) var takes: [Take] = []
     /// The take being counted or recorded; its changes are told as this model's own.
-    let run = TakeRun()
+    let run = TakeRun(recorder: WalkMicrophone.asked)
     /// The take that sounds now, by its id.
     @Published private(set) var playing: String?
     @Published private(set) var problem: Problem?
