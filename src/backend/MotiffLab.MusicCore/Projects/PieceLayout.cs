@@ -67,6 +67,9 @@ public sealed record PieceLayout
     /// <summary>The most bars a line can be asked to have.</summary>
     public const int MaxBarsInLine = 16;
 
+    /// <summary>The numbers of bars in a line the app offers.</summary>
+    public static IReadOnlyList<int> OfferedBarsInLine { get; } = [2, 3, 4, 5, 6, 8];
+
     /// <summary>«Обычно», with nothing written down.</summary>
     public static PieceLayout Usual { get; } = new();
 
@@ -100,11 +103,13 @@ public sealed record PieceLayout
     public static PieceLayout OfReading(ImportedPiece piece, string engine)
     {
         ArgumentNullException.ThrowIfNull(engine);
-        LineSource from = engine.Contains(VectorReader.Engine, StringComparison.Ordinal) ? LineSource.Pdf : LineSource.Scan;
-        return SourceOf(piece, from) is { } source
+        return SourceOf(piece, ReadFrom(engine)) is { } source
             ? new PieceLayout { Choice = LineChoice.Source, Spacing = BarSpacing.Dense, Kept = [source] }
             : new PieceLayout { Spacing = BarSpacing.Dense, Unread = true };
     }
+
+    /// <summary>What <paramref name="engine"/> read notes from: a PDF on the device, or a scan or a photo on the server.</summary>
+    internal static LineSource ReadFrom(string engine) => engine.Contains(VectorReader.Engine, StringComparison.Ordinal) ? LineSource.Pdf : LineSource.Scan;
 
     /// <summary>
     /// The layout with the lines of the paper the piece was read from, told by <paramref name="paper"/>, a new reading of it on

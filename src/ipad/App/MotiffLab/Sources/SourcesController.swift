@@ -309,13 +309,12 @@ final class SourcesController: ObservableObject {
     /// A view music-core opened under a number of its own only to be shown (its answer, `opening`), engraved, with a
     /// draft's places when it is one (`draft`); nil, with why in `status`, when it cannot be shown, its number closed.
     func engraveShown(_ opening: String, title: String, at tick: Double?, draft: DraftViewAnswer.Draft?) async -> OpenPiece? {
-        let evenBars = DeviceSettings.shared.isOn("score.evenBars")
         let opened: Result<OpenPiece, EngraveError> = await MusicCore.run {
             let answer = facadeObject(opening)
             guard let number = (answer?["piece"] as? NSNumber)?.int32Value, number > 0 else {
                 return .failure(EngraveError(message: answer?["message"] as? String ?? ""))
             }
-            switch Engraver.engrave(piece: number, title: title, evenBars: evenBars) {
+            switch Engraver.engrave(piece: number, title: title) {
             case .success(let engraving):
                 var shown = OpenPiece(id: number, title: title, pages: engraving.pages, timemap: engraving.timemap, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes)
                 shown.draft = draft

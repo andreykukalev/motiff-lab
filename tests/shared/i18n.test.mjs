@@ -60,6 +60,7 @@ const SETTINGS = new Set([...catalogue.matchAll(/\b(?:Choice|Switch)\("([\w.]+)"
 const NOT_TEXT = [
     [/^motiff\./, "a defaults key: what the app keeps on the device"],
     [/^(?:library\.tab|roll\.pickShape|score\.(?:playback|selection)ControlsShown)$/, "a defaults key"],
+    [/^score\.evenBars$/, "a setting of before 1.28 still kept on the device (FormerView)"],
     [/^msauth\.$/, "the start of the sign-in redirect scheme"],
     [/^pen\.$/, "the start of a kept pen code (PenMemory)"],
     [/^bar\.$/, "the start of a chord's sound id (ReferenceExplorer)"],

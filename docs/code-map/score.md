@@ -20,8 +20,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `page-reader.ts` (W3.13): one engraved page read from Verovio's SVG text in page units (`readPage`: a `PageReader`
   walk, a reader per `g.system`, `g.measure`, `g.staff`, `g.note`; `placedMatrix`), `staffFrames`, the page types and
   `Rect`, `FING` (a fingering digit's id, `page-fingering.ts`). Parser:
-  `svg-parse.ts`. `page-shape.ts` (v1.7 e-6, DOM-free): the pages' shape (`pageShape`, A4's or the screen's for
-  «Ноты крупнее»), the Contents' pictures' height, `markPageShape` (`data-screen`, `--page-ratio` for `Web/score.css`).
+  `svg-parse.ts`. `page-shape.ts` (v1.7 e-6, DOM-free): the pages' shape (`pageShape`), the Contents' pictures' height, `markPageShape` (`--page-ratio` for `Web/score.css`).
 - `closed-notes.ts` (v1.18 «Сначала сам»): `closeNotes`, which parts of Verovio's SVG hide in a closed stretch (heads,
   accidentals, stems, beams, rests, ledger dashes by the heads over them, slurs and ties by the note nearest their start,
   dynamics and pedal by their staff, E-closed-2 to 7), the heads and staves from the page's `PageGeometry`; drawn by

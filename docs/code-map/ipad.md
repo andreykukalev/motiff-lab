@@ -75,7 +75,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   probe), and of milestone 04a `PolkaPlaceInTheMiddleUITests.swift` (the shelf) and `PolkaPanelsAwayUITests.swift` (the
   panels put away, with `SheetPaper.swift`: where the empty paper is; the probe's `panels` says whether they are there);
   `PolkaPdfUITests.swift` a PDF without notes (#1132): its pages, the metronome, the panels put away, the page kept;
-  `PolkaNotesSizeUITests.swift` «Размер нот» step by step in both orientations;
+  `PolkaBarsInLineUITests.swift` «Тактов в строке» in both orientations and a number that does not fit;
   `PolkaOtherSizesUITests.swift` the notes' screen on the smaller iPads, in a third of the screen, with the largest text
   and in English, pictures only, the app laid out in a part of its window (`-ml-screens-window`);
   `PolkaAssistantUITests.swift` the assistant from its first question to «Мои наблюдения» and

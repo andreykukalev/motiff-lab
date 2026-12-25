@@ -136,8 +136,8 @@ public sealed partial record Project(
     public int? PlayerTempo { get; init; }
 
     /// <summary>
-    /// The «Ноты крупнее» step the player chose for the piece (version 1.7, project file 19, <see cref="Projects.LargerNotes"/>):
-    /// 0, the A4 layout as it is, to <see cref="Projects.LargerNotes.MaxStep"/>. A file before version 19 has none.
+    /// The «Размер нот» step an earlier version kept for the piece (project file 19, <see cref="Projects.LargerNotes"/>), 0 for
+    /// none; only read since 1.28, and gone once the piece's lines are written down, unless they are «Как сейчас» (<see cref="Layout"/>).
     /// </summary>
     public int LargerNotes { get; init; }
 

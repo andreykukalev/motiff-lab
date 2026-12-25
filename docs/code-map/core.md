@@ -86,7 +86,7 @@ through the facade; the API references it.
   `MergeConflict`s; `MergeRules` says how each part of the file merges, `MergeCheck` is the merge's self-check, c-17a; `LaterAdditions` what an earlier build dropped, kept from this device; a guitar draft's «другая струна» of both copies joined, v1.9 я-2), `PieceDetails`, `PieceOrigin`;
   `Projects.Playlists` (version 1.7): the library's playlists, a file of their own (`PlaylistsFile`, docs/playlists-file.md; its envelope, and how a file is refused, are `Projects/LibraryFile`, shared with the observations' file; `PlaylistsEnvelope`, the public envelope the API checks), `LibraryPlaylists` (the edits, `Moved` from the pieces' `metadata.playlists` into the playlists there, `Joined`: one playlist a name), `PlaylistsMerge` (three-way by playlist id, `Resolve` the copy saved last winning);
   `ProjectFile` (`Read`, `Write`, `Save`: refuses a file of a later version, `NewerFile` on `Project.Newer`, opened
-  read-only since version 18; version 21 since 1.9, with a guitar draft (0038 section 8); version 20 since 1.8, with a recording's frame from the Notes (a Notes' `frameReference`, `frameEntered`; 0037); version 19 since 1.7, with the piece's «Ноты крупнее» step `Project.LargerNotes`, its
+  read-only since version 18; version 21 since 1.9, with a guitar draft (0038 section 8); version 20 since 1.8, with a recording's frame from the Notes (a Notes' `frameReference`, `frameEntered`; 0037); version 19 since 1.7, with the notes' size a version before 1.28 kept, `Project.LargerNotes`, only read since, its
   rule in `LargerNotes`: 0 to 10 steps of 10 %, clamped on reading) over `Projects.File` (a `*Codec` per part, `UnknownEntities` with `Unknowns`, which also
   keeps the unknown fields of workspace entities, `Legacy`); `ScanOrigin` keeps the PDF pages no engine read (`Unread`,
   `ReadPages`); `Projects.Drafts`: `Draft*`, `PlaceResult`,
@@ -125,8 +125,7 @@ through the facade; the API references it.
   `MarksSession` (no state: ink, margin notes, highlights, fingering, the bookmarks and their categories, the Structure
   bookmarks, a bookmark's default title by its bars, each answering the project it makes, the time taken as `now`); its
   adapter `OpenPiece.Marks` (`Calls.Marks`; the resume points, ideas, settings and Check stay in `OpenPiece.Project`);
-  «Тактов в строке»: `lines`, `lines.set`, `lines.read` in `LinesRequest`, its own class (0047);
-  «Ноты крупнее»: `largerNotes`, `largerNotes.set` in `OpenPiece.LargerNotes` (listed in `Calls.Project`);
+  «Тактов в строке»: `lines`, `lines.set`, `lines.read`, `lines.numbers` in `LinesRequest`, its own class (0047);
   «Другая тональность» (v1.10): `OpenPiece.Key` reads "semitones" once (`SemitonesOf`, `InKey`: a `KeyView` of the notes,
   keys and spelling moved by `Transposition.By`) for notation, playback, roll and guitar.view, and answers notation's
   "key"; a draft open to be shown writes its moved notes by `DraftMusic.Spelling` (`OpenPiece.ShownSpelling`); the

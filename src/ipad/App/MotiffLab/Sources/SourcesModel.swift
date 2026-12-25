@@ -37,10 +37,8 @@ protocol SourcesScore: AnyObject {
 /// the merge draft left in v1.1 (ADR 0034, section 8).
 @MainActor
 final class SourcesModel: ObservableObject {
-    /// The score as last engraved: whether its bars are even (Settings · Notes, testing item 35), and how many bars the app
-    /// wrote itself where the notes' source record did not fit («Как напечатано», v1.4), nil for notes with no record.
+    /// The score as last engraved: how many bars the app wrote itself where the notes' source record did not fit («Как напечатано», v1.4), nil for notes with no record.
     struct Engraved: Equatable {
-        var even: Bool
         var appWrittenBars: Int?
         /// The notes heard written grey, a recording's likely overtones on a frame from the piece's Notes (0037 section 7,
         /// `Engraving.greyNotes`): tinted with the comparison's likely artefacts (`drawVersions`).
@@ -70,22 +68,17 @@ final class SourcesModel: ObservableObject {
     @Published private(set) var markerPick: MarkerPick?
     /// The piece's sources (testing item 16): the base, the line on what the player's version holds, the PDF kept inside.
     @Published private(set) var info = SourcesInfo()
-    @Published private(set) var engraved: Engraved
+    @Published private(set) var engraved = Engraved()
     /// The score the versions are drawn on, set by the root once it is made.
     weak var score: SourcesScore?
     private let text = UIText.current
 
-    /// `evenBars`: whether the score is engraved with even bars now (the device's setting).
-    init(evenBars: Bool) {
-        engraved = Engraved(even: evenBars)
-    }
-
     /// Another piece shown: none of the last one's versions, words, marker or sources; engraved as it opened.
-    func open(evenBars: Bool, appWrittenBars: Int? = nil, greyNotes: [String] = []) {
+    func open(appWrittenBars: Int? = nil, greyNotes: [String] = []) {
         versions = VersionShelf()
         status = nil
         markerPick = nil
-        engraved = Engraved(even: evenBars, appWrittenBars: appWrittenBars, greyNotes: greyNotes)
+        engraved = Engraved(appWrittenBars: appWrittenBars, greyNotes: greyNotes)
         info = SourcesInfo()
     }
 

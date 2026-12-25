@@ -393,4 +393,8 @@ enum PolkaMeasure {
     static let conversationMenu: CGFloat = 230
     /// canvas B-24b: первый столбец сравнения 66
     static let answerTableNames: CGFloat = 66
+    /// canvas NE-31: раскрытый список «Тактов в строке» 318 шириной
+    static let listWidth: CGFloat = 318
+    /// canvas NE-31: закрытый список «Тактов в строке» 210 шириной, касание 44
+    static let listButtonWidth: CGFloat = 210
 }
