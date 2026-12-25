@@ -7,7 +7,7 @@ enum PaperLines {
     /// answer, or `wanted` said no meanwhile.
     static func readAgain(_ piece: Int32, while wanted: () -> Bool) async -> LinesAnswer? {
         let reader = PdfReader()
-        guard await reader.open(piece) else { return nil }
+        guard await reader.open(piece, beside: true) else { return nil }
         defer { reader.close() }
         while reader.pages.next != nil {
             guard wanted(), await reader.readNext() else { return nil }

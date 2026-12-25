@@ -72,17 +72,22 @@ final class PieceLinesModel: ObservableObject {
 
     /// Takes a choice of the list; false when it is the one shown, and when the notes would run together on it.
     func ask(_ choice: LinesChoice) -> Bool {
-        guard let chosen, choice != chosen else { return false }
-        if case .bars(let bars) = choice, !numbers.contains(where: { $0.bars == bars && $0.fits }) { return false }
+        guard let chosen, choice != chosen, fits(choice) else { return false }
         asked = choice
         return true
     }
 
-    /// The lines asked, kept with the piece at once; false when they are the ones it has, and when music-core refuses them.
+    /// The lines asked, kept with the piece at once; false when they are the ones it has, when the notes would run together on
+    /// them, and when music-core refuses them.
     func choose(_ choice: LinesChoice, on piece: Int32) async -> Bool {
         defer { if asked == choice { asked = nil } }
-        guard let answer, choice != LinesChoice(answer) else { return false }
+        guard let answer, choice != LinesChoice(answer), fits(choice) else { return false }
         return await set(choice.fields, on: piece)
+    }
+
+    private func fits(_ choice: LinesChoice) -> Bool {
+        guard case .bars(let bars) = choice else { return true }
+        return numbers.contains { $0.bars == bars && $0.fits }
     }
 
     /// Whether the lines of the piece's PDF can be chosen, read from it again first for notes an earlier version read
