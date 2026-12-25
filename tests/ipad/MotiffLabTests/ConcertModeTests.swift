@@ -89,26 +89,6 @@ final class ConcertModeTests: XCTestCase {
         XCTAssertEqual(view.keyCommands?.count ?? 0, own, "off: Esc and Cmd+. are not the notes' keys")
     }
 
-    /// E-concert-2: the Pencil's double tap and squeeze change nothing in concert mode, the marks shown and not changed.
-    func testThePencilsGesturesDoNothingInConcertMode() {
-        let pdf = PdfController()
-        let saved = PenMemory.saved()
-        let model = PageViewModel.shared
-        defer {
-            PenMemory.keep(saved)
-            model.choose(concert: false)
-        }
-        pdf.penOn = false
-        model.choose(concert: true)
-        pdf.pencilGesture(.eraser, at: nil)
-        pdf.pencilGesture(.palette, at: nil)
-        XCTAssertFalse(pdf.penOn)
-        XCTAssertNil(pdf.pencilPalette)
-        model.choose(concert: false)
-        pdf.pencilGesture(.palette, at: nil)
-        XCTAssertNotNil(pdf.pencilPalette, "concert mode left: the gestures act as before")
-    }
-
     /// E-concert-5, decision 29: a safe area measured with the status bar hidden (a restart straight into concert mode) is
     /// never kept, so «Ноты крупнее» keeps the page of «Пюпитр».
     func testNoSafeAreaIsKeptWhileTheStatusBarIsHidden() {

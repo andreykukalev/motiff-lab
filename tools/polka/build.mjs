@@ -6,7 +6,7 @@
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads: the colours,
 //   …/PolkaTypeTokens.swift and …/PolkaSizeTokens.swift        the families and text styles, and the sizes and the rest
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift  the kit's measures that are no tokens yet, the same way,
-//   …/PolkaPdfMeasures.swift                                   and those of a PDF's screens (`pdf-…`)
+//   …/PolkaPdfMeasures.swift, …/PolkaStylusMeasures.swift      and those of a PDF's screens (`pdf-…`) and of the stylus (`stylus-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -38,6 +38,8 @@ export const SWIFT_TOKEN_FILES = [SWIFT_TOKENS, SWIFT_TYPE_TOKENS, SWIFT_SIZE_TO
 export const SWIFT_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift";
 /** and those of a PDF's screens, which `pdf-` begins the name of. */
 export const SWIFT_PDF_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaPdfMeasures.swift";
+/** and those of the stylus, `stylus-`. */
+export const SWIFT_STYLUS_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaStylusMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
 export const CATALOGUE = "src/ipad/App/MotiffLab/PolkaIcons.xcassets";
 export const CSS = "src/ipad/App/Web/polka-tokens.css";
@@ -353,14 +355,15 @@ function swiftMeasureFile(name, about, measures) {
     ].join("\n");
 }
 
-/** The two Swift files of the kit's measures: a PDF's screens' (`pdf-…`, named without it) and the rest. */
+/** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`) and the stylus' (`stylus-…`), named without it, and the rest. */
 export function swiftMeasures(measures) {
-    const isPdf = ([name]) => name.startsWith("pdf-");
     const all = Object.entries(measures);
+    const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus)-/.test(name)));
     return {
-        [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", Object.fromEntries(all.filter((entry) => !isPdf(entry)))),
-        [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens",
-            Object.fromEntries(all.filter(isPdf).map(([name, measure]) => [name.slice("pdf-".length), measure]))),
+        [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
+        [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
+        [SWIFT_STYLUS_MEASURES]: swiftMeasureFile("PolkaStylusMeasure", "for the stylus", those("stylus-")),
     };
 }
 
@@ -544,5 +547,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         mkdirSync(dirname(`${root}${path}`), { recursive: true });
         writeFileSync(`${root}${path}`, content);
     }
-    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKEN_FILES.join(", ")}, ${SWIFT_MEASURES}, ${SWIFT_PDF_MEASURES}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
+    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKEN_FILES.join(", ")}, ${SWIFT_MEASURES}, ${SWIFT_PDF_MEASURES}, ${SWIFT_STYLUS_MEASURES}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
 }

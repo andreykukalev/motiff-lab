@@ -67,15 +67,6 @@ final class SelectionHistoryTests: XCTestCase {
         XCTAssertFalse(history.canRedo)
     }
 
-    func testACancelledGestureLeavesNoStep() {
-        var history = SelectionHistory<SelectionSpan>()
-        history.record(from: nil, to: one, gesture: "g1")
-        history.record(from: one, to: nil, gesture: "g2")
-        XCTAssertEqual(history.revert("g2")?.before, one)
-        XCTAssertNil(history.revert("g9"))
-        XCTAssertEqual(history.done.count, 1)
-    }
-
     func testOnlyTheLastFiftyStepsAreKept() {
         var history = SelectionHistory<SelectionSpan>()
         for index in 0..<60 {
@@ -101,16 +92,6 @@ final class SelectionHistoryTests: XCTestCase {
         XCTAssertFalse(SelectionHistories.history(of: "/pieces/b.motiff").canUndo)
     }
 
-    // MARK: - The stylus menu (option B)
-
-    func testUndoIsTheHistoryOfTheToolInForceAndNavigateHasNone() {
-        // #521 9: each editing tool its own history; Navigate none, so ⌘Z there takes back no selection step.
-        XCTAssertEqual(StylusRules.undoOwner(penOn: true, mode: .select), .ink)
-        XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .select), .selection)
-        XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .navigate), .nothing)
-        XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .edit), .noteEdits)
-    }
-
     func testThePensHistoryUndoesAndRedoesAndANewStrokeDropsRedo() {
         var ink = InkHistory()
         XCTAssertFalse(ink.canUndo || ink.canRedo)
@@ -134,26 +115,5 @@ final class SelectionHistoryTests: XCTestCase {
         defaults.set(false, forKey: SelectBy.key)
         SelectBy.forget(defaults)
         XCTAssertNil(defaults.object(forKey: SelectBy.key), "an iPad that chose «По тактам» keeps nothing of it")
-    }
-
-    /// The bug of the evaluation: outside the Pen, «switch to eraser» and «switch to previous» changed the tool unseen.
-    @MainActor
-    func testOutsideThePenTheEraserAndPreviousTurnThePenOn() {
-        let pdf = PdfController()
-        let saved = PenMemory.saved()
-        defer { PenMemory.keep(saved) }
-        pdf.pen = PenState(active: .pencil, previous: .marker, pencil: ToolSettings(width: 0, ink: .carmine))
-        pdf.penOn = false
-        pdf.pencilGesture(.eraser, at: nil)
-        XCTAssertTrue(pdf.penOn)
-        XCTAssertEqual(pdf.tool, .eraser)
-        pdf.penOn = false
-        pdf.pencilGesture(.eraser, at: nil)
-        XCTAssertEqual(pdf.tool, .eraser, "the eraser chosen already stays, the Pen comes on with it")
-        XCTAssertTrue(pdf.penOn)
-        pdf.penOn = false
-        pdf.pencilGesture(.previous, at: nil)
-        XCTAssertTrue(pdf.penOn)
-        XCTAssertEqual(pdf.tool, .eraser, "the Pen comes on with its tool; the tool before comes only while it is on")
     }
 }

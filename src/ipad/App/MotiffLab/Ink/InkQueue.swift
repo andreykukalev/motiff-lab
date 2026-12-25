@@ -11,4 +11,9 @@ final class InkQueue {
             await work()
         }
     }
+
+    /// Ends once every change asked for so far has finished.
+    func settled() async {
+        await last?.value
+    }
 }

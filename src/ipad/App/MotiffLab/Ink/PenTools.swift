@@ -16,18 +16,14 @@ enum PenSizes {
     static var highlighterAlpha: CGFloat { CGFloat(PolkaFill.yellow.alpha) }
 }
 
-/// What the pen palettes change, on the score and on a PDF's pages: the pen's state (one tool and each tool's settings,
-/// PenState, #495 UX-06), the Pen itself, and the pencil palette the Pencil's double tap or squeeze opens (#479 item 8),
-/// with Undo and Redo (#533 9).
+/// The pen on the score and on a PDF's pages: its state (one tool and each tool's settings, PenState, #495 UX-06), whether
+/// the stylus writes there now, and Undo and Redo (#533 9).
 @MainActor
 protocol PenHolder: ObservableObject {
     var pen: PenState { get set }
     var penOn: Bool { get set }
-    var pencilPalette: PencilPaletteCall? { get set }
     var canUndo: Bool { get }
     var canRedo: Bool { get }
-    /// The tools the palettes offer here: the score's all of them, a PDF's pages those without the colour bars.
-    var tools: [ActiveTool] { get }
     func undo()
     func redo()
 }
@@ -35,7 +31,4 @@ protocol PenHolder: ObservableObject {
 extension PenHolder {
     /// What a stroke written now is, read from the one active tool and its settings.
     var tool: ScoreController.Tool { pen.stroke }
-
-    /// The tools of a PDF's pages, which have no bars to colour (finding 31); the score's pen offers every one.
-    var tools: [ActiveTool] { ActiveTool.onPages }
 }

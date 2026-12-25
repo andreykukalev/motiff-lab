@@ -16,6 +16,17 @@ struct InkSample: Equatable, Sendable {
     static func pressure(force: CGFloat, pencil: Bool) -> Double {
         pencil && force > 0 ? min(1, max(0, Double(force) / 2)) : 0.5
     }
+
+    /// The points before the first one outside `area`: a stroke stops where it leaves the sheet (ST-01).
+    static func within(_ area: CGRect, _ samples: [InkSample]) -> [InkSample] {
+        Array(samples.prefix { area.contains($0.point) })
+    }
+
+    /// Whether the stylus stayed within `reach` of where it came down: it made a dot, not a line (ST-01).
+    static func isDot(_ samples: [InkSample], within reach: CGFloat) -> Bool {
+        guard let from = samples.first?.point else { return false }
+        return samples.allSatisfy { hypot($0.point.x - from.x, $0.point.y - from.y) <= reach }
+    }
 }
 
 /// The outline of a stroke, filled (#479 item 7): exactly the shape the score page draws for a kept mark
