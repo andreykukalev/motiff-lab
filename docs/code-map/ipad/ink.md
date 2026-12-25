@@ -22,8 +22,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
   (`PenState.leaveColourBars` in `PdfInk.attach`). A finger's touch within `handleReach` of a handle of the place or of the cursor
   (`reaches`, `reaches(grips:)`: the line anywhere down it, v1.11) is the handle's; the stylus writes there.
 - `StylusHand.swift`: what the hand did on the sheet in the half second before the stylus, put back as it comes (`did`), and
-  whether a touch of the sheet is the palm's now (`rests`). Who acts on the sheet's touches asks it: the piece's session and
-  tools.
+  whether a touch of the sheet is the palm's now (`rests`). Who acts on the sheet's touches asks it: `Workspace/PalmTouches`
+  (the place, the scroll and the pinch), `PolkaPiece/PolkaPalm` (the cursor held), the piece's session (a tap) and tools (the paper).
 - `InteractionMode.swift`: how the page answers a tap; 2.0's piece screen is always in `select`.
 - `InkGeometry.swift`: `InkSplit`, the eraser's cut of a stroke, as `Scripts/score/pencil-marks.ts` does it.
 
@@ -32,7 +32,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 `PenModel`: `keep` anchors a finished stroke on the page (`anchor`) and keeps it (`ink.add`) as one step; `rub` sends
 the eraser's points as it moves (`rub`) and, when it lifts, saves the press as one step (`rubEnd`, `ink.add` for the
 pieces left without drawing, then `ink.remove`); `undo` and `redo` go through `InkStep`; all of it in one queue
-(`InkQueue`). Setting `penOn` calls `PenScore.penTurned`, where the root applies the input rules. A change of `PenState.colouring` calls `PenScore.colouringChanged`; `colour`
+(`InkQueue`), whose end `keepLast` waits for before the piece's file is settled (`PieceWorkKeeping`). Setting `penOn` calls `PenScore.penTurned`, where the root applies the input rules. A change of `PenState.colouring` calls `PenScore.colouringChanged`; `colour`
 (a passage the page coloured) and the eraser's `uncoloured` go through the queue to `PenScore.colourBars` and
 `uncolourBars`, which answer the change made (`Recolouring`, Platform, by value). Since v1.4 (i-5, answer 4 (a)) it is
 the step's `InkStep.colouring` in the one Pen history: a passage coloured is a step, the colour a press of the eraser

@@ -52,11 +52,11 @@ test("the page stands while the stylus is on the screen and two seconds after, t
     const system = Object.assign(new Element(), { getBoundingClientRect: () => ({ top: 2000, bottom: 2100, left: 0, right: 400, width: 400, height: 100 }) });
     page.querySelector = () => Object.assign(new Element(), { closest: () => system });
     let sounds = "a";
-    state.timeline = { soundingAt: () => [sounds] };
+    state.timeline = { soundingAt: () => (sounds === null ? [] : [sounds]) };
     state.heads = null;
-    const goes = () => {
+    const goes = (auto = true) => {
         scrolled.length = 0;
-        playing({ tick: 10, playing: true });
+        playing({ tick: 10, playing: true, auto });
         return scrolled.length > 0;
     };
 
@@ -70,4 +70,22 @@ test("the page stands while the stylus is on the screen and two seconds after, t
     now += 100;
     assert.equal(goes(), true, "the same note sounds on, and the page catches up");
     assert.equal(goes(), false, "once");
+
+    writing({ on: true });
+    sounds = "c";
+    assert.equal(goes(false), false, "Swift says no following either while a stroke is written");
+    writing({ on: false });
+    now += 2_000;
+    assert.equal(goes(), true, "and the page still catches up at the same note");
+
+    writing({ on: true });
+    sounds = "d";
+    goes(false);
+    writing({ on: false });
+    now += 2_000;
+    sounds = null;
+    assert.equal(goes(), false, "a rest has no note to go to");
+    sounds = "d";
+    assert.equal(goes(), true, "the next note has");
+    playing({ tick: 10, playing: false });
 });

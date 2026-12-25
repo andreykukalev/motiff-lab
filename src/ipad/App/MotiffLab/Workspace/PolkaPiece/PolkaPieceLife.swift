@@ -29,7 +29,7 @@ extension PolkaPieceSession {
         await tools.assistant.conversations.load(piece: piece.own?.id)
     }
 
-    /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
+    /// The screen goes: the sound stops, the last stroke, the resume point and the project file are written (no file for a piece
     /// deleted from its details while on the screen, `PieceFileKeeper.discard`), then `saved` is told the file. The library's
     /// cards are on the screen before the file is written, so it reads the piece's card again then (B1 of the 1.22 check).
     /// A piece another took the screen from is closed already, its file written before that (`ClosedPieces.close`).
@@ -42,7 +42,10 @@ extension PolkaPieceSession {
         player.shutdown()
         let id = piece.id
         let file = piece.file
+        // Held until the last stroke is kept: the pen and the page are the score's.
+        let score = score
         Task {
+            await score.penModel.keepLast()
             await point.allKept()
             guard let file else { return }
             if ClosedPieces.take(id) {

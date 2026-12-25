@@ -19,11 +19,15 @@ final class StylusHand {
     /// Whether a touch of the sheet is the palm's, and does nothing.
     var rests: Bool { down || now() - lifted < PolkaStylusMeasure.palm }
 
-    /// A touch of the sheet did something, which `back` puts back: at once when the stylus came meanwhile (the page tells what
-    /// was touched a moment later), else if it comes soon enough. Just after the stylus it is the stylus's own press of a sign.
+    /// A touch of the sheet did something, which `back` puts back if the stylus comes soon enough. Asked `rests` first: a touch
+    /// told while the hand rests does nothing.
     func did(_ back: @escaping @MainActor () -> Void) {
-        if down { return back() }
-        last = rests ? nil : (at: now(), back: back)
+        last = (at: now(), back: back)
+    }
+
+    /// What the hand did last is a finger's own, and is not put back.
+    func stays() {
+        last = nil
     }
 
     /// The stylus came to the sheet or left it. Puts back what the hand did just before it came.

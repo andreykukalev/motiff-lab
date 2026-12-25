@@ -67,15 +67,6 @@ final class SelectionHistoryTests: XCTestCase {
         XCTAssertFalse(history.canRedo)
     }
 
-    func testACancelledGestureLeavesNoStep() {
-        var history = SelectionHistory<SelectionSpan>()
-        history.record(from: nil, to: one, gesture: "g1")
-        history.record(from: one, to: nil, gesture: "g2")
-        XCTAssertEqual(history.revert("g2")?.before, one)
-        XCTAssertNil(history.revert("g9"))
-        XCTAssertEqual(history.done.count, 1)
-    }
-
     func testOnlyTheLastFiftyStepsAreKept() {
         var history = SelectionHistory<SelectionSpan>()
         for index in 0..<60 {

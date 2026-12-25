@@ -45,7 +45,9 @@
   still, `enterFocus` for a bookmark and the resume point); `ScoreInput.swift` (`applyInput`,
   `penTurned`, the mode sent, the handles on screen); `ScoreStylus.swift` (`ScoreController.stylus`, a type of its own: whether
   the notes are open for writing, `opens`, looked at again by `look`; the strokes and the eraser in the page's pixels, a press of
-  a sign, the live style; the hand beside the stylus, `hand`; tests: `ScoreStylusTests`);
+  a sign, the live style; the hand beside the stylus, `hand`; tests: `ScoreStylusTests`); `PalmTouches.swift`
+  (`ScoreStylus.palm`: every event of the page asks it first, `takes`; the place a touch chose and the sheet it moved, put back
+  should it be the palm's);
   `ScoreRender.swift` (`RenderQueue`, one render at a time; `scheduleRender`, `render`, v1.7 e-6);
   `ScorePageLayout.swift` (room for drawers and the menu, the outline, a page or a tick in view, Insights' rings);
   `ScorePlayheads.swift` (where the player is, the playback position drawn); `ScoreVersions.swift` (the root's side of

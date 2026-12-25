@@ -12,6 +12,8 @@ import WebKit
 final class ScoreStylus {
     /// The hand beside the stylus: what it does on the sheet is put back when the stylus comes at once after it.
     let hand = StylusHand()
+    /// What the hand's touches chose on the notes, asked of every event of the page first.
+    private(set) lazy var palm = PalmTouches(hand: hand)
     /// The score written on; set once, by the controller that holds this.
     private weak var score: ScoreController?
     private var following: Set<AnyCancellable> = []
@@ -19,6 +21,8 @@ final class ScoreStylus {
     /// Follows the score: its pen's strokes, and all that opens and closes the notes for writing. Once, as the score is made.
     func follow(_ score: ScoreController) {
         self.score = score
+        palm.score = score
+        palm.follow(score.webView.scrollView)
         // The stylus always comes writing: nothing on the screen shows yet that the eraser or the bars' colour is in hand.
         score.penModel.pen.leaveColourBars()
         score.penModel.pen.writeOnChoosing()

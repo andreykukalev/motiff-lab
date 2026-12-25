@@ -41,7 +41,7 @@ protocol PenScore: AnyObject {
 /// (InkInput, InputRules) and where a point lies on the page stay ScoreController's, which hands the points in in the
 /// page's pixels. The views that show the pen observe this model; a PDF's pages have their own (PdfController).
 @MainActor
-final class PenModel: ObservableObject, PenHolder {
+final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
     /// The pen's one tool and each tool's settings (PenState, #495 UX-06), as last chosen on this device (PenMemory): the
     /// same after PDF | Notes and when the piece opens again.
     @Published var pen = PenMemory.saved() {
@@ -133,6 +133,11 @@ final class PenModel: ObservableObject, PenHolder {
         guard !step.isEmpty else { return }
         steps.record(step)
         inkStepsChanged()
+    }
+
+    /// Every stroke written and every change asked for so far is in music-core, before the piece's file is settled.
+    func keepLast() async {
+        await inkQueue.settled()
     }
 
     private func inkStepsChanged() {

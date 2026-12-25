@@ -58,7 +58,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     var wired: Bool { !following.isEmpty }
     /// The cursor «Вернуть» puts back after a new place, and the last tap on the notes it may go back before
     /// (PolkaCursorReturn).
-    private var cursorReturn = PolkaCursorReturn()
+    var cursorReturn = PolkaCursorReturn()
     private var turning: OSSignpostIntervalState?
 
     /// `consent`: the app's one consent to the assistant; its own where no library is behind the screen.
@@ -92,12 +92,11 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// The controllers' callbacks and what follows the player and the place. Once, as the screen appears.
     func wire() {
+        PieceFileKeeper.shared.keep(piece, with: score.penModel)
         PieceFileKeeper.shared.keep(piece, with: offers.asLeft.point)
         score.placeTapped = { [weak self] beat in self?.placeTapped(beat) }
-        score.playheadGestured = { [weak self] gesture in
-            self?.player.handle(gesture)
-            self?.syncPlayheads()
-        }
+        score.playheadGestured = { [weak self] gesture in self.map { PolkaPalm($0).leads(gesture) } }
+        score.stylus.palm.cursorStands = { [weak self] place in self.map { PolkaPalm($0).cursorStands(before: place) } ?? { _ in } }
         score.leaving = { [weak self] in self?.leaving }
         score.playPressed = { [weak self] in self?.play() }
         player.$tick.sink { [weak self] tick in self?.playerMoved(tick) }.store(in: &following)
@@ -231,6 +230,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         let change = cursorReturn.takeReturning().map(PlaybackModel.PlaceChange.back) ?? Self.placeChange(kind)
         let before = player.tick
         let after = player.apply(.select(sounding(range?.range), change))
+        cursorReturn.placed(from: before, to: after.tick)
         syncPlayheads()
         if change == .new, let place = score.selectionModel.selection, kind == .replace || after.tick != before {
             tellNewPlace(place, cursor: cursorReturn.before(place.onset..<place.end, standing: before, now: .now))
@@ -238,7 +238,6 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         if change == .edge, !addingBar, let place = score.selectionModel.selection, notice?.made != place.onset..<place.end,
            let moved = placeWords.moved(score.selectionModel.steps.done.last, to: place, beats: player.barBeats) {
             show(moved)
-            score.stylus.hand.did { [weak self] in self?.bringBack() }
         }
         if change != .kept { cursorReturn.forgetTap() }
         labels.menuFollows(pagesMoved: false)
@@ -310,7 +309,6 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         told.cursor = cursor
         told.made = place.onset..<place.end
         show(told)
-        score.stylus.hand.did { [weak self] in self?.bringPlaceBack(cursor: cursor) }
     }
 
     /// «Вернуть»: the place before comes back, and after a new place the cursor where it stood, playing on if it

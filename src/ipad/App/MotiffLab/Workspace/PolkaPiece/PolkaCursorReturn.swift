@@ -21,6 +21,8 @@ struct PolkaCursorReturn {
     private var returning: Double?
     /// The last tap on the notes: the cursor before it moved it, the beat tapped and when.
     private var lastTap: TapMove?
+    /// Whether the changes of the place since a touch of the sheet began to choose it (`stands`) moved the cursor.
+    private(set) var moved = false
 
     /// A tap on the notes moved the cursor from `from` to `beat`: kept as the first tap of a double tap it may be.
     mutating func tapped(from: Double, beat: Range<Double>, at: ContinuousClock.Instant) {
@@ -30,6 +32,19 @@ struct PolkaCursorReturn {
     /// The place changed by a step of the musician's: the tap before it is no double tap's first any more.
     mutating func forgetTap() {
         lastTap = nil
+    }
+
+    /// A touch of the sheet begins to choose `place` (nil: not known) while the cursor is at `tick`: where the cursor stood
+    /// before it, a double tap's first tap included. `moved` counts from here.
+    mutating func stands(before place: Range<Double>?, at tick: Double, now: ContinuousClock.Instant) -> Double {
+        let stood = place.map { before($0, standing: tick, now: now) } ?? tick
+        moved = stood != tick
+        return stood
+    }
+
+    /// The place changed with the cursor at `tick` and left it at `to`.
+    mutating func placed(from tick: Double, to: Double) {
+        moved = moved || tick != to
     }
 
     /// «Вернуть» pressed: `cursor` goes back with the place before; nil where nothing does.
