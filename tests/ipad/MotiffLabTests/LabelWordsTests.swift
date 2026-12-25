@@ -67,6 +67,58 @@ final class LabelWordsTests: XCTestCase {
         XCTAssertEqual(names(labels), ["скачки 0", "трель 0"])
     }
 
+    /// A label put before the words' file was there is kept as it is taken off.
+    func testALabelTakenOffIsKeptThoughItsWordWasNot() async throws {
+        let labels = catalogue()
+        let put = try label("скачки", 14)
+        await labels.keep(folder.appendingPathComponent("a.motiff.json"), labels: [], previous: [put])
+        XCTAssertEqual(names(labels), ["скачки 0"])
+    }
+
+    /// A piece in the test's library with «скачки» on a place, its word kept.
+    private func labelledPiece(_ change: (inout [String: Any]) -> Void = { _ in }) async throws -> LabelCatalogue {
+        let piece = folder.appendingPathComponent("a.motiff.json")
+        let open = try LabelledFile.make([(0, 1920, "скачки")], at: piece)
+        MusicCore.close(piece: open)
+        var project = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: piece)) as? [String: Any])
+        change(&project)
+        try JSONSerialization.data(withJSONObject: project).write(to: piece)
+        let labels = catalogue()
+        let word = try label("скачки", 14)
+        await LabelWordsRecord(folder: folder).keep([word])
+        await labels.library.reload()
+        await labels.refresh()
+        XCTAssertEqual(names(labels), ["скачки 1"])
+        return labels
+    }
+
+    func testALabelAndItsWordChangeTogetherAndComeBackTogether() async throws {
+        let labels = try await labelledPiece()
+
+        let renamed = try await PolkaLibraryLabelEdit.apply(.rename("скачки", to: "прыжки"), in: labels)
+        XCTAssertEqual(names(labels), ["прыжки 1"], "no word of the old name is left")
+        try await PolkaLibraryLabelEdit.undo(renamed, in: labels)
+        XCTAssertEqual(names(labels), ["скачки 1"])
+
+        let deleted = try await PolkaLibraryLabelEdit.apply(.delete("скачки"), in: labels)
+        XCTAssertEqual(names(labels), [])
+        try await PolkaLibraryLabelEdit.undo(deleted, in: labels)
+        XCTAssertEqual(names(labels), ["скачки 1"])
+    }
+
+    func testAWordStaysWhereAPieceRefusesTheStep() async throws {
+        // A later build's piece: its labels are read, never changed.
+        let labels = try await labelledPiece { $0["version"] = 999 }
+        let before = try Data(contentsOf: url)
+
+        do {
+            _ = try await PolkaLibraryLabelEdit.apply(.delete("скачки"), in: labels)
+            XCTFail("the edit must throw")
+        } catch is ProjectError {
+            XCTAssertEqual(try Data(contentsOf: url), before, "the word is back")
+        }
+    }
+
     func testAStepIsNotUndoneOnceTheWordsChanged() async throws {
         let labels = catalogue()
         let record = LabelWordsRecord(folder: folder)

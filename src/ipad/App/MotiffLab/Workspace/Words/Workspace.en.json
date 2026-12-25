@@ -939,6 +939,7 @@
   "polkaLibrary.told.labelDeleted": "Label deleted",
   "polkaLibrary.told.labelsBack": "Label brought back",
   "polkaLibrary.told.labelsKept": "Labels not changed",
+  "polkaLibrary.told.labelsKept.list": "The list of labels could not be saved.",
   "polkaLibrary.settings": "Settings",
   "polkaSettings.account": "Account and plan",
   "polkaSettings.account.signedOut": "You are not signed in",

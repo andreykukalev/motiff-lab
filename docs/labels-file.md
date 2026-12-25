@@ -27,12 +27,12 @@ The envelope and how a file is refused are the playlists file's ([playlists-file
 - **Kept:** after each change of the labels on the piece on the screen, the words of the labels it has now and had before: a new one at the end, a known one keeps its spelling and takes the later time. So a label put before this file was there is kept as soon as it is taken off.
 - **Renamed and deleted** with the label itself, in every piece at once («Переименовать, удалить» of «Метки приёмов»), one step with one «Вернуть»; renamed onto another word, the two are one.
 - **The catalogue** (`LabelCatalogue`): a label with places is spelled and counted by them; a word no place carries is a label with 0 places, after the others, and is offered, found and not created anew.
-- **A file that cannot be read** stops no list and no label: the catalogue goes without the words. One that cannot be changed stops only the renaming or deleting of a label with no place, which is nothing but its word.
+- **A file that cannot be read** stops no list and no label: the catalogue goes without the words. One that cannot be changed stops only the renaming or deleting of a label with no place, which is nothing but its word; one with places is still renamed or deleted on them, and its old word stays in the list with 0 places.
 
 ## Left open
 
 - **On the musician's other iPads:** the file is not sent. The labels on places come with their pieces; a word with no place stays on the iPad where it was taken off.
-- **A piece deleted with its labels:** the words put in it since this file was there stay; those put before it go with the piece.
+- **A piece deleted with its labels:** the words of the labels put or taken off on this iPad since this file was there stay. A label put before it, or one that came with a synced or imported piece and was never changed here, goes with its last piece.
 
 ## On the iPad
 

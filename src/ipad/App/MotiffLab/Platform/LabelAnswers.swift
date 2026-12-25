@@ -99,7 +99,7 @@ struct LabelPlaceRef: Decodable, Equatable, Hashable, Sendable {
 
 /// The places of one label, in the order asked for.
 struct LabelPlacesAnswer: Decodable, Equatable, Sendable {
-    /// The label as it is spelled; nil when no place carries it.
+    /// The label as it is spelled; nil when there is no such label.
     let name: String?
     let places: [LabelPlaceRef]
 }

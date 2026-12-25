@@ -50,10 +50,11 @@ final class LabelCatalogue: ObservableObject {
     /// The piece on the screen has these labels now, and had `previous`: the words of all of them are kept, so one taken off
     /// its last place stays offered, and the list is read again. Changes the words' file, `edited` and `listed`.
     func keep(_ file: URL, labels: [PlaceLabelEntry], previous: [PlaceLabelEntry]) async {
-        await words().keep(labels + previous)
-        guard edited[file] != labels else { return }
+        let changed = edited[file] != labels
+        // At once, before anything is waited for: the piece may be saved and read again meanwhile (`saved`).
         edited[file] = labels
-        await refresh()
+        await words().keep(labels + previous)
+        if changed { await refresh() }
     }
 
     /// The piece's file was written and the library has read it again: it counts as its file keeps it.

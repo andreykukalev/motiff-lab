@@ -73,7 +73,7 @@ enum PolkaLibraryLabelEdit {
         let files = await catalogue.files(with: name)
         let record = catalogue.words()
         let words = await record.edit(edit)
-        guard words != nil || !files.isEmpty else { throw ProjectError(.notSaved) }
+        guard words != nil || !files.isEmpty else { throw listKept }
         do {
             var step = try await LabelFiles.apply(edit, to: files, language: catalogue.library.language)
             step.words = words
@@ -89,7 +89,7 @@ enum PolkaLibraryLabelEdit {
     static func undo(_ step: LabelFiles.Step, in catalogue: LabelCatalogue) async throws {
         let record = catalogue.words()
         let words = step.words.flatMap { record.undo($0) }
-        guard words != nil || !step.files.isEmpty else { throw ProjectError(.notSaved) }
+        guard words != nil || !step.files.isEmpty else { throw listKept }
         do {
             _ = try await LabelFiles.undo(step, language: catalogue.library.language)
         } catch {
@@ -98,6 +98,9 @@ enum PolkaLibraryLabelEdit {
         }
         await read(catalogue)
     }
+
+    /// The words' file could not be changed, and nothing else was to be.
+    private static var listKept: ProjectError { ProjectError(message: UIText.current["polkaLibrary.told.labelsKept.list"]) }
 
     private static func read(_ catalogue: LabelCatalogue) async {
         await catalogue.library.reload()

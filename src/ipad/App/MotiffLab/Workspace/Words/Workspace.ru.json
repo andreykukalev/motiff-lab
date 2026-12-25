@@ -956,6 +956,7 @@
   "polkaLibrary.told.labelDeleted": "Метка удалена",
   "polkaLibrary.told.labelsBack": "Метка возвращена",
   "polkaLibrary.told.labelsKept": "Метки не изменились",
+  "polkaLibrary.told.labelsKept.list": "Список меток не получилось сохранить.",
   "polkaLibrary.settings": "Настройки",
   "polkaSettings.account": "Учётная запись и тариф",
   "polkaSettings.account.signedOut": "Вы не вошли",
