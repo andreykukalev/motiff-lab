@@ -86,6 +86,7 @@ struct PolkaPieceNotes: View {
             .background(PolkaColor.page)
             .accessibilityHidden(true)
             .overlay { if spoken { elements } }
+            .overlay { if spoken { PolkaStylusMargin(session: session) } }
             .onAppear { spokenBars.follow(Self.speaks) }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
                 spokenBars.follow(Self.speaks)

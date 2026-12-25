@@ -217,7 +217,7 @@ final class StylusTests: XCTestCase {
         }
     }
 
-    /// E-paper-29: the double tap's eraser and palette are on no screen yet, so it changes nothing.
+    /// E-paper-29: with no notes open for writing, and on a PDF, whose strokes come with #1304, the double tap changes nothing.
     @MainActor
     func testTheDoubleTapChangesNoTool() {
         let saved = PenMemory.saved()

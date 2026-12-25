@@ -5,7 +5,7 @@
 // it colours goes to Swift as `coloured`, which keeps it as music-core's highlights; the selection never changes.
 import { PlaceLayer } from "../selection-place-layer.js";
 import { keyLines } from "../selection-beats.js";
-import { noteUnit, type Point } from "../colour-bars.js";
+import { noteUnit } from "../colour-bars.js";
 import type { TickRange } from "../page-contract.js";
 import { pointerRules, post, state } from "./page-state.js";
 import { noteIdOf, scoreView, selection, selectionGrid } from "./page-selection.js";
@@ -65,10 +65,4 @@ function showColouring(range: TickRange | null): void {
     for (const run of highlightRuns(state.geometry, range.start, range.end)) {
         highlightBand(run, `hl hl-preview ink-${ink}`);
     }
-}
-
-/** The cell of the selection's grid under a point, on the bar nearest it, where the eraser takes colour. */
-export function gridCell({ x, y }: Point): TickRange | undefined {
-    const geometry = state.geometry;
-    return geometry === null ? undefined : selection.beats.near(geometry, selectionGrid(geometry), x, y);
 }

@@ -21,7 +21,8 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   `sendPageViewNow`), `focusPage` (the web view takes the keys while it `takesKeys`: nothing typed in, and the notes not `covered` by
   another screen of the piece; `coverChanged` gives the keys up once and takes them back), `turn`, `restoreSize`,
   `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`, or while covered). `TurningWebView`,
-  the controller's web view, which takes the page-turn keys, and Esc and Cmd+. while in concert mode (`leaves`, `left`:
+  the controller's web view, which takes the page-turn keys, and Esc and Cmd+. while in concert mode (`leaves`, `left`; Cmd-Z and Shift-Cmd-Z and the iPad's
+  undo gesture go to `steps`, `Platform/StepsUndo.swift`, whose keeper is `ScoreStylus`:
   the controller's `leaving`, the piece screen's: sight-reading, else the panels put away). The controller's `pageTurns` only restore the size: a
   finger moves the notes' row of pages itself (the web view's scroll, its direction locked in «По страницам»).
 - The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)); held, each position the
