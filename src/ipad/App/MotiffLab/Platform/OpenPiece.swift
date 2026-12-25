@@ -92,7 +92,7 @@ struct OpenPiece: Identifiable, Sendable {
             // At a step of «Ноты крупнее», straight on the page for the screen, not on A4 first (ScoreLargerNotes.swift).
             let larger = screen.flatMap { page in
                 PieceCore(piece: piece).largerNotesHere().flatMap {
-                    $0.step > 0 ? Engraver.larger(percent: $0.percent, page: page, sheet: view.sheetWidth(in: page), evenBars: evenBars) : nil
+                    $0.step > 0 ? Engraver.larger(percent: $0.percent, on: view.largerPage(in: page), evenBars: evenBars) : nil
                 }
             }
             switch Engraver.engrave(piece: piece, title: title, evenBars: evenBars, options: larger, language: language) {

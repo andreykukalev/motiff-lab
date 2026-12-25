@@ -122,7 +122,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   bar (`showPage`, `reveal`), else they would scroll a row that does not move that way; the rest of «going to a place»
   is e-5 · v1.7 e-3
 - `E-score-15` · «Ноты крупнее» in Split View, Stage Manager and after a turn of the iPad · the notes are laid out on a page
-  of the room the screen has in the scene's orientation, between the strips at their fixed heights and inside the
+  of the room the screen has in the scene's orientation, between the strips at the heights they have on it (the shelf's two rows on a narrow one) and inside the
   screen's safe area, less the page's margins (`ScreenPage`), never the window's or the web view's: Split View on a
   landscape iPad keeps the landscape page and a Stage Manager window the full screen's, both shown smaller, and the
   shelf lifted over a keyboard's bar changes nothing; the screen's safe area is the first measure from a window as tall
@@ -146,7 +146,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   renders, as the score's other renders (`scheduleRender`); the app's steppers step on while held (`PageStepper`) ·
   v1.7 e-6; `LargerNotesTests`
 - `E-score-19` · The size in «Вид страницы» over pages laid out for the screen · dimmed with a hint, since each page is the
-  room's shape and shows whole; the page is told one page whole in both turnings, and with the A4 pages again the
+  room's shape and shows whole; the page is told one page whole in both turnings, at «По ширине» one across the width
+  (E-score-30, E-score-31), and with the A4 pages again the
   chosen size comes back; both read the one fact of the layout shown (`LargerNotesModel.shown`) · Apple HIG, disabled
   controls; as «Вернуть размер» (E-score-12) · v1.7 e-6; `LargerNotesTests`
 - `E-score-20` · «Back» while the next page's top half shows, and forward or back again · back shows the page whole again
@@ -205,12 +206,16 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   rest, so it rests on the page it was led to; before, its timer could read the row where the finger found it, and the
   page turned to went back · VIEW-12 (page scenario `score-page-drag` step 15 failed now and then on CI) ·
   `page-rest.test.mjs`
-- `E-score-30` · What the per cent of «Размер нот» is of · of the notes as the view chosen shows them at 100 % with the
-  panels in view, so each step is larger than the one before: the A4 page across the room upright and at «По ширине»,
-  else whole in its height; another view of the pages at a step lays the notes out anew where its A4 page stands at
-  another size, landing by E-score-17. In a window narrower than the screen the count stays the screen's (E-score-15) ·
-  upright 110 % showed smaller notes than 100 % (#1332), the per cent being of an A4 page whole in the height ·
-  `LargerNotesTests`, node test `page-shape`, the walk's `PolkaNotesSizeUITests`
+- `E-score-30` · What the per cent of «Размер нот» is of · of the notes as the view chosen shows them at 100 %, so each step
+  is larger than the one before: the A4 page across the room upright and at «По ширине», else whole in its height; another
+  view of the pages at a step lays the notes out anew where its A4 page stands at another size, landing by E-score-17.
+  Where the A4 page goes across the room the larger page does too, so a panel open under the notes makes neither smaller,
+  and what the lower room does not hold is scrolled to within the page. In a window narrower than the screen the count
+  stays the screen's (E-score-15) · upright 110 % showed smaller notes than 100 % (#1332), the per cent being of an A4
+  page whole in the height · `LargerNotesTests`, node test `page-shape`, the walk's `PolkaNotesSizeUITests`
+- `E-score-31` · «По ширине» in landscape at a larger size of the notes · the page keeps A4's shape, higher than the room and
+  scrolled within itself as at 100 %: on a page as low as the room a system of two staves would be cut at 200 %, on a mini
+  from 150 % · as «По ширине» at 100 % · `LargerNotesTests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

@@ -15,6 +15,7 @@ final class PolkaNotesSizeUITests: XCTestCase {
                 let first = try walk.settled(walk.element("такт 1"), "the first bar at 100 %").frame
                 walk.shot("notes-size-\(side)-100")
                 try step(walk, by: 1, times: 1, to: "110 %")
+                try walk.see("the first bar larger at 110 %", timeout: 10) { walk.element("такт 1").frame.height > first.height * 1.03 }
                 walk.shot("notes-size-\(side)-110")
                 try step(walk, by: 1, times: 4, to: "150 %")
                 try walk.see("the first bar larger", timeout: 10) { walk.element("такт 1").frame.height > first.height * 1.2 }

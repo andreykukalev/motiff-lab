@@ -14,7 +14,7 @@ import createVerovioModule from "../../src/shared/wwwroot/lib/verovio/verovio-mo
 import { VerovioToolkit } from "../../src/shared/wwwroot/lib/verovio/verovio.mjs";
 
 const root = new URL("../../", import.meta.url);
-/** As Engraver.larger(percent: 170, page: 1162 × 646, sheet: an A4 page as high) gives it (LargerNotesTests.swift). */
+/** As Engraver.larger(percent: 170, on: 1162 × 646, two A4 pages as high) gives it (LargerNotesTests.swift). */
 const LARGER_170 = { ...A4_LAYOUT, pageWidth: 3142, pageHeight: 1747 };
 
 /** The pages Verovio lays Für Elise out on with `options`, as the page reads them. */
@@ -55,10 +55,11 @@ test("the Contents' pictures take the pages' shape", async () => {
 });
 
 test("at 100 % an A4 page stands across the room upright and where «По ширине» says so, else whole in its height", () => {
-    // What PageViewSettings.sheetWidth counts the per cent of «Ноты крупнее» from (LargerNotesTests.swift).
+    // What PageViewSettings.largerPage counts the per cent of «Ноты крупнее» from (LargerNotesTests.swift).
     const css = readFileSync(new URL("src/ipad/App/Web/score.css", root), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const width = (rule) => css.match(rule)?.[1].replace(/\s+/g, " ");
     const across = "calc(100vw - var(--polka-space-lg) * 2)";
+    assert.equal(width(/@media \(orientation: portrait\) \{\s*body\[data-screen\]:not\(\[data-turning="pages"\]\) #pages \{ --page-w: ([^;]*);/), across, "«Лентой» upright, the larger notes");
     assert.equal(width(/@media \(orientation: portrait\) \{\s*#pages \{[^}]*--page-w: ([^;]*);/), across, "«Лентой» upright");
     assert.equal(width(/body\[data-turning="pages"\]\[data-size="width"\] #pages \{ --page-w: ([^;]*);/), across, "«По ширине»");
     assert.equal(width(/body\[data-turning="pages"\] #pages \{[^}]*--page-w: ([^;]*);/), `min(${across}, calc(var(--room-h) * var(--page-ratio)))`, "«Страница»");

@@ -87,6 +87,13 @@ final class PolkaShelfLayoutTests: XCTestCase {
         XCTAssertEqual(notes(834)[.left].minX, PolkaSpace.xxl, "P-01")
     }
 
+    /// The page of the larger notes takes the shelf as high as it stands on each iPad, either way round (#1332).
+    func testTheLargerNotesPageLeavesTheShelfItsHeight() {
+        for width in [1_376, 1_366, 1_210, 1_194, 1_180, 1_133, 1_112, 1_080, 1_024, 1_032, 834, 820, 810, 768, 744] as [CGFloat] {
+            XCTAssertEqual(PolkaPieceShelf.height(width: width), notes(width).size.height, "\(width)")
+        }
+    }
+
     /// A third of the screen (Andrei, 23.12): the place with its arrows; the sound, the repeat and the hands; the tempo
     /// and the side. In the narrowest window the number stands alone, its «−» and «+» in the speed's window.
     func testInAThirdOfTheScreenItIsThreeRows() {

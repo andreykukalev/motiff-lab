@@ -6,7 +6,7 @@ import UIKit
 /// notes are laid out again by Verovio with the A4 page's options but a page of the room's shape for the screen's
 /// orientation (`Engraver.larger`, `ScreenPage`). The same options always give the same layout (the lead's decision 2), so
 /// one made is kept here, by the piece, the step and the orientation, and the layout never changes by itself (rule 3):
-/// only the step, a turn of the iPad or new notes change it. Notes shown over the piece open on a screen of their own,
+/// only the step, a turn of the iPad, another «Вид страницы» or new notes change it. Notes shown over the piece open on a screen of their own,
 /// whose model has no step: they keep the A4 pages (lead decision 27). The pencil's marks need nothing: each is kept
 /// against its bar (the lead's decision 1). The notes in another key (v1.10, `KeyViewModel`) are laid out the same way,
 /// each layout kept by its options and semitones.
@@ -112,7 +112,7 @@ final class LargerNotesModel: ObservableObject {
     /// notes with no step, or before the screen's room is known. The per cent is of the A4 page as «Вид страницы» shows it.
     func options(page: CGSize?, evenBars: Bool) -> String? {
         guard let answer, answer.step > 0, let page else { return nil }
-        return Engraver.larger(percent: answer.percent, page: page, sheet: PageViewModel.shared.settings.sheetWidth(in: page), evenBars: evenBars)
+        return Engraver.larger(percent: answer.percent, on: PageViewModel.shared.settings.largerPage(in: page), evenBars: evenBars)
     }
 
     /// Whether `options` could not be laid out, for the notes `semitones` from the written ones, since the notes last

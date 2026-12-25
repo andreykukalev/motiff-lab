@@ -70,6 +70,9 @@ body[data-screen]:not([data-turning="pages"]) #pages {
   grid-template-columns: auto;
   --page-w: min(calc(100vw - var(--polka-space-lg) * 2), calc((100vh - var(--pad-top) - var(--pad-bottom)) * var(--page-ratio)));
 }
+@media (orientation: portrait) {
+  body[data-screen]:not([data-turning="pages"]) #pages { --page-w: calc(100vw - var(--polka-space-lg) * 2); }
+}
 .page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--polka-color-page); color: var(--polka-color-ink); }
 .page svg { display: block; width: 100%; height: auto; }
 /* The engraved signs in `ink` (kit rules, «Тёмная тема»: «нотные знаки рисуются светлым значением ink»): Verovio's

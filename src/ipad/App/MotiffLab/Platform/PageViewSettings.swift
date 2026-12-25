@@ -36,10 +36,10 @@ struct PageViewSettings: Equatable, Sendable {
 
         var page: [String: Any] { ["turning": turning.rawValue, "size": size.rawValue, "ahead": ahead] }
 
-        /// As the page is told it over pages laid out for the screen («Ноты крупнее», spec §4.3): each is the room's shape,
-        /// so one shows whole whatever size was chosen, which the menu dims meanwhile (E-score-19).
+        /// As the page is told it over pages laid out for the screen («Ноты крупнее», spec §4.3): one page shows whatever size
+        /// was chosen, which the menu dims meanwhile (E-score-19): across the width at «По ширине», else whole.
         func onScreenPages(_ screen: Bool) -> Shown {
-            screen ? Shown(turning: turning, size: .page, ahead: ahead) : self
+            screen ? Shown(turning: turning, size: turning == .pages && size == .width ? .width : .page, ahead: ahead) : self
         }
 
         /// Whether a half page ahead can come in this view: the pages turning one view at a time, one page to a view, so
@@ -75,14 +75,22 @@ struct PageViewSettings: Equatable, Sendable {
         landscape ? landscapeSize : portraitSize
     }
 
-    /// How many points wide an A4 page of the notes stands at 100 % in `room` (`ScreenPage`), by the view chosen: what
-    /// score.css makes of `--page-w`: across the room («По ширине», «Лентой» upright), else whole in its height, two side
-    /// by side too, as every iPad's landscape room is wide enough for them. «Ноты крупнее» counts its per cent from it
-    /// (E-score-30).
-    func sheetWidth(in room: CGSize) -> CGFloat {
+    /// What «Ноты крупнее» lays the notes out by in a view: how many points wide an A4 page stands there at 100 %, which the
+    /// per cent is of (E-score-30), and the page the larger notes are laid out on.
+    struct LargerPage: Equatable, Sendable {
+        var sheet: CGFloat
+        var page: CGSize
+    }
+
+    /// The larger notes' page in `room` (`ScreenPage`) by the view chosen. The A4 page at 100 % is as score.css shows it
+    /// (`--page-w`): across the room («По ширине», «Лентой» upright), else whole in its height, two side by side too, as
+    /// every iPad's landscape room is wide enough for them. The page is the room's shape; in landscape across the width it
+    /// is A4's, higher than the room as at 100 %, as a page as low as that room has no place for a system.
+    func largerPage(in room: CGSize) -> LargerPage {
         let landscape = room.width > room.height
         let across = turning == .scroll ? !landscape : size(landscape: landscape) == .width
-        return across ? room.width : min(room.width, room.height * 210 / 297)
+        guard across else { return LargerPage(sheet: min(room.width, room.height * 210 / 297), page: room) }
+        return LargerPage(sheet: room.width, page: landscape ? CGSize(width: room.width, height: room.width * 297 / 210) : room)
     }
 
     func shown(landscape: Bool) -> Shown {
