@@ -28,7 +28,7 @@ question 5).
 
 ### 2. The catalogue is gathered; the words are kept until deleted
 
-`Projects.LabelCatalogue.Of(pieces)` gathers the labels of the library's pieces, given in the library's order: each
+`Projects.LabelCatalogue.Of(pieces, words)` gathers the labels of the library's pieces, given in the library's order: each
 label with its places (piece, span, when marked). It is built each time from the pieces' files, as the list of tags
 is, so it cannot disagree with them. A label has one number, how many places carry it; no other count and no status.
 
