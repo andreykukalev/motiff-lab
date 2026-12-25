@@ -61,10 +61,7 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     var body: some View {
         PolkaPanel(name: titleSpoken ?? title, row: row, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil) {
             if let leave {
-                PolkaWindowHeader(title: title, titleSpoken: titleSpoken, back: PolkaAction(title: leave.title) {
-                    left()
-                    leave.perform()
-                })
+                PolkaWindowHeader(title: title, titleSpoken: titleSpoken, back: PolkaAction(title: leave.title, perform: goBack))
             } else {
                 PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon,
                                  close: PolkaAction(title: text["polkaPiece.closePanel"], perform: close))
@@ -75,6 +72,12 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
             footer
         }
         .accessibilityIdentifier("ml-panel")
+        .accessibilityAction(.escape) { if leave == nil { close() } else { goBack() } }
+    }
+
+    private func goBack() {
+        left()
+        leave?.perform()
     }
 }
 

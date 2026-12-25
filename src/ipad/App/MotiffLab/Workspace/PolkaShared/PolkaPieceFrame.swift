@@ -128,18 +128,22 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             let window = seen && layout.side == nil
             let alone = bare || covered
             VStack(spacing: 0) {
-                if !alone {
-                    header(wide).environment(\.polkaPanelsAway, away).polkaOnPage(onPage(.top)).overlay { paper }.accessibilityHidden(window && !away)
+                VStack(spacing: 0) {
+                    if !alone {
+                        header(wide).environment(\.polkaPanelsAway, away).polkaOnPage(onPage(.top)).overlay { paper }.accessibilityHidden(window && !away)
+                    }
+                    // Covered, it is not laid out again for panels that go and come over what covers it.
+                    let beside = seen && (covered || !away) && !window
+                    content(layout, beside)
+                        .padding(filled ? beyond(proxy.safeAreaInsets) : beside ? layout.notesInset : EdgeInsets())
+                        // At its new size at once: the pages are fitted anew at every size they are given.
+                        .transaction(value: away) { $0.animation = nil }
+                        .accessibilityHidden(window && !covered && !away)
+                        .frame(height: room.height)
+                        .modifier(PolkaContentEdge(clips: !fills))
                 }
-                // Covered, it is not laid out again for panels that go and come over what covers it.
-                let beside = seen && (covered || !away) && !window
-                content(layout, beside)
-                    .padding(filled ? beyond(proxy.safeAreaInsets) : beside ? layout.notesInset : EdgeInsets())
-                    // At its new size at once: the pages are fitted anew at every size they are given.
-                    .transaction(value: away) { $0.animation = nil }
-                    .accessibilityHidden(window && !covered && !away)
-                    .frame(height: room.height)
-                    .modifier(PolkaContentEdge(clips: !fills))
+                // Here in the tree, so VoiceOver reads the panel after the notes and before the strip and the shelf (the kit's order).
+                .overlay(alignment: .topTrailing) { comes(open && !covered, layout) }
                 if !alone {
                     if hasStrip { Color.clear.frame(height: PolkaSize.stripRest) }
                     shelf()
@@ -150,7 +154,6 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             .overlay(alignment: .bottom) {
                 if !alone { paper.frame(height: shelfHeight + (hasStrip ? PolkaSize.stripRest : 0)) }
             }
-            .overlay(alignment: .topTrailing) { comes(open && !covered, layout) }
             // Told that it is away too: a notice on its line is the clean paper's then (PolkaPieceLine).
             .overlay(alignment: .bottom) {
                 if hasStrip, !alone { strip().environment(\.polkaPanelsAway, away).polkaAway(away).padding(.bottom, shelfHeight) }

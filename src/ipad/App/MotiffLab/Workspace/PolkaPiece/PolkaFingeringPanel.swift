@@ -19,17 +19,21 @@ struct PolkaFingeringPanel: View {
     let close: () -> Void
     /// Opens the way to mark a phrase (the pencil's boundary tool); nil where the screen has none yet.
     let markPhrase: (() -> Void)?
+    /// Brings this panel back over the notes from behind them.
+    let show: () -> Void
     @State private var basisShown = false
-    /// From a window back to the notes, where the digits to pin stand.
+    /// From a window back to the notes, where a note to pin a finger at is touched.
     @Environment(\.polkaPanelLeave) private var leave
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, markPhrase: (() -> Void)?) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, markPhrase: (() -> Void)?,
+         show: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         fingering = session.score.fingering.model
         self.layout = layout
         self.close = close
         self.markPhrase = markPhrase
+        self.show = show
     }
 
     private var text: UIText { session.text }
@@ -60,6 +64,8 @@ struct PolkaFingeringPanel: View {
         }
         // The place's fingers change with the musician's own marks too: asked again by the controller (`ScoreFingering.choose(finger:)`).
         .task(id: place.map { [$0.onset, $0.end] }) { score.fingering.suggest() }
+        // Its digits are here: a note touched in the notes the window was left for brings it back (E-polka-panel-8).
+        .onChange(of: fingering.picked?.noteId) { _, note in if note != nil, fingering.taking == .pinning { show() } }
         .onDisappear { score.fingering.close() }
     }
 

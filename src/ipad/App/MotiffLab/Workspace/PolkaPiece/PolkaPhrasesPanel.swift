@@ -136,7 +136,10 @@ struct PolkaPhrasesPanel: View {
     /// «Выбрать» and «Назвать», each a touch target of its own (brief 4.3.18).
     private func buttons(_ place: PhrasePlace) -> some View {
         VStack(spacing: 0) {
-            Button(text["polkaPiece.phrases.choose"]) { session.phrases.choose(place) }
+            Button(text["polkaPiece.phrases.choose"]) {
+                session.phrases.choose(place)
+                leave?.perform()
+            }
                 .buttonStyle(.polka(.normal, place: .panel))
                 .accessibilityLabel(place.chooseTitle(text))
                 .accessibilityIdentifier("ml-phrases-choose")

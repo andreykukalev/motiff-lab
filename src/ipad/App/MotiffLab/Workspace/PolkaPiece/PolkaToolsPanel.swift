@@ -21,6 +21,9 @@ struct PolkaToolsPanel: View {
     /// Opens another panel in this one's place.
     let open: (PolkaPieceScreen.Panel) -> Void
 
+    /// From a window to the notes it hid.
+    @Environment(\.polkaPanelLeave) private var leave
+
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, open: @escaping (PolkaPieceScreen.Panel) -> Void) {
         self.session = session
         selection = session.score.selectionModel
@@ -96,6 +99,7 @@ struct PolkaToolsPanel: View {
     private func hide() {
         if session.tools.rhythm.open, session.tools.rhythm.large == .lanes { session.tools.rhythm.enter(.notes) }
         hiding.hide()
+        leave?.perform()
     }
 }
 

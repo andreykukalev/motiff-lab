@@ -287,7 +287,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   chosen that is in view already only closes the list; the arrows, the line of pages and the notes' sound go on turning
   the pages, the outline and the list follow; «Спрятать панели» is not offered meanwhile, a PDF of one page has the list
   too · PD-04, PD-05 · `PolkaPdfAllPagesTests`, `PolkaPdfUITests`
-- `E-pdf-25` · «Полстраницы вперёд» on a PDF where a half cannot come (two pages on the screen, a page enlarged, over a panel,
+- `E-pdf-25` · «Полстраницы вперёд» on a PDF where a half cannot come (two pages on the screen, a page enlarged,
   no white gap or no page after it, pages of another shape, a page turned from before its half was made, a moment after it came to
   rest) · the page turns whole, the switch stays as set and says «когда на экране одна
   страница»; «Лентой» does not show it; with the half on the screen the shelf says «1–2», back leads to page 1 whole and
@@ -2115,9 +2115,11 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   as one and has its panels where its own density puts them; «More Space», which draws smaller points, keeps the same
   glass, so a panel there may be a window sooner · kit, `size.notes-width-min` · #1350 · `PolkaPanelLayoutTests`
 - `E-polka-panel-8` · «К нотам» in a window, or a touch of what shows something in the notes there (an address or bars of an
-  answer, a row of «Фразы» and of «Знаки», a finding of «Ритм места», «Закрепить палец», whose digits are in the notes)
+  answer, a row of «Фразы» and its «Выбрать», a row of «Знаки», a finding of «Ритм места», «Спрятать ноты», «Закрепить
+  свой палец»)
   · the panel goes behind the notes as it is, with its scroll and the words typed, and what opened it brings it back;
-  «Инструменты» brings back the tool left, not their list; another panel takes its place, a turn of the iPad or the piece's PDF keeps
+  «Инструменты» brings back the tool left, not their list; the fingers' panel, which holds the digits, comes back by itself as
+  a note to pin one at is touched; another panel takes its place, a turn of the iPad or the piece's PDF keeps
   it behind. The bars of an answer stay framed after an address, and go with «К нотам» · canvas NE-24 for the conversation, the rest as it ·
   #1350 · `PolkaPanelLayoutTests.testToolsBringsBackTheToolLeftForTheNotes`, the walk's `PolkaPanelWindowUITests`
 - `E-polka-panel-9` · The window's way back over a PDF or a recording · it says what is under it, «К PDF», «К записи», and closes
@@ -2129,6 +2131,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-polka-panel-11` · The place's panel upright and in half of the screen · the popover over the shelf's middle, as in
   landscape: panels from the bottom are gone, and a window would hide the notes whose edges it lets move · #1350 ·
   `PolkaPlaceInTheMiddleUITests`
+- `E-polka-panel-12` · VoiceOver's escape in a panel · a window goes back to what it covers, as by its button; at the side the
+  panel closes, as by its × · as the strip and the library's column · #1350 · device check
+- `E-polka-panel-13` · The panel comes in 220 ms, the notes beside it at once at their new width · the web page would be laid
+  out at every step of a slide; the notes shrinking with the panel, as the kit says, come with #1351 · #1350 · device check
 
 ## The recording's loop of 2.0 «Полка» (stage 2, lane sound)
 
