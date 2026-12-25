@@ -734,8 +734,8 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
 - `E-guitar-23` · A chord name tapped where the pages do not hold every chord the answer names, or a chord with no shape
   in the answer · no name is counted, so no tap opens a card (a name never stands for another; the «?» marks follow the
   same rule); a chord with no shape says so in its card · `markUncertain` (и-1) · v1.9 и-3; `page-guitar` (node)
-- `E-guitar-24` · A guitar fact's places on «Только табы» · ringed on the tablature's numbers (the staff is not there);
-  on «Ноты и табы» both copies ring · the fact's rings (0018 section 6) · v1.9 и-3; `page-guitar` (node)
+- `E-guitar-24` · A guitar fact's places on «Только табы» · framed over the tablature (the staff is not there);
+  on «Ноты и табы» one frame takes both · a place shown (canvas B-07b) · v1.9 и-3; `page-closed` (node)
 - `E-guitar-25` · A note's or a chord's card and another version (Инструмент changed), the piano, another piece, Expand,
   concert mode · the card goes with the version it was opened on; Expand hides it as every card at a mark; concert mode
   puts it away with what the player opened · cards at a mark (v1.4 a-1), E-concert-1 · v1.9 и-3; `GuitarInsightsTests`
@@ -1689,10 +1689,11 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   in the secondary ink, a term not listed or not named by its words plain text · the proposal's option А · (`AnswerLinksTests`)
 - `E-links-2` · The model names what it cites as well ("Am [[chord.5.1]]") · said once: the words before the link lose the
   name when they end with it as a word of their own · since v2.0 A3 in music-core (`AnswerCheckTests`)
-- `E-links-3` · A link touched · a place or a fact with bars is ringed on the page and brought into view, the chosen place
+- `E-links-3` · A link touched · a place or a fact with bars is framed on the page, dashed in the app's colour on each system
+  (canvas B-07b), and brought into view, the chosen place
   and the playback left as they are; the app's line of a term, or of a fact with no bars, opens under its paragraph
   (SwiftUI text cannot place a view at a word) and closes at a second touch, another link's replacing it. The ring goes as
-  the assistant closes; rewritten for its 2.0 panel (canvas B-24) · v2.0 A4 (`PolkaAssistantTests`)
+  the assistant closes; rewritten for its 2.0 panel (canvas B-24) · v2.0 A4 (`PolkaAssistantTests`; `tests/pages/shown-places.mjs`)
 - `E-links-4` · A draft's assistant · links and cards work, the chord heard; the ways on the score, the Reference and
   the map are not offered there · lead decision
 - `E-links-5` · An answer kept from 1.x · opens as its words, with no links or parts (`AssistantTests`)
@@ -1860,9 +1861,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-closed-8` · Playing over closed bars · the playhead moves, no closed note lights as it sounds, the open ones do;
   «Лентой» still follows to the system of the notes sounding when all of them are closed; the roll has no notes there, so
   no key lights · plan item 2 · v1.18 closed (`page-closed.test.mjs` «while the piece plays…», ««Лентой» follows…»)
-- `E-closed-9` · A fact of Insights chosen whose places are closed notes · neither coloured nor ringed while closed; they
-  show again as the notes open, with no new choice · plan item 2 · v1.18 closed (`page-closed.test.mjs` «a fact's notes
-  closed…»)
+- `E-closed-9` · A place shown whose notes are closed · its frame stands over their staves and does not grow round them, which
+  would tell their height; it does as the notes open, with no new choice · plan item 2, canvas B-07b · v1.18 closed
+  (`page-closed.test.mjs` «the frame of a shown place…», `tests/pages/shown-places.mjs`)
 - `E-closed-10` · A tap on a closed note's place, a fingering digit of a closed note · the digit is hidden; a hidden part
   takes no touch, so the tap lands on the page as on empty paper · as hidden marks elsewhere · v1.18 closed
 - `E-closed-11` · «Фокус» opened on closed notes · its card hides the same notes, again on every new card · the page draws
@@ -3206,10 +3207,11 @@ Format: id · the case · what the app does · source · tests.
   работал») · `BeginningFacadeTests`
 - `E-beginning-4` · The observation and the pencil's line both due · the observation; the pencil's line waits for the
   next opening · brief 4.2.14, one hint at a time · the walk `PolkaOpeningUITests.testTheBeginningComesBack`
-- `E-beginning-5` · «Показать» · the beginning and every return are ringed and the first return comes into view, the
-  place and the sound as they were; over the whole piece or two places side by side the notes come back first, and the
-  whole piece's sound stops (E-whole-5); an answer's marks, its panel closed and sight-reading take these marks away, and
-  «Показать» brings them again · self-decided · `PolkaPieceObservationTests`
+- `E-beginning-5` · «Показать» · the beginning and every return are framed, as the bars of an answer are (E-links-3), and the
+  first return comes into view, the place and the sound as they were; over the whole piece, two places side by side or
+  «Крупно» the notes come back first, and the whole piece's sound stops (E-whole-5); an answer's marks, its panel closed and sight-reading take these marks away, and
+  «Показать» brings them again · self-decided · `PolkaPieceObservationTests`, `tests/pages/shown-places.mjs`, the walk
+  `PolkaOpeningUITests.testTheBeginningComesBack` (the page itself says that it draws the frames)
 - `E-beginning-6` · A notice told, the strip open, the place's popover or the fingers' row there · the observation waits
   under them; the panels away take it and its marks along and bring them back · BP-02, self-decided · none (layout)
 - `E-beginning-7` · «Наблюдение при первом открытии» turned off in «Ещё» · none in any piece from then on, and the one on
@@ -4162,7 +4164,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   «Не получилось показать пьесу целиком.»; the way back stays · self-decided ·
   `PolkaWholePieceTests.testAPageThatDrawsNothingIsToldAsAFailure`
 - `E-whole-10` · A place of the assistant's answer shown, a place chosen or gone to by words, while the whole piece or two
-  places side by side stand over the notes · they give way to the notes, where it shows; from the whole piece, for two
+  places side by side stand over the notes, or for the answer's place touched «Крупно» (by words: E-assistant-21) · they give way to the notes, where it shows; from the whole piece, for two
   phrases side by side too, what plays stops, as by «К нотам», and «Вернуть как было» plays on · self-decided, 24.12 ·
   `PolkaWholePieceTests.testTheWholePieceStandsOverTheNotesUntilAnAnswerShowsAPlace`,
   `PolkaAssistantActsTests.testLeavingTheWholePieceStopsTheSound`

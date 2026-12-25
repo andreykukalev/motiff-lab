@@ -1,7 +1,7 @@
 // Closed notes on the iPad's score page (v1.18 «Сначала сам»; ipad-page/page-closed.ts): the page keeps what Swift closed
 // (a tied note's later piece and a tablature's copy with their note) and closes it again on pages engraved again and on
 // every new card in focus; while the piece plays the closed notes are not lit as they sound, the others are, and the page
-// still follows them; a fact's notes closed are neither coloured nor ringed until they open. Run in Node on the compiled
+// still follows them; the frame of a place the app shows does not grow round its closed notes. Run in Node on the compiled
 // modules, after `dotnet build src/shared`:
 //   node --test tests/shared
 
@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { CLOSED } from "../../src/shared/wwwroot/js/score/closed-notes.js";
+import { ScoreGeometry } from "../../src/shared/wwwroot/js/score/score-geometry.js";
 import { parse, svg, timemap } from "./closed-page.mjs";
 
 /** The page's modules build their layers as they load: a document that takes anything and gives nothing back. */
@@ -111,41 +112,58 @@ test("«Лентой» follows the notes sounding when all of them are closed, n
     closed({});
 });
 
-test("a fact's notes closed are neither coloured nor ringed, and both again once they open (E-closed-9)", async () => {
-    const { closed } = await page("page-closed");
-    const { highlight, forgetRings } = await page("page-rings");
+/** The frames `act` sees drawn over one bar, 10 to 90 across, with the staves and the notes given, each { id, staff, top }. */
+async function framed(staves, notes, act) {
+    const { forgetRings } = await page("page-rings");
     const { state } = await page("page-state");
-    const note = () => {
-        const names = new Set();
-        const classList = { add: (name) => names.add(name), remove: (name) => names.delete(name) };
-        return { names, classList, closest: () => null, querySelector: () => null, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }) };
-    };
-    const notes = new Map([["n_1", note()], ["n_2", note()]]);
-    const rings = [];
+    const frames = [];
     globalThis.document = fake({
-        getElementById: (id) => notes.get(id) ?? null,
         querySelector: () => null,
-        querySelectorAll: (selector) => (selector === "body > .ring" ? [...rings] : []),
+        querySelectorAll: (selector) => (selector === "body > .ring" ? [...frames] : []),
         createElement: () => {
-            const ring = { dataset: {}, style: {}, setAttribute: () => {}, remove: () => rings.splice(rings.indexOf(ring), 1) };
-            return ring;
+            const style = {};
+            const frame = { dataset: {}, style, setAttribute: () => {}, getBoundingClientRect: () => ({ width: Number.parseFloat(style.width) }), remove: () => frames.splice(frames.indexOf(frame), 1) };
+            return frame;
         },
-        body: { append: (ring) => rings.push(ring) },
+        body: { append: (frame) => frames.push(frame) },
     });
-    state.timeline = { spans: [...notes.keys()].map((id) => ({ id, onset: 0, end: 240 })), rests: [] };
+    const across = { left: 10, right: 90 };
+    const bar = { id: "m1", staves: staves.map((staff) => ({ space: 10, ...across, ...staff })), ...across, top: staves[0].top, bottom: staves.at(-1).bottom };
+    const engraved = notes.map(({ id, staff, top }) => ({ id, bar: 0, staff, cx: 25, cy: top + 5, room: 0, left: 20, right: 30, top, bottom: top + 10 }));
+    state.timeline = { spans: notes.map(({ id }) => ({ id, onset: 0, end: 240 })), rests: [], onsetOf: () => 0 };
+    state.geometry = new ScoreGeometry([{ number: 1, systems: [{ ...bar, bars: [0] }], bars: [{ ...bar, ink: bar }], notes: engraved }], [{ left: 0, top: 0, scale: 1 }], () => 0, 240);
     try {
-        closed({ notes: ["n_1"], start: 0, end: 240 });
-        highlight({ places: [{ onset: 0, end: 240, noteIds: ["n_1", "n_2"] }], scroll: false });
-        assert.deepEqual([...notes].filter(([, each]) => each.names.has("highlight")).map(([id]) => id), ["n_2"]);
-        assert.equal(rings.length, 1, "the open note's ring alone");
-        closed({});
-        assert.ok(notes.get("n_1").names.has("highlight"), "coloured again as it opens, with no new choice");
-        assert.equal(rings.length, 2);
+        await act(() => frames.map(({ style }) => [Number.parseFloat(style.top), Number.parseFloat(style.top) + Number.parseFloat(style.height)]));
     } finally {
         forgetRings();
         state.timeline = null;
+        state.geometry = null;
         globalThis.document = pageDocument;
     }
+}
+
+test("the frame of a shown place keeps to the staff where its notes are closed, and grows round them as they open (E-closed-9)", async () => {
+    const { closed } = await page("page-closed");
+    const { highlight } = await page("page-rings");
+    (await page("page-selection")).installSelection();
+    // The first note stands on the staff, the second far over it.
+    await framed([{ n: 1, top: 100, bottom: 140 }], [{ id: "n_1", staff: 1, top: 110 }, { id: "n_2", staff: 1, top: 40 }], (frames) => {
+        closed({ notes: ["n_2"], start: 0, end: 240 });
+        assert.equal(highlight({ places: [{ onset: 0, end: 240, noteIds: ["n_1", "n_2"] }], scroll: false }), 1);
+        assert.deepEqual(frames(), [[100, 140]], "the staff's height: nothing tells the note over it");
+        closed({});
+        assert.deepEqual(frames(), [[40, 140]], "round the note as it opens, with no new choice");
+    });
+});
+
+test("a shown place on a guitar's pages is framed over the staff and the tablature, not over a group of the tablature (и-3)", async () => {
+    const { highlight } = await page("page-rings");
+    (await page("page-selection")).installSelection();
+    const notes = [{ id: "n_1", staff: 1, top: 110 }, { id: "tab-n_1", staff: 2, top: 210 }, { id: "tab-c_n_1", staff: 2, top: 300 }];
+    await framed([{ n: 1, top: 100, bottom: 140 }, { n: 2, top: 200, bottom: 260 }], notes, (frames) => {
+        assert.equal(highlight({ places: [{ onset: 0, end: 240, noteIds: ["n_1"] }], scroll: false }), 1);
+        assert.deepEqual(frames(), [[100, 260]]);
+    });
 });
 
 test("the count over the notes goes while notes are hidden and is back as they show (brief 4.9.1)", async () => {

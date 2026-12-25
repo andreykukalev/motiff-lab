@@ -97,9 +97,10 @@ struct PolkaObservationOnLine: View {
         }
     }
 
-    /// What stands over the notes gives way to them first, where the places are ringed (E-whole-10).
+    /// What stands over the notes, «Крупно» too, gives way to them first, where the places are ringed (E-beginning-5).
     private func show() {
         session.tools.acts.beside?.leave(in: session)
+        session.tools.rhythm.leave()
         observation.show()
     }
 }

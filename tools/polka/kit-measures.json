@@ -10,6 +10,7 @@
   "focus-ring": { "$type": "dimension", "$value": "3px", "$source": "kit rules, «Общие правила состояний»: кольцо 3 pt (предложено)" },
   "focus-gap": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Общие правила состояний»: зазор 2 pt (предложено)" },
   "place-edge": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Отметки в нотах»: края выбранного места edge 2 pt" },
+  "shown-place-line": { "$type": "dimension", "$value": "2px", "$source": "canvas B-07b: место ответа в нотах, пунктирная рамка app 2, скругление 6" },
   "answer-stripe": { "$type": "dimension", "$value": "4px", "$source": "kit rules, «Компоненты и состояния»: карточка ответа, полоса 4 pt слева" },
   "ahead-seam": { "$type": "dimension", "$value": "2px", "$source": "canvas B-103: шов половины страницы, пунктир 2 control-border" },
   "sound-line": { "$type": "dimension", "$value": "2.5px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): курсор звука, красная линия 2.5 pt" },

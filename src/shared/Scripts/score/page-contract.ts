@@ -170,7 +170,7 @@ export interface PageOssia extends Pick<CardOssia, "staves" | "label"> {
     added?: string[];
 }
 
-/** A place of a fact chosen in Insights: its stretch of time and its notes, none for a phrase or a silence. */
+/** A place the app shows (page-rings.ts): its stretch of time and its notes, none for a phrase or a silence. */
 export interface FactPlace {
     onset: number;
     end: number;
